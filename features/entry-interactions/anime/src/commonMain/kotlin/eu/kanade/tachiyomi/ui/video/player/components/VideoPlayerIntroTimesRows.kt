@@ -8,7 +8,6 @@ import app.katari.entry.interactions.anime.introtimes.OnlineMarker
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
-import app.katari.presentation.kit.control.MediaMarkSwatch
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.progress.CircularProgressIndicator
@@ -19,7 +18,6 @@ import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesState
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerServiceTimes
 import eu.kanade.tachiyomi.ui.video.player.introtimes.label
-import eu.kanade.tachiyomi.ui.video.player.introtimes.markSource
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapterName
 import tachiyomi.domain.entry.model.IntroTimesSeries
 import tachiyomi.domain.entry.model.TheIntroDbMedia
@@ -28,8 +26,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Where the playing episode's times stand with each service turned on, on their own page: a row per service with
- * the colour its spans take on the timeline, whether its times are in use, what it matched and which episode of that it
- * asked for, and the action that fixes it.
+ * whether its times are in use, what it matched and which episode of that it asked for, and the action that fixes it.
  */
 @Composable
 internal fun VideoPlayerIntroTimesRows(
@@ -61,13 +58,11 @@ private fun <M> ServiceRow(
     onChange: (IntroTimesService) -> Unit,
     onRetry: (IntroTimesService) -> Unit,
 ) {
-    val swatch: @Composable () -> Unit = { MediaMarkSwatch(service.markSource) }
     val result = (times as? VideoPlayerServiceTimes.Done)?.result
     if (result == null) {
         SettingsRow(
             title = stringResource(service.label),
             subtitle = stringResource(MR.strings.anime_intro_times_looking),
-            leading = swatch,
             trailing = { CircularProgressIndicator(size = ProgressSize.Inline) },
         )
         return
@@ -79,7 +74,6 @@ private fun <M> ServiceRow(
     SettingsRow(
         title = stringResource(service.label),
         subtitle = stateLines(service, result, used, describe).joinToString("\n"),
-        leading = swatch,
         titleSuffix = if (inUse) {
             { StatusPill(stringResource(MR.strings.anime_intro_times_in_use), StatusTone.Ready) }
         } else {

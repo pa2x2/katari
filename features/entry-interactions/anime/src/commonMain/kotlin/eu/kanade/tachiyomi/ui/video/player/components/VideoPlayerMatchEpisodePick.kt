@@ -17,7 +17,6 @@ import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchPick
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchSeason
-import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
@@ -50,7 +49,6 @@ import java.time.format.FormatStyle
  */
 @Composable
 internal fun <C, M : Any> ColumnScope.VideoPlayerMatchEpisodePick(
-    service: IntroTimesService,
     state: VideoPlayerMatchState<M>,
     opened: VideoPlayerMatchOpened<M>,
     content: VideoPlayerMatchPageContent<C, M>,
@@ -78,7 +76,6 @@ internal fun <C, M : Any> ColumnScope.VideoPlayerMatchEpisodePick(
                 }
             }
             is VideoPlayerMatchOpened.Loaded -> loaded(
-                service = service,
                 lengthMs = state.lengthMs,
                 loaded = opened,
                 onSearch = onSearch,
@@ -93,7 +90,6 @@ internal fun <C, M : Any> ColumnScope.VideoPlayerMatchEpisodePick(
 }
 
 private fun <M : Any> RowListScope.loaded(
-    service: IntroTimesService,
     lengthMs: Long,
     loaded: VideoPlayerMatchOpened.Loaded<M>,
     onSearch: () -> Unit,
@@ -155,7 +151,6 @@ private fun <M : Any> RowListScope.loaded(
     if (loaded.times != VideoPlayerMatchTimes.Unpicked) {
         item(key = TIMES_ITEM) {
             VideoPlayerMatchTimesCard(
-                service = service,
                 title = when {
                     choice.film -> choice.title
                     else -> loaded.pick?.let { episodeTitle(it, seasonTyped = choice.seasons.isEmpty()) }.orEmpty()

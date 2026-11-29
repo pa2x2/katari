@@ -40,8 +40,7 @@ import kotlin.math.roundToInt
  * A playback position bar laid over video: the played part in the primary colour with a thumb, then the buffered
  * part and the rest of the track in the media colours. [played] and [buffered] are fractions of the whole, 0..1.
  * [segmentBoundaries] are fractions where the video's parts meet, such as the end of an intro; the track breaks there.
- * [markedSpans] take their source's colour, played or not, so parts from different sources, such as intro times found
- * by two services, tell apart; [MediaMarkSwatch] names a colour beside its source.
+ * [markedSpans], the parts that can be skipped such as an intro, are tinted the same whoever marked them, played or not.
  *
  * Pressing the bar starts a scrub: [onScrubStart], then [onScrub] with the touched fraction as the finger moves, then
  * [onScrubEnd] when it lifts or the gesture is cancelled. While [scrubbing] the track and thumb grow. A disabled bar,
@@ -93,7 +92,7 @@ fun MediaTimeline(
     val bufferedColor = colors.onMedia.copy(alpha = BUFFERED_TRACK_ALPHA)
     val playedColor = colors.primary
     val haloColor = colors.primary.copy(alpha = HALO_ALPHA)
-    val markColors = colors.mediaMarks
+    val markColor = colors.mediaMark
 
     val latestEnabled by rememberUpdatedState(enabled)
     val latestThumbExtent by rememberUpdatedState(thumbExtent)
@@ -219,17 +218,16 @@ fun MediaTimeline(
                         val markLeft = maxOf(left, startX + trackWidth * span.start)
                         val markRight = minOf(right, startX + trackWidth * span.end)
                         if (markRight <= markLeft) return@forEach
-                        val mark = markColors[span.source.ordinal]
                         clipRect(left = markLeft, top = 0f, right = markRight, bottom = size.height) {
                             drawLine(
-                                mark.copy(alpha = MARK_REST_ALPHA),
+                                markColor.copy(alpha = MARK_REST_ALPHA),
                                 Offset(startX, centerY),
                                 Offset(startX + trackWidth, centerY),
                                 strokeWidth,
                                 StrokeCap.Round,
                             )
                             drawLine(
-                                mark,
+                                markColor,
                                 Offset(startX, centerY),
                                 Offset(playedX, centerY),
                                 strokeWidth,

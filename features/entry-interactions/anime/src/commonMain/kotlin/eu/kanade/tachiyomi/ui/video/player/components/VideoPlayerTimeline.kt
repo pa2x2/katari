@@ -11,7 +11,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
-import app.katari.entry.interactions.anime.introtimes.OnlineMarker
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
 import app.katari.presentation.kit.control.MediaMarkedSpan
 import app.katari.presentation.kit.control.MediaTimeline
@@ -21,7 +20,7 @@ import app.katari.presentation.kit.surface.MediaScrimWeight
 import app.katari.presentation.kit.surface.Pill
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
-import eu.kanade.tachiyomi.ui.video.player.introtimes.markSource
+import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapter
 import eu.kanade.tachiyomi.ui.video.player.playback.coerceToPlaybackDuration
 import eu.kanade.tachiyomi.ui.video.player.playback.formatPlaybackTimestamp
@@ -46,7 +45,7 @@ internal fun VideoPlayerTimeline(
     onScrubPositionChange: (Long) -> Unit,
     onScrubFinished: () -> Unit,
     markerBoundariesMs: List<Long> = emptyList(),
-    onlineMarkers: List<OnlineMarker> = emptyList(),
+    markedParts: List<PlaybackMarker> = emptyList(),
     /** Where a mouse hovers over the bar, null once it leaves; null where nothing hovers. */
     onHover: ((Long?) -> Unit)? = null,
     /** A position a mouse hovers at, previewed as scrubbing is, named with its [hoverChapter]. */
@@ -103,11 +102,10 @@ internal fun VideoPlayerTimeline(
                     ),
                     enabled = effectiveDurationMs > 0L,
                     segmentBoundaries = markerBoundariesMs.map { it.fractionOf(effectiveDurationMs) },
-                    markedSpans = onlineMarkers.map { online ->
+                    markedSpans = markedParts.map { part ->
                         MediaMarkedSpan(
-                            start = online.marker.startMs.fractionOf(effectiveDurationMs),
-                            end = online.marker.endMs.fractionOf(effectiveDurationMs),
-                            source = online.service.markSource,
+                            start = part.startMs.fractionOf(effectiveDurationMs),
+                            end = part.endMs.fractionOf(effectiveDurationMs),
                         )
                     },
                     onHover = onHover?.let { hover ->

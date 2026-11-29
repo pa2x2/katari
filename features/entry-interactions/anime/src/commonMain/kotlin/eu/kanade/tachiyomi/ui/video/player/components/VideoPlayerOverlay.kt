@@ -37,13 +37,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
 import app.katari.entry.interactions.anime.introtimes.IntroTimesService
-import app.katari.entry.interactions.anime.introtimes.OnlineMarker
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.viewer.chrome.ui.pointer.LocalMediaControlHover
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
+import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerEpisodeListEntry
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekFeedbackState
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSideGestureFeedbackState
@@ -131,8 +131,8 @@ internal fun VideoPlayerOverlay(
     showsRemainingTime: Boolean,
     onToggleRemainingTime: () -> Unit,
     markerBoundariesMs: List<Long>,
-    /** The markers found online, whose spans the timeline colours by service. */
-    onlineMarkers: List<OnlineMarker>,
+    /** The parts that can be skipped, which the timeline tints. */
+    markedParts: List<PlaybackMarker>,
     chapter: VideoPlayerChapter?,
     onOpenChapters: () -> Unit,
     skipOffer: VideoPlayerSkipOffer?,
@@ -220,7 +220,7 @@ internal fun VideoPlayerOverlay(
                         onScrubPositionChange = onScrubPositionChange,
                         onScrubFinished = onScrubFinished,
                         markerBoundariesMs = markerBoundariesMs,
-                        onlineMarkers = onlineMarkers,
+                        markedParts = markedParts,
                         onHover = onTimelineHover,
                         hoverPositionMs = timelineHoverMs,
                         hoverChapter = timelineHoverChapter,

@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapter
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipCountdown
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipOffer
 import eu.kanade.tachiyomi.ui.video.player.markers.chapterAt
+import eu.kanade.tachiyomi.ui.video.player.markers.skippable
 import eu.kanade.tachiyomi.ui.video.player.picture.toggled
 import eu.kanade.tachiyomi.ui.video.player.rotatedVideoPlayerOrientation
 import tachiyomi.domain.entry.model.EntryChapter
@@ -58,6 +59,7 @@ internal fun VideoPlayerControlsLayer(
             markers.flatMap { listOf(it.startMs, it.endMs) }.distinct()
         }
     }
+    val markedParts = remember(markers) { markers.filter { it.skippable } }
     val skipService = remember(skipOffer, onlineMarkers) {
         skipOffer?.let { offer -> onlineMarkers.firstOrNull { it.marker == offer.marker }?.service }
     }
@@ -173,7 +175,7 @@ internal fun VideoPlayerControlsLayer(
                 ui.registerControllerInteraction(true)
             },
             markerBoundariesMs = markerBoundariesMs,
-            onlineMarkers = onlineMarkers,
+            markedParts = markedParts,
             chapter = chapters.chapterAt(displayedPositionMs),
             onOpenChapters = { actions.openSettings(VideoPlayerSettingsSection.Chapters) },
             skipOffer = skipOffer,

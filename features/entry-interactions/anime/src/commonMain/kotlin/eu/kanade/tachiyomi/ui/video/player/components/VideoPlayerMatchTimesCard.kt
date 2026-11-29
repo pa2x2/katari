@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.video.player.components
 
 import androidx.compose.runtime.Composable
-import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.presentation.kit.control.MediaMarkedSpan
 import app.katari.presentation.kit.control.MediaMarksLine
 import app.katari.presentation.kit.list.ControlRow
@@ -14,20 +13,18 @@ import app.katari.presentation.kit.progress.CircularProgressIndicator
 import app.katari.presentation.kit.progress.ProgressSize
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerMatchTimes
-import eu.kanade.tachiyomi.ui.video.player.introtimes.markSource
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapterName
 import eu.kanade.tachiyomi.ui.video.player.playback.formatPlaybackTimestamp
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * What [service] has for the episode or film pointed at on its match page, named by [title]: its [times] by kind and
- * where they fall in the [lengthMs] of the cut playing, in the colour they take on the timeline. [onUse] keeps the
- * match that points there; it is null while there is none to keep.
+ * What a service has for the episode or film pointed at on its match page, named by [title]: its [times] by kind and
+ * where they fall in the [lengthMs] of the cut playing. [onUse] keeps the match that points there; it is null while
+ * there is none to keep.
  */
 @Composable
 internal fun VideoPlayerMatchTimesCard(
-    service: IntroTimesService,
     title: String,
     times: VideoPlayerMatchTimes,
     lengthMs: Long,
@@ -62,7 +59,6 @@ internal fun VideoPlayerMatchTimesCard(
                         MediaMarkedSpan(
                             start = marker.startMs.toFloat() / lengthMs,
                             end = marker.endMs.toFloat() / lengthMs,
-                            source = service.markSource,
                         )
                     },
                 )

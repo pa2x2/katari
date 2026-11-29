@@ -71,7 +71,6 @@ internal fun <C, M : Any> videoPlayerMatchPage(
             )
         } else {
             VideoPlayerMatchEpisodePick(
-                service = service,
                 state = state,
                 opened = opened,
                 content = content,
