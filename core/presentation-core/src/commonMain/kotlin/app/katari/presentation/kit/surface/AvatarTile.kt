@@ -138,7 +138,7 @@ private val AvatarBadgeOverhang = 4.dp
 private val AvatarBadgeIconSize = 12.dp
 
 private fun avatarFill(seed: Long): Brush {
-    val hue = ((seed % FULL_TURN) + FULL_TURN) % FULL_TURN
+    val hue = avatarHue(seed)
     return Brush.linearGradient(
         colors = listOf(
             Color.hsv(hue.toFloat(), START_SATURATION, START_VALUE),
@@ -147,7 +147,6 @@ private fun avatarFill(seed: Long): Brush {
     )
 }
 
-private const val FULL_TURN = 360L
 private const val HUE_STEP = 42L
 private const val START_SATURATION = 0.54f
 private const val START_VALUE = 0.88f

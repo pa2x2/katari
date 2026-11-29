@@ -79,7 +79,6 @@ import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
-import kotlin.random.Random
 
 class RestoreBackupScreen(
     private val uri: DocumentUri,
@@ -552,7 +551,7 @@ internal class RestoreBackupViewModel(
                     inUse = it,
                     intoNewProfile = false,
                     newProfileName = deviceProfiles.value.unusedName(app),
-                    newProfileColorSeed = Random.nextLong(0x00FFFFFF),
+                    newProfileColorSeed = profileManager.newProfileColorSeed(),
                 )
             }
         }
