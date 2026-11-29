@@ -54,7 +54,7 @@ internal fun <C, M : Any> videoPlayerMatchPage(
 ): ViewerSettingsSubpage? {
     val state = match.state.collectAsState().value ?: return null
     return ViewerSettingsSubpage(
-        title = stringResource(MR.strings.anime_intro_times_series, stringResource(service.label)),
+        title = stringResource(MR.strings.anime_intro_times_match_title, stringResource(service.label)),
         onBack = { if (!match.leaveSearch()) onBack() },
     ) {
         val opened = state.opened
@@ -71,7 +71,6 @@ internal fun <C, M : Any> videoPlayerMatchPage(
             )
         } else {
             VideoPlayerMatchEpisodePick(
-                service = service,
                 state = state,
                 opened = opened,
                 content = content,

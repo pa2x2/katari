@@ -36,18 +36,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
-import app.katari.entry.interactions.anime.introtimes.IntroTimesService
-import app.katari.entry.interactions.anime.introtimes.OnlineMarker
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.viewer.chrome.ui.pointer.LocalMediaControlHover
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
+import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerEpisodeListEntry
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekFeedbackState
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSideGestureFeedbackState
-import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapter
+import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapterName
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipCountdown
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipOffer
 import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackSnapshot
@@ -131,13 +130,13 @@ internal fun VideoPlayerOverlay(
     showsRemainingTime: Boolean,
     onToggleRemainingTime: () -> Unit,
     markerBoundariesMs: List<Long>,
-    /** The markers found online, whose spans the timeline colours by service. */
-    onlineMarkers: List<OnlineMarker>,
-    chapter: VideoPlayerChapter?,
-    onOpenChapters: () -> Unit,
+    /** The parts that can be skipped, which the timeline tints. */
+    markedParts: List<PlaybackMarker>,
+    /** The name of the part at a position, such as its chapter or the credits; the playing one follows the time. */
+    partAt: (Long) -> VideoPlayerChapterName?,
+    /** Lists the chapters; null when there are none. */
+    onOpenChapters: (() -> Unit)?,
     skipOffer: VideoPlayerSkipOffer?,
-    /** The service the offered skip's marker came from; null for the source's own. */
-    skipService: IntroTimesService?,
     skipCountdown: VideoPlayerSkipCountdown?,
     onSkip: () -> Unit,
     /**
@@ -150,7 +149,6 @@ internal fun VideoPlayerOverlay(
     /** Where a mouse hovers over the timeline, null once it leaves; null where nothing hovers. */
     onTimelineHover: ((Long?) -> Unit)?,
     timelineHoverMs: Long?,
-    timelineHoverChapter: VideoPlayerChapter?,
     modifier: Modifier = Modifier,
 ) {
     val chromeVisible = visible && !hideChromeForSeekFeedback && !locked
@@ -188,7 +186,6 @@ internal fun VideoPlayerOverlay(
                 lockedChromeVisible = lockedChromeVisible,
                 skipVisible = skipVisible,
                 skipOffer = skipOffer,
-                skipService = skipService,
                 skipCountdown = skipCountdown,
                 onSkip = onSkip,
                 onPointerOverControlsChange = onPointerOverControlsChange,
@@ -220,10 +217,10 @@ internal fun VideoPlayerOverlay(
                         onScrubPositionChange = onScrubPositionChange,
                         onScrubFinished = onScrubFinished,
                         markerBoundariesMs = markerBoundariesMs,
-                        onlineMarkers = onlineMarkers,
+                        markedParts = markedParts,
                         onHover = onTimelineHover,
                         hoverPositionMs = timelineHoverMs,
-                        hoverChapter = timelineHoverChapter,
+                        partAt = partAt,
                         onBarRiseChange = onBarRiseChange,
                         footerContent = {
                             VideoPlayerTimelineToolbar(
@@ -236,10 +233,10 @@ internal fun VideoPlayerOverlay(
                                         modifier = slot,
                                     )
                                 },
-                                chapter = chapter?.let { playing ->
+                                chapter = partAt(displayedPositionMs)?.let { playing ->
                                     { slot ->
                                         VideoPlayerChapterLabel(
-                                            chapter = playing,
+                                            name = playing,
                                             onClick = onOpenChapters,
                                             modifier = slot,
                                         )
@@ -347,7 +344,6 @@ private fun BoxScope.VideoPlayerControls(
     lockedChromeVisible: Boolean,
     skipVisible: Boolean,
     skipOffer: VideoPlayerSkipOffer?,
-    skipService: IntroTimesService?,
     skipCountdown: VideoPlayerSkipCountdown?,
     onSkip: () -> Unit,
     onPointerOverControlsChange: ((Boolean) -> Unit)?,
@@ -462,7 +458,6 @@ private fun BoxScope.VideoPlayerControls(
             skipOffer?.let { offer ->
                 VideoPlayerSkipButton(
                     offer = offer,
-                    service = skipService,
                     countdown = skipCountdown,
                     onClick = onSkip,
                     modifier = Modifier

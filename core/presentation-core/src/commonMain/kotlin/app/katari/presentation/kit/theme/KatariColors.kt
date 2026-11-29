@@ -67,8 +67,8 @@ class KatariColors internal constructor(scheme: ColorScheme, isDark: Boolean) {
     /** Series, tracks, rules and hatching of charts. Series accents keep the order statistics assigns them. */
     val chart: ChartColors
 
-    /** Parts of a video marked by different sources, one colour each, light enough to read over video in either theme. */
-    val mediaMarks: List<Color>
+    /** Parts of a video that can be skipped, such as an intro, light enough to read over video in either theme. */
+    val mediaMark: Color
 
     /** Text and icons drawn over video or page images, whatever the theme. */
     val onMedia: Color = MEDIA_LIGHT
@@ -139,7 +139,7 @@ class KatariColors internal constructor(scheme: ColorScheme, isDark: Boolean) {
         onWarningContainer = warning.onContainer
         active = ToneSet.of(ACTIVE_SEED.harmonize(primary), isDark).accent
         chart = ChartColors(scheme, CHART_SEEDS.map { seed -> ToneSet.of(seed.harmonize(primary), isDark).accent })
-        mediaMarks = MEDIA_MARK_SEEDS.map { seed -> ToneSet.of(seed.harmonize(primary), isDark = true).accent }
+        mediaMark = ToneSet.of(MEDIA_MARK_SEED.harmonize(primary), isDark = true).accent
     }
 }
 
@@ -182,12 +182,8 @@ private val SUCCESS_SEED = Color(0xFF4CAF50)
 private val WARNING_SEED = Color(0xFFFFB300)
 private val ACTIVE_SEED = Color(0xFFFFC107)
 
-// Teal, amber and pink: apart from each other and from the primary of the played part beside them.
-private val MEDIA_MARK_SEEDS = listOf(
-    Color(0xFF00897B),
-    Color(0xFFFFB300),
-    Color(0xFFD81B60),
-)
+// Pink: apart from the primary of the played part beside it.
+private val MEDIA_MARK_SEED = Color(0xFFD81B60)
 
 // Rose, sky, sage, plum and amber: the hues statistics used before they followed the theme.
 private val CHART_SEEDS = listOf(

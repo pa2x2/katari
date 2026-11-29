@@ -564,7 +564,6 @@ internal fun VideoPlayerWatchScreen(
             hidePlayerChrome = hidePlayerChrome,
             seekStepSeconds = seekStepSeconds,
             markers = markers,
-            onlineMarkers = onlineMarkers,
             chapters = chapters,
             skipOffer = skipOffer,
             skipCountdown = skipCountdown,

@@ -22,6 +22,15 @@ internal fun mergeIntroTimes(found: Map<IntroTimesService, List<PlaybackMarker>>
     return taken
 }
 
+/**
+ * The marker among the [mergeIntroTimes] ones that kept [marker] out: the one that took its part, such as the intro, or
+ * else one it overlaps. Null when [marker] is in use.
+ */
+internal fun List<OnlineMarker>.keptOut(marker: PlaybackMarker, service: IntroTimesService): OnlineMarker? {
+    if (any { it.service == service && it.marker == marker }) return null
+    return firstOrNull { it.marker.kind.part == marker.kind.part } ?: firstOrNull { it.marker overlaps marker }
+}
+
 // An intro or credits over story is still the episode's intro or credits.
 private val PlaybackMarkerKind.part: PlaybackMarkerKind
     get() = when (this) {
