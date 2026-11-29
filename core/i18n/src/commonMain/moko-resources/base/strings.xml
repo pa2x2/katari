@@ -2481,8 +2481,8 @@
     <string name="anime_intro_times_change">Change</string>
     <string name="anime_intro_times_find">Find</string>
     <string name="anime_intro_times_fix">Fix</string>
-    <!-- Title of the page that picks what a service's times come from, such as "Series for AniSkip" -->
-    <string name="anime_intro_times_series">Series for %s</string>
+    <!-- Title of the page that picks the series or film a service's times come from, such as "Match for AniSkip" -->
+    <string name="anime_intro_times_match_title">Match for %s</string>
     <string name="anime_intro_times_search_placeholder">Search AniList</string>
     <string name="anime_intro_times_search_failed">Couldn\'t reach AniList</string>
     <string name="anime_intro_times_media_search_placeholder">Search series and films</string>

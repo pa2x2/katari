@@ -45,7 +45,8 @@ import java.time.format.FormatStyle
 
 /**
  * A match page on the series or film it has [opened]: what is playing, the series with the way to the search, its
- * seasons, the episodes of the one shown, and what the service has for the episode pointed at, which [onUse] keeps.
+ * seasons, the episodes of the one shown, and what the service has for the episode pointed at, which [onUse] keeps
+ * when it isn't the match in use already.
  */
 @Composable
 internal fun <C, M : Any> ColumnScope.VideoPlayerMatchEpisodePick(
@@ -77,6 +78,7 @@ internal fun <C, M : Any> ColumnScope.VideoPlayerMatchEpisodePick(
             }
             is VideoPlayerMatchOpened.Loaded -> loaded(
                 lengthMs = state.lengthMs,
+                current = state.current,
                 loaded = opened,
                 onSearch = onSearch,
                 onShowSeason = onShowSeason,
@@ -91,6 +93,7 @@ internal fun <C, M : Any> ColumnScope.VideoPlayerMatchEpisodePick(
 
 private fun <M : Any> RowListScope.loaded(
     lengthMs: Long,
+    current: M?,
     loaded: VideoPlayerMatchOpened.Loaded<M>,
     onSearch: () -> Unit,
     onShowSeason: (Int) -> Unit,
@@ -158,7 +161,8 @@ private fun <M : Any> RowListScope.loaded(
                 times = loaded.times,
                 lengthMs = lengthMs,
                 onRetry = onRetry,
-                onUse = loaded.picked?.let { picked -> { onUse(picked) } },
+                // Keeping the match already in use would change nothing.
+                onUse = loaded.picked?.takeIf { it != current }?.let { picked -> { onUse(picked) } },
             )
         }
     }

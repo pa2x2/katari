@@ -21,7 +21,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * What a service has for the episode or film pointed at on its match page, named by [title]: its [times] by kind and
  * where they fall in the [lengthMs] of the cut playing. [onUse] keeps the match that points there; it is null while
- * there is none to keep.
+ * there is none to keep, or it is the one in use.
  */
 @Composable
 internal fun VideoPlayerMatchTimesCard(
