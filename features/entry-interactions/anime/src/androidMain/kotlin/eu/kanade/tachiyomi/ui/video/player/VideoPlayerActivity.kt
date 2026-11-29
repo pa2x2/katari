@@ -21,6 +21,7 @@ import app.katari.core.metro.metroGraph
 import app.katari.entry.interactions.anime.R
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.runtime.EntryInteractionActivityGraph
+import app.katari.entry.interactions.runtime.usage.ViewerScreenNames
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
@@ -29,6 +30,7 @@ import app.katari.entry.interactions.source.openEntry
 import app.katari.entry.interactions.source.openExtensions
 import app.katari.entry.interactions.source.openSourceSettings
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
+import app.katari.telemetry.NamedScreen
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import eu.kanade.tachiyomi.ui.video.player.background.VideoPlayerBackgroundPlayback
 import eu.kanade.tachiyomi.ui.video.player.brightness.WindowBrightness
@@ -54,7 +56,8 @@ import tachiyomi.i18n.context.stringResource
  * screen itself is the shared [VideoPlayerScreen], which gets Android's engines, touch input, picture-in-picture, media
  * controls, brightness, volume and orientation from it.
  */
-class VideoPlayerActivity : AppCompatActivity() {
+class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
+    override val shownScreenName get() = ViewerScreenNames.ANIME_PLAYER
 
     private val viewModel by viewModels<VideoPlayerViewModel> { metroGraph<ViewModelGraph>().metroViewModelFactory }
     private val dependencies by lazy { metroGraph<AnimePlayerGraph>().animePlayerDependencies }

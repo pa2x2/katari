@@ -51,6 +51,7 @@ import app.katari.entry.interactions.runtime.EntryInteractionActivity
 import app.katari.entry.interactions.runtime.EntryInteractionActivityGraph
 import app.katari.entry.interactions.runtime.rememberEntryInteractionLinkOpening
 import app.katari.entry.interactions.runtime.rememberEntryInteractionTextClipboard
+import app.katari.entry.interactions.runtime.usage.ViewerScreenNames
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.launchEntryChildWebViewAction
@@ -58,6 +59,7 @@ import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
 import app.katari.entry.viewer.chrome.ui.position.ReaderUnderPages
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
 import app.katari.presentation.kit.dialog.ProgressDialog
+import app.katari.telemetry.NamedScreen
 import app.katari.text.recognition.api.host.openTextRecognitionPipelineChoice
 import app.katari.translation.api.host.openTranslationSettings
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
@@ -117,7 +119,8 @@ import tachiyomi.presentation.core.util.collectAsState
 import kotlin.time.Duration.Companion.seconds
 import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 
-class ReaderActivity : EntryInteractionActivity() {
+class ReaderActivity : EntryInteractionActivity(), NamedScreen {
+    override val shownScreenName get() = ViewerScreenNames.MANGA_READER
 
     companion object {
         private const val EXTRA_MANGA = "manga"

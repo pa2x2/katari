@@ -28,6 +28,7 @@ class ReadingSessionReport internal constructor(
     private var shownDownloaded = false
     private var shownStreamed = false
     private val finished = mutableSetOf<Long>()
+    private var activeTime = Duration.ZERO
     private var ended = false
 
     /** Looks up the kind of extension [sourceId] comes from, which the report carries once the lookup is done. */
@@ -39,6 +40,14 @@ class ReadingSessionReport internal constructor(
     fun shown(downloaded: Boolean) = synchronized(this) {
         if (openTime == null) openTime = openedAt.elapsedNow()
         if (downloaded) shownDownloaded = true else shownStreamed = true
+    }
+
+    /**
+     * [time] more was spent reading or watching: the time the app's statistics record, which leaves out a reader that
+     * isn't in front and a player that is paused or buffering.
+     */
+    fun active(time: Duration) = synchronized(this) {
+        activeTime += time
     }
 
     /** The reader completed [chapterId]; a chapter completed more than once in the session counts once. */
@@ -72,7 +81,7 @@ class ReadingSessionReport internal constructor(
                     shownStreamed -> ContentOrigin.Streamed
                     else -> null
                 },
-                duration = openedAt.elapsedNow(),
+                activeTime = activeTime,
                 finished = finished.size,
                 openTime = openTime,
             )

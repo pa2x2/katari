@@ -363,7 +363,7 @@ internal class ReaderViewModel(
     private var loader: ChapterLoader? = null
 
     /** Times what the reader records as read, running while the reader is in front. */
-    private val readingClock = ReadingClock()
+    private val readingClock = ReadingClock(sessionReport::active)
 
     private var chapterToDownload: MangaDownload? = null
     private var nextChapterPreparationJob: Job? = null

@@ -5,7 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.reader.window.BookReaderWindowRequest
+import app.katari.entry.interactions.runtime.usage.ViewerScreenNames
 import app.katari.presentation.kit.navigation.FullWindowContent
+import app.katari.telemetry.NamedScreen
 import app.katari.ui.telemetry.ReportEntryType
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -20,7 +22,9 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 internal class BookReaderScreen(
     private val request: BookReaderWindowRequest,
     private val windowReader: WindowBookReader,
-) : Screen() {
+) : Screen(), NamedScreen {
+    override val shownScreenName get() = ViewerScreenNames.BOOK_READER
+
     @Composable
     override fun Content() {
         ReportEntryType(this, EntryType.BOOK)
