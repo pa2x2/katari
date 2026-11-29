@@ -216,14 +216,10 @@ private fun ContentOverlay(
     val colorOverlayEnabled by settings.colorFilter.state.collectAsState()
     val colorOverlay by settings.colorFilterValue.state.collectAsState()
     val colorOverlayMode by settings.colorFilterMode.state.collectAsState()
-    val colorOverlayBlendMode = remember(colorOverlayMode.effectiveValue) {
-        MangaReaderSettings.ColorFilterMode.getOrNull(colorOverlayMode.effectiveValue)?.second
-    }
-
     ReaderContentOverlay(
         brightness = state.brightnessOverlayValue,
         color = colorOverlay.effectiveValue.takeIf { colorOverlayEnabled.effectiveValue },
-        colorBlendMode = colorOverlayBlendMode,
+        colorBlendMode = MangaReaderSettings.colorFilterBlendMode(colorOverlayMode.effectiveValue),
     )
 
     val refreshHost = controller.displayRefresh

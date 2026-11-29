@@ -227,7 +227,6 @@
     <string name="color_filter_r_value">적색</string>
     <string name="color_filter_g_value">녹색</string>
     <string name="color_filter_b_value">청색</string>
-    <string name="color_filter_a_value">알파</string>
     <string name="second_to_last">끝에서 두번째 회차</string>
     <string name="third_to_last">끝에서 세번째 회차</string>
     <string name="fourth_to_last">끝에서 네번째 회차</string>

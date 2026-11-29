@@ -112,7 +112,6 @@
     <string name="color_filter_r_value">ল</string>
     <string name="color_filter_g_value">সবুজ</string>
     <string name="color_filter_b_value">নীল</string>
-    <string name="color_filter_a_value">আলফা</string>
     <string name="pref_remove_after_marked_as_read">পঠিত হিসেবে চিহ্নিত করার পর</string>
     <string name="pref_remove_after_read">পড়ার পর স্বয়ংক্রিয়ভাবে</string>
     <string name="disabled">নিষ্ক্রিয়</string>

@@ -128,7 +128,6 @@
     <string name="pref_remove_after_read">Aŭtomate forigi post legado</string>
     <string name="pref_category_reading">Legadaj</string>
     <string name="pref_category_reading_mode">Lega reĝimo</string>
-    <string name="color_filter_a_value">Travideblo</string>
     <string name="color_filter_b_value">Blua</string>
     <string name="color_filter_g_value">Verda</string>
     <string name="color_filter_r_value">Ruĝa</string>

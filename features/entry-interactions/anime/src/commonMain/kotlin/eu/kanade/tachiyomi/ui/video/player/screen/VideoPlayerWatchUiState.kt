@@ -40,6 +40,9 @@ internal class VideoPlayerWatchUiState(
     /** How many times a key has stepped the subtitle timing, each showing the timing a moment. */
     var subtitleTimingKeySteps by mutableIntStateOf(0)
 
+    /** Puts back the settings ⋮ › Reset just reset, offered over the video a moment; null when there is none. */
+    var settingsResetUndo by mutableStateOf<(suspend () -> Unit)?>(null)
+
     /** How many times a key has stepped the speed, each showing the speed a moment. */
     var speedKeySteps by mutableIntStateOf(0)
     var subtitleEditorDraft by mutableStateOf(subtitleAppearance)

@@ -162,7 +162,6 @@
     <string name="color_filter_r_value">Rojo</string>
     <string name="color_filter_g_value">Verde</string>
     <string name="color_filter_b_value">Azul</string>
-    <string name="color_filter_a_value">Alfa</string>
     <string name="disabled">Desactivado</string>
     <string name="last_read_chapter">Último capítulo leído</string>
     <string name="second_to_last">El penúltimo capítulo leído</string>

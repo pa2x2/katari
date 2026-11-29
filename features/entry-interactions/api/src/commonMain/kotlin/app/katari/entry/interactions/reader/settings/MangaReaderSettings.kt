@@ -132,5 +132,8 @@ interface MangaReaderSettings : ViewerSettingsProvider {
             MR.strings.filter_mode_lighten to BlendMode.Lighten,
             MR.strings.filter_mode_darken to BlendMode.Darken,
         )
+
+        /** How the colour filter is laid over pages in mode [index] of [ColorFilterMode]. */
+        fun colorFilterBlendMode(index: Int): BlendMode = ColorFilterMode.getOrNull(index)?.second ?: BlendMode.SrcOver
     }
 }

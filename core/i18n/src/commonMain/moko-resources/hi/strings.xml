@@ -112,7 +112,6 @@
     <string name="color_filter_r_value">लाल</string>
     <string name="color_filter_g_value">हरा</string>
     <string name="color_filter_b_value">नीला</string>
-    <string name="color_filter_a_value">पारदर्शिता</string>
     <string name="pref_remove_after_marked_as_read">\'पढ़ें\' के रूप में खुद से चिह्नित करने के बाद</string>
     <string name="pref_remove_after_read">पढ़ने के बाद स्वचालित रूप से हटाएं</string>
     <string name="disabled">बंद करें</string>

@@ -6,10 +6,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.entry.interactions.settings.AnimeMarkerSkipMode
 import app.katari.entry.viewer.settings.ViewerSettingBinding
+import app.katari.entry.viewer.settings.ui.binding.clearEntryOverrides
 import app.katari.entry.viewer.settings.ui.binding.rememberViewerSettingOverrides
 import app.katari.video.engine.spi.player.VideoPlayer
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
@@ -35,7 +37,7 @@ import kotlinx.coroutines.launch
 /**
  * The player settings: speed, picture, quality, subtitles, audio, source, the episode's chapters, and the title's skip
  * mode and player engine. Picking a chapter seeks to it through [onSeek] and closes the settings to show it playing.
- * Applying a source or resetting saves the progress first; the subtitle settings close the settings, pause the video
+ * Applying a source or resetting saves the progress first, and a reset leaves an Undo for the notice over the video; the subtitle settings close the settings, pause the video
  * and open the subtitle editor, while adjusting the subtitle timing closes them for the timing bar over the video as it
  * plays. A track only mpv plays moves Auto to mpv when picked. When [introTimes] are looked up online, a row under the
  * skip choice says where they stand with each service and opens their page, which opens a service's match page.
@@ -58,6 +60,8 @@ internal fun VideoPlayerSettingsLayer(
     onSeek: (Long) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    // An Undo after Reset saves the progress of the player playing then, which the reset may have replaced
+    val latestPlayer by rememberUpdatedState(currentPlayer)
     val subtitleTiming by viewModel.subtitleTiming.state.collectAsState()
     // The title's own values the settings mark, and Reset drops with the rest
     val overridable = remember(markerSkipSetting) { listOfNotNull(markerSkipSetting) }
@@ -140,8 +144,16 @@ internal fun VideoPlayerSettingsLayer(
             onReset = {
                 actions.endSpeedBoost()
                 host.playback.persist(currentPlayer)
-                viewModel.resetPlayerSettings()
-                scope.launch { overridable.forEach { it.clearEntryOverride() } }
+                val before = viewModel.resetPlayerSettings()
+                scope.launch {
+                    val restoreOverrides = clearEntryOverrides(overridable)
+                    ui.settingsResetUndo = {
+                        actions.endSpeedBoost()
+                        host.playback.persist(latestPlayer)
+                        before?.let(viewModel::restorePlayerSettings)
+                        restoreOverrides()
+                    }
+                }
             },
             onPreviewSourceSelection = viewModel::previewSourceSelection,
             onOpenSubtitleSettings = {

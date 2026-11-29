@@ -158,7 +158,6 @@
     <string name="color_filter_r_value">წითელი</string>
     <string name="color_filter_g_value">მწვანე</string>
     <string name="color_filter_b_value">ლურჯი</string>
-    <string name="color_filter_a_value">ალფა</string>
     <string name="pref_category_reading">კითხვა</string>
     <string name="pref_webtoon_side_padding">ცარიელი არეა გვერდებზე</string>
     <string name="pref_remove_after_marked_as_read">წაშალე წაკითხულად მონიშვნის შემდეგ</string>

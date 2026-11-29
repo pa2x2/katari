@@ -15,7 +15,7 @@ import kotlin.math.abs
 fun ReaderContentOverlay(
     @IntRange(from = -100, to = 100) brightness: Int,
     @ColorInt color: Int?,
-    colorBlendMode: BlendMode?,
+    colorBlendMode: BlendMode,
     modifier: Modifier = Modifier,
 ) {
     if (brightness < 0) {
@@ -35,7 +35,7 @@ fun ReaderContentOverlay(
         ) {
             drawRect(
                 color = PageOverlayColors.filter(color),
-                blendMode = colorBlendMode ?: BlendMode.SrcOver,
+                blendMode = colorBlendMode,
             )
         }
     }

@@ -97,7 +97,6 @@
     <string name="color_filter_r_value">Đỏ</string>
     <string name="color_filter_g_value">Xanh lá</string>
     <string name="color_filter_b_value">Xanh lam</string>
-    <string name="color_filter_a_value">Độ mờ đục</string>
     <string name="pref_remove_after_marked_as_read">Sau khi đánh dấu thủ công là đã đọc</string>
     <string name="pref_remove_after_read">Tự động xóa sau khi đọc</string>
     <string name="disabled">Đã vô hiệu hóa</string>

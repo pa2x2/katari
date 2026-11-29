@@ -95,7 +95,6 @@
     <string name="color_filter_r_value">Rood</string>
     <string name="color_filter_g_value">Groen</string>
     <string name="color_filter_b_value">Blauw</string>
-    <string name="color_filter_a_value">Alfa</string>
     <string name="last_read_chapter">Laatst gelezen hoofdstuk</string>
     <string name="second_to_last">Een-na-laatste gelezen hoofdstuk</string>
     <string name="third_to_last">Twee-na-laatste gelezen hoofdstuk</string>

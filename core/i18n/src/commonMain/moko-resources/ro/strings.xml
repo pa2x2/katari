@@ -130,7 +130,6 @@
     <string name="color_filter_r_value">Roșu</string>
     <string name="color_filter_g_value">Verde</string>
     <string name="color_filter_b_value">Albastru</string>
-    <string name="color_filter_a_value">Alfa</string>
     <string name="pref_remove_after_marked_as_read">După ce a fost marcat manual ca citit</string>
     <string name="pref_remove_after_read">După citire ștergeți automat</string>
     <string name="disabled">Deactivat</string>

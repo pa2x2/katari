@@ -130,7 +130,6 @@
     <string name="color_filter_r_value">Червоний</string>
     <string name="color_filter_g_value">Зелений</string>
     <string name="color_filter_b_value">Синій</string>
-    <string name="color_filter_a_value">Прозорість</string>
     <string name="pref_remove_after_marked_as_read">Після того, як було відмічено прочитаним вручну</string>
     <string name="pref_remove_after_read">Автоматично видаляти після прочитання</string>
     <string name="disabled">Вимкнено</string>

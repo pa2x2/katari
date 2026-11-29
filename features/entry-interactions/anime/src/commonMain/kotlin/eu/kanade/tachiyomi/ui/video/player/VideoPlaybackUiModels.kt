@@ -69,6 +69,16 @@ internal data class VideoPlaybackUiState(
         )
 }
 
+/** The title's player settings that Reset puts back to the defaults: the session's speed and audio track among them. */
+internal data class PlayerSettingsSnapshot(
+    val playbackSpeed: PlaybackSpeed,
+    val audioTrackKey: String?,
+    val adaptiveQuality: VideoAdaptiveQualityPreference,
+    val subtitle: VideoPlayerSubtitleSelection,
+    val pictureFraming: PictureFraming,
+    val sourceSelection: PlaybackSelection,
+)
+
 /**
  * A drafted dub's or server's options; [failed] when the source couldn't list them for [selection], [notOffered] when
  * it answered with another dub or server because it doesn't offer that one for the episode.

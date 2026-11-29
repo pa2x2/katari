@@ -164,7 +164,6 @@
     <string name="color_filter_r_value">Punainen</string>
     <string name="color_filter_g_value">Vihreä</string>
     <string name="color_filter_b_value">Sininen</string>
-    <string name="color_filter_a_value">Alpha</string>
     <string name="pref_remove_after_marked_as_read">Manuaalisesti luetuksi merkitsemisen jälkeen</string>
     <string name="pref_remove_after_read">Lukemisen jälkeen</string>
     <string name="disabled">Pois käytöstä</string>

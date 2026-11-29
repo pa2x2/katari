@@ -11,10 +11,9 @@ import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
 import app.katari.entry.viewer.settings.ui.tap.ReaderTapZoneSettings
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.platform.presentation.platformPresentation
-import app.katari.presentation.kit.chip.FilterChip
-import app.katari.presentation.kit.list.ChipsRow
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.SliderRow
+import app.katari.presentation.kit.list.ToggleRow
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
@@ -29,6 +28,8 @@ internal fun ColumnScope.ControlsSettingsPage(screenModel: ReaderSettingsScreenM
     val settings = screenModel.settings
     val effectiveReadingMode by screenModel.effectiveReadingMode.collectAsState()
     val strip = effectiveReadingMode.type == ReadingMode.ViewerType.Webtoon
+    val navigatorModes by settings.verticalNavigator.state.collectAsState()
+    val navigatorShown = effectiveReadingMode in navigatorModes.effectiveValue
     ReaderTapZoneSettings(
         zones = if (strip) settings.webtoonNavigationMode else settings.pagerNavigationMode,
         inversion = if (strip) settings.webtoonNavigationInverted else settings.pagerNavigationInverted,
@@ -56,54 +57,57 @@ internal fun ColumnScope.ControlsSettingsPage(screenModel: ReaderSettingsScreenM
         platformPresentation.pageActionsOnLongPressLabel?.let { label ->
             row { ViewerSettingToggleRow(stringResource(label), settings.readWithLongTap) }
         }
-    }
-    VerticalNavigatorSettings(screenModel)
-}
-
-@Composable
-private fun ColumnScope.VerticalNavigatorSettings(screenModel: ReaderSettingsScreenModel) {
-    val settings = screenModel.settings
-    val scope = rememberCoroutineScope()
-    val verticalNavigatorModes by settings.verticalNavigator.state.collectAsState()
-    ChipsRow(
-        title = stringResource(MR.strings.pref_vertical_navigator),
-        setting = settings.verticalNavigator.definition.profilePreference,
-    ) {
-        ReadingMode.choices.forEach { mode ->
-            FilterChip(
-                selected = verticalNavigatorModes.effectiveValue.contains(mode),
-                onClick = {
-                    val newModes = if (verticalNavigatorModes.effectiveValue.contains(mode)) {
-                        verticalNavigatorModes.effectiveValue - mode
-                    } else {
-                        verticalNavigatorModes.effectiveValue + mode
-                    }
-                    scope.launch { settings.verticalNavigator.updateEntry(newModes) }
-                },
-                label = stringResource(mode.stringRes),
-            )
-        }
-    }
-
-    val verticalNavigatorHeight by settings.verticalNavigatorHeight.state.collectAsState()
-    RowGroup {
-        if (verticalNavigatorModes.effectiveValue.isNotEmpty()) {
+        row { VerticalNavigatorRow(screenModel, effectiveReadingMode, navigatorModes.effectiveValue) }
+        if (navigatorShown) {
             row {
                 ViewerSettingToggleRow(
-                    stringResource(MR.strings.pref_webtoon_vertical_navigator_on_left),
+                    stringResource(MR.strings.vertical_navigator_on_left),
                     settings.verticalNavigatorOnLeft,
                 )
             }
-            row {
-                SliderRow(
-                    title = stringResource(MR.strings.pref_vertical_navigator_height),
-                    value = verticalNavigatorHeight.effectiveValue,
-                    valueRange = 65..100,
-                    steps = 6,
-                    onValueChange = { value -> scope.launch { settings.verticalNavigatorHeight.updateEntry(value) } },
-                    setting = settings.verticalNavigatorHeight.definition.profilePreference,
-                )
-            }
+            row { VerticalNavigatorHeightRow(screenModel) }
         }
     }
+}
+
+/**
+ * The vertical chapter navigator for the reading mode in use. Settings › Reader chooses it for each mode; here it is
+ * one switch, since the panel is about one series read in one mode.
+ */
+@Composable
+private fun VerticalNavigatorRow(
+    screenModel: ReaderSettingsScreenModel,
+    readingMode: ReadingMode,
+    modes: Set<ReadingMode>,
+) {
+    val settings = screenModel.settings
+    val scope = rememberCoroutineScope()
+    ToggleRow(
+        title = stringResource(MR.strings.pref_vertical_navigator_in_mode),
+        subtitle = stringResource(
+            MR.strings.pref_vertical_navigator_in_mode_summary,
+            stringResource(readingMode.stringRes),
+        ),
+        checked = readingMode in modes,
+        onCheckedChange = { show ->
+            val newModes = if (show) modes + readingMode else modes - readingMode
+            scope.launch { settings.verticalNavigator.updateEntry(newModes) }
+        },
+        setting = settings.verticalNavigator.definition.profilePreference,
+    )
+}
+
+@Composable
+private fun VerticalNavigatorHeightRow(screenModel: ReaderSettingsScreenModel) {
+    val settings = screenModel.settings
+    val scope = rememberCoroutineScope()
+    val height by settings.verticalNavigatorHeight.state.collectAsState()
+    SliderRow(
+        title = stringResource(MR.strings.pref_vertical_navigator_height),
+        value = height.effectiveValue,
+        valueRange = 65..100,
+        steps = 6,
+        onValueChange = { value -> scope.launch { settings.verticalNavigatorHeight.updateEntry(value) } },
+        setting = settings.verticalNavigatorHeight.definition.profilePreference,
+    )
 }

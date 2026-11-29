@@ -9,11 +9,15 @@ import app.katari.entry.viewer.settings.shared.ReaderCapabilityId
 import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingId
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingsRegistry
+import app.katari.entry.viewer.settings.ui.binding.clearEntryOverrides
 import app.katari.entry.viewer.settings.ui.binding.rememberViewerSettingOverrides
+import app.katari.entry.viewer.settings.ui.binding.viewerSettingsResetMessage
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.icons.materialsymbols.rounded.Settings
+import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupScope
 import app.katari.presentation.kit.menu.DropdownMenuItem
@@ -33,7 +37,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * Applicable shared settings are projected from [sharedSettingsRegistry] so a reader cannot omit them; each shows at
  * the end of its section, after the reader's own: [content] is given their rows to put last in the section's last row
  * group, so they share its card, and a section only they fill shows them on its own. [sharedSettingDetails] adds what the open entry shows with a shared
- * setting, and [snackbarHostState] shows messages about changes made in the panel. It opens at [initialSection] when
+ * setting, and [snackbarHostState] shows messages about changes made in the panel, such as the Undo after Reset. It opens at [initialSection] when
  * given, and otherwise at the section shown last; [onSectionShown] hears each section it shows.
  */
 @Composable
@@ -51,7 +55,7 @@ fun ReaderSettingsPanel(
     initialSection: ReaderSettingsSection? = null,
     onSectionShown: ((ReaderSettingsSection) -> Unit)? = null,
     sharedSettingDetails: Map<ReaderSharedSettingId, ReaderSharedSettingDetails> = emptyMap(),
-    snackbarHostState: SnackbarHostState? = null,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     content: @Composable ColumnScope.(section: ReaderSettingsSection, sharedRows: RowGroupScope.() -> Unit) -> Unit,
 ) {
     val sharedSettings = remember(sharedSettingsRegistry, capabilities, settingsSurfaceId) {
@@ -70,6 +74,8 @@ fun ReaderSettingsPanel(
         overrides = rememberViewerSettingOverrides(overridable),
     ) {
         val coroutineScope = rememberCoroutineScope()
+        val resetMessage = viewerSettingsResetMessage(scope)
+        val undoLabel = stringResource(MR.strings.action_undo)
         ViewerSettingsPages(
             scope = scope,
             tabTitles = tabs.map { stringResource(it.title) },
@@ -88,7 +94,16 @@ fun ReaderSettingsPanel(
                     label = stringResource(MR.strings.viewer_settings_reset),
                     onClick = {
                         close()
-                        coroutineScope.launch { overridable.forEach { it.clearEntryOverride() } }
+                        coroutineScope.launch {
+                            val restore = clearEntryOverrides(overridable)
+                            val result = snackbarHostState.showSnackbar(
+                                resetMessage,
+                                actionLabel = undoLabel,
+                                // An action would otherwise keep it up until dismissed
+                                duration = SnackbarDuration.Long,
+                            )
+                            if (result == SnackbarResult.ActionPerformed) restore()
+                        }
                     },
                     icon = MaterialSymbols.Rounded.RestartAlt,
                 )

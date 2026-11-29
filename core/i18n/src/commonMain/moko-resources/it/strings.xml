@@ -94,7 +94,6 @@
     <string name="color_filter_r_value">Rosso</string>
     <string name="color_filter_g_value">Verde</string>
     <string name="color_filter_b_value">Blu</string>
-    <string name="color_filter_a_value">Alfa</string>
     <string name="pref_remove_after_marked_as_read">Dopo averli contrassegnati manualmente come letti</string>
     <string name="pref_remove_after_read">Cancella automaticamente dopo la lettura</string>
     <string name="disabled">Disabilitato</string>

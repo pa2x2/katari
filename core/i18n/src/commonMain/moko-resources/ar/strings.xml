@@ -130,7 +130,6 @@
     <string name="color_filter_r_value">احمر</string>
     <string name="color_filter_g_value">اخضر</string>
     <string name="color_filter_b_value">أزرق</string>
-    <string name="color_filter_a_value">ألفا</string>
     <string name="pref_clear_chapter_cache">مسح الذاكرة المؤقتة للفصول</string>
     <string name="used_cache">المستخدمة: %1$s</string>
     <string name="cache_deleted">تم محو الذاكرة المؤقتة. %1$d ملف تم محوه</string>

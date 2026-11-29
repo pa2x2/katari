@@ -76,7 +76,6 @@
     <string name="color_filter_r_value">Červená</string>
     <string name="color_filter_g_value">Zelená</string>
     <string name="color_filter_b_value">Modrá</string>
-    <string name="color_filter_a_value">Průhlednost</string>
     <string name="pref_remove_after_marked_as_read">Po ručním označení jako přečtené</string>
     <string name="pref_remove_after_read">Po přečtení automaticky smazat</string>
     <string name="pref_download_new">Stahovat nové kapitoly</string>

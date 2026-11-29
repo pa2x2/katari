@@ -6,11 +6,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings.Companion.ColorFilterMode
+import app.katari.entry.interactions.reader.settings.MangaReaderSettings.Companion.colorFilterBlendMode
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
 import app.katari.entry.viewer.settings.updateEntry
-import app.katari.presentation.kit.chip.FilterChip
-import app.katari.presentation.kit.list.ChipsRow
+import app.katari.presentation.kit.content.PageFilterSwatch
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.SliderRow
@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
+import kotlin.math.roundToInt
 
 /** The brightness and colour filters drawn over the comic's pages, and its grayscale and inverted colours. */
 @Composable
@@ -52,7 +53,22 @@ internal fun ColumnScope.ColorFilterSettings(screenModel: ReaderSettingsScreenMo
                 )
             }
         }
-        row { ViewerSettingToggleRow(stringResource(MR.strings.pref_custom_color_filter), settings.colorFilter) }
+        row {
+            ViewerSettingToggleRow(
+                stringResource(MR.strings.pref_custom_color_filter),
+                settings.colorFilter,
+                preview = if (colorFilter.effectiveValue) {
+                    {
+                        PageFilterSwatch(
+                            colorFilterValue.effectiveValue,
+                            colorFilterBlendMode(colorFilterMode.effectiveValue),
+                        )
+                    }
+                } else {
+                    null
+                },
+            )
+        }
         if (colorFilter.effectiveValue) {
             row {
                 ColorChannelSlider(
@@ -85,11 +101,17 @@ internal fun ColumnScope.ColorFilterSettings(screenModel: ReaderSettingsScreenMo
                 )
             }
             row {
-                ColorChannelSlider(
-                    title = stringResource(MR.strings.color_filter_a_value),
-                    value = colorFilterValue.effectiveValue.channel(24),
-                    onValueChange = { alpha ->
-                        val newValue = getColorValue(colorFilterValue.effectiveValue, alpha, ALPHA_MASK, 24)
+                val alpha = colorFilterValue.effectiveValue.channel(24)
+                val strength = (alpha * 100f / 255).roundToInt()
+                SliderRow(
+                    title = stringResource(MR.strings.color_filter_strength),
+                    value = strength,
+                    valueRange = 0..100,
+                    steps = 0,
+                    valueText = "$strength%",
+                    onValueChange = { percent ->
+                        val newAlpha = (percent * 255f / 100).roundToInt()
+                        val newValue = getColorValue(colorFilterValue.effectiveValue, newAlpha, ALPHA_MASK, 24)
                         scope.launch { settings.colorFilterValue.updateEntry(newValue) }
                     },
                 )

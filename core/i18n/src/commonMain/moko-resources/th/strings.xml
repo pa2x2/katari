@@ -131,7 +131,6 @@
     <string name="color_filter_r_value">แดง</string>
     <string name="color_filter_g_value">เขียว</string>
     <string name="color_filter_b_value">น้ำเงิน</string>
-    <string name="color_filter_a_value">โปร่งใส</string>
     <string name="pref_remove_after_marked_as_read">หลังจากทําเครื่องหมายว่าอ่านแล้วด้วยตนเอง</string>
     <string name="pref_remove_after_read">ลบอัตโนมัติหลังจากที่อ่านแล้ว</string>
     <string name="disabled">ปิดการใช้งาน</string>

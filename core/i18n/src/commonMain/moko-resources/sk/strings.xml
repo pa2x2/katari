@@ -139,7 +139,6 @@
     <string name="color_filter_r_value">R</string>
     <string name="color_filter_g_value">G</string>
     <string name="color_filter_b_value">B</string>
-    <string name="color_filter_a_value">A</string>
     <string name="pref_remove_after_marked_as_read">Po manuálnom označení ako prečítané</string>
     <string name="pref_remove_after_read">Po prečítaní automaticky odstrániť</string>
     <string name="disabled">Zakázané</string>

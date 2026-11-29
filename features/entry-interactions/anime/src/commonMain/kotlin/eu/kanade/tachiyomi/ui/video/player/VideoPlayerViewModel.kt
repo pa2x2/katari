@@ -575,39 +575,70 @@ internal class VideoPlayerViewModel(
         )
     }
 
-    fun resetPlayerSettings() {
-        val current = settledReady() ?: return
+    /**
+     * Puts the title's player settings back to the defaults and plays on with them, returning what they were for
+     * [restorePlayerSettings]; null while an episode is opening, when there is nothing to reset.
+     */
+    fun resetPlayerSettings(): PlayerSettingsSnapshot? {
+        val current = settledReady() ?: return null
+        val before = PlayerSettingsSnapshot(
+            playbackSpeed = sessionPlaybackSpeed,
+            audioTrackKey = sessionAudioTrackKey,
+            adaptiveQuality = current.playback.currentAdaptiveQuality,
+            subtitle = current.playback.currentSubtitle,
+            pictureFraming = current.playback.pictureFraming,
+            sourceSelection = current.playback.persistedSourceSelection,
+        )
+        applyPlayerSettings(
+            current,
+            PlayerSettingsSnapshot(
+                playbackSpeed = defaultPlaybackSpeed,
+                audioTrackKey = null,
+                adaptiveQuality = VideoAdaptiveQualityPreference.Auto,
+                subtitle = VideoPlayerSubtitleSelection.Default,
+                pictureFraming = PictureFraming.Fit,
+                sourceSelection = PlaybackSelection(),
+            ),
+        )
+        return before
+    }
+
+    /** Plays on with [settings], the ones [resetPlayerSettings] replaced, saving them for the title again. */
+    fun restorePlayerSettings(settings: PlayerSettingsSnapshot) {
+        applyPlayerSettings(settledReady() ?: return, settings)
+    }
+
+    private fun applyPlayerSettings(current: State.Ready, settings: PlayerSettingsSnapshot) {
         previewSelectionJob?.cancel()
         applySelectionJob?.cancel()
-        sessionPlaybackSpeed = defaultPlaybackSpeed
-        savedState[SESSION_PLAYBACK_SPEED_KEY] = defaultPlaybackSpeed.hundredths
-        sessionAudioTrackKey = null
+        sessionPlaybackSpeed = settings.playbackSpeed
+        savedState[SESSION_PLAYBACK_SPEED_KEY] = settings.playbackSpeed.hundredths
+        sessionAudioTrackKey = settings.audioTrackKey
         mutableState.value = current.copy(
             playback = current.playback.copy(
-                sessionPlaybackSpeed = defaultPlaybackSpeed,
-                currentAudioTrackKey = null,
-                currentAdaptiveQuality = VideoAdaptiveQualityPreference.Auto,
-                currentSubtitle = VideoPlayerSubtitleSelection.Default,
+                sessionPlaybackSpeed = settings.playbackSpeed,
+                currentAudioTrackKey = settings.audioTrackKey,
+                currentAdaptiveQuality = settings.adaptiveQuality,
+                currentSubtitle = settings.subtitle,
                 preview = VideoPlaybackPreviewState(),
-                pictureFraming = PictureFraming.Fit,
+                pictureFraming = settings.pictureFraming,
             ),
         )
         applySelectionJob = viewModelScope.launch {
-            val defaultSelection = PlaybackSelection()
             persistPlaybackPreferences(
                 entryId = current.ownerEntryId,
-                sourceSelection = defaultSelection,
-                adaptiveQuality = VideoAdaptiveQualityPreference.Auto,
-                subtitleKey = null,
+                sourceSelection = settings.sourceSelection,
+                adaptiveQuality = settings.adaptiveQuality,
+                subtitleKey = subtitlePreferenceKey(settings.subtitle),
                 updateSubtitleKey = true,
             )
-            updatePlaybackPreferences(current.visibleEntryId) { it.copy(pictureFraming = PictureFraming.Fit) }
+            updatePlaybackPreferences(current.visibleEntryId) { it.copy(pictureFraming = settings.pictureFraming) }
             if (!isActive) return@launch
             resolvePlayback(
-                selection = defaultSelection,
+                selection = settings.sourceSelection,
                 preservePositionMs = current.resumePositionMs,
                 showLoading = false,
-                requestedSubtitle = VideoPlayerSubtitleSelection.Default,
+                requestedSubtitle = settings.subtitle,
             )
         }
     }

@@ -14,13 +14,17 @@ import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** A switch for [binding] in a viewer's settings, where a change is the open entry's own value. */
+/**
+ * A switch for [binding] in a viewer's settings, where a change is the open entry's own value. [preview] shows what it
+ * makes at the row's end, as in [ToggleRow].
+ */
 @Composable
 fun ViewerSettingToggleRow(
     title: String,
     binding: ViewerSettingBinding<Boolean>,
     subtitle: String? = null,
     enabled: Boolean = true,
+    preview: (@Composable () -> Unit)? = null,
 ) {
     val state by binding.state.collectAsState()
     val scope = rememberCoroutineScope()
@@ -31,6 +35,7 @@ fun ViewerSettingToggleRow(
         enabled = enabled,
         onCheckedChange = { scope.launch { binding.updateEntry(it) } },
         setting = binding.definition.profilePreference,
+        preview = preview,
     )
 }
 

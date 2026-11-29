@@ -111,7 +111,6 @@
     <string name="color_filter_r_value">Merah</string>
     <string name="color_filter_g_value">Hijau</string>
     <string name="color_filter_b_value">Biru</string>
-    <string name="color_filter_a_value">Alpha</string>
     <string name="pref_remove_after_marked_as_read">Selepas secara manual ditandakan sebagai dibaca</string>
     <string name="pref_remove_after_read">Selepas membaca padam secara automatik</string>
     <string name="disabled">Dilumpuhkan</string>

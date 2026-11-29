@@ -100,7 +100,6 @@
     <string name="color_filter_r_value">紅色</string>
     <string name="color_filter_g_value">綠色</string>
     <string name="color_filter_b_value">藍色</string>
-    <string name="color_filter_a_value">阿爾法</string>
     <string name="pref_remove_after_marked_as_read">手動標示為已讀後</string>
     <string name="disabled">已停用</string>
     <string name="pref_download_new">自動下載新章節</string>
