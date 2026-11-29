@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -74,13 +75,15 @@ fun TabRow(
 
 /**
  * A [TabRow] that [buttonsFollow] on its line, such as a sheet's menu and close button: they bring their own spacing,
- * so the row leaves out its end padding and keeps the room for its tabs.
+ * so the row leaves out its end padding and keeps the room for its tabs. [onTabsWidth] hears the width, in pixels, its
+ * tabs and padding take unscrolled.
  */
 @Composable
 internal fun TabRow(
     modifier: Modifier,
     container: SurfaceContainer,
     buttonsFollow: Boolean,
+    onTabsWidth: ((Int) -> Unit)? = null,
     tabs: @Composable () -> Unit,
 ) {
     val padding = TabRowPadding
@@ -96,6 +99,18 @@ internal fun TabRow(
                     .selectableGroup()
                     .fadeHiddenTabs(scrollState)
                     .horizontalScroll(scrollState)
+                    .then(
+                        if (onTabsWidth == null) {
+                            Modifier
+                        } else {
+                            // Inside the scroll, past the mouse's scrollbar, which has no width of its own to tell
+                            Modifier.layout { measurable, constraints ->
+                                onTabsWidth(measurable.maxIntrinsicWidth(constraints.maxHeight))
+                                val placeable = measurable.measure(constraints)
+                                layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                            }
+                        },
+                    )
                     .padding(
                         start = padding.calculateStartPadding(layoutDirection),
                         top = padding.calculateTopPadding(),

@@ -16,7 +16,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -80,7 +82,8 @@ fun TabbedSheet(
  * Tabs over pages that each scroll on their own, with [rowEnd] after the tabs on their line, such as a sheet's menu and
  * close button ([buttonsFollow] when it holds any). With [fill] the pages take the room left in a full-height panel;
  * without it they keep the height of the tallest page shown, so nothing moves under the finger when a page gets
- * shorter.
+ * shorter. [onLineWidth] hears the width the tabs and [rowEnd] need to fit on their line, such as for a panel that
+ * grows to hold them.
  */
 @Composable
 internal fun ColumnScope.TabPages(
@@ -89,6 +92,7 @@ internal fun ColumnScope.TabPages(
     fill: Boolean,
     buttonsFollow: Boolean,
     rowEnd: @Composable RowScope.() -> Unit,
+    onLineWidth: ((Dp) -> Unit)? = null,
     content: @Composable ColumnScope.(page: Int) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -98,11 +102,19 @@ internal fun ColumnScope.TabPages(
     var tallestPagerHeight by remember { mutableStateOf(Dp.Unspecified) }
     val pageHeight = if (fill) Dp.Unspecified else tallestPagerHeight
 
+    // What the line needs whatever width it is given: the tabs unscrolled, then the buttons
+    var tabsWidth by remember { mutableIntStateOf(0) }
+    var buttonsWidth by remember { mutableIntStateOf(0) }
+    if (onLineWidth != null) {
+        val lineWidth = with(density) { (tabsWidth + buttonsWidth).toDp() }
+        SideEffect { onLineWidth(lineWidth) }
+    }
     Row {
         TabRow(
             modifier = Modifier.weight(1f),
             container = SurfaceContainer.High,
             buttonsFollow = buttonsFollow,
+            onTabsWidth = onLineWidth?.let { { width -> tabsWidth = width } },
         ) {
             tabTitles.fastForEachIndexed { index, title ->
                 Tab(
@@ -113,7 +125,10 @@ internal fun ColumnScope.TabPages(
                 )
             }
         }
-        rowEnd()
+        Row(
+            modifier = if (onLineWidth == null) Modifier else Modifier.onSizeChanged { buttonsWidth = it.width },
+            content = rowEnd,
+        )
     }
     CompositionLocalProvider(
         LocalTabbedSheetPagerScrollLock provides pagerScrollLock,
