@@ -2446,6 +2446,7 @@
     <string name="anime_intro_times_searched_for">Searched for “%s”</string>
     <string name="anime_intro_times_unreachable">Couldn\'t look up times</string>
     <string name="anime_intro_times_unreachable_summary">Check the connection and retry</string>
+    <string name="anime_intro_times_service_failing">%s isn\'t working right now. Retry later</string>
     <string name="anime_intro_times_turned_off">Not looked up for this title</string>
     <string name="anime_intro_times_turned_off_summary">You picked None</string>
     <string name="anime_intro_times_change">Change</string>

@@ -6,6 +6,7 @@ import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchPick
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchSeason
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchSource
+import app.katari.entry.interactions.anime.introtimes.answerOrNull
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import tachiyomi.domain.entry.model.TheIntroDbMedia
 import tachiyomi.domain.entry.model.TheIntroDbPlacement
@@ -97,9 +98,9 @@ internal class TheIntroDbMatchChoice(
     }
 
     override suspend fun times(pick: IntroTimesMatchPick?, lengthMs: Long): List<PlaybackMarker>? {
-        if (film) return lookup.times(media, null, lengthMs)
+        if (film) return lookup.times(media, null, lengthMs).answerOrNull()
         val placement = pick?.let { placement(it, playing = 1) } ?: return emptyList()
-        return lookup.times(media, episodeAsks(placement, 1, aired), lengthMs)
+        return lookup.times(media, episodeAsks(placement, 1, aired), lengthMs).answerOrNull()
     }
 
     override fun match(pick: IntroTimesMatchPick?): TheIntroDbMedia {

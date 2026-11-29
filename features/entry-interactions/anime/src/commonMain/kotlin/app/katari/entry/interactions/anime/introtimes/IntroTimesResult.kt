@@ -23,8 +23,8 @@ internal sealed interface IntroTimesResult<out M> {
     /** The viewer picked None for the scope. */
     data object TurnedOff : IntroTimesResult<Nothing>
 
-    /** The service couldn't be reached, or answered with an error. */
-    data object Unreachable : IntroTimesResult<Nothing>
+    /** A service the lookup asks, the times' own or one that matches the scope, gave no answer. */
+    data class Failed(val failure: IntroTimesFailure) : IntroTimesResult<Nothing>
 }
 
 /**

@@ -93,9 +93,15 @@ private fun <M> ServiceRow(
                 stringResource(MR.strings.anime_intro_times_turned_off),
                 stringResource(MR.strings.anime_intro_times_turned_off_summary),
             )
-            IntroTimesResult.Unreachable -> lines(
+            is IntroTimesResult.Failed -> lines(
                 stringResource(MR.strings.anime_intro_times_unreachable),
-                stringResource(MR.strings.anime_intro_times_unreachable_summary),
+                when {
+                    result.failure.reached -> stringResource(
+                        MR.strings.anime_intro_times_service_failing,
+                        result.failure.service,
+                    )
+                    else -> stringResource(MR.strings.anime_intro_times_unreachable_summary)
+                },
             )
         },
         leading = swatch,
@@ -111,7 +117,7 @@ private fun <M> ServiceRow(
             is IntroTimesResult.NoSuchEpisode -> {
                 { RowAction(stringResource(MR.strings.anime_intro_times_fix)) { onChange(service) } }
             }
-            IntroTimesResult.Unreachable -> {
+            is IntroTimesResult.Failed -> {
                 { RowAction(stringResource(MR.strings.action_retry)) { onRetry(service) } }
             }
             else -> change
