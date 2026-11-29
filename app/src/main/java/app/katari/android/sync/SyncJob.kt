@@ -2,7 +2,6 @@ package app.katari.android.sync
 
 import android.content.Context
 import android.content.pm.ServiceInfo
-import android.os.Build
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
@@ -50,7 +49,7 @@ class SyncJob(context: Context, workerParams: WorkerParameters) : CoroutineWorke
     override suspend fun getForegroundInfo(): ForegroundInfo = ForegroundInfo(
         Notifications.ID_SYNC_LONG_RUN,
         notification.build(graph.syncStatusFlow.status().first()),
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
+        ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
     )
 
     companion object {

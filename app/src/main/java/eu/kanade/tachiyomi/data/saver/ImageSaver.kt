@@ -4,11 +4,9 @@ import android.content.ContentUris
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
-import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.webkit.MimeTypeMap
-import androidx.annotation.RequiresApi
 import androidx.core.content.contentValuesOf
 import androidx.core.net.toUri
 import eu.kanade.tachiyomi.util.storage.DiskUtil
@@ -37,11 +35,10 @@ class ImageSaver(
         val type = ImageUtil.findImageType(data) ?: throw IllegalArgumentException("Not an image")
         val filename = StorageFileNames.buildValidFilename("${image.name}.${type.extension}")
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || image.location !is Location.Pictures) {
-            return save(data(), image.location.directory(context), filename)
+        return when (val location = image.location) {
+            Location.Cache -> save(data(), context.cacheImageDir, filename)
+            is Location.Pictures -> saveToPictures(image.name, location, type, filename, data)
         }
-
-        return saveApi29(image, type, filename, data)
     }
 
     private fun save(inputStream: InputStream, directory: File, filename: String): Uri {
@@ -60,9 +57,9 @@ class ImageSaver(
         return destFile.getUriCompat(context)
     }
 
-    @RequiresApi(Build.VERSION_CODES.Q)
-    private fun saveApi29(
-        image: Image,
+    private fun saveToPictures(
+        name: String,
+        location: Location.Pictures,
         type: ImageUtil.ImageType,
         filename: String,
         data: () -> InputStream,
@@ -75,16 +72,15 @@ class ImageSaver(
             MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
         }
 
-        val imageLocation = (image.location as Location.Pictures).relativePath
         val relativePath = listOf(
             if (isMimeTypeSupported) Environment.DIRECTORY_PICTURES else Environment.DIRECTORY_DOCUMENTS,
             context.stringResource(MR.strings.app_name),
-            imageLocation,
+            location.relativePath,
         ).joinToString(File.separator)
 
         val contentValues = contentValuesOf(
             MediaStore.MediaColumns.RELATIVE_PATH to relativePath,
-            MediaStore.MediaColumns.DISPLAY_NAME to if (isMimeTypeSupported) image.name else filename,
+            MediaStore.MediaColumns.DISPLAY_NAME to if (isMimeTypeSupported) name else filename,
             MediaStore.MediaColumns.MIME_TYPE to type.mime,
             MediaStore.MediaColumns.DATE_MODIFIED to Clock.System.now().epochSeconds,
         )
@@ -112,7 +108,6 @@ class ImageSaver(
         return picture
     }
 
-    @RequiresApi(Build.VERSION_CODES.Q)
     private fun findUriOrDefault(path: String, filename: String, default: () -> Uri): Uri {
         val projection = arrayOf(
             MediaStore.MediaColumns._ID,
@@ -186,23 +181,4 @@ sealed interface Location {
     }
 
     data object Cache : Location
-
-    fun directory(context: Context): File {
-        return when (this) {
-            Cache -> context.cacheImageDir
-            is Pictures -> {
-                val file = File(
-                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
-                    context.stringResource(MR.strings.app_name),
-                )
-                if (relativePath.isNotEmpty()) {
-                    return File(
-                        file,
-                        relativePath,
-                    )
-                }
-                file
-            }
-        }
-    }
 }

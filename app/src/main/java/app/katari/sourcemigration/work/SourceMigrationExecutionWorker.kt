@@ -2,7 +2,6 @@ package app.katari.sourcemigration.work
 
 import android.content.Context
 import android.content.pm.ServiceInfo
-import android.os.Build
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
@@ -69,11 +68,7 @@ class SourceMigrationExecutionWorker(
         return ForegroundInfo(
             notifier.notificationId(sessionId),
             notifier.executionProgressNotification(sessionId, 0, 0),
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-            } else {
-                0
-            },
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
         )
     }
 

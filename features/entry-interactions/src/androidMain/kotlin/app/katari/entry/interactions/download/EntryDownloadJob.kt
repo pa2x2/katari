@@ -2,7 +2,6 @@ package app.katari.entry.interactions.download
 
 import android.content.Context
 import android.content.pm.ServiceInfo
-import android.os.Build
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
@@ -27,7 +26,7 @@ class EntryDownloadJob(context: Context, workerParams: WorkerParameters) : Corou
 private fun EntryDownloadForegroundNotificationProvider.foregroundInfo() = ForegroundInfo(
     notificationId,
     notification(),
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
+    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
 )
 
 private suspend fun CoroutineWorker.setForegroundSafely(info: ForegroundInfo) {

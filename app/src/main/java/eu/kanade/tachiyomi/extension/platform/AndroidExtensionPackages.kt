@@ -83,11 +83,9 @@ class AndroidExtensionPackages(
     }
 
     companion object {
-        @Suppress("DEPRECATION")
-        private val PACKAGE_FLAGS = PackageManager.GET_CONFIGURATIONS or
+        private const val PACKAGE_FLAGS = PackageManager.GET_CONFIGURATIONS or
             PackageManager.GET_META_DATA or
-            PackageManager.GET_SIGNATURES or
-            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) PackageManager.GET_SIGNING_CERTIFICATES else 0)
+            PackageManager.GET_SIGNING_CERTIFICATES
 
         private const val PRIVATE_EXTENSION_EXTENSION = "ext"
 
