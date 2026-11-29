@@ -1,0 +1,63 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsAnimePlayerScreen.kt
+  s_43b66e8f2a7e60::t_43012dcfdf907d 67-69,165-170
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_43b66e8f2a7e60::t_63b795737758de 2432,2574
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/MediaMarks.kt
+  s_43b66e8f2a7e60::t_25b761af1258ba 19,21
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/KatariColors.kt
+  s_43b66e8f2a7e60::t_e2bd92aba670f8 185,189
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/conversion/aniyomi/settings/AniyomiPlayerSettings.kt
+  s_43b66e8f2a7e60::t_f05148d8dcd795 26,30
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/IntroTimesService.kt
+  s_43b66e8f2a7e60::t_55ffb164d2b86a 7
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/introdb/IntroDbTimes.kt
+  s_43b66e8f2a7e60::t_2981906113bc4e 1-93
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/theintrodb/MediaTimesSource.kt
+  s_43b66e8f2a7e60::t_b35e7b1b7549a9 1-19
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/theintrodb/TheIntroDbEpisodePlacement.kt
+  s_43b66e8f2a7e60::t_a9a01bf38cc6df 5
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/theintrodb/TheIntroDbLookup.kt
+  s_43b66e8f2a7e60::t_ba6c91396e04b0 21-22,31-35,44,50-54,61-66,76,85,89,94,97,104-105,111,113,115,152,154,172,174-175,178,191,206,220
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/theintrodb/TheIntroDbMatchSource.kt
+  s_43b66e8f2a7e60::t_aa7311d259f06c 15-16,18,26,37,41,52,56,102,104
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/theintrodb/TheIntroDbTimes.kt
+  s_43b66e8f2a7e60::t_e0a1dffd7cc21e 25-27,34-39
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/runtime/AnimePlayerBindings.kt
+  s_43b66e8f2a7e60::t_b03621582107a6 11,13,133-134,162-163
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerViewModel.kt
+  s_43b66e8f2a7e60::t_69af127b14b3f3 9,12,138-139,152-159,161-163
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerIntroTimesRows.kt
+  s_43b66e8f2a7e60::t_7a0378e4f615c1 43,45-48
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerTheIntroDbMatchPage.kt
+  s_43b66e8f2a7e60::t_b0cc9a844d583b 27-28,33,42
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/introtimes/VideoPlayerIntroTimes.kt
+  s_43b66e8f2a7e60::t_8b0337ef1aece8 9,12,39,43-47,63-64,102-105,109-111,128,140-141,144,148-153,183-187
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/introtimes/VideoPlayerIntroTimesService.kt
+  s_43b66e8f2a7e60::t_77c24729ee7b29 12,20
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerSettingBindings.kt
+  s_43b66e8f2a7e60::t_33aa6f0f49b096 24
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerSettingsLayer.kt
+  s_43b66e8f2a7e60::t_7fb9d0117560d2 76,91,94-99,213-214
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerWatchScreen.kt
+  s_43b66e8f2a7e60::t_a62a1eb69949c6 236-243,249
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/settings/AnimePlayerPreferences.kt
+  s_43b66e8f2a7e60::t_140346269fc21e 38,96,105-106,251-258,295
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/PlayerScopes.kt
+  s_43b66e8f2a7e60::t_885a879d3d8f1f 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "361b80dbd430a6eb8d5c2e682f4f3447b289bde9",
+  "prompts": {},
+  "sessions": {
+    "s_43b66e8f2a7e60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "121af7f1-3f2f-4055-b1c4-1fa96dbc0539",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
