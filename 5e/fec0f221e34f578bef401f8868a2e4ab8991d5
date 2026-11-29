@@ -1,0 +1,23 @@
+.agents/skills/desktop-release-notes/SKILL.md
+  s_80ec494d31e620::t_7b524ec67d3488 19
+.agents/skills/release-notes/SKILL.md
+  s_80ec494d31e620::t_87ded69ae2ce6b 48,50-56,63
+.agents/skills/sync-server-release-notes/SKILL.md
+  s_80ec494d31e620::t_f4a36e32f7aa24 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5efec0f221e34f578bef401f8868a2e4ab8991d5",
+  "prompts": {},
+  "sessions": {
+    "s_80ec494d31e620": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4d3ea8ee-7afb-4f92-9fa5-a838175af5df",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
