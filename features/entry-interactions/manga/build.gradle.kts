@@ -77,6 +77,7 @@ kotlin {
                 optIn("coil3.annotation.ExperimentalCoilApi")
             }
             dependencies {
+                implementation(projects.core.telemetry)
                 implementation(projects.sources.sourceCompat)
 
                 implementation(libs.androidx.activity.compose)

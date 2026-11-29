@@ -40,6 +40,8 @@ kotlin {
         }
         androidMain {
             dependencies {
+                // ProviderSetupActivity, which each provider's setup activity extends, is a NamedScreen
+                api(projects.core.telemetry)
                 implementation(projects.core.metro)
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.appCompat)

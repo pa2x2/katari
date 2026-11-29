@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import app.katari.entry.viewer.settings.navigation.ViewerSettingsNavigation
 import app.katari.language.api.tag.LanguageTag
+import app.katari.telemetry.NamedScreen
 import app.katari.text.recognition.api.host.TextRecognitionSettingsNavigation
 import app.katari.translation.api.host.TranslationSettingsNavigation
 import cafe.adriel.voyager.navigator.Navigator
@@ -14,7 +15,10 @@ import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.base.migration.rememberAppMigrating
 import eu.kanade.tachiyomi.util.view.setComposeContent
 
-class SettingsActivity : BaseActivity() {
+class SettingsActivity : BaseActivity(), NamedScreen {
+    // Named after the screen it opens on, which the desktop app shows in its window's navigation
+    override lateinit var shownScreenName: String
+        private set
 
     init {
         registerSecureActivity(this)
@@ -50,6 +54,7 @@ class SettingsActivity : BaseActivity() {
                 return
             }
         }
+        shownScreenName = screen.javaClass.simpleName
 
         setComposeContent {
             if (rememberAppMigrating()) {

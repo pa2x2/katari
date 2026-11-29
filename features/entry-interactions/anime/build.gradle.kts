@@ -73,6 +73,7 @@ kotlin {
         }
         androidMain {
             dependencies {
+                implementation(projects.core.telemetry)
                 implementation(projects.features.videoEngine.mpv)
 
                 implementation(libs.androidx.activity.compose)

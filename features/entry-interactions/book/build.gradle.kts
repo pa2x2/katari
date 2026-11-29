@@ -54,6 +54,8 @@ kotlin {
         }
         androidMain {
             dependencies {
+                implementation(projects.core.telemetry)
+
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.compose.foundation)
                 implementation(libs.androidx.core)
