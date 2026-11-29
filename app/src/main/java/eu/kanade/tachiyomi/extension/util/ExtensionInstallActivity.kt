@@ -5,7 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import app.katari.android.di.appGraph
 import eu.kanade.tachiyomi.extension.model.InstallStep
-import eu.kanade.tachiyomi.extension.platform.AndroidExtensionPackageInstaller
+import eu.kanade.tachiyomi.extension.platform.AndroidExtensionPackageInstaller.Companion.EXTRA_DOWNLOAD_ID
 import eu.kanade.tachiyomi.util.system.hasMiuiPackageInstaller
 import eu.kanade.tachiyomi.util.system.toast
 import kotlin.time.Duration.Companion.seconds
@@ -69,7 +69,9 @@ class ExtensionInstallActivity : Activity() {
     }
 
     private fun checkInstallationResult(resultCode: Int) {
-        val downloadId = intent.extras!!.getLong(AndroidExtensionPackageInstaller.EXTRA_DOWNLOAD_ID)
+        // Absent when the activity is started without AndroidExtensionPackageInstaller's extras: the
+        // installer still ran, but there's no download to report its result to.
+        val downloadId = intent.getLongExtra(EXTRA_DOWNLOAD_ID, -1).takeIf { it != -1L } ?: return
         val extensionManager = appGraph.extensionManager
         val newStep = when (resultCode) {
             RESULT_OK -> InstallStep.Installed
