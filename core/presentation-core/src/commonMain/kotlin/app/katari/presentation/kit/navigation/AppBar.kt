@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
@@ -184,7 +185,7 @@ private fun AppBarLayout(
     ) {
         AppBarLayoutContent(
             titleContent = titleContent,
-            modifier = modifier,
+            modifier = modifier.testTag(APP_BAR_TEST_TAG),
             navigateUp = navigateUp,
             navigationIcon = navigationIcon,
             actions = {
@@ -200,6 +201,9 @@ private fun AppBarLayout(
         )
     }
 }
+
+// UI automation, such as the showcase capture scenes, finds the bar by this to keep what it scrolls to out from under it.
+private const val APP_BAR_TEST_TAG = "app_bar"
 
 /**
  * The title the bar's [AppBarTitle] last showed outside action mode, which names the screen to its window: action mode

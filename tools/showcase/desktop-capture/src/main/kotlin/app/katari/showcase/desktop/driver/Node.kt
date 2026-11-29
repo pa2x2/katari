@@ -1,6 +1,7 @@
 package app.katari.showcase.desktop.driver
 
 import androidx.compose.ui.semantics.SemanticsConfiguration
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import java.awt.Rectangle
@@ -31,9 +32,15 @@ internal class Node(
     val selected: Boolean,
     /** Whether it takes input: a disabled button, such as one waiting for a form to be complete, ignores clicks. */
     val enabled: Boolean,
-    /** A Compose node's semantics, whose actions [Desktop] takes as assistive tools do; null for a Swing node. */
-    val semantics: SemanticsConfiguration?,
+    /**
+     * The Compose node behind it, null for a Swing node. Its position is read live, in the window's device pixels,
+     * which [bounds] rounds to AWT's coordinates.
+     */
+    val semanticsNode: SemanticsNode?,
 ) {
+    /** A Compose node's semantics, whose actions [Desktop] takes as assistive tools do. */
+    val semantics: SemanticsConfiguration? = semanticsNode?.config
+
     override fun toString(): String = buildString {
         append(role).append(" name=").append(name)
         if (texts.isNotEmpty()) append(" text=").append(texts)
@@ -65,7 +72,8 @@ private fun node(
     context: AccessibleContext,
     bounds: Rectangle,
 ): Node {
-    val semantics = semanticsOf(accessible)
+    val semanticsNode = semanticsNodeOf(accessible)
+    val semantics = semanticsNode?.config
     return Node(
         window = window,
         parent = parent,
@@ -84,7 +92,7 @@ private fun node(
         selected = semantics?.getOrNull(SemanticsProperties.Selected) == true,
         enabled = semantics?.let { SemanticsProperties.Disabled !in it }
             ?: context.accessibleStateSet.contains(AccessibleState.ENABLED),
-        semantics = semantics,
+        semanticsNode = semanticsNode,
     )
 }
 
@@ -96,14 +104,14 @@ private fun screenBounds(context: AccessibleContext): Rectangle? {
 }
 
 /**
- * The semantics behind a Compose node. ComposeAccessible, Compose's bridge from a semantics node to
- * javax.accessibility, exposes them through a getter its public API doesn't type, so it is found by name.
+ * The semantics node behind a Compose node. ComposeAccessible, Compose's bridge from a semantics node to
+ * javax.accessibility, exposes it through a getter its public API doesn't type, so it is found by name.
  */
-private fun semanticsOf(accessible: Accessible): SemanticsConfiguration? {
+private fun semanticsNodeOf(accessible: Accessible): SemanticsNode? {
     val getter = try {
-        accessible.javaClass.getMethod("getSemanticsConfig")
+        accessible.javaClass.getMethod("getSemanticsNode")
     } catch (_: NoSuchMethodException) {
         return null
     }
-    return getter.invoke(accessible) as? SemanticsConfiguration
+    return getter.invoke(accessible) as? SemanticsNode
 }
