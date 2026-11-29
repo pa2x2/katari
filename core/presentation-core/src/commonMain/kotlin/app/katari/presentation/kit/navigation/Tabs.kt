@@ -1,5 +1,6 @@
 package app.katari.presentation.kit.navigation
 
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,7 +27,16 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -50,7 +60,8 @@ import kotlinx.coroutines.flow.first
 
 /**
  * A row of pill [Tab]s over a fixed set of pages, such as Browse's sections or a sheet's tabs. It scrolls when the
- * tabs don't fit, and brings the selected tab into view when it changes elsewhere, such as by swiping the pager.
+ * tabs don't fit, fading the edge tabs are hidden past, and brings the selected tab into view when it changes
+ * elsewhere, such as by swiping the pager.
  * [container] is the surface the row sits on, such as a sheet, so unselected tabs stand out from it.
  */
 @Composable
@@ -64,13 +75,15 @@ fun TabRow(
 
 /**
  * A [TabRow] that [buttonsFollow] on its line, such as a sheet's menu and close button: they bring their own spacing,
- * so the row leaves out its end padding and keeps the room for its tabs.
+ * so the row leaves out its end padding and keeps the room for its tabs. [onTabsWidth] hears the width, in pixels, its
+ * tabs and padding take unscrolled.
  */
 @Composable
 internal fun TabRow(
     modifier: Modifier,
     container: SurfaceContainer,
     buttonsFollow: Boolean,
+    onTabsWidth: ((Int) -> Unit)? = null,
     tabs: @Composable () -> Unit,
 ) {
     val padding = TabRowPadding
@@ -84,14 +97,27 @@ internal fun TabRow(
             Row(
                 modifier = rowModifier
                     .selectableGroup()
+                    .fadeHiddenTabs(scrollState)
                     .horizontalScroll(scrollState)
+                    .then(
+                        if (onTabsWidth == null) {
+                            Modifier
+                        } else {
+                            // Inside the scroll, past the mouse's scrollbar, which has no width of its own to tell
+                            Modifier.layout { measurable, constraints ->
+                                onTabsWidth(measurable.maxIntrinsicWidth(constraints.maxHeight))
+                                val placeable = measurable.measure(constraints)
+                                layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                            }
+                        },
+                    )
                     .padding(
                         start = padding.calculateStartPadding(layoutDirection),
                         top = padding.calculateTopPadding(),
                         end = if (buttonsFollow) 0.dp else padding.calculateEndPadding(layoutDirection),
                         bottom = padding.calculateBottomPadding(),
                     ),
-                horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+                horizontalArrangement = Arrangement.spacedBy(TabGap),
             ) {
                 tabs()
             }
@@ -100,8 +126,9 @@ internal fun TabRow(
 }
 
 /**
- * A scrolling row of pill tabs over pages whose list the user defines, such as library categories. The selected tab
- * is centred when it changes elsewhere, such as by swiping the pager. [tab] draws one [Tab].
+ * A scrolling row of pill tabs over pages whose list the user defines, such as library categories, fading the edge
+ * tabs are hidden past. The selected tab is centred when it changes elsewhere, such as by swiping the pager. [tab]
+ * draws one [Tab].
  */
 @Composable
 fun PillTabRow(
@@ -120,10 +147,10 @@ fun PillTabRow(
     }
     HorizontalScrollbarFrame(listState, modifier) { rowModifier ->
         LazyRow(
-            modifier = rowModifier.selectableGroup(),
+            modifier = rowModifier.selectableGroup().fadeHiddenTabs(listState),
             state = listState,
             contentPadding = TabRowPadding,
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+            horizontalArrangement = Arrangement.spacedBy(TabGap),
         ) {
             items(count) { index -> tab(index) }
         }
@@ -175,8 +202,8 @@ private fun TabPill(
     val requester = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
     if (bringsIntoView) {
-        // With the row's padding beside it, so the first or last tab isn't left against the row's edge
-        val margin = with(LocalDensity.current) { TabRowPadding.calculateLeftPadding(LayoutDirection.Ltr).toPx() }
+        // Clear of the faded edge, so a tab brought into view isn't left half faded beside more tabs
+        val margin = with(LocalDensity.current) { TabEdgeFade.toPx() }
         LaunchedEffect(selected) {
             if (!selected) return@LaunchedEffect
             val measured = snapshotFlow { size }.first { it != IntSize.Zero }
@@ -205,7 +232,7 @@ private fun TabPill(
         Row(
             modifier = Modifier
                 .heightIn(min = TabHeight)
-                .padding(horizontal = KatariTheme.spacing.l),
+                .padding(horizontal = TabSidePadding),
             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -232,3 +259,44 @@ private val TabRowPadding
     @Composable get() = PaddingValues(horizontal = KatariTheme.spacing.l, vertical = KatariTheme.spacing.xs)
 
 private val TabHeight = 36.dp
+
+// Close-set, so a panel's tabs fit beside its buttons and a phone's sheet holds the player's four
+private val TabSidePadding = 10.dp
+
+private val TabGap = 4.dp
+
+private val TabEdgeFade = 40.dp
+
+/**
+ * Fades the edge of a row of tabs that more tabs are hidden past, at either end, so the tab cut there reads as one
+ * of several to scroll to rather than a clipped label.
+ */
+private fun Modifier.fadeHiddenTabs(state: ScrollableState): Modifier = this
+    // Offscreen, so the fade takes away the tabs' own pixels rather than darkening what lies behind the row
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val fade = TabEdgeFade.toPx()
+        val ltr = layoutDirection == LayoutDirection.Ltr
+        val leftHidden = if (ltr) state.canScrollBackward else state.canScrollForward
+        val rightHidden = if (ltr) state.canScrollForward else state.canScrollBackward
+        if (leftHidden) {
+            drawRect(
+                brush = Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = fade),
+                size = Size(fade, size.height),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+        if (rightHidden) {
+            drawRect(
+                brush = Brush.horizontalGradient(
+                    listOf(Color.Black, Color.Transparent),
+                    startX = size.width - fade,
+                    endX = size.width,
+                ),
+                topLeft = Offset(size.width - fade, 0f),
+                size = Size(fade, size.height),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+    }

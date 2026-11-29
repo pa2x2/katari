@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
 import app.katari.presentation.kit.dialog.LIGHT_DIM_FRACTION
 import app.katari.presentation.kit.surface.SidePanel
 import app.katari.presentation.kit.surface.SurfaceContainer
@@ -37,6 +38,20 @@ fun OverlayDrawer(
     modifier: Modifier = Modifier,
     drawerModifier: Modifier = Modifier,
     backdrop: SheetBackdrop = SheetBackdrop.Dimmed,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    OverlayDrawer(visible, onDismissRequest, modifier, drawerModifier, backdrop, panelFitting = null, content = content)
+}
+
+/** An [OverlayDrawer] whose panel grows to [panelFitting], as a [SidePanel] given `fitting` does. */
+@Composable
+internal fun OverlayDrawer(
+    visible: Boolean,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier,
+    drawerModifier: Modifier,
+    backdrop: SheetBackdrop,
+    panelFitting: Dp?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val spacing = KatariTheme.spacing
@@ -85,7 +100,7 @@ fun OverlayDrawer(
                 enter = fadeIn() + expandHorizontally(expandFrom = Alignment.End),
                 exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.End),
             ) {
-                SidePanel(modifier = Modifier.fillMaxHeight()) {
+                SidePanel(modifier = Modifier.fillMaxHeight(), fitting = panelFitting) {
                     Column(modifier = Modifier.fillMaxSize(), content = content)
                 }
             }

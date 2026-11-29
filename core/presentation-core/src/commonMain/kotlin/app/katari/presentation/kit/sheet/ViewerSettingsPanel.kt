@@ -15,11 +15,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import app.katari.presentation.kit.dialog.DialogBackHandler
 import app.katari.presentation.kit.feedback.SnackbarHost
 import app.katari.presentation.kit.feedback.SnackbarHostState
@@ -61,6 +64,8 @@ fun ViewerSettingsPanel(
     val sidePanel = window.width != WindowWidth.Compact || window.size.width > window.size.height
     // By title rather than place, since a viewer shows a tab only while it has settings for it
     val lastTab = rememberSaveable { mutableStateOf<String?>(null) }
+    // Kept across a subpage, which takes the tabs' place, so the panel doesn't narrow under it
+    val tabLineWidth = remember { mutableStateOf<Dp?>(null) }
     if (sidePanel) {
         OverlayDrawer(
             visible = visible,
@@ -69,6 +74,8 @@ fun ViewerSettingsPanel(
             // Drawn in the viewer's window, it keeps clear of the bars, cutout and keyboard the viewer shows under
             drawerModifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
             backdrop = SheetBackdrop.Clear,
+            // Where the header gives way and its buttons follow the tabs, the panel grows to hold them
+            panelFitting = tabLineWidth.value.takeIf { window.isShort },
         ) {
             // The panel is drawn in the viewer's window rather than a window of its own, so it takes Back itself
             DialogBackHandler(enabled = true, onBack = onDismissRequest)
@@ -76,6 +83,7 @@ fun ViewerSettingsPanel(
                 LocalSheetClose provides onDismissRequest,
                 LocalViewerSettingsForm provides ViewerSettingsForm.SidePanel,
                 LocalViewerSettingsLastTab provides lastTab,
+                LocalViewerSettingsTabLineWidth provides tabLineWidth,
                 LocalSettingOverrides provides overrides,
             ) {
                 ProvideRowDensity(RowDensity.Compact) {
@@ -115,7 +123,7 @@ fun ViewerSettingsPanel(
  * Below it, [tabTitles] over pages that each scroll on their own. It opens at [initialTab], such as the one a quick
  * button stands for, and otherwise at the tab shown last, and tells [onTabShown] each tab it shows. In a short window,
  * such as a phone held sideways, the header gives its room to the settings: its buttons follow the tabs, as in a
- * [TabbedSheet]. With one title there is nothing to switch to, so its page shows without the tabs. While [subpage] is set it takes the tabs' place
+ * [TabbedSheet], and a side panel grows to hold them. With one title there is nothing to switch to, so its page shows without the tabs. While [subpage] is set it takes the tabs' place
  * under its own title and a back button, which Back presses too, such as the list behind a "Change source" row.
  */
 @Composable
@@ -143,6 +151,10 @@ fun ColumnScope.ViewerSettingsPages(
     // On a phone held sideways the keyboard leaves room for little more than the field typed in
     val header = form == ViewerSettingsForm.Sheet || !isSoftKeyboardVisible()
     val buttonsFollowTabs = currentWindowLayout().isShort && tabTitles.size > 1
+    val tabLineWidth = LocalViewerSettingsTabLineWidth.current
+    LaunchedEffect(buttonsFollowTabs) {
+        if (!buttonsFollowTabs) tabLineWidth?.value = null
+    }
     if (subpage != null) {
         DialogBackHandler(enabled = true, onBack = subpage.onBack)
         if (header) SheetHeader(title = subpage.title, onBack = subpage.onBack)
@@ -178,6 +190,7 @@ fun ColumnScope.ViewerSettingsPages(
                 SheetCloseButton()
             }
         },
+        onLineWidth = tabLineWidth?.takeIf { buttonsFollowTabs }?.let { state -> { width -> state.value = width } },
         content = content,
     )
 }
@@ -192,6 +205,9 @@ class ViewerSettingsSubpage(
 private enum class ViewerSettingsForm { SidePanel, Sheet }
 
 private val LocalViewerSettingsForm = staticCompositionLocalOf { ViewerSettingsForm.Sheet }
+
+/** The width a [ViewerSettingsPanel]'s tabs and buttons need on their line, while its buttons follow the tabs. */
+private val LocalViewerSettingsTabLineWidth = staticCompositionLocalOf<MutableState<Dp?>?> { null }
 
 /** The title of the tab a [ViewerSettingsPanel] showed last, kept while its content is disposed. */
 private val LocalViewerSettingsLastTab = staticCompositionLocalOf { mutableStateOf<String?>(null) }
