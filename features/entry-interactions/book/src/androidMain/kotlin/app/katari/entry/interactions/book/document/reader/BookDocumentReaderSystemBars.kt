@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.book.document.reader
 
-import android.os.Build
 import android.view.Window
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowCompat
@@ -15,9 +14,7 @@ internal class BookDocumentReaderSystemBars(window: Window) {
     private val appUsesDarkNavigationBarIcons = controller.isAppearanceLightNavigationBars
 
     init {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = false
-        }
+        window.isNavigationBarContrastEnforced = false
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
     }
 

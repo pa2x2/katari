@@ -61,7 +61,7 @@ internal class ActivityPictureInPicture(
     }
 
     override val showsButton: Boolean
-        get() = supportsPictureInPicture && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+        get() = supportsPictureInPicture
 
     // The system's window shows the screen itself
     override val drawsOwnWindow = false
@@ -76,11 +76,7 @@ internal class ActivityPictureInPicture(
     fun onCreate(autoEnter: Boolean) {
         supportsPictureInPicture = activity.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
         this.autoEnter = autoEnter
-        isInPictureInPictureMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            activity.isInPictureInPictureMode
-        } else {
-            false
-        }
+        isInPictureInPictureMode = activity.isInPictureInPictureMode
         registerActionReceiver()
     }
 
@@ -197,14 +193,11 @@ internal class ActivityPictureInPicture(
     }
 
     private fun canUse(): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            supportsPictureInPicture &&
-            !isInPictureInPictureMode
+        return supportsPictureInPicture && !isInPictureInPictureMode
     }
 
     private fun updateParams(snapshot: VideoPlayerPlaybackSnapshot) {
         if (!supportsPictureInPicture) return
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
 
         val key = paramsKey(snapshot)
         if (key != sentParams) sendParams(key)

@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.extension.platform
 
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
-import android.os.Build
 import androidx.core.content.pm.PackageInfoCompat
 import eu.kanade.tachiyomi.util.lang.Hash
 
@@ -30,19 +29,13 @@ class AndroidExtensionPackage(
 
     override val signatures: List<String>?
         get() {
-            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                val signingInfo = packageInfo.signingInfo
-                when {
-                    signingInfo == null -> null
-                    signingInfo.hasMultipleSigners() -> signingInfo.apkContentsSigners
-                    else -> signingInfo.signingCertificateHistory
-                }
+            val signingInfo = packageInfo.signingInfo ?: return null
+            val signers = if (signingInfo.hasMultipleSigners()) {
+                signingInfo.apkContentsSigners
             } else {
-                @Suppress("DEPRECATION")
-                packageInfo.signatures
+                signingInfo.signingCertificateHistory
             }
-                ?.map { Hash.sha256(it.toByteArray()) }
-                ?.toList()
+            return signers?.map { Hash.sha256(it.toByteArray()) }
         }
 
     override fun label(): String =
