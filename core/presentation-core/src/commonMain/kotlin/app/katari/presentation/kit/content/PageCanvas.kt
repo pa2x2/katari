@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.luminance
+import app.katari.presentation.kit.surface.ContentOn
+import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.PageBackgroundColors
 
@@ -28,7 +30,9 @@ enum class PageBackground {
 /**
  * The surface pages are read on: [background] behind [content], which shows in shades of grey when [grayscale] and in
  * negative when [inverted], as a reader's colour settings ask. They change the pages, not the background behind
- * them, so a black background stays black under inverted pages.
+ * them, so a black background stays black under inverted pages. What [content] draws besides the pages, such as the
+ * card between two chapters, is in the dark theme on a dark background and the light one on a light background,
+ * whatever the app's theme.
  */
 @Composable
 fun PageCanvas(
@@ -52,7 +56,9 @@ fun PageCanvas(
             .then(if (filter != null) Modifier.filtered(filter) else Modifier),
         propagateMinConstraints = true,
     ) {
-        content()
+        KatariTheme(dark = color.luminance() < DARK_LUMINANCE) {
+            ContentOn(SurfaceContainer.Background, content)
+        }
     }
 }
 

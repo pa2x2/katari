@@ -3,6 +3,7 @@ package app.katari.presentation.kit.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -51,6 +52,22 @@ fun KatariTheme(
             content = content,
         )
     }
+}
+
+/**
+ * [content] in the user's theme made [dark] or light whatever the app's own is, for what is drawn on a surface of the
+ * other kind, such as a chapter's card on a reader's black pages in a light app.
+ */
+@Composable
+internal fun KatariTheme(dark: Boolean, content: @Composable () -> Unit) {
+    val userTheme = currentUserTheme(rememberKatariThemeGraph().uiPreferences)
+    BaseKatariTheme(
+        appTheme = userTheme.appTheme,
+        isAmoled = userTheme.isAmoled,
+        isDark = dark,
+        typography = MaterialTheme.typography,
+        content = content,
+    )
 }
 
 @Composable
