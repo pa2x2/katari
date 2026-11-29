@@ -45,22 +45,22 @@ changelog, and hands each app's and the server's changelog to its own skill.
 
 5. Use a Keep a Changelog-compatible section named `[X.Y.Z]` with the current date for a
    numbered release, or an undated `[Unreleased]` section for pending changes. Use only the
-   applicable decorated category headings from this mapping:
+   applicable category headings from this mapping:
 
-   - `✨ Added` - for new features.
-   - `🔄 Changed` - for changes in existing functionality.
-   - `🧩 Improved` - for enhancement in existing functionality.
-   - `🗑️ Removed` - for now removed features.
-   - `🐛 Fixed` - for any bug fixes.
-   - `🧩 Other` - for technical stuff.
-   - `⚡️ Performance` - for optimizations in existing functionality.
+   - `Added` - for new features.
+   - `Changed` - for changes in existing functionality.
+   - `Improved` - for enhancement in existing functionality.
+   - `Removed` - for now removed features.
+   - `Fixed` - for any bug fixes.
+   - `Other` - for technical stuff.
+   - `Performance` - for optimizations in existing functionality.
 
    Use this shape:
 
    ```markdown
    ## [X.Y.Z] - YYYY-MM-DD
 
-   ### ✨ Added
+   ### Added
 
    - A distinct outcome for the changelog's audience.
    ```
