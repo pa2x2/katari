@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.book.reader.translation
 
 import app.katari.entry.interactions.book.processor.BookReaderProcessorRegistry
+import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingAction
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingAvailability
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingText
@@ -47,6 +48,7 @@ internal class BookAutomaticTranslationSettingsProvider(
         summary = ReaderSharedSettingText { context ->
             context.stringResource(MR.strings.book_reader_automatic_translation_summary)
         },
+        section = ReaderSettingsSection.Translation,
         preferenceBinding = ReaderSharedTogglePreferenceBinding.PerSettingsSurface(
             automaticSelectionPreferences,
         ),

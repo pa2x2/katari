@@ -9,6 +9,7 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.control.MediaMarkSwatch
+import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.progress.CircularProgressIndicator
 import app.katari.presentation.kit.progress.ProgressSize
@@ -26,7 +27,7 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Where the playing episode's times stand with each service turned on, under the skip choice: a row per service with
+ * Where the playing episode's times stand with each service turned on, on their own page: a row per service with
  * the colour its spans take on the timeline, whether its times are in use, what it matched and which episode of that it
  * asked for, and the action that fixes it.
  */
@@ -36,16 +37,18 @@ internal fun VideoPlayerIntroTimesRows(
     onChange: (IntroTimesService) -> Unit,
     onRetry: (IntroTimesService) -> Unit,
 ) {
-    state.aniSkip?.let { times ->
-        val describe: @Composable (IntroTimesSeries) -> String = { matchedTo(it.title, it.year) }
-        ServiceRow(IntroTimesService.ANISKIP, times, state.markers, describe, onChange, onRetry)
-    }
+    val describeSeries: @Composable (IntroTimesSeries) -> String = { matchedTo(it.title, it.year) }
     val describeMedia: @Composable (TheIntroDbMedia) -> String = { matchedTo(it.title, it.year) }
-    state.theIntroDb?.let { times ->
-        ServiceRow(IntroTimesService.THEINTRODB, times, state.markers, describeMedia, onChange, onRetry)
-    }
-    state.introDb?.let { times ->
-        ServiceRow(IntroTimesService.INTRODB, times, state.markers, describeMedia, onChange, onRetry)
+    RowGroup {
+        state.aniSkip?.let { times ->
+            row { ServiceRow(IntroTimesService.ANISKIP, times, state.markers, describeSeries, onChange, onRetry) }
+        }
+        state.theIntroDb?.let { times ->
+            row { ServiceRow(IntroTimesService.THEINTRODB, times, state.markers, describeMedia, onChange, onRetry) }
+        }
+        state.introDb?.let { times ->
+            row { ServiceRow(IntroTimesService.INTRODB, times, state.markers, describeMedia, onChange, onRetry) }
+        }
     }
 }
 
@@ -75,38 +78,7 @@ private fun <M> ServiceRow(
     val inUse = used.any { it.service == service }
     SettingsRow(
         title = stringResource(service.label),
-        subtitle = when (result) {
-            is IntroTimesResult.Found -> lines(
-                foundLine(service, result.markers, used),
-                matchLine(describe(result.match), result.asked),
-            )
-            is IntroTimesResult.NoSuchEpisode -> lines(
-                stringResource(MR.strings.anime_intro_times_no_such_episode),
-                matchLine(describe(result.match), result.asked),
-            )
-            is IntroTimesResult.Unnumbered -> lines(
-                stringResource(MR.strings.anime_intro_times_none_for_unnumbered),
-                describe(result.match),
-            )
-            is IntroTimesResult.NoMatch -> lines(
-                stringResource(MR.strings.anime_intro_times_no_series),
-                stringResource(MR.strings.anime_intro_times_searched_for, result.title),
-            )
-            IntroTimesResult.TurnedOff -> lines(
-                stringResource(MR.strings.anime_intro_times_turned_off),
-                stringResource(MR.strings.anime_intro_times_turned_off_summary),
-            )
-            is IntroTimesResult.Failed -> lines(
-                stringResource(MR.strings.anime_intro_times_unreachable),
-                when {
-                    result.failure.reached -> stringResource(
-                        MR.strings.anime_intro_times_service_failing,
-                        result.failure.service,
-                    )
-                    else -> stringResource(MR.strings.anime_intro_times_unreachable_summary)
-                },
-            )
-        },
+        subtitle = stateLines(service, result, used, describe).joinToString("\n"),
         leading = swatch,
         titleSuffix = if (inUse) {
             { StatusPill(stringResource(MR.strings.anime_intro_times_in_use), StatusTone.Ready) }
@@ -124,6 +96,75 @@ private fun <M> ServiceRow(
                 { RowAction(stringResource(MR.strings.action_retry)) { onRetry(service) } }
             }
             else -> change
+        },
+    )
+}
+
+/**
+ * Where the playing episode's times stand with each service turned on, a line each, for the row under the skip choice
+ * that opens [VideoPlayerIntroTimesRows].
+ */
+@Composable
+internal fun introTimesSummary(state: VideoPlayerIntroTimesState): String {
+    val describeSeries: @Composable (IntroTimesSeries) -> String = { matchedTo(it.title, it.year) }
+    val describeMedia: @Composable (TheIntroDbMedia) -> String = { matchedTo(it.title, it.year) }
+    val lines = buildList {
+        state.aniSkip?.let { add(serviceSummary(IntroTimesService.ANISKIP, it, state.markers, describeSeries)) }
+        state.theIntroDb?.let { add(serviceSummary(IntroTimesService.THEINTRODB, it, state.markers, describeMedia)) }
+        state.introDb?.let { add(serviceSummary(IntroTimesService.INTRODB, it, state.markers, describeMedia)) }
+    }
+    return lines.joinToString("\n")
+}
+
+@Composable
+private fun <M> serviceSummary(
+    service: IntroTimesService,
+    times: VideoPlayerServiceTimes<M>,
+    used: List<OnlineMarker>,
+    describe: @Composable (M) -> String,
+): String = stringResource(
+    MR.strings.anime_intro_times_service_state,
+    stringResource(service.label),
+    stateLines(service, (times as? VideoPlayerServiceTimes.Done)?.result, used, describe).first(),
+)
+
+/** What [result] says, most important first: where the times stand, then what was matched or why. Null is a lookup. */
+@Composable
+private fun <M> stateLines(
+    service: IntroTimesService,
+    result: IntroTimesResult<M>?,
+    used: List<OnlineMarker>,
+    describe: @Composable (M) -> String,
+): List<String> = when (result) {
+    null -> listOf(stringResource(MR.strings.anime_intro_times_looking))
+    is IntroTimesResult.Found -> listOf(
+        foundLine(service, result.markers, used),
+        matchLine(describe(result.match), result.asked),
+    )
+    is IntroTimesResult.NoSuchEpisode -> listOf(
+        stringResource(MR.strings.anime_intro_times_no_such_episode),
+        matchLine(describe(result.match), result.asked),
+    )
+    is IntroTimesResult.Unnumbered -> listOf(
+        stringResource(MR.strings.anime_intro_times_none_for_unnumbered),
+        describe(result.match),
+    )
+    is IntroTimesResult.NoMatch -> listOf(
+        stringResource(MR.strings.anime_intro_times_no_series),
+        stringResource(MR.strings.anime_intro_times_searched_for, result.title),
+    )
+    IntroTimesResult.TurnedOff -> listOf(
+        stringResource(MR.strings.anime_intro_times_turned_off),
+        stringResource(MR.strings.anime_intro_times_turned_off_summary),
+    )
+    is IntroTimesResult.Failed -> listOf(
+        stringResource(MR.strings.anime_intro_times_unreachable),
+        when {
+            result.failure.reached -> stringResource(
+                MR.strings.anime_intro_times_service_failing,
+                result.failure.service,
+            )
+            else -> stringResource(MR.strings.anime_intro_times_unreachable_summary)
         },
     )
 }
@@ -165,8 +206,6 @@ private fun matchedTo(title: String, year: Int?): String =
     // A title that tells remakes apart by the year, as in "Fairy Tail (2018)", says it already.
     year?.takeIf { it.toString() !in title }?.let { stringResource(MR.strings.anime_intro_times_matched, title, it) }
         ?: stringResource(MR.strings.anime_intro_times_matched_no_year, title)
-
-private fun lines(vararg lines: String): String = lines.joinToString("\n")
 
 @Composable
 private fun RowAction(label: String, onClick: () -> Unit) {

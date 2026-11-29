@@ -54,7 +54,9 @@ import app.katari.entry.interactions.book.document.reader.search.BookDocumentCha
 import app.katari.entry.interactions.book.document.reader.search.BookDocumentSearchMatch
 import app.katari.entry.interactions.book.document.reader.search.LocalBookDocumentSearchMarks
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderAppearancePage
-import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderBehaviorPage
+import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderControlsPage
+import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderPagingSettings
+import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderScreenPage
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderSettingBindings
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReadingModeShortcut
 import app.katari.entry.interactions.book.document.reader.theme.BookDocumentAuthoredStyling
@@ -82,14 +84,14 @@ import app.katari.entry.viewer.chrome.ui.bars.ReaderChrome
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBar
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBarAction
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
-import app.katari.entry.viewer.settings.ui.ReaderSettingsDialogHost
+import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
+import app.katari.entry.viewer.settings.ui.ReaderSettingsPanel
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ViewList
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.presentation.kit.feedback.ScreenMessagesOverlay
 import app.katari.presentation.kit.feedback.SnackbarHost
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.sheet.SheetBackdrop
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.ReadingPaletteTheme
 import app.katari.presentation.kit.window.WindowWidth
@@ -208,7 +210,7 @@ internal fun BookDocumentReaderScreen(
         }
     }
 
-    // The settings dialog is a window over the reader, so translation announcements go to it while it is open.
+    // The settings panel covers the reader's own messages, so translation announcements go to it while it is open.
     val settingsSnackbarHostState = remember { SnackbarHostState() }
     val translationSnackbarHostState = if (state.settingsVisible) settingsSnackbarHostState else snackbarHostState
     val currentOnChromeToggle by rememberUpdatedState(onChromeToggle)
@@ -493,6 +495,46 @@ internal fun BookDocumentReaderScreen(
                     ScreenMessagesOverlay(
                         modifier = Modifier.padding(bottom = KatariTheme.sizes.touchTarget + KatariTheme.spacing.s),
                     )
+                    ReaderSettingsPanel(
+                        visible = state.settingsVisible,
+                        scope = state.entryTitle,
+                        sharedSettingsRegistry = dependencies.sharedSettingsRegistry,
+                        settingsSurfaceId = BookDocumentReaderProcessor.SETTINGS_SURFACE_ID,
+                        capabilities = BookDocumentReaderProcessor.CAPABILITIES,
+                        sharedSettingBindings = settingBindings.sharedSettings,
+                        sections = BookSettingsSections,
+                        onDismissRequest = { onSettingsVisibilityChange(false) },
+                        onOpenDefaultSettings = host.onOpenDefaultSettings,
+                        sharedSettingDetails = selectionCoordinator?.translationController?.let { controller ->
+                            mapOf(
+                                BookAutomaticTranslationPreferences.AUTOMATIC_SELECTION_SETTING_ID to
+                                    bookTranslationLanguageDetails(
+                                        controller.hostCoordinator,
+                                        controller.declaredLanguage,
+                                    ),
+                            )
+                        }.orEmpty(),
+                        snackbarHostState = settingsSnackbarHostState,
+                        onResetProcessorSettings = settingBindings::clearProcessorEntryOverrides,
+                    ) { section, sharedRows ->
+                        when (section) {
+                            ReaderSettingsSection.Reading -> BookDocumentReaderPagingSettings(
+                                settingBindings,
+                                sharedRows,
+                            )
+                            ReaderSettingsSection.Appearance -> BookDocumentReaderAppearancePage(settingBindings, fonts)
+                            ReaderSettingsSection.Controls -> BookDocumentReaderControlsPage(
+                                bindings = settingBindings,
+                                deviceControls = dependencies.deviceControls,
+                            )
+                            ReaderSettingsSection.Screen -> BookDocumentReaderScreenPage(
+                                bindings = settingBindings,
+                                progressStyleAvailable = scrolling,
+                                deviceControls = dependencies.deviceControls,
+                            )
+                            ReaderSettingsSection.Translation -> Unit
+                        }
+                    }
                 },
             )
 
@@ -546,45 +588,16 @@ internal fun BookDocumentReaderScreen(
                     onDismissRequest = { onNavigationVisibilityChange(false) },
                 )
             }
-            if (state.settingsVisible) {
-                ReaderSettingsDialogHost(
-                    sharedSettingsRegistry = dependencies.sharedSettingsRegistry,
-                    settingsSurfaceId = BookDocumentReaderProcessor.SETTINGS_SURFACE_ID,
-                    capabilities = BookDocumentReaderProcessor.CAPABILITIES,
-                    sharedSettingBindings = settingBindings.sharedSettings,
-                    sharedTabTitle = stringResource(MR.strings.reader_shared_settings),
-                    onDismissRequest = { onSettingsVisibilityChange(false) },
-                    onOpenDefaultSettings = host.onOpenDefaultSettings,
-                    // The page stays bright so a change of theme, size or spacing shows as it is made
-                    backdrop = SheetBackdrop.Clear,
-                    sharedSettingDetails = selectionCoordinator?.translationController?.let { controller ->
-                        mapOf(
-                            BookAutomaticTranslationPreferences.AUTOMATIC_SELECTION_SETTING_ID to
-                                bookTranslationLanguageDetails(controller.hostCoordinator, controller.declaredLanguage),
-                        )
-                    }.orEmpty(),
-                    snackbarHostState = settingsSnackbarHostState,
-                    onResetProcessorSettings = settingBindings::clearProcessorEntryOverrides,
-                    processorTabTitles = listOf(
-                        stringResource(MR.strings.book_reader_appearance_settings),
-                        stringResource(MR.strings.book_reader_behavior_settings),
-                    ),
-                    content = { page ->
-                        when (page) {
-                            0 -> BookDocumentReaderAppearancePage(settingBindings, fonts)
-                            1 -> BookDocumentReaderBehaviorPage(
-                                bindings = settingBindings,
-                                progressStyleAvailable =
-                                readingModeSetting.effectiveValue == BookDocumentReadingMode.SCROLL,
-                                deviceControls = dependencies.deviceControls,
-                            )
-                        }
-                    },
-                )
-            }
             state.auxiliarySection?.let { section ->
                 BookDocumentReferenceSheet(section, onAuxiliaryDismiss, onInternalLinkClick, onExternalLinkClick)
             }
         }
     }
 }
+
+private val BookSettingsSections = setOf(
+    ReaderSettingsSection.Reading,
+    ReaderSettingsSection.Appearance,
+    ReaderSettingsSection.Controls,
+    ReaderSettingsSection.Screen,
+)

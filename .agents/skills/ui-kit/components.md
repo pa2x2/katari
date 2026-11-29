@@ -168,6 +168,8 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 |---|---|---|
 | A sheet | `Sheet`, `SheetHeader`, `SheetActions` | Side sheet from medium windows on, at the side the press that opened it landed on, with two columns of rows in large windows, where its content fills it: rows wrap two to a line and text, cards and tiles take the whole width; a side sheet's header ends with a close button, so give every sheet a `SheetHeader`; actions look like a dialog's. A page opened inside a sheet passes `onBack` and an optional `subtitle` to its header |
 | A sheet of settings split into tabs | `TabbedSheet` | |
+| A viewer's settings over its pages or video, such as a reader's or the player's | `ViewerSettingsPanel` | Side panel outside a narrow upright window, half-height sheet inside one; its content starts afresh each time it opens |
+| What a viewer's settings panel shows | `ViewerSettingsPages` | A header naming whose settings they are, then tabs; its subpage, with a back button, takes the tabs' place, such as the list behind a "Change source" row |
 | A sheet's list in two parts, such as a filter's options beside its long list of languages | `SheetSplitList` | Side by side in a large window's two-column sheet, one list otherwise |
 | A short choice opened from a button, such as the profile switcher or an entry's update choices | `Popover`, `rememberPopoverAnchor` | Beside its button from medium windows on, nothing dimmed; the button marks itself with `Modifier.popoverAnchor`. A sheet in compact windows or when the button isn't on screen |
 | One thing picked from a short list opened from a button, such as the device a chapter downloads on | `PickerPopover` | A `Popover` of `PickerChoice` rows, headed by what the pick is for; a choice that can't be picked says why; `onBack` for a later step of the same pick, such as how much to download |
@@ -244,7 +246,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A pill for an action that runs by itself once it fills | `OverlayCountdownPill` | |
 | A card floating where a provider places it, non-modal | `FloatingPanel` | |
 | A card docked to the side over video or pages | `SidePanel` | Modal, with a scrim and a title row: `OverlayDrawer` |
-| A modal side drawer over a reader or player, such as its episode list or settings | `OverlayDrawer`, `OverlayListDrawer`, `OverlayDrawerHeader` | `OverlayListDrawer` adds the title row for a list |
+| A modal side drawer over a reader or player, such as its episode list | `OverlayDrawer`, `OverlayListDrawer`, `OverlayDrawerHeader` | `OverlayListDrawer` adds the title row for a list |
 | A tab tucked into a screen edge bringing hidden controls back | `EdgeTab` | |
 | The background where media is loading or failed | `MediaBackdrop` | |
 | A shade behind controls along an edge of media | `MediaScrim` | |

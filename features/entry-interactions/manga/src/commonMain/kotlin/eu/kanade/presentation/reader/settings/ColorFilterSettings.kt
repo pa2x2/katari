@@ -18,8 +18,9 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
+/** The brightness and colour filters drawn over the comic's pages, and its grayscale and inverted colours. */
 @Composable
-internal fun ColumnScope.ColorFilterPage(screenModel: ReaderSettingsScreenModel) {
+internal fun ColumnScope.ColorFilterSettings(screenModel: ReaderSettingsScreenModel) {
     val settings = screenModel.settings
     val scope = rememberCoroutineScope()
 

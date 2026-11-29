@@ -148,6 +148,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
         if (choices != null) {
             VideoPlayerSourcePicker(
                 visible = episodePickerVisible,
+                title = current.entryTitle,
                 options = VideoSourceOptions(
                     listed = choices,
                     current = choices.selection,

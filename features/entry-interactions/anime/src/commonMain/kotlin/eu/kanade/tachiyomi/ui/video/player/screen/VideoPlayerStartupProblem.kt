@@ -54,6 +54,7 @@ internal fun VideoPlayerStartupProblem(
     if (choices != null) {
         VideoPlayerSourcePicker(
             visible = pickerVisible,
+            title = current.title,
             options = VideoSourceOptions(
                 listed = choices,
                 current = choices.selection,

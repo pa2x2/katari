@@ -50,7 +50,6 @@ import java.time.format.FormatStyle
  */
 @Composable
 internal fun <C, M : Any> ColumnScope.VideoPlayerMatchEpisodePick(
-    frame: VideoPlayerSettingsFrame,
     service: IntroTimesService,
     state: VideoPlayerMatchState<M>,
     opened: VideoPlayerMatchOpened<M>,
@@ -61,7 +60,7 @@ internal fun <C, M : Any> ColumnScope.VideoPlayerMatchEpisodePick(
     onRetry: () -> Unit,
     onUse: (M) -> Unit,
 ) {
-    VideoPlayerMatchList(frame) {
+    VideoPlayerMatchList {
         item(key = PLAYING_ITEM) {
             InfoRow(
                 text = stringResource(MR.strings.anime_intro_times_playing, state.episode.playingName),

@@ -40,7 +40,7 @@ import eu.kanade.presentation.reader.ReadingModeSelectDialog
 import eu.kanade.presentation.reader.appbars.ReaderAppBars
 import eu.kanade.presentation.reader.appbars.ReaderMenuBounds
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
-import eu.kanade.presentation.reader.settings.ReaderSettingsDialog
+import eu.kanade.presentation.reader.settings.MangaReaderSettingsPanel
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupErrorScreen
@@ -115,13 +115,10 @@ internal fun MangaReaderScreen(controller: MangaReaderController, host: MangaRea
                     .padding(KatariTheme.spacing.l),
             )
         }
-    }
-
-    val onDismissRequest = viewModel::closeDialog
-    when (val dialog = state.dialog) {
-        is ReaderViewModel.Dialog.Loading -> ProgressDialog(message = stringResource(MR.strings.loading))
-        is ReaderViewModel.Dialog.Settings -> ReaderSettingsDialog(
-            onDismissRequest = onDismissRequest,
+        MangaReaderSettingsPanel(
+            visible = state.dialog is ReaderViewModel.Dialog.Settings,
+            title = state.manga?.displayTitle,
+            onDismissRequest = viewModel::closeDialog,
             onOpenDefaultSettings = host.onOpenDefaultSettings,
             onShowMenus = { controller.setMenuVisibility(true) },
             onHideMenus = { controller.setMenuVisibility(false) },
@@ -131,6 +128,12 @@ internal fun MangaReaderScreen(controller: MangaReaderController, host: MangaRea
             // Asked here, in the reader's window: the sheet is a window of its own, without the cutout.
             hasDisplayCutout = host.deviceControls.hasDisplayCutout(),
         )
+    }
+
+    val onDismissRequest = viewModel::closeDialog
+    when (val dialog = state.dialog) {
+        is ReaderViewModel.Dialog.Loading -> ProgressDialog(message = stringResource(MR.strings.loading))
+        is ReaderViewModel.Dialog.Settings -> Unit
         is ReaderViewModel.Dialog.ReadingModeSelect -> ReadingModeSelectDialog(
             onDismissRequest = onDismissRequest,
             screenModel = settingsScreenModel,
