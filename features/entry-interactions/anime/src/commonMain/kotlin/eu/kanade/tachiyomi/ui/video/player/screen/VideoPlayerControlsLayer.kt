@@ -17,7 +17,7 @@ import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekDirection
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapter
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipCountdown
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipOffer
-import eu.kanade.tachiyomi.ui.video.player.markers.chapterAt
+import eu.kanade.tachiyomi.ui.video.player.markers.partNameAt
 import eu.kanade.tachiyomi.ui.video.player.markers.skippable
 import eu.kanade.tachiyomi.ui.video.player.picture.toggled
 import eu.kanade.tachiyomi.ui.video.player.rotatedVideoPlayerOrientation
@@ -25,7 +25,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 
 /**
  * The player controls over the video: top bar, transport, timeline with scrubbing, seek preview, [markers] and the
- * chapter playing, the skip button, the episode drawer and the lock. Hidden in picture-in-picture, in the subtitle
+ * chapter or marked part playing, the skip button, the episode drawer and the lock. Hidden in picture-in-picture, in the subtitle
  * editor and until the first frame.
  */
 @Composable
@@ -58,6 +58,7 @@ internal fun VideoPlayerControlsLayer(
         }
     }
     val markedParts = remember(markers) { markers.filter { it.skippable } }
+    val partAt = remember(chapters, markers) { { positionMs: Long -> partNameAt(chapters, markers, positionMs) } }
     val shown = !isInPictureInPictureMode && !ui.subtitleEditorVisible && !ui.startupOverlayVisible
     VideoPlayerTimelineHoverEffect(ui)
     if (shown) {
@@ -171,8 +172,10 @@ internal fun VideoPlayerControlsLayer(
             },
             markerBoundariesMs = markerBoundariesMs,
             markedParts = markedParts,
-            chapter = chapters.chapterAt(displayedPositionMs),
-            onOpenChapters = { actions.openSettings(VideoPlayerSettingsSection.Chapters) },
+            partAt = partAt,
+            onOpenChapters = {
+                actions.openSettings(VideoPlayerSettingsSection.Chapters)
+            }.takeIf { chapters.isNotEmpty() },
             skipOffer = skipOffer,
             skipCountdown = skipCountdown,
             onSkip = onSkip,
@@ -182,7 +185,6 @@ internal fun VideoPlayerControlsLayer(
             onBarReachChange = { reach: VideoPlayerBarReach -> ui.barReach = reach }.takeIf { host.input.hovers },
             onTimelineHover = { positionMs: Long? -> ui.timelinePointerMs = positionMs }.takeIf { host.input.hovers },
             timelineHoverMs = ui.timelineHoverMs,
-            timelineHoverChapter = ui.timelineHoverMs?.let(chapters::chapterAt),
             modifier = Modifier.fillMaxSize(),
         )
     }

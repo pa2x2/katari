@@ -25,7 +25,7 @@ internal sealed interface VideoPlayerChapterName {
 /**
  * The episode's chapters, laid end to end from the start to [durationMs] so every position falls in one. Empty while
  * the duration is unknown, and when neither the source nor the file names any chapter: intro and credits markers alone
- * are left to the skip button.
+ * make no list, and [partNameAt] names them where they play.
  *
  * When the source names chapters, its markers are the list and the file's chapters are left out, so the list is the
  * same on every engine. Otherwise the file's chapters are, with the intro, recap, credits and preview the source or
@@ -128,6 +128,23 @@ internal fun videoPlayerChapters(
 /** The chapter [positionMs] falls in, or null when there are none. */
 internal fun List<VideoPlayerChapter>.chapterAt(positionMs: Long): VideoPlayerChapter? =
     lastOrNull { it.startMs <= positionMs }
+
+/**
+ * The name of what plays at [positionMs]: its chapter, or where there are none, the intro, recap, credits or preview of
+ * [markers] it falls in. Null outside them.
+ */
+internal fun partNameAt(
+    chapters: List<VideoPlayerChapter>,
+    markers: List<PlaybackMarker>,
+    positionMs: Long,
+): VideoPlayerChapterName? = when {
+    chapters.isNotEmpty() -> chapters.chapterAt(positionMs)?.name
+    else ->
+        markers
+            .filter { it.skippable && positionMs >= it.startMs && positionMs < it.endMs }
+            .minByOrNull(PlaybackMarker::startMs)
+            ?.chapterName()
+}
 
 private data class Span(val startMs: Long, val endMs: Long, val priority: Int, val owner: Int)
 

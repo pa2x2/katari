@@ -30,39 +30,50 @@ import eu.kanade.tachiyomi.ui.video.player.playback.formatPlaybackTimestamp
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** The chapter playing, after the time under the timeline; tapping it lists the chapters. */
+/**
+ * The name of the part playing, after the time under the timeline. Where there are chapters, tapping it lists them
+ * ([onClick]); a part marked to skip in an episode without chapters, such as its credits, has no list to open.
+ */
 @Composable
 internal fun VideoPlayerChapterLabel(
-    chapter: VideoPlayerChapter,
-    onClick: () -> Unit,
+    name: VideoPlayerChapterName,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier
             .mediaControl()
-            .clickable(
-                onClickLabel = stringResource(MR.strings.anime_chapters_show),
-                role = Role.Button,
-                onClick = onClick,
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(
+                        onClickLabel = stringResource(MR.strings.anime_chapters_show),
+                        role = Role.Button,
+                        onClick = onClick,
+                    )
+                } else {
+                    Modifier
+                },
             )
             .padding(horizontal = KatariTheme.spacing.s, vertical = KatariTheme.spacing.s),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs),
     ) {
         Text(
-            text = "· ${chapter.name.text()}",
+            text = "· ${name.text()}",
             modifier = Modifier.weight(1f, fill = false),
             role = TextRole.Body,
             tone = ContentTone.OnMedia,
             overflow = TextOverflow.Ellipsis,
             maxLines = 1,
         )
-        InlineIcon(
-            imageVector = MaterialSymbols.Rounded.KeyboardArrowDown,
-            contentDescription = null,
-            role = TextRole.Body,
-            tone = ContentTone.OnMedia,
-        )
+        if (onClick != null) {
+            InlineIcon(
+                imageVector = MaterialSymbols.Rounded.KeyboardArrowDown,
+                contentDescription = null,
+                role = TextRole.Body,
+                tone = ContentTone.OnMedia,
+            )
+        }
     }
 }
 

@@ -46,7 +46,7 @@ import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerEpisodeListEntry
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekFeedbackState
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSideGestureFeedbackState
-import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapter
+import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapterName
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipCountdown
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipOffer
 import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackSnapshot
@@ -132,8 +132,10 @@ internal fun VideoPlayerOverlay(
     markerBoundariesMs: List<Long>,
     /** The parts that can be skipped, which the timeline tints. */
     markedParts: List<PlaybackMarker>,
-    chapter: VideoPlayerChapter?,
-    onOpenChapters: () -> Unit,
+    /** The name of the part at a position, such as its chapter or the credits; the playing one follows the time. */
+    partAt: (Long) -> VideoPlayerChapterName?,
+    /** Lists the chapters; null when there are none. */
+    onOpenChapters: (() -> Unit)?,
     skipOffer: VideoPlayerSkipOffer?,
     skipCountdown: VideoPlayerSkipCountdown?,
     onSkip: () -> Unit,
@@ -147,7 +149,6 @@ internal fun VideoPlayerOverlay(
     /** Where a mouse hovers over the timeline, null once it leaves; null where nothing hovers. */
     onTimelineHover: ((Long?) -> Unit)?,
     timelineHoverMs: Long?,
-    timelineHoverChapter: VideoPlayerChapter?,
     modifier: Modifier = Modifier,
 ) {
     val chromeVisible = visible && !hideChromeForSeekFeedback && !locked
@@ -219,7 +220,7 @@ internal fun VideoPlayerOverlay(
                         markedParts = markedParts,
                         onHover = onTimelineHover,
                         hoverPositionMs = timelineHoverMs,
-                        hoverChapter = timelineHoverChapter,
+                        partAt = partAt,
                         onBarRiseChange = onBarRiseChange,
                         footerContent = {
                             VideoPlayerTimelineToolbar(
@@ -232,10 +233,10 @@ internal fun VideoPlayerOverlay(
                                         modifier = slot,
                                     )
                                 },
-                                chapter = chapter?.let { playing ->
+                                chapter = partAt(displayedPositionMs)?.let { playing ->
                                     { slot ->
                                         VideoPlayerChapterLabel(
-                                            chapter = playing,
+                                            name = playing,
                                             onClick = onOpenChapters,
                                             modifier = slot,
                                         )

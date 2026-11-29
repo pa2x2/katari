@@ -21,7 +21,7 @@ import app.katari.presentation.kit.surface.Pill
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
-import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapter
+import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapterName
 import eu.kanade.tachiyomi.ui.video.player.playback.coerceToPlaybackDuration
 import eu.kanade.tachiyomi.ui.video.player.playback.formatPlaybackTimestamp
 import tachiyomi.i18n.*
@@ -48,9 +48,10 @@ internal fun VideoPlayerTimeline(
     markedParts: List<PlaybackMarker> = emptyList(),
     /** Where a mouse hovers over the bar, null once it leaves; null where nothing hovers. */
     onHover: ((Long?) -> Unit)? = null,
-    /** A position a mouse hovers at, previewed as scrubbing is, named with its [hoverChapter]. */
+    /** A position a mouse hovers at, previewed as scrubbing is. */
     hoverPositionMs: Long? = null,
-    hoverChapter: VideoPlayerChapter? = null,
+    /** The name of the part at a position, given with the hovered or scrubbed one's preview. */
+    partAt: (Long) -> VideoPlayerChapterName? = { null },
     footerContent: (@Composable () -> Unit)? = null,
     /** How far the top of the bar sits above the shade's bottom edge, in pixels, as it changes. */
     onBarRiseChange: ((Int) -> Unit)? = null,
@@ -85,7 +86,7 @@ internal fun VideoPlayerTimeline(
                 isScrubbing && seekPreviewState?.visible == true -> clampedPositionMs
                 else -> hoverMs
             }
-            val hoverChapterName = hoverChapter?.name?.text()
+            val previewPartName = previewMs?.let(partAt)?.text()
 
             Column(modifier = Modifier.fillMaxWidth()) {
                 MediaTimeline(
@@ -119,7 +120,7 @@ internal fun VideoPlayerTimeline(
                                 previewState = seekPreviewState,
                                 previewPicture = seekPreviewPicture,
                                 previewAspectRatio = seekPreviewAspectRatio,
-                                chapterName = hoverChapterName.takeIf { !isScrubbing },
+                                chapterName = previewPartName,
                             )
                         }
                     },
