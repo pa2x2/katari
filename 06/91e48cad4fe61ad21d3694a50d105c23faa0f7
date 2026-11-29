@@ -1,0 +1,21 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/history/HistoryTab.kt
+  s_d838d035790585::t_8e13a3f91b6c55 10,79,82-83,134-135,138,142-145
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/history/HistoryViewModel.kt
+  s_d838d035790585::t_3b33c3f1847fa0 9-10,54,68-69,188,190-194
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0691e48cad4fe61ad21d3694a50d105c23faa0f7",
+  "prompts": {},
+  "sessions": {
+    "s_d838d035790585": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "710b46cb-4e9f-4a7e-ac25-de6ee1ae8f48",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
