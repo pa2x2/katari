@@ -16,9 +16,9 @@ import app.katari.presentation.kit.theme.KatariTheme
 
 /**
  * Which source marked a part of a video, so marks from different sources look apart on a [MediaTimeline] and beside
- * their names, such as the intro and credits times two online services found.
+ * their names, such as the intro and credits times the online services found.
  */
-enum class MediaMarkSource { First, Second }
+enum class MediaMarkSource { First, Second, Third }
 
 /** A part of the video from [start] to [end], fractions of the whole, that [source] marked. */
 @Immutable

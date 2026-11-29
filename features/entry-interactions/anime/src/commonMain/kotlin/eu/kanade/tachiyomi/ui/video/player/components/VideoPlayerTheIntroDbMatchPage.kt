@@ -24,12 +24,13 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * TheIntroDB's match page: it searches Wikidata and TVmaze for series and films, and points at a series' episodes in
- * TVmaze's list of them, which it credits.
+ * The match page of [service], TheIntroDB or IntroDB, which share their match: it searches Wikidata and TVmaze for
+ * series and films, and points at a series' episodes in TVmaze's list of them, which it credits.
  */
 @Composable
 internal fun VideoPlayerTheIntroDbMatchPage(
     frame: VideoPlayerSettingsFrame,
+    service: IntroTimesService,
     match: VideoPlayerIntroTimesMatch<TheIntroDbCandidate, TheIntroDbMedia>,
     onUse: (TheIntroDbMedia?) -> Unit,
     onBack: () -> Unit,
@@ -38,7 +39,7 @@ internal fun VideoPlayerTheIntroDbMatchPage(
 ) {
     VideoPlayerMatchPage(
         frame = frame,
-        service = IntroTimesService.THEINTRODB,
+        service = service,
         match = match,
         content = VideoPlayerMatchPageContent(
             searchPlaceholder = stringResource(MR.strings.anime_intro_times_media_search_placeholder),

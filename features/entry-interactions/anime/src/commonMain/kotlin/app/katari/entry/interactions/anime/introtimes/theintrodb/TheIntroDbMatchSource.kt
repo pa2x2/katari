@@ -12,10 +12,10 @@ import tachiyomi.domain.entry.model.TheIntroDbMedia
 import tachiyomi.domain.entry.model.TheIntroDbPlacement
 
 /**
- * TheIntroDB's match picked by hand: Wikidata's and TVmaze's series and films, a series opened into the episodes
- * TVmaze lists for it so the playing one can be pointed at.
+ * The match TheIntroDB and IntroDB share, picked by hand: Wikidata's and TVmaze's series and films, a series opened
+ * into the episodes TVmaze lists for it so the playing one can be pointed at, with [source]'s times for it.
  */
-internal class TheIntroDbMatchSource(private val lookup: TheIntroDbLookup) :
+internal class TheIntroDbMatchSource(private val lookup: TheIntroDbLookup, private val source: MediaTimesSource) :
     IntroTimesMatchSource<TheIntroDbCandidate, TheIntroDbMedia> {
 
     override suspend fun search(query: String): List<TheIntroDbCandidate> = lookup.search(query)
@@ -23,7 +23,7 @@ internal class TheIntroDbMatchSource(private val lookup: TheIntroDbLookup) :
     override suspend fun openMatch(match: TheIntroDbMedia, episode: IntroTimesEpisode): TheIntroDbMatchChoice? {
         if (match.placement == null) return film(match)
         val aired = lookup.aired(match.tvdbId, match.imdbId) ?: return null
-        return TheIntroDbMatchChoice(lookup, match, film = false, aired, episode.number ?: PLAYING_FIRST)
+        return TheIntroDbMatchChoice(lookup, source, match, film = false, aired, episode.number ?: PLAYING_FIRST)
     }
 
     override suspend fun openCandidate(
@@ -34,11 +34,11 @@ internal class TheIntroDbMatchSource(private val lookup: TheIntroDbLookup) :
         val aired = lookup.aired(candidate.tvdbId, candidate.imdbId) ?: return null
         // Where the scope's episodes can't be placed, the series opens with none pointed at.
         val media = candidate.toMedia(guessPlacement(episode.scope, aired))
-        return TheIntroDbMatchChoice(lookup, media, film = false, aired, episode.number ?: PLAYING_FIRST)
+        return TheIntroDbMatchChoice(lookup, source, media, film = false, aired, episode.number ?: PLAYING_FIRST)
     }
 
     private fun film(media: TheIntroDbMedia) =
-        TheIntroDbMatchChoice(lookup, media, film = true, aired = emptyList(), number = PLAYING_FIRST)
+        TheIntroDbMatchChoice(lookup, source, media, film = true, aired = emptyList(), number = PLAYING_FIRST)
 
     private companion object {
         // An episode without a number of its own is placed as the scope's first.
@@ -49,10 +49,11 @@ internal class TheIntroDbMatchSource(private val lookup: TheIntroDbLookup) :
 /**
  * [media] opened among [aired], TVmaze's list of it, which is empty for a film and for a series TVmaze doesn't list.
  * [number] is the playing episode's place in its scope. A series whose seasons TVmaze numbers by year is one run of
- * episodes numbered through, as TheIntroDB is asked for it.
+ * episodes numbered through, as TheIntroDB is asked for it. Its times are [source]'s.
  */
 internal class TheIntroDbMatchChoice(
     private val lookup: TheIntroDbLookup,
+    private val source: MediaTimesSource,
     private val media: TheIntroDbMedia,
     override val film: Boolean,
     private val aired: List<AiredEpisode>,
@@ -98,9 +99,9 @@ internal class TheIntroDbMatchChoice(
     }
 
     override suspend fun times(pick: IntroTimesMatchPick?, lengthMs: Long): List<PlaybackMarker>? {
-        if (film) return lookup.times(media, null, lengthMs).answerOrNull()
+        if (film) return lookup.times(media, null, lengthMs, source).answerOrNull()
         val placement = pick?.let { placement(it, playing = 1) } ?: return emptyList()
-        return lookup.times(media, episodeAsks(placement, 1, aired), lengthMs).answerOrNull()
+        return lookup.times(media, episodeAsks(placement, 1, aired), lengthMs, source).answerOrNull()
     }
 
     override fun match(pick: IntroTimesMatchPick?): TheIntroDbMedia {

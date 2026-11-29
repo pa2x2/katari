@@ -40,9 +40,12 @@ internal fun VideoPlayerIntroTimesRows(
         val describe: @Composable (IntroTimesSeries) -> String = { matchedTo(it.title, it.year) }
         ServiceRow(IntroTimesService.ANISKIP, times, state.markers, describe, onChange, onRetry)
     }
+    val describeMedia: @Composable (TheIntroDbMedia) -> String = { matchedTo(it.title, it.year) }
     state.theIntroDb?.let { times ->
-        val describe: @Composable (TheIntroDbMedia) -> String = { matchedTo(it.title, it.year) }
-        ServiceRow(IntroTimesService.THEINTRODB, times, state.markers, describe, onChange, onRetry)
+        ServiceRow(IntroTimesService.THEINTRODB, times, state.markers, describeMedia, onChange, onRetry)
+    }
+    state.introDb?.let { times ->
+        ServiceRow(IntroTimesService.INTRODB, times, state.markers, describeMedia, onChange, onRetry)
     }
 }
 

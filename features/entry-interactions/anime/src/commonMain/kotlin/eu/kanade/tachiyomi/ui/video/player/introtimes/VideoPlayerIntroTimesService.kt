@@ -9,6 +9,7 @@ internal val IntroTimesService.label: StringResource
     get() = when (this) {
         IntroTimesService.ANISKIP -> MR.strings.intro_times_service_aniskip
         IntroTimesService.THEINTRODB -> MR.strings.intro_times_service_theintrodb
+        IntroTimesService.INTRODB -> MR.strings.intro_times_service_introdb
     }
 
 /** The colour the service's spans take on the timeline and beside its name. */
@@ -16,4 +17,5 @@ internal val IntroTimesService.markSource: MediaMarkSource
     get() = when (this) {
         IntroTimesService.ANISKIP -> MediaMarkSource.First
         IntroTimesService.THEINTRODB -> MediaMarkSource.Second
+        IntroTimesService.INTRODB -> MediaMarkSource.Third
     }

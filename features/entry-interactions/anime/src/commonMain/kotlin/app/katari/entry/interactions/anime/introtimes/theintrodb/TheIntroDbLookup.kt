@@ -18,6 +18,8 @@ import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import tachiyomi.domain.entry.model.TheIntroDbMatch
 import tachiyomi.domain.entry.model.TheIntroDbMedia
 import tachiyomi.domain.entry.model.TheIntroDbPlacement
@@ -26,10 +28,11 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.days
 
 /**
- * Finds TheIntroDB's intro and credits times for episodes whose source marks none, on its own match: the episode's
- * scope is matched once to a series or film found by title on Wikidata, or on TVmaze when Wikidata has none, and kept
- * with where its episodes sit in the series. TheIntroDB is then asked by that series' or film's id, for the episode
- * TVmaze's list of the series puts the scope's at, so one numbered past a season's end is found in the next.
+ * Finds intro and credits times in the databases kept by series and film ids, TheIntroDB and IntroDB, for episodes
+ * whose source marks none, on one match they share: the episode's scope is matched once to a series or film found by
+ * title on Wikidata, or on TVmaze when Wikidata has none, and kept with where its episodes sit in the series. A
+ * database is then asked by that series' or film's ids, for the episode TVmaze's list of the series puts the scope's
+ * at, so one numbered past a season's end is found in the next.
  */
 @Inject
 @SingleIn(AppScope::class)
@@ -37,13 +40,17 @@ internal class TheIntroDbLookup(
     private val matchRepository: TheIntroDbMatchRepository,
     private val wikidata: WikidataMediaSearch,
     private val tvMaze: TvMazeShows,
-    private val times: TheIntroDbTimes,
 ) {
-    // TheIntroDB's answers for this run of the app, as AniSkip's are kept.
+    // The databases' answers for this run of the app, as AniSkip's are kept.
     private val answers = object : LinkedHashMap<AnswerKey, List<PlaybackMarker>>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<AnswerKey, List<PlaybackMarker>>) =
             size > MAX_ANSWERS
     }
+
+    // TheIntroDB's and IntroDB's lookups of one episode start together; the second waits for the first's match and
+    // TVmaze list instead of searching and asking again.
+    private val matching = Mutex()
+    private val airing = Mutex()
 
     // TVmaze's lists for this run, so stepping through a series' episodes asks for its list once.
     private val airedLists = object : LinkedHashMap<MediaKey, List<AiredEpisode>>(16, 0.75f, true) {
@@ -51,8 +58,12 @@ internal class TheIntroDbLookup(
             size > MAX_AIRED_LISTS
     }
 
-    /** [lengthMs] is the episode's playing length, which TheIntroDB picks the release by. */
-    suspend fun find(episode: IntroTimesEpisode, lengthMs: Long): IntroTimesResult<TheIntroDbMedia> {
+    /** [source]'s times for [episode]; [lengthMs] is its playing length, which TheIntroDB picks the release by. */
+    suspend fun find(
+        episode: IntroTimesEpisode,
+        lengthMs: Long,
+        source: MediaTimesSource,
+    ): IntroTimesResult<TheIntroDbMedia> {
         val media = when (val found = media(episode.scope)) {
             is MediaLookup.Found -> found.media
             MediaLookup.NotFound -> return IntroTimesResult.NoMatch(episode.scope.title)
@@ -62,7 +73,7 @@ internal class TheIntroDbLookup(
         val placement = media.placement ?: return IntroTimesResult.Found(
             media,
             null,
-            times(media, null, lengthMs).answerOr { return IntroTimesResult.Failed(it) },
+            times(media, null, lengthMs, source).answerOr { return IntroTimesResult.Failed(it) },
         )
         val number = episode.number ?: return IntroTimesResult.Unnumbered(media)
         // Without TVmaze's list the episode is asked for as the placement numbers it.
@@ -71,35 +82,37 @@ internal class TheIntroDbLookup(
             media,
             IntroTimesAsked(placement.season, placement.firstEpisode + number - 1),
         )
-        val markers = times(media, asks, lengthMs).answerOr { return IntroTimesResult.Failed(it) }
+        val markers = times(media, asks, lengthMs, source).answerOr { return IntroTimesResult.Failed(it) }
         return IntroTimesResult.Found(media, first.asked, markers)
     }
 
-    /** The first times TheIntroDB has under one of [asks], the ways to ask for one episode of [media]. */
+    /** The first times [source] has under one of [asks], the ways to ask for one episode of [media]. */
     suspend fun times(
         media: TheIntroDbMedia,
         asks: List<TheIntroDbEpisode>,
         lengthMs: Long,
+        source: MediaTimesSource,
     ): OnlineAnswer<List<PlaybackMarker>> {
         asks.forEach { ask ->
-            val answer = times(media, ask, lengthMs)
+            val answer = times(media, ask, lengthMs, source)
             if (answer.answerOrNull()?.isEmpty() != true) return answer
         }
         return OnlineAnswer.Answered(emptyList())
     }
 
     /**
-     * TheIntroDB's times for [episode] of [media], or for the film when null, on a cut [lengthMs] long; empty when it
-     * has none.
+     * [source]'s times for [episode] of [media], or for the film when null, on a cut [lengthMs] long; empty when it has
+     * none.
      */
     suspend fun times(
         media: TheIntroDbMedia,
         episode: TheIntroDbEpisode?,
         lengthMs: Long,
+        source: MediaTimesSource,
     ): OnlineAnswer<List<PlaybackMarker>> {
-        val key = AnswerKey(media.tvdbId, media.tmdbId, media.imdbId, episode, lengthMs / MS_PER_SECOND)
+        val key = AnswerKey(source.name, media.tvdbId, media.tmdbId, media.imdbId, episode, lengthMs / MS_PER_SECOND)
         synchronized(answers) { answers[key] }?.let { return OnlineAnswer.Answered(it) }
-        return askOnline("TheIntroDB") { times.fetch(media, episode, lengthMs) }
+        return askOnline(source.name) { source.fetch(media, episode, lengthMs) }
             .also { answer -> answer.answerOrNull()?.let { synchronized(answers) { answers[key] = it } } }
     }
 
@@ -136,9 +149,9 @@ internal class TheIntroDbLookup(
      * The aired episodes of the series known by [tvdbId] or [imdbId], empty when TVmaze doesn't list it; null when
      * TVmaze couldn't be reached.
      */
-    suspend fun aired(tvdbId: Long?, imdbId: String?): List<AiredEpisode>? {
+    suspend fun aired(tvdbId: Long?, imdbId: String?): List<AiredEpisode>? = airing.withLock {
         val key = MediaKey(tvdbId, imdbId)
-        return synchronized(airedLists) { airedLists[key] }
+        synchronized(airedLists) { airedLists[key] }
             ?: askOnline("TVmaze") { tvMaze.episodes(tvdbId, imdbId) }.answerOrNull()
                 ?.also { synchronized(airedLists) { airedLists[key] = it } }
     }
@@ -156,13 +169,13 @@ internal class TheIntroDbLookup(
         )
     }
 
-    private suspend fun media(scope: IntroTimesScope): MediaLookup {
+    private suspend fun media(scope: IntroTimesScope): MediaLookup = matching.withLock {
         val stored = matchRepository.get(scope.entryId, scope.groupKey)
-        stored?.media?.let { return MediaLookup.Found(it) }
-        if (stored?.pickedByUser == true) return MediaLookup.TurnedOff
+        stored?.media?.let { return@withLock MediaLookup.Found(it) }
+        if (stored?.pickedByUser == true) return@withLock MediaLookup.TurnedOff
         val now = System.currentTimeMillis()
         // A series Wikidata and TVmaze didn't have may be added later, so it is searched for again after a while.
-        if (stored != null && now - stored.checkedAt < SEARCH_AGAIN_AFTER_MS) return MediaLookup.NotFound
+        if (stored != null && now - stored.checkedAt < SEARCH_AGAIN_AFTER_MS) return@withLock MediaLookup.NotFound
         // The whole title first; one that names a season is then looked for as the series, which both keep whole.
         val titles = listOfNotNull(scope.title, titleSeason(scope.title)?.series)
         var failure: IntroTimesFailure? = null
@@ -175,7 +188,7 @@ internal class TheIntroDbLookup(
             }
         }
         // Nothing found while a service was down isn't kept, so the next episode searches again.
-        if (candidate == null) failure?.let { return MediaLookup.Failed(it) }
+        if (candidate == null) failure?.let { return@withLock MediaLookup.Failed(it) }
         val media = candidate?.let { found ->
             if (found.film) return@let found.toMedia(placement = null)
             // A series whose episodes can't be placed isn't kept: the wrong episode's times are worse than none.
@@ -190,7 +203,7 @@ internal class TheIntroDbLookup(
                 checkedAt = now,
             ),
         )
-        return media?.let(MediaLookup::Found) ?: MediaLookup.NotFound
+        media?.let(MediaLookup::Found) ?: MediaLookup.NotFound
     }
 
     private suspend fun placement(scope: IntroTimesScope, series: TheIntroDbCandidate): TheIntroDbPlacement? =
@@ -204,6 +217,7 @@ internal class TheIntroDbLookup(
     }
 
     private data class AnswerKey(
+        val source: String,
         val tvdbId: Long?,
         val tmdbId: Long?,
         val imdbId: String?,

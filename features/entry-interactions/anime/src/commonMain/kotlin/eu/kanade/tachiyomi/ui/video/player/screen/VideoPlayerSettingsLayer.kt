@@ -73,7 +73,7 @@ internal fun VideoPlayerSettingsLayer(
         onDismissRequest = actions.dismissSettings,
     ) { settingsFrame, settingsModifier ->
         if (introTimes?.episode != null) {
-            when (matchPage) {
+            when (val page = matchPage) {
                 IntroTimesService.ANISKIP -> {
                     VideoPlayerAniSkipMatchPage(
                         frame = settingsFrame,
@@ -88,10 +88,15 @@ internal fun VideoPlayerSettingsLayer(
                     )
                     return@VideoPlayerSettings
                 }
-                IntroTimesService.THEINTRODB -> {
+                IntroTimesService.THEINTRODB, IntroTimesService.INTRODB -> {
                     VideoPlayerTheIntroDbMatchPage(
                         frame = settingsFrame,
-                        match = viewModel.theIntroDbMatch,
+                        service = page,
+                        match = if (page == IntroTimesService.INTRODB) {
+                            viewModel.introDbMatch
+                        } else {
+                            viewModel.theIntroDbMatch
+                        },
                         onUse = { media ->
                             viewModel.introTimes.pickTheIntroDbMedia(media)
                             matchPage = null
@@ -205,6 +210,8 @@ internal fun VideoPlayerSettingsLayer(
                                         viewModel.aniSkipMatch.open(introTimes, introTimes.aniSkip)
                                     IntroTimesService.THEINTRODB ->
                                         viewModel.theIntroDbMatch.open(introTimes, introTimes.theIntroDb)
+                                    IntroTimesService.INTRODB ->
+                                        viewModel.introDbMatch.open(introTimes, introTimes.introDb)
                                 }
                                 matchPage = service
                             },
