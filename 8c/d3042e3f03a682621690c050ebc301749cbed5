@@ -1,0 +1,19 @@
+app/build.gradle.kts
+  s_d838d035790585::t_5784ebcfce513a 67-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8cd3042e3f03a682621690c050ebc301749cbed5",
+  "prompts": {},
+  "sessions": {
+    "s_d838d035790585": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "710b46cb-4e9f-4a7e-ac25-de6ee1ae8f48",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
