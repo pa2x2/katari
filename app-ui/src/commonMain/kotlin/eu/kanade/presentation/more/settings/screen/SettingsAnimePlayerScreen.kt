@@ -2,10 +2,8 @@ package eu.kanade.presentation.more.settings.screen
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import app.katari.entry.interactions.player.PlaybackSpeed
-import app.katari.entry.interactions.settings.AnimeMarkerSkipMode
 import app.katari.entry.interactions.settings.AnimePlayerOrientation
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.viewer.settings.asProfilePreference
@@ -16,16 +14,20 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.animeplayer.DefaultSubtitleLookScreen
+import eu.kanade.presentation.more.settings.screen.animeplayer.SettingsAnimeIntroTimesScreen
+import eu.kanade.presentation.more.settings.screen.animeplayer.animeIntroTimesSummary
+import eu.kanade.presentation.more.settings.screen.animeplayer.rememberAnimeIntroTimesSettings
 import eu.kanade.presentation.more.settings.widget.ListTypedEntry
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.collectAsState
 
 class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
 
     override val surfaceId: String = AnimePlayerPreferences.PROVIDER_ID
 
     override fun newScreen() = SettingsAnimePlayerScreen()
+
+    override fun subScreens(): List<SearchableSettings> = listOf(SettingsAnimeIntroTimesScreen())
 
     @ReadOnlyComposable
     @Composable
@@ -52,22 +54,7 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
         val autoPlayNext = remember(animePlayerPreferences, settingBinder) {
             settingBinder.bind(animePlayerPreferences.autoPlayNextSetting).asProfilePreference()
         }
-        val markerSkip = remember(animePlayerPreferences, settingBinder) {
-            settingBinder.bind(animePlayerPreferences.markerSkipSetting).asProfilePreference()
-        }
-        val findIntroTimesOnline = remember(animePlayerPreferences, settingBinder) {
-            settingBinder.bind(animePlayerPreferences.findIntroTimesOnlineSetting).asProfilePreference()
-        }
-        val introTimesFromAniSkip = remember(animePlayerPreferences, settingBinder) {
-            settingBinder.bind(animePlayerPreferences.introTimesFromAniSkipSetting).asProfilePreference()
-        }
-        val introTimesFromTheIntroDb = remember(animePlayerPreferences, settingBinder) {
-            settingBinder.bind(animePlayerPreferences.introTimesFromTheIntroDbSetting).asProfilePreference()
-        }
-        val introTimesFromIntroDb = remember(animePlayerPreferences, settingBinder) {
-            settingBinder.bind(animePlayerPreferences.introTimesFromIntroDbSetting).asProfilePreference()
-        }
-        val findsIntroTimesOnline by findIntroTimesOnline.collectAsState()
+        val introTimes = rememberAnimeIntroTimesSettings()
         val backgroundPlayback = remember(animePlayerPreferences, settingBinder) {
             settingBinder.bind(animePlayerPreferences.backgroundPlaybackSetting).asProfilePreference()
         }
@@ -132,41 +119,10 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
                 preference = autoPlayNext,
                 title = stringResource(MR.strings.pref_anime_auto_play_next),
             ),
-            Preference.PreferenceItem.ListPreference(
-                preference = markerSkip,
-                entries = AnimeMarkerSkipMode.entries.associateWith {
-                    when (it) {
-                        AnimeMarkerSkipMode.BUTTON -> stringResource(MR.strings.pref_anime_marker_skip_button)
-                        AnimeMarkerSkipMode.COUNTDOWN -> stringResource(MR.strings.pref_anime_marker_skip_countdown)
-                        AnimeMarkerSkipMode.AUTOMATIC -> stringResource(MR.strings.pref_anime_marker_skip_automatic)
-                        AnimeMarkerSkipMode.OFF -> stringResource(MR.strings.off)
-                    }
-                },
-                title = stringResource(MR.strings.anime_marker_skip),
-                subtitle = stringResource(MR.strings.pref_anime_marker_skip_summary),
-            ),
-            Preference.PreferenceItem.SwitchPreference(
-                preference = findIntroTimesOnline,
-                title = stringResource(MR.strings.pref_anime_find_intro_times_online),
-                subtitle = stringResource(MR.strings.pref_anime_find_intro_times_online_summary),
-            ),
-            Preference.PreferenceItem.SwitchPreference(
-                preference = introTimesFromAniSkip,
-                title = stringResource(MR.strings.intro_times_service_aniskip),
-                subtitle = stringResource(MR.strings.pref_anime_intro_times_aniskip_summary),
-                visible = findsIntroTimesOnline,
-            ),
-            Preference.PreferenceItem.SwitchPreference(
-                preference = introTimesFromTheIntroDb,
-                title = stringResource(MR.strings.intro_times_service_theintrodb),
-                subtitle = stringResource(MR.strings.pref_anime_intro_times_theintrodb_summary),
-                visible = findsIntroTimesOnline,
-            ),
-            Preference.PreferenceItem.SwitchPreference(
-                preference = introTimesFromIntroDb,
-                title = stringResource(MR.strings.intro_times_service_introdb),
-                subtitle = stringResource(MR.strings.pref_anime_intro_times_introdb_summary),
-                visible = findsIntroTimesOnline,
+            Preference.PreferenceItem.TextPreference(
+                title = stringResource(MR.strings.pref_anime_intro_and_credits),
+                subtitle = animeIntroTimesSummary(introTimes),
+                onClick = { navigator.push(SettingsAnimeIntroTimesScreen()) },
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = backgroundPlayback,

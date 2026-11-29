@@ -1000,7 +1000,7 @@
     <string name="pref_library_summary_anime">Categories, display, group, updates</string>
     <string name="pref_library_summary_unified">Categories, display, cover badges, chapters</string>
     <string name="pref_reader_summary">Reading mode, display, navigation</string>
-    <string name="pref_player_summary">Picture-in-Picture, seek preview</string>
+    <string name="pref_player_summary">Picture-in-Picture, seek preview, skipping intros</string>
     <string name="pref_downloads_summary">Automatic download, download ahead, auto-translate</string>
     <string name="pref_browse_summary">Sources, extensions, global search</string>
     <string name="pref_backup_summary">Manual &amp; automatic backups, storage space</string>
@@ -2595,6 +2595,9 @@
     <string name="pref_anime_orientation">Orientation</string>
     <string name="pref_anime_auto_play_next">Auto-play next episode</string>
     <string name="pref_anime_marker_skip_summary">%s · where they\'re marked</string>
+    <string name="pref_anime_intro_and_credits">Intro and credits</string>
+    <string name="pref_anime_intro_skipping">Skipping</string>
+    <string name="pref_anime_intro_times_online">Times found online</string>
     <string name="pref_anime_find_intro_times_online">Find intro and credits times online</string>
     <string name="pref_anime_find_intro_times_online_summary">Asks the services below when the source marks none</string>
     <string name="pref_anime_intro_times_aniskip_summary">Anime. Sends series titles to AniList and episode numbers to AniSkip.</string>
