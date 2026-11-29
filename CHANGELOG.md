@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.7.1] - 2026-11-29
+
+### 🐛 Fixed
+
+- Installing an extension with the Legacy installer no longer crashes the app.
+
 ## [3.7.0] - 2026-11-28
 
 ### ✨ Added
@@ -1434,7 +1440,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.7.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.7.1...HEAD
+[3.7.1]: https://github.com/pa2x2/katari/releases/tag/v3.7.1
 [3.7.0]: https://github.com/pa2x2/katari/releases/tag/v3.7.0
 [3.6.0]: https://github.com/pa2x2/katari/releases/tag/v3.6.0
 [3.5.0]: https://github.com/pa2x2/katari/releases/tag/v3.5.0
