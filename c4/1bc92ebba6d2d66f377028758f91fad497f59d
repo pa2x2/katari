@@ -1,0 +1,49 @@
+.agents/skills/ui-kit/components.md
+  s_bbd51e6685cd31::t_d1460bd38b5a04 272
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_bbd51e6685cd31::t_d180d824e26022 821-822,1447-1449,1563
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/PageFilterSwatch.kt
+  s_bbd51e6685cd31::t_e2ec9d3b3563db 1-50
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/SelectionRows.kt
+  s_bbd51e6685cd31::t_2874030ada7684 3,38,54,96-111
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlaybackUiModels.kt
+  s_bbd51e6685cd31::t_385e6667f0a3f7 72-81
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerViewModel.kt
+  s_bbd51e6685cd31::t_8631c53b48ef4b 578-611,614-616,619-622,624,630-632,635,638,641
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerSettingsLayer.kt
+  s_bbd51e6685cd31::t_97b681c44fb1cf 9,14,40,63-64,147-156
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerWatchUiState.kt
+  s_bbd51e6685cd31::t_92a4e29c047b7f 43-45
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/reader/settings/MangaReaderSettings.kt
+  s_bbd51e6685cd31::t_3ad716a8433139 135-137
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/ReaderContentOverlay.kt
+  s_bbd51e6685cd31::t_f376365e2394df 18,38
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/settings/ColorFilterSettings.kt
+  s_bbd51e6685cd31::t_e89d521b274fac 9,13,22,56-71,104-114
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/settings/ControlsSettingsPage.kt
+  s_bbd51e6685cd31::t_8814b21cab9021 16,31-32,60-69,73-76,78-82,85-95,97-98,100-112
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/screen/MangaReaderScreen.kt
+  s_bbd51e6685cd31::t_c7ac013e8bd274 222
+features/entry-viewer-settings-ui/src/commonMain/kotlin/app/katari/entry/viewer/settings/ui/ReaderSettingsPanel.kt
+  s_bbd51e6685cd31::t_312092e5468db7 12,14,18,20,40,58,77-78,97-106
+features/entry-viewer-settings-ui/src/commonMain/kotlin/app/katari/entry/viewer/settings/ui/binding/ViewerSettingRows.kt
+  s_bbd51e6685cd31::t_34a1028d0bf6d6 17-20,27,38
+features/entry-viewer-settings-ui/src/commonMain/kotlin/app/katari/entry/viewer/settings/ui/binding/ViewerSettingsReset.kt
+  s_bbd51e6685cd31::t_b88061a79937aa 1-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c41bc92ebba6d2d66f377028758f91fad497f59d",
+  "prompts": {},
+  "sessions": {
+    "s_bbd51e6685cd31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "23cb2d1f-661b-42da-ab52-67a4716cfca8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
