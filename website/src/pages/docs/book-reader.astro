@@ -13,8 +13,8 @@ import { sitePath } from "../../site/links.ts";
   <Task id="reading-mode" title="Scroll or turn pages">
     <p>
       Books open in <strong>Continuous scrolling</strong>. For pages that turn, tap the middle of the page to show the menus, tap
-      <strong>Reading mode</strong> in the bottom bar and pick <strong>Paged (left to right)</strong>, <strong>Paged (right to left)</strong>
-      or <strong>Paged (vertical)</strong>, then <strong>Apply</strong>.
+      <strong>Reading mode</strong> in the bottom bar, and in the <strong>Reading</strong> tab it opens pick <strong>Paged (left to
+      right)</strong>, <strong>Paged (right to left)</strong> or <strong>Paged (vertical)</strong>.
     </p>
     <p>
       In the paged modes you turn pages by tapping the side of the page or swiping. <strong>Tap zones</strong> and <strong>Invert tap
@@ -110,16 +110,17 @@ import { sitePath } from "../../site/links.ts";
       voice such as <code>espeak-ng</code>.
     </p>
     <p>
-      <strong>Translate selected text automatically</strong>, in the <strong>Common</strong> tab, translates whatever you select without
+      <strong>Translate selected text automatically</strong>, in the <strong>Translation</strong> tab, translates whatever you select without
       the extra tap. <a href={sitePath("docs/translation/#engine")}>Translation</a> covers the engines.
     </p>
   </Task>
 
   <Task id="one-book" title="Settings for one book, or for all">
     <p>
-      Anything you change in the reader's settings applies to the open book only. Change it under
-      <Path>Settings › Readers › Book reader</Path> to set it for every book that hasn't changed it. In the reader's settings,
-      <Path>⋮ › Default reader settings</Path> opens that screen and <Path>⋮ › Reset</Path> drops this book's own choices.
+      Anything you change in the reader's settings applies to the open book only, and a dot after the setting's name marks it, with
+      <strong>Use your default</strong> at the end of its row. Change it under <Path>Settings › Readers › Book reader</Path> to set it for
+      every book that hasn't changed it. In the reader's settings, <Path>⋮ › Default reader settings</Path> opens that screen and
+      <Path>⋮ › Reset settings for this series</Path> drops this book's own choices, with <strong>Undo</strong> to bring them back.
     </p>
     <Callout label="Shared by the profile">
       <p>Saved colours, imported fonts and text rules belong to the profile, so every book in it can use them.</p>

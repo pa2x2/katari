@@ -26,19 +26,21 @@ import { sitePath } from "../../site/links.ts";
     </p>
     <ol>
       <li>While reading, tap the middle of the page to show the menus.</li>
-      <li>Tap <strong>Reading mode</strong> in the bottom bar, pick one and tap <strong>Apply</strong>.</li>
+      <li>Tap <strong>Reading mode</strong> in the bottom bar. The reader's settings open at the <strong>Reading</strong> tab; pick a mode.</li>
     </ol>
     <p>
-      That choice stays with this title. <strong>Revert to default</strong> hands it back to the mode every other title uses, which you
-      set under <Path>Settings › Readers › Manga reader › Default reading mode</Path>. It starts as <strong>Paged (right to left)</strong>.
+      That choice stays with this title, and a dot after <strong>Reading mode</strong> marks it. <strong>Use your default</strong>, at the
+      end of the row, hands it back to the mode every other title uses, which you set under
+      <Path>Settings › Readers › Manga reader › Default reading mode</Path>. It starts as <strong>Paged (right to left)</strong>.
     </p>
   </Task>
 
   <Task id="turning-pages" title="Turn pages">
     <p>
-      Tap the side of the page to turn it, or swipe. Where the taps land depends on <strong>Tap zones</strong>: <strong>Default</strong>,
+      Tap the side of the page to turn it, or swipe. Where the taps land depends on <strong>Tap zones</strong>: <strong>Automatic</strong>,
       <strong>L shaped</strong>, <strong>Kindle-ish</strong>, <strong>Edge</strong>, <strong>Right and Left</strong> or
-      <strong>Disabled</strong>. <strong>Invert tap zones</strong> swaps them horizontally, vertically or both.
+      <strong>Disabled</strong>, in the <strong>Controls</strong> tab of the reader's settings. <strong>Invert tap zones</strong> swaps them
+      horizontally, vertically or both.
     </p>
     <p>
       <PlatformLabel platform="Android" lead />To turn pages with the volume keys, switch on <strong>Volume keys</strong> under <Path>Settings › Readers › Manga reader</Path>,
@@ -72,7 +74,7 @@ import { sitePath } from "../../site/links.ts";
   </Task>
 
   <Task id="fit" title="Fit the page to the screen">
-    <p>Open the menus, tap <strong>Settings</strong> and go to the <strong>Reading mode</strong> tab. In the paged modes:</p>
+    <p>Open the menus, tap <strong>Settings</strong> and go to the <strong>Appearance</strong> tab. In the paged modes:</p>
     <ul>
       <li>
         <strong>Scale type</strong> sets how a page fills the screen: <strong>Fit screen</strong>, <strong>Stretch</strong>,
@@ -80,21 +82,22 @@ import { sitePath } from "../../site/links.ts";
         <strong>Zoom start position</strong> picks where a zoomed page starts.
       </li>
       <li><strong>Crop borders</strong> trims the white margins scans often have. The bottom bar has a button for it too.</li>
-      <li>
-        <strong>Pages</strong> set to <strong>Automatic</strong> shows two pages side by side when the screen is wide enough, such as an
-        unfolded phone. While two show, <Path>⋮ › Shift pages</Path> moves the pairing by one page when a spread is split wrongly.
-      </li>
       <li><strong>Split wide pages</strong> and <strong>Rotate wide pages to fit</strong> handle double-page spreads on a narrow screen.</li>
     </ul>
     <p>
-      In Long strip, <strong>Side padding</strong> narrows the strip and <strong>Double tap to zoom</strong> turns zooming on. The
-      <strong>General</strong> tab sets the <strong>Background color</strong> around the page.
+      In Long strip, <strong>Side padding</strong> narrows the strip, and <strong>Double tap to zoom</strong>, in the
+      <strong>Controls</strong> tab, turns zooming on. <strong>Background color</strong>, also in Appearance, sets the colour around the page.
+    </p>
+    <p>
+      <strong>Pages</strong>, in the <strong>Reading</strong> tab, set to <strong>Automatic</strong> shows two pages side by side when the
+      screen is wide enough, such as an unfolded phone. While two show, <Path>⋮ › Shift pages</Path> moves the pairing by one page when a
+      spread is split wrongly.
     </p>
   </Task>
 
   <Task id="filter" title="Brightness and colours">
     <p>
-      The <strong>Custom filter</strong> tab of the reader's settings has <strong>Custom brightness</strong>, <strong>Custom color
+      The <strong>Appearance</strong> tab of the reader's settings has <strong>Custom brightness</strong>, <strong>Custom color
       filter</strong> with its own blend modes, <strong>Grayscale</strong> and <strong>Inverted</strong>, so a page can be dimmer or warmer
       than the screen's own setting.
     </p>
@@ -112,16 +115,18 @@ import { sitePath } from "../../site/links.ts";
     <p>
       Press and hold a page for <strong>Set as cover</strong>, <strong>Copy to clipboard</strong>, <strong>Share</strong> and
       <strong>Save</strong>. If holding does nothing, switch on <strong>Show actions on long tap</strong> in the reader's
-      <strong>General</strong> tab. On Linux, right-click the page instead. It offers <strong>Save</strong> when the computer has a
+      <strong>Controls</strong> tab. On Linux, right-click the page instead. It offers <strong>Save</strong> when the computer has a
       Pictures folder, and no <strong>Share</strong>.
     </p>
   </Task>
 
   <Task id="one-title" title="Settings for one title, or for all">
     <p>
-      Anything you change in the reader's settings applies to the open title only. Change the same setting under
-      <Path>Settings › Readers › Manga reader</Path> to set it for every title that hasn't changed it. In the reader's settings,
-      <Path>⋮ › Default reader settings</Path> opens that screen and <Path>⋮ › Reset</Path> drops this title's own choices.
+      Anything you change in the reader's settings applies to the open title only, and a dot after the setting's name marks it, with
+      <strong>Use your default</strong> at the end of its row. Change the same setting under <Path>Settings › Readers › Manga reader</Path>
+      to set it for every title that hasn't changed it. In the reader's settings, <Path>⋮ › Default reader settings</Path> opens that
+      screen and <Path>⋮ › Reset settings for this series</Path> drops this title's own choices, with <strong>Undo</strong> to bring them
+      back.
     </p>
     <Callout label="Only in Settings">
       <p>
