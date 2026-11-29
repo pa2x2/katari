@@ -38,7 +38,7 @@ internal fun BookDocumentReaderControlsPage(
 ) {
     val mode by bindings.readingMode.state.collectAsState()
     val turnsPages = mode.effectiveValue != BookDocumentReadingMode.SCROLL
-    if (turnsPages) BookDocumentReaderTapZoneSettings(bindings)
+    if (turnsPages) BookDocumentReaderTapZoneSettings(bindings, mode.effectiveValue)
     RowGroup {
         if (turnsPages && deviceControls.volumeKeys) bookDocumentReaderVolumeKeyRows(bindings)
         if (deviceControls.textSelectionToolbar) {

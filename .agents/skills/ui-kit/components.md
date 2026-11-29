@@ -138,8 +138,10 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Options that can each be on or off, drawn as segments | `MultiSegmentedButtons` | |
 | A scrolling row of connected toggle buttons, such as content types | `ConnectedToggleRow` | |
 | A few connected options inline with other controls | `ConnectedToggleGroup` | |
-| One choice of a setting shown as a picture of it | `ChoiceTile` | |
-| The choices of one setting shown as pictures of them, such as display modes | `ChoiceTileGrid` | Each a `ChoiceTile`; as many to a line as fit, lines balanced, all the same width |
+| One choice of a setting shown as a picture of it | `ChoiceTile` | Bare tile; `PictureChoiceTile` when the choice is a picture over its name |
+| One choice shown as a picture over its name, such as a tap-zone layout or reading mode | `PictureChoiceTile` | `tag` marks it, such as "default" |
+| The picture of a `PictureChoiceTile` | `ChoicePage`, `ChoiceIconPicture`, `TapZonePicture`, `PageBackgroundPicture`, `ReadingPalettePicture` | `ChoicePage` is a small page to draw a choice on; the others draw a reading mode's icon, a tap-zone layout, a reader background, reading colours |
+| The choices of one setting shown as pictures of them, such as display modes | `ChoiceTileGrid` | Each a `ChoiceTile`; as many to a line as fit, lines balanced, all the same width and a line's the same height |
 | Bare toggles, outside rows | `Switch`, `Checkbox`, `TriStateCheckbox`, `RadioButton` | Settings use the toggle and choice rows instead |
 | A slider | `Slider`, `VerticalSlider` | `SliderRow` for a setting |
 | A value stepped one meaningful step at a time | `Stepper` | `StepperRow` for a setting; `StepperKind` and `StepperInput` as for `StepperRow` |
@@ -260,13 +262,14 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A level a gesture is changing, such as brightness | `MediaLevelIndicator` | |
 | What touch, mouse or keys do in a viewer, the first time it opens | `InputGuide` | |
 | Where a reader's tap zones are | `TapZoneOverlay` | |
+| What the colours of tap-zone pictures stand for | `TapZoneLegend` | Under `TapZonePicture` tiles |
 | The surface pages are read on | `PageCanvas` | |
 | Marks for recognised text on a page | `PageTextMarks` | |
 | Running text in a readable column | `ReadingColumn` | |
 | Two pages side by side | `PageSpread` | |
 | A long strip of page images | `PageStrip` | With `maxWidth` it keeps the pages to a centred column, such as a strip previewed in the immersive feed |
 | Title and actions beside media that leaves room for them, such as a tall page in a wide window | `PanelBesideMedia` | Over the media otherwise; the caller says how wide the media is drawn |
-| A preview of reading colours | `ReadingPageSample`, `ReadingPaletteSwatch` | |
+| A preview of reading colours | `ReadingPageSample` | |
 | A video stand-in while something shown over video is set, such as how subtitles look | `VideoFrameSample` | A drawn scene in a 16:9 frame; lay the preview over it in its content |
 
 ## Dashboards, charts and calendars

@@ -260,7 +260,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
     ) { index ->
         when (tabs.getOrNull(index)) {
             VideoPlayerSettingsTab.Playback -> {
-                VideoPlayerSpeedRows(speed = playback.sessionPlaybackSpeed, onSelect = onSelectSpeed)
+                VideoPlayerSpeedRow(speed = playback.sessionPlaybackSpeed, onSelect = onSelectSpeed)
                 if (playback.showsAdaptiveQualitySelector) {
                     ChipsRow(title = stringResource(MR.strings.anime_playback_quality)) {
                         playback.adaptiveQualities.forEach { option ->

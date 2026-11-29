@@ -9,14 +9,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingTiles
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.presentation.kit.chip.FilterChip
+import app.katari.presentation.kit.content.PageBackgroundPicture
 import app.katari.presentation.kit.list.ChipsRow
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.SliderRow
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
+import eu.kanade.tachiyomi.ui.reader.viewer.pageBackground
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -37,11 +40,12 @@ private val themes = mapOf(
 internal fun ColumnScope.AppearanceSettingsPage(screenModel: ReaderSettingsScreenModel) {
     val settings = screenModel.settings
     val scope = rememberCoroutineScope()
-    ViewerSettingChipsRow(
+    ViewerSettingTiles(
         title = stringResource(MR.strings.pref_reader_theme),
         binding = settings.readerTheme,
         values = themes.keys.toList(),
         label = { stringResource(themes.getValue(it)) },
+        picture = { PageBackgroundPicture(pageBackground(it)) },
     )
 
     val effectiveReadingMode by screenModel.effectiveReadingMode.collectAsState()

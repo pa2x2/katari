@@ -10,10 +10,12 @@ import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.viewer.chrome.ui.tap.readerTapInversionLabels
 import app.katari.entry.viewer.settings.ViewerSettingBinding
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingTiles
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
 import app.katari.entry.viewer.settings.ui.tap.ReaderTapZoneSettings
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.presentation.kit.chip.FilterChip
+import app.katari.presentation.kit.control.ChoiceIconPicture
 import app.katari.presentation.kit.list.ChipsRow
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupScope
@@ -32,11 +34,12 @@ internal fun BookDocumentReaderPagingSettings(
     sharedRows: RowGroupScope.() -> Unit,
 ) {
     val mode by bindings.readingMode.state.collectAsState()
-    ViewerSettingChipsRow(
+    ViewerSettingTiles(
         title = stringResource(MR.strings.pref_category_reading_mode),
         binding = bindings.readingMode,
         values = BookDocumentReadingMode.entries,
         label = { stringResource(it.stringRes) },
+        picture = { ChoiceIconPicture(it.icon) },
     )
     if (mode.effectiveValue.isHorizontallyPaged) {
         ViewerSettingChipsRow(
@@ -62,11 +65,15 @@ internal fun BookDocumentReaderPagingSettings(
 
 /** The tap zones that turn the book's pages, which only a reading mode that turns pages rather than scrolls has. */
 @Composable
-internal fun BookDocumentReaderTapZoneSettings(bindings: BookDocumentReaderSettingBindings) {
+internal fun BookDocumentReaderTapZoneSettings(
+    bindings: BookDocumentReaderSettingBindings,
+    mode: BookDocumentReadingMode,
+) {
     ReaderTapZoneSettings(
         zones = bindings.tapZones,
         inversion = bindings.tapInversion,
         inversionValues = readerTapInversionLabels.indices.toList(),
+        vertical = mode == BookDocumentReadingMode.PAGED_VERTICAL,
     )
 }
 

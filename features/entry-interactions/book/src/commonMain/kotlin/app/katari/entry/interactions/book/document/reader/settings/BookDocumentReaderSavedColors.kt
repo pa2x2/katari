@@ -13,11 +13,6 @@ internal class BookDocumentReaderSavedColors(
     private val theme: ViewerSettingBinding<BookDocumentReaderTheme>,
 ) {
     /** Picking the profile's own theme clears this book's override instead of pinning the book to it. */
-    suspend fun choose(choice: BookDocumentReaderTheme) {
-        val setting = theme.state.value
-        choose(choice, profileTheme = setting.profileValue ?: setting.processorDefault)
-    }
-
     private suspend fun choose(choice: BookDocumentReaderTheme, profileTheme: BookDocumentReaderTheme) {
         if (choice == profileTheme) {
             theme.clearEntryOverride()

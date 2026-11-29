@@ -33,6 +33,8 @@ internal fun ColumnScope.ControlsSettingsPage(screenModel: ReaderSettingsScreenM
         zones = if (strip) settings.webtoonNavigationMode else settings.pagerNavigationMode,
         inversion = if (strip) settings.webtoonNavigationInverted else settings.pagerNavigationInverted,
         inversionValues = MangaReaderSettings.TappingInvertMode.entries,
+        // As the viewers lay the zones out: a strip always scrolls down
+        vertical = strip || effectiveReadingMode.direction == ReadingMode.Direction.Vertical,
     )
     RowGroup {
         if (strip) {
