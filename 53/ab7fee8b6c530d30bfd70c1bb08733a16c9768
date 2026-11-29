@@ -1,0 +1,35 @@
+.agents/skills/ui-kit/components.md
+  s_d838d035790585::t_27b194d2295bb8 257-258
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/MediaMarks.kt
+  s_d838d035790585::t_c4c869ee8fd3f7 16,18,21-22,38
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/MediaTimeline.kt
+  s_d838d035790585::t_bd125a267b84fa 43,95,223,230
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/KatariColors.kt
+  s_d838d035790585::t_18ea3228c336c9 70-71,142,185-186
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerIntroTimesRows.kt
+  s_d838d035790585::t_cdab78f1e54ccb 29
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerMatchTimesCard.kt
+  s_d838d035790585::t_0ecbe78820c296 22-24
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerOverlay.kt
+  s_d838d035790585::t_49ec01f2a69a6c 46,134-135,223
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerTimeline.kt
+  s_d838d035790585::t_aa6677cf94a1bb 23,48,105,107-108
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerControlsLayer.kt
+  s_d838d035790585::t_79d6aae7f6a3be 22,62,178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "53ab7fee8b6c530d30bfd70c1bb08733a16c9768",
+  "prompts": {},
+  "sessions": {
+    "s_d838d035790585": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "710b46cb-4e9f-4a7e-ac25-de6ee1ae8f48",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
