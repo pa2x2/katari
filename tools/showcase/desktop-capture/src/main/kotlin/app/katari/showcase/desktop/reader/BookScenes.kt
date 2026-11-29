@@ -20,8 +20,10 @@ internal class BookScenes : DesktopScene {
         Desktop.find(Selector.textMatches(Regex("""\d+%""")), BOOK_OPEN_TIMEOUT_MS)
         Desktop.clickToShow(0.5f, 0.5f, READING_MODE)
         Desktop.click(READING_MODE)
+        // The settings panel opens at the reading mode, which applies as it is picked; the panel stays open until closed.
         Desktop.click(Selector.text("Paged (left to right)"))
-        Desktop.click(Selector.text("Apply"))
+        Desktop.click(CLOSE_SETTINGS)
+        Desktop.awaitGone(CLOSE_SETTINGS)
         Desktop.clickToHide(0.5f, 0.5f, READING_MODE)
         // Each page's number shows below it once the book is laid out in pages and the menus are gone.
         Desktop.find(Selector.textMatches(Regex("""\d+ / \d+""")))
@@ -31,6 +33,7 @@ internal class BookScenes : DesktopScene {
     private companion object {
         // The reader's menus show it, at the bottom.
         val READING_MODE = Selector.description("Reading mode")
+        val CLOSE_SETTINGS = Selector.description("Close")
 
         const val BOOK_OPEN_TIMEOUT_MS = 3 * 60_000L
     }

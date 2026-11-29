@@ -30,6 +30,9 @@ class PlayerScenes {
     @Test
     fun settings() = onShot {
         tap(By.desc("Settings"))
+        // The panel opens at Playback; the qualities are on the Source tab's own page.
+        tap(By.text("Source"))
+        tap(By.text("Change source"))
         tap(By.text(OTHER_QUALITY))
         find(By.text("Apply"))
         capture("player-settings")
