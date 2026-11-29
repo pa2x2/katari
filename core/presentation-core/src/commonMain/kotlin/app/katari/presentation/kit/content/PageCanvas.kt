@@ -1,7 +1,9 @@
 package app.katari.presentation.kit.content
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -10,8 +12,12 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.luminance
+import app.katari.presentation.kit.control.ChoicePage
+import app.katari.presentation.kit.surface.ContentOn
+import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.PageBackgroundColors
 
@@ -28,7 +34,9 @@ enum class PageBackground {
 /**
  * The surface pages are read on: [background] behind [content], which shows in shades of grey when [grayscale] and in
  * negative when [inverted], as a reader's colour settings ask. They change the pages, not the background behind
- * them, so a black background stays black under inverted pages.
+ * them, so a black background stays black under inverted pages. What [content] draws besides the pages, such as the
+ * card between two chapters, is in the dark theme on a dark background and the light one on a light background,
+ * whatever the app's theme.
  */
 @Composable
 fun PageCanvas(
@@ -52,7 +60,9 @@ fun PageCanvas(
             .then(if (filter != null) Modifier.filtered(filter) else Modifier),
         propagateMinConstraints = true,
     ) {
-        content()
+        KatariTheme(dark = color.luminance() < DARK_LUMINANCE) {
+            ContentOn(SurfaceContainer.Background, content)
+        }
     }
 }
 
@@ -84,3 +94,32 @@ private val INVERT = floatArrayOf(
 )
 
 private const val DARK_LUMINANCE = 0.5f
+
+/**
+ * [background] drawn on a small page, picturing a reader's background setting among its other choices; the automatic
+ * one is split between black and white, as it follows each page.
+ */
+@Composable
+fun PageBackgroundPicture(background: PageBackground, modifier: Modifier = Modifier) {
+    ChoicePage(modifier = modifier) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            when (background) {
+                PageBackground.White -> drawRect(PageBackgroundColors.white)
+                PageBackground.Black -> drawRect(PageBackgroundColors.black)
+                PageBackground.Gray -> drawRect(PageBackgroundColors.gray)
+                PageBackground.Automatic -> {
+                    drawRect(PageBackgroundColors.white)
+                    drawPath(
+                        Path().apply {
+                            moveTo(0f, 0f)
+                            lineTo(size.width, 0f)
+                            lineTo(0f, size.height)
+                            close()
+                        },
+                        PageBackgroundColors.black,
+                    )
+                }
+            }
+        }
+    }
+}

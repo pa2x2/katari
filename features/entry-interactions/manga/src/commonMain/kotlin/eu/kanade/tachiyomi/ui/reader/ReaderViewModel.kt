@@ -49,6 +49,7 @@ import app.katari.entry.viewer.settings.ResolvedViewerSetting
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingBinding
 import app.katari.entry.viewer.settings.ViewerSettingSource
+import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.ModelArtifactStore
@@ -363,7 +364,7 @@ internal class ReaderViewModel(
     private var loader: ChapterLoader? = null
 
     /** Times what the reader records as read, running while the reader is in front. */
-    private val readingClock = ReadingClock()
+    private val readingClock = ReadingClock(sessionReport::active)
 
     private var chapterToDownload: MangaDownload? = null
     private var nextChapterPreparationJob: Job? = null
@@ -1068,7 +1069,7 @@ internal class ReaderViewModel(
             if (readingMode == ReadingMode.DEFAULT) {
                 binding.clearEntryOverride()
             } else {
-                binding.setEntryOverride(readingMode.flagValue)
+                binding.updateEntry(readingMode.flagValue)
             }
             val resolved = viewerSettingBinder.resolve(mangaReaderSettings.reading.readingMode, manga.id)
             updateReadingMode(resolved)
@@ -1104,7 +1105,7 @@ internal class ReaderViewModel(
             if (orientation == ReaderOrientation.DEFAULT) {
                 binding.clearEntryOverride()
             } else {
-                binding.setEntryOverride(orientation.flagValue)
+                binding.updateEntry(orientation.flagValue)
             }
             val resolved = viewerSettingBinder.resolve(mangaReaderSettings.reading.orientation, manga.id)
             updateOrientation(resolved)
@@ -1241,14 +1242,6 @@ internal class ReaderViewModel(
         mutableState.update { it.copy(dialog = Dialog.Loading) }
     }
 
-    fun openReadingModeSelectDialog() {
-        mutableState.update { it.copy(dialog = Dialog.ReadingModeSelect) }
-    }
-
-    fun openOrientationModeSelectDialog() {
-        mutableState.update { it.copy(dialog = Dialog.OrientationModeSelect) }
-    }
-
     fun openPageDialog(page: ReaderPage, menuAt: Offset? = null) {
         mutableState.update { it.copy(dialog = Dialog.PageActions(page, menuAt)) }
     }
@@ -1257,8 +1250,9 @@ internal class ReaderViewModel(
         mutableState.update { it.copy(dialog = Dialog.ChapterNavigation()) }
     }
 
-    fun openSettingsDialog() {
-        mutableState.update { it.copy(dialog = Dialog.Settings) }
+    /** Opens the settings at [section], such as Reading for the reading mode button, or where they were last. */
+    fun openSettingsDialog(section: ReaderSettingsSection? = null) {
+        mutableState.update { it.copy(dialog = Dialog.Settings(section)) }
     }
 
     fun closeDialog() {
@@ -1442,9 +1436,7 @@ internal class ReaderViewModel(
 
     sealed interface Dialog {
         data object Loading : Dialog
-        data object Settings : Dialog
-        data object ReadingModeSelect : Dialog
-        data object OrientationModeSelect : Dialog
+        data class Settings(val section: ReaderSettingsSection?) : Dialog
 
         /** [page]'s actions, as a menu at [menuAt], a point of the window, or as a sheet when it is null. */
         data class PageActions(val page: ReaderPage, val menuAt: Offset? = null) : Dialog

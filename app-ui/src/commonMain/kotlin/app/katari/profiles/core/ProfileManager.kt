@@ -6,6 +6,7 @@ import app.katari.core.common.defaultHomeScreenTabs
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.domain.profile.ProfileSeedPreferences
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderFontLibrary
+import app.katari.presentation.kit.surface.distinctAvatarSeed
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -24,7 +25,6 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.domain.library.service.LibraryUpdateQueue
 import tachiyomi.domain.library.service.LibraryUpdateSchedule
 import tachiyomi.domain.statistics.service.StatisticsRecapSchedule
-import kotlin.random.Random
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -113,6 +113,9 @@ class ProfileManager(
         switchRequests.value = profile.id
     }
 
+    /** The colour a new profile gets, one that stands apart from the profiles on this device. */
+    fun newProfileColorSeed(): Long = distinctAvatarSeed(visibleProfiles.value.map(Profile::colorSeed))
+
     /**
      * A new profile starts with every installed source hidden, unless [hideInstalledSources] is false, as for a profile
      * made to restore a converted backup into: the backup's settings say which sources it hides, and its library comes
@@ -120,7 +123,7 @@ class ProfileManager(
      */
     suspend fun createProfile(
         name: String,
-        colorSeed: Long = Random.nextLong(0x00FFFFFF),
+        colorSeed: Long = newProfileColorSeed(),
         hideInstalledSources: Boolean = true,
     ): Profile {
         val trimmedName = name.trim()

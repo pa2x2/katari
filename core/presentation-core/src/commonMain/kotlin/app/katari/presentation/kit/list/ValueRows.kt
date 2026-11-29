@@ -61,6 +61,7 @@ fun SliderRow(
                 RowTitle(title, mark.titleSuffix)
                 if (subtitle != null) Text(subtitle, role = TextRole.Supporting)
             }
+            mark.reset?.invoke()
             Pill(valueText)
         }
         Slider(

@@ -2,7 +2,6 @@ package app.katari.entry.interactions.translate.work
 
 import android.content.Context
 import android.content.pm.ServiceInfo
-import android.os.Build
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
@@ -41,5 +40,5 @@ class EntryTranslateJob(context: Context, workerParams: WorkerParameters) : Coro
 private fun EntryTranslateNotifier.foregroundInfo() = ForegroundInfo(
     notificationId,
     notification(null, null),
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
+    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
 )

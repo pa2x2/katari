@@ -45,7 +45,10 @@ data class ResolvedViewerSetting<T>(
     val entryOverride: T?,
     val invalidProfileValue: Boolean = false,
     val invalidEntryOverride: Boolean = false,
-)
+) {
+    /** The value without the entry's own: the profile's, or the processor's default where the profile sets none. */
+    val profileDefault: T get() = profileValue ?: processorDefault
+}
 
 interface ViewerSettingCodec<T> {
     fun encode(value: T): String

@@ -20,6 +20,7 @@ import app.katari.core.metro.metroGraph
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderSettingsProvider
 import app.katari.entry.interactions.book.processor.BookReaderRequest
 import app.katari.entry.interactions.book.reader.BookReaderGraph
+import app.katari.entry.interactions.media.session.ViewerScreenNames
 import app.katari.entry.interactions.runtime.EntryInteractionActivity
 import app.katari.entry.interactions.runtime.EntryInteractionActivityGraph
 import app.katari.entry.interactions.runtime.registerEntryInteractionSecureScreen
@@ -27,6 +28,7 @@ import app.katari.entry.interactions.runtime.setEntryInteractionContent
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.launchEntryChildWebViewAction
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
+import app.katari.telemetry.NamedScreen
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.launch
 import logcat.LogPriority
@@ -36,7 +38,9 @@ import tachiyomi.core.common.util.system.logcat
  * Android's host of the book reader ([BookDocumentReaderController]): the window's system bars, keeping the screen on,
  * the secure screen, and keeping the selection toolbar clear of the translation popup.
  */
-internal class BookDocumentReaderActivity : EntryInteractionActivity() {
+internal class BookDocumentReaderActivity : EntryInteractionActivity(), NamedScreen {
+    override val shownScreenName get() = ViewerScreenNames.BOOK_READER
+
     private val retainedSessions by viewModels<BookDocumentReaderSessionViewModel>()
     private val selectionActionModeAvoidance = BookSelectionActionModeAvoidance()
     private lateinit var controller: BookDocumentReaderController

@@ -131,7 +131,6 @@
     <string name="color_filter_r_value">แดง</string>
     <string name="color_filter_g_value">เขียว</string>
     <string name="color_filter_b_value">น้ำเงิน</string>
-    <string name="color_filter_a_value">โปร่งใส</string>
     <string name="pref_remove_after_marked_as_read">หลังจากทําเครื่องหมายว่าอ่านแล้วด้วยตนเอง</string>
     <string name="pref_remove_after_read">ลบอัตโนมัติหลังจากที่อ่านแล้ว</string>
     <string name="disabled">ปิดการใช้งาน</string>
@@ -606,7 +605,6 @@
     <string name="label_data_storage">ข้อมูลและการจัดเก็บข้อมูล</string>
     <string name="action_create">สร้าง</string>
     <string name="action_apply">นำไปใช้</string>
-    <string name="action_revert_to_default">ย้อนกลับไปเป็นค่าเริ่มต้น</string>
     <string name="no_scanlators_found">ไม่พบผู้แปล</string>
     <string name="scanlator">ผู้แปล</string>
     <string name="exclude_scanlators">ผู้แปลที่เว้นไว้</string>

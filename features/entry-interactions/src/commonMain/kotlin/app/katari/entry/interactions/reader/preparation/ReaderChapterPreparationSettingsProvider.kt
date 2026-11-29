@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.reader.preparation
 
 import app.katari.entry.viewer.settings.shared.ReaderCapabilityId
+import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingAvailability
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingText
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingsProvider
@@ -35,6 +36,7 @@ class ReaderChapterPreparationSettingsProvider(
             summary = ReaderSharedSettingText { context ->
                 context.stringResource(MR.strings.pref_prepare_next_chapter_summary)
             },
+            section = ReaderSettingsSection.Reading,
             preferenceBinding = ReaderSharedTogglePreferenceBinding.PerSettingsSurface(surfacePreferences),
             requiredCapabilities = setOf(StandardReaderCapabilities.NextChapterPreparation),
             resolveAvailability = { ReaderSharedSettingAvailability.Available },

@@ -16,6 +16,7 @@ import app.katari.presentation.kit.content.rememberArtworkPlaceholder
 import app.katari.presentation.kit.layout.RowListScope
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.RowGroupAction
+import app.katari.presentation.kit.sheet.ViewerSettingsSubpage
 import app.katari.presentation.kit.theme.TextRole
 import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesMatch
@@ -24,21 +25,18 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * TheIntroDB's match page: it searches Wikidata and TVmaze for series and films, and points at a series' episodes in
- * TVmaze's list of them, which it credits.
+ * The match page of [service], TheIntroDB or IntroDB, which share their match: it searches Wikidata and TVmaze for
+ * series and films, and points at a series' episodes in TVmaze's list of them, which it credits.
  */
 @Composable
-internal fun VideoPlayerTheIntroDbMatchPage(
-    frame: VideoPlayerSettingsFrame,
+internal fun videoPlayerTheIntroDbMatchPage(
+    service: IntroTimesService,
     match: VideoPlayerIntroTimesMatch<TheIntroDbCandidate, TheIntroDbMedia>,
     onUse: (TheIntroDbMedia?) -> Unit,
     onBack: () -> Unit,
-    onDismissRequest: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    VideoPlayerMatchPage(
-        frame = frame,
-        service = IntroTimesService.THEINTRODB,
+): ViewerSettingsSubpage? {
+    return videoPlayerMatchPage(
+        service = service,
         match = match,
         content = VideoPlayerMatchPageContent(
             searchPlaceholder = stringResource(MR.strings.anime_intro_times_media_search_placeholder),
@@ -50,8 +48,6 @@ internal fun VideoPlayerTheIntroDbMatchPage(
         ),
         onUse = onUse,
         onBack = onBack,
-        onDismissRequest = onDismissRequest,
-        modifier = modifier,
     )
 }
 

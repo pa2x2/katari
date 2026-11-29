@@ -138,7 +138,6 @@
     <string name="color_filter_r_value">R</string>
     <string name="color_filter_g_value">G</string>
     <string name="color_filter_b_value">B</string>
-    <string name="color_filter_a_value">A</string>
     <string name="pref_remove_after_marked_as_read">手动标记为已读后</string>
     <string name="pref_remove_after_read">读完自动删除</string>
     <string name="disabled">关闭</string>
@@ -620,7 +619,6 @@
     <string name="pref_storage_usage">存储占用</string>
     <string name="action_create">创建</string>
     <string name="action_apply">应用</string>
-    <string name="action_revert_to_default">恢复默认</string>
     <string name="no_scanlators_found">没有翻译组</string>
     <string name="scanlator">翻译组</string>
     <string name="exclude_scanlators">排除翻译组</string>

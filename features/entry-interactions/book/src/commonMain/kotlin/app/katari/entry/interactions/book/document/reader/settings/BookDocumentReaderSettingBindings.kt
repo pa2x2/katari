@@ -47,8 +47,8 @@ internal class BookDocumentReaderSettingBindings private constructor(
     val automaticTranslation: ViewerSettingBinding<Boolean>
         get() = sharedSettings.getValue(BookAutomaticTranslationPreferences.AUTOMATIC_SELECTION_SETTING_ID)
 
-    // Every setting of the reader's own tabs; the shared ones on the Common tab reset there.
-    private val processorSettings: List<ViewerSettingBinding<*>> = listOf(
+    /** The reader's own settings the open book can keep values of its own for, which leave out the shared ones. */
+    val entryBindings: List<ViewerSettingBinding<*>> = listOf(
         readingMode,
         pageLayout,
         tapZones,
@@ -72,11 +72,6 @@ internal class BookDocumentReaderSettingBindings private constructor(
         readingProgressStyle,
         chapterTransitionMode,
     )
-
-    /** Clears this book's overrides of the reader's own settings, leaving the profile's values. */
-    suspend fun clearProcessorEntryOverrides() {
-        processorSettings.forEach { it.clearEntryOverride() }
-    }
 
     companion object {
         suspend fun create(

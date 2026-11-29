@@ -130,7 +130,6 @@
     <string name="color_filter_r_value">Röd</string>
     <string name="color_filter_g_value">Grön</string>
     <string name="color_filter_b_value">Blå</string>
-    <string name="color_filter_a_value">Transparens</string>
     <string name="pref_remove_after_marked_as_read">Efter manuellt markerad som läst</string>
     <string name="pref_remove_after_read">Ta bort automatiskt efter läsning</string>
     <string name="disabled">Inaktiverad</string>
@@ -601,7 +600,6 @@
     <string name="relative_time_span_never">Aldrig</string>
     <string name="pref_flash_page_summ">Minimerar spöktext på e-papperskärmar</string>
     <string name="action_apply">Tillämpa</string>
-    <string name="action_revert_to_default">Återgå till standard</string>
     <string name="last_auto_backup_info">Senaste automatiska säkerhetskopieringen: %s</string>
     <string name="no_scanlators_found">Inga scanlatorer hittades</string>
     <string name="scanlator">Översättare</string>

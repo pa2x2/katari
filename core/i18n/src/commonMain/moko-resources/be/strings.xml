@@ -261,7 +261,6 @@
     <string name="pref_webtoon_side_padding">Бакавы водступ</string>
     <string name="pref_category_reading">Чытанне</string>
     <string name="pref_category_reading_mode">Рэжым чытання</string>
-    <string name="color_filter_a_value">Празрыстасць</string>
     <string name="color_filter_b_value">Сіні</string>
     <string name="color_filter_g_value">Зялёны</string>
     <string name="color_filter_r_value">Чырвоны</string>
@@ -327,7 +326,6 @@
     <string name="action_notes">Нататкі</string>
     <string name="action_move_to_bottom_all_for_series">Перамясціць серыю ў канец</string>
     <string name="action_edit_notes">Рэдагаваць нататкі</string>
-    <string name="action_revert_to_default">Скінуць налады</string>
     <string name="action_webview_close_tab">Закрыць укладку</string>
     <string name="action_not_now">Не зараз</string>
     <string name="action_add_anyway">Усё адно дадаць</string>

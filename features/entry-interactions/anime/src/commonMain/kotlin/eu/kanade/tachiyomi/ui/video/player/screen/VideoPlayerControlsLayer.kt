@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import app.katari.entry.interactions.anime.introtimes.OnlineMarker
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
@@ -18,14 +17,15 @@ import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekDirection
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapter
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipCountdown
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipOffer
-import eu.kanade.tachiyomi.ui.video.player.markers.chapterAt
+import eu.kanade.tachiyomi.ui.video.player.markers.partNameAt
+import eu.kanade.tachiyomi.ui.video.player.markers.skippable
 import eu.kanade.tachiyomi.ui.video.player.picture.toggled
 import eu.kanade.tachiyomi.ui.video.player.rotatedVideoPlayerOrientation
 import tachiyomi.domain.entry.model.EntryChapter
 
 /**
  * The player controls over the video: top bar, transport, timeline with scrubbing, seek preview, [markers] and the
- * chapter playing, the skip button, the episode drawer and the lock. Hidden in picture-in-picture, in the subtitle
+ * chapter or marked part playing, the skip button, the episode drawer and the lock. Hidden in picture-in-picture, in the subtitle
  * editor and until the first frame.
  */
 @Composable
@@ -43,7 +43,6 @@ internal fun VideoPlayerControlsLayer(
     hidePlayerChrome: Boolean,
     seekStepSeconds: Int,
     markers: List<PlaybackMarker>,
-    onlineMarkers: List<OnlineMarker>,
     chapters: List<VideoPlayerChapter>,
     skipOffer: VideoPlayerSkipOffer?,
     skipCountdown: VideoPlayerSkipCountdown?,
@@ -58,9 +57,8 @@ internal fun VideoPlayerControlsLayer(
             markers.flatMap { listOf(it.startMs, it.endMs) }.distinct()
         }
     }
-    val skipService = remember(skipOffer, onlineMarkers) {
-        skipOffer?.let { offer -> onlineMarkers.firstOrNull { it.marker == offer.marker }?.service }
-    }
+    val markedParts = remember(markers) { markers.filter { it.skippable } }
+    val partAt = remember(chapters, markers) { { positionMs: Long -> partNameAt(chapters, markers, positionMs) } }
     val shown = !isInPictureInPictureMode && !ui.subtitleEditorVisible && !ui.startupOverlayVisible
     VideoPlayerTimelineHoverEffect(ui)
     if (shown) {
@@ -173,11 +171,12 @@ internal fun VideoPlayerControlsLayer(
                 ui.registerControllerInteraction(true)
             },
             markerBoundariesMs = markerBoundariesMs,
-            onlineMarkers = onlineMarkers,
-            chapter = chapters.chapterAt(displayedPositionMs),
-            onOpenChapters = { actions.openSettings(VideoPlayerSettingsSection.Chapters) },
+            markedParts = markedParts,
+            partAt = partAt,
+            onOpenChapters = {
+                actions.openSettings(VideoPlayerSettingsSection.Chapters)
+            }.takeIf { chapters.isNotEmpty() },
             skipOffer = skipOffer,
-            skipService = skipService,
             skipCountdown = skipCountdown,
             onSkip = onSkip,
             onPointerOverControlsChange = { over: Boolean ->
@@ -186,7 +185,6 @@ internal fun VideoPlayerControlsLayer(
             onBarReachChange = { reach: VideoPlayerBarReach -> ui.barReach = reach }.takeIf { host.input.hovers },
             onTimelineHover = { positionMs: Long? -> ui.timelinePointerMs = positionMs }.takeIf { host.input.hovers },
             timelineHoverMs = ui.timelineHoverMs,
-            timelineHoverChapter = ui.timelineHoverMs?.let(chapters::chapterAt),
             modifier = Modifier.fillMaxSize(),
         )
     }

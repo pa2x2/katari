@@ -3,11 +3,9 @@ package app.katari.entry.interactions.reader.image
 import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
-import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.webkit.MimeTypeMap
-import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
 import androidx.core.content.contentValuesOf
 import androidx.core.net.toUri
@@ -33,11 +31,10 @@ class ReaderImageSaver(
         val type = ImageUtil.findImageType(data) ?: throw IllegalArgumentException("Not an image")
         val filename = StorageFileNames.buildValidFilename("${image.name}.${type.extension}")
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || image.location !is ReaderImageLocation.Pictures) {
-            return save(data(), image.location.directory(context), filename)
+        return when (val location = image.location) {
+            ReaderImageLocation.Cache -> save(data(), ReaderImageLocation.Cache.directory(context), filename)
+            is ReaderImageLocation.Pictures -> saveToPictures(image.name, location, type, filename, data)
         }
-
-        return saveApi29(image, type, filename, data)
     }
 
     private fun save(inputStream: InputStream, directory: File, filename: String): Uri {
@@ -52,9 +49,9 @@ class ReaderImageSaver(
         return FileProvider.getUriForFile(context, "${context.packageName}.provider", destFile)
     }
 
-    @RequiresApi(Build.VERSION_CODES.Q)
-    private fun saveApi29(
-        image: ReaderImage,
+    private fun saveToPictures(
+        name: String,
+        location: ReaderImageLocation.Pictures,
         type: ImageUtil.ImageType,
         filename: String,
         data: () -> InputStream,
@@ -66,16 +63,15 @@ class ReaderImageSaver(
             MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
         }
 
-        val imageLocation = (image.location as ReaderImageLocation.Pictures).relativePath
         val relativePath = listOf(
             if (isMimeTypeSupported) Environment.DIRECTORY_PICTURES else Environment.DIRECTORY_DOCUMENTS,
             context.stringResource(MR.strings.app_name),
-            imageLocation,
+            location.relativePath,
         ).joinToString(File.separator)
 
         val contentValues = contentValuesOf(
             MediaStore.MediaColumns.RELATIVE_PATH to relativePath,
-            MediaStore.MediaColumns.DISPLAY_NAME to if (isMimeTypeSupported) image.name else filename,
+            MediaStore.MediaColumns.DISPLAY_NAME to if (isMimeTypeSupported) name else filename,
             MediaStore.MediaColumns.MIME_TYPE to type.mime,
             MediaStore.MediaColumns.DATE_MODIFIED to Instant.now().epochSecond,
         )
@@ -100,7 +96,6 @@ class ReaderImageSaver(
         return picture
     }
 
-    @RequiresApi(Build.VERSION_CODES.Q)
     private fun findUriOrDefault(path: String, filename: String, default: () -> Uri): Uri {
         val projection = arrayOf(
             MediaStore.MediaColumns._ID,
@@ -143,18 +138,7 @@ sealed interface ReaderImageLocation {
         }
     }
 
-    data object Cache : ReaderImageLocation
-
-    fun directory(context: Context): File {
-        return when (this) {
-            Cache -> File(context.cacheDir, "shared_image")
-            is Pictures -> {
-                val file = File(
-                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
-                    context.stringResource(MR.strings.app_name),
-                )
-                if (relativePath.isNotEmpty()) File(file, relativePath) else file
-            }
-        }
+    data object Cache : ReaderImageLocation {
+        fun directory(context: Context): File = File(context.cacheDir, "shared_image")
     }
 }

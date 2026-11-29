@@ -130,7 +130,6 @@
     <string name="color_filter_r_value">Κόκκινο</string>
     <string name="color_filter_g_value">Πράσινο</string>
     <string name="color_filter_b_value">Μπλε</string>
-    <string name="color_filter_a_value">Αλφα</string>
     <string name="pref_remove_after_marked_as_read">Αφού επισημανθεί χειροκίνητα ως αναγνωσμένο</string>
     <string name="pref_remove_after_read">Αυτόματη διαγραφή μετά την ανάγνωση</string>
     <string name="disabled">Απενεργοποιημένο</string>
@@ -606,7 +605,6 @@
     <string name="label_data_storage">Δεδομένα και χώρος αποθήκευσης</string>
     <string name="action_create">Δημιουργία</string>
     <string name="action_apply">Υποβολή</string>
-    <string name="action_revert_to_default">Επαναφορά προεπιλογής</string>
     <string name="no_scanlators_found">Δε βρέθηκαν scanlators</string>
     <string name="scanlator">Scanlator</string>
     <string name="exclude_scanlators">Εξαίρεση scanlator</string>

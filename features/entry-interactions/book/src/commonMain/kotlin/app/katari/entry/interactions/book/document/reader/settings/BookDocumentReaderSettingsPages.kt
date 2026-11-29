@@ -1,12 +1,18 @@
 package app.katari.entry.interactions.book.document.reader.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import app.katari.entry.interactions.book.document.reader.font.BookDocumentReaderFonts
+import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
 import app.katari.entry.viewer.settings.ui.device.ViewerDeviceControls
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
 
-/** The book reader's own settings tabs, after the shared one. */
+/** The book reader's Appearance tab: its colours, text and how the text is set on the page. */
 @Composable
 internal fun BookDocumentReaderAppearancePage(
     bindings: BookDocumentReaderSettingBindings,
@@ -22,33 +28,76 @@ internal fun BookDocumentReaderAppearancePage(
 }
 
 /**
- * [progressStyleAvailable] is whether the reading mode offers progress styles; only scrolling does. Rows for what
- * [deviceControls] says the platform lacks are left out.
+ * The book reader's Controls tab: what turns its pages and the menu over selected text, each where [deviceControls]
+ * says the platform has it.
  */
 @Composable
-internal fun BookDocumentReaderBehaviorPage(
+internal fun BookDocumentReaderControlsPage(
+    bindings: BookDocumentReaderSettingBindings,
+    deviceControls: ViewerDeviceControls,
+) {
+    val mode by bindings.readingMode.state.collectAsState()
+    val turnsPages = mode.effectiveValue != BookDocumentReadingMode.SCROLL
+    if (turnsPages) BookDocumentReaderTapZoneSettings(bindings, mode.effectiveValue)
+    RowGroup {
+        if (turnsPages && deviceControls.volumeKeys) bookDocumentReaderVolumeKeyRows(bindings)
+        if (deviceControls.textSelectionToolbar) {
+            row {
+                ViewerSettingToggleRow(
+                    stringResource(MR.strings.book_document_reader_show_text_selection_menu),
+                    bindings.showTextSelectionMenu,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The book reader's Screen tab: the device around the page and what the reader shows on it. [progressStyleAvailable]
+ * is whether the reading mode offers progress styles; only scrolling does. Rows for what [deviceControls] says the
+ * platform lacks are left out.
+ */
+@Composable
+internal fun BookDocumentReaderScreenPage(
     bindings: BookDocumentReaderSettingBindings,
     progressStyleAvailable: Boolean,
     deviceControls: ViewerDeviceControls,
 ) {
-    BookDocumentReaderPagingSettings(bindings, volumeKeys = deviceControls.volumeKeys)
-    BookDocumentReaderChapterTransitionSettings(bindings.chapterTransitionMode)
     RowGroup {
-        row { BookDocumentReaderScreenAliveSettings(bindings.keepScreenAlive) }
-        if (deviceControls.textSelectionToolbar) {
+        row {
+            ViewerSettingToggleRow(
+                stringResource(MR.strings.book_document_reader_keep_screen_alive),
+                bindings.keepScreenAlive,
+            )
+        }
+        if (deviceControls.systemBars) {
             row {
-                BookDocumentReaderTextSelectionMenuSettings(bindings.showTextSelectionMenu)
+                ViewerSettingToggleRow(
+                    stringResource(MR.strings.book_document_reader_show_status_bar),
+                    bindings.showStatusBar,
+                )
             }
         }
-        if (deviceControls.systemBars) row { BookDocumentReaderStatusBarSettings(bindings.showStatusBar) }
         row {
             BookDocumentReaderTimeAndBatterySettings(
                 binding = bindings.showTimeAndBattery,
                 statusBarBinding = bindings.showStatusBar.takeIf { deviceControls.systemBars },
             )
         }
-        if (deviceControls.systemBars) row { BookDocumentReaderNavigationBarSettings(bindings.showNavigationBar) }
-        row { BookDocumentReaderShowProgressSetting(bindings.showReadingProgress) }
+        if (deviceControls.systemBars) {
+            row {
+                ViewerSettingToggleRow(
+                    stringResource(MR.strings.book_document_reader_show_navigation_bar),
+                    bindings.showNavigationBar,
+                )
+            }
+        }
+        row {
+            ViewerSettingToggleRow(
+                stringResource(MR.strings.pref_book_document_reader_show_reading_progress),
+                bindings.showReadingProgress,
+            )
+        }
     }
     BookDocumentReaderProgressStyleSettings(
         showProgressBinding = bindings.showReadingProgress,

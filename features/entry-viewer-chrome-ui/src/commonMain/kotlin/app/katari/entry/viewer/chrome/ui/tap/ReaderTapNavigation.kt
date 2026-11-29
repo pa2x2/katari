@@ -1,56 +1,51 @@
 package app.katari.entry.viewer.chrome.ui.tap
 
-/** Normalized tap regions shared by paged readers and their navigation overlays. */
-enum class ReaderTapAction { MENU, PREV, NEXT, LEFT, RIGHT }
+import app.katari.presentation.kit.gesture.TapZone
+import app.katari.presentation.kit.gesture.TapZoneRole
 
-data class ReaderTapRegion(
-    val left: Float,
-    val top: Float,
-    val right: Float,
-    val bottom: Float,
-    val action: ReaderTapAction,
-)
-
-fun readerTapRegions(mode: Int, vertical: Boolean = false): List<ReaderTapRegion> = when (mode) {
-    0 -> readerTapRegions(if (vertical) 1 else 4)
+/** The tap zones of layout [mode], as the comic and book readers' tap-zone setting numbers them. */
+private fun readerTapZones(mode: Int, vertical: Boolean): List<TapZone> = when (mode) {
+    0 -> readerTapZones(if (vertical) 1 else 4, vertical)
     1 -> listOf(
-        ReaderTapRegion(0f, .33f, .33f, .66f, ReaderTapAction.PREV),
-        ReaderTapRegion(0f, 0f, 1f, .33f, ReaderTapAction.PREV),
-        ReaderTapRegion(.66f, .33f, 1f, .66f, ReaderTapAction.NEXT),
-        ReaderTapRegion(0f, .66f, 1f, 1f, ReaderTapAction.NEXT),
+        TapZone(0f, .33f, .33f, .66f, TapZoneRole.Previous),
+        TapZone(0f, 0f, 1f, .33f, TapZoneRole.Previous),
+        TapZone(.66f, .33f, 1f, .66f, TapZoneRole.Next),
+        TapZone(0f, .66f, 1f, 1f, TapZoneRole.Next),
     )
     2 -> listOf(
-        ReaderTapRegion(.33f, .33f, 1f, 1f, ReaderTapAction.NEXT),
-        ReaderTapRegion(0f, .33f, .33f, 1f, ReaderTapAction.PREV),
+        TapZone(.33f, .33f, 1f, 1f, TapZoneRole.Next),
+        TapZone(0f, .33f, .33f, 1f, TapZoneRole.Previous),
     )
     3 -> listOf(
-        ReaderTapRegion(0f, 0f, .33f, 1f, ReaderTapAction.NEXT),
-        ReaderTapRegion(.33f, .66f, .66f, 1f, ReaderTapAction.PREV),
-        ReaderTapRegion(.66f, 0f, 1f, 1f, ReaderTapAction.NEXT),
+        TapZone(0f, 0f, .33f, 1f, TapZoneRole.Next),
+        TapZone(.33f, .66f, .66f, 1f, TapZoneRole.Previous),
+        TapZone(.66f, 0f, 1f, 1f, TapZoneRole.Next),
     )
     4 -> listOf(
-        ReaderTapRegion(0f, 0f, .33f, 1f, ReaderTapAction.LEFT),
-        ReaderTapRegion(.66f, 0f, 1f, 1f, ReaderTapAction.RIGHT),
+        TapZone(0f, 0f, .33f, 1f, TapZoneRole.Left),
+        TapZone(.66f, 0f, 1f, 1f, TapZoneRole.Right),
     )
     else -> emptyList()
 }
 
 /**
- * The regions of [mode] mirrored as [inversion] says: 1 flips them left to right, 2 top to bottom, 3 both. Taps and
- * the overlay that shows the regions both read these, so what is shown is what a tap does.
+ * The zones of layout [mode] in a viewer [vertical] or not, mirrored as [inversion] says: 1 flips them left to right,
+ * 2 top to bottom, 3 both. Taps, the overlay that shows the zones and the setting's pictures of them all read these,
+ * so what is shown is what a tap does.
  */
-fun readerTapRegions(mode: Int, vertical: Boolean, inversion: Int): List<ReaderTapRegion> =
-    readerTapRegions(mode, vertical).map { region ->
-        region.copy(
-            left = if (inversion == 1 || inversion == 3) 1f - region.right else region.left,
-            right = if (inversion == 1 || inversion == 3) 1f - region.left else region.right,
-            top = if (inversion == 2 || inversion == 3) 1f - region.bottom else region.top,
-            bottom = if (inversion == 2 || inversion == 3) 1f - region.top else region.bottom,
+fun readerTapZones(mode: Int, vertical: Boolean, inversion: Int): List<TapZone> =
+    readerTapZones(mode, vertical).map { zone ->
+        zone.copy(
+            left = if (inversion == 1 || inversion == 3) 1f - zone.right else zone.left,
+            right = if (inversion == 1 || inversion == 3) 1f - zone.left else zone.right,
+            top = if (inversion == 2 || inversion == 3) 1f - zone.bottom else zone.top,
+            bottom = if (inversion == 2 || inversion == 3) 1f - zone.top else zone.bottom,
         )
     }
 
-fun readerTapAction(mode: Int, vertical: Boolean, inversion: Int, x: Float, y: Float): ReaderTapAction =
-    readerTapRegions(mode, vertical, inversion)
+/** What a tap at [x], [y], as fractions of the viewer, does; outside every zone it opens the menu. */
+fun readerTapRole(mode: Int, vertical: Boolean, inversion: Int, x: Float, y: Float): TapZoneRole =
+    readerTapZones(mode, vertical, inversion)
         .firstOrNull { x >= it.left && x < it.right && y >= it.top && y < it.bottom }
-        ?.action
-        ?: ReaderTapAction.MENU
+        ?.role
+        ?: TapZoneRole.Menu

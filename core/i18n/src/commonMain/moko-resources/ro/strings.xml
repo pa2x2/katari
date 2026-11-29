@@ -130,7 +130,6 @@
     <string name="color_filter_r_value">Roșu</string>
     <string name="color_filter_g_value">Verde</string>
     <string name="color_filter_b_value">Albastru</string>
-    <string name="color_filter_a_value">Alfa</string>
     <string name="pref_remove_after_marked_as_read">După ce a fost marcat manual ca citit</string>
     <string name="pref_remove_after_read">După citire ștergeți automat</string>
     <string name="disabled">Deactivat</string>
@@ -586,7 +585,6 @@
     <string name="syncing_library">Sincronizare bibliotecă</string>
     <string name="create_backup_file_error">Copia de rezervă nu a putut fi creată</string>
     <string name="intervals_header">Intervale</string>
-    <string name="action_revert_to_default">Reveniți la implicit</string>
     <string name="action_update_category">Actualizați categoria</string>
     <string name="action_menu_overflow_description">Mai multe opțiuni</string>
     <string name="library_sync_complete">Sincronizare bibliotecă completă</string>

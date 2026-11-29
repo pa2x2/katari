@@ -31,7 +31,6 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 @Composable
 internal fun <C, M> ColumnScope.VideoPlayerMatchSearchList(
-    frame: VideoPlayerSettingsFrame,
     initialQuery: String,
     search: VideoPlayerMatchSearchState<C>,
     onSearch: (query: String, immediately: Boolean) -> Unit,
@@ -55,7 +54,7 @@ internal fun <C, M> ColumnScope.VideoPlayerMatchSearchList(
             .padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.s),
         onSearch = { onSearch(query, true) },
     )
-    VideoPlayerMatchList(frame) {
+    VideoPlayerMatchList {
         // First, so it's in reach whatever the search finds.
         item(key = NONE_ITEM) {
             RowGroupItem(position = RowGroupPosition.of(0, 1), selected = pickedNone) {

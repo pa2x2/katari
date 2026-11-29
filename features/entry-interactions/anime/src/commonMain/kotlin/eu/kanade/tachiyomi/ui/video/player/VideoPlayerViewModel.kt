@@ -6,8 +6,10 @@ import androidx.lifecycle.viewModelScope
 import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisodeReader
 import app.katari.entry.interactions.anime.introtimes.aniskip.AniSkipLookup
 import app.katari.entry.interactions.anime.introtimes.aniskip.AniSkipMatchSource
+import app.katari.entry.interactions.anime.introtimes.introdb.IntroDbTimes
 import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbLookup
 import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbMatchSource
+import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbTimes
 import app.katari.entry.interactions.anime.media.session.AnimeMediaSessionProcessor
 import app.katari.entry.interactions.anime.state.resumePositionMs
 import app.katari.entry.interactions.anime.stream.ResolvedStreamCache
@@ -107,6 +109,7 @@ import tachiyomi.domain.entry.service.expansionSession
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.service.SourceInfoNames
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val PRELOAD_MAX_AGE_MS = 30_000L
 
@@ -132,6 +135,8 @@ internal class VideoPlayerViewModel(
     introTimesEpisodes: IntroTimesEpisodeReader,
     aniSkipLookup: AniSkipLookup,
     theIntroDbLookup: TheIntroDbLookup,
+    theIntroDbTimes: TheIntroDbTimes,
+    introDbTimes: IntroDbTimes,
     progressOffers: EntryProgressOffers,
     subtitleTimings: SubtitleTimingRepository,
     private val sessionReport: ReadingSessionReport,
@@ -144,9 +149,18 @@ internal class VideoPlayerViewModel(
     private val mutableState = MutableStateFlow<State>(State.Loading())
     val state = mutableState.asStateFlow()
 
-    val introTimes = VideoPlayerIntroTimes(viewModelScope, introTimesEpisodes, aniSkipLookup, theIntroDbLookup)
+    val introTimes = VideoPlayerIntroTimes(
+        viewModelScope,
+        introTimesEpisodes,
+        aniSkipLookup,
+        theIntroDbLookup,
+        theIntroDbTimes,
+        introDbTimes,
+    )
     val aniSkipMatch = VideoPlayerIntroTimesMatch(viewModelScope, AniSkipMatchSource(aniSkipLookup))
-    val theIntroDbMatch = VideoPlayerIntroTimesMatch(viewModelScope, TheIntroDbMatchSource(theIntroDbLookup))
+    val theIntroDbMatch =
+        VideoPlayerIntroTimesMatch(viewModelScope, TheIntroDbMatchSource(theIntroDbLookup, theIntroDbTimes))
+    val introDbMatch = VideoPlayerIntroTimesMatch(viewModelScope, TheIntroDbMatchSource(theIntroDbLookup, introDbTimes))
     val progressOffers = VideoPlayerProgressOffers(
         scope = viewModelScope,
         offers = progressOffers,
@@ -561,39 +575,70 @@ internal class VideoPlayerViewModel(
         )
     }
 
-    fun resetPlayerSettings() {
-        val current = settledReady() ?: return
+    /**
+     * Puts the title's player settings back to the defaults and plays on with them, returning what they were for
+     * [restorePlayerSettings]; null while an episode is opening, when there is nothing to reset.
+     */
+    fun resetPlayerSettings(): PlayerSettingsSnapshot? {
+        val current = settledReady() ?: return null
+        val before = PlayerSettingsSnapshot(
+            playbackSpeed = sessionPlaybackSpeed,
+            audioTrackKey = sessionAudioTrackKey,
+            adaptiveQuality = current.playback.currentAdaptiveQuality,
+            subtitle = current.playback.currentSubtitle,
+            pictureFraming = current.playback.pictureFraming,
+            sourceSelection = current.playback.persistedSourceSelection,
+        )
+        applyPlayerSettings(
+            current,
+            PlayerSettingsSnapshot(
+                playbackSpeed = defaultPlaybackSpeed,
+                audioTrackKey = null,
+                adaptiveQuality = VideoAdaptiveQualityPreference.Auto,
+                subtitle = VideoPlayerSubtitleSelection.Default,
+                pictureFraming = PictureFraming.Fit,
+                sourceSelection = PlaybackSelection(),
+            ),
+        )
+        return before
+    }
+
+    /** Plays on with [settings], the ones [resetPlayerSettings] replaced, saving them for the title again. */
+    fun restorePlayerSettings(settings: PlayerSettingsSnapshot) {
+        applyPlayerSettings(settledReady() ?: return, settings)
+    }
+
+    private fun applyPlayerSettings(current: State.Ready, settings: PlayerSettingsSnapshot) {
         previewSelectionJob?.cancel()
         applySelectionJob?.cancel()
-        sessionPlaybackSpeed = defaultPlaybackSpeed
-        savedState[SESSION_PLAYBACK_SPEED_KEY] = defaultPlaybackSpeed.hundredths
-        sessionAudioTrackKey = null
+        sessionPlaybackSpeed = settings.playbackSpeed
+        savedState[SESSION_PLAYBACK_SPEED_KEY] = settings.playbackSpeed.hundredths
+        sessionAudioTrackKey = settings.audioTrackKey
         mutableState.value = current.copy(
             playback = current.playback.copy(
-                sessionPlaybackSpeed = defaultPlaybackSpeed,
-                currentAudioTrackKey = null,
-                currentAdaptiveQuality = VideoAdaptiveQualityPreference.Auto,
-                currentSubtitle = VideoPlayerSubtitleSelection.Default,
+                sessionPlaybackSpeed = settings.playbackSpeed,
+                currentAudioTrackKey = settings.audioTrackKey,
+                currentAdaptiveQuality = settings.adaptiveQuality,
+                currentSubtitle = settings.subtitle,
                 preview = VideoPlaybackPreviewState(),
-                pictureFraming = PictureFraming.Fit,
+                pictureFraming = settings.pictureFraming,
             ),
         )
         applySelectionJob = viewModelScope.launch {
-            val defaultSelection = PlaybackSelection()
             persistPlaybackPreferences(
                 entryId = current.ownerEntryId,
-                sourceSelection = defaultSelection,
-                adaptiveQuality = VideoAdaptiveQualityPreference.Auto,
-                subtitleKey = null,
+                sourceSelection = settings.sourceSelection,
+                adaptiveQuality = settings.adaptiveQuality,
+                subtitleKey = subtitlePreferenceKey(settings.subtitle),
                 updateSubtitleKey = true,
             )
-            updatePlaybackPreferences(current.visibleEntryId) { it.copy(pictureFraming = PictureFraming.Fit) }
+            updatePlaybackPreferences(current.visibleEntryId) { it.copy(pictureFraming = settings.pictureFraming) }
             if (!isActive) return@launch
             resolvePlayback(
-                selection = defaultSelection,
+                selection = settings.sourceSelection,
                 preservePositionMs = current.resumePositionMs,
                 showLoading = false,
-                requestedSubtitle = VideoPlayerSubtitleSelection.Default,
+                requestedSubtitle = settings.subtitle,
             )
         }
     }
@@ -698,6 +743,7 @@ internal class VideoPlayerViewModel(
     /** [settled] when the player paused or is being left rather than saving as it plays. */
     fun persistPlayback(positionMs: Long, durationMs: Long, activeDurationMs: Long = 0L, settled: Boolean = false) {
         val current = mutableState.value as? State.Ready ?: return
+        sessionReport.active(activeDurationMs.coerceAtLeast(0L).milliseconds)
         val safePositionMs = positionMs.coerceAtLeast(0L)
         val safeDurationMs = durationMs.coerceAtLeast(0L)
         val session = playbackSession ?: VideoPlaybackSession(

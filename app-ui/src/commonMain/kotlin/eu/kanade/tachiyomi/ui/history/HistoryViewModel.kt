@@ -6,8 +6,8 @@ import androidx.lifecycle.viewModelScope
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
 import app.katari.entry.interactions.merge.EntryMergeSubject
-import app.katari.entry.interactions.navigation.EntryContinueFeature
-import app.katari.entry.interactions.navigation.EntryContinueResult
+import app.katari.entry.interactions.navigation.EntryOpenFeature
+import app.katari.entry.interactions.navigation.EntryOpenResult
 import app.katari.profiles.core.ProfileScopedStateEvent
 import app.katari.profiles.core.observeProfileScopedState
 import app.katari.sync.client.handoff.LastReadDevices
@@ -51,6 +51,7 @@ import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.asEntryCover
+import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.history.interactor.GetHistory
 import tachiyomi.domain.history.interactor.RemoveHistory
 import tachiyomi.domain.history.model.HistoryItem
@@ -64,7 +65,8 @@ import tachiyomi.domain.statistics.repository.StatisticsRepository
 @ContributesIntoMap(AppUiScope::class, binding = binding<ViewModel>())
 class HistoryViewModel(
     private val entryMergeNavigationFeature: EntryMergeNavigationFeature,
-    private val entryContinueFeature: EntryContinueFeature,
+    private val entryOpenFeature: EntryOpenFeature,
+    private val entryChapterRepository: EntryChapterRepository,
     private val getEntry: GetEntry,
     private val getHistory: GetHistory,
     private val removeHistory: RemoveHistory,
@@ -183,13 +185,13 @@ class HistoryViewModel(
         return lastReadDevices.otherDeviceName(item.history.chapterId, readAt.time)
     }
 
-    fun canContinue(type: EntryType): Boolean = entryContinueFeature.isApplicable(type)
+    fun isOpenApplicable(type: EntryType): Boolean = entryOpenFeature.isApplicable(type)
 
-    suspend fun continueEntry(context: PlatformContext, entry: Entry): EntryContinueResult =
-        entryContinueFeature.continueEntry(context, entry)
-
-    suspend fun getEntryById(entryId: Long): Entry? {
-        return withIOContext { getEntry.await(entryId) }
+    /** Opens the chapter the item names, as its entry's list would; null when its entry or chapter is gone. */
+    suspend fun openHistory(context: PlatformContext, item: HistoryItem): EntryOpenResult? {
+        val entry = getEntry.await(getVisibleEntryId(item.entryId)) ?: return null
+        val chapter = entryChapterRepository.getChapterById(item.history.chapterId) ?: return null
+        return entryOpenFeature.open(context, entry, chapter)
     }
 
     fun removeFromHistory(history: HistoryItem, all: Boolean = false) {

@@ -25,6 +25,7 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.field.TextField
 import app.katari.presentation.kit.theme.KatariPreviewTheme
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.telemetry.NamedScreen
 import app.katari.translation.provider.libretranslate.R
 import app.katari.translation.provider.libretranslate.offline.OfflineTranslatorApplication
 import app.katari.translation.provider.libretranslate.offline.OfflineTranslatorConfiguration
@@ -43,7 +44,9 @@ import tachiyomi.i18n.translation_provider_status_success
 import tachiyomi.i18n.translation_provider_status_testing
 import tachiyomi.presentation.core.i18n.stringResource
 
-internal class OfflineTranslatorSetupActivity : AppCompatActivity() {
+internal class OfflineTranslatorSetupActivity : AppCompatActivity(), NamedScreen {
+    override val shownScreenName get() = "OfflineTranslatorSetupScreen"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

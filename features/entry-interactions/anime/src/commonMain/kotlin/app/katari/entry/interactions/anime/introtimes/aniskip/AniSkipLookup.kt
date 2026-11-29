@@ -2,8 +2,12 @@ package app.katari.entry.interactions.anime.introtimes.aniskip
 
 import app.katari.entry.interactions.anime.introtimes.IntroTimesAsked
 import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisode
+import app.katari.entry.interactions.anime.introtimes.IntroTimesFailure
 import app.katari.entry.interactions.anime.introtimes.IntroTimesResult
 import app.katari.entry.interactions.anime.introtimes.IntroTimesScope
+import app.katari.entry.interactions.anime.introtimes.OnlineAnswer
+import app.katari.entry.interactions.anime.introtimes.answerOr
+import app.katari.entry.interactions.anime.introtimes.answerOrNull
 import app.katari.entry.interactions.anime.introtimes.askOnline
 import app.katari.entry.interactions.anime.introtimes.seasonNumber
 import app.katari.entry.interactions.anime.introtimes.titleSeason
@@ -43,25 +47,25 @@ internal class AniSkipLookup(
             is SeriesLookup.Found -> found.series
             SeriesLookup.NotFound -> return IntroTimesResult.NoMatch(episode.scope.title)
             SeriesLookup.TurnedOff -> return IntroTimesResult.TurnedOff
-            SeriesLookup.Unreachable -> return IntroTimesResult.Unreachable
+            is SeriesLookup.Failed -> return IntroTimesResult.Failed(found.failure)
         }
         val number = episode.number ?: return IntroTimesResult.Unnumbered(series)
         val counted = IntroTimesAsked(season = null, episode = series.firstEpisode + number - 1)
         val place = place(series, counted.episode)
         val target = place.episode ?: return IntroTimesResult.NoSuchEpisode(series, counted)
-        val markers = times(target, lengthMs) ?: return IntroTimesResult.Unreachable
+        val markers = times(target, lengthMs).answerOr { return IntroTimesResult.Failed(it) }
         // An episode counted into another season is named as that season has it.
         val season = place.seasons.firstOrNull { it.malId == target.malId }?.takeIf { it.malId != series.malId }
         val asked = season?.let { IntroTimesAsked(season = null, episode = target.episode, series = it.title) }
         return IntroTimesResult.Found(series, asked ?: counted, markers)
     }
 
-    /** AniSkip's times for [episode] on a cut [lengthMs] long, empty when it has none; null when it's unreachable. */
-    suspend fun times(episode: AniSkipEpisode, lengthMs: Long): List<PlaybackMarker>? {
+    /** AniSkip's times for [episode] on a cut [lengthMs] long, empty when it has none. */
+    suspend fun times(episode: AniSkipEpisode, lengthMs: Long): OnlineAnswer<List<PlaybackMarker>> {
         val key = AnswerKey(episode, lengthSeconds = (lengthMs + MS_PER_SECOND / 2) / MS_PER_SECOND)
-        return synchronized(answers) { answers[key] }
-            ?: askOnline("AniSkip") { aniSkip.fetch(episode.malId, episode.episode, key.lengthSeconds) }
-                ?.also { synchronized(answers) { answers[key] = it } }
+        synchronized(answers) { answers[key] }?.let { return OnlineAnswer.Answered(it) }
+        return askOnline("AniSkip") { aniSkip.fetch(episode.malId, episode.episode, key.lengthSeconds) }
+            .also { answer -> answer.answerOrNull()?.let { synchronized(answers) { answers[key] = it } } }
     }
 
     /**
@@ -74,11 +78,11 @@ internal class AniSkipLookup(
         val own = AniSkipEpisode(series.malId, episode)
         if (within && !withSeasons) return AniSkipPlace(emptyList(), own)
         // Without its seasons, an episode outside the series is asked for as it is numbered.
-        val seasons = askOnline("AniList") { seasons.of(series.anilistId) }.orEmpty()
+        val seasons = askOnline("AniList") { seasons.of(series.anilistId) }.answerOrNull().orEmpty()
         val index = seasons.indexOfFirst { it.anilistId == series.anilistId }
         if (within || index < 0) return AniSkipPlace(seasons, own.takeIf { episode >= 1 })
         val numberings = when (index) {
-            0 -> askOnline("AniSkip") { aniSkip.numberings(series.malId) }.orEmpty()
+            0 -> askOnline("AniSkip") { aniSkip.numberings(series.malId) }.answerOrNull().orEmpty()
             else -> emptyList()
         }
         return AniSkipPlace(seasons, episodeInSeasons(seasons, index, episode, numberings))
@@ -88,7 +92,8 @@ internal class AniSkipLookup(
     suspend fun search(query: String): List<AniListSeries> = seasonsTogether(seriesSearch.search(query))
 
     /** The seasons [series] is one of, first to last; null when AniList can't be reached. */
-    suspend fun seasons(series: AniListSeries): List<AniListSeries>? = askOnline("AniList") { seasons.of(series) }
+    suspend fun seasons(series: AniListSeries): List<AniListSeries>? =
+        askOnline("AniList") { seasons.of(series) }.answerOrNull()
 
     /** Keeps [series] for [scope] in place of any found by title; null is None, which looks up nothing. */
     suspend fun pick(scope: IntroTimesScope, series: IntroTimesSeries?) {
@@ -110,7 +115,7 @@ internal class AniSkipLookup(
         val now = System.currentTimeMillis()
         // A series AniList didn't have may be added later, so it is searched for again after a while.
         if (stored != null && now - stored.checkedAt < SEARCH_AGAIN_AFTER_MS) return SeriesLookup.NotFound
-        val series = (askOnline("AniList") { Matched(match(scope)) } ?: return SeriesLookup.Unreachable).series
+        val series = askOnline("AniList") { match(scope) }.answerOr { return SeriesLookup.Failed(it) }
         matchRepository.upsert(
             IntroTimesMatch(
                 entryId = scope.entryId,
@@ -152,11 +157,8 @@ internal class AniSkipLookup(
         data class Found(val series: IntroTimesSeries) : SeriesLookup
         data object NotFound : SeriesLookup
         data object TurnedOff : SeriesLookup
-        data object Unreachable : SeriesLookup
+        data class Failed(val failure: IntroTimesFailure) : SeriesLookup
     }
-
-    // Tells a search that found nothing from one that failed, which answers null.
-    private class Matched(val series: IntroTimesSeries?)
 
     private data class AnswerKey(val episode: AniSkipEpisode, val lengthSeconds: Long)
 

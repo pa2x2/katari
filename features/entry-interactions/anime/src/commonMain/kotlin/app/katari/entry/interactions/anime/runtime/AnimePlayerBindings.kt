@@ -8,7 +8,9 @@ import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.entry.interactions.anime.download.AnimeDownloadProvider
 import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisodeReader
 import app.katari.entry.interactions.anime.introtimes.aniskip.AniSkipLookup
+import app.katari.entry.interactions.anime.introtimes.introdb.IntroDbTimes
 import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbLookup
+import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbTimes
 import app.katari.entry.interactions.anime.media.session.AnimeMediaSessionProcessor
 import app.katari.entry.interactions.anime.stream.PreferredHeight
 import app.katari.entry.interactions.anime.stream.StreamTypeProbe
@@ -128,6 +130,8 @@ object AnimePlayerBindings {
         introTimesEpisodes: IntroTimesEpisodeReader,
         aniSkipLookup: AniSkipLookup,
         theIntroDbLookup: TheIntroDbLookup,
+        theIntroDbTimes: TheIntroDbTimes,
+        introDbTimes: IntroDbTimes,
         progressOffers: EntryProgressOffers,
         subtitleTimings: SubtitleTimingRepository,
         readingSessionReports: ReadingSessionReports,
@@ -155,6 +159,8 @@ object AnimePlayerBindings {
             introTimesEpisodes = introTimesEpisodes,
             aniSkipLookup = aniSkipLookup,
             theIntroDbLookup = theIntroDbLookup,
+            theIntroDbTimes = theIntroDbTimes,
+            introDbTimes = introDbTimes,
             progressOffers = progressOffers,
             subtitleTimings = subtitleTimings,
             sessionReport = readingSessionReports.start(EntryType.ANIME),

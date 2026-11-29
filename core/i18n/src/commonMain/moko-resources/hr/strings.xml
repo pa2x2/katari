@@ -149,7 +149,6 @@
     <string name="pref_remove_after_marked_as_read">Nakon ručnog označivanja kao pročitano</string>
     <string name="pref_webtoon_side_padding">Odmak od ruba</string>
     <string name="pref_category_reading">Čitanje</string>
-    <string name="color_filter_a_value">Alpha</string>
     <string name="color_filter_b_value">Plava</string>
     <string name="color_filter_g_value">Zelena</string>
     <string name="color_filter_r_value">Crvena</string>
@@ -605,7 +604,6 @@
     <string name="pref_flash_page">Zabljesni prilikom listanja</string>
     <string name="action_create">Stvori</string>
     <string name="action_apply">Primijeni</string>
-    <string name="action_revert_to_default">Obnovi standardne vrijednosti</string>
     <string name="no_scanlators_found">Nije pronađen nijedan amaterski prevoditelj</string>
     <string name="scanlator">Amaterski prevoditelj</string>
     <string name="pref_storage_usage">Korištenje spremišta</string>

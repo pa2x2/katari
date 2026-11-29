@@ -1,5 +1,6 @@
 package app.katari.presentation.kit.list
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -34,6 +35,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * while disabled, such as to explain or fix why. With [onOpen], the setting also has a page of its own, such as a sync
  * area's list of settings: an arrow says the row opens it, and only the switch, set apart by a line, turns it on and
  * off. [setting] is the setting the row turns on and off, whose mark the app shows after the title ([SettingMarks]).
+ * [preview] shows what the setting makes at the row's end, such as the colour a filter mixes.
  */
 @Composable
 fun ToggleRow(
@@ -49,6 +51,7 @@ fun ToggleRow(
     setting: Preference<*>? = null,
     onDisabledClick: (() -> Unit)? = null,
     onOpen: (() -> Unit)? = null,
+    preview: (@Composable () -> Unit)? = null,
 ) {
     val compact = LocalRowDensity.current == RowDensity.Compact
     if (onOpen != null && !compact) {
@@ -90,10 +93,22 @@ fun ToggleRow(
         } else {
             leading
         },
-        trailing = if (compact) {
-            null
-        } else {
-            { Switch(checked, onCheckedChange = null, enabled = enabled) }
+        trailing = when {
+            compact -> preview
+            preview == null -> {
+                { Switch(checked, onCheckedChange = null, enabled = enabled) }
+            }
+            else -> {
+                {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.l),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        preview()
+                        Switch(checked, onCheckedChange = null, enabled = enabled)
+                    }
+                }
+            }
         },
         titleSuffix = titleSuffix,
         setting = setting,

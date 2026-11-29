@@ -13,6 +13,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.coverFrame
 import app.katari.presentation.kit.content.rememberArtworkPlaceholder
 import app.katari.presentation.kit.list.CoverRow
+import app.katari.presentation.kit.sheet.ViewerSettingsSubpage
 import app.katari.presentation.kit.theme.TextRole
 import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesMatch
@@ -23,17 +24,13 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /** AniSkip's match page: it searches AniList, whose results keep a show's seasons together in the order they aired. */
 @Composable
-internal fun VideoPlayerAniSkipMatchPage(
-    frame: VideoPlayerSettingsFrame,
+internal fun videoPlayerAniSkipMatchPage(
     match: VideoPlayerIntroTimesMatch<AniListSeries, IntroTimesSeries>,
     onUse: (IntroTimesSeries?) -> Unit,
     onBack: () -> Unit,
-    onDismissRequest: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+): ViewerSettingsSubpage? {
     val unreachable = stringResource(MR.strings.anime_intro_times_search_failed)
-    VideoPlayerMatchPage(
-        frame = frame,
+    return videoPlayerMatchPage(
         service = IntroTimesService.ANISKIP,
         match = match,
         content = VideoPlayerMatchPageContent(
@@ -45,8 +42,6 @@ internal fun VideoPlayerAniSkipMatchPage(
         ),
         onUse = onUse,
         onBack = onBack,
-        onDismissRequest = onDismissRequest,
-        modifier = modifier,
     )
 }
 

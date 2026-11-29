@@ -23,10 +23,11 @@ internal fun AniyomiSettings.convertPlayerSettings() {
     take("pref_remember_brightness")?.let { write(AnimePlayerDevicePreferences.REMEMBER_BRIGHTNESS_KEY, it) }
     convertMarkerSkip()
     (take("pref_enable_ani_skip") as? BooleanPreferenceValue)?.let { aniSkip ->
-        // Agreeing to AniSkip isn't agreeing to TheIntroDB (D064)
+        // Agreeing to AniSkip isn't agreeing to TheIntroDB or IntroDB (D064)
         if (aniSkip.value) {
             writeUnlisted(AnimePlayerPreferences.INTRO_TIMES_FROM_ANISKIP_KEY, BooleanPreferenceValue(true))
             writeUnlisted(AnimePlayerPreferences.INTRO_TIMES_FROM_THEINTRODB_KEY, BooleanPreferenceValue(false))
+            writeUnlisted(AnimePlayerPreferences.INTRO_TIMES_FROM_INTRODB_KEY, BooleanPreferenceValue(false))
         }
         write(
             AnimePlayerPreferences.FIND_INTRO_TIMES_ONLINE_KEY,

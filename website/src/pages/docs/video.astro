@@ -66,13 +66,15 @@ import { leavesSite, sitePath } from "../../site/links.ts";
 
   <Task id="servers" title="Pick a server, quality and tracks">
     <p>
-      The player's settings button lists what the source and the video offer. <strong>Dub</strong>, <strong>Server</strong>,
-      <strong>Stream</strong> and <strong>Source quality</strong> reload the episode, so they wait for <strong>Apply source</strong>.
+      The player's settings button opens tabs for <strong>Playback</strong>, <strong>Picture</strong>, <strong>Subtitles &amp; audio</strong>
+      and <strong>Source</strong>. <strong>Change source</strong>, in the Source tab, holds <strong>Dub</strong>, <strong>Server</strong>,
+      <strong>Stream</strong> and <strong>Source quality</strong>. They reload the episode, so they wait for <strong>Apply</strong>.
       Quality, speed, audio and subtitles change at once.
     </p>
     <p>
-      <strong>Playback speed</strong> in the player's settings offers the usual speeds, and <strong>Custom</strong> steps any speed from
-      0.25x to 4x by 0.05x; select its value to type one. Holding the video plays it at twice the speed you chose.
+      <strong>Playback speed</strong> in the player's settings steps any speed from 0.25x to 4x by 0.05x, with the usual speeds below it;
+      select its value to type one. A speed picked there lasts until you close the player. Holding the video plays it at twice the speed
+      you chose.
       <Path>Settings › Players › Anime player › Default speed</Path> sets the speed every episode starts at.
     </p>
     <p>
@@ -98,7 +100,7 @@ import { leavesSite, sitePath } from "../../site/links.ts";
       shots={[
         {
           image: plannedCapture("player-settings.png"),
-          alt: "The player's settings, with the server, quality and Apply source",
+          alt: "The player's settings, open at the Playback tab",
           caption: "The player's settings",
           device: "phone-landscape",
         },
@@ -112,17 +114,19 @@ import { leavesSite, sitePath } from "../../site/links.ts";
       only credits are left and another episode follows, the button says <strong>Next episode</strong>.
     </p>
     <p>
-      When the source marks none, <Path>Settings › Players › Anime player › Find intro and credits times online</Path> looks them up
-      on <strong>AniSkip</strong> and <strong>TheIntroDB</strong>, each with its own switch. Where both have times, AniSkip's are used.
+      When the source marks none, <Path>Settings › Players › Anime player › Intro and credits › Find intro and credits times online</Path>
+      looks them up on <strong>AniSkip</strong>, <strong>TheIntroDB</strong> and <strong>IntroDB</strong>, each with its own switch. Where
+      more than one has times for the same part, the first in that order is used.
     </p>
     <p>
-      The player's settings show what each service matched under the skip choice. When its times are wrong or missing,
-      <strong>Change</strong> or <strong>Find</strong> opens a page to pick the series, season and episode, which shows their times before
-      you select <strong>Use</strong>.
+      <strong>Intro and credits times</strong>, in the Playback tab of the player's settings, shows what each service matched and the
+      parts and times it found. When its times are wrong or missing, <strong>Change</strong> or <strong>Find</strong> opens a page to pick
+      the series or film, season and episode, which shows their times before you select <strong>Use</strong>.
     </p>
     <p>
-      <Path>Settings › Players › Anime player › Skip intro and credits</Path> chooses between showing the button, skipping
-      automatically, or neither. The player's settings have the same row for a single title. An automatic skip can be undone, and an
+      <Path>Settings › Players › Anime player › Intro and credits › Skip intro and credits</Path> chooses
+      <strong>Show a button</strong>, <strong>Show a button, then skip</strong>, <strong>Skip automatically</strong> or
+      <strong>Off</strong>. The player's settings have the same row for a single title. An automatic skip can be undone, and an
       intro that is part of the story is never skipped automatically.
     </p>
   </Task>

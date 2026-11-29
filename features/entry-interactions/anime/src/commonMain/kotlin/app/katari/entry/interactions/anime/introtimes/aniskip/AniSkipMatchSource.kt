@@ -6,6 +6,7 @@ import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchPick
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchSeason
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchSource
+import app.katari.entry.interactions.anime.introtimes.answerOrNull
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import tachiyomi.domain.entry.model.IntroTimesSeries
 
@@ -78,7 +79,7 @@ internal class AniSkipMatchChoice(
 
     override suspend fun times(pick: IntroTimesMatchPick?, lengthMs: Long): List<PlaybackMarker>? {
         val season = pick?.let { listed.getOrNull(it.season - 1) } ?: return emptyList()
-        return lookup.times(AniSkipEpisode(season.series.malId, pick.episode), lengthMs)
+        return lookup.times(AniSkipEpisode(season.series.malId, pick.episode), lengthMs).answerOrNull()
     }
 
     override fun match(pick: IntroTimesMatchPick?): IntroTimesSeries {

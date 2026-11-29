@@ -7,7 +7,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.core.common.HomeScreenTabs
 import app.katari.core.platform.currentPlatformContext
-import app.katari.entry.interactions.navigation.EntryContinueResult
+import app.katari.entry.interactions.navigation.EntryOpenResult
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -76,11 +76,11 @@ data object HistoryTab : Tab {
                     navigator.push(EntryScreen(viewModel.getVisibleEntryId(item.historyItem.entryId)))
                 }
             },
-            canResume = { item -> viewModel.canContinue(item.historyItem.entryType) },
+            canResume = { item -> viewModel.isOpenApplicable(item.historyItem.entryType) },
             onClickResume = { item ->
                 scope.launch {
-                    val entry = viewModel.getEntryById(item.historyItem.entryId) ?: return@launch
-                    openMessages.report(entry.type, viewModel.continueEntry(context, entry))
+                    val result = viewModel.openHistory(context, item.historyItem) ?: return@launch
+                    openMessages.report(item.historyItem.entryType, result)
                 }
             },
             onClickDelete = { history -> viewModel.setDialog(HistoryViewModel.Dialog.Delete(history)) },
@@ -131,29 +131,18 @@ data object HistoryTab : Tab {
                     return@collectLatest
                 }
 
-                val entry = viewModel.getEntryById(history.entryId)
-                if (entry == null) {
-                    snackbarHostState.showSnackbar(
-                        context.stringResource(
-                            history.entryType.entryTypePresentation(entryTypePresentationFeature).noNextChildLabel,
-                        ),
-                    )
-                    return@collectLatest
-                }
-
-                when (val result = viewModel.continueEntry(context, entry)) {
-                    EntryContinueResult.Inapplicable -> {
-                        snackbarHostState.showSnackbar(context.stringResource(MR.strings.no_next_item))
-                    }
-                    EntryContinueResult.NoNext -> {
+                when (val result = viewModel.openHistory(context, history)) {
+                    null -> {
                         snackbarHostState.showSnackbar(
                             context.stringResource(
-                                entry.type.entryTypePresentation(entryTypePresentationFeature).noNextChildLabel,
+                                history.entryType.entryTypePresentation(entryTypePresentationFeature).noNextChildLabel,
                             ),
                         )
                     }
-                    EntryContinueResult.ViewerUnavailable -> openMessages.report(entry.type, result)
-                    is EntryContinueResult.Opened -> Unit
+                    EntryOpenResult.Inapplicable -> {
+                        snackbarHostState.showSnackbar(context.stringResource(MR.strings.no_next_item))
+                    }
+                    else -> openMessages.report(history.entryType, result)
                 }
             }
         }

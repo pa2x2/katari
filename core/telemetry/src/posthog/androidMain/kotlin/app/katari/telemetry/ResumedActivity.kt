@@ -7,8 +7,8 @@ import kotlin.concurrent.Volatile
 
 /**
  * The activity in front, which every event carries beside the screen the app's navigation shows: the readers, the
- * player and the settings run in activities of their own, outside that navigation. [onResumed] hears each one's name
- * as it comes to the front.
+ * player and the settings run in activities of their own, outside that navigation. [onResumed] hears the name of each
+ * one that is a [NamedScreen] as it comes to the front.
  */
 internal class ResumedActivity(private val onResumed: (name: String) -> Unit) : Application.ActivityLifecycleCallbacks {
     @Volatile
@@ -18,9 +18,8 @@ internal class ResumedActivity(private val onResumed: (name: String) -> Unit) : 
         get() = name?.let { mapOf("activity" to it) }.orEmpty()
 
     override fun onActivityResumed(activity: Activity) {
-        val resumed = activity.javaClass.simpleName
-        name = resumed
-        onResumed(resumed)
+        name = activity.javaClass.simpleName
+        if (activity is NamedScreen) onResumed(activity.shownScreenName)
     }
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit

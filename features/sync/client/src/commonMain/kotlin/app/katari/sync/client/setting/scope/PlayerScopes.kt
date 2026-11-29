@@ -14,6 +14,7 @@ internal val PlayerScopes = PreferenceScopeTable(SettingsArea.PLAYERS) {
         "anime_find_intro_times_online",
         "anime_intro_times_from_aniskip",
         "anime_intro_times_from_theintrodb",
+        "anime_intro_times_from_introdb",
         "anime_default_playback_speed_percent",
         "anime_shows_remaining_time",
         "anime_subtitles_in_picture",

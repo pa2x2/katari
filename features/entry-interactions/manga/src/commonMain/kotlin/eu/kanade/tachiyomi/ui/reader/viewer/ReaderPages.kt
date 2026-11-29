@@ -75,8 +75,8 @@ internal val MangaReaderSettingsBindings.automaticBackground: Boolean
 internal fun MangaReaderSettingsBindings.automaticBackgroundState(): Boolean =
     readerTheme.state.collectAsState().value.effectiveValue == AUTOMATIC_THEME
 
-// As the reader theme setting numbers them
-private fun pageBackground(readerTheme: Int): PageBackground = when (readerTheme) {
+/** The background the reader theme setting's [readerTheme] value stands for, as the setting numbers them. */
+internal fun pageBackground(readerTheme: Int): PageBackground = when (readerTheme) {
     0 -> PageBackground.White
     2 -> PageBackground.Gray
     AUTOMATIC_THEME -> PageBackground.Automatic

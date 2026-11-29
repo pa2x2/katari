@@ -45,10 +45,10 @@ abstract class AppEntryViewerSettingsScreenProjection :
 
     /** The settings of this screen's surface, as the viewer that declares the surface provides them. */
     @Composable
-    protected fun surfaceSettings(): ViewerSettingsProvider {
-        val feature = LocalAppUiGraph.current.entryViewerSettingsFeature
-        return remember(feature) { feature.destinations.first { it.surfaceId == surfaceId }.settings }
-    }
+    protected fun surfaceSettings(): ViewerSettingsProvider = viewerSurfaceSettings(surfaceId)
+
+    /** Pages of this surface's settings that its screen opens, which settings search and sync areas list beside it. */
+    open fun subScreens(): List<SearchableSettings> = emptyList()
 
     /**
      * Common app-level viewer settings host.
@@ -208,6 +208,14 @@ fun viewerProviderSettingsScreens(
     .map { it.appScreen }
     .distinct()
     .map { it.newScreen() }
+    .flatMap { listOf(it) + it.subScreens() }
+
+/** The settings of the viewer surface [surfaceId], as the viewer that declares the surface provides them. */
+@Composable
+internal fun viewerSurfaceSettings(surfaceId: String): ViewerSettingsProvider {
+    val feature = LocalAppUiGraph.current.entryViewerSettingsFeature
+    return remember(feature, surfaceId) { feature.destinations.first { it.surfaceId == surfaceId }.settings }
+}
 
 private val EntryViewerSettingsDestination.appScreen: AppEntryViewerSettingsScreenProjection
     get() = projection as AppEntryViewerSettingsScreenProjection

@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.core.net.toUri
 import app.katari.android.di.appGraph
+import app.katari.telemetry.NamedScreen
 import eu.kanade.presentation.webview.WebViewScreenContent
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
@@ -17,7 +18,9 @@ import eu.kanade.tachiyomi.util.view.setComposeContent
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
 
-class WebViewActivity : BaseActivity() {
+class WebViewActivity : BaseActivity(), NamedScreen {
+    // The same screen the app's navigation shows when it opens a site in place
+    override val shownScreenName: String get() = WebViewScreen::class.java.simpleName
 
     private var assistUrl: String? = null
 

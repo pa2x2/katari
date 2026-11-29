@@ -11,7 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.roundedfilled.SkipNext
@@ -25,7 +24,6 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.PlaybackMarkerKind
-import eu.kanade.tachiyomi.ui.video.player.introtimes.label
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipCountdown
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipOffer
 import tachiyomi.i18n.*
@@ -38,7 +36,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 internal fun VideoPlayerSkipButton(
     offer: VideoPlayerSkipOffer,
-    service: IntroTimesService?,
     countdown: VideoPlayerSkipCountdown?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -50,7 +47,7 @@ internal fun VideoPlayerSkipButton(
     val pill = (if (takesFocus) modifier.focusRequester(focus) else modifier).mediaControl()
     if (countdown == null) {
         OverlayPill(modifier = pill, style = OverlayStyle.Raised, onClick = onClick) {
-            SkipLabel(offer, service)
+            SkipLabel(offer)
         }
     } else {
         OverlayCountdownPill(
@@ -60,13 +57,13 @@ internal fun VideoPlayerSkipButton(
             dismissLabel = stringResource(MR.strings.anime_skip_dont_skip),
             modifier = pill,
         ) {
-            SkipLabel(offer, service)
+            SkipLabel(offer)
         }
     }
 }
 
 @Composable
-private fun SkipLabel(offer: VideoPlayerSkipOffer, service: IntroTimesService?) {
+private fun SkipLabel(offer: VideoPlayerSkipOffer) {
     val spacing = KatariTheme.spacing
     Row(
         modifier = Modifier.padding(horizontal = spacing.l, vertical = spacing.s),
@@ -86,8 +83,7 @@ private fun SkipLabel(offer: VideoPlayerSkipOffer, service: IntroTimesService?) 
             },
         )
         Text(
-            text = service?.let { stringResource(MR.strings.anime_skip_with_service, label, stringResource(it.label)) }
-                ?: label,
+            text = label,
             role = TextRole.Label,
             maxLines = 1,
         )

@@ -40,6 +40,7 @@ kotlin {
         }
         androidMain {
             dependencies {
+                implementation(projects.core.telemetry)
                 implementation(libs.androidx.appCompat)
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.lifecycle.runtime)

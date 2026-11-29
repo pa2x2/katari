@@ -176,7 +176,6 @@
     <string name="double_tap_anim_speed_fast">Rápido</string>
     <string name="color_filter_g_value">Verde</string>
     <string name="color_filter_b_value">Azul</string>
-    <string name="color_filter_a_value">Alfa</string>
     <string name="pref_download_new">Transferir novos capítulos</string>
     <string name="pref_create_backup">Criar cópia de segurança</string>
     <string name="pref_create_backup_summ">Pode ser usado para restaurar a biblioteca atual</string>
@@ -607,7 +606,6 @@
     <string name="exception_http">HTTP %d, verifique o site na WebView</string>
     <string name="action_apply">Aplicar</string>
     <string name="action_ok">OK</string>
-    <string name="action_revert_to_default">Reverter para predefinição</string>
     <string name="onboarding_action_skip">Pular</string>
     <string name="onboarding_storage_action_select">Selecionar uma pasta</string>
     <string name="onboarding_storage_selection_required">Uma pasta deve ser selecionada</string>

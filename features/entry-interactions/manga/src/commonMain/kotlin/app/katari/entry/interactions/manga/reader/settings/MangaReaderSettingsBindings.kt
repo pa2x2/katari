@@ -112,12 +112,9 @@ internal class MangaReaderSettingsBindings private constructor(
     val grayscale: ViewerSettingBinding<Boolean> get() = binding(definitions.colorFilter.grayscale)
     val invertedColors: ViewerSettingBinding<Boolean> get() = binding(definitions.colorFilter.invertedColors)
 
-    /** Clears this entry's overrides without touching profile values, matching the book reader reset semantics. */
-    suspend fun clearEntryOverrides() {
-        bindings.values
-            .filter { it.definition.scope == ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE }
-            .forEach { it.clearEntryOverride() }
-    }
+    /** The settings the open comic can keep values of its own for. */
+    val entryBindings: List<ViewerSettingBinding<*>> =
+        bindings.values.filter { it.definition.scope == ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE }
 
     private fun <T> binding(definition: ViewerSettingDefinition<T>): ViewerSettingBinding<T> {
         @Suppress("UNCHECKED_CAST")

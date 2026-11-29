@@ -233,12 +233,20 @@ internal fun VideoPlayerWatchScreen(
     val findsIntroTimesOnline = host.settings.findIntroTimesOnline.state.collectAsState().value.effectiveValue
     val fromAniSkip = host.settings.introTimesFromAniSkip.state.collectAsState().value.effectiveValue
     val fromTheIntroDb = host.settings.introTimesFromTheIntroDb.state.collectAsState().value.effectiveValue
-    val introTimesServices = remember(findsIntroTimesOnline, fromAniSkip, fromTheIntroDb, current.stream.markers) {
+    val fromIntroDb = host.settings.introTimesFromIntroDb.state.collectAsState().value.effectiveValue
+    val introTimesServices = remember(
+        findsIntroTimesOnline,
+        fromAniSkip,
+        fromTheIntroDb,
+        fromIntroDb,
+        current.stream.markers,
+    ) {
         introTimesServices(
             settingOn = findsIntroTimesOnline,
             turnedOn = buildSet {
                 if (fromAniSkip) add(IntroTimesService.ANISKIP)
                 if (fromTheIntroDb) add(IntroTimesService.THEINTRODB)
+                if (fromIntroDb) add(IntroTimesService.INTRODB)
             },
             streamMarkers = current.stream.markers,
         )
@@ -556,7 +564,6 @@ internal fun VideoPlayerWatchScreen(
             hidePlayerChrome = hidePlayerChrome,
             seekStepSeconds = seekStepSeconds,
             markers = markers,
-            onlineMarkers = onlineMarkers,
             chapters = chapters,
             skipOffer = skipOffer,
             skipCountdown = skipCountdown,

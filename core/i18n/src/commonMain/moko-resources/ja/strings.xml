@@ -117,7 +117,6 @@
     <string name="color_filter_r_value">赤</string>
     <string name="color_filter_g_value">緑</string>
     <string name="color_filter_b_value">青</string>
-    <string name="color_filter_a_value">アルファ</string>
     <string name="pref_remove_after_marked_as_read">手動で既読にした後</string>
     <string name="pref_remove_after_read">読んだ後自動で削除</string>
     <string name="disabled">無効</string>
@@ -606,7 +605,6 @@
     <string name="label_data_storage">データとストレージ</string>
     <string name="action_create">作成</string>
     <string name="action_apply">適用</string>
-    <string name="action_revert_to_default">デフォルトに戻す</string>
     <string name="no_scanlators_found">スキャンレーターが見つかりませんでした</string>
     <string name="scanlator">スキャンレーター</string>
     <string name="exclude_scanlators">スキャンレーターを除外</string>

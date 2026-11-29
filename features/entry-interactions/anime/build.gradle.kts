@@ -46,6 +46,7 @@ kotlin {
                 implementation(projects.core.metro)
                 implementation(projects.core.platform)
                 implementation(projects.features.entryViewerChromeUi)
+                implementation(projects.features.entryViewerSettingsUi)
                 implementation(projects.core.i18n)
                 implementation(projects.core.platformPresentation)
                 implementation(projects.core.icons.materialSymbols)
@@ -73,6 +74,7 @@ kotlin {
         }
         androidMain {
             dependencies {
+                implementation(projects.core.telemetry)
                 implementation(projects.features.videoEngine.mpv)
 
                 implementation(libs.androidx.activity.compose)

@@ -111,7 +111,6 @@
     <string name="color_filter_r_value">Merah</string>
     <string name="color_filter_g_value">Hijau</string>
     <string name="color_filter_b_value">Biru</string>
-    <string name="color_filter_a_value">Alpha</string>
     <string name="pref_remove_after_marked_as_read">Selepas secara manual ditandakan sebagai dibaca</string>
     <string name="pref_remove_after_read">Selepas membaca padam secara automatik</string>
     <string name="disabled">Dilumpuhkan</string>
@@ -594,7 +593,6 @@
     <string name="action_move_to_bottom_all_for_series">Gerak siri ke bawah</string>
     <string name="theme_nord">Nord</string>
     <string name="action_apply">Gunakan</string>
-    <string name="action_revert_to_default">Kembali ke lalai</string>
     <string name="not_selected">Tidak dipilih</string>
     <string name="action_menu_overflow_description">Lain-lain pilihan</string>
     <string name="selected">Dipilih</string>

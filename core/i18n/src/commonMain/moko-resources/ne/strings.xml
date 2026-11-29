@@ -294,7 +294,6 @@
     <string name="scale_type_smart_fit">स्मार्ट फिट</string>
     <string name="zoom_start_automatic">स्वचालित</string>
     <string name="rotation_force_portrait">लक गरिएको पोर्ट्रेट</string>
-    <string name="color_filter_a_value">अल्फा</string>
     <string name="color_filter_b_value">निलो</string>
     <string name="pref_category_reading">पढ्दै</string>
     <string name="pref_webtoon_side_padding">साइड प्याडिङ</string>
@@ -616,7 +615,6 @@
     <string name="onboarding_permission_action_grant">प्रदान गर्नुहोस्</string>
     <string name="theme_nord">नोर्ड</string>
     <string name="action_bar_up_description">माथि नेभिगेट गर्नुहोस्</string>
-    <string name="action_revert_to_default">पूर्वनिर्धारितमा फर्कनुहोस्</string>
     <string name="pref_onboarding_guide">अनबोर्डिङ गाइड</string>
     <string name="onboarding_storage_folder_info">एउटा फोल्डर चयन गर्नुहोस् जहाँ %1$s ले अध्याय डाउनलोड, ब्याकअप, र थप भण्डारण गर्नेछ। \n \nएक समर्पित फोल्डर सिफारिस गरिएको छ।</string>
     <string name="onboarding_storage_selected_folder">चयन गरिएको फोल्डर: %s</string>

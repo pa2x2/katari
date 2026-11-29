@@ -1,5 +1,30 @@
 # Changelog
 
+## [3.8.0] - 2026-11-29
+
+### ✨ Added
+
+- Intro and credits times also come from IntroDB.
+
+### 🔄 Changed
+
+- Intro and credits settings have a page of their own in the anime player settings.
+- A History row opens the chapter or episode it shows, not the next one.
+
+### 🧩 Improved
+
+- Viewer settings mark each setting a title changes, with its own reset.
+- Resetting viewer settings can be undone.
+- The video player names a marked intro or credits next to the time and in the seek preview.
+- Each intro times service in the player lists the parts and times it found.
+- Tabs sit closer together, and a tab row fades where more tabs are hidden.
+- A new profile gets a colour that stands apart from the existing profiles.
+
+### 🐛 Fixed
+
+- When an intro times service fails, the player says so instead of blaming the connection.
+- The card between chapters in the comic reader is readable on any page colour.
+
 ## [3.7.1] - 2026-11-29
 
 ### 🐛 Fixed
@@ -1440,7 +1465,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.7.1...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.8.0...HEAD
+[3.8.0]: https://github.com/pa2x2/katari/releases/tag/v3.8.0
 [3.7.1]: https://github.com/pa2x2/katari/releases/tag/v3.7.1
 [3.7.0]: https://github.com/pa2x2/katari/releases/tag/v3.7.0
 [3.6.0]: https://github.com/pa2x2/katari/releases/tag/v3.6.0

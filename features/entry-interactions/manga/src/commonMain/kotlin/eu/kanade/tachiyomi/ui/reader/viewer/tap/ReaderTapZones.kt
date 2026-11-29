@@ -12,11 +12,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
-import app.katari.entry.viewer.chrome.ui.tap.ReaderTapAction
-import app.katari.entry.viewer.chrome.ui.tap.readerTapRegions
-import app.katari.presentation.kit.gesture.TapZone
+import app.katari.entry.viewer.chrome.ui.tap.readerTapZones
 import app.katari.presentation.kit.gesture.TapZoneOverlay
-import app.katari.presentation.kit.gesture.TapZoneRole
 import eu.kanade.tachiyomi.ui.reader.viewer.current
 
 /**
@@ -77,19 +74,6 @@ internal fun ReaderTapZonesOverlay(
     held: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val regions = remember(mode, vertical, inversion) {
-        readerTapRegions(mode, vertical, inversion).map {
-            TapZone(it.left, it.top, it.right, it.bottom, it.action.role)
-        }
-    }
-    TapZoneOverlay(regions, zones.visible && !held, modifier)
+    val tapZones = remember(mode, vertical, inversion) { readerTapZones(mode, vertical, inversion) }
+    TapZoneOverlay(tapZones, zones.visible && !held, modifier)
 }
-
-private val ReaderTapAction.role: TapZoneRole
-    get() = when (this) {
-        ReaderTapAction.MENU -> TapZoneRole.Menu
-        ReaderTapAction.PREV -> TapZoneRole.Previous
-        ReaderTapAction.NEXT -> TapZoneRole.Next
-        ReaderTapAction.LEFT -> TapZoneRole.Left
-        ReaderTapAction.RIGHT -> TapZoneRole.Right
-    }

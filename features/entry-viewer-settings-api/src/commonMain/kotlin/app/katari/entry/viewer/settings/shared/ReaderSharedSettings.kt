@@ -31,6 +31,7 @@ class ReaderSharedToggleSetting(
     val id: ReaderSharedSettingId,
     val title: ReaderSharedSettingText,
     val summary: ReaderSharedSettingText,
+    val section: ReaderSettingsSection,
     val preferenceBinding: ReaderSharedTogglePreferenceBinding,
     val requiredCapabilities: Set<ReaderCapabilityId>,
     val availabilityChanges: Flow<Unit> = emptyFlow(),
@@ -82,6 +83,8 @@ class ResolvedReaderSharedToggleSetting internal constructor(
         get() = declaration.title
     val summary: ReaderSharedSettingText
         get() = declaration.summary
+    val section: ReaderSettingsSection
+        get() = declaration.section
     val availabilityChanges: Flow<Unit>
         get() = declaration.availabilityChanges
 

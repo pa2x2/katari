@@ -7,9 +7,10 @@ import kotlin.time.TimeSource
  * Times what a reader records as read. It runs only while the reader is in front: resumed, which on the desktop means
  * its window has focus. Each call that takes time off it hands back the time read since the last one, for the reader
  * to record on the chapter it showed; a clock that is not running hands back nothing, so a chapter change or a
- * checkpoint while the reader is behind another window records nothing and starts nothing.
+ * checkpoint while the reader is behind another window records nothing and starts nothing. [counted] hears each stretch
+ * as it is handed back, as the reader's usage report counts the time read.
  */
-class ReadingClock {
+class ReadingClock(private val counted: (Duration) -> Unit) {
     private var startedAt: TimeSource.Monotonic.ValueTimeMark? = null
 
     /** The reader came to the front. A running clock keeps the time it has. */
@@ -23,7 +24,7 @@ class ReadingClock {
     fun stop(): Duration {
         val started = startedAt ?: return Duration.ZERO
         startedAt = null
-        return started.elapsedNow()
+        return started.elapsedNow().also(counted)
     }
 
     /** The time read since the last call, the clock running on if it runs: at a checkpoint or a change of chapter. */
@@ -32,6 +33,6 @@ class ReadingClock {
         val started = startedAt ?: return Duration.ZERO
         val now = TimeSource.Monotonic.markNow()
         startedAt = now
-        return now - started
+        return (now - started).also(counted)
     }
 }

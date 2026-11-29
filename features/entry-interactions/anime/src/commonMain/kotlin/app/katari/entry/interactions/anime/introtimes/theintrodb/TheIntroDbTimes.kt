@@ -22,18 +22,21 @@ import kotlin.time.Duration.Companion.seconds
 /** Asks TheIntroDB for the intro, recap, credits and preview times viewers submitted, without an account. */
 @Inject
 @SingleIn(AppScope::class)
-internal class TheIntroDbTimes(networkHelper: NetworkHelper) {
+internal class TheIntroDbTimes(networkHelper: NetworkHelper) : MediaTimesSource {
+
+    override val name = "TheIntroDB"
 
     // TheIntroDB answers anonymous callers 30 times every 10 seconds and 429 above that.
     private val client by lazy {
         networkHelper.client.newBuilder().rateLimit(permits = 25, period = 10.seconds).build()
     }
 
-    /**
-     * The times for [episode] of the series [media], or for the film when [episode] is null, on a cut [lengthMs] long;
-     * TheIntroDB answers for the release whose length is within 5 minutes of it. Empty when it has none.
-     */
-    suspend fun fetch(media: TheIntroDbMedia, episode: TheIntroDbEpisode?, lengthMs: Long): List<PlaybackMarker> {
+    // TheIntroDB answers for the release whose length is within 5 minutes of [lengthMs].
+    override suspend fun fetch(
+        media: TheIntroDbMedia,
+        episode: TheIntroDbEpisode?,
+        lengthMs: Long,
+    ): List<PlaybackMarker> {
         val url = ENDPOINT.toHttpUrl().newBuilder().apply {
             when {
                 media.tvdbId != null -> addQueryParameter("tvdb_id", media.tvdbId.toString())

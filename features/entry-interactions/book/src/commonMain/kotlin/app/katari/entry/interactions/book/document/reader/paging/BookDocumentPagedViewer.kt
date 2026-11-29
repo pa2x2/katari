@@ -26,8 +26,8 @@ import app.katari.entry.interactions.book.document.reader.input.detectReaderClic
 import app.katari.entry.interactions.book.document.reader.input.detectRepeatedClicks
 import app.katari.entry.interactions.book.reader.BookReaderProgress
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
-import app.katari.entry.viewer.chrome.ui.tap.ReaderTapAction
-import app.katari.entry.viewer.chrome.ui.tap.readerTapAction
+import app.katari.entry.viewer.chrome.ui.tap.readerTapRole
+import app.katari.presentation.kit.gesture.TapZoneRole
 import app.katari.presentation.kit.layout.PageSpreadScope
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -77,12 +77,12 @@ internal fun BookDocumentPagedViewer(
     BookDocumentPageProgressEffect(pages, pager, rtl, onPageProgress)
     val move = navigation.move
     val tap = { offset: Offset, size: IntSize ->
-        when (readerTapAction(tapZones, vertical, tapInversion, offset.x / size.width, offset.y / size.height)) {
-            ReaderTapAction.MENU -> onReaderTap()
-            ReaderTapAction.NEXT -> move(1)
-            ReaderTapAction.PREV -> move(-1)
-            ReaderTapAction.LEFT -> move(if (rtl) 1 else -1)
-            ReaderTapAction.RIGHT -> move(if (rtl) -1 else 1)
+        when (readerTapRole(tapZones, vertical, tapInversion, offset.x / size.width, offset.y / size.height)) {
+            TapZoneRole.Menu -> onReaderTap()
+            TapZoneRole.Next -> move(1)
+            TapZoneRole.Previous -> move(-1)
+            TapZoneRole.Left -> move(if (rtl) 1 else -1)
+            TapZoneRole.Right -> move(if (rtl) -1 else 1)
         }
     }
     val currentTap by rememberUpdatedState(tap)

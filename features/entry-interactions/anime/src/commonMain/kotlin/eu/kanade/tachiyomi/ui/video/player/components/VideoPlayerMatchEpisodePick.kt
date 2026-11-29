@@ -17,7 +17,6 @@ import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchPick
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchSeason
-import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
@@ -46,12 +45,11 @@ import java.time.format.FormatStyle
 
 /**
  * A match page on the series or film it has [opened]: what is playing, the series with the way to the search, its
- * seasons, the episodes of the one shown, and what the service has for the episode pointed at, which [onUse] keeps.
+ * seasons, the episodes of the one shown, and what the service has for the episode pointed at, which [onUse] keeps
+ * when it isn't the match in use already.
  */
 @Composable
 internal fun <C, M : Any> ColumnScope.VideoPlayerMatchEpisodePick(
-    frame: VideoPlayerSettingsFrame,
-    service: IntroTimesService,
     state: VideoPlayerMatchState<M>,
     opened: VideoPlayerMatchOpened<M>,
     content: VideoPlayerMatchPageContent<C, M>,
@@ -61,7 +59,7 @@ internal fun <C, M : Any> ColumnScope.VideoPlayerMatchEpisodePick(
     onRetry: () -> Unit,
     onUse: (M) -> Unit,
 ) {
-    VideoPlayerMatchList(frame) {
+    VideoPlayerMatchList {
         item(key = PLAYING_ITEM) {
             InfoRow(
                 text = stringResource(MR.strings.anime_intro_times_playing, state.episode.playingName),
@@ -79,8 +77,8 @@ internal fun <C, M : Any> ColumnScope.VideoPlayerMatchEpisodePick(
                 }
             }
             is VideoPlayerMatchOpened.Loaded -> loaded(
-                service = service,
                 lengthMs = state.lengthMs,
+                current = state.current,
                 loaded = opened,
                 onSearch = onSearch,
                 onShowSeason = onShowSeason,
@@ -94,8 +92,8 @@ internal fun <C, M : Any> ColumnScope.VideoPlayerMatchEpisodePick(
 }
 
 private fun <M : Any> RowListScope.loaded(
-    service: IntroTimesService,
     lengthMs: Long,
+    current: M?,
     loaded: VideoPlayerMatchOpened.Loaded<M>,
     onSearch: () -> Unit,
     onShowSeason: (Int) -> Unit,
@@ -156,7 +154,6 @@ private fun <M : Any> RowListScope.loaded(
     if (loaded.times != VideoPlayerMatchTimes.Unpicked) {
         item(key = TIMES_ITEM) {
             VideoPlayerMatchTimesCard(
-                service = service,
                 title = when {
                     choice.film -> choice.title
                     else -> loaded.pick?.let { episodeTitle(it, seasonTyped = choice.seasons.isEmpty()) }.orEmpty()
@@ -164,7 +161,8 @@ private fun <M : Any> RowListScope.loaded(
                 times = loaded.times,
                 lengthMs = lengthMs,
                 onRetry = onRetry,
-                onUse = loaded.picked?.let { picked -> { onUse(picked) } },
+                // Keeping the match already in use would change nothing.
+                onUse = loaded.picked?.takeIf { it != current }?.let { picked -> { onUse(picked) } },
             )
         }
     }

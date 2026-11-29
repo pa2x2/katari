@@ -182,7 +182,6 @@
     <string name="display_mode_chapter">%1$s-мӗш сыпӑк</string>
     <string name="lock_with_biometrics">Ҫаклатӑва уҫма пӳрне йӗрре ыйтни</string>
     <string name="pref_webtoon_side_padding">Айаккинчи чаку</string>
-    <string name="color_filter_a_value">Тӑрӑлӑх мар</string>
     <string name="rotation_force_landscape">Ҫаклатнӑ тӑрӑхскер</string>
     <string name="rotation_force_portrait">Ҫаклатнӑ урлӑскер</string>
     <string name="rotation_free">Ирӗклӗ</string>
@@ -486,7 +485,6 @@
     <string name="scanlator">Куҫаруҫӑ</string>
     <string name="label_data_storage">Пӗлӗмсем тата усрав</string>
     <string name="action_apply">Кӳр</string>
-    <string name="action_revert_to_default">Йаланхилле тавӑр</string>
     <string name="pref_onboarding_guide">Пуҫлама пӗлкӗч</string>
     <string name="onboarding_action_next">Малалла</string>
     <string name="onboarding_action_finish">Пуҫла</string>
