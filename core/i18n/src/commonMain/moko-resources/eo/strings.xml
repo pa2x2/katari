@@ -128,7 +128,6 @@
     <string name="pref_remove_after_read">Aŭtomate forigi post legado</string>
     <string name="pref_category_reading">Legadaj</string>
     <string name="pref_category_reading_mode">Lega reĝimo</string>
-    <string name="color_filter_a_value">Travideblo</string>
     <string name="color_filter_b_value">Blua</string>
     <string name="color_filter_g_value">Verda</string>
     <string name="color_filter_r_value">Ruĝa</string>
@@ -413,7 +412,6 @@
     <string name="action_search_hint">Serĉi…</string>
     <string name="delete_category_confirmation">Ĉu vi volas forigi la kategorion \"%s\"?</string>
     <string name="action_apply">Apliki</string>
-    <string name="action_revert_to_default">Restarigi la defaŭltojn</string>
     <string name="action_close">Fermi</string>
     <string name="action_ok">Bone</string>
     <string name="action_remove_everything">Forigi ĉion</string>

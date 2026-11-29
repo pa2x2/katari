@@ -1,18 +1,10 @@
 package app.katari.coverlayout
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
-import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.control.ChoiceTile
+import app.katari.presentation.kit.control.PictureChoiceTile
 import app.katari.presentation.kit.list.ChoiceTileGrid
 import app.katari.presentation.kit.list.RowGroupHeader
-import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.TextRole
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.domain.library.model.LibraryDisplayMode
@@ -45,22 +37,8 @@ internal val DisplayModes = listOf(
 
 @Composable
 private fun DisplayModeChoice(mode: LibraryDisplayMode, selected: Boolean, onClick: () -> Unit) {
-    val label = stringResource(mode.labelRes)
-    ChoiceTile(selected = selected, onClick = onClick) {
-        Column(
-            modifier = Modifier.padding(KatariTheme.spacing.xs),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-        ) {
-            DisplayModePreview(mode)
-            Text(
-                text = label,
-                role = TextRole.Badge,
-                textAlign = TextAlign.Center,
-                minLines = 2,
-                maxLines = 2,
-            )
-        }
+    PictureChoiceTile(label = stringResource(mode.labelRes), selected = selected, onClick = onClick) {
+        DisplayModePreview(mode)
     }
 }
 

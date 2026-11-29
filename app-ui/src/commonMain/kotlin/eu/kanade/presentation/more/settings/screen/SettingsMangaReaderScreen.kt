@@ -45,7 +45,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
         return listOf(
             Preference.PreferenceItem.ListPreference(
                 preference = defaultReadingMode,
-                entries = ReadingMode.entries.drop(1)
+                entries = ReadingMode.choices
                     .associate { it.flagValue to stringResource(it.stringRes) },
                 title = stringResource(MR.strings.pref_viewer_type),
             ),
@@ -104,7 +104,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
             preferenceItems = listOf(
                 Preference.PreferenceItem.ListPreference(
                     preference = defaultOrientation,
-                    entries = ReaderOrientation.entries.drop(1)
+                    entries = ReaderOrientation.choices
                         .associate { it.flagValue to stringResource(it.stringRes) },
                     title = stringResource(MR.strings.pref_rotation_type),
                     visible = deviceControls.screenOrientation,
@@ -458,7 +458,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                 ),
                 Preference.PreferenceItem.MultiSelectListPreference(
                     preference = settings.profilePreference(settingBinder, settings.navigation.verticalNavigator),
-                    entries = ReadingMode.entries.filter { it != ReadingMode.DEFAULT }
+                    entries = ReadingMode.choices
                         .associate { it to stringResource(it.stringRes) },
                     title = stringResource(MR.strings.pref_vertical_navigator),
                 ),

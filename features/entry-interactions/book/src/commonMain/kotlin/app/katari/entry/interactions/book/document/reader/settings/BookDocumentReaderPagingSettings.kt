@@ -5,84 +5,85 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
+import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
-import app.katari.entry.viewer.chrome.ui.tap.ReaderTapZoneSettings
+import app.katari.entry.viewer.chrome.ui.tap.readerTapInversionLabels
 import app.katari.entry.viewer.settings.ViewerSettingBinding
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingTiles
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
+import app.katari.entry.viewer.settings.ui.tap.ReaderTapZoneSettings
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.presentation.kit.chip.FilterChip
+import app.katari.presentation.kit.control.ChoiceIconPicture
 import app.katari.presentation.kit.list.ChipsRow
 import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.list.RowGroupScope
 import app.katari.presentation.kit.list.ToggleRow
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** [volumeKeys] is whether the device has volume keys that can turn pages. */
+/**
+ * The book reader's Reading tab: the reading mode, pages side by side, how one chapter leads to the next and whether
+ * turning pages animates. [sharedRows], the readers' shared settings for the tab, end its last group.
+ */
 @Composable
-internal fun BookDocumentReaderPagingSettings(bindings: BookDocumentReaderSettingBindings, volumeKeys: Boolean) {
+internal fun BookDocumentReaderPagingSettings(
+    bindings: BookDocumentReaderSettingBindings,
+    sharedRows: RowGroupScope.() -> Unit,
+) {
     val mode by bindings.readingMode.state.collectAsState()
-    val pageLayout by bindings.pageLayout.state.collectAsState()
-    val zones by bindings.tapZones.state.collectAsState()
-    val inversion by bindings.tapInversion.state.collectAsState()
-    val scope = rememberCoroutineScope()
-    ChipsRow(
+    ViewerSettingTiles(
         title = stringResource(MR.strings.pref_category_reading_mode),
-        setting = bindings.readingMode.definition.profilePreference,
-    ) {
-        BookDocumentReadingMode.entries.forEach { value ->
-            FilterChip(
-                label = stringResource(value.stringRes),
-                selected = mode.effectiveValue == value,
-                onClick = { scope.launch { bindings.readingMode.updateEntry(value) } },
-            )
-        }
-    }
+        binding = bindings.readingMode,
+        values = BookDocumentReadingMode.entries,
+        label = { stringResource(it.stringRes) },
+        picture = { ChoiceIconPicture(it.icon) },
+    )
     if (mode.effectiveValue.isHorizontallyPaged) {
-        ChipsRow(
+        ViewerSettingChipsRow(
             title = stringResource(MR.strings.pref_reader_pages),
-            setting = bindings.pageLayout.definition.profilePreference,
-        ) {
-            ReaderPageLayout.entries.forEach { value ->
-                FilterChip(
-                    label = stringResource(value.stringRes),
-                    selected = pageLayout.effectiveValue == value,
-                    onClick = { scope.launch { bindings.pageLayout.updateEntry(value) } },
-                )
-            }
-        }
-    }
-    if (mode.effectiveValue != BookDocumentReadingMode.SCROLL) {
-        ReaderTapZoneSettings(
-            zones.effectiveValue,
-            { scope.launch { bindings.tapZones.updateEntry(it) } },
-            inversion.effectiveValue,
-            { scope.launch { bindings.tapInversion.updateEntry(it) } },
-            zonesSetting = bindings.tapZones.definition.profilePreference,
-            inversionSetting = bindings.tapInversion.definition.profilePreference,
+            binding = bindings.pageLayout,
+            values = ReaderPageLayout.entries,
+            label = { stringResource(it.stringRes) },
         )
-        RowGroup {
-            row { PagingToggle(bindings.animatePages, stringResource(MR.strings.pref_page_transitions)) }
-            if (volumeKeys) {
-                row { PagingToggle(bindings.volumeKeys, stringResource(MR.strings.pref_read_with_volume_keys)) }
-                row {
-                    PagingToggle(
-                        bindings.invertVolumeKeys,
-                        stringResource(MR.strings.pref_read_with_volume_keys_inverted),
-                    )
-                }
-            }
+    }
+    ViewerSettingChipsRow(
+        title = stringResource(MR.strings.pref_chapter_transition),
+        binding = bindings.chapterTransitionMode,
+        values = ChapterTransitionMode.entries,
+        label = { stringResource(it.titleRes) },
+    )
+    RowGroup {
+        if (mode.effectiveValue != BookDocumentReadingMode.SCROLL) {
+            row { ViewerSettingToggleRow(stringResource(MR.strings.pref_page_transitions), bindings.animatePages) }
         }
+        sharedRows()
     }
 }
 
+/** The tap zones that turn the book's pages, which only a reading mode that turns pages rather than scrolls has. */
 @Composable
-private fun PagingToggle(binding: ViewerSettingBinding<Boolean>, label: String) {
-    val state by binding.state.collectAsState()
-    val scope = rememberCoroutineScope()
-    ToggleRow(
-        title = label,
-        checked = state.effectiveValue,
-        onCheckedChange = { scope.launch { binding.updateEntry(it) } },
-        setting = binding.definition.profilePreference,
+internal fun BookDocumentReaderTapZoneSettings(
+    bindings: BookDocumentReaderSettingBindings,
+    mode: BookDocumentReadingMode,
+) {
+    ReaderTapZoneSettings(
+        zones = bindings.tapZones,
+        inversion = bindings.tapInversion,
+        inversionValues = readerTapInversionLabels.indices.toList(),
+        vertical = mode == BookDocumentReadingMode.PAGED_VERTICAL,
     )
+}
+
+/** The rows that turn the book's pages with the volume keys, for a reading mode that turns pages. */
+internal fun RowGroupScope.bookDocumentReaderVolumeKeyRows(bindings: BookDocumentReaderSettingBindings) {
+    row { ViewerSettingToggleRow(stringResource(MR.strings.pref_read_with_volume_keys), bindings.volumeKeys) }
+    row {
+        ViewerSettingToggleRow(
+            stringResource(MR.strings.pref_read_with_volume_keys_inverted),
+            bindings.invertVolumeKeys,
+        )
+    }
 }

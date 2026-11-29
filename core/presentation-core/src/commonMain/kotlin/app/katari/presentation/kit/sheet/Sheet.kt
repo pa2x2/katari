@@ -30,9 +30,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.AbsoluteAlignment
@@ -79,6 +81,7 @@ import app.katari.presentation.kit.window.rememberFoldHalf
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -106,6 +109,34 @@ fun Sheet(
     capHeight: Boolean = false,
     backdrop: SheetBackdrop = SheetBackdrop.Dimmed,
     snackbarHostState: SnackbarHostState? = null,
+    content: @Composable () -> Unit,
+) {
+    Sheet(
+        onDismissRequest = onDismissRequest,
+        modifier = modifier,
+        enableImplicitDismiss = enableImplicitDismiss,
+        capHeight = capHeight,
+        backdrop = backdrop,
+        snackbarHostState = snackbarHostState,
+        opensHalfway = false,
+        content = content,
+    )
+}
+
+/**
+ * A [Sheet] that, with [opensHalfway], opens from the bottom at half the window's height when its content is taller,
+ * so what it changes stays in view above it; dragging it or scrolling its content up shows the rest. A side sheet
+ * opens in full.
+ */
+@Composable
+internal fun Sheet(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier,
+    enableImplicitDismiss: Boolean,
+    capHeight: Boolean,
+    backdrop: SheetBackdrop,
+    snackbarHostState: SnackbarHostState?,
+    opensHalfway: Boolean,
     content: @Composable () -> Unit,
 ) {
     val window = currentWindowLayout()
@@ -149,6 +180,7 @@ fun Sheet(
                 snackbarHostState = snackbarHostState,
                 messagesHost = messagesHost,
                 enableImplicitDismiss = enableImplicitDismiss,
+                opensHalfway = opensHalfway && edge == SheetEdge.Bottom,
                 onDismissRequest = onDismissRequest,
                 modifier = if (capHeight && edge == SheetEdge.Bottom) {
                     modifier.heightIn(
@@ -244,6 +276,7 @@ private fun SheetLayout(
     snackbarHostState: SnackbarHostState?,
     messagesHost: SnackbarHostState?,
     enableImplicitDismiss: Boolean,
+    opensHalfway: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
@@ -251,7 +284,23 @@ private fun SheetLayout(
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val anchoredDraggableState = rememberSaveable(saver = AnchoredDraggableState.Saver()) {
-        AnchoredDraggableState(initialValue = 1)
+        AnchoredDraggableState(initialValue = SHEET_HIDDEN)
+    }
+    // The window's extent along the edge the sheet slides from, and the sheet's own height, which place its anchors
+    var windowExtent by remember { mutableIntStateOf(0) }
+    var sheetHeight by remember { mutableIntStateOf(0) }
+    fun updateAnchors() {
+        // The sheet can be measured before the window. Anchors placed then would put closed at the top, where the
+        // sheet would settle open before it slid up, and never halfway.
+        if (windowExtent == 0) return
+        val halfwayOffset = (sheetHeight - windowExtent / 2).takeIf { opensHalfway && it > 0 }
+        anchoredDraggableState.updateAnchors(
+            DraggableAnchors {
+                SHEET_OPEN at 0f
+                halfwayOffset?.let { SHEET_HALFWAY at it.toFloat() }
+                SHEET_HIDDEN at windowExtent.toFloat()
+            },
+        )
     }
     val flingBehavior = AnchoredDraggableDefaults.flingBehavior(
         state = anchoredDraggableState,
@@ -259,8 +308,8 @@ private fun SheetLayout(
         animationSpec = sheetAnimationSpec,
     )
     val internalOnDismissRequest: () -> Unit = {
-        if (anchoredDraggableState.settledValue == 0) {
-            scope.launch { anchoredDraggableState.animateTo(1) }
+        if (anchoredDraggableState.settledValue != SHEET_HIDDEN) {
+            scope.launch { anchoredDraggableState.animateTo(SHEET_HIDDEN) }
         }
     }
     val insets = WindowInsets.systemBars.union(WindowInsets.ime)
@@ -270,11 +319,8 @@ private fun SheetLayout(
             modifier = Modifier
                 .inHalf(half)
                 .onSizeChanged {
-                    val anchors = DraggableAnchors {
-                        0 at 0f
-                        1 at (if (edge == SheetEdge.Bottom) it.height else it.width).toFloat()
-                    }
-                    anchoredDraggableState.updateAnchors(anchors)
+                    windowExtent = if (edge == SheetEdge.Bottom) it.height else it.width
+                    updateAnchors()
                 },
             contentAlignment = when (edge) {
                 SheetEdge.Bottom -> Alignment.BottomCenter
@@ -313,6 +359,10 @@ private fun SheetLayout(
                         },
                     )
                     .then(modifier)
+                    .onSizeChanged {
+                        sheetHeight = it.height
+                        updateAnchors()
+                    }
                     .offset {
                         val offset = anchoredDraggableState.offset.takeIf { it.isFinite() }?.roundToInt() ?: 0
                         when (edge) {
@@ -333,7 +383,7 @@ private fun SheetLayout(
                 color = KatariTheme.colors.surfaceContainerHigh,
                 content = {
                     DialogBackHandler(
-                        enabled = enableImplicitDismiss && anchoredDraggableState.targetValue == 0,
+                        enabled = enableImplicitDismiss && anchoredDraggableState.targetValue != SHEET_HIDDEN,
                         onBack = internalOnDismissRequest,
                     )
                     CompositionLocalProvider(
@@ -354,10 +404,18 @@ private fun SheetLayout(
         }
 
         LaunchedEffect(anchoredDraggableState) {
-            scope.launch { anchoredDraggableState.animateTo(0) }
+            scope.launch {
+                // Opened anew, not restored open after the window changed. Its anchors need both sizes measured.
+                snapshotFlow { windowExtent > 0 && sheetHeight > 0 }.first { it }
+                if (anchoredDraggableState.settledValue == SHEET_HIDDEN) {
+                    val opening =
+                        SHEET_HALFWAY.takeIf { anchoredDraggableState.anchors.hasPositionFor(it) } ?: SHEET_OPEN
+                    anchoredDraggableState.animateTo(opening)
+                }
+            }
             snapshotFlow { anchoredDraggableState.settledValue }
                 .drop(1)
-                .filter { it == 1 }
+                .filter { it == SHEET_HIDDEN }
                 .collectLatest {
                     onDismissRequest()
                 }
@@ -428,6 +486,11 @@ private fun <T> AnchoredDraggableState<T>.preUpPostDownNestedScrollConnection(
 }
 
 private val sheetAnimationSpec = tween<Float>(durationMillis = 350)
+
+// The anchors a sheet settles at: fully open, closed, and halfway up for a sheet that opens halfway
+private const val SHEET_OPEN = 0
+private const val SHEET_HIDDEN = 1
+private const val SHEET_HALFWAY = 2
 
 val SheetMaxWidth = 460.dp
 

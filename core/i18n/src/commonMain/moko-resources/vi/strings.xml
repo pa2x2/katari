@@ -97,7 +97,6 @@
     <string name="color_filter_r_value">Đỏ</string>
     <string name="color_filter_g_value">Xanh lá</string>
     <string name="color_filter_b_value">Xanh lam</string>
-    <string name="color_filter_a_value">Độ mờ đục</string>
     <string name="pref_remove_after_marked_as_read">Sau khi đánh dấu thủ công là đã đọc</string>
     <string name="pref_remove_after_read">Tự động xóa sau khi đọc</string>
     <string name="disabled">Đã vô hiệu hóa</string>
@@ -597,7 +596,6 @@
     <string name="onboarding_storage_selection_required">Phải chọn một thư mục</string>
     <string name="onboarding_permission_notifications">Quyền thông báo</string>
     <string name="intervals_header">Đoạn thời gian</string>
-    <string name="action_revert_to_default">Đặt về mặc định</string>
     <string name="onboarding_permission_install_apps">Cài đặt quyền ứng dụng</string>
     <string name="action_menu_overflow_description">Thêm tùy chọn</string>
     <string name="last_auto_backup_info">Lần sao lưu tự động cuối cùng: %s</string>

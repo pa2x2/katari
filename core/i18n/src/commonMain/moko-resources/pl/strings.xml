@@ -136,7 +136,6 @@
     <string name="color_filter_r_value">R</string>
     <string name="color_filter_g_value">G</string>
     <string name="color_filter_b_value">B</string>
-    <string name="color_filter_a_value">A</string>
     <string name="pref_remove_after_marked_as_read">Po ręcznym oznaczeniu jako przeczytane</string>
     <string name="pref_remove_after_read">Usuwaj rozdziały automatycznie po przeczytaniu</string>
     <string name="disabled">Wyłączone</string>
@@ -590,7 +589,6 @@
     <string name="action_filter_interval_custom">Dostosowany interwał aktualizacji</string>
     <string name="action_ok">OK</string>
     <string name="action_apply">Zatwierdź</string>
-    <string name="action_revert_to_default">Przywróć do domyślnych</string>
     <string name="action_move_to_bottom_all_for_series">Przenieś serię na dół</string>
     <string name="relative_time_span_never">Nigdy</string>
     <string name="onboarding_storage_action_select">Wybierz folder</string>

@@ -27,8 +27,8 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntSize
-import app.katari.entry.viewer.chrome.ui.tap.ReaderTapAction
-import app.katari.entry.viewer.chrome.ui.tap.readerTapAction
+import app.katari.entry.viewer.chrome.ui.tap.readerTapRole
+import app.katari.presentation.kit.gesture.TapZoneRole
 import app.katari.presentation.kit.layout.PageSpread
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.currentWindowLayout
@@ -149,19 +149,19 @@ private fun PagedViewer.onTap(position: Offset, size: IntSize, root: LayoutCoord
     val window = root?.takeIf { it.isAttached }?.localToWindow(position)
     if (window != null && onTextTap(window.x, window.y)) return
     if (size.width <= 0 || size.height <= 0) return
-    val action = readerTapAction(
+    val role = readerTapRole(
         mode = settings.tapZones,
         vertical = vertical,
         inversion = settings.tapInversion.ordinal,
         x = position.x / size.width,
         y = position.y / size.height,
     )
-    when (action) {
-        ReaderTapAction.MENU -> toggleMenu()
-        ReaderTapAction.NEXT -> moveToNext()
-        ReaderTapAction.PREV -> moveToPrevious()
-        ReaderTapAction.RIGHT -> moveRight()
-        ReaderTapAction.LEFT -> moveLeft()
+    when (role) {
+        TapZoneRole.Menu -> toggleMenu()
+        TapZoneRole.Next -> moveToNext()
+        TapZoneRole.Previous -> moveToPrevious()
+        TapZoneRole.Right -> moveRight()
+        TapZoneRole.Left -> moveLeft()
     }
 }
 

@@ -7,11 +7,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.viewer.settings.ui.binding.viewerSettingsResetMessage
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerProblem
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.SourceChoiceAction
@@ -34,6 +36,7 @@ import eu.kanade.tachiyomi.ui.video.player.picture.label
 import eu.kanade.tachiyomi.ui.video.player.recovery.sourceChoice
 import eu.kanade.tachiyomi.ui.video.player.server.playingServer
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -41,10 +44,10 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * What the watch screen shows over the video about its state: loading until the first frame with the server it opens,
  * the held speed boost, a zoom, episode and source switching (an episode change can be cancelled there), a failed
- * episode change, a move to another server, an automatic skip, the engine's notices, a playback error, a switch that
- * failed, the subtitle timing and the first-run gesture guide, which waits for a frame and steps aside for a problem
- * screen. [heldPlaybackSpeed] is the speed playing while the viewer holds it, otherwise null. [positionMs] is the
- * playback position now.
+ * episode change, a move to another server, an automatic skip, a reset of the settings with its Undo, the engine's
+ * notices, a playback error, a switch that failed, the subtitle timing and the first-run gesture guide, which waits for
+ * a frame and steps aside for a problem screen. [heldPlaybackSpeed] is the speed playing while the viewer holds it,
+ * otherwise null. [positionMs] is the playback position now.
  */
 @Composable
 internal fun BoxScope.VideoPlayerStatusOverlays(
@@ -62,6 +65,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
     onUndoSkip: (Long) -> Unit,
     positionMs: () -> Long,
 ) {
+    val scope = rememberCoroutineScope()
     if (ui.startupOverlayVisible && !isInPictureInPictureMode && !ui.subtitleEditorVisible) {
         val playbackData = current.playback.playbackData
         VideoPlayerLoadingOverlay(
@@ -148,6 +152,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
         if (choices != null) {
             VideoPlayerSourcePicker(
                 visible = episodePickerVisible,
+                title = current.entryTitle,
                 options = VideoSourceOptions(
                     listed = choices,
                     current = choices.selection,
@@ -213,6 +218,35 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
                 onUndoSkip(skipped.fromMs)
             },
             onDismiss = markerSkip::dismissSkipped,
+        )
+    }
+
+    val resetUndo = ui.settingsResetUndo
+    if (resetUndo != null) {
+        LaunchedEffect(resetUndo) {
+            delay(RESET_NOTICE_MS)
+            ui.settingsResetUndo = null
+        }
+    }
+    if (
+        resetUndo != null &&
+        skipped == null &&
+        serverNotice == null &&
+        current.switchFailure == null &&
+        engine.notice == null &&
+        engine.problem == null &&
+        !isInPictureInPictureMode &&
+        !ui.subtitleEditorVisible
+    ) {
+        VideoPlayerNoticePill(
+            label = viewerSettingsResetMessage(current.entryTitle),
+            modifier = Modifier.align(Alignment.TopCenter),
+            actionLabel = stringResource(MR.strings.action_undo),
+            onAction = {
+                ui.settingsResetUndo = null
+                scope.launch { resetUndo() }
+            },
+            onDismiss = { ui.settingsResetUndo = null },
         )
     }
 
@@ -318,6 +352,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
 
 private const val SERVER_NOTICE_MS = 8_000L
 private const val SWITCH_FAILURE_MS = 8_000L
+private const val RESET_NOTICE_MS = 8_000L
 
 /**
  * The framing the picture pill shows: a gesture's preview, held a moment after it is saved so that a step the keys

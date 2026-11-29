@@ -2,25 +2,27 @@ package eu.kanade.tachiyomi.ui.video.player.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.presentation.kit.chip.FilterChip
-import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ChipsRow
+import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.menu.DropdownMenuItem
-import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.sheet.ViewerSettingsPages
+import app.katari.presentation.kit.sheet.ViewerSettingsSubpage
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
 import eu.kanade.tachiyomi.ui.video.player.VideoAdaptiveQualityPreference
 import eu.kanade.tachiyomi.ui.video.player.VideoPlaybackUiState
@@ -29,6 +31,7 @@ import eu.kanade.tachiyomi.ui.video.player.brightness.VideoPlayerBrightness
 import eu.kanade.tachiyomi.ui.video.player.defaultSubtitleSelection
 import eu.kanade.tachiyomi.ui.video.player.engine.MpvTrackPick
 import eu.kanade.tachiyomi.ui.video.player.externalSubtitleOptions
+import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesState
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapter
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoSourceChoice
 import eu.kanade.tachiyomi.ui.video.player.resolvePreviewSubtitleSelection
@@ -49,14 +52,44 @@ internal val VideoSourceChoice.settingsSection: VideoPlayerSettingsSection
         VideoSourceChoice.Stream -> VideoPlayerSettingsSection.Stream
     }
 
+/** The player's tabs, in the order of the slots every viewer's settings share. */
+private enum class VideoPlayerSettingsTab(val title: StringResource) {
+    Playback(MR.strings.viewer_settings_playback),
+    Picture(MR.strings.viewer_settings_picture),
+    SubtitlesAudio(MR.strings.viewer_settings_subtitles_audio),
+    Source(MR.strings.viewer_settings_source),
+}
+
+/** What a row of the tabs opens in their place, for settings that are long and rarely changed. */
+private enum class VideoPlayerSettingsPage { Source, IntroTimes, Chapters }
+
+private val VideoPlayerSettingsSection.tab: VideoPlayerSettingsTab
+    get() = when (this) {
+        VideoPlayerSettingsSection.Dub, VideoPlayerSettingsSection.Server, VideoPlayerSettingsSection.Stream,
+        VideoPlayerSettingsSection.SourceQuality,
+        -> VideoPlayerSettingsTab.Source
+        VideoPlayerSettingsSection.Speed, VideoPlayerSettingsSection.Chapters -> VideoPlayerSettingsTab.Playback
+        VideoPlayerSettingsSection.Subtitles -> VideoPlayerSettingsTab.SubtitlesAudio
+    }
+
+private val VideoPlayerSettingsSection.page: VideoPlayerSettingsPage?
+    get() = when (this) {
+        VideoPlayerSettingsSection.Dub, VideoPlayerSettingsSection.Server, VideoPlayerSettingsSection.Stream,
+        VideoPlayerSettingsSection.SourceQuality,
+        -> VideoPlayerSettingsPage.Source
+        VideoPlayerSettingsSection.Chapters -> VideoPlayerSettingsPage.Chapters
+        VideoPlayerSettingsSection.Speed, VideoPlayerSettingsSection.Subtitles -> null
+    }
+
 /**
- * Speed, picture, playback quality and subtitles change as soon as they're tapped. Dub, server, stream and source
- * quality each reload the stream, so they collect into a source draft that Apply commits in one reload; while a
- * different dub or server is drafted, the options offered are its own and a subtitle pick joins the draft.
+ * The player's settings for [title], in tabs. Speed, picture, playback quality, subtitles and audio change as soon as
+ * they're tapped. Dub, server, stream and source quality each reload the stream, so on the Source page they collect into
+ * a draft that Apply commits in one reload and Back drops; while a different dub or server is drafted, the options
+ * offered are its own and a subtitle pick there joins the draft.
  */
 @Composable
-internal fun VideoPlayerSettingsContent(
-    frame: VideoPlayerSettingsFrame,
+internal fun ColumnScope.VideoPlayerSettingsContent(
+    title: String,
     playback: VideoPlaybackUiState,
     initialSection: VideoPlayerSettingsSection?,
     onDismissRequest: () -> Unit,
@@ -81,14 +114,19 @@ internal fun VideoPlayerSettingsContent(
     chapters: List<VideoPlayerChapter>,
     currentChapter: VideoPlayerChapter?,
     onSelectChapter: (VideoPlayerChapter) -> Unit,
-    /** The title's skip choice and where its times come from; null when nothing in the episode is marked to skip. */
+    /** The title's skip choice; null when nothing in the episode is marked to skip. */
     markerSkip: (@Composable () -> Unit)?,
+    /** Where the episode's times looked up online stand, shown under [markerSkip]; null when none are looked up. */
+    introTimes: VideoPlayerIntroTimesState?,
+    onChangeIntroTimes: (IntroTimesService) -> Unit,
+    onRetryIntroTimes: (IntroTimesService) -> Unit,
+    /** A page opened from one of these pages that the caller draws, such as a service's match page. */
+    openedPage: ViewerSettingsSubpage?,
     /**
      * The episode opening over this one, if any. Its source is being asked meanwhile, so the dub, server, stream and
      * quality, which ask it again, wait until that episode plays or fails, and Reset with them.
      */
     openingEpisodeName: String?,
-    modifier: Modifier = Modifier,
 ) {
     val activeSource = playback.persistedSourceSelection
     val sourceOptions = VideoSourceOptions(
@@ -101,9 +139,7 @@ internal fun VideoPlayerSettingsContent(
     // Null until a subtitle is picked for a drafted dub; until then the current choice carries over where it can.
     var draftedSubtitle by remember(activeSource) { mutableStateOf<VideoPlayerSubtitleSelection?>(null) }
     val sourceRows = videoSourceRows(sourceOptions, sourceDraft)
-    val draftMatchesPlaying = sourceRows.matchesCurrent
-    val previewSubtitles = playback.preview.subtitles.orEmpty()
-    val subtitleOptions = if (draftMatchesPlaying) {
+    val playingSubtitleOptions = run {
         val mpvOnlyKeys = playback.subtitleOptions.filter { it.needsMpv }.mapTo(HashSet()) { it.key }
         (
             externalSubtitleOptions(playback.subtitles) + playback.subtitleOptions.filter {
@@ -111,55 +147,88 @@ internal fun VideoPlayerSettingsContent(
             }
             ).distinctBy { it.key }
             .map { it.copy(needsMpv = it.key in mpvOnlyKeys) }
-    } else {
-        externalSubtitleOptions(previewSubtitles)
     }
-    val subtitleOptionsLoading = sourceRows.previewLoading && playback.preview.subtitles == null
-    val hasSelectableSubtitleOptions = subtitleOptions.any { it.selection != VideoPlayerSubtitleSelection.None }
-    val selectedSubtitle = if (draftMatchesPlaying) {
-        playback.currentSubtitle
-    } else {
-        draftedSubtitle ?: resolvePreviewSubtitleSelection(playback.currentSubtitle, previewSubtitles)
-    }
-    val showSubtitles = subtitleOptionsLoading || hasSelectableSubtitleOptions
-    // The tracks are the playing stream's, so they don't apply to a drafted dub.
-    val showAudioTracks = draftMatchesPlaying && playback.audioTracks.size > 1
-    // Mirrors the order of the items below, so a section can be scrolled to by index.
-    val sectionKeys = buildList {
-        if (openingEpisodeName != null && sourceRows.showsAny) add(VideoSourceRowKeys.WAITING)
-        if (sourceRows.showDubs) add(VideoSourceRowKeys.DUB)
-        if (sourceRows.showServers) add(VideoSourceRowKeys.SERVER)
-        if (sourceRows.showStreams) add(VideoSourceRowKeys.STREAM)
-        if (sourceRows.showQualities) add(VideoSourceRowKeys.SOURCE_QUALITY)
-        if (sourceRows.changed && openingEpisodeName == null) add(VideoSourceRowKeys.APPLY)
-        if (playback.showsAdaptiveQualitySelector) add(QUALITY_ITEM)
-        add(SPEED_ITEM)
-        add(PICTURE_ITEM)
-        if (extraDim != null) add(EXTRA_DIM_ITEM)
-        if (showAudioTracks) add(AUDIO_ITEM)
-        if (showSubtitles) add(SUBTITLES_ITEM)
-        if (chapters.isNotEmpty()) addAll(videoPlayerChapterItemKeys(chapters))
-        if (markerSkip != null) add(MARKER_SKIP_ITEM)
-        if (engine != null) add(ENGINE_ITEM)
-    }
+    val showSubtitles = playingSubtitleOptions.any { it.selection != VideoPlayerSubtitleSelection.None }
+    val showAudioTracks = playback.audioTracks.size > 1
     // With no engine to switch to, a track the engine marks undecodable has no player that would play it.
     val trackPick = engine?.trackPick ?: MpvTrackPick.Unavailable
-    val listState = rememberLazyListState()
-    LaunchedEffect(initialSection) {
-        val key = when (initialSection) {
-            VideoPlayerSettingsSection.Dub -> VideoSourceRowKeys.DUB
-            VideoPlayerSettingsSection.Server -> VideoSourceRowKeys.SERVER
-            VideoPlayerSettingsSection.Stream -> VideoSourceRowKeys.STREAM
-            VideoPlayerSettingsSection.SourceQuality -> VideoSourceRowKeys.SOURCE_QUALITY
-            VideoPlayerSettingsSection.Speed -> SPEED_ITEM
-            VideoPlayerSettingsSection.Subtitles -> SUBTITLES_ITEM
-            VideoPlayerSettingsSection.Chapters -> CHAPTERS_ITEM
-            null -> return@LaunchedEffect
-        }
-        sectionKeys.indexOf(key).takeIf { it >= 0 }?.let { listState.scrollToItem(it) }
+    val tabs = buildList {
+        add(VideoPlayerSettingsTab.Playback)
+        add(VideoPlayerSettingsTab.Picture)
+        if (showSubtitles || showAudioTracks) add(VideoPlayerSettingsTab.SubtitlesAudio)
+        if (sourceRows.showsAny || engine != null) add(VideoPlayerSettingsTab.Source)
     }
+    var page by remember { mutableStateOf(initialSection?.page) }
 
     VideoSourcePreviewEffect(sourceOptions, sourceDraft, onPreviewSourceSelection)
+
+    val cancelSource = {
+        sourceDraft = activeSource
+        draftedSubtitle = null
+    }
+    val subpage = openedPage ?: when (page) {
+        VideoPlayerSettingsPage.Source -> ViewerSettingsSubpage(
+            title = stringResource(MR.strings.anime_playback_change_source),
+            onBack = {
+                cancelSource()
+                page = null
+            },
+        ) {
+            Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                VideoSourceRowsColumn(
+                    rows = sourceRows,
+                    draft = sourceDraft,
+                    options = sourceOptions,
+                    onDraft = { draft ->
+                        if (draft.dubKey != sourceDraft.dubKey || draft.serverKey != sourceDraft.serverKey) {
+                            draftedSubtitle = null
+                        }
+                        sourceDraft = draft
+                    },
+                    onRetryPreview = { onPreviewSourceSelection(sourceDraft) },
+                    onCancel = cancelSource,
+                    onApply = {
+                        val previewSubtitles = playback.preview.subtitles.orEmpty()
+                        val selected = draftedSubtitle
+                            ?: resolvePreviewSubtitleSelection(playback.currentSubtitle, previewSubtitles)
+                        // An embedded track belongs to the stream being replaced.
+                        val subtitle = when {
+                            sourceRows.matchesCurrent -> null
+                            selected is VideoPlayerSubtitleSelection.Embedded ->
+                                defaultSubtitleSelection(previewSubtitles)
+                            else -> selected
+                        }
+                        onApplySource(sourceDraft, subtitle)
+                        onDismissRequest()
+                    },
+                    openingEpisodeName = openingEpisodeName,
+                )
+                if (!sourceRows.matchesCurrent) {
+                    DraftedSubtitleRow(
+                        playback = playback,
+                        loading = sourceRows.previewLoading && playback.preview.subtitles == null,
+                        selected = draftedSubtitle,
+                        trackPick = trackPick,
+                        onSelect = { draftedSubtitle = it },
+                    )
+                }
+            }
+        }
+        VideoPlayerSettingsPage.IntroTimes -> introTimes?.let { state ->
+            ViewerSettingsSubpage(title = stringResource(MR.strings.anime_intro_times), onBack = { page = null }) {
+                Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                    VideoPlayerIntroTimesRows(state = state, onChange = onChangeIntroTimes, onRetry = onRetryIntroTimes)
+                }
+            }
+        }
+        VideoPlayerSettingsPage.Chapters -> ViewerSettingsSubpage(
+            title = stringResource(MR.strings.anime_chapters),
+            onBack = { page = null },
+        ) {
+            VideoPlayerChapterList(chapters = chapters, current = currentChapter, onSelect = onSelectChapter)
+        }
+        null -> null
+    }
 
     val settingsMenu: @Composable ColumnScope.(close: () -> Unit) -> Unit = { close ->
         DropdownMenuItem(
@@ -171,7 +240,7 @@ internal fun VideoPlayerSettingsContent(
             icon = MaterialSymbols.Rounded.Settings,
         )
         DropdownMenuItem(
-            label = stringResource(MR.strings.action_reset),
+            label = stringResource(MR.strings.viewer_settings_reset),
             onClick = {
                 close()
                 onReset()
@@ -182,47 +251,17 @@ internal fun VideoPlayerSettingsContent(
         )
     }
 
-    Column(modifier = modifier) {
-        VideoPlayerSettingsHeader(frame = frame, onDismissRequest = onDismissRequest, menu = settingsMenu)
-        RowList(
-            // A sheet shrinks to its rows; the full-height panel keeps them from the top.
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f, fill = frame == VideoPlayerSettingsFrame.Panel),
-            state = listState,
-            contentPadding = PaddingValues(bottom = KatariTheme.spacing.l),
-        ) {
-            videoSourceRowItems(
-                rows = sourceRows,
-                draft = sourceDraft,
-                options = sourceOptions,
-                onDraft = { draft ->
-                    if (draft.dubKey != sourceDraft.dubKey || draft.serverKey != sourceDraft.serverKey) {
-                        draftedSubtitle = null
-                    }
-                    sourceDraft = draft
-                },
-                onRetryPreview = { onPreviewSourceSelection(sourceDraft) },
-                onCancel = {
-                    sourceDraft = activeSource
-                    draftedSubtitle = null
-                },
-                onApply = {
-                    // An embedded track belongs to the stream being replaced.
-                    val subtitle = when {
-                        draftMatchesPlaying -> null
-                        selectedSubtitle is VideoPlayerSubtitleSelection.Embedded ->
-                            defaultSubtitleSelection(previewSubtitles)
-                        else -> selectedSubtitle
-                    }
-                    onApplySource(sourceDraft, subtitle)
-                    onDismissRequest()
-                },
-                openingEpisodeName = openingEpisodeName,
-            )
-
-            if (playback.showsAdaptiveQualitySelector) {
-                item(key = QUALITY_ITEM) {
+    ViewerSettingsPages(
+        scope = title,
+        tabTitles = tabs.map { stringResource(it.title) },
+        menu = settingsMenu,
+        subpage = subpage,
+        initialTab = initialSection?.let { tabs.indexOf(it.tab) }?.takeIf { it >= 0 },
+    ) { index ->
+        when (tabs.getOrNull(index)) {
+            VideoPlayerSettingsTab.Playback -> {
+                VideoPlayerSpeedRow(speed = playback.sessionPlaybackSpeed, onSelect = onSelectSpeed)
+                if (playback.showsAdaptiveQualitySelector) {
                     ChipsRow(title = stringResource(MR.strings.anime_playback_quality)) {
                         playback.adaptiveQualities.forEach { option ->
                             FilterChip(
@@ -233,24 +272,48 @@ internal fun VideoPlayerSettingsContent(
                         }
                     }
                 }
-            }
-
-            item(key = SPEED_ITEM) {
-                VideoPlayerSpeedRows(speed = playback.sessionPlaybackSpeed, onSelect = onSelectSpeed)
-            }
-
-            item(key = PICTURE_ITEM) {
-                VideoPlayerPictureRow(framing = playback.pictureFraming, onSelect = onSelectPicture)
-            }
-
-            if (extraDim != null) {
-                item(key = EXTRA_DIM_ITEM) {
-                    VideoPlayerExtraDimRow(brightness = extraDim)
+                markerSkip?.invoke()
+                RowGroup {
+                    if (markerSkip != null && introTimes != null) {
+                        row {
+                            SettingsRow(
+                                title = stringResource(MR.strings.anime_intro_times),
+                                subtitle = introTimesSummary(introTimes),
+                                onClick = { page = VideoPlayerSettingsPage.IntroTimes },
+                            )
+                        }
+                    }
+                    if (chapters.isNotEmpty()) {
+                        row {
+                            SettingsRow(
+                                title = stringResource(MR.strings.anime_chapters),
+                                subtitle = chapters.map { it.name.text() }.joinToString(" · "),
+                                subtitleMaxLines = 2,
+                                onClick = { page = VideoPlayerSettingsPage.Chapters },
+                            )
+                        }
+                    }
                 }
             }
-
-            if (showAudioTracks) {
-                item(key = AUDIO_ITEM) {
+            VideoPlayerSettingsTab.Picture -> {
+                VideoPlayerPictureRow(framing = playback.pictureFraming, onSelect = onSelectPicture)
+                if (extraDim != null) VideoPlayerExtraDimRow(brightness = extraDim)
+            }
+            VideoPlayerSettingsTab.SubtitlesAudio -> {
+                if (showSubtitles) {
+                    SubtitlePlaybackOptionRow(
+                        options = playingSubtitleOptions,
+                        selectedKey = subtitleSelectionKey(playback.currentSubtitle),
+                        trackPick = trackPick,
+                        onSelect = { key ->
+                            playingSubtitleOptions.firstOrNull { it.key == key }?.selection?.let(onSelectSubtitle)
+                        },
+                        onOpenSubtitleSettings = onOpenSubtitleSettings,
+                        timingDelayMs = subtitleTimingDelayMs,
+                        onAdjustTiming = onAdjustSubtitleTiming,
+                    )
+                }
+                if (showAudioTracks) {
                     AudioTrackRow(
                         tracks = playback.audioTracks,
                         currentKey = playback.currentAudioTrackKey,
@@ -259,58 +322,51 @@ internal fun VideoPlayerSettingsContent(
                     )
                 }
             }
-
-            if (showSubtitles) {
-                item(key = SUBTITLES_ITEM) {
-                    if (subtitleOptionsLoading) {
-                        LoadingPlaybackOptionRow(titleRes = MR.strings.anime_playback_subtitles)
-                    } else {
-                        SubtitlePlaybackOptionRow(
-                            options = subtitleOptions,
-                            selectedKey = subtitleSelectionKey(selectedSubtitle),
-                            trackPick = trackPick,
-                            onSelect = { key ->
-                                val selection = subtitleOptions.firstOrNull { it.key == key }?.selection
-                                    ?: return@SubtitlePlaybackOptionRow
-                                if (draftMatchesPlaying) {
-                                    onSelectSubtitle(selection)
-                                } else {
-                                    draftedSubtitle = selection
-                                }
-                            },
-                            onOpenSubtitleSettings = onOpenSubtitleSettings.takeIf { hasSelectableSubtitleOptions },
-                            // The timing is the playing subtitle's, so it waits while another dub is drafted
-                            timingDelayMs = subtitleTimingDelayMs.takeIf { draftMatchesPlaying },
-                            onAdjustTiming = onAdjustSubtitleTiming,
-                        )
+            VideoPlayerSettingsTab.Source -> {
+                if (sourceRows.showsAny) {
+                    RowGroup {
+                        row {
+                            SettingsRow(
+                                title = stringResource(MR.strings.anime_playback_change_source),
+                                subtitle = videoSourceRows(sourceOptions, sourceOptions.current)
+                                    .playingSummary(sourceOptions.current)
+                                    .ifEmpty { null },
+                                onClick = { page = VideoPlayerSettingsPage.Source },
+                            )
+                        }
                     }
                 }
+                if (engine != null) VideoPlayerEngineRow(choice = engine, onSelect = onSelectEngine)
             }
-
-            if (chapters.isNotEmpty()) {
-                videoPlayerChapterItems(chapters = chapters, current = currentChapter, onSelect = onSelectChapter)
-            }
-
-            if (markerSkip != null) {
-                item(key = MARKER_SKIP_ITEM) {
-                    Column { markerSkip() }
-                }
-            }
-
-            if (engine != null) {
-                item(key = ENGINE_ITEM) {
-                    VideoPlayerEngineRow(choice = engine, onSelect = onSelectEngine)
-                }
-            }
+            null -> Unit
         }
     }
 }
 
-private const val QUALITY_ITEM = "quality"
-private const val SPEED_ITEM = "speed"
-private const val PICTURE_ITEM = "picture"
-private const val EXTRA_DIM_ITEM = "extraDim"
-private const val AUDIO_ITEM = "audio"
-private const val SUBTITLES_ITEM = "subtitles"
-private const val MARKER_SKIP_ITEM = "marker_skip"
-private const val ENGINE_ITEM = "engine"
+/** The subtitles of a drafted dub or server, picked to play once the draft is applied. */
+@Composable
+private fun DraftedSubtitleRow(
+    playback: VideoPlaybackUiState,
+    loading: Boolean,
+    selected: VideoPlayerSubtitleSelection?,
+    trackPick: MpvTrackPick,
+    onSelect: (VideoPlayerSubtitleSelection) -> Unit,
+) {
+    val previewSubtitles = playback.preview.subtitles.orEmpty()
+    val options = externalSubtitleOptions(previewSubtitles)
+    when {
+        loading -> LoadingPlaybackOptionRow(titleRes = MR.strings.anime_playback_subtitles)
+        options.any { it.selection != VideoPlayerSubtitleSelection.None } -> SubtitlePlaybackOptionRow(
+            options = options,
+            selectedKey = subtitleSelectionKey(
+                selected ?: resolvePreviewSubtitleSelection(playback.currentSubtitle, previewSubtitles),
+            ),
+            trackPick = trackPick,
+            onSelect = { key -> options.firstOrNull { it.key == key }?.selection?.let(onSelect) },
+            onOpenSubtitleSettings = null,
+            // The timing is the playing subtitle's
+            timingDelayMs = null,
+            onAdjustTiming = {},
+        )
+    }
+}

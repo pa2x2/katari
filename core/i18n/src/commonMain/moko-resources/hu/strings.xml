@@ -303,7 +303,6 @@
     <string name="pref_hide_threshold">Görgetés közbeni menü-elrejtés érzékenysége</string>
     <string name="pref_webtoon_side_padding">Bélés oldalon</string>
     <string name="pref_category_reading_mode">Olvasási mód</string>
-    <string name="color_filter_a_value">Áttetszőség</string>
     <string name="color_filter_b_value">Kék</string>
     <string name="color_filter_g_value">Zöld</string>
     <string name="color_filter_r_value">Piros</string>
@@ -578,7 +577,6 @@
     <string name="syncing_library">Könyvtár szinkronizálása</string>
     <string name="create_backup_file_error">Biztonsági mentés készítése nem sikerült</string>
     <string name="intervals_header">Intervallumok</string>
-    <string name="action_revert_to_default">Visszaállítás alapértelmezettre</string>
     <string name="error_user_agent_string_blank">Felhasználói ágens (user agent) szöveg nem lehet üres</string>
     <string name="action_menu_overflow_description">További lehetőségek</string>
     <string name="library_sync_complete">Könyvtár szinkronizálása elkészült</string>

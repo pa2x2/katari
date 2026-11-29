@@ -6,9 +6,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings.Companion.ColorFilterMode
+import app.katari.entry.interactions.reader.settings.MangaReaderSettings.Companion.colorFilterBlendMode
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
 import app.katari.entry.viewer.settings.updateEntry
-import app.katari.presentation.kit.chip.FilterChip
-import app.katari.presentation.kit.list.ChipsRow
+import app.katari.presentation.kit.content.PageFilterSwatch
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.SliderRow
@@ -17,9 +19,11 @@ import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
+import kotlin.math.roundToInt
 
+/** The brightness and colour filters drawn over the comic's pages, and its grayscale and inverted colours. */
 @Composable
-internal fun ColumnScope.ColorFilterPage(screenModel: ReaderSettingsScreenModel) {
+internal fun ColumnScope.ColorFilterSettings(screenModel: ReaderSettingsScreenModel) {
     val settings = screenModel.settings
     val scope = rememberCoroutineScope()
 
@@ -30,7 +34,7 @@ internal fun ColumnScope.ColorFilterPage(screenModel: ReaderSettingsScreenModel)
     val colorFilterMode by settings.colorFilterMode.state.collectAsState()
 
     RowGroup {
-        row { BindingToggleRow(stringResource(MR.strings.pref_custom_brightness), settings.customBrightness) }
+        row { ViewerSettingToggleRow(stringResource(MR.strings.pref_custom_brightness), settings.customBrightness) }
         /*
          * Sets the brightness of the screen. Range is [-75, 100].
          * From -75 to -1 a semi-transparent black view is shown at the top with the minimum brightness.
@@ -49,7 +53,22 @@ internal fun ColumnScope.ColorFilterPage(screenModel: ReaderSettingsScreenModel)
                 )
             }
         }
-        row { BindingToggleRow(stringResource(MR.strings.pref_custom_color_filter), settings.colorFilter) }
+        row {
+            ViewerSettingToggleRow(
+                stringResource(MR.strings.pref_custom_color_filter),
+                settings.colorFilter,
+                preview = if (colorFilter.effectiveValue) {
+                    {
+                        PageFilterSwatch(
+                            colorFilterValue.effectiveValue,
+                            colorFilterBlendMode(colorFilterMode.effectiveValue),
+                        )
+                    }
+                } else {
+                    null
+                },
+            )
+        }
         if (colorFilter.effectiveValue) {
             row {
                 ColorChannelSlider(
@@ -82,11 +101,17 @@ internal fun ColumnScope.ColorFilterPage(screenModel: ReaderSettingsScreenModel)
                 )
             }
             row {
-                ColorChannelSlider(
-                    title = stringResource(MR.strings.color_filter_a_value),
-                    value = colorFilterValue.effectiveValue.channel(24),
-                    onValueChange = { alpha ->
-                        val newValue = getColorValue(colorFilterValue.effectiveValue, alpha, ALPHA_MASK, 24)
+                val alpha = colorFilterValue.effectiveValue.channel(24)
+                val strength = (alpha * 100f / 255).roundToInt()
+                SliderRow(
+                    title = stringResource(MR.strings.color_filter_strength),
+                    value = strength,
+                    valueRange = 0..100,
+                    steps = 0,
+                    valueText = "$strength%",
+                    onValueChange = { percent ->
+                        val newAlpha = (percent * 255f / 100).roundToInt()
+                        val newValue = getColorValue(colorFilterValue.effectiveValue, newAlpha, ALPHA_MASK, 24)
                         scope.launch { settings.colorFilterValue.updateEntry(newValue) }
                     },
                 )
@@ -95,25 +120,19 @@ internal fun ColumnScope.ColorFilterPage(screenModel: ReaderSettingsScreenModel)
     }
 
     if (colorFilter.effectiveValue) {
-        ChipsRow(
+        ViewerSettingChipsRow(
             title = stringResource(MR.strings.pref_color_filter_mode),
-            setting = settings.colorFilterMode.definition.profilePreference,
-        ) {
-            ColorFilterMode.mapIndexed { index, it ->
-                FilterChip(
-                    selected = colorFilterMode.effectiveValue == index,
-                    onClick = { scope.launch { settings.colorFilterMode.updateEntry(index) } },
-                    label = stringResource(it.first),
-                )
-            }
-        }
+            binding = settings.colorFilterMode,
+            values = ColorFilterMode.indices.toList(),
+            label = { stringResource(ColorFilterMode[it].first) },
+        )
     } else {
         RowGroupGap()
     }
 
     RowGroup {
-        row { BindingToggleRow(stringResource(MR.strings.pref_grayscale), settings.grayscale) }
-        row { BindingToggleRow(stringResource(MR.strings.pref_inverted_colors), settings.invertedColors) }
+        row { ViewerSettingToggleRow(stringResource(MR.strings.pref_grayscale), settings.grayscale) }
+        row { ViewerSettingToggleRow(stringResource(MR.strings.pref_inverted_colors), settings.invertedColors) }
     }
 }
 

@@ -76,7 +76,6 @@
     <string name="color_filter_r_value">Červená</string>
     <string name="color_filter_g_value">Zelená</string>
     <string name="color_filter_b_value">Modrá</string>
-    <string name="color_filter_a_value">Průhlednost</string>
     <string name="pref_remove_after_marked_as_read">Po ručním označení jako přečtené</string>
     <string name="pref_remove_after_read">Po přečtení automaticky smazat</string>
     <string name="pref_download_new">Stahovat nové kapitoly</string>
@@ -601,7 +600,6 @@
     <string name="relative_time_span_never">Nikdy</string>
     <string name="pref_flash_page_summ">Snižuje vytváření artefaktů na e-ink displejích</string>
     <string name="action_apply">Použít</string>
-    <string name="action_revert_to_default">Vrátit na výchozí</string>
     <string name="last_auto_backup_info">Poslední automatická záloha: %s</string>
     <string name="no_scanlators_found">Žádní překladatelé nenalezeni</string>
     <string name="scanlator">Překladatel</string>

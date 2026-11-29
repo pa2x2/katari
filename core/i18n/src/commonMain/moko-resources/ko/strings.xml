@@ -227,7 +227,6 @@
     <string name="color_filter_r_value">적색</string>
     <string name="color_filter_g_value">녹색</string>
     <string name="color_filter_b_value">청색</string>
-    <string name="color_filter_a_value">알파</string>
     <string name="second_to_last">끝에서 두번째 회차</string>
     <string name="third_to_last">끝에서 세번째 회차</string>
     <string name="fourth_to_last">끝에서 네번째 회차</string>
@@ -641,7 +640,6 @@
     <string name="scanlator">스캔레이터</string>
     <string name="file_null_uri_error">선택된 파일 없음</string>
     <string name="action_apply">적용</string>
-    <string name="action_revert_to_default">기본값으로 되돌리기</string>
     <string name="action_create">생성</string>
     <string name="pref_storage_usage">저장공간 사용량</string>
     <string name="selected">선택됨</string>

@@ -130,7 +130,6 @@
     <string name="color_filter_r_value">احمر</string>
     <string name="color_filter_g_value">اخضر</string>
     <string name="color_filter_b_value">أزرق</string>
-    <string name="color_filter_a_value">ألفا</string>
     <string name="pref_clear_chapter_cache">مسح الذاكرة المؤقتة للفصول</string>
     <string name="used_cache">المستخدمة: %1$s</string>
     <string name="cache_deleted">تم محو الذاكرة المؤقتة. %1$d ملف تم محوه</string>
@@ -606,7 +605,6 @@
     <string name="pref_storage_usage">التخزين</string>
     <string name="action_create">أنشئ</string>
     <string name="action_apply">تنفيذ</string>
-    <string name="action_revert_to_default">العودة للإعدادات الافتراضية</string>
     <string name="no_scanlators_found">لم يُعثَر على مترجمين</string>
     <string name="scanlator">المترجم</string>
     <string name="exclude_scanlators">احجب بعض المترجمين</string>

@@ -96,7 +96,6 @@
     <string name="color_filter_r_value">Rouge</string>
     <string name="color_filter_g_value">Vert</string>
     <string name="color_filter_b_value">Bleu</string>
-    <string name="color_filter_a_value">Alpha</string>
     <string name="pref_remove_after_read">Suppression automatique après lecture</string>
     <string name="disabled">Désactivé</string>
     <string name="last_read_chapter">Dernier chapitre lu</string>
@@ -593,7 +592,6 @@
     <string name="app_settings">Paramètres de l\'application</string>
     <string name="delete_downloaded">Supprimer le(s) téléchargement(s)</string>
     <string name="action_apply">Appliquer</string>
-    <string name="action_revert_to_default">Réintialiser les valeurs par défaut</string>
     <string name="action_menu_overflow_description">Plus d\'options</string>
     <string name="selected">Sélectionné</string>
     <string name="not_selected">Pas sélectionné(e)</string>

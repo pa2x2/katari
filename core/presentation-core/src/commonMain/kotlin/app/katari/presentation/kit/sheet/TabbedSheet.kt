@@ -6,6 +6,8 @@ import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerState
@@ -51,12 +53,6 @@ fun TabbedSheet(
     snackbarHostState: SnackbarHostState? = null,
     content: @Composable ColumnScope.(page: Int) -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
-    val pagerScrollLock = remember { TabbedSheetPagerScrollLock() }
-    val contentBringIntoViewSpec = LocalBringIntoViewSpec.current
-    val density = LocalDensity.current
-    var tallestPagerHeight by remember { mutableStateOf(Dp.Unspecified) }
-
     Sheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
@@ -65,59 +61,97 @@ fun TabbedSheet(
         snackbarHostState = snackbarHostState,
     ) {
         Column {
-            Row {
-                TabRow(
-                    modifier = Modifier.weight(1f),
-                    container = SurfaceContainer.High,
-                    buttonsFollow = menu != null || LocalSheetClose.current != null,
-                ) {
-                    tabTitles.fastForEachIndexed { index, title ->
-                        Tab(
-                            title = title,
-                            selected = pagerState.currentPage == index,
-                            onClick = { scope.launch { pagerState.scrollToPage(index) } },
-                            modifier = Modifier.focusProperties { canFocus = pagerState.currentPage == index },
-                        )
-                    }
-                }
-                menu?.let { OverflowMenu(content = it) }
-                SheetCloseButton()
-            }
-            CompositionLocalProvider(
-                LocalTabbedSheetPagerScrollLock provides pagerScrollLock,
-                LocalBringIntoViewSpec provides if (pagerScrollLock.isLocked) {
-                    NoOpBringIntoViewSpec
-                } else {
-                    contentBringIntoViewSpec
+            TabPages(
+                tabTitles = tabTitles,
+                pagerState = pagerState,
+                fill = false,
+                buttonsFollow = menu != null || LocalSheetClose.current != null,
+                rowEnd = {
+                    menu?.let { OverflowMenu(content = it) }
+                    SheetCloseButton()
                 },
-            ) {
-                HorizontalPager(
-                    modifier = Modifier
-                        .heightIn(min = tallestPagerHeight)
-                        .onSizeChanged { size ->
-                            val height = with(density) { size.height.toDp() }
-                            if (tallestPagerHeight == Dp.Unspecified || height > tallestPagerHeight) {
-                                tallestPagerHeight = height
-                            }
-                        }
-                        .animateContentSize(),
-                    state = pagerState,
-                    beyondViewportPageCount = (tabTitles.size - 1).coerceAtLeast(0),
-                    verticalAlignment = Alignment.Top,
-                    userScrollEnabled = !pagerScrollLock.isLocked,
-                ) { page ->
-                    // Keep normal focus relocation inside the page's vertical scroller.
-                    CompositionLocalProvider(LocalBringIntoViewSpec provides contentBringIntoViewSpec) {
-                        Column(
-                            modifier = Modifier
-                                // Covers the pager below short content, so a wheel or touchpad swipe there turns pages
-                                .heightIn(min = tallestPagerHeight)
-                                .verticalScroll(rememberScrollState())
-                                .padding(top = KatariTheme.spacing.s, bottom = KatariTheme.spacing.m),
-                        ) {
-                            content(page)
+                content = content,
+            )
+        }
+    }
+}
+
+/**
+ * Tabs over pages that each scroll on their own, with [rowEnd] after the tabs on their line, such as a sheet's menu and
+ * close button ([buttonsFollow] when it holds any). With [fill] the pages take the room left in a full-height panel;
+ * without it they keep the height of the tallest page shown, so nothing moves under the finger when a page gets
+ * shorter.
+ */
+@Composable
+internal fun ColumnScope.TabPages(
+    tabTitles: List<String>,
+    pagerState: PagerState,
+    fill: Boolean,
+    buttonsFollow: Boolean,
+    rowEnd: @Composable RowScope.() -> Unit,
+    content: @Composable ColumnScope.(page: Int) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val pagerScrollLock = remember { TabbedSheetPagerScrollLock() }
+    val contentBringIntoViewSpec = LocalBringIntoViewSpec.current
+    val density = LocalDensity.current
+    var tallestPagerHeight by remember { mutableStateOf(Dp.Unspecified) }
+    val pageHeight = if (fill) Dp.Unspecified else tallestPagerHeight
+
+    Row {
+        TabRow(
+            modifier = Modifier.weight(1f),
+            container = SurfaceContainer.High,
+            buttonsFollow = buttonsFollow,
+        ) {
+            tabTitles.fastForEachIndexed { index, title ->
+                Tab(
+                    title = title,
+                    selected = pagerState.currentPage == index,
+                    onClick = { scope.launch { pagerState.scrollToPage(index) } },
+                    modifier = Modifier.focusProperties { canFocus = pagerState.currentPage == index },
+                )
+            }
+        }
+        rowEnd()
+    }
+    CompositionLocalProvider(
+        LocalTabbedSheetPagerScrollLock provides pagerScrollLock,
+        LocalBringIntoViewSpec provides if (pagerScrollLock.isLocked) {
+            NoOpBringIntoViewSpec
+        } else {
+            contentBringIntoViewSpec
+        },
+    ) {
+        HorizontalPager(
+            modifier = if (fill) {
+                Modifier.weight(1f)
+            } else {
+                Modifier
+                    .heightIn(min = pageHeight)
+                    .onSizeChanged { size ->
+                        val height = with(density) { size.height.toDp() }
+                        if (tallestPagerHeight == Dp.Unspecified || height > tallestPagerHeight) {
+                            tallestPagerHeight = height
                         }
                     }
+                    .animateContentSize()
+            },
+            state = pagerState,
+            beyondViewportPageCount = (tabTitles.size - 1).coerceAtLeast(0),
+            verticalAlignment = Alignment.Top,
+            userScrollEnabled = !pagerScrollLock.isLocked,
+        ) { page ->
+            // Keep normal focus relocation inside the page's vertical scroller.
+            CompositionLocalProvider(LocalBringIntoViewSpec provides contentBringIntoViewSpec) {
+                Column(
+                    modifier = Modifier
+                        // Covers the pager below short content, so a wheel or touchpad swipe there turns pages
+                        .then(if (fill) Modifier.fillMaxHeight() else Modifier.heightIn(min = pageHeight))
+                        .verticalScroll(rememberScrollState())
+                        .padding(top = KatariTheme.spacing.s, bottom = KatariTheme.spacing.m),
+                ) {
+                    content(page)
                 }
             }
         }

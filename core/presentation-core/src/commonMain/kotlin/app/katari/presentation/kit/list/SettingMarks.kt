@@ -32,10 +32,20 @@ interface SettingMarks {
 /** The app's [SettingMarks]; null where it gives none. */
 val LocalSettingMarks = staticCompositionLocalOf<SettingMarks?> { null }
 
-/** A row's mark: what follows its title, and the right-click on the row that opens what the mark opens. */
-internal class RowSettingMark(val titleSuffix: (@Composable () -> Unit)?, val rowModifier: Modifier)
+/**
+ * A row's mark: what follows its title, the right-click on the row that opens what the mark opens, and, while its
+ * setting is overridden in [LocalSettingOverrides], the button at the row's end that drops that value.
+ */
+internal class RowSettingMark(
+    val titleSuffix: (@Composable () -> Unit)?,
+    val rowModifier: Modifier,
+    val reset: (@Composable () -> Unit)?,
+)
 
-/** [suffix] followed by [setting]'s mark, for a title in [role]'s text, with the right-click that opens it. */
+/**
+ * [suffix] followed by [setting]'s marks, for a title in [role]'s text: the dot of a value of its own here, then the
+ * app's mark with the right-click that opens it.
+ */
 @Composable
 internal fun rememberRowSettingMark(
     setting: Preference<*>?,
@@ -43,14 +53,18 @@ internal fun rememberRowSettingMark(
     role: TextRole,
     suffix: (@Composable () -> Unit)?,
 ): RowSettingMark {
-    val marks = LocalSettingMarks.current
+    val marks = LocalSettingMarks.current?.takeIf { setting != null && it.hasMark(setting) }
+    val overrides = LocalSettingOverrides.current
     var open by rememberSaveable { mutableStateOf(false) }
-    if (setting == null || marks == null || !marks.hasMark(setting)) return RowSettingMark(suffix, Modifier)
+    val overridden = setting != null && overrides != null && overrides.isOverridden(setting)
+    if (setting == null || (marks == null && !overridden)) return RowSettingMark(suffix, Modifier, reset = null)
     return RowSettingMark(
         titleSuffix = {
             suffix?.invoke()
-            marks.Mark(setting, title, role, open) { open = it }
+            if (overridden) OverriddenDot()
+            marks?.Mark(setting, title, role, open) { open = it }
         },
-        rowModifier = Modifier.secondaryClick(enabled = true) { open = true },
+        rowModifier = if (marks != null) Modifier.secondaryClick(enabled = true) { open = true } else Modifier,
+        reset = overrides?.takeIf { overridden }?.let { { OverrideResetButton(it, setting) } },
     )
 }

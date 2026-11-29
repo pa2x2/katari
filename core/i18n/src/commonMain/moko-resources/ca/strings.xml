@@ -138,7 +138,6 @@
     <string name="color_filter_r_value">Vermell</string>
     <string name="color_filter_g_value">Verd</string>
     <string name="color_filter_b_value">Blau</string>
-    <string name="color_filter_a_value">Alfa</string>
     <string name="pref_remove_after_marked_as_read">Després de marcar com a llegit de manera manual</string>
     <string name="pref_remove_after_read">Suprimeix automàticament després de llegir</string>
     <string name="disabled">Desactivat</string>
@@ -616,7 +615,6 @@
     <string name="relative_time_span_never">Mai</string>
     <string name="pref_flash_page_summ">Redueix l’efecte fantasma en pantalles de tinta electrònica</string>
     <string name="action_apply">Aplica</string>
-    <string name="action_revert_to_default">Torna a la configuració per defecte</string>
     <string name="last_auto_backup_info">Darrera còpia de seguretat automàtica: %s</string>
     <string name="no_scanlators_found">No s’ha trobat cap scanlator</string>
     <string name="scanlator">Scanlator</string>

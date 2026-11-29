@@ -16,6 +16,7 @@ import app.katari.presentation.kit.content.rememberArtworkPlaceholder
 import app.katari.presentation.kit.layout.RowListScope
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.RowGroupAction
+import app.katari.presentation.kit.sheet.ViewerSettingsSubpage
 import app.katari.presentation.kit.theme.TextRole
 import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesMatch
@@ -28,17 +29,13 @@ import tachiyomi.presentation.core.i18n.stringResource
  * series and films, and points at a series' episodes in TVmaze's list of them, which it credits.
  */
 @Composable
-internal fun VideoPlayerTheIntroDbMatchPage(
-    frame: VideoPlayerSettingsFrame,
+internal fun videoPlayerTheIntroDbMatchPage(
     service: IntroTimesService,
     match: VideoPlayerIntroTimesMatch<TheIntroDbCandidate, TheIntroDbMedia>,
     onUse: (TheIntroDbMedia?) -> Unit,
     onBack: () -> Unit,
-    onDismissRequest: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    VideoPlayerMatchPage(
-        frame = frame,
+): ViewerSettingsSubpage? {
+    return videoPlayerMatchPage(
         service = service,
         match = match,
         content = VideoPlayerMatchPageContent(
@@ -51,8 +48,6 @@ internal fun VideoPlayerTheIntroDbMatchPage(
         ),
         onUse = onUse,
         onBack = onBack,
-        onDismissRequest = onDismissRequest,
-        modifier = modifier,
     )
 }
 

@@ -94,7 +94,6 @@
     <string name="color_filter_r_value">Rosso</string>
     <string name="color_filter_g_value">Verde</string>
     <string name="color_filter_b_value">Blu</string>
-    <string name="color_filter_a_value">Alfa</string>
     <string name="pref_remove_after_marked_as_read">Dopo averli contrassegnati manualmente come letti</string>
     <string name="pref_remove_after_read">Cancella automaticamente dopo la lettura</string>
     <string name="disabled">Disabilitato</string>
@@ -610,7 +609,6 @@
     <string name="action_apply">Applica</string>
     <string name="onboarding_storage_selection_required">Devi selezionare una cartella</string>
     <string name="onboarding_permission_notifications">Permessi di notifica</string>
-    <string name="action_revert_to_default">Reimposta predefiniti</string>
     <string name="onboarding_permission_install_apps">Permessi per installare app</string>
     <string name="action_menu_overflow_description">Altre opzioni</string>
     <string name="selected">Selezionato</string>

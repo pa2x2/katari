@@ -100,7 +100,6 @@
     <string name="color_filter_r_value">紅色</string>
     <string name="color_filter_g_value">綠色</string>
     <string name="color_filter_b_value">藍色</string>
-    <string name="color_filter_a_value">阿爾法</string>
     <string name="pref_remove_after_marked_as_read">手動標示為已讀後</string>
     <string name="disabled">已停用</string>
     <string name="pref_download_new">自動下載新章節</string>
@@ -605,7 +604,6 @@
     <string name="label_data_storage">資料與儲存空間</string>
     <string name="pref_storage_usage">儲存空間使用情形</string>
     <string name="action_apply">套用</string>
-    <string name="action_revert_to_default">還原為預設值</string>
     <string name="no_scanlators_found">沒有掃譯者</string>
     <string name="scanlator">掃譯者</string>
     <string name="exclude_scanlators">排除掃譯者</string>

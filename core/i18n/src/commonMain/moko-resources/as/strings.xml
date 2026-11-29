@@ -173,7 +173,6 @@
     <string name="action_share">শ্বেয়াৰ কৰক</string>
     <string name="action_save">সাঁচক</string>
     <string name="action_reset">ৰিছেট কৰক</string>
-    <string name="action_revert_to_default">ডিফল্টলৈ ঘূৰাই নিয়ক</string>
     <string name="action_undo">পূৰ্ববত কৰক</string>
     <string name="action_close">বন্ধ কৰক</string>
     <string name="action_open_log">লগ খোলক</string>
@@ -365,7 +364,6 @@
     <string name="color_filter_r_value">ৰঙা</string>
     <string name="color_filter_g_value">সেউজীয়া</string>
     <string name="color_filter_b_value">নীলা</string>
-    <string name="color_filter_a_value">আলফা</string>
     <string name="pref_category_reading_mode">পঢ়াৰ মোড</string>
     <string name="pref_highest">সৰ্বোচ্চ</string>
     <string name="pref_high">উচ্চ</string>

@@ -55,6 +55,9 @@ enum class ReaderOrientation(
     companion object {
         const val MASK = 0x00000038
 
+        /** The rotations a person picks from; [DEFAULT] stands for not having picked one. */
+        val choices = entries - DEFAULT
+
         fun fromPreference(preference: Int?): ReaderOrientation = entries.find { it.flagValue == preference } ?: DEFAULT
     }
 }

@@ -69,7 +69,6 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | An explanation or note in a sheet or dialog | `InfoRow` | |
 | How much of one kind of data came over from elsewhere, such as a row of what another app's backup brings over | `CoverageRow` | A mark for all, part or none, an amount line and a bar; `details` opens under it, such as the lists of what came over and what didn't |
 | A part of a whole and how much it took, compact inside a card, such as an episode watched that day | `TallyRow` | An optional mark after the value, such as finished; `heading` for a row naming the rows under it, such as a session's span; `underCover` for rows unfolded under a `CoverRow` |
-| Options as icon-and-label tiles, such as reading modes | `IconChoiceGrid` | |
 | A choice of colour swatches | `ColorChoiceRow`, `ColorSwatches` | Swatches alone where tabs already name the colour |
 | A choice of one of nine places over a picture, three by three | `PositionChoiceRow` | Such as where subtitles rest; an action beside the title, such as putting them back |
 | A choice of one number in a run, such as which episode of a season is playing | `NumberChoiceRow` | A run over 60 numbers shows 30 at a time, with buttons stepping through the rest and a field that goes to a typed number |
@@ -138,8 +137,10 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Options that can each be on or off, drawn as segments | `MultiSegmentedButtons` | |
 | A scrolling row of connected toggle buttons, such as content types | `ConnectedToggleRow` | |
 | A few connected options inline with other controls | `ConnectedToggleGroup` | |
-| One choice of a setting shown as a picture of it | `ChoiceTile` | |
-| The choices of one setting shown as pictures of them, such as display modes | `ChoiceTileGrid` | Each a `ChoiceTile`; as many to a line as fit, lines balanced, all the same width |
+| One choice of a setting shown as a picture of it | `ChoiceTile` | Bare tile; `PictureChoiceTile` when the choice is a picture over its name |
+| One choice shown as a picture over its name, such as a tap-zone layout or reading mode | `PictureChoiceTile` | `tag` marks it, such as "default" |
+| The picture of a `PictureChoiceTile` | `ChoicePage`, `ChoiceIconPicture`, `TapZonePicture`, `PageBackgroundPicture`, `ReadingPalettePicture` | `ChoicePage` is a small page to draw a choice on; the others draw a reading mode's icon, a tap-zone layout, a reader background, reading colours |
+| The choices of one setting shown as pictures of them, such as display modes | `ChoiceTileGrid` | Each a `ChoiceTile`; as many to a line as fit, lines balanced, all the same width and a line's the same height |
 | Bare toggles, outside rows | `Switch`, `Checkbox`, `TriStateCheckbox`, `RadioButton` | Settings use the toggle and choice rows instead |
 | A slider | `Slider`, `VerticalSlider` | `SliderRow` for a setting |
 | A value stepped one meaningful step at a time | `Stepper` | `StepperRow` for a setting; `StepperKind` and `StepperInput` as for `StepperRow` |
@@ -168,6 +169,8 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 |---|---|---|
 | A sheet | `Sheet`, `SheetHeader`, `SheetActions` | Side sheet from medium windows on, at the side the press that opened it landed on, with two columns of rows in large windows, where its content fills it: rows wrap two to a line and text, cards and tiles take the whole width; a side sheet's header ends with a close button, so give every sheet a `SheetHeader`; actions look like a dialog's. A page opened inside a sheet passes `onBack` and an optional `subtitle` to its header |
 | A sheet of settings split into tabs | `TabbedSheet` | |
+| A viewer's settings over its pages or video, such as a reader's or the player's | `ViewerSettingsPanel` | Side panel outside a narrow upright window, half-height sheet inside one; its content starts afresh each time it opens. Given `overrides`, rows whose setting the open title has its own value for show a dot and a reset |
+| What a viewer's settings panel shows | `ViewerSettingsPages` | A header naming whose settings they are, then tabs; its subpage, with a back button, takes the tabs' place, such as the list behind a "Change source" row |
 | A sheet's list in two parts, such as a filter's options beside its long list of languages | `SheetSplitList` | Side by side in a large window's two-column sheet, one list otherwise |
 | A short choice opened from a button, such as the profile switcher or an entry's update choices | `Popover`, `rememberPopoverAnchor` | Beside its button from medium windows on, nothing dimmed; the button marks itself with `Modifier.popoverAnchor`. A sheet in compact windows or when the button isn't on screen |
 | One thing picked from a short list opened from a button, such as the device a chapter downloads on | `PickerPopover` | A `Popover` of `PickerChoice` rows, headed by what the pick is for; a choice that can't be picked says why; `onBack` for a later step of the same pick, such as how much to download |
@@ -244,7 +247,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A pill for an action that runs by itself once it fills | `OverlayCountdownPill` | |
 | A card floating where a provider places it, non-modal | `FloatingPanel` | |
 | A card docked to the side over video or pages | `SidePanel` | Modal, with a scrim and a title row: `OverlayDrawer` |
-| A modal side drawer over a reader or player, such as its episode list or settings | `OverlayDrawer`, `OverlayListDrawer`, `OverlayDrawerHeader` | `OverlayListDrawer` adds the title row for a list |
+| A modal side drawer over a reader or player, such as its episode list | `OverlayDrawer`, `OverlayListDrawer`, `OverlayDrawerHeader` | `OverlayListDrawer` adds the title row for a list |
 | A tab tucked into a screen edge bringing hidden controls back | `EdgeTab` | |
 | The background where media is loading or failed | `MediaBackdrop` | |
 | A shade behind controls along an edge of media | `MediaScrim` | |
@@ -258,13 +261,15 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A level a gesture is changing, such as brightness | `MediaLevelIndicator` | |
 | What touch, mouse or keys do in a viewer, the first time it opens | `InputGuide` | |
 | Where a reader's tap zones are | `TapZoneOverlay` | |
+| What the colours of tap-zone pictures stand for | `TapZoneLegend` | Under `TapZonePicture` tiles |
 | The surface pages are read on | `PageCanvas` | |
 | Marks for recognised text on a page | `PageTextMarks` | |
 | Running text in a readable column | `ReadingColumn` | |
 | Two pages side by side | `PageSpread` | |
 | A long strip of page images | `PageStrip` | With `maxWidth` it keeps the pages to a centred column, such as a strip previewed in the immersive feed |
 | Title and actions beside media that leaves room for them, such as a tall page in a wide window | `PanelBesideMedia` | Over the media otherwise; the caller says how wide the media is drawn |
-| A preview of reading colours | `ReadingPageSample`, `ReadingPaletteSwatch` | |
+| A preview of reading colours | `ReadingPageSample` | |
+| The colour a reader's colour filter makes over pages | `PageFilterSwatch` | At the end of the filter's `ToggleRow`, as its `preview` |
 | A video stand-in while something shown over video is set, such as how subtitles look | `VideoFrameSample` | A drawn scene in a 16:9 frame; lay the preview over it in its content |
 
 ## Dashboards, charts and calendars

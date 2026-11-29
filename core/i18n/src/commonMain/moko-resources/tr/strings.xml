@@ -130,7 +130,6 @@
     <string name="color_filter_r_value">Kırmızı</string>
     <string name="color_filter_g_value">Yeşil</string>
     <string name="color_filter_b_value">Mavi</string>
-    <string name="color_filter_a_value">Alfa</string>
     <string name="pref_remove_after_marked_as_read">Elle okundu olarak işaretlenince</string>
     <string name="pref_remove_after_read">Okuduktan sonra otomatik sil</string>
     <string name="disabled">Devre dışı</string>
@@ -601,7 +600,6 @@
     <string name="relative_time_span_never">Asla</string>
     <string name="pref_flash_page_summ">E-ink ekranlarda gölgelenmeyi azaltır</string>
     <string name="action_apply">Uygula</string>
-    <string name="action_revert_to_default">Varsayılana dön</string>
     <string name="last_auto_backup_info">Son otomatik yedekleme: %s</string>
     <string name="no_scanlators_found">Çeviren bulunamadı</string>
     <string name="scanlator">Çeviren</string>

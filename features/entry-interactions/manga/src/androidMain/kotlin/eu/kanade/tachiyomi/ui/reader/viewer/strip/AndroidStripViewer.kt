@@ -7,7 +7,6 @@ import androidx.compose.ui.platform.ComposeView
 import app.katari.entry.interactions.runtime.EntryInteractionTheme
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPages
-import eu.kanade.tachiyomi.ui.reader.viewer.ReaderThemedContent
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.current
@@ -25,9 +24,7 @@ internal class AndroidStripViewer(
     // Disposed when the activity drops the view for another viewer
     private val view = ComposeView(activity).apply {
         setContent {
-            ReaderThemedContent(activity) {
-                EntryInteractionTheme { ReaderPages(shared, activity.viewModel.readerSettings) }
-            }
+            EntryInteractionTheme { ReaderPages(shared, activity.viewModel.readerSettings) }
         }
     }
 

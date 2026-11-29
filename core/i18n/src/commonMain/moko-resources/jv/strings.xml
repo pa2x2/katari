@@ -10,7 +10,6 @@
     <string name="version">Versi</string>
     <string name="pref_dns_over_https">DNS liwat HTTPS</string>
     <string name="disabled">Dipateni</string>
-    <string name="color_filter_a_value">Alfa</string>
     <string name="color_filter_b_value">Biru</string>
     <string name="color_filter_g_value">Ijo</string>
     <string name="color_filter_r_value">Abang</string>
@@ -296,7 +295,6 @@
     <string name="action_move_to_bottom_all_for_series">Pindhah seri ka ngisor</string>
     <string name="action_notes">Cathetan</string>
     <string name="action_edit_notes">Ganti cathetan</string>
-    <string name="action_revert_to_default">Mbalikake marang default</string>
     <string name="action_not_now">Ora saiki</string>
     <string name="action_add_anyway">Tambahaken mawon</string>
     <string name="pref_onboarding_guide">Panuntun wiwitan</string>

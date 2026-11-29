@@ -130,7 +130,6 @@
     <string name="information_webview_outdated">لطفا برنامه وب نما را برای سازگاری بهتر آپدیت کنید</string>
     <string name="information_webview_required">وب نما برای تاچیومی مورد نیاز است</string>
     <string name="information_cloudflare_bypass_failure">عدم موفقیت در دور زدن کولدفیر</string>
-    <string name="color_filter_a_value">آلفا</string>
     <string name="color_filter_b_value">آبی</string>
     <string name="color_filter_g_value">سبز</string>
     <string name="color_filter_r_value">قرمز</string>
@@ -502,7 +501,6 @@
     <string name="unlock_app_title">باز گشایی %s</string>
     <string name="delete_downloaded">پاک کردن قسمت های دانلود شده</string>
     <string name="action_apply">ذخیره</string>
-    <string name="action_revert_to_default">باز نشانی به حالت اولیه</string>
     <string name="action_menu_overflow_description">گزینه های بیشتر</string>
     <string name="selected">انتخاب شده</string>
     <string name="not_selected">انتخاب نشده</string>

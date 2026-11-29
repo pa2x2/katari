@@ -74,7 +74,7 @@ private fun ZoneLabel(text: String) {
     }
 }
 
-private val TapZoneRole.color: Color
+internal val TapZoneRole.color: Color
     get() = when (this) {
         TapZoneRole.Menu -> Color(0xCC95818D)
         TapZoneRole.Previous -> Color(0xCCFF7733)
@@ -83,7 +83,7 @@ private val TapZoneRole.color: Color
         TapZoneRole.Right -> Color(0xCCA6CFD5)
     }
 
-private val TapZoneRole.label
+internal val TapZoneRole.label
     get() = when (this) {
         TapZoneRole.Menu -> MR.strings.action_menu
         TapZoneRole.Previous -> MR.strings.nav_zone_prev

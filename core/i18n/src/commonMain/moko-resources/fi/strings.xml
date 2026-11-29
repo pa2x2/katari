@@ -164,7 +164,6 @@
     <string name="color_filter_r_value">Punainen</string>
     <string name="color_filter_g_value">Vihreä</string>
     <string name="color_filter_b_value">Sininen</string>
-    <string name="color_filter_a_value">Alpha</string>
     <string name="pref_remove_after_marked_as_read">Manuaalisesti luetuksi merkitsemisen jälkeen</string>
     <string name="pref_remove_after_read">Lukemisen jälkeen</string>
     <string name="disabled">Pois käytöstä</string>
@@ -527,7 +526,6 @@
     <string name="action_display_show_continue_reading_button">Jatka lukemista painike</string>
     <string name="action_apply">Käytä</string>
     <string name="action_ok">OK</string>
-    <string name="action_revert_to_default">Palauta oletus</string>
     <string name="delete_downloaded">Poista ladatut</string>
     <string name="create_backup_file_error">Varmuuskopiotiedoston luonti epäonnistui</string>
     <string name="crash_screen_title">Hupsista!</string>

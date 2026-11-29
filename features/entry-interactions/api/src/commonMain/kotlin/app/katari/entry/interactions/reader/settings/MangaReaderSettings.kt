@@ -100,7 +100,7 @@ interface MangaReaderSettings : ViewerSettingsProvider {
         )
 
         val TapZones = listOf(
-            MR.strings.label_default,
+            MR.strings.automatic_nav,
             MR.strings.l_nav,
             MR.strings.kindlish_nav,
             MR.strings.edge_nav,
@@ -125,12 +125,15 @@ interface MangaReaderSettings : ViewerSettingsProvider {
         )
 
         val ColorFilterMode = listOf(
-            MR.strings.label_default to BlendMode.SrcOver,
+            MR.strings.filter_mode_normal to BlendMode.SrcOver,
             MR.strings.filter_mode_multiply to BlendMode.Modulate,
             MR.strings.filter_mode_screen to BlendMode.Screen,
             MR.strings.filter_mode_overlay to BlendMode.Overlay,
             MR.strings.filter_mode_lighten to BlendMode.Lighten,
             MR.strings.filter_mode_darken to BlendMode.Darken,
         )
+
+        /** How the colour filter is laid over pages in mode [index] of [ColorFilterMode]. */
+        fun colorFilterBlendMode(index: Int): BlendMode = ColorFilterMode.getOrNull(index)?.second ?: BlendMode.SrcOver
     }
 }

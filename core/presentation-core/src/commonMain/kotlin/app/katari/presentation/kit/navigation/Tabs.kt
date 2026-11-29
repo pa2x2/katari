@@ -18,16 +18,25 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.content.Text
@@ -37,6 +46,7 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import kotlinx.coroutines.flow.first
 
 /**
  * A row of pill [Tab]s over a fixed set of pages, such as Browse's sections or a sheet's tabs. It scrolls when the
@@ -163,15 +173,28 @@ private fun TabPill(
 ) {
     val bringsIntoView = LocalTabBringsItselfIntoView.current
     val requester = remember { BringIntoViewRequester() }
+    var size by remember { mutableStateOf(IntSize.Zero) }
     if (bringsIntoView) {
+        // With the row's padding beside it, so the first or last tab isn't left against the row's edge
+        val margin = with(LocalDensity.current) { TabRowPadding.calculateLeftPadding(LayoutDirection.Ltr).toPx() }
         LaunchedEffect(selected) {
-            if (selected) requester.bringIntoView()
+            if (!selected) return@LaunchedEffect
+            val measured = snapshotFlow { size }.first { it != IntSize.Zero }
+            requester.bringIntoView(Rect(-margin, 0f, measured.width + margin, measured.height.toFloat()))
         }
     }
     Surface(
         onClick = onClick,
         modifier = modifier
-            .then(if (bringsIntoView) Modifier.bringIntoViewRequester(requester) else Modifier)
+            .then(
+                if (bringsIntoView) {
+                    Modifier
+                        .onSizeChanged { size = it }
+                        .bringIntoViewRequester(requester)
+                } else {
+                    Modifier
+                },
+            )
             .semantics {
                 role = Role.Tab
                 this.selected = selected

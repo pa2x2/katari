@@ -194,7 +194,6 @@
     <string name="pref_reader_theme">Baggrundsfarve</string>
     <string name="ext_info_language">Sprog</string>
     <string name="pref_viewer_type">Standardlæsetilstand</string>
-    <string name="action_revert_to_default">Nulstil til standard</string>
     <string name="ext_install">Installér</string>
     <string name="on">Til</string>
     <string name="disabled_nav">Deaktiveret</string>

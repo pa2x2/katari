@@ -11,14 +11,13 @@ import app.katari.entry.interactions.book.document.reader.theme.bookDocumentRead
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.presetNameRes
 import app.katari.entry.viewer.settings.ViewerSettingBinding
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingTiles
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Palette
-import app.katari.presentation.kit.content.ReadingPaletteSwatch
-import app.katari.presentation.kit.list.ChoiceRow
+import app.katari.presentation.kit.content.ReadingPalettePicture
 import app.katari.presentation.kit.list.RowGroup
-import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.SettingsRow
-import app.katari.presentation.kit.list.ToggleRow
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -26,42 +25,33 @@ import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.i18n.stringResource as mokoStringResource
 
 /**
- * The presets, then the profile's saved colours, each a theme of its own; a long press edits or deletes saved colours.
+ * The presets, then the profile's saved colours, each a theme of its own drawn on a small page; a long press edits or
+ * deletes saved colours.
  * Colours a book still uses after they were deleted from the list stay listed while the book shows them.
  */
 @Composable
 internal fun BookDocumentReaderThemeSettings(
     bindings: BookDocumentReaderSettingBindings,
 ) {
-    val publisherStylesBinding = bindings.publisherStyles
-    val publisherStyles by publisherStylesBinding.state.collectAsState()
-    val publisherStylesDefault = publisherStyles.profileValue ?: publisherStyles.processorDefault
     val setting by bindings.theme.state.collectAsState()
     val saved by bindings.savedColors.collectAsState()
     val savedColors = remember(bindings) { BookDocumentReaderSavedColors(bindings.savedColors, bindings.theme) }
     val scope = rememberCoroutineScope()
     var colorsDialog by remember { mutableStateOf<ColorsDialog?>(null) }
     val unsaved = (setting.effectiveValue as? BookDocumentReaderTheme.Custom)?.takeUnless { it in saved }
-    RowGroupHeader(
-        stringResource(MR.strings.book_document_reader_theme),
-        setting = bindings.theme.definition.profilePreference,
+    ViewerSettingTiles(
+        title = stringResource(MR.strings.book_document_reader_theme),
+        binding = bindings.theme,
+        values = BookDocumentReaderTheme.presets + saved + listOfNotNull(unsaved),
+        label = { it.label(saved) },
+        onLongClick = { theme ->
+            (theme as? BookDocumentReaderTheme.Custom)?.takeIf { it in saved }?.let {
+                { colorsDialog = ColorsDialog(editing = it) }
+            }
+        },
+        picture = { ReadingPalettePicture(bookDocumentReaderPalette(it)) },
     )
     RowGroup {
-        (BookDocumentReaderTheme.presets + saved + listOfNotNull(unsaved)).forEach { theme ->
-            row(key = theme.id) {
-                ChoiceRow(
-                    title = theme.label(saved),
-                    selected = setting.effectiveValue == theme,
-                    onClick = { scope.launch { savedColors.choose(theme) } },
-                    trailing = (theme as? BookDocumentReaderTheme.Custom)?.let {
-                        { ReadingPaletteSwatch(bookDocumentReaderPalette(it)) }
-                    },
-                    onLongClick = (theme as? BookDocumentReaderTheme.Custom)?.takeIf { it in saved }?.let {
-                        { colorsDialog = ColorsDialog(editing = it) }
-                    },
-                )
-            }
-        }
         row(key = NEW_COLORS_ROW) {
             SettingsRow(
                 title = mokoStringResource(MR.strings.book_document_reader_new_colors),
@@ -70,20 +60,10 @@ internal fun BookDocumentReaderThemeSettings(
             )
         }
         row(key = PUBLISHER_STYLES_ROW) {
-            ToggleRow(
+            ViewerSettingToggleRow(
                 title = stringResource(MR.strings.book_document_reader_publisher_styles),
+                binding = bindings.publisherStyles,
                 subtitle = stringResource(MR.strings.book_document_reader_publisher_styles_summary),
-                checked = publisherStyles.effectiveValue,
-                onCheckedChange = { target ->
-                    scope.launch {
-                        if (target == publisherStylesDefault) {
-                            publisherStylesBinding.clearEntryOverride()
-                        } else {
-                            publisherStylesBinding.setEntryOverride(target)
-                        }
-                    }
-                },
-                setting = publisherStylesBinding.definition.profilePreference,
             )
         }
     }

@@ -97,7 +97,6 @@
     <string name="color_filter_r_value">R</string>
     <string name="color_filter_g_value">G</string>
     <string name="color_filter_b_value">B</string>
-    <string name="color_filter_a_value">A</string>
     <string name="pref_remove_after_marked_as_read">След маркиране като прочетено</string>
     <string name="pref_remove_after_read">След прочитане автоматично изтрийте</string>
     <string name="disabled">Изключено</string>
@@ -577,7 +576,6 @@
     <string name="action_open_random_manga">Отвори случайна манга</string>
     <string name="action_update_category">Обнови категория</string>
     <string name="information_no_entries_found">Няма намерени манги в тази категория</string>
-    <string name="action_revert_to_default">Върни към начални настройки</string>
     <string name="action_not_now">Не сега</string>
     <string name="not_selected">Не е избрано</string>
     <string name="pref_mark_duplicate_read_chapter_read">Маркирай дубликатите като прочетени</string>

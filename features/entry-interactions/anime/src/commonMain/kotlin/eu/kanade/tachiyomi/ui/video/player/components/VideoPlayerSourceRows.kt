@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.ui.video.player.components
 
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import app.katari.entry.interactions.anime.stream.streamChoiceKey
@@ -109,11 +108,12 @@ internal fun VideoSourcePreviewEffect(
 }
 
 /**
- * The dub, server, stream and source quality rows, each keyed by its section, and the Apply row once [rows] differ
- * from the active selection. [onDraft] gets each pick; [onRetryPreview] asks again for options that failed to load.
- * While [openingEpisodeName] opens over the playing episode the rows are dimmed under a note saying so.
+ * The dub, server, stream and source quality rows, and the Apply row once [rows] differ from the active selection.
+ * [onDraft] gets each pick; [onRetryPreview] asks again for options that failed to load. While [openingEpisodeName]
+ * opens over the playing episode the rows are dimmed under a note saying so.
  */
-internal fun LazyListScope.videoSourceRowItems(
+@Composable
+internal fun VideoSourceRowsColumn(
     rows: VideoSourceRows,
     draft: PlaybackSelection,
     options: VideoSourceOptions,
@@ -125,97 +125,84 @@ internal fun LazyListScope.videoSourceRowItems(
 ) {
     val enabled = openingEpisodeName == null
     if (!enabled && rows.showsAny) {
-        item(key = VideoSourceRowKeys.WAITING) {
-            RowGroupNote(
-                stringResource(MR.strings.anime_playback_source_waits_for_episode, openingEpisodeName.orEmpty()),
-            )
-        }
+        RowGroupNote(stringResource(MR.strings.anime_playback_source_waits_for_episode, openingEpisodeName.orEmpty()))
     }
     if (rows.showDubs) {
-        item(key = VideoSourceRowKeys.DUB) {
-            PlaybackOptionRow(
-                options = rows.dubs,
-                titleRes = MR.strings.anime_playback_dub,
-                selectedKey = draft.dubKey,
-                enabled = enabled,
-                onSelect = { onDraft(draft.withSelectedDub(it, options.active)) },
-            )
-        }
+        PlaybackOptionRow(
+            options = rows.dubs,
+            titleRes = MR.strings.anime_playback_dub,
+            selectedKey = draft.dubKey,
+            enabled = enabled,
+            onSelect = { onDraft(draft.withSelectedDub(it, options.active)) },
+        )
     }
     if (rows.showServers) {
-        item(key = VideoSourceRowKeys.SERVER) {
-            when {
-                rows.serversLoading -> LoadingPlaybackOptionRow(titleRes = MR.strings.anime_playback_server)
-                rows.previewNotOffered && !rows.dubMatchesCurrent -> UnlistedPlaybackOptionRow(
-                    titleRes = MR.strings.anime_playback_server,
-                    message = MR.strings.anime_playback_options_not_offered,
-                )
-                rows.previewFailed && !rows.dubMatchesCurrent -> UnlistedPlaybackOptionRow(
-                    titleRes = MR.strings.anime_playback_server,
-                    message = MR.strings.anime_playback_options_failed,
-                    onRetry = onRetryPreview,
-                )
-                else -> PlaybackOptionRow(
-                    options = rows.servers,
-                    titleRes = MR.strings.anime_playback_server,
-                    selectedKey = draft.serverKey,
-                    enabled = enabled,
-                    // Failures are the current dub's; another dub lists its own servers.
-                    tags = stringResource(MR.strings.anime_playback_server_failed).let { failed ->
-                        options.failedServerKeys.takeIf { rows.dubMatchesCurrent }.orEmpty().associateWith { failed }
-                    },
-                    onSelect = { onDraft(draft.withSelectedServer(it, options.active)) },
-                )
-            }
+        when {
+            rows.serversLoading -> LoadingPlaybackOptionRow(titleRes = MR.strings.anime_playback_server)
+            rows.previewNotOffered && !rows.dubMatchesCurrent -> UnlistedPlaybackOptionRow(
+                titleRes = MR.strings.anime_playback_server,
+                message = MR.strings.anime_playback_options_not_offered,
+            )
+            rows.previewFailed && !rows.dubMatchesCurrent -> UnlistedPlaybackOptionRow(
+                titleRes = MR.strings.anime_playback_server,
+                message = MR.strings.anime_playback_options_failed,
+                onRetry = onRetryPreview,
+            )
+            else -> PlaybackOptionRow(
+                options = rows.servers,
+                titleRes = MR.strings.anime_playback_server,
+                selectedKey = draft.serverKey,
+                enabled = enabled,
+                // Failures are the current dub's; another dub lists its own servers.
+                tags = stringResource(MR.strings.anime_playback_server_failed).let { failed ->
+                    options.failedServerKeys.takeIf { rows.dubMatchesCurrent }.orEmpty().associateWith { failed }
+                },
+                onSelect = { onDraft(draft.withSelectedServer(it, options.active)) },
+            )
         }
     }
     if (rows.showStreams) {
-        item(key = VideoSourceRowKeys.STREAM) {
-            PlaybackOptionRow(
-                options = rows.streams,
-                titleRes = MR.strings.anime_playback_stream,
-                selectedKey = draft.streamKey,
-                enabled = enabled && rows.streamsEnabled,
-                onSelect = { onDraft(draft.withSelectedStream(it)) },
+        PlaybackOptionRow(
+            options = rows.streams,
+            titleRes = MR.strings.anime_playback_stream,
+            selectedKey = draft.streamKey,
+            enabled = enabled && rows.streamsEnabled,
+            onSelect = { onDraft(draft.withSelectedStream(it)) },
+        )
+    }
+    if (rows.showQualities) {
+        when {
+            rows.qualitiesLoading -> LoadingPlaybackOptionRow(titleRes = MR.strings.anime_playback_source_quality)
+            // A drafted server's qualities; a drafted dub's failure shows on its server row.
+            rows.previewNotOffered && rows.dubMatchesCurrent -> UnlistedPlaybackOptionRow(
+                titleRes = MR.strings.anime_playback_source_quality,
+                message = MR.strings.anime_playback_options_not_offered,
+            )
+            rows.previewFailed && rows.dubMatchesCurrent -> UnlistedPlaybackOptionRow(
+                titleRes = MR.strings.anime_playback_source_quality,
+                message = MR.strings.anime_playback_options_failed,
+                onRetry = onRetryPreview,
+            )
+            else -> PlaybackOptionRow(
+                options = rows.qualities,
+                titleRes = MR.strings.anime_playback_source_quality,
+                selectedKey = draft.sourceQualityKey,
+                enabled = enabled,
+                onSelect = { onDraft(draft.withSelectedSourceQuality(it, options.active)) },
             )
         }
     }
-    if (rows.showQualities) {
-        item(key = VideoSourceRowKeys.SOURCE_QUALITY) {
-            when {
-                rows.qualitiesLoading -> LoadingPlaybackOptionRow(titleRes = MR.strings.anime_playback_source_quality)
-                // A drafted server's qualities; a drafted dub's failure shows on its server row.
-                rows.previewNotOffered && rows.dubMatchesCurrent -> UnlistedPlaybackOptionRow(
-                    titleRes = MR.strings.anime_playback_source_quality,
-                    message = MR.strings.anime_playback_options_not_offered,
-                )
-                rows.previewFailed && rows.dubMatchesCurrent -> UnlistedPlaybackOptionRow(
-                    titleRes = MR.strings.anime_playback_source_quality,
-                    message = MR.strings.anime_playback_options_failed,
-                    onRetry = onRetryPreview,
-                )
-                else -> PlaybackOptionRow(
-                    options = rows.qualities,
-                    titleRes = MR.strings.anime_playback_source_quality,
-                    selectedKey = draft.sourceQualityKey,
-                    enabled = enabled,
-                    onSelect = { onDraft(draft.withSelectedSourceQuality(it, options.active)) },
-                )
-            }
-        }
-    }
     if (rows.changed && enabled) {
-        item(key = VideoSourceRowKeys.APPLY) {
-            ApplySourceRow(onCancel = onCancel, onApply = onApply, applyEnabled = !rows.previewNotOffered)
-        }
+        ApplySourceRow(onCancel = onCancel, onApply = onApply, applyEnabled = !rows.previewNotOffered)
     }
 }
 
-internal object VideoSourceRowKeys {
-    const val DUB = "dub"
-    const val SERVER = "server"
-    const val STREAM = "stream"
-    const val SOURCE_QUALITY = "source_quality"
-    const val APPLY = "apply_source"
-    const val WAITING = "source_waits_for_episode"
-}
+/** What plays, as the Source row under the settings' tabs names it: each listed choice's label, in order. */
+internal fun VideoSourceRows.playingSummary(draft: PlaybackSelection): String = listOfNotNull(
+    dubs.takeIf { showDubs }?.labelOf(draft.dubKey),
+    servers.takeIf { showServers }?.labelOf(draft.serverKey),
+    streams.takeIf { showStreams }?.labelOf(draft.streamKey),
+    qualities.takeIf { showQualities }?.labelOf(draft.sourceQualityKey),
+).joinToString(" · ")
+
+private fun List<VideoPlaybackOption>.labelOf(key: String?): String? = firstOrNull { it.key == key }?.label
