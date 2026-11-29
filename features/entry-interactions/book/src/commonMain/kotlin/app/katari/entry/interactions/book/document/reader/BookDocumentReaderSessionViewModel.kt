@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import tachiyomi.domain.entry.model.Entry
+import kotlin.time.Duration
 
 /**
  * Retains the bounded document-reader session window while the reader is rebuilt, as on an Android configuration
@@ -90,6 +91,10 @@ internal class BookDocumentReaderSessionViewModel(private val savedState: SavedS
 
     fun finished(chapterId: Long) {
         report?.finished(chapterId)
+    }
+
+    fun active(time: Duration) {
+        report?.active(time)
     }
 
     fun retain(chapterIds: Set<Long>) {

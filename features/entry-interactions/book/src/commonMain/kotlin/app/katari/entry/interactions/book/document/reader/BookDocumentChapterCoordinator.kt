@@ -54,7 +54,7 @@ internal class BookDocumentChapterCoordinator(
     private val chapterSelectionRequests = mutableSetOf<Long>()
     private var persistLocationJob: Job? = null
     private var activityCheckpointJob: Job? = null
-    private val readingClock = ReadingClock()
+    private val readingClock = ReadingClock(retainedSessions::active)
 
     /** The reader is resumed, which on the desktop means its window has focus; only then does time read count. */
     private var inFront = false

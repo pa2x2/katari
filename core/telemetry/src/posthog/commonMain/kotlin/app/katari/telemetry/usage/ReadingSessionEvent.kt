@@ -11,7 +11,7 @@ internal object ReadingSessionEvent {
         session.engineSwitched?.let { put("engine_switched", it) }
         session.sourceKind?.let { put("source_kind", it) }
         session.contentOrigin?.let { put("content_origin", it.name.lowercase()) }
-        put("duration_seconds", session.duration.inWholeSeconds)
+        put("active_seconds", session.activeTime.inWholeSeconds)
         put("finished", session.finished)
         session.openTime?.let { put("open_time_ms", it.inWholeMilliseconds) }
     }

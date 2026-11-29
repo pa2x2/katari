@@ -19,7 +19,8 @@ data class ReadingSession(
     val sourceKind: String?,
     /** Null when the session closed before showing anything. */
     val contentOrigin: ContentOrigin?,
-    val duration: Duration,
+    /** The time read or played, as the app's statistics count it: not paused, buffering or behind another window. */
+    val activeTime: Duration,
     /** The chapters or episodes completed during the session, each counted once. */
     val finished: Int,
     /** From opening to the first page, text or frame shown; null when nothing was shown before close. */
