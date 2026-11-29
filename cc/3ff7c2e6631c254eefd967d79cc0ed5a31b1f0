@@ -1,0 +1,33 @@
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_43b66e8f2a7e60::t_d30a7422090f4e 2449
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/IntroTimesOnline.kt
+  s_43b66e8f2a7e60::t_e2f944ec204047 11,14-16,21-43
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/IntroTimesResult.kt
+  s_43b66e8f2a7e60::t_d60c99c3154217 26-27
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/aniskip/AniSkipLookup.kt
+  s_43b66e8f2a7e60::t_6668deff984e50 5,8-10,50,56,63-64,66-68,81,85,95-96,118,160
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/aniskip/AniSkipMatchSource.kt
+  s_43b66e8f2a7e60::t_89aea373e0be53 9,82
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/theintrodb/TheIntroDbLookup.kt
+  s_43b66e8f2a7e60::t_f8e14c6fc89f8c 5,8-10,12,60,62-66,74,79-83,85-86,88,93,95-99,101-103,126-130,142,168,171,173-174,178,203
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/theintrodb/TheIntroDbMatchSource.kt
+  s_43b66e8f2a7e60::t_a840f1bf80602e 9,101,103
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerIntroTimesRows.kt
+  s_43b66e8f2a7e60::t_3dbe6fb57b0235 96,98-104,120
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cc3ff7c2e6631c254eefd967d79cc0ed5a31b1f0",
+  "prompts": {},
+  "sessions": {
+    "s_43b66e8f2a7e60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "121af7f1-3f2f-4055-b1c4-1fa96dbc0539",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
