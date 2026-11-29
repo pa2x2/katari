@@ -2,6 +2,7 @@ package app.katari.presentation.kit.layout
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -27,7 +28,9 @@ fun ScrollbarFrame(
     contentPadding: PaddingValues = PaddingValues(),
     content: @Composable () -> Unit,
 ) {
-    ScrollbarOverlay(contentPadding, scrollbar = { GridScrollbar(state, it) }, content = content)
+    ScrollbarOverlay(state, contentPadding, scrollbar = { source, modifier ->
+        GridScrollbar(state, source, modifier)
+    }, content = content)
 }
 
 /** [content], a lazy list scrolled by [state], with a scrollbar as for a grid. */
@@ -37,13 +40,16 @@ fun ScrollbarFrame(
     contentPadding: PaddingValues = PaddingValues(),
     content: @Composable () -> Unit,
 ) {
-    ScrollbarOverlay(contentPadding, scrollbar = { ListScrollbar(state, it) }, content = content)
+    ScrollbarOverlay(state, contentPadding, scrollbar = { source, modifier ->
+        ListScrollbar(state, source, modifier)
+    }, content = content)
 }
 
 @Composable
 private fun ScrollbarOverlay(
+    state: ScrollableState,
     contentPadding: PaddingValues,
-    scrollbar: @Composable (Modifier) -> Unit,
+    scrollbar: @Composable (MutableInteractionSource, Modifier) -> Unit,
     content: @Composable () -> Unit,
 ) {
     if (!LocalWindowHasMouse.current) {
@@ -51,11 +57,14 @@ private fun ScrollbarOverlay(
         return
     }
     val end = contentPadding.calculateEndPadding(LocalLayoutDirection.current)
-    Box(propagateMinConstraints = true) {
+    val reveal = rememberScrollbarReveal(state)
+    Box(modifier = Modifier.revealsScrollbar(reveal), propagateMinConstraints = true) {
         content()
         Box(modifier = Modifier.matchParentSize()) {
             scrollbar(
+                reveal.interactionSource,
                 Modifier
+                    .scrollbarReveal(reveal)
                     .align(Alignment.TopEnd)
                     .fillMaxHeight()
                     .padding(
@@ -80,7 +89,9 @@ internal fun HorizontalScrollbarFrame(
     modifier: Modifier,
     content: @Composable (Modifier) -> Unit,
 ) {
-    HorizontalScrollbarOverlay(state, modifier, scrollbar = { RowScrollbar(state, it) }, content = content)
+    HorizontalScrollbarOverlay(state, modifier, scrollbar = { source, modifier ->
+        RowScrollbar(state, source, modifier)
+    }, content = content)
 }
 
 /** [content], a row scrolled sideways by [state], with a scrollbar as for a lazy row. */
@@ -90,25 +101,33 @@ internal fun HorizontalScrollbarFrame(
     modifier: Modifier,
     content: @Composable (Modifier) -> Unit,
 ) {
-    HorizontalScrollbarOverlay(state, modifier, scrollbar = { RowScrollbar(state, it) }, content = content)
+    HorizontalScrollbarOverlay(state, modifier, scrollbar = { source, modifier ->
+        RowScrollbar(state, source, modifier)
+    }, content = content)
 }
 
 @Composable
 private fun HorizontalScrollbarOverlay(
     state: ScrollableState,
     modifier: Modifier,
-    scrollbar: @Composable (Modifier) -> Unit,
+    scrollbar: @Composable (MutableInteractionSource, Modifier) -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
     if (!LocalWindowHasMouse.current) {
         content(modifier)
         return
     }
-    Box(modifier = modifier.verticalWheelScrollsRow(state), propagateMinConstraints = true) {
+    val reveal = rememberScrollbarReveal(state)
+    Box(
+        modifier = modifier.verticalWheelScrollsRow(state).revealsScrollbar(reveal),
+        propagateMinConstraints = true,
+    ) {
         content(Modifier)
         Box(modifier = Modifier.matchParentSize()) {
             scrollbar(
+                reveal.interactionSource,
                 Modifier
+                    .scrollbarReveal(reveal)
                     .align(Alignment.BottomStart)
                     .fillMaxWidth(),
             )
@@ -116,15 +135,18 @@ private fun HorizontalScrollbarOverlay(
     }
 }
 
-/** A desktop scrollbar: always shown while there is more to scroll to, dragged or clicked to scroll. */
+/**
+ * A desktop scrollbar, dragged or clicked to scroll, which reports the pointer resting on it and dragging it through
+ * [interactionSource]. When it shows is [ScrollbarReveal]'s.
+ */
 @Composable
-internal expect fun ListScrollbar(state: LazyListState, modifier: Modifier)
+internal expect fun ListScrollbar(state: LazyListState, interactionSource: MutableInteractionSource, modifier: Modifier)
 
 @Composable
-internal expect fun GridScrollbar(state: LazyGridState, modifier: Modifier)
+internal expect fun GridScrollbar(state: LazyGridState, interactionSource: MutableInteractionSource, modifier: Modifier)
 
 @Composable
-internal expect fun RowScrollbar(state: LazyListState, modifier: Modifier)
+internal expect fun RowScrollbar(state: LazyListState, interactionSource: MutableInteractionSource, modifier: Modifier)
 
 @Composable
-internal expect fun RowScrollbar(state: ScrollState, modifier: Modifier)
+internal expect fun RowScrollbar(state: ScrollState, interactionSource: MutableInteractionSource, modifier: Modifier)

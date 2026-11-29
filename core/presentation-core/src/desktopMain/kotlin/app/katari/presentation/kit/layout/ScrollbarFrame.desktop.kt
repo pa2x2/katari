@@ -4,6 +4,7 @@ import androidx.compose.foundation.HorizontalScrollbar
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.ScrollbarStyle
 import androidx.compose.foundation.VerticalScrollbar
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -15,38 +16,54 @@ import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.theme.KatariTheme
 
 @Composable
-internal actual fun ListScrollbar(state: LazyListState, modifier: Modifier) {
+internal actual fun ListScrollbar(
+    state: LazyListState,
+    interactionSource: MutableInteractionSource,
+    modifier: Modifier,
+) {
     VerticalScrollbar(
         adapter = rememberScrollbarAdapter(state),
         modifier = modifier.padding(KatariTheme.spacing.xxs),
         style = scrollbarStyle(),
+        interactionSource = interactionSource,
     )
 }
 
 @Composable
-internal actual fun GridScrollbar(state: LazyGridState, modifier: Modifier) {
+internal actual fun GridScrollbar(
+    state: LazyGridState,
+    interactionSource: MutableInteractionSource,
+    modifier: Modifier,
+) {
     VerticalScrollbar(
         adapter = remember(state) { GridScrollbarAdapter(state) },
         modifier = modifier.padding(KatariTheme.spacing.xxs),
         style = scrollbarStyle(),
+        interactionSource = interactionSource,
     )
 }
 
 @Composable
-internal actual fun RowScrollbar(state: LazyListState, modifier: Modifier) {
+internal actual fun RowScrollbar(
+    state: LazyListState,
+    interactionSource: MutableInteractionSource,
+    modifier: Modifier,
+) {
     HorizontalScrollbar(
         adapter = rememberScrollbarAdapter(state),
         modifier = modifier.padding(KatariTheme.spacing.xxs),
         style = scrollbarStyle(),
+        interactionSource = interactionSource,
     )
 }
 
 @Composable
-internal actual fun RowScrollbar(state: ScrollState, modifier: Modifier) {
+internal actual fun RowScrollbar(state: ScrollState, interactionSource: MutableInteractionSource, modifier: Modifier) {
     HorizontalScrollbar(
         adapter = rememberScrollbarAdapter(state),
         modifier = modifier.padding(KatariTheme.spacing.xxs),
         style = scrollbarStyle(),
+        interactionSource = interactionSource,
     )
 }
 
