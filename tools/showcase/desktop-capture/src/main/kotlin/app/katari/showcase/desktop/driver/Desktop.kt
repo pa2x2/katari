@@ -1,8 +1,11 @@
 package app.katari.showcase.desktop.driver
 
 import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.toSize
 import java.awt.GraphicsEnvironment
 import java.awt.Point
 import java.awt.Rectangle
@@ -13,6 +16,7 @@ import java.awt.event.KeyEvent
 import java.awt.event.WindowEvent
 import java.util.concurrent.atomic.AtomicReference
 import javax.swing.SwingUtilities
+import kotlin.math.abs
 
 /**
  * The desktop app under capture, as scenes drive it: through the screen and keyboard as a person would, with the
@@ -114,47 +118,42 @@ internal object Desktop {
     }
 
     /**
-     * Scrolls the list holding the node [selector] finds until that node is at the list's top, as an assistive tool
-     * scrolls a list.
+     * Scrolls the list holding the node [selector] finds until that node is at the top of what the list shows, or the
+     * list's end stops it short, as an assistive tool scrolls a list. The list plays a scroll out as an animation, which
+     * the next scroll cuts short, and a row that has just opened can still be moving the node, so each scroll starts
+     * from where the node has come to rest and the scrolls go on until none is left.
      */
     fun scrollToTop(selector: Selector) {
-        val target = find(selector)
-        val done = onAwt {
-            val list = listHolding(target, selector)
-            val distance = ((target.bounds.y - list.bounds.y) * list.scale).toFloat()
-            list.semantics?.getOrNull(SemanticsActions.ScrollBy)?.action?.invoke(0f, distance) == true
+        var offset = restingOffset(selector)
+        repeat(MAX_ALIGNING_SCROLLS) {
+            if (abs(offset) < ALIGNED_PX) return
+            val target = find(selector)
+            if (!onAwt { scrollAction(listHolding(target, selector), selector)(0f, offset) }) {
+                throw SceneFailure("The list holding $selector didn't scroll")
+            }
+            val next = restingOffset(selector)
+            // A list at its end takes no more of the scroll.
+            if (abs(next - offset) < ALIGNED_PX) return
+            offset = next
         }
-        if (!done) throw SceneFailure("The list holding $selector didn't scroll")
+        throw SceneFailure("$selector never came to rest at the top of its list")
     }
 
     /**
-     * Scrolls the list holding the node [anchor] finds down, most of its height at a time, until [target] is wholly
-     * inside the list, as an assistive tool pages through a list. A list leaves the rows it hasn't reached out of the
-     * tree, so they can't be found before, but it does lay out the row its bottom edge cuts through: a click at the
-     * middle of that row can land below the window.
+     * Scrolls the list holding the node [anchor] finds down, most of its height at a time, until [target] is laid out,
+     * and then brings [target] to the top as [scrollToTop] does, as an assistive tool pages through a list. A list leaves
+     * the rows it hasn't reached out of the tree, so they can't be found before. How far paging gets depends on how much
+     * of each page's animation played out before the next, so the list never stays where paging left it.
      */
     fun scrollDownTo(anchor: Selector, target: Selector) {
         val anchorNode = find(anchor)
         // The anchor scrolls away with the first page, but the list's action keeps scrolling the list.
-        val (list, scrollBy) = onAwt {
+        val (page, scrollBy) = onAwt {
             val list = listHolding(anchorNode, anchor)
-            val action = list.semantics?.getOrNull(SemanticsActions.ScrollBy)?.action
-                ?: throw SceneFailure("The list holding $anchor can't scroll")
-            list to action
+            list.compose.size.height * PAGE_SHARE to scrollAction(list, anchor)
         }
-        val page = (list.bounds.height * list.scale * PAGE_SHARE).toFloat()
         for (pagesScrolled in 0..MAX_PAGES) {
-            val found = onAwt { allNodes().firstOrNull(target::matches) }
-            if (found != null) {
-                val cutOff = found.bounds.maxY - list.bounds.maxY
-                if (cutOff > 0) {
-                    if (!onAwt { scrollBy(0f, (cutOff * list.scale).toFloat()) }) {
-                        throw SceneFailure("The list holding $anchor ended with $target cut off")
-                    }
-                    settle(PAGE_SETTLE_MS)
-                }
-                return
-            }
+            if (has(target)) return scrollToTop(target)
             if (pagesScrolled == MAX_PAGES) break
             if (!onAwt { scrollBy(0f, page) }) throw SceneFailure("The list holding $anchor ended before $target")
             settle(PAGE_SETTLE_MS)
@@ -162,13 +161,43 @@ internal object Desktop {
         throw SceneFailure("Scrolling never reached $target")
     }
 
+    /**
+     * How far below the top of what its list shows the node [selector] finds sits, in device pixels, once it stops
+     * moving.
+     */
+    private fun restingOffset(selector: Selector): Float = steady {
+        val target = find(selector)
+        onAwt { target.compose.positionInRoot.y - shownTop(listHolding(target, selector)) }
+    }
+
+    /**
+     * Where what [list] shows starts, in the window's device pixels. A screen's list runs on under its app bar, which
+     * the kit tags, so what it shows starts below that bar.
+     */
+    private fun shownTop(list: Node): Float {
+        val listArea = list.compose.area
+        return nodesOf(list.window)
+            .filter { it.testTag == APP_BAR_TAG }
+            .map { it.compose.area }
+            .filter { bar -> bar.overlaps(listArea) && bar.top <= listArea.top }
+            .maxOfOrNull(Rect::bottom)
+            ?: listArea.top
+    }
+
     private fun listHolding(node: Node, selector: Selector): Node =
         generateSequence(node.parent, Node::parent)
             .firstOrNull { it.semantics?.getOrNull(SemanticsActions.ScrollBy) != null }
             ?: throw SceneFailure("No list holds $selector")
 
-    /** Compose scrolls in the window's device pixels; the bounds are in AWT's coordinates. */
-    private val Node.scale: Double get() = window.graphicsConfiguration.defaultTransform.scaleY
+    private fun scrollAction(list: Node, selector: Selector): (Float, Float) -> Boolean =
+        list.semantics?.getOrNull(SemanticsActions.ScrollBy)?.action
+            ?: throw SceneFailure("The list holding $selector can't scroll")
+
+    private val Node.compose: SemanticsNode
+        get() = semanticsNode ?: throw SceneFailure("$this isn't drawn by Compose")
+
+    /** Where the node is laid out in the window, unclipped by the list it scrolls in, in device pixels. */
+    private val SemanticsNode.area: Rect get() = Rect(positionInRoot, size.toSize())
 
     /** Waits for the app to handle what is queued, and for images loaded over the network to fade in. */
     fun settle(extraMs: Long = SETTLE_MS) {
@@ -212,16 +241,22 @@ internal object Desktop {
      * the moment it appears may still be moving, and a click at where it was lands on nothing.
      */
     private fun steadyBounds(selector: Selector, timeoutMs: Long): Rectangle {
-        var bounds = find(selector, timeoutMs).bounds
+        find(selector, timeoutMs)
+        return steady { find(selector).bounds }
+    }
+
+    /** What [read] gives once it stops changing, or the latest reading when it is still changing at the time limit. */
+    private fun <T> steady(read: () -> T): T {
+        var value = read()
         var steadySamples = 0
         val deadline = System.currentTimeMillis() + STEADY_TIMEOUT_MS
         while (steadySamples < STEADY_SAMPLES && System.currentTimeMillis() < deadline) {
             Thread.sleep(STEADY_INTERVAL_MS)
-            val next = find(selector).bounds
-            steadySamples = if (next == bounds) steadySamples + 1 else 0
-            bounds = next
+            val next = read()
+            steadySamples = if (next == value) steadySamples + 1 else 0
+            value = next
         }
-        return bounds
+        return value
     }
 
     private fun <T : Any> awaitValue(what: String, timeoutMs: Long = TIMEOUT_MS, read: () -> T?): T {
@@ -250,9 +285,16 @@ internal object Desktop {
     private const val STEADY_SAMPLES = 2
     private const val STEADY_TIMEOUT_MS = 2_000L
     private const val TOGGLE_WAIT_MS = 1_000L
-    private const val PAGE_SHARE = 0.8
+    private const val PAGE_SHARE = 0.8f
     private const val MAX_PAGES = 20
     private const val PAGE_SETTLE_MS = 300L
+    private const val MAX_ALIGNING_SCROLLS = 5
+
+    /** How close to the top, in device pixels, a node counts as at it: layout places nodes on whole pixels. */
+    private const val ALIGNED_PX = 0.5f
+
+    /** The tag the kit gives a screen's app bar. */
+    private const val APP_BAR_TAG = "app_bar"
 }
 
 /** What a scene expected and didn't find; the runner reports it with a screenshot. */
