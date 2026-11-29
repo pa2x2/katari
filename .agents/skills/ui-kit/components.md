@@ -33,8 +33,8 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | The dock's room for each screen a navigator swaps beside it, so a screen leaving in a transition keeps its layout | `DockedScreen` | Wraps each screen inside a `FloatingDockHost`, such as the root navigator's screens beside the home side dock |
 | Content that fills the whole window instead of sitting beside the dock: an immersive feed, a story, a reader, the web view, a full-screen guide | `FullWindowContent` | Every dock around its screen hides while it shows, and it keeps no room for them; build any edge-to-edge view in it |
 | A screen that keeps its layout but takes the window for a while, such as during a selection | `HideDocks` | |
-| Tabs over a fixed set of pages, such as Browse's sections or a sheet's tabs | `TabRow`, `Tab` | |
-| Tabs over pages the user defines, such as library categories | `PillTabRow`, `Tab` | |
+| Tabs over a fixed set of pages, such as Browse's sections or a sheet's tabs | `TabRow`, `Tab` | Close-set; where they don't fit the row scrolls and fades the edge tabs are hidden past |
+| Tabs over pages the user defines, such as library categories | `PillTabRow`, `Tab` | Scrolls, fading the edge tabs are hidden past |
 | Swipeable pages | `HorizontalPager`, `VerticalPager` | One page per wheel notch or touchpad swipe; never Compose's pagers |
 | Which of a few swipeable pages is shown | `PageDots` | |
 | A strip of letters along a list's end edge to jump through it | `IndexRail` | |
