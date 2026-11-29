@@ -2429,6 +2429,7 @@
     <string name="anime_skip_with_service">%1$s · %2$s</string>
     <string name="intro_times_service_aniskip" translatable="false">AniSkip</string>
     <string name="intro_times_service_theintrodb" translatable="false">TheIntroDB</string>
+    <string name="intro_times_service_introdb" translatable="false">IntroDB</string>
     <string name="anime_intro_times_in_use">In use</string>
     <string name="anime_intro_times_found">Times for this episode</string>
     <!-- Which kinds of times are used, such as "Credits, Preview" -->
@@ -2570,6 +2571,7 @@
     <string name="pref_anime_find_intro_times_online_summary">Asks the services below when the source marks none</string>
     <string name="pref_anime_intro_times_aniskip_summary">Anime. Sends series titles to AniList and episode numbers to AniSkip.</string>
     <string name="pref_anime_intro_times_theintrodb_summary">Anime, series and films. Sends series titles to Wikidata and TVmaze, and their ids and episode numbers to TheIntroDB.</string>
+    <string name="pref_anime_intro_times_introdb_summary">Anime, series and films. Sends series titles to Wikidata and TVmaze, and their ids and episode numbers to IntroDB.</string>
     <string name="pref_anime_marker_skip_button">Show a button</string>
     <string name="pref_anime_marker_skip_countdown">Show a button, then skip</string>
     <string name="pref_anime_marker_skip_automatic">Skip automatically</string>

@@ -21,6 +21,7 @@ internal class VideoPlayerSettingBindings(
     val findIntroTimesOnline by lazy { binder.bind(preferences.findIntroTimesOnlineSetting) }
     val introTimesFromAniSkip by lazy { binder.bind(preferences.introTimesFromAniSkipSetting) }
     val introTimesFromTheIntroDb by lazy { binder.bind(preferences.introTimesFromTheIntroDbSetting) }
+    val introTimesFromIntroDb by lazy { binder.bind(preferences.introTimesFromIntroDbSetting) }
     val backgroundPlayback by lazy { binder.bind(preferences.backgroundPlaybackSetting) }
     val defaultPlaybackSpeedPercent by lazy { binder.bind(preferences.defaultPlaybackSpeedPercentSetting) }
 

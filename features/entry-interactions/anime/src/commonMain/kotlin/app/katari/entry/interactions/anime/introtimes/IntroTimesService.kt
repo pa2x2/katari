@@ -4,4 +4,5 @@ package app.katari.entry.interactions.anime.introtimes
 internal enum class IntroTimesService {
     ANISKIP,
     THEINTRODB,
+    INTRODB,
 }

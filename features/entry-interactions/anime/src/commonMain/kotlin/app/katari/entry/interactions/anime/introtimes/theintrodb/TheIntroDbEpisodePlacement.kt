@@ -2,7 +2,7 @@ package app.katari.entry.interactions.anime.introtimes.theintrodb
 
 import tachiyomi.domain.entry.model.TheIntroDbPlacement
 
-/** An episode as TheIntroDB can be asked for it. */
+/** An episode as TheIntroDB can be asked for it; IntroDB takes only [InSeason]. */
 internal sealed interface TheIntroDbEpisode {
     /** By its season and number there, as TVDB numbers them. */
     data class InSeason(val season: Int, val episode: Int) : TheIntroDbEpisode

@@ -64,6 +64,9 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
         val introTimesFromTheIntroDb = remember(animePlayerPreferences, settingBinder) {
             settingBinder.bind(animePlayerPreferences.introTimesFromTheIntroDbSetting).asProfilePreference()
         }
+        val introTimesFromIntroDb = remember(animePlayerPreferences, settingBinder) {
+            settingBinder.bind(animePlayerPreferences.introTimesFromIntroDbSetting).asProfilePreference()
+        }
         val findsIntroTimesOnline by findIntroTimesOnline.collectAsState()
         val backgroundPlayback = remember(animePlayerPreferences, settingBinder) {
             settingBinder.bind(animePlayerPreferences.backgroundPlaybackSetting).asProfilePreference()
@@ -157,6 +160,12 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
                 preference = introTimesFromTheIntroDb,
                 title = stringResource(MR.strings.intro_times_service_theintrodb),
                 subtitle = stringResource(MR.strings.pref_anime_intro_times_theintrodb_summary),
+                visible = findsIntroTimesOnline,
+            ),
+            Preference.PreferenceItem.SwitchPreference(
+                preference = introTimesFromIntroDb,
+                title = stringResource(MR.strings.intro_times_service_introdb),
+                subtitle = stringResource(MR.strings.pref_anime_intro_times_introdb_summary),
                 visible = findsIntroTimesOnline,
             ),
             Preference.PreferenceItem.SwitchPreference(

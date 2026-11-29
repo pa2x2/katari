@@ -6,8 +6,10 @@ import androidx.lifecycle.viewModelScope
 import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisodeReader
 import app.katari.entry.interactions.anime.introtimes.aniskip.AniSkipLookup
 import app.katari.entry.interactions.anime.introtimes.aniskip.AniSkipMatchSource
+import app.katari.entry.interactions.anime.introtimes.introdb.IntroDbTimes
 import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbLookup
 import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbMatchSource
+import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbTimes
 import app.katari.entry.interactions.anime.media.session.AnimeMediaSessionProcessor
 import app.katari.entry.interactions.anime.state.resumePositionMs
 import app.katari.entry.interactions.anime.stream.ResolvedStreamCache
@@ -133,6 +135,8 @@ internal class VideoPlayerViewModel(
     introTimesEpisodes: IntroTimesEpisodeReader,
     aniSkipLookup: AniSkipLookup,
     theIntroDbLookup: TheIntroDbLookup,
+    theIntroDbTimes: TheIntroDbTimes,
+    introDbTimes: IntroDbTimes,
     progressOffers: EntryProgressOffers,
     subtitleTimings: SubtitleTimingRepository,
     private val sessionReport: ReadingSessionReport,
@@ -145,9 +149,18 @@ internal class VideoPlayerViewModel(
     private val mutableState = MutableStateFlow<State>(State.Loading())
     val state = mutableState.asStateFlow()
 
-    val introTimes = VideoPlayerIntroTimes(viewModelScope, introTimesEpisodes, aniSkipLookup, theIntroDbLookup)
+    val introTimes = VideoPlayerIntroTimes(
+        viewModelScope,
+        introTimesEpisodes,
+        aniSkipLookup,
+        theIntroDbLookup,
+        theIntroDbTimes,
+        introDbTimes,
+    )
     val aniSkipMatch = VideoPlayerIntroTimesMatch(viewModelScope, AniSkipMatchSource(aniSkipLookup))
-    val theIntroDbMatch = VideoPlayerIntroTimesMatch(viewModelScope, TheIntroDbMatchSource(theIntroDbLookup))
+    val theIntroDbMatch =
+        VideoPlayerIntroTimesMatch(viewModelScope, TheIntroDbMatchSource(theIntroDbLookup, theIntroDbTimes))
+    val introDbMatch = VideoPlayerIntroTimesMatch(viewModelScope, TheIntroDbMatchSource(theIntroDbLookup, introDbTimes))
     val progressOffers = VideoPlayerProgressOffers(
         scope = viewModelScope,
         offers = progressOffers,

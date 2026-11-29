@@ -182,10 +182,11 @@ private val SUCCESS_SEED = Color(0xFF4CAF50)
 private val WARNING_SEED = Color(0xFFFFB300)
 private val ACTIVE_SEED = Color(0xFFFFC107)
 
-// Teal and amber: apart from each other and from the primary of the played part beside them.
+// Teal, amber and pink: apart from each other and from the primary of the played part beside them.
 private val MEDIA_MARK_SEEDS = listOf(
     Color(0xFF00897B),
     Color(0xFFFFB300),
+    Color(0xFFD81B60),
 )
 
 // Rose, sky, sage, plum and amber: the hues statistics used before they followed the theme.
