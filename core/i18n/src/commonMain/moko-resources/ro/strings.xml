@@ -586,7 +586,6 @@
     <string name="syncing_library">Sincronizare bibliotecă</string>
     <string name="create_backup_file_error">Copia de rezervă nu a putut fi creată</string>
     <string name="intervals_header">Intervale</string>
-    <string name="action_revert_to_default">Reveniți la implicit</string>
     <string name="action_update_category">Actualizați categoria</string>
     <string name="action_menu_overflow_description">Mai multe opțiuni</string>
     <string name="library_sync_complete">Sincronizare bibliotecă completă</string>

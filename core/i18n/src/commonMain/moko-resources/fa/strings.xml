@@ -502,7 +502,6 @@
     <string name="unlock_app_title">باز گشایی %s</string>
     <string name="delete_downloaded">پاک کردن قسمت های دانلود شده</string>
     <string name="action_apply">ذخیره</string>
-    <string name="action_revert_to_default">باز نشانی به حالت اولیه</string>
     <string name="action_menu_overflow_description">گزینه های بیشتر</string>
     <string name="selected">انتخاب شده</string>
     <string name="not_selected">انتخاب نشده</string>

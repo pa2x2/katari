@@ -605,7 +605,6 @@
     <string name="label_data_storage">資料與儲存空間</string>
     <string name="pref_storage_usage">儲存空間使用情形</string>
     <string name="action_apply">套用</string>
-    <string name="action_revert_to_default">還原為預設值</string>
     <string name="no_scanlators_found">沒有掃譯者</string>
     <string name="scanlator">掃譯者</string>
     <string name="exclude_scanlators">排除掃譯者</string>

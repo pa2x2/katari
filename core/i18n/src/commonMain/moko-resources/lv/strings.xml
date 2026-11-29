@@ -601,7 +601,6 @@
     <string name="pref_flash_page_summ">Samazina spoku rašanos uz e-ink displejiem</string>
     <string name="pref_storage_location_info">Izmanto automātiskajām dublējumkopijām, nodaļu lejupielādei un vietējam avotam.</string>
     <string name="action_apply">Pieteikties</string>
-    <string name="action_revert_to_default">Atgriezt noklusējuma iestatījumus</string>
     <string name="action_menu_overflow_description">Vairāk iespēju</string>
     <string name="last_auto_backup_info">Pēdējā automātiskā dublēšana: %s</string>
     <string name="selected">Atlasīts</string>

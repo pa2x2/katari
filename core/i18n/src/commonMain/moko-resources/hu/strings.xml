@@ -578,7 +578,6 @@
     <string name="syncing_library">Könyvtár szinkronizálása</string>
     <string name="create_backup_file_error">Biztonsági mentés készítése nem sikerült</string>
     <string name="intervals_header">Intervallumok</string>
-    <string name="action_revert_to_default">Visszaállítás alapértelmezettre</string>
     <string name="error_user_agent_string_blank">Felhasználói ágens (user agent) szöveg nem lehet üres</string>
     <string name="action_menu_overflow_description">További lehetőségek</string>
     <string name="library_sync_complete">Könyvtár szinkronizálása elkészült</string>

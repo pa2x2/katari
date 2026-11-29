@@ -606,7 +606,6 @@
     <string name="pref_storage_usage">التخزين</string>
     <string name="action_create">أنشئ</string>
     <string name="action_apply">تنفيذ</string>
-    <string name="action_revert_to_default">العودة للإعدادات الافتراضية</string>
     <string name="no_scanlators_found">لم يُعثَر على مترجمين</string>
     <string name="scanlator">المترجم</string>
     <string name="exclude_scanlators">احجب بعض المترجمين</string>

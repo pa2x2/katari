@@ -601,7 +601,6 @@
     <string name="relative_time_span_never">Aldrig</string>
     <string name="pref_flash_page_summ">Minimerar spöktext på e-papperskärmar</string>
     <string name="action_apply">Tillämpa</string>
-    <string name="action_revert_to_default">Återgå till standard</string>
     <string name="last_auto_backup_info">Senaste automatiska säkerhetskopieringen: %s</string>
     <string name="no_scanlators_found">Inga scanlatorer hittades</string>
     <string name="scanlator">Översättare</string>

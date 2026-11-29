@@ -627,7 +627,6 @@
     <string name="label_data_storage">Daten und Speicher</string>
     <string name="action_create">Erstellen</string>
     <string name="action_apply">Anwenden</string>
-    <string name="action_revert_to_default">Auf Standard zurücksetzen</string>
     <string name="no_scanlators_found">Keine Scanlationgruppe gefunden</string>
     <string name="scanlator">Scanlator</string>
     <string name="pref_storage_usage">Speichernutzung</string>

@@ -601,7 +601,6 @@
     <string name="relative_time_span_never">Asla</string>
     <string name="pref_flash_page_summ">E-ink ekranlarda gölgelenmeyi azaltır</string>
     <string name="action_apply">Uygula</string>
-    <string name="action_revert_to_default">Varsayılana dön</string>
     <string name="last_auto_backup_info">Son otomatik yedekleme: %s</string>
     <string name="no_scanlators_found">Çeviren bulunamadı</string>
     <string name="scanlator">Çeviren</string>

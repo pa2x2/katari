@@ -606,7 +606,6 @@
     <string name="label_data_storage">データとストレージ</string>
     <string name="action_create">作成</string>
     <string name="action_apply">適用</string>
-    <string name="action_revert_to_default">デフォルトに戻す</string>
     <string name="no_scanlators_found">スキャンレーターが見つかりませんでした</string>
     <string name="scanlator">スキャンレーター</string>
     <string name="exclude_scanlators">スキャンレーターを除外</string>

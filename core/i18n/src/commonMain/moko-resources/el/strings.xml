@@ -606,7 +606,6 @@
     <string name="label_data_storage">Δεδομένα και χώρος αποθήκευσης</string>
     <string name="action_create">Δημιουργία</string>
     <string name="action_apply">Υποβολή</string>
-    <string name="action_revert_to_default">Επαναφορά προεπιλογής</string>
     <string name="no_scanlators_found">Δε βρέθηκαν scanlators</string>
     <string name="scanlator">Scanlator</string>
     <string name="exclude_scanlators">Εξαίρεση scanlator</string>

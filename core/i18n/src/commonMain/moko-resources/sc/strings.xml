@@ -600,7 +600,6 @@
     <string name="pref_flash_page_summ">Mìnimat s\'efetu pantasma in ischermos cun tinta eletrònica</string>
     <string name="pref_storage_location_info">Impreadu pro sas còpias de seguresa automàticas, sos iscarrigamentos de sos capìtulos e s\'orìgine locale.</string>
     <string name="action_apply">Àplica</string>
-    <string name="action_revert_to_default">Riprìstina a sos valores predefinidos</string>
     <string name="action_menu_overflow_description">Prus optziones</string>
     <string name="last_auto_backup_info">Ùrtima còpia de seguresa automàtica: %s</string>
     <string name="selected">Seletzionadu</string>

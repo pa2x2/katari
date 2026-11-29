@@ -141,7 +141,6 @@
     <string name="action_move_to_top_all_for_series">စီးရီးများကို အပေါ်သို့သို့ရွှေ့မည်</string>
     <string name="action_save">သိမ်းမည်</string>
     <string name="action_reset">ပြန်လည်သတ်မှတ်မည်</string>
-    <string name="action_revert_to_default">ပုံမှန်ပြန်အလွဲမပြင်</string>
     <string name="action_undo">မလုပ်တော့</string>
     <string name="action_close">ပိတ်မည်</string>
     <string name="action_webview_forward">ရှေ့သို့</string>

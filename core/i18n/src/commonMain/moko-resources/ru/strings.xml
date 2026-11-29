@@ -620,7 +620,6 @@
     <string name="pref_storage_usage">Использование хранилища</string>
     <string name="action_create">Создать</string>
     <string name="action_apply">Применить</string>
-    <string name="action_revert_to_default">Сбросить настройки</string>
     <string name="no_scanlators_found">Переводчики не найдены</string>
     <string name="scanlator">Переводчик</string>
     <string name="exclude_scanlators">Исключить переводчиков</string>

@@ -606,7 +606,6 @@
     <string name="label_data_storage">ข้อมูลและการจัดเก็บข้อมูล</string>
     <string name="action_create">สร้าง</string>
     <string name="action_apply">นำไปใช้</string>
-    <string name="action_revert_to_default">ย้อนกลับไปเป็นค่าเริ่มต้น</string>
     <string name="no_scanlators_found">ไม่พบผู้แปล</string>
     <string name="scanlator">ผู้แปล</string>
     <string name="exclude_scanlators">ผู้แปลที่เว้นไว้</string>

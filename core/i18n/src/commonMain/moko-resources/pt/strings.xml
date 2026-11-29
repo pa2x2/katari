@@ -607,7 +607,6 @@
     <string name="exception_http">HTTP %d, verifique o site na WebView</string>
     <string name="action_apply">Aplicar</string>
     <string name="action_ok">OK</string>
-    <string name="action_revert_to_default">Reverter para predefinição</string>
     <string name="onboarding_action_skip">Pular</string>
     <string name="onboarding_storage_action_select">Selecionar uma pasta</string>
     <string name="onboarding_storage_selection_required">Uma pasta deve ser selecionada</string>

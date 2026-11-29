@@ -570,7 +570,6 @@
     <string name="action_move_to_bottom_all_for_series">सीरीज को नीचे ले जाएं</string>
     <string name="pref_onboarding_guide">ऑनबोर्डिंग मार्गदर्शक</string>
     <string name="label_upcoming">आगामी</string>
-    <string name="action_revert_to_default">डिफ़ॉल्ट पर वापस लौटें</string>
     <string name="onboarding_storage_selection_required">एक फ़ोल्डर चुनना अनिवार्य है</string>
     <string name="onboarding_storage_help_info">पुराने संस्करण से अपडेट कर रहे हैं और नहीं समझ पा रहे कि क्या चुनें? अधिक जानकारी के लिए स्टोरेज गाइड देखें।</string>
     <string name="onboarding_storage_help_action">संग्रहण मार्गदर्शिका</string>

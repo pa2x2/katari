@@ -603,7 +603,6 @@
     <string name="pref_flash_page_summ">Reduserer etterbilde på e-ink skjermer</string>
     <string name="pref_storage_location_info">Brukt for automatiske sikkerhetskopier, nedlastede kapitler og lokal kilde.</string>
     <string name="action_apply">Bruk</string>
-    <string name="action_revert_to_default">Gjenopprett standardinnstillinger</string>
     <string name="action_menu_overflow_description">Flere valg</string>
     <string name="last_auto_backup_info">Siste automatisk sikkerhetskopi: %s</string>
     <string name="selected">Valgt</string>

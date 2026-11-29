@@ -15,10 +15,14 @@ private val sections = setOf(
     ReaderSettingsSection.Screen,
 )
 
-/** The comic reader's settings for [title]; the page stays bright so a change of background, scale or crop shows. */
+/**
+ * The comic reader's settings for [title]; the page stays bright so a change of background, scale or crop shows. They
+ * open at [initialSection], such as Reading for the reading mode button, and otherwise where they were last.
+ */
 @Composable
 internal fun MangaReaderSettingsPanel(
     visible: Boolean,
+    initialSection: ReaderSettingsSection?,
     title: String?,
     onDismissRequest: () -> Unit,
     onOpenDefaultSettings: () -> Unit,
@@ -40,6 +44,7 @@ internal fun MangaReaderSettingsPanel(
         settingBindings = screenModel.settings.entryBindings,
         sharedSettingBindings = screenModel.settings.sharedSettings,
         sections = sections,
+        initialSection = initialSection,
         onDismissRequest = {
             onDismissRequest()
             onShowMenus()

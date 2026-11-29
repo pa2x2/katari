@@ -597,7 +597,6 @@
     <string name="source_settings">Налаштування джерела</string>
     <string name="app_settings">Налаштування застосунку</string>
     <string name="action_apply">Застосувати</string>
-    <string name="action_revert_to_default">Повернути за замовчуванням</string>
     <string name="scanlator">Сканлейтор</string>
     <string name="label_data_storage">Дані та сховище</string>
     <string name="action_create">Створити</string>

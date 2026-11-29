@@ -602,7 +602,6 @@
     <string name="relative_time_span_never">Tidak pernah</string>
     <string name="pref_flash_page_summ">Mengurangi ghosting pada tampilan e-ink</string>
     <string name="action_apply">Terapkan</string>
-    <string name="action_revert_to_default">Kembalikan ke default</string>
     <string name="last_auto_backup_info">Terakhir dicadangkan secara otomatis: %s</string>
     <string name="no_scanlators_found">Tidak ditemukan pemindai</string>
     <string name="scanlator">Pemindai</string>

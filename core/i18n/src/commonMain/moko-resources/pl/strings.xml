@@ -590,7 +590,6 @@
     <string name="action_filter_interval_custom">Dostosowany interwał aktualizacji</string>
     <string name="action_ok">OK</string>
     <string name="action_apply">Zatwierdź</string>
-    <string name="action_revert_to_default">Przywróć do domyślnych</string>
     <string name="action_move_to_bottom_all_for_series">Przenieś serię na dół</string>
     <string name="relative_time_span_never">Nigdy</string>
     <string name="onboarding_storage_action_select">Wybierz folder</string>

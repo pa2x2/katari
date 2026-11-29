@@ -610,7 +610,6 @@
     <string name="action_bar_up_description">Navigeer omhoog</string>
     <string name="scanlator">Scanlator</string>
     <string name="action_apply">Toepassen</string>
-    <string name="action_revert_to_default">Naar standaard terugkeren</string>
     <string name="pref_onboarding_guide">Onboardinggids</string>
     <string name="action_copy_link">Link kopiëren</string>
     <string name="ext_revoke_trust">Vertrouwde onbekende extensies intrekken</string>

@@ -212,6 +212,12 @@ internal fun BookDocumentReaderScreen(
 
     // The settings panel covers the reader's own messages, so translation announcements go to it while it is open.
     val settingsSnackbarHostState = remember { SnackbarHostState() }
+    // Where the settings open: a quick button's section, or null for where they were last
+    var settingsSection by remember { mutableStateOf<ReaderSettingsSection?>(null) }
+    val openSettings: (ReaderSettingsSection?) -> Unit = { section ->
+        settingsSection = section
+        onSettingsVisibilityChange(true)
+    }
     val translationSnackbarHostState = if (state.settingsVisible) settingsSnackbarHostState else snackbarHostState
     val currentOnChromeToggle by rememberUpdatedState(onChromeToggle)
     val currentOnNavigationSelected by rememberUpdatedState(onNavigationSelected)
@@ -415,7 +421,11 @@ internal fun BookDocumentReaderScreen(
                                 // Spread across the window in a narrow one; one floating row in a wider one
                                 val shareWidth = currentWindowLayout().width == WindowWidth.Compact
                                 val leading: @Composable RowScope.() -> Unit = {
-                                    BookDocumentReadingModeShortcut(settingBindings.readingMode, shareWidth)
+                                    BookDocumentReadingModeShortcut(
+                                        binding = settingBindings.readingMode,
+                                        onClick = { openSettings(ReaderSettingsSection.Reading) },
+                                        shareWidth = shareWidth,
+                                    )
                                     ReaderChromeBottomBarAction(
                                         icon = MaterialSymbols.AutoMirroredRounded.ViewList,
                                         contentDescription = stringResource(MR.strings.reader_table_of_contents),
@@ -427,7 +437,7 @@ internal fun BookDocumentReaderScreen(
                                     ReaderChromeBottomBarAction(
                                         icon = MaterialSymbols.Rounded.Settings,
                                         contentDescription = stringResource(MR.strings.action_settings),
-                                        onClick = { onSettingsVisibilityChange(true) },
+                                        onClick = { openSettings(null) },
                                         shareWidth = shareWidth,
                                     )
                                 }
@@ -504,6 +514,7 @@ internal fun BookDocumentReaderScreen(
                         settingBindings = settingBindings.entryBindings,
                         sharedSettingBindings = settingBindings.sharedSettings,
                         sections = BookSettingsSections,
+                        initialSection = settingsSection,
                         onDismissRequest = { onSettingsVisibilityChange(false) },
                         onOpenDefaultSettings = host.onOpenDefaultSettings,
                         sharedSettingDetails = selectionCoordinator?.translationController?.let { controller ->

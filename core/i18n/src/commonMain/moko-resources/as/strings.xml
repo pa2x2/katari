@@ -173,7 +173,6 @@
     <string name="action_share">শ্বেয়াৰ কৰক</string>
     <string name="action_save">সাঁচক</string>
     <string name="action_reset">ৰিছেট কৰক</string>
-    <string name="action_revert_to_default">ডিফল্টলৈ ঘূৰাই নিয়ক</string>
     <string name="action_undo">পূৰ্ববত কৰক</string>
     <string name="action_close">বন্ধ কৰক</string>
     <string name="action_open_log">লগ খোলক</string>

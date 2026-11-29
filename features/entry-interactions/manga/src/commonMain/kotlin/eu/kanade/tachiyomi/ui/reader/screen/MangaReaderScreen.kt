@@ -26,17 +26,16 @@ import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
 import app.katari.entry.viewer.chrome.ui.position.ReaderUnderPages
+import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
 import app.katari.presentation.kit.dialog.ProgressDialog
 import app.katari.presentation.kit.feedback.ScreenMessagesOverlay
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.reader.DisplayRefreshHost
-import eu.kanade.presentation.reader.OrientationSelectDialog
 import eu.kanade.presentation.reader.ReaderChapterNavigationSheet
 import eu.kanade.presentation.reader.ReaderContentOverlay
 import eu.kanade.presentation.reader.ReaderPageActionsDialog
 import eu.kanade.presentation.reader.ReaderPageActionsMenu
-import eu.kanade.presentation.reader.ReadingModeSelectDialog
 import eu.kanade.presentation.reader.appbars.ReaderAppBars
 import eu.kanade.presentation.reader.appbars.ReaderMenuBounds
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
@@ -117,6 +116,7 @@ internal fun MangaReaderScreen(controller: MangaReaderController, host: MangaRea
         }
         MangaReaderSettingsPanel(
             visible = state.dialog is ReaderViewModel.Dialog.Settings,
+            initialSection = (state.dialog as? ReaderViewModel.Dialog.Settings)?.section,
             title = state.manga?.displayTitle,
             onDismissRequest = viewModel::closeDialog,
             onOpenDefaultSettings = host.onOpenDefaultSettings,
@@ -134,19 +134,6 @@ internal fun MangaReaderScreen(controller: MangaReaderController, host: MangaRea
     when (val dialog = state.dialog) {
         is ReaderViewModel.Dialog.Loading -> ProgressDialog(message = stringResource(MR.strings.loading))
         is ReaderViewModel.Dialog.Settings -> Unit
-        is ReaderViewModel.Dialog.ReadingModeSelect -> ReadingModeSelectDialog(
-            onDismissRequest = onDismissRequest,
-            screenModel = settingsScreenModel,
-            onChange = { mode ->
-                // A new viewer names its reading mode itself when that setting is on
-                if (!settings.showReadingMode.state.value.effectiveValue) messages.show(mode)
-            },
-        )
-        is ReaderViewModel.Dialog.OrientationModeSelect -> OrientationSelectDialog(
-            onDismissRequest = onDismissRequest,
-            screenModel = settingsScreenModel,
-            onChange = { orientation -> messages.show(orientation) },
-        )
         is ReaderViewModel.Dialog.ChapterNavigation -> ReaderChapterNavigationSheet(
             presentation = dialog.presentation,
             currentChapterId = state.currentChapter?.chapter?.id,
@@ -306,9 +293,9 @@ private fun AppBars(
         onDismissReturnPosition = viewModel.jumpHistory::dismiss,
 
         readingMode = ReadingMode.fromPreference(viewModel.getMangaReadingMode(resolveDefault = false)),
-        onClickReadingMode = viewModel::openReadingModeSelectDialog,
+        onClickReadingMode = { viewModel.openSettingsDialog(ReaderSettingsSection.Reading) },
         orientation = ReaderOrientation.fromPreference(viewModel.getMangaOrientation(resolveDefault = false)),
-        onClickOrientation = viewModel::openOrientationModeSelectDialog,
+        onClickOrientation = { viewModel.openSettingsDialog(ReaderSettingsSection.Screen) },
         cropEnabled = cropEnabled,
         onClickCropBorder = controller::toggleCropBorders,
         showAutoScrollToggle = showAutoScrollToggle,
@@ -318,7 +305,7 @@ private fun AppBars(
         textTranslationActive = textState.active,
         onClickTextTranslation = { controller.textInteraction.setActive(!textState.active) }
             .takeIf { host.textLayer != null },
-        onClickSettings = viewModel::openSettingsDialog,
+        onClickSettings = { viewModel.openSettingsDialog() },
         menuBounds = menuBounds,
     )
 }

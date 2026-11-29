@@ -526,7 +526,6 @@
     <string name="action_apply">এপ্লাই</string>
     <string name="onboarding_storage_selection_required">একটি ফোল্ডার অবশ্যই ঠিক করতে হবে</string>
     <string name="onboarding_permission_notifications">নোটিফিকেশনের পারমিশন</string>
-    <string name="action_revert_to_default">সকল সেটিং ডিফল্ট করুন</string>
     <string name="onboarding_permission_install_apps">অ্যাপের ইন্সটল করার পারমিশন</string>
     <string name="action_move_to_bottom_all_for_series">নিচের দিকে সরান</string>
     <string name="onboarding_action_skip">বাদ দিন</string>
