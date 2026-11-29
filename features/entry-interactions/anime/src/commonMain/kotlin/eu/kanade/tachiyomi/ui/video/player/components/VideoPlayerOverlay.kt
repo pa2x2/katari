@@ -36,7 +36,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
-import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.viewer.chrome.ui.pointer.LocalMediaControlHover
@@ -136,8 +135,6 @@ internal fun VideoPlayerOverlay(
     chapter: VideoPlayerChapter?,
     onOpenChapters: () -> Unit,
     skipOffer: VideoPlayerSkipOffer?,
-    /** The service the offered skip's marker came from; null for the source's own. */
-    skipService: IntroTimesService?,
     skipCountdown: VideoPlayerSkipCountdown?,
     onSkip: () -> Unit,
     /**
@@ -188,7 +185,6 @@ internal fun VideoPlayerOverlay(
                 lockedChromeVisible = lockedChromeVisible,
                 skipVisible = skipVisible,
                 skipOffer = skipOffer,
-                skipService = skipService,
                 skipCountdown = skipCountdown,
                 onSkip = onSkip,
                 onPointerOverControlsChange = onPointerOverControlsChange,
@@ -347,7 +343,6 @@ private fun BoxScope.VideoPlayerControls(
     lockedChromeVisible: Boolean,
     skipVisible: Boolean,
     skipOffer: VideoPlayerSkipOffer?,
-    skipService: IntroTimesService?,
     skipCountdown: VideoPlayerSkipCountdown?,
     onSkip: () -> Unit,
     onPointerOverControlsChange: ((Boolean) -> Unit)?,
@@ -462,7 +457,6 @@ private fun BoxScope.VideoPlayerControls(
             skipOffer?.let { offer ->
                 VideoPlayerSkipButton(
                     offer = offer,
-                    service = skipService,
                     countdown = skipCountdown,
                     onClick = onSkip,
                     modifier = Modifier

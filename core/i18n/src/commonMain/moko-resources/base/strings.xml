@@ -2455,7 +2455,6 @@
     <string name="anime_marker_skip_button">Button</string>
     <string name="anime_marker_skip_countdown">Button, then skip</string>
     <string name="anime_marker_skip_automatic">Automatic</string>
-    <string name="anime_skip_with_service">%1$s · %2$s</string>
     <string name="intro_times_service_aniskip" translatable="false">AniSkip</string>
     <string name="intro_times_service_theintrodb" translatable="false">TheIntroDB</string>
     <string name="intro_times_service_introdb" translatable="false">IntroDB</string>

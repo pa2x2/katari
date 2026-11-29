@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import app.katari.entry.interactions.anime.introtimes.OnlineMarker
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
@@ -44,7 +43,6 @@ internal fun VideoPlayerControlsLayer(
     hidePlayerChrome: Boolean,
     seekStepSeconds: Int,
     markers: List<PlaybackMarker>,
-    onlineMarkers: List<OnlineMarker>,
     chapters: List<VideoPlayerChapter>,
     skipOffer: VideoPlayerSkipOffer?,
     skipCountdown: VideoPlayerSkipCountdown?,
@@ -60,9 +58,6 @@ internal fun VideoPlayerControlsLayer(
         }
     }
     val markedParts = remember(markers) { markers.filter { it.skippable } }
-    val skipService = remember(skipOffer, onlineMarkers) {
-        skipOffer?.let { offer -> onlineMarkers.firstOrNull { it.marker == offer.marker }?.service }
-    }
     val shown = !isInPictureInPictureMode && !ui.subtitleEditorVisible && !ui.startupOverlayVisible
     VideoPlayerTimelineHoverEffect(ui)
     if (shown) {
@@ -179,7 +174,6 @@ internal fun VideoPlayerControlsLayer(
             chapter = chapters.chapterAt(displayedPositionMs),
             onOpenChapters = { actions.openSettings(VideoPlayerSettingsSection.Chapters) },
             skipOffer = skipOffer,
-            skipService = skipService,
             skipCountdown = skipCountdown,
             onSkip = onSkip,
             onPointerOverControlsChange = { over: Boolean ->
