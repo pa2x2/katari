@@ -501,6 +501,7 @@ internal fun BookDocumentReaderScreen(
                         sharedSettingsRegistry = dependencies.sharedSettingsRegistry,
                         settingsSurfaceId = BookDocumentReaderProcessor.SETTINGS_SURFACE_ID,
                         capabilities = BookDocumentReaderProcessor.CAPABILITIES,
+                        settingBindings = settingBindings.entryBindings,
                         sharedSettingBindings = settingBindings.sharedSettings,
                         sections = BookSettingsSections,
                         onDismissRequest = { onSettingsVisibilityChange(false) },
@@ -515,7 +516,6 @@ internal fun BookDocumentReaderScreen(
                             )
                         }.orEmpty(),
                         snackbarHostState = settingsSnackbarHostState,
-                        onResetProcessorSettings = settingBindings::clearProcessorEntryOverrides,
                     ) { section, sharedRows ->
                         when (section) {
                             ReaderSettingsSection.Reading -> BookDocumentReaderPagingSettings(

@@ -11,6 +11,7 @@ import app.katari.entry.interactions.book.document.reader.theme.bookDocumentRead
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.presetNameRes
 import app.katari.entry.viewer.settings.ViewerSettingBinding
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Palette
 import app.katari.presentation.kit.content.ReadingPaletteSwatch
@@ -33,9 +34,6 @@ import tachiyomi.presentation.core.i18n.stringResource as mokoStringResource
 internal fun BookDocumentReaderThemeSettings(
     bindings: BookDocumentReaderSettingBindings,
 ) {
-    val publisherStylesBinding = bindings.publisherStyles
-    val publisherStyles by publisherStylesBinding.state.collectAsState()
-    val publisherStylesDefault = publisherStyles.profileValue ?: publisherStyles.processorDefault
     val setting by bindings.theme.state.collectAsState()
     val saved by bindings.savedColors.collectAsState()
     val savedColors = remember(bindings) { BookDocumentReaderSavedColors(bindings.savedColors, bindings.theme) }
@@ -70,20 +68,10 @@ internal fun BookDocumentReaderThemeSettings(
             )
         }
         row(key = PUBLISHER_STYLES_ROW) {
-            ToggleRow(
+            ViewerSettingToggleRow(
                 title = stringResource(MR.strings.book_document_reader_publisher_styles),
+                binding = bindings.publisherStyles,
                 subtitle = stringResource(MR.strings.book_document_reader_publisher_styles_summary),
-                checked = publisherStyles.effectiveValue,
-                onCheckedChange = { target ->
-                    scope.launch {
-                        if (target == publisherStylesDefault) {
-                            publisherStylesBinding.clearEntryOverride()
-                        } else {
-                            publisherStylesBinding.setEntryOverride(target)
-                        }
-                    }
-                },
-                setting = publisherStylesBinding.definition.profilePreference,
             )
         }
     }

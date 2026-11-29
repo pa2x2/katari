@@ -21,7 +21,10 @@ internal fun VideoPlayerSpeedRows(
     onSelect: (PlaybackSpeed) -> Unit,
 ) {
     Column {
-        ChipsRow(title = stringResource(MR.strings.anime_playback_speed)) {
+        ChipsRow(
+            title = stringResource(MR.strings.anime_playback_speed),
+            supportingText = stringResource(MR.strings.anime_playback_speed_session),
+        ) {
             PlaybackSpeed.PRESETS.forEach { preset ->
                 FilterChip(
                     label = preset.label,

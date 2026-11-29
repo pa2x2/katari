@@ -14,8 +14,6 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-private val ReaderOrientationsWithoutDefault = ReaderOrientation.entries - ReaderOrientation.DEFAULT
-
 @Composable
 internal fun OrientationSelectDialog(
     onDismissRequest: () -> Unit,
@@ -38,7 +36,7 @@ internal fun OrientationSelectDialog(
             .takeIf { orientation != ReaderOrientation.DEFAULT },
     ) {
         IconChoiceGrid(
-            options = ReaderOrientationsWithoutDefault,
+            options = ReaderOrientation.choices,
             selected = selected,
             onSelect = { selected = it },
             icon = { it.icon },

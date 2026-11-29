@@ -8,6 +8,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.ReadingMode
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
+import app.katari.entry.viewer.settings.ui.binding.defaultTag
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.list.ChipsRow
@@ -29,53 +32,40 @@ internal fun ColumnScope.ReadingSettingsPage(
 ) {
     val settings = screenModel.settings
     val scope = rememberCoroutineScope()
-    val readingMode by screenModel.readingModeFlow.collectAsState()
+    val readingMode by settings.readingMode.state.collectAsState()
     ChipsRow(
         title = stringResource(MR.strings.pref_category_reading_mode),
         setting = settings.readingMode.definition.profilePreference,
     ) {
-        ReadingMode.entries.map {
+        ReadingMode.choices.forEach {
             FilterChip(
-                selected = it == readingMode,
+                selected = it.flagValue == readingMode.effectiveValue,
                 onClick = { screenModel.onChangeReadingMode(it) },
                 label = stringResource(it.stringRes),
+                tag = readingMode.defaultTag(it.flagValue),
             )
         }
     }
 
     val effectiveReadingMode by screenModel.effectiveReadingMode.collectAsState()
     if (effectiveReadingMode.type == ReadingMode.ViewerType.Pager && effectiveReadingMode != ReadingMode.VERTICAL) {
-        val pageLayout by settings.pagerPageLayout.state.collectAsState()
-        ChipsRow(
+        ViewerSettingChipsRow(
             title = stringResource(MR.strings.pref_reader_pages),
-            setting = settings.pagerPageLayout.definition.profilePreference,
-        ) {
-            ReaderPageLayout.entries.forEach { value ->
-                FilterChip(
-                    selected = pageLayout.effectiveValue == value,
-                    onClick = { scope.launch { settings.pagerPageLayout.updateEntry(value) } },
-                    label = stringResource(value.stringRes),
-                )
-            }
-        }
+            binding = settings.pagerPageLayout,
+            values = ReaderPageLayout.entries,
+            label = { stringResource(it.stringRes) },
+        )
     }
 
-    val chapterTransitionMode by settings.chapterTransition.state.collectAsState()
-    ChipsRow(
+    ViewerSettingChipsRow(
         title = stringResource(MR.strings.pref_chapter_transition),
-        setting = settings.chapterTransition.definition.profilePreference,
-    ) {
-        ChapterTransitionMode.entries.forEach { mode ->
-            FilterChip(
-                selected = chapterTransitionMode.effectiveValue == mode,
-                onClick = { scope.launch { settings.chapterTransition.updateEntry(mode) } },
-                label = stringResource(mode.titleRes),
-            )
-        }
-    }
+        binding = settings.chapterTransition,
+        values = ChapterTransitionMode.entries,
+        label = { stringResource(it.titleRes) },
+    )
 
     RowGroup {
-        row { BindingToggleRow(stringResource(MR.strings.pref_page_transitions), settings.pageTransitions) }
+        row { ViewerSettingToggleRow(stringResource(MR.strings.pref_page_transitions), settings.pageTransitions) }
         sharedRows()
     }
 }

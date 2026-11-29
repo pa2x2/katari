@@ -9,6 +9,7 @@ import app.katari.entry.viewer.settings.shared.ReaderCapabilityId
 import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingId
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingsRegistry
+import app.katari.entry.viewer.settings.ui.binding.rememberViewerSettingOverrides
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.icons.materialsymbols.rounded.Settings
@@ -24,15 +25,16 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * A reader's settings for [scope], the open entry, in a tab for each of [sections] that the reader fills in [content],
- * and for each section a shared setting belongs in. Reset is part of this panel so a reader cannot add settings without
- * also defining how they return to their defaults.
+ * and for each section a shared setting belongs in. [settingBindings] are the reader's own settings the entry can keep
+ * values of its own for: a row of one the entry has its own value for is marked, with a reset of its own, and the
+ * panel's Reset drops every such value, the shared settings' included, so a reader cannot add settings without also
+ * defining how they return to their defaults.
  *
  * Applicable shared settings are projected from [sharedSettingsRegistry] so a reader cannot omit them; each shows at
  * the end of its section, after the reader's own: [content] is given their rows to put last in the section's last row
  * group, so they share its card, and a section only they fill shows them on its own. [sharedSettingDetails] adds what the open entry shows with a shared
  * setting, and [snackbarHostState] shows messages about changes made in the panel. It opens at [initialSection] when
- * given, and otherwise at the section shown last; [onSectionShown] hears each section it shows. Reset clears processor and shared entry overrides so an
- * in-reader reset only drops this entry's overrides.
+ * given, and otherwise at the section shown last; [onSectionShown] hears each section it shows.
  */
 @Composable
 fun ReaderSettingsPanel(
@@ -41,11 +43,11 @@ fun ReaderSettingsPanel(
     sharedSettingsRegistry: ReaderSharedSettingsRegistry,
     settingsSurfaceId: String,
     capabilities: Set<ReaderCapabilityId>,
+    settingBindings: Collection<ViewerSettingBinding<*>>,
     sharedSettingBindings: Map<ReaderSharedSettingId, ViewerSettingBinding<Boolean>>,
     sections: Set<ReaderSettingsSection>,
     onDismissRequest: () -> Unit,
     onOpenDefaultSettings: () -> Unit,
-    onResetProcessorSettings: suspend () -> Unit,
     initialSection: ReaderSettingsSection? = null,
     onSectionShown: ((ReaderSettingsSection) -> Unit)? = null,
     sharedSettingDetails: Map<ReaderSharedSettingId, ReaderSharedSettingDetails> = emptyMap(),
@@ -55,6 +57,9 @@ fun ReaderSettingsPanel(
     val sharedSettings = remember(sharedSettingsRegistry, capabilities, settingsSurfaceId) {
         sharedSettingsRegistry.settingsFor(capabilities, settingsSurfaceId)
     }
+    val overridable = remember(settingBindings, sharedSettings, sharedSettingBindings) {
+        settingBindings + sharedSettings.map { sharedSettingBindings.getValue(it.id) }
+    }
     val tabs = ReaderSettingsSection.entries.filter { section ->
         section in sections || sharedSettings.any { it.section == section }
     }
@@ -62,6 +67,7 @@ fun ReaderSettingsPanel(
         visible = visible,
         onDismissRequest = onDismissRequest,
         snackbarHostState = snackbarHostState,
+        overrides = rememberViewerSettingOverrides(overridable),
     ) {
         val coroutineScope = rememberCoroutineScope()
         ViewerSettingsPages(
@@ -79,15 +85,10 @@ fun ReaderSettingsPanel(
                     icon = MaterialSymbols.Rounded.Settings,
                 )
                 DropdownMenuItem(
-                    label = stringResource(MR.strings.action_reset),
+                    label = stringResource(MR.strings.viewer_settings_reset),
                     onClick = {
                         close()
-                        coroutineScope.launch {
-                            onResetProcessorSettings()
-                            sharedSettings.forEach { setting ->
-                                sharedSettingBindings.getValue(setting.id).clearEntryOverride()
-                            }
-                        }
+                        coroutineScope.launch { overridable.forEach { it.clearEntryOverride() } }
                     },
                     icon = MaterialSymbols.Rounded.RestartAlt,
                 )

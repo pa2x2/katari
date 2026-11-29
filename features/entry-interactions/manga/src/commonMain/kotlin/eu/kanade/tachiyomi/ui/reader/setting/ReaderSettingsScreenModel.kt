@@ -48,9 +48,4 @@ internal class ReaderSettingsScreenModel(
         }
         .distinctUntilChanged()
         .stateIn(ioCoroutineScope, SharingStarted.Lazily, ReaderOrientation.DEFAULT)
-
-    /** Clears this series' overrides while keeping profile values, matching the book reader reset semantics. */
-    suspend fun clearEntryOverrides() {
-        settings.clearEntryOverrides()
-    }
 }

@@ -46,7 +46,16 @@ fun StepperRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f)) {
-            RowTitle(title, mark.titleSuffix)
+            // A stepper leaves the title little room, so the reset follows the title's marks rather than the row's end
+            RowTitle(
+                title,
+                mark.reset?.let { reset ->
+                    {
+                        mark.titleSuffix?.invoke()
+                        reset()
+                    }
+                } ?: mark.titleSuffix,
+            )
         }
         Stepper(
             value = value,

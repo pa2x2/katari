@@ -23,8 +23,10 @@ import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.dialog.DialogBackHandler
 import app.katari.presentation.kit.feedback.SnackbarHost
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.list.LocalSettingOverrides
 import app.katari.presentation.kit.list.ProvideRowDensity
 import app.katari.presentation.kit.list.RowDensity
+import app.katari.presentation.kit.list.SettingOverrides
 import app.katari.presentation.kit.menu.OverflowMenu
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.WindowWidth
@@ -43,6 +45,7 @@ import tachiyomi.presentation.core.util.isSoftKeyboardVisible
  * Its content is disposed while hidden, so what it remembers, such as a page it shows or a choice drafted on one, starts
  * afresh each time it opens; only the tab last shown is kept, which it opens at again. [snackbarHostState] shows
  * messages about changes made in it. [modifier] places the side panel's area, such as one half of a half-open fold.
+ * [overrides] are the settings the open title keeps values of its own for, which its rows mark ([SettingOverrides]).
  */
 @Composable
 fun ViewerSettingsPanel(
@@ -50,6 +53,7 @@ fun ViewerSettingsPanel(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState? = null,
+    overrides: SettingOverrides? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val window = currentWindowLayout()
@@ -72,6 +76,7 @@ fun ViewerSettingsPanel(
                 LocalSheetClose provides onDismissRequest,
                 LocalViewerSettingsForm provides ViewerSettingsForm.SidePanel,
                 LocalViewerSettingsLastTab provides lastTab,
+                LocalSettingOverrides provides overrides,
             ) {
                 ProvideRowDensity(RowDensity.Compact) {
                     Box(modifier = Modifier.fillMaxSize()) {
@@ -96,6 +101,7 @@ fun ViewerSettingsPanel(
             CompositionLocalProvider(
                 LocalViewerSettingsForm provides ViewerSettingsForm.Sheet,
                 LocalViewerSettingsLastTab provides lastTab,
+                LocalSettingOverrides provides overrides,
             ) {
                 Column(content = content)
             }

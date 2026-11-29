@@ -5,8 +5,7 @@ package app.katari.entry.viewer.settings
  * unchanged selection never pins a redundant per-entry override.
  */
 suspend fun <T> ViewerSettingBinding<T>.updateEntry(value: T) {
-    val current = state.value
-    if (value == (current.profileValue ?: current.processorDefault)) {
+    if (value == state.value.profileDefault) {
         clearEntryOverride()
     } else {
         setEntryOverride(value)

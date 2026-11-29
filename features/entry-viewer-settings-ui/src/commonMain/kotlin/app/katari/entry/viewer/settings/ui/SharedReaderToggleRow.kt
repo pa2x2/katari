@@ -8,6 +8,7 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.viewer.settings.ViewerSettingBinding
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingAvailability
 import app.katari.entry.viewer.settings.shared.ResolvedReaderSharedToggleSetting
+import app.katari.entry.viewer.settings.updateEntry
 import app.katari.presentation.kit.list.ToggleRow
 import kotlinx.coroutines.launch
 
@@ -20,7 +21,6 @@ internal fun SharedReaderToggleRow(
     val context = currentPlatformContext()
     val resolved by binding.state.collectAsState()
     val checked = resolved.effectiveValue
-    val profileDefault = resolved.profileValue ?: resolved.processorDefault
     val scope = rememberCoroutineScope()
     val availability = rememberReaderSharedSettingAvailability(setting)
     val enabled = availability == ReaderSharedSettingAvailability.Available
@@ -39,13 +39,7 @@ internal fun SharedReaderToggleRow(
         checked = checked,
         enabled = enabled,
         onCheckedChange = { target ->
-            scope.launch {
-                if (target == profileDefault) {
-                    binding.clearEntryOverride()
-                } else {
-                    binding.setEntryOverride(target)
-                }
-            }
+            scope.launch { binding.updateEntry(target) }
         },
         setting = binding.definition.profilePreference,
         onDisabledClick = disabledAction?.let { action ->

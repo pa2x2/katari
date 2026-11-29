@@ -37,6 +37,7 @@ internal fun MangaReaderSettingsPanel(
         sharedSettingsRegistry = sharedSettingsRegistry,
         settingsSurfaceId = MangaReaderSettings.PROVIDER_ID,
         capabilities = MangaReaderSettings.READER_CAPABILITIES,
+        settingBindings = screenModel.settings.entryBindings,
         sharedSettingBindings = screenModel.settings.sharedSettings,
         sections = sections,
         onDismissRequest = {
@@ -48,7 +49,6 @@ internal fun MangaReaderSettingsPanel(
             onShowMenus()
             onOpenDefaultSettings()
         },
-        onResetProcessorSettings = screenModel::clearEntryOverrides,
         onSectionShown = { section ->
             // The colour filters show on the whole page, without the bars over it
             if (section == ReaderSettingsSection.Appearance) onHideMenus() else onShowMenus()

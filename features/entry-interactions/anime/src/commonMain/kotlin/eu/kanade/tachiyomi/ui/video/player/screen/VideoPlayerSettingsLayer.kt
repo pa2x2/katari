@@ -10,11 +10,11 @@ import androidx.compose.runtime.setValue
 import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.entry.interactions.settings.AnimeMarkerSkipMode
 import app.katari.entry.viewer.settings.ViewerSettingBinding
+import app.katari.entry.viewer.settings.ui.binding.rememberViewerSettingOverrides
 import app.katari.video.engine.spi.player.VideoPlayer
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerEngineChoice
-import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerMarkerSkipChoice
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerMarkerSkipRow
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettings
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettingsContent
@@ -59,11 +59,13 @@ internal fun VideoPlayerSettingsLayer(
 ) {
     val scope = rememberCoroutineScope()
     val subtitleTiming by viewModel.subtitleTiming.state.collectAsState()
-    val markerSkipOverride = markerSkipSetting?.let { it.state.collectAsState().value.entryOverride }
+    // The title's own values the settings mark, and Reset drops with the rest
+    val overridable = remember(markerSkipSetting) { listOfNotNull(markerSkipSetting) }
     val showsMarkerSkip = markerSkipSetting != null && (introTimes != null || markers.any { it.skippable })
     VideoPlayerSettings(
         visible = ui.settingsVisible && !isInPictureInPictureMode && !ui.subtitleEditorVisible,
         onDismissRequest = actions.dismissSettings,
+        overrides = rememberViewerSettingOverrides(overridable),
     ) {
         // The service whose match page shows in place of the settings, if any.
         var matchPage by remember(introTimes?.episode) { mutableStateOf<IntroTimesService?>(null) }
@@ -139,6 +141,7 @@ internal fun VideoPlayerSettingsLayer(
                 actions.endSpeedBoost()
                 host.playback.persist(currentPlayer)
                 viewModel.resetPlayerSettings()
+                scope.launch { overridable.forEach { it.clearEntryOverride() } }
             },
             onPreviewSourceSelection = viewModel::previewSourceSelection,
             onOpenSubtitleSettings = {
@@ -172,19 +175,7 @@ internal fun VideoPlayerSettingsLayer(
             },
             markerSkip = if (showsMarkerSkip) {
                 {
-                    VideoPlayerMarkerSkipRow(
-                        choice = VideoPlayerMarkerSkipChoice(markerSkipOverride),
-                        setting = markerSkipSetting.definition.profilePreference,
-                        onSelect = { mode ->
-                            scope.launch {
-                                if (mode == null) {
-                                    markerSkipSetting.clearEntryOverride()
-                                } else {
-                                    markerSkipSetting.setEntryOverride(mode)
-                                }
-                            }
-                        },
-                    )
+                    VideoPlayerMarkerSkipRow(markerSkipSetting)
                 }
             } else {
                 null

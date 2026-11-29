@@ -160,7 +160,14 @@ fun RowGroupHeader(
             icon = icon,
             tone = tone,
             trailing = mark.titleSuffix,
-            actions = actions,
+            actions = if (mark.reset != null || actions != null) {
+                {
+                    mark.reset?.invoke()
+                    actions?.invoke(this)
+                }
+            } else {
+                null
+            },
         )
     }
 }

@@ -1068,7 +1068,7 @@ internal class ReaderViewModel(
             if (readingMode == ReadingMode.DEFAULT) {
                 binding.clearEntryOverride()
             } else {
-                binding.setEntryOverride(readingMode.flagValue)
+                binding.updateEntry(readingMode.flagValue)
             }
             val resolved = viewerSettingBinder.resolve(mangaReaderSettings.reading.readingMode, manga.id)
             updateReadingMode(resolved)
@@ -1104,7 +1104,7 @@ internal class ReaderViewModel(
             if (orientation == ReaderOrientation.DEFAULT) {
                 binding.clearEntryOverride()
             } else {
-                binding.setEntryOverride(orientation.flagValue)
+                binding.updateEntry(orientation.flagValue)
             }
             val resolved = viewerSettingBinder.resolve(mangaReaderSettings.reading.orientation, manga.id)
             updateOrientation(resolved)

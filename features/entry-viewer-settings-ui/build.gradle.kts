@@ -28,6 +28,8 @@ kotlin {
                 api(projects.features.entryViewerSettingsApi)
 
                 implementation(projects.core.i18n)
+                implementation(projects.core.platformPresentation)
+                implementation(projects.features.entryViewerChromeUi)
                 implementation(projects.core.icons.materialSymbols)
                 implementation(projects.core.presentationCore)
 

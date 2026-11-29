@@ -60,6 +60,9 @@ enum class ReadingMode(
     companion object {
         const val MASK = 0x00000007
 
+        /** The modes a person picks from; [DEFAULT] stands for not having picked one. */
+        val choices = entries - DEFAULT
+
         fun fromPreference(preference: Int?): ReadingMode = entries.find { it.flagValue == preference } ?: DEFAULT
 
         fun isPagerType(preference: Int): Boolean {

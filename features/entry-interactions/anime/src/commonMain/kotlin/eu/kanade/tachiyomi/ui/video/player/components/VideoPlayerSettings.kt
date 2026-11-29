@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.presentation.kit.list.SettingOverrides
 import app.katari.presentation.kit.sheet.ViewerSettingsPanel
 import eu.kanade.tachiyomi.ui.video.player.posture.VideoPlayerPosture
 import eu.kanade.tachiyomi.ui.video.player.posture.currentVideoPlayerPosture
@@ -12,6 +13,7 @@ import eu.kanade.tachiyomi.ui.video.player.posture.currentVideoPlayerPosture
 internal fun VideoPlayerSettings(
     visible: Boolean,
     onDismissRequest: () -> Unit,
+    overrides: SettingOverrides? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val posture = currentVideoPlayerPosture()
@@ -21,6 +23,7 @@ internal fun VideoPlayerSettings(
         visible = visible,
         onDismissRequest = onDismissRequest,
         modifier = area,
+        overrides = overrides,
         content = content,
     )
 }

@@ -127,8 +127,9 @@ fun SettingsRow(
                 }
             },
             trailing = {
-                if (trailing != null || expanded != null) {
+                if (trailing != null || expanded != null || mark.reset != null) {
                     RowTrailing {
+                        mark.reset?.invoke()
                         trailing?.invoke()
                         if (expanded != null) {
                             Icon(

@@ -7,8 +7,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReadingMode
-import app.katari.entry.viewer.chrome.ui.tap.ReaderTapZoneSettings
-import app.katari.entry.viewer.settings.ViewerSettingBinding
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
+import app.katari.entry.viewer.settings.ui.tap.ReaderTapZoneSettings
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.chip.FilterChip
@@ -29,47 +29,33 @@ internal fun ColumnScope.ControlsSettingsPage(screenModel: ReaderSettingsScreenM
     val settings = screenModel.settings
     val effectiveReadingMode by screenModel.effectiveReadingMode.collectAsState()
     val strip = effectiveReadingMode.type == ReadingMode.ViewerType.Webtoon
-    TapZones(
+    ReaderTapZoneSettings(
         zones = if (strip) settings.webtoonNavigationMode else settings.pagerNavigationMode,
         inversion = if (strip) settings.webtoonNavigationInverted else settings.pagerNavigationInverted,
+        inversionValues = MangaReaderSettings.TappingInvertMode.entries,
     )
     RowGroup {
         if (strip) {
             row {
-                BindingToggleRow(stringResource(platformPresentation.doubleTapZoomLabel), settings.webtoonDoubleTapZoom)
+                ViewerSettingToggleRow(
+                    stringResource(platformPresentation.doubleTapZoomLabel),
+                    settings.webtoonDoubleTapZoom,
+                )
             }
             row {
-                BindingToggleRow(
+                ViewerSettingToggleRow(
                     stringResource(MR.strings.pref_webtoon_disable_zoom_out),
                     settings.webtoonDisableZoomOut,
                 )
             }
         } else {
-            row { BindingToggleRow(stringResource(MR.strings.pref_navigate_pan), settings.navigateToPan) }
+            row { ViewerSettingToggleRow(stringResource(MR.strings.pref_navigate_pan), settings.navigateToPan) }
         }
         platformPresentation.pageActionsOnLongPressLabel?.let { label ->
-            row { BindingToggleRow(stringResource(label), settings.readWithLongTap) }
+            row { ViewerSettingToggleRow(stringResource(label), settings.readWithLongTap) }
         }
     }
     VerticalNavigatorSettings(screenModel)
-}
-
-@Composable
-private fun TapZones(
-    zones: ViewerSettingBinding<Int>,
-    inversion: ViewerSettingBinding<MangaReaderSettings.TappingInvertMode>,
-) {
-    val scope = rememberCoroutineScope()
-    val zonesState by zones.state.collectAsState()
-    val inversionState by inversion.state.collectAsState()
-    ReaderTapZoneSettings(
-        zonesState.effectiveValue,
-        { selected -> scope.launch { zones.updateEntry(selected) } },
-        inversionState.effectiveValue.ordinal,
-        { scope.launch { inversion.updateEntry(MangaReaderSettings.TappingInvertMode.entries[it]) } },
-        zones.definition.profilePreference,
-        inversion.definition.profilePreference,
-    )
 }
 
 @Composable
@@ -81,7 +67,7 @@ private fun ColumnScope.VerticalNavigatorSettings(screenModel: ReaderSettingsScr
         title = stringResource(MR.strings.pref_vertical_navigator),
         setting = settings.verticalNavigator.definition.profilePreference,
     ) {
-        ReadingMode.entries.filter { it != ReadingMode.DEFAULT }.forEach { mode ->
+        ReadingMode.choices.forEach { mode ->
             FilterChip(
                 selected = verticalNavigatorModes.effectiveValue.contains(mode),
                 onClick = {
@@ -101,7 +87,7 @@ private fun ColumnScope.VerticalNavigatorSettings(screenModel: ReaderSettingsScr
     RowGroup {
         if (verticalNavigatorModes.effectiveValue.isNotEmpty()) {
             row {
-                BindingToggleRow(
+                ViewerSettingToggleRow(
                     stringResource(MR.strings.pref_webtoon_vertical_navigator_on_left),
                     settings.verticalNavigatorOnLeft,
                 )

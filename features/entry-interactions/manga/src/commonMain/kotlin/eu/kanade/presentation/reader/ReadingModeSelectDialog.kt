@@ -10,8 +10,6 @@ import app.katari.presentation.kit.theme.KatariPreviewTheme
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
 
-private val ReadingModesWithoutDefault = ReadingMode.entries - ReadingMode.DEFAULT
-
 @Composable
 internal fun ReadingModeSelectDialog(
     onDismissRequest: () -> Unit,
@@ -25,7 +23,7 @@ internal fun ReadingModeSelectDialog(
         onDismissRequest()
     }
     ReaderReadingModeDialog(
-        modes = ReadingModesWithoutDefault,
+        modes = ReadingMode.choices,
         currentMode = readingMode,
         modeLabel = ReadingMode::stringRes,
         modeIcon = ReadingMode::icon,
@@ -40,7 +38,7 @@ internal fun ReadingModeSelectDialog(
 private fun ReadingModeDialogPreview() {
     KatariPreviewTheme {
         ReaderReadingModeDialog(
-            modes = ReadingModesWithoutDefault,
+            modes = ReadingMode.choices,
             currentMode = ReadingMode.LEFT_TO_RIGHT,
             modeLabel = ReadingMode::stringRes,
             modeIcon = ReadingMode::icon,

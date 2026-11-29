@@ -7,6 +7,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
+import app.katari.entry.viewer.settings.ui.binding.defaultTag
 import app.katari.entry.viewer.settings.ui.device.ViewerDeviceControls
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.presentation.kit.chip.FilterChip
@@ -20,10 +23,10 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
-private val flashColors = listOf(
-    MR.strings.pref_flash_style_black to MangaReaderSettings.FlashColor.BLACK,
-    MR.strings.pref_flash_style_white to MangaReaderSettings.FlashColor.WHITE,
-    MR.strings.pref_flash_style_white_black to MangaReaderSettings.FlashColor.WHITE_BLACK,
+private val flashColors = mapOf(
+    MangaReaderSettings.FlashColor.BLACK to MR.strings.pref_flash_style_black,
+    MangaReaderSettings.FlashColor.WHITE to MR.strings.pref_flash_style_white,
+    MangaReaderSettings.FlashColor.WHITE_BLACK to MR.strings.pref_flash_style_white_black,
 )
 
 /**
@@ -40,18 +43,19 @@ internal fun ColumnScope.ScreenSettingsPage(
     val settings = screenModel.settings
     val scope = rememberCoroutineScope()
     if (deviceControls.screenOrientation) {
-        val orientation by screenModel.orientationFlow.collectAsState()
+        val orientation by settings.orientation.state.collectAsState()
         ChipsRow(
             title = stringResource(MR.strings.rotation_type),
             supportingText = stringResource(MR.strings.rotation_not_applied)
                 .takeUnless { currentWindowLayout().honoursOrientationRequests },
             setting = settings.orientation.definition.profilePreference,
         ) {
-            ReaderOrientation.entries.map {
+            ReaderOrientation.choices.forEach {
                 FilterChip(
-                    selected = it == orientation,
+                    selected = it.flagValue == orientation.effectiveValue,
                     onClick = { screenModel.onChangeOrientation(it) },
                     label = stringResource(it.stringRes),
+                    tag = orientation.defaultTag(it.flagValue),
                 )
             }
         }
@@ -61,21 +65,25 @@ internal fun ColumnScope.ScreenSettingsPage(
     val flashing = deviceControls.eInkFlashes && flashPageState.effectiveValue
     val flashMillis by settings.flashDurationMillis.state.collectAsState()
     val flashInterval by settings.flashPageInterval.state.collectAsState()
-    val flashColor by settings.flashColor.state.collectAsState()
     RowGroup {
-        row { BindingToggleRow(stringResource(MR.strings.pref_show_page_number), settings.showPageNumber) }
+        row { ViewerSettingToggleRow(stringResource(MR.strings.pref_show_page_number), settings.showPageNumber) }
         if (deviceControls.systemBars) {
-            row { BindingToggleRow(stringResource(MR.strings.pref_reader_show_status_bar), settings.showStatusBar) }
             row {
-                BindingToggleRow(stringResource(MR.strings.pref_reader_show_navigation_bar), settings.showNavigationBar)
+                ViewerSettingToggleRow(stringResource(MR.strings.pref_reader_show_status_bar), settings.showStatusBar)
+            }
+            row {
+                ViewerSettingToggleRow(
+                    stringResource(MR.strings.pref_reader_show_navigation_bar),
+                    settings.showNavigationBar,
+                )
             }
         }
         if (hasDisplayCutout) {
-            row { BindingToggleRow(stringResource(MR.strings.pref_cutout_short), settings.drawUnderCutout) }
+            row { ViewerSettingToggleRow(stringResource(MR.strings.pref_cutout_short), settings.drawUnderCutout) }
         }
-        row { BindingToggleRow(stringResource(MR.strings.pref_keep_screen_on), settings.keepScreenOn) }
+        row { ViewerSettingToggleRow(stringResource(MR.strings.pref_keep_screen_on), settings.keepScreenOn) }
         if (deviceControls.eInkFlashes) {
-            row { BindingToggleRow(stringResource(MR.strings.pref_flash_page), settings.flashOnPageChange) }
+            row { ViewerSettingToggleRow(stringResource(MR.strings.pref_flash_page), settings.flashOnPageChange) }
         }
         if (flashing) {
             row {
@@ -109,17 +117,11 @@ internal fun ColumnScope.ScreenSettingsPage(
         }
     }
     if (flashing) {
-        ChipsRow(
+        ViewerSettingChipsRow(
             title = stringResource(MR.strings.pref_flash_with),
-            setting = settings.flashColor.definition.profilePreference,
-        ) {
-            flashColors.forEach { (labelRes, value) ->
-                FilterChip(
-                    selected = flashColor.effectiveValue == value,
-                    onClick = { scope.launch { settings.flashColor.updateEntry(value) } },
-                    label = stringResource(labelRes),
-                )
-            }
-        }
+            binding = settings.flashColor,
+            values = flashColors.keys.toList(),
+            label = { stringResource(flashColors.getValue(it)) },
+        )
     }
 }

@@ -240,7 +240,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
             icon = MaterialSymbols.Rounded.Settings,
         )
         DropdownMenuItem(
-            label = stringResource(MR.strings.action_reset),
+            label = stringResource(MR.strings.viewer_settings_reset),
             onClick = {
                 close()
                 onReset()

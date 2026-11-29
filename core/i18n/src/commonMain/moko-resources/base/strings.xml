@@ -812,6 +812,13 @@
     <string name="viewer_settings_controls">Controls</string>
     <string name="viewer_settings_screen">Screen</string>
     <string name="viewer_settings_source">Source</string>
+    <!-- Read out for the dot after a viewer setting's title when the open series has a value of its own for it -->
+    <string name="setting_overridden">Changed for this series</string>
+    <!-- The button at the end of such a setting's row, which drops the series' own value -->
+    <string name="setting_override_reset">Use your default</string>
+    <!-- After the choice that is the person's own default in a viewer's settings, as in "Long strip · default" -->
+    <string name="viewer_setting_default_tag">default</string>
+    <string name="viewer_settings_reset">Reset settings for this series</string>
     <string name="pref_prepare_next_chapter">Prepare next chapter</string>
     <string name="pref_prepare_next_chapter_summary">At 75% progress, prepares the next chapter so it opens without waiting</string>
     <string name="pref_manga_reader">Manga reader</string>
@@ -1454,6 +1461,8 @@
     <string name="pref_color_filter_mode">Color filter blend mode</string>
     <string name="filter_mode_overlay">Overlay</string>
     <string name="filter_mode_multiply">Multiply</string>
+    <!-- The colour filter laid over the page as it is, without blending -->
+    <string name="filter_mode_normal">Normal</string>
     <string name="filter_mode_screen">Screen</string>
     <string name="filter_mode_lighten">Dodge / Lighten</string>
     <string name="filter_mode_darken">Burn / Darken</string>
@@ -1481,6 +1490,8 @@
     <string name="kindlish_nav">Kindle-ish</string>
     <string name="edge_nav">Edge</string>
     <string name="right_and_left_nav">Right and Left</string>
+    <!-- The page zones that suit the reading mode: L shaped for vertical pages, Right and Left otherwise -->
+    <string name="automatic_nav">Automatic</string>
     <string name="disabled_nav">Disabled</string>
     <string name="nav_zone_prev">Prev</string>
     <string name="nav_zone_next">Next</string>
@@ -2272,6 +2283,8 @@
     <string name="anime_playback_change_source">Change source</string>
     <string name="anime_playback_quality">Playback quality</string>
     <string name="anime_playback_speed">Playback speed</string>
+    <!-- Under the speed in the player's settings: a speed picked there lasts until the player closes -->
+    <string name="anime_playback_speed_session">Until you close the player</string>
     <string name="anime_playback_speed_custom">Custom</string>
     <string name="anime_playback_speed_type">Enter the speed</string>
     <string name="anime_playback_speed_invalid">Enter a speed from %1$s to %2$s</string>

@@ -15,27 +15,6 @@ import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-@Composable
-internal fun BookDocumentReaderShowProgressSetting(binding: ViewerSettingBinding<Boolean>) {
-    val setting by binding.state.collectAsState()
-    val scope = rememberCoroutineScope()
-    val profileDefault = setting.profileValue ?: setting.processorDefault
-    ToggleRow(
-        title = stringResource(MR.strings.pref_book_document_reader_show_reading_progress),
-        checked = setting.effectiveValue,
-        onCheckedChange = { target ->
-            scope.launch {
-                if (target == profileDefault) {
-                    binding.clearEntryOverride()
-                } else {
-                    binding.setEntryOverride(target)
-                }
-            }
-        },
-        setting = binding.definition.profilePreference,
-    )
-}
-
 /** How progress is drawn, offered while it is shown and [available] for the reading mode. */
 @Composable
 internal fun BookDocumentReaderProgressStyleSettings(
@@ -49,7 +28,10 @@ internal fun BookDocumentReaderProgressStyleSettings(
     val styleProfileDefault = styleSetting.profileValue ?: styleSetting.processorDefault
     AnimatedVisibility(visible = showProgressSetting.effectiveValue && available) {
         Column {
-            RowGroupHeader(stringResource(MR.strings.pref_book_document_reader_reading_progress_style))
+            RowGroupHeader(
+                stringResource(MR.strings.pref_book_document_reader_reading_progress_style),
+                setting = styleBinding.definition.profilePreference,
+            )
             RowGroup {
                 BookDocumentReaderProgressStyle.entries.forEach { style ->
                     row(key = style) {

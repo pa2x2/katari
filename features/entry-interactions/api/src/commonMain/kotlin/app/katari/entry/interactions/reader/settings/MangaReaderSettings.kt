@@ -100,7 +100,7 @@ interface MangaReaderSettings : ViewerSettingsProvider {
         )
 
         val TapZones = listOf(
-            MR.strings.label_default,
+            MR.strings.automatic_nav,
             MR.strings.l_nav,
             MR.strings.kindlish_nav,
             MR.strings.edge_nav,
@@ -125,7 +125,7 @@ interface MangaReaderSettings : ViewerSettingsProvider {
         )
 
         val ColorFilterMode = listOf(
-            MR.strings.label_default to BlendMode.SrcOver,
+            MR.strings.filter_mode_normal to BlendMode.SrcOver,
             MR.strings.filter_mode_multiply to BlendMode.Modulate,
             MR.strings.filter_mode_screen to BlendMode.Screen,
             MR.strings.filter_mode_overlay to BlendMode.Overlay,
