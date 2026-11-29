@@ -1,0 +1,61 @@
+app/src/main/java/app/katari/android/shizuku/ShellInterface.kt
+  s_be87c6087617b3::t_70187c2d176f86 133-134
+app/src/main/java/app/katari/android/sync/SyncJob.kt
+  s_be87c6087617b3::t_77a49b752d1913 52
+app/src/main/java/app/katari/sourcemigration/work/SourceMigrationDiscoveryWorker.kt
+  s_be87c6087617b3::t_1c0c28fccb066c 71
+app/src/main/java/app/katari/sourcemigration/work/SourceMigrationExecutionWorker.kt
+  s_be87c6087617b3::t_f59387bf2cb196 71
+app/src/main/java/eu/kanade/presentation/more/settings/screen/advanced/AndroidHardwareBitmapSetting.kt
+  s_be87c6087617b3::t_93da97790d2191 18
+app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupCreateJob.kt
+  s_be87c6087617b3::t_1779daac24456d 78
+app/src/main/java/eu/kanade/tachiyomi/data/backup/restore/BackupRestoreJob.kt
+  s_be87c6087617b3::t_53d2866dd54e6d 73
+app/src/main/java/eu/kanade/tachiyomi/data/library/LibraryUpdateJob.kt
+  s_be87c6087617b3::t_bf569cda9bad2c 48
+app/src/main/java/eu/kanade/tachiyomi/data/library/MetadataUpdateJob.kt
+  s_be87c6087617b3::t_fbe1b5a0a03647 45
+app/src/main/java/eu/kanade/tachiyomi/data/saver/ImageSaver.kt
+  s_be87c6087617b3::t_ec70ef8e16ff0f 38-40,60-62,78,83
+app/src/main/java/eu/kanade/tachiyomi/extension/platform/AndroidExtensionPackage.kt
+  s_be87c6087617b3::t_42e00acb589c4c 32-34,36,38
+app/src/main/java/eu/kanade/tachiyomi/extension/platform/AndroidExtensionPackages.kt
+  s_be87c6087617b3::t_49e83be1ea8f5c 86,88
+app/src/main/java/eu/kanade/tachiyomi/util/system/DisplayExtensions.kt
+  s_be87c6087617b3::t_f99e83759d0ff5 20,24
+core/common/src/androidMain/kotlin/tachiyomi/core/common/util/system/ImageUtil.kt
+  s_be87c6087617b3::t_ecd854c6cb057d 57
+core/presentation-core/src/androidMain/kotlin/app/katari/presentation/kit/theme/colorscheme/MonetColorScheme.android.kt
+  s_be87c6087617b3::t_92cd2a5aa6d9f4 24
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerActivity.kt
+  s_be87c6087617b3::t_51c26cc9bd5b23 104-106
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerPlatform.kt
+  s_be87c6087617b3::t_0a545e94c80ebb 32-33
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/pip/ActivityPictureInPicture.kt
+  s_be87c6087617b3::t_d92c82f7843344 64,79,196
+features/entry-interactions/book/src/androidMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderSystemBars.kt
+  s_be87c6087617b3::t_58efc3c5633777 17
+features/entry-interactions/spi/src/androidMain/kotlin/app/katari/entry/interactions/reader/image/ReaderImageSaver.kt
+  s_be87c6087617b3::t_48e0c137f570df 34-36,52-54,69,74,141-142
+features/entry-interactions/src/androidMain/kotlin/app/katari/entry/interactions/download/EntryDownloadJob.kt
+  s_be87c6087617b3::t_017f7e72293ae9 29
+features/entry-interactions/src/androidMain/kotlin/app/katari/entry/interactions/translate/work/EntryTranslateJob.kt
+  s_be87c6087617b3::t_825c3ec12e47dd 43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2b18d53397575d6b5baba89114239b2c684d9c15",
+  "prompts": {},
+  "sessions": {
+    "s_be87c6087617b3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fc6238ba-0d10-4f07-bb4a-9b808063c164",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
