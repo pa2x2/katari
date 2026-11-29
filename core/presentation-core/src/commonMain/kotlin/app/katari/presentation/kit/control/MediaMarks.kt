@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -19,10 +20,15 @@ data class MediaMarkedSpan(val start: Float, val end: Float)
 
 /**
  * A still bar the length of a video that shows only its marked [spans], tinted as on the [MediaTimeline], such as the
- * intro and credits times a service has for an episode.
+ * intro and credits times a service has for an episode. [setAside] parts are greyed, such as an intro the service found
+ * but another service's times are used for.
  */
 @Composable
-fun MediaMarksLine(spans: List<MediaMarkedSpan>, modifier: Modifier = Modifier) {
+fun MediaMarksLine(
+    spans: List<MediaMarkedSpan>,
+    modifier: Modifier = Modifier,
+    setAside: List<MediaMarkedSpan> = emptyList(),
+) {
     val colors = KatariTheme.colors
     Canvas(
         modifier
@@ -31,12 +37,14 @@ fun MediaMarksLine(spans: List<MediaMarkedSpan>, modifier: Modifier = Modifier) 
             .clip(KatariTheme.shapes.full)
             .background(colors.outlineVariant),
     ) {
-        spans.forEach { span ->
+        val draw = { span: MediaMarkedSpan, color: Color ->
             val left = size.width * span.start.coerceIn(0f, 1f)
             // A few seconds of a long film would be too thin to see.
             val width = (size.width * span.end.coerceIn(0f, 1f) - left).coerceAtLeast(size.height)
-            drawRect(colors.mediaMark, Offset(left, 0f), Size(width, size.height))
+            drawRect(color, Offset(left, 0f), Size(width, size.height))
         }
+        setAside.forEach { draw(it, colors.outline) }
+        spans.forEach { draw(it, colors.mediaMark) }
     }
 }
 

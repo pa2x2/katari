@@ -2459,14 +2459,11 @@
     <string name="intro_times_service_theintrodb" translatable="false">TheIntroDB</string>
     <string name="intro_times_service_introdb" translatable="false">IntroDB</string>
     <string name="anime_intro_times">Intro and credits times</string>
-    <!-- A service and where its times for the episode stand, such as "AniSkip: Nothing found by this title" -->
-    <string name="anime_intro_times_service_state">%1$s: %2$s</string>
     <string name="anime_intro_times_in_use">In use</string>
-    <string name="anime_intro_times_found">Times for this episode</string>
-    <!-- Which kinds of times are used, such as "Credits, Preview" -->
-    <string name="anime_intro_times_partly_used">Used for %s</string>
-    <!-- The service whose times win, such as AniSkip -->
-    <string name="anime_intro_times_used_instead">%s’s times are used instead</string>
+    <!-- A part of the episode the player goes by and the service its times came from, such as "Credits from IntroDB" -->
+    <string name="anime_intro_times_part_from">%1$s from %2$s</string>
+    <!-- A part a service found and the service whose times are used for it instead, such as "Intro: AniSkip’s used" -->
+    <string name="anime_intro_times_part_kept_out">%1$s: %2$s’s used</string>
     <string name="anime_intro_times_matched">Matched to %1$s (%2$d)</string>
     <string name="anime_intro_times_matched_no_year">Matched to %s</string>
     <string name="anime_intro_times_asked_season_episode">Season %1$d, episode %2$d</string>

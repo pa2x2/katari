@@ -255,7 +255,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Marks for something the person moves over media: its frame, the guides it lines up with and how to move it | `MediaPlacementMarks` | Such as subtitles in the subtitle editor; it takes no input |
 | A row of tool buttons over media whose labels drop out when it runs short of room | `MediaToolbar`, `MediaToolbarButton`, `MediaToolbarPosition` | `Modifier.mediaToolbarSlot` puts a button at the end, orders its label's dropping or gives it only the leftover room; `MediaToolbarPosition` is the playback time, shortening to the position alone |
 | A playback position bar over video | `MediaTimeline` | `markedSpans` tint the parts that can be skipped, such as an intro |
-| A still bar of the parts of a video marked to skip, such as a service's intro and credits times | `MediaMarksLine` | Tinted as on `MediaTimeline` |
+| A still bar of the parts of a video marked to skip, such as a service's intro and credits times | `MediaMarksLine` | Tinted as on `MediaTimeline`; `setAside` parts greyed |
 | A player's volume among its controls | `MediaVolumeControl` | `MediaVolumeSlider.WhilePointed` opens the slider only while the mouse points at a lone button, such as a feed clip's; `wheelStep` lets the wheel over it change the level |
 | A level a gesture is changing, such as brightness | `MediaLevelIndicator` | |
 | What touch, mouse or keys do in a viewer, the first time it opens | `InputGuide` | |

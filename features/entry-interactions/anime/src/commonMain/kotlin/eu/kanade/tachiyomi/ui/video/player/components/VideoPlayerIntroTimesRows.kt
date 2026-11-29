@@ -5,9 +5,13 @@ import app.katari.entry.interactions.anime.introtimes.IntroTimesAsked
 import app.katari.entry.interactions.anime.introtimes.IntroTimesResult
 import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.entry.interactions.anime.introtimes.OnlineMarker
+import app.katari.entry.interactions.anime.introtimes.keptOut
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.control.MediaMarkedSpan
+import app.katari.presentation.kit.control.MediaMarksLine
+import app.katari.presentation.kit.list.ControlRow
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.progress.CircularProgressIndicator
@@ -26,7 +30,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Where the playing episode's times stand with each service turned on, on their own page: a row per service with
- * whether its times are in use, what it matched and which episode of that it asked for, and the action that fixes it.
+ * whether its times are in use, the parts it found with their times and where they fall in the episode, what it
+ * matched and which episode of that it asked for, and the action that fixes it.
  */
 @Composable
 internal fun VideoPlayerIntroTimesRows(
@@ -38,13 +43,13 @@ internal fun VideoPlayerIntroTimesRows(
     val describeMedia: @Composable (TheIntroDbMedia) -> String = { matchedTo(it.title, it.year) }
     RowGroup {
         state.aniSkip?.let { times ->
-            row { ServiceRow(IntroTimesService.ANISKIP, times, state.markers, describeSeries, onChange, onRetry) }
+            row { ServiceRow(IntroTimesService.ANISKIP, times, state, describeSeries, onChange, onRetry) }
         }
         state.theIntroDb?.let { times ->
-            row { ServiceRow(IntroTimesService.THEINTRODB, times, state.markers, describeMedia, onChange, onRetry) }
+            row { ServiceRow(IntroTimesService.THEINTRODB, times, state, describeMedia, onChange, onRetry) }
         }
         state.introDb?.let { times ->
-            row { ServiceRow(IntroTimesService.INTRODB, times, state.markers, describeMedia, onChange, onRetry) }
+            row { ServiceRow(IntroTimesService.INTRODB, times, state, describeMedia, onChange, onRetry) }
         }
     }
 }
@@ -53,11 +58,12 @@ internal fun VideoPlayerIntroTimesRows(
 private fun <M> ServiceRow(
     service: IntroTimesService,
     times: VideoPlayerServiceTimes<M>,
-    used: List<OnlineMarker>,
+    state: VideoPlayerIntroTimesState,
     describe: @Composable (M) -> String,
     onChange: (IntroTimesService) -> Unit,
     onRetry: (IntroTimesService) -> Unit,
 ) {
+    val used = state.markers
     val result = (times as? VideoPlayerServiceTimes.Done)?.result
     if (result == null) {
         SettingsRow(
@@ -92,45 +98,53 @@ private fun <M> ServiceRow(
             else -> change
         },
     )
+    val found = (result as? IntroTimesResult.Found)?.markers.orEmpty()
+    if (found.isNotEmpty() && state.lengthMs > 0L) {
+        val span = { marker: PlaybackMarker ->
+            MediaMarkedSpan(
+                start = marker.startMs.toFloat() / state.lengthMs,
+                end = marker.endMs.toFloat() / state.lengthMs,
+            )
+        }
+        val (kept, setAside) = found.partition { used.keptOut(it, service) == null }
+        ControlRow { MediaMarksLine(spans = kept.map(span), setAside = setAside.map(span)) }
+    }
 }
 
 /**
- * Where the playing episode's times stand with each service turned on, a line each, for the row under the skip choice
- * that opens [VideoPlayerIntroTimesRows].
+ * The parts the player goes by and the service each came from, such as "Intro from AniSkip · Credits from IntroDB", for
+ * the row under the skip choice that opens [VideoPlayerIntroTimesRows]; while there are none, whether services are
+ * still asked, one failed, or none has times.
  */
 @Composable
 internal fun introTimesSummary(state: VideoPlayerIntroTimesState): String {
-    val describeSeries: @Composable (IntroTimesSeries) -> String = { matchedTo(it.title, it.year) }
-    val describeMedia: @Composable (TheIntroDbMedia) -> String = { matchedTo(it.title, it.year) }
-    val lines = buildList {
-        state.aniSkip?.let { add(serviceSummary(IntroTimesService.ANISKIP, it, state.markers, describeSeries)) }
-        state.theIntroDb?.let { add(serviceSummary(IntroTimesService.THEINTRODB, it, state.markers, describeMedia)) }
-        state.introDb?.let { add(serviceSummary(IntroTimesService.INTRODB, it, state.markers, describeMedia)) }
-    }
-    return lines.joinToString("\n")
+    val parts = state.markers
+        .sortedBy { it.marker.startMs }
+        .map { VideoPlayerChapterName.Marker(it.marker.kind).text() to it.service }
+        .distinct()
+        .map { (part, service) ->
+            stringResource(MR.strings.anime_intro_times_part_from, part, stringResource(service.label))
+        }
+    if (parts.isNotEmpty()) return parts.joinToString(" · ")
+    val times = listOfNotNull(state.aniSkip, state.theIntroDb, state.introDb)
+    return stringResource(
+        when {
+            times.any { it is VideoPlayerServiceTimes.Looking } -> MR.strings.anime_intro_times_looking
+            times.any { (it as? VideoPlayerServiceTimes.Done)?.result is IntroTimesResult.Failed } ->
+                MR.strings.anime_intro_times_unreachable
+            else -> MR.strings.anime_intro_times_none_for_episode
+        },
+    )
 }
 
-@Composable
-private fun <M> serviceSummary(
-    service: IntroTimesService,
-    times: VideoPlayerServiceTimes<M>,
-    used: List<OnlineMarker>,
-    describe: @Composable (M) -> String,
-): String = stringResource(
-    MR.strings.anime_intro_times_service_state,
-    stringResource(service.label),
-    stateLines(service, (times as? VideoPlayerServiceTimes.Done)?.result, used, describe).first(),
-)
-
-/** What [result] says, most important first: where the times stand, then what was matched or why. Null is a lookup. */
+/** What [result] says, most important first: where the times stand, then what was matched or why. */
 @Composable
 private fun <M> stateLines(
     service: IntroTimesService,
-    result: IntroTimesResult<M>?,
+    result: IntroTimesResult<M>,
     used: List<OnlineMarker>,
     describe: @Composable (M) -> String,
 ): List<String> = when (result) {
-    null -> listOf(stringResource(MR.strings.anime_intro_times_looking))
     is IntroTimesResult.Found -> listOf(
         foundLine(service, result.markers, used),
         matchLine(describe(result.match), result.asked),
@@ -163,22 +177,24 @@ private fun <M> stateLines(
     )
 }
 
-/** What a service's times for the episode come to: all of them used, some, or none because another's win. */
+/**
+ * The parts a service found, in order, each with its times, or with the service whose times are used for it instead,
+ * such as "Intro: AniSkip’s used · Credits 22:22 – 23:40".
+ */
 @Composable
 private fun foundLine(service: IntroTimesService, found: List<PlaybackMarker>, used: List<OnlineMarker>): String {
     if (found.isEmpty()) return stringResource(MR.strings.anime_intro_times_none_for_episode)
-    val own = used.filter { it.service == service }
-    return when {
-        own.size == found.size -> stringResource(MR.strings.anime_intro_times_found)
-        own.isNotEmpty() -> stringResource(
-            MR.strings.anime_intro_times_partly_used,
-            own.map { it.marker.kind }.distinct().map { VideoPlayerChapterName.Marker(it).text() }.joinToString(),
-        )
-        else -> stringResource(
-            MR.strings.anime_intro_times_used_instead,
-            stringResource((used.firstOrNull()?.service ?: service).label),
-        )
-    }
+    return found.sortedBy(PlaybackMarker::startMs).map { marker ->
+        val keptOut = used.keptOut(marker, service)
+        when (keptOut) {
+            null -> markerRange(marker)
+            else -> stringResource(
+                MR.strings.anime_intro_times_part_kept_out,
+                VideoPlayerChapterName.Marker(marker.kind).text(),
+                stringResource(keptOut.service.label),
+            )
+        }
+    }.joinToString(" · ")
 }
 
 /**
