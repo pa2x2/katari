@@ -1,0 +1,73 @@
+.agents/skills/ui-kit/components.md
+  s_bbd51e6685cd31::t_b5c8a430c2bead 141-144,265,272
+app-ui/src/commonMain/kotlin/app/katari/coverlayout/DisplayModeChooser.kt
+  s_bbd51e6685cd31::t_a1726d47dfbea3 5,40-41
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/PageCanvas.kt
+  s_bbd51e6685cd31::t_f450e4a8b05ef2 3,6,15,18,97-125
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/ReadingPageSample.kt
+  s_bbd51e6685cd31::t_404768c77d4665 6,14,38,40-45
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/ChoiceTile.kt
+  s_bbd51e6685cd31::t_3e8ee356ec7a4e 4,11-12,18-21,27,36-43
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/PictureChoiceTile.kt
+  s_bbd51e6685cd31::t_654caed3e242ed 1-86
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/gesture/TapZoneOverlay.kt
+  s_bbd51e6685cd31::t_a8a57c834052aa 77,86
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/gesture/TapZonePicture.kt
+  s_bbd51e6685cd31::t_ee82d576571cf5 1-78
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ChoiceTileGrid.kt
+  s_bbd51e6685cd31::t_cedf9cbcb20128 7,10,12,24,38-43,50,52-54
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/StepperRow.kt
+  s_bbd51e6685cd31::t_fbf21d23f472ac 5-7,12,17,22-23,41-42,47,53-95,97-99
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerSettingsContent.kt
+  s_bbd51e6685cd31::t_90cc54554699d2 263
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerSpeedRow.kt
+  s_bbd51e6685cd31::t_9ada4fcbe14b27 8,14,18,22-43
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/paging/BookDocumentPagedViewer.kt
+  s_bbd51e6685cd31::t_726998aa278092 29-30,80-85
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderPagingSettings.kt
+  s_bbd51e6685cd31::t_92323e1ad0a000 13,18,37,42,68-71,76
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderProgressSettings.kt
+  s_bbd51e6685cd31::t_06270e913e4c18 8,21-26
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderSettingsPages.kt
+  s_bbd51e6685cd31::t_4d154fbe39dc33 41
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderThemeSettings.kt
+  s_bbd51e6685cd31::t_2eae96a61bf97d 14,18,28-29,42-52
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/settings/AppearanceSettingsPage.kt
+  s_bbd51e6685cd31::t_d6eca2cf298a82 12,16,22,43,48
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/settings/ControlsSettingsPage.kt
+  s_bbd51e6685cd31::t_bebcd1aab28d7b 36-37
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/settings/ReadingSettingsPage.kt
+  s_bbd51e6685cd31::t_9539fec011b0dc 11,13,30,32-37
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/ReaderPages.kt
+  s_bbd51e6685cd31::t_b2058a815ac1f8 78-79
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/PagedViewerContent.kt
+  s_bbd51e6685cd31::t_0a88b9c569e6ba 30-31,152,159-164
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/strip/StripViewerContent.kt
+  s_bbd51e6685cd31::t_5352bf70c60410 36-37,233,240-243
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/tap/ReaderTapZones.kt
+  s_bbd51e6685cd31::t_7ef03a0a9c298a 15,77-78
+features/entry-viewer-chrome-ui/src/commonMain/kotlin/app/katari/entry/viewer/chrome/ui/tap/ReaderTapLayoutLabels.kt
+  s_bbd51e6685cd31::t_ddb68fef5cfe3c 5,13
+features/entry-viewer-chrome-ui/src/commonMain/kotlin/app/katari/entry/viewer/chrome/ui/tap/ReaderTapNavigation.kt
+  s_bbd51e6685cd31::t_ac31853a733b25 3-4,6-8,10-13,16-17,20-22,25-26,32-34,36-42,46-48,50-51
+features/entry-viewer-settings-ui/src/commonMain/kotlin/app/katari/entry/viewer/settings/ui/binding/ViewerSettingTiles.kt
+  s_bbd51e6685cd31::t_11c897b6ff2152 1-46
+features/entry-viewer-settings-ui/src/commonMain/kotlin/app/katari/entry/viewer/settings/ui/tap/ReaderTapZoneSettings.kt
+  s_bbd51e6685cd31::t_97bea6f3066cce 6,9,12,14-16,21-23,30,33-35,40,42-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4839a89076d1907cd230df34bc4420901f7ab6a3",
+  "prompts": {},
+  "sessions": {
+    "s_bbd51e6685cd31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "23cb2d1f-661b-42da-ab52-67a4716cfca8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
