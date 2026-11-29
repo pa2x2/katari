@@ -1,0 +1,25 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/RestoreBackupScreen.kt
+  s_cae3a82d149e76::t_b05eb95d100167 554
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/AvatarTile.kt
+  s_cae3a82d149e76::t_c58fc8340dd81e 141
+app-ui/src/commonMain/kotlin/app/katari/profiles/core/ProfileManager.kt
+  s_cae3a82d149e76::t_5d23ec1b00fb85 9,116-118,126
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/AvatarHue.kt
+  s_cae3a82d149e76::t_2bc2433217e3d4 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e3f66d4f6455fed5604f03fc48a6f29fd228dbf1",
+  "prompts": {},
+  "sessions": {
+    "s_cae3a82d149e76": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e1baeec9-29af-40fc-b458-3da47e05d469",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
