@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.media.session.ViewerScreenNames
 import app.katari.entry.interactions.reader.window.BookReaderWindowRequest
-import app.katari.entry.interactions.runtime.usage.ViewerScreenNames
 import app.katari.presentation.kit.navigation.FullWindowContent
 import app.katari.telemetry.NamedScreen
 import app.katari.ui.telemetry.ReportEntryType

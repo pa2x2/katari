@@ -7,9 +7,9 @@ import androidx.lifecycle.lifecycleScope
 import app.katari.core.metro.metroGraph
 import app.katari.entry.interactions.book.processor.BookReaderRequest
 import app.katari.entry.interactions.book.runtime.requireBook
+import app.katari.entry.interactions.media.session.ViewerScreenNames
 import app.katari.entry.interactions.runtime.EntryInteractionActivity
 import app.katari.entry.interactions.runtime.setEntryInteractionContent
-import app.katari.entry.interactions.runtime.usage.ViewerScreenNames
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.launchEntryChildWebViewAction
 import app.katari.telemetry.NamedScreen

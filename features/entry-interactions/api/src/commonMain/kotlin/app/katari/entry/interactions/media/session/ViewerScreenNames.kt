@@ -1,9 +1,7 @@
-package app.katari.entry.interactions.runtime.usage
-
-import app.katari.telemetry.NamedScreen
+package app.katari.entry.interactions.media.session
 
 /**
- * What telemetry calls the readers and the player on every platform, as the [NamedScreen] each one is: an activity of
+ * What telemetry calls the readers and the player on every platform, as the `NamedScreen` each one is: an activity of
  * its own on Android, a screen in the window's navigation on the desktop.
  */
 object ViewerScreenNames {

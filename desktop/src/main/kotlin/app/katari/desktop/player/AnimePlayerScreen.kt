@@ -3,7 +3,7 @@ package app.katari.desktop.player
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import app.katari.entry.interactions.runtime.usage.ViewerScreenNames
+import app.katari.entry.interactions.media.session.ViewerScreenNames
 import app.katari.presentation.kit.navigation.FullWindowContent
 import app.katari.presentation.kit.surface.MediaBackdrop
 import app.katari.telemetry.NamedScreen

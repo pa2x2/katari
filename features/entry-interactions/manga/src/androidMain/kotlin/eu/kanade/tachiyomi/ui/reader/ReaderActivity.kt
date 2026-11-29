@@ -42,6 +42,7 @@ import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBi
 import app.katari.entry.interactions.manga.reader.text.interaction.MangaReaderTextInteraction
 import app.katari.entry.interactions.manga.reader.text.session.MangaTextProcessAheadPolicy
 import app.katari.entry.interactions.manga.reader.text.ui.MangaReaderTextFeatures
+import app.katari.entry.interactions.media.session.ViewerScreenNames
 import app.katari.entry.interactions.reader.image.toReaderShareIntent
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
@@ -51,7 +52,6 @@ import app.katari.entry.interactions.runtime.EntryInteractionActivity
 import app.katari.entry.interactions.runtime.EntryInteractionActivityGraph
 import app.katari.entry.interactions.runtime.rememberEntryInteractionLinkOpening
 import app.katari.entry.interactions.runtime.rememberEntryInteractionTextClipboard
-import app.katari.entry.interactions.runtime.usage.ViewerScreenNames
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.launchEntryChildWebViewAction

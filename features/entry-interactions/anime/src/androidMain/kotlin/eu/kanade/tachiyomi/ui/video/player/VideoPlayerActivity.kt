@@ -19,9 +19,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import app.katari.core.metro.metroGraph
 import app.katari.entry.interactions.anime.R
+import app.katari.entry.interactions.media.session.ViewerScreenNames
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.runtime.EntryInteractionActivityGraph
-import app.katari.entry.interactions.runtime.usage.ViewerScreenNames
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
