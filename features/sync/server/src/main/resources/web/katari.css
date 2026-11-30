@@ -64,6 +64,8 @@
   --on-surface-variant: #44464f;
   --surface-container-low: #f7f2fa;
   --surface-container: #f3edf7;
+  --surface-container-high: #ece6f0;
+  --scrim: rgb(0 0 0 / 32%);
   --outline: #757780;
   --outline-variant: #c5c6d0;
   --error: #ba1a1a;
@@ -88,6 +90,7 @@
     --on-surface-variant: #c5c6d0;
     --surface-container-low: #1e1c22;
     --surface-container: #211f26;
+    --surface-container-high: #2b2930;
     --outline: #8f9099;
     --outline-variant: #44464f;
     --error: #ffb4ab;
@@ -232,6 +235,29 @@ code {
   margin-bottom: 16px;
 }
 .card.center { max-width: 440px; margin: 16px auto; }
+/* Confirming an action over its page: a popover, or shown open by the server after the action failed */
+.dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  margin: auto;
+  padding: 24px;
+  border: none;
+  border-radius: 28px;
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  /* What a table row's cell sets doesn't reach the dialog it holds */
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+}
+.dialog::backdrop { background: var(--scrim); }
+.dialog h2 { font-size: 24px; line-height: 32px; font-weight: 400; margin: 0 0 16px; }
+.dialog .actions { margin-top: 24px; }
+.dialog form { margin: 0; }
+.dialog.shown { position: fixed; inset: 0; height: fit-content; z-index: 10; box-shadow: 0 0 0 100vmax var(--scrim); }
 .page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; }
 .page-head h1 { margin: 0; flex: 1 0 auto; }
 .card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -542,7 +568,7 @@ time[title] { text-decoration: underline dotted; text-underline-offset: 3px; tex
   /* A backup's Download and Delete sit beside its two lines, as a device's Remove does. */
   .backups tr { position: relative; }
   .backups tr:has(.row-action) { padding-right: 168px; }
-  .backups .row-action { position: absolute; right: -12px; top: 50%; transform: translateY(-50%); }
+  .backups .row-action { position: absolute; right: -12px; top: 0; bottom: 0; display: flex; align-items: center; }
   .activity tr.day th { flex: 1 0 100%; padding: 0 0 6px; }
   /* The kinds stay a table with their two columns of figures. */
   .list .kinds table { display: table; }

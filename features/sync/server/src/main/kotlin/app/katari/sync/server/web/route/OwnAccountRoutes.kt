@@ -17,6 +17,9 @@ import app.katari.sync.server.web.page.ACCOUNT_DEVICE_CODE_PATH
 import app.katari.sync.server.web.page.ACCOUNT_PASSWORD_PATH
 import app.katari.sync.server.web.page.ACCOUNT_PATH
 import app.katari.sync.server.web.page.ACCOUNT_SYNCED_DATA_PATH
+import app.katari.sync.server.web.page.DELETE_OWN_ACCOUNT_DIALOG
+import app.katari.sync.server.web.page.DELETE_SYNCED_DATA_DIALOG
+import app.katari.sync.server.web.page.FailedForm
 import app.katari.sync.server.web.page.FormError
 import app.katari.sync.server.web.page.FormMessages
 import app.katari.sync.server.web.page.Notice
@@ -25,15 +28,11 @@ import app.katari.sync.server.web.page.SIGN_IN_PATH
 import app.katari.sync.server.web.page.activity.ActivityFilter
 import app.katari.sync.server.web.page.activity.ActivityPlace
 import app.katari.sync.server.web.page.activity.respondActivity
-import app.katari.sync.server.web.page.ownDeviceRemovalPath
 import app.katari.sync.server.web.page.respondChangePasswordPage
-import app.katari.sync.server.web.page.respondDeleteOwnAccountPage
-import app.katari.sync.server.web.page.respondDeleteSyncedDataPage
 import app.katari.sync.server.web.page.respondDeviceCode
 import app.katari.sync.server.web.page.respondLastAdmin
 import app.katari.sync.server.web.page.respondNotFound
 import app.katari.sync.server.web.page.respondOwnAccount
-import app.katari.sync.server.web.page.respondRemoveDevicePage
 import app.katari.sync.server.web.request.WebCookies
 import app.katari.sync.server.web.request.form
 import app.katari.sync.server.web.request.visitor
@@ -48,28 +47,7 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
     group("own account") {
         install(RequireSignIn)
 
-        get(ACCOUNT_PATH) {
-            val account = call.signedIn
-            val (summary, accountStorage) = storage {
-                services.storage.read {
-                    services.storage.accounts.summary(account.id)?.let {
-                        it to
-                            services.storage.accounts.storage(account.id)
-                    }
-                }
-            } ?: return@get call.respondNotFound()
-            val devices = storage { services.devices.list(account.id) }
-            val backups = storage { services.backups.list(account.id) }
-            call.respondOwnAccount(
-                summary,
-                accountStorage,
-                devices,
-                backups,
-                call.isLastEnabledAdmin(services),
-                call.browserAddress(services.config.trustedProxies),
-                services.clock.now().toEpochMilliseconds(),
-            )
-        }
+        get(ACCOUNT_PATH) { call.respondOwnAccountPage(services) }
         get(ACCOUNT_ACTIVITY_PATH) {
             val activity = storage { services.activity.of(call.signedIn.id) }
             call.respondActivity(
@@ -87,18 +65,6 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
                 code.code,
                 call.browserAddress(services.config.trustedProxies),
                 call.visitor.formToken,
-            )
-        }
-        get("/account/devices/{id}/remove") {
-            val id = call.parameters["id"]?.toLongOrNull()?.let(::DeviceId) ?: return@get call.respondNotFound()
-            val device = storage { services.devices.list(call.signedIn.id) }.devices.find { it.id == id }
-                ?: return@get call.respondNotFound()
-            call.respondRemoveDevicePage(
-                device,
-                services.clock.now().toEpochMilliseconds(),
-                removePath = ownDeviceRemovalPath(id.value),
-                backPath = ACCOUNT_PATH,
-                section = PageSection.MyAccount,
             )
         }
         post("/account/devices/{id}/remove") {
@@ -144,10 +110,8 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
             }
         }
 
-        get(ACCOUNT_DELETE_PATH) {
-            if (call.isLastEnabledAdmin(services)) return@get call.respondLastAdmin()
-            call.respondDeleteOwnAccountPage(call.ownDeviceCount(services))
-        }
+        // A dialog's failed action leaves its address in the browser, which opened again shows the page it's on
+        get(ACCOUNT_DELETE_PATH) { call.respondSeeOther(ACCOUNT_PATH) }
         post(ACCOUNT_DELETE_PATH) {
             val from = call.clientAddress(services.config.trustedProxies)
             val outcome = storage {
@@ -158,33 +122,34 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
                     WebCookies.clearSession(call, services.config.trustedProxies)
                     call.respondSeeOther(Notice.OwnAccountDeleted.path(SIGN_IN_PATH))
                 }
-                OwnDeletionOutcome.WrongPassword -> call.respondDeleteOwnAccountPage(
-                    call.ownDeviceCount(services),
-                    FormError(FormMessages.WRONG_PASSWORD, "password"),
+                OwnDeletionOutcome.WrongPassword -> call.respondOwnAccountPage(
+                    services,
+                    FailedForm(DELETE_OWN_ACCOUNT_DIALOG, FormError(FormMessages.WRONG_PASSWORD, "password")),
                     HttpStatusCode.Forbidden,
                 )
-                is OwnDeletionOutcome.Throttled -> call.respondDeleteOwnAccountPage(
-                    call.ownDeviceCount(services),
-                    FormError(FormMessages.tooManyAttempts(outcome.retryAfter)),
+                is OwnDeletionOutcome.Throttled -> call.respondOwnAccountPage(
+                    services,
+                    FailedForm(DELETE_OWN_ACCOUNT_DIALOG, FormError(FormMessages.tooManyAttempts(outcome.retryAfter))),
                     HttpStatusCode.TooManyRequests,
                 )
                 OwnDeletionOutcome.LastAdmin -> call.respondLastAdmin()
             }
         }
 
-        get(ACCOUNT_SYNCED_DATA_PATH) { call.respondDeleteSyncedDataPage() }
+        get(ACCOUNT_SYNCED_DATA_PATH) { call.respondSeeOther(ACCOUNT_PATH) }
         post(ACCOUNT_SYNCED_DATA_PATH) {
             val from = call.clientAddress(services.config.trustedProxies)
             val outcome = storage { services.dataWipe.wipe(call.signedIn, call.form["password"].orEmpty(), from) }
             when (outcome) {
                 WipeOutcome.Wiped -> call.respondSeeOther(Notice.SyncedDataDeleted.path(ACCOUNT_PATH))
-                WipeOutcome.WrongPassword ->
-                    call.respondDeleteSyncedDataPage(
-                        FormError(FormMessages.WRONG_PASSWORD, "password"),
-                        HttpStatusCode.Forbidden,
-                    )
-                is WipeOutcome.Throttled -> call.respondDeleteSyncedDataPage(
-                    FormError(FormMessages.tooManyAttempts(outcome.retryAfter)),
+                WipeOutcome.WrongPassword -> call.respondOwnAccountPage(
+                    services,
+                    FailedForm(DELETE_SYNCED_DATA_DIALOG, FormError(FormMessages.WRONG_PASSWORD, "password")),
+                    HttpStatusCode.Forbidden,
+                )
+                is WipeOutcome.Throttled -> call.respondOwnAccountPage(
+                    services,
+                    FailedForm(DELETE_SYNCED_DATA_DIALOG, FormError(FormMessages.tooManyAttempts(outcome.retryAfter))),
                     HttpStatusCode.TooManyRequests,
                 )
             }
@@ -192,8 +157,27 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
     }
 }
 
-private suspend fun ApplicationCall.isLastEnabledAdmin(services: SyncServices): Boolean =
-    storage { services.storage.read { services.storage.isLastEnabledAdmin(signedIn) } }
-
-private suspend fun ApplicationCall.ownDeviceCount(services: SyncServices): Int =
-    storage { services.devices.list(signedIn.id) }.devices.size
+/** My account, with [failed] shown again with its error when one of its forms failed. */
+internal suspend fun ApplicationCall.respondOwnAccountPage(
+    services: SyncServices,
+    failed: FailedForm? = null,
+    status: HttpStatusCode = HttpStatusCode.OK,
+) {
+    val account = signedIn
+    val (summary, accountStorage) = storage {
+        services.storage.read {
+            services.storage.accounts.summary(account.id)?.let { it to services.storage.accounts.storage(account.id) }
+        }
+    } ?: return respondNotFound()
+    respondOwnAccount(
+        summary,
+        accountStorage,
+        storage { services.devices.list(account.id) },
+        storage { services.backups.list(account.id) },
+        storage { services.storage.read { services.storage.isLastEnabledAdmin(account) } },
+        browserAddress(services.config.trustedProxies),
+        services.clock.now().toEpochMilliseconds(),
+        failed,
+        status,
+    )
+}

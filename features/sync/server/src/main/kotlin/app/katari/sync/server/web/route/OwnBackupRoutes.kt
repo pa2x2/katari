@@ -7,15 +7,17 @@ import app.katari.sync.server.storage.storage
 import app.katari.sync.server.web.page.ACCOUNT_BACKUPS_PATH
 import app.katari.sync.server.web.page.ACCOUNT_PATH
 import app.katari.sync.server.web.page.BACKUP_FILE_FIELD
+import app.katari.sync.server.web.page.FailedForm
+import app.katari.sync.server.web.page.FormError
+import app.katari.sync.server.web.page.FormMessages
 import app.katari.sync.server.web.page.Notice
-import app.katari.sync.server.web.page.respondBackupTooLarge
-import app.katari.sync.server.web.page.respondDeleteBackupPage
-import app.katari.sync.server.web.page.respondNoBackupFile
+import app.katari.sync.server.web.page.UPLOAD_BACKUP_FORM
 import app.katari.sync.server.web.page.respondNotFound
 import app.katari.sync.server.web.page.setName
 import io.ktor.http.ContentDisposition
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.PartData
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.http.content.LocalPathContent
@@ -48,28 +50,33 @@ internal fun Route.ownBackupRoutes(services: SyncServices) {
             )
             call.respond(LocalPathContent(path, ContentType.Application.OctetStream))
         }
-        get("$ACCOUNT_BACKUPS_PATH/{id}/delete") {
-            val backup = call.ownBackup(services) ?: return@get call.respondNotFound()
-            call.respondDeleteBackupPage(backup)
-        }
         post("$ACCOUNT_BACKUPS_PATH/{id}/delete") {
             val id = call.parameters["id"]?.toLongOrNull() ?: return@post call.respondNotFound()
             val deleted = storage { services.backups.delete(call.signedIn.id, id) }
             if (deleted) call.respondSeeOther(Notice.BackupDeleted.path(ACCOUNT_PATH)) else call.respondNotFound()
         }
+        // A failed upload leaves its address in the browser, which opened again shows the page it's on
+        get(ACCOUNT_BACKUPS_PATH) { call.respondSeeOther(ACCOUNT_PATH) }
         post(ACCOUNT_BACKUPS_PATH) {
             val maxBytes = services.config.maxBackupBytes
+            val tooLarge = FormMessages.backupTooLarge(maxBytes)
             // The form's length bounds every part in it. The parser's limit has to stay above the file's, or it fails
             // reading ahead before the upload can refuse the file as too large.
             val formBytes = call.request.contentLength() ?: (maxBytes + FORM_OVERHEAD_BYTES)
-            if (formBytes > maxBytes + FORM_OVERHEAD_BYTES) return@post call.respondBackupTooLarge(maxBytes)
+            if (formBytes > maxBytes + FORM_OVERHEAD_BYTES) {
+                return@post call.respondUploadFailed(services, tooLarge, HttpStatusCode.PayloadTooLarge)
+            }
             val parts = call.receiveMultipart(formFieldLimit = formBytes)
             while (true) {
-                val part = parts.readPart() ?: return@post call.respondNoBackupFile()
+                val part = parts.readPart() ?: return@post call.respondUploadFailed(
+                    services,
+                    FormMessages.NO_BACKUP_FILE,
+                    HttpStatusCode.BadRequest,
+                )
                 try {
                     if (part !is PartData.FileItem || part.name != BACKUP_FILE_FIELD) continue
                     services.backups.upload(call.signedIn.id, part.provider())
-                        ?: return@post call.respondBackupTooLarge(maxBytes)
+                        ?: return@post call.respondUploadFailed(services, tooLarge, HttpStatusCode.PayloadTooLarge)
                     return@post call.respondSeeOther(Notice.BackupUploaded.path(ACCOUNT_PATH))
                 } finally {
                     part.release()
@@ -78,6 +85,13 @@ internal fun Route.ownBackupRoutes(services: SyncServices) {
         }
     }
 }
+
+/** My account again, with the upload's [message] above its form. */
+private suspend fun ApplicationCall.respondUploadFailed(
+    services: SyncServices,
+    message: String,
+    status: HttpStatusCode,
+) = respondOwnAccountPage(services, FailedForm(UPLOAD_BACKUP_FORM, FormError(message)), status)
 
 private suspend fun ApplicationCall.ownBackup(services: SyncServices): AccountBackup? {
     val id = parameters["id"]?.toLongOrNull() ?: return null

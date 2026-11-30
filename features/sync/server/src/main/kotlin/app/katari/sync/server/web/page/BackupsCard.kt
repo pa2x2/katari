@@ -22,7 +22,7 @@ import kotlinx.html.tr
  * The backups the account keeps (D015): each device's set, removed devices' included, then the ones uploaded here, each
  * to download or delete, and a form to upload one. Sets follow their newest backup, as the app's Restore lists them.
  */
-internal fun FlowContent.backupsCard(backups: List<AccountBackup>, formToken: String) {
+internal fun FlowContent.backupsCard(backups: List<AccountBackup>, formToken: String, failed: FailedForm?) {
     div("card") {
         h2 { +"Backups" }
         if (backups.isEmpty()) {
@@ -30,9 +30,10 @@ internal fun FlowContent.backupsCard(backups: List<AccountBackup>, formToken: St
                 +"No backups yet. In Katari, turn on Sync server under Settings → Data and storage → Automatic backups."
             }
         } else {
-            backupTable(backups)
+            backupTable(backups, formToken)
         }
         setting("Upload a backup", "A Katari backup file. Every device then lists it under Restore backup.") {
+            formError(failed?.takeIf { it.id == UPLOAD_BACKUP_FORM }?.error)
             uploadForm(ACCOUNT_BACKUPS_PATH, formToken, classes = "upload") {
                 input(InputType.file, name = BACKUP_FILE_FIELD) {
                     required = true
@@ -45,7 +46,7 @@ internal fun FlowContent.backupsCard(backups: List<AccountBackup>, formToken: St
     }
 }
 
-private fun FlowContent.backupTable(backups: List<AccountBackup>) {
+private fun FlowContent.backupTable(backups: List<AccountBackup>, formToken: String) {
     // Uploaded backups have no device, and come after every device's
     val sets = backups.groupBy { it.device }.entries.sortedBy { it.key == null }
     table("list backups") {
@@ -77,9 +78,7 @@ private fun FlowContent.backupTable(backups: List<AccountBackup>) {
                                 attributes["download"] = ""
                                 +"Download"
                             }
-                            a(href = ownBackupDeletionPath(backup.id), classes = ButtonStyle.DangerText.classes) {
-                                +"Delete"
-                            }
+                            deleteBackupDialog(backup, formToken)
                         }
                     }
                 }
@@ -104,3 +103,4 @@ internal val AccountBackup.kindText: String
     }
 
 internal const val BACKUP_FILE_FIELD = "backup"
+internal const val UPLOAD_BACKUP_FORM = "upload-backup"

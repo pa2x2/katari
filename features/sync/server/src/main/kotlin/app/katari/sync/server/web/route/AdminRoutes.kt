@@ -8,6 +8,8 @@ import app.katari.sync.server.http.group
 import app.katari.sync.server.storage.storage
 import app.katari.sync.server.web.page.ACCOUNT_ACTIVITY_PATH
 import app.katari.sync.server.web.page.ACCOUNT_PATH
+import app.katari.sync.server.web.page.DELETE_ACCOUNT_DIALOG
+import app.katari.sync.server.web.page.FailedForm
 import app.katari.sync.server.web.page.FormError
 import app.katari.sync.server.web.page.FormMessages
 import app.katari.sync.server.web.page.INVITES_PATH
@@ -25,18 +27,13 @@ import app.katari.sync.server.web.page.managedDeviceRemovalPath
 import app.katari.sync.server.web.page.respondAccountReady
 import app.katari.sync.server.web.page.respondAddAccountPage
 import app.katari.sync.server.web.page.respondAdminStart
-import app.katari.sync.server.web.page.respondDeleteAccountPage
-import app.katari.sync.server.web.page.respondDisableAccountPage
 import app.katari.sync.server.web.page.respondInviteReady
 import app.katari.sync.server.web.page.respondLastAdmin
 import app.katari.sync.server.web.page.respondManagedAccount
 import app.katari.sync.server.web.page.respondNewInvitePage
 import app.katari.sync.server.web.page.respondNotAllowed
 import app.katari.sync.server.web.page.respondNotFound
-import app.katari.sync.server.web.page.respondRemoveAdminPage
-import app.katari.sync.server.web.page.respondRemoveDevicePage
 import app.katari.sync.server.web.page.respondResetCodeReady
-import app.katari.sync.server.web.page.respondResetPasswordPage
 import app.katari.sync.server.web.request.form
 import app.katari.sync.server.web.request.visitor
 import io.ktor.http.HttpStatusCode
@@ -115,13 +112,7 @@ internal fun Route.adminRoutes(services: SyncServices) {
         get("/accounts/{id}") {
             val id = call.accountId() ?: return@get call.respondNotFound()
             if (id == call.actorId) return@get call.respondSeeOther(ACCOUNT_PATH)
-            when (val outcome = storage { administration.account(call.actorId, id) }) {
-                is AdminOutcome.Done -> call.respondManagedAccount(
-                    outcome.value,
-                    services.clock.now().toEpochMilliseconds(),
-                )
-                else -> call.respondRefusal(outcome)
-            }
+            call.respondManagedAccountPage(services, id)
         }
         get("/accounts/{id}/activity") {
             val id = call.accountId() ?: return@get call.respondNotFound()
@@ -141,24 +132,6 @@ internal fun Route.adminRoutes(services: SyncServices) {
                 else -> call.respondRefusal(outcome)
             }
         }
-        get("/accounts/{id}/devices/{device}/remove") {
-            val id = call.accountId() ?: return@get call.respondNotFound()
-            val deviceId =
-                call.parameters["device"]?.toLongOrNull()?.let(::DeviceId) ?: return@get call.respondNotFound()
-            when (val outcome = storage { administration.account(call.actorId, id) }) {
-                is AdminOutcome.Done -> {
-                    val device = outcome.value.devices.find { it.id == deviceId } ?: return@get call.respondNotFound()
-                    call.respondRemoveDevicePage(
-                        device,
-                        services.clock.now().toEpochMilliseconds(),
-                        removePath = managedDeviceRemovalPath(id, deviceId.value),
-                        backPath = managedAccountPath(id),
-                        section = PageSection.Accounts,
-                    )
-                }
-                else -> call.respondRefusal(outcome)
-            }
-        }
         post("/accounts/{id}/devices/{device}/remove") {
             val id = call.accountId() ?: return@post call.respondNotFound()
             val deviceId =
@@ -173,13 +146,6 @@ internal fun Route.adminRoutes(services: SyncServices) {
                 else -> call.respondRefusal(outcome)
             }
         }
-        get(action(ManagedAccountAction.ResetPassword)) {
-            val id = call.accountId() ?: return@get call.respondNotFound()
-            when (val outcome = storage { administration.account(call.actorId, id) }) {
-                is AdminOutcome.Done -> call.respondResetPasswordPage(id, outcome.value.summary.username)
-                else -> call.respondRefusal(outcome)
-            }
-        }
         post(action(ManagedAccountAction.ResetPassword)) {
             val id = call.accountId() ?: return@post call.respondNotFound()
             when (val outcome = storage { administration.makeResetCode(call.actorId, id) }) {
@@ -191,17 +157,6 @@ internal fun Route.adminRoutes(services: SyncServices) {
                         outcome.value,
                         call.browserAddress(services.config.trustedProxies),
                     )
-                }
-                else -> call.respondRefusal(outcome)
-            }
-        }
-        get(action(ManagedAccountAction.SetAdmin)) {
-            val id = call.accountId() ?: return@get call.respondNotFound()
-            when (val outcome = storage { administration.account(call.actorId, id) }) {
-                is AdminOutcome.Done -> when {
-                    outcome.value.isLastEnabledAdmin -> call.respondLastAdmin()
-                    outcome.value.summary.isAdmin -> call.respondRemoveAdminPage(outcome.value.summary)
-                    else -> call.respondSeeOther(managedAccountPath(id))
                 }
                 else -> call.respondRefusal(outcome)
             }
@@ -222,17 +177,6 @@ internal fun Route.adminRoutes(services: SyncServices) {
                 else -> call.respondRefusal(outcome)
             }
         }
-        get(action(ManagedAccountAction.SetDisabled)) {
-            val id = call.accountId() ?: return@get call.respondNotFound()
-            when (val outcome = storage { administration.account(call.actorId, id) }) {
-                is AdminOutcome.Done -> when {
-                    outcome.value.isLastEnabledAdmin -> call.respondLastAdmin()
-                    !outcome.value.summary.isDisabled -> call.respondDisableAccountPage(outcome.value.summary)
-                    else -> call.respondSeeOther(managedAccountPath(id))
-                }
-                else -> call.respondRefusal(outcome)
-            }
-        }
         post(action(ManagedAccountAction.SetDisabled)) {
             val id = call.accountId() ?: return@post call.respondNotFound()
             val disabled = call.form["disabled"].toBoolean()
@@ -243,30 +187,24 @@ internal fun Route.adminRoutes(services: SyncServices) {
                 else -> call.respondRefusal(outcome)
             }
         }
+        // A dialog's failed action leaves its address in the browser, which opened again shows the page it's on
         get(action(ManagedAccountAction.Delete)) {
             val id = call.accountId() ?: return@get call.respondNotFound()
-            when (val outcome = storage { administration.account(call.actorId, id) }) {
-                is AdminOutcome.Done -> if (outcome.value.isLastEnabledAdmin) {
-                    call.respondLastAdmin()
-                } else {
-                    call.respondDeleteAccountPage(outcome.value.summary)
-                }
-                else -> call.respondRefusal(outcome)
-            }
+            call.respondSeeOther(managedAccountPath(id))
         }
         post(action(ManagedAccountAction.Delete)) {
             val id = call.accountId() ?: return@post call.respondNotFound()
             when (val outcome = storage { administration.delete(call.actorId, id, call.form["username"].orEmpty()) }) {
                 is AdminOutcome.Done -> call.respondSeeOther(Notice.AccountDeleted.path("/"))
-                AdminOutcome.NotConfirmed -> {
-                    val account =
-                        storage { services.storage.accounts.summary(id) } ?: return@post call.respondNotFound()
-                    call.respondDeleteAccountPage(
-                        account,
+                AdminOutcome.NotConfirmed -> call.respondManagedAccountPage(
+                    services,
+                    id,
+                    FailedForm(
+                        DELETE_ACCOUNT_DIALOG,
                         FormError("That isn't this account's username, so nothing was deleted.", "username"),
-                        HttpStatusCode.BadRequest,
-                    )
-                }
+                    ),
+                    HttpStatusCode.BadRequest,
+                )
                 else -> call.respondRefusal(outcome)
             }
         }
@@ -283,6 +221,20 @@ internal suspend fun ApplicationCall.respondAccountList(services: SyncServices) 
             browserAddress(services.config.trustedProxies),
             services.clock.now().toEpochMilliseconds(),
         )
+        else -> respondRefusal(outcome)
+    }
+}
+
+/** [id]'s page, with [failed] shown again with its error when one of its dialogs failed. */
+private suspend fun ApplicationCall.respondManagedAccountPage(
+    services: SyncServices,
+    id: Long,
+    failed: FailedForm? = null,
+    status: HttpStatusCode = HttpStatusCode.OK,
+) {
+    when (val outcome = storage { services.administration.account(actorId, id) }) {
+        is AdminOutcome.Done ->
+            respondManagedAccount(outcome.value, services.clock.now().toEpochMilliseconds(), failed, status)
         else -> respondRefusal(outcome)
     }
 }
