@@ -1,0 +1,19 @@
+.agents/skills/release-notes/SKILL.md
+  s_fa6686910df660::t_826e02c84075b6 63,65-67,70-107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9b122cd90ffb596682c999be400aa7f3facf7b1c",
+  "prompts": {},
+  "sessions": {
+    "s_fa6686910df660": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c72ea7cf-7a88-4c99-958e-bb0059a9ea36",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
