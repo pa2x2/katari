@@ -261,11 +261,16 @@ internal class AppEntryMergeHost(
             if (finalIds.distinct().size != finalIds.size) conflict()
             validatePersistedGroup(finalIds)
 
-            transition.expected.entries.mapNotNull { it.membership }
+            val previousGroups = transition.expected.entries.mapNotNull { it.membership }
                 .distinctBy(EntryMergeMembershipSnapshot::targetEntryId)
-                .forEach { expected -> merged_entriesQueries.deleteByTargetId(profileId, expected.targetEntryId) }
+            previousGroups.forEach { expected ->
+                merged_entriesQueries.deleteByTargetId(profileId, expected.targetEntryId)
+            }
             val targetId = resolvedIds.getValue(transition.target)
             val visibleEntryId = if (finalIds.size > 1) {
+                previousGroups.singleOrNull()?.let { previous ->
+                    swapMergedEntryOwnData(profileId, previousMainId = previous.targetEntryId, mainId = targetId)
+                }
                 finalIds.forEachIndexed { index, entryId ->
                     merged_entriesQueries.insert(profileId, targetId, entryId, index.toLong())
                 }

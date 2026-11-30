@@ -33,6 +33,7 @@ kotlin {
             dependencies {
                 implementation(libs.bundles.test)
                 implementation(libs.kotlinx.coroutines.test)
+                implementation(libs.sqldelight.sqliteDriver)
                 runtimeOnly(libs.junit.platform.launcher)
             }
         }
