@@ -281,7 +281,7 @@ code {
 .bt.t { padding: 0 12px; }
 .bt.f { background-color: var(--primary); color: var(--on-primary); }
 .bt.o { border-color: var(--outline); color: var(--primary); }
-.bt.o.danger { color: var(--error); }
+.bt.danger { color: var(--error); }
 .bt.ef { background-color: var(--error); color: var(--on-error); }
 /* After the styles, so a disabled button of any style reads as one. */
 .bt.bt:disabled {
@@ -430,6 +430,10 @@ time[title] { text-decoration: underline dotted; text-underline-offset: 3px; tex
   .list tr:last-child { border-bottom: none; }
   .list td { display: block; padding: 0; border: none; color: var(--on-surface-variant); font-size: 12px; line-height: 16px; }
   .list td.name { flex: 1 0 100%; color: var(--on-surface); font-size: 14px; line-height: 20px; }
+  /* A device's Remove sits on its name's line, so the row stays two lines. */
+  .devices tr { position: relative; }
+  .devices tr:has(.row-action) td.name { padding-right: 76px; }
+  .devices .row-action { position: absolute; right: -12px; top: 0; }
   .list td[data-label]::before { content: attr(data-label) ": "; }
   .accounts tr { position: relative; padding-right: 24px; }
   .accounts td:not(.name) { display: none; }
@@ -445,6 +449,6 @@ time[title] { text-decoration: underline dotted; text-underline-offset: 3px; tex
     color: var(--on-surface-variant);
     font-size: 20px;
   }
-  .list .row-action { flex: 1 0 100%; text-align: left; width: auto; margin-top: 4px; font-size: 14px; }
+  .list .row-action { width: auto; font-size: 14px; }
   .value code.large { font-size: 17px; letter-spacing: 1px; }
 }

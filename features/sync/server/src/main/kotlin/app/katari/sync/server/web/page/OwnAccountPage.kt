@@ -30,7 +30,13 @@ internal suspend fun ApplicationCall.respondOwnAccount(
                 nowMillis,
                 emptyText = "No devices are linked. Sign in from Katari under Settings → Sync.",
             ) { device ->
-                postForm(ownDeviceRemovalPath(device.id), token) { submitButton("Remove", ButtonStyle.Danger) }
+                postForm(ownDeviceRemovalPath(device.id), token) {
+                    submitButton(
+                        "Remove",
+                        ButtonStyle.DangerText,
+                        accessibleLabel = "Remove ${device.description.name}",
+                    )
+                }
             }
         }
         div("card") {

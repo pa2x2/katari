@@ -17,6 +17,7 @@ internal enum class ButtonStyle(val classes: String) {
     Outlined("bt o"),
     Text("bt t"),
     Danger("bt o danger"),
+    DangerText("bt t danger"),
     DangerFilled("bt ef"),
 }
 
@@ -28,9 +29,16 @@ internal fun FlowContent.postForm(action: String, token: String, classes: String
     }
 }
 
-internal fun FlowContent.submitButton(label: String, style: ButtonStyle, enabled: Boolean = true) {
+/** [accessibleLabel] names the button for screen readers when [label] alone doesn't say what it acts on. */
+internal fun FlowContent.submitButton(
+    label: String,
+    style: ButtonStyle,
+    enabled: Boolean = true,
+    accessibleLabel: String? = null,
+) {
     button(type = ButtonType.submit, classes = style.classes) {
         disabled = !enabled
+        accessibleLabel?.let { attributes["aria-label"] = it }
         +label
     }
 }
