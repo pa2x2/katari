@@ -66,7 +66,7 @@ internal fun MergeRefusedDialog(
             val state = rememberLazyListState()
             DialogScrollEdges(state) {
                 RowList(state = state) {
-                    rowGroupItems(dialog.items, key = { it.key }) { item ->
+                    rowGroupItems(dialog.items, key = { it.key.toString() }) { item ->
                         RefusedTitleRow(item, showKind = mixedKinds)
                     }
                 }
