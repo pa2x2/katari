@@ -1,0 +1,41 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/EntryScreen.kt
+  s_246c8fca6709b0::t_e10c59377a5b9f 142,233,296,369,541,545,549,720,878,882,886,1251,1254,1258
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/ChapterCountSummary.kt
+  s_246c8fca6709b0::t_d7db0558ac19bc 1-28
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/ChapterListSectionHeaders.kt
+  s_246c8fca6709b0::t_e8abef38657f30 26,54
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryInfoBox.kt
+  s_246c8fca6709b0::t_96001eb2e031cd 57,60,94,98,107,111,125,129,158,160,173,177,215,217,232,234,260-261
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergeEditorSheet.kt
+  s_246c8fca6709b0::t_1c73c06f01c395 354
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergedTitlesLink.kt
+  s_246c8fca6709b0::t_d2d8c11b7df125 20,22,39
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergedTitlesSheet.kt
+  s_246c8fca6709b0::t_357fefebd63edc 1-110
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/EntryScreen.kt
+  s_246c8fca6709b0::t_b8e0e77521e942 386
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/EntryMergeModel.kt
+  s_246c8fca6709b0::t_ad6596ce3ba939 7,29,57-79,85,88-89,92,211-226
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/EntryMergeSheet.kt
+  s_246c8fca6709b0::t_88fab4cf5797af 7,14-21,45-51
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/EntryMergeSheets.kt
+  s_246c8fca6709b0::t_e8874aceb64132 7,9-12,22-35,49
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_246c8fca6709b0::t_f378d8cf6bc496 264
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cc26ed7e711714b12ae883f86d248fb9378ebc31",
+  "prompts": {},
+  "sessions": {
+    "s_246c8fca6709b0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3127fec7-2fba-40d2-8ea1-1354a936857e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
