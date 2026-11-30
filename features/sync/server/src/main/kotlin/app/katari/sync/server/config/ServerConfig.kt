@@ -18,6 +18,8 @@ data class ServerConfig(
      * the header, which a client can forge, is ignored.
      */
     val trustedProxies: Int,
+    /** Whether the server asks GitHub once a day for a newer release, to tell admins on its web page and in its log. */
+    val checkForUpdates: Boolean,
 ) {
     val databaseFile: Path
         get() = dataDirectory.resolve("katari-sync.db")
@@ -30,6 +32,18 @@ data class ServerConfig(
         const val MAX_FILE_BYTES = "KATARI_SYNC_MAX_FILE_BYTES"
         const val PULL_PAGE_SIZE = "KATARI_SYNC_PULL_PAGE_SIZE"
         const val TRUSTED_PROXIES = "KATARI_SYNC_TRUSTED_PROXIES"
+        const val CHECK_FOR_UPDATES = "KATARI_SYNC_CHECK_FOR_UPDATES"
+
+        val NAMES = listOf(
+            DATA_DIRECTORY,
+            HOST,
+            PORT,
+            MAX_REQUEST_BYTES,
+            MAX_FILE_BYTES,
+            PULL_PAGE_SIZE,
+            TRUSTED_PROXIES,
+            CHECK_FOR_UPDATES,
+        )
 
         private const val MEBIBYTE = 1024L * 1024
 
@@ -44,6 +58,11 @@ data class ServerConfig(
                 return parsed
             }
 
+            fun switch(name: String, default: Boolean): Boolean {
+                val text = value(name) ?: return default
+                return requireNotNull(text.toBooleanStrictOrNull()) { "$name must be true or false, not \"$text\"" }
+            }
+
             return ServerConfig(
                 dataDirectory = Path(value(DATA_DIRECTORY) ?: "/data"),
                 host = value(HOST) ?: "0.0.0.0",
@@ -56,6 +75,7 @@ data class ServerConfig(
                 // for more records, which halved what a device downloading a library wrote.
                 pullPageSize = number(PULL_PAGE_SIZE, default = 2000, range = 1L..10_000).toInt(),
                 trustedProxies = number(TRUSTED_PROXIES, default = 0, range = 0L..10).toInt(),
+                checkForUpdates = switch(CHECK_FOR_UPDATES, default = true),
             )
         }
     }

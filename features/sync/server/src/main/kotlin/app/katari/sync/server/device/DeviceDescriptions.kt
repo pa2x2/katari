@@ -13,3 +13,7 @@ class DeviceDescriptions(private val appVersion: String?) {
         appVersion = appVersion ?: reported.appVersion.trim(),
     )
 }
+
+/** How the log names a device, so a host can tell which of an account's devices a line is about. */
+internal val DeviceDescription.loggedName: String
+    get() = "the device \"$name\" ($platform, Katari $appVersion)"

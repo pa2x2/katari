@@ -9,6 +9,7 @@ import app.katari.sync.server.account.PasswordHasher
 import app.katari.sync.server.file.FileContentStore
 import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.storage.ServerStorage
+import io.ktor.util.logging.KtorSimpleLogger
 import java.security.SecureRandom
 import kotlin.time.Clock
 
@@ -26,6 +27,8 @@ class AccountAdministration(
     private val clock: Clock,
     private val random: SecureRandom,
 ) {
+    private val log = KtorSimpleLogger("app.katari.sync.server.administration")
+
     fun accounts(actorId: Long): AdminOutcome<List<AccountSummary>> = storage.transaction {
         storage.enabledAdmin(actorId) ?: return@transaction AdminOutcome.NotAllowed
         AdminOutcome.Done(storage.accounts.summaries())
@@ -45,7 +48,7 @@ class AccountAdministration(
         // Hashing is slow, so it runs before the transaction rather than holding the database's write lock.
         val hash = passwords.hash(password)
         return storage.transaction {
-            storage.enabledAdmin(actorId) ?: return@transaction AdminOutcome.NotAllowed
+            val actor = storage.enabledAdmin(actorId) ?: return@transaction AdminOutcome.NotAllowed
             if (storage.accounts.byUsername(name) != null) return@transaction AdminOutcome.UsernameTaken
             val created = storage.accounts.create(
                 name,
@@ -53,6 +56,7 @@ class AccountAdministration(
                 isAdmin = false,
                 createdAtMillis = clock.now().toEpochMilliseconds(),
             )
+            log.info("${actor.username} added the account $name")
             AdminOutcome.Done(created)
         }
     }
@@ -61,25 +65,29 @@ class AccountAdministration(
     fun resetPassword(actorId: Long, accountId: Long): AdminOutcome<String> {
         val password = GeneratedPasswords.generate(random)
         val hash = passwords.hash(password)
-        return change(actorId, accountId) { account ->
+        return change(actorId, accountId) { actor, account ->
             storage.accounts.setPasswordHash(account.id, hash)
             storage.webSessions.deleteForAccount(account.id)
+            log.info("${actor.username} reset the password of ${account.username}")
             AdminOutcome.Done(password)
         }
     }
 
     fun setAdmin(actorId: Long, accountId: Long, admin: Boolean): AdminOutcome<Unit> =
-        change(actorId, accountId) { account ->
+        change(actorId, accountId) { actor, account ->
             if (!admin && account.isLastEnabledAdmin()) return@change AdminOutcome.LastAdmin
             storage.accounts.setAdmin(account.id, admin)
+            val change = if (admin) "made ${account.username} an admin" else "took admin from ${account.username}"
+            log.info("${actor.username} $change")
             AdminOutcome.Done(Unit)
         }
 
     fun setDisabled(actorId: Long, accountId: Long, disabled: Boolean): AdminOutcome<Unit> {
-        val outcome = change(actorId, accountId) { account ->
+        val outcome = change(actorId, accountId) { actor, account ->
             if (disabled && account.isLastEnabledAdmin()) return@change AdminOutcome.LastAdmin
             storage.accounts.setDisabled(account.id, disabled)
             if (disabled) storage.webSessions.deleteForAccount(account.id)
+            log.info("${actor.username} ${if (disabled) "disabled" else "enabled"} the account ${account.username}")
             AdminOutcome.Done(Unit)
         }
         // After the commit, so a device that reconnects at once is already refused.
@@ -93,7 +101,7 @@ class AccountAdministration(
      */
     fun delete(actorId: Long, accountId: Long, typedUsername: String): AdminOutcome<Unit> {
         var devices = emptyList<DeviceId>()
-        val outcome = change(actorId, accountId) { account ->
+        val outcome = change(actorId, accountId) { actor, account ->
             if (!typedUsername.trim().equals(account.username, ignoreCase = true)) {
                 return@change AdminOutcome.NotConfirmed
             }
@@ -101,6 +109,7 @@ class AccountAdministration(
             devices = storage.devices.activeIn(account.id).map { it.id }
             storage.devices.retireAll(account.id)
             storage.accounts.delete(account.id)
+            log.info("${actor.username} deleted the account ${account.username} with its synced data")
             AdminOutcome.Done(Unit)
         }
         if (outcome is AdminOutcome.Done) {
@@ -115,11 +124,11 @@ class AccountAdministration(
     private inline fun <T> change(
         actorId: Long,
         accountId: Long,
-        crossinline action: (Account) -> AdminOutcome<T>,
+        crossinline action: (actor: Account, account: Account) -> AdminOutcome<T>,
     ): AdminOutcome<T> = storage.transaction {
-        storage.enabledAdmin(actorId) ?: return@transaction AdminOutcome.NotAllowed
+        val actor = storage.enabledAdmin(actorId) ?: return@transaction AdminOutcome.NotAllowed
         val account = storage.accounts.byId(accountId) ?: return@transaction AdminOutcome.NoSuchAccount
-        action(account)
+        action(actor, account)
     }
 
     private fun Account.isLastEnabledAdmin(): Boolean =

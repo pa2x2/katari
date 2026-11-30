@@ -9,6 +9,7 @@ import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.live.ConnectedDevices
 import app.katari.sync.server.onetimecode.OneTimeCode
 import app.katari.sync.server.storage.ServerStorage
+import io.ktor.util.logging.KtorSimpleLogger
 import java.security.SecureRandom
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
@@ -22,6 +23,8 @@ class AccountDevices(
     private val random: SecureRandom,
     private val descriptions: DeviceDescriptions,
 ) {
+    private val log = KtorSimpleLogger("app.katari.sync.server.device")
+
     fun list(accountId: Long): LinkedDevices = LinkedDevices(
         storage.devices.activeIn(accountId).map {
             LinkedDevice(
@@ -46,7 +49,11 @@ class AccountDevices(
     fun revoke(accountId: Long, id: DeviceId): Boolean {
         val revoked = storage.transaction {
             val device = storage.devices.byId(id)?.takeIf { it.accountId == accountId && !it.isRevoked }
-            device?.also { storage.devices.revoke(it.id) } != null
+            device?.also {
+                storage.devices.revoke(it.id)
+                val account = storage.accounts.byId(accountId)?.username
+                log.info("Removed ${it.description.loggedName} from the account $account")
+            } != null
         }
         if (revoked) {
             changes.announceRevoked(id)

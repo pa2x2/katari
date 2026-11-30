@@ -24,7 +24,8 @@ fun main(args: Array<String>) {
     }
     val moment = Instant.fromEpochMilliseconds(args[0].toLong())
     val server = SyncServer(
-        ServerConfig.fromEnvironment(),
+        // No newer release may show on its pages, whenever the showcase runs.
+        ServerConfig.fromEnvironment().copy(checkForUpdates = false),
         clock = object : Clock {
             override fun now(): Instant = moment
         },

@@ -44,7 +44,14 @@ private fun ApplicationCall.findVisitor(services: SyncServices): WebVisitor {
     val sessionToken = request.cookies[WebCookies.SESSION]?.takeIf(String::isNotEmpty)
     if (sessionToken != null) {
         val account = services.webSessions.accountOf(sessionToken)
-        if (account != null) return WebVisitor(account, sessionToken, FormTokens.forSession(sessionToken))
+        if (account != null) {
+            return WebVisitor(
+                account,
+                sessionToken,
+                FormTokens.forSession(sessionToken),
+                newerServer = services.updates.available.takeIf { account.isAdmin },
+            )
+        }
         WebCookies.clearSession(this, trustedProxies)
     }
     val formToken = request.cookies[WebCookies.FORM]?.takeIf(String::isNotEmpty)

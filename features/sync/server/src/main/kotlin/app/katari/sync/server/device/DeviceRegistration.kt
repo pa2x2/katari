@@ -14,6 +14,7 @@ import app.katari.sync.server.onetimecode.OneTimeCode
 import app.katari.sync.server.record.identityOf
 import app.katari.sync.server.storage.ServerStorage
 import app.katari.sync.server.token.BearerTokens
+import io.ktor.util.logging.KtorSimpleLogger
 import java.security.SecureRandom
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -36,6 +37,8 @@ class DeviceRegistration(
     private val attempts: AttemptLimiter,
     private val descriptions: DeviceDescriptions,
 ) {
+    private val log = KtorSimpleLogger("app.katari.sync.server.device")
+
     fun register(request: RegisterDeviceRequest, remoteAddress: String): RegistrationOutcome =
         joinAccount(request, remoteAddress).also { outcome ->
             if (outcome is RegistrationOutcome.Registered) changes.announceDevicesChanged(outcome.accountId)
@@ -83,13 +86,15 @@ class DeviceRegistration(
     fun link(account: Account, description: DeviceDescription): RegisterDeviceResponse {
         val id = newDeviceId()
         val token = BearerTokens.generate(random)
+        val kept = descriptions.kept(description)
         storage.devices.insert(
             id = id,
             accountId = account.id,
-            description = descriptions.kept(description),
+            description = kept,
             tokenHash = BearerTokens.hash(token),
             registeredAtMillis = clock.now().toEpochMilliseconds(),
         )
+        log.info("Linked ${kept.loggedName} to the account ${account.username}")
         return RegisterDeviceResponse(
             device = id,
             token = token,
