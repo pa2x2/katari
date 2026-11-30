@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -15,28 +14,38 @@ import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.field.SearchField
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.CoverRow
-import app.katari.presentation.kit.list.RowGroupItem
-import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.RowGroupHeader
+import app.katari.presentation.kit.list.RowGroupNote
+import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
+import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.collections.immutable.ImmutableList
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** Picks the library entry to merge into: a search over the candidates, nearest matches first. */
+/**
+ * Picks the library entry to merge a title with: the entries that look like the same work first ([likely], null while
+ * they are looked for), then every other library entry of [entryType] ([others]), both narrowed by the search.
+ */
 @Composable
 fun MergeTargetPickerSheet(
     title: String,
     subtitle: String,
+    entryType: EntryType,
     query: String,
-    entries: ImmutableList<MergeEditorEntry>,
+    likely: ImmutableList<LikelyMergeTarget>?,
+    others: ImmutableList<MergeTarget>,
     onDismissRequest: () -> Unit,
     onQueryChange: (String) -> Unit,
     onSelectTarget: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val presentation = entryType.entryTypePresentation()
     Sheet(onDismissRequest = onDismissRequest, modifier = modifier, capHeight = true) {
         Column(modifier = Modifier.fillMaxWidth()) {
             SheetHeader(title = title, subtitle = subtitle)
@@ -48,7 +57,8 @@ fun MergeTargetPickerSheet(
                     .fillMaxWidth()
                     .padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.s),
             )
-            if (entries.isEmpty()) {
+            RowGroupNote(stringResource(presentation.mergeTargetsNoteLabel))
+            if (likely?.isEmpty() == true && others.isEmpty()) {
                 EmptyScreen(
                     message = stringResource(MR.strings.merge_target_picker_empty, query),
                     modifier = Modifier.weight(1f, fill = false),
@@ -60,35 +70,74 @@ fun MergeTargetPickerSheet(
                         .weight(1f, fill = false),
                     contentPadding = PaddingValues(vertical = KatariTheme.spacing.m),
                 ) {
-                    itemsIndexed(entries, key = { _, entry -> entry.id }) { index, entry ->
-                        RowGroupItem(position = RowGroupPosition.of(index, entries.size)) {
-                            CoverRow(
-                                cover = {
-                                    EntryCover.Book(
-                                        modifier = Modifier.fillMaxSize(),
-                                        data = entry.coverData,
-                                        frame = CoverFrame.Thumbnail,
-                                    )
-                                },
-                                onClick = { onSelectTarget(entry.id) },
-                            ) {
-                                Text(
-                                    text = entry.title,
-                                    role = TextRole.ItemTitle,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Text(
-                                    text = mergeEditorSubtitle(entry),
-                                    role = TextRole.Supporting,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
+                    if (likely == null || likely.isNotEmpty()) {
+                        item(key = "likely") { RowGroupHeader(stringResource(MR.strings.merge_target_picker_likely)) }
+                    }
+                    if (likely == null) {
+                        item(key = "likely-checking") {
+                            RowGroupNote(stringResource(MR.strings.duplicate_detection_checking))
+                        }
+                    } else {
+                        rowGroupItems(likely, key = { "likely-${it.target.id}" }) { match ->
+                            MergeTargetRow(
+                                entry = match.target.entry,
+                                reasons = match.reasons.map { it.label(entryType) },
+                                onClick = { onSelectTarget(match.target.id) },
+                            )
+                        }
+                    }
+                    if (others.isNotEmpty()) {
+                        item(key = "all") { RowGroupHeader(stringResource(presentation.mergeTargetsAllLabel)) }
+                        rowGroupItems(others, key = { it.id }) { target ->
+                            MergeTargetRow(
+                                entry = target.entry,
+                                reasons = emptyList(),
+                                onClick = { onSelectTarget(target.id) },
+                            )
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun MergeTargetRow(
+    entry: MergeEditorEntry,
+    reasons: List<String>,
+    onClick: () -> Unit,
+) {
+    CoverRow(
+        cover = {
+            EntryCover.Book(
+                modifier = Modifier.fillMaxSize(),
+                data = entry.coverData,
+                frame = CoverFrame.Thumbnail,
+            )
+        },
+        onClick = onClick,
+    ) {
+        Text(
+            text = entry.title,
+            role = TextRole.ItemTitle,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = mergeEditorSubtitle(entry),
+            role = TextRole.Supporting,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (reasons.isNotEmpty()) {
+            Text(
+                text = reasons.joinToString(" · "),
+                role = TextRole.Supporting,
+                tone = ContentTone.Primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

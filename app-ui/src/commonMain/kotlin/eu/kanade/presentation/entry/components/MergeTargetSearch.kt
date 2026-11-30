@@ -1,8 +1,6 @@
 package eu.kanade.presentation.entry.components
 
 import com.aallam.similarity.NormalizedLevenshtein
-import tachiyomi.domain.library.service.DuplicatePreferences
-import tachiyomi.domain.library.service.DuplicateTitleExclusions
 import java.util.Locale
 import kotlin.math.max
 
@@ -20,23 +18,6 @@ private const val MIN_SINGLE_TOKEN_LENGTH = 4
 interface MergeSearchTarget {
     val mergeSearchTitle: String
     val mergeSearchableTitle: String
-}
-
-fun buildMergeTargetQuery(
-    title: String,
-    duplicatePreferences: DuplicatePreferences,
-): String {
-    val trimmed = title.trim()
-    if (trimmed.isBlank()) return title
-
-    val stripped = DuplicateTitleExclusions.compilePatterns(duplicatePreferences.titleExclusionPatterns.get())
-        .fold(trimmed) { current, pattern ->
-            current.replace(pattern.regex, " ")
-        }
-        .replace(consecutiveSpacesRegex, " ")
-        .trim()
-
-    return stripped.takeIf { it.length >= MIN_SEEDED_QUERY_LENGTH } ?: trimmed
 }
 
 fun <T : MergeSearchTarget> rankMergeTargets(

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.entry.merge
 
 import app.katari.core.platform.PlatformContext
+import app.katari.entry.interactions.merge.EntryMergeCandidateFeature
 import app.katari.entry.interactions.merge.EntryMergeCommitIntent
 import app.katari.entry.interactions.merge.EntryMergeEditorEntry
 import app.katari.entry.interactions.merge.EntryMergeEditorEntryOrigin
@@ -13,13 +14,13 @@ import app.katari.entry.interactions.merge.EntryMergePrepareIntent
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import eu.kanade.presentation.entry.components.LikelyMergeTarget
 import eu.kanade.presentation.entry.components.MergeEditorEntry
 import eu.kanade.presentation.entry.components.MergeTarget
 import eu.kanade.presentation.entry.components.MergeTargetSearchController
-import eu.kanade.presentation.entry.components.buildMergeTargetQuery
 import eu.kanade.presentation.entry.components.buildMergeTargets
-import eu.kanade.presentation.entry.components.rankMergeTargets
 import eu.kanade.presentation.entry.components.toMergeEditorLock
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -34,9 +35,9 @@ import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.category.repository.CategoryRepository
 import tachiyomi.domain.entry.interactor.GetLibraryEntries
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.library.service.DuplicatePreferences
 import tachiyomi.domain.source.service.SourceInfoNames
 import tachiyomi.domain.source.service.SourceManager
+import java.util.Locale
 
 /**
  * Merge with…: merging one title with a library entry, from its title page, Browse, a feed or the library. The picker
@@ -50,9 +51,9 @@ class MergeWithFlow(
     @Assisted private val onMerged: () -> Unit,
     private val context: PlatformContext,
     private val entryMergeFeature: EntryMergeFeature,
+    private val entryMergeCandidateFeature: EntryMergeCandidateFeature,
     private val getLibraryEntries: GetLibraryEntries,
     private val categoryRepository: CategoryRepository,
-    private val duplicatePreferences: DuplicatePreferences,
     private val sourceManager: SourceManager,
     private val sourceNames: SourceInfoNames,
 ) {
@@ -85,19 +86,36 @@ class MergeWithFlow(
                 excludedEntryIds = setOf(entry.id),
                 excludeMerged = inMerge,
             )
+                .sortedBy { it.entry.title.lowercase(Locale.ROOT) }
+                .toImmutableList()
             if (targets.isEmpty()) {
                 nothingToMergeEvents.trySend(Unit)
                 return@launchIO
             }
-            val query = buildMergeTargetQuery(entry.displayTitle, duplicatePreferences)
             sheetState.value = MergeWithSheet.SelectTarget(
                 entry = entry,
                 sourceName = sourceName(entry.source),
-                query = query,
                 targets = targets,
-                visibleTargets = rankMergeTargets(targets, query).toImmutableList(),
+                visibleTargets = targets,
             )
+            // The picker is usable while the likely matches, which compare covers and descriptions, are looked for
+            val likely = likelyTargets(entry, targets)
+            sheetState.update { sheet ->
+                val current = sheet as? MergeWithSheet.SelectTarget ?: return@update sheet
+                if (current.targets !== targets) return@update sheet
+                current.copy(likely = likely)
+            }
         }
+    }
+
+    private suspend fun likelyTargets(entry: Entry, targets: List<MergeTarget>): ImmutableList<LikelyMergeTarget> {
+        val targetsByMemberId = targets.flatMap { target -> target.memberEntries.map { it.id to target } }.toMap()
+        return entryMergeCandidateFeature.candidates(entry)
+            .mapNotNull { candidate ->
+                targetsByMemberId[candidate.entry.id]?.let { LikelyMergeTarget(it, candidate.reasons) }
+            }
+            .distinctBy { it.target.id }
+            .toImmutableList()
     }
 
     fun dismiss() {

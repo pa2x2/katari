@@ -28,8 +28,10 @@ fun MergeWithSheets(
             MergeTargetPickerSheet(
                 title = stringResource(MR.strings.action_merge_with),
                 subtitle = "${sheet.entry.displayTitle} · ${sheet.sourceName}",
+                entryType = sheet.entry.type,
                 query = sheet.query,
-                entries = sheet.visibleTargets.map { it.entry }.toImmutableList(),
+                likely = sheet.visibleLikely?.toImmutableList(),
+                others = sheet.visibleOthers.toImmutableList(),
                 onDismissRequest = flow::dismiss,
                 onQueryChange = flow::updateQuery,
                 onSelectTarget = flow::selectTarget,

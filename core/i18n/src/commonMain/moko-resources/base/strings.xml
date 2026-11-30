@@ -277,6 +277,15 @@
     <string name="merge_editor_summary">Top to bottom = merged entry order. Remove members from their ⋮ menu.</string>
     <string name="merge_target_picker_empty">Nothing in your library matches “%1$s”. Try another title.</string>
     <string name="merge_target_picker_none">Nothing in your library to merge with</string>
+    <string name="merge_target_picker_likely">Likely matches</string>
+    <string name="merge_targets_note_manga">Only manga are listed: a merged entry holds one kind.</string>
+    <string name="merge_targets_note_anime">Only anime are listed: a merged entry holds one kind.</string>
+    <string name="merge_targets_note_book">Only books are listed: a merged entry holds one kind.</string>
+    <string name="merge_targets_note_generic">Only titles of this kind are listed: a merged entry holds one kind.</string>
+    <string name="merge_targets_all_manga">All manga</string>
+    <string name="merge_targets_all_anime">All anime</string>
+    <string name="merge_targets_all_book">All books</string>
+    <string name="merge_targets_all_generic">All titles</string>
     <string name="remove_merged_manga_warning">Merged entries are removed from the library as whole groups.</string>
 
     <!-- Operations -->

@@ -230,7 +230,7 @@ private fun Long.countLabel(entryType: EntryType): String {
 }
 
 @Composable
-private fun DuplicateMatchReason.label(entryType: EntryType): String {
+internal fun DuplicateMatchReason.label(entryType: EntryType): String {
     return when (this) {
         DuplicateMatchReason.DESCRIPTION -> stringResource(MR.strings.possible_duplicates_reason_description)
         DuplicateMatchReason.TITLE -> stringResource(MR.strings.possible_duplicates_reason_title)

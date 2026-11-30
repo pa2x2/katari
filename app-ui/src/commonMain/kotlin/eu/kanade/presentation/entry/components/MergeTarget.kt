@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import tachiyomi.domain.entry.model.DuplicateMatchReason
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.source.service.SourceInfoNames
@@ -23,6 +24,13 @@ data class MergeTarget(
     override val mergeSearchableTitle: String
         get() = searchableTitle
 }
+
+/** A library entry that looks like the title being merged, and what about it matched. */
+@Immutable
+data class LikelyMergeTarget(
+    val target: MergeTarget,
+    val reasons: List<DuplicateMatchReason>,
+)
 
 fun buildMergeTargets(
     libraryItems: List<LibraryItem>,
