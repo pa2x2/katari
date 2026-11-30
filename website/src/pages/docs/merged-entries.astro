@@ -79,8 +79,41 @@ import Task from "../../guide/Task.astro";
   </Task>
 
   <Task id="reading" title="Read a merged entry">
+    <p>
+      A merge holds either <strong>versions of one story</strong>, such as translations or other sites, or <strong>parts</strong> read one
+      after another, such as seasons. Katari takes titles from different sources for versions and titles from one source for parts. To
+      change that, open the chapter list's settings and pick under <Path>Display › Titles in this merge</Path>. A merge its source
+      supplies always holds parts.
+    </p>
+    <p>In a merge of versions:</p>
     <ul>
-      <li>The chapter list has a header for each title, with its source and chapter count. Select a header to fold that title away.</li>
+      <li>
+        Each chapter is listed once, from the version you are reading. A chapter that version doesn't have comes from another one, which
+        its date line names. Select the number at the end of a row to unfold the other versions' copies, and select a copy to read it
+        there instead.
+      </li>
+      <li>Reading or marking a chapter in one version marks it in all of them.</li>
+      <li>
+        Continue goes on after the last chapter you read, in your version where it has the chapter. When it doesn't, a note above the
+        button says which version Continue takes it from, and reading that chapter keeps you in your version.
+      </li>
+      <li>
+        The header above the chapters names the version that goes furthest. Unfold it to see each version, how far it goes, when it last
+        got a chapter, and which one you are reading.
+      </li>
+      <li>Download amounts, such as the next 5, count each chapter once and download the copy its row shows.</li>
+    </ul>
+    <p>
+      In a merge of parts, each title has a header with its chapter count and when it last got a chapter. Select a header to fold that
+      title away. When Continue moves on to the next part, a note above the button names it.
+    </p>
+    <Callout label="Failed refreshes">
+      <p>
+        Refreshing carries on with the other titles. The failed title's header shows the error with WebView and Retry until a refresh of
+        it succeeds.
+      </p>
+    </Callout>
+    <ul>
       <li>History and Updates name the title a chapter comes from when it differs from the merged entry's name.</li>
       <li>
         The cover shows how many titles it holds. To hide that, turn off <strong>Merged entries</strong> under <strong>Cover badges</strong>
