@@ -68,4 +68,12 @@ enum class SyncErrorCode {
      */
     @ProtoNumber(7)
     ACCOUNT_DISABLED,
+
+    /**
+     * An invite was right, but the username or password breaks
+     * [app.katari.sync.protocol.account.AccountCredentials]; the invite is still unused. Apps check the rules before
+     * sending, so this answers only one that didn't.
+     */
+    @ProtoNumber(8)
+    CREDENTIALS_BREAK_RULES,
 }

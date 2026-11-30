@@ -26,12 +26,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.Visibility
-import app.katari.icons.materialsymbols.rounded.VisibilityOff
 import app.katari.presentation.kit.button.Button
-import app.katari.presentation.kit.button.IconButton
-import app.katari.presentation.kit.field.SecureTextField
 import app.katari.presentation.kit.field.TextField
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ControlRow
@@ -61,15 +56,13 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Signing in with a server address (D027): the address is checked as it is typed, then a username and password, or
- * an invite code with the username and password of the new account. [server] and [account] fill the address and
- * username in, such as when signing in again to the server the device was removed from; [inviteCode] opens it on
- * signing up with that invite, as an invite's QR code does.
+ * Signing in with a server address (D027): the address is checked as it is typed, then a username and password.
+ * [server] and [account] fill the address and username in, such as when signing in again to the server the device was
+ * removed from. An invite is entered where a linked device's code is, which leads on to [CreateAccountScreen].
  */
 class SyncSignInScreen(
     private val server: String? = null,
     private val account: String? = null,
-    private val inviteCode: String? = null,
 ) : Screen() {
 
     @Composable
@@ -82,8 +75,6 @@ class SyncSignInScreen(
         val address = rememberTextFieldState(server.orEmpty())
         val username = rememberTextFieldState(account.orEmpty())
         val password = rememberTextFieldState()
-        val invite = rememberTextFieldState(oneTimeCodeText(inviteCode.orEmpty()))
-        var withInvite by rememberSaveable { mutableStateOf(inviteCode != null) }
 
         LaunchedEffect(address) {
             snapshotFlow { address.text.toString() }.collect {
@@ -98,25 +89,13 @@ class SyncSignInScreen(
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.recheckAddress() }
         val addressFocus = remember { FocusRequester() }
         // The keyboard opens in the address field once, not each time the field scrolls back into view, and not when
-        // the address came filled in, such as from an invite's QR code
+        // the address came filled in
         var addressFocused by rememberSaveable { mutableStateOf(server != null) }
 
         val joining = join == SyncJoinViewModel.JoinState.Joining
         val serverReady = (check as? AddressCheck.Checked)?.check is ServerCheck.Ready
-        val canSubmit = !joining && serverReady && username.text.isNotBlank() && password.text.isNotEmpty() &&
-            (!withInvite || invite.text.isNotBlank())
-        val submit = {
-            if (withInvite) {
-                model.redeemInvite(
-                    address.text.toString(),
-                    invite.text.toString(),
-                    username.text.toString(),
-                    password.text.toString(),
-                )
-            } else {
-                model.signIn(address.text.toString(), username.text.toString(), password.text.toString())
-            }
-        }
+        val canSubmit = !joining && serverReady && username.text.isNotBlank() && password.text.isNotEmpty()
+        val submit = { model.signIn(address.text.toString(), username.text.toString(), password.text.toString()) }
 
         Scaffold(
             topBar = {
@@ -128,9 +107,7 @@ class SyncSignInScreen(
             },
             actions = listOf(
                 ScreenAction(
-                    label = stringResource(
-                        if (withInvite) MR.strings.sync_action_create_account else MR.strings.sync_action_sign_in,
-                    ),
+                    label = stringResource(MR.strings.sync_action_sign_in),
                     onClick = submit,
                     enabled = canSubmit,
                     loading = joining,
@@ -164,25 +141,12 @@ class SyncSignInScreen(
                 item {
                     RowGroupItem(RowGroupPosition.Alone) {
                         ControlRow {
-                            CredentialFields(withInvite, invite, username, password)
+                            CredentialFields(username, password)
                         }
                     }
                 }
                 (join as? SyncJoinViewModel.JoinState.Failed)?.let { failed ->
                     item { JoinProblemNote(failed.result, failed.path) }
-                }
-                item {
-                    RowGroupAction(
-                        label = if (withInvite) {
-                            stringResource(MR.strings.sync_action_use_account)
-                        } else {
-                            stringResource(MR.strings.sync_action_use_invite)
-                        },
-                        onClick = {
-                            withInvite = !withInvite
-                            model.clearResult()
-                        },
-                    )
                 }
             }
         }
@@ -230,51 +194,18 @@ private fun rememberResetServer(): HttpUrl? =
     (rememberSyncStatus()?.link as? SyncStatus.Link.Linked)?.takeIf { it.stopped == SyncStop.SERVER_RESET }?.server
 
 @Composable
-private fun CredentialFields(
-    withInvite: Boolean,
-    invite: TextFieldState,
-    username: TextFieldState,
-    password: TextFieldState,
-) {
-    var hidePassword by rememberSaveable { mutableStateOf(true) }
+private fun CredentialFields(username: TextFieldState, password: TextFieldState) {
     Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m)) {
-        if (withInvite) {
-            OneTimeCodeField(
-                state = invite,
-                label = stringResource(MR.strings.sync_invite_code),
-                imeAction = ImeAction.Next,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
         TextField(
             state = username,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { contentType = if (withInvite) ContentType.NewUsername else ContentType.Username },
-            label = stringResource(if (withInvite) MR.strings.sync_choose_username else MR.strings.username),
+            modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username },
+            label = stringResource(MR.strings.username),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         )
-        SecureTextField(
+        PasswordField(
             state = password,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { contentType = if (withInvite) ContentType.NewPassword else ContentType.Password },
-            label = stringResource(if (withInvite) MR.strings.sync_choose_password else MR.strings.password),
-            revealed = !hidePassword,
-            trailingIcon = {
-                IconButton(
-                    icon = if (hidePassword) {
-                        MaterialSymbols.Rounded.Visibility
-                    } else {
-                        MaterialSymbols.Rounded.VisibilityOff
-                    },
-                    contentDescription = stringResource(
-                        if (hidePassword) MR.strings.action_show_password else MR.strings.action_hide_password,
-                    ),
-                    onClick = { hidePassword = !hidePassword },
-                )
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+            label = stringResource(MR.strings.password),
+            contentType = ContentType.Password,
         )
     }
 }

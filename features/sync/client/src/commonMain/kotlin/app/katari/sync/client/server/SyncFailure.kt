@@ -50,6 +50,9 @@ sealed interface Refusal {
 
     data object UsernameTaken : Refusal
 
+    /** The username or password of a new account breaks the server's rules, which the app checks before sending. */
+    data object CredentialsBreakRules : Refusal
+
     /** The server holds nothing to check the device's position against any more; it resyncs, keeping deletions out. */
     data object PositionExpired : Refusal
 
@@ -69,6 +72,7 @@ private fun refusalOf(error: SyncError): Refusal = when (error.code) {
     SyncErrorCode.DEVICE_REVOKED -> Refusal.DeviceRemoved
     SyncErrorCode.ACCOUNT_DISABLED -> Refusal.AccountDisabled
     SyncErrorCode.USERNAME_TAKEN -> Refusal.UsernameTaken
+    SyncErrorCode.CREDENTIALS_BREAK_RULES -> Refusal.CredentialsBreakRules
     SyncErrorCode.CURSOR_EXPIRED -> Refusal.PositionExpired
     SyncErrorCode.CURSOR_UNKNOWN -> Refusal.PositionUnknown
     // A server that sends no range refuses every version this app speaks, so it is the one behind.

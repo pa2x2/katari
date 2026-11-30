@@ -63,13 +63,16 @@ sealed interface JoinResult {
     data object NoSecretStore : JoinResult
 }
 
-/** What looking up a link code before joining with it found (D027). */
-sealed interface LinkCodeLookup {
-    /** [fromDevice] names the device that shows the code; null when the server doesn't say. */
-    data class Found(val accountName: String, val fromDevice: String?) : LinkCodeLookup
+/** What looking up a typed or scanned code before using it found (D027). */
+sealed interface CodeLookup {
+    /** A linked device's code; [fromDevice] names the device that shows it, null when the server doesn't say. */
+    data class LinkCode(val accountName: String, val fromDevice: String?) : CodeLookup
 
-    /** Why the code can't be joined with, as joining with it would have ended. */
-    data class Failed(val result: JoinResult) : LinkCodeLookup
+    /** An unused invite, which creates an account with the username and password the person picks. */
+    data object Invite : CodeLookup
+
+    /** Why the code can't be used, as using it would have ended. */
+    data class Failed(val result: JoinResult) : CodeLookup
 }
 
 /** A device of the account as the Sync page lists it (D050). */

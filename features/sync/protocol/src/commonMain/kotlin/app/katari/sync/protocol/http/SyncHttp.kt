@@ -28,7 +28,8 @@ object SyncHttp {
 
     /**
      * POST [app.katari.sync.protocol.device.LinkCodeAccountRequest]:
-     * [app.katari.sync.protocol.device.LinkCodeAccount], without using the code up.
+     * [app.katari.sync.protocol.device.LinkCodeAccount], without using the code up. Answers for
+     * invites too when the request asks.
      */
     const val LINK_CODE_ACCOUNT: String = "/api/link-codes/account"
 

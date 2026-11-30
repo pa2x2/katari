@@ -772,7 +772,7 @@
     <string name="onboarding_restore_choose">Choose a backup file</string>
     <string name="onboarding_sync_heading">Use %1$s on more devices?</string>
     <string name="onboarding_sync_subtitle">Keep your library, progress and settings the same everywhere, through a sync server you run yourself.</string>
-    <string name="onboarding_sync_code_summary">On a linked device, Sync → Link a device shows it</string>
+    <string name="onboarding_sync_code_summary">From a linked device\'s Sync → Link a device, or an invite from your server\'s admin</string>
     <string name="onboarding_sync_sign_in_summary">For the first device of an account</string>
     <string name="onboarding_sync_no_server">No server yet? How to run one</string>
     <string name="onboarding_sync_linked_heading">This device is linked</string>
@@ -3752,8 +3752,8 @@
     <string name="sync_what_stays_title">Stays on this device</string>
     <string name="sync_what_stays">Downloads, tracker logins, cookies, screen and storage settings</string>
     <string name="sync_action_sign_in_with_address">Sign in with server address</string>
-    <string name="sync_action_scan_code">Scan a code from a linked device</string>
-    <string name="sync_action_enter_code">Enter a code from a linked device</string>
+    <string name="sync_action_scan_code">Scan a code</string>
+    <string name="sync_action_enter_code">Enter a code</string>
     <string name="sync_no_keyring">No keyring found. Sync keeps this device\'s sign-in in the desktop\'s keyring (Secret Service), and none is running. Start one, such as GNOME Keyring or KWallet, then sign in.</string>
 
     <!-- Sync: signing in -->
@@ -3774,6 +3774,8 @@
     <string name="sync_server_needs_update">This server is too old for this version of Katari. Update the server first.</string>
     <string name="sync_refused_credentials">The username or password is wrong.</string>
     <string name="sync_refused_link_code">This code doesn\'t work. It may have expired or been used; show a new one on the linked device.</string>
+    <string name="sync_refused_code">This code doesn\'t work. It may have expired or been used: a linked device\'s code lasts 2 minutes, an invite a day.</string>
+    <string name="sync_refused_credentials_rules">The server doesn\'t accept this username or password. Change them to fit the rules under the fields.</string>
     <string name="sync_refused_invite">This invite code doesn\'t work. It may have expired or been used.</string>
     <!-- %1$s says how long, such as "5 minutes" -->
     <string name="sync_refused_throttled">Too many attempts. Try again in %1$s.</string>
@@ -3781,8 +3783,6 @@
     <string name="sync_refused_account_disabled">This account is disabled.</string>
     <string name="sync_refused_other">The server didn\'t let this device join.</string>
     <string name="sync_join_unreachable">Can\'t reach the server. Try again.</string>
-    <string name="sync_action_use_invite">I have an invite code</string>
-    <string name="sync_action_use_account">I already have an account</string>
     <string name="sync_guide_no_server">No server yet? Running a sync server</string>
     <string name="sync_guide_update_server">How to update the server</string>
     <string name="sync_guide_admin_account">Setting up the admin account</string>
@@ -3793,22 +3793,25 @@
     <string name="sync_files_missing_text">The device that added them couldn\'t upload them, as when the server or a proxy in front of it refuses them for their size, or the server lost them. Katari asks for them again a day later.</string>
     <string name="sync_files_too_large_text">The server, or a proxy in front of it, refused them for their size. Their titles synced without them, and Katari offers them again a day later. Raising the server\'s or the proxy\'s upload limit lets them through.</string>
     <string name="sync_live_not_working_text">Changes from other devices come when you open the app and every few minutes. The server may need to let WebSockets through.</string>
-    <string name="sync_invite_code">Invite code</string>
+    <string name="sync_not_a_code">This QR code isn\'t a Katari code.</string>
+    <string name="sync_create_account_title">Create your account</string>
+    <string name="sync_invite_for">An invite to %1$s. Choose the username and password you\'ll sign in with.</string>
+    <string name="sync_username_rule">Letters, digits, dots, dashes or underscores</string>
+    <string name="sync_password_rule">At least %1$d characters</string>
     <string name="sync_choose_username">Choose a username</string>
     <string name="sync_choose_password">Choose a password</string>
     <string name="sync_action_create_account">Create account</string>
 
     <!-- Sync: codes from a linked device -->
     <string name="sync_scan_title">Scan a code</string>
-    <string name="sync_scan_hint">Open Sync → Link a device on a device that is already linked.</string>
+    <string name="sync_scan_hint">Scan the code a linked device shows under Sync → Link a device, or an invite from your server\'s admin.</string>
     <string name="sync_action_enter_code_instead">Enter the code instead</string>
     <string name="sync_enter_code_title">Enter a code</string>
-    <string name="sync_enter_code_hint">On a device that is already linked, open Sync → Link a device and type the server address and code it shows.</string>
+    <string name="sync_enter_code_hint">Type the server address and a code: one a linked device shows under Sync → Link a device, or an invite from your server\'s admin.</string>
     <string name="sync_link_code">Code</string>
     <string name="sync_camera_needed">Katari needs the camera to scan the code.</string>
     <string name="sync_action_allow_camera">Allow camera</string>
     <string name="sync_camera_unavailable">No camera is available.</string>
-    <string name="sync_not_a_link_code">This QR code isn\'t a Katari link code.</string>
     <!-- %1$s is the account's name, %2$s the server's address -->
     <string name="sync_join_title">Join %1$s on %2$s?</string>
     <!-- %1$s is the server's address -->

@@ -15,8 +15,11 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.ceil
 
-/** How a device was joining an account, which decides how a refusal of what it sent is worded. */
-enum class JoinPath { PASSWORD, LINK_CODE, INVITE }
+/**
+ * How a device was joining an account, which decides how a refusal of what it sent is worded. [CODE] is a typed or
+ * scanned code looked up before anyone knows whether it is a link code or an invite.
+ */
+enum class JoinPath { PASSWORD, CODE, LINK_CODE, INVITE }
 
 /**
  * Why joining failed, in words (D027, D031, D061); null for a result that isn't a failure. Every refusal says why,
@@ -32,6 +35,7 @@ fun joinProblemText(result: JoinResult, path: JoinPath): String? = when (result)
         Refusal.NotAccepted, Refusal.TokenNotAccepted -> stringResource(
             when (path) {
                 JoinPath.PASSWORD -> MR.strings.sync_refused_credentials
+                JoinPath.CODE -> MR.strings.sync_refused_code
                 JoinPath.LINK_CODE -> MR.strings.sync_refused_link_code
                 JoinPath.INVITE -> MR.strings.sync_refused_invite
             },
@@ -44,6 +48,7 @@ fun joinProblemText(result: JoinResult, path: JoinPath): String? = when (result)
             )
         }
         Refusal.UsernameTaken -> stringResource(MR.strings.sync_refused_username_taken)
+        Refusal.CredentialsBreakRules -> stringResource(MR.strings.sync_refused_credentials_rules)
         Refusal.AccountDisabled -> stringResource(MR.strings.sync_refused_account_disabled)
         is Refusal.Incompatible -> compatibilityText(reason.compatibility)
         Refusal.DeviceRemoved, Refusal.PositionExpired, Refusal.PositionUnknown ->

@@ -28,8 +28,8 @@ import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.sync.client.account.LinkCodeLink
 import app.katari.sync.protocol.link.InviteLink
+import app.katari.sync.ui.signin.CreateAccountScreen
 import app.katari.sync.ui.signin.SyncJoinViewModel
-import app.katari.sync.ui.signin.SyncSignInScreen
 import app.katari.sync.ui.signin.joinProblemText
 import app.katari.sync.ui.signin.leaveJoined
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -40,11 +40,11 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Scanning a linked device's code with the camera (D027). The camera asks for its permission first; a phone without
- * a camera, or a person who would rather not, types the code instead. A code read asks before joining. An invite's
- * code from the server's web page opens signing up with its address and code filled in.
+ * Scanning a linked device's code or an invite with the camera (D027). The camera asks for its permission first; a
+ * phone without a camera, or a person who would rather not, types the code instead. A link code read asks before
+ * joining; an invite's code from the server's web page goes on to creating the account.
  */
-class ScanLinkCodeScreen : Screen() {
+class ScanCodeScreen : Screen() {
 
     @Composable
     override fun Content() {
@@ -53,7 +53,7 @@ class ScanLinkCodeScreen : Screen() {
         val model = metroViewModel<SyncJoinViewModel>()
         val join by model.join.collectAsState()
         val messages = rememberScreenMessages()
-        val notALinkCode = stringResource(MR.strings.sync_not_a_link_code)
+        val notACode = stringResource(MR.strings.sync_not_a_code)
 
         var granted by remember {
             mutableStateOf(
@@ -75,7 +75,7 @@ class ScanLinkCodeScreen : Screen() {
             (join as? SyncJoinViewModel.JoinState.Joined)?.let(navigator::leaveJoined)
         }
         LaunchedEffect(invite) {
-            invite?.let { navigator.replace(SyncSignInScreen(server = it.server, inviteCode = it.code)) }
+            invite?.let { navigator.replace(CreateAccountScreen(it.server, it.code)) }
         }
 
         Scaffold(
@@ -110,7 +110,7 @@ class ScanLinkCodeScreen : Screen() {
                                     scanned = text
                                 } else if (text != lastRefused) {
                                     lastRefused = text
-                                    messages.show(notALinkCode)
+                                    messages.show(notACode)
                                 }
                             },
                             onUnavailable = { unavailable = true },
@@ -122,7 +122,7 @@ class ScanLinkCodeScreen : Screen() {
                 item {
                     RowGroupAction(
                         label = stringResource(MR.strings.sync_action_enter_code_instead),
-                        onClick = { navigator.push(EnterLinkCodeScreen()) },
+                        onClick = { navigator.push(EnterCodeScreen()) },
                         icon = MaterialSymbols.Rounded.Keyboard,
                     )
                 }

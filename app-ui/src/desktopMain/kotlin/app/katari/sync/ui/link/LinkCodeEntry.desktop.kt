@@ -4,4 +4,4 @@ import cafe.adriel.voyager.core.screen.Screen
 
 internal actual val linkCodeScanning: Boolean = false
 
-internal actual fun linkCodeEntryScreen(): Screen = EnterLinkCodeScreen()
+internal actual fun linkCodeEntryScreen(): Screen = EnterCodeScreen()

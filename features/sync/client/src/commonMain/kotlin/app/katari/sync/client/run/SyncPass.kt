@@ -331,8 +331,8 @@ class SyncPass(
                     SyncStop.SERVER_TOO_OLD
                 },
             )
-            Refusal.NotAccepted, is Refusal.Throttled, Refusal.UsernameTaken, Refusal.PositionExpired,
-            Refusal.PositionUnknown,
+            Refusal.NotAccepted, is Refusal.Throttled, Refusal.UsernameTaken, Refusal.CredentialsBreakRules,
+            Refusal.PositionExpired, Refusal.PositionUnknown,
             -> {
                 logcat(LogPriority.WARN) { "Sync refused unexpectedly: $reason" }
                 return SyncOutcome.FAILED

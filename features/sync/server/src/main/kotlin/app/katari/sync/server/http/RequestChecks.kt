@@ -33,7 +33,7 @@ internal object RequestChecks {
     }
 
     fun check(request: LinkCodeAccountRequest) {
-        require(request.code.length <= MAX_CODE_LENGTH) { "Link code length" }
+        require(request.code.length <= MAX_CODE_LENGTH) { "Code length" }
     }
 
     fun check(request: RedeemInviteRequest) {

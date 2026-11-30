@@ -93,6 +93,6 @@ sealed interface RedemptionOutcome {
 
     data object UsernameTaken : RedemptionOutcome
 
-    /** The username or password breaks [AccountCredentials], which the app checks before sending. */
+    /** The username or password breaks [AccountCredentials], which apps check before sending; the invite stays unused. */
     data object InvalidCredentials : RedemptionOutcome
 }

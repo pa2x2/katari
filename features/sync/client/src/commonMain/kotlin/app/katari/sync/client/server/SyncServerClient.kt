@@ -80,9 +80,9 @@ class SyncServerClient internal constructor(
     suspend fun redeemLinkCode(device: DeviceDescription, code: String): RegisterDeviceResponse =
         call(post(SyncHttp.REGISTER, RegisterDeviceRequest(device, linkCode = code)))
 
-    /** The account [code] joins, leaving the code to join with. */
-    suspend fun accountOfLinkCode(code: String): LinkCodeAccount =
-        call(post(SyncHttp.LINK_CODE_ACCOUNT, LinkCodeAccountRequest(code)))
+    /** What [code] is, a link code or an invite, and the account a link code joins, leaving the code to be used. */
+    suspend fun lookUpCode(code: String): LinkCodeAccount =
+        call(post(SyncHttp.LINK_CODE_ACCOUNT, LinkCodeAccountRequest(code, alsoInvites = true)))
 
     suspend fun redeemInvite(
         device: DeviceDescription,

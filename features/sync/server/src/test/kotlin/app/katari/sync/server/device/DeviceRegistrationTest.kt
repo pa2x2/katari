@@ -2,6 +2,7 @@ package app.katari.sync.server.device
 
 import app.katari.sync.protocol.device.DeviceDescription
 import app.katari.sync.protocol.device.LinkCodeAccount
+import app.katari.sync.protocol.device.OneTimeCodeKind
 import app.katari.sync.protocol.device.PasswordSignIn
 import app.katari.sync.protocol.device.RegisterDeviceRequest
 import app.katari.sync.server.TestServer
@@ -54,22 +55,39 @@ class DeviceRegistrationTest {
             val code = server.services.devices.issueLinkCode(account, issuedBy = null).code
 
             repeat(2) {
-                registration.accountOfLinkCode(code, "198.51.100.7") shouldBe
+                registration.lookUpCode(code, alsoInvites = false, "198.51.100.7") shouldBe
                     LinkCodeLookupOutcome.Found(LinkCodeAccount("reader"))
             }
             join(code, from = "198.51.100.7").shouldBeInstanceOf<RegistrationOutcome.Registered>()
-            registration.accountOfLinkCode(code, "198.51.100.7") shouldBe LinkCodeLookupOutcome.Refused
+            registration.lookUpCode(code, alsoInvites = false, "198.51.100.7") shouldBe LinkCodeLookupOutcome.Refused
 
             // With the used code, six failed guesses: the sixth blocks the address for joining as well
             val next = server.services.devices.issueLinkCode(account, issuedBy = null).code
             repeat(5) {
-                registration.accountOfLinkCode("WRONG-$it", "198.51.100.7") shouldBe
+                registration.lookUpCode("WRONG-$it", alsoInvites = false, "198.51.100.7") shouldBe
                     LinkCodeLookupOutcome.Refused
             }
             join(next, from = "198.51.100.7").shouldBeInstanceOf<RegistrationOutcome.Throttled>()
-            registration.accountOfLinkCode(next, "198.51.100.7").shouldBeInstanceOf<LinkCodeLookupOutcome.Throttled>()
-            registration.accountOfLinkCode(next, "203.0.113.9") shouldBe
+            registration.lookUpCode(next, alsoInvites = false, "198.51.100.7")
+                .shouldBeInstanceOf<LinkCodeLookupOutcome.Throttled>()
+            registration.lookUpCode(next, alsoInvites = false, "203.0.113.9") shouldBe
                 LinkCodeLookupOutcome.Found(LinkCodeAccount("reader"))
+        }
+    }
+
+    @Test
+    fun `an invite is looked up only for an app that takes invites where it takes link codes`(
+        @TempDir dataDirectory: Path,
+    ) {
+        TestServer(dataDirectory).use { server ->
+            val admin = server.account("admin", isAdmin = true)
+            val code = checkNotNull(server.services.invites.issue(admin))
+            val registration = server.services.registration
+
+            // An app from before invites were looked up here reads every answer as a link code's account
+            registration.lookUpCode(code, alsoInvites = false, "198.51.100.7") shouldBe LinkCodeLookupOutcome.Refused
+            registration.lookUpCode(code, alsoInvites = true, "198.51.100.7") shouldBe
+                LinkCodeLookupOutcome.Found(LinkCodeAccount(kind = OneTimeCodeKind.INVITE))
         }
     }
 }
