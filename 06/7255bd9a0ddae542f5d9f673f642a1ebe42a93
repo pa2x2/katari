@@ -1,0 +1,29 @@
+app/src/main/java/eu/kanade/tachiyomi/data/library/notification/LibraryUpdateNotifier.kt
+  s_a9da0dff88de85::t_0d264ac1b5f991 328,336,371,386,388,396-397,419,439,502-507
+app/src/main/java/eu/kanade/tachiyomi/data/notification/NotificationReceiver.kt
+  s_a9da0dff88de85::t_29d5550ac38df9 231,235-236,238,245,249-250,252,817-818,824,827-829,834,837-847
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_a9da0dff88de85::t_3e1446f6ea8f27 3136-3137
+desktop/src/main/kotlin/app/katari/desktop/library/DesktopLibraryUpdateNotifications.kt
+  s_a9da0dff88de85::t_3d7aebdec72a20 230
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/library/EntryLibraryUpdateNotificationFeature.kt
+  s_a9da0dff88de85::t_6f49bb9bfe0be4 41-44,47,49-50,57-64
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/library/DefaultEntryLibraryUpdateNotificationFeature.kt
+  s_a9da0dff88de85::t_39a1d605ef9d7d 13,60-65,67-69,71-72,87-89,92-96,101-102,113-119,123,126-131
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "067255bd9a0ddae542f5d9f673f642a1ebe42a93",
+  "prompts": {},
+  "sessions": {
+    "s_a9da0dff88de85": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73213938-da48-48b5-8588-d53d78e901de",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
