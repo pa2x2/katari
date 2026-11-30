@@ -4,8 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.presentation.entry.components.ManageMergeSheet
+import eu.kanade.presentation.entry.components.MergedTitlesSheet
 
-/** Shows [model]'s merge sheet; [onOpenEntry] opens a member, on its own when it is not the merged entry. */
+/**
+ * Shows [model]'s merge sheet. [onOpenEntry] opens an entry: a title of this merge on its own, the Root included, and
+ * another merge's entry as its merged entry.
+ */
 @Composable
 fun EntryMergeSheets(
     model: EntryMergeModel,
@@ -15,6 +19,20 @@ fun EntryMergeSheets(
     val onDismissMergeSheet = { model.dismiss() }
     when (val sheet = current) {
         null -> {}
+        is EntryMergeSheet.Titles -> {
+            MergedTitlesSheet(
+                entryTitle = sheet.entryTitle,
+                entryType = sheet.entryType,
+                targetId = sheet.targetId,
+                titles = sheet.titles,
+                onOpenTitle = { titleId ->
+                    model.dismiss()
+                    onOpenEntry(titleId, true)
+                },
+                onManageMerge = model::showManageSheet,
+                onDismissRequest = onDismissMergeSheet,
+            )
+        }
         is EntryMergeSheet.Manage -> {
             ManageMergeSheet(
                 targetId = sheet.targetId,
@@ -28,7 +46,7 @@ fun EntryMergeSheets(
                 onSaveOrder = model::saveOrder,
                 onOpenManga = { entryIdToOpen ->
                     model.dismiss()
-                    onOpenEntry(entryIdToOpen, entryIdToOpen != sheet.savedTargetId)
+                    onOpenEntry(entryIdToOpen, true)
                 },
                 onSelectTarget = model::setManageTarget,
                 onToggleRemoveMember = model::toggleMemberRemoval,

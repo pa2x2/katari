@@ -7,7 +7,6 @@ import app.katari.presentation.kit.list.CollapsibleRowGroupSubheader
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.i18n.*
-import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** Heads one member's chapters in a merged chapter list; tapping it shows or hides them. */
@@ -24,7 +23,7 @@ internal fun MergedMemberHeader(
 ) {
     CollapsibleRowGroupHeader(
         title = title,
-        summary = sectionSummary(sourceName, childCount, unreadCount, entryType),
+        summary = chapterCountSummary(sourceName, childCount, unreadCount, entryType),
         expanded = expanded,
         onClick = onClick,
         modifier = modifier,
@@ -52,7 +51,7 @@ internal fun ChapterGroupHeader(
     val summary = if (childCount == 0) {
         stringResource(presentation.noChildrenYetLabel)
     } else {
-        sectionSummary(sourceName = null, childCount, unreadCount, entryType)
+        chapterCountSummary(sourceName = null, childCount, unreadCount, entryType)
     }
     if (nested) {
         CollapsibleRowGroupSubheader(
@@ -73,20 +72,4 @@ internal fun ChapterGroupHeader(
             modifier = modifier,
         )
     }
-}
-
-@Composable
-private fun sectionSummary(sourceName: String?, childCount: Int, unreadCount: Int, entryType: EntryType): String {
-    val presentation = entryType.entryTypePresentation()
-    return listOfNotNull(
-        sourceName,
-        pluralStringResource(presentation.childCountPlural, childCount, childCount),
-        unreadCount.takeIf { it > 0 }?.let {
-            stringResource(
-                MR.strings.entry_unconsumed_count,
-                stringResource(presentation.filterUnconsumedLabel),
-                it,
-            )
-        },
-    ).joinToString(" · ")
 }

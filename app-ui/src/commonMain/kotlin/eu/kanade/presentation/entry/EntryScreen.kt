@@ -139,6 +139,7 @@ fun EntryScreen(
     updatesAnchor: PopoverAnchor,
     onEditDisplayNameClicked: (() -> Unit)?,
     onManageMergeClicked: (() -> Unit)?,
+    onTitlesClicked: (() -> Unit)?,
     onOpenMergedEntryClicked: (() -> Unit)?,
     onMigrateClicked: (() -> Unit)?,
     onMissingSourceClicked: (() -> Unit)?,
@@ -229,6 +230,7 @@ fun EntryScreen(
             updatesAnchor = updatesAnchor,
             onEditDisplayNameClicked = onEditDisplayNameClicked,
             onManageMergeClicked = onManageMergeClicked,
+            onTitlesClicked = onTitlesClicked,
             onOpenMergedEntryClicked = onOpenMergedEntryClicked,
             onMigrateClicked = onMigrateClicked,
             onMissingSourceClicked = onMissingSourceClicked,
@@ -291,6 +293,7 @@ fun EntryScreen(
             updatesAnchor = updatesAnchor,
             onEditDisplayNameClicked = onEditDisplayNameClicked,
             onManageMergeClicked = onManageMergeClicked,
+            onTitlesClicked = onTitlesClicked,
             onOpenMergedEntryClicked = onOpenMergedEntryClicked,
             onMigrateClicked = onMigrateClicked,
             onMissingSourceClicked = onMissingSourceClicked,
@@ -363,6 +366,7 @@ private fun EntryScreenSmallImpl(
     updatesAnchor: PopoverAnchor,
     onEditDisplayNameClicked: (() -> Unit)?,
     onManageMergeClicked: (() -> Unit)?,
+    onTitlesClicked: (() -> Unit)?,
     onOpenMergedEntryClicked: (() -> Unit)?,
     onMigrateClicked: (() -> Unit)?,
     onMissingSourceClicked: (() -> Unit)?,
@@ -534,15 +538,15 @@ private fun EntryScreenSmallImpl(
                             entry = state.entry,
                             sourceName = state.sourceName,
                             isStubSource = state.isSourceMissing,
-                            mergedEntryCount = state.memberIds.size,
+                            titleCount = state.memberIds.size,
                             onCoverClick = onCoverClicked,
                             onSourceClick = sourceClickAction(
                                 state,
-                                onManageMergeClicked,
+                                onTitlesClicked,
                                 onMissingSourceClicked,
                                 onSearch,
                             ),
-                            onMergedEntriesClick = onManageMergeClicked,
+                            onTitlesClick = onTitlesClicked,
                             doSearch = onSearch,
                         )
                     }
@@ -713,6 +717,7 @@ fun EntryScreenLargeImpl(
     updatesAnchor: PopoverAnchor,
     onEditDisplayNameClicked: (() -> Unit)?,
     onManageMergeClicked: (() -> Unit)?,
+    onTitlesClicked: (() -> Unit)?,
     onOpenMergedEntryClicked: (() -> Unit)?,
     onMigrateClicked: (() -> Unit)?,
     onMissingSourceClicked: (() -> Unit)?,
@@ -870,15 +875,15 @@ fun EntryScreenLargeImpl(
                             entry = state.entry,
                             sourceName = state.sourceName,
                             isStubSource = state.isSourceMissing,
-                            mergedEntryCount = state.memberIds.size,
+                            titleCount = state.memberIds.size,
                             onCoverClick = onCoverClicked,
                             onSourceClick = sourceClickAction(
                                 state,
-                                onManageMergeClicked,
+                                onTitlesClicked,
                                 onMissingSourceClicked,
                                 onSearch,
                             ),
-                            onMergedEntriesClick = onManageMergeClicked,
+                            onTitlesClick = onTitlesClicked,
                             doSearch = onSearch,
                         )
                         if (state.showMergeNotice) {
@@ -1243,14 +1248,14 @@ private fun onChapterItemClick(
     }
 }
 
-/** Several sources have no single name to search for, so their line opens Manage merge, which lists each member's. */
+/** Several sources have no single name to search for, so their line opens the titles, which name each one's. */
 private fun sourceClickAction(
     state: EntryViewModel.State.Success,
-    onManageMergeClicked: (() -> Unit)?,
+    onTitlesClicked: (() -> Unit)?,
     onMissingSourceClicked: (() -> Unit)?,
     onSearch: (query: String, global: Boolean) -> Unit,
 ): () -> Unit {
-    return onManageMergeClicked?.takeIf { state.isMultiSource }
+    return onTitlesClicked?.takeIf { state.isMultiSource }
         ?: onMissingSourceClicked?.takeIf { state.isSourceMissing }
         ?: { onSearch(state.sourceSearchQuery, false) }
 }

@@ -383,6 +383,7 @@ class EntryScreen(
             updatesAnchor = updatesAnchor,
             onEditDisplayNameClicked = viewModel::showEditDisplayNameDialog.takeIf { successState.entry.favorite },
             onManageMergeClicked = viewModel.merge::showManageSheet.takeIf { successState.isPartOfMerge },
+            onTitlesClicked = viewModel.merge::showTitlesSheet.takeIf { successState.isMerged },
             onOpenMergedEntryClicked = {
                 navigator.push(EntryScreen(successState.mergeTargetId))
             }.takeIf { successState.showMergeNotice },
