@@ -64,6 +64,7 @@ import eu.kanade.tachiyomi.ui.entry.merge.MergeLeaving
 import sh.calvin.reorderable.ReorderableCollectionItemScope
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -121,7 +122,16 @@ fun MergeEditorSheet(
                 summary = { mergedEntryCard(edit, onEditChange) },
                 preview = { chapterListPreview(edit) },
                 list = {
-                    item(key = "order-note") { RowGroupNote(stringResource(MR.strings.merge_editor_summary)) }
+                    item(key = "order-note") {
+                        RowGroupNote(
+                            stringResource(
+                                when (edit.kind) {
+                                    MergeKind.PARTS -> MR.strings.merge_editor_summary
+                                    MergeKind.VERSIONS -> MR.strings.merge_editor_summary_versions
+                                },
+                            ),
+                        )
+                    }
                     edit.titles.forEachIndexed { index, mergeTitle ->
                         item(key = mergeTitle.id) {
                             val range = edit.movableRange(mergeTitle.id)
@@ -228,8 +238,12 @@ private fun RowListScope.mergedEntryCard(edit: MergeEdit, onEditChange: (MergeEd
     }
 }
 
-/** The merged chapter list as the edit leaves it: each staying title's header and its first chapters, in order. */
+/**
+ * The merged chapter list as the edit leaves it: each staying title's header and its first chapters, in order. A merge
+ * of versions lists each chapter once rather than title by title, so it shows none.
+ */
 private fun RowListScope.chapterListPreview(edit: MergeEdit) {
+    if (edit.kind == MergeKind.VERSIONS) return
     val staying = edit.titles.filter { it.leaving == null }
     if (staying.none { it.previewChapters.isNotEmpty() }) return
     item(key = "preview-header") { RowGroupHeader(stringResource(MR.strings.merge_editor_preview)) }

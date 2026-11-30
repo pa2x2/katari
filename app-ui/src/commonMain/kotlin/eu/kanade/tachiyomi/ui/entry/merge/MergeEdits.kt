@@ -43,7 +43,7 @@ class MergeEdits(
             mainLocked = editor.targetLocked,
             lock = editor.toMergeEditorLock(::sourceName),
             keptName = main.entry.displayName.takeIf { exists },
-            keptSortDescending = main.entry.sortDescending().takeIf { exists },
+            keptChapterFlags = main.entry.chapterFlags.takeIf { exists },
             listedReversed = listedReversed,
         )
     }

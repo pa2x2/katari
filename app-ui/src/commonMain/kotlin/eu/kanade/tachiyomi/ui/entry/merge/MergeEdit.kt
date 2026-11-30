@@ -11,6 +11,9 @@ import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
+import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.service.MergeKind
+import tachiyomi.domain.entry.service.mergeKind
 
 /**
  * A merge being edited in a Merge or Manage merge sheet: its titles in the order the sheet lists them, which one is the
@@ -33,10 +36,10 @@ data class MergeEdit(
      */
     val keptName: String?,
     /**
-     * Whether the merged entry's chapter list sorts newest first, which it keeps whichever title is the main one; null
-     * for a merge not made yet, which sorts as its main title does.
+     * The merged entry's chapter list settings (sort, filters, merge kind), which it keeps whichever title is the main
+     * one; null for a merge not made yet, which takes its main title's.
      */
-    val keptSortDescending: Boolean?,
+    val keptChapterFlags: Long?,
     /** The sheet lists the stored order reversed, as a source's merge sorted newest first shows it. */
     val listedReversed: Boolean = false,
     private val openedOrder: List<Long> = titles.map(MergeEditTitle::id),
@@ -88,16 +91,24 @@ data class MergeEdit(
     val leavingLibraryCount: Int
         get() = titles.count { it.leaving == MergeLeaving.Library }
 
+    private val chapterSettings: Entry
+        get() = main.entry.entry.let { main -> keptChapterFlags?.let { main.copy(chapterFlags = it) } ?: main }
+
+    /** How the staying titles relate, which decides what their order means. */
+    val kind: MergeKind
+        get() = chapterSettings.mergeKind(staying.map { it.entry.entry })
+
     /**
-     * The title reading starts from: the merged entry reads a merge a user made from the top, or from the bottom while
-     * its chapter list sorts newest first, and a merge its source supplies from its main title.
+     * The title reading starts from in a merge of parts: the merged entry reads a merge a user made from the top, or
+     * from the bottom while its chapter list sorts newest first, and a merge its source supplies from its main title.
+     * Null for versions, where the title read last decides.
      */
     val readFirstId: Long?
         get() {
-            if (staying.size < 2) return null
+            if (staying.size < 2 || kind == MergeKind.VERSIONS) return null
             return when {
                 mainLocked -> mainId
-                keptSortDescending ?: main.entry.entry.sortDescending() -> staying.last().id
+                chapterSettings.sortDescending() -> staying.last().id
                 else -> staying.first().id
             }
         }
