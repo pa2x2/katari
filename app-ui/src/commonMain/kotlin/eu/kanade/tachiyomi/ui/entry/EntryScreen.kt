@@ -385,8 +385,8 @@ class EntryScreen(
             onManageMergeClicked = viewModel.merge::showManageSheet.takeIf { successState.isPartOfMerge },
             onTitlesClicked = viewModel.merge::showTitlesSheet.takeIf { successState.isMerged },
             onOpenMergedEntryClicked = {
-                navigator.push(EntryScreen(successState.mergeTargetId))
-            }.takeIf { successState.showMergeNotice },
+                successState.mergedEntry?.let { navigator.push(EntryScreen(it.entry.id)) }
+            },
             onMigrateClicked = onMigrate,
             // A merged entry's sources are managed from its merge sheet instead
             onMissingSourceClicked = missingSource::showSheet.takeIf {

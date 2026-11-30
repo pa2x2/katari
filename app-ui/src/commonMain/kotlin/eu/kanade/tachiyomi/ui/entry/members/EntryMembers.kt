@@ -20,6 +20,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
@@ -72,6 +73,31 @@ class EntryMembers(
                     editor?.entries?.map { it.entry.id }.orEmpty().ifEmpty { listOf(entry.id) }
                 }
                 entry to memberIds
+            }
+        }
+    }
+
+    /**
+     * On a title opened on its own, the merged entry it belongs to, again whenever the merge, the merged entry or its
+     * chapters change; null on any other screen and while the title belongs to no merge.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun mergedEntryChanges(): Flow<MergedEntrySummary?> {
+        if (!bypassMerge) return flowOf(null)
+        return getEntry.subscribe(entryId).flatMapLatest { entry ->
+            entryMergeFeature.observeExisting(entry).flatMapLatest { editor ->
+                val target = editor?.entries?.firstOrNull { it.reference == editor.target }?.entry
+                if (target == null || editor.entries.size < 2) {
+                    flowOf(null)
+                } else {
+                    getEntryWithChapters.subscribe(target, bypassMerge = false).map { (mergedEntry, chapters) ->
+                        MergedEntrySummary(
+                            entry = mergedEntry,
+                            titleCount = editor.entries.size,
+                            chapterCount = chapters.size,
+                        )
+                    }
+                }
             }
         }
     }
@@ -191,4 +217,11 @@ data class EntryMembersPresentation(
     val memberSourceNameById: Map<Long, String>,
     val mergeTargetId: Long,
     val mergeGroupMemberIds: ImmutableList<Long>,
+)
+
+/** The merged entry a title opened on its own belongs to; [entry] is its Root, whose name and cover it shows. */
+data class MergedEntrySummary(
+    val entry: Entry,
+    val titleCount: Int,
+    val chapterCount: Int,
 )

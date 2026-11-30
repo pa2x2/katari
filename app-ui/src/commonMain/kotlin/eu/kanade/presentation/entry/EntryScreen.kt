@@ -69,7 +69,7 @@ import eu.kanade.presentation.entry.components.EntryContinueActions
 import eu.kanade.presentation.entry.components.EntryInfoBox
 import eu.kanade.presentation.entry.components.EntryToolbar
 import eu.kanade.presentation.entry.components.ExpandableEntryDescription
-import eu.kanade.presentation.entry.components.MergeNotice
+import eu.kanade.presentation.entry.components.MergedEntryRow
 import eu.kanade.presentation.entry.components.MergedMemberHeader
 import eu.kanade.presentation.entry.components.MissingChapterCountListItem
 import eu.kanade.presentation.entry.components.chapterSelectionActions
@@ -140,7 +140,7 @@ fun EntryScreen(
     onEditDisplayNameClicked: (() -> Unit)?,
     onManageMergeClicked: (() -> Unit)?,
     onTitlesClicked: (() -> Unit)?,
-    onOpenMergedEntryClicked: (() -> Unit)?,
+    onOpenMergedEntryClicked: () -> Unit,
     onMigrateClicked: (() -> Unit)?,
     onMissingSourceClicked: (() -> Unit)?,
     onRelatedEntriesClicked: (() -> Unit)?,
@@ -367,7 +367,7 @@ private fun EntryScreenSmallImpl(
     onEditDisplayNameClicked: (() -> Unit)?,
     onManageMergeClicked: (() -> Unit)?,
     onTitlesClicked: (() -> Unit)?,
-    onOpenMergedEntryClicked: (() -> Unit)?,
+    onOpenMergedEntryClicked: () -> Unit,
     onMigrateClicked: (() -> Unit)?,
     onMissingSourceClicked: (() -> Unit)?,
     onRelatedEntriesClicked: (() -> Unit)?,
@@ -491,7 +491,7 @@ private fun EntryScreenSmallImpl(
                 // Shown once progress is known, so it doesn't offer to start what is already being read.
                 val isFABVisible = state.hasUnreadChapters && !isAnySelected && state.childProgressLoaded
                 val targetListIndex = state.chapterListIndex(state.continueTargetChapterId)
-                    ?.plus(if (state.showMergeNotice) 5 else 4)
+                    ?.plus(if (state.mergedEntry != null) 5 else 4)
                 EntryContinueActions(
                     listState = chapterListState,
                     continueTargetListIndex = targetListIndex,
@@ -551,14 +551,15 @@ private fun EntryScreenSmallImpl(
                         )
                     }
 
-                    if (state.showMergeNotice) {
+                    state.mergedEntry?.let { mergedEntry ->
                         item(
-                            key = EntryScreenItem.MERGE_NOTICE,
-                            contentType = EntryScreenItem.MERGE_NOTICE,
+                            key = EntryScreenItem.MERGED_ENTRY,
+                            contentType = EntryScreenItem.MERGED_ENTRY,
                         ) {
-                            MergeNotice(
-                                onOpenMergedEntry = onOpenMergedEntryClicked,
-                                onManageMerge = onManageMergeClicked,
+                            MergedEntryRow(
+                                mergedEntry = mergedEntry,
+                                titleChapterCount = state.chapters.size,
+                                onClick = onOpenMergedEntryClicked,
                             )
                         }
                     }
@@ -718,7 +719,7 @@ fun EntryScreenLargeImpl(
     onEditDisplayNameClicked: (() -> Unit)?,
     onManageMergeClicked: (() -> Unit)?,
     onTitlesClicked: (() -> Unit)?,
-    onOpenMergedEntryClicked: (() -> Unit)?,
+    onOpenMergedEntryClicked: () -> Unit,
     onMigrateClicked: (() -> Unit)?,
     onMissingSourceClicked: (() -> Unit)?,
     onRelatedEntriesClicked: (() -> Unit)?,
@@ -886,10 +887,11 @@ fun EntryScreenLargeImpl(
                             onTitlesClick = onTitlesClicked,
                             doSearch = onSearch,
                         )
-                        if (state.showMergeNotice) {
-                            MergeNotice(
-                                onOpenMergedEntry = onOpenMergedEntryClicked,
-                                onManageMerge = onManageMergeClicked,
+                        state.mergedEntry?.let { mergedEntry ->
+                            MergedEntryRow(
+                                mergedEntry = mergedEntry,
+                                titleChapterCount = state.chapters.size,
+                                onClick = onOpenMergedEntryClicked,
                             )
                         }
                         sync.question?.let { EntryQuestionBanner(it, sync.onChooseQuestion) }

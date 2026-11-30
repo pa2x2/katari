@@ -246,7 +246,6 @@
     <string name="action_not_now">Not now</string>
     <string name="action_add_anyway">Add anyway</string>
     <string name="action_open">Open</string>
-    <string name="action_open_merged_entry">Open merged entry</string>
     <string name="action_merge_with">Merge with…</string>
     <string name="action_duplicates">Duplicate</string>
     <string name="action_keep">Keep</string>
@@ -258,11 +257,12 @@
 
     <string name="label_target">Root</string>
     <string name="label_member">Member</string>
+    <string name="label_merged_entry">Merged entry</string>
     <string name="label_new">New</string>
 
     <string name="merge_members_count">%d members</string>
     <string name="merge_titles_title">Titles</string>
-    <string name="merge_member_notice">This entry is part of a merged entry.</string>
+    <string name="merged_entry_title_adds">This title adds %1$s</string>
     <string name="merge_editor_marked_remove">Will be removed from the merge</string>
     <string name="merge_editor_marked_library_remove">Will be removed from the merge and the library</string>
     <string name="merge_editor_locked">Locked</string>
