@@ -1,0 +1,55 @@
+core/data/src/commonMain/kotlin/tachiyomi/data/entry/EntryChapterRepositoryImpl.kt
+  s_ff9d3c3c1aca91::t_df07d90cc1f696 3,12,23,49-75,78,85,90-95
+core/data/src/commonMain/sqldelight/tachiyomi/data/chapters.sq
+  s_ff9d3c3c1aca91::t_130f1aaccf638a 72-98
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/interactor/GetLibraryEntries.kt
+  s_ff9d3c3c1aca91::t_031a200be0e1d2 22,103,106,108,128,145,165,173,198,204-205,209,218,221,272,291,310,316,329
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/model/EntryChapterCounts.kt
+  s_ff9d3c3c1aca91::t_274749c2ad9666 1-14
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/repository/EntryChapterRepository.kt
+  s_ff9d3c3c1aca91::t_6d46fcc186ea96 5,17-24
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/service/EntryLibraryProgressResolution.kt
+  s_ff9d3c3c1aca91::t_e39e8567e85fd9 5,14,17,27
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/library/AnimeLibraryProgressProvider.kt
+  s_ff9d3c3c1aca91::t_4f456758240bfe 12,14,17
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/runtime/AnimeEntryTypeBindings.kt
+  s_ff9d3c3c1aca91::t_c0bf56d36aac1a 115
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/navigation/EntryContinueFeature.kt
+  s_ff9d3c3c1aca91::t_dc1bc42a4d9274 30
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/library/BookLibraryProgressProvider.kt
+  s_ff9d3c3c1aca91::t_84e93ff1792c5b 9,11,14
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/runtime/BookEntryTypeBindings.kt
+  s_ff9d3c3c1aca91::t_f3ccfb8b1b8736 130
+features/entry-interactions/book/src/commonTest/kotlin/app/katari/entry/interactions/book/library/BookLibraryProgressProviderTest.kt
+  s_ff9d3c3c1aca91::t_aee347c4fe66b2 14-27,29-30
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/library/MangaLibraryProgressProvider.kt
+  s_ff9d3c3c1aca91::t_0380f2901ebf99 11,13,16
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/runtime/MangaEntryTypeBindings.kt
+  s_ff9d3c3c1aca91::t_ba7e54e2bae6a4 125
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/library/EntryLibraryProgressInteraction.kt
+  s_ff9d3c3c1aca91::t_3288d399c50373 9,15,20
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/library/EntryLibraryProgressProviders.kt
+  s_ff9d3c3c1aca91::t_99975416b30437 8-12
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/navigation/EntryOpenProviders.kt
+  s_ff9d3c3c1aca91::t_41e87858d89a3d 18-21
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/library/DefaultEntryLibraryProgressFeature.kt
+  s_ff9d3c3c1aca91::t_37c020d38ed4ad 9,63,72,79-82
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/navigation/EntryContinueBatchPreparation.kt
+  s_ff9d3c3c1aca91::t_3ade30342fdd0f 68,70-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0db472a8dfa601ab5b9b75887d2a07409d903a00",
+  "prompts": {},
+  "sessions": {
+    "s_ff9d3c3c1aca91": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "265ec9f0-1994-4cbb-9453-b3a313e6b332",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
