@@ -37,6 +37,7 @@ import app.katari.sync.ui.signin.ServerCheckProblemNote
 import app.katari.sync.ui.signin.SyncJoinViewModel
 import app.katari.sync.ui.signin.joinProblemText
 import app.katari.sync.ui.signin.leaveJoined
+import app.katari.sync.ui.signin.oneTimeCodeText
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -49,9 +50,10 @@ import tachiyomi.presentation.core.i18n.stringResource
  * Typing a linked device's code or an invite (D027, D051): on desktop in place of scanning, and on a phone whose
  * camera can't read it. A typed code doesn't carry the server, so its address is typed beside it and checked like at
  * sign-in, and doesn't say what it is, so Join looks it up first: a link code asks about joining its account, and an
- * invite goes on to creating one.
+ * invite goes on to creating one. A `katari-sync:` link a camera app read or someone sent opens it with [givenAddress]
+ * and [givenCode] filled in, still asking before joining.
  */
-class EnterCodeScreen : Screen() {
+class EnterCodeScreen(private val givenAddress: String? = null, private val givenCode: String? = null) : Screen() {
 
     @Composable
     override fun Content() {
@@ -60,8 +62,8 @@ class EnterCodeScreen : Screen() {
         val check by model.check.collectAsState()
         val join by model.join.collectAsState()
         val lookUp by model.lookUp.collectAsState()
-        val address = rememberTextFieldState()
-        val code = rememberTextFieldState()
+        val address = rememberTextFieldState(givenAddress.orEmpty())
+        val code = rememberTextFieldState(givenCode?.let(::oneTimeCodeText).orEmpty())
         LaunchedEffect(address) { snapshotFlow { address.text.toString() }.collect(model::addressChanged) }
         LaunchedEffect(address, code) {
             snapshotFlow { address.text.toString() to code.text.toString() }

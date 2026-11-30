@@ -1,10 +1,12 @@
 package eu.kanade.tachiyomi.ui.main.link
 
+import app.katari.sync.client.account.LinkCodeLink
+import app.katari.sync.protocol.link.InviteLink
 import tachiyomi.domain.storage.DocumentUri
 
 /**
  * What a link handed to the app from outside asks it to open, as Android's main activity reads a viewed link: a
- * backup to restore, an entry, or an extension store to add. Each platform decides which links reach the app (the
+ * backup to restore, an entry, an extension store to add, or a sync code to join with. Each platform decides which links reach the app (the
  * Android manifest's intent filters, the desktop's launch arguments) and parses them with its own URI type; [of] reads
  * the parts it gets the same way on every platform.
  */
@@ -14,6 +16,9 @@ sealed interface AppLink {
     data class Entry(val entryId: Long) : AppLink
 
     data class AddExtensionStore(val indexUrl: String) : AppLink
+
+    /** An invite's or a linked device's code with its server, from a QR code a camera app read or a sent link. */
+    data class SyncCode(val server: String, val code: String) : AppLink
 
     /** The parts of a link [of] reads, as the platform's URI type parses them. */
     interface Parts {
@@ -37,8 +42,12 @@ sealed interface AppLink {
             link.text.endsWith(".tachibk") -> RestoreBackup(DocumentUri(link.text))
             link.path?.startsWith("/entry/") == true -> link.lastPathSegment?.toLongOrNull()?.let(::Entry)
             link.isExtensionStoreLink() -> link.queryParameter("url")?.let(::AddExtensionStore)
-            else -> null
+            else -> syncCodeOf(link.text)
         }
+
+        private fun syncCodeOf(text: String): SyncCode? =
+            InviteLink.parse(text)?.let { SyncCode(it.server, it.code) }
+                ?: LinkCodeLink.parse(text)?.let { SyncCode(it.server.toString(), it.code) }
 
         private fun Parts.isExtensionStoreLink(): Boolean =
             (scheme == "tachiyomi" && host == "add-repo") || (scheme == "katari" && host == "extension-store")
