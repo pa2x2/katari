@@ -7,7 +7,7 @@ features/entry-interactions/host/src/commonMain/kotlin/app/katari/entry/interact
 features/entry-interactions/host/src/commonMain/kotlin/app/katari/entry/interactions/host/MergedEntryOwnData.kt
   s_0f0779aa9b3b90::t_efa701282923c9 1-46
 features/entry-interactions/host/src/commonTest/kotlin/app/katari/entry/interactions/host/MergedEntryOwnDataTest.kt
-  s_0f0779aa9b3b90::t_5d7a3e01348a50 1-91
+  s_0f0779aa9b3b90::t_5d7a3e01348a50 1-91,1-23,25-91
 ---
 {
   "schema_version": "authorship/3.0.0",
