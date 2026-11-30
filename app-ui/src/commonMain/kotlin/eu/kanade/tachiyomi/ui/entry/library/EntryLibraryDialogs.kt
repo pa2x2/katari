@@ -55,8 +55,9 @@ fun EntryLibraryDialogs(
         }
         is EntryLibraryDialog.RemoveMergedEntry -> {
             DeleteLibraryEntriesDialog(
+                entryCount = 1,
+                mergedEntries = listOf(dialog.mergedEntry),
                 offersDownloadedItems = dialog.offersDownloadedItems,
-                containsMergedEntries = true,
                 onDismissRequest = onDismissRequest,
                 onConfirm = { deleteEntry, deleteChapter ->
                     model.removeMergedEntry(dialog.members, deleteEntry, deleteChapter)

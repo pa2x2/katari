@@ -291,7 +291,6 @@
     <string name="merge_targets_all_anime">All anime</string>
     <string name="merge_targets_all_book">All books</string>
     <string name="merge_targets_all_generic">All titles</string>
-    <string name="remove_merged_manga_warning">Merged entries are removed from the library as whole groups.</string>
 
     <!-- Operations -->
     <string name="loading">Loading…</string>
@@ -2665,6 +2664,7 @@
     <string name="library_update_check_skipped">Check skipped</string>
     <string name="manga_from_library">From library</string>
     <string name="downloaded_chapters">Downloaded items</string>
+    <string name="remove_downloads_of_every_title">From every title</string>
     <string name="intervals_header">Intervals</string>
     <!-- For badges/buttons on library covers. -->
     <string name="overlay_header">Cover badges</string>
