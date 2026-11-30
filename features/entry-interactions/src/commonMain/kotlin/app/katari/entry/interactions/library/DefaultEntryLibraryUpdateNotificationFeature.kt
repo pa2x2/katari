@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.source.entry.UnmeteredSource
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.source.service.awaitInitialized
+import tachiyomi.i18n.*
 
 internal class DefaultEntryLibraryUpdateNotificationFeature(
     private val participatingTypes: Set<EntryType>,
@@ -56,16 +57,19 @@ internal class DefaultEntryLibraryUpdateNotificationFeature(
                 )
             }
         }
+        // A merged entry gets one notification for all its titles.
+        val updatesByVisibleEntry = participatingUpdates
+            .map { update -> resolveVisibleEntry(update.entry) to update }
+            .groupBy { (visibleEntry) -> visibleEntry.id }
+            .values
+            .map { resolved -> resolved.first().first to resolved.map { (_, update) -> update } }
         // Only the type tells such entries apart in the shade, as a book and a manga of one series.
-        val sharedTitles = participatingUpdates.groupBy { it.entry.displayTitle }
-            .filterValues { sameTitle -> sameTitle.distinctBy { it.entry.type }.size > 1 }
+        val sharedTitles = updatesByVisibleEntry.map { (visibleEntry) -> visibleEntry }
+            .groupBy(Entry::displayTitle)
+            .filterValues { sameTitle -> sameTitle.distinctBy(Entry::type).size > 1 }
             .keys
-        val items = participatingUpdates.map {
-            buildNotificationItem(
-                it,
-                labelType =
-                it.entry.displayTitle in sharedTitles,
-            )
+        val items = updatesByVisibleEntry.map { (visibleEntry, updates) ->
+            buildNotificationItem(visibleEntry, updates, labelType = visibleEntry.displayTitle in sharedTitles)
         }
         val groups = if (items.isEmpty()) {
             emptyList()
@@ -80,19 +84,22 @@ internal class DefaultEntryLibraryUpdateNotificationFeature(
         return EntryLibraryUpdateNotificationProjection(groups = groups, omissions = omissions)
     }
 
-    private suspend fun buildNotificationItem(
-        update: EntryLibraryUpdateNotificationInput,
+    private fun buildNotificationItem(
+        visibleEntry: Entry,
+        updates: List<EntryLibraryUpdateNotificationInput>,
         labelType: Boolean,
     ): EntryLibraryUpdateNotificationItem {
-        val visibleEntry = resolveVisibleEntry(update.entry)
-        check(visibleEntry.type == update.entry.type) {
-            "Visible notification target ${visibleEntry.id} has type ${visibleEntry.type}, " +
-                "but origin ${update.entry.id} has type ${update.entry.type}"
+        updates.forEach { update ->
+            check(visibleEntry.type == update.entry.type) {
+                "Visible notification target ${visibleEntry.id} has type ${visibleEntry.type}, " +
+                    "but origin ${update.entry.id} has type ${update.entry.type}"
+            }
         }
         val type = visibleEntry.type
         val presentation = presentationFeature.presentation(type).presentation
         val vocabulary = presentation.updateNotification
-        val hasChildren = update.children.isNotEmpty()
+        val children = updates.flatMap(EntryLibraryUpdateNotificationInput::children)
+        val hasChildren = children.isNotEmpty()
         val destination = if (hasChildren && openFeature.isApplicable(type)) {
             EntryLibraryUpdateNotificationDestination.OPEN_CHILD
         } else {
@@ -103,19 +110,25 @@ internal class DefaultEntryLibraryUpdateNotificationFeature(
             if (hasChildren && consumptionFeature.isApplicable(type)) {
                 add(EntryLibraryUpdateNotificationAction.MARK_CONSUMED)
             }
-            val download = downloadActionFeature.notificationAvailability(
-                entry = update.entry,
-                childCount = update.children.size,
-            )
-            if (download == EntryDownloadActionAvailability.Available) {
+            val downloadable = updates.all { update ->
+                downloadActionFeature.notificationAvailability(
+                    entry = update.entry,
+                    childCount = children.size,
+                ) == EntryDownloadActionAvailability.Available
+            }
+            if (downloadable) {
                 add(EntryLibraryUpdateNotificationAction.DOWNLOAD)
             }
         }
+        val titleNames = updates.map { it.entry.displayTitle }.distinct()
         return EntryLibraryUpdateNotificationItem(
-            originEntry = update.entry,
             visibleEntry = visibleEntry,
-            children = update.children,
-            description = vocabulary.describeLibraryUpdate(update.children),
+            updates = updates,
+            description = vocabulary.describeLibraryUpdate(children),
+            titles = EntryLibraryUpdateNotificationText.StringText(
+                MR.strings.notification_update_in_titles,
+                listOf(titleNames.joinToString(", ")),
+            ).takeUnless { titleNames == listOf(visibleEntry.displayTitle) },
             typeLabel = presentation.displayNameLabel.takeIf { labelType },
             destination = destination,
             actions = actions,

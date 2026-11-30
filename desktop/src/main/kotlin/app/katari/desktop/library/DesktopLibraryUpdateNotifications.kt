@@ -227,7 +227,7 @@ class DesktopLibraryUpdateNotifications(
     }
 
     private fun showUpdates(profile: LibraryUpdateNotificationProfile, group: EntryLibraryUpdateNotificationGroup) {
-        val titles = group.updates.map { it.originEntry.displayTitle.chop(UPDATE_TITLE_LENGTH) }
+        val titles = group.updates.map { it.visibleEntry.displayTitle.chop(UPDATE_TITLE_LENGTH) }
         val count = pluralStringResource(group.summary.text, titles.size, titles.size)
         val text = when {
             profile.hidesContent -> count

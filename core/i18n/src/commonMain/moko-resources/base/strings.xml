@@ -3133,6 +3133,8 @@
     <string name="notification_updating_progress">Updating library… (%s)</string>
     <string name="notification_library_update_next">Next: %s</string>
     <string name="notification_new_items">New items found</string>
+    <!-- Names the titles of a merged entry that new items came from, such as "In Pepper&Carrot, ペッパー＆キャロット" -->
+    <string name="notification_update_in_titles">In %1$s</string>
     <string name="notification_chapters_single">Chapter %1$s</string>
     <string name="notification_chapters_single_and_more">Chapter %1$s and %2$d more</string>
     <string name="notification_chapters_multiple">Chapters %1$s</string>
