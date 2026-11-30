@@ -219,7 +219,6 @@ private fun ReorderableCollectionItemScope.MergeEditorRow(
             {
                 MergeEditorRowMenu(
                     entry = entry,
-                    isTarget = isTarget,
                     canSetRoot = canSetRoot,
                     canRemoveEntry = canRemoveEntry,
                     markedForRemoval = markedForRemoval,
@@ -331,7 +330,6 @@ private fun MarkedLine(text: StringResource) {
 @Composable
 private fun MergeEditorRowMenu(
     entry: MergeEditorEntry,
-    isTarget: Boolean,
     canSetRoot: Boolean,
     canRemoveEntry: Boolean,
     markedForRemoval: Boolean,
@@ -353,9 +351,7 @@ private fun MergeEditorRowMenu(
         }
         if (onOpenManga != null) {
             DropdownMenuItem(
-                label = stringResource(
-                    if (isTarget) MR.strings.action_open_merged_entry else MR.strings.action_open,
-                ),
+                label = stringResource(MR.strings.action_open),
                 onClick = { onOpenManga(entry.id) },
                 icon = MaterialSymbols.AutoMirroredRounded.OpenInNew,
             )

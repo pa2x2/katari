@@ -2,15 +2,20 @@ package eu.kanade.presentation.entry.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
+import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.list.CollapsibleRowGroupHeader
 import app.katari.presentation.kit.list.CollapsibleRowGroupSubheader
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.i18n.*
-import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** Heads one member's chapters in a merged chapter list; tapping it shows or hides them. */
+/**
+ * Heads one title's chapters in a merged chapter list; tapping it shows or hides them, and its open button, [onOpen],
+ * opens the title on its own.
+ */
 @Composable
 internal fun MergedMemberHeader(
     title: String,
@@ -20,14 +25,22 @@ internal fun MergedMemberHeader(
     expanded: Boolean,
     entryType: EntryType,
     onClick: () -> Unit,
+    onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     CollapsibleRowGroupHeader(
         title = title,
-        summary = sectionSummary(sourceName, childCount, unreadCount, entryType),
+        summary = chapterCountSummary(sourceName, childCount, unreadCount, entryType),
         expanded = expanded,
         onClick = onClick,
         modifier = modifier,
+        actions = {
+            IconButton(
+                icon = MaterialSymbols.AutoMirroredRounded.OpenInNew,
+                contentDescription = stringResource(MR.strings.action_open_title, title),
+                onClick = onOpen,
+            )
+        },
     )
 }
 
@@ -52,7 +65,7 @@ internal fun ChapterGroupHeader(
     val summary = if (childCount == 0) {
         stringResource(presentation.noChildrenYetLabel)
     } else {
-        sectionSummary(sourceName = null, childCount, unreadCount, entryType)
+        chapterCountSummary(sourceName = null, childCount, unreadCount, entryType)
     }
     if (nested) {
         CollapsibleRowGroupSubheader(
@@ -73,20 +86,4 @@ internal fun ChapterGroupHeader(
             modifier = modifier,
         )
     }
-}
-
-@Composable
-private fun sectionSummary(sourceName: String?, childCount: Int, unreadCount: Int, entryType: EntryType): String {
-    val presentation = entryType.entryTypePresentation()
-    return listOfNotNull(
-        sourceName,
-        pluralStringResource(presentation.childCountPlural, childCount, childCount),
-        unreadCount.takeIf { it > 0 }?.let {
-            stringResource(
-                MR.strings.entry_unconsumed_count,
-                stringResource(presentation.filterUnconsumedLabel),
-                it,
-            )
-        },
-    ).joinToString(" · ")
 }

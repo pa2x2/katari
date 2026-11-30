@@ -4,6 +4,7 @@ import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.merge.EntryMergeCommitIntent
 import app.katari.entry.interactions.merge.EntryMergeDissolveIntent
 import app.katari.entry.interactions.merge.EntryMergeEditorEntryReference
+import app.katari.entry.interactions.merge.EntryMergeEditorProjection
 import app.katari.entry.interactions.merge.EntryMergeExecutionResult
 import app.katari.entry.interactions.merge.EntryMergeFeature
 import app.katari.entry.interactions.merge.EntryMergeRemoveEntriesIntent
@@ -25,7 +26,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.service.showsMergedMembersReversed
 import tachiyomi.domain.source.service.SourceManager
 
-/** The sheet an entry screen manages its merge through. */
+/** The sheets an entry screen lists and manages its merge through. */
 @AssistedInject
 class EntryMergeModel(
     @Assisted private val scope: CoroutineScope,
@@ -53,29 +54,42 @@ class EntryMergeModel(
         sheetState.value = null
     }
 
+    fun showTitlesSheet() {
+        val loaded = state.loaded ?: return
+        if (!loaded.isMerged) return
+        scope.launchIO {
+            val editor = members.existingMergeEditor(loaded.entry) ?: return@launchIO
+            val (targetId, mergeMembers) = sheetMembers(loaded.entry, editor) ?: return@launchIO
+            val chaptersByTitle = loaded.chapters.groupBy { it.chapter.entryId }
+            sheetState.value = EntryMergeSheet.Titles(
+                entryTitle = loaded.entry.displayTitle,
+                entryType = loaded.entry.type,
+                targetId = targetId,
+                titles = mergeMembers.map { member ->
+                    val chapters = chaptersByTitle[member.id].orEmpty()
+                    MergedTitle(
+                        member = member,
+                        chapterCount = chapters.size,
+                        unreadCount = chapters.count { !it.chapter.read },
+                    )
+                }.toImmutableList(),
+            )
+        }
+    }
+
     fun showManageSheet() {
         val loaded = state.loaded ?: return
         if (!loaded.isPartOfMerge) return
         scope.launchIO {
             val editor = members.existingMergeEditor(loaded.entry) ?: return@launchIO
-            val target = editor.entries.firstOrNull { it.reference == editor.target } ?: return@launchIO
-            val mergeMembers = editor.entries.map { editorEntry ->
-                MergeMember(
-                    id = editorEntry.entry.id,
-                    reference = editorEntry.reference,
-                    entry = editorEntry.entry,
-                    subtitle = editorEntry.mergeMemberSubtitle(context, sourceName(editorEntry.entry.source)),
-                    removable = editorEntry.removable,
-                    locked = editorEntry.locked,
-                )
-            }.inMergeSheetOrder(loaded.entry, target.entry.id).toImmutableList()
+            val (targetId, mergeMembers) = sheetMembers(loaded.entry, editor) ?: return@launchIO
             sheetState.value = EntryMergeSheet.Manage(
                 editReference = editor.editReference,
-                targetId = target.entry.id,
-                savedTargetId = target.entry.id,
+                targetId = targetId,
+                savedTargetId = targetId,
                 targetLocked = editor.targetLocked,
                 lock = editor.toMergeEditorLock(::sourceName),
-                members = mergeMembers,
+                members = mergeMembers.toImmutableList(),
             )
         }
     }
@@ -192,6 +206,22 @@ class EntryMergeModel(
                 claimedEntryIds = manage.movingHereIds.toSet(),
             ),
         )
+    }
+
+    /** The Root's id and [editor]'s titles in the order the merge sheets list them on [entry]'s screen. */
+    private fun sheetMembers(entry: Entry, editor: EntryMergeEditorProjection): Pair<Long, List<MergeMember>>? {
+        val target = editor.entries.firstOrNull { it.reference == editor.target } ?: return null
+        val mergeMembers = editor.entries.map { editorEntry ->
+            MergeMember(
+                id = editorEntry.entry.id,
+                reference = editorEntry.reference,
+                entry = editorEntry.entry,
+                subtitle = editorEntry.mergeMemberSubtitle(context, sourceName(editorEntry.entry.source)),
+                removable = editorEntry.removable,
+                locked = editorEntry.locked,
+            )
+        }.inMergeSheetOrder(entry, target.entry.id)
+        return target.entry.id to mergeMembers
     }
 
     private fun sourceName(sourceId: Long): String = sourceManager.getDisplayInfo(sourceId).name

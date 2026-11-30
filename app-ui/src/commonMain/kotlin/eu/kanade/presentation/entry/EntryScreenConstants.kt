@@ -8,7 +8,7 @@ enum class EditCoverAction {
 
 enum class EntryScreenItem {
     INFO_BOX,
-    MERGE_NOTICE,
+    MERGED_ENTRY,
     ACTION_ROW,
     DESCRIPTION_WITH_TAG,
     CHAPTER_HEADER,

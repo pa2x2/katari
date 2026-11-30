@@ -47,6 +47,7 @@ import eu.kanade.tachiyomi.ui.entry.chapters.buildChapterPresentation
 import eu.kanade.tachiyomi.ui.entry.downloads.EntryChapterDownloads
 import eu.kanade.tachiyomi.ui.entry.library.EntryLibraryModel
 import eu.kanade.tachiyomi.ui.entry.members.EntryMembers
+import eu.kanade.tachiyomi.ui.entry.members.MergedEntrySummary
 import eu.kanade.tachiyomi.ui.entry.merge.EntryMergeModel
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithFlow
 import eu.kanade.tachiyomi.ui.entry.olderchapters.EntryOlderChapters
@@ -67,6 +68,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -259,6 +261,7 @@ class EntryViewModel(
         observeChapterGroups()
         observeOlderChapters()
         observeExpandedGroups()
+        observeMergedEntry()
 
         gatedScope.launchIO {
             // Chapter items read their download states when built, so a change to the downloads builds them again
@@ -437,6 +440,15 @@ class EntryViewModel(
     fun retryOlderChapters() {
         val memberIds = successState?.memberIds ?: return
         viewModelScope.launchIO { olderChapters.retry(memberIds) }
+    }
+
+    private fun observeMergedEntry() {
+        gatedScope.launchIO {
+            mutableState.first { it is State.Success }
+            members.mergedEntryChanges().collectLatest { merged ->
+                updateSuccessState { it.copy(mergedEntry = merged) }
+            }
+        }
     }
 
     private fun observeExpandedGroups() {
@@ -698,6 +710,8 @@ class EntryViewModel(
             val memberSourceNameById: Map<Long, String>,
             val mergeTargetId: Long,
             val mergeGroupMemberIds: ImmutableList<Long>,
+            /** On a title opened on its own, the merged entry it belongs to. */
+            val mergedEntry: MergedEntrySummary? = null,
             val isFromSource: Boolean,
             val chapters: List<EntryChapterList.Item>,
             val continueTargetChapterId: Long? = null,
@@ -865,9 +879,6 @@ class EntryViewModel(
 
             val isMerged: Boolean
                 get() = memberIds.size > 1
-
-            val showMergeNotice: Boolean
-                get() = isPartOfMerge && !isMerged && mergeTargetId != entry.id
         }
     }
 }

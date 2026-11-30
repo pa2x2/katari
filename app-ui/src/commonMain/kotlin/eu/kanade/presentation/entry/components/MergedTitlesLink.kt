@@ -17,8 +17,9 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.util.clickableNoIndication
 
+/** How many titles a merged entry holds, opening the list of them. */
 @Composable
-internal fun MergedEntriesLink(
+internal fun MergedTitlesLink(
     count: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -35,7 +36,7 @@ internal fun MergedEntriesLink(
             tone = ContentTone.Primary,
         )
         Text(
-            text = pluralStringResource(MR.plurals.entry_merged_entries_count, count, count),
+            text = pluralStringResource(MR.plurals.merge_target_titles, count, count),
             role = TextRole.Body,
             tone = ContentTone.Primary,
         )

@@ -54,10 +54,10 @@ fun EntryInfoBox(
     entry: Entry,
     sourceName: String,
     isStubSource: Boolean,
-    mergedEntryCount: Int,
+    titleCount: Int,
     onCoverClick: () -> Unit,
     onSourceClick: () -> Unit,
-    onMergedEntriesClick: (() -> Unit)?,
+    onTitlesClick: (() -> Unit)?,
     doSearch: (query: String, global: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     backdropBleed: PaddingValues = PaddingValues(),
@@ -91,11 +91,11 @@ fun EntryInfoBox(
                     entry = entry,
                     sourceName = sourceName,
                     isStubSource = isStubSource,
-                    mergedEntryCount = mergedEntryCount,
+                    titleCount = titleCount,
                     coverType = coverType,
                     onCoverClick = onCoverClick,
                     onSourceClick = onSourceClick,
-                    onMergedEntriesClick = onMergedEntriesClick,
+                    onTitlesClick = onTitlesClick,
                     doSearch = doSearch,
                 )
             } else {
@@ -104,11 +104,11 @@ fun EntryInfoBox(
                     entry = entry,
                     sourceName = sourceName,
                     isStubSource = isStubSource,
-                    mergedEntryCount = mergedEntryCount,
+                    titleCount = titleCount,
                     coverType = coverType,
                     onCoverClick = onCoverClick,
                     onSourceClick = onSourceClick,
-                    onMergedEntriesClick = onMergedEntriesClick,
+                    onTitlesClick = onTitlesClick,
                     doSearch = doSearch,
                 )
             }
@@ -122,11 +122,11 @@ private fun EntryAndSourceTitlesLarge(
     entry: Entry,
     sourceName: String,
     isStubSource: Boolean,
-    mergedEntryCount: Int,
+    titleCount: Int,
     coverType: EntryCover,
     onCoverClick: () -> Unit,
     onSourceClick: () -> Unit,
-    onMergedEntriesClick: (() -> Unit)?,
+    onTitlesClick: (() -> Unit)?,
     doSearch: (query: String, global: Boolean) -> Unit,
 ) {
     val spacing = KatariTheme.spacing
@@ -155,9 +155,9 @@ private fun EntryAndSourceTitlesLarge(
             status = entry.status,
             sourceName = sourceName,
             isStubSource = isStubSource,
-            mergedEntryCount = mergedEntryCount,
+            titleCount = titleCount,
             onSourceClick = onSourceClick,
-            onMergedEntriesClick = onMergedEntriesClick,
+            onTitlesClick = onTitlesClick,
             doSearch = doSearch,
             textAlign = TextAlign.Center,
         )
@@ -170,11 +170,11 @@ private fun EntryAndSourceTitlesSmall(
     entry: Entry,
     sourceName: String,
     isStubSource: Boolean,
-    mergedEntryCount: Int,
+    titleCount: Int,
     coverType: EntryCover,
     onCoverClick: () -> Unit,
     onSourceClick: () -> Unit,
-    onMergedEntriesClick: (() -> Unit)?,
+    onTitlesClick: (() -> Unit)?,
     doSearch: (query: String, global: Boolean) -> Unit,
 ) {
     val spacing = KatariTheme.spacing
@@ -212,9 +212,9 @@ private fun EntryAndSourceTitlesSmall(
                 status = entry.status,
                 sourceName = sourceName,
                 isStubSource = isStubSource,
-                mergedEntryCount = mergedEntryCount,
+                titleCount = titleCount,
                 onSourceClick = onSourceClick,
-                onMergedEntriesClick = onMergedEntriesClick,
+                onTitlesClick = onTitlesClick,
                 doSearch = doSearch,
             )
         }
@@ -229,9 +229,9 @@ private fun ColumnScope.EntryContentInfo(
     status: EntryStatus,
     sourceName: String,
     isStubSource: Boolean,
-    mergedEntryCount: Int,
+    titleCount: Int,
     onSourceClick: () -> Unit,
-    onMergedEntriesClick: (() -> Unit)?,
+    onTitlesClick: (() -> Unit)?,
     doSearch: (query: String, global: Boolean) -> Unit,
     textAlign: TextAlign? = null,
 ) {
@@ -257,8 +257,8 @@ private fun ColumnScope.EntryContentInfo(
 
     Spacer(modifier = Modifier.height(spacing.xxs))
 
-    if (mergedEntryCount > 1 && onMergedEntriesClick != null) {
-        MergedEntriesLink(count = mergedEntryCount, onClick = onMergedEntriesClick)
+    if (titleCount > 1 && onTitlesClick != null) {
+        MergedTitlesLink(count = titleCount, onClick = onTitlesClick)
         Spacer(modifier = Modifier.height(spacing.xxs))
     }
 
