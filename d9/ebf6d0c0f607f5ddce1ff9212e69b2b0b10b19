@@ -1,0 +1,37 @@
+features/sync/server/src/main/kotlin/app/katari/sync/server/Main.kt
+  s_cb2f606dbb0ee5::t_d1f2e3ebf9fbef 6,26-33
+features/sync/server/src/main/kotlin/app/katari/sync/server/SyncServer.kt
+  s_cb2f606dbb0ee5::t_b59aea67983188 5,32-34
+features/sync/server/src/main/kotlin/app/katari/sync/server/storage/DataDirectory.kt
+  s_8349986e7ce7a9::t_1b913e5cf1cc4b 1-37
+features/sync/server/src/main/kotlin/app/katari/sync/server/storage/sqlite/SchemaUpgrade.kt
+  s_cb2f606dbb0ee5::t_b447d8622f2196 1-119
+features/sync/server/src/main/kotlin/app/katari/sync/server/storage/sqlite/SqliteServerStorage.kt
+  s_cb2f606dbb0ee5::t_be842d7e24e2ad 4,17,47,51
+features/sync/server/src/main/sqldelight/app/katari/sync/server/storage/sqlite/server_meta.sq
+  s_cb2f606dbb0ee5::t_c5a4adf5842c2c 15-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d9ebf6d0c0f607f5ddce1ff9212e69b2b0b10b19",
+  "prompts": {},
+  "sessions": {
+    "s_8349986e7ce7a9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2f5e82e6-1258-4cf6-835e-6be364b333e9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_cb2f606dbb0ee5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2635b45e-54e7-49bd-8471-e0c3a2fac6a0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
