@@ -57,11 +57,19 @@ import Task from "../../guide/Task.astro";
     </p>
     <ul>
       <li>
-        In <strong>Manage merge</strong>, the source's seasons are locked. They follow the source: when it adds or drops a season, so
-        does the merged entry.
+        In <strong>Manage merge</strong>, the source's seasons are locked. They follow the source: a season it adds joins the merged
+        entry at its next update.
+      </li>
+      <li>
+        A season the source stops listing stays in the merged entry, marked <strong>No longer listed</strong>, until you remove it
+        from its <strong>⋮</strong> menu. If the source lists it again, it locks again.
       </li>
       <li>You can still merge your own titles into it, and unmerge them again.</li>
-      <li>A season that is already in another of your merged entries stays there.</li>
+      <li>
+        A season that is already in another of your merged entries stays there, and <strong>Manage merge</strong> names that merged
+        entry. To bring the season over, choose <strong>Move here</strong> from its <strong>⋮</strong> menu and select
+        <strong>Save</strong>.
+      </li>
       <li>Seasons leave the library together, by removing the merged entry.</li>
     </ul>
   </Task>
