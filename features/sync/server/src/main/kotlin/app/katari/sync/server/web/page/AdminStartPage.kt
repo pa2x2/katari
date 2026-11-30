@@ -65,7 +65,7 @@ internal suspend fun ApplicationCall.respondAdminStart(
                             }
                             td {
                                 attributes["data-label"] = "Last sync"
-                                +lastSyncText(account.lastSeenMillis, nowMillis)
+                                account.lastSeenMillis?.let { syncTime(it, nowMillis) } ?: +"never"
                             }
                             td("num") {
                                 attributes["data-label"] = "Storage"

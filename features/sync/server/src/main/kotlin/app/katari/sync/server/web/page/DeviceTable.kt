@@ -11,10 +11,14 @@ import kotlinx.html.td
 import kotlinx.html.th
 import kotlinx.html.thead
 import kotlinx.html.tr
+import kotlin.time.Duration.Companion.days
 
 internal class DeviceRow(val id: Long, val description: DeviceDescription, val lastSeenMillis: Long)
 
-/** An account's linked devices, each with [action] in its last column when there is one. */
+/**
+ * An account's linked devices, each with [action] in its last column when there is one. A device silent for longer
+ * than [INACTIVE_AFTER] is dimmed and tagged, as one that may no longer be in use.
+ */
 internal fun FlowContent.deviceTable(
     devices: List<DeviceRow>,
     nowMillis: Long,
@@ -36,15 +40,19 @@ internal fun FlowContent.deviceTable(
         }
         tbody {
             devices.forEach { device ->
-                tr {
-                    td("name") { +device.description.name }
+                val isInactive = nowMillis - device.lastSeenMillis > INACTIVE_AFTER.inWholeMilliseconds
+                tr(if (isInactive) "inactive" else null) {
+                    td("name") {
+                        +device.description.name
+                        if (isInactive) span("tag muted") { +"inactive" }
+                    }
                     td {
                         attributes["data-label"] = "App"
                         +"${device.description.platform} · ${device.description.appVersion}"
                     }
                     td {
                         attributes["data-label"] = "Last sync"
-                        +lastSyncText(device.lastSeenMillis, nowMillis)
+                        syncTime(device.lastSeenMillis, nowMillis)
                     }
                     if (action != null) td("row-action") { action(device) }
                 }
@@ -52,3 +60,5 @@ internal fun FlowContent.deviceTable(
         }
     }
 }
+
+private val INACTIVE_AFTER = 30.days

@@ -1,6 +1,6 @@
 // What the pages do with the script; they work without it. Copy buttons for one-time codes and passwords, and their
 // status line, show only with it: every value is shown as text either way. The account menu, a <details>, also closes
-// on a click elsewhere or Escape.
+// on a click elsewhere or Escape, and sync times move into the viewer's time zone.
 const status = document.getElementById("copy-status");
 
 document.querySelectorAll("[data-copy]").forEach((button) => {
@@ -52,3 +52,15 @@ if (accountMenu) {
     accountMenu.querySelector("summary").focus();
   });
 }
+
+// Sync times in the viewer's time zone: the exact time on hover, and the date of one older than a week.
+const exact = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+const thisYear = new Date().getFullYear();
+document.querySelectorAll("time[datetime]").forEach((time) => {
+  const when = new Date(time.getAttribute("datetime"));
+  time.title = exact.format(when);
+  if (!time.classList.contains("date")) return;
+  const parts = { day: "numeric", month: "short" };
+  if (when.getFullYear() !== thisYear) parts.year = "numeric";
+  time.textContent = when.toLocaleDateString("en-GB", parts);
+});

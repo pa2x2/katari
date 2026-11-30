@@ -24,8 +24,12 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
             accountTags(account.isAdmin, account.isDisabled, isYou = account.id == visitor.account?.id)
         }
         p("lede") {
-            +"${plural(account.devices, "device")} · last sync ${lastSyncText(account.lastSeenMillis, nowMillis)} · "
-            +"${byteSizeText(account.storedBytes)} stored"
+            +"${plural(account.devices, "device")} · "
+            account.lastSeenMillis?.let {
+                +"last sync "
+                syncTime(it, nowMillis)
+            } ?: +"never synced"
+            +" · ${byteSizeText(account.storedBytes)} stored"
         }
         div("card") {
             h2 { +"Devices" }

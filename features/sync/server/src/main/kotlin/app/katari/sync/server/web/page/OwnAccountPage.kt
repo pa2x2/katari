@@ -23,9 +23,11 @@ internal suspend fun ApplicationCall.respondOwnAccount(
             accountTags(account.isAdmin, isDisabled = false, isYou = false)
         }
         p("lede") {
-            +"Synced ${byteSizeText(
-                account.storedBytes,
-            )} · last sync ${lastSyncText(account.lastSeenMillis, nowMillis)}"
+            +"Synced ${byteSizeText(account.storedBytes)} · "
+            account.lastSeenMillis?.let {
+                +"last sync "
+                syncTime(it, nowMillis)
+            } ?: +"never synced"
         }
         div("card") {
             h2 { +"Devices" }
