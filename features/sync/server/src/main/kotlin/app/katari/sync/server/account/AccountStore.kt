@@ -27,4 +27,7 @@ interface AccountStore {
     fun summaries(): List<AccountSummary>
 
     fun summary(id: Long): AccountSummary?
+
+    /** Read with [summary] in one snapshot, so its parts add up to the summary's total. */
+    fun storage(id: Long): AccountStorage
 }

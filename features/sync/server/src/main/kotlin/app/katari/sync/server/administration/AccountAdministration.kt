@@ -38,7 +38,14 @@ class AccountAdministration(
         storage.enabledAdmin(actorId) ?: return@transaction AdminOutcome.NotAllowed
         val summary = storage.accounts.summary(accountId) ?: return@transaction AdminOutcome.NoSuchAccount
         val isLastEnabledAdmin = storage.accounts.byId(accountId)?.let(storage::isLastEnabledAdmin) == true
-        AdminOutcome.Done(ManagedAccount(summary, isLastEnabledAdmin, devices.list(accountId).devices))
+        AdminOutcome.Done(
+            ManagedAccount(
+                summary,
+                storage.accounts.storage(accountId),
+                isLastEnabledAdmin,
+                devices.list(accountId).devices,
+            ),
+        )
     }
 
     fun add(actorId: Long, username: String, password: String): AdminOutcome<Account> {

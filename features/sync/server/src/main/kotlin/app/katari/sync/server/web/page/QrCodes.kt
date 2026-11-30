@@ -5,10 +5,7 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import kotlinx.html.FlowContent
-import kotlinx.html.HTMLTag
-import kotlinx.html.SVG
 import kotlinx.html.svg
-import kotlinx.html.visit
 
 /**
  * [text] as a QR code a phone's camera reads from the screen, encoded as the app encodes its link codes (the UI kit's
@@ -53,12 +50,5 @@ internal fun FlowContent.qrCode(text: String, label: String) {
         shape("path", "d" to modules, "fill" to "#000")
     }
 }
-
-/**
- * An SVG shape, which kotlinx.html has no builder for. Closed with an end tag: HTML parses SVG as foreign content,
- * where a start tag without `/>` or an end tag stays open and would take the next shape inside it, unseen.
- */
-private fun SVG.shape(name: String, vararg attributes: Pair<String, String>) =
-    HTMLTag(name, consumer, attributes.toMap(), namespace = null, inlineTag = false, emptyTag = false).visit {}
 
 private const val QUIET_ZONE_MODULES = 4

@@ -1,8 +1,10 @@
 package app.katari.sync.server.storage.sqlite
 
 import app.katari.sync.server.account.Account
+import app.katari.sync.server.account.AccountStorage
 import app.katari.sync.server.account.AccountStore
 import app.katari.sync.server.account.AccountSummary
+import app.katari.sync.server.file.FileTotals
 
 internal class SqliteAccountStore(private val database: SyncServerDatabase) : AccountStore {
     private val queries = database.accountsQueries
@@ -49,4 +51,11 @@ internal class SqliteAccountStore(private val database: SyncServerDatabase) : Ac
     override fun summaries(): List<AccountSummary> = summaries.all(::AccountSummary).executeAsList()
 
     override fun summary(id: Long): AccountSummary? = summaries.byId(id, ::AccountSummary).executeAsOneOrNull()
+
+    override fun storage(id: Long): AccountStorage = AccountStorage(
+        recordBytes = summaries.storedRecordBytes(id).executeAsOne(),
+        files = summaries.storedFilesByCategory(id) { category, files, bytes ->
+            category to FileTotals(files, bytes)
+        }.executeAsList().toMap(),
+    )
 }

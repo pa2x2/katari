@@ -1,6 +1,7 @@
 package app.katari.sync.server.web.page
 
 import app.katari.sync.protocol.device.LinkedDevices
+import app.katari.sync.server.account.AccountStorage
 import app.katari.sync.server.account.AccountSummary
 import app.katari.sync.server.web.request.visitor
 import io.ktor.server.application.ApplicationCall
@@ -10,12 +11,13 @@ import kotlinx.html.h2
 import kotlinx.html.p
 
 /**
- * Everyone's own page: connecting a device through the server's [address] as this browser reached it, their devices,
- * their password, wiping what they synced and deleting the account, which the only enabled admin
+ * Everyone's own page: what they store, connecting a device through the server's [address] as this browser reached
+ * it, their devices, their password, wiping what they synced and deleting the account, which the only enabled admin
  * ([isLastEnabledAdmin]) can't.
  */
 internal suspend fun ApplicationCall.respondOwnAccount(
     account: AccountSummary,
+    storage: AccountStorage,
     devices: LinkedDevices,
     isLastEnabledAdmin: Boolean,
     address: String,
@@ -29,6 +31,7 @@ internal suspend fun ApplicationCall.respondOwnAccount(
             accountTags(account.isAdmin, isDisabled = false, isYou = false)
         }
         p("lede") { accountSummaryLine(account, nowMillis) }
+        storageCard(storage)
         connectDeviceCard(address, token)
         div("card") {
             h2 { +"Devices" }

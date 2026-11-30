@@ -45,10 +45,18 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
 
         get(ACCOUNT_PATH) {
             val account = call.signedIn
-            val summary = storage { services.storage.accounts.summary(account.id) } ?: return@get call.respondNotFound()
+            val (summary, accountStorage) = storage {
+                services.storage.read {
+                    services.storage.accounts.summary(account.id)?.let {
+                        it to
+                            services.storage.accounts.storage(account.id)
+                    }
+                }
+            } ?: return@get call.respondNotFound()
             val devices = storage { services.devices.list(account.id) }
             call.respondOwnAccount(
                 summary,
+                accountStorage,
                 devices,
                 call.isLastEnabledAdmin(services),
                 call.browserAddress(services.config.trustedProxies),

@@ -14,8 +14,8 @@ import kotlinx.html.input
 import kotlinx.html.p
 
 /**
- * One account's page for an admin: its devices and everything an admin can do to it. Never the admin's own, which is
- * My account.
+ * One account's page for an admin: what it stores, its devices and everything an admin can do to it. Never the
+ * admin's own, which is My account.
  */
 internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccount, nowMillis: Long) {
     val token = visitor.formToken
@@ -29,6 +29,7 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
             accountTags(account.isAdmin, account.isDisabled, isYou = false)
         }
         p("lede") { accountSummaryLine(account, nowMillis) }
+        storageCard(managed.storage)
         div("card") {
             h2 { +"Devices" }
             deviceTable(

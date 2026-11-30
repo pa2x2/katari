@@ -22,3 +22,15 @@ byId:
 SELECT *
 FROM account_summaries
 WHERE _id = :id;
+
+-- One account's stored_bytes in its parts: record payloads, and files by category.
+storedRecordBytes:
+SELECT coalesce(sum(length(payload)), 0) AS bytes
+FROM records
+WHERE account_id = :accountId;
+
+storedFilesByCategory:
+SELECT category, count(*) AS files, sum(size) AS bytes
+FROM stored_files
+WHERE account_id = :accountId
+GROUP BY category;

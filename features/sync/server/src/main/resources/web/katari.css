@@ -70,6 +70,8 @@
   --on-error: #ffffff;
   --error-container: #ffdad6;
   --on-error-container: #410002;
+  --inverse-primary: #b0c6ff;
+  --tertiary: #006e1b;
   --tertiary-container: #95f990;
   --on-tertiary-container: #002203;
   --state-hover: rgb(27 27 31 / 8%);
@@ -92,6 +94,8 @@
     --on-error: #690005;
     --error-container: #93000a;
     --on-error-container: #ffdad6;
+    --inverse-primary: #0058ca;
+    --tertiary: #7adc77;
     --tertiary-container: #005312;
     --on-tertiary-container: #95f990;
     --state-hover: rgb(227 226 230 / 8%);
@@ -359,6 +363,16 @@ code {
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
 .stat { background: var(--surface-container); border-radius: 16px; padding: 12px 16px; }
 .stat b { display: block; font-size: 22px; line-height: 28px; font-weight: 400; margin-top: 2px; }
+
+/* What an account's storage is made of: its parts' shares in a bar, and a legend sizing each */
+.share { display: block; width: 100%; height: 12px; border-radius: 6px; margin: 4px 0 12px; }
+.share .gap { stroke: var(--surface-container); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.legend { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; }
+.legend .swatch { width: 10px; height: 10px; border-radius: 3px; }
+.legend .num { font-variant-numeric: tabular-nums; text-align: right; }
+.part-records { fill: var(--primary); background: var(--primary); }
+.part-cover { fill: var(--tertiary); background: var(--tertiary); }
+.part-font { fill: var(--inverse-primary); background: var(--inverse-primary); }
 
 /* Below every page */
 .foot {
