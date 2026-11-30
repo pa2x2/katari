@@ -33,6 +33,7 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
+import eu.kanade.presentation.entry.EntryMergeListActions
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.tachiyomi.source.entry.ChapterKind
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
@@ -43,6 +44,8 @@ import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterMarks
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterPresentation
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterProgress
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterSelection
+import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterVersionRow
+import eu.kanade.tachiyomi.ui.entry.chapters.EntryMergeVersionFailure
 import eu.kanade.tachiyomi.ui.entry.chapters.buildChapterPresentation
 import eu.kanade.tachiyomi.ui.entry.downloads.EntryChapterDownloads
 import eu.kanade.tachiyomi.ui.entry.library.EntryLibraryModel
@@ -62,6 +65,8 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -72,6 +77,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -90,12 +96,19 @@ import tachiyomi.domain.entry.model.EntryChapterGroup
 import tachiyomi.domain.entry.model.groupId
 import tachiyomi.domain.entry.repository.ChapterGroupExpansionRepository
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
+import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.repository.MergedMemberExpansionRepository
 import tachiyomi.domain.entry.service.EntryChapterFilters
+import tachiyomi.domain.entry.service.MergeKind
+import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.SectionExpansion
+import tachiyomi.domain.entry.service.canChooseMergeKind
 import tachiyomi.domain.entry.service.expansionSession
+import tachiyomi.domain.entry.service.readingMemberId
 import tachiyomi.domain.library.service.LibraryPreferences
+import tachiyomi.domain.library.update.model.EntryUpdateOutcome
+import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 
@@ -115,6 +128,8 @@ class EntryViewModel(
     private val getEntry: GetEntry,
     private val setEntryDefaultChapterFlags: SetEntryDefaultChapterFlags,
     private val entryRepository: EntryRepository,
+    private val entryProgressRepository: EntryProgressRepository,
+    private val updateReportRepository: LibraryUpdateReportRepository,
     mergedMemberExpansionRepository: MergedMemberExpansionRepository,
     private val entryChapterGroupRepository: EntryChapterGroupRepository,
     chapterGroupExpansionRepository: ChapterGroupExpansionRepository,
@@ -255,6 +270,8 @@ class EntryViewModel(
 
     init {
         observeChildProgressLabels()
+        observeReadingMember()
+        observeMemberFailures()
         observeScanlatorFilter()
         observeContinueTarget()
         observeExpandedMembers()
@@ -286,6 +303,7 @@ class EntryViewModel(
                             memberSourceNameById = mergePresentation.memberSourceNameById,
                             mergeTargetId = mergePresentation.mergeTargetId,
                             mergeGroupMemberIds = mergePresentation.mergeGroupMemberIds,
+                            mergeKind = mergePresentation.mergeKind,
                             chapters = downloads.chapterItems(chapters, entry),
                             duplicateCandidates = if (it.isFromSource && !entry.favorite) {
                                 it.duplicateCandidates
@@ -343,6 +361,7 @@ class EntryViewModel(
                     memberSourceNameById = mergePresentation.memberSourceNameById,
                     mergeTargetId = mergePresentation.mergeTargetId,
                     mergeGroupMemberIds = mergePresentation.mergeGroupMemberIds,
+                    mergeKind = mergePresentation.mergeKind,
                     isFromSource = isFromSource,
                     chapters = chapters,
                     childListFeature = entryChildListFeature,
@@ -479,11 +498,120 @@ class EntryViewModel(
         selection.selectShown { it.groupId == group }
     }
 
+    /** Unfolds or folds the other titles' copies of [chapterId]'s chapter in a versions merge. */
+    fun toggleVersionsExpanded(chapterId: Long) {
+        updateSuccessState { state ->
+            val expanded = state.expandedVersionIds
+            state.copy(
+                expandedVersionIds = if (chapterId in expanded) expanded - chapterId else expanded + chapterId,
+            ).rebuildChapterPresentation()
+        }
+    }
+
+    /** Selects the chapters of a parts merge's [memberId] the filters show, opening it, or clears them if all are. */
+    fun toggleMemberSelection(memberId: Long) {
+        val successState = successState ?: return
+        val memberItems = successState.processedChapters.filter { it.chapter.entryId == memberId }
+        if (memberItems.isEmpty()) return
+        if (memberItems.all(EntryChapterList.Item::selected)) {
+            selection.deselect { it.entryId == memberId }
+            return
+        }
+        if (memberId !in successState.expandedMemberIds) memberExpansion.toggle(memberId, successState.currentMemberId)
+        selection.selectShown { it.entryId == memberId }
+    }
+
     fun toggleMemberExpanded(memberId: Long) {
         val successState = successState ?: return
         // Chapters hidden by collapsing stay out of the selection, so selection actions only reach chapters in sight.
         if (memberId in successState.expandedMemberIds) selection.deselect { it.entryId == memberId }
         memberExpansion.toggle(memberId, successState.currentMemberId)
+    }
+
+    /** A merge's header lists each member whose last refresh or update failed, so it follows their update status. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeMemberFailures() {
+        gatedScope.launchIO {
+            mutableState
+                .filterIsInstance<State.Success>()
+                .map { it.memberIds.takeIf { ids -> ids.size > 1 }.orEmpty() }
+                .distinctUntilChanged()
+                .flatMapLatest { memberIds ->
+                    if (memberIds.isEmpty()) {
+                        flowOf(emptyMap())
+                    } else {
+                        combine(memberIds.map(updateReportRepository::subscribeStatus)) { statuses ->
+                            statuses.filterNotNull()
+                                .filter { it.outcome == EntryUpdateOutcome.FAILED }
+                                .associate { it.entryId to EntryMergeVersionFailure(it.error, it.decidedAt) }
+                        }
+                    }
+                }
+                .distinctUntilChanged()
+                .collectLatest { failures ->
+                    updateSuccessState { it.copy(memberFailures = failures).rebuildChapterPresentation() }
+                }
+        }
+        gatedScope.launchIO {
+            sourceRefresh.failuresToReveal.collect(::revealFailures)
+        }
+    }
+
+    private val memberReveals = Channel<Long>(Channel.CONFLATED)
+
+    /** A parts merge member whose header the list should scroll to, such as one that failed to refresh. */
+    val memberHeadersToReveal: Flow<Long> = memberReveals.receiveAsFlow()
+
+    /** Shows where the [memberIds]' failures are listed: the versions header, or the first failing title's header. */
+    private fun revealFailures(memberIds: List<Long>) {
+        val loaded = successState ?: return
+        if (loaded.mergeKind == MergeKind.VERSIONS) {
+            updateSuccessState { it.copy(versionsExpanded = true).rebuildChapterPresentation() }
+        } else {
+            loaded.memberIds.firstOrNull { it in memberIds }?.let(memberReveals::trySend)
+        }
+    }
+
+    val mergeListActions = EntryMergeListActions(
+        onToggleCopies = ::toggleVersionsExpanded,
+        onToggleVersions = {
+            updateSuccessState { it.copy(versionsExpanded = !it.versionsExpanded).rebuildChapterPresentation() }
+        },
+        onSelectTitle = ::toggleMemberSelection,
+        onRetryTitle = { sourceRefresh.retry(it) },
+        onOpenTitleWebView = { memberId: Long -> sourceRefresh.openWebView(memberId) }
+            .takeIf { sourceRefresh.opensWebView },
+    )
+
+    /** A versions merge lists and continues from the title last read from, so it follows the members' progress. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeReadingMember() {
+        gatedScope.launchIO {
+            mutableState
+                .filterIsInstance<State.Success>()
+                .map { it.memberIds.takeIf { _ -> it.mergeKind == MergeKind.VERSIONS }.orEmpty() }
+                .distinctUntilChanged()
+                .flatMapLatest { memberIds ->
+                    if (memberIds.isEmpty()) {
+                        flowOf(null)
+                    } else {
+                        // Which copies another title has too follows the chapters, so it is decided again as they change
+                        val chapters = mutableState.filterIsInstance<State.Success>()
+                            .map { state -> state.entry to state.chapters.map(EntryChapterList.Item::chapter) }
+                            .distinctUntilChanged()
+                        combine(memberIds.map(entryProgressRepository::getByEntryIdAsFlow)) { states ->
+                            states.flatMap { it }
+                        }
+                            .combine(chapters) { progress, (entry, chapters) ->
+                                chapters.readingMemberId(entry, progress)
+                            }
+                    }
+                }
+                .distinctUntilChanged()
+                .collectLatest { readingMemberId ->
+                    updateSuccessState { it.copy(readingMemberId = readingMemberId).rebuildChapterPresentation() }
+                }
+        }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -710,6 +838,15 @@ class EntryViewModel(
             val memberSourceNameById: Map<Long, String>,
             val mergeTargetId: Long,
             val mergeGroupMemberIds: ImmutableList<Long>,
+            val mergeKind: MergeKind,
+            /** In a versions merge, the title last read from, whose copies the list shows first. */
+            val readingMemberId: Long? = null,
+            /** The chapters of a versions merge whose other titles' copies are unfolded. */
+            val expandedVersionIds: Set<Long> = emptySet(),
+            /** Whether a versions merge's header lists its titles. */
+            val versionsExpanded: Boolean = false,
+            /** The members whose last refresh failed, until one succeeds. */
+            val memberFailures: Map<Long, EntryMergeVersionFailure> = emptyMap(),
             /** On a title opened on its own, the merged entry it belongs to. */
             val mergedEntry: MergedEntrySummary? = null,
             val isFromSource: Boolean,
@@ -736,9 +873,13 @@ class EntryViewModel(
                 entry = entry,
                 chapters = chapters,
                 memberIds = memberIds,
+                reading = MergedReading(mergeKind, readingMemberId),
                 memberTitleById = memberTitleById,
                 memberSourceNameById = memberSourceNameById,
                 expandedMemberIds = memberExpansion.shown(chapters.memberOf(continueTargetChapterId)),
+                expandedVersionIds = expandedVersionIds,
+                versionsExpanded = versionsExpanded,
+                memberFailures = memberFailures,
                 chapterGroups = chapterGroups,
                 expandedGroupIds = groupExpansion.shown(chapters.groupOf(continueTargetChapterId)),
                 childListFeature = childListFeature,
@@ -780,8 +921,15 @@ class EntryViewModel(
             val processedChapters: List<EntryChapterList.Item>
                 get() = chapterPresentation.processedChapters
 
+            val reading: MergedReading
+                get() = MergedReading(mergeKind, readingMemberId)
+
+            /** Each listed copy's place among its chapter's copies in a versions merge, by chapter ID. */
+            val versionRows: Map<Long, EntryChapterVersionRow>
+                get() = chapterPresentation.versionRows
+
             val readingChapters by lazy {
-                processedChapters.sortedForReading(entry, memberIds, childListFeature)
+                processedChapters.sortedForReading(entry, memberIds, reading, childListFeature)
             }
 
             val isAnySelected: Boolean
@@ -813,8 +961,24 @@ class EntryViewModel(
             val continueTargetChapter: EntryChapter?
                 get() = continueTargetChapterId?.let { id -> chapters.firstOrNull { it.chapter.id == id }?.chapter }
 
+            /** Whether the user can pick how this merge's titles relate: a merge its source supplies holds parts. */
+            val canChooseMergeKind: Boolean
+                get() = memberIds.size > 1 && entry.canChooseMergeKind
+
+            /** The members with a chapter read, which a merge of parts has started. */
+            val readMemberIds: Set<Long>
+                get() = chapters.filter { it.chapter.read }.mapTo(hashSetOf()) { it.chapter.entryId }
+
+            /** Each member's source, or its own title when every member comes from one source. */
+            val memberNameById: Map<Long, String>
+                get() = memberIds.associateWith { memberSourceNameById[it] ?: memberTitleById[it].orEmpty() }
+
             fun chapterListIndex(chapterId: Long?): Int? =
                 chapterId?.let(chapterPresentation::rowIndexOf)
+
+            fun memberHeaderListIndex(memberId: Long): Int? =
+                chapterListItems.indexOfFirst { it is EntryChapterList.MemberHeader && it.entryId == memberId }
+                    .takeIf { it >= 0 }
 
             fun processedChapterIndex(chapterId: Long): Int? =
                 chapterPresentation.processedIndexOf(chapterId)
@@ -848,9 +1012,13 @@ class EntryViewModel(
                         entry = entry,
                         chapters = chapters,
                         memberIds = memberIds,
+                        reading = reading,
                         memberTitleById = memberTitleById,
                         memberSourceNameById = memberSourceNameById,
                         expandedMemberIds = expandedMemberIds,
+                        expandedVersionIds = expandedVersionIds,
+                        versionsExpanded = versionsExpanded,
+                        memberFailures = memberFailures,
                         chapterGroups = chapterGroups,
                         expandedGroupIds = expandedGroupIds,
                         childListFeature = childListFeature,
@@ -886,6 +1054,7 @@ class EntryViewModel(
 private fun List<EntryChapterList.Item>.sortedForReading(
     entry: Entry,
     memberIds: List<Long>,
+    reading: MergedReading,
     childListFeature: EntryChildListFeature,
 ): List<EntryChapterList.Item> {
     return when (
@@ -893,6 +1062,7 @@ private fun List<EntryChapterList.Item>.sortedForReading(
             entry = entry,
             chapters = map(EntryChapterList.Item::chapter),
             memberIds = memberIds,
+            reading = reading,
         )
     ) {
         is EntryChildOrderResult.Available -> sortedWithChapterOrder(result.chapters)

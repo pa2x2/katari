@@ -65,10 +65,18 @@ internal class DefaultEntrySourceRefreshFeature(
             result
         } catch (error: CancellationException) {
             throw error
-        } catch (_: NoChaptersException) {
+        } catch (error: NoChaptersException) {
+            recordFailure(request, error)
             EntrySourceRefreshResult.Failed(EntrySourceRefreshFailure.NoChildren)
         } catch (error: Throwable) {
+            recordFailure(request, error)
             EntrySourceRefreshResult.Failed(EntrySourceRefreshFailure.Operation(error))
+        }
+    }
+
+    private suspend fun recordFailure(request: EntrySourceRefreshRequest, error: Throwable) {
+        if (request.fetchChildren && request.recordsUpdateCheck) {
+            updateReport.recordRefreshFailed(request.entry.id, System.currentTimeMillis(), error.message)
         }
     }
 

@@ -4,6 +4,7 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.mergedByMember
 import tachiyomi.domain.entry.service.sortedForMergedDisplay
 import tachiyomi.domain.entry.service.sortedForReading
@@ -24,8 +25,10 @@ class MergedChapterSequenceTest {
             chapter(id = 201, entryId = 2, chapterNumber = 1.0),
         )
 
-        chapters.sortedForMergedDisplay(manga).map(EntryChapter::id) shouldBe listOf(101L, 203L, 202L, 201L)
-        chapters.sortedForReading(manga).map(EntryChapter::id) shouldBe listOf(201L, 202L, 203L, 101L)
+        chapters.sortedForMergedDisplay(manga, MergedReading.Parts).map(EntryChapter::id) shouldBe
+            listOf(101L, 203L, 202L, 201L)
+        chapters.sortedForReading(manga, MergedReading.Parts).map(EntryChapter::id) shouldBe
+            listOf(201L, 202L, 203L, 101L)
     }
 
     @Test
@@ -44,14 +47,14 @@ class MergedChapterSequenceTest {
         val chapters = seasonOne + seasonTwo
         val seasonOneFirst = listOf(1L, 2L, 3L)
 
-        chapters.sortedForMergedDisplay(newestFirst, seasonOneFirst).map(EntryChapter::id) shouldBe
+        chapters.sortedForMergedDisplay(newestFirst, MergedReading.Parts, seasonOneFirst).map(EntryChapter::id) shouldBe
             listOf(302L, 301L, 202L, 201L)
-        chapters.sortedForMergedDisplay(oldestFirst, seasonOneFirst).map(EntryChapter::id) shouldBe
+        chapters.sortedForMergedDisplay(oldestFirst, MergedReading.Parts, seasonOneFirst).map(EntryChapter::id) shouldBe
             listOf(201L, 202L, 301L, 302L)
         // Continue reads the member order back from the fetched list
-        listOf(seasonOne, seasonTwo).mergedByMember(newestFirst).sortedForReading(newestFirst)
+        listOf(seasonOne, seasonTwo).mergedByMember(newestFirst).sortedForReading(newestFirst, MergedReading.Parts)
             .map(EntryChapter::id) shouldBe listOf(201L, 202L, 301L, 302L)
-        listOf(seasonOne, seasonTwo).mergedByMember(oldestFirst).sortedForReading(oldestFirst)
+        listOf(seasonOne, seasonTwo).mergedByMember(oldestFirst).sortedForReading(oldestFirst, MergedReading.Parts)
             .map(EntryChapter::id) shouldBe listOf(201L, 202L, 301L, 302L)
     }
 
@@ -67,9 +70,17 @@ class MergedChapterSequenceTest {
             chapter(id = 301, entryId = 3, chapterNumber = 1.0),
         )
 
-        chapters.sortedForMergedDisplay(manga, mergedEntryIds = listOf(1L, 2L, 3L)).map(EntryChapter::id) shouldBe
+        chapters.sortedForMergedDisplay(
+            manga,
+            MergedReading.Parts,
+            mergedEntryIds = listOf(1L, 2L, 3L),
+        ).map(EntryChapter::id) shouldBe
             listOf(101L, 301L)
-        chapters.sortedForReading(manga, mergedEntryIds = listOf(1L, 2L, 3L)).map(EntryChapter::id) shouldBe
+        chapters.sortedForReading(
+            manga,
+            MergedReading.Parts,
+            mergedEntryIds = listOf(1L, 2L, 3L),
+        ).map(EntryChapter::id) shouldBe
             listOf(301L, 101L)
     }
 

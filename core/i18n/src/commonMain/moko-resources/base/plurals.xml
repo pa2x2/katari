@@ -16,6 +16,18 @@
         <item quantity="one">%d feed</item>
         <item quantity="other">%d feeds</item>
     </plurals>
+    <plurals name="merge_versions_count">
+        <item quantity="one">%d version</item>
+        <item quantity="other">%d versions</item>
+    </plurals>
+    <plurals name="merge_other_versions">
+        <item quantity="one">%d other version</item>
+        <item quantity="other">%d other versions</item>
+    </plurals>
+    <plurals name="merge_refresh_failures">
+        <item quantity="one">%d source couldn’t refresh</item>
+        <item quantity="other">%d sources couldn’t refresh</item>
+    </plurals>
     <plurals name="remove_merged_entry_titles">
         <item quantity="one">%2$s leaves the library with its %1$d title:</item>
         <item quantity="other">%2$s leaves the library with all %1$d of its titles:</item>

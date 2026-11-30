@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.flowOf
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryProgressRepository
+import tachiyomi.domain.entry.service.MergeKind
+import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.calculateChapterGap
 import tachiyomi.domain.entry.service.mergedMembersForDisplay
 import tachiyomi.domain.entry.service.missingChaptersCountByGroup
@@ -32,16 +34,18 @@ internal class MangaChildListProcessor(
         entry: Entry,
         chapters: List<EntryChapter>,
         memberIds: List<Long>,
+        reading: MergedReading,
     ): List<EntryChapter> {
-        return chapters.sortedForReading(entry, memberIds)
+        return chapters.sortedForReading(entry, reading, memberIds)
     }
 
     override fun sortedForDisplay(
         entry: Entry,
         chapters: List<EntryChapter>,
         memberIds: List<Long>,
+        reading: MergedReading,
     ): List<EntryChapter> {
-        return chapters.sortedForMergedDisplay(entry, memberIds)
+        return chapters.sortedForMergedDisplay(entry, reading, memberIds)
     }
 
     override fun buildDisplayList(request: EntryChildListRequest): EntryChildListDisplay {
@@ -49,14 +53,15 @@ internal class MangaChildListProcessor(
             entry = request.entry,
             chapters = request.chapters,
             memberIds = request.memberIds,
+            reading = request.reading,
         )
-        val rows = if (request.memberIds.size <= 1) {
+        val rows = if (request.memberIds.size <= 1 || request.reading.kind == MergeKind.VERSIONS) {
             sortedChapters.withMissingChapterCounts(request.entry, request.includeMissingCounts)
         } else {
             buildList {
                 request.entry.mergedMembersForDisplay(request.memberIds).forEach { memberId ->
                     val memberChapters = sortedChapters.filter { it.entryId == memberId }
-                    if (memberChapters.isEmpty()) return@forEach
+                    if (!request.listsMember(memberId, memberChapters)) return@forEach
 
                     add(
                         EntryChildListRow.MemberHeader(
@@ -71,7 +76,9 @@ internal class MangaChildListProcessor(
         return EntryChildListDisplay(
             rows = rows,
             aggregateMissingCount = if (request.includeMissingCounts) {
-                request.chapters.missingChaptersCountByGroup()
+                // A versions merge misses only the numbers no title has
+                (if (request.reading.kind == MergeKind.VERSIONS) sortedChapters else request.chapters)
+                    .missingChaptersCountByGroup()
             } else {
                 0
             },

@@ -4,6 +4,7 @@ import app.katari.entry.interactions.viewer.EntryChildWindow
 import app.katari.entry.interactions.viewer.entryChildWindow
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.sortedForReading
 
 /**
@@ -15,8 +16,9 @@ internal fun List<EntryChapter>.episodeWindow(
     entry: Entry,
     episodeId: Long,
     isShown: (EntryChapter) -> Boolean,
+    reading: MergedReading,
 ): EntryChildWindow<EntryChapter>? {
     return filter { it.id == episodeId || isShown(it) }
-        .sortedForReading(entry)
+        .sortedForReading(entry, reading)
         .entryChildWindow(episodeId, EntryChapter::id)
 }

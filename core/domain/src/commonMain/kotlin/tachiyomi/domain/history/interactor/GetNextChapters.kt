@@ -4,6 +4,7 @@ import dev.zacsweers.metro.Inject
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryChapterRepository
+import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.sortedForReading
 import tachiyomi.domain.history.repository.HistoryRepository
 import tachiyomi.domain.source.service.HiddenSourceIds
@@ -25,7 +26,7 @@ class GetNextChapters(
     suspend fun await(entryId: Long, onlyUnread: Boolean = true): List<EntryChapter> {
         val entry = getEntry.await(entryId) ?: return emptyList()
         val chapters = entryChapterRepository.getChaptersByEntryIdAwait(entryId, applyScanlatorFilter = true)
-            .sortedForReading(entry)
+            .sortedForReading(entry, MergedReading.Parts)
 
         return if (onlyUnread) {
             chapters.filterNot { it.read }

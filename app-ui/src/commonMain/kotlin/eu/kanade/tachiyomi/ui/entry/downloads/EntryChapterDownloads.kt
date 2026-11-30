@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.entry.downloads
 import androidx.compose.runtime.mutableStateMapOf
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.download.EntryBulkDownloadAction
+import app.katari.entry.interactions.download.EntryBulkDownloadActionType
 import app.katari.entry.interactions.download.EntryBulkDownloadRequest
 import app.katari.entry.interactions.download.EntryBulkDownloadResolutionResult
 import app.katari.entry.interactions.download.EntryDownloadActionFeature
@@ -49,6 +50,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
@@ -270,7 +272,9 @@ class EntryChapterDownloads(
         val bulkAction = action.toEntryBulkDownloadAction()
         if (bulkAction.needsWholeChildList && state.loaded?.olderChapters != null) finishOlderChapters()
         val loaded = state.loaded ?: return emptyList()
-        val candidateItems = loaded.processedChapters.filter(isCandidate)
+        // Next in a versions merge goes on after the last chapter read, which it can only find among the read ones
+        val keepRead = bulkAction.type == EntryBulkDownloadActionType.NEXT && loaded.mergeKind == MergeKind.VERSIONS
+        val candidateItems = loaded.processedChapters.filter { isCandidate(it) || (keepRead && it.chapter.read) }
         val result = entryDownloadActionFeature.resolveBulkDownloadCandidates(
             EntryBulkDownloadRequest(
                 entry = loaded.entry,
@@ -278,6 +282,7 @@ class EntryChapterDownloads(
                 sourceIds = loaded.chapters.mapTo(mutableSetOf(loaded.entry.source)) { it.entry.source },
                 visibleCandidates = candidateItems.map(EntryChapterList.Item::chapter),
                 memberEntryIds = loaded.memberIds,
+                reading = loaded.reading,
             ),
         )
         if (result !is EntryBulkDownloadResolutionResult.Candidates) return emptyList()

@@ -5,7 +5,6 @@ import eu.kanade.tachiyomi.source.entry.ChapterKind
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.service.numberKey
 import tachiyomi.source.local.LocalSource
 
 fun EntryChapter.toReaderChapter(): Chapter {
@@ -65,13 +64,4 @@ internal fun List<EntryChapter>.filterDownloaded(
                 false,
             )
     }
-}
-
-internal fun List<EntryChapter>.removeDuplicates(currentChapter: EntryChapter): List<EntryChapter> {
-    return groupBy { it.entryId to it.numberKey }
-        .map { (_, chapters) ->
-            chapters.find { it.id == currentChapter.id }
-                ?: chapters.find { it.scanlator == currentChapter.scanlator }
-                ?: chapters.first()
-        }
 }

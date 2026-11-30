@@ -46,7 +46,7 @@ internal class DefaultEntryContinueFeature(
                 !in applicableTypes -> EntryContinueTargetResult.Inapplicable
                 else -> {
                     val prepared = preparedByEntryId.getValue(entry.id)
-                    interaction.findNext(entry, prepared.chapters, prepared.progressStates)
+                    interaction.findNext(entry, prepared.chapters, prepared.progressStates, prepared.mergeKind)
                         ?.let(EntryContinueTargetResult::Available)
                         ?: EntryContinueTargetResult.NoNext
                 }

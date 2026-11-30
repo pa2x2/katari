@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.flowOf
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryProgressRepository
+import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.sortedForMergedDisplay
 import tachiyomi.domain.entry.service.sortedForReading
 import tachiyomi.i18n.*
@@ -26,16 +27,18 @@ internal class AnimeChildListProcessor(
         entry: Entry,
         chapters: List<EntryChapter>,
         memberIds: List<Long>,
+        reading: MergedReading,
     ): List<EntryChapter> {
-        return chapters.sortedForReading(entry, memberIds)
+        return chapters.sortedForReading(entry, reading, memberIds)
     }
 
     override fun sortedForDisplay(
         entry: Entry,
         chapters: List<EntryChapter>,
         memberIds: List<Long>,
+        reading: MergedReading,
     ): List<EntryChapter> {
-        return chapters.sortedForMergedDisplay(entry, memberIds)
+        return chapters.sortedForMergedDisplay(entry, reading, memberIds)
     }
 
     override fun progressLabels(request: EntryChildProgressRequest): Flow<Map<Long, EntryChildProgressLabel>> {

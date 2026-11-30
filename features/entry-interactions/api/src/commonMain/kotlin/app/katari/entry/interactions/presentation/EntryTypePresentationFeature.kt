@@ -37,6 +37,9 @@ data class EntryTypePresentation(
     val mergeTargetsAllLabel: StringResource,
     val childNumberDisplayLabel: StringResource,
     val childNumberShortLabel: StringResource,
+    /** Marks the title of a versions merge being read or watched, whose copies the list shows first. */
+    val currentVersionLabel: StringResource,
+    val childNameSettingTitle: StringResource,
     val childNumberSettingLabel: StringResource,
     val deleteChildrenConfirmationLabel: StringResource,
     val noChildrenFoundLabel: StringResource,
@@ -140,6 +143,8 @@ val genericEntryTypePresentation = EntryTypePresentation(
     mergeTargetsAllLabel = MR.strings.merge_targets_all_generic,
     childNumberDisplayLabel = MR.strings.display_mode_item,
     childNumberShortLabel = MR.strings.display_mode_item_short,
+    currentVersionLabel = MR.strings.merge_version_reading,
+    childNameSettingTitle = MR.strings.name_items_by,
     childNumberSettingLabel = MR.strings.show_item_number,
     deleteChildrenConfirmationLabel = MR.strings.confirm_delete_items,
     noChildrenFoundLabel = MR.strings.no_items_error,

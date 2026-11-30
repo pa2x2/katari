@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.service.MergedReading
 
 internal class ProviderBackedEntryChildListInteraction(
     private val processors: Map<EntryType, EntryChildListProcessor>,
@@ -17,18 +18,20 @@ internal class ProviderBackedEntryChildListInteraction(
         entry: Entry,
         chapters: List<EntryChapter>,
         memberIds: List<Long>,
+        reading: MergedReading,
     ): List<EntryChapter> {
         val processor = processors.requireProcessor("child list", entry.type)
-        return processor.sortedForReading(entry, chapters, memberIds)
+        return processor.sortedForReading(entry, chapters, memberIds, reading)
     }
 
     override fun sortedForDisplay(
         entry: Entry,
         chapters: List<EntryChapter>,
         memberIds: List<Long>,
+        reading: MergedReading,
     ): List<EntryChapter> {
         val processor = processors.requireProcessor("child list", entry.type)
-        return processor.sortedForDisplay(entry, chapters, memberIds)
+        return processor.sortedForDisplay(entry, chapters, memberIds, reading)
     }
 }
 

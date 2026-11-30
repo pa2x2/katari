@@ -21,6 +21,7 @@ import app.katari.presentation.kit.list.CheckRow
 import app.katari.presentation.kit.list.ChoiceRow
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
+import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.SortRow
 import app.katari.presentation.kit.list.ToggleRow
@@ -36,6 +37,7 @@ import app.katari.ui.di.LocalAppUiGraph
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.service.EntryChapterFilters
+import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -43,7 +45,9 @@ import tachiyomi.presentation.core.i18n.stringResource
 fun EntryChapterSettingsDialog(
     onDismissRequest: () -> Unit,
     entry: Entry? = null,
-    isMerged: Boolean = false,
+    /** How a merged entry's titles relate; null when its kind can't be picked, as for a single title. */
+    mergeKind: MergeKind? = null,
+    onMergeKindChanged: (MergeKind) -> Unit = {},
     onDownloadFilterChanged: (TriState) -> Unit,
     onUnreadFilterChanged: (TriState) -> Unit,
     onBookmarkedFilterChanged: (TriState) -> Unit,
@@ -129,6 +133,8 @@ fun EntryChapterSettingsDialog(
             2 -> {
                 DisplayPage(
                     presentation = presentation,
+                    mergeKind = mergeKind,
+                    onMergeKindChanged = onMergeKindChanged,
                     displayMode = entry?.displayMode ?: 0,
                     onItemSelected = onDisplayModeChanged,
                     showChapterPreviews = entry?.showsChapterPreviews ?: true,
@@ -246,15 +252,37 @@ private fun ColumnScope.SortPage(
 @Composable
 private fun ColumnScope.DisplayPage(
     presentation: EntryTypePresentation,
+    mergeKind: MergeKind?,
+    onMergeKindChanged: (MergeKind) -> Unit,
     displayMode: Long,
     onItemSelected: (Long) -> Unit,
     showChapterPreviews: Boolean,
     onShowChapterPreviewsChanged: ((Boolean) -> Unit)?,
 ) {
+    if (mergeKind != null) {
+        RowGroupHeader(stringResource(MR.strings.merge_kind_title))
+        RowGroup {
+            listOf(
+                Triple(MergeKind.VERSIONS, MR.strings.merge_kind_versions, MR.strings.merge_kind_versions_summary),
+                Triple(MergeKind.PARTS, MR.strings.merge_kind_parts, MR.strings.merge_kind_parts_summary),
+            ).forEach { (kind, title, summary) ->
+                row(key = kind) {
+                    ChoiceRow(
+                        title = stringResource(title),
+                        subtitle = stringResource(summary),
+                        selected = mergeKind == kind,
+                        onClick = { onMergeKindChanged(kind) },
+                    )
+                }
+            }
+        }
+        RowGroupGap()
+    }
     val options = listOf(
         MR.strings.show_title to Entry.CHAPTER_DISPLAY_NAME,
         presentation.childNumberSettingLabel to Entry.CHAPTER_DISPLAY_NUMBER,
     )
+    RowGroupHeader(stringResource(presentation.childNameSettingTitle))
     RowGroup {
         options.forEach { (titleRes, mode) ->
             row(key = mode) {

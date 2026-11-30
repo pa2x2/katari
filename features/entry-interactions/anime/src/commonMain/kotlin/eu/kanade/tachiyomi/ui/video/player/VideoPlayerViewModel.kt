@@ -105,6 +105,7 @@ import tachiyomi.domain.entry.repository.MergedMemberExpansionRepository
 import tachiyomi.domain.entry.repository.PlaybackPreferencesRepository
 import tachiyomi.domain.entry.repository.SubtitleTimingRepository
 import tachiyomi.domain.entry.service.EntryChapterFilters
+import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.expansionSession
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
@@ -1162,7 +1163,8 @@ internal class VideoPlayerViewModel(
         playingEpisodeId: Long,
     ): EpisodeDrawerData {
         val effectiveEntry = if (bypassMerge) ownerEntry else entry
-        val allEpisodes = getEntryWithChapters.awaitChapters(effectiveEntry, bypassMerge = bypassMerge)
+        val merged = getEntryWithChapters.awaitMerged(effectiveEntry, bypassMerge = bypassMerge)
+        val allEpisodes = merged.chapters
         // Episodes of excluded scanlators are left out, as the manga reader leaves their chapters out, except the one
         // playing, which may have been opened directly
         val shownEpisodeIds = getEntryWithChapters
@@ -1193,6 +1195,10 @@ internal class VideoPlayerViewModel(
         } else {
             emptySet()
         }
+        val reading = episodes.find { it.id == playingEpisodeId }
+            ?.let { merged.viewing(effectiveEntry, it) }
+            ?: MergedReading(merged.kind, readingMemberId = null)
+        val shownEpisodeIdsByFilters = filters.shownIds(episodes, reading) { it.id in downloadedEpisodeIds }
 
         return EpisodeDrawerData(
             entry = entry,
@@ -1202,8 +1208,9 @@ internal class VideoPlayerViewModel(
             memberTitleById = memberTitleById,
             memberSourceNameById = memberSourceNameById,
             playbackStateByChapterId = playbackStateByEpisodeId,
-            isShown = { episode -> filters.shows(episode) { episode.id in downloadedEpisodeIds } },
+            isShown = { episode -> episode.id in shownEpisodeIdsByFilters },
             chapterGroups = memberIds.flatMap { entryChapterGroupRepository.getByEntryId(it) },
+            reading = reading,
         )
     }
 
@@ -1357,7 +1364,7 @@ internal class VideoPlayerViewModel(
         )
         val effectiveEntry = if (bypassMerge) result.ownerEntry else result.visibleEntry
         val childWindow = episodeDrawerData.chapters
-            .episodeWindow(effectiveEntry, result.chapter.id, episodeDrawerData.isShown)
+            .episodeWindow(effectiveEntry, result.chapter.id, episodeDrawerData.isShown, episodeDrawerData.reading)
             ?: EntryChildWindow(current = result.chapter)
         val chapterListItems = buildVideoPlayerEpisodeDisplayData(
             entry = episodeDrawerData.entry,
@@ -1371,6 +1378,7 @@ internal class VideoPlayerViewModel(
             chapterGroups = episodeDrawerData.chapterGroups,
             allChapters = episodeDrawerData.allChapters,
             childListFeature = childListFeature,
+            reading = episodeDrawerData.reading,
         ).chapterListItems
         // A preloaded episode read the title's preferences before the latest framing was saved.
         val pictureFraming = (mutableState.value as? State.Ready)
@@ -1403,6 +1411,7 @@ internal class VideoPlayerViewModel(
             entry = episodeDrawerData.entry,
             allChapters = episodeDrawerData.chapters,
             memberIds = episodeDrawerData.memberIds,
+            reading = episodeDrawerData.reading,
             memberTitleById = episodeDrawerData.memberTitleById,
             playbackStateByChapterId = episodeDrawerData.playbackStateByChapterId,
             chapterListItems = chapterListItems,
@@ -1612,6 +1621,8 @@ internal class VideoPlayerViewModel(
             val entry: Entry,
             val allChapters: List<EntryChapter>,
             val memberIds: List<Long>,
+            /** How the merge's titles are read on from the playing episode. */
+            val reading: MergedReading,
             val memberTitleById: Map<Long, String>,
             val playbackStateByChapterId: Map<Long, EntryProgressState>,
             val chapterListItems: List<VideoPlayerEpisodeListEntry>,
@@ -1731,6 +1742,7 @@ private data class EpisodeDrawerData(
     /** Whether the entry's chapter filters keep an episode in its list. */
     val isShown: (EntryChapter) -> Boolean,
     val chapterGroups: List<EntryChapterGroup>,
+    val reading: MergedReading,
 )
 
 private data class ServerFallbackRetry(val selection: PlaybackSelection, val notice: ServerFallbackNotice)

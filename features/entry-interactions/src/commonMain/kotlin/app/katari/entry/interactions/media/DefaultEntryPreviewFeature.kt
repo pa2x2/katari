@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import tachiyomi.domain.entry.service.MergedReading
 
 internal class DefaultEntryPreviewFeature(
     private val types: EntryPreviewTypes,
@@ -73,6 +74,8 @@ internal class DefaultEntryPreviewFeature(
                         entry = entry,
                         chapters = request.children.map(EntryPreviewChildCandidate::child),
                         memberIds = request.memberIds,
+                        // A preview starts at the first title's first chapter, whatever the merge holds
+                        reading = MergedReading.Parts,
                     )
                 ) {
                     is EntryFirstChildResult.Available -> result.chapter

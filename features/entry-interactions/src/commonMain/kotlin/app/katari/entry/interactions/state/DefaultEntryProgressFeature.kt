@@ -5,10 +5,13 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.serialization.json.JsonObject
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.EntryProgressRepository
+import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.numberKey
+import tachiyomi.domain.entry.service.withAllVersionsOf
 import tachiyomi.domain.library.service.GlobalLibraryPreferences
 import tachiyomi.domain.library.service.LibraryPreferences
 
@@ -30,9 +33,7 @@ internal class DefaultEntryProgressFeature(
         val current = repository.get(incoming.entryId, incoming.contentKey, incoming.resourceKey)
         val recorded = repository.editAndSyncChild(incoming)
         val completedNow = recorded.completed && current?.completed != true
-        if (completedNow && event.completeEquivalentChildrenByNumber && duplicateCompletionEnabled()) {
-            completeEquivalentChildren(event, recorded.completionUpdatedAt)
-        }
+        if (completedNow) completeEquivalentChildren(event, recorded.completionUpdatedAt)
         return EntryProgressRecordingResult(recorded, completedNow)
     }
 
@@ -113,14 +114,23 @@ internal class DefaultEntryProgressFeature(
         completionTimestamp: Long,
     ) {
         val currentChild = event.child
-        if (!currentChild.isRecognizedNumber) return
-        getEntryWithChapters.awaitChapters(event.visibleEntry)
-            .filter { child ->
-                child.id != currentChild.id &&
-                    !child.read &&
-                    child.isRecognizedNumber &&
-                    child.numberKey == currentChild.numberKey
-            }
+        val merged = getEntryWithChapters.awaitMerged(event.visibleEntry)
+        // Every title's copy in a versions merge shares the chapter's read state; elsewhere duplicates follow the setting
+        val versions = if (merged.kind == MergeKind.VERSIONS) {
+            merged.chapters.withAllVersionsOf(listOf(currentChild), event.visibleEntry)
+        } else {
+            emptyList()
+        }
+        val duplicates = if (
+            event.completeEquivalentChildrenByNumber && duplicateCompletionEnabled() && currentChild.isRecognizedNumber
+        ) {
+            merged.chapters.filter { it.isRecognizedNumber && it.numberKey == currentChild.numberKey }
+        } else {
+            emptyList()
+        }
+        (versions + duplicates)
+            .distinctBy(EntryChapter::id)
+            .filter { child -> child.id != currentChild.id && !child.read }
             .forEach { child ->
                 val current = repository.get(child.entryId, "", child.progressResourceKey)
                 val state = current?.copy(
