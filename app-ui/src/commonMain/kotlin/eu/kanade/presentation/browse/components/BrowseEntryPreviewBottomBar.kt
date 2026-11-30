@@ -15,14 +15,15 @@ internal fun BrowseEntryPreviewBottomBar(
     favorite: Boolean,
     onOpenEntry: () -> Unit,
     onLibraryAction: () -> Unit,
-    onMergeAction: () -> Unit,
+    /** Null for a title already in a merge. */
+    onMergeAction: (() -> Unit)?,
 ) {
     SheetActions(
         confirm = DialogAction(
             label = stringResource(if (favorite) MR.strings.in_library else MR.strings.add_to_library),
             onClick = onLibraryAction,
         ),
-        dismiss = DialogAction(stringResource(MR.strings.action_merge_with), onMergeAction),
+        dismiss = onMergeAction?.let { DialogAction(stringResource(MR.strings.action_merge_with), it) },
         neutral = DialogAction(stringResource(MR.strings.action_open), onOpenEntry),
     )
 }

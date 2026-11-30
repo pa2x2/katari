@@ -78,7 +78,7 @@ class MergeWithFlow(
         targetSearchController.cancelPending()
         scope.launchIO {
             // A title already in a merge can take in titles, but not a second merged entry
-            val inMerge = entry.id > 0L && entryMergeFeature.observeExisting(entry).first() != null
+            val inMerge = isInMerge(entry)
             val targets = buildMergeTargets(
                 libraryItems = getLibraryEntries.await(),
                 sourceNames = sourceNames,
@@ -117,6 +117,15 @@ class MergeWithFlow(
             .distinctBy { it.target.id }
             .toImmutableList()
     }
+
+    /**
+     * Whether a screen showing [entry] on its own offers Merge with…: not for a title already in a merge, which its
+     * merged entry's Manage merge takes care of.
+     */
+    suspend fun offers(entry: Entry): Boolean = !isInMerge(entry)
+
+    private suspend fun isInMerge(entry: Entry): Boolean =
+        entry.id > 0L && entryMergeFeature.observeExisting(entry).first() != null
 
     fun dismiss() {
         targetSearchController.cancelPending()

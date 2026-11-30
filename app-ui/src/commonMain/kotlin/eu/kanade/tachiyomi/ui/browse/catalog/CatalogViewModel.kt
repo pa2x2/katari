@@ -876,7 +876,7 @@ class CatalogViewModel(
         if (getLibraryEntries.await().isEmpty()) {
             handleLibraryAction(entry)
         } else {
-            setDialog(Dialog.LibraryActionChooser(entry))
+            setDialog(Dialog.LibraryActionChooser(entry, offersMergeWith = mergeWith.offers(entry)))
         }
     }
 
@@ -925,7 +925,7 @@ class CatalogViewModel(
 
         data class EntryPreview(val entryId: Long) : Dialog
 
-        data class LibraryActionChooser(val entry: Entry) : Dialog
+        data class LibraryActionChooser(val entry: Entry, val offersMergeWith: Boolean) : Dialog
 
         data object CheckingDuplicates : Dialog
 

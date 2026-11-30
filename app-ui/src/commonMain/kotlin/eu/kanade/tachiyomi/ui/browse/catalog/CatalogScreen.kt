@@ -319,7 +319,8 @@ data class CatalogScreen(
                                         viewModel.dismissDialog()
                                         viewModel.confirmBrowseLibraryAction(entryItem)
                                     },
-                                    onMergeWith = { viewModel.showMergeTargetPicker(entryItem) },
+                                    onMergeWith = { viewModel.showMergeTargetPicker(entryItem) }
+                                        .takeIf { chooser.offersMergeWith },
                                     onOpen = {
                                         viewModel.dismissDialog()
                                         navigator.push(EntryScreen(chooser.entry.id, fromSource = true))

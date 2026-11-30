@@ -418,7 +418,7 @@ private fun Screen.FeedsTabContent(
                                                 },
                                                 onMergeWith = {
                                                     actionModel.showMergeTargetPicker(chooser.entry)
-                                                },
+                                                }.takeIf { chooser.offersMergeWith },
                                                 onOpen = {
                                                     actionModel.dismissDialog()
                                                     openItem(item)
