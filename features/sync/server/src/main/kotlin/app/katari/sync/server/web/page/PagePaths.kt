@@ -20,6 +20,9 @@ internal fun ownDeviceRemovalPath(deviceId: Long): String = "/account/devices/$d
 
 internal fun managedAccountPath(accountId: Long): String = "/accounts/$accountId"
 
+internal fun managedDeviceRemovalPath(accountId: Long, deviceId: Long): String =
+    "${managedAccountPath(accountId)}/devices/$deviceId/remove"
+
 internal fun managedAccountActionPath(accountId: Long, action: ManagedAccountAction): String =
     "${managedAccountPath(accountId)}/${action.segment}"
 

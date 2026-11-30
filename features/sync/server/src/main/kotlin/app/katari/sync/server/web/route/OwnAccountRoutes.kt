@@ -15,11 +15,14 @@ import app.katari.sync.server.web.page.ACCOUNT_SYNCED_DATA_PATH
 import app.katari.sync.server.web.page.FormError
 import app.katari.sync.server.web.page.FormMessages
 import app.katari.sync.server.web.page.Notice
+import app.katari.sync.server.web.page.PageSection
+import app.katari.sync.server.web.page.ownDeviceRemovalPath
 import app.katari.sync.server.web.page.respondChangePasswordPage
 import app.katari.sync.server.web.page.respondDeleteSyncedDataPage
 import app.katari.sync.server.web.page.respondDeviceCode
 import app.katari.sync.server.web.page.respondNotFound
 import app.katari.sync.server.web.page.respondOwnAccount
+import app.katari.sync.server.web.page.respondRemoveDevicePage
 import app.katari.sync.server.web.request.form
 import app.katari.sync.server.web.request.visitor
 import io.ktor.http.HttpStatusCode
@@ -52,6 +55,18 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
                 code.code,
                 call.browserAddress(services.config.trustedProxies),
                 call.visitor.formToken,
+            )
+        }
+        get("/account/devices/{id}/remove") {
+            val id = call.parameters["id"]?.toLongOrNull()?.let(::DeviceId) ?: return@get call.respondNotFound()
+            val device = storage { services.devices.list(call.signedIn.id) }.devices.find { it.id == id }
+                ?: return@get call.respondNotFound()
+            call.respondRemoveDevicePage(
+                device,
+                services.clock.now().toEpochMilliseconds(),
+                removePath = ownDeviceRemovalPath(id.value),
+                backPath = ACCOUNT_PATH,
+                section = PageSection.MyAccount,
             )
         }
         post("/account/devices/{id}/remove") {

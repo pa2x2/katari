@@ -1,5 +1,6 @@
 package app.katari.sync.server.web.route
 
+import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.administration.AdminOutcome
 import app.katari.sync.server.http.browserAddress
@@ -12,7 +13,9 @@ import app.katari.sync.server.web.page.ManagedAccountAction
 import app.katari.sync.server.web.page.NEW_ACCOUNT_PATH
 import app.katari.sync.server.web.page.NEW_INVITE_PATH
 import app.katari.sync.server.web.page.Notice
+import app.katari.sync.server.web.page.PageSection
 import app.katari.sync.server.web.page.managedAccountPath
+import app.katari.sync.server.web.page.managedDeviceRemovalPath
 import app.katari.sync.server.web.page.respondAccountReady
 import app.katari.sync.server.web.page.respondAddAccountPage
 import app.katari.sync.server.web.page.respondAdminStart
@@ -23,6 +26,7 @@ import app.katari.sync.server.web.page.respondManagedAccount
 import app.katari.sync.server.web.page.respondNewInvitePage
 import app.katari.sync.server.web.page.respondNotAllowed
 import app.katari.sync.server.web.page.respondNotFound
+import app.katari.sync.server.web.page.respondRemoveDevicePage
 import app.katari.sync.server.web.page.respondResetCodeReady
 import app.katari.sync.server.web.page.respondResetPasswordPage
 import app.katari.sync.server.web.request.form
@@ -107,6 +111,38 @@ internal fun Route.adminRoutes(services: SyncServices) {
                     outcome.value,
                     services.clock.now().toEpochMilliseconds(),
                 )
+                else -> call.respondRefusal(outcome)
+            }
+        }
+        get("/accounts/{id}/devices/{device}/remove") {
+            val id = call.accountId() ?: return@get call.respondNotFound()
+            val deviceId =
+                call.parameters["device"]?.toLongOrNull()?.let(::DeviceId) ?: return@get call.respondNotFound()
+            when (val outcome = storage { administration.account(call.actorId, id) }) {
+                is AdminOutcome.Done -> {
+                    val device = outcome.value.devices.find { it.id == deviceId } ?: return@get call.respondNotFound()
+                    call.respondRemoveDevicePage(
+                        device,
+                        services.clock.now().toEpochMilliseconds(),
+                        removePath = managedDeviceRemovalPath(id, deviceId.value),
+                        backPath = managedAccountPath(id),
+                        section = PageSection.Accounts,
+                    )
+                }
+                else -> call.respondRefusal(outcome)
+            }
+        }
+        post("/accounts/{id}/devices/{device}/remove") {
+            val id = call.accountId() ?: return@post call.respondNotFound()
+            val deviceId =
+                call.parameters["device"]?.toLongOrNull()?.let(::DeviceId) ?: return@post call.respondNotFound()
+            when (val outcome = storage { administration.removeDevice(call.actorId, id, deviceId) }) {
+                is AdminOutcome.Done ->
+                    if (outcome.value) {
+                        call.respondSeeOther(Notice.DeviceRemoved.path(managedAccountPath(id)))
+                    } else {
+                        call.respondNotFound()
+                    }
                 else -> call.respondRefusal(outcome)
             }
         }

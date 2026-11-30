@@ -5,6 +5,7 @@ import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.server.account.Account
 import app.katari.sync.server.account.AccountSummary
 import app.katari.sync.server.account.PasswordHasher
+import app.katari.sync.server.device.AccountDevices
 import app.katari.sync.server.file.FileContentStore
 import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.resetcode.ResetCodes
@@ -24,6 +25,7 @@ class AccountAdministration(
     private val content: FileContentStore,
     private val changes: AccountChanges,
     private val resetCodes: ResetCodes,
+    private val devices: AccountDevices,
     private val clock: Clock,
 ) {
     private val log = KtorSimpleLogger("app.katari.sync.server.administration")
@@ -37,7 +39,7 @@ class AccountAdministration(
         storage.enabledAdmin(actorId) ?: return@transaction AdminOutcome.NotAllowed
         val summary = storage.accounts.summary(accountId) ?: return@transaction AdminOutcome.NoSuchAccount
         val isLastEnabledAdmin = summary.isAdmin && !summary.isDisabled && storage.accounts.countEnabledAdmins() <= 1
-        AdminOutcome.Done(ManagedAccount(summary, isLastEnabledAdmin, storage.devices.activeIn(accountId)))
+        AdminOutcome.Done(ManagedAccount(summary, isLastEnabledAdmin, devices.list(accountId).devices))
     }
 
     fun add(actorId: Long, username: String, password: String): AdminOutcome<Account> {
@@ -100,13 +102,13 @@ class AccountAdministration(
      * devices are answered as revoked from then on, so they carry on standalone with everything they hold.
      */
     fun delete(actorId: Long, accountId: Long, typedUsername: String): AdminOutcome<Unit> {
-        var devices = emptyList<DeviceId>()
+        var linked = emptyList<DeviceId>()
         val outcome = change(actorId, accountId) { actor, account ->
             if (!typedUsername.trim().equals(account.username, ignoreCase = true)) {
                 return@change AdminOutcome.NotConfirmed
             }
             if (account.isLastEnabledAdmin()) return@change AdminOutcome.LastAdmin
-            devices = storage.devices.activeIn(account.id).map { it.id }
+            linked = storage.devices.activeIn(account.id).map { it.id }
             storage.devices.retireAll(account.id)
             storage.accounts.delete(account.id)
             log.info("${actor.username} deleted the account ${account.username} with its synced data")
@@ -116,9 +118,25 @@ class AccountAdministration(
             // After the commit: the account's id is never given out again, so a crash before this leaves only an
             // orphaned folder, never one another account would read.
             content.deleteAccount(accountId)
-            devices.forEach(changes::announceRevoked)
+            linked.forEach(changes::announceRevoked)
         }
         return outcome
+    }
+
+    /**
+     * Removes [device] from the account (D011), as for someone whose device was lost; [AdminOutcome.Done] with false
+     * when the account has no such device left.
+     */
+    fun removeDevice(actorId: Long, accountId: Long, device: DeviceId): AdminOutcome<Boolean> {
+        val refused = storage.transaction {
+            when {
+                storage.enabledAdmin(actorId) == null -> AdminOutcome.NotAllowed
+                storage.accounts.byId(accountId) == null -> AdminOutcome.NoSuchAccount
+                else -> null
+            }
+        }
+        // Outside the check's transaction, so the device hears of its removal only once the removal is committed.
+        return refused ?: AdminOutcome.Done(devices.revoke(accountId, device))
     }
 
     private inline fun <T> change(

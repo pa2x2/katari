@@ -29,9 +29,10 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
         div("card") {
             h2 { +"Devices" }
             deviceTable(
-                managed.devices.map { DeviceRow(it.id.value, it.description, it.lastSeenMillis) },
+                managed.devices,
                 nowMillis,
                 emptyText = "No devices are linked to this account.",
+                removalPath = { managedDeviceRemovalPath(account.id, it.id.value) },
             )
         }
         div("card") {

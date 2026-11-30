@@ -95,6 +95,7 @@ class WebAccessTest {
             "/invites/new",
             "/accounts/${ids.kiryl}",
             "/accounts/${ids.kiryl}/password-reset",
+            "/accounts/${ids.kiryl}/devices/1/remove",
             "/accounts/${ids.kiryl}/delete",
         )
 
@@ -102,6 +103,7 @@ class WebAccessTest {
         "/accounts/new" to mapOf("username" to "intruder", "password" to NEW, "repeat" to NEW),
         "/invites" to emptyMap(),
         "/invites/1/cancel" to emptyMap(),
+        "/accounts/${ids.kiryl}/devices/1/remove" to emptyMap(),
         "/accounts/${ids.kiryl}/password-reset" to emptyMap(),
         "/accounts/${ids.kiryl}/admin" to mapOf("admin" to "false"),
         "/accounts/${ids.anna}/admin" to mapOf("admin" to "true"),
