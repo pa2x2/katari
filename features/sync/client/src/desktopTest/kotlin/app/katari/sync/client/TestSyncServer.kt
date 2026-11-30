@@ -107,6 +107,11 @@ internal class TestSyncServer(
         start()
     }
 
+    /** Stops answering at its address, as a server that is down, until [comeBack]. */
+    fun goAway() = stop()
+
+    fun comeBack() = start()
+
     /** A new server with no data under the same address. */
     fun replaceWithEmpty() {
         stop()

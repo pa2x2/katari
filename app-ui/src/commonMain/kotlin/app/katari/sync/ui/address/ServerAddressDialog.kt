@@ -13,6 +13,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import app.katari.presentation.kit.content.LinkText
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
@@ -23,6 +24,9 @@ import app.katari.presentation.kit.theme.TextRole
 import app.katari.sync.client.account.ServerCheck
 import app.katari.sync.client.account.ServerMove
 import app.katari.sync.client.server.shownAddress
+import app.katari.sync.ui.guide.rememberOpenSyncGuide
+import app.katari.sync.ui.guide.serverFixLabel
+import app.katari.sync.ui.signin.serverCheckFix
 import app.katari.sync.ui.signin.serverCheckProblemText
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import okhttp3.HttpUrl
@@ -46,7 +50,7 @@ internal fun ServerAddressDialog(current: HttpUrl, onDismissRequest: () -> Unit)
         snapshotFlow { address.text.toString() }
             .collect { model.addressChanged(if (it.trim() == current.shownAddress) "" else it) }
     }
-    LaunchedEffect(move) { if (move == ServerAddressViewModel.MoveState.Moved) onDismissRequest() }
+    LaunchedEffect(model) { model.moved.collect { onDismissRequest() } }
 
     val ready = (check as? AddressCheck.Checked)?.check is ServerCheck.Ready && isThisServer == true
     val moving = move == ServerAddressViewModel.MoveState.Moving
@@ -93,7 +97,7 @@ private fun AddressNote(check: AddressCheck, isThisServer: Boolean?) {
             }
             // A server without accounts started over, or is another one
             is ServerCheck.NeedsSetup -> OtherServer()
-            else -> serverCheckProblemText(result)?.let { Problem(it) }
+            else -> CheckProblem(result)
         }
     }
 }
@@ -105,8 +109,18 @@ private fun MoveProblem(result: ServerMove) {
         ServerMove.OtherServer -> OtherServer()
         is ServerMove.NotReady -> when (result.check) {
             is ServerCheck.NeedsSetup -> OtherServer()
-            else -> serverCheckProblemText(result.check)?.let { Problem(it) }
+            else -> CheckProblem(result.check)
         }
+    }
+}
+
+/** Why the server at the new address can't be moved to, with the guide's page on fixing it when the server needs that. */
+@Composable
+private fun CheckProblem(check: ServerCheck) {
+    serverCheckProblemText(check)?.let { Problem(it) }
+    serverCheckFix(check)?.let { fix ->
+        val openGuide = rememberOpenSyncGuide()
+        LinkText(serverFixLabel(fix), onClick = { openGuide(fix.page) })
     }
 }
 

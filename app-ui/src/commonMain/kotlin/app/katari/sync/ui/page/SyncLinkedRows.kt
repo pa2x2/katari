@@ -95,7 +95,7 @@ internal fun linkedPreferences(
     if (link.stopped != SyncStop.SIGN_IN_AGAIN && link.stopped != SyncStop.SERVER_RESET) {
         val reachable = status.activity !is SyncStatus.Activity.Unreachable &&
             status.activity != SyncStatus.Activity.Offline
-        add(devicesGroup(devices, reachable, actions))
+        add(devicesGroup(devices, canLink = reachable && link.stopped == null, actions))
     }
     val linkedOptions = listOfNotNull(
         arrivedRow(arrived, actions).takeIf { arrived > 0 },

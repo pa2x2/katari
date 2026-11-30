@@ -202,7 +202,7 @@ internal class SyncingTestDevice(
         clients, connection, tokens, naming, capture, runs, resync, firstSync, directory, disconnection,
         deviceChanges,
     )
-    private val live = LiveUpdates(
+    val live = LiveUpdates(
         connection,
         clients,
         network,
