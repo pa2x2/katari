@@ -20,4 +20,5 @@ val migrations: List<Migration>
         MigrationOptionsMigration(),
         TrackerDataCleanupMigration(),
         CoverLayoutMigration(),
+        LibraryRandomOrdersMigration(),
     )

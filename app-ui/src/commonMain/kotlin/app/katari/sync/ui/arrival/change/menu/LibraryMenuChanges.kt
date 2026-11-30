@@ -12,7 +12,7 @@ import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** The library menu's Sort tab: the sort and its direction, before and after. */
+/** The library menu's Sort tab: the sort and its direction, or when a random sort shuffles again, before and after. */
 @Composable
 internal fun librarySortChanges(changes: List<KeyChange>): List<ChangePart> = changes.mapNotNull { change ->
     val sort = change.of { LibraryPreferences(it).sortingMode } ?: return@mapNotNull null
@@ -21,7 +21,12 @@ internal fun librarySortChanges(changes: List<KeyChange>): List<ChangePart> = ch
 
 @Composable
 private fun sortText(sort: LibrarySort): String = if (sort.type == LibrarySort.Type.Random) {
-    stringResource(sort.type.label)
+    stringResource(
+        MR.strings.sync_arrived_random_sort,
+        stringResource(sort.type.label),
+        stringResource(MR.strings.library_reshuffle),
+        stringResource(sort.reshuffle.label),
+    )
 } else {
     stringResource(
         MR.strings.sync_arrived_sort,

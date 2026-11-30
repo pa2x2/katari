@@ -684,6 +684,7 @@ internal object AniyomiSettingLabels {
         "pref_subtitles_secondary_delay",
         "pref_player_statistics_page",
         "library_random_anime_sort_seed",
+        "library_random_manga_sort_seed",
         "library_unread_updates_count",
         "library_unseen_updates_count",
         "animeext_updates_count",

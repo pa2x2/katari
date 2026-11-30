@@ -36,9 +36,8 @@ internal val LibraryScopes = PreferenceScopeTable(SettingsArea.LIBRARY) {
             "pref_filter_library_interval_custom",
         )
     }
-    // The cover size fits the screen; the random order's seed is redrawn on each device.
+    // The cover size fits the screen.
     deviceByDefault("pref_library_cover_size")
-    device(DeviceBound.APP, "library_random_sort_seed")
 
     // LibraryPreferences: the rules of library updates sync, how often they run stays unless the person syncs it, and
     // on what network and power they run stays
