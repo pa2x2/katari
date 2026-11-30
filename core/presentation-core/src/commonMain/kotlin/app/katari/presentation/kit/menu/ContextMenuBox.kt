@@ -12,11 +12,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 
 /**
- * [content], such as a row, whose menu also opens on a right-click anywhere on it, at the pointer: the items of the
- * row's ⋮ menu, such as a title's moves in a merge's order. [menu] receives a callback that closes it; without
- * [enabled], such as while the row's menu would be empty, a right-click opens nothing.
+ * [content], such as a row, whose menu also opens on a right-click anywhere on it, at the pointer, in a window worked
+ * with a mouse: the items of the row's ⋮ menu, such as a title's moves in a merge's order. [menu] receives a callback
+ * that closes it; without [enabled], such as while the row's menu would be empty, a right-click opens nothing.
  */
 @Composable
 fun ContextMenuBox(
@@ -26,9 +27,10 @@ fun ContextMenuBox(
     content: @Composable () -> Unit,
 ) {
     var openAt by remember { mutableStateOf<Offset?>(null) }
+    val opens = enabled && LocalWindowHasMouse.current
     Box(
-        modifier = modifier.pointerInput(enabled) {
-            if (!enabled) return@pointerInput
+        modifier = modifier.pointerInput(opens) {
+            if (!opens) return@pointerInput
             awaitPointerEventScope {
                 while (true) {
                     val event = awaitPointerEvent()

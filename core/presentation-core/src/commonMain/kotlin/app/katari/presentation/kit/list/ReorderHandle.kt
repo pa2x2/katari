@@ -35,6 +35,7 @@ import app.katari.icons.materialsymbols.rounded.VerticalAlignBottom
 import app.katari.icons.materialsymbols.rounded.VerticalAlignTop
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.menu.DropdownMenuItem
+import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 import app.katari.presentation.kit.pointer.moveCursor
 import app.katari.presentation.kit.shortcut.ShortcutKeys
 import app.katari.presentation.kit.shortcut.ShortcutKeysCaps
@@ -112,17 +113,22 @@ fun ReorderHandle(
 }
 
 /**
- * Move up, Move down, Move to top and Move to bottom for the row at [position], each with its keys, in the row's
- * ⋮ or right-click menu; the ones that wouldn't move it are left out.
+ * Move up, Move down, Move to top and Move to bottom for the row at [position] in the row's ⋮ or right-click menu; the
+ * ones that wouldn't move it are left out. A window worked with a mouse and keyboard shows each one's keys beside it.
  */
 @Composable
 fun ReorderMenuItems(position: ReorderPosition) {
+    val showsKeys = LocalWindowHasMouse.current
     reorderMoves(position).forEach { move ->
         DropdownMenuItem(
             label = move.label,
             onClick = move.run,
             icon = move.icon,
-            trailing = { ShortcutKeysCaps(move.keys) },
+            trailing = if (showsKeys) {
+                { ShortcutKeysCaps(move.keys) }
+            } else {
+                null
+            },
         )
     }
 }
