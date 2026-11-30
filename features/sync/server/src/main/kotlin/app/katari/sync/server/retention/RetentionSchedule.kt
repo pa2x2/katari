@@ -1,5 +1,6 @@
 package app.katari.sync.server.retention
 
+import app.katari.sync.server.activity.AccountActivity
 import app.katari.sync.server.device.AccountDevices
 import app.katari.sync.server.invite.Invites
 import app.katari.sync.server.message.DeviceMessages
@@ -24,6 +25,7 @@ class RetentionSchedule(
     private val resetCodes: ResetCodes,
     private val webSessions: WebSessions,
     private val messages: DeviceMessages,
+    private val activity: AccountActivity,
     private val compaction: StorageCompaction,
     private val interval: Duration = 1.hours,
 ) {
@@ -47,6 +49,7 @@ class RetentionSchedule(
             resetCodes.forgetExpired()
             webSessions.forgetExpired()
             messages.forgetExpired()
+            activity.forgetOld()
             // Last, so it gets back what the sweeps before it freed.
             compaction.sweep()
         }.onFailure { log.error("Retention sweep failed", it) }

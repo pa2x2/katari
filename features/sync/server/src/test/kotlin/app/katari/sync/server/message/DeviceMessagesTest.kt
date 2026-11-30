@@ -3,6 +3,7 @@ package app.katari.sync.server.message
 import app.katari.sync.protocol.message.MessagePage
 import app.katari.sync.server.SettableClock
 import app.katari.sync.server.TestServer
+import app.katari.sync.server.activity.DeviceRemover
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -23,7 +24,7 @@ class DeviceMessagesTest {
             val desktop = server.device(account)
             val removed = server.device(account).device.id
             val stranger = server.device(server.account(username = "stranger"))
-            server.services.devices.revoke(account, removed)
+            server.services.devices.revoke(account, removed, DeviceRemover.OnWeb("admin"))
 
             phone.send("to all")?.recipients?.map { it.device } shouldContainExactly listOf(desktop.device.id)
             phone.send("to a stranger", to = stranger) shouldBe null

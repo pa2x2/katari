@@ -445,8 +445,27 @@ time[title] { text-decoration: underline dotted; text-underline-offset: 3px; tex
 .setting-text b { font-weight: 500; display: block; }
 .setting-control form { margin: 0; }
 
+/* The Activity page: its filters, a day's heading, each hour a device synced with its kinds under Details */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.filters .in { width: auto; min-width: 180px; height: 40px; }
+.more { margin-top: 12px; }
+.activity td { vertical-align: top; }
+.activity tr.day th { padding: 20px 8px 6px; font-size: 14px; color: var(--on-surface); }
+.activity tr.day:first-child th { padding-top: 4px; }
+.activity td.at { width: 1%; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.activity td.web { color: var(--on-surface-variant); }
+.kinds summary { cursor: pointer; width: fit-content; margin-top: 2px; color: var(--primary); font-size: 12px; font-weight: 500; }
+.kinds summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+.kinds table { border-collapse: collapse; margin: 4px 0 2px; font-size: 13px; line-height: 18px; }
+.list .kinds th, .list .kinds td { padding: 2px 0; border: none; font-weight: 400; white-space: nowrap; }
+.list .kinds thead th { font-size: 12px; color: var(--on-surface-variant); }
+.list .kinds .num { padding-left: 24px; }
+.list .kinds tr.area th { padding-top: 8px; font-size: 12px; font-weight: 500; color: var(--primary); }
+.kinds small { color: var(--on-surface-variant); font-size: 11px; }
+
 @media (min-width: 600px) {
   .list th, .list td:not(.name) { white-space: nowrap; }
+  .list.activity td.what { white-space: normal; }
   .top { padding: 0 24px; }
   .tabs { order: 0; flex-basis: auto; align-self: stretch; margin: 0; }
   .body { padding: 24px; }
@@ -491,6 +510,20 @@ time[title] { text-decoration: underline dotted; text-underline-offset: 3px; tex
     color: var(--on-surface-variant);
     font-size: 20px;
   }
+  /* An hour: the device, then its time and what it received, then what it sent with its kinds. */
+  .activity td.name { order: -1; }
+  .activity td.at { width: auto; }
+  .filters .in { flex: 1 1 100%; }
+  .activity td.what { order: 1; flex: 1 0 100%; color: var(--on-surface); font-size: 14px; line-height: 20px; }
+  .activity tr.day { padding: 16px 0 0; border-bottom: none; }
+  .activity tr.day th { flex: 1 0 100%; padding: 0 0 6px; }
+  /* The kinds stay a table with their two columns of figures. */
+  .list .kinds table { display: table; }
+  .list .kinds thead { display: table-header-group; }
+  .list .kinds tbody { display: table-row-group; }
+  .list .kinds tr { display: table-row; padding: 0; border: none; }
+  .list .kinds th, .list .kinds td { display: table-cell; font-size: 13px; line-height: 18px; color: var(--on-surface); }
+  .list .kinds .num { padding-left: 16px; }
   .list .row-action { width: auto; font-size: 14px; }
   .value code.large { font-size: 17px; letter-spacing: 1px; }
 }

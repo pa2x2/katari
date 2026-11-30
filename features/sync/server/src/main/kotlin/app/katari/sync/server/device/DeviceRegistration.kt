@@ -9,6 +9,7 @@ import app.katari.sync.protocol.device.RegisterDeviceResponse
 import app.katari.sync.server.account.Account
 import app.katari.sync.server.account.PasswordCheck
 import app.katari.sync.server.account.PasswordCheckOutcome
+import app.katari.sync.server.activity.AccountActivity
 import app.katari.sync.server.attemptlimit.AttemptLimiter
 import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.onetimecode.OneTimeCode
@@ -37,6 +38,7 @@ class DeviceRegistration(
     private val random: SecureRandom,
     private val attempts: AttemptLimiter,
     private val descriptions: DeviceDescriptions,
+    private val activity: AccountActivity,
 ) {
     private val log = KtorSimpleLogger("app.katari.sync.server.device")
 
@@ -112,6 +114,7 @@ class DeviceRegistration(
             tokenHash = BearerTokens.hash(token),
             registeredAtMillis = clock.now().toEpochMilliseconds(),
         )
+        activity.linked(account.id, id)
         log.info("Linked ${kept.loggedName} to the account ${account.username}")
         return RegisterDeviceResponse(
             device = id,

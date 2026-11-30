@@ -10,6 +10,7 @@ internal const val ACCOUNT_PASSWORD_PATH = "/account/password"
 internal const val ACCOUNT_SYNCED_DATA_PATH = "/account/synced-data"
 internal const val ACCOUNT_DELETE_PATH = "/account/delete"
 internal const val ACCOUNT_DEVICE_CODE_PATH = "/account/device-code"
+internal const val ACCOUNT_ACTIVITY_PATH = "/account/activity"
 internal const val NEW_ACCOUNT_PATH = "/accounts/new"
 internal const val INVITES_PATH = "/invites"
 internal const val NEW_INVITE_PATH = "/invites/new"
@@ -20,6 +21,8 @@ internal fun inviteCancelPath(inviteId: Long): String = "$INVITES_PATH/$inviteId
 internal fun ownDeviceRemovalPath(deviceId: Long): String = "/account/devices/$deviceId/remove"
 
 internal fun managedAccountPath(accountId: Long): String = "/accounts/$accountId"
+
+internal fun managedActivityPath(accountId: Long): String = "${managedAccountPath(accountId)}/activity"
 
 internal fun managedDeviceRemovalPath(accountId: Long, deviceId: Long): String =
     "${managedAccountPath(accountId)}/devices/$deviceId/remove"

@@ -1,6 +1,7 @@
 package app.katari.sync.server.web.page
 
 import app.katari.sync.server.administration.ManagedAccount
+import app.katari.sync.server.web.page.activity.activityCard
 import app.katari.sync.server.web.request.visitor
 import io.ktor.server.application.ApplicationCall
 import kotlinx.html.FlowContent
@@ -39,6 +40,7 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
                 removalPath = { managedDeviceRemovalPath(account.id, it.id.value) },
             )
         }
+        activityCard(managedActivityPath(account.id))
         div("card") {
             h2 { +"Manage" }
             setting("Password", "Make a reset code they choose a new password with. Their password works until then.") {

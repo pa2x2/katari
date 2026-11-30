@@ -5,6 +5,8 @@ import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.device.LinkCode
 import app.katari.sync.protocol.device.LinkedDevice
 import app.katari.sync.protocol.device.LinkedDevices
+import app.katari.sync.server.activity.AccountActivity
+import app.katari.sync.server.activity.DeviceRemover
 import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.live.ConnectedDevices
 import app.katari.sync.server.onetimecode.OneTimeCode
@@ -22,6 +24,7 @@ class AccountDevices(
     private val clock: Clock,
     private val random: SecureRandom,
     private val descriptions: DeviceDescriptions,
+    private val activity: AccountActivity,
 ) {
     private val log = KtorSimpleLogger("app.katari.sync.server.device")
 
@@ -46,11 +49,12 @@ class AccountDevices(
     }
 
     /** False when the account has no such device that is not already revoked. */
-    fun revoke(accountId: Long, id: DeviceId): Boolean {
+    fun revoke(accountId: Long, id: DeviceId, by: DeviceRemover): Boolean {
         val revoked = storage.transaction {
             val device = storage.devices.byId(id)?.takeIf { it.accountId == accountId && !it.isRevoked }
             device?.also {
                 storage.devices.revoke(it.id)
+                activity.removed(accountId, it.id, by)
                 val account = storage.accounts.byId(accountId)?.username
                 log.info("Removed ${it.description.loggedName} from the account $account")
             } != null

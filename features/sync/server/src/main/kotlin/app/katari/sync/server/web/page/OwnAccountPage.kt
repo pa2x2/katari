@@ -3,6 +3,7 @@ package app.katari.sync.server.web.page
 import app.katari.sync.protocol.device.LinkedDevices
 import app.katari.sync.server.account.AccountStorage
 import app.katari.sync.server.account.AccountSummary
+import app.katari.sync.server.web.page.activity.activityCard
 import app.katari.sync.server.web.request.visitor
 import io.ktor.server.application.ApplicationCall
 import kotlinx.html.div
@@ -42,6 +43,7 @@ internal suspend fun ApplicationCall.respondOwnAccount(
                 removalPath = { ownDeviceRemovalPath(it.id.value) },
             )
         }
+        activityCard(ACCOUNT_ACTIVITY_PATH)
         div("card") {
             setting("Password", "Your web sign-ins end when it changes; your devices keep syncing.") {
                 linkButton("Change password", ACCOUNT_PASSWORD_PATH, ButtonStyle.Outlined)

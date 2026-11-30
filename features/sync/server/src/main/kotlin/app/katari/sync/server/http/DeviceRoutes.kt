@@ -8,6 +8,7 @@ import app.katari.sync.protocol.device.RevokeDeviceRequest
 import app.katari.sync.protocol.error.SyncErrorCode
 import app.katari.sync.protocol.http.SyncHttp
 import app.katari.sync.server.SyncServices
+import app.katari.sync.server.activity.DeviceRemover
 import app.katari.sync.server.device.LinkCodeLookupOutcome
 import app.katari.sync.server.device.RegistrationOutcome
 import app.katari.sync.server.invite.RedemptionOutcome
@@ -88,7 +89,10 @@ internal fun Route.deviceRoutes(services: SyncServices) {
     }
     post(SyncHttp.REVOKE) {
         val request = call.receiveProto<RevokeDeviceRequest>(services.config.maxRequestBytes)
-        val revoked = storage { services.devices.revoke(call.device.accountId, request.device) }
+        val revoked =
+            storage {
+                services.devices.revoke(call.device.accountId, request.device, DeviceRemover.ByDevice(call.device.id))
+            }
         call.respond(if (revoked) HttpStatusCode.NoContent else HttpStatusCode.NotFound)
     }
 }

@@ -1,0 +1,35 @@
+import app.katari.sync.server.activity.AccountEventKind;
+
+-- What happened to an account's devices and data apart from syncing, for its Activity page: a device linked or
+-- removed, and its synced data deleted. Kept as long as account_activity.
+CREATE TABLE account_events(
+    _id INTEGER NOT NULL PRIMARY KEY,
+    account_id INTEGER NOT NULL REFERENCES accounts(_id) ON DELETE CASCADE,
+    at INTEGER NOT NULL,
+    event TEXT AS AccountEventKind NOT NULL,
+    -- The device it happened to; null for the synced data deleted.
+    device_id INTEGER,
+    -- Who did it on the web page; null when a device did.
+    by_username TEXT,
+    -- The device that removed device_id, the same one for a device that disconnected itself.
+    by_device_id INTEGER
+);
+
+CREATE INDEX account_events_account_index ON account_events(account_id, at);
+
+insert:
+INSERT INTO account_events(account_id, at, event, device_id, by_username, by_device_id)
+VALUES (:accountId, :at, :event, :deviceId, :byUsername, :byDeviceId);
+
+eventsSince:
+SELECT e.at, e.event, e.device_id, d.name AS device_name, d.is_revoked, e.by_username, e.by_device_id,
+    b.name AS by_device_name, b.is_revoked AS by_is_revoked
+FROM account_events e
+LEFT JOIN devices d ON d._id = e.device_id
+LEFT JOIN devices b ON b._id = e.by_device_id
+WHERE e.account_id = :accountId AND e.at >= :fromMillis
+ORDER BY e.at DESC, e._id DESC;
+
+deleteEventsBefore:
+DELETE FROM account_events
+WHERE at < :atMillis;

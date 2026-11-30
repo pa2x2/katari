@@ -4109,7 +4109,7 @@
     <string name="sync_view_note">Each switch here says whether its setting syncs on this device.</string>
     <string name="sync_disconnect">Disconnect this device</string>
     <string name="sync_account_page">Your account on the web</string>
-    <string name="sync_account_page_summary">Password, devices and synced data</string>
+    <string name="sync_account_page_summary">Password, devices, synced data and activity</string>
     <string name="sync_action_open_account_page">Open the web page</string>
     <string name="sync_disconnect_title">Disconnect this device?</string>
     <!-- %1$s is the server's address -->

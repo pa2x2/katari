@@ -1,7 +1,7 @@
 // What the pages do with the script; they work without it. Copy buttons for one-time codes and passwords, and their
 // status line, show only with it: every value is shown as text either way. The account menu, a <details>, also closes
-// on a click elsewhere or Escape, sync times move into the viewer's time zone, and a sent form's button shows that it
-// is waiting. An invite link's page fills in its code.
+// on a click elsewhere or Escape, sync times and the Activity list move into the viewer's time zone, and a sent form's
+// button shows that it is waiting. An invite link's page fills in its code.
 const status = document.getElementById("copy-status");
 
 document.querySelectorAll("[data-copy]").forEach((button) => {
@@ -57,7 +57,7 @@ if (accountMenu) {
 // Sync times in the viewer's time zone: the exact time on hover, and the date of one older than a week.
 const exact = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 const thisYear = new Date().getFullYear();
-document.querySelectorAll("time[datetime]").forEach((time) => {
+document.querySelectorAll("time[datetime]:not(.activity time)").forEach((time) => {
   const when = new Date(time.getAttribute("datetime"));
   time.title = exact.format(when);
   if (!time.classList.contains("date")) return;
@@ -65,6 +65,32 @@ document.querySelectorAll("time[datetime]").forEach((time) => {
   if (when.getFullYear() !== thisYear) parts.year = "numeric";
   time.textContent = when.toLocaleDateString("en-GB", parts);
 });
+
+// The Activity list in the viewer's time zone: each row's time, and the day headings written again for the viewer's
+// days, as the page writes them ("Today", "Yesterday", "Mon 30 Nov").
+const activity = document.querySelector("table.activity tbody");
+if (activity) {
+  const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+  const dayName = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const dayOf = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const today = dayOf(new Date());
+  const yesterday = dayOf(new Date(Date.now() - 86400000));
+  const heading = activity.querySelector("tr.day");
+  activity.querySelectorAll("tr.day").forEach((row) => row.remove());
+  let shown = null;
+  for (const row of [...activity.rows]) {
+    const time = row.querySelector("td.at time");
+    const when = new Date(time.getAttribute("datetime"));
+    time.textContent = clock.format(when);
+    const day = dayOf(when);
+    if (day === shown) continue;
+    shown = day;
+    const dayRow = heading.cloneNode(true);
+    dayRow.querySelector("th").textContent =
+      day === today ? "Today" : day === yesterday ? "Yesterday" : dayName.format(when).replace(",", "");
+    row.before(dayRow);
+  }
+}
 
 // A sent form's button shows that the server is working, and pressing it again doesn't send the form twice (two
 // Invite presses would make two working invites).
