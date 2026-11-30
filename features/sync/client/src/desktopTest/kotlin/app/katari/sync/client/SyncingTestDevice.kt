@@ -2,6 +2,8 @@ package app.katari.sync.client
 
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.network.NetworkState
+import app.katari.sync.client.account.AccountCall
+import app.katari.sync.client.account.AfterJoin
 import app.katari.sync.client.account.DeviceDirectory
 import app.katari.sync.client.account.DeviceListChanges
 import app.katari.sync.client.account.DeviceListFollowing
@@ -65,6 +67,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
+import tachiyomi.domain.backup.service.BackupPreferences
 import java.io.File
 import java.io.IOException
 import java.util.Collections
@@ -240,11 +243,17 @@ internal class SyncingTestDevice(
         steps,
         preferences,
         live,
+        BackupPreferences(local.preferences.profiles.basePreferenceStore()),
     )
 
-    /** Joins [accountId] with a link code; joining starts a run of its own, which [sync] waits for or follows. */
+    /**
+     * Joins [accountId] with a link code, to sync with it as a person who picks Sync and back up does; joining starts a
+     * run of its own, which [sync] waits for or follows.
+     */
     suspend fun join(server: TestSyncServer, accountId: Long) {
-        account.redeemLinkCode(server.address, server.linkCode(accountId)).shouldBeInstanceOf<JoinResult.Joined>()
+        val joined = account.redeemLinkCode(server.address, server.linkCode(accountId))
+            .shouldBeInstanceOf<JoinResult.Joined>()
+        if (joined.next == AfterJoin.ASKS_USE) account.startSyncing().shouldBeInstanceOf<AccountCall.Done<Boolean>>()
     }
 
     suspend fun sync(): SyncOutcome = runs.runAndWait()

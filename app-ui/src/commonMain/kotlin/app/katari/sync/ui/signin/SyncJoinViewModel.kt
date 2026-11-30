@@ -2,6 +2,7 @@ package app.katari.sync.ui.signin
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.sync.client.account.AfterJoin
 import app.katari.sync.client.account.CodeLookup
 import app.katari.sync.client.account.JoinResult
 import app.katari.sync.client.account.SyncAccount
@@ -89,7 +90,7 @@ class SyncJoinViewModel(private val account: SyncAccount) : ViewModel() {
         viewModelScope.launchIO {
             val result = attempt()
             join.value = if (result is JoinResult.Joined) {
-                JoinState.Joined(result.choicesWaiting)
+                JoinState.Joined(result.next)
             } else {
                 JoinState.Failed(result, path)
             }
@@ -109,7 +110,7 @@ class SyncJoinViewModel(private val account: SyncAccount) : ViewModel() {
 
         data object Joining : JoinState
 
-        data class Joined(val choicesWaiting: Boolean) : JoinState
+        data class Joined(val next: AfterJoin) : JoinState
 
         data class Failed(val result: JoinResult, val path: JoinPath) : JoinState
     }

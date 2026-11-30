@@ -1,3 +1,5 @@
+import kotlin.Boolean;
+
 -- The account's devices as the server last listed them, so History can name the device a chapter was last read on
 -- without asking the server, and the Sync page shows them before the server answers. Replaced whole on each listing;
 -- cleared when this device leaves the account.
@@ -12,7 +14,9 @@ CREATE TABLE sync_devices(
     last_seen_at INTEGER NOT NULL DEFAULT 0,
     synced_up_to INTEGER NOT NULL DEFAULT 0,
     -- The kinds of message it acts on, one per line, so a message is offered only to devices that take it.
-    message_kinds TEXT NOT NULL DEFAULT ''
+    message_kinds TEXT NOT NULL DEFAULT '',
+    -- It keeps backups in the account without syncing, so it takes no messages and syncs nothing.
+    backups_only INTEGER AS Boolean NOT NULL DEFAULT 0
 );
 
 all:
@@ -21,8 +25,12 @@ FROM sync_devices
 ORDER BY position;
 
 insert:
-INSERT INTO sync_devices(device_id, name, position, platform, app_version, last_seen_at, synced_up_to, message_kinds)
-VALUES (:deviceId, :name, :position, :platform, :appVersion, :lastSeenAt, :syncedUpTo, :messageKinds);
+INSERT INTO sync_devices(
+    device_id, name, position, platform, app_version, last_seen_at, synced_up_to, message_kinds, backups_only
+)
+VALUES (
+    :deviceId, :name, :position, :platform, :appVersion, :lastSeenAt, :syncedUpTo, :messageKinds, :backupsOnly
+);
 
 rename:
 UPDATE sync_devices

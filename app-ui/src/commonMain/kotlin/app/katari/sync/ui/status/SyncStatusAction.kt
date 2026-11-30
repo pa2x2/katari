@@ -28,13 +28,14 @@ import tachiyomi.presentation.core.i18n.stringResource
  * ([eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction]): a cloud whose arrows turn while it syncs, so it
  * doesn't read as library update's refresh beside it; a count while changes wait to be sent, a warning when it needs the
  * person, a check mark when up to date. It opens the Sync page, and a long press syncs at once, as the page's Sync now
- * does, wherever the icon shows. A standalone device shows none: there the Sync row in More is sync's only trace (D028).
+ * does, wherever the icon shows. A standalone device, or one that only keeps backups in an account, shows none: there the
+ * Sync row in More is sync's only trace (D028).
  */
 @Composable
 fun rememberSyncStatusAction(graph: SyncUiGraph = LocalAppUiGraph.current, onClick: () -> Unit): AppBar.Action? {
     val status = rememberSyncStatus(graph)
     val headline = rememberSyncHeadline() ?: return null
-    if (headline == SyncHeadline.NotSetUp) return null
+    if (headline == SyncHeadline.NotSetUp || headline is SyncHeadline.NotSyncing) return null
     val title = syncHeadlineText(headline)
     val scope = rememberCoroutineScope()
     val current by rememberUpdatedState(status)

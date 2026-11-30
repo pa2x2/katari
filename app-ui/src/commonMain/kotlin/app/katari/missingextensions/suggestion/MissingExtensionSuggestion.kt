@@ -49,7 +49,7 @@ class MissingExtensionSuggestion(
 
     /** Whether a first sync is downloading the library ([SyncStage.isFirstDownload]). */
     val libraryArriving: Flow<Boolean> = connection.states()
-        .map { it.isLinked && it.stage.isFirstDownload }
+        .map { it.syncs && it.stage.isFirstDownload }
         .distinctUntilChanged()
 
     /** What the Library card is about; empty while it doesn't show. */

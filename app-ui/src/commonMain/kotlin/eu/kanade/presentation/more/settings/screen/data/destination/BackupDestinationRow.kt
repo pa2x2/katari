@@ -10,8 +10,9 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * A destination on the Automatic backups page (D016): its switch picks it for automatic backups and the rest of the
- * row opens its page. One that isn't set up offers Set up in place of the switch.
+ * A destination on the Automatic backups page (D016), or the Sync page's Backups row, which [title] names: its switch
+ * picks it for automatic backups and the rest of the row opens its page. One that isn't set up offers Set up in place
+ * of the switch.
  */
 @Composable
 fun BackupDestinationRow(
@@ -19,8 +20,8 @@ fun BackupDestinationRow(
     onAutomaticChange: (Boolean) -> Unit,
     onOpen: () -> Unit,
     onSetUp: () -> Unit,
+    title: String = stringResource(state.destination.name),
 ) {
-    val title = stringResource(state.destination.name)
     val summary = backupDestinationSummary(state)
     if (state.place == null || state.isSetUp) {
         ToggleRow(

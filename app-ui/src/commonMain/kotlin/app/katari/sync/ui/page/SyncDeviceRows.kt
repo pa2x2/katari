@@ -57,12 +57,17 @@ internal fun devicesGroup(
     return Preference.PreferenceGroup(title = stringResource(MR.strings.sync_devices), preferenceItems = rows)
 }
 
-/** The device's platform, app version and last sync, which tell apart devices with similar names. */
+/**
+ * The device's platform, app version and last sync, or that it only keeps backups, which tell apart devices with
+ * similar names.
+ */
 @Composable
 internal fun deviceSummary(device: AccountDevice): String {
     val description = device.device.description
     // Another device with its live channel open is reached at once, which says more than when it last synced
     val lastSynced = when {
+        // It doesn't sync, so when it last called the server says nothing of its library
+        device.device.backupsOnly -> stringResource(MR.strings.sync_device_backups_only)
         device.device.connected && !device.isThisDevice -> stringResource(MR.strings.sync_device_connected)
         device.device.lastSeenMillis > 0 -> relativeTimeSpanString(device.device.lastSeenMillis)
         else -> stringResource(MR.strings.sync_device_not_synced)

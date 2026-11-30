@@ -36,6 +36,7 @@ class AccountDevices(
                 lastSeenMillis = it.lastSeenMillis,
                 syncedUpTo = it.syncedUpTo ?: 0,
                 connected = connected.isConnected(it.id),
+                backupsOnly = it.backupsOnly,
             )
         },
     )
@@ -45,6 +46,13 @@ class AccountDevices(
         val kept = descriptions.kept(description)
         if (kept == device.description) return
         storage.devices.describe(device.id, kept)
+        changes.announceDevicesChanged(device.accountId)
+    }
+
+    /** Keeps whether [device] syncs or only keeps backups, as it said. */
+    fun setSyncing(device: Device, syncs: Boolean) {
+        if (device.backupsOnly == !syncs) return
+        storage.devices.setBackupsOnly(device.id, backupsOnly = !syncs)
         changes.announceDevicesChanged(device.accountId)
     }
 

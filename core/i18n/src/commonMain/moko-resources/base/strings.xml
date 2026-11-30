@@ -9,6 +9,7 @@
     <string name="library_selected_count">%1$d selected</string>
     <string name="action_back">Back</string>
     <string name="action_next">Next</string>
+    <string name="action_continue">Continue</string>
     <string name="action_previous">Previous</string>
     <string name="not_selected">Not selected</string>
     <string name="action_menu_overflow_description">More options</string>
@@ -1725,7 +1726,7 @@
     <string name="restore_set_uploaded">Uploaded</string>
     <string name="restore_set_this_device">%1$s · this device</string>
     <string name="restore_set_removed_device">%1$s · removed from your account</string>
-    <string name="backup_sync_server_note">A backup waits until this device has every change from the server, so it never holds an older state. Backups stay on the server if this device is removed, until you delete them on the server\'s page.</string>
+    <string name="backup_sync_server_note">While this device syncs, a backup waits until it has every change from the server, so it never holds an older state. Backups stay on the server if this device is removed, until you delete them on the server\'s page.</string>
     <string name="invalid_backup_file_cant_restore">Can\'t restore %1$s</string>
     <string name="invalid_backup_file_cant_restore_unnamed">Can\'t restore this file</string>
     <string name="invalid_backup_file_empty">This file is empty</string>
@@ -3770,6 +3771,27 @@
     <!-- Sync: where it lives and how it reports -->
     <string name="sync_title">Sync</string>
     <string name="sync_summary_standalone">Share your library and reading progress between devices</string>
+    <string name="sync_summary_backups_only">Not syncing · backups go to %1$s</string>
+    <string name="sync_summary_not_in_use">Not syncing or backing up</string>
+    <string name="sync_use_title">Use this server for</string>
+    <string name="sync_device_backups_only">Backups only</string>
+    <string name="sync_use_signed_in">Signed in as %1$s on %2$s. You can change this later on the Sync page.</string>
+    <string name="sync_use_sync">Sync and back up</string>
+    <string name="sync_use_sync_summary">Your library, progress and settings stay the same on all your devices. The first sync merges this device with the account.</string>
+    <string name="sync_use_backups">Only back up</string>
+    <string name="sync_use_backups_summary">Backups of this device go to the server. Nothing is synced, and nothing is downloaded.</string>
+    <string name="sync_use_change_failed">Couldn\'t change it: the server can\'t be reached</string>
+    <string name="sync_use_sync_switch">Sync</string>
+    <string name="sync_use_sync_on">Your library, progress and settings stay the same on all your devices</string>
+    <string name="sync_use_sync_off">Turning it on starts with a first sync</string>
+    <string name="sync_use_backups_switch">Backups</string>
+    <string name="sync_stop_title">Stop syncing?</string>
+    <string name="sync_stop_text">This device keeps its library and settings as they are and stops getting changes from your other devices. Turning sync on again starts with a first sync.</string>
+    <string name="sync_action_stop_syncing">Stop syncing</string>
+    <string name="sync_nothing_uses_title">Disconnect from %1$s?</string>
+    <string name="sync_nothing_uses_text">This device no longer syncs or keeps backups there. Its backups stay on the server.</string>
+    <string name="sync_action_stay_signed_in">Stay signed in</string>
+    <string name="sync_disconnect_not_syncing_text">This device signs out of %1$s. The backups it kept there stay, and your account and other devices are not affected.</string>
     <string name="sync_status_up_to_date">Up to date</string>
     <!-- %1$s says when, such as "2 minutes ago" -->
     <string name="sync_status_up_to_date_at">Up to date · %1$s</string>

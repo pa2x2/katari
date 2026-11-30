@@ -1,0 +1,2 @@
+-- A device can use its account for backups only, without syncing.
+ALTER TABLE devices ADD COLUMN backups_only INTEGER AS Boolean NOT NULL DEFAULT 0;

@@ -54,6 +54,17 @@ data class SyncStatus(
 
         /** Signed in to [accountName] on [server]; [stopped] when syncing is paused until something changes. */
         data class Linked(val server: HttpUrl, val accountName: String?, val stopped: SyncStop?) : Link
+
+        /**
+         * Signed in to [accountName] on [server] without syncing (D017); [backsUp] when automatic backups go there.
+         * [stopped] when the server said the sign-in needs doing again or the account is disabled.
+         */
+        data class NotSyncing(
+            val server: HttpUrl,
+            val accountName: String?,
+            val stopped: SyncStop?,
+            val backsUp: Boolean,
+        ) : Link
     }
 
     sealed interface Activity {

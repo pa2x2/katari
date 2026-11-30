@@ -44,6 +44,7 @@ internal fun FlowContent.deviceTable(
                 tr(if (isInactive) "inactive" else null) {
                     td("name") {
                         +device.description.name
+                        if (device.backupsOnly) span("tag muted") { +"backups only" }
                         if (isInactive) span("tag muted") { +"inactive" }
                     }
                     td {

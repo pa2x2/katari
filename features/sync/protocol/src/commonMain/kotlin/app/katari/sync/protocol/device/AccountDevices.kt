@@ -20,6 +20,17 @@ data class LinkedDevice(
     @ProtoNumber(4) val syncedUpTo: Long = 0,
     /** Whether the device's live channel is open now, so a message sent to it is announced at once. */
     @ProtoNumber(5) val connected: Boolean = false,
+    /** Whether the device keeps backups in the account without syncing ([DeviceSyncingRequest]). */
+    @ProtoNumber(6) val backupsOnly: Boolean = false,
+)
+
+/**
+ * Whether this device syncs, or only keeps backups in the account. A device registers as one that syncs; one that
+ * stops pulls nothing, so the server no longer keeps deletion markers for it.
+ */
+@Serializable
+data class DeviceSyncingRequest(
+    @ProtoNumber(1) val syncs: Boolean,
 )
 
 /**

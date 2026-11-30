@@ -2,6 +2,7 @@ package app.katari.sync.server.http
 
 import app.katari.sync.protocol.account.RedeemInviteRequest
 import app.katari.sync.protocol.account.RedeemResetCodeRequest
+import app.katari.sync.protocol.device.DeviceSyncingRequest
 import app.katari.sync.protocol.device.LinkCodeAccountRequest
 import app.katari.sync.protocol.device.RegisterDeviceRequest
 import app.katari.sync.protocol.device.RevokeDeviceRequest
@@ -86,6 +87,11 @@ internal fun Route.deviceRoutes(services: SyncServices) {
                 services.devices.issueLinkCode(call.device.accountId, issuedBy = call.device.id)
             },
         )
+    }
+    post(SyncHttp.SYNCING) {
+        val request = call.receiveProto<DeviceSyncingRequest>(services.config.maxRequestBytes)
+        storage { services.devices.setSyncing(call.device, request.syncs) }
+        call.respond(HttpStatusCode.NoContent)
     }
     post(SyncHttp.REVOKE) {
         val request = call.receiveProto<RevokeDeviceRequest>(services.config.maxRequestBytes)

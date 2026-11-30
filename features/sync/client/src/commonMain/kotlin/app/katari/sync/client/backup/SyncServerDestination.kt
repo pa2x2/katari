@@ -36,7 +36,8 @@ import java.io.IOException
 
 /**
  * The account's sync server, which keeps each device's backups in a set of its own (D005) and the ones the person
- * uploaded on its web page. While this device syncs, a backup waits until the device has every change the server has
+ * uploaded on its web page. A device may keep its backups there without syncing (D017). While this device syncs, a
+ * backup waits until the device has every change the server has
  * and the server has every change made here (D002), so it never holds an older state than the account's.
  */
 @Inject
@@ -64,9 +65,10 @@ class SyncServerDestination(
     }
 
     override suspend fun readiness(): BackupReadiness {
-        if (!connection.state().isLinked) return BackupReadiness.Waiting(MR.strings.backup_destination_not_set_up)
-        // A device that doesn't sync now has nothing to catch up with
-        if (preferences.paused.get()) return BackupReadiness.Ready
+        val state = connection.state()
+        if (!state.isLinked) return BackupReadiness.Waiting(MR.strings.backup_destination_not_set_up)
+        // A device that doesn't sync, or doesn't now, has nothing to catch up with
+        if (!state.syncs || preferences.paused.get()) return BackupReadiness.Ready
         val caughtUp = runs.runAndWait() == SyncOutcome.SYNCED && pending.count() == 0L
         return if (caughtUp) BackupReadiness.Ready else BackupReadiness.Waiting(MR.strings.backup_waiting_for_sync)
     }

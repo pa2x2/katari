@@ -37,6 +37,9 @@ interface DeviceStore {
 
     fun setDownloadStart(id: DeviceId, position: Long)
 
+    /** Whether the device keeps backups without syncing; one that does no longer holds back deletion markers. */
+    fun setBackupsOnly(id: DeviceId, backupsOnly: Boolean)
+
     fun revoke(id: DeviceId)
 
     fun revokeAll(accountId: Long)

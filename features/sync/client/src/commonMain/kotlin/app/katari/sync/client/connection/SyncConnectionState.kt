@@ -7,7 +7,10 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /** This device's connection to its sync server, as `sync_state` keeps it. */
 data class SyncConnectionState(
-    /** Whether changes are captured, which they are from signing in until the device leaves its account. */
+    /**
+     * Whether changes are captured, which they are while the device syncs: from choosing to sync after signing in
+     * until it leaves its account or stops syncing to only keep backups there.
+     */
     val enabled: Boolean,
     val device: DeviceId?,
     val server: HttpUrl?,
@@ -39,8 +42,11 @@ data class SyncConnectionState(
     val leftDevice: DeviceId?,
     val leftServer: HttpUrl?,
 ) {
-    /** Whether the device belongs to an account, signed in and registered, whether or not it syncs right now. */
-    val isLinked: Boolean get() = enabled && device != null && server != null
+    /** Whether the device belongs to an account, signed in and registered, whether or not it syncs. */
+    val isLinked: Boolean get() = device != null && server != null
+
+    /** Whether the device syncs with its account, paused or not, rather than only keeping backups there. */
+    val syncs: Boolean get() = enabled && isLinked
 
     internal companion object {
         fun of(row: Sync_state) = SyncConnectionState(

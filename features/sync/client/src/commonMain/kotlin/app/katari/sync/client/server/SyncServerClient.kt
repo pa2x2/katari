@@ -7,6 +7,7 @@ import app.katari.sync.protocol.backup.AccountBackups
 import app.katari.sync.protocol.backup.BackupKind
 import app.katari.sync.protocol.device.DeviceDescription
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.protocol.device.DeviceSyncingRequest
 import app.katari.sync.protocol.device.LinkCode
 import app.katari.sync.protocol.device.LinkCodeAccount
 import app.katari.sync.protocol.device.LinkCodeAccountRequest
@@ -117,6 +118,13 @@ class SyncServerClient internal constructor(
                 response.code == HTTP_NOT_FOUND -> false
                 else -> throw failureOf(response)
             }
+        }
+    }
+
+    /** Tells the server whether this device syncs or only keeps backups; a server older than backups has no say. */
+    suspend fun setSyncing(syncs: Boolean) {
+        execute(post(SyncHttp.SYNCING, DeviceSyncingRequest(syncs))) { response ->
+            if (!response.isSuccessful && response.code != HTTP_NOT_FOUND) throw failureOf(response)
         }
     }
 

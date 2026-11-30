@@ -24,7 +24,7 @@ class OtherDeviceLibraryUpdates(
             sync_recordsQueries.getByLocalRef(LibraryUpdateKind.name, LocalRef.of(profileId).json)
         }
         return combine(connection.states(), records) { state, row ->
-            val thisDevice = state.takeIf { it.isLinked }?.device ?: return@combine null
+            val thisDevice = state.takeIf { it.syncs }?.device ?: return@combine null
             if (row == null || row.deleted || !LibraryUpdateKind.reads(row.kind_version.toInt())) return@combine null
             val update = LibraryUpdateKind.decode(row.payload).latest.value
             if (update.device == thisDevice) return@combine null

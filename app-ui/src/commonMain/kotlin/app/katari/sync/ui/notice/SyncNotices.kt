@@ -89,12 +89,14 @@ class SyncNotices(
     private fun SyncStatus.Link.toldStop(): SyncStop? = when (this) {
         is SyncStatus.Link.Ended -> reason
         is SyncStatus.Link.Linked -> stopped?.takeIf { it in TOLD_STOPS }
+        is SyncStatus.Link.NotSyncing -> stopped?.takeIf { it in TOLD_STOPS }
         is SyncStatus.Link.NotSetUp -> null
     }
 
     private fun SyncStatus.Link.server() = when (this) {
         is SyncStatus.Link.Ended -> server
         is SyncStatus.Link.Linked -> server
+        is SyncStatus.Link.NotSyncing -> server
         is SyncStatus.Link.NotSetUp -> null
     }
 

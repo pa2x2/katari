@@ -51,6 +51,9 @@ object SyncHttp {
     /** POST, no body: a [app.katari.sync.protocol.device.LinkCode] for this device's account. */
     const val LINK_CODE: String = "/api/devices/link-code"
 
+    /** POST [app.katari.sync.protocol.device.DeviceSyncingRequest]: no body. */
+    const val SYNCING: String = "/api/devices/syncing"
+
     /** POST [app.katari.sync.protocol.device.RevokeDeviceRequest]: no body. */
     const val REVOKE: String = "/api/devices/revoke"
 
