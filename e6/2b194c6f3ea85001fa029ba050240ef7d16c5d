@@ -1,0 +1,61 @@
+features/sync/server/src/main/kotlin/app/katari/sync/server/invite/InviteStore.kt
+  s_ea673f34f359f4::t_e5939e41fcdd8c 4,8-10,14-16,19-21
+features/sync/server/src/main/kotlin/app/katari/sync/server/invite/Invites.kt
+  s_ea673f34f359f4::t_f949b4ad4a2d07 39-43,46,49,54-70,102-103
+features/sync/server/src/main/kotlin/app/katari/sync/server/storage/sqlite/SqliteInviteStore.kt
+  s_ea673f34f359f4::t_4fb55abdb1bc59 4,9-10,16-18,21-22
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/WebPages.kt
+  s_ea673f34f359f4::t_c396e420984471 9,35
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/AdminStartPage.kt
+  s_ea673f34f359f4::t_1efa5d30b8955c 4,22,27,39,79
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/FormFields.kt
+  s_ea673f34f359f4::t_7c46b5f1d90b55 4,34,44,73,88
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/InviteReadyPage.kt
+  s_ea673f34f359f4::t_01fd4e9b7afd63 14-15,21,27,34-35,45-46
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/JoinPage.kt
+  s_ea673f34f359f4::t_0f25bd7b51786a 1-52
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/NewInvitePage.kt
+  s_ea673f34f359f4::t_4a01b41b406892 1-30
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/Notices.kt
+  s_ea673f34f359f4::t_fcd7a166066d8c 18
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/PageLayout.kt
+  s_ea673f34f359f4::t_71eafe07b556c8 35
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/PagePaths.kt
+  s_ea673f34f359f4::t_07687577054b26 13-16
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/PendingInvitesCard.kt
+  s_ea673f34f359f4::t_f84ed79de53bdf 1-67
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/AdminRoutes.kt
+  s_ea673f34f359f4::t_896d090ef4a222 13,23,83,85,93-101,183
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/JoinRoute.kt
+  s_ea673f34f359f4::t_0bed00824f6bad 1-13
+features/sync/server/src/main/resources/web/katari.js
+  s_ea673f34f359f4::t_3b42ed36bedddf 4,87-96
+features/sync/server/src/main/sqldelight/app/katari/sync/server/storage/sqlite/8.sqm
+  s_ea673f34f359f4::t_cb81082974d0c0 1-14
+features/sync/server/src/main/sqldelight/app/katari/sync/server/storage/sqlite/invites.sq
+  s_ea673f34f359f4::t_389825302ca233 3,5-8,12-13,20-25,30-33
+features/sync/server/src/test/kotlin/app/katari/sync/server/device/DeviceRegistrationTest.kt
+  s_ea673f34f359f4::t_89658a6e59e84a 84
+features/sync/server/src/test/kotlin/app/katari/sync/server/invite/InvitesTest.kt
+  s_ea673f34f359f4::t_1836c056cd6fe0 30,40
+features/sync/server/src/test/kotlin/app/katari/sync/server/web/WebAccessTest.kt
+  s_ea673f34f359f4::t_491705a82c5638 93,98
+website/src/pages/docs/sync-server.astro
+  s_ea673f34f359f4::t_904e2376609718 85-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e62b194c6f3ea85001fa029ba050240ef7d16c5d",
+  "prompts": {},
+  "sessions": {
+    "s_ea673f34f359f4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16aa36bc-499d-4a86-a6a5-98a92772328d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
