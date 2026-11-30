@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
 import app.katari.icons.materialsymbols.rounded.CloudSync
 import app.katari.icons.materialsymbols.rounded.Devices
 import app.katari.icons.materialsymbols.rounded.Dns
@@ -101,6 +102,7 @@ internal fun linkedPreferences(
         arrivedRow(arrived, actions).takeIf { arrived > 0 },
         whatSyncsRow(choices, profilesNotSynced.map { it.name }, actions),
         serverAddressRow(link, actions),
+        accountPageRow(link),
     )
     add(syncOptionsGroup(preferences, linkedOptions))
     add(
@@ -341,6 +343,21 @@ private fun whatSyncsRow(
             subtitle = whatSyncsSummary(choices, profilesNotSynced),
             icon = MaterialSymbols.Rounded.CloudSync,
             onPreferenceClick = actions.openWhatSyncs,
+        )
+    }
+}
+
+/** The account's page on the server's web page, where its password, devices and synced data are managed. */
+@Composable
+private fun accountPageRow(link: SyncStatus.Link.Linked): Preference.PreferenceItem<out Any, out Any> {
+    val title = stringResource(MR.strings.sync_account_page)
+    val openAccountPage = rememberOpenAccountPage(link.server)
+    return Preference.PreferenceItem.CustomPreference(title = title) {
+        TextPreferenceWidget(
+            title = title,
+            subtitle = stringResource(MR.strings.sync_account_page_summary),
+            icon = MaterialSymbols.AutoMirroredRounded.OpenInNew,
+            onPreferenceClick = openAccountPage,
         )
     }
 }

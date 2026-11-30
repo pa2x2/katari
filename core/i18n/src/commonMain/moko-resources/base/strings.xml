@@ -4061,6 +4061,9 @@
     <string name="sync_setting_keep_device">This device\'s value</string>
     <string name="sync_view_note">Each switch here says whether its setting syncs on this device.</string>
     <string name="sync_disconnect">Disconnect this device</string>
+    <string name="sync_account_page">Your account on the web</string>
+    <string name="sync_account_page_summary">Password, devices and synced data</string>
+    <string name="sync_action_open_account_page">Open the web page</string>
     <string name="sync_disconnect_title">Disconnect this device?</string>
     <!-- %1$s is the server's address -->
     <string name="sync_disconnect_text">This device stops syncing with %1$s. Your library, history and settings stay here, and the app works on its own again. Your account and other devices are not affected; deleting the account or its data is done on the server\'s web page.</string>

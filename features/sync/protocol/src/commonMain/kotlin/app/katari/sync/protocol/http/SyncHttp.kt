@@ -84,6 +84,12 @@ object SyncHttp {
     const val LIVE: String = "/api/live"
 
     /**
+     * The web page of the signed-in person's own account, not part of the API: the apps open it in a browser, where
+     * the person signs in to change their password or manage their devices and synced data.
+     */
+    const val ACCOUNT_PAGE: String = "/account"
+
+    /**
      * PUT the file's bytes to upload it, which the server checks against [sha256]; GET downloads them. Both are raw
      * bytes, not protobuf.
      */
