@@ -26,6 +26,7 @@ import app.katari.sync.server.retention.DeletionMarkerRetention
 import app.katari.sync.server.retention.RetentionSchedule
 import app.katari.sync.server.retention.UnreferencedFileRetention
 import app.katari.sync.server.storage.ServerStorage
+import app.katari.sync.server.update.UpdateCheck
 import app.katari.sync.server.websession.WebSessions
 import java.security.SecureRandom
 import kotlin.time.Clock
@@ -70,4 +71,5 @@ class SyncServices(
         webSessions = webSessions,
         messages = messages,
     )
+    val updates = UpdateCheck(ServerVersion.release)
 }

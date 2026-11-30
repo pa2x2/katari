@@ -42,9 +42,11 @@ class SyncServer(
             syncApi(services)
             webPages(services)
             val retention = services.retention.start(this)
+            val updates = if (config.checkForUpdates) services.updates.start(this) else null
             monitor.subscribe(ServerReady) { log.info("Serving on ${config.host} port $port") }
             monitor.subscribe(ApplicationStopped) {
                 retention.cancel()
+                updates?.cancel()
                 storage.close()
                 log.info("Stopped")
             }

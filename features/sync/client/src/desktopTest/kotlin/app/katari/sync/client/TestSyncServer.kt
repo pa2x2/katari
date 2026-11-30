@@ -113,7 +113,7 @@ internal class TestSyncServer(
         val environment = mapOf(ServerConfig.PULL_PAGE_SIZE to "$pageSize") +
             listOfNotNull(maxFileBytes?.let { ServerConfig.MAX_FILE_BYTES to "$it" })
         val config = ServerConfig.fromEnvironment(environment)
-            .copy(dataDirectory = data.toPath(), host = "127.0.0.1", port = port)
+            .copy(dataDirectory = data.toPath(), host = "127.0.0.1", port = port, checkForUpdates = false)
         server = SyncServer(config).also { it.start(wait = false) }
     }
 

@@ -76,6 +76,13 @@ private fun HTML.katariPage(title: String, visitor: WebVisitor, content: MAIN.()
         footer("foot") {
             // Admins, who upgrade the server, see its version; nobody else is told which version runs.
             if (visitor.account?.isAdmin == true) +"Katari sync server ${ServerVersion.name} · "
+            visitor.newerServer?.let { newer ->
+                a(href = newer.page, target = "_blank") {
+                    attributes["rel"] = "noopener"
+                    +"${newer.version} is available"
+                }
+                +" · "
+            }
             a(href = GUIDE_URL, target = "_blank") {
                 attributes["rel"] = "noopener"
                 +"Help"
