@@ -1,0 +1,19 @@
+features/sync/server/src/main/kotlin/app/katari/sync/server/storage/sqlite/SqliteFileDriver.kt
+  s_d2235f3bbe36c8::t_006b39f74a97ce 89-90,147-155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "23ba3e1068a5febf6912647a78576979ff3ed14c",
+  "prompts": {},
+  "sessions": {
+    "s_d2235f3bbe36c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e3723c33-5fd4-44da-ad75-08761931b545",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
