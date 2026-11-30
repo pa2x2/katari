@@ -2,11 +2,8 @@ package tachiyomi.domain.entry.interactor
 
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
@@ -16,6 +13,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
+import tachiyomi.core.common.util.lang.debounceAfterFirst
 import tachiyomi.core.common.util.lang.resubscribeOnFailure
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.category.repository.CategoryRepository
@@ -38,7 +36,6 @@ import tachiyomi.domain.source.service.HiddenSourceIds
 import tachiyomi.domain.source.service.SourceManager
 import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(FlowPreview::class)
 @Inject
 class GetLibraryEntries(
     private val entryRepository: EntryRepository,
@@ -82,12 +79,10 @@ class GetLibraryEntries(
         expectedProfileId: Long? = null,
     ): Flow<List<LibraryItem>> {
         return observeLibraryFavoriteSets(entries, expectedProfileId)
+            .debounceAfterFirst(LIBRARY_INVALIDATION_DEBOUNCE)
             .flatMapLatest { observation ->
                 when (observation) {
-                    LibraryFavoriteSetObservation.Empty -> flow {
-                        delay(LIBRARY_INVALIDATION_DEBOUNCE)
-                        emit(emptyList())
-                    }
+                    LibraryFavoriteSetObservation.Empty -> flowOf(emptyList())
                     is LibraryFavoriteSetObservation.Populated -> observeMembership(observation)
                 }
             }
@@ -97,7 +92,6 @@ class GetLibraryEntries(
     private fun observeMembership(
         observation: LibraryFavoriteSetObservation.Populated,
     ): Flow<List<LibraryItem>> = flow {
-        delay(LIBRARY_INVALIDATION_DEBOUNCE)
         val initialFavorites = observation.updates.receive()
         val favorites = flow {
             emit(initialFavorites)
@@ -139,7 +133,7 @@ class GetLibraryEntries(
                 // Any write to the entries table re-emits unchanged favorites, such as when browsing
                 // persists catalogue results; rebuilding the whole library for those is wasted work.
                 .distinctUntilChanged()
-                .debounce(LIBRARY_INVALIDATION_DEBOUNCE)
+                .debounceAfterFirst(LIBRARY_INVALIDATION_DEBOUNCE)
                 .mapLatest { input ->
                     val items = previousInput
                         ?.takeIf(input::isPinOnlyUpdateFrom)
