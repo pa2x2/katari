@@ -1,0 +1,37 @@
+app/src/main/java/eu/kanade/tachiyomi/data/backup/storage/AndroidBackupWorkingFiles.kt
+  s_ffb2764b3661bd::t_b21c30bf4c1d40 16-18
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_ffb2764b3661bd::t_f82c8c5f115641 1681-1683
+desktop/src/main/kotlin/app/katari/desktop/backup/DesktopBackupWorkingFiles.kt
+  s_ffb2764b3661bd::t_fc4c67d9c02c98 16-18
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/destination/BackupDeliveries.kt
+  s_ffb2764b3661bd::t_76f00579c5063c 114
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/destination/FetchedBackups.kt
+  s_ffb2764b3661bd::t_a50fa8054861ab 1-58
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/destination/StoredBackup.kt
+  s_ffb2764b3661bd::t_c0f8f525f484c2 5-6,16-18
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/storage/BackupWorkingFiles.kt
+  s_ffb2764b3661bd::t_d6bf775462164b 15-17
+features/sync/client/build.gradle.kts
+  s_ffb2764b3661bd::t_9544c6068a29f7 36-38
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/backup/SyncServerDestination.kt
+  s_ffb2764b3661bd::t_787887f9e5a7fd 1-135
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/server/SyncServerClient.kt
+  s_ffb2764b3661bd::t_b63d8c88c2c41e 5-7,64-65,158-180,183-184,186,192-209,308-318
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ed3f120694f74bd09d8105fca033177bb4b733d6",
+  "prompts": {},
+  "sessions": {
+    "s_ffb2764b3661bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "939b4a59-80aa-4a8f-ba78-f7ed55806937",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
