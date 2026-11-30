@@ -1,0 +1,47 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/DuplicateEntrySheet.kt
+  s_1a6babbfdb0a50::t_82cf31a0d15e44 233
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergeTarget.kt
+  s_1a6babbfdb0a50::t_8e419a86470fb4 7,28-34
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergeTargetPickerSheet.kt
+  s_1a6babbfdb0a50::t_5c582d4d3f830d 17-19,22,25-26,31-34,39,41-42,48,60-61,73-96,104-143
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/MergeWithFlow.kt
+  s_1a6babbfdb0a50::t_25ec9779c1d55e 3,16,22,39,52,87-88,97,99-105,109-118
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/MergeWithSheet.kt
+  s_9858d6931f5b75::t_09a62f74e86200 5,19,21,23-34
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/MergeWithSheets.kt
+  s_1a6babbfdb0a50::t_c39f02301256ee 31,33-34
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_1a6babbfdb0a50::t_05325ee47e3e38 274-282
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/presentation/AnimeEntryTypePresentationProvider.kt
+  s_1a6babbfdb0a50::t_8ea665b20da90b 32-33
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/presentation/EntryTypePresentationFeature.kt
+  s_1a6babbfdb0a50::t_ec0041fd442f32 34-37,139-140
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/presentation/BookEntryTypePresentationProvider.kt
+  s_1a6babbfdb0a50::t_964debb392f7e9 32-33
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/presentation/MangaEntryTypePresentationProvider.kt
+  s_1a6babbfdb0a50::t_8d30f2cad789de 33-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dd80d34ddb4dff45980f3092c8cd7b939332eb99",
+  "prompts": {},
+  "sessions": {
+    "s_1a6babbfdb0a50": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d4d7f0ab-e853-4f54-a0f3-2582ba24fb57",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_9858d6931f5b75": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "27440aa3-f008-4893-a10f-759140612c31",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
