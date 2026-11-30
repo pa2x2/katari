@@ -11,31 +11,28 @@ import kotlinx.html.p
 
 /**
  * The invite's code, shown only in the answer that made it: the server keeps nothing it could show again. The server's
- * [address] goes with it, as the new person's app needs both: as a QR code of the two that the app's scanner opens
- * signing up with, or typed in. The app paths name its own labels, so they change with them.
+ * [address] goes with it, as the new person's app needs both: as a link to send that opens [respondJoinPage], as a QR
+ * code of the two that the app's scanner or a camera app opens, or typed in.
  */
 internal suspend fun ApplicationCall.respondInviteReady(code: String, address: String) {
     respondPage("Invite ready", section = PageSection.Accounts) {
         centreCard(wide = true) {
             h1 { +"Invite ready" }
-            p("lede") { +"Give this to the person who'll join. It works once, until this time tomorrow." }
+            p("lede") { +"Send the link, or let them scan the code. It works once, until this time tomorrow." }
             div("ways") {
                 div("way") {
                     h2 { +"Scan it on their phone" }
                     ol("steps") {
                         li { inKatariOpen("Settings → Sync") }
-                        li { choose("Scan a code from a linked device") }
+                        li { choose("Scan a code") }
                     }
                     qrCode(InviteLink(address, code).encode(), label = "QR code of the server address and invite code")
                 }
                 div("way") {
                     h2 { +"Or type it in" }
                     ol("steps") {
-                        li { inKatariOpen("Settings → Sync → Sign in with server address") }
-                        li {
-                            choose("I have an invite code")
-                            +" and type these"
-                        }
+                        li { inKatariOpen("Settings → Sync → Enter a code") }
+                        li { +"Type these, then choose a username and password" }
                     }
                     p("lbl") { +"Server address" }
                     copyableValue(address)
@@ -44,8 +41,9 @@ internal suspend fun ApplicationCall.respondInviteReady(code: String, address: S
                 }
             }
             actions {
-                copyButton("Copy both", text = "Server address: $address\nInvite code: $code", classes = "bt t lead")
                 copyStatus()
+                copyButton("Copy link", text = joinLink(address, code), classes = "bt t lead")
+                copyButton("Copy both", text = "Server address: $address\nInvite code: $code")
                 linkButton("Done", "/", ButtonStyle.Filled)
             }
         }

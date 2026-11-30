@@ -10,6 +10,10 @@ internal const val ACCOUNT_SYNCED_DATA_PATH = "/account/synced-data"
 internal const val ACCOUNT_DEVICE_CODE_PATH = "/account/device-code"
 internal const val NEW_ACCOUNT_PATH = "/accounts/new"
 internal const val INVITES_PATH = "/invites"
+internal const val NEW_INVITE_PATH = "/invites/new"
+internal const val JOIN_PATH = "/join"
+
+internal fun inviteCancelPath(inviteId: Long): String = "$INVITES_PATH/$inviteId/cancel"
 
 internal fun ownDeviceRemovalPath(deviceId: Long): String = "/account/devices/$deviceId/remove"
 

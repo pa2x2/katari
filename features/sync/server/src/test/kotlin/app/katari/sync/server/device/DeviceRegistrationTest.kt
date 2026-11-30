@@ -81,7 +81,7 @@ class DeviceRegistrationTest {
     ) {
         TestServer(dataDirectory).use { server ->
             val admin = server.account("admin", isAdmin = true)
-            val code = checkNotNull(server.services.invites.issue(admin))
+            val code = checkNotNull(server.services.invites.issue(admin, note = null))
             val registration = server.services.registration
 
             // An app from before invites were looked up here reads every answer as a link code's account

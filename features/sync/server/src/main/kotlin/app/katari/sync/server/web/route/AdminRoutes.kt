@@ -10,6 +10,7 @@ import app.katari.sync.server.web.page.FormMessages
 import app.katari.sync.server.web.page.INVITES_PATH
 import app.katari.sync.server.web.page.ManagedAccountAction
 import app.katari.sync.server.web.page.NEW_ACCOUNT_PATH
+import app.katari.sync.server.web.page.NEW_INVITE_PATH
 import app.katari.sync.server.web.page.Notice
 import app.katari.sync.server.web.page.managedAccountPath
 import app.katari.sync.server.web.page.respondAccountReady
@@ -19,6 +20,7 @@ import app.katari.sync.server.web.page.respondDeleteAccountPage
 import app.katari.sync.server.web.page.respondInviteReady
 import app.katari.sync.server.web.page.respondLastAdmin
 import app.katari.sync.server.web.page.respondManagedAccount
+import app.katari.sync.server.web.page.respondNewInvitePage
 import app.katari.sync.server.web.page.respondNotAllowed
 import app.katari.sync.server.web.page.respondNotFound
 import app.katari.sync.server.web.page.respondPasswordReset
@@ -78,12 +80,22 @@ internal fun Route.adminRoutes(services: SyncServices) {
             }
         }
 
+        get(NEW_INVITE_PATH) { call.respondNewInvitePage() }
         post(INVITES_PATH) {
-            val code = storage { services.invites.issue(call.actorId) }
+            val code = storage { services.invites.issue(call.actorId, call.form["note"]) }
             if (code == null) {
                 call.respondNotAllowed()
             } else {
                 call.respondInviteReady(code, call.browserAddress(services.config.trustedProxies))
+            }
+        }
+
+        post("$INVITES_PATH/{id}/cancel") {
+            val id = call.parameters["id"]?.toLongOrNull() ?: return@post call.respondNotFound()
+            when (storage { services.invites.cancel(call.actorId, id) }) {
+                true -> call.respondSeeOther(Notice.InviteCancelled.path("/"))
+                false -> call.respondNotFound()
+                null -> call.respondNotAllowed()
             }
         }
 
@@ -168,6 +180,7 @@ internal suspend fun ApplicationCall.respondAccountList(services: SyncServices) 
     when (val outcome = storage { services.administration.accounts(actorId) }) {
         is AdminOutcome.Done -> respondAdminStart(
             outcome.value,
+            storage { services.invites.pending(actorId) }.orEmpty(),
             browserAddress(services.config.trustedProxies),
             services.clock.now().toEpochMilliseconds(),
         )
