@@ -20,7 +20,20 @@ internal class EntryMergeSourceGroupCoordinator(
     private val metadataLifecycle: () -> EntryMetadataLifecycleFeature,
 ) : EntryMergeSourceGroupFeature {
 
-    override suspend fun sync(root: Entry, listed: List<Entry>): EntryMergeSourceGroupResult {
+    override suspend fun sync(root: Entry, listed: List<Entry>): EntryMergeSourceGroupResult =
+        sync(root, listed, claiming = emptySet())
+
+    /**
+     * Takes [entryIds], titles [root]'s source lists that another merge holds, into [root]'s merge in source order, as
+     * a user asked. The merge they leave keeps its other titles, or stops being a merge when only one is left.
+     */
+    internal suspend fun claim(root: Entry, entryIds: Set<Long>): EntryMergeSourceGroupResult {
+        val profile = host.profile(root.profileId)
+        return sync(root, profile.entries(profile.sourceListing(root.id)), claiming = entryIds)
+    }
+
+    /** Applies [listed] as [sync] does, taking [claiming] from whatever merge holds them. */
+    private suspend fun sync(root: Entry, listed: List<Entry>, claiming: Set<Long>): EntryMergeSourceGroupResult {
         val profile = host.profile(root.profileId)
         val current = profile.entries(listOf(root.id)).singleOrNull()
             ?.takeIf(Entry::mergedBySource)
@@ -44,7 +57,8 @@ internal class EntryMergeSourceGroupCoordinator(
             when {
                 other == null -> if (current.favorite || entryId !in inLibrary) claimed += entryId
                 other.targetEntryId == current.id -> claimed += entryId
-                current.favorite && profile.lockingRoot(other, entryId)?.favorite == false -> {
+                entryId in claiming ||
+                    (current.favorite && profile.lockingRoot(other, entryId)?.favorite == false) -> {
                     claimed += entryId
                     expectedGroups[other.targetEntryId] = other
                 }
@@ -113,7 +127,7 @@ internal class EntryMergeSourceGroupCoordinator(
         if (!current.mergedBySource) return leaveMergeOutsideLibrary(profile, current)
         val listing = profile.sourceListing(current.id)
         if (listing.isEmpty()) return EntryMergeSourceGroupResult.Applied(emptySet())
-        return sync(current, profile.entries(listing))
+        return sync(current, profile.entries(listing), claiming = emptySet())
     }
 
     private suspend fun leaveMergeOutsideLibrary(

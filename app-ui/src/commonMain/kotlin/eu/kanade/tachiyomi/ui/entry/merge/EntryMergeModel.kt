@@ -291,6 +291,13 @@ class EntryMergeModel(
         }
     }
 
+    fun toggleMoveHere(entryId: Long) {
+        updateManage { manage ->
+            if (manage.lock?.takenEntries?.none { it.entry.id == entryId } != false) return@updateManage manage
+            manage.copy(movingHereIds = manage.movingHereIds.toggled(entryId).toImmutableList())
+        }
+    }
+
     fun saveOrder() {
         val manage = sheetState.value as? EntryMergeSheet.Manage ?: return
         scope.launchIO {
@@ -328,6 +335,7 @@ class EntryMergeModel(
                 orderedEntries = manage.members.inMergeSheetOrder(entry, manage.targetId).map(MergeMember::reference),
                 removedEntries = manage.members.referencesFor(entryIdsToRemove - manage.libraryRemovalIds.toSet()),
                 libraryRemovalEntries = manage.members.referencesFor(manage.libraryRemovalIds),
+                claimedEntryIds = manage.movingHereIds.toSet(),
             ),
         )
     }

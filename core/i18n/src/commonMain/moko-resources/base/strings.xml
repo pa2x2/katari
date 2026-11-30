@@ -266,8 +266,13 @@
     <string name="merge_editor_marked_remove">Will be removed from the merge</string>
     <string name="merge_editor_marked_library_remove">Will be removed from the merge and the library</string>
     <string name="merge_editor_locked">Locked</string>
-    <string name="merge_editor_taken">In another merged entry</string>
+    <string name="merge_editor_taken">In %1$s</string>
+    <string name="merge_editor_moving_here">Moves here from %1$s</string>
+    <string name="merge_editor_moving_here_last">Moves here from %1$s, which then stops being merged</string>
     <string name="merge_editor_unlisted">No longer listed by %1$s</string>
+    <string name="action_move_here">Move here</string>
+    <string name="action_keep_there">Keep it there</string>
+    <string name="action_open_title">Open %1$s</string>
     <string name="merge_editor_locked_note">Locked members come from %1$s and follow its list.</string>
     <string name="merge_locked_member_removal">%1$s comes with %2$s from its source. Remove %2$s to take it out of the library.</string>
     <string name="merge_editor_summary">Top to bottom = merged entry order. Remove members from their ⋮ menu.</string>
