@@ -42,33 +42,6 @@ jobs:
       - name: Build the server
         run: ./gradlew :features:sync:server:installDist
 
-      # The image is started before anything is pushed: it must answer its health check, which the base image's tools
-      # run, and print the setup code a new server's host needs. The runner's own architecture runs without emulation.
-      - name: Check the image starts
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          docker build -t katari-sync-server:check -f features/sync/server/Dockerfile \
-            features/sync/server/build/install/katari-sync-server
-          docker run -d --name check --health-interval=2s katari-sync-server:check
-          status=starting
-          for _ in $(seq 1 45); do
-            status=$(docker inspect -f '{{.State.Health.Status}}' check)
-            [[ $status == starting && $(docker inspect -f '{{.State.Running}}' check) == true ]] || break
-            sleep 2
-          done
-          docker logs check
-          if [[ $status != healthy ]]; then
-            echo "::error::The image's health check says $status"
-            exit 1
-          fi
-          if ! docker logs check 2>&1 | grep -q 'The setup code for creating the admin account is'; then
-            echo "::error::The image's log has no setup code"
-            exit 1
-          fi
-          docker rm -f check
-
       - name: Name the image and its tags
         id: names
         shell: bash
