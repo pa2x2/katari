@@ -1,0 +1,89 @@
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_8ee9b974a8462f::t_2c06e8f3724e95 4097
+features/sync/server/src/main/kotlin/app/katari/sync/server/SyncServices.kt
+  s_8ee9b974a8462f::t_a49b894ed88d3d 8,58-60,63,67,72-73,85
+features/sync/server/src/main/kotlin/app/katari/sync/server/account/SyncedDataWipe.kt
+  s_8ee9b974a8462f::t_569082e5af483b 4,27,46
+features/sync/server/src/main/kotlin/app/katari/sync/server/activity/AccountActivity.kt
+  s_8ee9b974a8462f::t_0da7c47384e161 1-94
+features/sync/server/src/main/kotlin/app/katari/sync/server/activity/AccountActivityModel.kt
+  s_8ee9b974a8462f::t_3521e5b2c849fc 1-55
+features/sync/server/src/main/kotlin/app/katari/sync/server/activity/ActivityStore.kt
+  s_8ee9b974a8462f::t_6dff4d372bd827 1-30
+features/sync/server/src/main/kotlin/app/katari/sync/server/administration/AccountAdministration.kt
+  s_8ee9b974a8462f::t_3f17c4fea65d8f 8,131,133,135,141-142
+features/sync/server/src/main/kotlin/app/katari/sync/server/device/AccountDevices.kt
+  s_8ee9b974a8462f::t_af894349818dca 8-9,27,52,57
+features/sync/server/src/main/kotlin/app/katari/sync/server/device/DeviceRegistration.kt
+  s_8ee9b974a8462f::t_9536539bddb222 12,41,117
+features/sync/server/src/main/kotlin/app/katari/sync/server/http/DeviceRoutes.kt
+  s_8ee9b974a8462f::t_170b85e77a9e15 11,92-95
+features/sync/server/src/main/kotlin/app/katari/sync/server/record/RecordPull.kt
+  s_8ee9b974a8462f::t_c126216c33c763 6,33,41-43
+features/sync/server/src/main/kotlin/app/katari/sync/server/record/RecordPush.kt
+  s_8ee9b974a8462f::t_ac4c5e841685a0 8,36,51,60,67-68
+features/sync/server/src/main/kotlin/app/katari/sync/server/retention/RetentionSchedule.kt
+  s_8ee9b974a8462f::t_0f150a5aca141d 3,28,52
+features/sync/server/src/main/kotlin/app/katari/sync/server/storage/ServerStorage.kt
+  s_8ee9b974a8462f::t_1f29365c54c49e 4,34
+features/sync/server/src/main/kotlin/app/katari/sync/server/storage/sqlite/SqliteActivityStore.kt
+  s_8ee9b974a8462f::t_cb0ddd05d0610c 1-81
+features/sync/server/src/main/kotlin/app/katari/sync/server/storage/sqlite/SqliteServerStorage.kt
+  s_8ee9b974a8462f::t_1d28403e33c428 6,27,44
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/ManagedAccountPage.kt
+  s_8ee9b974a8462f::t_f56b497e5c351a 4,43
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/OwnAccountPage.kt
+  s_8ee9b974a8462f::t_18f9127205cdc9 6,46
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/PagePaths.kt
+  s_8ee9b974a8462f::t_a705bdf14abb20 13,25-26
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/activity/ActivityCard.kt
+  s_8ee9b974a8462f::t_03ad1064c6763b 1-21
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/activity/ActivityFilter.kt
+  s_8ee9b974a8462f::t_d870b6fc429e59 1-34
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/activity/ActivityKinds.kt
+  s_8ee9b974a8462f::t_d9566d6d9bccc2 1-74
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/activity/ActivityPage.kt
+  s_8ee9b974a8462f::t_870e49a2f65868 1-295
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/activity/ActivityRows.kt
+  s_8ee9b974a8462f::t_250f1d0694d1a3 1-74
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/AdminRoutes.kt
+  s_8ee9b974a8462f::t_572690fe0629bc 9,19-21,23,126-143
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/OwnAccountRoutes.kt
+  s_8ee9b974a8462f::t_031eb31048ab04 7,14,25-27,71-79,104-107
+features/sync/server/src/main/resources/web/katari.css
+  s_8ee9b974a8462f::t_b57ca53f071f9b 448-465,468,513-526
+features/sync/server/src/main/resources/web/katari.js
+  s_8ee9b974a8462f::t_667bb83332a08a 3-4,60,69-94
+features/sync/server/src/main/sqldelight/app/katari/sync/server/storage/sqlite/12.sqm
+  s_8ee9b974a8462f::t_cd821561749a3e 1-30
+features/sync/server/src/main/sqldelight/app/katari/sync/server/storage/sqlite/account_activity.sq
+  s_8ee9b974a8462f::t_d632fd6b6e3f57 1-37
+features/sync/server/src/main/sqldelight/app/katari/sync/server/storage/sqlite/account_events.sq
+  s_8ee9b974a8462f::t_a70b89639a5682 1-35
+features/sync/server/src/test/kotlin/app/katari/sync/server/activity/AccountActivityTest.kt
+  s_8ee9b974a8462f::t_73fa9772be7411 1-27
+features/sync/server/src/test/kotlin/app/katari/sync/server/message/DeviceMessagesTest.kt
+  s_8ee9b974a8462f::t_2207de7be22144 6,27
+features/sync/server/src/test/kotlin/app/katari/sync/server/retention/DeletionMarkerRetentionTest.kt
+  s_8ee9b974a8462f::t_cf232d1c006ada 6,45
+website/src/pages/docs/sync-server.astro
+  s_8ee9b974a8462f::t_433f434b55d3c9 121-124
+website/src/pages/docs/sync.astro
+  s_8ee9b974a8462f::t_7e8fd392187124 332-333
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bad542394b8c6f3437414d37af9f6d610b3a32b2",
+  "prompts": {},
+  "sessions": {
+    "s_8ee9b974a8462f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "98aa56f4-eba4-44eb-8835-350d707712ec",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
