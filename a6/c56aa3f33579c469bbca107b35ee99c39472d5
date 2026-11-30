@@ -1,0 +1,19 @@
+website/src/guide/GuidePage.astro
+  s_168e6533bd5101::t_48a68ce66f9ab8 68-77,104-106,113-161,242,271
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a6c56aa3f33579c469bbca107b35ee99c39472d5",
+  "prompts": {},
+  "sessions": {
+    "s_168e6533bd5101": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3b80648f-3b7f-4938-b95a-9295c2d6aade",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
