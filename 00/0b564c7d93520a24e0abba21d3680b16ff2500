@@ -1,0 +1,33 @@
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/AccountReadyPage.kt
+  s_ea673f34f359f4::t_b0d770201e2f0f 1-31
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/ConnectDevicePage.kt
+  s_ea673f34f359f4::t_5cf973ae2e7ebb 14,31,37,47-48,57-93
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/AdminRoutes.kt
+  s_a9da0dff88de85::t_a1b0c3d38b8dfc 15,51-58
+website/src/pages/docs/sync-server.astro
+  s_ea673f34f359f4::t_3fcfdf8e0b2a89 89-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "000b564c7d93520a24e0abba21d3680b16ff2500",
+  "prompts": {},
+  "sessions": {
+    "s_a9da0dff88de85": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73213938-da48-48b5-8588-d53d78e901de",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_ea673f34f359f4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16aa36bc-499d-4a86-a6a5-98a92772328d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
