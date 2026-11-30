@@ -41,4 +41,15 @@ interface ServerStorage : AutoCloseable {
      * [transaction], [block] runs on the calling thread and must not suspend or hand work to other threads.
      */
     fun <T> read(block: () -> T): T
+
+    fun space(): StorageSpace
+
+    /** Rewrites the database without its free space, holding the write lock until it is done. */
+    fun compact()
 }
+
+data class StorageSpace(
+    val bytes: Long,
+    /** Of [bytes], what deleted data left free, kept for data written later. */
+    val freeBytes: Long,
+)

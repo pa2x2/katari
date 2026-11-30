@@ -1,7 +1,6 @@
 package app.katari.sync.server.storage.sqlite
 
 import app.cash.sqldelight.TransacterImpl
-import app.cash.sqldelight.db.QueryResult
 import app.katari.sync.server.storage.DataDirectoryProblem
 import io.ktor.util.logging.KtorSimpleLogger
 import java.nio.file.Path
@@ -56,15 +55,7 @@ internal class SchemaUpgrade(
         upgradedFrom?.let { log.info("Upgraded the database in ${started.elapsedNow().inWholeMilliseconds} ms") }
     }
 
-    private fun userVersion(): Long = driver.executeQuery(
-        identifier = null,
-        sql = "PRAGMA user_version",
-        mapper = { cursor ->
-            cursor.next()
-            QueryResult.Value(cursor.getLong(0) ?: 0L)
-        },
-        parameters = 0,
-    ).value
+    private fun userVersion(): Long = driver.pragma("user_version")
 
     // Every schema has had server_meta, but databases older servers wrote don't say which server last opened them.
     private fun lastServerVersion(): String? = meta.valueOf(SERVER_VERSION).executeAsOneOrNull()

@@ -22,6 +22,7 @@ class RetentionSchedule(
     private val invites: Invites,
     private val webSessions: WebSessions,
     private val messages: DeviceMessages,
+    private val compaction: StorageCompaction,
     private val interval: Duration = 1.hours,
 ) {
     private val log = KtorSimpleLogger("app.katari.sync.server.retention")
@@ -43,6 +44,8 @@ class RetentionSchedule(
             invites.forgetExpired()
             webSessions.forgetExpired()
             messages.forgetExpired()
+            // Last, so it gets back what the sweeps before it freed.
+            compaction.sweep()
         }.onFailure { log.error("Retention sweep failed", it) }
     }
 }

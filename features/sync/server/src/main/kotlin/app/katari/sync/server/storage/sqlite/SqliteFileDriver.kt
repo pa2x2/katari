@@ -58,6 +58,31 @@ internal class SqliteFileDriver(file: Path) : JdbcDriver() {
         }
     }
 
+    /**
+     * Rewrites the database without its free pages, on a connection of its own: SQLite refuses to on a connection
+     * with statements in progress, which the pooled ones' kept statements can be. The rewrite passes through the
+     * write-ahead log, which is emptied after it rather than left the size of the whole database.
+     */
+    fun vacuum() {
+        open(transactionMode = "IMMEDIATE").use { connection ->
+            connection.createStatement().use {
+                it.execute("VACUUM")
+                it.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            }
+        }
+    }
+
+    /** The value of a pragma that answers with one number. */
+    fun pragma(name: String): Long = executeQuery(
+        identifier = null,
+        sql = "PRAGMA $name",
+        mapper = { cursor ->
+            cursor.next()
+            QueryResult.Value(checkNotNull(cursor.getLong(0)))
+        },
+        parameters = 0,
+    ).value
+
     override fun getConnection(): Connection = if (isReading.get()) {
         idleReaders.poll() ?: openReader()
     } else {

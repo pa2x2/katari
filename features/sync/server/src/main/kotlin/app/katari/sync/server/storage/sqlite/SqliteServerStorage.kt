@@ -10,6 +10,7 @@ import app.katari.sync.server.invite.InviteStore
 import app.katari.sync.server.message.MessageStore
 import app.katari.sync.server.record.RecordStore
 import app.katari.sync.server.storage.ServerStorage
+import app.katari.sync.server.storage.StorageSpace
 import app.katari.sync.server.websession.WebSessionStore
 import java.nio.file.Path
 import java.util.UUID
@@ -40,6 +41,16 @@ class SqliteServerStorage private constructor(private val driver: SqliteFileDriv
     override fun <T> transaction(block: () -> T): T = database.transactionWithResult { block() }
 
     override fun <T> read(block: () -> T): T = driver.reading { database.transactionWithResult { block() } }
+
+    override fun space(): StorageSpace {
+        val pageSize = driver.pragma("page_size")
+        return StorageSpace(
+            bytes = driver.pragma("page_count") * pageSize,
+            freeBytes = driver.pragma("freelist_count") * pageSize,
+        )
+    }
+
+    override fun compact() = driver.vacuum()
 
     override fun close() = driver.close()
 
