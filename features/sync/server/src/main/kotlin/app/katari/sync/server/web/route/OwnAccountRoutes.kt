@@ -4,12 +4,14 @@ import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.account.PasswordChangeOutcome
 import app.katari.sync.server.account.WipeOutcome
+import app.katari.sync.server.activity.DeviceRemover
 import app.katari.sync.server.administration.OwnDeletionOutcome
 import app.katari.sync.server.administration.isLastEnabledAdmin
 import app.katari.sync.server.http.browserAddress
 import app.katari.sync.server.http.clientAddress
 import app.katari.sync.server.http.group
 import app.katari.sync.server.storage.storage
+import app.katari.sync.server.web.page.ACCOUNT_ACTIVITY_PATH
 import app.katari.sync.server.web.page.ACCOUNT_DELETE_PATH
 import app.katari.sync.server.web.page.ACCOUNT_DEVICE_CODE_PATH
 import app.katari.sync.server.web.page.ACCOUNT_PASSWORD_PATH
@@ -20,6 +22,9 @@ import app.katari.sync.server.web.page.FormMessages
 import app.katari.sync.server.web.page.Notice
 import app.katari.sync.server.web.page.PageSection
 import app.katari.sync.server.web.page.SIGN_IN_PATH
+import app.katari.sync.server.web.page.activity.ActivityFilter
+import app.katari.sync.server.web.page.activity.ActivityPlace
+import app.katari.sync.server.web.page.activity.respondActivity
 import app.katari.sync.server.web.page.ownDeviceRemovalPath
 import app.katari.sync.server.web.page.respondChangePasswordPage
 import app.katari.sync.server.web.page.respondDeleteOwnAccountPage
@@ -63,6 +68,15 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
                 services.clock.now().toEpochMilliseconds(),
             )
         }
+        get(ACCOUNT_ACTIVITY_PATH) {
+            val activity = storage { services.activity.of(call.signedIn.id) }
+            call.respondActivity(
+                activity,
+                ActivityFilter.from(call.request.queryParameters),
+                ActivityPlace(ACCOUNT_ACTIVITY_PATH, ACCOUNT_PATH, "My account", PageSection.MyAccount),
+                services.clock.now().toEpochMilliseconds(),
+            )
+        }
         post(ACCOUNT_DEVICE_CODE_PATH) {
             val account = call.signedIn
             val code = storage { services.devices.issueLinkCode(account.id, issuedBy = null) }
@@ -87,7 +101,10 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
         }
         post("/account/devices/{id}/remove") {
             val device = call.parameters["id"]?.toLongOrNull()?.let(::DeviceId) ?: return@post call.respondNotFound()
-            val removed = storage { services.devices.revoke(call.signedIn.id, device) }
+            val removed =
+                storage {
+                    services.devices.revoke(call.signedIn.id, device, DeviceRemover.OnWeb(call.signedIn.username))
+                }
             if (removed) call.respondSeeOther(Notice.DeviceRemoved.path(ACCOUNT_PATH)) else call.respondNotFound()
         }
 

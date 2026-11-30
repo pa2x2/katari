@@ -6,6 +6,7 @@ import app.katari.sync.server.administration.AdminOutcome
 import app.katari.sync.server.http.browserAddress
 import app.katari.sync.server.http.group
 import app.katari.sync.server.storage.storage
+import app.katari.sync.server.web.page.ACCOUNT_ACTIVITY_PATH
 import app.katari.sync.server.web.page.ACCOUNT_PATH
 import app.katari.sync.server.web.page.FormError
 import app.katari.sync.server.web.page.FormMessages
@@ -15,7 +16,11 @@ import app.katari.sync.server.web.page.NEW_ACCOUNT_PATH
 import app.katari.sync.server.web.page.NEW_INVITE_PATH
 import app.katari.sync.server.web.page.Notice
 import app.katari.sync.server.web.page.PageSection
+import app.katari.sync.server.web.page.activity.ActivityFilter
+import app.katari.sync.server.web.page.activity.ActivityPlace
+import app.katari.sync.server.web.page.activity.respondActivity
 import app.katari.sync.server.web.page.managedAccountPath
+import app.katari.sync.server.web.page.managedActivityPath
 import app.katari.sync.server.web.page.managedDeviceRemovalPath
 import app.katari.sync.server.web.page.respondAccountReady
 import app.katari.sync.server.web.page.respondAddAccountPage
@@ -113,6 +118,24 @@ internal fun Route.adminRoutes(services: SyncServices) {
             when (val outcome = storage { administration.account(call.actorId, id) }) {
                 is AdminOutcome.Done -> call.respondManagedAccount(
                     outcome.value,
+                    services.clock.now().toEpochMilliseconds(),
+                )
+                else -> call.respondRefusal(outcome)
+            }
+        }
+        get("/accounts/{id}/activity") {
+            val id = call.accountId() ?: return@get call.respondNotFound()
+            if (id == call.actorId) return@get call.respondSeeOther(ACCOUNT_ACTIVITY_PATH)
+            when (val outcome = storage { administration.account(call.actorId, id) }) {
+                is AdminOutcome.Done -> call.respondActivity(
+                    storage { services.activity.of(id) },
+                    ActivityFilter.from(call.request.queryParameters),
+                    ActivityPlace(
+                        managedActivityPath(id),
+                        managedAccountPath(id),
+                        outcome.value.summary.username,
+                        PageSection.Accounts,
+                    ),
                     services.clock.now().toEpochMilliseconds(),
                 )
                 else -> call.respondRefusal(outcome)

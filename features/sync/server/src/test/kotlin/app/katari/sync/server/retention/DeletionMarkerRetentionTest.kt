@@ -3,6 +3,7 @@ package app.katari.sync.server.retention
 import app.katari.sync.protocol.error.SyncErrorCode
 import app.katari.sync.protocol.push.PushOutcome
 import app.katari.sync.server.TestServer
+import app.katari.sync.server.activity.DeviceRemover
 import app.katari.sync.server.record
 import app.katari.sync.server.record.PullOutcome
 import io.kotest.matchers.shouldBe
@@ -41,7 +42,7 @@ class DeletionMarkerRetentionTest {
             retention.sweep()
             revoked.markerIsAfter(0) shouldBe true
 
-            server.services.devices.revoke(account, revoked.device.id)
+            server.services.devices.revoke(account, revoked.device.id, DeviceRemover.OnWeb("admin"))
             retention.sweep()
 
             silent.pull(after = 0).shouldBeInstanceOf<PullOutcome.Refused>().code shouldBe SyncErrorCode.CURSOR_EXPIRED

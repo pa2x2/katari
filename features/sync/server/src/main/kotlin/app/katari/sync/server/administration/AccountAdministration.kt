@@ -5,6 +5,7 @@ import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.server.account.Account
 import app.katari.sync.server.account.AccountSummary
 import app.katari.sync.server.account.PasswordHasher
+import app.katari.sync.server.activity.DeviceRemover
 import app.katari.sync.server.device.AccountDevices
 import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.resetcode.ResetCodes
@@ -127,15 +128,18 @@ class AccountAdministration(
      * when the account has no such device left.
      */
     fun removeDevice(actorId: Long, accountId: Long, device: DeviceId): AdminOutcome<Boolean> {
+        var actor: Account? = null
         val refused = storage.transaction {
+            actor = storage.enabledAdmin(actorId)
             when {
-                storage.enabledAdmin(actorId) == null -> AdminOutcome.NotAllowed
+                actor == null -> AdminOutcome.NotAllowed
                 storage.accounts.byId(accountId) == null -> AdminOutcome.NoSuchAccount
                 else -> null
             }
         }
         // Outside the check's transaction, so the device hears of its removal only once the removal is committed.
-        return refused ?: AdminOutcome.Done(devices.revoke(accountId, device))
+        return refused
+            ?: AdminOutcome.Done(devices.revoke(accountId, device, DeviceRemover.OnWeb(checkNotNull(actor).username)))
     }
 
     private inline fun <T> change(

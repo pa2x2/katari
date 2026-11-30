@@ -3,6 +3,7 @@ package app.katari.sync.server.record
 import app.katari.sync.protocol.error.SyncErrorCode
 import app.katari.sync.protocol.pull.PullPage
 import app.katari.sync.protocol.pull.PullRequest
+import app.katari.sync.server.activity.AccountActivity
 import app.katari.sync.server.device.Device
 import app.katari.sync.server.storage.ServerStorage
 
@@ -29,6 +30,7 @@ import app.katari.sync.server.storage.ServerStorage
 class RecordPull(
     private val storage: ServerStorage,
     private val pageSize: Int,
+    private val activity: AccountActivity,
 ) {
     // The position is checked and taken under the write lock, and the page is read from a snapshot after it without
     // the lock, so pushes and other devices' pulls don't wait for it. Retention keeps everything after a position a
@@ -36,7 +38,9 @@ class RecordPull(
     fun pull(device: Device, request: PullRequest): PullOutcome =
         when (val position = storage.transaction { take(device, request) }) {
             is Position.Refused -> PullOutcome.Refused(position.code)
-            is Position.Held -> storage.read { page(device.accountId, request, position) }
+            is Position.Held -> storage.read { page(device.accountId, request, position) }.also { outcome ->
+                if (outcome is PullOutcome.Page) activity.received(device, outcome.page.records.map { it.record })
+            }
         }
 
     private fun take(device: Device, request: PullRequest): Position {

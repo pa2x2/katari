@@ -1,0 +1,37 @@
+-- What each device of an account sent and received, counted per kind of record and per hour, for the account's
+-- Activity page. Only what the envelopes say is counted, never what payloads hold. Dropped after AccountActivity's
+-- KEPT_FOR, and with the account.
+CREATE TABLE account_activity(
+    account_id INTEGER NOT NULL REFERENCES accounts(_id) ON DELETE CASCADE,
+    -- Whole hours since the epoch.
+    hour INTEGER NOT NULL,
+    -- Not a foreign key: removed devices keep their rows, and the counts outlive them for as long as they're kept.
+    device_id INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    sent INTEGER NOT NULL,
+    sent_deleted INTEGER NOT NULL,
+    received INTEGER NOT NULL,
+    received_deleted INTEGER NOT NULL,
+    PRIMARY KEY (account_id, hour, device_id, kind)
+);
+
+add:
+INSERT INTO account_activity(account_id, hour, device_id, kind, sent, sent_deleted, received, received_deleted)
+VALUES (:accountId, :hour, :deviceId, :kind, :sent, :sentDeleted, :received, :receivedDeleted)
+ON CONFLICT(account_id, hour, device_id, kind) DO UPDATE SET
+    sent = sent + excluded.sent,
+    sent_deleted = sent_deleted + excluded.sent_deleted,
+    received = received + excluded.received,
+    received_deleted = received_deleted + excluded.received_deleted;
+
+hoursSince:
+SELECT a.hour, a.device_id, d.name AS device_name, d.is_revoked, a.kind, a.sent, a.sent_deleted, a.received,
+    a.received_deleted
+FROM account_activity a
+LEFT JOIN devices d ON d._id = a.device_id
+WHERE a.account_id = :accountId AND a.hour >= :fromHour
+ORDER BY a.hour DESC, a.device_id, a.kind;
+
+deleteHoursBefore:
+DELETE FROM account_activity
+WHERE hour < :hour;

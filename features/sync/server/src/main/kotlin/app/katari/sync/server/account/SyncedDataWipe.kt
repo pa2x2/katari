@@ -1,6 +1,7 @@
 package app.katari.sync.server.account
 
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.server.activity.AccountActivity
 import app.katari.sync.server.file.FileContentStore
 import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.record.HistoryChain
@@ -23,6 +24,7 @@ class SyncedDataWipe(
     private val passwordCheck: PasswordCheck,
     private val content: FileContentStore,
     private val changes: AccountChanges,
+    private val activity: AccountActivity,
 ) {
     private val log = KtorSimpleLogger("app.katari.sync.server.account")
 
@@ -41,6 +43,7 @@ class SyncedDataWipe(
             val previous = checkNotNull(storage.chainAt(account.id, sequence))
             storage.records.clear(account.id, restart, HistoryChain.restart(previous, restart))
             storage.files.removeAccount(account.id)
+            activity.syncedDataDeleted(account.id, account.username)
             devices
         }
         content.deleteAccount(account.id)

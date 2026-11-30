@@ -1,0 +1,30 @@
+-- Accounts keep what their devices sent and received by the hour, and what happened to their devices and data, for
+-- their Activity page.
+CREATE TABLE account_activity(
+    account_id INTEGER NOT NULL REFERENCES accounts(_id) ON DELETE CASCADE,
+    -- Whole hours since the epoch.
+    hour INTEGER NOT NULL,
+    -- Not a foreign key: removed devices keep their rows, and the counts outlive them for as long as they're kept.
+    device_id INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    sent INTEGER NOT NULL,
+    sent_deleted INTEGER NOT NULL,
+    received INTEGER NOT NULL,
+    received_deleted INTEGER NOT NULL,
+    PRIMARY KEY (account_id, hour, device_id, kind)
+);
+
+CREATE TABLE account_events(
+    _id INTEGER NOT NULL PRIMARY KEY,
+    account_id INTEGER NOT NULL REFERENCES accounts(_id) ON DELETE CASCADE,
+    at INTEGER NOT NULL,
+    event TEXT NOT NULL,
+    -- The device it happened to; null for the synced data deleted.
+    device_id INTEGER,
+    -- Who did it on the web page; null when a device did.
+    by_username TEXT,
+    -- The device that removed device_id, the same one for a device that disconnected itself.
+    by_device_id INTEGER
+);
+
+CREATE INDEX account_events_account_index ON account_events(account_id, at);
