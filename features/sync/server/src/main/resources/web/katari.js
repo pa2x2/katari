@@ -1,6 +1,7 @@
 // What the pages do with the script; they work without it. Copy buttons for one-time codes and passwords, and their
 // status line, show only with it: every value is shown as text either way. The account menu, a <details>, also closes
-// on a click elsewhere or Escape, and sync times move into the viewer's time zone.
+// on a click elsewhere or Escape, sync times move into the viewer's time zone, and a sent form's button shows that it
+// is waiting.
 const status = document.getElementById("copy-status");
 
 document.querySelectorAll("[data-copy]").forEach((button) => {
@@ -63,4 +64,23 @@ document.querySelectorAll("time[datetime]").forEach((time) => {
   const parts = { day: "numeric", month: "short" };
   if (when.getFullYear() !== thisYear) parts.year = "numeric";
   time.textContent = when.toLocaleDateString("en-GB", parts);
+});
+
+// A sent form's button shows that the server is working, and pressing it again doesn't send the form twice (two
+// Invite presses would make two working invites).
+document.querySelectorAll("form").forEach((form) => {
+  form.addEventListener("submit", (event) => {
+    if (form.dataset.sent) {
+      event.preventDefault();
+      return;
+    }
+    form.dataset.sent = "true";
+    event.submitter?.setAttribute("aria-busy", "true");
+  });
+});
+// Going back to a page restores it as it was left, sent forms included.
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
+  document.querySelectorAll("form[data-sent]").forEach((form) => delete form.dataset.sent);
+  document.querySelectorAll('[aria-busy="true"]').forEach((button) => button.removeAttribute("aria-busy"));
 });
