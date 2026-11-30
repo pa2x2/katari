@@ -1,0 +1,55 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/ManageMergeSheet.kt
+  s_9858d6931f5b75::t_1accb76808c145 27-29,51-53
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergeEditorLock.kt
+  s_9858d6931f5b75::t_7cdacbfcc45181 13-24,34-45
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/EntryMergeModel.kt
+  s_9858d6931f5b75::t_d9e9c379ec99a8 294-300,338
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/EntryMergeSheet.kt
+  s_9858d6931f5b75::t_3dc28486250b37 50-51
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/EntryMergeSheets.kt
+  s_9858d6931f5b75::t_eb26613154171c 69-74
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_9858d6931f5b75::t_cf89859557aead 269-271,273-275
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/merge/EntryMergeEditorProjection.kt
+  s_8349986e7ce7a9::t_4f701c5e2b1a69 15-24
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/merge/EntryMergeIntents.kt
+  s_9858d6931f5b75::t_ae8f555daf9cc3 42-43
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/merge/EntryMergeWorkflowCoordinator.kt
+  s_9858d6931f5b75::t_c12a85ac0ee703 182-187,301-302,306-310
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/merge/source/EntryMergeSourceGroupCoordinator.kt
+  s_9858d6931f5b75::t_c1fd3b85648b9b 23-36,60-61,130
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergeEditorSheet.kt
+  s_1a6babbfdb0a50::t_ba09e95121fcbe 16,62-63,86-88,143,145-150,263-270,276-304,310,315-319,321
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "800b9b34643de184ff54cafb76fc4390959b4aa0",
+  "prompts": {},
+  "sessions": {
+    "s_1a6babbfdb0a50": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d4d7f0ab-e853-4f54-a0f3-2582ba24fb57",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_8349986e7ce7a9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2f5e82e6-1258-4cf6-835e-6be364b333e9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_9858d6931f5b75": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "27440aa3-f008-4893-a10f-759140612c31",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
