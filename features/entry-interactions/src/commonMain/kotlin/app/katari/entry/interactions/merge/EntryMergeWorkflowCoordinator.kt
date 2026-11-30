@@ -42,7 +42,12 @@ internal class EntryMergeWorkflowCoordinator(
         val homogeneousType = selectedTypes.size == 1
         val homogeneousProfile = intent.selectedEntries.map(Entry::profileId).distinct().size == 1
         if (!homogeneousType) {
-            return rejected(EntryMergeRejection.MIXED_ENTRY_TYPES)
+            // The selection keeps its most common type; ties keep the type selected first
+            val keptType = intent.selectedEntries.groupingBy(Entry::type).eachCount().maxBy { it.value }.key
+            return rejected(
+                EntryMergeRejection.MIXED_ENTRY_TYPES,
+                intent.selectedEntries.filter { it.type != keptType }.mapTo(mutableSetOf(), Entry::id),
+            )
         }
         if (!homogeneousProfile) {
             return rejected(EntryMergeRejection.MIXED_PROFILES)
@@ -78,7 +83,12 @@ internal class EntryMergeWorkflowCoordinator(
         }
         val existingGroups = selectedMemberships.filterNotNull().distinctBy { it.targetEntryId }
         if (existingGroups.size > 1) {
-            return rejected(EntryMergeRejection.MULTIPLE_EXISTING_GROUPS)
+            return rejected(
+                EntryMergeRejection.MULTIPLE_EXISTING_GROUPS,
+                resolvedSelected.zip(selectedMemberships)
+                    .filter { (_, membership) -> membership != null }
+                    .mapTo(mutableSetOf()) { (entry, _) -> entry.id },
+            )
         }
 
         val existingGroup = existingGroups.singleOrNull()
@@ -87,10 +97,15 @@ internal class EntryMergeWorkflowCoordinator(
             return EntryMergePreparationResult.Rejected(EntryMergeRejection.ENTRY_NOT_IN_EDITOR)
         }
 
-        val sourceGroups = resolvedSelected.zip(selectedMemberships)
-            .mapNotNull { (entry, membership) -> profile.sourceGroupOf(entry, membership) }
-            .distinctBy { contentIdentity(it.root) }
-        if (sourceGroups.size > 1) return rejected(EntryMergeRejection.MULTIPLE_SOURCE_GROUPS)
+        val selectedSourceGroups = resolvedSelected.zip(selectedMemberships)
+            .mapNotNull { (entry, membership) -> profile.sourceGroupOf(entry, membership)?.let { entry to it } }
+        val sourceGroups = selectedSourceGroups.map { it.second }.distinctBy { contentIdentity(it.root) }
+        if (sourceGroups.size > 1) {
+            return rejected(
+                EntryMergeRejection.MULTIPLE_SOURCE_GROUPS,
+                selectedSourceGroups.mapTo(mutableSetOf()) { (entry, _) -> entry.id },
+            )
+        }
         val sourceGroup = sourceGroups.singleOrNull()
         val sourceRoot = sourceGroup?.root?.let(::contentIdentity)
 
@@ -464,7 +479,8 @@ internal class EntryMergeWorkflowCoordinator(
     private fun contentIdentity(entry: Entry): String =
         "${entry.profileId}:${entry.type}:${entry.source}:${entry.url}"
 
-    private fun rejected(reason: EntryMergeRejection) = EntryMergePreparationResult.Rejected(reason)
+    private fun rejected(reason: EntryMergeRejection, entryIds: Set<Long> = emptySet()) =
+        EntryMergePreparationResult.Rejected(reason, entryIds)
 
     private fun rejectedExecution(reason: EntryMergeRejection) = EntryMergeExecutionResult.Rejected(reason)
 

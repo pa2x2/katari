@@ -16,6 +16,10 @@
         <item quantity="one">%d feed</item>
         <item quantity="other">%d feeds</item>
     </plurals>
+    <plurals name="merge_target_titles">
+        <item quantity="one">%d title</item>
+        <item quantity="other">%d titles</item>
+    </plurals>
     <plurals name="entry_merged_entries_count">
         <item quantity="one">%d merged entry</item>
         <item quantity="other">%d merged entries</item>

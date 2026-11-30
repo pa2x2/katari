@@ -34,6 +34,7 @@ import app.katari.entry.interactions.merge.EntryMergeExecutionResult
 import app.katari.entry.interactions.merge.EntryMergeFeature
 import app.katari.entry.interactions.merge.EntryMergePreparationResult
 import app.katari.entry.interactions.merge.EntryMergePrepareIntent
+import app.katari.entry.interactions.merge.EntryMergeRejection
 import app.katari.entry.interactions.migration.EntryMigrationFeature
 import app.katari.entry.interactions.migration.EntryMigrationSelectionResult
 import app.katari.entry.interactions.migration.EntryMigrationSubject
@@ -66,12 +67,12 @@ import eu.kanade.presentation.library.offersDownloadedItemsRemoval
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
+import eu.kanade.tachiyomi.ui.entry.merge.MergeWithFlow
 import eu.kanade.tachiyomi.ui.entry.olderchapters.EntryOlderChapters
 import eu.kanade.tachiyomi.ui.library.grouping.resolveLibraryPages
 import eu.kanade.tachiyomi.ui.library.update.activeProfileState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -84,10 +85,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -150,6 +149,7 @@ class LibraryViewModel(
     private val olderChapters: EntryOlderChapters,
     private val entryMigrationFeature: EntryMigrationFeature,
     private val entryMergeFeature: EntryMergeFeature,
+    mergeWithFactory: MergeWithFlow.Factory,
     private val entryLibraryMembershipFeature: EntryLibraryMembershipFeature,
     private val entryConsumptionFeature: EntryConsumptionFeature,
     private val entryLibraryFilterFeature: EntryLibraryFilterFeature,
@@ -163,6 +163,8 @@ class LibraryViewModel(
     private val libraryUpdateQueue: LibraryUpdateQueue,
     private val releasePeriodFilter: ReleasePeriodFilterAvailability,
 ) : GatedStateViewModel<LibraryViewModel.State>(State()) {
+
+    val mergeWith: MergeWithFlow = mergeWithFactory.create(viewModelScope, onMerged = ::clearSelection)
 
     val moveEvents = Channel<MoveEvent>(Channel.BUFFERED)
     val removalEvents = Channel<RemovalEvent>(Channel.BUFFERED)
@@ -207,14 +209,9 @@ class LibraryViewModel(
         profileStore.currentProfileIdFlow
             .distinctUntilChanged()
             .drop(1)
-            .onEach { closeDialog() }
-            .launchIn(viewModelScope)
-        mutableState.map(::mergeSelectionActionInput)
-            .distinctUntilChanged()
-            .mapLatest(::resolveMergeSelectionAvailability)
-            .flowOn(Dispatchers.IO)
-            .onEach { available ->
-                mutableState.update { state -> state.copy(mergeSelectionAvailable = available) }
+            .onEach {
+                closeDialog()
+                mergeWith.dismiss()
             }
             .launchIn(viewModelScope)
         gatedScope.launchIO {
@@ -266,7 +263,6 @@ class LibraryViewModel(
                             state.copy(
                                 isLoading = true,
                                 selection = emptySet(),
-                                mergeSelectionAvailable = false,
                                 hasActiveFilters = false,
                                 dialog = null,
                                 libraryData = LibraryData(),
@@ -897,10 +893,6 @@ class LibraryViewModel(
         }
     }
 
-    fun isMergeSelectionAvailable(): Boolean {
-        return mutableState.value.mergeSelectionAvailable
-    }
-
     fun canMigrateSelection(): Boolean {
         return migrationSubjects(mutableState.value) != null
     }
@@ -909,13 +901,22 @@ class LibraryViewModel(
         return migrationSubjects(mutableState.value).orEmpty()
     }
 
+    /** Merge with…, for the one selected title. */
+    fun startMergeWith() {
+        val item = mutableState.value.selectedLibraryItems.singleOrNull() ?: return
+        mergeWith.start(item.entry)
+    }
+
     fun openMergeDialog() {
         val selectedItems = mutableState.value.selectedLibraryItems
         viewModelScope.launchIO {
             val entries = selectedItems.flatMap(LibraryItem::memberEntries).distinctBy(Entry::id)
             val editor = when (val result = entryMergeFeature.prepare(EntryMergePrepareIntent(entries))) {
                 is EntryMergePreparationResult.Ready -> result.editor
-                is EntryMergePreparationResult.Rejected -> return@launchIO
+                is EntryMergePreparationResult.Rejected -> {
+                    showMergeRefused(result, selectedItems)
+                    return@launchIO
+                }
             }
             val target = editor.entries.firstOrNull { it.reference == editor.target } ?: return@launchIO
             val dialog = Dialog.MergeEntry(
@@ -941,6 +942,19 @@ class LibraryViewModel(
                 )
             }
         }
+    }
+
+    private fun showMergeRefused(refusal: EntryMergePreparationResult.Rejected, selectedItems: List<LibraryItem>) {
+        if (refusal.reason.mergeRefusedMessage == null) return
+        val refusedItems = selectedItems.filter { item -> item.memberEntries.any { it.id in refusal.entryIds } }
+        mutableState.update { it.copy(dialog = Dialog.MergeRefused(refusal.reason, refusedItems)) }
+    }
+
+    /** Takes the titles a refused merge named out of the selection. */
+    fun deselectMergeRefused() {
+        val dialog = mutableState.value.dialog as? Dialog.MergeRefused ?: return
+        val keys = dialog.items.mapTo(mutableSetOf(), LibraryItem::key)
+        mutableState.update { it.copy(selection = it.selection - keys, dialog = null) }
     }
 
     fun reorderMergeSelection(fromIndex: Int, toIndex: Int) {
@@ -1015,6 +1029,9 @@ class LibraryViewModel(
             val targetLocked: Boolean,
             val lock: MergeEditorLock?,
         ) : Dialog
+
+        /** The selection can't be merged for [reason]; [items] are the selected titles it is about. */
+        data class MergeRefused(val reason: EntryMergeRejection, val items: List<LibraryItem>) : Dialog
         data class DeleteEntries(
             val entries: List<Entry>,
             val offersDownloadedItems: Boolean,
@@ -1072,25 +1089,6 @@ class LibraryViewModel(
         val availability: EntryLibraryFilterAvailability,
     )
 
-    private data class MergeSelectionActionInput(
-        val selection: Set<LibraryItemKey>,
-        val entries: List<Entry>,
-    )
-
-    private fun mergeSelectionActionInput(state: State): MergeSelectionActionInput {
-        return MergeSelectionActionInput(
-            selection = state.selection,
-            entries = state.selectedLibraryItems.flatMap(LibraryItem::memberEntries).distinctBy(Entry::id),
-        )
-    }
-
-    private suspend fun resolveMergeSelectionAvailability(input: MergeSelectionActionInput): Boolean {
-        if (input.selection.isEmpty()) return false
-        return entryMergeFeature.prepare(
-            EntryMergePrepareIntent(input.entries),
-        ) is EntryMergePreparationResult.Ready
-    }
-
     private fun migrationSubjects(state: State): List<EntryMigrationSubject>? {
         return when (
             val result = entryMigrationFeature.prepareSelection(state.selectedLibraryItems.map { it.entry })
@@ -1126,7 +1124,6 @@ class LibraryViewModel(
         val isLoading: Boolean = true,
         val searchQuery: String? = null,
         val selection: Set<LibraryItemKey> = setOf(),
-        internal val mergeSelectionAvailable: Boolean = false,
         val hasActiveFilters: Boolean = false,
         val showCategoryTabs: Boolean = false,
         val showEntryCount: Boolean = false,

@@ -188,7 +188,7 @@ private fun BrowseEntryPreviewDialogContent(
                 favorite = state.entry.favorite,
                 onOpenEntry = onOpenEntry,
                 onLibraryAction = { onLibraryAction(state.entry) },
-                onMergeAction = { onMergeAction(state.entry) },
+                onMergeAction = { onMergeAction(state.entry) }.takeUnless { state.isPartOfMerge },
             )
         },
     ) { contentPadding ->

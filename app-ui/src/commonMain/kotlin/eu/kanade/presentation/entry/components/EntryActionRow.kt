@@ -26,7 +26,7 @@ fun EntryActionRow(
     favorite: Boolean,
     updatesLabel: EntryUpdatesLabel,
     onAddToLibraryClicked: () -> Unit,
-    onAddToMergeClicked: (() -> Unit)?,
+    onMergeWithClicked: (() -> Unit)?,
     onWebViewClicked: (() -> Unit)?,
     onWebViewLongClicked: (() -> Unit)?,
     onDuplicatesClicked: (() -> Unit)?,
@@ -48,12 +48,12 @@ fun EntryActionRow(
             onClick = onAddToLibraryClicked,
             onLongClick = onEditCategory,
         )
-        if (onAddToMergeClicked != null) {
+        if (onMergeWithClicked != null) {
             ActionButton(
-                label = stringResource(MR.strings.action_add_to_merge),
+                label = stringResource(MR.strings.action_merge_with),
                 icon = EntryActionIcons.merge,
                 tone = QuietTone,
-                onClick = onAddToMergeClicked,
+                onClick = onMergeWithClicked,
             )
         }
         ActionButton(

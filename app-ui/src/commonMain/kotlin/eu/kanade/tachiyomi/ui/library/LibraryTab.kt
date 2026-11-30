@@ -69,6 +69,7 @@ import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.entrySelectionActionLabels
+import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
@@ -155,7 +156,8 @@ data object LibraryTab : Tab {
             onPinClicked = viewModel::setSelectionPinned
                 .takeUnless { pinAction == LibraryPinSelectionAction.Hidden },
             pinSelection = pinAction == LibraryPinSelectionAction.Pin,
-            onMergeClicked = viewModel::openMergeDialog.takeIf { viewModel.isMergeSelectionAvailable() },
+            onMergeClicked = if (state.selection.size == 1) viewModel::startMergeWith else viewModel::openMergeDialog,
+            mergesOneTitle = state.selection.size == 1,
             onChangeCategoryClicked = viewModel::openChangeCategoryDialog,
             onMarkAsReadClicked = { viewModel.markReadSelection(true) }
                 .takeIf { viewModel.canSetConsumedSelection() },
@@ -354,6 +356,7 @@ data object LibraryTab : Tab {
             )
         }
 
+        MergeWithSheets(viewModel.mergeWith, snackbarHostState)
         val onDismissRequest = viewModel::closeDialog
         when (val dialog = state.dialog) {
             is LibraryViewModel.Dialog.SettingsSheet -> run {
@@ -388,6 +391,13 @@ data object LibraryTab : Tab {
                         viewModel.removeEntries(dialog.entries, deleteFromLibrary, deleteChapter)
                         viewModel.clearSelection()
                     },
+                )
+            }
+            is LibraryViewModel.Dialog.MergeRefused -> {
+                MergeRefusedDialog(
+                    dialog = dialog,
+                    onDismissRequest = onDismissRequest,
+                    onDeselect = viewModel::deselectMergeRefused,
                 )
             }
             is LibraryViewModel.Dialog.MergeEntry -> {
