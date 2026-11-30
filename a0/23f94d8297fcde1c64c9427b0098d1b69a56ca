@@ -1,0 +1,33 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/AppBar.kt
+  s_6157a1ecf193f8::t_031eb36095b7b6 46,48,166-169,171,183,199-204,216-219
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/AppBarActions.kt
+  s_1a6babbfdb0a50::t_060c83fba2f834 31-33,48-54,56-72,74,78,80-85,96-104,110
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/AppBarActionsFold.kt
+  s_1a6babbfdb0a50::t_186da24151d055 1-84
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/SearchToolbar.kt
+  s_6157a1ecf193f8::t_55feed311aaa95 26,78,96,112-114,118,185-188
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a023f94d8297fcde1c64c9427b0098d1b69a56ca",
+  "prompts": {},
+  "sessions": {
+    "s_1a6babbfdb0a50": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d4d7f0ab-e853-4f54-a0f3-2582ba24fb57",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_6157a1ecf193f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8a02b4dc-daed-42a5-b88a-ceca95621eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
