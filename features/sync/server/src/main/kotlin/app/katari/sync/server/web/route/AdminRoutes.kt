@@ -255,6 +255,7 @@ internal suspend fun ApplicationCall.respondAccountList(services: SyncServices) 
     when (val outcome = storage { services.administration.accounts(actorId) }) {
         is AdminOutcome.Done -> respondAdminStart(
             outcome.value,
+            storage { services.versionRefusals.recent() },
             storage { services.invites.pending(actorId) }.orEmpty(),
             browserAddress(services.config.trustedProxies),
             services.clock.now().toEpochMilliseconds(),

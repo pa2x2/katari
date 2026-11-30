@@ -32,6 +32,7 @@ internal fun assetPath(file: String): String = "$ASSETS_PATH/$file?v=${ServerVer
 
 /** The website's guide to running the server: setup, accounts, HTTPS and updating. */
 private const val GUIDE_URL = "https://pa2x2.github.io/katari/docs/sync-server/"
+internal const val SERVER_UPDATE_GUIDE_URL = "${GUIDE_URL}#update"
 internal const val WEBSITE_URL = "https://pa2x2.github.io/katari/"
 
 internal suspend fun ApplicationCall.respondPage(

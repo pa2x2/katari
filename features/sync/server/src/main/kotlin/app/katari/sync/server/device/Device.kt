@@ -18,4 +18,6 @@ data class Device(
      */
     val downloadStart: Long?,
     val isRevoked: Boolean,
+    /** When the server last refused the device's app for its sync protocol, or null when it never has. */
+    val versionRefusedAtMillis: Long?,
 )

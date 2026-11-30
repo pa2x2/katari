@@ -13,8 +13,10 @@ import app.katari.sync.server.device.AccountDevices
 import app.katari.sync.server.device.DeviceAuthentication
 import app.katari.sync.server.device.DeviceDescriptions
 import app.katari.sync.server.device.DeviceRegistration
+import app.katari.sync.server.device.VersionRefusals
 import app.katari.sync.server.file.FileContentStore
 import app.katari.sync.server.file.FileTransfers
+import app.katari.sync.server.http.SupportedProtocolVersions
 import app.katari.sync.server.invite.Invites
 import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.live.ConnectedDevices
@@ -62,6 +64,7 @@ class SyncServices(
     val dataWipe = SyncedDataWipe(storage, passwordCheck, content, changes)
     val webSessions = WebSessions(storage, clock, random)
     val authentication = DeviceAuthentication(storage, clock)
+    val versionRefusals = VersionRefusals(storage, SupportedProtocolVersions, clock)
     val messages = DeviceMessages(storage, changes, connected, clock)
     val push = RecordPush(storage, changes)
     val pull = RecordPull(storage, config.pullPageSize)

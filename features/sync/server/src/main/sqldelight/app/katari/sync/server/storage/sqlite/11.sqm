@@ -1,0 +1,4 @@
+-- Devices remember when the server last refused their app's sync protocol, and which version, so the admin's Accounts
+-- page can name them until they sync again.
+ALTER TABLE devices ADD COLUMN version_refused_at INTEGER;
+ALTER TABLE devices ADD COLUMN refused_protocol INTEGER;
