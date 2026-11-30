@@ -17,10 +17,10 @@ USER 1000:1000
 VOLUME /data
 EXPOSE 8080
 
-# The server's info call needs no account or protocol header. The start period covers the first start's schema setup.
-# The base image has no HTTP client, so Bash's /dev/tcp sends the request.
+# /health answers only once the database can be read, and needs no account or protocol header. The start period covers
+# the first start's schema setup. The base image has no HTTP client, so Bash's /dev/tcp sends the request.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s \
-    CMD bash -c 'exec 3<>"/dev/tcp/127.0.0.1/${KATARI_SYNC_PORT:-8080}" && printf "GET /api/info HTTP/1.0\r\n\r\n" >&3 && read -r _ status _ <&3 && [[ $status == 200 ]]'
+    CMD bash -c 'exec 3<>"/dev/tcp/127.0.0.1/${KATARI_SYNC_PORT:-8080}" && printf "GET /health HTTP/1.0\r\n\r\n" >&3 && read -r _ status _ <&3 && [[ $status == 200 ]]'
 
 # The start script execs Java, so `docker stop` reaches the server. Recovery runs beside the serving server:
 #   docker exec <container> katari-sync-server reset-password <user>
