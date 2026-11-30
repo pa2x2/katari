@@ -213,6 +213,8 @@ code {
 .lede { color: var(--on-surface-variant); margin: 0 0 16px; }
 .title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 4px; }
 .title h1 { margin: 0; }
+.back { display: inline-block; margin-bottom: 8px; font-weight: 500; text-decoration: none; }
+.back:hover { text-decoration: underline; }
 .sub { color: var(--on-surface-variant); font-size: 12px; line-height: 16px; }
 
 .card {

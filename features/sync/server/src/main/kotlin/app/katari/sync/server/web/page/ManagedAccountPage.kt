@@ -5,6 +5,7 @@ import app.katari.sync.server.web.request.visitor
 import io.ktor.server.application.ApplicationCall
 import kotlinx.html.FlowContent
 import kotlinx.html.InputType
+import kotlinx.html.a
 import kotlinx.html.b
 import kotlinx.html.div
 import kotlinx.html.h1
@@ -18,19 +19,13 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
     val account = managed.summary
     val keepsAdmin = managed.isLastEnabledAdmin
     respondPage(account.username, section = PageSection.Accounts) {
+        a(href = "/", classes = "back") { +"← Accounts" }
         notice(this@respondManagedAccount)
         div("title") {
             h1 { +account.username }
             accountTags(account.isAdmin, account.isDisabled, isYou = account.id == visitor.account?.id)
         }
-        p("lede") {
-            +"${plural(account.devices, "device")} · "
-            account.lastSeenMillis?.let {
-                +"last sync "
-                syncTime(it, nowMillis)
-            } ?: +"never synced"
-            +" · ${byteSizeText(account.storedBytes)} stored"
-        }
+        p("lede") { accountSummaryLine(account, nowMillis) }
         div("card") {
             h2 { +"Devices" }
             deviceTable(
@@ -70,6 +65,9 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
                     submitButton(label, ButtonStyle.Outlined, enabled = !keepsAdmin)
                 }
             }
+        }
+        div("card") {
+            h2 { +"Danger zone" }
             setting("Delete account", "Remove the account, its synced data and files. Its devices keep theirs.") {
                 if (keepsAdmin) {
                     submitButton("Delete account", ButtonStyle.Danger, enabled = false)
@@ -82,16 +80,5 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
                 }
             }
         }
-    }
-}
-
-/** A row of a settings card: what it is, what it does, and its control. */
-internal fun FlowContent.setting(title: String, description: String, control: FlowContent.() -> Unit) {
-    div("setting") {
-        div("setting-text") {
-            b { +title }
-            p("sub") { +description }
-        }
-        div("setting-control") { control() }
     }
 }
