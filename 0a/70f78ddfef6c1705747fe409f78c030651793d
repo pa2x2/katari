@@ -1,0 +1,51 @@
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/WebPages.kt
+  s_ffb2764b3661bd::t_a7f7e7c170a5b5 11,39
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/BackupsCard.kt
+  s_ffb2764b3661bd::t_58df2e1d755307 1-106
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/DeleteBackupPage.kt
+  s_ffb2764b3661bd::t_df1f6950c3d7ad 1-30
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/FormParts.kt
+  s_ffb2764b3661bd::t_178ba2b5a497cc 4,8,34-46
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/Notices.kt
+  s_ffb2764b3661bd::t_7770244d455598 20-21
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/OwnAccountPage.kt
+  s_ffb2764b3661bd::t_65c0640a50bc84 3,17,24,48
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/PagePaths.kt
+  s_ffb2764b3661bd::t_d8e6ed2d34367c 14,24-27
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/RefusalPages.kt
+  s_ffb2764b3661bd::t_816bcf633b2d51 35-47
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/SyncTimes.kt
+  s_ffb2764b3661bd::t_7862fdc5e13cef 43-54
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/request/FormBody.kt
+  s_ffb2764b3661bd::t_30433dfe2e8f6f 23-33
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/request/WebRequests.kt
+  s_ffb2764b3661bd::t_b226c261415ded 37
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/OwnAccountRoutes.kt
+  s_ffb2764b3661bd::t_e340662810869f 62,67
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/OwnBackupRoutes.kt
+  s_ffb2764b3661bd::t_3cb574ca67806f 1-102
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/VisitorChecks.kt
+  s_ffb2764b3661bd::t_a1a6adc544be76 7,20-23
+features/sync/server/src/main/resources/web/katari.css
+  s_ffb2764b3661bd::t_8d8dd555d84fad 453-472,540-545
+features/sync/server/src/main/resources/web/katari.js
+  s_ffb2764b3661bd::t_0bc919ffe11428 3-4,57-58,63-66
+features/sync/server/src/test/kotlin/app/katari/sync/server/web/WebAccessTest.kt
+  s_ffb2764b3661bd::t_eff406bf0870e9 10,12,15-16,21,55,60,74,79,152-162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0a70f78ddfef6c1705747fe409f78c030651793d",
+  "prompts": {},
+  "sessions": {
+    "s_ffb2764b3661bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "939b4a59-80aa-4a8f-ba78-f7ed55806937",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
