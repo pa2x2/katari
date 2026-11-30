@@ -1,0 +1,2 @@
+DROP INDEX records_group_index;
+CREATE INDEX records_group_index ON records(account_id, record_group, sequence) WHERE record_group != '';
