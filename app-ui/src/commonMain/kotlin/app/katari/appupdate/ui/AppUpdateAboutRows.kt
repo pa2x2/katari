@@ -18,13 +18,14 @@ fun appUpdateAboutRows(
     controller: AppUpdateController,
     preferences: AppUpdatePreferences,
 ): List<@Composable () -> Unit> = listOf(
-    { CheckForUpdatesItem(controller, preferences) },
+    { AppUpdateCheckRow(controller, preferences) },
     { CheckAutomaticallyItem(preferences) },
     { UpdateChannelItem(controller, preferences) },
 )
 
+/** Check for updates with what the last check found, opening the update once one is known. */
 @Composable
-private fun CheckForUpdatesItem(controller: AppUpdateController, preferences: AppUpdatePreferences) {
+fun AppUpdateCheckRow(controller: AppUpdateController, preferences: AppUpdatePreferences) {
     val state by controller.state.collectAsState()
     val lastCheckedAt by preferences.lastCheckedAt.collectAsState()
     val checking = state.status == AppUpdateStatus.Checking

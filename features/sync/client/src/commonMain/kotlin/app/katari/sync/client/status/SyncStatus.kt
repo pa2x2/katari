@@ -166,6 +166,13 @@ data class SyncStatus(
     val canSyncNow: Boolean
         get() = isOn && activity !is Activity.Syncing && activity !in HELD_BACK
 
+    /**
+     * Whether syncing is stopped in a way that asking the server again may end ([SyncStop.checksAgain]), and no run is
+     * asking now: the Sync page's Check again.
+     */
+    val canCheckAgain: Boolean
+        get() = (link as? Link.Linked)?.stopped?.checksAgain == true && activity !is Activity.Syncing
+
     private companion object {
         val HELD_BACK = setOf(
             Activity.WaitingForChoices,

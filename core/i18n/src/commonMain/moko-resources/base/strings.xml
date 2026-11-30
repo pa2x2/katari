@@ -3839,6 +3839,7 @@
     <string name="sync_account_on_server">%1$s · %2$s</string>
     <!-- %1$s says when, such as "2 minutes ago" -->
     <string name="sync_action_sync_now">Sync now</string>
+    <string name="sync_action_check_again">Check again</string>
     <string name="sync_devices">Devices</string>
     <string name="sync_this_device">This device</string>
     <!-- %1$s is the platform, %2$s the app version, %3$s when it last synced -->
@@ -4064,6 +4065,7 @@
     <string name="sync_server_other">Another sync server answers at this address, not the one this device syncs with. To sync with it, disconnect this device and sign in there.</string>
     <string name="sync_removed_title">This device was removed from your account</string>
     <string name="sync_account_disabled_title">Your sync account was disabled</string>
+    <string name="sync_account_disabled_text">Syncing resumes by itself once the server\'s admin enables your account again. Everything stays on this device.</string>
     <!-- %1$s is the server's address -->
     <string name="sync_ended_text">It no longer syncs with %1$s. Everything stays on this device, which works on its own again.</string>
     <string name="sync_action_sign_in_again">Sign in again</string>

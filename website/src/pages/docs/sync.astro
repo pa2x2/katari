@@ -262,7 +262,8 @@ import { sitePath } from "../../site/links.ts";
           <td>The server <strong>needs a server update</strong></td>
           <td>
             This version of Katari needs a newer server. Whoever runs it follows
-            <a href={sitePath("docs/sync-server/#update")}>Update the server</a>.
+            <a href={sitePath("docs/sync-server/#update")}>Update the server</a>; syncing resumes by itself once it's done, or at once
+            with <strong>Check again</strong>.
           </td>
         </tr>
         <tr>
@@ -270,7 +271,10 @@ import { sitePath } from "../../site/links.ts";
             <strong>Update Katari to keep syncing</strong>, <strong>Update Katari to sync</strong> something, or synced changes
             <strong>wait for a Katari update</strong>
           </td>
-          <td>Another device or the server is newer than this app. Update Katari on this device.</td>
+          <td>
+            Another device or the server is newer than this app. Update Katari on this device; <strong>Check for updates</strong> on the Sync
+            page does it where Katari updates itself.
+          </td>
         </tr>
         <tr>
           <td><strong>Catching the server up</strong></td>
@@ -284,7 +288,14 @@ import { sitePath } from "../../site/links.ts";
           </td>
         </tr>
         <tr>
-          <td><strong>This device was removed</strong>, or the account was <strong>disabled</strong></td>
+          <td><strong>Your account was disabled</strong></td>
+          <td>
+            The server's admin disabled the account. The device keeps everything, and syncing resumes by itself once the account is enabled
+            again.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>This device was removed</strong></td>
           <td>The device keeps everything and works on its own. <strong>Sign in again</strong> when you want it back.</td>
         </tr>
       </tbody>

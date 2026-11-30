@@ -180,7 +180,9 @@ class SyncStatusFlow(
         val state = inputs.state
         val unreachableSince = state.unreachableSince
         return when {
-            !state.isLinked || state.stopped != null -> SyncStatus.Activity.Idle
+            !state.isLinked -> SyncStatus.Activity.Idle
+            // A stop that checks again shows a run asking, so its Check again waits for the answer
+            state.stopped != null -> if (inputs.running) SyncStatus.Activity.Syncing(null) else SyncStatus.Activity.Idle
             inputs.paused -> SyncStatus.Activity.Paused
             state.stage == SyncStage.CHOOSING -> SyncStatus.Activity.WaitingForChoices
             // A run trying again doesn't make a server found unreachable any closer: that shows until one answers

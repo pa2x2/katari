@@ -63,8 +63,8 @@ enum class SyncErrorCode {
     USERNAME_TAKEN,
 
     /**
-     * The account was disabled on the server's web page. Its devices stop syncing and keep their data; signing in
-     * again works once an admin enables it.
+     * The account was disabled on the server's web page. Its devices pause, keeping their data and sign-in, and
+     * sync again once an admin enables it.
      */
     @ProtoNumber(7)
     ACCOUNT_DISABLED,

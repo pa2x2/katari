@@ -50,6 +50,11 @@ internal class TestSyncServer(
 
     fun linkCode(accountId: Long): String = running().services.devices.issueLinkCode(accountId, issuedBy = null).code
 
+    /** Disables or enables [accountId], as an admin does on the web page. */
+    fun setDisabled(accountId: Long, disabled: Boolean) {
+        running().services.storage.accounts.setDisabled(accountId, disabled)
+    }
+
     /**
      * Links a device to [accountId] that never syncs, as one on a version from before what a test checks: the account
      * lists it, and it tells nothing.

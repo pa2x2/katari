@@ -143,12 +143,16 @@ private fun statusCard(
             icon = headline?.icon(),
             iconAlert = headline?.stopsSync() == true,
             widget = {
+                // A stop the server may end asks it again in place of a sync, which can't run until it does
+                val checksAgain = link.stopped?.checksAgain == true
                 Button(
-                    label = stringResource(MR.strings.sync_action_sync_now),
+                    label = stringResource(
+                        if (checksAgain) MR.strings.sync_action_check_again else MR.strings.sync_action_sync_now,
+                    ),
                     onClick = actions.syncNow,
                     style = ButtonStyle.Tonal,
                     size = ButtonSize.Small,
-                    enabled = status.canSyncNow,
+                    enabled = if (checksAgain) status.canCheckAgain else status.canSyncNow,
                 )
             },
         )
@@ -267,6 +271,14 @@ private fun attentionRows(
             val openGuide = rememberOpenSyncGuide()
             listOf(row(serverFixLabel(ServerFix.UPDATE)) { openGuide(ServerFix.UPDATE.page) })
         }
+        SyncHeadline.AppTooOld -> listOfNotNull(
+            LocalAppUiGraph.current.appUpdateSettings.checkRow()?.let { checkRow ->
+                Preference.PreferenceItem.CustomPreference(title = "check-for-updates") { checkRow() }
+            },
+        )
+        is SyncHeadline.AccountDisabled -> listOf(
+            Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_account_disabled_text)),
+        )
         else -> emptyList()
     }
 }
