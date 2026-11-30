@@ -211,6 +211,8 @@
     <string name="action_oldest">Oldest</string>
     <string name="action_asc">Ascending</string>
     <string name="action_desc">Descending</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
     <string name="action_move_to_top">Move to top</string>
     <string name="action_move_to_top_all_for_series">Move series to top</string>
     <string name="action_move_to_bottom">Move to bottom</string>
@@ -757,6 +759,8 @@
     <string name="key_space">Space</string>
     <string name="key_page_up">Page Up</string>
     <string name="key_page_down">Page Down</string>
+    <string name="key_up">↑</string>
+    <string name="key_down">↓</string>
     <string name="key_home">Home</string>
     <string name="key_end">End</string>
     <string name="key_menu">Menu</string>
@@ -3465,8 +3469,6 @@
     <string name="book_reader_continuous_scroll">Continuous scrolling</string>
     <string name="statistics_customize">Customize</string>
     <string name="statistics_reset_layout">Reset layout</string>
-    <string name="statistics_move_up">Move up</string>
-    <string name="statistics_move_down">Move down</string>
     <string name="statistics_reorder">Reorder card</string>
     <string name="statistics_all_cards_hidden">All cards are hidden. Use Customize to show them.</string>
     <string name="statistics_empty_period">No recorded activity in this period</string>

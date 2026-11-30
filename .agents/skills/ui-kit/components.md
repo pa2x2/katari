@@ -79,7 +79,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A row led by an entry's cover, such as an update or history item | `CoverRow` | `coverSlot = CoverRowSlot.Wide` when the list mixes landscape and book covers; no `cover` continues the row above |
 | A place a search found, with the match highlighted | `SearchResultRow` | |
 | A row with actions on a swipe from either edge | `SwipeActionsRow` | |
-| The grip a row of a reorderable list is dragged by, such as a category or a queued download | `ReorderHandle` | Takes the list's drag modifier; shows the move cursor with a mouse. Never a `DragHandle` icon of your own |
+| The grip a row of a reorderable list is dragged by, such as a category or a queued download, and the row's other ways to move | `ReorderHandle`, `ReorderMenuItems`, `Modifier.dragsWithMouse` | The grip takes the list's drag modifier and shows the move cursor with a mouse; given the row's `ReorderPosition` it takes focus and moves the row with Alt and the arrows, Home and End, and offers the moves to screen readers. `ReorderMenuItems` puts the moves in the row's ⋮ or right-click menu; `dragsWithMouse` on the row lets a mouse pick it up anywhere. Never a `DragHandle` icon of your own |
 | A line across a list marking a point in it, such as missing chapters | `MarkerLine` | |
 | Tree lines from an expanded item to its children | `Modifier.treeStem`, `Modifier.treeBranch` | |
 | Fills a row or item while it is selected | `Modifier.selectionFill` | |
@@ -187,7 +187,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A menu and its items | `DropdownMenu`, `DropdownMenuItem`, `CheckMenuItem`, `RadioMenuItem`, `NestedMenuItem`, `DropdownMenuDivider` | |
 | A "More" button opening a menu | `OverflowMenu` | |
 | A pill showing a menu's current choice that opens the menu | `MenuPill` | |
-| A right-click menu | `ContextMenu` | |
+| A right-click menu | `ContextMenu`, `ContextMenuBox` | `ContextMenuBox` opens a row's ⋮ menu items at the pointer on a right-click anywhere on the row |
 
 ## Feedback
 

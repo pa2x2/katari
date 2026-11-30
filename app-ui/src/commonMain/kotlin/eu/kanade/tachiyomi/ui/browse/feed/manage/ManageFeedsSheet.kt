@@ -23,11 +23,16 @@ import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ReorderHandle
+import app.katari.presentation.kit.list.ReorderMenuItems
+import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.dragsWithMouse
+import app.katari.presentation.kit.menu.ContextMenuBox
+import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.menu.OverflowMenu
 import app.katari.presentation.kit.sheet.Sheet
@@ -117,6 +122,9 @@ internal fun ManageFeedsSheet(
                                 onToggle = { onToggle(shown.feed.id, it) },
                                 onRename = { onRename(shown.feed) },
                                 onRemove = { removeFeed(shown.feed.id) },
+                                position = ReorderPosition(index, shownFeeds.size) { to ->
+                                    onReorder(shown.feed.id, shownFeeds[to].feed.id)
+                                },
                             )
                         }
                     }
@@ -146,41 +154,60 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
     onToggle: (Boolean) -> Unit,
     onRename: () -> Unit,
     onRemove: () -> Unit,
+    position: ReorderPosition,
 ) {
     val label = rememberFeedLabel(feed, source, preset)
-    SettingsRow(
-        title = label.title,
-        subtitle = label.subtitle,
-        subtitleMaxLines = 1,
-        leading = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ReorderHandle(Modifier.draggableHandle())
-                LocalAppUiGraph.current.sourceRows.Icon(source = source, size = LogoSize.Compact, modifier = Modifier)
-            }
-        },
-        trailing = {
-            Switch(checked = feed.enabled, onCheckedChange = onToggle)
-            OverflowMenu { close ->
-                DropdownMenuItem(
-                    label = stringResource(MR.strings.browse_feed_rename),
-                    icon = MaterialSymbols.Rounded.Edit,
-                    onClick = {
-                        close()
-                        onRename()
-                    },
-                )
-                DropdownMenuItem(
-                    label = stringResource(MR.strings.action_delete),
-                    icon = MaterialSymbols.Rounded.Delete,
-                    onClick = {
-                        close()
-                        onRemove()
-                    },
-                )
-            }
+    // A right-click on the row opens what its ⋮ menu holds
+    ContextMenuBox(menu = { close -> ManageFeedMenuItems(close, onRename, onRemove, position) }) {
+        SettingsRow(
+            title = label.title,
+            modifier = Modifier.dragsWithMouse(this),
+            subtitle = label.subtitle,
+            subtitleMaxLines = 1,
+            leading = {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ReorderHandle(Modifier.draggableHandle(), position = position)
+                    LocalAppUiGraph.current.sourceRows.Icon(
+                        source = source,
+                        size = LogoSize.Compact,
+                        modifier = Modifier,
+                    )
+                }
+            },
+            trailing = {
+                Switch(checked = feed.enabled, onCheckedChange = onToggle)
+                OverflowMenu { close -> ManageFeedMenuItems(close, onRename, onRemove, position) }
+            },
+        )
+    }
+}
+
+@Composable
+private fun ManageFeedMenuItems(
+    close: () -> Unit,
+    onRename: () -> Unit,
+    onRemove: () -> Unit,
+    position: ReorderPosition,
+) {
+    DropdownMenuItem(
+        label = stringResource(MR.strings.browse_feed_rename),
+        icon = MaterialSymbols.Rounded.Edit,
+        onClick = {
+            close()
+            onRename()
         },
     )
+    DropdownMenuItem(
+        label = stringResource(MR.strings.action_delete),
+        icon = MaterialSymbols.Rounded.Delete,
+        onClick = {
+            close()
+            onRemove()
+        },
+    )
+    DropdownMenuDivider()
+    ReorderMenuItems(position)
 }

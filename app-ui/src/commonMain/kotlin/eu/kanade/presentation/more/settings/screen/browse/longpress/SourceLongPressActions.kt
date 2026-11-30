@@ -16,9 +16,11 @@ import app.katari.entry.interactions.media.EntryImmersiveSourceAvailability
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.dragsWithMouse
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.ui.di.LocalAppUiGraph
 import sh.calvin.reorderable.ReorderableItem
@@ -44,12 +46,15 @@ internal fun SourceLongPressActions(
         sanitizeBrowseLongPressActionPriority(displayedPriority).toMutableStateList()
     }
     val listState = rememberLazyListState()
+    fun move(from: Int, to: Int) {
+        priority.add(to, priority.removeAt(from))
+        onPriorityChange(priority.toList())
+    }
     val reorderableState = rememberReorderableLazyListState(listState, contentPadding) { from, to ->
         val fromIndex = priority.indexOfFirst { actionKey(it) == from.key }
         val toIndex = priority.indexOfFirst { actionKey(it) == to.key }
         if (fromIndex == -1 || toIndex == -1) return@rememberReorderableLazyListState
-        priority.add(toIndex, priority.removeAt(fromIndex))
-        onPriorityChange(priority.toList())
+        move(fromIndex, toIndex)
     }
     val immersiveFeature = remember { graph.entryImmersiveFeature }
     val immersiveAvailable = immersiveFeature.sourceAvailability(sourceManager.get(sourceId)) is
@@ -80,8 +85,9 @@ internal fun SourceLongPressActions(
                         LongPressActionRow(
                             action = action,
                             supportingText = sourceActionSupportingText(action, immersiveAvailable),
+                            modifier = Modifier.dragsWithMouse(this),
                             handleModifier = Modifier.draggableHandle(),
-                            showDragHandle = true,
+                            position = ReorderPosition(index, priority.size) { to -> move(index, to) },
                         )
                     }
                 }

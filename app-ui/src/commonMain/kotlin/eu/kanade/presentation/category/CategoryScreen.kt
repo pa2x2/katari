@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.navigation.AppBar
@@ -83,10 +84,13 @@ private fun CategoryContent(
     onChangeOrder: (Category, Int) -> Unit,
 ) {
     val categoriesState = remember { categories.toMutableStateList() }
+    fun move(from: Int, to: Int) {
+        val item = categoriesState.removeAt(from)
+        categoriesState.add(to, item)
+        onChangeOrder(item, to)
+    }
     val reorderableState = rememberReorderableLazyListState(lazyListState, paddingValues) { from, to ->
-        val item = categoriesState.removeAt(from.index)
-        categoriesState.add(to.index, item)
-        onChangeOrder(item, to.index)
+        move(from.index, to.index)
     }
 
     LaunchedEffect(categories) {
@@ -115,6 +119,7 @@ private fun CategoryContent(
                         category = category,
                         onEdit = { onClickEdit(category) },
                         onDelete = { onClickDelete(category) },
+                        position = ReorderPosition(index, categoriesState.size) { to -> move(index, to) },
                     )
                 }
             }

@@ -28,8 +28,9 @@ fun ShortcutKeyCaps(keys: List<ShortcutKeys>, modifier: Modifier = Modifier) {
     }
 }
 
+/** One way to trigger a shortcut as key caps on one line, such as beside a menu item that does what it does. */
 @Composable
-private fun ShortcutKeysCaps(keys: ShortcutKeys) {
+internal fun ShortcutKeysCaps(keys: ShortcutKeys) {
     when (keys) {
         is ShortcutKeys.Chord -> Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
             if (keys.ctrl) KeyCap(stringResource(MR.strings.key_ctrl))
