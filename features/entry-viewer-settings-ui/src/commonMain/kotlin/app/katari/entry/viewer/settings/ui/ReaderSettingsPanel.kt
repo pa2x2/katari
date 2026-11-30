@@ -78,9 +78,10 @@ fun ReaderSettingsPanel(
         val undoLabel = stringResource(MR.strings.action_undo)
         ViewerSettingsPages(
             scope = scope,
-            tabTitles = tabs.map { stringResource(it.title) },
-            initialTab = tabs.indexOf(initialSection).takeIf { it >= 0 },
-            onTabShown = onSectionShown?.let { onShown -> { page -> onShown(tabs[page]) } },
+            tabs = tabs,
+            tabTitle = { stringResource(it.title) },
+            initialTab = initialSection,
+            onTabShown = onSectionShown,
             menu = { close ->
                 DropdownMenuItem(
                     label = stringResource(MR.strings.action_open_default_reader_settings),
@@ -108,8 +109,7 @@ fun ReaderSettingsPanel(
                     icon = MaterialSymbols.Rounded.RestartAlt,
                 )
             },
-        ) { page ->
-            val section = tabs[page]
+        ) { section ->
             val sharedRows: RowGroupScope.() -> Unit = {
                 sharedSettings.filter { it.section == section }.forEach { setting ->
                     val details = sharedSettingDetails[setting.id]

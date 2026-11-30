@@ -79,11 +79,8 @@ fun EntryChapterSettingsDialog(
     TabbedSheet(
         onDismissRequest = onDismissRequest,
         backdrop = SheetBackdrop.Light,
-        tabTitles = listOf(
-            stringResource(MR.strings.action_filter),
-            stringResource(MR.strings.action_sort),
-            stringResource(MR.strings.action_display),
-        ),
+        tabs = EntryChapterSettingsTab.entries,
+        tabTitle = { stringResource(it.title) },
         menu = { closeMenu ->
             DropdownMenuItem(
                 label = stringResource(presentation.setSettingsAsDefaultLabel),
@@ -102,9 +99,9 @@ fun EntryChapterSettingsDialog(
                 icon = MaterialSymbols.Rounded.RestartAlt,
             )
         },
-    ) { page ->
-        when (page) {
-            0 -> {
+    ) { tab ->
+        when (tab) {
+            EntryChapterSettingsTab.Filter -> {
                 FilterPage(
                     downloadFilter = filters?.downloaded ?: TriState.DISABLED,
                     onDownloadFilterChanged = onDownloadFilterChanged
@@ -122,7 +119,7 @@ fun EntryChapterSettingsDialog(
                     unconsumedFilterLabel = presentation.filterUnconsumedLabel,
                 )
             }
-            1 -> {
+            EntryChapterSettingsTab.Sort -> {
                 SortPage(
                     presentation = presentation,
                     sortingMode = entry?.sorting ?: 0,
@@ -130,7 +127,7 @@ fun EntryChapterSettingsDialog(
                     onItemSelected = onSortModeChanged,
                 )
             }
-            2 -> {
+            EntryChapterSettingsTab.Display -> {
                 DisplayPage(
                     presentation = presentation,
                     mergeKind = mergeKind,
@@ -143,6 +140,12 @@ fun EntryChapterSettingsDialog(
             }
         }
     }
+}
+
+private enum class EntryChapterSettingsTab(val title: dev.icerock.moko.resources.StringResource) {
+    Filter(MR.strings.action_filter),
+    Sort(MR.strings.action_sort),
+    Display(MR.strings.action_display),
 }
 
 @Composable

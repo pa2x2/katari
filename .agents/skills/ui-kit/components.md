@@ -168,7 +168,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Job | Component | Notes |
 |---|---|---|
 | A sheet | `Sheet`, `SheetHeader`, `SheetActions` | Side sheet from medium windows on, at the side the press that opened it landed on, with two columns of rows in large windows, where its content fills it: rows wrap two to a line and text, cards and tiles take the whole width; a side sheet's header ends with a close button, so give every sheet a `SheetHeader`; actions look like a dialog's. A page opened inside a sheet passes `onBack` and an optional `subtitle` to its header. A sheet holding edits sets `enableImplicitDismiss = false` and asks before they are dropped from `onBlockedDismiss`, such as with a `ConfirmDialog` |
-| A sheet of settings split into tabs | `TabbedSheet` | |
+| A sheet of settings split into tabs | `TabbedSheet` | Its tabs are an enum; it opens at the tab of that enum shown last while the app runs |
 | A viewer's settings over its pages or video, such as a reader's or the player's | `ViewerSettingsPanel` | Side panel outside a narrow upright window, half-height sheet inside one; its content starts afresh each time it opens. Given `overrides`, rows whose setting the open title has its own value for show a dot and a reset |
 | What a viewer's settings panel shows | `ViewerSettingsPages` | A header naming whose settings they are, then tabs; its subpage, with a back button, takes the tabs' place, such as the list behind a "Change source" row |
 | A sheet's list in two parts, such as a filter's options beside its long list of languages | `SheetSplitList` | Side by side in a large window's two-column sheet, one list otherwise |

@@ -79,8 +79,11 @@ fun UpcomingFilterDialog(
     TabbedSheet(
         onDismissRequest = viewModel::resetDialog,
         backdrop = SheetBackdrop.Light,
-        tabTitles = listOf(stringResource(MR.strings.categories)),
+        tabs = UpcomingFilterTab.entries,
+        tabTitle = { stringResource(MR.strings.categories) },
     ) {
         CategoryFilterSheet(viewModel = viewModel)
     }
 }
+
+private enum class UpcomingFilterTab { Categories }

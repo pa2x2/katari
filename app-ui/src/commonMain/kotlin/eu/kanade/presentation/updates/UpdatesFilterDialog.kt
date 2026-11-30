@@ -53,11 +53,12 @@ fun UpdatesFilterDialog(
     TabbedSheet(
         onDismissRequest = onDismissRequest,
         backdrop = SheetBackdrop.Light,
-        tabTitles = tabs.map { stringResource(it.title) },
-    ) { page ->
+        tabs = tabs,
+        tabTitle = { stringResource(it.title) },
+    ) { tab ->
         // Every tab's filters sync or stay as one
         MenuSyncHeader(MenuSettings.UPDATES_FILTERS)
-        when (tabs[page]) {
+        when (tab) {
             UpdatesFilterTab.Filter -> FilterSheet(
                 viewModel = viewModel,
                 options = options,
