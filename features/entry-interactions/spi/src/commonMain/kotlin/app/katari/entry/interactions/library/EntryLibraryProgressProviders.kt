@@ -1,18 +1,15 @@
 package app.katari.entry.interactions.library
 
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
 
 /** Genuine media-specific progress evidence used by the shared Library Progress feature. */
 interface EntryLibraryProgressProvider {
-    suspend fun evidence(entry: Entry, chapters: List<EntryChapter>): EntryLibraryProgressEvidence
-
-    suspend fun evidence(
-        entry: Entry,
-        chapters: List<EntryChapter>,
-        progressStates: List<EntryProgressState>,
-    ): EntryLibraryProgressEvidence = evidence(entry, chapters)
+    /**
+     * [progressStates] are all of [entry]'s own; one with a chapter ID is progress in one of [entry]'s chapters, which
+     * the database's foreign key guarantees.
+     */
+    fun evidence(entry: Entry, progressStates: List<EntryProgressState>): EntryLibraryProgressEvidence
 }
 
 data class EntryLibraryProgressEvidence(

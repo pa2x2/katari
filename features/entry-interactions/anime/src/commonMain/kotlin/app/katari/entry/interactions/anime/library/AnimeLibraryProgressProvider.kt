@@ -7,28 +7,14 @@ import app.katari.entry.interactions.anime.state.positionMs
 import app.katari.entry.interactions.library.EntryLibraryProgressEvidence
 import app.katari.entry.interactions.library.EntryLibraryProgressProvider
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
-import tachiyomi.domain.entry.repository.EntryProgressRepository
 
-internal class AnimeLibraryProgressProvider(
-    private val entryProgressRepository: EntryProgressRepository,
-) : EntryLibraryProgressProvider {
+internal object AnimeLibraryProgressProvider : EntryLibraryProgressProvider {
 
-    override suspend fun evidence(entry: Entry, chapters: List<EntryChapter>): EntryLibraryProgressEvidence {
+    override fun evidence(entry: Entry, progressStates: List<EntryProgressState>): EntryLibraryProgressEvidence {
         entry.requireAnime()
-        return evidence(entry, chapters, entryProgressRepository.getByEntryId(entry.id))
-    }
-
-    override suspend fun evidence(
-        entry: Entry,
-        chapters: List<EntryChapter>,
-        progressStates: List<EntryProgressState>,
-    ): EntryLibraryProgressEvidence {
-        entry.requireAnime()
-        val chapterIds = chapters.mapTo(mutableSetOf(), EntryChapter::id)
         val playbackStates = progressStates
-            .filter { it.chapterId in chapterIds }
+            .filter { it.chapterId != null }
         val inProgress = playbackStates
             .asSequence()
             .filter { !it.completed && it.positionMs > 0L && it.durationMs > 0L }

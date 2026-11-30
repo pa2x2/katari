@@ -73,7 +73,6 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -81,7 +80,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
@@ -95,6 +93,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import tachiyomi.core.common.preference.CheckboxState
+import tachiyomi.core.common.util.lang.debounceAfterFirst
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.pausedWhileUnsubscribed
@@ -129,7 +128,7 @@ import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 import kotlin.time.Duration.Companion.seconds
 
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 @Inject
 @ViewModelKey
 @ContributesIntoMap(AppUiScope::class, binding = binding<ViewModel>())
@@ -222,7 +221,7 @@ class LibraryViewModel(
             observeProfileScopedState(profileStore.currentProfileIdFlow) { profileId ->
                 val scopedLibraryPreferences = LibraryPreferences(profileStore.profileStore(profileId))
                 combine(
-                    mutableState.map { it.searchQuery }.distinctUntilChanged().debounce(0.25.seconds),
+                    mutableState.map { it.searchQuery }.distinctUntilChanged().debounceAfterFirst(0.25.seconds),
                     getCategories.subscribeForProfile(profileId),
                     getLibraryItemsFlow(profileId),
                     observeLibraryFilterPreferences(scopedLibraryPreferences),

@@ -2,48 +2,32 @@ package app.katari.entry.interactions.book.library
 
 import app.katari.entry.interactions.book.state.BOOK_PROGRESS_LOCATOR_KIND
 import eu.kanade.tachiyomi.source.entry.EntryType
-import io.mockk.coEvery
-import io.mockk.mockk
-import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressLocator
 import tachiyomi.domain.entry.model.EntryProgressState
-import tachiyomi.domain.entry.repository.EntryProgressRepository
 import kotlin.test.assertEquals
 
 internal class BookLibraryProgressProviderTest {
     @Test
-    fun `continue progress uses chapter progression and falls back to total progression for legacy locators`() =
-        runTest {
-            val chapter = chapter()
-            val current = provider(
-                progress(
-                    chapter = chapter,
-                    locator = EntryProgressLocator(
-                        kind = BOOK_PROGRESS_LOCATOR_KIND,
-                        progression = 0.75,
-                        totalProgression = 0.01,
-                    ),
-                ),
-            )
-            val legacy = provider(
-                progress(
-                    chapter = chapter,
-                    locator = EntryProgressLocator(kind = BOOK_PROGRESS_LOCATOR_KIND, totalProgression = 0.4),
-                ),
-            )
+    fun `continue progress uses chapter progression and falls back to total progression for legacy locators`() {
+        val chapter = chapter()
+        val current = progress(
+            chapter = chapter,
+            locator = EntryProgressLocator(
+                kind = BOOK_PROGRESS_LOCATOR_KIND,
+                progression = 0.75,
+                totalProgression = 0.01,
+            ),
+        )
+        val legacy = progress(
+            chapter = chapter,
+            locator = EntryProgressLocator(kind = BOOK_PROGRESS_LOCATOR_KIND, totalProgression = 0.4),
+        )
 
-            assertEquals(0.75f, current.evidence(entry(), listOf(chapter)).inProgressFraction)
-            assertEquals(0.4f, legacy.evidence(entry(), listOf(chapter)).inProgressFraction)
-        }
-
-    private fun provider(progress: EntryProgressState): BookLibraryProgressProvider {
-        val repository = mockk<EntryProgressRepository> {
-            coEvery { getByEntryId(progress.entryId) } returns listOf(progress)
-        }
-        return BookLibraryProgressProvider(repository)
+        assertEquals(0.75f, BookLibraryProgressProvider.evidence(entry(), listOf(current)).inProgressFraction)
+        assertEquals(0.4f, BookLibraryProgressProvider.evidence(entry(), listOf(legacy)).inProgressFraction)
     }
 
     private fun entry(): Entry = Entry.create().copy(

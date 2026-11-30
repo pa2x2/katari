@@ -2,6 +2,7 @@ package tachiyomi.domain.entry.repository
 
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.EntryChapterCounts
 import tachiyomi.domain.entry.model.EntryChapterSummary
 import tachiyomi.domain.entry.model.RenamedChapter
 
@@ -12,6 +13,14 @@ interface EntryChapterRepository {
     fun getChaptersByEntryId(entryId: Long): Flow<List<EntryChapter>>
 
     fun getChaptersByEntryIds(entryIds: List<Long>): Flow<List<EntryChapter>>
+
+    /** The chapter counts of those of [entryIds] that have chapters, by entry ID. */
+    fun getChapterCountsByEntryIds(entryIds: List<Long>): Flow<Map<Long, EntryChapterCounts>>
+
+    /**
+     * The chapters of [entryIds] that Continue can land on: the unread ones, and the read ones with unfinished progress.
+     */
+    suspend fun getContinueCandidatesByEntryIds(entryIds: Collection<Long>): List<EntryChapter>
 
     suspend fun getChaptersByEntryIdAwait(entryId: Long, applyScanlatorFilter: Boolean = false): List<EntryChapter>
 

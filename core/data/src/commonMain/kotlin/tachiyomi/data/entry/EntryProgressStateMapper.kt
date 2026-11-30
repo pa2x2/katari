@@ -1,7 +1,6 @@
 package tachiyomi.data.entry
 
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonObject
+import tachiyomi.data.decodeStoredJsonObject
 import tachiyomi.domain.entry.model.EntryProgressLocator
 import tachiyomi.domain.entry.model.EntryProgressState
 
@@ -36,7 +35,7 @@ object EntryProgressStateMapper {
                 extent = extent,
                 progression = progression,
                 totalProgression = totalProgression,
-                extensions = Json.parseToJsonElement(extensions).jsonObject,
+                extensions = decodeStoredJsonObject(extensions),
             ),
             completed = completed,
             locatorUpdatedAt = locatorUpdatedAt,

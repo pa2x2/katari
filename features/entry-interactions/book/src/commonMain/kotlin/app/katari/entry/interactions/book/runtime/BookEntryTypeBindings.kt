@@ -127,8 +127,7 @@ object BookEntryTypeBindings {
     @IntoMap
     @EntryTypeKey(EntryType.BOOK)
     @SingleIn(AppScope::class)
-    internal fun libraryProgress(entryProgressRepository: EntryProgressRepository): EntryLibraryProgressProvider =
-        BookLibraryProgressProvider(entryProgressRepository)
+    internal fun libraryProgress(): EntryLibraryProgressProvider = BookLibraryProgressProvider
 
     @Provides
     @IntoMap
