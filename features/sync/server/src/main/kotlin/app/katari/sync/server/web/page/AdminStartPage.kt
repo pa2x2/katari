@@ -24,7 +24,7 @@ internal suspend fun ApplicationCall.respondAdminStart(
 ) {
     val visitor = visitor
     val me = checkNotNull(visitor.account)
-    respondPage("Accounts") {
+    respondPage("Accounts", section = PageSection.Accounts) {
         notice(this@respondAdminStart)
         div("stats") {
             stat("Storage", byteSizeText(accounts.sumOf { it.storedBytes }))

@@ -13,7 +13,7 @@ internal suspend fun ApplicationCall.respondAddAccountPage(
     status: HttpStatusCode = HttpStatusCode.OK,
 ) {
     val token = visitor.formToken
-    respondPage("Add account", status) {
+    respondPage("Add account", status, PageSection.Accounts) {
         centreCard {
             h1 { +"Add account" }
             p("lede") {

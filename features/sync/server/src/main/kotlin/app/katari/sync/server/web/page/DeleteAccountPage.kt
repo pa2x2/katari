@@ -13,7 +13,7 @@ internal suspend fun ApplicationCall.respondDeleteAccountPage(
     status: HttpStatusCode = HttpStatusCode.OK,
 ) {
     val token = visitor.formToken
-    respondPage("Delete ${account.username}", status) {
+    respondPage("Delete ${account.username}", status, PageSection.Accounts) {
         centreCard {
             h1 { +"Delete ${account.username}?" }
             p("lede") {

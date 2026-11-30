@@ -1,5 +1,6 @@
-// Copy buttons for one-time codes and passwords, and their status line. The pages work without it: every value is
-// shown as text either way.
+// What the pages do with the script; they work without it. Copy buttons for one-time codes and passwords, and their
+// status line, show only with it: every value is shown as text either way. The account menu, a <details>, also closes
+// on a click elsewhere or Escape.
 const status = document.getElementById("copy-status");
 
 document.querySelectorAll("[data-copy]").forEach((button) => {
@@ -38,4 +39,16 @@ async function copy(text) {
     area.remove();
     return copied;
   }
+}
+
+const accountMenu = document.querySelector(".account-menu");
+if (accountMenu) {
+  document.addEventListener("click", (event) => {
+    if (!accountMenu.contains(event.target)) accountMenu.open = false;
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !accountMenu.open) return;
+    accountMenu.open = false;
+    accountMenu.querySelector("summary").focus();
+  });
 }

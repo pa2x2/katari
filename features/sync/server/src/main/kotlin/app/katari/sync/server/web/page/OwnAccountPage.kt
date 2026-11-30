@@ -16,7 +16,7 @@ internal suspend fun ApplicationCall.respondOwnAccount(
     nowMillis: Long,
 ) {
     val token = visitor.formToken
-    respondPage("My account") {
+    respondPage("My account", section = PageSection.MyAccount) {
         notice(this@respondOwnAccount)
         div("title") {
             h1 { +account.username }

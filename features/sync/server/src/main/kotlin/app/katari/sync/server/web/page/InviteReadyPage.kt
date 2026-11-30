@@ -17,7 +17,7 @@ import kotlinx.html.p
  * signing up with, or typed in. The app paths name its own labels, so they change with them.
  */
 internal suspend fun ApplicationCall.respondInviteReady(code: String, address: String) {
-    respondPage("Invite ready") {
+    respondPage("Invite ready", section = PageSection.Accounts) {
         centreCard(wide = true) {
             h1 { +"Invite ready" }
             p("lede") { +"Give this to the person who'll join. It works once, until this time tomorrow." }

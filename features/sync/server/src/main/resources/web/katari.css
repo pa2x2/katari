@@ -135,21 +135,78 @@ code {
   white-space: nowrap;
 }
 
-/* Top bar */
+/* Top bar: brand, the tabs of the parts a person can open, and the menu under their name. On a phone the tabs take
+   a row of their own under the brand. */
 .top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
-  padding: 12px 16px;
+  column-gap: 24px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--outline-variant);
 }
-.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 10px; min-height: 64px; color: inherit; text-decoration: none; }
 .logo { width: 32px; height: 32px; display: block; }
 .nm { font-size: 16px; line-height: 24px; font-weight: 500; }
-.who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: auto; }
-.who form { display: contents; }
-.me { color: var(--on-surface-variant); margin-right: 4px; }
+.tabs { display: flex; order: 1; flex-basis: 100%; margin: 0 -12px; }
+.tab {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 12px;
+  color: var(--on-surface-variant);
+  font-weight: 500;
+  text-decoration: none;
+}
+.tab:hover { color: var(--on-surface); }
+.tab:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 4px; }
+.tab[aria-current="page"] { color: var(--primary); box-shadow: inset 0 -3px 0 var(--primary); }
+
+.account-menu { position: relative; margin-left: auto; }
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 3px 12px 3px 3px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 20px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.chip::-webkit-details-marker { display: none; }
+.chip::after { content: ""; border: 5px solid transparent; border-top-color: var(--on-surface-variant); margin-top: 5px; }
+.chip:hover { background: var(--state-hover); }
+.chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.chip-name { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: 13px;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 1;
+  min-width: 220px;
+  max-width: calc(100vw - 32px);
+  padding: 8px 0;
+  border-radius: 12px;
+  background: var(--surface-container);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+}
+.menu-head { padding: 8px 16px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--outline-variant); }
+.menu-head b { display: block; font-weight: 500; }
+.menu form { margin: 0; }
+.menu .bt { width: 100%; min-height: 48px; justify-content: flex-start; padding: 0 16px; border-radius: 0; color: var(--on-surface); }
 
 /* Page body */
 .body { max-width: 1040px; margin: 0 auto; padding: 16px; }
@@ -332,17 +389,15 @@ code {
 
 @media (min-width: 600px) {
   .list th, .list td:not(.name) { white-space: nowrap; }
-  .top { padding: 16px 24px; }
+  .top { padding: 0 24px; }
+  .tabs { order: 0; flex-basis: auto; align-self: stretch; margin: 0; }
   .body { padding: 24px; }
   .foot { padding: 0 24px 24px; }
   .card { padding: 20px 24px; }
 }
 
-/* Phones: the signed-in name on a line of its own, the figures set smaller to fit a row, and each list row stacks
-   its columns under the name */
+/* Phones: the figures set smaller to fit a row, and each list row stacks its columns under the name */
 @media (max-width: 599px) {
-  .who { margin-left: -12px; flex-basis: 100%; }
-  .me { flex-basis: 100%; margin: 0 0 0 12px; }
   .stats { gap: 8px; }
   .stat { padding: 10px 12px; }
   .stat b { font-size: 20px; }
@@ -361,5 +416,5 @@ code {
   .list td.name { flex: 1 0 100%; color: var(--on-surface); font-size: 14px; line-height: 20px; }
   .list td[data-label]::before { content: attr(data-label) ": "; }
   .list .row-action { flex: 1 0 100%; text-align: left; width: auto; margin-top: 4px; font-size: 14px; }
-  .value code.large { font-size: 18px; letter-spacing: 2px; }
+  .value code.large { font-size: 17px; letter-spacing: 1px; }
 }

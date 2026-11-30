@@ -13,7 +13,7 @@ internal suspend fun ApplicationCall.respondDeleteSyncedDataPage(
 ) {
     val token = visitor.formToken
     val username = visitor.account?.username
-    respondPage("Delete my synced data", status) {
+    respondPage("Delete my synced data", status, PageSection.MyAccount) {
         centreCard {
             h1 { +"Delete my synced data?" }
             p("lede") {

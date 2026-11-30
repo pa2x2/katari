@@ -17,7 +17,7 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
     val token = visitor.formToken
     val account = managed.summary
     val keepsAdmin = managed.isLastEnabledAdmin
-    respondPage(account.username) {
+    respondPage(account.username, section = PageSection.Accounts) {
         notice(this@respondManagedAccount)
         div("title") {
             h1 { +account.username }

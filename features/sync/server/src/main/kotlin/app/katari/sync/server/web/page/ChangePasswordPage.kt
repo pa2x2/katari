@@ -13,7 +13,7 @@ internal suspend fun ApplicationCall.respondChangePasswordPage(
 ) {
     val token = visitor.formToken
     val username = visitor.account?.username
-    respondPage("Change password", status) {
+    respondPage("Change password", status, PageSection.MyAccount) {
         centreCard {
             h1 { +"Change password" }
             p("lede") { +"Every other web sign-in of this account ends. Your devices keep syncing." }
