@@ -10,17 +10,14 @@ import kotlinx.html.a
 import kotlinx.html.button
 import kotlinx.html.div
 import kotlinx.html.form
-import kotlinx.html.id
 import kotlinx.html.input
-import kotlinx.html.label
-import kotlinx.html.p
-import kotlinx.html.role
 
 internal enum class ButtonStyle(val classes: String) {
     Filled("bt f"),
     Outlined("bt o"),
     Text("bt t"),
     Danger("bt o danger"),
+    DangerText("bt t danger"),
     DangerFilled("bt ef"),
 }
 
@@ -32,43 +29,16 @@ internal fun FlowContent.postForm(action: String, token: String, classes: String
     }
 }
 
-internal fun FlowContent.field(
+/** [accessibleLabel] names the button for screen readers when [label] alone doesn't say what it acts on. */
+internal fun FlowContent.submitButton(
     label: String,
-    name: String,
-    autocomplete: String,
-    type: InputType = InputType.text,
-    value: String? = null,
-    code: Boolean = false,
-    hint: String? = null,
+    style: ButtonStyle,
+    enabled: Boolean = true,
+    accessibleLabel: String? = null,
 ) {
-    label("lbl") {
-        htmlFor = name
-        +label
-    }
-    input(type, name = name, classes = if (code) "in code" else "in") {
-        id = name
-        required = true
-        attributes["autocomplete"] = autocomplete
-        if (code || type == InputType.text) {
-            attributes["autocapitalize"] = "none"
-            attributes["spellcheck"] = "false"
-        }
-        value?.let { this.value = it }
-    }
-    hint?.let { p("hint") { +it } }
-}
-
-internal fun FlowContent.formError(message: String?) {
-    message ?: return
-    p("error") {
-        role = "alert"
-        +message
-    }
-}
-
-internal fun FlowContent.submitButton(label: String, style: ButtonStyle, enabled: Boolean = true) {
     button(type = ButtonType.submit, classes = style.classes) {
         disabled = !enabled
+        accessibleLabel?.let { attributes["aria-label"] = it }
         +label
     }
 }
@@ -80,24 +50,6 @@ internal fun FlowContent.linkButton(label: String, href: String, style: ButtonSt
 /** A form's buttons, its main action last. */
 internal fun FlowContent.actions(content: FlowContent.() -> Unit) {
     div("actions") { content() }
-}
-
-/** A one-time secret shown once, with a copy button the script reveals. */
-internal fun FlowContent.secret(value: String) {
-    p("secret") {
-        id = "secret"
-        +value
-    }
-    copyButton("Copy", copies = "secret", classes = "bt t copy")
-}
-
-/** A button that copies the text of the element with id [copies], which the script reveals and runs. */
-internal fun FlowContent.copyButton(label: String, copies: String, classes: String) {
-    button(type = ButtonType.button, classes = classes) {
-        attributes["data-copy"] = copies
-        attributes["hidden"] = "hidden"
-        +label
-    }
 }
 
 /** The signed-in username, for password managers filling a password field of a form that doesn't ask for it. */

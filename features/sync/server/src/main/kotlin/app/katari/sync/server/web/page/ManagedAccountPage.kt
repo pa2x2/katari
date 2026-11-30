@@ -5,6 +5,7 @@ import app.katari.sync.server.web.request.visitor
 import io.ktor.server.application.ApplicationCall
 import kotlinx.html.FlowContent
 import kotlinx.html.InputType
+import kotlinx.html.a
 import kotlinx.html.b
 import kotlinx.html.div
 import kotlinx.html.h1
@@ -17,16 +18,14 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
     val token = visitor.formToken
     val account = managed.summary
     val keepsAdmin = managed.isLastEnabledAdmin
-    respondPage(account.username) {
+    respondPage(account.username, section = PageSection.Accounts) {
+        a(href = "/", classes = "back") { +"← Accounts" }
         notice(this@respondManagedAccount)
         div("title") {
             h1 { +account.username }
             accountTags(account.isAdmin, account.isDisabled, isYou = account.id == visitor.account?.id)
         }
-        p("lede") {
-            +"${plural(account.devices, "device")} · last sync ${lastSyncText(account.lastSeenMillis, nowMillis)} · "
-            +"${byteSizeText(account.storedBytes)} stored"
-        }
+        p("lede") { accountSummaryLine(account, nowMillis) }
         div("card") {
             h2 { +"Devices" }
             deviceTable(
@@ -44,7 +43,7 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
             }
             val adminText = when {
                 !account.isAdmin -> "Admins manage every account on this server."
-                keepsAdmin -> "The only enabled admin stays one."
+                keepsAdmin -> "This is the only enabled admin, so it stays an admin."
                 else -> "Take away managing the server's accounts."
             }
             setting("Admin", adminText) {
@@ -57,7 +56,7 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
             val accessText = when {
                 account.isDisabled -> "Disabled: its devices don't sync and it can't sign in."
                 keepsAdmin -> "The only enabled admin can't be disabled."
-                else -> "Stop its devices syncing and its sign-ins; its data stays."
+                else -> "Its devices stop syncing and it can't sign in. Its data stays."
             }
             setting("Access", accessText) {
                 postForm(managedAccountActionPath(account.id, ManagedAccountAction.SetDisabled), token) {
@@ -66,6 +65,9 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
                     submitButton(label, ButtonStyle.Outlined, enabled = !keepsAdmin)
                 }
             }
+        }
+        div("card") {
+            h2 { +"Danger zone" }
             setting("Delete account", "Remove the account, its synced data and files. Its devices keep theirs.") {
                 if (keepsAdmin) {
                     submitButton("Delete account", ButtonStyle.Danger, enabled = false)
@@ -78,16 +80,5 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
                 }
             }
         }
-    }
-}
-
-/** A row of a settings card: what it is, what it does, and its control. */
-internal fun FlowContent.setting(title: String, description: String, control: FlowContent.() -> Unit) {
-    div("setting") {
-        div("setting-text") {
-            b { +title }
-            p("sub") { +description }
-        }
-        div("setting-control") { control() }
     }
 }

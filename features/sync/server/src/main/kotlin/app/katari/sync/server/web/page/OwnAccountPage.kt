@@ -16,17 +16,13 @@ internal suspend fun ApplicationCall.respondOwnAccount(
     nowMillis: Long,
 ) {
     val token = visitor.formToken
-    respondPage("My account") {
+    respondPage("My account", section = PageSection.MyAccount) {
         notice(this@respondOwnAccount)
         div("title") {
             h1 { +account.username }
             accountTags(account.isAdmin, isDisabled = false, isYou = false)
         }
-        p("lede") {
-            +"Synced ${byteSizeText(
-                account.storedBytes,
-            )} · last sync ${lastSyncText(account.lastSeenMillis, nowMillis)}"
-        }
+        p("lede") { accountSummaryLine(account, nowMillis) }
         div("card") {
             h2 { +"Devices" }
             deviceTable(
@@ -34,7 +30,13 @@ internal suspend fun ApplicationCall.respondOwnAccount(
                 nowMillis,
                 emptyText = "No devices are linked. Sign in from Katari under Settings → Sync.",
             ) { device ->
-                postForm(ownDeviceRemovalPath(device.id), token) { submitButton("Remove", ButtonStyle.Danger) }
+                postForm(ownDeviceRemovalPath(device.id), token) {
+                    submitButton(
+                        "Remove",
+                        ButtonStyle.DangerText,
+                        accessibleLabel = "Remove ${device.description.name}",
+                    )
+                }
             }
         }
         div("card") {

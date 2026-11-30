@@ -135,27 +135,90 @@ code {
   white-space: nowrap;
 }
 
-/* Top bar */
+/* Top bar: brand, the tabs of the parts a person can open, and the menu under their name. On a phone the tabs take
+   a row of their own under the brand. */
 .top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
-  padding: 12px 16px;
+  column-gap: 24px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--outline-variant);
 }
-.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 10px; min-height: 64px; color: inherit; text-decoration: none; }
 .logo { width: 32px; height: 32px; display: block; }
+/* The navy tile nearly vanishes on the dark background; a hairline keeps its edge. */
+@media (prefers-color-scheme: dark) {
+  .logo { border-radius: 7.5px; box-shadow: 0 0 0 1px var(--outline-variant); }
+}
 .nm { font-size: 16px; line-height: 24px; font-weight: 500; }
-.who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: auto; }
-.who form { display: contents; }
-.me { color: var(--on-surface-variant); margin-right: 4px; }
+.tabs { display: flex; order: 1; flex-basis: 100%; margin: 0 -12px; }
+.tab {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 12px;
+  color: var(--on-surface-variant);
+  font-weight: 500;
+  text-decoration: none;
+}
+.tab:hover { color: var(--on-surface); }
+.tab:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 4px; }
+.tab[aria-current="page"] { color: var(--primary); box-shadow: inset 0 -3px 0 var(--primary); }
+
+.account-menu { position: relative; margin-left: auto; }
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 3px 12px 3px 3px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 20px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.chip::-webkit-details-marker { display: none; }
+.chip::after { content: ""; border: 5px solid transparent; border-top-color: var(--on-surface-variant); margin-top: 5px; }
+.chip:hover { background: var(--state-hover); }
+.chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.chip-name { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: 13px;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 1;
+  min-width: 220px;
+  max-width: calc(100vw - 32px);
+  padding: 8px 0;
+  border-radius: 12px;
+  background: var(--surface-container);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+}
+.menu-head { padding: 8px 16px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--outline-variant); }
+.menu-head b { display: block; font-weight: 500; }
+.menu form { margin: 0; }
+.menu .bt { width: 100%; min-height: 48px; justify-content: flex-start; padding: 0 16px; border-radius: 0; color: var(--on-surface); }
 
 /* Page body */
 .body { max-width: 1040px; margin: 0 auto; padding: 16px; }
 .lede { color: var(--on-surface-variant); margin: 0 0 16px; }
 .title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 4px; }
 .title h1 { margin: 0; }
+.back { display: inline-block; margin-bottom: 8px; font-weight: 500; text-decoration: none; }
+.back:hover { text-decoration: underline; }
 .sub { color: var(--on-surface-variant); font-size: 12px; line-height: 16px; }
 
 .card {
@@ -165,14 +228,16 @@ code {
   margin-bottom: 16px;
 }
 .card.center { max-width: 440px; margin: 16px auto; }
-.card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
-.card-head h2 { margin: 0; flex: 1 0 auto; }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; }
+.page-head h1 { margin: 0; flex: 1 0 auto; }
 .card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .card-actions form { display: contents; }
 
 .notice, .error { border-radius: 16px; padding: 12px 16px; margin: 0 0 16px; }
 .notice { background: var(--primary-container); color: var(--on-primary-container); }
 .error { background: var(--error-container); color: var(--on-error-container); }
+/* Focused only so a screen reader reads it first; it isn't a control. */
+.error:focus { outline: none; }
 
 /* Forms */
 .lbl { display: block; font-size: 12px; line-height: 16px; color: var(--on-surface-variant); margin: 12px 0 4px; }
@@ -191,6 +256,10 @@ code {
 .in:focus { outline: 2px solid var(--primary); outline-offset: -1px; border-color: var(--primary); }
 .in.code { font-family: ui-monospace, "Roboto Mono", monospace; letter-spacing: 2px; text-transform: uppercase; }
 .hint { font-size: 12px; line-height: 16px; color: var(--on-surface-variant); margin-top: 6px; }
+/* A field the server refused: marked, with what is wrong under it in place of its hint */
+.lbl.invalid { color: var(--error); }
+.in[aria-invalid="true"] { border-color: var(--error); outline: 2px solid var(--error); outline-offset: -1px; }
+.field-error { font-size: 12px; line-height: 16px; color: var(--error); margin-top: 6px; }
 .hint code { display: inline-block; white-space: nowrap; }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 20px; }
 
@@ -216,7 +285,7 @@ code {
 .bt.t { padding: 0 12px; }
 .bt.f { background-color: var(--primary); color: var(--on-primary); }
 .bt.o { border-color: var(--outline); color: var(--primary); }
-.bt.o.danger { color: var(--error); }
+.bt.danger { color: var(--error); }
 .bt.ef { background-color: var(--error); color: var(--on-error); }
 /* After the styles, so a disabled button of any style reads as one. */
 .bt.bt:disabled {
@@ -226,35 +295,59 @@ code {
   background: none;
   opacity: 0.7;
 }
-
-/* One-time secrets: an invite code or a new password */
-.secret {
-  font-family: ui-monospace, "Roboto Mono", monospace;
-  font-size: 22px;
-  line-height: 32px;
-  letter-spacing: 3px;
-  text-align: center;
-  background: var(--background);
-  border: 1px solid var(--outline-variant);
-  border-radius: 12px;
-  padding: 12px;
-  margin: 8px 0 4px;
-  user-select: all;
-  /* Breaks only at the dashes between groups. */
-  overflow-wrap: normal;
+/* A pressed button while its page loads */
+.bt[aria-busy="true"] { cursor: progress; opacity: 0.7; }
+.bt[aria-busy="true"]::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
 }
-.copy { display: flex; margin: 0 auto; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .bt[aria-busy="true"]::before { animation: none; }
+}
 
-/* An invite: how to use it, its QR code, and the address and code the QR code holds */
-.lede.path-intro { margin-bottom: 4px; }
-.path { font-weight: 500; margin: 0 0 4px; }
-.invite { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; }
-.qr { display: block; flex: 0 0 auto; width: 136px; height: 136px; }
-.invite-details { flex: 1 1 200px; min-width: 0; }
-.invite-details .lbl:first-child { margin-top: 0; }
-.invite-details .secret { margin: 0; padding: 8px 12px; text-align: start; }
-.invite-details .secret.address { font-size: 14px; letter-spacing: 0; overflow-wrap: anywhere; }
+/* Values to give someone, such as an invite's address and code or a new password: shown as text, copied by a button */
+.value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  background: var(--background);
+  border-radius: 12px;
+  padding: 4px 4px 4px 14px;
+}
+.value code {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+  background: none;
+  border: none;
+  padding: 0;
+  user-select: all;
+}
+.value code.large { font-size: 22px; line-height: 32px; letter-spacing: 3px; overflow-wrap: normal; }
+.copy-status { color: var(--on-surface-variant); font-size: 12px; line-height: 16px; }
 .actions .lead { margin-right: auto; }
+
+/* An invite: the two ways to use it, scanning its QR code or typing its address and code */
+.card.center.wide { max-width: 800px; }
+.ways { display: grid; gap: 16px; }
+.way { min-width: 0; background: var(--background); border-radius: 16px; padding: 16px; }
+.way h2 { font-size: 14px; line-height: 20px; margin: 0 0 4px; }
+.way .value { background: var(--surface-container); }
+.steps { margin: 0 0 12px; padding-left: 20px; color: var(--on-surface-variant); }
+.steps b { color: var(--on-surface); font-weight: 500; }
+.qr { display: block; width: 200px; height: 200px; margin: 4px auto 0; }
+@media (min-width: 760px) {
+  .ways { grid-template-columns: 1fr 1.3fr; }
+}
 
 /* Server figures */
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
@@ -270,6 +363,8 @@ code {
   font-size: 12px;
   line-height: 16px;
 }
+/* Under a page's single centred card, centred with it */
+body:has(.card.center) .foot { text-align: center; }
 
 /* Tags beside a name */
 .tag {
@@ -302,10 +397,18 @@ code {
 .list tr:last-child td { border-bottom: none; }
 .list .name a { font-weight: 500; text-decoration: none; }
 .list .name a:hover { text-decoration: underline; }
-.list .num { font-variant-numeric: tabular-nums; }
+.list .num { font-variant-numeric: tabular-nums; text-align: right; }
+.list th.num { text-align: right; }
+.list .time { padding-left: 32px; }
 .list .row-action { text-align: right; width: 1%; }
 .list .row-action form { margin: 0; }
 .empty { padding: 8px 0; }
+/* An account's summary line, its row on a phone */
+.accounts .summary { display: none; }
+.list tr.disabled td, .list tr.disabled .name a { color: var(--on-surface-variant); }
+/* A device silent for a month: dimmed, and tagged as such beside its name */
+.list tr.inactive td { color: var(--on-surface-variant); }
+time[title] { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--outline); }
 
 /* Settings rows: what a control does, and the control */
 .setting {
@@ -324,17 +427,15 @@ code {
 
 @media (min-width: 600px) {
   .list th, .list td:not(.name) { white-space: nowrap; }
-  .top { padding: 16px 24px; }
+  .top { padding: 0 24px; }
+  .tabs { order: 0; flex-basis: auto; align-self: stretch; margin: 0; }
   .body { padding: 24px; }
   .foot { padding: 0 24px 24px; }
   .card { padding: 20px 24px; }
 }
 
-/* Phones: the signed-in name on a line of its own, the figures set smaller to fit a row, and each list row stacks
-   its columns under the name */
+/* Phones: the figures set smaller to fit a row, and each list row stacks its columns under the name */
 @media (max-width: 599px) {
-  .who { margin-left: -12px; flex-basis: 100%; }
-  .me { flex-basis: 100%; margin: 0 0 0 12px; }
   .stats { gap: 8px; }
   .stat { padding: 10px 12px; }
   .stat b { font-size: 20px; }
@@ -351,7 +452,25 @@ code {
   .list tr:last-child { border-bottom: none; }
   .list td { display: block; padding: 0; border: none; color: var(--on-surface-variant); font-size: 12px; line-height: 16px; }
   .list td.name { flex: 1 0 100%; color: var(--on-surface); font-size: 14px; line-height: 20px; }
+  /* A device's Remove sits on its name's line, so the row stays two lines. */
+  .devices tr { position: relative; }
+  .devices tr:has(.row-action) td.name { padding-right: 76px; }
+  .devices .row-action { position: absolute; right: -12px; top: 0; }
   .list td[data-label]::before { content: attr(data-label) ": "; }
-  .list .row-action { flex: 1 0 100%; text-align: left; width: auto; margin-top: 4px; font-size: 14px; }
-  .secret { font-size: 18px; letter-spacing: 2px; }
+  .accounts tr { position: relative; padding-right: 24px; }
+  .accounts td:not(.name) { display: none; }
+  .accounts .summary { display: block; margin-top: 2px; color: var(--on-surface-variant); font-size: 12px; line-height: 16px; }
+  /* The whole row opens the account, the name's link stretched over it. */
+  .accounts .name a::after { content: ""; position: absolute; inset: 0; }
+  .accounts tr::after {
+    content: "›";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--on-surface-variant);
+    font-size: 20px;
+  }
+  .list .row-action { width: auto; font-size: 14px; }
+  .value code.large { font-size: 17px; letter-spacing: 1px; }
 }

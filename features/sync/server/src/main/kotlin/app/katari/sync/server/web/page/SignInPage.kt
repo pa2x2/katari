@@ -8,7 +8,7 @@ import kotlinx.html.h1
 import kotlinx.html.p
 
 internal suspend fun ApplicationCall.respondSignInPage(
-    error: String? = null,
+    error: FormError? = null,
     username: String = "",
     status: HttpStatusCode = HttpStatusCode.OK,
 ) {

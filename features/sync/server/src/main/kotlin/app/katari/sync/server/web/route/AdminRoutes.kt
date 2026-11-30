@@ -5,6 +5,7 @@ import app.katari.sync.server.administration.AdminOutcome
 import app.katari.sync.server.http.browserAddress
 import app.katari.sync.server.http.group
 import app.katari.sync.server.storage.storage
+import app.katari.sync.server.web.page.FormError
 import app.katari.sync.server.web.page.FormMessages
 import app.katari.sync.server.web.page.INVITES_PATH
 import app.katari.sync.server.web.page.ManagedAccountAction
@@ -40,7 +41,7 @@ internal fun Route.adminRoutes(services: SyncServices) {
             val password = call.form["password"].orEmpty()
             if (password != call.form["repeat"]) {
                 return@post call.respondAddAccountPage(
-                    FormMessages.PASSWORDS_DIFFER,
+                    FormError(FormMessages.PASSWORDS_DIFFER, "repeat"),
                     username,
                     HttpStatusCode.BadRequest,
                 )
@@ -48,11 +49,23 @@ internal fun Route.adminRoutes(services: SyncServices) {
             when (val outcome = storage { administration.add(call.actorId, username, password) }) {
                 is AdminOutcome.Done -> call.respondSeeOther(Notice.AccountAdded.path("/"))
                 AdminOutcome.UsernameTaken ->
-                    call.respondAddAccountPage(FormMessages.USERNAME_TAKEN, username, HttpStatusCode.Conflict)
+                    call.respondAddAccountPage(
+                        FormError(FormMessages.USERNAME_TAKEN, "username"),
+                        username,
+                        HttpStatusCode.Conflict,
+                    )
                 AdminOutcome.InvalidUsername ->
-                    call.respondAddAccountPage(FormMessages.USERNAME_RULE, username, HttpStatusCode.BadRequest)
+                    call.respondAddAccountPage(
+                        FormError(FormMessages.USERNAME_RULE, "username"),
+                        username,
+                        HttpStatusCode.BadRequest,
+                    )
                 AdminOutcome.InvalidPassword ->
-                    call.respondAddAccountPage(FormMessages.PASSWORD_RULE, username, HttpStatusCode.BadRequest)
+                    call.respondAddAccountPage(
+                        FormError(FormMessages.PASSWORD_RULE, "password"),
+                        username,
+                        HttpStatusCode.BadRequest,
+                    )
                 else -> call.respondRefusal(outcome)
             }
         }
@@ -132,7 +145,7 @@ internal fun Route.adminRoutes(services: SyncServices) {
                         storage { services.storage.accounts.summary(id) } ?: return@post call.respondNotFound()
                     call.respondDeleteAccountPage(
                         account,
-                        "That isn't this account's username, so nothing was deleted.",
+                        FormError("That isn't this account's username, so nothing was deleted.", "username"),
                         HttpStatusCode.BadRequest,
                     )
                 }

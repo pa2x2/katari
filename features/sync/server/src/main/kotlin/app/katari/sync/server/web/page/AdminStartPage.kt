@@ -8,7 +8,7 @@ import kotlinx.html.ThScope
 import kotlinx.html.a
 import kotlinx.html.b
 import kotlinx.html.div
-import kotlinx.html.h2
+import kotlinx.html.h1
 import kotlinx.html.span
 import kotlinx.html.table
 import kotlinx.html.tbody
@@ -24,53 +24,46 @@ internal suspend fun ApplicationCall.respondAdminStart(
 ) {
     val visitor = visitor
     val me = checkNotNull(visitor.account)
-    respondPage("Accounts") {
+    respondPage("Accounts", section = PageSection.Accounts) {
         notice(this@respondAdminStart)
+        div("page-head") {
+            h1 { +"Accounts" }
+            div("card-actions") {
+                linkButton("Add account", NEW_ACCOUNT_PATH, ButtonStyle.Outlined)
+                postForm(INVITES_PATH, visitor.formToken) { submitButton("Invite", ButtonStyle.Filled) }
+            }
+        }
         div("stats") {
             stat("Storage", byteSizeText(accounts.sumOf { it.storedBytes }))
             stat("Accounts", accounts.size.toString())
             stat("Devices", accounts.sumOf { it.devices }.toString())
         }
         div("card") {
-            div("card-head") {
-                h2 { +"Accounts" }
-                div("card-actions") {
-                    linkButton("Add account", NEW_ACCOUNT_PATH, ButtonStyle.Outlined)
-                    postForm(INVITES_PATH, visitor.formToken) { submitButton("Invite", ButtonStyle.Filled) }
-                }
-            }
+            // On a phone each row is the name and its summary line, and the whole row opens the account.
             table("list accounts") {
                 thead {
                     tr {
                         th(ThScope.col) { +"Account" }
-                        th(ThScope.col) { +"Devices" }
-                        th(ThScope.col) { +"Last sync" }
-                        th(ThScope.col) { +"Storage" }
+                        th(ThScope.col, "num") { +"Devices" }
+                        th(ThScope.col, "time") { +"Last sync" }
+                        th(ThScope.col, "num") { +"Storage" }
                     }
                 }
                 tbody {
                     accounts.forEach { account ->
                         val isYou = account.id == me.id
-                        tr {
+                        tr(if (account.isDisabled) "disabled" else null) {
                             td("name") {
                                 // An admin manages their own account where everyone does: My account.
                                 a(href = if (isYou) ACCOUNT_PATH else managedAccountPath(account.id)) {
                                     +account.username
                                 }
                                 accountTags(account.isAdmin, account.isDisabled, isYou)
+                                div("summary") { accountSummaryLine(account, nowMillis) }
                             }
-                            td("num") {
-                                attributes["data-label"] = "Devices"
-                                +account.devices.toString()
-                            }
-                            td {
-                                attributes["data-label"] = "Last sync"
-                                +lastSyncText(account.lastSeenMillis, nowMillis)
-                            }
-                            td("num") {
-                                attributes["data-label"] = "Storage"
-                                +byteSizeText(account.storedBytes)
-                            }
+                            td("num") { +account.devices.toString() }
+                            td("time") { account.lastSeenMillis?.let { syncTime(it, nowMillis) } ?: +"never" }
+                            td("num") { +byteSizeText(account.storedBytes) }
                         }
                     }
                 }

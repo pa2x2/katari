@@ -4,6 +4,7 @@ import app.katari.sync.server.SyncServices
 import app.katari.sync.server.account.PasswordCheckOutcome
 import app.katari.sync.server.http.clientAddress
 import app.katari.sync.server.storage.storage
+import app.katari.sync.server.web.page.FormError
 import app.katari.sync.server.web.page.FormMessages
 import app.katari.sync.server.web.page.SIGN_IN_PATH
 import app.katari.sync.server.web.page.SIGN_OUT_PATH
@@ -29,7 +30,7 @@ internal fun Route.signInRoutes(services: SyncServices) {
         when (val check = storage { services.passwordCheck.check(username, password, from) }) {
             is PasswordCheckOutcome.Matched -> if (check.account.isDisabled) {
                 call.respondSignInPage(
-                    "This account is disabled. Ask the server's admin.",
+                    FormError("This account is disabled. Ask the server's admin."),
                     username,
                     HttpStatusCode.Forbidden,
                 )
@@ -37,9 +38,9 @@ internal fun Route.signInRoutes(services: SyncServices) {
                 call.signIn(services, check.account.id)
             }
             PasswordCheckOutcome.Wrong ->
-                call.respondSignInPage("Wrong username or password.", username, HttpStatusCode.Unauthorized)
+                call.respondSignInPage(FormError("Wrong username or password."), username, HttpStatusCode.Unauthorized)
             is PasswordCheckOutcome.Throttled -> call.respondSignInPage(
-                FormMessages.tooManyAttempts(check.retryAfter),
+                FormError(FormMessages.tooManyAttempts(check.retryAfter)),
                 username,
                 HttpStatusCode.TooManyRequests,
             )

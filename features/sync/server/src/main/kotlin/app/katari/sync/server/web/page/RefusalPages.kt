@@ -1,5 +1,6 @@
 package app.katari.sync.server.web.page
 
+import app.katari.sync.server.web.request.WebVisitorKey
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import kotlinx.html.h1
@@ -31,12 +32,28 @@ internal suspend fun ApplicationCall.respondLastAdmin() {
     )
 }
 
+/** A page whose route failed unexpectedly; the server log holds the cause. */
+internal suspend fun ApplicationCall.respondServerFailure() {
+    respondMessage(
+        "Something went wrong",
+        "Something went wrong on the server, so nothing was changed. Try again in a moment.",
+        HttpStatusCode.InternalServerError,
+    )
+}
+
 private suspend fun ApplicationCall.respondMessage(title: String, message: String, status: HttpStatusCode) {
+    val account = attributes.getOrNull(WebVisitorKey)?.account
     respondPage(title, status) {
         centreCard {
             h1 { +title }
             p("lede") { +message }
-            actions { linkButton("Back to the start", "/", ButtonStyle.Filled) }
+            actions {
+                when {
+                    account == null -> linkButton("Sign in", SIGN_IN_PATH, ButtonStyle.Filled)
+                    account.isAdmin -> linkButton("Back to Accounts", "/", ButtonStyle.Filled)
+                    else -> linkButton("Back to My account", ACCOUNT_PATH, ButtonStyle.Filled)
+                }
+            }
         }
     }
 }
