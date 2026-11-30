@@ -9,10 +9,16 @@ import kotlinx.html.h1
 import kotlinx.html.h2
 import kotlinx.html.p
 
-/** Everyone's own page: their devices, their password, and wiping what they synced. */
+/**
+ * Everyone's own page: connecting a device through the server's [address] as this browser reached it, their devices,
+ * their password, wiping what they synced and deleting the account, which the only enabled admin
+ * ([isLastEnabledAdmin]) can't.
+ */
 internal suspend fun ApplicationCall.respondOwnAccount(
     account: AccountSummary,
     devices: LinkedDevices,
+    isLastEnabledAdmin: Boolean,
+    address: String,
     nowMillis: Long,
 ) {
     val token = visitor.formToken
@@ -23,21 +29,15 @@ internal suspend fun ApplicationCall.respondOwnAccount(
             accountTags(account.isAdmin, isDisabled = false, isYou = false)
         }
         p("lede") { accountSummaryLine(account, nowMillis) }
+        connectDeviceCard(address, token)
         div("card") {
             h2 { +"Devices" }
             deviceTable(
-                devices.devices.map { DeviceRow(it.id.value, it.description, it.lastSeenMillis) },
+                devices.devices,
                 nowMillis,
                 emptyText = "No devices are linked. Sign in from Katari under Settings → Sync.",
-            ) { device ->
-                postForm(ownDeviceRemovalPath(device.id), token) {
-                    submitButton(
-                        "Remove",
-                        ButtonStyle.DangerText,
-                        accessibleLabel = "Remove ${device.description.name}",
-                    )
-                }
-            }
+                removalPath = { ownDeviceRemovalPath(it.id.value) },
+            )
         }
         div("card") {
             setting("Password", "Your web sign-ins end when it changes; your devices keep syncing.") {
@@ -51,6 +51,19 @@ internal suspend fun ApplicationCall.respondOwnAccount(
                 "Wipe this account's data on the server and remove every device. They keep what they hold.",
             ) {
                 linkButton("Delete my synced data", ACCOUNT_SYNCED_DATA_PATH, ButtonStyle.Danger)
+            }
+            if (isLastEnabledAdmin) {
+                setting(
+                    "Delete my account",
+                    "You're the only admin of this server. Make another account an admin before deleting yours.",
+                ) {}
+            } else {
+                setting(
+                    "Delete my account",
+                    "Remove the account and everything it synced. Your devices keep what they hold.",
+                ) {
+                    linkButton("Delete my account", ACCOUNT_DELETE_PATH, ButtonStyle.Danger)
+                }
             }
         }
     }

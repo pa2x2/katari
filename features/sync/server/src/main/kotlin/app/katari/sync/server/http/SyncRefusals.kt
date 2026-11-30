@@ -39,4 +39,5 @@ private val SyncErrorCode.httpStatus: HttpStatusCode
         SyncErrorCode.PROTOCOL_VERSION_UNSUPPORTED -> HttpStatusCode.BadRequest
         SyncErrorCode.USERNAME_TAKEN -> HttpStatusCode.Conflict
         SyncErrorCode.ACCOUNT_DISABLED -> HttpStatusCode.Forbidden
+        SyncErrorCode.CREDENTIALS_BREAK_RULES -> HttpStatusCode.UnprocessableEntity
     }

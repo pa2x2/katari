@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import app.katari.platform.presentation.platformPresentation
+import app.katari.presentation.kit.content.LinkText
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
@@ -57,6 +58,9 @@ internal fun DisconnectDialog(
                 )
             }
             Text(stringResource(MR.strings.sync_disconnect_text, server))
+            link?.let {
+                LinkText(stringResource(MR.strings.sync_action_open_account_page), rememberOpenAccountPage(it.server))
+            }
         }
     }
 }

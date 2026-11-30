@@ -43,7 +43,9 @@ class SyncServer(
             webPages(services)
             val retention = services.retention.start(this)
             val updates = if (config.checkForUpdates) services.updates.start(this) else null
-            monitor.subscribe(ServerReady) { log.info("Serving on ${config.host} port $port") }
+            monitor.subscribe(ServerReady) {
+                log.info(startupNotice(config.host, port, services.firstAdminSetup.setupCode))
+            }
             monitor.subscribe(ApplicationStopped) {
                 retention.cancel()
                 updates?.cancel()
@@ -62,9 +64,6 @@ class SyncServer(
             "Katari sync server ${ServerVersion.name}, data directory ${config.dataDirectory}, " +
                 "instance ${storage.instanceId}",
         )
-        services.firstAdminSetup.setupCode?.let { code ->
-            log.info("No accounts yet. The setup code for creating the admin account is $code")
-        }
         server.start(wait = wait)
     }
 

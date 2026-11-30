@@ -26,8 +26,6 @@ data class SyncConnectionState(
      */
     val downloadRestartedAs: SyncStage?,
     val stopped: SyncStop?,
-    /** The protocol version the app had when [stopped] for a version mismatch. */
-    val stoppedProtocol: Int,
     /** Epoch milliseconds. */
     val lastSyncedAt: Long?,
     /** Epoch milliseconds of the first failure to reach the server since it was last reached. */
@@ -57,7 +55,6 @@ data class SyncConnectionState(
             stageTarget = row.stage_target,
             downloadRestartedAs = row.download_restarted_as?.let(SyncStage::of),
             stopped = SyncStop.of(row.stopped),
-            stoppedProtocol = row.stopped_protocol.toInt(),
             lastSyncedAt = row.last_synced_at,
             unreachableSince = row.unreachable_since,
             messagesHandled = row.messages_handled,

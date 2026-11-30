@@ -29,7 +29,7 @@ fun Application.syncApi(services: SyncServices) {
     routing {
         infoRoutes(services)
         group("protocol version") {
-            install(ProtocolVersionCheck)
+            install(protocolVersionCheck(services.versionRefusals))
             registrationRoutes(services)
             group("device") {
                 install(deviceAuthenticationPlugin(services.authentication))

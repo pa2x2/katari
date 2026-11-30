@@ -16,7 +16,7 @@ import java.net.URISyntaxException
  */
 internal object LaunchLinks {
     private const val FILE_SCHEME = "file"
-    private val linkSchemes = setOf("katari", "tachiyomi", "app.katari")
+    private val linkSchemes = setOf("katari", "tachiyomi", "app.katari", "katari-sync")
 
     /** What [link], an absolute URI, opens, or null when desktop doesn't open it from a launch. */
     fun appLinkOf(link: String): AppLink? {

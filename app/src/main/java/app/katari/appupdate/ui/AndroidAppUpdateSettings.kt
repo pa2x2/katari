@@ -15,4 +15,7 @@ class AndroidAppUpdateSettings(
 ) : AppUpdateSettings {
     override fun aboutRows(): List<@Composable () -> Unit> =
         if (AppUpdateBuild.isSupported) appUpdateAboutRows(controller, preferences) else emptyList()
+
+    override fun checkRow(): (@Composable () -> Unit)? =
+        if (AppUpdateBuild.isSupported) ({ AppUpdateCheckRow(controller, preferences) }) else null
 }

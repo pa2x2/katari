@@ -1,6 +1,8 @@
 package app.katari.sync.server.web.page
 
 import app.katari.sync.server.account.AccountSummary
+import app.katari.sync.server.device.VersionRefusedDevice
+import app.katari.sync.server.invite.PendingInvite
 import app.katari.sync.server.web.request.visitor
 import io.ktor.server.application.ApplicationCall
 import kotlinx.html.FlowContent
@@ -17,22 +19,31 @@ import kotlinx.html.th
 import kotlinx.html.thead
 import kotlinx.html.tr
 
-/** The admin's start page: the server at a glance and every account. */
+/**
+ * The admin's start page: the server at a glance, devices it [refused] for their app's version, every account and the
+ * [invites] waiting to be used, and while the admin's own account has no device, how to connect one through the
+ * server's [address] as this browser reached it.
+ */
 internal suspend fun ApplicationCall.respondAdminStart(
     accounts: List<AccountSummary>,
+    refused: List<VersionRefusedDevice>,
+    invites: List<PendingInvite>,
+    address: String,
     nowMillis: Long,
 ) {
     val visitor = visitor
     val me = checkNotNull(visitor.account)
     respondPage("Accounts", section = PageSection.Accounts) {
         notice(this@respondAdminStart)
+        versionRefusalNotices(refused, nowMillis)
         div("page-head") {
             h1 { +"Accounts" }
             div("card-actions") {
                 linkButton("Add account", NEW_ACCOUNT_PATH, ButtonStyle.Outlined)
-                postForm(INVITES_PATH, visitor.formToken) { submitButton("Invite", ButtonStyle.Filled) }
+                linkButton("Invite", NEW_INVITE_PATH, ButtonStyle.Filled)
             }
         }
+        if (accounts.firstOrNull { it.id == me.id }?.devices == 0L) connectDeviceCard(address, visitor.formToken)
         div("stats") {
             stat("Storage", byteSizeText(accounts.sumOf { it.storedBytes }))
             stat("Accounts", accounts.size.toString())
@@ -69,6 +80,7 @@ internal suspend fun ApplicationCall.respondAdminStart(
                 }
             }
         }
+        pendingInvitesCard(invites, nowMillis, visitor.formToken)
     }
 }
 

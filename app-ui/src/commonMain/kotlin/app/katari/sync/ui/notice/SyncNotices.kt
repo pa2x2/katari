@@ -85,16 +85,20 @@ class SyncNotices(
         is Question.ProfileDeletion -> this::class to profileUuid
     }
 
-    // The stops the person has to act on; an app or server too old for the other resolves with an update
+    // The stops the person has to act on or know of; an app or server too old for the other resolves with an update
     private fun SyncStatus.Link.toldStop(): SyncStop? = when (this) {
         is SyncStatus.Link.Ended -> reason
-        is SyncStatus.Link.Linked -> stopped?.takeIf { it == SyncStop.SIGN_IN_AGAIN || it == SyncStop.SERVER_RESET }
-        SyncStatus.Link.NotSetUp -> null
+        is SyncStatus.Link.Linked -> stopped?.takeIf { it in TOLD_STOPS }
+        is SyncStatus.Link.NotSetUp -> null
     }
 
     private fun SyncStatus.Link.server() = when (this) {
         is SyncStatus.Link.Ended -> server
         is SyncStatus.Link.Linked -> server
-        SyncStatus.Link.NotSetUp -> null
+        is SyncStatus.Link.NotSetUp -> null
+    }
+
+    private companion object {
+        val TOLD_STOPS = setOf(SyncStop.SIGN_IN_AGAIN, SyncStop.SERVER_RESET, SyncStop.ACCOUNT_DISABLED)
     }
 }

@@ -24,7 +24,8 @@ CREATE TABLE sync_state(
     -- Why syncing stopped (app.katari.sync.client.connection.SyncStop), NULL while it runs. Kept after the device was
     -- removed, so the app can say so.
     stopped TEXT,
-    -- SyncProtocolVersion.CURRENT when a protocol mismatch stopped syncing, so an updated app tries again.
+    -- Unused: a protocol mismatch is checked with the server again instead of waiting for an app update. SQLite on
+    -- older Android can't drop a column.
     stopped_protocol INTEGER NOT NULL DEFAULT 0,
     -- Epoch milliseconds of the last sync that reached the server and finished.
     last_synced_at INTEGER,
@@ -106,7 +107,7 @@ WHERE id = 0;
 
 setStopped:
 UPDATE sync_state
-SET stopped = :stopped, stopped_protocol = :stoppedProtocol
+SET stopped = :stopped
 WHERE id = 0;
 
 reached:

@@ -34,16 +34,37 @@ class Invites(
     private val random: SecureRandom,
     private val attempts: AttemptLimiter,
 ) {
-    /** A new code, to be shown once, or null when [actorId] is not an enabled admin. */
     private val log = KtorSimpleLogger("app.katari.sync.server.invite")
 
-    fun issue(actorId: Long): String? {
+    /**
+     * A new code, to be shown once, or null when [actorId] is not an enabled admin. [note] says who it is for, so the
+     * admin tells waiting invites apart; blank is none, and only its first [NOTE_MAX_LENGTH] characters are kept.
+     */
+    fun issue(actorId: Long, note: String?): String? {
         val code = OneTimeCode.generate(CODE_LENGTH, random)
         val expiresAt = clock.now().plus(LIFETIME).toEpochMilliseconds()
+        val kept = note?.trim()?.take(NOTE_MAX_LENGTH)?.takeIf(String::isNotEmpty)
         return storage.transaction {
             storage.enabledAdmin(actorId) ?: return@transaction null
-            storage.invites.insert(OneTimeCode.hash(code), expiresAt)
+            storage.invites.insert(OneTimeCode.hash(code), expiresAt, kept)
             code
+        }
+    }
+
+    /** The invites waiting to be used, or null when [actorId] is not an enabled admin. */
+    fun pending(actorId: Long): List<PendingInvite>? = storage.transaction {
+        storage.enabledAdmin(actorId) ?: return@transaction null
+        storage.invites.unexpired(clock.now().toEpochMilliseconds())
+    }
+
+    /**
+     * Cancels the waiting invite [id], so its code no longer creates an account. Null when [actorId] is not an enabled
+     * admin; false when the invite was used, has expired or doesn't exist.
+     */
+    fun cancel(actorId: Long, id: Long): Boolean? = storage.transaction {
+        val actor = storage.enabledAdmin(actorId) ?: return@transaction null
+        storage.invites.cancel(id, clock.now().toEpochMilliseconds()).also { cancelled ->
+            if (cancelled) log.info("${actor.username} cancelled an invite")
         }
     }
 
@@ -78,6 +99,8 @@ class Invites(
 
     companion object {
         val LIFETIME: Duration = 1.days
+
+        const val NOTE_MAX_LENGTH = 80
         private const val CODE_LENGTH = 8
     }
 }
@@ -93,6 +116,6 @@ sealed interface RedemptionOutcome {
 
     data object UsernameTaken : RedemptionOutcome
 
-    /** The username or password breaks [AccountCredentials], which the app checks before sending. */
+    /** The username or password breaks [AccountCredentials], which apps check before sending; the invite stays unused. */
     data object InvalidCredentials : RedemptionOutcome
 }

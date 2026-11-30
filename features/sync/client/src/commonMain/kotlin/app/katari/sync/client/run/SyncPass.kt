@@ -140,6 +140,9 @@ class SyncPass(
         if (!state.isLinked) return SyncOutcome.IDLE
         if (state.stage == SyncStage.READY) record()
         if (preferences.paused.get() || !resumes(state)) return SyncOutcome.IDLE
+        // A stopped device asks the server again when the app comes to the front, once a day and when asked to, not
+        // after every edit made here
+        if (state.stopped != null && request.onlyIfChanged) return SyncOutcome.IDLE
         if (request.onlyIfChanged && request.entriesFirst.isEmpty() && state.stage == SyncStage.READY) {
             if (!hasChanges()) return SyncOutcome.IDLE
         }
@@ -169,9 +172,11 @@ class SyncPass(
             info = client.info()
             // A server that answers is reachable from now, not only once the run is done, which a large pull makes long
             connection.reached(synced = false)
-            if (state.stopped == SyncStop.SERVER_TOO_OLD && !serverUpdated(info)) return SyncOutcome.IDLE
+            if (state.stopped.isVersionStop() && !speaksThisApp(info)) return SyncOutcome.IDLE
             messageOutbox.deliver(client)
             stages(client, checkNotNull(state.device), request).also { outcome ->
+                // The server took the device's calls again, so its account was enabled
+                if (state.stopped == SyncStop.ACCOUNT_DISABLED) connection.stop(null)
                 connection.reached(synced = outcome == SyncOutcome.SYNCED)
             }
         } catch (e: SyncFailure.Refused) {
@@ -193,16 +198,16 @@ class SyncPass(
         }
     }
 
-    /** Whether a device that stopped syncing for [SyncConnectionState.stopped] may try again now. */
-    private suspend fun resumes(state: SyncConnectionState): Boolean = when (state.stopped) {
-        null, SyncStop.SERVER_TOO_OLD -> true
-        SyncStop.APP_TOO_OLD -> (SyncProtocolVersion.CURRENT > state.stoppedProtocol).also { updated ->
-            if (updated) connection.stop(null)
-        }
-        SyncStop.SIGN_IN_AGAIN, SyncStop.SERVER_RESET, SyncStop.REMOVED, SyncStop.ACCOUNT_DISABLED -> false
-    }
+    /** Whether a device that stopped syncing for [SyncConnectionState.stopped] asks the server again now. */
+    private fun resumes(state: SyncConnectionState): Boolean = state.stopped?.checksAgain ?: true
 
-    private suspend fun serverUpdated(info: ServerInfo): Boolean {
+    private fun SyncStop?.isVersionStop(): Boolean = this == SyncStop.APP_TOO_OLD || this == SyncStop.SERVER_TOO_OLD
+
+    /**
+     * Whether the server speaks this app's protocol version again, after the app or the server was updated, or the
+     * server went back to an older version; ends the stop when it does.
+     */
+    private suspend fun speaksThisApp(info: ServerInfo): Boolean {
         val compatibility = info.protocolVersions.compatibilityOf(SyncProtocolVersion.CURRENT)
         if (compatibility == ProtocolCompatibility.SUPPORTED) connection.stop(null)
         return compatibility == ProtocolCompatibility.SUPPORTED
@@ -323,7 +328,7 @@ class SyncPass(
                 connection.stop(if (serverStartedOver) SyncStop.SERVER_RESET else SyncStop.SIGN_IN_AGAIN)
             }
             Refusal.DeviceRemoved -> disconnection.leave(SyncStop.REMOVED)
-            Refusal.AccountDisabled -> disconnection.leave(SyncStop.ACCOUNT_DISABLED)
+            Refusal.AccountDisabled -> connection.stop(SyncStop.ACCOUNT_DISABLED)
             is Refusal.Incompatible -> connection.stop(
                 if (reason.compatibility == ProtocolCompatibility.APP_TOO_OLD) {
                     SyncStop.APP_TOO_OLD
@@ -331,8 +336,8 @@ class SyncPass(
                     SyncStop.SERVER_TOO_OLD
                 },
             )
-            Refusal.NotAccepted, is Refusal.Throttled, Refusal.UsernameTaken, Refusal.PositionExpired,
-            Refusal.PositionUnknown,
+            Refusal.NotAccepted, is Refusal.Throttled, Refusal.UsernameTaken, Refusal.CredentialsBreakRules,
+            Refusal.PositionExpired, Refusal.PositionUnknown,
             -> {
                 logcat(LogPriority.WARN) { "Sync refused unexpectedly: $reason" }
                 return SyncOutcome.FAILED

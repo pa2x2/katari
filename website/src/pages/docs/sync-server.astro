@@ -67,8 +67,10 @@ volumes:
     </p>
     <Snippet lang="shell" code="docker logs katari-sync" />
     <p>
-      Look for <code>No accounts yet. The setup code for creating the admin account is …</code>, enter the code with a username and
+      Look for <code>create the admin account with the setup code …</code>, enter the code with a username and
       password, and select <strong>Create admin account</strong>. The admin account syncs like any other, and it manages everyone else's.
+      Until it has a device, <strong>Accounts</strong> shows <strong>Connect a device</strong>, with the address and a code for your first
+      device to scan or type.
     </p>
     <p>
       Until the admin account exists, a device that signs in is told to open the web page first. The same happens after the server is reset,
@@ -80,15 +82,26 @@ volumes:
     <p>On the web page's <strong>Accounts</strong>, an admin can:</p>
     <ul>
       <li>
-        <strong>Invite</strong> someone: the page shows the server address, an invite code and a QR code. The person opens
-        <Path>Settings › Sync › Sign in with server address › I have an invite code</Path> and chooses their own username and password, or
-        scans the QR code with <strong>Scan a code from a linked device</strong>. An invite works once, for 1 day.
+        <strong>Invite</strong> someone, with a note of who it's for if you like: the page shows the server address, an invite code and
+        a QR code, and <strong>Copy link</strong> copies a link to send that opens Katari with the invite filled in. The person opens the
+        link, scans the QR code under <Path>Settings › Sync › Scan a code</Path>, or types the address and code under
+        <strong>Enter a code</strong>, and chooses their own username and password. An invite works once, for 1 day. Until it's used,
+        it's listed under <strong>Invites</strong> on <strong>Accounts</strong>, where <strong>Cancel</strong> stops its code working.
       </li>
-      <li><strong>Add account</strong> with a username and password you choose and pass on. They can change the password later.</li>
       <li>
-        Open an account to <strong>Reset password</strong>, <strong>Make admin</strong>, <strong>Disable</strong> it, which stops its devices
-        syncing and keeps its data, or <strong>Delete account</strong>, which removes its synced data and files from the server. Its devices
+        <strong>Add account</strong> with a username and password you choose and pass on. The page that follows shows the address and a
+        code with a QR code for the person's first device, which works for 2 minutes; after that they sign in with the password. They can
+        change the password later.
+      </li>
+      <li>
+        Open an account to <strong>Remove</strong> one of its devices, such as a lost phone, <strong>Reset password</strong>, <strong>Make admin</strong>, <strong>Disable</strong> it, which pauses its devices
+        until you enable it again and keeps its data, or <strong>Delete account</strong>, which removes its synced data and files from the server. Its devices
         keep theirs either way.
+      </li>
+      <li>
+        <strong>Reset password</strong> makes a reset code for someone who forgot theirs, shown with a QR code. They scan it under
+        <Path>Settings › Sync › Scan a code</Path>, type it under <strong>Enter a code</strong>, or enter it on the web page's sign-in under
+        <strong>Forgot your password?</strong>, and choose a new password. Their old password works until then; a code works once, for 1 day.
       </li>
     </ul>
     <WideShots
@@ -104,7 +117,8 @@ volumes:
     />
     <p>
       Everyone can sign in to the web page to see their devices and storage, change their password, remove a device, or delete their synced
-      data under <strong>My account</strong>. How people use sync on their devices is in <a href={sitePath("docs/sync/")}>Sync</a>.
+      data or their whole account under <strong>My account</strong>. The only admin can't delete their own account until another account is
+      an admin. How people use sync on their devices is in <a href={sitePath("docs/sync/")}>Sync</a>.
     </p>
   </Task>
 
@@ -235,8 +249,9 @@ docker compose up -d`}
 
   <Task id="update" title="Update the server">
     <p>
-      When a new version of Katari needs a newer server, the app says the server <strong>needs a server update</strong>. Admins also see
-      a newer version in the footer of the web page, and the log says when one comes out.
+      When a new version of Katari needs a newer server, the app says the server <strong>needs a server update</strong>. The Accounts
+      page names the devices the server turned away for their version in the last week, and the log names each once a day. Admins also
+      see a newer version in the footer of the web page, and the log says when one comes out.
     </p>
     <p>With Docker, pull the new image and start the container again with the same command as before:</p>
     <Snippet

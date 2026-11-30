@@ -28,7 +28,8 @@ internal fun deviceAuthenticationPlugin(authentication: DeviceAuthentication): R
         }
     }
 
-private fun bearerToken(header: String): String? {
+/** The token of an `Authorization: Bearer` header, or null for any other header. */
+internal fun bearerToken(header: String): String? {
     val (scheme, token) = header.trim().split(' ', limit = 2).takeIf { it.size == 2 } ?: return null
     return token.trim().takeIf { scheme.equals("Bearer", ignoreCase = true) && it.isNotEmpty() }
 }

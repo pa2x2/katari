@@ -3,7 +3,6 @@ package app.katari.sync.client.connection
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.katari.sync.protocol.device.RegisterDeviceResponse
 import app.katari.sync.protocol.server.ServerIdentity
-import app.katari.sync.protocol.version.SyncProtocolVersion
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -109,8 +108,7 @@ class SyncConnection(
     }
 
     suspend fun stop(reason: SyncStop?) {
-        val protocol = if (reason == SyncStop.APP_TOO_OLD) SyncProtocolVersion.CURRENT.toLong() else 0
-        handler.await { sync_stateQueries.setStopped(reason?.stored, protocol) }
+        handler.await { sync_stateQueries.setStopped(reason?.stored) }
     }
 
     /** The server answered; [synced] when a whole sync finished with it. */

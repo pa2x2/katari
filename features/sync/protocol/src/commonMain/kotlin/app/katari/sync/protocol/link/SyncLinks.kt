@@ -2,7 +2,7 @@ package app.katari.sync.protocol.link
 
 /**
  * The `katari-sync:<kind>?<query>` links that Katari's QR codes hold, such as a link code's or an invite's. A link
- * rather than plain text, so a camera app that isn't Katari's shows it as one. The query is a URL query: parameters
+ * rather than plain text, so a camera app that isn't Katari's opens it in Katari, which registers the scheme. The query is a URL query: parameters
  * percent-encoded as UTF-8, with `+` read as a space as URL libraries write it, so links written by earlier apps
  * through OkHttp read the same.
  *

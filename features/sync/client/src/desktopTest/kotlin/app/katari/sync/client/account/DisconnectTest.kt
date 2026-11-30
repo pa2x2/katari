@@ -54,6 +54,29 @@ class DisconnectTest {
         }
 
     @Test
+    fun `a device that disconnects while its account is disabled leaves the account once it is enabled`(): Unit =
+        runBlocking {
+            TestSyncServer(directory).use { server ->
+                val account = server.account("reader")
+                SyncingTestDevice(directory.resolve("a.db")).use { a ->
+                    SyncingTestDevice(directory.resolve("b.db")).use { b ->
+                        a.join(server, account)
+                        b.join(server, account)
+
+                        server.setDisabled(account, true)
+                        b.account.disconnect()
+                        b.connection.state().isLinked shouldBe false
+
+                        server.setDisabled(account, false)
+                        b.triggers.appCameToFront()
+                        withTimeout(10.seconds) { b.connection.states().first { it.leftDevice == null } }
+                        a.listedDevices().size shouldBe 1
+                    }
+                }
+            }
+        }
+
+    @Test
     fun `disconnecting during a first download leaves at once and ends the run for whoever waits on it`(): Unit =
         runBlocking {
             TestSyncServer(directory, pageSize = 3).use { server ->

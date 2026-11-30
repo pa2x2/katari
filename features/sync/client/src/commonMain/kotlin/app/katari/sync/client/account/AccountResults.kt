@@ -3,8 +3,10 @@ package app.katari.sync.client.account
 import app.katari.sync.client.server.Refusal
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.device.LinkedDevice
+import app.katari.sync.protocol.link.LinkCodeLink
 import app.katari.sync.protocol.version.ProtocolCompatibility
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 
 /** What checking a server address found, before anyone signs in (D027). */
 sealed interface ServerCheck {
@@ -63,13 +65,22 @@ sealed interface JoinResult {
     data object NoSecretStore : JoinResult
 }
 
-/** What looking up a link code before joining with it found (D027). */
-sealed interface LinkCodeLookup {
-    /** [fromDevice] names the device that shows the code; null when the server doesn't say. */
-    data class Found(val accountName: String, val fromDevice: String?) : LinkCodeLookup
+/** What looking up a typed or scanned code before using it found (D027). */
+sealed interface CodeLookup {
+    /**
+     * A linked device's code; [fromDevice] names the device that shows it, null when the server doesn't say or the code
+     * came from the account's web page ([fromWebPage]).
+     */
+    data class LinkCode(val accountName: String, val fromDevice: String?, val fromWebPage: Boolean) : CodeLookup
 
-    /** Why the code can't be joined with, as joining with it would have ended. */
-    data class Failed(val result: JoinResult) : LinkCodeLookup
+    /** An unused invite, which creates an account with the username and password the person picks. */
+    data object Invite : CodeLookup
+
+    /** An admin's reset code for [accountName], which sets the password the person picks and signs this device in. */
+    data class ResetCode(val accountName: String) : CodeLookup
+
+    /** Why the code can't be used, as using it would have ended. */
+    data class Failed(val result: JoinResult) : CodeLookup
 }
 
 /** A device of the account as the Sync page lists it (D050). */
@@ -82,7 +93,7 @@ data class AccountDevice(val device: LinkedDevice, val isThisDevice: Boolean) {
  * (D024). [expiresAtMillis] is the server's time.
  */
 data class LinkCodeOffer(val code: String, val expiresAtMillis: Long, val link: LinkCodeLink) {
-    val server: HttpUrl get() = link.server
+    val server: HttpUrl get() = link.server.toHttpUrl()
 }
 
 /** The answer to a call the Sync page makes to the server once the device is linked. */

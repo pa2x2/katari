@@ -769,12 +769,17 @@
     <string name="onboarding_start_new_summary">Set it up from scratch</string>
     <string name="onboarding_start_backup">I have a backup</string>
     <string name="onboarding_start_backup_summary">Restore a %1$s backup file</string>
+    <string name="onboarding_start_other_device">I use %1$s on another device</string>
+    <string name="onboarding_start_other_device_summary">Link this one to your sync server</string>
     <string name="onboarding_restore_subtitle">Choose a %1$s backup file. It is restored in the background while you finish setting up.</string>
     <string name="onboarding_restore_choose">Choose a backup file</string>
     <string name="onboarding_sync_heading">Use %1$s on more devices?</string>
     <string name="onboarding_sync_subtitle">Keep your library, progress and settings the same everywhere, through a sync server you run yourself.</string>
-    <string name="onboarding_sync_code_summary">On a linked device, Sync → Link a device shows it</string>
+    <string name="onboarding_sync_code_summary">From a linked device\'s Sync → Link a device or your account\'s web page, or an invite from your server\'s admin</string>
     <string name="onboarding_sync_sign_in_summary">For the first device of an account</string>
+    <string name="onboarding_sync_sign_in_account_summary">With your username and password</string>
+    <string name="onboarding_sync_link_heading">Link this device</string>
+    <string name="onboarding_sync_link_subtitle">Your library, progress and settings come from your other devices.</string>
     <string name="onboarding_sync_no_server">No server yet? How to run one</string>
     <string name="onboarding_sync_linked_heading">This device is linked</string>
     <string name="onboarding_sync_linked_account">%1$s on %2$s</string>
@@ -3756,8 +3761,8 @@
     <string name="sync_what_stays_title">Stays on this device</string>
     <string name="sync_what_stays">Downloads, tracker logins, cookies, screen and storage settings</string>
     <string name="sync_action_sign_in_with_address">Sign in with server address</string>
-    <string name="sync_action_scan_code">Scan a code from a linked device</string>
-    <string name="sync_action_enter_code">Enter a code from a linked device</string>
+    <string name="sync_action_scan_code">Scan a code</string>
+    <string name="sync_action_enter_code">Enter a code</string>
     <string name="sync_no_keyring">No keyring found. Sync keeps this device\'s sign-in in the desktop\'s keyring (Secret Service), and none is running. Start one, such as GNOME Keyring or KWallet, then sign in.</string>
 
     <!-- Sync: signing in -->
@@ -3765,28 +3770,30 @@
     <string name="sync_server_address">Server address</string>
     <string name="sync_action_sign_in">Sign in</string>
     <string name="sync_server_checking">Checking the server…</string>
-    <string name="sync_server_plain_http_local">Not encrypted.</string>
+    <string name="sync_server_plain_http_local">Not encrypted. Fine on your home network; use the https:// address elsewhere.</string>
     <string name="sync_server_plain_http_refused">Plain http:// works only for addresses on your local network. Use the server\'s https:// address.</string>
     <!-- %1$s is the server's address -->
     <string name="sync_server_needs_setup">This server has no accounts yet. Open %1$s in a browser to create the admin account, then sign in here.</string>
     <!-- %1$s is the server's address -->
-    <string name="sync_server_reset_needs_setup">This server was reset and has no accounts. Open %1$s in a browser to create the admin account again, then sign in here. This device still has your library.</string>
+    <string name="sync_server_reset_needs_setup">This server was reset and has no accounts yet. Whoever runs it creates the admin account again by opening %1$s in a browser; then sign in here. This device still has your library.</string>
     <string name="sync_server_malformed">That isn\'t a server address.</string>
     <string name="sync_server_unreachable">Can\'t reach this server. Check the address and your connection.</string>
     <string name="sync_server_not_sync">Something answered at this address, but it isn\'t a Katari sync server.</string>
     <string name="sync_server_needs_newer_app">This server needs a newer Katari. Update the app to sync with it.</string>
-    <string name="sync_server_needs_update">This server is too old for this version of Katari. Update the server first.</string>
+    <string name="sync_server_needs_update">This server is too old for this version of Katari. Whoever runs it needs to update it first.</string>
     <string name="sync_refused_credentials">The username or password is wrong.</string>
+    <string name="sync_forgot_password_hint">Forgot your password? Only your server\'s admin can reset it: ask them for a reset code and use it below.</string>
     <string name="sync_refused_link_code">This code doesn\'t work. It may have expired or been used; show a new one on the linked device.</string>
+    <string name="sync_refused_code">This code doesn\'t work. It may have expired or been used: a linked device\'s code lasts 2 minutes, an invite or a reset code a day.</string>
+    <string name="sync_refused_credentials_rules">The server doesn\'t accept this username or password. Change them to fit the rules under the fields.</string>
     <string name="sync_refused_invite">This invite code doesn\'t work. It may have expired or been used.</string>
+    <string name="sync_refused_reset_code">This reset code doesn\'t work. It may have expired or been used; ask your server\'s admin for a new one.</string>
     <!-- %1$s says how long, such as "5 minutes" -->
     <string name="sync_refused_throttled">Too many attempts. Try again in %1$s.</string>
     <string name="sync_refused_username_taken">That username is taken. Choose another.</string>
     <string name="sync_refused_account_disabled">This account is disabled.</string>
     <string name="sync_refused_other">The server didn\'t let this device join.</string>
     <string name="sync_join_unreachable">Can\'t reach the server. Try again.</string>
-    <string name="sync_action_use_invite">I have an invite code</string>
-    <string name="sync_action_use_account">I already have an account</string>
     <string name="sync_guide_no_server">No server yet? Running a sync server</string>
     <string name="sync_guide_update_server">How to update the server</string>
     <string name="sync_guide_admin_account">Setting up the admin account</string>
@@ -3797,22 +3804,29 @@
     <string name="sync_files_missing_text">The device that added them couldn\'t upload them, as when the server or a proxy in front of it refuses them for their size, or the server lost them. Katari asks for them again a day later.</string>
     <string name="sync_files_too_large_text">The server, or a proxy in front of it, refused them for their size. Their titles synced without them, and Katari offers them again a day later. Raising the server\'s or the proxy\'s upload limit lets them through.</string>
     <string name="sync_live_not_working_text">Changes from other devices come when you open the app and every few minutes. The server may need to let WebSockets through.</string>
-    <string name="sync_invite_code">Invite code</string>
+    <string name="sync_not_a_code">This QR code isn\'t a Katari code.</string>
+    <string name="sync_create_account_title">Create your account</string>
+    <string name="sync_invite_for">An invite to %1$s. Choose the username and password you\'ll sign in with.</string>
+    <string name="sync_username_rule">Letters, digits, dots, dashes or underscores</string>
+    <string name="sync_password_rule">At least %1$d characters</string>
     <string name="sync_choose_username">Choose a username</string>
     <string name="sync_choose_password">Choose a password</string>
+    <string name="sync_choose_new_password_title">Choose a new password</string>
+    <string name="sync_reset_code_for">A reset code for %1$s on %2$s. Choose the password you\'ll sign in with; your other devices keep syncing.</string>
+    <string name="sync_new_password">New password</string>
+    <string name="sync_action_save_and_sign_in">Save and sign in</string>
     <string name="sync_action_create_account">Create account</string>
 
     <!-- Sync: codes from a linked device -->
     <string name="sync_scan_title">Scan a code</string>
-    <string name="sync_scan_hint">Open Sync → Link a device on a device that is already linked.</string>
+    <string name="sync_scan_hint">Scan a code from a linked device\'s Sync → Link a device or your account\'s web page, or an invite from your server\'s admin.</string>
     <string name="sync_action_enter_code_instead">Enter the code instead</string>
     <string name="sync_enter_code_title">Enter a code</string>
-    <string name="sync_enter_code_hint">On a device that is already linked, open Sync → Link a device and type the server address and code it shows.</string>
+    <string name="sync_enter_code_hint">Type the server address and a code: from a linked device\'s Sync → Link a device or your account\'s web page, or an invite from your server\'s admin.</string>
     <string name="sync_link_code">Code</string>
     <string name="sync_camera_needed">Katari needs the camera to scan the code.</string>
     <string name="sync_action_allow_camera">Allow camera</string>
     <string name="sync_camera_unavailable">No camera is available.</string>
-    <string name="sync_not_a_link_code">This QR code isn\'t a Katari link code.</string>
     <!-- %1$s is the account's name, %2$s the server's address -->
     <string name="sync_join_title">Join %1$s on %2$s?</string>
     <!-- %1$s is the server's address -->
@@ -3820,6 +3834,7 @@
     <string name="sync_link_code_checking">Checking the code…</string>
     <!-- %1$s is the name of the device that showed the code -->
     <string name="sync_join_from">The code came from %1$s.</string>
+    <string name="sync_join_from_web_page">The code came from the account's web page.</string>
     <string name="sync_action_join">Join</string>
     <string name="sync_joining">Joining…</string>
 
@@ -3840,6 +3855,7 @@
     <string name="sync_account_on_server">%1$s · %2$s</string>
     <!-- %1$s says when, such as "2 minutes ago" -->
     <string name="sync_action_sync_now">Sync now</string>
+    <string name="sync_action_check_again">Check again</string>
     <string name="sync_devices">Devices</string>
     <string name="sync_this_device">This device</string>
     <!-- %1$s is the platform, %2$s the app version, %3$s when it last synced -->
@@ -4056,6 +4072,9 @@
     <string name="sync_setting_keep_device">This device\'s value</string>
     <string name="sync_view_note">Each switch here says whether its setting syncs on this device.</string>
     <string name="sync_disconnect">Disconnect this device</string>
+    <string name="sync_account_page">Your account on the web</string>
+    <string name="sync_account_page_summary">Password, devices and synced data</string>
+    <string name="sync_action_open_account_page">Open the web page</string>
     <string name="sync_disconnect_title">Disconnect this device?</string>
     <!-- %1$s is the server's address -->
     <string name="sync_disconnect_text">This device stops syncing with %1$s. Your library, history and settings stay here, and the app works on its own again. Your account and other devices are not affected; deleting the account or its data is done on the server\'s web page.</string>
@@ -4065,11 +4084,12 @@
     <string name="sync_server_other">Another sync server answers at this address, not the one this device syncs with. To sync with it, disconnect this device and sign in there.</string>
     <string name="sync_removed_title">This device was removed from your account</string>
     <string name="sync_account_disabled_title">Your sync account was disabled</string>
+    <string name="sync_account_disabled_text">Syncing resumes by itself once the server\'s admin enables your account again. Everything stays on this device.</string>
     <!-- %1$s is the server's address -->
     <string name="sync_ended_text">It no longer syncs with %1$s. Everything stays on this device, which works on its own again.</string>
     <string name="sync_action_sign_in_again">Sign in again</string>
-    <string name="sync_action_set_up_again">Set it up again</string>
-    <string name="sync_server_reset_text">It has no accounts now. This device still has your library and fills the server in again.</string>
+    <string name="sync_server_reset_text">Your account is gone from it. Once whoever runs it has set it up again, sign in with the account they make for you, or with an invite from them. This device keeps your library and fills the server in again.</string>
+    <string name="sync_server_too_old_text">Whoever runs it updates it, and syncing resumes by itself. Until then, everything stays on this device.</string>
     <string name="sync_action_continue_choosing">Continue setting up</string>
     <string name="sync_action_answer_questions">Review and answer</string>
 
@@ -4128,7 +4148,7 @@
     <string name="sync_notification_account_disabled">Your sync account was disabled</string>
     <string name="sync_notification_sign_in_again">Sign in to sync again</string>
     <string name="sync_notification_ended_text">Everything stays on this device. Open Sync to sign in again.</string>
-    <string name="sync_notification_reset_text">Everything stays on this device. Open Sync to set the server up again.</string>
+    <string name="sync_notification_reset_text">Everything stays on this device. Open Sync to see how to sync again.</string>
 
     <!-- Sync: restoring a backup on a synced device -->
     <string name="sync_restore_reach">How far the restore reaches</string>

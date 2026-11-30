@@ -20,15 +20,23 @@ class LiveChannel internal constructor(http: OkHttpClient, request: Request, pri
         fun onAnnouncement(changes: ChangesAvailable)
 
         /**
-         * The channel ended and won't announce anything more: closed by either side, or failed. [refused] is set when
-         * the server refused to open it, which the next call to the server says more about.
+         * The channel ended and won't announce anything more: closed by either side, or failed. [reached] is set when
+         * the server, or a proxy in front of it, answered: the channel opened, or its opening was answered without
+         * one; unset when no connection was made, as while the server can't be reached.
          */
-        fun onEnded(refused: Boolean)
+        fun onEnded(reached: Boolean)
     }
 
     private val socket: WebSocket = http.newWebSocket(
         request,
         object : WebSocketListener() {
+            @Volatile
+            private var opened = false
+
+            override fun onOpen(webSocket: WebSocket, response: Response) {
+                opened = true
+            }
+
             override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
                 val changes = try {
                     ProtoBuf.decodeFromByteArray(ChangesAvailable.serializer(), bytes.toByteArray())
@@ -45,11 +53,11 @@ class LiveChannel internal constructor(http: OkHttpClient, request: Request, pri
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                listener.onEnded(refused = false)
+                listener.onEnded(reached = true)
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                listener.onEnded(refused = response != null)
+                listener.onEnded(reached = opened || response != null)
             }
         },
     )

@@ -1,7 +1,7 @@
 // What the pages do with the script; they work without it. Copy buttons for one-time codes and passwords, and their
 // status line, show only with it: every value is shown as text either way. The account menu, a <details>, also closes
 // on a click elsewhere or Escape, sync times move into the viewer's time zone, and a sent form's button shows that it
-// is waiting.
+// is waiting. An invite link's page fills in its code.
 const status = document.getElementById("copy-status");
 
 document.querySelectorAll("[data-copy]").forEach((button) => {
@@ -84,3 +84,13 @@ window.addEventListener("pageshow", (event) => {
   document.querySelectorAll("form[data-sent]").forEach((form) => delete form.dataset.sent);
   document.querySelectorAll('[aria-busy="true"]').forEach((button) => button.removeAttribute("aria-busy"));
 });
+
+// An invite link's page: the code comes in the address's fragment, which never reaches the server, and goes into
+// the Open in Katari link the page wrote with a slot for it.
+const join = document.getElementById("join");
+const joinCode = decodeURIComponent(location.hash.slice(1)).trim();
+if (join && /^[0-9A-Za-z-]{4,32}$/.test(joinCode)) {
+  join.querySelector("a").href = join.dataset.link.replace(join.dataset.slot, joinCode);
+  join.querySelector("code").textContent = joinCode;
+  join.hidden = false;
+}

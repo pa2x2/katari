@@ -12,12 +12,13 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** How someone starts with Katari, chosen on the guide's first page. It decides the page that follows. */
-internal enum class OnboardingStart { New, Backup, OtherApp }
+/** How someone starts with Katari, chosen on the guide's first page. It decides the pages that follow. */
+internal enum class OnboardingStart { New, Backup, OtherApp, OtherDevice }
 
 /**
- * The guide's first page: whether the person starts new, from a Katari backup, or from another app's backup (D019).
- * Linking to a sync account has its own page later, which everyone passes.
+ * The guide's first page: whether the person starts new, from a Katari backup, from another app's backup (D019), or
+ * already uses Katari on another device. Linking to a sync account has its own page later, which everyone passes; for
+ * someone who already uses Katari it is the point of the guide.
  */
 internal class WelcomeStep(
     private val start: OnboardingStart,
@@ -65,6 +66,14 @@ internal class WelcomeStep(
                     ),
                     selected = start == OnboardingStart.OtherApp,
                     onClick = { onStartChange(OnboardingStart.OtherApp) },
+                )
+            }
+            row {
+                ChoiceRow(
+                    title = stringResource(MR.strings.onboarding_start_other_device, appName),
+                    subtitle = stringResource(MR.strings.onboarding_start_other_device_summary),
+                    selected = start == OnboardingStart.OtherDevice,
+                    onClick = { onStartChange(OnboardingStart.OtherDevice) },
                 )
             }
         }

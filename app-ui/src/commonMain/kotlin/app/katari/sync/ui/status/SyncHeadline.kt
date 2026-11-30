@@ -109,7 +109,7 @@ sealed interface SyncHeadline {
 fun SyncStatus.headline(nowMillis: Long): SyncHeadline {
     val link = link
     when (link) {
-        SyncStatus.Link.NotSetUp -> return SyncHeadline.NotSetUp
+        is SyncStatus.Link.NotSetUp -> return SyncHeadline.NotSetUp
         is SyncStatus.Link.Ended -> return when (link.reason) {
             SyncStop.ACCOUNT_DISABLED -> SyncHeadline.AccountDisabled(link.server?.host)
             else -> SyncHeadline.Removed(link.server?.host)

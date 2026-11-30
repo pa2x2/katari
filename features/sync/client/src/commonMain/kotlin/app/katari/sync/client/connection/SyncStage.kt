@@ -63,8 +63,12 @@ enum class SyncStage(internal val stored: String) {
     }
 }
 
-/** Why this device doesn't sync now although it was set up, kept in `sync_state.stopped`. */
-enum class SyncStop(internal val stored: String) {
+/**
+ * Why this device doesn't sync now although it was set up, kept in `sync_state.stopped`. A stop that [checksAgain]
+ * keeps the device's sign-in and asks the server again on later runs, ending by itself once the server answers as
+ * usual; the others wait for the person.
+ */
+enum class SyncStop(internal val stored: String, val checksAgain: Boolean = false) {
     /**
      * The server didn't take the device's token: it was replaced by a new empty one, or restored from a copy older
      * than the device's sign-in. The device keeps capturing, and signing in again resyncs everything it holds.
@@ -80,14 +84,20 @@ enum class SyncStop(internal val stored: String) {
     /** Removed from the account on another device or the web page; standalone again. */
     REMOVED("removed"),
 
-    /** The account was disabled on the server; standalone again. */
-    ACCOUNT_DISABLED("account-disabled"),
+    /**
+     * The account was disabled on the server's web page. Syncing resumes once an admin enables it again; a device
+     * that left its account for this before syncing paused instead stays standalone.
+     */
+    ACCOUNT_DISABLED("account-disabled", checksAgain = true),
 
-    /** The server only speaks newer protocol versions; syncing resumes once the app is updated. */
-    APP_TOO_OLD("app-too-old"),
+    /**
+     * The server only speaks newer protocol versions; syncing resumes once the app is updated, or the server goes
+     * back to a version this app speaks.
+     */
+    APP_TOO_OLD("app-too-old", checksAgain = true),
 
     /** The server only speaks older protocol versions; syncing resumes once the server is updated. */
-    SERVER_TOO_OLD("server-too-old"),
+    SERVER_TOO_OLD("server-too-old", checksAgain = true),
     ;
 
     internal companion object {

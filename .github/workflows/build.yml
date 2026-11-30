@@ -207,7 +207,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          if ! docker logs "$CONTAINER" 2>&1 | grep -q 'The setup code for creating the admin account is'; then
+          if ! docker logs "$CONTAINER" 2>&1 | grep -q 'create the admin account with the setup code'; then
             echo "::error::The server's log has no setup code"
             exit 1
           fi

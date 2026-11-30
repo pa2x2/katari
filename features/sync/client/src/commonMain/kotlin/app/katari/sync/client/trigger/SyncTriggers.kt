@@ -20,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import tachiyomi.data.DatabaseHandler
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 
 /**
@@ -54,6 +56,9 @@ import kotlin.time.Duration.Companion.minutes
  *   progress and goes on when the app leaves the front.
  * - A run that left work, or couldn't read the device's token ([SyncOutcome.leavesWork]): the platform's retry work
  *   ([SyncBackgroundWork.retry]), which backs off while runs keep leaving it.
+ * - Syncing stopped in a way the server may end, such as a disabled account or a protocol version mismatch
+ *   ([app.katari.sync.client.connection.SyncStop.checksAgain]): a run once a day while the app is open, besides the
+ *   one each time it comes to the front.
  *
  * None of it runs while the device isn't linked to an account (D001); while syncing is paused, runs end at once. The
  * one call an unlinked device makes is to tell its server, each time the app comes to the front, of a registration it
@@ -135,6 +140,16 @@ class SyncTriggers(
                 .collect { (connected, _) -> work.keepConnected(connected) }
         }
         scope.launch { runs.ends.collect { outcome -> if (outcome.leavesWork) work.retry() } }
+        scope.launch {
+            connection.states().map { it.isLinked && it.stopped?.checksAgain == true }
+                .distinctUntilChanged()
+                .collectLatest { waiting ->
+                    while (waiting) {
+                        delay(1.days)
+                        runs.request(SyncRequest())
+                    }
+                }
+        }
         // What waited for syncing to resume, or for Wi-Fi, goes as soon as it may
         scope.launch {
             combine(linked, preferences.paused.changes(), changeRule.allows()) { isLinked, paused, allowed ->

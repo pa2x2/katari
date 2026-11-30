@@ -10,9 +10,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.missingextensions.ui.MissingExtensionsNoticeViewModel
 import app.katari.missingextensions.ui.MissingExtensionsSheet
-import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.sync.client.part.ProfileSync
+import app.katari.sync.client.server.shownAddress
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.ui.address.ServerAddressDialog
 import app.katari.sync.ui.arrival.ArrivedSettingsScreen
@@ -79,7 +79,7 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
 
         val actions = SyncPageActions(
             signIn = { server, account -> navigator.push(SyncSignInScreen(server, account)) },
-            enterCode = { navigator.push(linkCodeEntryScreen()) },
+            enterCode = { address -> navigator.push(linkCodeEntryScreen(address)) },
             syncNow = model::syncNow,
             openChoices = { navigator.push(FirstSyncScreen()) },
             openQuestions = { navigator.push(SyncQuestionsScreen()) },
@@ -107,7 +107,8 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
                 val listed = devices
                 when (val link = status?.link) {
                     null -> emptyList()
-                    SyncStatus.Link.NotSetUp -> setUpPreferences(canKeepSignIn != false, actions)
+                    is SyncStatus.Link.NotSetUp ->
+                        setUpPreferences(canKeepSignIn != false, link.lastServer?.shownAddress, actions)
                     is SyncStatus.Link.Ended -> endedPreferences(link, actions)
                     is SyncStatus.Link.Linked -> if (listed == null) {
                         emptyList()
@@ -143,19 +144,19 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
                 },
                 onDismissRequest = { dialog = null },
             )
-            is SyncPageDialog.RemoveDevice -> ConfirmDialog(
-                title = stringResource(MR.strings.sync_remove_device_title, shown.name),
-                text = stringResource(MR.strings.sync_remove_device_text, shown.name),
-                confirmLabel = stringResource(MR.strings.action_remove),
-                destructive = true,
-                onConfirm = {
-                    (devices as? SyncViewModel.DevicesState.Listed)?.devices
-                        ?.firstOrNull { it.id.value == shown.id }
-                        ?.let(model::removeDevice)
-                    dialog = null
-                },
-                onDismissRequest = { dialog = null },
-            )
+            is SyncPageDialog.RemoveDevice -> {
+                val device = (devices as? SyncViewModel.DevicesState.Listed)?.devices
+                    ?.firstOrNull { it.id.value == shown.id }
+                RemoveDeviceDialog(
+                    name = shown.name,
+                    device = device,
+                    onRemove = {
+                        device?.let(model::removeDevice)
+                        dialog = null
+                    },
+                    onDismissRequest = { dialog = null },
+                )
+            }
             SyncPageDialog.MissingExtensions -> MissingExtensionsSheet(
                 onDismissRequest = { dialog = null },
                 onOpenStores = {
@@ -183,7 +184,8 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
 internal class SyncPageActions(
     /** Opens sign-in, with the server address and account name to sign in to again, if any. */
     val signIn: (server: String?, account: String?) -> Unit,
-    val enterCode: () -> Unit,
+    /** Opens taking a code, with the server [address] it is likely for filled in. */
+    val enterCode: (address: String?) -> Unit,
     val syncNow: () -> Unit,
     val openChoices: () -> Unit,
     val openQuestions: () -> Unit,

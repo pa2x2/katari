@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
 import app.katari.icons.materialsymbols.rounded.CloudSync
 import app.katari.icons.materialsymbols.rounded.Devices
 import app.katari.icons.materialsymbols.rounded.Dns
@@ -39,6 +40,8 @@ import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.guide.rememberOpenSyncGuide
 import app.katari.sync.ui.guide.serverFixLabel
 import app.katari.sync.ui.instant.InstantSyncSetup
+import app.katari.sync.ui.link.linkCodeEntryIcon
+import app.katari.sync.ui.link.linkCodeEntryLabel
 import app.katari.sync.ui.status.SyncHeadline
 import app.katari.sync.ui.status.icon
 import app.katari.sync.ui.status.stopsSync
@@ -93,12 +96,13 @@ internal fun linkedPreferences(
     if (link.stopped != SyncStop.SIGN_IN_AGAIN && link.stopped != SyncStop.SERVER_RESET) {
         val reachable = status.activity !is SyncStatus.Activity.Unreachable &&
             status.activity != SyncStatus.Activity.Offline
-        add(devicesGroup(devices, reachable, actions))
+        add(devicesGroup(devices, canLink = reachable && link.stopped == null, actions))
     }
     val linkedOptions = listOfNotNull(
         arrivedRow(arrived, actions).takeIf { arrived > 0 },
         whatSyncsRow(choices, profilesNotSynced.map { it.name }, actions),
         serverAddressRow(link, actions),
+        accountPageRow(link),
     )
     add(syncOptionsGroup(preferences, linkedOptions))
     add(
@@ -143,12 +147,16 @@ private fun statusCard(
             icon = headline?.icon(),
             iconAlert = headline?.stopsSync() == true,
             widget = {
+                // A stop the server may end asks it again in place of a sync, which can't run until it does
+                val checksAgain = link.stopped?.checksAgain == true
                 Button(
-                    label = stringResource(MR.strings.sync_action_sync_now),
+                    label = stringResource(
+                        if (checksAgain) MR.strings.sync_action_check_again else MR.strings.sync_action_sync_now,
+                    ),
                     onClick = actions.syncNow,
                     style = ButtonStyle.Tonal,
                     size = ButtonSize.Small,
-                    enabled = status.canSyncNow,
+                    enabled = if (checksAgain) status.canCheckAgain else status.canSyncNow,
                 )
             },
         )
@@ -240,20 +248,19 @@ private fun attentionRows(
         is SyncHeadline.Questions ->
             listOf(row(stringResource(MR.strings.sync_action_answer_questions), actions.openQuestions))
         SyncHeadline.SignInAgain -> listOf(row(stringResource(MR.strings.sync_action_sign_in_again), signInAgain))
-        // Signing in tells the person how to make the account again, and says so again if they haven't yet
-        SyncHeadline.ServerReset -> {
-            val title = stringResource(MR.strings.sync_action_set_up_again)
-            listOf(
+        // Worded for whoever reads it, not only the person who runs the server: either signs in once an account
+        // exists again, or takes an invite where codes go
+        SyncHeadline.ServerReset -> listOf(
+            Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_server_reset_text)),
+            row(stringResource(MR.strings.sync_action_sign_in_again), signInAgain),
+            stringResource(linkCodeEntryLabel).let { title ->
                 Preference.PreferenceItem.CustomPreference(title = title) {
-                    TextPreferenceWidget(
-                        title = title,
-                        subtitle = stringResource(MR.strings.sync_server_reset_text),
-                        icon = MaterialSymbols.Rounded.Dns,
-                        onPreferenceClick = signInAgain,
-                    )
-                },
-            )
-        }
+                    TextPreferenceWidget(title = title, icon = linkCodeEntryIcon, onPreferenceClick = {
+                        actions.enterCode(link.server.shownAddress)
+                    })
+                }
+            },
+        )
         is SyncHeadline.Failed -> listOf(
             Preference.PreferenceItem.InfoPreference(stringResource(platformPresentation.syncFailedHelp)),
         )
@@ -265,8 +272,19 @@ private fun attentionRows(
         )
         is SyncHeadline.ServerTooOld -> {
             val openGuide = rememberOpenSyncGuide()
-            listOf(row(serverFixLabel(ServerFix.UPDATE)) { openGuide(ServerFix.UPDATE.page) })
+            listOf(
+                Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_server_too_old_text)),
+                row(serverFixLabel(ServerFix.UPDATE)) { openGuide(ServerFix.UPDATE.page) },
+            )
         }
+        SyncHeadline.AppTooOld -> listOfNotNull(
+            LocalAppUiGraph.current.appUpdateSettings.checkRow()?.let { checkRow ->
+                Preference.PreferenceItem.CustomPreference(title = "check-for-updates") { checkRow() }
+            },
+        )
+        is SyncHeadline.AccountDisabled -> listOf(
+            Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_account_disabled_text)),
+        )
         else -> emptyList()
     }
 }
@@ -325,6 +343,21 @@ private fun whatSyncsRow(
             subtitle = whatSyncsSummary(choices, profilesNotSynced),
             icon = MaterialSymbols.Rounded.CloudSync,
             onPreferenceClick = actions.openWhatSyncs,
+        )
+    }
+}
+
+/** The account's page on the server's web page, where its password, devices and synced data are managed. */
+@Composable
+private fun accountPageRow(link: SyncStatus.Link.Linked): Preference.PreferenceItem<out Any, out Any> {
+    val title = stringResource(MR.strings.sync_account_page)
+    val openAccountPage = rememberOpenAccountPage(link.server)
+    return Preference.PreferenceItem.CustomPreference(title = title) {
+        TextPreferenceWidget(
+            title = title,
+            subtitle = stringResource(MR.strings.sync_account_page_summary),
+            icon = MaterialSymbols.AutoMirroredRounded.OpenInNew,
+            onPreferenceClick = openAccountPage,
         )
     }
 }

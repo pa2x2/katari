@@ -25,9 +25,12 @@ import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.navigation.ScreenAction
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.sync.client.account.LinkCodeLink
+import app.katari.sync.client.account.CodeLookup
 import app.katari.sync.client.account.ServerCheck
+import app.katari.sync.protocol.link.LinkCodeLink
 import app.katari.sync.ui.address.AddressCheck
+import app.katari.sync.ui.signin.ChooseNewPasswordScreen
+import app.katari.sync.ui.signin.CreateAccountScreen
 import app.katari.sync.ui.signin.JoinPath
 import app.katari.sync.ui.signin.JoinProblemNote
 import app.katari.sync.ui.signin.OneTimeCodeField
@@ -35,6 +38,7 @@ import app.katari.sync.ui.signin.ServerCheckProblemNote
 import app.katari.sync.ui.signin.SyncJoinViewModel
 import app.katari.sync.ui.signin.joinProblemText
 import app.katari.sync.ui.signin.leaveJoined
+import app.katari.sync.ui.signin.oneTimeCodeText
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -42,13 +46,16 @@ import eu.kanade.presentation.util.Screen
 import kotlinx.coroutines.flow.drop
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.showSoftKeyboard
 
 /**
- * Typing a linked device's code (D027, D051): on desktop in place of scanning, and on a phone whose camera can't read
- * it. A typed code doesn't carry the server, so its address is typed beside it and checked like at sign-in, and
- * doesn't carry the account, so Join looks the code up and asks about joining that account.
+ * Typing a linked device's code, an invite or a reset code (D027, D051, D009): on desktop in place of scanning, and on
+ * a phone whose camera can't read it. A typed code doesn't carry the server, so its address is typed beside it and
+ * checked like at sign-in, and doesn't say what it is, so Join looks it up first: a link code asks about joining its
+ * account, an invite goes on to creating one, and a reset code to choosing a new password. A `katari-sync:` link a camera app read or someone sent opens it with [givenAddress]
+ * and [givenCode] filled in, still asking before joining.
  */
-class EnterLinkCodeScreen : Screen() {
+class EnterCodeScreen(private val givenAddress: String? = null, private val givenCode: String? = null) : Screen() {
 
     @Composable
     override fun Content() {
@@ -57,8 +64,8 @@ class EnterLinkCodeScreen : Screen() {
         val check by model.check.collectAsState()
         val join by model.join.collectAsState()
         val lookUp by model.lookUp.collectAsState()
-        val address = rememberTextFieldState()
-        val code = rememberTextFieldState()
+        val address = rememberTextFieldState(givenAddress.orEmpty())
+        val code = rememberTextFieldState(givenCode?.let(::oneTimeCodeText).orEmpty())
         LaunchedEffect(address) { snapshotFlow { address.text.toString() }.collect(model::addressChanged) }
         LaunchedEffect(address, code) {
             snapshotFlow { address.text.toString() to code.text.toString() }
@@ -67,6 +74,26 @@ class EnterLinkCodeScreen : Screen() {
         }
         LaunchedEffect(join) {
             (join as? SyncJoinViewModel.JoinState.Joined)?.let(navigator::leaveJoined)
+        }
+        val found = (lookUp as? SyncJoinViewModel.LookUpState.Done)?.lookup
+        LaunchedEffect(found) {
+            when (found) {
+                CodeLookup.Invite -> {
+                    model.forgetLookUp()
+                    navigator.push(CreateAccountScreen(address.text.toString(), code.text.toString().trim()))
+                }
+                is CodeLookup.ResetCode -> {
+                    model.forgetLookUp()
+                    navigator.push(
+                        ChooseNewPasswordScreen(
+                            address.text.toString(),
+                            code.text.toString().trim(),
+                            found.accountName,
+                        ),
+                    )
+                }
+                else -> Unit
+            }
         }
         val server = ((check as? AddressCheck.Checked)?.check as? ServerCheck.Ready)?.server
 
@@ -87,7 +114,7 @@ class EnterLinkCodeScreen : Screen() {
                         ),
                         onClick = {
                             model.clearResult()
-                            model.lookUpLinkCode(address.text.toString(), code.text.toString())
+                            model.lookUpCode(address.text.toString(), code.text.toString())
                         },
                         enabled = server != null && code.text.isNotBlank() && !lookingUp,
                         loading = lookingUp,
@@ -103,7 +130,7 @@ class EnterLinkCodeScreen : Screen() {
                             Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m)) {
                                 TextField(
                                     state = address,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.fillMaxWidth().showSoftKeyboard(givenAddress.isNullOrEmpty()),
                                     label = stringResource(MR.strings.sync_server_address),
                                     keyboardOptions = KeyboardOptions(
                                         keyboardType = KeyboardType.Uri,
@@ -113,15 +140,14 @@ class EnterLinkCodeScreen : Screen() {
                                 OneTimeCodeField(
                                     state = code,
                                     label = stringResource(MR.strings.sync_link_code),
-                                    imeAction = ImeAction.Done,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.fillMaxWidth().showSoftKeyboard(!givenAddress.isNullOrEmpty()),
                                 )
                             }
                         }
                     }
                 }
-                (lookUp as? SyncJoinViewModel.LookUpState.Failed)?.let { failed ->
-                    item { JoinProblemNote(failed.result, JoinPath.LINK_CODE) }
+                (found as? CodeLookup.Failed)?.let { failed ->
+                    item { JoinProblemNote(failed.result, JoinPath.CODE) }
                 }
                 item {
                     when (val shown = check) {
@@ -144,11 +170,16 @@ class EnterLinkCodeScreen : Screen() {
             }
         }
 
-        val found = lookUp as? SyncJoinViewModel.LookUpState.Found
-        if (found != null && server != null) {
+        if (found is CodeLookup.LinkCode && server != null) {
             val failed = join as? SyncJoinViewModel.JoinState.Failed
             JoinConfirmDialog(
-                link = LinkCodeLink(server, code.text.toString().trim(), found.accountName, found.fromDevice),
+                link = LinkCodeLink(
+                    server.toString(),
+                    code.text.toString().trim(),
+                    found.accountName,
+                    found.fromDevice,
+                    found.fromWebPage,
+                ),
                 joining = join == SyncJoinViewModel.JoinState.Joining,
                 problem = failed?.let { joinProblemText(it.result, it.path) },
                 onJoin = { model.redeemLinkCode(address.text.toString(), code.text.toString()) },

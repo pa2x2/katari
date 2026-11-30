@@ -18,7 +18,9 @@ import app.katari.sync.client.server.SyncServerClient
 import app.katari.sync.client.server.SyncServerClients
 import app.katari.sync.protocol.device.DeviceDescription
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.protocol.device.OneTimeCodeKind
 import app.katari.sync.protocol.device.RegisterDeviceResponse
+import app.katari.sync.protocol.link.LinkCodeLink
 import app.katari.sync.protocol.version.ProtocolCompatibility
 import app.katari.sync.protocol.version.SyncProtocolVersion
 import dev.zacsweers.metro.Inject
@@ -95,21 +97,31 @@ class SyncAccount(
         join(address) { client, device -> client.signIn(device, username.trim(), password) }
 
     /**
-     * The account a link code joins, for asking before joining with it (D027); the code stays usable. Fails as joining
-     * with the code would.
+     * What a typed or scanned code is, for asking before joining with a link code or creating an account with an invite
+     * (D027); the code stays usable. Fails as using the code would.
      */
-    suspend fun lookUpLinkCode(address: String, code: String): LinkCodeLookup {
+    suspend fun lookUpCode(address: String, code: String): CodeLookup {
         val check = checkServer(address)
-        if (check !is ServerCheck.Ready) return LinkCodeLookup.Failed(JoinResult.ServerNotReady(check))
-        return try {
-            val found = clients.of(check.server).accountOfLinkCode(code.trim())
-            LinkCodeLookup.Found(found.accountName, found.fromDevice)
+        if (check !is ServerCheck.Ready) return CodeLookup.Failed(JoinResult.ServerNotReady(check))
+        val found = try {
+            clients.of(check.server).lookUpCode(code.trim())
         } catch (e: SyncFailure.Refused) {
-            LinkCodeLookup.Failed(JoinResult.Refused(e.reason))
+            return CodeLookup.Failed(JoinResult.Refused(e.reason))
         } catch (_: SyncFailure.Unreachable) {
-            LinkCodeLookup.Failed(JoinResult.Unreachable)
+            return CodeLookup.Failed(JoinResult.Unreachable)
         } catch (_: SyncFailure.NotASyncServer) {
-            LinkCodeLookup.Failed(JoinResult.ServerNotReady(ServerCheck.NotASyncServer))
+            return CodeLookup.Failed(JoinResult.ServerNotReady(ServerCheck.NotASyncServer))
+        }
+        return when (found.kind) {
+            OneTimeCodeKind.INVITE -> CodeLookup.Invite
+            OneTimeCodeKind.RESET_CODE ->
+                found.accountName
+                    ?.let(CodeLookup::ResetCode)
+                    ?: CodeLookup.Failed(JoinResult.ServerNotReady(ServerCheck.NotASyncServer))
+            OneTimeCodeKind.LINK_CODE ->
+                found.accountName
+                    ?.let { CodeLookup.LinkCode(it, found.fromDevice, found.fromWebPage) }
+                    ?: CodeLookup.Failed(JoinResult.ServerNotReady(ServerCheck.NotASyncServer))
         }
     }
 
@@ -118,6 +130,10 @@ class SyncAccount(
 
     suspend fun redeemInvite(address: String, code: String, username: String, password: String): JoinResult =
         join(address) { client, device -> client.redeemInvite(device, code.trim(), username.trim(), password) }
+
+    /** Sets a new password with an admin's reset code (D009), signing this device in to that account with it. */
+    suspend fun redeemResetCode(address: String, code: String, password: String): JoinResult =
+        join(address) { client, device -> client.redeemResetCode(device, code.trim(), password) }
 
     private suspend fun join(
         address: String,
@@ -240,7 +256,7 @@ class SyncAccount(
 
     suspend fun createLinkCode(): AccountCall<LinkCodeOffer> = linked { client, _ ->
         val code = client.createLinkCode()
-        val link = LinkCodeLink(client.server, code.code, connection.state().accountName, naming.name())
+        val link = LinkCodeLink(client.server.toString(), code.code, connection.state().accountName, naming.name())
         LinkCodeOffer(code.code, code.expiresAtMillis, link)
     }
 

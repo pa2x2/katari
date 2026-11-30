@@ -1,6 +1,7 @@
 package app.katari.sync.server.http
 
 import app.katari.sync.protocol.account.RedeemInviteRequest
+import app.katari.sync.protocol.account.RedeemResetCodeRequest
 import app.katari.sync.protocol.device.DeviceDescription
 import app.katari.sync.protocol.device.LinkCodeAccountRequest
 import app.katari.sync.protocol.device.RegisterDeviceRequest
@@ -33,11 +34,16 @@ internal object RequestChecks {
     }
 
     fun check(request: LinkCodeAccountRequest) {
-        require(request.code.length <= MAX_CODE_LENGTH) { "Link code length" }
+        require(request.code.length <= MAX_CODE_LENGTH) { "Code length" }
     }
 
     fun check(request: RedeemInviteRequest) {
         require(request.code.length <= MAX_CODE_LENGTH) { "Invite code length" }
+        check(request.device)
+    }
+
+    fun check(request: RedeemResetCodeRequest) {
+        require(request.code.length <= MAX_CODE_LENGTH) { "Reset code length" }
         check(request.device)
     }
 

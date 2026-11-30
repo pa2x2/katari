@@ -69,11 +69,13 @@ import { sitePath } from "../../site/links.ts";
     <ol>
       <li>Open <Path>Settings › Sync</Path> and select <strong>Sign in with server address</strong>.</li>
       <li>Enter the server's address, such as <code>https://sync.example.com</code>.</li>
-      <li>
-        Sign in with the username and password the server's admin gave you, or select <strong>I have an invite code</strong>, enter the code
-        and choose your own.
-      </li>
+      <li>Sign in with the username and password the server's admin gave you.</li>
     </ol>
+    <p>
+      With an invite instead, select <strong>Scan a code</strong> and scan its QR code, or <strong>Enter a code</strong> and type the
+      server address and invite code, then choose your own username and password. The phone's own camera app opens the QR code in
+      Katari too.
+    </p>
     <p>
       The first sync uploads this device's library, or downloads the account's.
     </p>
@@ -115,12 +117,17 @@ import { sitePath } from "../../site/links.ts";
     <ol>
       <li>On a device that already syncs, open <Path>Settings › Sync › Link a device</Path>. It shows a code that works for two minutes.</li>
       <li>
-        On the new device, open <Path>Settings › Sync</Path> and select <strong>Scan a code from a linked device</strong>. Without a camera,
-        select <strong>Enter a code from a linked device</strong> and type the server address and code instead.
+        On the new device, open <Path>Settings › Sync</Path> and select <strong>Scan a code</strong>. Without a camera, select
+        <strong>Enter a code</strong> and type the server address and code instead.
       </li>
       <li>Confirm <strong>Join</strong>.</li>
     </ol>
     <p>Signing in with your username and password on the new device works too.</p>
+    <p>
+      With no device that syncs at hand, such as when your only one broke, sign in to your account's web page on the server and select
+      <strong>Show a code</strong> under <strong>Connect a device</strong>.
+    </p>
+    <p>On a new install, pick <strong>I use Katari on another device</strong> in setup: it goes straight to linking.</p>
   </Task>
 
   <Task
@@ -261,7 +268,8 @@ import { sitePath } from "../../site/links.ts";
           <td>The server <strong>needs a server update</strong></td>
           <td>
             This version of Katari needs a newer server. Whoever runs it follows
-            <a href={sitePath("docs/sync-server/#update")}>Update the server</a>.
+            <a href={sitePath("docs/sync-server/#update")}>Update the server</a>; syncing resumes by itself once it's done, or at once
+            with <strong>Check again</strong>.
           </td>
         </tr>
         <tr>
@@ -269,7 +277,10 @@ import { sitePath } from "../../site/links.ts";
             <strong>Update Katari to keep syncing</strong>, <strong>Update Katari to sync</strong> something, or synced changes
             <strong>wait for a Katari update</strong>
           </td>
-          <td>Another device or the server is newer than this app. Update Katari on this device.</td>
+          <td>
+            Another device or the server is newer than this app. Update Katari on this device; <strong>Check for updates</strong> on the Sync
+            page does it where Katari updates itself.
+          </td>
         </tr>
         <tr>
           <td><strong>Catching the server up</strong></td>
@@ -278,12 +289,20 @@ import { sitePath } from "../../site/links.ts";
         <tr>
           <td><strong>Your sync server was reset</strong></td>
           <td>
-            The server has no accounts now. Once its admin account exists again, <strong>Set it up again</strong> signs in, and this device fills
-            the server in.
+            The server has no accounts now. Once whoever runs it has set it up again, <strong>Sign in again</strong> with the account they make
+            for you, or take an invite from them with <strong>Scan a code</strong> or <strong>Enter a code</strong>. This device fills the server
+            in.
           </td>
         </tr>
         <tr>
-          <td><strong>This device was removed</strong>, or the account was <strong>disabled</strong></td>
+          <td><strong>Your account was disabled</strong></td>
+          <td>
+            The server's admin disabled the account. The device keeps everything, and syncing resumes by itself once the account is enabled
+            again.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>This device was removed</strong></td>
           <td>The device keeps everything and works on its own. <strong>Sign in again</strong> when you want it back.</td>
         </tr>
       </tbody>
@@ -294,7 +313,8 @@ import { sitePath } from "../../site/links.ts";
     <ul>
       <li>
         Under <strong>Devices</strong> on the Sync page, <strong>Remove</strong> another device. It stops syncing and keeps what it holds; it
-        has to be linked again to rejoin.
+        has to be linked again to rejoin. With no other device at hand, such as after losing a phone, remove it on your account's web page
+        under <strong>My account</strong>.
       </li>
       <li><strong>Rename</strong> this device to change the name your other devices show.</li>
       <li>
@@ -308,7 +328,13 @@ import { sitePath } from "../../site/links.ts";
       </li>
     </ul>
     <p>
-      Deleting your synced data or your account is done on the server's web page, under <strong>My account</strong>.
+      Changing your password and deleting your synced data or your account are done on the server's web page, under
+      <strong>My account</strong>. <strong>Your account on the web</strong> on the Sync page opens it.
+    </p>
+    <p>
+      Forgot your password? Only your server's admin can reset it. Ask them for a reset code, then scan or type it under
+      <Path>Settings › Sync</Path> like any other code, or enter it on the web page's sign-in under <strong>Forgot your password?</strong>,
+      and choose a new one.
     </p>
   </Task>
 </GuidePage>

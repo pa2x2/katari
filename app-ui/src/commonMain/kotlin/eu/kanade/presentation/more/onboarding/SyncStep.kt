@@ -10,8 +10,6 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.CheckCircle
 import app.katari.icons.materialsymbols.rounded.Devices
 import app.katari.icons.materialsymbols.rounded.Dns
-import app.katari.icons.materialsymbols.rounded.Keyboard
-import app.katari.icons.materialsymbols.rounded.QrCodeScanner
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.feedback.GuidePageHeading
 import app.katari.presentation.kit.list.RowGroup
@@ -20,8 +18,9 @@ import app.katari.presentation.kit.list.SettingsRow
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.guide.SyncGuideAction
+import app.katari.sync.ui.link.linkCodeEntryIcon
+import app.katari.sync.ui.link.linkCodeEntryLabel
 import app.katari.sync.ui.link.linkCodeEntryScreen
-import app.katari.sync.ui.link.linkCodeScanning
 import app.katari.sync.ui.signin.SyncSignInScreen
 import app.katari.sync.ui.status.SyncStatusState
 import app.katari.sync.ui.status.icon
@@ -36,17 +35,24 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The guide's sync page, after permissions: what syncs and what stays, then the two ways in, which open the sign-in or
- * code screens and come back here. Skip goes on without linking; once linked, the page shows the account and the
- * first download's progress, and the guide goes on while it runs.
+ * code screens and come back here. For someone who already uses Katari on another device ([linksAnotherDevice]) it asks
+ * to link this one, without explaining sync again. Skip goes on without linking; once linked, the page shows the
+ * account and the first download's progress, and the guide goes on while it runs.
  */
-internal class SyncStep(statusState: SyncStatusState) : OnboardingStep {
+internal class SyncStep(statusState: SyncStatusState, private val linksAnotherDevice: Boolean) : OnboardingStep {
 
     private var linked by mutableStateOf(statusState.status.value?.link as? SyncStatus.Link.Linked)
 
     @Composable
     override fun heading(): GuidePageHeading {
         val link = linked
-        return if (link == null) {
+        return if (link == null && linksAnotherDevice) {
+            GuidePageHeading(
+                icon = MaterialSymbols.Rounded.Devices,
+                heading = stringResource(MR.strings.onboarding_sync_link_heading),
+                subtitle = stringResource(MR.strings.onboarding_sync_link_subtitle),
+            )
+        } else if (link == null) {
             GuidePageHeading(
                 icon = MaterialSymbols.Rounded.Devices,
                 heading = stringResource(MR.strings.onboarding_sync_heading, stringResource(MR.strings.app_name)),
@@ -96,44 +102,44 @@ internal class SyncStep(statusState: SyncStatusState) : OnboardingStep {
     private fun WaysIn() {
         val navigator = LocalNavigator.currentOrThrow
         Column {
-            RowGroup {
-                row {
-                    SettingsRow(
-                        title = stringResource(MR.strings.sync_what_syncs_title),
-                        subtitle = stringResource(MR.strings.sync_what_syncs),
-                        icon = MaterialSymbols.Rounded.CheckCircle,
-                    )
+            if (!linksAnotherDevice) {
+                RowGroup {
+                    row {
+                        SettingsRow(
+                            title = stringResource(MR.strings.sync_what_syncs_title),
+                            subtitle = stringResource(MR.strings.sync_what_syncs),
+                            icon = MaterialSymbols.Rounded.CheckCircle,
+                        )
+                    }
+                    row {
+                        SettingsRow(
+                            title = stringResource(MR.strings.sync_what_stays_title),
+                            subtitle = stringResource(MR.strings.sync_what_stays),
+                            icon = platformPresentation.thisDeviceIcon,
+                        )
+                    }
                 }
-                row {
-                    SettingsRow(
-                        title = stringResource(MR.strings.sync_what_stays_title),
-                        subtitle = stringResource(MR.strings.sync_what_stays),
-                        icon = platformPresentation.thisDeviceIcon,
-                    )
-                }
+                RowGroupGap()
             }
-            RowGroupGap()
             RowGroup {
                 row {
                     SettingsRow(
-                        title = if (linkCodeScanning) {
-                            stringResource(MR.strings.sync_action_scan_code)
-                        } else {
-                            stringResource(MR.strings.sync_action_enter_code)
-                        },
+                        title = stringResource(linkCodeEntryLabel),
                         subtitle = stringResource(MR.strings.onboarding_sync_code_summary),
-                        icon = if (linkCodeScanning) {
-                            MaterialSymbols.Rounded.QrCodeScanner
-                        } else {
-                            MaterialSymbols.Rounded.Keyboard
-                        },
+                        icon = linkCodeEntryIcon,
                         onClick = { navigator.push(linkCodeEntryScreen()) },
                     )
                 }
                 row {
                     SettingsRow(
                         title = stringResource(MR.strings.sync_action_sign_in_with_address),
-                        subtitle = stringResource(MR.strings.onboarding_sync_sign_in_summary),
+                        subtitle = stringResource(
+                            if (linksAnotherDevice) {
+                                MR.strings.onboarding_sync_sign_in_account_summary
+                            } else {
+                                MR.strings.onboarding_sync_sign_in_summary
+                            },
+                        ),
                         icon = MaterialSymbols.Rounded.Dns,
                         onClick = { navigator.push(SyncSignInScreen()) },
                     )

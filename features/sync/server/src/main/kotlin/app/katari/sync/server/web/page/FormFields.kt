@@ -1,6 +1,7 @@
 package app.katari.sync.server.web.page
 
 import app.katari.sync.protocol.account.AccountCredentials
+import app.katari.sync.server.invite.Invites
 import kotlinx.html.FlowContent
 import kotlinx.html.INPUT
 import kotlinx.html.InputType
@@ -30,6 +31,7 @@ internal fun FlowContent.field(
     hint: String? = null,
     error: FormError? = null,
     rules: FieldRules? = null,
+    required: Boolean = true,
 ) {
     val errorText = error?.takeIf { it.field == name }?.message
     val note = errorText ?: hint ?: rules?.hint
@@ -39,7 +41,7 @@ internal fun FlowContent.field(
     }
     input(type, name = name, classes = if (code) "in code" else "in") {
         id = name
-        required = true
+        this.required = required
         attributes["autocomplete"] = autocomplete
         if (code || type == InputType.text) {
             attributes["autocapitalize"] = "none"
@@ -68,6 +70,7 @@ internal fun FlowContent.field(
 internal enum class FieldRules(val hint: String) {
     NewUsername(FormMessages.USERNAME_RULE),
     NewPassword(FormMessages.PASSWORD_RULE),
+    InviteNote("Shown with the waiting invites, so you can tell them apart."),
 }
 
 private fun INPUT.applyRules(rules: FieldRules) {
@@ -82,6 +85,7 @@ private fun INPUT.applyRules(rules: FieldRules) {
             attributes["minlength"] = AccountCredentials.MIN_PASSWORD_LENGTH.toString()
             attributes["maxlength"] = AccountCredentials.MAX_PASSWORD_LENGTH.toString()
         }
+        FieldRules.InviteNote -> attributes["maxlength"] = Invites.NOTE_MAX_LENGTH.toString()
     }
 }
 

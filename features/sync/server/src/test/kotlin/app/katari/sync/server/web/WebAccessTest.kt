@@ -53,6 +53,7 @@ class WebAccessTest {
                 "/account/devices/$deviceId/remove" to emptyMap(),
                 "/account/password" to mapOf("current" to KIRYL_PASSWORD, "password" to NEW, "repeat" to NEW),
                 "/account/synced-data" to mapOf("password" to KIRYL_PASSWORD),
+                "/account/delete" to mapOf("password" to KIRYL_PASSWORD),
                 "/sign-out" to emptyMap(),
             )
 
@@ -90,11 +91,22 @@ class WebAccessTest {
     }
 
     private fun adminPages(ids: Accounts) =
-        listOf("/accounts/new", "/accounts/${ids.kiryl}", "/accounts/${ids.kiryl}/delete")
+        listOf(
+            "/accounts/new",
+            "/invites/new",
+            "/accounts/${ids.kiryl}",
+            "/accounts/${ids.kiryl}/password-reset",
+            "/accounts/${ids.kiryl}/admin",
+            "/accounts/${ids.kiryl}/disabled",
+            "/accounts/${ids.kiryl}/devices/1/remove",
+            "/accounts/${ids.kiryl}/delete",
+        )
 
     private fun adminActions(ids: Accounts): List<Pair<String, Map<String, String>>> = listOf(
         "/accounts/new" to mapOf("username" to "intruder", "password" to NEW, "repeat" to NEW),
         "/invites" to emptyMap(),
+        "/invites/1/cancel" to emptyMap(),
+        "/accounts/${ids.kiryl}/devices/1/remove" to emptyMap(),
         "/accounts/${ids.kiryl}/password-reset" to emptyMap(),
         "/accounts/${ids.kiryl}/admin" to mapOf("admin" to "false"),
         "/accounts/${ids.anna}/admin" to mapOf("admin" to "true"),

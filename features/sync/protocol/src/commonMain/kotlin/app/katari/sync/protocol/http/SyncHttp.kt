@@ -28,7 +28,8 @@ object SyncHttp {
 
     /**
      * POST [app.katari.sync.protocol.device.LinkCodeAccountRequest]:
-     * [app.katari.sync.protocol.device.LinkCodeAccount], without using the code up.
+     * [app.katari.sync.protocol.device.LinkCodeAccount], without using the code up. Answers for
+     * invites and reset codes too when the request asks.
      */
     const val LINK_CODE_ACCOUNT: String = "/api/link-codes/account"
 
@@ -37,6 +38,12 @@ object SyncHttp {
      * [app.katari.sync.protocol.device.RegisterDeviceResponse].
      */
     const val REDEEM_INVITE: String = "/api/invites/redeem"
+
+    /**
+     * POST [app.katari.sync.protocol.account.RedeemResetCodeRequest]:
+     * [app.katari.sync.protocol.device.RegisterDeviceResponse].
+     */
+    const val REDEEM_RESET_CODE: String = "/api/reset-codes/redeem"
 
     /** GET: [app.katari.sync.protocol.device.LinkedDevices]. */
     const val DEVICES: String = "/api/devices"
@@ -81,6 +88,12 @@ object SyncHttp {
      * connecting, so a device also learns of changes made while it was not listening.
      */
     const val LIVE: String = "/api/live"
+
+    /**
+     * The web page of the signed-in person's own account, not part of the API: the apps open it in a browser, where
+     * the person signs in to change their password or manage their devices and synced data.
+     */
+    const val ACCOUNT_PAGE: String = "/account"
 
     /**
      * PUT the file's bytes to upload it, which the server checks against [sha256]; GET downloads them. Both are raw
