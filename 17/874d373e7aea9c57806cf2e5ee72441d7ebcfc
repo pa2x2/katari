@@ -1,0 +1,29 @@
+.github/workflows/sync-server-image.yml
+  s_d2235f3bbe36c8::t_89c8944f067082 45-71
+features/sync/server/Dockerfile
+  s_cb2f606dbb0ee5::t_be101d4fcde46f 20-21,23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "17874d373e7aea9c57806cf2e5ee72441d7ebcfc",
+  "prompts": {},
+  "sessions": {
+    "s_cb2f606dbb0ee5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2635b45e-54e7-49bd-8471-e0c3a2fac6a0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_d2235f3bbe36c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e3723c33-5fd4-44da-ad75-08761931b545",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
