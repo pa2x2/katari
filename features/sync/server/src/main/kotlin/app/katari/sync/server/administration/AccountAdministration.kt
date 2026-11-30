@@ -6,7 +6,6 @@ import app.katari.sync.server.account.Account
 import app.katari.sync.server.account.AccountSummary
 import app.katari.sync.server.account.PasswordHasher
 import app.katari.sync.server.device.AccountDevices
-import app.katari.sync.server.file.FileContentStore
 import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.resetcode.ResetCodes
 import app.katari.sync.server.storage.ServerStorage
@@ -22,8 +21,8 @@ import kotlin.time.Clock
 class AccountAdministration(
     private val storage: ServerStorage,
     private val passwords: PasswordHasher,
-    private val content: FileContentStore,
     private val changes: AccountChanges,
+    private val deletion: AccountDeletion,
     private val resetCodes: ResetCodes,
     private val devices: AccountDevices,
     private val clock: Clock,
@@ -38,7 +37,7 @@ class AccountAdministration(
     fun account(actorId: Long, accountId: Long): AdminOutcome<ManagedAccount> = storage.transaction {
         storage.enabledAdmin(actorId) ?: return@transaction AdminOutcome.NotAllowed
         val summary = storage.accounts.summary(accountId) ?: return@transaction AdminOutcome.NoSuchAccount
-        val isLastEnabledAdmin = summary.isAdmin && !summary.isDisabled && storage.accounts.countEnabledAdmins() <= 1
+        val isLastEnabledAdmin = storage.accounts.byId(accountId)?.let(storage::isLastEnabledAdmin) == true
         AdminOutcome.Done(ManagedAccount(summary, isLastEnabledAdmin, devices.list(accountId).devices))
     }
 
@@ -77,7 +76,7 @@ class AccountAdministration(
 
     fun setAdmin(actorId: Long, accountId: Long, admin: Boolean): AdminOutcome<Unit> =
         change(actorId, accountId) { actor, account ->
-            if (!admin && account.isLastEnabledAdmin()) return@change AdminOutcome.LastAdmin
+            if (!admin && storage.isLastEnabledAdmin(account)) return@change AdminOutcome.LastAdmin
             storage.accounts.setAdmin(account.id, admin)
             val change = if (admin) "made ${account.username} an admin" else "took admin from ${account.username}"
             log.info("${actor.username} $change")
@@ -86,7 +85,7 @@ class AccountAdministration(
 
     fun setDisabled(actorId: Long, accountId: Long, disabled: Boolean): AdminOutcome<Unit> {
         val outcome = change(actorId, accountId) { actor, account ->
-            if (disabled && account.isLastEnabledAdmin()) return@change AdminOutcome.LastAdmin
+            if (disabled && storage.isLastEnabledAdmin(account)) return@change AdminOutcome.LastAdmin
             storage.accounts.setDisabled(account.id, disabled)
             if (disabled) storage.webSessions.deleteForAccount(account.id)
             log.info("${actor.username} ${if (disabled) "disabled" else "enabled"} the account ${account.username}")
@@ -107,19 +106,12 @@ class AccountAdministration(
             if (!typedUsername.trim().equals(account.username, ignoreCase = true)) {
                 return@change AdminOutcome.NotConfirmed
             }
-            if (account.isLastEnabledAdmin()) return@change AdminOutcome.LastAdmin
-            linked = storage.devices.activeIn(account.id).map { it.id }
-            storage.devices.retireAll(account.id)
-            storage.accounts.delete(account.id)
+            if (storage.isLastEnabledAdmin(account)) return@change AdminOutcome.LastAdmin
+            linked = deletion.remove(account)
             log.info("${actor.username} deleted the account ${account.username} with its synced data")
             AdminOutcome.Done(Unit)
         }
-        if (outcome is AdminOutcome.Done) {
-            // After the commit: the account's id is never given out again, so a crash before this leaves only an
-            // orphaned folder, never one another account would read.
-            content.deleteAccount(accountId)
-            linked.forEach(changes::announceRevoked)
-        }
+        if (outcome is AdminOutcome.Done) deletion.finish(accountId, linked)
         return outcome
     }
 
@@ -148,7 +140,4 @@ class AccountAdministration(
         val account = storage.accounts.byId(accountId) ?: return@transaction AdminOutcome.NoSuchAccount
         action(actor, account)
     }
-
-    private fun Account.isLastEnabledAdmin(): Boolean =
-        isAdmin && !isDisabled && storage.accounts.countEnabledAdmins() <= 1
 }

@@ -4,10 +4,13 @@ import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.account.PasswordChangeOutcome
 import app.katari.sync.server.account.WipeOutcome
+import app.katari.sync.server.administration.OwnDeletionOutcome
+import app.katari.sync.server.administration.isLastEnabledAdmin
 import app.katari.sync.server.http.browserAddress
 import app.katari.sync.server.http.clientAddress
 import app.katari.sync.server.http.group
 import app.katari.sync.server.storage.storage
+import app.katari.sync.server.web.page.ACCOUNT_DELETE_PATH
 import app.katari.sync.server.web.page.ACCOUNT_DEVICE_CODE_PATH
 import app.katari.sync.server.web.page.ACCOUNT_PASSWORD_PATH
 import app.katari.sync.server.web.page.ACCOUNT_PATH
@@ -16,13 +19,17 @@ import app.katari.sync.server.web.page.FormError
 import app.katari.sync.server.web.page.FormMessages
 import app.katari.sync.server.web.page.Notice
 import app.katari.sync.server.web.page.PageSection
+import app.katari.sync.server.web.page.SIGN_IN_PATH
 import app.katari.sync.server.web.page.ownDeviceRemovalPath
 import app.katari.sync.server.web.page.respondChangePasswordPage
+import app.katari.sync.server.web.page.respondDeleteOwnAccountPage
 import app.katari.sync.server.web.page.respondDeleteSyncedDataPage
 import app.katari.sync.server.web.page.respondDeviceCode
+import app.katari.sync.server.web.page.respondLastAdmin
 import app.katari.sync.server.web.page.respondNotFound
 import app.katari.sync.server.web.page.respondOwnAccount
 import app.katari.sync.server.web.page.respondRemoveDevicePage
+import app.katari.sync.server.web.request.WebCookies
 import app.katari.sync.server.web.request.form
 import app.katari.sync.server.web.request.visitor
 import io.ktor.http.HttpStatusCode
@@ -31,7 +38,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 
-/** Every signed-in person's own account: their devices, password and synced data. */
+/** Every signed-in person's own account: their devices, password, synced data and the account itself. */
 internal fun Route.ownAccountRoutes(services: SyncServices) {
     group("own account") {
         install(RequireSignIn)
@@ -43,6 +50,7 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
             call.respondOwnAccount(
                 summary,
                 devices,
+                call.isLastEnabledAdmin(services),
                 call.browserAddress(services.config.trustedProxies),
                 services.clock.now().toEpochMilliseconds(),
             )
@@ -109,6 +117,34 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
             }
         }
 
+        get(ACCOUNT_DELETE_PATH) {
+            if (call.isLastEnabledAdmin(services)) return@get call.respondLastAdmin()
+            call.respondDeleteOwnAccountPage(call.ownDeviceCount(services))
+        }
+        post(ACCOUNT_DELETE_PATH) {
+            val from = call.clientAddress(services.config.trustedProxies)
+            val outcome = storage {
+                services.accountDeletion.deleteOwn(call.signedIn, call.form["password"].orEmpty(), from)
+            }
+            when (outcome) {
+                OwnDeletionOutcome.Deleted -> {
+                    WebCookies.clearSession(call, services.config.trustedProxies)
+                    call.respondSeeOther(Notice.OwnAccountDeleted.path(SIGN_IN_PATH))
+                }
+                OwnDeletionOutcome.WrongPassword -> call.respondDeleteOwnAccountPage(
+                    call.ownDeviceCount(services),
+                    FormError(FormMessages.WRONG_PASSWORD, "password"),
+                    HttpStatusCode.Forbidden,
+                )
+                is OwnDeletionOutcome.Throttled -> call.respondDeleteOwnAccountPage(
+                    call.ownDeviceCount(services),
+                    FormError(FormMessages.tooManyAttempts(outcome.retryAfter)),
+                    HttpStatusCode.TooManyRequests,
+                )
+                OwnDeletionOutcome.LastAdmin -> call.respondLastAdmin()
+            }
+        }
+
         get(ACCOUNT_SYNCED_DATA_PATH) { call.respondDeleteSyncedDataPage() }
         post(ACCOUNT_SYNCED_DATA_PATH) {
             val from = call.clientAddress(services.config.trustedProxies)
@@ -128,6 +164,12 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
         }
     }
 }
+
+private suspend fun ApplicationCall.isLastEnabledAdmin(services: SyncServices): Boolean =
+    storage { services.storage.read { services.storage.isLastEnabledAdmin(signedIn) } }
+
+private suspend fun ApplicationCall.ownDeviceCount(services: SyncServices): Int =
+    storage { services.devices.list(signedIn.id) }.devices.size
 
 private val ApplicationCall.signedIn
     get() = checkNotNull(visitor.account)

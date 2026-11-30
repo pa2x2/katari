@@ -22,6 +22,10 @@ internal enum class Notice(val key: String, val text: String) {
         "synced-data-deleted",
         "Your synced data is deleted from this server and your devices are removed. They keep everything they hold.",
     ),
+    OwnAccountDeleted(
+        "own-account-deleted",
+        "Your account is deleted from this server. Your devices carry on without sync, keeping what they hold.",
+    ),
     ;
 
     fun path(base: String): String = "$base?done=$key"

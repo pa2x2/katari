@@ -6,6 +6,7 @@ import app.katari.sync.server.account.PasswordCheck
 import app.katari.sync.server.account.PasswordHasher
 import app.katari.sync.server.account.SyncedDataWipe
 import app.katari.sync.server.administration.AccountAdministration
+import app.katari.sync.server.administration.AccountDeletion
 import app.katari.sync.server.attemptlimit.AttemptLimiter
 import app.katari.sync.server.config.ServerConfig
 import app.katari.sync.server.device.AccountDevices
@@ -55,7 +56,8 @@ class SyncServices(
     val invites = Invites(storage, passwords, registration, clock, random, attempts)
     val resetCodes = ResetCodes(storage, passwords, registration, clock, random, attempts)
     val devices = AccountDevices(storage, changes, connected, clock, random, deviceDescriptions)
-    val administration = AccountAdministration(storage, passwords, content, changes, resetCodes, devices, clock)
+    val accountDeletion = AccountDeletion(storage, passwordCheck, content, changes)
+    val administration = AccountAdministration(storage, passwords, changes, accountDeletion, resetCodes, devices, clock)
     val passwordChange = PasswordChange(storage, passwords, passwordCheck)
     val dataWipe = SyncedDataWipe(storage, passwordCheck, content, changes)
     val webSessions = WebSessions(storage, clock, random)

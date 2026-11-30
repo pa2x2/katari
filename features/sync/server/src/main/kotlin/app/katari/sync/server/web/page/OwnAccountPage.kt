@@ -11,11 +11,13 @@ import kotlinx.html.p
 
 /**
  * Everyone's own page: connecting a device through the server's [address] as this browser reached it, their devices,
- * their password, and wiping what they synced.
+ * their password, wiping what they synced and deleting the account, which the only enabled admin
+ * ([isLastEnabledAdmin]) can't.
  */
 internal suspend fun ApplicationCall.respondOwnAccount(
     account: AccountSummary,
     devices: LinkedDevices,
+    isLastEnabledAdmin: Boolean,
     address: String,
     nowMillis: Long,
 ) {
@@ -49,6 +51,19 @@ internal suspend fun ApplicationCall.respondOwnAccount(
                 "Wipe this account's data on the server and remove every device. They keep what they hold.",
             ) {
                 linkButton("Delete my synced data", ACCOUNT_SYNCED_DATA_PATH, ButtonStyle.Danger)
+            }
+            if (isLastEnabledAdmin) {
+                setting(
+                    "Delete my account",
+                    "You're the only admin of this server. Make another account an admin before deleting yours.",
+                ) {}
+            } else {
+                setting(
+                    "Delete my account",
+                    "Remove the account and everything it synced. Your devices keep what they hold.",
+                ) {
+                    linkButton("Delete my account", ACCOUNT_DELETE_PATH, ButtonStyle.Danger)
+                }
             }
         }
     }

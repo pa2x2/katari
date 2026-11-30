@@ -17,6 +17,7 @@ internal suspend fun ApplicationCall.respondSignInPage(
 ) {
     val token = visitor.formToken
     respondPage("Sign in", status) {
+        notice(this@respondSignInPage)
         centreCard {
             h1 { +"Sign in" }
             p("lede") { +"See your devices and synced data on this server." }

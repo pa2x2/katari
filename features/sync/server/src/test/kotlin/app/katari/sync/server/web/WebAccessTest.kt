@@ -53,6 +53,7 @@ class WebAccessTest {
                 "/account/devices/$deviceId/remove" to emptyMap(),
                 "/account/password" to mapOf("current" to KIRYL_PASSWORD, "password" to NEW, "repeat" to NEW),
                 "/account/synced-data" to mapOf("password" to KIRYL_PASSWORD),
+                "/account/delete" to mapOf("password" to KIRYL_PASSWORD),
                 "/sign-out" to emptyMap(),
             )
 
