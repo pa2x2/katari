@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.ui.video.player.gesture
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.shortcut.ShortcutGroup
 import app.katari.presentation.kit.shortcut.ShortcutKeys
@@ -11,8 +13,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * The player's keyboard shortcuts, where the window has them: the keys desktop's input binds, and the ones the
  * controls' tooltips name. They take their keys before a focused control does, so Space never presses the focused
- * button and the arrows never move focus, all but Enter, which presses Skip only when nothing focused uses it. None is
- * taken while a text field is typed in.
+ * button and the arrows never move focus, all but Enter, which presses Skip unless the keyboard moved focus to another
+ * control. None is taken while a text field is typed in.
  */
 internal object VideoPlayerShortcuts {
     /** How far [VolumeUp] and [VolumeDown], and the wheel over a volume control, step the volume, in percent. */
@@ -173,13 +175,17 @@ internal object VideoPlayerShortcuts {
             ShortcutKeys.Chord(Key.S, "S"),
         )
 
-    /** Enter goes to the focused control first: Skip takes focus when it shows, so Enter presses it until moved on. */
+    /**
+     * Skip takes focus when it shows, so Enter presses it until Tab moves on to another control, which Enter then
+     * presses. A control focused by a click doesn't keep Enter: Compose focuses whatever the mouse presses, such as
+     * Settings, and counts the mouse as touch input until a key moves focus.
+     */
     val Skip: KeyboardShortcut
         @Composable get() = shortcut(
             "player.skip",
             stringResource(MR.strings.anime_shortcut_skip),
             ShortcutKeys.Chord(Key.Enter, stringResource(MR.strings.key_enter)),
-            beforeFocus = false,
+            beforeFocus = LocalInputModeManager.current.inputMode == InputMode.Touch,
         )
 
     // The zoom keys are the window's interface size keys, which the player takes while it is open
