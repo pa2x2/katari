@@ -197,6 +197,7 @@
     <string name="action_apply">Apply</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_discard">Discard</string>
+    <string name="action_keep_editing">Keep editing</string>
     <string name="action_ok">OK</string>
     <string name="action_done">Done</string>
     <string name="action_switch">Switch</string>
@@ -224,7 +225,6 @@
     <string name="action_uninstall">Uninstall</string>
     <string name="action_share">Share</string>
     <string name="action_save">Save</string>
-    <string name="action_set_as_root">Set as root</string>
     <string name="action_reset">Reset</string>
     <string name="action_clear">Clear</string>
     <string name="action_clear_filters">Clear filters</string>
@@ -257,7 +257,7 @@
     <string name="action_manage_merge">Manage merge</string>
     <string name="action_unmerge">Unmerge</string>
 
-    <string name="label_target">Root</string>
+    <string name="label_target">Main</string>
     <string name="label_member">Member</string>
     <string name="label_merged_entry">Merged entry</string>
     <string name="label_new">New</string>
@@ -280,8 +280,8 @@
     <string name="merge_titles_title">Titles</string>
     <string name="merged_entry_title_adds">This title adds %1$s</string>
     <string name="entry_in_merged_entry">In %1$s</string>
-    <string name="merge_editor_marked_remove">Will be removed from the merge</string>
-    <string name="merge_editor_marked_library_remove">Will be removed from the merge and the library</string>
+    <string name="merge_editor_marked_remove">Will leave the merge</string>
+    <string name="merge_editor_marked_library_remove">Will leave the merge and your library</string>
     <string name="merge_editor_locked">Locked</string>
     <string name="merge_editor_taken">In %1$s</string>
     <string name="merge_editor_moving_here">Moves here from %1$s</string>
@@ -292,7 +292,18 @@
     <string name="action_open_title">Open %1$s</string>
     <string name="merge_editor_locked_note">Locked members come from %1$s and follow its list.</string>
     <string name="merge_locked_member_removal">%1$s comes with %2$s from its source. Remove %2$s to take it out of the library.</string>
-    <string name="merge_editor_summary">Top to bottom = merged entry order. Remove members from their ⋮ menu.</string>
+    <string name="merge_editor_summary">The chapter list shows these titles in this order.</string>
+    <string name="merge_editor_main_title">Main title</string>
+    <string name="merge_editor_main_source">Cover and details from %1$s</string>
+    <string name="merge_editor_main_keeps">The merged entry keeps its name, notes, chapter sort and filters, and update setting.</string>
+    <string name="merge_editor_read_first">Read first</string>
+    <string name="merge_editor_remove">Remove from merge</string>
+    <string name="merge_editor_keep">Keep in merge</string>
+    <string name="merge_editor_remove_from_library">Also remove from library</string>
+    <string name="merge_editor_preview">Chapter list</string>
+    <string name="merge_editor_too_few">Keep at least two titles to merge.</string>
+    <string name="merge_editor_discard_title">Discard changes to this merge?</string>
+    <string name="action_open_on_its_own">Open on its own</string>
     <string name="merge_target_picker_empty">Nothing in your library matches “%1$s”. Try another title.</string>
     <string name="merge_target_picker_none">Nothing in your library to merge with</string>
     <string name="merge_target_picker_likely">Likely matches</string>

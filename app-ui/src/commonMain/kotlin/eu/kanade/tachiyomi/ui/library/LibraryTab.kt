@@ -44,6 +44,7 @@ import cafe.adriel.voyager.navigator.tab.TabOptions
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.entry.DownloadAction
+import eu.kanade.presentation.entry.components.MergeEditorSheet
 import eu.kanade.presentation.entry.selectionEntryTypePresentation
 import eu.kanade.presentation.library.DeleteLibraryEntriesDialog
 import eu.kanade.presentation.library.EmptyLibraryScreen
@@ -402,12 +403,13 @@ data object LibraryTab : Tab {
                 )
             }
             is LibraryViewModel.Dialog.MergeEntry -> {
-                MergeLibraryEntriesSheet(
-                    dialog = dialog,
-                    onDismissRequest = onDismissRequest,
-                    onMove = viewModel::reorderMergeSelection,
-                    onSelectTarget = viewModel::setMergeTarget,
+                MergeEditorSheet(
+                    title = stringResource(MR.strings.action_merge),
+                    confirmLabel = stringResource(MR.strings.action_merge),
+                    edit = dialog.edit,
+                    onEditChange = viewModel::updateMergeEdit,
                     onConfirm = viewModel::confirmMergeSelection,
+                    onDismissRequest = onDismissRequest,
                 )
             }
             is LibraryViewModel.Dialog.UpdateMode -> {

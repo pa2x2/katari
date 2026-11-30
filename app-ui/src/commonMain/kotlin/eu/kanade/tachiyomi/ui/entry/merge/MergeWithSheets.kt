@@ -40,20 +40,11 @@ fun MergeWithSheets(
         is MergeWithSheet.Edit -> {
             MergeEditorSheet(
                 title = stringResource(MR.strings.action_merge),
-                confirmText = stringResource(MR.strings.action_merge),
-                entries = sheet.entries,
-                targetId = sheet.targetId,
-                targetLocked = sheet.targetLocked,
-                lock = sheet.lock,
-                removableIds = sheet.removedIds,
-                libraryRemovalIds = sheet.libraryRemovalIds,
-                confirmEnabled = sheet.enabled,
-                onDismissRequest = flow::dismiss,
-                onMove = flow::moveEntry,
-                onSelectTarget = flow::setRoot,
-                onToggleRemove = flow::toggleRemoval,
-                onToggleLibraryRemove = flow::toggleLibraryRemoval,
+                confirmLabel = stringResource(MR.strings.action_merge),
+                edit = sheet.edit,
+                onEditChange = flow::update,
                 onConfirm = flow::confirm,
+                onDismissRequest = flow::dismiss,
             )
         }
     }

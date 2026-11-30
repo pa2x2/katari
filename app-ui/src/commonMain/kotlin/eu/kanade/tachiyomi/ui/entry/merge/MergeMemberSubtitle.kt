@@ -6,8 +6,7 @@ import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 
 /**
- * The line under [this] in a merge sheet: its source and creator, or that [sourceName] no longer lists it. Shared by the
- * Manage merge sheet and Merge with….
+ * The line under [this] in the Titles sheet: its source and creator, or that [sourceName] no longer lists it.
  */
 internal fun EntryMergeEditorEntry.mergeMemberSubtitle(context: PlatformContext, sourceName: String): String {
     if (unlisted) return context.stringResource(MR.strings.merge_editor_unlisted, sourceName)

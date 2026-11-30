@@ -1,6 +1,8 @@
 package app.katari.presentation.kit.sheet
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -32,6 +34,38 @@ fun SheetSplitList(
         Row(modifier = modifier, verticalAlignment = Alignment.Top) {
             RowList(modifier = Modifier.weight(1f), content = start)
             RowList(modifier = Modifier.weight(1f), fastScroll = fastScroll, content = end)
+        }
+    }
+}
+
+/**
+ * A sheet's list beside a summary of what it makes, such as a merge's titles in order beside the merged entry they make
+ * and its chapter list. In a sheet with two columns of rows [list] sits at the start and [summary] beside it, followed by
+ * [preview], which shows the result in more detail; in a one-column sheet [summary] leads [list] in one list and
+ * [preview] is left out. [state] is the state of the list holding [list].
+ */
+@Composable
+fun SheetSummaryList(
+    list: RowListScope.() -> Unit,
+    summary: RowListScope.() -> Unit,
+    preview: RowListScope.() -> Unit,
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+) {
+    if (LocalSheetColumns.current < 2) {
+        RowList(modifier = modifier, state = state) {
+            summary()
+            list()
+        }
+        return
+    }
+    CompositionLocalProvider(LocalSheetColumns provides 1) {
+        Row(modifier = modifier, verticalAlignment = Alignment.Top) {
+            RowList(modifier = Modifier.weight(1f), state = state, content = list)
+            RowList(modifier = Modifier.weight(1f)) {
+                summary()
+                preview()
+            }
         }
     }
 }

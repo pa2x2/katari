@@ -40,6 +40,18 @@
         <item quantity="one">%2$s takes its %1$d title with it.</item>
         <item quantity="other">%2$s takes its %1$d titles with it.</item>
     </plurals>
+    <plurals name="merge_editor_leaving">
+        <item quantity="one">%d title leaves the merge</item>
+        <item quantity="other">%d titles leave the merge</item>
+    </plurals>
+    <plurals name="merge_editor_leaving_library">
+        <item quantity="one">%d title leaves the merge and your library, and its downloads are deleted</item>
+        <item quantity="other">%d titles leave the merge and your library, and their downloads are deleted</item>
+    </plurals>
+    <plurals name="merge_unmerged">
+        <item quantity="one">%2$s split into %1$d title</item>
+        <item quantity="other">%2$s split into %1$d titles</item>
+    </plurals>
     <plurals name="merge_target_titles">
         <item quantity="one">%d title</item>
         <item quantity="other">%d titles</item>

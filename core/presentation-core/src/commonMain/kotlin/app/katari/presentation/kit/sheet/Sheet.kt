@@ -95,7 +95,8 @@ import kotlin.math.roundToInt
  * Its content is laid out at compact row density.
  * A side sheet's title row ([SheetHeader], a [TabbedSheet]'s tabs) ends with a close button.
  * [enableImplicitDismiss] false keeps it open on drags, outside taps and back, and leaves out the close button, such as
- * while a form has edits.
+ * while a form has edits. [onBlockedDismiss] then runs on an outside tap, back and the close button, which it keeps, such
+ * as to ask whether to discard the edits.
  * [capHeight] stops a long list at most of the window's height so the content behind stays visible.
  * [backdrop] says whether the screen behind is dimmed.
  * The sheet is its own window, so messages about changes made in it show over it: the snackbars the caller makes in
@@ -106,6 +107,7 @@ fun Sheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     enableImplicitDismiss: Boolean = true,
+    onBlockedDismiss: (() -> Unit)? = null,
     capHeight: Boolean = false,
     backdrop: SheetBackdrop = SheetBackdrop.Dimmed,
     snackbarHostState: SnackbarHostState? = null,
@@ -115,6 +117,7 @@ fun Sheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         enableImplicitDismiss = enableImplicitDismiss,
+        onBlockedDismiss = onBlockedDismiss,
         capHeight = capHeight,
         backdrop = backdrop,
         snackbarHostState = snackbarHostState,
@@ -137,6 +140,7 @@ internal fun Sheet(
     backdrop: SheetBackdrop,
     snackbarHostState: SnackbarHostState?,
     opensHalfway: Boolean,
+    onBlockedDismiss: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val window = currentWindowLayout()
@@ -180,6 +184,7 @@ internal fun Sheet(
                 snackbarHostState = snackbarHostState,
                 messagesHost = messagesHost,
                 enableImplicitDismiss = enableImplicitDismiss,
+                onBlockedDismiss = onBlockedDismiss,
                 opensHalfway = opensHalfway && edge == SheetEdge.Bottom,
                 onDismissRequest = onDismissRequest,
                 modifier = if (capHeight && edge == SheetEdge.Bottom) {
@@ -276,6 +281,7 @@ private fun SheetLayout(
     snackbarHostState: SnackbarHostState?,
     messagesHost: SnackbarHostState?,
     enableImplicitDismiss: Boolean,
+    onBlockedDismiss: (() -> Unit)?,
     opensHalfway: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
@@ -312,9 +318,11 @@ private fun SheetLayout(
             scope.launch { anchoredDraggableState.animateTo(SHEET_HIDDEN) }
         }
     }
+    // Where implicit dismissal is off, what would have closed the sheet asks it instead
+    val closeRequest = if (enableImplicitDismiss) internalOnDismissRequest else onBlockedDismiss
     val insets = WindowInsets.systemBars.union(WindowInsets.ime)
     Box(modifier = Modifier.fillMaxSize()) {
-        OutsideTapArea(enabled = enableImplicitDismiss, onTap = internalOnDismissRequest)
+        OutsideTapArea(enabled = closeRequest != null, onTap = { closeRequest?.invoke() })
         Box(
             modifier = Modifier
                 .inHalf(half)
@@ -383,13 +391,11 @@ private fun SheetLayout(
                 color = KatariTheme.colors.surfaceContainerHigh,
                 content = {
                     DialogBackHandler(
-                        enabled = enableImplicitDismiss && anchoredDraggableState.targetValue != SHEET_HIDDEN,
-                        onBack = internalOnDismissRequest,
+                        enabled = closeRequest != null && anchoredDraggableState.targetValue != SHEET_HIDDEN,
+                        onBack = { closeRequest?.invoke() },
                     )
                     CompositionLocalProvider(
-                        LocalSheetClose provides internalOnDismissRequest.takeIf {
-                            enableImplicitDismiss && edge != SheetEdge.Bottom
-                        },
+                        LocalSheetClose provides closeRequest.takeIf { edge != SheetEdge.Bottom },
                         content = content,
                     )
                 },

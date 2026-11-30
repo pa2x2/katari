@@ -3,8 +3,10 @@ package eu.kanade.tachiyomi.ui.entry.merge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.kanade.presentation.entry.components.ManageMergeSheet
+import eu.kanade.presentation.entry.components.MergeEditorSheet
 import eu.kanade.presentation.entry.components.MergedTitlesSheet
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Shows [model]'s merge sheet. [onOpenEntry] opens an entry: a title of this merge on its own, the Root included, and
@@ -34,27 +36,19 @@ fun EntryMergeSheets(
             )
         }
         is EntryMergeSheet.Manage -> {
-            ManageMergeSheet(
-                targetId = sheet.targetId,
-                targetLocked = sheet.targetLocked,
-                lock = sheet.lock,
-                members = sheet.members,
-                removableIds = sheet.removableIds,
-                libraryRemovalIds = sheet.libraryRemovalIds,
+            MergeEditorSheet(
+                title = stringResource(MR.strings.action_manage_merge),
+                confirmLabel = stringResource(MR.strings.action_save),
+                edit = sheet.edit,
+                onEditChange = model::updateManage,
+                onConfirm = model::saveManage,
                 onDismissRequest = onDismissMergeSheet,
-                onMove = model::reorderMembers,
-                onSaveOrder = model::saveOrder,
-                onOpenManga = { entryIdToOpen ->
+                // Unmerging lets go of the titles a user added, so there is nothing to unmerge when the source supplies them all
+                onUnmerge = model::unmergeAll.takeIf { sheet.edit.titles.any { !it.locked } },
+                onOpenTitle = { titleId ->
                     model.dismiss()
-                    onOpenEntry(entryIdToOpen, true)
+                    onOpenEntry(titleId, true)
                 },
-                onSelectTarget = model::setManageTarget,
-                onToggleRemoveMember = model::toggleMemberRemoval,
-                onToggleRemoveMemberFromLibrary = model::toggleMemberLibraryRemoval,
-                onRemoveMembers = model::removeMembers,
-                onUnmergeAll = model::unmergeAll,
-                movingHereIds = sheet.movingHereIds,
-                onToggleMoveHere = model::toggleMoveHere,
                 onOpenHolder = { holderId ->
                     model.dismiss()
                     onOpenEntry(holderId, false)

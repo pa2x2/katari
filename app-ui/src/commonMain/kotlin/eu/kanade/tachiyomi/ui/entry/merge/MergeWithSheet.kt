@@ -1,10 +1,6 @@
 package eu.kanade.tachiyomi.ui.entry.merge
 
-import app.katari.entry.interactions.merge.EntryMergeEditReference
-import app.katari.entry.interactions.merge.EntryMergeEditorEntryReference
 import eu.kanade.presentation.entry.components.LikelyMergeTarget
-import eu.kanade.presentation.entry.components.MergeEditorEntry
-import eu.kanade.presentation.entry.components.MergeEditorLock
 import eu.kanade.presentation.entry.components.MergeTarget
 import kotlinx.collections.immutable.ImmutableList
 import tachiyomi.domain.entry.model.Entry
@@ -35,17 +31,6 @@ sealed interface MergeWithSheet {
 
     data class Edit(
         val entry: Entry,
-        val editReference: EntryMergeEditReference,
-        val targetId: Long,
-        val targetReference: EntryMergeEditorEntryReference,
-        val targetLocked: Boolean,
-        val lock: MergeEditorLock?,
-        val entries: ImmutableList<MergeEditorEntry>,
-        val referencesById: Map<Long, EntryMergeEditorEntryReference>,
-        val removedIds: Set<Long>,
-        val libraryRemovalIds: Set<Long>,
-    ) : MergeWithSheet {
-        val enabled: Boolean
-            get() = entries.count { it.id !in (removedIds + libraryRemovalIds) } > 1
-    }
+        val edit: MergeEdit,
+    ) : MergeWithSheet
 }
