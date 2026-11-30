@@ -28,6 +28,7 @@ import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.sync.protocol.link.InviteLink
 import app.katari.sync.protocol.link.LinkCodeLink
+import app.katari.sync.protocol.link.ResetLink
 import app.katari.sync.ui.signin.CreateAccountScreen
 import app.katari.sync.ui.signin.SyncJoinViewModel
 import app.katari.sync.ui.signin.joinProblemText
@@ -104,8 +105,12 @@ class ScanCodeScreen(private val typedAddress: String? = null) : Screen() {
                             scanning = link == null && invite == null,
                             onText = { text ->
                                 val scannedInvite = InviteLink.parse(text)
+                                val scannedReset = ResetLink.parse(text)
                                 if (scannedInvite != null) {
                                     invite = scannedInvite
+                                } else if (scannedReset != null) {
+                                    // Its account comes from looking the code up, which the code entry does
+                                    navigator.replace(EnterCodeScreen(scannedReset.server, scannedReset.code))
                                 } else if (LinkCodeLink.parse(text) != null) {
                                     model.clearResult()
                                     scanned = text

@@ -90,7 +90,13 @@ class WebAccessTest {
     }
 
     private fun adminPages(ids: Accounts) =
-        listOf("/accounts/new", "/invites/new", "/accounts/${ids.kiryl}", "/accounts/${ids.kiryl}/delete")
+        listOf(
+            "/accounts/new",
+            "/invites/new",
+            "/accounts/${ids.kiryl}",
+            "/accounts/${ids.kiryl}/password-reset",
+            "/accounts/${ids.kiryl}/delete",
+        )
 
     private fun adminActions(ids: Accounts): List<Pair<String, Map<String, String>>> = listOf(
         "/accounts/new" to mapOf("username" to "intruder", "password" to NEW, "repeat" to NEW),

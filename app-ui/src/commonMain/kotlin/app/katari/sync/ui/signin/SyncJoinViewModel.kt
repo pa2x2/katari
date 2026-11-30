@@ -49,6 +49,10 @@ class SyncJoinViewModel(private val account: SyncAccount) : ViewModel() {
         account.redeemInvite(address, code, username, password)
     }
 
+    fun redeemResetCode(address: String, code: String, password: String) = joining(JoinPath.RESET_CODE) {
+        account.redeemResetCode(address, code, password)
+    }
+
     /**
      * Finds what [code] is, without using it up: a link code, so joining its account can be asked about, or an invite,
      * which goes on to creating an account.

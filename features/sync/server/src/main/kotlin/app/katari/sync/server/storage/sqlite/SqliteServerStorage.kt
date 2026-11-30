@@ -9,6 +9,7 @@ import app.katari.sync.server.file.StoredFileIndex
 import app.katari.sync.server.invite.InviteStore
 import app.katari.sync.server.message.MessageStore
 import app.katari.sync.server.record.RecordStore
+import app.katari.sync.server.resetcode.ResetCodeStore
 import app.katari.sync.server.storage.ServerStorage
 import app.katari.sync.server.storage.StorageSpace
 import app.katari.sync.server.websession.WebSessionStore
@@ -35,6 +36,7 @@ class SqliteServerStorage private constructor(private val driver: SqliteFileDriv
     override val records: RecordStore = SqliteRecordStore(database)
     override val files: StoredFileIndex = SqliteStoredFileIndex(database)
     override val invites: InviteStore = SqliteInviteStore(database)
+    override val resetCodes: ResetCodeStore = SqliteResetCodeStore(database)
     override val webSessions: WebSessionStore = SqliteWebSessionStore(database)
     override val messages: MessageStore = SqliteMessageStore(database)
 

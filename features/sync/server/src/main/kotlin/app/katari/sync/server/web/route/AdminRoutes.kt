@@ -23,7 +23,8 @@ import app.katari.sync.server.web.page.respondManagedAccount
 import app.katari.sync.server.web.page.respondNewInvitePage
 import app.katari.sync.server.web.page.respondNotAllowed
 import app.katari.sync.server.web.page.respondNotFound
-import app.katari.sync.server.web.page.respondPasswordReset
+import app.katari.sync.server.web.page.respondResetCodeReady
+import app.katari.sync.server.web.page.respondResetPasswordPage
 import app.katari.sync.server.web.request.form
 import app.katari.sync.server.web.request.visitor
 import io.ktor.http.HttpStatusCode
@@ -109,12 +110,24 @@ internal fun Route.adminRoutes(services: SyncServices) {
                 else -> call.respondRefusal(outcome)
             }
         }
+        get(action(ManagedAccountAction.ResetPassword)) {
+            val id = call.accountId() ?: return@get call.respondNotFound()
+            when (val outcome = storage { administration.account(call.actorId, id) }) {
+                is AdminOutcome.Done -> call.respondResetPasswordPage(id, outcome.value.summary.username)
+                else -> call.respondRefusal(outcome)
+            }
+        }
         post(action(ManagedAccountAction.ResetPassword)) {
             val id = call.accountId() ?: return@post call.respondNotFound()
-            when (val outcome = storage { administration.resetPassword(call.actorId, id) }) {
+            when (val outcome = storage { administration.makeResetCode(call.actorId, id) }) {
                 is AdminOutcome.Done -> {
                     val username = storage { services.storage.accounts.byId(id)?.username }.orEmpty()
-                    call.respondPasswordReset(id, username, outcome.value)
+                    call.respondResetCodeReady(
+                        id,
+                        username,
+                        outcome.value,
+                        call.browserAddress(services.config.trustedProxies),
+                    )
                 }
                 else -> call.respondRefusal(outcome)
             }

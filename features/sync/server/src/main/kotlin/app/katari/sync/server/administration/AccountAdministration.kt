@@ -4,13 +4,12 @@ import app.katari.sync.protocol.account.AccountCredentials
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.server.account.Account
 import app.katari.sync.server.account.AccountSummary
-import app.katari.sync.server.account.GeneratedPasswords
 import app.katari.sync.server.account.PasswordHasher
 import app.katari.sync.server.file.FileContentStore
 import app.katari.sync.server.live.AccountChanges
+import app.katari.sync.server.resetcode.ResetCodes
 import app.katari.sync.server.storage.ServerStorage
 import io.ktor.util.logging.KtorSimpleLogger
-import java.security.SecureRandom
 import kotlin.time.Clock
 
 /**
@@ -24,8 +23,8 @@ class AccountAdministration(
     private val passwords: PasswordHasher,
     private val content: FileContentStore,
     private val changes: AccountChanges,
+    private val resetCodes: ResetCodes,
     private val clock: Clock,
-    private val random: SecureRandom,
 ) {
     private val log = KtorSimpleLogger("app.katari.sync.server.administration")
 
@@ -61,16 +60,17 @@ class AccountAdministration(
         }
     }
 
-    /** Gives the account a new random password, which is returned to be shown once, and signs it out of the web. */
-    fun resetPassword(actorId: Long, accountId: Long): AdminOutcome<String> {
-        val password = GeneratedPasswords.generate(random)
-        val hash = passwords.hash(password)
-        return change(actorId, accountId) { actor, account ->
-            storage.accounts.setPasswordHash(account.id, hash)
-            storage.webSessions.deleteForAccount(account.id)
-            log.info("${actor.username} reset the password of ${account.username}")
-            AdminOutcome.Done(password)
-        }
+    /**
+     * A reset code for the account (D009), returned to be shown once, with which its owner picks a new password
+     * ([ResetCodes]). Their password works until then.
+     */
+    fun makeResetCode(
+        actorId: Long,
+        accountId: Long,
+    ): AdminOutcome<String> = change(actorId, accountId) { actor, account ->
+        val code = resetCodes.issue(account)
+        log.info("${actor.username} made a password reset code for ${account.username}")
+        AdminOutcome.Done(code)
     }
 
     fun setAdmin(actorId: Long, accountId: Long, admin: Boolean): AdminOutcome<Unit> =

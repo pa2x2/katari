@@ -260,6 +260,11 @@ code {
 .lbl.invalid { color: var(--error); }
 .in[aria-invalid="true"] { border-color: var(--error); outline: 2px solid var(--error); outline-offset: -1px; }
 .field-error { font-size: 12px; line-height: 16px; color: var(--error); margin-top: 6px; }
+/* Sign-in's "Forgot your password?": a link-like line that opens what to do in place */
+.forgot { margin-top: 12px; font-size: 14px; line-height: 20px; }
+.forgot summary { color: var(--primary); cursor: pointer; font-weight: 500; list-style: none; }
+.forgot summary::-webkit-details-marker { display: none; }
+.forgot summary:hover { text-decoration: underline; }
 .hint code { display: inline-block; white-space: nowrap; }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 20px; }
 

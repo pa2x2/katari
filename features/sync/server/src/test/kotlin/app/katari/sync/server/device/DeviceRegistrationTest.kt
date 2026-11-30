@@ -55,22 +55,43 @@ class DeviceRegistrationTest {
             val code = server.services.devices.issueLinkCode(account, issuedBy = null).code
 
             repeat(2) {
-                registration.lookUpCode(code, alsoInvites = false, "198.51.100.7") shouldBe
+                registration.lookUpCode(
+                    code,
+                    alsoInvites = false,
+                    alsoResetCodes = false,
+                    remoteAddress = "198.51.100.7",
+                ) shouldBe
                     LinkCodeLookupOutcome.Found(LinkCodeAccount("reader", fromWebPage = true))
             }
             join(code, from = "198.51.100.7").shouldBeInstanceOf<RegistrationOutcome.Registered>()
-            registration.lookUpCode(code, alsoInvites = false, "198.51.100.7") shouldBe LinkCodeLookupOutcome.Refused
+            registration.lookUpCode(
+                code,
+                alsoInvites = false,
+                alsoResetCodes = false,
+                remoteAddress = "198.51.100.7",
+            ) shouldBe
+                LinkCodeLookupOutcome.Refused
 
             // With the used code, six failed guesses: the sixth blocks the address for joining as well
             val next = server.services.devices.issueLinkCode(account, issuedBy = null).code
             repeat(5) {
-                registration.lookUpCode("WRONG-$it", alsoInvites = false, "198.51.100.7") shouldBe
+                registration.lookUpCode(
+                    "WRONG-$it",
+                    alsoInvites = false,
+                    alsoResetCodes = false,
+                    remoteAddress = "198.51.100.7",
+                ) shouldBe
                     LinkCodeLookupOutcome.Refused
             }
             join(next, from = "198.51.100.7").shouldBeInstanceOf<RegistrationOutcome.Throttled>()
-            registration.lookUpCode(next, alsoInvites = false, "198.51.100.7")
+            registration.lookUpCode(next, alsoInvites = false, alsoResetCodes = false, remoteAddress = "198.51.100.7")
                 .shouldBeInstanceOf<LinkCodeLookupOutcome.Throttled>()
-            registration.lookUpCode(next, alsoInvites = false, "203.0.113.9") shouldBe
+            registration.lookUpCode(
+                next,
+                alsoInvites = false,
+                alsoResetCodes = false,
+                remoteAddress = "203.0.113.9",
+            ) shouldBe
                 LinkCodeLookupOutcome.Found(LinkCodeAccount("reader", fromWebPage = true))
         }
     }
@@ -85,8 +106,19 @@ class DeviceRegistrationTest {
             val registration = server.services.registration
 
             // An app from before invites were looked up here reads every answer as a link code's account
-            registration.lookUpCode(code, alsoInvites = false, "198.51.100.7") shouldBe LinkCodeLookupOutcome.Refused
-            registration.lookUpCode(code, alsoInvites = true, "198.51.100.7") shouldBe
+            registration.lookUpCode(
+                code,
+                alsoInvites = false,
+                alsoResetCodes = false,
+                remoteAddress = "198.51.100.7",
+            ) shouldBe
+                LinkCodeLookupOutcome.Refused
+            registration.lookUpCode(
+                code,
+                alsoInvites = true,
+                alsoResetCodes = false,
+                remoteAddress = "198.51.100.7",
+            ) shouldBe
                 LinkCodeLookupOutcome.Found(LinkCodeAccount(kind = OneTimeCodeKind.INVITE))
         }
     }

@@ -67,11 +67,16 @@ class DeviceRegistration(
     }
 
     /**
-     * What [code] is, leaving it to be used (D027): the account a link code joins and the device that shows it, or,
-     * when [alsoInvites], an unused invite. A wrong, expired or used code is refused as using it would be, and counts
-     * as a guess the same way.
+     * What [code] is, leaving it to be used (D027): the account a link code joins and the device that shows it; when
+     * [alsoInvites], an unused invite; and when [alsoResetCodes], the account whose password a reset code sets. A
+     * wrong, expired or used code is refused as using it would be, and counts as a guess the same way.
      */
-    fun lookUpCode(code: String, alsoInvites: Boolean, remoteAddress: String): LinkCodeLookupOutcome {
+    fun lookUpCode(
+        code: String,
+        alsoInvites: Boolean,
+        alsoResetCodes: Boolean,
+        remoteAddress: String,
+    ): LinkCodeLookupOutcome {
         val keys = listOf(AttemptLimiter.codesFrom(remoteAddress))
         attempts.blockedFor(keys)?.let { return LinkCodeLookupOutcome.Throttled(it) }
         val hash = OneTimeCode.hash(code)
@@ -86,6 +91,10 @@ class DeviceRegistration(
         }
         if (alsoInvites && storage.invites.isUnexpired(hash, now)) {
             return LinkCodeLookupOutcome.Found(LinkCodeAccount(kind = OneTimeCodeKind.INVITE))
+        }
+        val reset = if (alsoResetCodes) storage.resetCodes.accountOf(hash, now)?.let(storage.accounts::byId) else null
+        if (reset != null) {
+            return LinkCodeLookupOutcome.Found(LinkCodeAccount(reset.username, kind = OneTimeCodeKind.RESET_CODE))
         }
         attempts.failed(keys)
         return LinkCodeLookupOutcome.Refused

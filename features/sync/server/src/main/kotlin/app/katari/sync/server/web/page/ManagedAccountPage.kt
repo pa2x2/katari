@@ -36,10 +36,12 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
         }
         div("card") {
             h2 { +"Manage" }
-            setting("Password", "Give the account a new password, shown once. Its web sign-ins end; devices stay.") {
-                postForm(managedAccountActionPath(account.id, ManagedAccountAction.ResetPassword), token) {
-                    submitButton("Reset password", ButtonStyle.Outlined)
-                }
+            setting("Password", "Make a reset code they choose a new password with. Their password works until then.") {
+                linkButton(
+                    "Reset password",
+                    managedAccountActionPath(account.id, ManagedAccountAction.ResetPassword),
+                    ButtonStyle.Outlined,
+                )
             }
             val adminText = when {
                 !account.isAdmin -> "Admins manage every account on this server."

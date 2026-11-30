@@ -5,7 +5,8 @@ import kotlinx.serialization.protobuf.ProtoNumber
 
 /**
  * Asks what a one-time code a person typed or scanned is, so a new device can say what it joins before it does
- * (D027): a linked device's link code, or, when [alsoInvites] says the app takes them in the same place, an invite.
+ * (D027): a linked device's link code, or, when [alsoInvites] and [alsoResetCodes] say the app takes them in the same
+ * place, an invite or a password's reset code.
  * Looking a code up doesn't use it, and counts toward the same guessing limit as using it; a code that is wrong,
  * expired or used gets the same refusal.
  */
@@ -18,6 +19,8 @@ data class LinkCodeAccountRequest(
      * and refuses invites here as unknown codes.
      */
     @ProtoNumber(2) val alsoInvites: Boolean = false,
+    /** As [alsoInvites], for a password's reset code. */
+    @ProtoNumber(3) val alsoResetCodes: Boolean = false,
 )
 
 /** What a looked-up code is. A server from before [LinkCodeAccount.kind] knows only link codes, the default. */
@@ -29,10 +32,14 @@ enum class OneTimeCodeKind {
     /** An invite from the server's web page: it creates a new account, so it has no [LinkCodeAccount.accountName]. */
     @ProtoNumber(2)
     INVITE,
+
+    /** A reset code from the server's web page: it sets a new password for [LinkCodeAccount.accountName]. */
+    @ProtoNumber(3)
+    RESET_CODE,
 }
 
 /**
- * What a code joins: for a link code, the account by the name it signs in with, and the name of the device that shows
+ * What a code joins: for a link code or a reset code, the account by the name it signs in with, and the name of the device that shows
  * the code, as a scanned code names it; [fromDevice] is null from a server that doesn't keep it, or when that device
  * has left.
  */

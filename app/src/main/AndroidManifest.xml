@@ -96,7 +96,7 @@
                 <data android:host="extension-store" />
             </intent-filter>
 
-            <!-- Sync codes: an invite's or a linked device's QR code read by a camera app, or a sent katari-sync: link -->
+            <!-- Sync codes: an invite's, a linked device's or a reset code's QR code read by a camera app, or a sent katari-sync: link -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 

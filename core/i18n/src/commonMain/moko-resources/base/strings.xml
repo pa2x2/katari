@@ -3778,10 +3778,12 @@
     <string name="sync_server_needs_newer_app">This server needs a newer Katari. Update the app to sync with it.</string>
     <string name="sync_server_needs_update">This server is too old for this version of Katari. Whoever runs it needs to update it first.</string>
     <string name="sync_refused_credentials">The username or password is wrong.</string>
+    <string name="sync_forgot_password_hint">Forgot your password? Only your server\'s admin can reset it: ask them for a reset code and use it below.</string>
     <string name="sync_refused_link_code">This code doesn\'t work. It may have expired or been used; show a new one on the linked device.</string>
-    <string name="sync_refused_code">This code doesn\'t work. It may have expired or been used: a linked device\'s code lasts 2 minutes, an invite a day.</string>
+    <string name="sync_refused_code">This code doesn\'t work. It may have expired or been used: a linked device\'s code lasts 2 minutes, an invite or a reset code a day.</string>
     <string name="sync_refused_credentials_rules">The server doesn\'t accept this username or password. Change them to fit the rules under the fields.</string>
     <string name="sync_refused_invite">This invite code doesn\'t work. It may have expired or been used.</string>
+    <string name="sync_refused_reset_code">This reset code doesn\'t work. It may have expired or been used; ask your server\'s admin for a new one.</string>
     <!-- %1$s says how long, such as "5 minutes" -->
     <string name="sync_refused_throttled">Too many attempts. Try again in %1$s.</string>
     <string name="sync_refused_username_taken">That username is taken. Choose another.</string>
@@ -3805,6 +3807,10 @@
     <string name="sync_password_rule">At least %1$d characters</string>
     <string name="sync_choose_username">Choose a username</string>
     <string name="sync_choose_password">Choose a password</string>
+    <string name="sync_choose_new_password_title">Choose a new password</string>
+    <string name="sync_reset_code_for">A reset code for %1$s on %2$s. Choose the password you\'ll sign in with; your other devices keep syncing.</string>
+    <string name="sync_new_password">New password</string>
+    <string name="sync_action_save_and_sign_in">Save and sign in</string>
     <string name="sync_action_create_account">Create account</string>
 
     <!-- Sync: codes from a linked device -->

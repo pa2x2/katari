@@ -1,0 +1,5 @@
+CREATE TABLE reset_codes(
+    code_hash BLOB NOT NULL PRIMARY KEY,
+    account_id INTEGER NOT NULL UNIQUE REFERENCES accounts(_id) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+);

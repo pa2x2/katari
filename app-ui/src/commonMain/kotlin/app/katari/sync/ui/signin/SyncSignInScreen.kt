@@ -34,12 +34,17 @@ import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.navigation.ScreenAction
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.sync.client.account.JoinResult
 import app.katari.sync.client.account.ServerCheck
 import app.katari.sync.client.connection.SyncStop
+import app.katari.sync.client.server.Refusal
 import app.katari.sync.client.server.shownAddress
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.ui.address.AddressCheck
 import app.katari.sync.ui.guide.ServerFixAction
+import app.katari.sync.ui.link.linkCodeEntryIcon
+import app.katari.sync.ui.link.linkCodeEntryLabel
+import app.katari.sync.ui.link.linkCodeEntryScreen
 import app.katari.sync.ui.status.rememberSyncStatus
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -141,6 +146,17 @@ class SyncSignInScreen(
                 }
                 (join as? SyncJoinViewModel.JoinState.Failed)?.let { failed ->
                     item { JoinProblemNote(failed.result, failed.path) }
+                    // A refused password is the moment someone who forgot theirs learns what to do (D010)
+                    if ((failed.result as? JoinResult.Refused)?.reason == Refusal.NotAccepted) {
+                        item { RowGroupNote(stringResource(MR.strings.sync_forgot_password_hint)) }
+                        item {
+                            RowGroupAction(
+                                label = stringResource(linkCodeEntryLabel),
+                                onClick = { navigator.push(linkCodeEntryScreen(address.text.toString())) },
+                                icon = linkCodeEntryIcon,
+                            )
+                        }
+                    }
                 }
             }
         }

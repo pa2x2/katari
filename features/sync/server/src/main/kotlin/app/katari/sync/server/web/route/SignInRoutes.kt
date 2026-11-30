@@ -3,11 +3,16 @@ package app.katari.sync.server.web.route
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.account.PasswordCheckOutcome
 import app.katari.sync.server.http.clientAddress
+import app.katari.sync.server.resetcode.ResetOutcome
 import app.katari.sync.server.storage.storage
+import app.katari.sync.server.web.page.ACCOUNT_PATH
 import app.katari.sync.server.web.page.FormError
 import app.katari.sync.server.web.page.FormMessages
+import app.katari.sync.server.web.page.Notice
+import app.katari.sync.server.web.page.RESET_PASSWORD_PATH
 import app.katari.sync.server.web.page.SIGN_IN_PATH
 import app.katari.sync.server.web.page.SIGN_OUT_PATH
+import app.katari.sync.server.web.page.respondChoosePasswordPage
 import app.katari.sync.server.web.page.respondSignInPage
 import app.katari.sync.server.web.request.WebCookies
 import app.katari.sync.server.web.request.form
@@ -30,7 +35,7 @@ internal fun Route.signInRoutes(services: SyncServices) {
         when (val check = storage { services.passwordCheck.check(username, password, from) }) {
             is PasswordCheckOutcome.Matched -> if (check.account.isDisabled) {
                 call.respondSignInPage(
-                    FormError("This account is disabled. Ask the server's admin."),
+                    FormError(FormMessages.ACCOUNT_DISABLED),
                     username,
                     HttpStatusCode.Forbidden,
                 )
@@ -42,6 +47,45 @@ internal fun Route.signInRoutes(services: SyncServices) {
             is PasswordCheckOutcome.Throttled -> call.respondSignInPage(
                 FormError(FormMessages.tooManyAttempts(check.retryAfter)),
                 username,
+                HttpStatusCode.TooManyRequests,
+            )
+        }
+    }
+    get(RESET_PASSWORD_PATH) {
+        if (call.visitor.account != null) call.respondRedirect("/") else call.respondChoosePasswordPage()
+    }
+    post(RESET_PASSWORD_PATH) {
+        val code = call.form["code"].orEmpty()
+        val password = call.form["password"].orEmpty()
+        if (password != call.form["repeat"]) {
+            return@post call.respondChoosePasswordPage(
+                FormError(FormMessages.PASSWORDS_DIFFER, "repeat"),
+                code,
+                HttpStatusCode.BadRequest,
+            )
+        }
+        val from = call.clientAddress(services.config.trustedProxies)
+        when (val outcome = storage { services.resetCodes.redeem(code, password, device = null, from) }) {
+            is ResetOutcome.Reset ->
+                call.signIn(services, outcome.account.id, then = Notice.PasswordChanged.path(ACCOUNT_PATH))
+            ResetOutcome.Refused -> call.respondChoosePasswordPage(
+                FormError(FormMessages.RESET_CODE_REFUSED, "code"),
+                code,
+                HttpStatusCode.Unauthorized,
+            )
+            ResetOutcome.InvalidPassword -> call.respondChoosePasswordPage(
+                FormError(FormMessages.PASSWORD_RULE, "password"),
+                code,
+                HttpStatusCode.BadRequest,
+            )
+            ResetOutcome.Disabled -> call.respondChoosePasswordPage(
+                FormError(FormMessages.ACCOUNT_DISABLED),
+                code,
+                HttpStatusCode.Forbidden,
+            )
+            is ResetOutcome.Throttled -> call.respondChoosePasswordPage(
+                FormError(FormMessages.tooManyAttempts(outcome.retryAfter)),
+                code,
                 HttpStatusCode.TooManyRequests,
             )
         }

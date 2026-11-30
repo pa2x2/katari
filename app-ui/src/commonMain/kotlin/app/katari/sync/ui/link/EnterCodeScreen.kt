@@ -29,6 +29,7 @@ import app.katari.sync.client.account.CodeLookup
 import app.katari.sync.client.account.ServerCheck
 import app.katari.sync.protocol.link.LinkCodeLink
 import app.katari.sync.ui.address.AddressCheck
+import app.katari.sync.ui.signin.ChooseNewPasswordScreen
 import app.katari.sync.ui.signin.CreateAccountScreen
 import app.katari.sync.ui.signin.JoinPath
 import app.katari.sync.ui.signin.JoinProblemNote
@@ -48,10 +49,10 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.showSoftKeyboard
 
 /**
- * Typing a linked device's code or an invite (D027, D051): on desktop in place of scanning, and on a phone whose
- * camera can't read it. A typed code doesn't carry the server, so its address is typed beside it and checked like at
- * sign-in, and doesn't say what it is, so Join looks it up first: a link code asks about joining its account, and an
- * invite goes on to creating one. A `katari-sync:` link a camera app read or someone sent opens it with [givenAddress]
+ * Typing a linked device's code, an invite or a reset code (D027, D051, D009): on desktop in place of scanning, and on
+ * a phone whose camera can't read it. A typed code doesn't carry the server, so its address is typed beside it and
+ * checked like at sign-in, and doesn't say what it is, so Join looks it up first: a link code asks about joining its
+ * account, an invite goes on to creating one, and a reset code to choosing a new password. A `katari-sync:` link a camera app read or someone sent opens it with [givenAddress]
  * and [givenCode] filled in, still asking before joining.
  */
 class EnterCodeScreen(private val givenAddress: String? = null, private val givenCode: String? = null) : Screen() {
@@ -76,9 +77,22 @@ class EnterCodeScreen(private val givenAddress: String? = null, private val give
         }
         val found = (lookUp as? SyncJoinViewModel.LookUpState.Done)?.lookup
         LaunchedEffect(found) {
-            if (found == CodeLookup.Invite) {
-                model.forgetLookUp()
-                navigator.push(CreateAccountScreen(address.text.toString(), code.text.toString().trim()))
+            when (found) {
+                CodeLookup.Invite -> {
+                    model.forgetLookUp()
+                    navigator.push(CreateAccountScreen(address.text.toString(), code.text.toString().trim()))
+                }
+                is CodeLookup.ResetCode -> {
+                    model.forgetLookUp()
+                    navigator.push(
+                        ChooseNewPasswordScreen(
+                            address.text.toString(),
+                            code.text.toString().trim(),
+                            found.accountName,
+                        ),
+                    )
+                }
+                else -> Unit
             }
         }
         val server = ((check as? AddressCheck.Checked)?.check as? ServerCheck.Ready)?.server

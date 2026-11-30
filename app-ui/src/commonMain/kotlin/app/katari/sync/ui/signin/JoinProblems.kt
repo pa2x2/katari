@@ -19,7 +19,7 @@ import kotlin.math.ceil
  * How a device was joining an account, which decides how a refusal of what it sent is worded. [CODE] is a typed or
  * scanned code looked up before anyone knows whether it is a link code or an invite.
  */
-enum class JoinPath { PASSWORD, CODE, LINK_CODE, INVITE }
+enum class JoinPath { PASSWORD, CODE, LINK_CODE, INVITE, RESET_CODE }
 
 /**
  * Why joining failed, in words (D027, D031, D061); null for a result that isn't a failure. Every refusal says why,
@@ -38,6 +38,7 @@ fun joinProblemText(result: JoinResult, path: JoinPath): String? = when (result)
                 JoinPath.CODE -> MR.strings.sync_refused_code
                 JoinPath.LINK_CODE -> MR.strings.sync_refused_link_code
                 JoinPath.INVITE -> MR.strings.sync_refused_invite
+                JoinPath.RESET_CODE -> MR.strings.sync_refused_reset_code
             },
         )
         is Refusal.Throttled -> {

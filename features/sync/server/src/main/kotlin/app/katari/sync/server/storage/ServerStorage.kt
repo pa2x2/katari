@@ -7,6 +7,7 @@ import app.katari.sync.server.file.StoredFileIndex
 import app.katari.sync.server.invite.InviteStore
 import app.katari.sync.server.message.MessageStore
 import app.katari.sync.server.record.RecordStore
+import app.katari.sync.server.resetcode.ResetCodeStore
 import app.katari.sync.server.websession.WebSessionStore
 
 /**
@@ -26,6 +27,7 @@ interface ServerStorage : AutoCloseable {
     val records: RecordStore
     val files: StoredFileIndex
     val invites: InviteStore
+    val resetCodes: ResetCodeStore
     val webSessions: WebSessionStore
     val messages: MessageStore
 

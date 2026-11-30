@@ -3,6 +3,7 @@ package app.katari.sync.server.retention
 import app.katari.sync.server.device.AccountDevices
 import app.katari.sync.server.invite.Invites
 import app.katari.sync.server.message.DeviceMessages
+import app.katari.sync.server.resetcode.ResetCodes
 import app.katari.sync.server.storage.StorageThreads
 import app.katari.sync.server.websession.WebSessions
 import io.ktor.util.logging.KtorSimpleLogger
@@ -20,6 +21,7 @@ class RetentionSchedule(
     private val files: UnreferencedFileRetention,
     private val devices: AccountDevices,
     private val invites: Invites,
+    private val resetCodes: ResetCodes,
     private val webSessions: WebSessions,
     private val messages: DeviceMessages,
     private val compaction: StorageCompaction,
@@ -42,6 +44,7 @@ class RetentionSchedule(
             if (removedFiles > 0) log.info("Removed $removedFiles files no synced item uses any more")
             devices.forgetExpiredLinkCodes()
             invites.forgetExpired()
+            resetCodes.forgetExpired()
             webSessions.forgetExpired()
             messages.forgetExpired()
             // Last, so it gets back what the sweeps before it freed.

@@ -114,6 +114,10 @@ class SyncAccount(
         }
         return when (found.kind) {
             OneTimeCodeKind.INVITE -> CodeLookup.Invite
+            OneTimeCodeKind.RESET_CODE ->
+                found.accountName
+                    ?.let(CodeLookup::ResetCode)
+                    ?: CodeLookup.Failed(JoinResult.ServerNotReady(ServerCheck.NotASyncServer))
             OneTimeCodeKind.LINK_CODE ->
                 found.accountName
                     ?.let { CodeLookup.LinkCode(it, found.fromDevice, found.fromWebPage) }
@@ -126,6 +130,10 @@ class SyncAccount(
 
     suspend fun redeemInvite(address: String, code: String, username: String, password: String): JoinResult =
         join(address) { client, device -> client.redeemInvite(device, code.trim(), username.trim(), password) }
+
+    /** Sets a new password with an admin's reset code (D009), signing this device in to that account with it. */
+    suspend fun redeemResetCode(address: String, code: String, password: String): JoinResult =
+        join(address) { client, device -> client.redeemResetCode(device, code.trim(), password) }
 
     private suspend fun join(
         address: String,

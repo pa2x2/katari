@@ -29,7 +29,7 @@ object SyncHttp {
     /**
      * POST [app.katari.sync.protocol.device.LinkCodeAccountRequest]:
      * [app.katari.sync.protocol.device.LinkCodeAccount], without using the code up. Answers for
-     * invites too when the request asks.
+     * invites and reset codes too when the request asks.
      */
     const val LINK_CODE_ACCOUNT: String = "/api/link-codes/account"
 
@@ -38,6 +38,12 @@ object SyncHttp {
      * [app.katari.sync.protocol.device.RegisterDeviceResponse].
      */
     const val REDEEM_INVITE: String = "/api/invites/redeem"
+
+    /**
+     * POST [app.katari.sync.protocol.account.RedeemResetCodeRequest]:
+     * [app.katari.sync.protocol.device.RegisterDeviceResponse].
+     */
+    const val REDEEM_RESET_CODE: String = "/api/reset-codes/redeem"
 
     /** GET: [app.katari.sync.protocol.device.LinkedDevices]. */
     const val DEVICES: String = "/api/devices"

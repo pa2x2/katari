@@ -1,6 +1,7 @@
 package app.katari.sync.client.server
 
 import app.katari.sync.protocol.account.RedeemInviteRequest
+import app.katari.sync.protocol.account.RedeemResetCodeRequest
 import app.katari.sync.protocol.device.DeviceDescription
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.device.LinkCode
@@ -80,9 +81,13 @@ class SyncServerClient internal constructor(
     suspend fun redeemLinkCode(device: DeviceDescription, code: String): RegisterDeviceResponse =
         call(post(SyncHttp.REGISTER, RegisterDeviceRequest(device, linkCode = code)))
 
-    /** What [code] is, a link code or an invite, and the account a link code joins, leaving the code to be used. */
-    suspend fun lookUpCode(code: String): LinkCodeAccount =
-        call(post(SyncHttp.LINK_CODE_ACCOUNT, LinkCodeAccountRequest(code, alsoInvites = true)))
+    /**
+     * What [code] is, a link code, an invite or a reset code, and the account a link code joins or a reset code sets
+     * the password of, leaving the code to be used.
+     */
+    suspend fun lookUpCode(code: String): LinkCodeAccount = call(
+        post(SyncHttp.LINK_CODE_ACCOUNT, LinkCodeAccountRequest(code, alsoInvites = true, alsoResetCodes = true)),
+    )
 
     suspend fun redeemInvite(
         device: DeviceDescription,
@@ -92,6 +97,9 @@ class SyncServerClient internal constructor(
     ): RegisterDeviceResponse = call(
         post(SyncHttp.REDEEM_INVITE, RedeemInviteRequest(device, code, username, password)),
     )
+
+    suspend fun redeemResetCode(device: DeviceDescription, code: String, password: String): RegisterDeviceResponse =
+        call(post(SyncHttp.REDEEM_RESET_CODE, RedeemResetCodeRequest(device, code, password)))
 
     suspend fun devices(): LinkedDevices = call(get(SyncHttp.DEVICES))
 

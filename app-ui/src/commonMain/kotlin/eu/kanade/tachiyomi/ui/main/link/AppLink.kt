@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.main.link
 
 import app.katari.sync.protocol.link.InviteLink
 import app.katari.sync.protocol.link.LinkCodeLink
+import app.katari.sync.protocol.link.ResetLink
 import tachiyomi.domain.storage.DocumentUri
 
 /**
@@ -17,7 +18,7 @@ sealed interface AppLink {
 
     data class AddExtensionStore(val indexUrl: String) : AppLink
 
-    /** An invite's or a linked device's code with its server, from a QR code a camera app read or a sent link. */
+    /** A linked device's code, an invite or a reset code with its server, from a scanned QR code or a sent link. */
     data class SyncCode(val server: String, val code: String) : AppLink
 
     /** The parts of a link [of] reads, as the platform's URI type parses them. */
@@ -48,6 +49,7 @@ sealed interface AppLink {
         private fun syncCodeOf(text: String): SyncCode? =
             InviteLink.parse(text)?.let { SyncCode(it.server, it.code) }
                 ?: LinkCodeLink.parse(text)?.let { SyncCode(it.server, it.code) }
+                ?: ResetLink.parse(text)?.let { SyncCode(it.server, it.code) }
 
         private fun Parts.isExtensionStoreLink(): Boolean =
             (scheme == "tachiyomi" && host == "add-repo") || (scheme == "katari" && host == "extension-store")

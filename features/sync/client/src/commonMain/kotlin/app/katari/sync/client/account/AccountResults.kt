@@ -76,6 +76,9 @@ sealed interface CodeLookup {
     /** An unused invite, which creates an account with the username and password the person picks. */
     data object Invite : CodeLookup
 
+    /** An admin's reset code for [accountName], which sets the password the person picks and signs this device in. */
+    data class ResetCode(val accountName: String) : CodeLookup
+
     /** Why the code can't be used, as using it would have ended. */
     data class Failed(val result: JoinResult) : CodeLookup
 }

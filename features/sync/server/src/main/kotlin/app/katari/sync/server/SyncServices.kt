@@ -22,6 +22,7 @@ import app.katari.sync.server.record.GroupPull
 import app.katari.sync.server.record.RecordPull
 import app.katari.sync.server.record.RecordPush
 import app.katari.sync.server.record.SnapshotSummary
+import app.katari.sync.server.resetcode.ResetCodes
 import app.katari.sync.server.retention.DeletionMarkerRetention
 import app.katari.sync.server.retention.RetentionSchedule
 import app.katari.sync.server.retention.StorageCompaction
@@ -52,7 +53,8 @@ class SyncServices(
     val firstAdminSetup = FirstAdminSetup(storage, passwords, clock, random, attempts)
     val registration = DeviceRegistration(storage, changes, passwordCheck, clock, random, attempts, deviceDescriptions)
     val invites = Invites(storage, passwords, registration, clock, random, attempts)
-    val administration = AccountAdministration(storage, passwords, content, changes, clock, random)
+    val resetCodes = ResetCodes(storage, passwords, registration, clock, random, attempts)
+    val administration = AccountAdministration(storage, passwords, content, changes, resetCodes, clock)
     val passwordChange = PasswordChange(storage, passwords, passwordCheck)
     val dataWipe = SyncedDataWipe(storage, passwordCheck, content, changes)
     val webSessions = WebSessions(storage, clock, random)
@@ -69,6 +71,7 @@ class SyncServices(
         files = UnreferencedFileRetention(storage, content, clock),
         devices = devices,
         invites = invites,
+        resetCodes = resetCodes,
         webSessions = webSessions,
         messages = messages,
         compaction = StorageCompaction(storage),
