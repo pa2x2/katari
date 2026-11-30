@@ -1,0 +1,23 @@
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/WebPages.kt
+  s_d2235f3bbe36c8::t_ed9d1953fdafe9 42
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/PageHeader.kt
+  s_d2235f3bbe36c8::t_1dd5707b114db0 31
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/PageLayout.kt
+  s_d2235f3bbe36c8::t_96d01a30a928d0 27-32,54-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "21f680fa098289314ebb14be490c62bb2f6a4ac5",
+  "prompts": {},
+  "sessions": {
+    "s_d2235f3bbe36c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e3723c33-5fd4-44da-ad75-08761931b545",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
