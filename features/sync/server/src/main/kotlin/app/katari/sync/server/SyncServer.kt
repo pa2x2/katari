@@ -6,6 +6,7 @@ import app.katari.sync.server.storage.prepareDataDirectory
 import app.katari.sync.server.storage.sqlite.SqliteServerStorage
 import app.katari.sync.server.web.webPages
 import io.ktor.server.application.ApplicationStopped
+import io.ktor.server.application.ServerReady
 import io.ktor.server.cio.CIO
 import io.ktor.server.cio.CIOApplicationEngine
 import io.ktor.server.engine.EmbeddedServer
@@ -41,9 +42,11 @@ class SyncServer(
             syncApi(services)
             webPages(services)
             val retention = services.retention.start(this)
+            monitor.subscribe(ServerReady) { log.info("Serving on ${config.host} port $port") }
             monitor.subscribe(ApplicationStopped) {
                 retention.cancel()
                 storage.close()
+                log.info("Stopped")
             }
         }
 

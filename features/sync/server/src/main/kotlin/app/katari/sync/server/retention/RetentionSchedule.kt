@@ -37,7 +37,8 @@ class RetentionSchedule(
         // A failed sweep only delays removal until the next one, so it must not stop the schedule.
         runCatching {
             markers.sweep()
-            files.sweep()
+            val removedFiles = files.sweep()
+            if (removedFiles > 0) log.info("Removed $removedFiles files no synced item uses any more")
             devices.forgetExpiredLinkCodes()
             invites.forgetExpired()
             webSessions.forgetExpired()

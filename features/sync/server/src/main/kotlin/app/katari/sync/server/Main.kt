@@ -2,6 +2,7 @@ package app.katari.sync.server
 
 import app.katari.sync.server.account.PasswordHasher
 import app.katari.sync.server.config.ServerConfig
+import app.katari.sync.server.config.logSettings
 import app.katari.sync.server.recovery.PasswordReset
 import app.katari.sync.server.storage.DataDirectoryProblem
 import app.katari.sync.server.storage.sqlite.SqliteServerStorage
@@ -9,23 +10,25 @@ import java.security.SecureRandom
 import kotlin.io.path.exists
 import kotlin.system.exitProcess
 
-private const val USAGE = """Usage:
+private val USAGE = """Usage:
   katari-sync-server [serve]                 Serve the sync API
   katari-sync-server reset-password <user>   Give an account a new random password and enable it
 
-Configured by the environment variables ${ServerConfig.DATA_DIRECTORY}, ${ServerConfig.HOST}, ${ServerConfig.PORT},
-${ServerConfig.MAX_REQUEST_BYTES}, ${ServerConfig.MAX_FILE_BYTES}, ${ServerConfig.PULL_PAGE_SIZE} and
-${ServerConfig.TRUSTED_PROXIES}."""
+Configured by the environment variables ${ServerConfig.NAMES.joinToString()}."""
 
 fun main(args: Array<String>) {
+    val environment = System.getenv()
     val config = try {
-        ServerConfig.fromEnvironment()
+        ServerConfig.fromEnvironment(environment)
     } catch (e: IllegalArgumentException) {
         exit(e.message.orEmpty())
     }
     try {
         when {
-            args.isEmpty() || args.contentEquals(arrayOf("serve")) -> serve(config)
+            args.isEmpty() || args.contentEquals(arrayOf("serve")) -> {
+                logSettings(environment)
+                serve(config)
+            }
             args.size == 2 && args[0] == "reset-password" -> resetPassword(config, args[1])
             else -> exit(USAGE)
         }

@@ -31,6 +31,16 @@ data class ServerConfig(
         const val PULL_PAGE_SIZE = "KATARI_SYNC_PULL_PAGE_SIZE"
         const val TRUSTED_PROXIES = "KATARI_SYNC_TRUSTED_PROXIES"
 
+        val NAMES = listOf(
+            DATA_DIRECTORY,
+            HOST,
+            PORT,
+            MAX_REQUEST_BYTES,
+            MAX_FILE_BYTES,
+            PULL_PAGE_SIZE,
+            TRUSTED_PROXIES,
+        )
+
         private const val MEBIBYTE = 1024L * 1024
 
         /** Fails with a message naming the variable when one is set to something unusable. */

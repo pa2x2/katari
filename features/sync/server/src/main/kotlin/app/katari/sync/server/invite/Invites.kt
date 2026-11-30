@@ -9,6 +9,7 @@ import app.katari.sync.server.attemptlimit.AttemptLimiter
 import app.katari.sync.server.device.DeviceRegistration
 import app.katari.sync.server.onetimecode.OneTimeCode
 import app.katari.sync.server.storage.ServerStorage
+import io.ktor.util.logging.KtorSimpleLogger
 import java.security.SecureRandom
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -34,6 +35,8 @@ class Invites(
     private val attempts: AttemptLimiter,
 ) {
     /** A new code, to be shown once, or null when [actorId] is not an enabled admin. */
+    private val log = KtorSimpleLogger("app.katari.sync.server.invite")
+
     fun issue(actorId: Long): String? {
         val code = OneTimeCode.generate(CODE_LENGTH, random)
         val expiresAt = clock.now().plus(LIFETIME).toEpochMilliseconds()
@@ -64,6 +67,7 @@ class Invites(
             // Taken again under the write lock: the same code may have been redeemed since it was checked.
             if (!storage.invites.take(codeHash, now)) return@transaction RedemptionOutcome.Refused
             val account = storage.accounts.create(username, passwordHash, isAdmin = false, createdAtMillis = now)
+            log.info("Created the account $username with an invite")
             RedemptionOutcome.Registered(registration.link(account, request.device))
         }
     }
