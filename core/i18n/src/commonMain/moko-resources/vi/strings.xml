@@ -203,7 +203,6 @@
     <string name="pref_create_backup_summ">Có thể được sử dụng để khôi phục thư viện hiện tại</string>
     <string name="pref_restore_backup">Khôi phục sao lưu</string>
     <string name="pref_restore_backup_summ">Khôi phục thư viện từ tập tin sao lưu</string>
-    <string name="pref_backup_interval">Tần suất sao lưu tự động</string>
     <string name="backup_created">Sao lưu đã được tạo</string>
     <string name="restore_completed">Khôi phục hoàn tất</string>
     <string name="backup_choice">Bạn có muốn sao lưu không?</string>
@@ -598,7 +597,6 @@
     <string name="intervals_header">Đoạn thời gian</string>
     <string name="onboarding_permission_install_apps">Cài đặt quyền ứng dụng</string>
     <string name="action_menu_overflow_description">Thêm tùy chọn</string>
-    <string name="last_auto_backup_info">Lần sao lưu tự động cuối cùng: %s</string>
     <string name="selected">Đã chọn</string>
     <string name="no_scanlators_found">Không tìm thấy nhóm dịch nào</string>
     <string name="not_selected">Chưa chọn</string>

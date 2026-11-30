@@ -78,7 +78,6 @@
     <string name="creating_backup">காப்புப்பிரதியை உருவாக்குதல்</string>
     <string name="creating_backup_error">காப்புப்பிரதி தோல்வியடைந்தது</string>
     <string name="backup_info">நீங்கள் காப்புப்பிரதிகளின் நகல்களை மற்ற இடங்களிலும் வைத்திருக்க வேண்டும். சேமிக்கப்பட்ட கடவுச்சொற்கள் உட்பட முக்கியமான தரவு காப்புப்பிரதிகளில் இருக்கலாம்; பகிர்வு செய்தால் கவனமாக இருங்கள்.</string>
-    <string name="last_auto_backup_info">கடைசியாக தானாக காப்புப் பிரதி எடுக்கப்பட்டது: %s</string>
     <string name="label_data">தகவல்கள்</string>
     <string name="pref_storage_usage">சேமிப்பக பயன்பாடு</string>
     <string name="pref_clear_chapter_cache">தெளிவான அத்தியாயம் கேச்</string>
@@ -431,7 +430,6 @@
     <string name="pref_create_backup_summ">தற்போதைய நூலகத்தை மீட்டெடுக்க பயன்படுத்தலாம்</string>
     <string name="pref_restore_backup">காப்புப்பிரதியை மீட்டமைக்கவும்</string>
     <string name="pref_restore_backup_summ">காப்புப்பிரதி கோப்பிலிருந்து நூலகத்தை மீட்டெடுக்கவும்</string>
-    <string name="pref_backup_interval">தானியங்கி காப்பு அதிர்வெண்</string>
     <string name="action_create">உருவாக்கு</string>
     <string name="backup_created">காப்புப்பிரதி உருவாக்கப்பட்டது</string>
     <string name="invalid_backup_file">தவறான காப்புப்பிரதி கோப்பு:</string>

@@ -57,5 +57,8 @@ internal class SqliteAccountStore(private val database: SyncServerDatabase) : Ac
         files = summaries.storedFilesByCategory(id) { category, files, bytes ->
             category to FileTotals(files, bytes)
         }.executeAsList().toMap(),
+        backups = database.backupsQueries.totals(id) { backups, bytes ->
+            FileTotals(backups, bytes ?: 0)
+        }.executeAsOne(),
     )
 }

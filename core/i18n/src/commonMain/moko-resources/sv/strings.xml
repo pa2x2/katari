@@ -143,7 +143,6 @@
     <string name="pref_create_backup_summ">Kan användas för att återställa biblioteket</string>
     <string name="pref_restore_backup">Återställ säkerhetskopia</string>
     <string name="pref_restore_backup_summ">Återställ biblioteket från en säkerhetskopia</string>
-    <string name="pref_backup_interval">Automatisk säkerhetskopieringsfrekvens</string>
     <string name="backup_created">Säkerhetskopia skapad</string>
     <string name="restore_completed">Återställning slutförd</string>
     <string name="backup_choice">Vad vill du säkerhetskopiera?</string>
@@ -600,7 +599,6 @@
     <string name="relative_time_span_never">Aldrig</string>
     <string name="pref_flash_page_summ">Minimerar spöktext på e-papperskärmar</string>
     <string name="action_apply">Tillämpa</string>
-    <string name="last_auto_backup_info">Senaste automatiska säkerhetskopieringen: %s</string>
     <string name="no_scanlators_found">Inga scanlatorer hittades</string>
     <string name="scanlator">Översättare</string>
     <string name="pref_flash_page">Blinka vid sidändring</string>

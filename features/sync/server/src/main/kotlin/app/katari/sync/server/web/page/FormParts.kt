@@ -1,9 +1,11 @@
 package app.katari.sync.server.web.page
 
 import app.katari.sync.server.web.request.FormTokens
+import io.ktor.http.encodeURLParameter
 import kotlinx.html.ButtonType
 import kotlinx.html.FORM
 import kotlinx.html.FlowContent
+import kotlinx.html.FormEncType
 import kotlinx.html.FormMethod
 import kotlinx.html.InputType
 import kotlinx.html.a
@@ -27,6 +29,19 @@ internal fun FlowContent.postForm(action: String, token: String, classes: String
         input(InputType.hidden, name = FormTokens.FIELD) { value = token }
         content()
     }
+}
+
+/**
+ * A form that uploads a file, which sends the visitor's [token] in its address: the body is the file, read only once
+ * the token has been checked ([app.katari.sync.server.web.request.sentFormToken]).
+ */
+internal fun FlowContent.uploadForm(action: String, token: String, classes: String? = null, content: FORM.() -> Unit) {
+    form(
+        action = "$action?${FormTokens.FIELD}=${token.encodeURLParameter()}",
+        method = FormMethod.post,
+        encType = FormEncType.multipartFormData,
+        classes = classes,
+    ) { content() }
 }
 
 /** [accessibleLabel] names the button for screen readers when [label] alone doesn't say what it acts on. */

@@ -34,6 +34,9 @@ sealed interface HomeDestination {
     /** The sync questions waiting for an answer, in whichever profile the home shows. */
     data object SyncQuestions : HomeDestination
 
+    /** A backup destination's page, in whichever profile the home shows: backups are the device's. */
+    data class BackupDestination(val destinationId: String) : HomeDestination
+
     /** The extensions page, in whichever profile the home shows: extensions are installed for every profile. */
     data object Extensions : HomeDestination
 

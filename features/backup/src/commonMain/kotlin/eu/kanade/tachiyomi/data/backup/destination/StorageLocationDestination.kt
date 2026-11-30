@@ -1,0 +1,85 @@
+package eu.kanade.tachiyomi.data.backup.destination
+
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.Folder
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoSet
+import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.data.backup.create.BackupFileNames
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.withContext
+import tachiyomi.core.common.storage.StorageFile
+import tachiyomi.core.common.storage.StorageFileResolver
+import tachiyomi.domain.backup.service.BackupPreferences
+import tachiyomi.domain.storage.DocumentUri
+import tachiyomi.domain.storage.service.StorageManager
+import tachiyomi.i18n.*
+import java.io.FileNotFoundException
+
+/**
+ * The automatic backup folder in the storage location. It holds this install's backups only: [BackupFileNames] tells
+ * them from the ones other installs sharing the folder write, and from backups the person put there.
+ */
+@Inject
+@ContributesIntoSet(AppScope::class)
+class StorageLocationDestination(
+    private val storageManager: StorageManager,
+    private val files: StorageFileResolver,
+    private val fileNames: BackupFileNames,
+) : BackupDestination {
+    override val id: String = BackupPreferences.STORAGE_LOCATION
+    override val name = MR.strings.pref_storage_location
+    override val icon = MaterialSymbols.Rounded.Folder
+    override val needsNetwork: Boolean = false
+
+    override fun place(): Flow<BackupDestinationPlace> = storageManager.changes
+        .onStart { emit(Unit) }
+        .map {
+            storageManager.getAutomaticBackupsDirectory()
+                ?.let { BackupDestinationPlace.Ready(it.displayablePath) }
+                ?: BackupDestinationPlace.NeedsSetup(MR.strings.no_location_set)
+        }
+        .flowOn(Dispatchers.IO)
+
+    // A folder on the device always holds the device's state as it is.
+    override suspend fun readiness(): BackupReadiness = BackupReadiness.Ready
+
+    override suspend fun save(backup: OutgoingBackup, keep: Int) = withContext(Dispatchers.IO) {
+        val folder = folder()
+        val file = folder.createFile(fileNames.newFileName())
+            ?: throw IllegalStateException("Couldn't create a backup file in ${folder.displayablePath}")
+        try {
+            file.openOutputStream().use { output -> backup.file.inputStream().use { it.copyTo(output) } }
+        } catch (e: Exception) {
+            file.delete()
+            throw e
+        }
+        // Only once the new one is complete, so a failed backup never costs an old one
+        ownBackups(folder).drop(keep.coerceAtLeast(1)).forEach { it.file.delete() }
+    }
+
+    override suspend fun backups(): List<StoredBackup> = withContext(Dispatchers.IO) {
+        val folder = storageManager.getAutomaticBackupsDirectory() ?: return@withContext emptyList()
+        ownBackups(folder).map { listed ->
+            StoredBackup(id = listed.file.uri, madeAt = listed.lastModified.coerceAtLeast(0), size = listed.length)
+        }
+    }
+
+    override suspend fun fetch(backup: StoredBackup): DocumentUri = DocumentUri(backup.id)
+
+    override suspend fun delete(backup: StoredBackup) {
+        withContext(Dispatchers.IO) { files.fromUri(backup.id)?.delete() }
+    }
+
+    private fun folder(): StorageFile =
+        storageManager.getAutomaticBackupsDirectory() ?: throw FileNotFoundException("No storage location is set")
+
+    // Their names hold the date, so they sort newest first by name
+    private fun ownBackups(folder: StorageFile) = folder.listWithDetails()
+        .filter { !it.isDirectory && it.name?.let(fileNames::isOwnBackup) == true }
+        .sortedByDescending { it.name }
+}

@@ -52,6 +52,28 @@ class DeletionMarkerRetentionTest {
     }
 
     @Test
+    fun `a device that stops syncing no longer holds markers back, and is listed as keeping backups only`(
+        @TempDir dataDirectory: Path,
+    ) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            val syncing = server.device(account)
+            val stopped = server.device(account)
+            stopped.pull(after = 0)
+            syncing.push(record("entry:1", basedOn = 0))
+            syncing.push(record("entry:1", basedOn = 1, deleted = true))
+            syncing.pull(after = 2)
+
+            val devices = server.services.devices
+            devices.setSyncing(stopped.device, syncs = false)
+            DeletionMarkerRetention(server.services.storage, server.clock).sweep()
+
+            syncing.pull(after = 0).shouldBeInstanceOf<PullOutcome.Refused>().code shouldBe SyncErrorCode.CURSOR_EXPIRED
+            devices.list(account).devices.single { it.id == stopped.device.id }.backupsOnly shouldBe true
+        }
+    }
+
+    @Test
     fun `an edit based on a dropped marker is refused as stale against nothing, so the device merges it first`(
         @TempDir dataDirectory: Path,
     ) {

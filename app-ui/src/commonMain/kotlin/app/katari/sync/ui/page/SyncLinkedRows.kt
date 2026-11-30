@@ -50,6 +50,7 @@ import app.katari.ui.di.LocalAppUiGraph
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import okhttp3.HttpUrl
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -57,7 +58,8 @@ import tachiyomi.presentation.core.util.collectAsState
 
 /**
  * The page of a linked device (D050): the status card, what waits for the person, how many records are held aside
- * (D067) or wait for a device's clock, the account's devices with Link a device, the options, and Disconnect.
+ * (D067) or wait for a device's clock, the account's devices with Link a device, what the server is used for (D017),
+ * the options, and Disconnect.
  */
 @Composable
 internal fun linkedPreferences(
@@ -70,11 +72,12 @@ internal fun linkedPreferences(
     profilesNotSynced: List<ProfileSync>,
     missingExtensions: List<MissingExtension>,
     arrived: Int,
+    use: ServerUse,
     actions: SyncPageActions,
 ): List<Preference> = buildList {
     add(statusCard(link, status, headline, actions))
     // In the status card, under the status they explain
-    addAll(attentionRows(headline, link, actions))
+    addAll(attentionRows(headline, link.server, link.accountName, actions))
     if (status.live == LiveUpdatesState.NOT_WORKING) add(liveUpdatesNotWorkingRow())
     if (status.files.refusedAsTooLarge > 0) {
         add(filesNotOnServerRow(MR.strings.sync_files_too_large, MR.strings.sync_files_too_large_text))
@@ -98,22 +101,27 @@ internal fun linkedPreferences(
             status.activity != SyncStatus.Activity.Offline
         add(devicesGroup(devices, canLink = reachable && link.stopped == null, actions))
     }
+    add(serverUseGroup(use, actions))
     val linkedOptions = listOfNotNull(
         arrivedRow(arrived, actions).takeIf { arrived > 0 },
         whatSyncsRow(choices, profilesNotSynced.map { it.name }, actions),
-        serverAddressRow(link, actions),
-        accountPageRow(link),
+        serverAddressRow(link.server, actions),
+        accountPageRow(link.server),
     )
     add(syncOptionsGroup(preferences, linkedOptions))
-    add(
-        Preference.PreferenceItem.CustomPreference(title = stringResource(MR.strings.sync_disconnect)) {
-            TextPreferenceWidget(
-                title = stringResource(MR.strings.sync_disconnect),
-                icon = MaterialSymbols.Rounded.Logout,
-                onPreferenceClick = actions.disconnect,
-            )
-        },
-    )
+    add(disconnectRow(actions))
+}
+
+@Composable
+internal fun disconnectRow(actions: SyncPageActions): Preference.PreferenceItem<*, *> {
+    val title = stringResource(MR.strings.sync_disconnect)
+    return Preference.PreferenceItem.CustomPreference(title = title) {
+        TextPreferenceWidget(
+            title = title,
+            icon = MaterialSymbols.Rounded.Logout,
+            onPreferenceClick = actions.disconnect,
+        )
+    }
 }
 
 @Composable
@@ -225,11 +233,12 @@ private fun missingExtensionsRow(
     }
 }
 
-/** Rows for what waits for the person, each opening where it is settled. */
+/** Rows for what waits for the person signed in to [accountName] on [server], each opening where it is settled. */
 @Composable
-private fun attentionRows(
+internal fun attentionRows(
     headline: SyncHeadline?,
-    link: SyncStatus.Link.Linked,
+    server: HttpUrl,
+    accountName: String?,
     actions: SyncPageActions,
 ): List<Preference.PreferenceItem<*, *>> {
     val row: @Composable (String, () -> Unit) -> Preference.PreferenceItem<*, *> = { title, onClick ->
@@ -241,7 +250,7 @@ private fun attentionRows(
             )
         }
     }
-    val signInAgain = { actions.signIn(link.server.shownAddress, link.accountName) }
+    val signInAgain = { actions.signIn(server.shownAddress, accountName) }
     return when (headline) {
         SyncHeadline.ChoicesWaiting ->
             listOf(row(stringResource(MR.strings.sync_action_continue_choosing), actions.openChoices))
@@ -256,7 +265,7 @@ private fun attentionRows(
             stringResource(linkCodeEntryLabel).let { title ->
                 Preference.PreferenceItem.CustomPreference(title = title) {
                     TextPreferenceWidget(title = title, icon = linkCodeEntryIcon, onPreferenceClick = {
-                        actions.enterCode(link.server.shownAddress)
+                        actions.enterCode(server.shownAddress)
                     })
                 }
             },
@@ -349,9 +358,9 @@ private fun whatSyncsRow(
 
 /** The account's page on the server's web page, where its password, devices and synced data are managed. */
 @Composable
-private fun accountPageRow(link: SyncStatus.Link.Linked): Preference.PreferenceItem<out Any, out Any> {
+internal fun accountPageRow(server: HttpUrl): Preference.PreferenceItem<out Any, out Any> {
     val title = stringResource(MR.strings.sync_account_page)
-    val openAccountPage = rememberOpenAccountPage(link.server)
+    val openAccountPage = rememberOpenAccountPage(server)
     return Preference.PreferenceItem.CustomPreference(title = title) {
         TextPreferenceWidget(
             title = title,
@@ -364,15 +373,15 @@ private fun accountPageRow(link: SyncStatus.Link.Linked): Preference.PreferenceI
 
 /** Where this device's server is, opening the dialog that follows it to a new address. */
 @Composable
-private fun serverAddressRow(
-    link: SyncStatus.Link.Linked,
+internal fun serverAddressRow(
+    server: HttpUrl,
     actions: SyncPageActions,
 ): Preference.PreferenceItem<out Any, out Any> {
     val title = stringResource(MR.strings.sync_server_address)
     return Preference.PreferenceItem.CustomPreference(title = title) {
         TextPreferenceWidget(
             title = title,
-            subtitle = link.server.shownAddress,
+            subtitle = server.shownAddress,
             icon = MaterialSymbols.Rounded.Dns,
             onPreferenceClick = actions.changeServer,
         )

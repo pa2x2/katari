@@ -1,7 +1,7 @@
 // What the pages do with the script; they work without it. Copy buttons for one-time codes and passwords, and their
 // status line, show only with it: every value is shown as text either way. The account menu, a <details>, also closes
-// on a click elsewhere or Escape, sync times and the Activity list move into the viewer's time zone, and a sent form's
-// button shows that it is waiting. An invite link's page fills in its code.
+// on a click elsewhere or Escape, sync times, backup times and the Activity list move into the viewer's time zone, and
+// a sent form's button shows that it is waiting. An invite link's page fills in its code.
 const status = document.getElementById("copy-status");
 
 document.querySelectorAll("[data-copy]").forEach((button) => {
@@ -54,11 +54,16 @@ if (accountMenu) {
   });
 }
 
-// Sync times in the viewer's time zone: the exact time on hover, and the date of one older than a week.
+// Sync times in the viewer's time zone: the exact time on hover, and the date of one older than a week. A backup's
+// time is exact already.
 const exact = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 const thisYear = new Date().getFullYear();
 document.querySelectorAll("time[datetime]:not(.activity time)").forEach((time) => {
   const when = new Date(time.getAttribute("datetime"));
+  if (time.classList.contains("exact")) {
+    time.textContent = exact.format(when);
+    return;
+  }
   time.title = exact.format(when);
   if (!time.classList.contains("date")) return;
   const parts = { day: "numeric", month: "short" };

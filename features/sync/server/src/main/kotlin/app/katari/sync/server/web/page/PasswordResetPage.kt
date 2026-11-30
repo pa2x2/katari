@@ -1,7 +1,6 @@
 package app.katari.sync.server.web.page
 
 import app.katari.sync.protocol.link.ResetLink
-import app.katari.sync.server.web.request.visitor
 import io.ktor.server.application.ApplicationCall
 import kotlinx.html.b
 import kotlinx.html.div
@@ -10,26 +9,6 @@ import kotlinx.html.h2
 import kotlinx.html.li
 import kotlinx.html.ol
 import kotlinx.html.p
-
-/** Asks before making [username] a reset code (D009), saying that nothing changes until they use it. */
-internal suspend fun ApplicationCall.respondResetPasswordPage(accountId: Long, username: String) {
-    val token = visitor.formToken
-    respondPage("Reset password", section = PageSection.Accounts) {
-        centreCard {
-            h1 { +"Reset $username's password?" }
-            p("lede") {
-                +"You get a one-time code to give $username. With it they choose a new password in Katari or here. "
-                +"Until then their password still works, and their devices keep syncing either way."
-            }
-            postForm(managedAccountActionPath(accountId, ManagedAccountAction.ResetPassword), token) {
-                actions {
-                    linkButton("Cancel", managedAccountPath(accountId), ButtonStyle.Text)
-                    submitButton("Make a reset code", ButtonStyle.Filled)
-                }
-            }
-        }
-    }
-}
 
 /**
  * [username]'s reset code, shown only in the answer that made it: the server keeps only its hash. With the server's

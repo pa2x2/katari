@@ -2,8 +2,12 @@ package app.katari.sync.client.server
 
 import app.katari.sync.protocol.account.RedeemInviteRequest
 import app.katari.sync.protocol.account.RedeemResetCodeRequest
+import app.katari.sync.protocol.backup.AccountBackup
+import app.katari.sync.protocol.backup.AccountBackups
+import app.katari.sync.protocol.backup.BackupKind
 import app.katari.sync.protocol.device.DeviceDescription
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.protocol.device.DeviceSyncingRequest
 import app.katari.sync.protocol.device.LinkCode
 import app.katari.sync.protocol.device.LinkCodeAccount
 import app.katari.sync.protocol.device.LinkCodeAccountRequest
@@ -58,8 +62,8 @@ import java.io.IOException
 /**
  * Every call of the protocol to the server at [server], as the device whose [token] it is (null before
  * the device has one). Bodies are protobuf, request bodies larger than [COMPRESS_FROM] go gzipped, and OkHttp asks
- * for and unpacks gzipped answers itself. Every call but [info] carries the protocol version. Files travel as raw
- * bytes. Each kind of call has its own time limits ([SyncTransports]).
+ * for and unpacks gzipped answers itself. Every call but [info] carries the protocol version. Files and backups travel
+ * as raw bytes. Each kind of call has its own time limits ([SyncTransports]).
  *
  * Each call returns the server's answer or throws a [SyncFailure].
  */
@@ -117,6 +121,13 @@ class SyncServerClient internal constructor(
         }
     }
 
+    /** Tells the server whether this device syncs or only keeps backups; a server older than backups has no say. */
+    suspend fun setSyncing(syncs: Boolean) {
+        execute(post(SyncHttp.SYNCING, DeviceSyncingRequest(syncs))) { response ->
+            if (!response.isSuccessful && response.code != HTTP_NOT_FOUND) throw failureOf(response)
+        }
+    }
+
     suspend fun push(request: PushRequest): PushResponse = call(post(SyncHttp.PUSH, request))
 
     suspend fun pull(request: PullRequest): PullPage = call(post(SyncHttp.PULL, request), transports.pages)
@@ -152,15 +163,54 @@ class SyncServerClient internal constructor(
     suspend fun downloadFile(file: FileReference, target: File): Boolean {
         val request = authorized(Request.Builder().url(url(SyncHttp.filePath(file.category, file.sha256))).get())
             .build()
+        return execute(request, transports.files) { response -> readInto(response, target) }
+    }
+
+    suspend fun backups(): AccountBackups = call(get(SyncHttp.BACKUPS))
+
+    /**
+     * Adds [source] to this device's set of backups, which the server then trims to its newest [keep]. Null when the
+     * server takes no backup that large.
+     */
+    suspend fun uploadBackup(
+        source: File,
+        kind: BackupKind,
+        madeAtMillis: Long,
+        profiles: Int,
+        keep: Int,
+    ): AccountBackup? {
+        val url = url(SyncHttp.BACKUPS).newBuilder()
+            .addQueryParameter(SyncHttp.BACKUP_KIND, kind.name)
+            .addQueryParameter(SyncHttp.BACKUP_MADE_AT, madeAtMillis.toString())
+            .addQueryParameter(SyncHttp.BACKUP_PROFILES, profiles.toString())
+            .addQueryParameter(SyncHttp.BACKUP_KEEP, keep.toString())
+            .build()
+        val request = authorized(Request.Builder().url(url).put(source.asRequestBody(OCTET_STREAM))).build()
         return execute(request, transports.files) { response ->
             when {
-                response.isSuccessful -> {
-                    target.sink().use { response.body.source().readAll(it) }
-                    true
-                }
+                response.isSuccessful ->
+                    decode(AccountBackup.serializer(), response) ?: throw SyncFailure.NotASyncServer(response.code)
                 isSyncError(response) -> throw failureOf(response)
-                response.code == HTTP_NOT_FOUND -> false
+                response.code == HTTP_TOO_LARGE -> null
                 else -> throw SyncFailure.NotASyncServer(response.code)
+            }
+        }
+    }
+
+    /** Downloads the backup [id] into [target]; false when the account has no such backup. */
+    suspend fun downloadBackup(id: Long, target: File): Boolean {
+        val request = authorized(Request.Builder().url(url(SyncHttp.backupPath(id))).get()).build()
+        return execute(request, transports.files) { response -> readInto(response, target) }
+    }
+
+    /** False when the account has no such backup. */
+    suspend fun deleteBackup(id: Long): Boolean {
+        val request = authorized(Request.Builder().url(url(SyncHttp.backupPath(id))).delete()).build()
+        return execute(request) { response ->
+            when {
+                response.isSuccessful -> true
+                response.code == HTTP_NOT_FOUND -> false
+                else -> throw failureOf(response)
             }
         }
     }
@@ -261,6 +311,17 @@ class SyncServerClient internal constructor(
                 cutOff.cancel()
             }
         }
+    }
+
+    /** Writes the raw bytes [response] answers into [target]; false when the server has no such file. */
+    private fun readInto(response: Response, target: File): Boolean = when {
+        response.isSuccessful -> {
+            target.sink().use { response.body.source().readAll(it) }
+            true
+        }
+        isSyncError(response) -> throw failureOf(response)
+        response.code == HTTP_NOT_FOUND -> false
+        else -> throw SyncFailure.NotASyncServer(response.code)
     }
 
     private fun isSyncError(response: Response): Boolean = response.body.contentType()

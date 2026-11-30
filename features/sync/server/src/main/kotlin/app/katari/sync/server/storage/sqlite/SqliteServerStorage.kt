@@ -4,6 +4,7 @@ import app.cash.sqldelight.EnumColumnAdapter
 import app.katari.sync.server.ServerVersion
 import app.katari.sync.server.account.AccountStore
 import app.katari.sync.server.activity.ActivityStore
+import app.katari.sync.server.backup.AccountBackupStore
 import app.katari.sync.server.device.DeviceStore
 import app.katari.sync.server.device.LinkCodeStore
 import app.katari.sync.server.file.StoredFileIndex
@@ -25,6 +26,7 @@ class SqliteServerStorage private constructor(private val driver: SqliteFileDriv
         stored_filesAdapter = Stored_files.Adapter(categoryAdapter = EnumColumnAdapter()),
         devicesAdapter = Devices.Adapter(message_kindsAdapter = MessageKindsAdapter),
         account_eventsAdapter = Account_events.Adapter(eventAdapter = EnumColumnAdapter()),
+        backupsAdapter = Backups.Adapter(kindAdapter = EnumColumnAdapter()),
     )
 
     override val instanceId: String = database.transactionWithResult {
@@ -42,6 +44,7 @@ class SqliteServerStorage private constructor(private val driver: SqliteFileDriv
     override val webSessions: WebSessionStore = SqliteWebSessionStore(database)
     override val messages: MessageStore = SqliteMessageStore(database)
     override val activity: ActivityStore = SqliteActivityStore(database)
+    override val backups: AccountBackupStore = SqliteAccountBackupStore(database)
 
     override fun <T> transaction(block: () -> T): T = database.transactionWithResult { block() }
 

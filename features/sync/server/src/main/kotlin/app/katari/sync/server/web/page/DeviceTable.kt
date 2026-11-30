@@ -3,7 +3,6 @@ package app.katari.sync.server.web.page
 import app.katari.sync.protocol.device.LinkedDevice
 import kotlinx.html.FlowContent
 import kotlinx.html.ThScope
-import kotlinx.html.a
 import kotlinx.html.p
 import kotlinx.html.span
 import kotlinx.html.table
@@ -15,7 +14,7 @@ import kotlinx.html.tr
 import kotlin.time.Duration.Companion.days
 
 /**
- * An account's linked devices, each with Remove when [removalPath] gives where to confirm removing it. A connected
+ * An account's linked devices, each with Remove when [removal] says where removing it posts. A connected
  * device says so as the app does (D011); one silent for longer than [INACTIVE_AFTER] is dimmed and tagged, as one that
  * may no longer be in use.
  */
@@ -23,7 +22,7 @@ internal fun FlowContent.deviceTable(
     devices: List<LinkedDevice>,
     nowMillis: Long,
     emptyText: String,
-    removalPath: ((LinkedDevice) -> String)? = null,
+    removal: DeviceRemoval? = null,
 ) {
     if (devices.isEmpty()) {
         p("sub empty") { +emptyText }
@@ -35,7 +34,7 @@ internal fun FlowContent.deviceTable(
                 th(ThScope.col) { +"Device" }
                 th(ThScope.col) { +"App" }
                 th(ThScope.col) { +"Last sync" }
-                if (removalPath != null) th(ThScope.col) { span("hidden-label") { +"Remove" } }
+                if (removal != null) th(ThScope.col) { span("hidden-label") { +"Remove" } }
             }
         }
         tbody {
@@ -44,6 +43,7 @@ internal fun FlowContent.deviceTable(
                 tr(if (isInactive) "inactive" else null) {
                     td("name") {
                         +device.description.name
+                        if (device.backupsOnly) span("tag muted") { +"backups only" }
                         if (isInactive) span("tag muted") { +"inactive" }
                     }
                     td {
@@ -54,14 +54,7 @@ internal fun FlowContent.deviceTable(
                         attributes["data-label"] = "Last sync"
                         lastSync(device, nowMillis)
                     }
-                    removalPath?.let { path ->
-                        td("row-action") {
-                            a(href = path(device), classes = ButtonStyle.DangerText.classes) {
-                                attributes["aria-label"] = "Remove ${device.description.name}"
-                                +"Remove"
-                            }
-                        }
-                    }
+                    removal?.let { td("row-action") { removeDeviceDialog(device, nowMillis, it) } }
                 }
             }
         }

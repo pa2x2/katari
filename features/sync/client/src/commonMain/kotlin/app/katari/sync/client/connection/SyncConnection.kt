@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import okhttp3.HttpUrl
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
 import kotlin.time.Clock
 
@@ -139,14 +140,37 @@ class SyncConnection(
                 leftDeviceId = left?.device_id,
                 leftServerUrl = left?.server_url,
             )
-            sync_recordsQueries.clear()
-            sync_pendingQueries.clear()
-            sync_outboxQueries.clear()
-            sync_message_outboxQueries.clear()
-            sync_filesQueries.clear()
-            sync_filesQueries.clearUploads()
-            sync_arrived_settingsQueries.clear()
+            clearBookkeeping()
         }
+    }
+
+    /**
+     * Keeps the device in its account without syncing, to keep backups there (D017): the sync bookkeeping goes as when
+     * it leaves, so syncing again starts with a first sync, as for any device with data of its own; capture is stopped
+     * apart.
+     */
+    suspend fun stopSyncing() {
+        handler.await(inTransaction = true) {
+            val state = sync_stateQueries.get().awaitAsOne()
+            sync_stateQueries.connect(
+                serverUrl = state.server_url,
+                deviceId = state.device_id,
+                accountName = state.account_name,
+                serverInstanceId = state.server_instance_id,
+                stage = SyncStage.JOINING.stored,
+            )
+            clearBookkeeping()
+        }
+    }
+
+    private suspend fun Database.clearBookkeeping() {
+        sync_recordsQueries.clear()
+        sync_pendingQueries.clear()
+        sync_outboxQueries.clear()
+        sync_message_outboxQueries.clear()
+        sync_filesQueries.clear()
+        sync_filesQueries.clearUploads()
+        sync_arrived_settingsQueries.clear()
     }
 
     /** Forgets the registration the device left by, and its token, once the server heard of it or never can. */

@@ -37,7 +37,6 @@ import okio.buffer
 import okio.gzip
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.model.BackupOptions
-import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.storage.DocumentUri
@@ -47,13 +46,11 @@ import kotlin.time.Clock
 
 @AssistedInject
 class BackupCreator(
-    @Assisted private val isAutoBackup: Boolean,
     @Assisted private val onProgress: (BackupCreationProgress) -> Unit,
     private val context: PlatformContext,
     private val parser: ProtoBuf,
     private val documents: BackupDocuments,
     private val workingFiles: BackupWorkingFiles,
-    private val backupPreferences: BackupPreferences,
     private val profileDatabase: ProfileDatabase,
     private val profileStore: ProfileStore,
     private val entryRepository: EntryRepository,
@@ -68,11 +65,11 @@ class BackupCreator(
 ) {
     @AssistedFactory
     fun interface Factory {
-        fun create(isAutoBackup: Boolean, onProgress: (BackupCreationProgress) -> Unit): BackupCreator
+        fun create(onProgress: (BackupCreationProgress) -> Unit): BackupCreator
     }
 
     /** Backs up into the file at [uri], which is deleted again if the backup fails. */
-    suspend fun backup(uri: DocumentUri, options: BackupOptions): DocumentUri {
+    suspend fun backup(uri: DocumentUri, options: BackupOptions): CreatedBackup {
         var isFile = false
         try {
             isFile = documents.isWritableFile(uri)
@@ -145,13 +142,9 @@ class BackupCreator(
             }
 
             // Make sure it's a valid backup file
-            backupFileValidator.validate(uri)
+            val results = backupFileValidator.validate(uri)
 
-            if (isAutoBackup) {
-                backupPreferences.lastAutoBackupTimestamp.set(Clock.System.now().toEpochMilliseconds())
-            }
-
-            return uri
+            return CreatedBackup(uri, createdAt, results.profiles.size)
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
             if (isFile) documents.delete(uri)

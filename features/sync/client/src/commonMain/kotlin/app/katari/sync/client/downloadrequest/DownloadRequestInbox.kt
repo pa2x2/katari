@@ -70,7 +70,7 @@ class DownloadRequestInbox(
     }
 
     private suspend fun carryOut() {
-        if (!connection.state().isLinked) {
+        if (!connection.state().syncs) {
             // A request from an account this device left has no one to answer to
             handler.await { sync_download_requestsQueries.clear() }
             return

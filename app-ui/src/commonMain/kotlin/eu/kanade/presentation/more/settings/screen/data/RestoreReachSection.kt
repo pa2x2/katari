@@ -1,16 +1,10 @@
 package eu.kanade.presentation.more.settings.screen.data
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalLocale
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.list.ChoiceRow
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /**
  * How far a restore reaches on a device that syncs (D046a): this device, the default, where restored values count as
@@ -53,15 +47,4 @@ internal fun RollBackConfirmDialog(createdAt: Long, onConfirm: () -> Unit, onDis
         onDismissRequest = onDismissRequest,
         destructive = true,
     )
-}
-
-@Composable
-private fun rememberBackupTimeText(createdAt: Long): String {
-    if (createdAt <= 0) return stringResource(MR.strings.sync_backup_time_unknown)
-    val locale = LocalLocale.current.platformLocale
-    return remember(createdAt, locale) {
-        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-            .withLocale(locale)
-            .format(Instant.ofEpochMilli(createdAt).atZone(ZoneId.systemDefault()))
-    }
 }

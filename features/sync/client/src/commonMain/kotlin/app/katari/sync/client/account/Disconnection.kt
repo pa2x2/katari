@@ -34,6 +34,16 @@ class Disconnection(
         end(reason, tellServerLater = false)
     }
 
+    /**
+     * The device stops syncing and stays in its account to keep backups there (D017): capture stops and the sync
+     * bookkeeping goes as when it leaves, while the registration and its token stay.
+     */
+    internal suspend fun stopSyncing() {
+        capture.stop()
+        connection.stopSyncing()
+        handOff.forget()
+    }
+
     /** The person disconnected the device: it leaves, and tells its server so now or once it can ([tellServer]). */
     internal suspend fun disconnect() {
         end(reason = null, tellServerLater = true)

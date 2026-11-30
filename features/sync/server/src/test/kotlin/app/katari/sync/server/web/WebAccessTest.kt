@@ -7,13 +7,18 @@ import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.cookies.HttpCookies
+import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitForm
+import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.Headers
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.parameters
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
+import io.ktor.utils.io.ByteReadChannel
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -47,10 +52,12 @@ class WebAccessTest {
             val kirylDevice = server.device(ids.kiryl)
             val kiryl = browser().apply { signIn("kiryl", KIRYL_PASSWORD) }
             val annasToken = browser().apply { signIn("anna", ANNA_PASSWORD) }.formToken("/account")
+            val backup = checkNotNull(server.services.backups.upload(ids.kiryl, ByteReadChannel("a backup")))
             val before = server.accountState()
             val deviceId = kirylDevice.device.id.value
             val actions = adminActions(ids) + listOf(
                 "/account/devices/$deviceId/remove" to emptyMap(),
+                "/account/backups/${backup.id}/delete" to emptyMap(),
                 "/account/password" to mapOf("current" to KIRYL_PASSWORD, "password" to NEW, "repeat" to NEW),
                 "/account/synced-data" to mapOf("password" to KIRYL_PASSWORD),
                 "/account/delete" to mapOf("password" to KIRYL_PASSWORD),
@@ -64,10 +71,12 @@ class WebAccessTest {
                     response.bodyAsText() shouldNotContain "Invite ready"
                 }
             }
+            listOf(null, annasToken).forEach { kiryl.uploadBackup(it).status shouldBe HttpStatusCode.Forbidden }
             val signIn = mapOf("username" to "anna", "password" to ANNA_PASSWORD)
             browser().post("/sign-in", token = null, signIn).headers["Set-Cookie"].orEmpty() shouldNotContain "session"
 
             server.accountState() shouldBe before
+            server.services.backups.list(ids.kiryl) shouldBe listOf(backup)
             server.services.authentication.authenticate(kirylDevice.token)
                 .shouldBeInstanceOf<AuthenticationOutcome.Authenticated>()
             kiryl.get("/account").status shouldBe HttpStatusCode.OK
@@ -95,11 +104,7 @@ class WebAccessTest {
             "/accounts/new",
             "/invites/new",
             "/accounts/${ids.kiryl}",
-            "/accounts/${ids.kiryl}/password-reset",
-            "/accounts/${ids.kiryl}/admin",
-            "/accounts/${ids.kiryl}/disabled",
-            "/accounts/${ids.kiryl}/devices/1/remove",
-            "/accounts/${ids.kiryl}/delete",
+            "/accounts/${ids.kiryl}/activity",
         )
 
     private fun adminActions(ids: Accounts): List<Pair<String, Map<String, String>>> = listOf(
@@ -137,6 +142,17 @@ class WebAccessTest {
         parameters {
             token?.let { append("form_token", it) }
             fields.forEach { (name, value) -> append(name, value) }
+        },
+    )
+
+    private suspend fun HttpClient.uploadBackup(token: String?) = submitFormWithBinaryData(
+        "/account/backups" + token?.let { "?form_token=$it" }.orEmpty(),
+        formData {
+            append(
+                "backup",
+                "an uploaded backup".encodeToByteArray(),
+                Headers.build { append(HttpHeaders.ContentDisposition, "filename=\"uploaded.tachibk\"") },
+            )
         },
     )
 

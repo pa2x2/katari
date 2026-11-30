@@ -1,0 +1,2 @@
+-- The account's devices say which keep only backups there without syncing (D017 of backup destinations).
+ALTER TABLE sync_devices ADD COLUMN backups_only INTEGER AS Boolean NOT NULL DEFAULT 0;

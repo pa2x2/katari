@@ -138,11 +138,11 @@ class SyncPass(
     private suspend fun attempt(request: SyncRequest, working: () -> Unit): SyncOutcome {
         val state = connection.state()
         if (!state.isLinked) return SyncOutcome.IDLE
-        if (state.stage == SyncStage.READY) record()
-        if (preferences.paused.get() || !resumes(state)) return SyncOutcome.IDLE
+        if (state.syncs && state.stage == SyncStage.READY) record()
+        if ((state.syncs && preferences.paused.get()) || !resumes(state)) return SyncOutcome.IDLE
         // A stopped device asks the server again when the app comes to the front, once a day and when asked to, not
-        // after every edit made here
-        if (state.stopped != null && request.onlyIfChanged) return SyncOutcome.IDLE
+        // after every edit made here; edits mean nothing to one that doesn't sync
+        if ((state.stopped != null || !state.syncs) && request.onlyIfChanged) return SyncOutcome.IDLE
         if (request.onlyIfChanged && request.entriesFirst.isEmpty() && state.stage == SyncStage.READY) {
             if (!hasChanges()) return SyncOutcome.IDLE
         }
@@ -173,6 +173,7 @@ class SyncPass(
             // A server that answers is reachable from now, not only once the run is done, which a large pull makes long
             connection.reached(synced = false)
             if (state.stopped.isVersionStop() && !speaksThisApp(info)) return SyncOutcome.IDLE
+            if (!state.syncs) return checkKeepsBackups(client, state)
             messageOutbox.deliver(client)
             stages(client, checkNotNull(state.device), request).also { outcome ->
                 // The server took the device's calls again, so its account was enabled
@@ -196,6 +197,17 @@ class SyncPass(
             if (client.answered) connection.reached(synced = false)
             throw e
         }
+    }
+
+    /**
+     * A device that only keeps backups in its account syncs nothing; its run makes one call the server answers for
+     * this device, which tells it, as a sync would, that it was removed, has to sign in again or its account was
+     * disabled.
+     */
+    private suspend fun checkKeepsBackups(client: SyncServerClient, state: SyncConnectionState): SyncOutcome {
+        client.devices()
+        if (state.stopped == SyncStop.ACCOUNT_DISABLED) connection.stop(null)
+        return SyncOutcome.IDLE
     }
 
     /** Whether a device that stopped syncing for [SyncConnectionState.stopped] asks the server again now. */

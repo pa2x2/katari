@@ -1,0 +1,53 @@
+import app.katari.sync.protocol.backup.BackupKind;
+
+-- Katari backups the account keeps, their contents in the data directory's files folder under backups/<_id>. A
+-- device's backups form its own set, which the device's removal leaves in place.
+CREATE TABLE backups(
+    _id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    account_id INTEGER NOT NULL REFERENCES accounts(_id) ON DELETE CASCADE,
+    -- The device whose set it is; null for a backup uploaded on the web page. Not a foreign key: the set outlives
+    -- the device's row.
+    device_id INTEGER,
+    kind TEXT AS BackupKind NOT NULL,
+    made_at INTEGER NOT NULL,
+    size INTEGER NOT NULL,
+    -- How many profiles it holds; null when the server wasn't told.
+    profiles INTEGER
+);
+
+CREATE INDEX backups_account_index ON backups(account_id, device_id, made_at);
+
+insert:
+INSERT INTO backups(account_id, device_id, kind, made_at, size, profiles)
+VALUES (:accountId, :deviceId, :kind, :madeAt, :size, :profiles);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+-- Newest first, each with the name its device last gave and whether it was removed since.
+ofAccount:
+SELECT b._id, b.device_id, d.name AS device_name, d.is_revoked AS device_removed, b.kind, b.made_at, b.size,
+    b.profiles
+FROM backups b
+LEFT JOIN devices d ON d._id = b.device_id
+WHERE b.account_id = :accountId
+ORDER BY b.made_at DESC, b._id DESC;
+
+exists:
+SELECT count(*) > 0 FROM backups WHERE account_id = :accountId AND _id = :id;
+
+-- A device's backups past its newest :keep, the ones a new backup makes room by deleting.
+pastNewest:
+SELECT _id
+FROM backups
+WHERE account_id = :accountId AND device_id = :deviceId
+ORDER BY made_at DESC, _id DESC
+LIMIT -1 OFFSET :keep;
+
+delete:
+DELETE FROM backups WHERE account_id = :accountId AND _id = :id;
+
+totals:
+SELECT count(*) AS backups, coalesce(sum(size), 0) AS bytes
+FROM backups
+WHERE account_id = :accountId;

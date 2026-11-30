@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import app.katari.missingextensions.ui.MissingExtensionsNoticeViewModel
 import app.katari.missingextensions.ui.MissingExtensionsSheet
 import app.katari.presentation.kit.feedback.rememberScreenMessages
+import app.katari.sync.client.backup.SyncServerDestination
 import app.katari.sync.client.part.ProfileSync
 import app.katari.sync.client.server.shownAddress
 import app.katari.sync.client.status.SyncStatus
@@ -25,6 +26,8 @@ import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.link.LinkDeviceDialog
 import app.katari.sync.ui.link.linkCodeEntryScreen
 import app.katari.sync.ui.question.SyncQuestionsScreen
+import app.katari.sync.ui.serveruse.ServerUseChange
+import app.katari.sync.ui.serveruse.ServerUseViewModel
 import app.katari.sync.ui.signin.SyncJoinOrigin
 import app.katari.sync.ui.signin.SyncSignInScreen
 import app.katari.sync.ui.status.rememberSyncHeadline
@@ -37,6 +40,8 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.PreferenceScaffold
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
+import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationScreen
+import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationsViewModel
 import eu.kanade.presentation.util.LocalBackPress
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -77,6 +82,29 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
         val removeFailed by model.removeFailed.collectAsState()
         LaunchedEffect(removeFailed) { if (removeFailed > 0) messages.show(removeFailedMessage) }
 
+        val useModel = metroViewModel<ServerUseViewModel>()
+        val destinations = metroViewModel<BackupDestinationsViewModel>()
+        val changingUse by useModel.changing.collectAsState()
+        val changedUse by useModel.changed.collectAsState()
+        val destinationStates by destinations.states.collectAsState()
+        val serverBackups = destinationStates.firstOrNull { it.destination.id == SyncServerDestination.ID }
+        val use = ServerUse(
+            syncs = status?.link is SyncStatus.Link.Linked,
+            backups = serverBackups,
+            changing = changingUse,
+        )
+        val useFailed = stringResource(MR.strings.sync_use_change_failed)
+        LaunchedEffect(changedUse) {
+            when (val changed = changedUse) {
+                null -> return@LaunchedEffect
+                is ServerUseChange.Syncing -> if (changed.choicesWaiting) navigator.push(FirstSyncScreen())
+                ServerUseChange.BackupsOnly ->
+                    if (serverBackups?.isAutomatic == false) dialog = SyncPageDialog.NothingUsesServer
+                ServerUseChange.Failed -> messages.show(useFailed)
+            }
+            useModel.acted()
+        }
+
         val actions = SyncPageActions(
             signIn = { server, account -> navigator.push(SyncSignInScreen(server, account)) },
             enterCode = { address -> navigator.push(linkCodeEntryScreen(address)) },
@@ -94,6 +122,12 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
             openWhatSyncs = { navigator.push(WhatSyncsScreen()) },
             openArrived = { navigator.push(ArrivedSettingsScreen()) },
             answerArrivingProfile = model::answerArrivingProfile,
+            setSyncing = { syncs -> if (syncs) useModel.setSyncing(true) else dialog = SyncPageDialog.StopSyncing },
+            setBackups = { on ->
+                destinations.setAutomatic(SyncServerDestination.ID, on)
+                if (!on && !use.syncs) dialog = SyncPageDialog.NothingUsesServer
+            },
+            openBackups = { navigator.push(BackupDestinationScreen(SyncServerDestination.ID)) },
         )
         val missingExtensions by metroViewModel<MissingExtensionsNoticeViewModel>().installable.collectAsState()
         val arrived by metroViewModel<ArrivedSettingsViewModel>().changes.collectAsState()
@@ -110,6 +144,8 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
                     is SyncStatus.Link.NotSetUp ->
                         setUpPreferences(canKeepSignIn != false, link.lastServer?.shownAddress, actions)
                     is SyncStatus.Link.Ended -> endedPreferences(link, actions)
+                    is SyncStatus.Link.NotSyncing ->
+                        notSyncingPreferences(link, headline, checkNotNull(status).canCheckAgain, use, actions)
                     is SyncStatus.Link.Linked -> if (listed == null) {
                         emptyList()
                     } else {
@@ -125,6 +161,7 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
                             // Counted as Changed on other devices lists them, without the ones that read as before
                             arrived = arrivedRows(arrived, settingRows(), LocalAppUiGraph.current.changeLookups)
                                 .sumOf { it.settings.size },
+                            use = use,
                             actions = actions,
                         )
                     }
@@ -167,6 +204,21 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
             SyncPageDialog.ServerAddress -> (status?.link as? SyncStatus.Link.Linked)?.let { link ->
                 ServerAddressDialog(current = link.server, onDismissRequest = { dialog = null })
             }
+            SyncPageDialog.StopSyncing -> StopSyncingDialog(
+                onStop = {
+                    useModel.setSyncing(false)
+                    dialog = null
+                },
+                onDismissRequest = { dialog = null },
+            )
+            SyncPageDialog.NothingUsesServer -> NothingUsesServerDialog(
+                server = (status?.link as? SyncStatus.Link.NotSyncing)?.server?.host.orEmpty(),
+                onDisconnect = {
+                    model.disconnect()
+                    dialog = null
+                },
+                onDismissRequest = { dialog = null },
+            )
             SyncPageDialog.Disconnect -> DisconnectDialog(
                 status = status,
                 onSyncNow = model::syncNow,
@@ -203,4 +255,10 @@ internal class SyncPageActions(
     val openArrived: () -> Unit,
     /** Says whether a profile made on another device comes to this one. */
     val answerArrivingProfile: (ProfileSync, comesHere: Boolean) -> Unit,
+    /** Turns syncing on, or asks before turning it off (D017). */
+    val setSyncing: (Boolean) -> Unit,
+    /** Picks the server for automatic backups, or leaves it out. */
+    val setBackups: (Boolean) -> Unit,
+    /** Opens the server's page as a backup destination. */
+    val openBackups: () -> Unit,
 )

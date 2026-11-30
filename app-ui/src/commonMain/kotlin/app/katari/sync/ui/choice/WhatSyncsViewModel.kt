@@ -3,7 +3,6 @@ package app.katari.sync.ui.choice
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.core.metro.AppCoroutineScope
-import app.katari.sync.client.connection.SyncConnection
 import app.katari.sync.client.firstsync.SettingsWinner
 import app.katari.sync.client.part.ChoiceSet
 import app.katari.sync.client.part.DataGroup
@@ -23,7 +22,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchUI
@@ -41,7 +39,6 @@ class WhatSyncsViewModel(
     private val changes: SyncChoiceChanges,
     profileStates: ProfileSyncStates,
     deviceChoices: DeviceChoices,
-    connection: SyncConnection,
     val preferences: SyncPreferences,
     @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
@@ -53,9 +50,6 @@ class WhatSyncsViewModel(
 
     val otherDevices: StateFlow<List<OtherDeviceChoices>> =
         deviceChoices.others().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
-    val isLinked: StateFlow<Boolean> =
-        connection.states().map { it.isLinked }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Settings being turned back on that wait for the person to say whose values they keep. */
     internal val asking: StateFlow<SettingsAgain?>

@@ -3,6 +3,7 @@ package app.katari.sync.client.status
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.network.NetworkState
 import app.katari.sync.client.apply.HeldRecords
+import app.katari.sync.client.backup.SyncServerDestination
 import app.katari.sync.client.connection.SyncConnection
 import app.katari.sync.client.connection.SyncConnectionState
 import app.katari.sync.client.connection.SyncStage
@@ -31,12 +32,13 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.transformLatest
+import tachiyomi.domain.backup.service.BackupPreferences
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
 /**
  * [SyncStatus] as it changes, from the connection, the runs, the network, the live channel, the outbox, questions, held
- * records and the files waiting to move.
+ * records, the files waiting to move and whether automatic backups go to the server.
  */
 @Inject
 class SyncStatusFlow(
@@ -51,9 +53,15 @@ class SyncStatusFlow(
     private val steps: SyncSteps,
     private val preferences: SyncPreferences,
     private val live: LiveUpdates,
+    private val backupPreferences: BackupPreferences,
 ) {
     fun status(): Flow<SyncStatus> {
-        val connectionState = combine(connection.states(), preferences.paused.changes(), ::ConnectionInputs)
+        val connectionState = combine(
+            connection.states(),
+            preferences.paused.changes(),
+            backupPreferences.automaticDestinations.changes().map { SyncServerDestination.ID in it },
+            ::ConnectionInputs,
+        )
         val activity = combine(
             connectionState,
             runs.running.settled(),
@@ -61,7 +69,7 @@ class SyncStatusFlow(
             network.state(),
             shownProgress(),
         ) { link, running, outcome, network, progress ->
-            Inputs(link.state, link.paused, running, outcome, network, progress)
+            Inputs(link.state, link.paused, link.backsUp, running, outcome, network, progress)
         }
         val waiting = combine(held.unreadableKinds(), held.failedCount(), held.aheadCount(), ::Held)
         val filesAndLive = combine(files(), live.states, ::Pair)
@@ -75,15 +83,15 @@ class SyncStatusFlow(
             val state = inputs.state
             val activityNow = activityOf(inputs)
             SyncStatus(
-                link = linkOf(state),
+                link = linkOf(state, inputs.backsUp),
                 activity = activityNow,
-                unsent = if (state.isLinked) unsent else 0,
-                unsentBecause = unsentReason(state, activityNow).takeIf { state.isLinked && unsent > 0 },
-                questions = if (state.isLinked) open else emptyList(),
-                heldKinds = if (state.isLinked) waiting.kinds else emptyList(),
-                heldAside = if (state.isLinked) waiting.failed else 0,
-                heldAhead = if (state.isLinked) waiting.ahead else 0,
-                files = if (state.isLinked) files else SyncStatus.Files.NONE,
+                unsent = if (state.syncs) unsent else 0,
+                unsentBecause = unsentReason(state, activityNow).takeIf { state.syncs && unsent > 0 },
+                questions = if (state.syncs) open else emptyList(),
+                heldKinds = if (state.syncs) waiting.kinds else emptyList(),
+                heldAside = if (state.syncs) waiting.failed else 0,
+                heldAhead = if (state.syncs) waiting.ahead else 0,
+                files = if (state.syncs) files else SyncStatus.Files.NONE,
                 live = liveState.takeUnless {
                     it == LiveUpdatesState.NOT_WORKING &&
                         (activityNow is SyncStatus.Activity.Unreachable || activityNow == SyncStatus.Activity.Offline)
@@ -155,21 +163,24 @@ class SyncStatusFlow(
 
     private data class ShownProgress(val download: Int?, val step: SyncStep?)
 
-    private class ConnectionInputs(val state: SyncConnectionState, val paused: Boolean)
+    private class ConnectionInputs(val state: SyncConnectionState, val paused: Boolean, val backsUp: Boolean)
 
     private class Inputs(
         val state: SyncConnectionState,
         val paused: Boolean,
+        val backsUp: Boolean,
         val running: Boolean,
         val outcome: SyncOutcome,
         val network: NetworkState,
         val progress: ShownProgress,
     )
 
-    private fun linkOf(state: SyncConnectionState): SyncStatus.Link {
+    private fun linkOf(state: SyncConnectionState, backsUp: Boolean): SyncStatus.Link {
         val server = state.server
         return when {
-            state.isLinked && server != null -> SyncStatus.Link.Linked(server, state.accountName, state.stopped)
+            state.syncs && server != null -> SyncStatus.Link.Linked(server, state.accountName, state.stopped)
+            state.isLinked && server != null ->
+                SyncStatus.Link.NotSyncing(server, state.accountName, state.stopped, backsUp)
             state.stopped == SyncStop.REMOVED || state.stopped == SyncStop.ACCOUNT_DISABLED ->
                 SyncStatus.Link.Ended(state.stopped, server, state.accountName)
             else -> SyncStatus.Link.NotSetUp(lastServer = server)
@@ -180,7 +191,7 @@ class SyncStatusFlow(
         val state = inputs.state
         val unreachableSince = state.unreachableSince
         return when {
-            !state.isLinked -> SyncStatus.Activity.Idle
+            !state.syncs -> SyncStatus.Activity.Idle
             // A stop that checks again shows a run asking, so its Check again waits for the answer
             state.stopped != null -> if (inputs.running) SyncStatus.Activity.Syncing(null) else SyncStatus.Activity.Idle
             inputs.paused -> SyncStatus.Activity.Paused

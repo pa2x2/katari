@@ -315,7 +315,6 @@
     <string name="licenses">Уҫӑ юмлӑ лиссенсисем</string>
     <string name="version">Версси</string>
     <string name="website">Сайт</string>
-    <string name="pref_backup_interval">Йантӑлав тунин тӑтӑшлӑхӗ</string>
     <string name="pref_refresh_library_covers">Вулавӑшри манкӑсен хуплашкисене ҫӗнет</string>
     <string name="clear_database_completed">Ҫыравсене катертнӗ</string>
     <string name="pref_clear_database_summary">Санӑн вулавӑшра упранман манкӑн вуланӑ кун-ҫулне катерт</string>

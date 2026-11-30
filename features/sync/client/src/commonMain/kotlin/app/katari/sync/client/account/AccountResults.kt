@@ -46,13 +46,25 @@ sealed interface ServerMove {
     data object OtherServer : ServerMove
 }
 
+/** What follows a device joining an account. */
+enum class AfterJoin {
+    /** It syncs, as it did with the account before signing in again; its sync runs in the background. */
+    SYNCING,
+
+    /**
+     * It syncs, and holds data of its own as the account does: the person picks how its profiles join before it syncs
+     * (D027).
+     */
+    FIRST_SYNC_CHOICES,
+
+    /** It doesn't sync yet: the person says whether it syncs or only keeps backups in the account (D017). */
+    ASKS_USE,
+}
+
 /** How signing in, redeeming a link code or redeeming an invite ended. */
 sealed interface JoinResult {
-    /**
-     * The device belongs to the account now; its first sync runs in the background. [choicesWaiting] when it holds
-     * data of its own and the account does too, so the person picks how its profiles join before it syncs (D027).
-     */
-    data class Joined(val choicesWaiting: Boolean) : JoinResult
+    /** The device belongs to the account now; [next] says what follows. */
+    data class Joined(val next: AfterJoin) : JoinResult
 
     /** The address didn't pass [ServerCheck] as [ServerCheck.Ready]. */
     data class ServerNotReady(val check: ServerCheck) : JoinResult

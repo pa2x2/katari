@@ -76,6 +76,10 @@ internal class SqliteDeviceStore(database: SyncServerDatabase) : DeviceStore {
         queries.setDownloadStart(position = position, id = id.value)
     }
 
+    override fun setBackupsOnly(id: DeviceId, backupsOnly: Boolean) {
+        queries.setBackupsOnly(backupsOnly = backupsOnly, id = id.value)
+    }
+
     override fun revoke(id: DeviceId) {
         queries.revoke(id.value)
     }
@@ -109,5 +113,6 @@ internal class SqliteDeviceStore(database: SyncServerDatabase) : DeviceStore {
         downloadStart = download_start,
         isRevoked = is_revoked,
         versionRefusedAtMillis = version_refused_at,
+        backupsOnly = backups_only,
     )
 }

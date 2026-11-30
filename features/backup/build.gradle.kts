@@ -30,6 +30,9 @@ kotlin {
                 // Creators and restorers read and write the database directly, as backups always have.
                 api(projects.core.data)
 
+                // A backup destination names itself with an icon the settings and restore lists show.
+                api(libs.compose.multiplatform.ui)
+                implementation(projects.core.icons.materialSymbols)
                 implementation(projects.sources.entrySourceApi)
 
                 implementation(libs.kotlinx.coroutines.core)

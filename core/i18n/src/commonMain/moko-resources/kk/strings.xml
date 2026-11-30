@@ -404,7 +404,6 @@
     <string name="on_hiatus">Үзілісте</string>
     <string name="pref_restore_backup">Сақтық көшірмеден қайтару</string>
     <string name="pref_create_backup_summ">Қазіргі кітапхананы қалпына келтіру үшін қолдануға болады</string>
-    <string name="pref_backup_interval">Сақтық көшірме жиілігі</string>
     <string name="pref_restore_backup_summ">Сақтық көшірмеден кітапхананы қайтару</string>
     <string name="creating_backup">Сақтық көшірмесін жасау</string>
     <string name="used_cache">Қолданылған: %1$s</string>

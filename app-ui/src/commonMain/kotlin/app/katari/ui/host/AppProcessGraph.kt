@@ -30,8 +30,6 @@ interface AppProcessGraph : MigrationGraph {
     val networkPreferences: NetworkPreferences
     val privacyPreferences: PrivacyPreferences
 
-    /** The store of the app's own state, such as the version the app-upgrade migrations last ran for. */
-    val preferenceStore: PreferenceStore
     val logDestinations: LogDestinations
     val networkHelper: NetworkHelper
     val sourceManager: SourceManager

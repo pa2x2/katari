@@ -32,15 +32,17 @@ internal fun FlowContent.field(
     error: FormError? = null,
     rules: FieldRules? = null,
     required: Boolean = true,
+    // Unique on the page, where two dialogs each ask for a password
+    id: String = name,
 ) {
     val errorText = error?.takeIf { it.field == name }?.message
     val note = errorText ?: hint ?: rules?.hint
     label(if (errorText != null) "lbl invalid" else "lbl") {
-        htmlFor = name
+        htmlFor = id
         +label
     }
     input(type, name = name, classes = if (code) "in code" else "in") {
-        id = name
+        this.id = id
         this.required = required
         attributes["autocomplete"] = autocomplete
         if (code || type == InputType.text) {
@@ -49,7 +51,7 @@ internal fun FlowContent.field(
         }
         value?.let { this.value = it }
         rules?.let { applyRules(it) }
-        if (note != null) attributes["aria-describedby"] = "$name-note"
+        if (note != null) attributes["aria-describedby"] = "$id-note"
         if (errorText != null) {
             attributes["aria-invalid"] = "true"
             autoFocus = true
@@ -57,7 +59,7 @@ internal fun FlowContent.field(
     }
     note?.let {
         p(if (errorText != null) "field-error" else "hint") {
-            id = "$name-note"
+            this.id = "$id-note"
             +it
         }
     }

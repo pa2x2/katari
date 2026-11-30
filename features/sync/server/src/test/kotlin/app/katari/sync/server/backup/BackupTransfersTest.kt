@@ -1,0 +1,77 @@
+package app.katari.sync.server.backup
+
+import app.katari.sync.protocol.backup.AccountBackup
+import app.katari.sync.protocol.backup.BackupKind
+import app.katari.sync.server.TestServer
+import app.katari.sync.server.activity.DeviceRemover
+import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
+import io.ktor.utils.io.ByteReadChannel
+import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+
+class BackupTransfersTest {
+
+    @Test
+    fun `a new backup deletes only its own device's oldest past what it keeps, and a removed device's set stays`(
+        @TempDir dataDirectory: Path,
+    ) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            val phone = server.device(account)
+            val desktop = server.device(account)
+            val backups = server.services.backups
+            val uploaded = runBlocking { backups.upload(account, ByteReadChannel("uploaded")) }.shouldNotBeNull()
+            val desktopOld = server.backUp(account, desktop, madeAt = 1, keep = 2)
+            val phoneOldest = server.backUp(account, phone, madeAt = 2, keep = 2)
+            val phoneOlder = server.backUp(account, phone, madeAt = 3, keep = 2)
+            val phoneNewest = server.backUp(account, phone, madeAt = 4, keep = 2)
+
+            backups.list(account).map { it.id } shouldContainExactly
+                listOf(uploaded.id, phoneNewest.id, phoneOlder.id, desktopOld.id)
+            backups.download(account, phoneOldest.id).shouldBeNull()
+
+            // Signing in fails once the device is removed
+            val phoneId = phone.device.id
+            server.services.devices.revoke(account, phoneId, DeviceRemover.OnWeb("admin"))
+            backups.list(account).filter { it.device == phoneId }.map { it.id to it.deviceRemoved } shouldBe
+                listOf(phoneNewest.id to true, phoneOlder.id to true)
+        }
+    }
+
+    @Test
+    fun `an account never lists, downloads or deletes another account's backups`(@TempDir dataDirectory: Path) {
+        TestServer(dataDirectory).use { server ->
+            val owner = server.account("owner")
+            val backup = server.backUp(owner, server.device(owner), madeAt = 1, keep = 4)
+            val other = server.account("other")
+            val backups = server.services.backups
+
+            backups.list(other) shouldBe emptyList()
+            backups.download(other, backup.id).shouldBeNull()
+            backups.delete(other, backup.id) shouldBe false
+            backups.download(owner, backup.id).shouldNotBeNull()
+        }
+    }
+
+    private fun TestServer.backUp(
+        account: Long,
+        device: TestServer.LinkedTestDevice,
+        madeAt: Long,
+        keep: Int,
+    ): AccountBackup = runBlocking {
+        services.backups.add(
+            accountId = account,
+            device = device.device.id,
+            kind = BackupKind.AUTOMATIC,
+            madeAtMillis = madeAt,
+            profiles = 1,
+            keep = keep,
+            bytes = ByteReadChannel("backup $madeAt"),
+        )
+    }.shouldNotBeNull()
+}

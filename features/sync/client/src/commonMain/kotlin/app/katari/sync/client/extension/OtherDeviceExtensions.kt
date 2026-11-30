@@ -31,7 +31,7 @@ class OtherDeviceExtensions(
         preferences.choicesChanges(),
         handler.subscribeToList { sync_recordsQueries.byKind(InstalledExtensionKind.name) },
     ) { state, choices, rows ->
-        val thisDevice = state.takeIf { it.isLinked }?.device ?: return@combine emptyList()
+        val thisDevice = state.takeIf { it.syncs }?.device ?: return@combine emptyList()
         if (!choices.syncs(DataGroup.INSTALLED_EXTENSIONS)) return@combine emptyList()
         val names = devices.listed()
         rows

@@ -11,12 +11,14 @@ import kotlin.io.path.exists
 
 /**
  * File contents in the data directory: `files/<account id>/<covers|fonts>/<first two hex digits>/<sha256>`, named by
- * content so a file two devices upload is stored once, and `uploads/` for files still arriving. Nothing in `uploads/`
- * is complete once the server stops, so [prepare] empties it.
+ * content so a file two devices upload is stored once, `account-backups/<account id>/<backup id>` for the backups
+ * accounts keep, apart from the synced files so deleting those leaves them, and `uploads/` for files still arriving.
+ * Nothing in `uploads/` is complete once the server stops, so [prepare] empties it.
  */
 class FileContentStore(dataDirectory: Path) {
     private val files = dataDirectory.resolve("files")
     private val uploads = dataDirectory.resolve("uploads")
+    private val accountBackups = dataDirectory.resolve("account-backups")
 
     @OptIn(kotlin.io.path.ExperimentalPathApi::class)
     fun prepare() {
@@ -41,6 +43,19 @@ class FileContentStore(dataDirectory: Path) {
         Files.move(upload, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
     }
 
+    fun backupPath(accountId: Long, backupId: Long): Path =
+        accountBackups.resolve(accountId.toString()).resolve(backupId.toString())
+
+    fun moveBackupIntoPlace(upload: Path, accountId: Long, backupId: Long) {
+        val target = backupPath(accountId, backupId)
+        target.parent.createDirectories()
+        Files.move(upload, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+    }
+
+    fun deleteBackup(accountId: Long, backupId: Long) {
+        backupPath(accountId, backupId).deleteIfExists()
+    }
+
     fun delete(file: StoredFile) {
         pathOf(file).deleteIfExists()
     }
@@ -48,6 +63,11 @@ class FileContentStore(dataDirectory: Path) {
     @OptIn(kotlin.io.path.ExperimentalPathApi::class)
     fun deleteAccount(accountId: Long) {
         files.resolve(accountId.toString()).deleteRecursively()
+    }
+
+    @OptIn(kotlin.io.path.ExperimentalPathApi::class)
+    fun deleteAccountBackups(accountId: Long) {
+        accountBackups.resolve(accountId.toString()).deleteRecursively()
     }
 
     private val FileCategory.folder: String

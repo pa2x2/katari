@@ -34,7 +34,7 @@ internal fun webRequests(services: SyncServices): RouteScopedPlugin<Unit> =
             if (isPost) {
                 val form = call.readForm()
                 call.attributes.put(FormKey, form)
-                if (!FormTokens.matches(form[FormTokens.FIELD], visitor.formToken)) {
+                if (!FormTokens.matches(call.sentFormToken(form), visitor.formToken)) {
                     call.respondFormExpired()
                     return@onCall
                 }

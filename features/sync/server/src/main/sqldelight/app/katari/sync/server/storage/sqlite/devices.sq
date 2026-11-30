@@ -25,7 +25,9 @@ CREATE TABLE devices(
     -- When the server last refused the device's app for its sync protocol, and that protocol version; both null until
     -- it first does.
     version_refused_at INTEGER,
-    refused_protocol INTEGER
+    refused_protocol INTEGER,
+    -- The device keeps backups in the account without syncing; it pulls nothing, so it holds back no deletions.
+    backups_only INTEGER AS Boolean NOT NULL DEFAULT 0
 );
 
 CREATE INDEX devices_account_index ON devices(account_id);
@@ -73,6 +75,15 @@ WHERE _id = :id;
 setDownloadStart:
 UPDATE devices
 SET download_start = :position
+WHERE _id = :id;
+
+-- A device that stops syncing no longer holds back deletion markers; it starts over with a first sync if it syncs
+-- again.
+setBackupsOnly:
+UPDATE devices
+SET backups_only = :backupsOnly,
+    synced_up_to = CASE WHEN :backupsOnly THEN NULL ELSE synced_up_to END,
+    download_start = CASE WHEN :backupsOnly THEN NULL ELSE download_start END
 WHERE _id = :id;
 
 revoke:

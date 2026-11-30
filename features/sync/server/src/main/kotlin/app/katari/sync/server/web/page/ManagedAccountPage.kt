@@ -3,8 +3,8 @@ package app.katari.sync.server.web.page
 import app.katari.sync.server.administration.ManagedAccount
 import app.katari.sync.server.web.page.activity.activityCard
 import app.katari.sync.server.web.request.visitor
+import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
-import kotlinx.html.FlowContent
 import kotlinx.html.InputType
 import kotlinx.html.a
 import kotlinx.html.b
@@ -16,13 +16,18 @@ import kotlinx.html.p
 
 /**
  * One account's page for an admin: what it stores, its devices and everything an admin can do to it. Never the
- * admin's own, which is My account.
+ * admin's own, which is My account. [failed] is a dialog of the page whose action failed, shown again with its error.
  */
-internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccount, nowMillis: Long) {
+internal suspend fun ApplicationCall.respondManagedAccount(
+    managed: ManagedAccount,
+    nowMillis: Long,
+    failed: FailedForm? = null,
+    status: HttpStatusCode = HttpStatusCode.OK,
+) {
     val token = visitor.formToken
     val account = managed.summary
     val keepsAdmin = managed.isLastEnabledAdmin
-    respondPage(account.username, section = PageSection.Accounts) {
+    respondPage(account.username, status, PageSection.Accounts) {
         a(href = "/", classes = "back") { +"← Accounts" }
         notice(this@respondManagedAccount)
         div("title") {
@@ -37,18 +42,18 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
                 managed.devices,
                 nowMillis,
                 emptyText = "No devices are linked to this account.",
-                removalPath = { managedDeviceRemovalPath(account.id, it.id.value) },
+                removal = DeviceRemoval(
+                    { managedDeviceRemovalPath(account.id, it.id.value) },
+                    managedAccountPath(account.id),
+                    token,
+                ),
             )
         }
         activityCard(managedActivityPath(account.id))
         div("card") {
             h2 { +"Manage" }
             setting("Password", "Make a reset code they choose a new password with. Their password works until then.") {
-                linkButton(
-                    "Reset password",
-                    managedAccountActionPath(account.id, ManagedAccountAction.ResetPassword),
-                    ButtonStyle.Outlined,
-                )
+                resetPasswordDialog(account, token)
             }
             val adminText = when {
                 !account.isAdmin -> "Admins manage every account on this server."
@@ -65,11 +70,7 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
                         submitButton("Make admin", ButtonStyle.Outlined)
                     }
                     keepsAdmin -> submitButton("Remove admin", ButtonStyle.Outlined, enabled = false)
-                    else -> linkButton(
-                        "Remove admin",
-                        managedAccountActionPath(account.id, ManagedAccountAction.SetAdmin),
-                        ButtonStyle.Outlined,
-                    )
+                    else -> removeAdminDialog(account, token)
                 }
             }
             val accessText = when {
@@ -87,11 +88,7 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
                         submitButton("Enable", ButtonStyle.Outlined)
                     }
                     keepsAdmin -> submitButton("Disable", ButtonStyle.Outlined, enabled = false)
-                    else -> linkButton(
-                        "Disable",
-                        managedAccountActionPath(account.id, ManagedAccountAction.SetDisabled),
-                        ButtonStyle.Outlined,
-                    )
+                    else -> disableAccountDialog(account, token)
                 }
             }
         }
@@ -101,11 +98,7 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
                 if (keepsAdmin) {
                     submitButton("Delete account", ButtonStyle.Danger, enabled = false)
                 } else {
-                    linkButton(
-                        "Delete account",
-                        managedAccountActionPath(account.id, ManagedAccountAction.Delete),
-                        ButtonStyle.Danger,
-                    )
+                    deleteAccountDialog(account, token, failed)
                 }
             }
         }

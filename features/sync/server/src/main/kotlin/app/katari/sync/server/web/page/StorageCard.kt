@@ -44,7 +44,8 @@ private fun AccountStorage.parts(): List<StoragePart> =
             }
             val totals = files[category]
             StoragePart(name, plural(totals?.files ?: 0, unit), totals?.bytes ?: 0, category.name.lowercase())
-        }
+        } +
+        StoragePart("Backups", plural(backups.files, "backup"), backups.bytes, "backups")
 
 /**
  * The parts that hold anything, side by side at their share of the whole. Drawn in SVG because the pages' content

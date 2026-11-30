@@ -238,7 +238,7 @@ class LiveUpdates(
     private fun SyncConnectionState.isBehind(server: ServerIdentity?) =
         server != null && (server.sequence > position || server.instanceId != instanceId)
 
-    private fun SyncConnectionState.listens() = isLinked && stopped == null && stage == SyncStage.READY
+    private fun SyncConnectionState.listens() = syncs && stopped == null && stage == SyncStage.READY
 
     private companion object {
         val FIRST_BACKOFF: Duration = 2.seconds

@@ -165,7 +165,6 @@
     <string name="backup_choice">מה אתה רוצה לגבות?</string>
     <string name="restore_completed">השחזור הושלם</string>
     <string name="backup_created">גיבוי נוצר</string>
-    <string name="pref_backup_interval">תדירות גיבוי</string>
     <string name="pref_restore_backup_summ">שחזר ספרייה מקובץ גיבוי</string>
     <string name="pref_restore_backup">שחזור גיבוי</string>
     <string name="pref_create_backup_summ">ניתן לשימוש על מנת לשחזר את הספרייה הנוכחית</string>
