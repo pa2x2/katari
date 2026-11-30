@@ -86,6 +86,8 @@ internal class SqliteFileDriver(file: Path) : JdbcDriver() {
             setProperty("foreign_keys", "true")
             setProperty("transaction_mode", transactionMode)
             setProperty("busy_timeout", BUSY_TIMEOUT_MILLIS.toString())
+            setProperty("wal_autocheckpoint", CHECKPOINT_PAGES.toString())
+            setProperty("journal_size_limit", WAL_KEPT_BYTES.toString())
         },
     )
 
@@ -142,5 +144,14 @@ internal class SqliteFileDriver(file: Path) : JdbcDriver() {
     private companion object {
         // Long enough to outlast any one transaction, which never waits on the network.
         const val BUSY_TIMEOUT_MILLIS = 30_000
+
+        // A push of a thousand records rewrites more pages than SQLite's default of 1,000, which checkpointed after
+        // every push and wrote a page changed by consecutive pushes back to the database each time. Checkpointing
+        // after this many cut what 150 such pushes into a large library wrote from 4.0 GB to 2.2 GB.
+        const val CHECKPOINT_PAGES = 10_000
+
+        // What the write-ahead log is cut back to after a checkpoint, so one burst, or compacting the database, doesn't
+        // leave it at its largest for good. Above what CHECKPOINT_PAGES fills, so it isn't cut back every time.
+        const val WAL_KEPT_BYTES = 64L * 1024 * 1024
     }
 }
