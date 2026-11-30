@@ -12,3 +12,7 @@ WHERE name = :name;
 insertIfAbsent:
 INSERT OR IGNORE INTO server_meta(name, value)
 VALUES (:name, :value);
+
+put:
+INSERT OR REPLACE INTO server_meta(name, value)
+VALUES (:name, :value);

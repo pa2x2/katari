@@ -3,6 +3,7 @@ package app.katari.sync.server
 import app.katari.sync.server.account.PasswordHasher
 import app.katari.sync.server.config.ServerConfig
 import app.katari.sync.server.recovery.PasswordReset
+import app.katari.sync.server.storage.DataDirectoryProblem
 import app.katari.sync.server.storage.sqlite.SqliteServerStorage
 import java.security.SecureRandom
 import kotlin.io.path.exists
@@ -22,10 +23,14 @@ fun main(args: Array<String>) {
     } catch (e: IllegalArgumentException) {
         exit(e.message.orEmpty())
     }
-    when {
-        args.isEmpty() || args.contentEquals(arrayOf("serve")) -> serve(config)
-        args.size == 2 && args[0] == "reset-password" -> resetPassword(config, args[1])
-        else -> exit(USAGE)
+    try {
+        when {
+            args.isEmpty() || args.contentEquals(arrayOf("serve")) -> serve(config)
+            args.size == 2 && args[0] == "reset-password" -> resetPassword(config, args[1])
+            else -> exit(USAGE)
+        }
+    } catch (e: DataDirectoryProblem) {
+        exit(e.message.orEmpty())
     }
 }
 

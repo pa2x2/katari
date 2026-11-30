@@ -2,6 +2,7 @@ package app.katari.sync.server
 
 import app.katari.sync.server.config.ServerConfig
 import app.katari.sync.server.http.syncApi
+import app.katari.sync.server.storage.prepareDataDirectory
 import app.katari.sync.server.storage.sqlite.SqliteServerStorage
 import app.katari.sync.server.web.webPages
 import io.ktor.server.application.ApplicationStopped
@@ -12,7 +13,6 @@ import io.ktor.server.engine.embeddedServer
 import io.ktor.util.logging.KtorSimpleLogger
 import kotlinx.coroutines.runBlocking
 import java.security.SecureRandom
-import kotlin.io.path.createDirectories
 import kotlin.time.Clock
 
 /**
@@ -29,7 +29,9 @@ class SyncServer(
     deviceAppVersion: String? = null,
 ) : AutoCloseable {
     private val log = KtorSimpleLogger("app.katari.sync.server")
-    private val storage = config.dataDirectory.createDirectories().let { SqliteServerStorage.open(config.databaseFile) }
+    private val storage = prepareDataDirectory(config.dataDirectory).let {
+        SqliteServerStorage.open(config.databaseFile)
+    }
     val services = SyncServices(config, storage, clock, random, deviceAppVersion).also { it.content.prepare() }
 
     // CIO rather than Netty: pure Kotlin with a fraction of the dependencies, which keeps the image small and the same
