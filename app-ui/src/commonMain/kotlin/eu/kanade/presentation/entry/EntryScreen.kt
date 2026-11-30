@@ -155,6 +155,7 @@ fun EntryScreen(
     // For chapter swipe
     onChapterSwipe: (EntryChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
     onMemberHeaderClicked: (Long) -> Unit,
+    onOpenTitleClicked: (Long) -> Unit,
     onGroupHeaderClicked: (ChapterGroupId) -> Unit,
     onGroupHeaderLongClicked: (ChapterGroupId) -> Unit,
 
@@ -242,6 +243,7 @@ fun EntryScreen(
             onMultiDeleteClicked = onMultiDeleteClicked,
             onChapterSwipe = onChapterSwipe,
             onMemberHeaderClicked = onMemberHeaderClicked,
+            onOpenTitleClicked = onOpenTitleClicked,
             onGroupHeaderClicked = onGroupHeaderClicked,
             onGroupHeaderLongClicked = onGroupHeaderLongClicked,
             onChapterPreviewClicked = onChapterPreviewClicked,
@@ -305,6 +307,7 @@ fun EntryScreen(
             onMultiDeleteClicked = onMultiDeleteClicked,
             onChapterSwipe = onChapterSwipe,
             onMemberHeaderClicked = onMemberHeaderClicked,
+            onOpenTitleClicked = onOpenTitleClicked,
             onGroupHeaderClicked = onGroupHeaderClicked,
             onGroupHeaderLongClicked = onGroupHeaderLongClicked,
             onChapterPreviewClicked = onChapterPreviewClicked,
@@ -382,6 +385,7 @@ private fun EntryScreenSmallImpl(
     // For chapter swipe
     onChapterSwipe: (EntryChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
     onMemberHeaderClicked: (Long) -> Unit,
+    onOpenTitleClicked: (Long) -> Unit,
     onGroupHeaderClicked: (ChapterGroupId) -> Unit,
     onGroupHeaderLongClicked: (ChapterGroupId) -> Unit,
     onChapterPreviewClicked: (EntryChapterList.Item) -> Unit,
@@ -658,6 +662,7 @@ private fun EntryScreenSmallImpl(
                             onChapterSelected = onChapterSelected,
                             onChapterSwipe = onChapterSwipe,
                             onMemberHeaderClicked = onMemberHeaderClicked,
+                            onOpenTitleClicked = onOpenTitleClicked,
                             onGroupHeaderClicked = onGroupHeaderClicked,
                             onGroupHeaderLongClicked = onGroupHeaderLongClicked,
                             onChapterPreviewClicked = onChapterPreviewClicked,
@@ -735,6 +740,7 @@ fun EntryScreenLargeImpl(
     // For swipe actions
     onChapterSwipe: (EntryChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
     onMemberHeaderClicked: (Long) -> Unit,
+    onOpenTitleClicked: (Long) -> Unit,
     onGroupHeaderClicked: (ChapterGroupId) -> Unit,
     onGroupHeaderLongClicked: (ChapterGroupId) -> Unit,
     onChapterPreviewClicked: (EntryChapterList.Item) -> Unit,
@@ -987,6 +993,7 @@ fun EntryScreenLargeImpl(
                                     onChapterSelected = onChapterSelected,
                                     onChapterSwipe = onChapterSwipe,
                                     onMemberHeaderClicked = onMemberHeaderClicked,
+                                    onOpenTitleClicked = onOpenTitleClicked,
                                     onGroupHeaderClicked = onGroupHeaderClicked,
                                     onGroupHeaderLongClicked = onGroupHeaderLongClicked,
                                     onChapterPreviewClicked = onChapterPreviewClicked,
@@ -1112,6 +1119,7 @@ private fun LazyListScope.sharedChapterItems(
     onChapterSelected: (EntryChapterList.Item, Boolean, Boolean) -> Unit,
     onChapterSwipe: (EntryChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
     onMemberHeaderClicked: (Long) -> Unit,
+    onOpenTitleClicked: (Long) -> Unit,
     onGroupHeaderClicked: (ChapterGroupId) -> Unit,
     onGroupHeaderLongClicked: (ChapterGroupId) -> Unit,
     onChapterPreviewClicked: (EntryChapterList.Item) -> Unit,
@@ -1154,6 +1162,7 @@ private fun LazyListScope.sharedChapterItems(
                     expanded = item.expanded,
                     entryType = entry.type,
                     onClick = { onMemberHeaderClicked(item.entryId) },
+                    onOpen = { onOpenTitleClicked(item.entryId) },
                 )
             }
             is EntryChapterList.GroupHeader -> {

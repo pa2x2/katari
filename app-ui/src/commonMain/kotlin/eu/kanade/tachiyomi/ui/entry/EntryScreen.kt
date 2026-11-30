@@ -413,6 +413,7 @@ class EntryScreen(
             onMultiDeleteClicked = viewModel::showDeleteChapterDialog,
             onChapterSwipe = viewModel::chapterSwipe,
             onMemberHeaderClicked = viewModel::toggleMemberExpanded,
+            onOpenTitleClicked = { titleId -> navigator.push(EntryScreen(titleId, bypassMerge = true)) },
             onGroupHeaderClicked = viewModel::toggleGroupExpanded,
             onGroupHeaderLongClicked = viewModel::toggleGroupSelection,
             onChapterSelected = viewModel.selection::toggle,
