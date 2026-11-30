@@ -1,0 +1,21 @@
+features/sync/server/src/main/kotlin/app/katari/sync/server/Main.kt
+  s_cb2f606dbb0ee5::t_fbc5ad2a22d067 7,44,46-56
+features/sync/server/src/main/kotlin/app/katari/sync/server/recovery/PasswordReset.kt
+  s_cb2f606dbb0ee5::t_0aa29c25be2f56 17-21,29,32-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "288728f6563baaf6976d8272b5d3bd13725a2d37",
+  "prompts": {},
+  "sessions": {
+    "s_cb2f606dbb0ee5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2635b45e-54e7-49bd-8471-e0c3a2fac6a0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
