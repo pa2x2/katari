@@ -166,6 +166,13 @@ internal object VideoPlayerShortcuts {
             ShortcutKeys.Chord(Key.E, "E"),
         )
 
+    val Settings: KeyboardShortcut
+        @Composable get() = shortcut(
+            "player.settings",
+            stringResource(MR.strings.label_settings),
+            ShortcutKeys.Chord(Key.S, "S"),
+        )
+
     /** Enter goes to the focused control first: Skip takes focus when it shows, so Enter presses it until moved on. */
     val Skip: KeyboardShortcut
         @Composable get() = shortcut(

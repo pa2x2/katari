@@ -76,6 +76,9 @@ internal interface VideoPlayerInputTarget {
     /** Opens the settings panel at its start. */
     fun openSettings()
 
+    /** Opens the settings panel at its start, or closes it while it shows. */
+    fun toggleSettings()
+
     val episodesVisible: Boolean
 
     /** Opens the episode list, or closes it while it shows. */
