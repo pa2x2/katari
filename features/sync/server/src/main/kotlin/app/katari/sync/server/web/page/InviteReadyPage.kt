@@ -2,8 +2,6 @@ package app.katari.sync.server.web.page
 
 import app.katari.sync.protocol.link.InviteLink
 import io.ktor.server.application.ApplicationCall
-import kotlinx.html.FlowContent
-import kotlinx.html.b
 import kotlinx.html.div
 import kotlinx.html.h1
 import kotlinx.html.h2
@@ -52,14 +50,4 @@ internal suspend fun ApplicationCall.respondInviteReady(code: String, address: S
             }
         }
     }
-}
-
-private fun FlowContent.inKatariOpen(path: String) {
-    +"In Katari, open "
-    b { +path }
-}
-
-private fun FlowContent.choose(label: String) {
-    +"Choose "
-    b { +label }
 }

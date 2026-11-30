@@ -26,8 +26,8 @@ import app.katari.presentation.kit.navigation.ScreenAction
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.client.account.CodeLookup
-import app.katari.sync.client.account.LinkCodeLink
 import app.katari.sync.client.account.ServerCheck
+import app.katari.sync.protocol.link.LinkCodeLink
 import app.katari.sync.ui.address.AddressCheck
 import app.katari.sync.ui.signin.CreateAccountScreen
 import app.katari.sync.ui.signin.JoinPath
@@ -159,7 +159,13 @@ class EnterCodeScreen(private val givenAddress: String? = null, private val give
         if (found is CodeLookup.LinkCode && server != null) {
             val failed = join as? SyncJoinViewModel.JoinState.Failed
             JoinConfirmDialog(
-                link = LinkCodeLink(server, code.text.toString().trim(), found.accountName, found.fromDevice),
+                link = LinkCodeLink(
+                    server.toString(),
+                    code.text.toString().trim(),
+                    found.accountName,
+                    found.fromDevice,
+                    found.fromWebPage,
+                ),
                 joining = join == SyncJoinViewModel.JoinState.Joining,
                 problem = failed?.let { joinProblemText(it.result, it.path) },
                 onJoin = { model.redeemLinkCode(address.text.toString(), code.text.toString()) },

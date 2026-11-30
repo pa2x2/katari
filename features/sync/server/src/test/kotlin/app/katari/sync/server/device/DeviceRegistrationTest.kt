@@ -56,7 +56,7 @@ class DeviceRegistrationTest {
 
             repeat(2) {
                 registration.lookUpCode(code, alsoInvites = false, "198.51.100.7") shouldBe
-                    LinkCodeLookupOutcome.Found(LinkCodeAccount("reader"))
+                    LinkCodeLookupOutcome.Found(LinkCodeAccount("reader", fromWebPage = true))
             }
             join(code, from = "198.51.100.7").shouldBeInstanceOf<RegistrationOutcome.Registered>()
             registration.lookUpCode(code, alsoInvites = false, "198.51.100.7") shouldBe LinkCodeLookupOutcome.Refused
@@ -71,7 +71,7 @@ class DeviceRegistrationTest {
             registration.lookUpCode(next, alsoInvites = false, "198.51.100.7")
                 .shouldBeInstanceOf<LinkCodeLookupOutcome.Throttled>()
             registration.lookUpCode(next, alsoInvites = false, "203.0.113.9") shouldBe
-                LinkCodeLookupOutcome.Found(LinkCodeAccount("reader"))
+                LinkCodeLookupOutcome.Found(LinkCodeAccount("reader", fromWebPage = true))
         }
     }
 

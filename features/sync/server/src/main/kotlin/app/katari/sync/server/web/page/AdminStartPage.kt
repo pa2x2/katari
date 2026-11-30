@@ -17,9 +17,13 @@ import kotlinx.html.th
 import kotlinx.html.thead
 import kotlinx.html.tr
 
-/** The admin's start page: the server at a glance and every account. */
+/**
+ * The admin's start page: the server at a glance and every account, and while the admin's own account has no device,
+ * how to connect one through the server's [address] as this browser reached it.
+ */
 internal suspend fun ApplicationCall.respondAdminStart(
     accounts: List<AccountSummary>,
+    address: String,
     nowMillis: Long,
 ) {
     val visitor = visitor
@@ -33,6 +37,7 @@ internal suspend fun ApplicationCall.respondAdminStart(
                 postForm(INVITES_PATH, visitor.formToken) { submitButton("Invite", ButtonStyle.Filled) }
             }
         }
+        if (accounts.firstOrNull { it.id == me.id }?.devices == 0L) connectDeviceCard(address, visitor.formToken)
         div("stats") {
             stat("Storage", byteSizeText(accounts.sumOf { it.storedBytes }))
             stat("Accounts", accounts.size.toString())

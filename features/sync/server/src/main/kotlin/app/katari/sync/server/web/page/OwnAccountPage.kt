@@ -9,10 +9,14 @@ import kotlinx.html.h1
 import kotlinx.html.h2
 import kotlinx.html.p
 
-/** Everyone's own page: their devices, their password, and wiping what they synced. */
+/**
+ * Everyone's own page: connecting a device through the server's [address] as this browser reached it, their devices,
+ * their password, and wiping what they synced.
+ */
 internal suspend fun ApplicationCall.respondOwnAccount(
     account: AccountSummary,
     devices: LinkedDevices,
+    address: String,
     nowMillis: Long,
 ) {
     val token = visitor.formToken
@@ -23,6 +27,7 @@ internal suspend fun ApplicationCall.respondOwnAccount(
             accountTags(account.isAdmin, isDisabled = false, isYou = false)
         }
         p("lede") { accountSummaryLine(account, nowMillis) }
+        connectDeviceCard(address, token)
         div("card") {
             h2 { +"Devices" }
             deviceTable(

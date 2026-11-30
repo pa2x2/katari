@@ -42,4 +42,6 @@ data class LinkCodeAccount(
     @ProtoNumber(1) val accountName: String? = null,
     @ProtoNumber(2) val fromDevice: String? = null,
     @ProtoNumber(3) val kind: OneTimeCodeKind = OneTimeCodeKind.LINK_CODE,
+    /** The link code came from the account's web page rather than a device; false from a server before this field. */
+    @ProtoNumber(4) val fromWebPage: Boolean = false,
 )

@@ -26,8 +26,8 @@ import app.katari.presentation.kit.list.RowGroupAction
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
-import app.katari.sync.client.account.LinkCodeLink
 import app.katari.sync.protocol.link.InviteLink
+import app.katari.sync.protocol.link.LinkCodeLink
 import app.katari.sync.ui.signin.CreateAccountScreen
 import app.katari.sync.ui.signin.SyncJoinViewModel
 import app.katari.sync.ui.signin.joinProblemText
@@ -136,7 +136,7 @@ class ScanCodeScreen(private val typedAddress: String? = null) : Screen() {
                 link = link,
                 joining = join == SyncJoinViewModel.JoinState.Joining,
                 problem = failed?.let { joinProblemText(it.result, it.path) },
-                onJoin = { model.redeemLinkCode(link.server.toString(), link.code) },
+                onJoin = { model.redeemLinkCode(link.server, link.code) },
                 onDismissRequest = { scanned = null },
             )
         }

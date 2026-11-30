@@ -20,6 +20,7 @@ import app.katari.sync.protocol.device.DeviceDescription
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.device.OneTimeCodeKind
 import app.katari.sync.protocol.device.RegisterDeviceResponse
+import app.katari.sync.protocol.link.LinkCodeLink
 import app.katari.sync.protocol.version.ProtocolCompatibility
 import app.katari.sync.protocol.version.SyncProtocolVersion
 import dev.zacsweers.metro.Inject
@@ -115,7 +116,7 @@ class SyncAccount(
             OneTimeCodeKind.INVITE -> CodeLookup.Invite
             OneTimeCodeKind.LINK_CODE ->
                 found.accountName
-                    ?.let { CodeLookup.LinkCode(it, found.fromDevice) }
+                    ?.let { CodeLookup.LinkCode(it, found.fromDevice, found.fromWebPage) }
                     ?: CodeLookup.Failed(JoinResult.ServerNotReady(ServerCheck.NotASyncServer))
         }
     }
@@ -247,7 +248,7 @@ class SyncAccount(
 
     suspend fun createLinkCode(): AccountCall<LinkCodeOffer> = linked { client, _ ->
         val code = client.createLinkCode()
-        val link = LinkCodeLink(client.server, code.code, connection.state().accountName, naming.name())
+        val link = LinkCodeLink(client.server.toString(), code.code, connection.state().accountName, naming.name())
         LinkCodeOffer(code.code, code.expiresAtMillis, link)
     }
 

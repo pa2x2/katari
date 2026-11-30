@@ -774,7 +774,7 @@
     <string name="onboarding_restore_choose">Choose a backup file</string>
     <string name="onboarding_sync_heading">Use %1$s on more devices?</string>
     <string name="onboarding_sync_subtitle">Keep your library, progress and settings the same everywhere, through a sync server you run yourself.</string>
-    <string name="onboarding_sync_code_summary">From a linked device\'s Sync → Link a device, or an invite from your server\'s admin</string>
+    <string name="onboarding_sync_code_summary">From a linked device\'s Sync → Link a device or your account\'s web page, or an invite from your server\'s admin</string>
     <string name="onboarding_sync_sign_in_summary">For the first device of an account</string>
     <string name="onboarding_sync_sign_in_account_summary">With your username and password</string>
     <string name="onboarding_sync_link_heading">Link this device</string>
@@ -3809,10 +3809,10 @@
 
     <!-- Sync: codes from a linked device -->
     <string name="sync_scan_title">Scan a code</string>
-    <string name="sync_scan_hint">Scan the code a linked device shows under Sync → Link a device, or an invite from your server\'s admin.</string>
+    <string name="sync_scan_hint">Scan a code from a linked device\'s Sync → Link a device or your account\'s web page, or an invite from your server\'s admin.</string>
     <string name="sync_action_enter_code_instead">Enter the code instead</string>
     <string name="sync_enter_code_title">Enter a code</string>
-    <string name="sync_enter_code_hint">Type the server address and a code: one a linked device shows under Sync → Link a device, or an invite from your server\'s admin.</string>
+    <string name="sync_enter_code_hint">Type the server address and a code: from a linked device\'s Sync → Link a device or your account\'s web page, or an invite from your server\'s admin.</string>
     <string name="sync_link_code">Code</string>
     <string name="sync_camera_needed">Katari needs the camera to scan the code.</string>
     <string name="sync_action_allow_camera">Allow camera</string>
@@ -3824,6 +3824,7 @@
     <string name="sync_link_code_checking">Checking the code…</string>
     <!-- %1$s is the name of the device that showed the code -->
     <string name="sync_join_from">The code came from %1$s.</string>
+    <string name="sync_join_from_web_page">The code came from the account's web page.</string>
     <string name="sync_action_join">Join</string>
     <string name="sync_joining">Joining…</string>
 

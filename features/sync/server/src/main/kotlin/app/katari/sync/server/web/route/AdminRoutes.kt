@@ -158,7 +158,11 @@ internal fun Route.adminRoutes(services: SyncServices) {
 /** The admin start page, at the address itself ([startRoute]). */
 internal suspend fun ApplicationCall.respondAccountList(services: SyncServices) {
     when (val outcome = storage { services.administration.accounts(actorId) }) {
-        is AdminOutcome.Done -> respondAdminStart(outcome.value, services.clock.now().toEpochMilliseconds())
+        is AdminOutcome.Done -> respondAdminStart(
+            outcome.value,
+            browserAddress(services.config.trustedProxies),
+            services.clock.now().toEpochMilliseconds(),
+        )
         else -> respondRefusal(outcome)
     }
 }

@@ -80,7 +80,9 @@ class DeviceRegistration(
         val account = issued?.accountId?.let(storage.accounts::byId)
         if (issued != null && account != null) {
             val issuer = issued.issuedBy?.let(storage.devices::byId)?.takeUnless { it.isRevoked }
-            return LinkCodeLookupOutcome.Found(LinkCodeAccount(account.username, issuer?.description?.name))
+            return LinkCodeLookupOutcome.Found(
+                LinkCodeAccount(account.username, issuer?.description?.name, fromWebPage = issued.issuedBy == null),
+            )
         }
         if (alsoInvites && storage.invites.isUnexpired(hash, now)) {
             return LinkCodeLookupOutcome.Found(LinkCodeAccount(kind = OneTimeCodeKind.INVITE))

@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.ui.main.link
 
-import app.katari.sync.client.account.LinkCodeLink
 import app.katari.sync.protocol.link.InviteLink
+import app.katari.sync.protocol.link.LinkCodeLink
 import tachiyomi.domain.storage.DocumentUri
 
 /**
@@ -47,7 +47,7 @@ sealed interface AppLink {
 
         private fun syncCodeOf(text: String): SyncCode? =
             InviteLink.parse(text)?.let { SyncCode(it.server, it.code) }
-                ?: LinkCodeLink.parse(text)?.let { SyncCode(it.server.toString(), it.code) }
+                ?: LinkCodeLink.parse(text)?.let { SyncCode(it.server, it.code) }
 
         private fun Parts.isExtensionStoreLink(): Boolean =
             (scheme == "tachiyomi" && host == "add-repo") || (scheme == "katari" && host == "extension-store")

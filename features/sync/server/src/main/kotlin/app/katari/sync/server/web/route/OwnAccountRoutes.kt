@@ -4,9 +4,11 @@ import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.account.PasswordChangeOutcome
 import app.katari.sync.server.account.WipeOutcome
+import app.katari.sync.server.http.browserAddress
 import app.katari.sync.server.http.clientAddress
 import app.katari.sync.server.http.group
 import app.katari.sync.server.storage.storage
+import app.katari.sync.server.web.page.ACCOUNT_DEVICE_CODE_PATH
 import app.katari.sync.server.web.page.ACCOUNT_PASSWORD_PATH
 import app.katari.sync.server.web.page.ACCOUNT_PATH
 import app.katari.sync.server.web.page.ACCOUNT_SYNCED_DATA_PATH
@@ -15,6 +17,7 @@ import app.katari.sync.server.web.page.FormMessages
 import app.katari.sync.server.web.page.Notice
 import app.katari.sync.server.web.page.respondChangePasswordPage
 import app.katari.sync.server.web.page.respondDeleteSyncedDataPage
+import app.katari.sync.server.web.page.respondDeviceCode
 import app.katari.sync.server.web.page.respondNotFound
 import app.katari.sync.server.web.page.respondOwnAccount
 import app.katari.sync.server.web.request.form
@@ -34,7 +37,22 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
             val account = call.signedIn
             val summary = storage { services.storage.accounts.summary(account.id) } ?: return@get call.respondNotFound()
             val devices = storage { services.devices.list(account.id) }
-            call.respondOwnAccount(summary, devices, services.clock.now().toEpochMilliseconds())
+            call.respondOwnAccount(
+                summary,
+                devices,
+                call.browserAddress(services.config.trustedProxies),
+                services.clock.now().toEpochMilliseconds(),
+            )
+        }
+        post(ACCOUNT_DEVICE_CODE_PATH) {
+            val account = call.signedIn
+            val code = storage { services.devices.issueLinkCode(account.id, issuedBy = null) }
+            call.respondDeviceCode(
+                account.username,
+                code.code,
+                call.browserAddress(services.config.trustedProxies),
+                call.visitor.formToken,
+            )
         }
         post("/account/devices/{id}/remove") {
             val device = call.parameters["id"]?.toLongOrNull()?.let(::DeviceId) ?: return@post call.respondNotFound()

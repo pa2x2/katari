@@ -7,6 +7,7 @@ internal const val SIGN_OUT_PATH = "/sign-out"
 internal const val ACCOUNT_PATH = SyncHttp.ACCOUNT_PAGE
 internal const val ACCOUNT_PASSWORD_PATH = "/account/password"
 internal const val ACCOUNT_SYNCED_DATA_PATH = "/account/synced-data"
+internal const val ACCOUNT_DEVICE_CODE_PATH = "/account/device-code"
 internal const val NEW_ACCOUNT_PATH = "/accounts/new"
 internal const val INVITES_PATH = "/invites"
 
