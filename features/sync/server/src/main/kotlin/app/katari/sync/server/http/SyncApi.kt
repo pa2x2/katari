@@ -5,7 +5,6 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.plugins.compression.Compression
 import io.ktor.server.plugins.compression.deflate
-import io.ktor.server.plugins.compression.gzip
 import io.ktor.server.plugins.compression.matchContentType
 import io.ktor.server.routing.routing
 import io.ktor.server.websocket.WebSockets
@@ -17,7 +16,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 fun Application.syncApi(services: SyncServices) {
     install(Compression) {
-        gzip { matchContentType(ProtobufContentType) }
+        encoder(AnswerGzip) { matchContentType(ProtobufContentType) }
         deflate { matchContentType(ProtobufContentType) }
         maxDecodedContentLength = maxOf(services.config.maxRequestBytes, services.config.maxFileBytes)
     }
