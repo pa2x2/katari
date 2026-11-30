@@ -206,7 +206,7 @@ class EntryMergeModel(
                     id = editorEntry.entry.id,
                     reference = editorEntry.reference,
                     entry = editorEntry.entry,
-                    subtitle = subtitle(editorEntry.entry),
+                    subtitle = memberSubtitle(editorEntry),
                     removable = editorEntry.removable,
                     locked = editorEntry.locked,
                 )
@@ -377,7 +377,7 @@ class EntryMergeModel(
         return MergeEditorEntry(
             id = editorEntry.entry.id,
             entry = editorEntry.entry,
-            subtitle = subtitle(editorEntry.entry) + if (isExisting) "" else " • New",
+            subtitle = memberSubtitle(editorEntry) + if (isExisting) "" else " • New",
             isRemovable = editorEntry.removable,
             isMember = isExisting,
             locked = editorEntry.locked,
@@ -385,6 +385,12 @@ class EntryMergeModel(
     }
 
     private fun sourceName(sourceId: Long): String = sourceManager.getDisplayInfo(sourceId).name
+
+    private fun memberSubtitle(editorEntry: EntryMergeEditorEntry): String = if (editorEntry.unlisted) {
+        context.stringResource(MR.strings.merge_editor_unlisted, sourceName(editorEntry.entry.source))
+    } else {
+        subtitle(editorEntry.entry)
+    }
 
     private fun subtitle(entry: Entry): String {
         val sourceName = sourceName(entry.source)

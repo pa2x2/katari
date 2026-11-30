@@ -43,8 +43,8 @@ sealed interface EntryMergeHostTransition {
     ) : EntryMergeHostTransition
 
     /**
-     * Applies a merged entry's source listing: replaces [rootEntryId]'s listing, replaces [expectedGroups] with
-     * [groups], and moves entries in or out of the Library with their merged entry.
+     * Applies a merged entry's source listing: replaces [rootEntryId]'s listing and the members it no longer lists,
+     * replaces [expectedGroups] with [groups], and moves entries in or out of the Library with their merged entry.
      */
     data class SyncSourceGroup(
         override val operationId: String,
@@ -57,6 +57,8 @@ sealed interface EntryMergeHostTransition {
         val libraryAdditionEntryIds: Set<Long>,
         val libraryAdditionCategoryIds: List<Long>,
         val libraryRemovalEntryIds: Set<Long>,
+        /** Members of the root's merge the source listed before and lists no longer, none of them in [listing]. */
+        val unlisted: Set<Long>,
         /** Download folder names for listed members that have none yet; a member's name never changes once stored. */
         val downloadTitles: Map<Long, String> = emptyMap(),
         /** The names the source listed members under, which become their titles; a member's details can't rename it. */

@@ -23,6 +23,8 @@ data class EntryMergeEditorEntry(
     val removableFromLibrary: Boolean,
     /** Supplied by the merged entry's source: it can't be removed, and only the source changes its order. */
     val locked: Boolean = false,
+    /** Supplied by the merged entry's source before, which lists it no longer; it stays until a user removes it. */
+    val unlisted: Boolean = false,
 )
 
 /**

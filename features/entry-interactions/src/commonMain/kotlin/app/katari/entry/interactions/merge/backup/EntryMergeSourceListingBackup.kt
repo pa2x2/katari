@@ -79,6 +79,7 @@ internal class EntryMergeSourceListingBackup(
                     libraryAdditionEntryIds = emptySet(),
                     libraryAdditionCategoryIds = emptyList(),
                     libraryRemovalEntryIds = emptySet(),
+                    unlisted = profile.sourceUnlisted(root.id) - listedIds.toSet(),
                 ),
             )
             rootIdentity.takeUnless { result is EntryMergeHostTransitionResult.Applied }

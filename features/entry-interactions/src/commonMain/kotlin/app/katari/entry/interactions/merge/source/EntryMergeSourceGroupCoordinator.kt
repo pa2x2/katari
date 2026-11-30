@@ -51,7 +51,11 @@ internal class EntryMergeSourceGroupCoordinator(
             }
         }
         val unlinked = previouslyLocked - claimed
-        val order = sourceGroupOrder(group.memberIds, current.id, listing, claimed, unlinked)
+        // A merged entry in the Library keeps the members its source stops listing, as the person's own until they
+        // remove them, so a source that lists only some of its titles for a while takes nothing out of the Library
+        val leaving = if (current.favorite) emptySet() else unlinked
+        val order = sourceGroupOrder(group.memberIds, current.id, listing, claimed, leaving)
+        val unlisted = (group.unlisted + unlinked - leaving).filterTo(mutableSetOf()) { it in order && it !in claimed }
         val groups = buildList {
             if (order.size >= 2) add(EntryMergeMembershipSnapshot(current.profileId, current.id, order))
             expectedGroups.values.filter { it.targetEntryId != current.id }.forEach { other ->
@@ -62,7 +66,7 @@ internal class EntryMergeSourceGroupCoordinator(
                 }
             }
         }
-        val stored = profile.entries((claimed + unlinked).toList()).associateBy(Entry::id)
+        val stored = profile.entries(claimed.toList()).associateBy(Entry::id)
         val favorites = stored.values.filter(Entry::favorite).map(Entry::id).toSet()
         val listedMembers = listed.filter { it.id in claimed }.distinctBy(Entry::id)
         val titles = listedMembers
@@ -79,14 +83,7 @@ internal class EntryMergeSourceGroupCoordinator(
             expectedGroups = expectedGroups.values.toList(),
             groups = groups,
             libraryAdditions = if (current.favorite) claimed - favorites else emptySet(),
-            libraryRemovals = if (current.favorite) {
-                unlinked.filterTo(
-                    mutableSetOf(),
-                    favorites::contains,
-                )
-            } else {
-                emptySet()
-            },
+            unlisted = unlisted,
             downloadTitles = downloadTitles,
             titles = titles,
             joinedEntryIds = claimed - group.memberIds.toSet(),
@@ -185,6 +182,10 @@ internal class EntryMergeSourceGroupCoordinator(
                 libraryAdditionEntryIds = emptySet(),
                 libraryAdditionCategoryIds = emptyList(),
                 libraryRemovalEntryIds = libraryRemovals,
+                // A member that goes on without the root is no longer one its source stopped listing
+                unlisted = group.unlisted.filterTo(mutableSetOf()) { entryId ->
+                    groups.any { it.targetEntryId == group.root.id && entryId in it.orderedEntryIds }
+                },
             ),
         )
     }
@@ -197,7 +198,7 @@ internal class EntryMergeSourceGroupCoordinator(
         expectedGroups: List<EntryMergeMembershipSnapshot>,
         groups: List<EntryMergeMembershipSnapshot>,
         libraryAdditions: Set<Long>,
-        libraryRemovals: Set<Long>,
+        unlisted: Set<Long>,
         downloadTitles: Map<Long, String>,
         titles: Map<Long, String>,
         joinedEntryIds: Set<Long>,
@@ -217,7 +218,8 @@ internal class EntryMergeSourceGroupCoordinator(
                 } else {
                     profile.categoryIds(root.id)
                 },
-                libraryRemovalEntryIds = libraryRemovals,
+                libraryRemovalEntryIds = emptySet(),
+                unlisted = unlisted,
                 downloadTitles = downloadTitles,
                 titles = titles,
             ),

@@ -149,6 +149,10 @@ internal class AppEntryMergeHost(
             return handler.awaitList { source_merge_listingsQueries.getByRoot(profileId, rootEntryId) }
         }
 
+        override suspend fun sourceUnlisted(rootEntryId: Long): Set<Long> {
+            return handler.awaitList { source_merge_listingsQueries.getUnlistedByRoot(profileId, rootEntryId) }.toSet()
+        }
+
         override suspend fun categoryIds(entryId: Long): List<Long> {
             return handler.awaitList { categoriesQueries.getCategoriesByEntryId(profileId, entryId) }.map { it.id }
         }
@@ -532,6 +536,7 @@ internal class AppEntryMergeHost(
                 }
             }
             if (transition.libraryAdditionEntryIds.any(transition.libraryRemovalEntryIds::contains)) conflict()
+            if (transition.unlisted.any(transition.listing::contains)) conflict()
             transition.libraryAdditionCategoryIds.forEach { categoryId ->
                 if (categoriesQueries.getCategory(categoryId, profileId).awaitAsOneOrNull()?.id !=
                     categoryId
@@ -551,6 +556,10 @@ internal class AppEntryMergeHost(
             source_merge_listingsQueries.deleteByRoot(profileId, root.id)
             transition.listing.forEachIndexed { index, entryId ->
                 source_merge_listingsQueries.insert(profileId, root.id, entryId, index.toLong())
+            }
+            source_merge_listingsQueries.deleteUnlistedByRoot(profileId, root.id)
+            transition.unlisted.forEach { entryId ->
+                source_merge_listingsQueries.insertUnlisted(profileId, root.id, entryId)
             }
             transition.downloadTitles.forEach { (entryId, downloadTitle) ->
                 if (entryId !in transition.listing) conflict()
@@ -621,6 +630,7 @@ internal class AppEntryMergeHost(
                 val current = source_merge_listingsQueries.getByRoot(transition.sourceProfileId, rootId).awaitAsList()
                 if (current != expected) conflict()
                 source_merge_listingsQueries.deleteByRoot(transition.sourceProfileId, rootId)
+                source_merge_listingsQueries.deleteUnlistedByRoot(transition.sourceProfileId, rootId)
             }
 
             return EntryMergeHostTransitionResult.Applied(null)

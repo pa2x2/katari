@@ -139,6 +139,7 @@ internal class EntryMergeWorkflowCoordinator(
                 removable = existingMember && !locked,
                 removableFromLibrary = persisted && entry.favorite && !locked,
                 locked = locked,
+                unlisted = sourceGroup != null && entry.id in sourceGroup.unlisted,
             )
             editorEntries[key] = editorEntry
             expectedEntries += EntryMergeHostExpectedEntry(
