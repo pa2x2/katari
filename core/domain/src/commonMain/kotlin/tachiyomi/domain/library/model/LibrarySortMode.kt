@@ -2,16 +2,18 @@ package tachiyomi.domain.library.model
 
 import tachiyomi.domain.category.model.Category
 
+/** [reshuffle] says when a [Type.Random] sort draws a new order by itself; other sorts keep it for when Random returns. */
 data class LibrarySort(
     val type: Type,
     val direction: Direction,
+    val reshuffle: Reshuffle = Reshuffle.WhenChosen,
 ) : FlagWithMask {
 
     override val flag: Long
-        get() = type + direction
+        get() = type.flag or direction.flag or reshuffle.flag
 
     override val mask: Long
-        get() = type.mask or direction.mask
+        get() = type.mask or direction.mask or reshuffle.mask
 
     val isAscending: Boolean
         get() = direction == Direction.Ascending
@@ -55,6 +57,28 @@ data class LibrarySort(
         }
     }
 
+    sealed class Reshuffle(
+        override val flag: Long,
+    ) : FlagWithMask {
+
+        override val mask: Long = 0b0111_0000_0000L
+
+        /** Only choosing Random draws a new order. */
+        data object WhenChosen : Reshuffle(0b0000_0000_0000)
+        data object EachLaunch : Reshuffle(0b0001_0000_0000)
+        data object Daily : Reshuffle(0b0010_0000_0000)
+        data object Weekly : Reshuffle(0b0011_0000_0000)
+
+        /** An entry the order covers got fully read since the order was drawn. */
+        data object EntryRead : Reshuffle(0b0100_0000_0000)
+
+        companion object {
+            fun valueOf(flag: Long): Reshuffle {
+                return reshuffles.find { reshuffle -> reshuffle.flag == flag and reshuffle.mask } ?: WhenChosen
+            }
+        }
+    }
+
     object Serializer {
         fun deserialize(serialized: String): LibrarySort {
             return LibrarySort.deserialize(serialized)
@@ -80,6 +104,9 @@ data class LibrarySort(
             )
         }
         val directions by lazy { setOf(Direction.Ascending, Direction.Descending) }
+        val reshuffles by lazy {
+            listOf(Reshuffle.WhenChosen, Reshuffle.EachLaunch, Reshuffle.Daily, Reshuffle.Weekly, Reshuffle.EntryRead)
+        }
         val default = LibrarySort(Type.Alphabetical, Direction.Ascending)
 
         fun valueOf(flag: Long?): LibrarySort {
@@ -87,6 +114,7 @@ data class LibrarySort(
             return LibrarySort(
                 Type.valueOf(flag),
                 Direction.valueOf(flag),
+                Reshuffle.valueOf(flag),
             )
         }
 
@@ -107,7 +135,15 @@ data class LibrarySort(
                     else -> Type.Alphabetical
                 }
                 val ascending = if (values[1] == "ASCENDING") Direction.Ascending else Direction.Descending
-                LibrarySort(type, ascending)
+                // Absent before the reshuffle choice existed, and in sorts written by Mihon.
+                val reshuffle = when (values.getOrNull(2)) {
+                    "EACH_LAUNCH" -> Reshuffle.EachLaunch
+                    "DAILY" -> Reshuffle.Daily
+                    "WEEKLY" -> Reshuffle.Weekly
+                    "ENTRY_READ" -> Reshuffle.EntryRead
+                    else -> Reshuffle.WhenChosen
+                }
+                LibrarySort(type, ascending, reshuffle)
             } catch (e: Exception) {
                 default
             }
@@ -127,7 +163,14 @@ data class LibrarySort(
             Type.Random -> "RANDOM"
         }
         val direction = if (direction == Direction.Ascending) "ASCENDING" else "DESCENDING"
-        return "$type,$direction"
+        val reshuffle = when (reshuffle) {
+            Reshuffle.WhenChosen -> return "$type,$direction"
+            Reshuffle.EachLaunch -> "EACH_LAUNCH"
+            Reshuffle.Daily -> "DAILY"
+            Reshuffle.Weekly -> "WEEKLY"
+            Reshuffle.EntryRead -> "ENTRY_READ"
+        }
+        return "$type,$direction,$reshuffle"
     }
 }
 

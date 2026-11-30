@@ -33,7 +33,6 @@ internal fun AniyomiSettings.convertLibrarySettings(animeCategoryId: (Long) -> L
         joinSets(mangaKey, animeKey) { id -> id.toLongOrNull()?.let(animeCategoryId)?.toString() }
     }
     joinSets("mark_duplicate_read_chapter_read", "mark_duplicate_seen_episode_seen") { DUPLICATE_EPISODE_RULES[it] }
-    take("library_random_manga_sort_seed")?.let { writeAsMihon("library_random_sort_seed", it) }
 }
 
 /**

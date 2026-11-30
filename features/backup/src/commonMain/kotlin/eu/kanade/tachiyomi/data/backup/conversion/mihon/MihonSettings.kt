@@ -173,7 +173,6 @@ internal object MihonSettings {
     val CARRIED_UNLISTED = setOf(
         "ext_updates_count",
         "reader_navigation_overlay_new_user",
-        "library_random_sort_seed",
         "pref_hardware_bitmap_threshold",
     )
 
@@ -240,8 +239,11 @@ internal object MihonSettings {
         "__PRIVATE_track_token_" to tracking(MR.strings.backup_conversion_mihon_tracker_sign_ins),
     )
 
-    /** Mihon's older key for its extension repos, which travel as stores instead. */
-    val IGNORED = setOf("extension_repos")
+    /**
+     * Mihon's older key for its extension repos, which travel as stores instead, and its random sort's seed: Katari
+     * keeps random orders on each device by category, and draws its own.
+     */
+    val IGNORED = setOf("extension_repos", "library_random_sort_seed")
 
     /**
      * The Katari settings [preference] becomes when Katari keeps it under another key or shape, empty for a value Katari

@@ -75,6 +75,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
@@ -111,6 +112,9 @@ import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.model.LibraryItemKey
 import tachiyomi.domain.library.model.LibrarySort
 import tachiyomi.domain.library.model.effectiveLibrarySort
+import tachiyomi.domain.library.random.LibraryRandomOrders
+import tachiyomi.domain.library.random.LibraryShuffles
+import tachiyomi.domain.library.random.libraryRandomOrderScope
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.service.LibrarySortKey
 import tachiyomi.domain.library.service.LibraryUpdateQueue
@@ -124,6 +128,7 @@ import tachiyomi.domain.source.service.SourceInfoNames
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -162,7 +167,10 @@ class LibraryViewModel(
     private val entryContinueFeature: EntryContinueFeature,
     private val libraryUpdateQueue: LibraryUpdateQueue,
     private val releasePeriodFilter: ReleasePeriodFilterAvailability,
+    private val libraryShuffles: LibraryShuffles,
 ) : GatedStateViewModel<LibraryViewModel.State>(State()) {
+
+    private val libraryShownAt = MutableStateFlow<Long?>(null)
 
     val mergeWith: MergeWithFlow = mergeWithFactory.create(viewModelScope, onMerged = ::clearSelection)
 
@@ -177,6 +185,11 @@ class LibraryViewModel(
     /** This profile's library update, whichever screen or schedule started it. */
     val updateState: StateFlow<LibraryUpdateState?> = libraryUpdateQueue.activeProfileState(activeProfileProvider)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
+
+    /** Random orders due to be drawn again are drawn as the library comes on screen, never while it is there. */
+    fun onLibraryShown() {
+        libraryShownAt.value = Clock.System.now().toEpochMilliseconds()
+    }
 
     fun canContinue(type: EntryType): Boolean = entryContinueFeature.isApplicable(type)
 
@@ -248,6 +261,7 @@ class LibraryViewModel(
                         showSystemCategory = showSystemCategory,
                         categories = categories,
                         favorites = filteredFavorites,
+                        finished = favorites.filter { it.unconsumedCount == 0L },
                         entryTypes = favorites.mapTo(mutableSetOf()) { it.entry.type },
                         hasActiveFilters = filterResult.hasActiveFilters,
                         filterAvailability = filterResult.availability,
@@ -291,6 +305,9 @@ class LibraryViewModel(
                 .distinctUntilChanged()
                 .flatMapLatest { profileId ->
                     val scopedLibraryPreferences = LibraryPreferences(profileStore.profileStore(profileId))
+                    // Orders are judged once per showing; a sort, data or setting change while the library is on
+                    // screen waits for the next one.
+                    var reshuffledAt: Long? = null
                     observeGroupedLibraryPages(
                         libraryData = mutableState
                             .map { it.libraryData }
@@ -298,7 +315,12 @@ class LibraryViewModel(
                             .distinctUntilChanged(),
                         grouping = scopedLibraryPreferences.grouping.changes(),
                         sortingMode = scopedLibraryPreferences.sortingMode.changes(),
-                        randomSortSeed = scopedLibraryPreferences.randomSortSeed.changes(),
+                        randomSort = combine(
+                            scopedLibraryPreferences.randomOrders.changes(),
+                            scopedLibraryPreferences.categorizedDisplaySettings.changes(),
+                            libraryShownAt,
+                            ::LibraryRandomSortState,
+                        ),
                         applyGrouping = { data, grouping ->
                             resolveLibraryPages(
                                 items = data.favorites,
@@ -313,11 +335,23 @@ class LibraryViewModel(
                                 },
                             )
                         },
-                        applySort = { pages, data, sortingMode, randomSortSeed ->
+                        applySort = { pages, data, sortingMode, randomSort ->
+                            val orders = if (randomSort.shownAt != reshuffledAt) {
+                                reshuffledAt = randomSort.shownAt
+                                libraryShuffles.ordersFor(pages, data, sortingMode, randomSort)
+                                    .also { orders ->
+                                        if (orders != randomSort.orders) {
+                                            scopedLibraryPreferences.randomOrders.set(orders)
+                                        }
+                                    }
+                            } else {
+                                randomSort.orders
+                            }
                             pages.applySort(
                                 favoritesById = data.favoritesById,
                                 globalSort = sortingMode,
-                                randomSortSeed = randomSortSeed,
+                                randomOrders = orders,
+                                sortsSeparately = randomSort.sortsSeparately,
                             )
                         },
                     )
@@ -409,14 +443,16 @@ class LibraryViewModel(
     private fun List<LibraryPage>.applySort(
         favoritesById: Map<LibraryItemKey, LibraryItem>,
         globalSort: LibrarySort,
-        randomSortSeed: Int,
+        randomOrders: LibraryRandomOrders,
+        sortsSeparately: Boolean,
     ): List<LibraryPage> {
         return map { page ->
             val sort = page.category.effectiveLibrarySort(globalSort)
             if (sort.type == LibrarySort.Type.Random) {
+                val order = randomOrders.of(libraryRandomOrderScope(page.category, sortsSeparately))
                 return@map page.copy(
                     itemIds = page.itemIds
-                        .inRandomOrder(randomSortSeed)
+                        .inRandomOrder(order.seed)
                         .prioritizePinned(favoritesById),
                 )
             }
@@ -1032,6 +1068,8 @@ class LibraryViewModel(
         /** The search query [favorites] were narrowed by; lags the typed query by the search debounce. */
         val searchQuery: String? = null,
         val favorites: List<LibraryItem> = emptyList(),
+        /** Entries with nothing left unread, before filters and search narrow the library. */
+        val finished: List<LibraryItem> = emptyList(),
         /** Entry types in the whole library, before filters and search narrow it. */
         val entryTypes: Set<EntryType> = emptySet(),
         val hasActiveFilters: Boolean = false,
@@ -1148,22 +1186,22 @@ internal fun observeGroupedLibraryPages(
     libraryData: Flow<LibraryViewModel.LibraryData>,
     grouping: Flow<LibraryGrouping>,
     sortingMode: Flow<LibrarySort>,
-    randomSortSeed: Flow<Int>,
+    randomSort: Flow<LibraryRandomSortState>,
     applyGrouping: (LibraryViewModel.LibraryData, LibraryGrouping) -> List<LibraryPage>,
     applySort: (
         pages: List<LibraryPage>,
         data: LibraryViewModel.LibraryData,
         sortingMode: LibrarySort,
-        randomSortSeed: Int,
+        randomSort: LibraryRandomSortState,
     ) -> List<LibraryPage>,
 ): Flow<GroupedLibraryPages> {
     return combine(
         libraryData,
         grouping,
         sortingMode,
-        randomSortSeed,
-    ) { data, grouping, sortingMode, randomSortSeed ->
-        val pages = applySort(applyGrouping(data, grouping), data, sortingMode, randomSortSeed)
+        randomSort,
+    ) { data, grouping, sortingMode, randomSort ->
+        val pages = applySort(applyGrouping(data, grouping), data, sortingMode, randomSort)
             .withTabItemCounts()
         GroupedLibraryPages(
             profileId = checkNotNull(data.profileId),

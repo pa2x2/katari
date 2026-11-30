@@ -79,6 +79,12 @@
     <string name="action_sort_chapter_fetch_date">Item fetch date</string>
     <string name="action_sort_date_added">Date added</string>
     <string name="action_sort_random">Random</string>
+    <string name="library_reshuffle">Shuffle again</string>
+    <string name="library_reshuffle_when_chosen">Only when I choose Random</string>
+    <string name="library_reshuffle_each_launch">Each time Katari starts</string>
+    <string name="library_reshuffle_daily">Every day</string>
+    <string name="library_reshuffle_weekly">Every week</string>
+    <string name="library_reshuffle_entry_read">When I finish a title</string>
     <string name="action_search">Search</string>
     <string name="action_search_hint">Search…</string>
     <string name="action_search_settings">Search settings</string>
@@ -4056,6 +4062,7 @@
     <string name="sync_arrived_filtered_out">Filtered out %1$s</string>
     <string name="sync_arrived_stopped_filtering">Stopped filtering by %1$s</string>
     <string name="sync_arrived_sort">%1$s, %2$s</string>
+    <string name="sync_arrived_random_sort">%1$s, %2$s: %3$s</string>
     <string name="sync_arrived_source_languages">Source languages</string>
     <string name="sync_arrived_hidden_sources">Hidden sources</string>
     <string name="sync_arrived_pinned_sources">Pinned sources</string>
