@@ -25,6 +25,9 @@ import java.util.concurrent.ConcurrentLinkedQueue
  * begins IMMEDIATE (taking the write lock up front, so a second one waits on busy_timeout), and idle connections are
  * kept for reuse.
  *
+ * Work that only reads runs in [reading]: its transactions begin DEFERRED on connections that refuse writes, so they
+ * read a snapshot without taking the write lock, neither waiting for a push nor holding one up.
+ *
  * JdbcDriver also prepares every statement anew and closes it after one run, which costs more than running the small
  * statements of a push. Here each connection keeps its statements prepared, by SQLDelight's query identifier; queries
  * without one (those whose SQL varies, such as IN lists) are prepared each time as before. Their number is bounded by
@@ -32,27 +35,86 @@ import java.util.concurrent.ConcurrentLinkedQueue
  */
 internal class SqliteFileDriver(file: Path) : JdbcDriver() {
     private val url = "jdbc:sqlite:$file"
-    private val properties = Properties().apply {
-        setProperty("journal_mode", "WAL")
-        setProperty("foreign_keys", "true")
-        setProperty("transaction_mode", "IMMEDIATE")
-        setProperty("busy_timeout", BUSY_TIMEOUT_MILLIS.toString())
-    }
-    private val idle = ConcurrentLinkedQueue<Connection>()
+    private val idleWriters = ConcurrentLinkedQueue<Connection>()
+    private val idleReaders = ConcurrentLinkedQueue<Connection>()
+    private val readers: MutableSet<Connection> = ConcurrentHashMap.newKeySet()
+    private val isReading = ThreadLocal.withInitial { false }
 
-    // A connection is used by one thread at a time, and handing it over through [idle] publishes its statements.
+    // A connection is used by one thread at a time, and handing it over through the idle queues publishes its
+    // statements.
     private val prepared = ConcurrentHashMap<Connection, MutableMap<Int, PreparedStatement>>()
 
-    override fun getConnection(): Connection = idle.poll() ?: DriverManager.getConnection(url, properties)
+    /**
+     * Runs [block] with the transactions it begins only reading. One begun within a transaction already open joins
+     * that one instead.
+     */
+    fun <T> reading(block: () -> T): T {
+        val enclosing = isReading.get()
+        isReading.set(true)
+        try {
+            return block()
+        } finally {
+            isReading.set(enclosing)
+        }
+    }
+
+    /**
+     * Rewrites the database without its free pages, on a connection of its own: SQLite refuses to on a connection
+     * with statements in progress, which the pooled ones' kept statements can be. The rewrite passes through the
+     * write-ahead log, which is emptied after it rather than left the size of the whole database.
+     */
+    fun vacuum() {
+        open(transactionMode = "IMMEDIATE").use { connection ->
+            connection.createStatement().use {
+                it.execute("VACUUM")
+                it.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            }
+        }
+    }
+
+    /** The value of a pragma that answers with one number. */
+    fun pragma(name: String): Long = executeQuery(
+        identifier = null,
+        sql = "PRAGMA $name",
+        mapper = { cursor ->
+            cursor.next()
+            QueryResult.Value(checkNotNull(cursor.getLong(0)))
+        },
+        parameters = 0,
+    ).value
+
+    override fun getConnection(): Connection = if (isReading.get()) {
+        idleReaders.poll() ?: openReader()
+    } else {
+        idleWriters.poll() ?: open(transactionMode = "IMMEDIATE")
+    }
 
     override fun closeConnection(connection: Connection) {
-        idle.offer(connection)
+        (if (connection in readers) idleReaders else idleWriters).offer(connection)
     }
 
     override fun close() {
-        generateSequence { idle.poll() }.forEach(Connection::close)
+        (generateSequence { idleWriters.poll() } + generateSequence { idleReaders.poll() }).forEach(Connection::close)
+        readers.clear()
         prepared.clear()
     }
+
+    private fun openReader(): Connection = open(transactionMode = "DEFERRED").also { connection ->
+        connection.createStatement().use { it.execute("PRAGMA query_only = 1") }
+        readers += connection
+    }
+
+    private fun open(transactionMode: String): Connection = DriverManager.getConnection(
+        url,
+        Properties().apply {
+            setProperty("journal_mode", "WAL")
+            setProperty("foreign_keys", "true")
+            setProperty("transaction_mode", transactionMode)
+            setProperty("busy_timeout", BUSY_TIMEOUT_MILLIS.toString())
+            setProperty("wal_autocheckpoint", CHECKPOINT_PAGES.toString())
+            setProperty("journal_size_limit", WAL_KEPT_BYTES.toString())
+        },
+    )
 
     override fun execute(
         identifier: Int?,
@@ -107,5 +169,14 @@ internal class SqliteFileDriver(file: Path) : JdbcDriver() {
     private companion object {
         // Long enough to outlast any one transaction, which never waits on the network.
         const val BUSY_TIMEOUT_MILLIS = 30_000
+
+        // A push of a thousand records rewrites more pages than SQLite's default of 1,000, which checkpointed after
+        // every push and wrote a page changed by consecutive pushes back to the database each time. Checkpointing
+        // after this many cut what 150 such pushes into a large library wrote from 4.0 GB to 2.2 GB.
+        const val CHECKPOINT_PAGES = 10_000
+
+        // What the write-ahead log is cut back to after a checkpoint, so one burst, or compacting the database, doesn't
+        // leave it at its largest for good. Above what CHECKPOINT_PAGES fills, so it isn't cut back every time.
+        const val WAL_KEPT_BYTES = 64L * 1024 * 1024
     }
 }

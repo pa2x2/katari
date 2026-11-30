@@ -24,6 +24,7 @@ import app.katari.sync.server.record.RecordPush
 import app.katari.sync.server.record.SnapshotSummary
 import app.katari.sync.server.retention.DeletionMarkerRetention
 import app.katari.sync.server.retention.RetentionSchedule
+import app.katari.sync.server.retention.StorageCompaction
 import app.katari.sync.server.retention.UnreferencedFileRetention
 import app.katari.sync.server.storage.ServerStorage
 import app.katari.sync.server.update.UpdateCheck
@@ -70,6 +71,7 @@ class SyncServices(
         invites = invites,
         webSessions = webSessions,
         messages = messages,
+        compaction = StorageCompaction(storage),
     )
     val updates = UpdateCheck(ServerVersion.release)
 }

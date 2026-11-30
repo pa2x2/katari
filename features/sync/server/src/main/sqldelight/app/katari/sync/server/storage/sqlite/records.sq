@@ -18,7 +18,11 @@ CREATE TABLE records(
 );
 
 CREATE UNIQUE INDEX records_sequence_index ON records(account_id, sequence);
-CREATE INDEX records_group_index ON records(account_id, record_group) WHERE record_group != '';
+-- Leaves out records with no group. A query uses it only when it repeats `record_group != ''`: SQLite can't tell that
+-- `record_group = ?` rules the empty group out.
+CREATE INDEX records_group_index ON records(account_id, record_group, sequence) WHERE record_group != '';
+-- Lets retention find and drop deletion markers without reading every record of the account.
+CREATE INDEX records_marker_index ON records(account_id, sequence) WHERE is_deleted = 1;
 
 sequencesOf:
 SELECT record_key, sequence
@@ -61,7 +65,7 @@ LIMIT :limit;
 inGroup:
 SELECT record_key, sequence, kind, kind_version, based_on, change_id, device_id, is_deleted, payload, record_group
 FROM records
-WHERE account_id = :accountId AND record_group = :recordGroup
+WHERE account_id = :accountId AND record_group = :recordGroup AND record_group != ''
 ORDER BY sequence
 LIMIT :limit;
 

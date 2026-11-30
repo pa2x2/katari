@@ -3,11 +3,10 @@ package app.katari.sync.server.http
 import app.katari.sync.protocol.http.SyncHttp
 import app.katari.sync.protocol.server.ServerInfo
 import app.katari.sync.server.SyncServices
+import app.katari.sync.server.storage.storage
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /** Health check for the container, answering once the database can be read. */
 internal const val HEALTH_PATH = "/health"
@@ -24,7 +23,7 @@ internal fun Route.infoRoutes(services: SyncServices) {
         )
     }
     get(HEALTH_PATH) {
-        withContext(Dispatchers.IO) { services.storage.accounts.count() }
+        storage { services.storage.accounts.count() }
         call.respondText("ok")
     }
 }

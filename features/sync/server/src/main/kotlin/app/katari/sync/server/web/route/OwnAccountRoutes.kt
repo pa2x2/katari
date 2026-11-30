@@ -6,6 +6,7 @@ import app.katari.sync.server.account.PasswordChangeOutcome
 import app.katari.sync.server.account.WipeOutcome
 import app.katari.sync.server.http.clientAddress
 import app.katari.sync.server.http.group
+import app.katari.sync.server.storage.storage
 import app.katari.sync.server.web.page.ACCOUNT_PASSWORD_PATH
 import app.katari.sync.server.web.page.ACCOUNT_PATH
 import app.katari.sync.server.web.page.ACCOUNT_SYNCED_DATA_PATH
