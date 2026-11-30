@@ -671,4 +671,8 @@
         <item quantity="one">%d part</item>
         <item quantity="other">%d parts</item>
     </plurals>
+    <plurals name="app_update_more_fixes">
+        <item quantity="one">Show %d more fix</item>
+        <item quantity="other">Show %d more fixes</item>
+    </plurals>
 </resources>

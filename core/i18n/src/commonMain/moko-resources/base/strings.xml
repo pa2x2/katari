@@ -3187,6 +3187,7 @@
     <string name="app_update_version">Version %1$s</string>
     <string name="app_update_now">Update now</string>
     <string name="app_update_skip_version">Skip this version</string>
+    <string name="app_update_fewer_fixes">Show fewer fixes</string>
     <string name="app_update_cancel_download">Cancel download</string>
     <string name="app_update_allow_installs">Allow installs</string>
     <string name="app_update_permission_note">Android needs your permission for Katari to install updates. Allow Katari to install apps, then come back. You only need to do this once.</string>
