@@ -230,6 +230,8 @@ code {
 .notice, .error { border-radius: 16px; padding: 12px 16px; margin: 0 0 16px; }
 .notice { background: var(--primary-container); color: var(--on-primary-container); }
 .error { background: var(--error-container); color: var(--on-error-container); }
+/* Focused only so a screen reader reads it first; it isn't a control. */
+.error:focus { outline: none; }
 
 /* Forms */
 .lbl { display: block; font-size: 12px; line-height: 16px; color: var(--on-surface-variant); margin: 12px 0 4px; }
@@ -248,6 +250,10 @@ code {
 .in:focus { outline: 2px solid var(--primary); outline-offset: -1px; border-color: var(--primary); }
 .in.code { font-family: ui-monospace, "Roboto Mono", monospace; letter-spacing: 2px; text-transform: uppercase; }
 .hint { font-size: 12px; line-height: 16px; color: var(--on-surface-variant); margin-top: 6px; }
+/* A field the server refused: marked, with what is wrong under it in place of its hint */
+.lbl.invalid { color: var(--error); }
+.in[aria-invalid="true"] { border-color: var(--error); outline: 2px solid var(--error); outline-offset: -1px; }
+.field-error { font-size: 12px; line-height: 16px; color: var(--error); margin-top: 6px; }
 .hint code { display: inline-block; white-space: nowrap; }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 20px; }
 

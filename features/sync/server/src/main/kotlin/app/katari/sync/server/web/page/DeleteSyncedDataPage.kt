@@ -8,7 +8,7 @@ import kotlinx.html.h1
 import kotlinx.html.p
 
 internal suspend fun ApplicationCall.respondDeleteSyncedDataPage(
-    error: String? = null,
+    error: FormError? = null,
     status: HttpStatusCode = HttpStatusCode.OK,
 ) {
     val token = visitor.formToken
@@ -24,7 +24,13 @@ internal suspend fun ApplicationCall.respondDeleteSyncedDataPage(
             formError(error)
             postForm(ACCOUNT_SYNCED_DATA_PATH, token) {
                 username?.let { hiddenUsername(it) }
-                field("Password", "password", autocomplete = "current-password", type = InputType.password)
+                field(
+                    "Password",
+                    "password",
+                    autocomplete = "current-password",
+                    type = InputType.password,
+                    error = error,
+                )
                 actions {
                     linkButton("Cancel", ACCOUNT_PATH, ButtonStyle.Text)
                     submitButton("Delete my synced data", ButtonStyle.DangerFilled)

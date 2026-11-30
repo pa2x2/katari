@@ -10,6 +10,7 @@ import app.katari.sync.server.storage.storage
 import app.katari.sync.server.web.page.ACCOUNT_PASSWORD_PATH
 import app.katari.sync.server.web.page.ACCOUNT_PATH
 import app.katari.sync.server.web.page.ACCOUNT_SYNCED_DATA_PATH
+import app.katari.sync.server.web.page.FormError
 import app.katari.sync.server.web.page.FormMessages
 import app.katari.sync.server.web.page.Notice
 import app.katari.sync.server.web.page.respondChangePasswordPage
@@ -45,7 +46,10 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
         post(ACCOUNT_PASSWORD_PATH) {
             val password = call.form["password"].orEmpty()
             if (password != call.form["repeat"]) {
-                return@post call.respondChangePasswordPage(FormMessages.PASSWORDS_DIFFER, HttpStatusCode.BadRequest)
+                return@post call.respondChangePasswordPage(
+                    FormError(FormMessages.PASSWORDS_DIFFER, "repeat"),
+                    HttpStatusCode.BadRequest,
+                )
             }
             val from = call.clientAddress(services.config.trustedProxies)
             val outcome = storage {
@@ -56,11 +60,17 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
                 PasswordChangeOutcome.Changed ->
                     call.signIn(services, call.signedIn.id, then = Notice.PasswordChanged.path(ACCOUNT_PATH))
                 PasswordChangeOutcome.WrongPassword ->
-                    call.respondChangePasswordPage(FormMessages.WRONG_PASSWORD, HttpStatusCode.Forbidden)
+                    call.respondChangePasswordPage(
+                        FormError(FormMessages.WRONG_PASSWORD, "current"),
+                        HttpStatusCode.Forbidden,
+                    )
                 PasswordChangeOutcome.InvalidPassword ->
-                    call.respondChangePasswordPage(FormMessages.PASSWORD_RULE, HttpStatusCode.BadRequest)
+                    call.respondChangePasswordPage(
+                        FormError(FormMessages.PASSWORD_RULE, "password"),
+                        HttpStatusCode.BadRequest,
+                    )
                 is PasswordChangeOutcome.Throttled -> call.respondChangePasswordPage(
-                    FormMessages.tooManyAttempts(outcome.retryAfter),
+                    FormError(FormMessages.tooManyAttempts(outcome.retryAfter)),
                     HttpStatusCode.TooManyRequests,
                 )
             }
@@ -73,9 +83,12 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
             when (outcome) {
                 WipeOutcome.Wiped -> call.respondSeeOther(Notice.SyncedDataDeleted.path(ACCOUNT_PATH))
                 WipeOutcome.WrongPassword ->
-                    call.respondDeleteSyncedDataPage(FormMessages.WRONG_PASSWORD, HttpStatusCode.Forbidden)
+                    call.respondDeleteSyncedDataPage(
+                        FormError(FormMessages.WRONG_PASSWORD, "password"),
+                        HttpStatusCode.Forbidden,
+                    )
                 is WipeOutcome.Throttled -> call.respondDeleteSyncedDataPage(
-                    FormMessages.tooManyAttempts(outcome.retryAfter),
+                    FormError(FormMessages.tooManyAttempts(outcome.retryAfter)),
                     HttpStatusCode.TooManyRequests,
                 )
             }

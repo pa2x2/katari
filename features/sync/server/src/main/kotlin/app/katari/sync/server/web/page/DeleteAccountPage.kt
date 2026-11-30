@@ -9,7 +9,7 @@ import kotlinx.html.p
 
 internal suspend fun ApplicationCall.respondDeleteAccountPage(
     account: AccountSummary,
-    error: String? = null,
+    error: FormError? = null,
     status: HttpStatusCode = HttpStatusCode.OK,
 ) {
     val token = visitor.formToken
@@ -22,7 +22,7 @@ internal suspend fun ApplicationCall.respondDeleteAccountPage(
             }
             formError(error)
             postForm(managedAccountActionPath(account.id, ManagedAccountAction.Delete), token) {
-                field("Type ${account.username} to confirm", "username", autocomplete = "off")
+                field("Type ${account.username} to confirm", "username", autocomplete = "off", error = error)
                 actions {
                     linkButton("Cancel", managedAccountPath(account.id), ButtonStyle.Text)
                     submitButton("Delete account", ButtonStyle.DangerFilled)

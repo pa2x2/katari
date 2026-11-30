@@ -11,7 +11,7 @@ import kotlinx.html.p
 
 /** Shown in place of every page until the server has its admin account. */
 internal suspend fun ApplicationCall.respondSetupPage(
-    error: String? = null,
+    error: FormError? = null,
     username: String = "",
     status: HttpStatusCode = HttpStatusCode.OK,
 ) {
@@ -22,14 +22,20 @@ internal suspend fun ApplicationCall.respondSetupPage(
             p("lede") { +"Create the admin account. Devices sign in with it, and it manages everyone else's." }
             formError(error)
             postForm(SETUP_PATH, token) {
-                field("Setup code", "code", autocomplete = "off", code = true)
+                field("Setup code", "code", autocomplete = "off", code = true, error = error)
                 p("hint") {
                     +"Printed in the server log when it starts: "
                     code { +"docker logs katari-sync" }
                 }
-                field("Username", "username", autocomplete = "username", value = username)
-                field("Password", "password", autocomplete = "new-password", type = InputType.password)
-                field("Repeat password", "repeat", autocomplete = "new-password", type = InputType.password)
+                field(
+                    "Username",
+                    "username",
+                    autocomplete = "username",
+                    value = username,
+                    error = error,
+                    rules = FieldRules.NewUsername,
+                )
+                newPasswordFields("Password", "Repeat password", error)
                 actions { submitButton("Create admin account", ButtonStyle.Filled) }
             }
         }
