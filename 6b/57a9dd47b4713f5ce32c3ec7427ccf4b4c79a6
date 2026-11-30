@@ -1,0 +1,59 @@
+app-ui/src/androidMain/kotlin/app/katari/sync/ui/link/LinkCodeEntry.android.kt
+  s_ea673f34f359f4::t_a0c281bd14cb82 7
+app-ui/src/androidMain/kotlin/app/katari/sync/ui/link/ScanCodeScreen.kt
+  s_ea673f34f359f4::t_85c0a36f8cdda8 45-46,48,126
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/address/ServerAddressDialog.kt
+  s_ea673f34f359f4::t_08c9e0e89eb2fd 34,71,73
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/link/EnterCodeScreen.kt
+  s_ea673f34f359f4::t_77ebd0de35f1f9 48,119,129
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/link/LinkCodeEntry.kt
+  s_ea673f34f359f4::t_1d56b868bb2ec9 14-18
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/notice/SyncNotices.kt
+  s_ea673f34f359f4::t_04d564841096b7 92,98
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/page/SyncLinkedRows.kt
+  s_ea673f34f359f4::t_b610a539518cb7 256-258
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/page/SyncScreen.kt
+  s_ea673f34f359f4::t_28ceef6648b005 16,83,111-112,188-189
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/page/SyncSetUpRows.kt
+  s_ea673f34f359f4::t_6fbf8404b1fe49 29-31,34-38,74,117
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/signin/CreateAccountScreen.kt
+  s_ea673f34f359f4::t_356442250fa21b 36,93
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/signin/PasswordField.kt
+  s_ea673f34f359f4::t_fd9c5854397e6b 33,40,54
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/signin/SyncSignInScreen.kt
+  s_ea673f34f359f4::t_3bd4f4b8e0949e 51,114-115,130-138,190,192,196-199,207
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/status/SyncHeadline.kt
+  s_ea673f34f359f4::t_27f996a485e290 112
+app-ui/src/desktopMain/kotlin/app/katari/sync/ui/link/LinkCodeEntry.desktop.kt
+  s_ea673f34f359f4::t_7c02da94b8fcc0 7
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_ea673f34f359f4::t_1a237068637979 3769
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/dialog/Dialog.kt
+  s_ea673f34f359f4::t_bfc4317c8d871e 36,246-248,257
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/field/TextField.kt
+  s_ea673f34f359f4::t_5c0f3eab47c9b7 24,29-31,55,59,70-71,100,104,115-116,138,141,150-151,172,175,182-183,187,191,193-194,198,202-209,211-212,214
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/Scaffold.kt
+  s_ea673f34f359f4::t_64422d1f2f0a86 165-168
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/ScreenActions.kt
+  s_ea673f34f359f4::t_1ea9f06327149a 8,38-40
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/status/SyncStatus.kt
+  s_ea673f34f359f4::t_7f6c697d310825 43-47
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/status/SyncStatusFlow.kt
+  s_ea673f34f359f4::t_2f8639a63a2a41 175
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6b57a9dd47b4713f5ce32c3ec7427ccf4b4c79a6",
+  "prompts": {},
+  "sessions": {
+    "s_ea673f34f359f4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16aa36bc-499d-4a86-a6a5-98a92772328d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
