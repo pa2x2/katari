@@ -1,0 +1,61 @@
+app-ui/src/commonMain/kotlin/app/katari/appupdate/ui/AppUpdateAboutRows.kt
+  s_ea673f34f359f4::t_0b274b56ae3581 21,26,28
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/notice/SyncNotices.kt
+  s_ea673f34f359f4::t_75e6fb87d95cc0 88,91,100-103
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/page/SyncLinkedRows.kt
+  s_ea673f34f359f4::t_0d08c52d82ee77 146-147,149-151,155,274-281
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/about/AppUpdateSettings.kt
+  s_ea673f34f359f4::t_23c2a596362631 14-19
+app/src/main/java/app/katari/android/sync/AndroidSyncNotifications.kt
+  s_ea673f34f359f4::t_42bacced4dd018 39-40
+app/src/main/java/app/katari/appupdate/ui/AndroidAppUpdateSettings.kt
+  s_ea673f34f359f4::t_7d153de43d6bd2 18-20
+core/data/src/commonMain/sqldelight/app/katari/sync/data/sync_state.sq
+  s_ea673f34f359f4::t_54bed186aba8b7 27-28,110
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_ea673f34f359f4::t_6ac0fc05b04f2a 3824,4050
+desktop/src/main/kotlin/app/katari/desktop/sync/DesktopSyncNotifications.kt
+  s_ea673f34f359f4::t_518987d9a8c7aa 16,53-55
+desktop/src/main/kotlin/app/katari/desktop/update/DesktopAppUpdateSettings.kt
+  s_ea673f34f359f4::t_863eb6c4db3569 6,21-23
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/connection/SyncConnection.kt
+  s_ea673f34f359f4::t_ba5bac423d244c 111
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/connection/SyncStage.kt
+  s_ea673f34f359f4::t_bd3d268ef5f47c 66-71,87-91,93-97,100
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/run/SyncPass.kt
+  s_ea673f34f359f4::t_11768b7f494576 143-145,175,178-179,201-204,206-210,331
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/status/SyncStatus.kt
+  s_ea673f34f359f4::t_ce090ffa73bb28 169-175
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/status/SyncStatusFlow.kt
+  s_ea673f34f359f4::t_a4e8e3ae2f2451 183-185
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/trigger/SyncTriggers.kt
+  s_ea673f34f359f4::t_aadbaee2b67cc7 23,33,59-61,143-152
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/TestSyncServer.kt
+  s_ea673f34f359f4::t_10785d9db371d8 53-57
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/run/DisabledAccountTest.kt
+  s_ea673f34f359f4::t_ab69b5261fc16a 1-40
+features/sync/protocol/src/commonMain/kotlin/app/katari/sync/protocol/error/SyncError.kt
+  s_ea673f34f359f4::t_eca0339bcc800d 66-67
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/Notices.kt
+  s_ea673f34f359f4::t_7872315eea3c8b 17
+website/src/pages/docs/sync-server.astro
+  s_ea673f34f359f4::t_3e0db4776ca595 89-90
+website/src/pages/docs/sync.astro
+  s_ea673f34f359f4::t_23b08e2e969fe1 265-266,274-277,291-298
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "08f6f6a80d9daf174094739e5ca273d1b8dba4b7",
+  "prompts": {},
+  "sessions": {
+    "s_ea673f34f359f4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16aa36bc-499d-4a86-a6a5-98a92772328d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
