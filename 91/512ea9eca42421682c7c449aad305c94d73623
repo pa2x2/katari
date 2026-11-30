@@ -1,0 +1,51 @@
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/AddAccountPage.kt
+  s_d2235f3bbe36c8::t_dad3fbbb5c7e6c 11,25-33
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/ChangePasswordPage.kt
+  s_d2235f3bbe36c8::t_9c5de935bf62d7 11,24-31
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/CopyableValues.kt
+  s_d2235f3bbe36c8::t_ad678d4b984beb 1-35
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/DeleteAccountPage.kt
+  s_d2235f3bbe36c8::t_5984ef336ab6ca 12,25
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/DeleteSyncedDataPage.kt
+  s_cb2f606dbb0ee5::t_f929a9950e4a13 11,27-33
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/FormFields.kt
+  s_d2235f3bbe36c8::t_fa5be511fbb3e7 1-103
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/SetupPage.kt
+  s_d2235f3bbe36c8::t_69233410fe7822 14,25,30-38
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/SignInPage.kt
+  s_d2235f3bbe36c8::t_31a21c92624003 11
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/AdminRoutes.kt
+  s_cb2f606dbb0ee5::t_949c3d0c283b8b 7,43,51-55,57-61,63-67,147
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/OwnAccountRoutes.kt
+  s_cb2f606dbb0ee5::t_4dbc4fe8ff91f3 12,48-51,62-65,67-70,72,85-88,90
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/SetupRoutes.kt
+  s_cb2f606dbb0ee5::t_9a2bd5430babef 6,27-31,41,46,51-55,57-61
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/SignInRoutes.kt
+  s_d2235f3bbe36c8::t_56a1b6645dda2d 6,34,42,44
+features/sync/server/src/main/resources/web/katari.css
+  s_d2235f3bbe36c8::t_ddfff33bab971a 233-234,253-256
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "91512ea9eca42421682c7c449aad305c94d73623",
+  "prompts": {},
+  "sessions": {
+    "s_cb2f606dbb0ee5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2635b45e-54e7-49bd-8471-e0c3a2fac6a0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_d2235f3bbe36c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e3723c33-5fd4-44da-ad75-08761931b545",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
