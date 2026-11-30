@@ -6,6 +6,7 @@ import app.katari.sync.server.administration.AdminOutcome
 import app.katari.sync.server.http.browserAddress
 import app.katari.sync.server.http.group
 import app.katari.sync.server.storage.storage
+import app.katari.sync.server.web.page.ACCOUNT_PATH
 import app.katari.sync.server.web.page.FormError
 import app.katari.sync.server.web.page.FormMessages
 import app.katari.sync.server.web.page.INVITES_PATH
@@ -20,12 +21,14 @@ import app.katari.sync.server.web.page.respondAccountReady
 import app.katari.sync.server.web.page.respondAddAccountPage
 import app.katari.sync.server.web.page.respondAdminStart
 import app.katari.sync.server.web.page.respondDeleteAccountPage
+import app.katari.sync.server.web.page.respondDisableAccountPage
 import app.katari.sync.server.web.page.respondInviteReady
 import app.katari.sync.server.web.page.respondLastAdmin
 import app.katari.sync.server.web.page.respondManagedAccount
 import app.katari.sync.server.web.page.respondNewInvitePage
 import app.katari.sync.server.web.page.respondNotAllowed
 import app.katari.sync.server.web.page.respondNotFound
+import app.katari.sync.server.web.page.respondRemoveAdminPage
 import app.katari.sync.server.web.page.respondRemoveDevicePage
 import app.katari.sync.server.web.page.respondResetCodeReady
 import app.katari.sync.server.web.page.respondResetPasswordPage
@@ -106,6 +109,7 @@ internal fun Route.adminRoutes(services: SyncServices) {
 
         get("/accounts/{id}") {
             val id = call.accountId() ?: return@get call.respondNotFound()
+            if (id == call.actorId) return@get call.respondSeeOther(ACCOUNT_PATH)
             when (val outcome = storage { administration.account(call.actorId, id) }) {
                 is AdminOutcome.Done -> call.respondManagedAccount(
                     outcome.value,
@@ -168,6 +172,17 @@ internal fun Route.adminRoutes(services: SyncServices) {
                 else -> call.respondRefusal(outcome)
             }
         }
+        get(action(ManagedAccountAction.SetAdmin)) {
+            val id = call.accountId() ?: return@get call.respondNotFound()
+            when (val outcome = storage { administration.account(call.actorId, id) }) {
+                is AdminOutcome.Done -> when {
+                    outcome.value.isLastEnabledAdmin -> call.respondLastAdmin()
+                    outcome.value.summary.isAdmin -> call.respondRemoveAdminPage(outcome.value.summary)
+                    else -> call.respondSeeOther(managedAccountPath(id))
+                }
+                else -> call.respondRefusal(outcome)
+            }
+        }
         post(action(ManagedAccountAction.SetAdmin)) {
             val id = call.accountId() ?: return@post call.respondNotFound()
             val admin = call.form["admin"].toBoolean()
@@ -181,6 +196,17 @@ internal fun Route.adminRoutes(services: SyncServices) {
                             .path(managedAccountPath(id))
                     },
                 )
+                else -> call.respondRefusal(outcome)
+            }
+        }
+        get(action(ManagedAccountAction.SetDisabled)) {
+            val id = call.accountId() ?: return@get call.respondNotFound()
+            when (val outcome = storage { administration.account(call.actorId, id) }) {
+                is AdminOutcome.Done -> when {
+                    outcome.value.isLastEnabledAdmin -> call.respondLastAdmin()
+                    !outcome.value.summary.isDisabled -> call.respondDisableAccountPage(outcome.value.summary)
+                    else -> call.respondSeeOther(managedAccountPath(id))
+                }
                 else -> call.respondRefusal(outcome)
             }
         }

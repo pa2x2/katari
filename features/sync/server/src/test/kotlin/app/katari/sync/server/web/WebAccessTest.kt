@@ -96,6 +96,8 @@ class WebAccessTest {
             "/invites/new",
             "/accounts/${ids.kiryl}",
             "/accounts/${ids.kiryl}/password-reset",
+            "/accounts/${ids.kiryl}/admin",
+            "/accounts/${ids.kiryl}/disabled",
             "/accounts/${ids.kiryl}/devices/1/remove",
             "/accounts/${ids.kiryl}/delete",
         )

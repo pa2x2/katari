@@ -13,7 +13,10 @@ import kotlinx.html.h2
 import kotlinx.html.input
 import kotlinx.html.p
 
-/** One account's page for an admin: its devices and everything an admin can do to it. */
+/**
+ * One account's page for an admin: its devices and everything an admin can do to it. Never the admin's own, which is
+ * My account.
+ */
 internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccount, nowMillis: Long) {
     val token = visitor.formToken
     val account = managed.summary
@@ -23,7 +26,7 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
         notice(this@respondManagedAccount)
         div("title") {
             h1 { +account.username }
-            accountTags(account.isAdmin, account.isDisabled, isYou = account.id == visitor.account?.id)
+            accountTags(account.isAdmin, account.isDisabled, isYou = false)
         }
         p("lede") { accountSummaryLine(account, nowMillis) }
         div("card") {
@@ -50,10 +53,20 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
                 else -> "Take away managing the server's accounts."
             }
             setting("Admin", adminText) {
-                postForm(managedAccountActionPath(account.id, ManagedAccountAction.SetAdmin), token) {
-                    input(InputType.hidden, name = "admin") { value = (!account.isAdmin).toString() }
-                    val label = if (account.isAdmin) "Remove admin" else "Make admin"
-                    submitButton(label, ButtonStyle.Outlined, enabled = !keepsAdmin)
+                when {
+                    !account.isAdmin -> postForm(
+                        managedAccountActionPath(account.id, ManagedAccountAction.SetAdmin),
+                        token,
+                    ) {
+                        input(InputType.hidden, name = "admin") { value = "true" }
+                        submitButton("Make admin", ButtonStyle.Outlined)
+                    }
+                    keepsAdmin -> submitButton("Remove admin", ButtonStyle.Outlined, enabled = false)
+                    else -> linkButton(
+                        "Remove admin",
+                        managedAccountActionPath(account.id, ManagedAccountAction.SetAdmin),
+                        ButtonStyle.Outlined,
+                    )
                 }
             }
             val accessText = when {
@@ -62,10 +75,20 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
                 else -> "Its devices stop syncing and it can't sign in. Its data stays."
             }
             setting("Access", accessText) {
-                postForm(managedAccountActionPath(account.id, ManagedAccountAction.SetDisabled), token) {
-                    input(InputType.hidden, name = "disabled") { value = (!account.isDisabled).toString() }
-                    val label = if (account.isDisabled) "Enable" else "Disable"
-                    submitButton(label, ButtonStyle.Outlined, enabled = !keepsAdmin)
+                when {
+                    account.isDisabled -> postForm(
+                        managedAccountActionPath(account.id, ManagedAccountAction.SetDisabled),
+                        token,
+                    ) {
+                        input(InputType.hidden, name = "disabled") { value = "false" }
+                        submitButton("Enable", ButtonStyle.Outlined)
+                    }
+                    keepsAdmin -> submitButton("Disable", ButtonStyle.Outlined, enabled = false)
+                    else -> linkButton(
+                        "Disable",
+                        managedAccountActionPath(account.id, ManagedAccountAction.SetDisabled),
+                        ButtonStyle.Outlined,
+                    )
                 }
             }
         }
