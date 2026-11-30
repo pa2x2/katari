@@ -1,0 +1,19 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergedTitlesSheet.kt
+  s_246c8fca6709b0::t_f6731445370e2d 84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fac5c1227e8e5982b38fa242e01d865c2e18a56a",
+  "prompts": {},
+  "sessions": {
+    "s_246c8fca6709b0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3127fec7-2fba-40d2-8ea1-1354a936857e",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
