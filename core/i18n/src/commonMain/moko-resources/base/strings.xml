@@ -768,12 +768,17 @@
     <string name="onboarding_start_new_summary">Set it up from scratch</string>
     <string name="onboarding_start_backup">I have a backup</string>
     <string name="onboarding_start_backup_summary">Restore a %1$s backup file</string>
+    <string name="onboarding_start_other_device">I use %1$s on another device</string>
+    <string name="onboarding_start_other_device_summary">Link this one to your sync server</string>
     <string name="onboarding_restore_subtitle">Choose a %1$s backup file. It is restored in the background while you finish setting up.</string>
     <string name="onboarding_restore_choose">Choose a backup file</string>
     <string name="onboarding_sync_heading">Use %1$s on more devices?</string>
     <string name="onboarding_sync_subtitle">Keep your library, progress and settings the same everywhere, through a sync server you run yourself.</string>
     <string name="onboarding_sync_code_summary">From a linked device\'s Sync → Link a device, or an invite from your server\'s admin</string>
     <string name="onboarding_sync_sign_in_summary">For the first device of an account</string>
+    <string name="onboarding_sync_sign_in_account_summary">With your username and password</string>
+    <string name="onboarding_sync_link_heading">Link this device</string>
+    <string name="onboarding_sync_link_subtitle">Your library, progress and settings come from your other devices.</string>
     <string name="onboarding_sync_no_server">No server yet? How to run one</string>
     <string name="onboarding_sync_linked_heading">This device is linked</string>
     <string name="onboarding_sync_linked_account">%1$s on %2$s</string>

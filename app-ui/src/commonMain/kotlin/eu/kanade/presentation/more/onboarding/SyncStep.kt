@@ -35,17 +35,24 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The guide's sync page, after permissions: what syncs and what stays, then the two ways in, which open the sign-in or
- * code screens and come back here. Skip goes on without linking; once linked, the page shows the account and the
- * first download's progress, and the guide goes on while it runs.
+ * code screens and come back here. For someone who already uses Katari on another device ([linksAnotherDevice]) it asks
+ * to link this one, without explaining sync again. Skip goes on without linking; once linked, the page shows the
+ * account and the first download's progress, and the guide goes on while it runs.
  */
-internal class SyncStep(statusState: SyncStatusState) : OnboardingStep {
+internal class SyncStep(statusState: SyncStatusState, private val linksAnotherDevice: Boolean) : OnboardingStep {
 
     private var linked by mutableStateOf(statusState.status.value?.link as? SyncStatus.Link.Linked)
 
     @Composable
     override fun heading(): GuidePageHeading {
         val link = linked
-        return if (link == null) {
+        return if (link == null && linksAnotherDevice) {
+            GuidePageHeading(
+                icon = MaterialSymbols.Rounded.Devices,
+                heading = stringResource(MR.strings.onboarding_sync_link_heading),
+                subtitle = stringResource(MR.strings.onboarding_sync_link_subtitle),
+            )
+        } else if (link == null) {
             GuidePageHeading(
                 icon = MaterialSymbols.Rounded.Devices,
                 heading = stringResource(MR.strings.onboarding_sync_heading, stringResource(MR.strings.app_name)),
@@ -95,23 +102,25 @@ internal class SyncStep(statusState: SyncStatusState) : OnboardingStep {
     private fun WaysIn() {
         val navigator = LocalNavigator.currentOrThrow
         Column {
-            RowGroup {
-                row {
-                    SettingsRow(
-                        title = stringResource(MR.strings.sync_what_syncs_title),
-                        subtitle = stringResource(MR.strings.sync_what_syncs),
-                        icon = MaterialSymbols.Rounded.CheckCircle,
-                    )
+            if (!linksAnotherDevice) {
+                RowGroup {
+                    row {
+                        SettingsRow(
+                            title = stringResource(MR.strings.sync_what_syncs_title),
+                            subtitle = stringResource(MR.strings.sync_what_syncs),
+                            icon = MaterialSymbols.Rounded.CheckCircle,
+                        )
+                    }
+                    row {
+                        SettingsRow(
+                            title = stringResource(MR.strings.sync_what_stays_title),
+                            subtitle = stringResource(MR.strings.sync_what_stays),
+                            icon = platformPresentation.thisDeviceIcon,
+                        )
+                    }
                 }
-                row {
-                    SettingsRow(
-                        title = stringResource(MR.strings.sync_what_stays_title),
-                        subtitle = stringResource(MR.strings.sync_what_stays),
-                        icon = platformPresentation.thisDeviceIcon,
-                    )
-                }
+                RowGroupGap()
             }
-            RowGroupGap()
             RowGroup {
                 row {
                     SettingsRow(
@@ -124,7 +133,13 @@ internal class SyncStep(statusState: SyncStatusState) : OnboardingStep {
                 row {
                     SettingsRow(
                         title = stringResource(MR.strings.sync_action_sign_in_with_address),
-                        subtitle = stringResource(MR.strings.onboarding_sync_sign_in_summary),
+                        subtitle = stringResource(
+                            if (linksAnotherDevice) {
+                                MR.strings.onboarding_sync_sign_in_account_summary
+                            } else {
+                                MR.strings.onboarding_sync_sign_in_summary
+                            },
+                        ),
                         icon = MaterialSymbols.Rounded.Dns,
                         onClick = { navigator.push(SyncSignInScreen()) },
                     )

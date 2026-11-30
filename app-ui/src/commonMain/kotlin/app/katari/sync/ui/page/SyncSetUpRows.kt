@@ -103,19 +103,20 @@ internal fun endedPreferences(link: SyncStatus.Link.Ended, actions: SyncPageActi
     },
 )
 
+// In the first-run guide's order: most devices join an account another device already syncs with
 @Composable
 private fun WaysIn(actions: SyncPageActions, server: String?) {
     PageActions(
         main = PageAction(
-            label = stringResource(MR.strings.sync_action_sign_in_with_address),
-            onClick = { actions.signIn(server, null) },
-            icon = MaterialSymbols.Rounded.Dns,
+            label = stringResource(linkCodeEntryLabel),
+            onClick = actions.enterCode,
+            icon = linkCodeEntryIcon,
         ),
         others = listOf(
             PageAction(
-                label = stringResource(linkCodeEntryLabel),
-                onClick = actions.enterCode,
-                icon = linkCodeEntryIcon,
+                label = stringResource(MR.strings.sync_action_sign_in_with_address),
+                onClick = { actions.signIn(server, null) },
+                icon = MaterialSymbols.Rounded.Dns,
             ),
         ),
     )
