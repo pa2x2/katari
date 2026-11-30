@@ -1,0 +1,23 @@
+.agents/skills/ui-kit/components.md
+  s_0f0779aa9b3b90::t_bed607163f116b 175
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergeEditorSheet.kt
+  s_0f0779aa9b3b90::t_5e142746f09c98 301-302,338-339,357
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/sheet/SheetSplitList.kt
+  s_0f0779aa9b3b90::t_a783a11d8401c2 43,64-66,73-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2d0461801c6ac9ff9ec37f9c11b2c3d87f1c52d0",
+  "prompts": {},
+  "sessions": {
+    "s_0f0779aa9b3b90": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971bce92-4032-47af-85fb-e92fd071ba29",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
