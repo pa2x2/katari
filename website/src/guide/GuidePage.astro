@@ -65,6 +65,16 @@ const sections = Astro.locals.guideSections;
   <Viewer />
 </Page>
 
+<script>
+  // A long contents list opens scrolled to the page being read, which would otherwise start out of view or faded.
+  const pages = document.querySelector<HTMLElement>("aside.pages")!;
+  const current = pages.querySelector<HTMLElement>('a[aria-current="page"]');
+  if (current && pages.scrollHeight > pages.clientHeight) {
+    const offset = current.getBoundingClientRect().top - pages.getBoundingClientRect().top + pages.scrollTop;
+    pages.scrollTop = offset - (pages.clientHeight - current.offsetHeight) / 2;
+  }
+</script>
+
 <style>
   /* The guide's pages on the left and the page's own sections on the right, each beside the article rather than
      taken out of its width. Narrower windows fold the sections, then the pages too, into buttons above the article. */
@@ -91,13 +101,64 @@ const sections = Astro.locals.guideSections;
     grid-area: sections;
   }
 
-  /* Both stay in view while the article scrolls past them. */
+  /* Both stay in view while the article scrolls past them, scrolling on their own when taller than the window. Their
+     scrollbar shows only under the pointer or keyboard focus, thin and in the page's colours, in a gutter kept clear of
+     the links. At rest an edge fades out where more links lie past it, which says the list goes on. */
   aside {
     position: sticky;
     top: calc(var(--header-height) + 2rem);
     align-self: start;
     max-height: calc(100dvh - var(--header-height) - 3rem);
     overflow-y: auto;
+    padding-right: 0.25rem;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--fade-top),
+      #000 calc(100% - var(--fade-bottom)),
+      transparent
+    );
+    /* A list that fits has no scroll timeline, so the animation stays inactive and neither edge fades. */
+    animation: edge-fades linear both;
+    animation-timeline: scroll(self);
+  }
+
+  aside:hover,
+  aside:focus-within {
+    scrollbar-color: color-mix(in srgb, var(--text-muted) 55%, transparent) transparent;
+  }
+
+  @property --fade-top {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --fade-bottom {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @keyframes edge-fades {
+    0% {
+      --fade-top: 0px;
+      --fade-bottom: 3rem;
+    }
+
+    8%,
+    92% {
+      --fade-top: 3rem;
+      --fade-bottom: 3rem;
+    }
+
+    100% {
+      --fade-top: 3rem;
+      --fade-bottom: 0px;
+    }
   }
 
   /* A title longer than any word now still wraps on the smallest phones instead of widening the page. */
@@ -178,6 +239,7 @@ const sections = Astro.locals.guideSections;
     .sections {
       position: static;
       max-height: none;
+      overflow-y: visible;
       margin-bottom: 1.75rem;
     }
 
@@ -206,6 +268,7 @@ const sections = Astro.locals.guideSections;
     aside {
       position: static;
       max-height: none;
+      overflow-y: visible;
     }
 
     .pages {
