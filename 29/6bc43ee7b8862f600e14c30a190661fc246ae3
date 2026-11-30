@@ -1,0 +1,35 @@
+features/app-update/src/commonMain/kotlin/app/katari/appupdate/check/UpdateSelection.kt
+  s_fa6686910df660::t_8d5514a452017a 41-45
+app-ui/src/commonMain/kotlin/app/katari/appupdate/ui/AppUpdateSheet.kt
+  s_fa6686910df660::t_4e65868bb94243 4-5,7-8,12,15-19,29,32,72,77,81-84,86,88-89,91,96-134,197-205
+app-ui/src/commonMain/kotlin/app/katari/appupdate/ui/UpdateSheetFrame.kt
+  s_fa6686910df660::t_0dde57af74b0b0 20-21,29-31,42,66-72,74,79-80
+core/i18n/src/commonMain/moko-resources/base/plurals.xml
+  s_fa6686910df660::t_e4e7e073223a67 674-677
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_fa6686910df660::t_a1787b87cb79fd 3190
+features/app-update/src/commonMain/kotlin/app/katari/appupdate/check/AvailableUpdate.kt
+  s_fa6686910df660::t_507d5b1ab22f09 1-13
+features/app-update/src/commonMain/kotlin/app/katari/appupdate/check/UpdateNotes.kt
+  s_fa6686910df660::t_e94d8ffff6927b 1-120
+features/app-update/src/commonTest/kotlin/app/katari/appupdate/check/UpdateNotesTest.kt
+  s_fa6686910df660::t_cd6c97ced643ee 1-29
+features/app-update/src/commonTest/kotlin/app/katari/appupdate/check/UpdateSelectionTest.kt
+  s_fa6686910df660::t_b93e0f423c9dbf 23,45,49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "296bc43ee7b8862f600e14c30a190661fc246ae3",
+  "prompts": {},
+  "sessions": {
+    "s_fa6686910df660": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c72ea7cf-7a88-4c99-958e-bb0059a9ea36",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
