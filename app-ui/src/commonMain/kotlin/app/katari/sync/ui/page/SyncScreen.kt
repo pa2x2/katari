@@ -10,7 +10,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.missingextensions.ui.MissingExtensionsNoticeViewModel
 import app.katari.missingextensions.ui.MissingExtensionsSheet
-import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.sync.client.part.ProfileSync
 import app.katari.sync.client.server.shownAddress
@@ -145,19 +144,19 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
                 },
                 onDismissRequest = { dialog = null },
             )
-            is SyncPageDialog.RemoveDevice -> ConfirmDialog(
-                title = stringResource(MR.strings.sync_remove_device_title, shown.name),
-                text = stringResource(MR.strings.sync_remove_device_text, shown.name),
-                confirmLabel = stringResource(MR.strings.action_remove),
-                destructive = true,
-                onConfirm = {
-                    (devices as? SyncViewModel.DevicesState.Listed)?.devices
-                        ?.firstOrNull { it.id.value == shown.id }
-                        ?.let(model::removeDevice)
-                    dialog = null
-                },
-                onDismissRequest = { dialog = null },
-            )
+            is SyncPageDialog.RemoveDevice -> {
+                val device = (devices as? SyncViewModel.DevicesState.Listed)?.devices
+                    ?.firstOrNull { it.id.value == shown.id }
+                RemoveDeviceDialog(
+                    name = shown.name,
+                    device = device,
+                    onRemove = {
+                        device?.let(model::removeDevice)
+                        dialog = null
+                    },
+                    onDismissRequest = { dialog = null },
+                )
+            }
             SyncPageDialog.MissingExtensions -> MissingExtensionsSheet(
                 onDismissRequest = { dialog = null },
                 onOpenStores = {

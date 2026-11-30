@@ -57,8 +57,9 @@ internal fun devicesGroup(
     return Preference.PreferenceGroup(title = stringResource(MR.strings.sync_devices), preferenceItems = rows)
 }
 
+/** The device's platform, app version and last sync, which tell apart devices with similar names. */
 @Composable
-private fun DeviceRow(device: AccountDevice, actions: SyncPageActions) {
+internal fun deviceSummary(device: AccountDevice): String {
     val description = device.device.description
     // Another device with its live channel open is reached at once, which says more than when it last synced
     val lastSynced = when {
@@ -66,8 +67,13 @@ private fun DeviceRow(device: AccountDevice, actions: SyncPageActions) {
         device.device.lastSeenMillis > 0 -> relativeTimeSpanString(device.device.lastSeenMillis)
         else -> stringResource(MR.strings.sync_device_not_synced)
     }
-    val summary =
-        stringResource(MR.strings.sync_device_summary, description.platform, description.appVersion, lastSynced)
+    return stringResource(MR.strings.sync_device_summary, description.platform, description.appVersion, lastSynced)
+}
+
+@Composable
+private fun DeviceRow(device: AccountDevice, actions: SyncPageActions) {
+    val description = device.device.description
+    val summary = deviceSummary(device)
     TextPreferenceWidget(
         title = description.name,
         subtitle = if (device.isThisDevice) {
