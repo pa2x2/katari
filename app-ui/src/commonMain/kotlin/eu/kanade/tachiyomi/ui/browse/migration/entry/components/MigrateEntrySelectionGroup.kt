@@ -68,11 +68,10 @@ fun MigrateEntrySelectionGroup(
         else -> ToggleableState.Indeterminate
     }
     var expanded by rememberSaveable(group.key) { mutableStateOf(true) }
-    val childCount = group.totalMemberCount - 1
     val rootSummary = pluralStringResource(
         MR.plurals.migrationEntriesScreen_mergedGroupSummary,
-        childCount,
-        childCount,
+        group.totalMemberCount,
+        group.totalMemberCount,
     )
     val rootRole = when (root.availability) {
         MigrationEntrySelectionAvailability.ELIGIBLE -> rootSummary

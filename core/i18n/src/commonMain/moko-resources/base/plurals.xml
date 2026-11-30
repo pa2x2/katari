@@ -336,8 +336,8 @@
         <item quantity="other">%1$d entries were skipped</item>
     </plurals>
     <plurals name="migrationEntriesScreen.mergedGroupSummary">
-        <item quantity="one">Root • %1$d child</item>
-        <item quantity="other">Root • %1$d children</item>
+        <item quantity="one">Merged entry • %1$d title</item>
+        <item quantity="other">Merged entry • %1$d titles</item>
     </plurals>
 
     <plurals name="notification_update_error">
