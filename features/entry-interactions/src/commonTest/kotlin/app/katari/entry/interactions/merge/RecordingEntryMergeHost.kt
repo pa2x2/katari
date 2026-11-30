@@ -63,6 +63,8 @@ internal class RecordingEntryMergeHost(
 
             override suspend fun sourceListing(rootEntryId: Long): List<Long> = sourceListings[rootEntryId].orEmpty()
 
+            override suspend fun sourceUnlisted(rootEntryId: Long): Set<Long> = emptySet()
+
             override suspend fun categoryIds(entryId: Long): List<Long> = emptyList()
 
             override suspend fun duplicateCandidates(entry: Entry): List<DuplicateEntryCandidate> = emptyList()

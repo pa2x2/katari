@@ -608,6 +608,21 @@ insertMergeMember:
 INSERT OR REPLACE INTO merged_entries(profile_id, target_entry_id, entry_id, position)
 VALUES (:profileId, :targetEntryId, :entryId, :position);
 
+-- A merged entry's source and the titles it listed, from another device's refresh, for an entry this device hasn't
+-- refreshed yet: one with stored chapters or listed titles keeps what its own refreshes found.
+entryHoldsChildren:
+SELECT EXISTS (SELECT 1 FROM chapters WHERE entry_id = :entryId)
+    OR EXISTS (SELECT 1 FROM source_merge_listings WHERE root_entry_id = :entryId);
+
+markMergedBySource:
+UPDATE entries
+SET merged_by_source = 1
+WHERE _id = :entryId;
+
+insertSourceListing:
+INSERT INTO source_merge_listings(profile_id, root_entry_id, entry_id, position)
+VALUES (:profileId, :rootEntryId, :entryId, :position);
+
 -- Extension repositories
 
 insertExtensionRepository:

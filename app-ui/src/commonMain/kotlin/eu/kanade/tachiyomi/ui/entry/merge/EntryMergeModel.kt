@@ -206,7 +206,7 @@ class EntryMergeModel(
                     id = editorEntry.entry.id,
                     reference = editorEntry.reference,
                     entry = editorEntry.entry,
-                    subtitle = subtitle(editorEntry.entry),
+                    subtitle = memberSubtitle(editorEntry),
                     removable = editorEntry.removable,
                     locked = editorEntry.locked,
                 )
@@ -291,6 +291,13 @@ class EntryMergeModel(
         }
     }
 
+    fun toggleMoveHere(entryId: Long) {
+        updateManage { manage ->
+            if (manage.lock?.takenEntries?.none { it.entry.id == entryId } != false) return@updateManage manage
+            manage.copy(movingHereIds = manage.movingHereIds.toggled(entryId).toImmutableList())
+        }
+    }
+
     fun saveOrder() {
         val manage = sheetState.value as? EntryMergeSheet.Manage ?: return
         scope.launchIO {
@@ -328,6 +335,7 @@ class EntryMergeModel(
                 orderedEntries = manage.members.inMergeSheetOrder(entry, manage.targetId).map(MergeMember::reference),
                 removedEntries = manage.members.referencesFor(entryIdsToRemove - manage.libraryRemovalIds.toSet()),
                 libraryRemovalEntries = manage.members.referencesFor(manage.libraryRemovalIds),
+                claimedEntryIds = manage.movingHereIds.toSet(),
             ),
         )
     }
@@ -377,7 +385,7 @@ class EntryMergeModel(
         return MergeEditorEntry(
             id = editorEntry.entry.id,
             entry = editorEntry.entry,
-            subtitle = subtitle(editorEntry.entry) + if (isExisting) "" else " • New",
+            subtitle = memberSubtitle(editorEntry) + if (isExisting) "" else " • New",
             isRemovable = editorEntry.removable,
             isMember = isExisting,
             locked = editorEntry.locked,
@@ -385,6 +393,12 @@ class EntryMergeModel(
     }
 
     private fun sourceName(sourceId: Long): String = sourceManager.getDisplayInfo(sourceId).name
+
+    private fun memberSubtitle(editorEntry: EntryMergeEditorEntry): String = if (editorEntry.unlisted) {
+        context.stringResource(MR.strings.merge_editor_unlisted, sourceName(editorEntry.entry.source))
+    } else {
+        subtitle(editorEntry.entry)
+    }
 
     private fun subtitle(entry: Entry): String {
         val sourceName = sourceName(entry.source)

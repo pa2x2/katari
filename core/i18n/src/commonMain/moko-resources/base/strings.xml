@@ -266,7 +266,13 @@
     <string name="merge_editor_marked_remove">Will be removed from the merge</string>
     <string name="merge_editor_marked_library_remove">Will be removed from the merge and the library</string>
     <string name="merge_editor_locked">Locked</string>
-    <string name="merge_editor_taken">In another merged entry</string>
+    <string name="merge_editor_taken">In %1$s</string>
+    <string name="merge_editor_moving_here">Moves here from %1$s</string>
+    <string name="merge_editor_moving_here_last">Moves here from %1$s, which then stops being merged</string>
+    <string name="merge_editor_unlisted">No longer listed by %1$s</string>
+    <string name="action_move_here">Move here</string>
+    <string name="action_keep_there">Keep it there</string>
+    <string name="action_open_title">Open %1$s</string>
     <string name="merge_editor_locked_note">Locked members come from %1$s and follow its list.</string>
     <string name="merge_locked_member_removal">%1$s comes with %2$s from its source. Remove %2$s to take it out of the library.</string>
     <string name="merge_editor_summary">Top to bottom = merged entry order. Remove members from their ⋮ menu.</string>
@@ -3344,8 +3350,8 @@
     <string name="migrationListScreen.migrateDialog.copyMergedExplanation">Copying keeps selected members and matches in their current merged entries.</string>
     <string name="migrationListScreen.migrateDialog.replaceRootExplanation">Each selected root is replaced by its match, which becomes the new root. Members you added stay with the new root; those that came from the old source leave with the old one.</string>
     <string name="migrationListScreen.migrateDialog.replaceMemberExplanation">Each selected member is replaced in place. Its root and the other members remain.</string>
-    <string name="migrationListScreen.migrateDialog.sameGroupTargetExplanation">A match already belongs to the same merged entry. Replacing it removes the selected duplicate and may dissolve a two-member group.</string>
-    <string name="migrationListScreen.migrateDialog.otherGroupTargetExplanation">A match belongs to another merged entry. It moves into the selected member’s group, and its previous group may be dissolved.</string>
+    <string name="migrationListScreen.migrateDialog.sameGroupTargetExplanation">A match already belongs to the same merged entry. Replacing it removes the selected duplicate, and a merged entry left with one title stops being merged.</string>
+    <string name="migrationListScreen.migrateDialog.otherGroupTargetExplanation">A match belongs to another merged entry. It moves into the selected title’s merged entry, and the one it leaves stops being merged if only one title is left.</string>
     <string name="migrationListScreen.migrateDialog.standaloneToMergedExplanation">A match for a standalone entry already belongs to a merged entry. It remains in that merged entry.</string>
     <string name="migrationListScreen.progressDialog.cancelLabel">Cancel</string>
     <string name="migrationListScreen.matchWithoutChapterToast">No items found, this entry cannot be used for migration</string>

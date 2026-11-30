@@ -12,7 +12,16 @@ data class EntryMergeEditorProjection(
     val target: EntryMergeEditorEntryReference,
     val targetLocked: Boolean,
     /** Titles the merged entry's source lists that belong to another merge, so this one doesn't hold them. */
-    val takenEntries: List<Entry> = emptyList(),
+    val takenEntries: List<EntryMergeTakenEntry> = emptyList(),
+)
+
+/** A title a merged entry's source lists that another merge holds. */
+data class EntryMergeTakenEntry(
+    val entry: Entry,
+    /** The entry whose merge holds [entry]: its merged entry. */
+    val holder: Entry,
+    /** How many titles [holder]'s merge has, [entry] among them. */
+    val holderTitleCount: Int,
 )
 
 data class EntryMergeEditorEntry(
@@ -23,6 +32,8 @@ data class EntryMergeEditorEntry(
     val removableFromLibrary: Boolean,
     /** Supplied by the merged entry's source: it can't be removed, and only the source changes its order. */
     val locked: Boolean = false,
+    /** Supplied by the merged entry's source before, which lists it no longer; it stays until a user removes it. */
+    val unlisted: Boolean = false,
 )
 
 /**

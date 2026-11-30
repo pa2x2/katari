@@ -43,10 +43,11 @@ internal class EntryMergeSourceListingBackupParticipant(
             ENTRY_MERGE_SOURCE_LISTING_BACKUP_SCHEMA_VERSION,
             EntryMergeSourceListingBackupState.serializer(),
         ) ?: return
-        val pending = event.session.state(SESSION_STATE_KEY, ::PendingListings).listings
+        val pending = event.session.state(SESSION_STATE_KEY, ::PendingListings)
         val root = EntryMergeBackupIdentity(event.entry.source, event.entry.url, event.entry.type)
-        pending.getOrPut(event.profileId to event.entry.type, ::linkedMapOf)[root] =
+        pending.listings.getOrPut(event.profileId to event.entry.type, ::linkedMapOf)[root] =
             state.listing.map { it.withLocalSourceKey(event.session.sourceKeys) }
+        pending.titles[root] = event.entry.displayTitle
     }
 
     override suspend fun finalizeRestore(event: EntryBackupRestoreFinalizingEvent) {
@@ -58,7 +59,8 @@ internal class EntryMergeSourceListingBackupParticipant(
             event.issues.add(
                 EntryBackupRestoreIssue(
                     participantId = stateId,
-                    description = "Skipped merged entry members of ${root.sourceId}:${root.url}",
+                    description = "${pending.titles.getValue(root)}: the titles its source lists weren't restored " +
+                        "inside it; they join it when it next updates",
                 ),
             )
         }
@@ -69,6 +71,7 @@ private class PendingListings(
     val listings:
     MutableMap<Pair<Long, EntryType>, LinkedHashMap<EntryMergeBackupIdentity, List<EntryMergeBackupIdentity>>> =
         linkedMapOf(),
+    val titles: MutableMap<EntryMergeBackupIdentity, String> = linkedMapOf(),
 )
 
 private val SESSION_STATE_KEY = EntryBackupRestoreSessionStateKey<PendingListings>("entry.merge.source-listing.restore")

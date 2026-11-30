@@ -47,6 +47,8 @@ sealed interface EntryMergeSheet {
         val members: ImmutableList<MergeMember>,
         val removableIds: ImmutableList<Long> = persistentListOf(),
         val libraryRemovalIds: ImmutableList<Long> = persistentListOf(),
+        /** Titles another merge holds that move into this one on save. */
+        val movingHereIds: ImmutableList<Long> = persistentListOf(),
     ) : EntryMergeSheet
 }
 

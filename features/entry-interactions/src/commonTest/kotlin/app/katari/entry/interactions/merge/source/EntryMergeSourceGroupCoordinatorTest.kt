@@ -53,6 +53,30 @@ class EntryMergeSourceGroupCoordinatorTest {
         boxSetTakesSeason(boxSetInLibrary = true, showInLibrary = false) shouldBe true
     }
 
+    /**
+     * A season a refresh left out used to leave the merge and the Library at once, so a source that listed only some
+     * seasons for a while took the rest out of the Library without a word.
+     */
+    @Test
+    fun `a season the source stops listing stays in a Library show's merge as one it no longer lists`() = runTest {
+        val show = entry(SHOW, mergedBySource = true, favorite = true)
+        val season = entry(SEASON, favorite = true)
+        val laterSeason = entry(LATER_SEASON, favorite = true)
+        val host = RecordingEntryMergeHost(
+            entries = listOf(show, season, laterSeason),
+            memberships = listOf(EntryMergeMembershipSnapshot(PROFILE_ID, SHOW, listOf(SHOW, SEASON, LATER_SEASON))),
+            sourceListings = mapOf(SHOW to listOf(SEASON, LATER_SEASON)),
+        )
+
+        EntryMergeSourceGroupCoordinator(host) { error("Members already have download titles") }
+            .sync(show, listOf(season))
+
+        val transition = host.transitions.filterIsInstance<EntryMergeHostTransition.SyncSourceGroup>().single()
+        transition.groups.single().orderedEntryIds shouldBe listOf(SHOW, SEASON, LATER_SEASON)
+        transition.libraryRemovalEntryIds shouldBe emptySet()
+        transition.unlisted shouldBe setOf(LATER_SEASON)
+    }
+
     private fun entry(id: Long, favorite: Boolean, mergedBySource: Boolean = false): Entry {
         return Entry.create().copy(
             id = id,
@@ -71,5 +95,6 @@ class EntryMergeSourceGroupCoordinatorTest {
         const val FILM = 2L
         const val SHOW = 3L
         const val SEASON = 4L
+        const val LATER_SEASON = 5L
     }
 }

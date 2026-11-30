@@ -43,7 +43,8 @@ SELECT
     Entry.memo,
     Entry.update_strategy,
     EXISTS (SELECT 1 FROM entries_placeholder_details WHERE entry_id = Entry._id) AS placeholder_details,
-    Name.name AS source_name
+    Name.name AS source_name,
+    Entry.merged_by_source
 FROM entries Entry
 JOIN profiles P ON P._id = Entry.profile_id
 JOIN source_identities S ON S.local_key = Entry.source
@@ -211,6 +212,14 @@ WHERE entry_id = :entryId;
 -- The entry's place in a merge, and whether that place is one the merged entry's source gave it: the merged entry's
 -- own, or that of a title its source lists. Every device derives those from its own refreshes, so they never sync;
 -- a title the person added to such a merge does, as every place in a merge the person made does.
+-- The titles a merged entry's source listed last, in its order.
+sourceListing:
+SELECT entry_id
+FROM source_merge_listings
+WHERE profile_id = :profileId
+AND root_entry_id = :rootEntryId
+ORDER BY position;
+
 mergeMemberRow:
 SELECT M.entry_id, M.target_entry_id, M.position,
     EXISTS (

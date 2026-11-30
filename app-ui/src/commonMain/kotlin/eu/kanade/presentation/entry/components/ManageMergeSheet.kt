@@ -24,6 +24,9 @@ fun ManageMergeSheet(
     onToggleRemoveMemberFromLibrary: (Long) -> Unit,
     onRemoveMembers: (List<Long>) -> Unit,
     onUnmergeAll: () -> Unit,
+    movingHereIds: List<Long>,
+    onToggleMoveHere: (Long) -> Unit,
+    onOpenHolder: (Long) -> Unit,
 ) {
     MergeEditorSheet(
         title = stringResource(MR.strings.action_manage_merge),
@@ -45,6 +48,9 @@ fun ManageMergeSheet(
         // Unmerging lets go of the members a user added, so there is nothing to unmerge when the source supplies them all
         neutral = DialogAction(stringResource(MR.strings.action_unmerge), onUnmergeAll)
             .takeIf { members.any { !it.locked } },
+        movingHereIds = movingHereIds.toSet(),
+        onToggleMoveHere = onToggleMoveHere,
+        onOpenHolder = onOpenHolder,
     )
 }
 

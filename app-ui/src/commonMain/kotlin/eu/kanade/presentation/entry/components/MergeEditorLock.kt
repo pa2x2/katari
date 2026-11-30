@@ -10,7 +10,18 @@ import kotlinx.collections.immutable.toImmutableList
 data class MergeEditorLock(
     val sourceName: String,
     /** Titles the source lists that another merge holds. */
-    val takenEntries: ImmutableList<MergeEditorEntry>,
+    val takenEntries: ImmutableList<MergeEditorTakenEntry>,
+)
+
+/** A title the merged entry's source lists that another merge holds. */
+@Immutable
+data class MergeEditorTakenEntry(
+    val entry: MergeEditorEntry,
+    /** The merged entry holding [entry]. */
+    val holderId: Long,
+    val holderTitle: String,
+    /** Whether the holder stops being merged once [entry] leaves it, as it would keep only one title. */
+    val holderDissolves: Boolean,
 )
 
 /** The lock on this editor's merge, or null when it isn't a merged entry's merge. */
@@ -20,7 +31,18 @@ fun EntryMergeEditorProjection.toMergeEditorLock(sourceName: (sourceId: Long) ->
     return MergeEditorLock(
         sourceName = sourceName(root.entry.source),
         takenEntries = takenEntries
-            .map { MergeEditorEntry(id = it.id, entry = it, subtitle = sourceName(it.source)) }
+            .map { taken ->
+                MergeEditorTakenEntry(
+                    entry = MergeEditorEntry(
+                        id = taken.entry.id,
+                        entry = taken.entry,
+                        subtitle = sourceName(taken.entry.source),
+                    ),
+                    holderId = taken.holder.id,
+                    holderTitle = taken.holder.displayTitle,
+                    holderDissolves = taken.holderTitleCount <= 2,
+                )
+            }
             .toImmutableList(),
     )
 }

@@ -66,6 +66,12 @@ fun EntryMergeSheets(
                 onToggleRemoveMemberFromLibrary = model::toggleMemberLibraryRemoval,
                 onRemoveMembers = model::removeMembers,
                 onUnmergeAll = model::unmergeAll,
+                movingHereIds = sheet.movingHereIds,
+                onToggleMoveHere = model::toggleMoveHere,
+                onOpenHolder = { holderId ->
+                    model.dismiss()
+                    onOpenEntry(holderId, false)
+                },
             )
         }
     }

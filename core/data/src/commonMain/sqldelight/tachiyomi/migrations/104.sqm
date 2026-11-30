@@ -1,0 +1,10 @@
+-- Members a merged entry's source stopped listing stay in its merge (tachiyomi/data/source_merge_listings.sq).
+CREATE TABLE source_merge_unlisted(
+    profile_id INTEGER NOT NULL,
+    root_entry_id INTEGER NOT NULL,
+    entry_id INTEGER NOT NULL,
+    PRIMARY KEY(profile_id, root_entry_id, entry_id),
+    FOREIGN KEY(root_entry_id) REFERENCES entries(_id) ON DELETE CASCADE,
+    FOREIGN KEY(entry_id) REFERENCES entries(_id) ON DELETE CASCADE,
+    FOREIGN KEY(profile_id) REFERENCES profiles(_id) ON DELETE CASCADE
+);

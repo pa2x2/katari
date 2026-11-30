@@ -1,5 +1,6 @@
 package app.katari.sync.client.record
 
+import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.setting.read.SettingReads
@@ -24,6 +25,10 @@ class LocalReads internal constructor(
     suspend fun entry(entryId: Long): EntryRow? = entries.getOrPut(entryId) {
         database.sync_local_rowsQueries.entryRow(entryId).awaitAsOneOrNull()
     }
+
+    /** The titles merged entry [rootEntryId]'s source listed last, in its order. */
+    suspend fun sourceListing(profileId: Long, rootEntryId: Long): List<Long> =
+        database.sync_local_rowsQueries.sourceListing(profileId, rootEntryId).awaitAsList()
 
     /** The key of the entry, or null when it is gone or never syncs (local-source entries). */
     suspend fun entryKey(entryId: Long): String? = entry(entryId)?.let(::entryKeyOf)

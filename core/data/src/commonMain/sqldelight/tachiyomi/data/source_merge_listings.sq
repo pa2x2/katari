@@ -36,3 +36,31 @@ SELECT EXISTS (
     WHERE profile_id = :profileId
     AND entry_id = :entryId
 );
+
+-- Members of a merged entry's merge that its source listed before and lists no longer. They stay in the merge as the
+-- person's own until the person removes them, and the merge editor says the source no longer lists them; a member the
+-- source lists again leaves this table and is locked once more.
+CREATE TABLE source_merge_unlisted(
+    profile_id INTEGER NOT NULL,
+    root_entry_id INTEGER NOT NULL,
+    entry_id INTEGER NOT NULL,
+    PRIMARY KEY(profile_id, root_entry_id, entry_id),
+    FOREIGN KEY(root_entry_id) REFERENCES entries(_id) ON DELETE CASCADE,
+    FOREIGN KEY(entry_id) REFERENCES entries(_id) ON DELETE CASCADE,
+    FOREIGN KEY(profile_id) REFERENCES profiles(_id) ON DELETE CASCADE
+);
+
+getUnlistedByRoot:
+SELECT entry_id
+FROM source_merge_unlisted
+WHERE profile_id = :profileId
+AND root_entry_id = :rootEntryId;
+
+insertUnlisted:
+INSERT INTO source_merge_unlisted(profile_id, root_entry_id, entry_id)
+VALUES (:profileId, :rootEntryId, :entryId);
+
+deleteUnlistedByRoot:
+DELETE FROM source_merge_unlisted
+WHERE profile_id = :profileId
+AND root_entry_id = :rootEntryId;

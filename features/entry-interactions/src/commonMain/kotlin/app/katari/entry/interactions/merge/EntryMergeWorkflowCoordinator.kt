@@ -139,6 +139,7 @@ internal class EntryMergeWorkflowCoordinator(
                 removable = existingMember && !locked,
                 removableFromLibrary = persisted && entry.favorite && !locked,
                 locked = locked,
+                unlisted = sourceGroup != null && entry.id in sourceGroup.unlisted,
             )
             editorEntries[key] = editorEntry
             expectedEntries += EntryMergeHostExpectedEntry(
@@ -178,7 +179,12 @@ internal class EntryMergeWorkflowCoordinator(
                 target = target,
                 targetLocked = sourceRootKey != null,
                 takenEntries = sourceGroup?.let { group ->
-                    profile.entries(group.listing.filterNot(group.memberIds::contains))
+                    profile.entries(group.listing.filterNot(group.memberIds::contains)).mapNotNull { taken ->
+                        val holding = profile.membership(taken.id) ?: return@mapNotNull null
+                        val holder = profile.entries(listOf(holding.targetEntryId)).singleOrNull()
+                            ?: return@mapNotNull null
+                        EntryMergeTakenEntry(taken, holder, holding.orderedEntryIds.size)
+                    }
                 }.orEmpty(),
             ),
         )
@@ -292,11 +298,16 @@ internal class EntryMergeWorkflowCoordinator(
             ),
             preparedConsequences = consequenceRequests,
         )
-        // A merged entry that joined the Library through this edit brings its locked members with it
+        // A merged entry that joined the Library through this edit brings its locked members with it, and takes the ones
+        // the person asked for from the merges holding them
         val root = (result as? EntryMergeExecutionResult.Applied)?.outcome?.visibleSubject
             ?.takeIf { lockedTarget != null }
             ?.let { host.profile(it.profileId).entries(listOf(it.entryId)).singleOrNull() }
-        if (root != null) sourceGroups.addedToLibrary(root)
+        when {
+            root == null -> Unit
+            intent.claimedEntryIds.isEmpty() -> sourceGroups.addedToLibrary(root)
+            else -> sourceGroups.claim(root, intent.claimedEntryIds)
+        }
         return result
     }
 

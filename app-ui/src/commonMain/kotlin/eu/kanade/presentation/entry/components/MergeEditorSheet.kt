@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.CallMerge
 import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
 import app.katari.icons.materialsymbols.rounded.BookmarkAdd
 import app.katari.icons.materialsymbols.rounded.BookmarkRemove
@@ -58,7 +59,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  *
  * In a merged entry's merge, the members its source supplies are locked: they show a lock in place of the handle and
  * have no menu, and nothing can be moved above the locked root. [lock] names the source under the members and lists the
- * titles another merge holds greyed in a card of their own.
+ * titles another merge holds greyed in a card of their own, each naming its merged entry. With [onToggleMoveHere], such
+ * a title's ⋮ menu marks it to move here on save ([movingHereIds]); with [onOpenHolder], it opens its merged entry.
  */
 @Composable
 fun MergeEditorSheet(
@@ -81,6 +83,9 @@ fun MergeEditorSheet(
     onOpenManga: ((Long) -> Unit)? = null,
     neutral: DialogAction? = null,
     lock: MergeEditorLock? = null,
+    movingHereIds: Set<Long> = emptySet(),
+    onToggleMoveHere: ((Long) -> Unit)? = null,
+    onOpenHolder: ((Long) -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
     val reorderableState = rememberReorderableLazyListState(listState, PaddingValues()) { from, to ->
@@ -135,9 +140,14 @@ fun MergeEditorSheet(
                 val takenEntries = lock?.takenEntries.orEmpty()
                 if (takenEntries.isNotEmpty()) {
                     item(key = "taken-gap") { RowGroupGap() }
-                    itemsIndexed(takenEntries, key = { _, entry -> "taken-${entry.id}" }) { index, entry ->
+                    itemsIndexed(takenEntries, key = { _, taken -> "taken-${taken.entry.id}" }) { index, taken ->
                         RowGroupItem(position = RowGroupPosition.of(index, takenEntries.size)) {
-                            TakenEntryRow(entry)
+                            TakenEntryRow(
+                                taken = taken,
+                                movingHere = taken.entry.id in movingHereIds,
+                                onToggleMoveHere = onToggleMoveHere,
+                                onOpenHolder = onOpenHolder,
+                            )
                         }
                     }
                 }
@@ -250,27 +260,65 @@ private fun ReorderableCollectionItemScope.MergeEditorRow(
 }
 
 @Composable
-private fun TakenEntryRow(entry: MergeEditorEntry) {
+private fun TakenEntryRow(
+    taken: MergeEditorTakenEntry,
+    movingHere: Boolean,
+    onToggleMoveHere: ((Long) -> Unit)?,
+    onOpenHolder: ((Long) -> Unit)?,
+) {
+    val entry = taken.entry
+    val tone = if (movingHere) ContentTone.Inherit else ContentTone.Disabled
     CoverRow(
         cover = {
             EntryCover.Book(modifier = Modifier.fillMaxSize(), data = entry.coverData, frame = CoverFrame.Thumbnail)
         },
         leading = {
-            Icon(imageVector = MaterialSymbols.Rounded.LockOpen, contentDescription = null, tone = ContentTone.Disabled)
+            Icon(imageVector = MaterialSymbols.Rounded.LockOpen, contentDescription = null, tone = tone)
+        },
+        trailing = if (onToggleMoveHere == null && onOpenHolder == null) {
+            null
+        } else {
+            {
+                OverflowMenu { _ ->
+                    if (onToggleMoveHere != null) {
+                        DropdownMenuItem(
+                            label = stringResource(
+                                if (movingHere) MR.strings.action_keep_there else MR.strings.action_move_here,
+                            ),
+                            onClick = { onToggleMoveHere(entry.id) },
+                            icon = if (movingHere) {
+                                MaterialSymbols.Rounded.Undo
+                            } else {
+                                MaterialSymbols.AutoMirroredRounded.CallMerge
+                            },
+                        )
+                    }
+                    if (onOpenHolder != null) {
+                        DropdownMenuItem(
+                            label = stringResource(MR.strings.action_open_title, taken.holderTitle),
+                            onClick = { onOpenHolder(taken.holderId) },
+                            icon = MaterialSymbols.AutoMirroredRounded.OpenInNew,
+                        )
+                    }
+                }
+            }
         },
     ) {
         Text(
             text = entry.title,
             role = TextRole.ItemTitle,
-            tone = ContentTone.Disabled,
+            tone = tone,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            text = stringResource(MR.strings.merge_editor_taken),
+            text = when {
+                !movingHere -> stringResource(MR.strings.merge_editor_taken, taken.holderTitle)
+                taken.holderDissolves -> stringResource(MR.strings.merge_editor_moving_here_last, taken.holderTitle)
+                else -> stringResource(MR.strings.merge_editor_moving_here, taken.holderTitle)
+            },
             role = TextRole.Supporting,
-            tone = ContentTone.Disabled,
-            maxLines = 1,
+            tone = if (movingHere) ContentTone.Primary else ContentTone.Disabled,
         )
     }
 }
