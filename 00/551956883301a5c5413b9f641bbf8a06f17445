@@ -1,0 +1,19 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/MergeWithFlow.kt
+  s_1a6babbfdb0a50::t_94dd2657f46b3a 116-118,306-307
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "00551956883301a5c5413b9f641bbf8a06f17445",
+  "prompts": {},
+  "sessions": {
+    "s_1a6babbfdb0a50": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d4d7f0ab-e853-4f54-a0f3-2582ba24fb57",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
