@@ -59,10 +59,12 @@ internal fun Route.ownAccountRoutes(services: SyncServices) {
                 }
             } ?: return@get call.respondNotFound()
             val devices = storage { services.devices.list(account.id) }
+            val backups = storage { services.backups.list(account.id) }
             call.respondOwnAccount(
                 summary,
                 accountStorage,
                 devices,
+                backups,
                 call.isLastEnabledAdmin(services),
                 call.browserAddress(services.config.trustedProxies),
                 services.clock.now().toEpochMilliseconds(),
@@ -195,6 +197,3 @@ private suspend fun ApplicationCall.isLastEnabledAdmin(services: SyncServices): 
 
 private suspend fun ApplicationCall.ownDeviceCount(services: SyncServices): Int =
     storage { services.devices.list(signedIn.id) }.devices.size
-
-private val ApplicationCall.signedIn
-    get() = checkNotNull(visitor.account)

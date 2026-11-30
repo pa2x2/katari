@@ -40,6 +40,18 @@ internal fun FlowContent.syncTime(lastSeenMillis: Long, nowMillis: Long) {
     }
 }
 
+/**
+ * When a backup was made, to the minute, which tells apart backups made the same day. Written in the server's time
+ * zone; the script rewrites it into the viewer's.
+ */
+internal fun FlowContent.backupTime(madeAtMillis: Long) {
+    val made = Instant.ofEpochMilli(madeAtMillis)
+    time("exact") {
+        attributes["datetime"] = made.toString()
+        +EXACT.format(made.atZone(ZoneId.systemDefault()))
+    }
+}
+
 /** How long a time reads as relative, before it shows as a date. */
 private val RELATIVE_FOR = 7.days
 

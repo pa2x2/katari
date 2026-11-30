@@ -1,5 +1,6 @@
 package app.katari.sync.server.web.page
 
+import app.katari.sync.protocol.backup.AccountBackup
 import app.katari.sync.protocol.device.LinkedDevices
 import app.katari.sync.server.account.AccountStorage
 import app.katari.sync.server.account.AccountSummary
@@ -13,13 +14,14 @@ import kotlinx.html.p
 
 /**
  * Everyone's own page: what they store, connecting a device through the server's [address] as this browser reached
- * it, their devices, their password, wiping what they synced and deleting the account, which the only enabled admin
+ * it, their devices, their backups, their password, wiping what they synced and deleting the account, which the only enabled admin
  * ([isLastEnabledAdmin]) can't.
  */
 internal suspend fun ApplicationCall.respondOwnAccount(
     account: AccountSummary,
     storage: AccountStorage,
     devices: LinkedDevices,
+    backups: List<AccountBackup>,
     isLastEnabledAdmin: Boolean,
     address: String,
     nowMillis: Long,
@@ -43,6 +45,7 @@ internal suspend fun ApplicationCall.respondOwnAccount(
                 removalPath = { ownDeviceRemovalPath(it.id.value) },
             )
         }
+        backupsCard(backups, token)
         activityCard(ACCOUNT_ACTIVITY_PATH)
         div("card") {
             setting("Password", "Your web sign-ins end when it changes; your devices keep syncing.") {

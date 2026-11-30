@@ -32,6 +32,19 @@ internal suspend fun ApplicationCall.respondLastAdmin() {
     )
 }
 
+internal suspend fun ApplicationCall.respondBackupTooLarge(maxBytes: Long) {
+    respondMessage(
+        "Backup too large",
+        "This server takes backups up to ${byteSizeText(maxBytes)}, so nothing was uploaded. Its admin can raise the " +
+            "limit with KATARI_SYNC_MAX_BACKUP_BYTES.",
+        HttpStatusCode.PayloadTooLarge,
+    )
+}
+
+internal suspend fun ApplicationCall.respondNoBackupFile() {
+    respondMessage("No file", "Choose a backup file to upload, then send it again.", HttpStatusCode.BadRequest)
+}
+
 /** A page whose route failed unexpectedly; the server log holds the cause. */
 internal suspend fun ApplicationCall.respondServerFailure() {
     respondMessage(
