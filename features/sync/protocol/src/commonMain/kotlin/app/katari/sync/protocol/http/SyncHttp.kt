@@ -84,6 +84,22 @@ object SyncHttp {
     const val FILES: String = "/api/files"
 
     /**
+     * GET: [app.katari.sync.protocol.backup.AccountBackups], every backup the account keeps. PUT a backup's raw bytes
+     * with the query parameters [BACKUP_KIND], [BACKUP_MADE_AT], [BACKUP_PROFILES] and [BACKUP_KEEP] to add it to the
+     * device's own set, which answers its [app.katari.sync.protocol.backup.AccountBackup]; the server then deletes
+     * the set's oldest backups past the newest [BACKUP_KEEP].
+     */
+    const val BACKUPS: String = "/api/backups"
+
+    /** The name of a [app.katari.sync.protocol.backup.BackupKind] a device makes: AUTOMATIC or MANUAL. */
+    const val BACKUP_KIND: String = "kind"
+
+    /** Epoch milliseconds. */
+    const val BACKUP_MADE_AT: String = "made_at"
+    const val BACKUP_PROFILES: String = "profiles"
+    const val BACKUP_KEEP: String = "keep"
+
+    /**
      * WebSocket. Each binary frame is one [app.katari.sync.protocol.live.ChangesAvailable]; the first is sent on
      * connecting, so a device also learns of changes made while it was not listening.
      */
@@ -100,6 +116,9 @@ object SyncHttp {
      * bytes, not protobuf.
      */
     fun filePath(category: FileCategory, sha256: String): String = "$FILES/${category.pathSegment}/$sha256"
+
+    /** GET downloads the backup's raw bytes; DELETE deletes it. Any backup of the device's account. */
+    fun backupPath(id: Long): String = "$BACKUPS/$id"
 
     fun fileCategoryOf(pathSegment: String): FileCategory? = FileCategory.entries.firstOrNull {
         it.pathSegment == pathSegment

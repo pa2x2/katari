@@ -11,6 +11,8 @@ data class ServerConfig(
     /** The largest protobuf body the server reads, after decompression. */
     val maxRequestBytes: Long,
     val maxFileBytes: Long,
+    /** The largest backup a device or the web page can upload. */
+    val maxBackupBytes: Long,
     /** The most records one pull page holds; a device asking for more, or for 0, gets this many. */
     val pullPageSize: Int,
     /**
@@ -30,6 +32,7 @@ data class ServerConfig(
         const val PORT = "KATARI_SYNC_PORT"
         const val MAX_REQUEST_BYTES = "KATARI_SYNC_MAX_REQUEST_BYTES"
         const val MAX_FILE_BYTES = "KATARI_SYNC_MAX_FILE_BYTES"
+        const val MAX_BACKUP_BYTES = "KATARI_SYNC_MAX_BACKUP_BYTES"
         const val PULL_PAGE_SIZE = "KATARI_SYNC_PULL_PAGE_SIZE"
         const val TRUSTED_PROXIES = "KATARI_SYNC_TRUSTED_PROXIES"
         const val CHECK_FOR_UPDATES = "KATARI_SYNC_CHECK_FOR_UPDATES"
@@ -40,6 +43,7 @@ data class ServerConfig(
             PORT,
             MAX_REQUEST_BYTES,
             MAX_FILE_BYTES,
+            MAX_BACKUP_BYTES,
             PULL_PAGE_SIZE,
             TRUSTED_PROXIES,
             CHECK_FOR_UPDATES,
@@ -70,6 +74,8 @@ data class ServerConfig(
                 maxRequestBytes = number(MAX_REQUEST_BYTES, default = 32 * MEBIBYTE, range = MEBIBYTE..Int.MAX_VALUE),
                 // Covers are well under this; CJK fonts reach tens of megabytes.
                 maxFileBytes = number(MAX_FILE_BYTES, default = 64 * MEBIBYTE, range = 1L..Long.MAX_VALUE),
+                // A large library's backup passes the file limit; 512 MiB leaves room for one many times larger.
+                maxBackupBytes = number(MAX_BACKUP_BYTES, default = 512 * MEBIBYTE, range = 1L..Long.MAX_VALUE),
                 // A device applies each page in one transaction, which rewrites every index page its records touch, and
                 // a first sync's records are spread over the whole of those indexes: larger pages write each page once
                 // for more records, which halved what a device downloading a library wrote.

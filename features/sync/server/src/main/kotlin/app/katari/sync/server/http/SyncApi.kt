@@ -18,7 +18,11 @@ fun Application.syncApi(services: SyncServices) {
     install(Compression) {
         encoder(AnswerGzip) { matchContentType(ProtobufContentType) }
         deflate { matchContentType(ProtobufContentType) }
-        maxDecodedContentLength = maxOf(services.config.maxRequestBytes, services.config.maxFileBytes)
+        maxDecodedContentLength = maxOf(
+            services.config.maxRequestBytes,
+            services.config.maxFileBytes,
+            services.config.maxBackupBytes,
+        )
     }
     install(WebSockets) {
         // Under the idle timeouts of common reverse proxies, so a quiet live channel stays open.
@@ -36,6 +40,7 @@ fun Application.syncApi(services: SyncServices) {
                 deviceRoutes(services)
                 recordRoutes(services)
                 fileRoutes(services)
+                backupRoutes(services)
                 liveRoute(services)
                 messageRoutes(services)
             }

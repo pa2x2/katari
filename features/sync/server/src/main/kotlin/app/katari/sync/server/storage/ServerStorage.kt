@@ -2,6 +2,7 @@ package app.katari.sync.server.storage
 
 import app.katari.sync.server.account.AccountStore
 import app.katari.sync.server.activity.ActivityStore
+import app.katari.sync.server.backup.AccountBackupStore
 import app.katari.sync.server.device.DeviceStore
 import app.katari.sync.server.device.LinkCodeStore
 import app.katari.sync.server.file.StoredFileIndex
@@ -32,6 +33,7 @@ interface ServerStorage : AutoCloseable {
     val webSessions: WebSessionStore
     val messages: MessageStore
     val activity: ActivityStore
+    val backups: AccountBackupStore
 
     /**
      * Runs [block] as one atomic unit that no other transaction interleaves with; store calls made inside it join it.

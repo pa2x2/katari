@@ -59,6 +59,7 @@ class AccountDeletion(
         // After the commit: the account's id is never given out again, so a crash before this leaves only an orphaned
         // folder, never one another account would read.
         content.deleteAccount(accountId)
+        content.deleteAccountBackups(accountId)
         devices.forEach(changes::announceRevoked)
     }
 }

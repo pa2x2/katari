@@ -9,6 +9,7 @@ import app.katari.sync.server.activity.AccountActivity
 import app.katari.sync.server.administration.AccountAdministration
 import app.katari.sync.server.administration.AccountDeletion
 import app.katari.sync.server.attemptlimit.AttemptLimiter
+import app.katari.sync.server.backup.BackupTransfers
 import app.katari.sync.server.config.ServerConfig
 import app.katari.sync.server.device.AccountDevices
 import app.katari.sync.server.device.DeviceAuthentication
@@ -74,6 +75,7 @@ class SyncServices(
     val groups = GroupPull(storage)
     val snapshot = SnapshotSummary(storage)
     val files = FileTransfers(storage, content, clock, config.maxFileBytes)
+    val backups = BackupTransfers(storage, content, clock, config.maxBackupBytes)
     val retention = RetentionSchedule(
         markers = DeletionMarkerRetention(storage, clock),
         files = UnreferencedFileRetention(storage, content, clock),

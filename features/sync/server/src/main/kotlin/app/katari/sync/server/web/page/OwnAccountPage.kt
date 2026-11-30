@@ -53,7 +53,8 @@ internal suspend fun ApplicationCall.respondOwnAccount(
             h2 { +"Danger zone" }
             setting(
                 "Delete my synced data",
-                "Wipe this account's data on the server and remove every device. They keep what they hold.",
+                "Wipe this account's synced data on the server and remove every device. They keep what they hold, " +
+                    "and the backups stay.",
             ) {
                 linkButton("Delete my synced data", ACCOUNT_SYNCED_DATA_PATH, ButtonStyle.Danger)
             }

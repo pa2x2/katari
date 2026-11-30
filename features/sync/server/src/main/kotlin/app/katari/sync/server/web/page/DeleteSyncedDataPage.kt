@@ -18,8 +18,8 @@ internal suspend fun ApplicationCall.respondDeleteSyncedDataPage(
             h1 { +"Delete my synced data?" }
             p("lede") {
                 +"This removes everything this account has synced to the server, records and files, and removes "
-                +"all its devices. They stop syncing and keep everything they hold. Your account stays: a device "
-                +"that signs in again sends everything it holds back to the server."
+                +"all its devices. They stop syncing and keep everything they hold. Your account and its backups "
+                +"stay: a device that signs in again sends everything it holds back to the server."
             }
             formError(error)
             postForm(ACCOUNT_SYNCED_DATA_PATH, token) {
