@@ -42,6 +42,18 @@ data class EntryPayload(
      * longer holds ([app.katari.sync.client.kind.replacement.EntryReplacementPayload.returnedAt]).
      */
     @ProtoNumber(16) val returned: Stamped<Boolean> = Stamped(false, Stamped.UNKNOWN_EDIT),
+    /** Set when the source makes the entry of other titles of its own; null for any other entry. */
+    @ProtoNumber(17) val sourceMerge: EntrySourceMerge? = null,
+)
+
+/**
+ * The titles a merged entry's source listed last, so a device that hasn't refreshed the entry yet shows them inside it
+ * rather than beside it. Each device's own refresh decides after that.
+ */
+@Serializable
+data class EntrySourceMerge(
+    /** The listed titles' entry keys, in the source's order. */
+    @ProtoNumber(1) val listing: List<String> = emptyList(),
 )
 
 /** The source's description of the entry as this device last fetched it. */
