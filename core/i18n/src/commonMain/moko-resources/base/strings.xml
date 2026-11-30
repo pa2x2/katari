@@ -263,6 +263,7 @@
     <string name="merge_members_count">%d members</string>
     <string name="merge_titles_title">Titles</string>
     <string name="merged_entry_title_adds">This title adds %1$s</string>
+    <string name="entry_in_merged_entry">In %1$s</string>
     <string name="merge_editor_marked_remove">Will be removed from the merge</string>
     <string name="merge_editor_marked_library_remove">Will be removed from the merge and the library</string>
     <string name="merge_editor_locked">Locked</string>

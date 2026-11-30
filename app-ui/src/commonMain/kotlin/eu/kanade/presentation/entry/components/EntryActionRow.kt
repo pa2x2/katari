@@ -20,10 +20,15 @@ import eu.kanade.presentation.entry.updates.EntryUpdatesLabel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** The row of actions under an entry's header; an action is coloured while what it controls is in effect. */
+/**
+ * The row of actions under an entry's header; an action is coloured while what it controls is in effect. On a title
+ * opened on its own, the library holds the merged entry [mergedEntryTitle] instead, so the library button names it and
+ * [onAddToLibraryClicked] opens it.
+ */
 @Composable
 fun EntryActionRow(
     favorite: Boolean,
+    mergedEntryTitle: String?,
     updatesLabel: EntryUpdatesLabel,
     onAddToLibraryClicked: () -> Unit,
     onMergeWithClicked: (() -> Unit)?,
@@ -37,17 +42,26 @@ fun EntryActionRow(
     wrap: Boolean = false,
 ) {
     ActionButtonRow(modifier = modifier.padding(top = KatariTheme.spacing.s), wrap = wrap) {
-        ActionButton(
-            label = if (favorite) {
-                stringResource(MR.strings.in_library)
-            } else {
-                stringResource(MR.strings.add_to_library)
-            },
-            icon = EntryActionIcons.library(favorite),
-            tone = if (favorite) ContentTone.Primary else QuietTone,
-            onClick = onAddToLibraryClicked,
-            onLongClick = onEditCategory,
-        )
+        if (mergedEntryTitle != null) {
+            ActionButton(
+                label = stringResource(MR.strings.entry_in_merged_entry, mergedEntryTitle),
+                icon = EntryActionIcons.merge,
+                tone = ContentTone.Primary,
+                onClick = onAddToLibraryClicked,
+            )
+        } else {
+            ActionButton(
+                label = if (favorite) {
+                    stringResource(MR.strings.in_library)
+                } else {
+                    stringResource(MR.strings.add_to_library)
+                },
+                icon = EntryActionIcons.library(favorite),
+                tone = if (favorite) ContentTone.Primary else QuietTone,
+                onClick = onAddToLibraryClicked,
+                onLongClick = onEditCategory,
+            )
+        }
         if (onMergeWithClicked != null) {
             ActionButton(
                 label = stringResource(MR.strings.action_merge_with),

@@ -574,6 +574,7 @@ private fun EntryScreenSmallImpl(
                             sync.question?.let { EntryQuestionBanner(it, sync.onChooseQuestion) }
                             EntryActionRow(
                                 favorite = state.entry.favorite,
+                                mergedEntryTitle = state.mergedEntry?.entry?.displayTitle,
                                 updatesLabel = updatesLabel,
                                 onAddToLibraryClicked = onAddToLibraryClicked,
                                 onMergeWithClicked = onMergeWithClicked,
@@ -897,6 +898,7 @@ fun EntryScreenLargeImpl(
                         sync.question?.let { EntryQuestionBanner(it, sync.onChooseQuestion) }
                         EntryActionRow(
                             favorite = state.entry.favorite,
+                            mergedEntryTitle = state.mergedEntry?.entry?.displayTitle,
                             updatesLabel = updatesLabel,
                             onAddToLibraryClicked = onAddToLibraryClicked,
                             onMergeWithClicked = onMergeWithClicked,

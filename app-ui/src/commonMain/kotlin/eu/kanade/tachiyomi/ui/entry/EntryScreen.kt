@@ -302,6 +302,13 @@ class EntryScreen(
             }
         }
 
+        // The library holds a title opened on its own as part of its merged entry, so its library choices are made there
+        val onOpenMergedEntry = {
+            successState.mergedEntry?.let { navigator.push(EntryScreen(it.entry.id)) }
+            Unit
+        }
+        val libraryChoicesHere = successState.entry.favorite && successState.mergedEntry == null
+
         EntryScreen(
             state = successState,
             snackbarHostState = viewModel.snackbarHostState,
@@ -330,9 +337,13 @@ class EntryScreen(
             onDownloadChapter = viewModel.downloads::runChapterActions.takeIf { downloadsAvailable },
             downloadProgressProvider = viewModel.downloads::progress,
             translation = translationUi,
-            onAddToLibraryClicked = {
-                viewModel.library.toggleFavorite()
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            onAddToLibraryClicked = if (successState.mergedEntry != null) {
+                onOpenMergedEntry
+            } else {
+                {
+                    viewModel.library.toggleFavorite()
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
             },
             onMergeWithClicked = { viewModel.mergeWith.start(successState.entry) }.takeIf {
                 !successState.isPartOfMerge &&
@@ -378,15 +389,13 @@ class EntryScreen(
                 title = successState.entry.displayTitle,
                 chapters = { action -> viewModel.downloads.chaptersElsewhere(action).map { it.toRequest() } },
             ).takeIf { bulkDownloadsAvailable },
-            onEditCategoryClicked = viewModel.library::showChangeCategoryDialog.takeIf { successState.entry.favorite },
+            onEditCategoryClicked = viewModel.library::showChangeCategoryDialog.takeIf { libraryChoicesHere },
             onUpdatesClicked = { showUpdatesSheet = true }.takeIf { successState.entry.favorite },
             updatesAnchor = updatesAnchor,
-            onEditDisplayNameClicked = viewModel::showEditDisplayNameDialog.takeIf { successState.entry.favorite },
+            onEditDisplayNameClicked = viewModel::showEditDisplayNameDialog.takeIf { libraryChoicesHere },
             onManageMergeClicked = viewModel.merge::showManageSheet.takeIf { successState.isPartOfMerge },
             onTitlesClicked = viewModel.merge::showTitlesSheet.takeIf { successState.isMerged },
-            onOpenMergedEntryClicked = {
-                successState.mergedEntry?.let { navigator.push(EntryScreen(it.entry.id)) }
-            },
+            onOpenMergedEntryClicked = onOpenMergedEntry,
             onMigrateClicked = onMigrate,
             // A merged entry's sources are managed from its merge sheet instead
             onMissingSourceClicked = missingSource::showSheet.takeIf {
