@@ -45,6 +45,7 @@ import eu.kanade.presentation.util.Screen
 import kotlinx.coroutines.flow.drop
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.showSoftKeyboard
 
 /**
  * Typing a linked device's code or an invite (D027, D051): on desktop in place of scanning, and on a phone whose
@@ -115,7 +116,7 @@ class EnterCodeScreen(private val givenAddress: String? = null, private val give
                             Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m)) {
                                 TextField(
                                     state = address,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.fillMaxWidth().showSoftKeyboard(givenAddress.isNullOrEmpty()),
                                     label = stringResource(MR.strings.sync_server_address),
                                     keyboardOptions = KeyboardOptions(
                                         keyboardType = KeyboardType.Uri,
@@ -125,8 +126,7 @@ class EnterCodeScreen(private val givenAddress: String? = null, private val give
                                 OneTimeCodeField(
                                     state = code,
                                     label = stringResource(MR.strings.sync_link_code),
-                                    imeAction = ImeAction.Done,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.fillMaxWidth().showSoftKeyboard(!givenAddress.isNullOrEmpty()),
                                 )
                             }
                         }

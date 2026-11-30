@@ -11,8 +11,11 @@ import tachiyomi.i18n.*
 /** Whether this platform reads a linked device's code with the camera; elsewhere it is typed (D051). */
 internal expect val linkCodeScanning: Boolean
 
-/** Where a new device takes a linked device's code: the camera's scanner, or the screen it is typed on. */
-internal expect fun linkCodeEntryScreen(): Screen
+/**
+ * Where a new device takes a linked device's code: the camera's scanner, or the screen it is typed on, with the
+ * server [address] the code is likely for filled in where it is typed.
+ */
+internal expect fun linkCodeEntryScreen(address: String? = null): Screen
 
 /** The way in with a code, named for how this platform takes it. */
 internal val linkCodeEntryLabel: StringResource

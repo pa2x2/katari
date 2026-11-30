@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Visibility
@@ -31,13 +30,14 @@ internal fun PasswordField(
     state: TextFieldState,
     label: String,
     contentType: ContentType,
+    modifier: Modifier = Modifier,
     supportingText: String? = null,
     isError: Boolean = false,
 ) {
     var hidden by rememberSaveable { mutableStateOf(true) }
     SecureTextField(
         state = state,
-        modifier = Modifier.fillMaxWidth().semantics { this.contentType = contentType },
+        modifier = modifier.fillMaxWidth().semantics { this.contentType = contentType },
         label = label,
         supportingText = supportingText,
         isError = isError,
@@ -51,6 +51,6 @@ internal fun PasswordField(
                 onClick = { hidden = !hidden },
             )
         },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
     )
 }

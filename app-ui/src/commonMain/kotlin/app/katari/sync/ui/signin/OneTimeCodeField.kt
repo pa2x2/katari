@@ -8,7 +8,6 @@ import androidx.compose.foundation.text.input.delete
 import androidx.compose.foundation.text.input.insert
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import app.katari.presentation.kit.field.TextField
 
@@ -21,7 +20,6 @@ import app.katari.presentation.kit.field.TextField
 internal fun OneTimeCodeField(
     state: TextFieldState,
     label: String,
-    imeAction: ImeAction,
     modifier: Modifier = Modifier,
 ) {
     TextField(
@@ -31,7 +29,6 @@ internal fun OneTimeCodeField(
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Characters,
             autoCorrectEnabled = false,
-            imeAction = imeAction,
         ),
         inputTransformation = KeepCodeCharacters,
         outputTransformation = DashBetweenGroups,

@@ -11,7 +11,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import app.katari.presentation.kit.content.LinkText
 import app.katari.presentation.kit.content.Text
@@ -32,6 +31,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import okhttp3.HttpUrl
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.showSoftKeyboard
 
 /**
  * Changes the address of this device's server, such as after it moved to a new IP address or domain. The new
@@ -68,9 +68,9 @@ internal fun ServerAddressDialog(current: HttpUrl, onDismissRequest: () -> Unit)
             Text(stringResource(MR.strings.sync_server_address_text))
             TextField(
                 state = address,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().showSoftKeyboard(true),
                 label = stringResource(MR.strings.sync_server_address),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             )
             when (val failed = (move as? ServerAddressViewModel.MoveState.Failed)?.result) {
                 null -> AddressNote(check, isThisServer)

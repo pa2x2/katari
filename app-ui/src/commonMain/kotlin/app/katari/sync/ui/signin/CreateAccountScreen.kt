@@ -9,12 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -36,6 +33,7 @@ import eu.kanade.presentation.util.Screen
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.showSoftKeyboard
 
 /**
  * Creating an account with an invite (D027): a code entered or scanned where a linked device's code is turned out to
@@ -57,8 +55,6 @@ class CreateAccountScreen(private val server: String, private val inviteCode: St
         LaunchedEffect(join) {
             (join as? SyncJoinViewModel.JoinState.Joined)?.let(navigator::leaveJoined)
         }
-        val usernameFocus = remember { FocusRequester() }
-        LaunchedEffect(Unit) { usernameFocus.requestFocus() }
 
         val usernameValid = AccountCredentials.isValidUsername(username.text.trim().toString())
         val passwordValid = AccountCredentials.isValidPassword(password.text.toString())
@@ -94,7 +90,7 @@ class CreateAccountScreen(private val server: String, private val inviteCode: St
                                     state = username,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .focusRequester(usernameFocus)
+                                        .showSoftKeyboard(true)
                                         .semantics { contentType = ContentType.NewUsername },
                                     label = stringResource(MR.strings.sync_choose_username),
                                     supportingText = stringResource(MR.strings.sync_username_rule),

@@ -172,7 +172,7 @@ class SyncStatusFlow(
             state.isLinked && server != null -> SyncStatus.Link.Linked(server, state.accountName, state.stopped)
             state.stopped == SyncStop.REMOVED || state.stopped == SyncStop.ACCOUNT_DISABLED ->
                 SyncStatus.Link.Ended(state.stopped, server, state.accountName)
-            else -> SyncStatus.Link.NotSetUp
+            else -> SyncStatus.Link.NotSetUp(lastServer = server)
         }
     }
 

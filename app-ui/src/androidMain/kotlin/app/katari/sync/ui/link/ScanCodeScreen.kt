@@ -42,9 +42,10 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * Scanning a linked device's code or an invite with the camera (D027). The camera asks for its permission first; a
  * phone without a camera, or a person who would rather not, types the code instead. A link code read asks before
- * joining; an invite's code from the server's web page goes on to creating the account.
+ * joining; an invite's code from the server's web page goes on to creating the account. Typing it instead starts with
+ * [typedAddress] filled in.
  */
-class ScanCodeScreen : Screen() {
+class ScanCodeScreen(private val typedAddress: String? = null) : Screen() {
 
     @Composable
     override fun Content() {
@@ -122,7 +123,7 @@ class ScanCodeScreen : Screen() {
                 item {
                     RowGroupAction(
                         label = stringResource(MR.strings.sync_action_enter_code_instead),
-                        onClick = { navigator.push(EnterCodeScreen()) },
+                        onClick = { navigator.push(EnterCodeScreen(givenAddress = typedAddress)) },
                         icon = MaterialSymbols.Rounded.Keyboard,
                     )
                 }

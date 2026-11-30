@@ -33,6 +33,7 @@ import app.katari.presentation.kit.layout.ApartFromScreen
 import app.katari.presentation.kit.list.LocalInDialog
 import app.katari.presentation.kit.list.LocalRowGroupFramed
 import app.katari.presentation.kit.list.LocalRowInset
+import app.katari.presentation.kit.navigation.LocalScreenMainAction
 import app.katari.presentation.kit.sheet.LocalSheetColumns
 import app.katari.presentation.kit.shortcut.KeyboardShortcutLayer
 import app.katari.presentation.kit.surface.Surface
@@ -242,9 +243,9 @@ private fun DialogTitle(title: String, centred: Boolean, action: (@Composable ()
 internal val LocalDialogConfirm = compositionLocalOf<DialogAction?> { null }
 
 /**
- * [content] in a surface of its own, such as a sheet or popover, which may be opened from a dialog's content and so
- * composes under it: it lays its rows out as anywhere else rather than flat and edge to edge as the dialog does, and a
- * text field in it doesn't run the dialog's confirm action.
+ * [content] in a surface of its own, such as a sheet or popover, which may be opened from a dialog's or a screen's
+ * content and so composes under it: it lays its rows out as anywhere else rather than flat and edge to edge as the
+ * dialog does, and a text field in it doesn't run the dialog's confirm action or the screen's main action.
  */
 @Composable
 internal fun ApartFromDialog(content: @Composable () -> Unit) {
@@ -253,6 +254,7 @@ internal fun ApartFromDialog(content: @Composable () -> Unit) {
         LocalRowGroupFramed provides true,
         LocalInDialog provides false,
         LocalDialogConfirm provides null,
+        LocalScreenMainAction provides null,
         content = content,
     )
 }

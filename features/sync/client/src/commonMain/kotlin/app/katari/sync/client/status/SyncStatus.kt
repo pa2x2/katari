@@ -40,8 +40,11 @@ data class SyncStatus(
     val live: LiveUpdatesState,
 ) {
     sealed interface Link {
-        /** Standalone, never set up or after disconnecting. */
-        data object NotSetUp : Link
+        /**
+         * Standalone, never set up or after disconnecting. [lastServer] is the server it synced with before it
+         * disconnected, for signing in again; null when it never synced, or once the person read why it was removed.
+         */
+        data class NotSetUp(val lastServer: HttpUrl?) : Link
 
         /**
          * Standalone again because of [reason] ([SyncStop.REMOVED] or [SyncStop.ACCOUNT_DISABLED]), which stays until

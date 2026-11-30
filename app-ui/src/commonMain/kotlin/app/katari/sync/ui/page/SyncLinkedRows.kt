@@ -253,7 +253,9 @@ private fun attentionRows(
             row(stringResource(MR.strings.sync_action_sign_in_again), signInAgain),
             stringResource(linkCodeEntryLabel).let { title ->
                 Preference.PreferenceItem.CustomPreference(title = title) {
-                    TextPreferenceWidget(title = title, icon = linkCodeEntryIcon, onPreferenceClick = actions.enterCode)
+                    TextPreferenceWidget(title = title, icon = linkCodeEntryIcon, onPreferenceClick = {
+                        actions.enterCode(link.server.shownAddress)
+                    })
                 }
             },
         )

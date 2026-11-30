@@ -10,15 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
@@ -54,6 +48,7 @@ import eu.kanade.presentation.util.Screen
 import okhttp3.HttpUrl
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.showSoftKeyboard
 
 /**
  * Signing in with a server address (D027): the address is checked as it is typed, then a username and password.
@@ -87,10 +82,6 @@ class SyncSignInScreen(
         }
         // Back from the server's web page, where an empty server's admin account is made, the server can sign in now
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.recheckAddress() }
-        val addressFocus = remember { FocusRequester() }
-        // The keyboard opens in the address field once, not each time the field scrolls back into view, and not when
-        // the address came filled in
-        var addressFocused by rememberSaveable { mutableStateOf(server != null) }
 
         val joining = join == SyncJoinViewModel.JoinState.Joining
         val serverReady = (check as? AddressCheck.Checked)?.check is ServerCheck.Ready
@@ -120,19 +111,14 @@ class SyncSignInScreen(
                         ControlRow {
                             TextField(
                                 state = address,
-                                modifier = Modifier.fillMaxWidth().focusRequester(addressFocus),
+                                // The first field to fill takes the typing, once
+                                modifier = Modifier.fillMaxWidth().showSoftKeyboard(server.isNullOrEmpty()),
                                 label = stringResource(MR.strings.sync_server_address),
                                 keyboardOptions = KeyboardOptions(
                                     keyboardType = KeyboardType.Uri,
                                     imeAction = ImeAction.Next,
                                 ),
                             )
-                            LaunchedEffect(Unit) {
-                                if (!addressFocused) {
-                                    addressFocus.requestFocus()
-                                    addressFocused = true
-                                }
-                            }
                         }
                     }
                 }
@@ -141,7 +127,15 @@ class SyncSignInScreen(
                 item {
                     RowGroupItem(RowGroupPosition.Alone) {
                         ControlRow {
-                            CredentialFields(username, password)
+                            CredentialFields(
+                                username,
+                                password,
+                                focused = when {
+                                    server.isNullOrEmpty() -> null
+                                    account.isNullOrEmpty() -> username
+                                    else -> password
+                                },
+                            )
                         }
                     }
                 }
@@ -193,12 +187,16 @@ private fun AddressNote(check: AddressCheck, resetServer: HttpUrl?) {
 private fun rememberResetServer(): HttpUrl? =
     (rememberSyncStatus()?.link as? SyncStatus.Link.Linked)?.takeIf { it.stopped == SyncStop.SERVER_RESET }?.server
 
+/** The username and password, with the typing in [focused] when it is one of them. */
 @Composable
-private fun CredentialFields(username: TextFieldState, password: TextFieldState) {
+private fun CredentialFields(username: TextFieldState, password: TextFieldState, focused: TextFieldState?) {
     Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m)) {
         TextField(
             state = username,
-            modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username },
+            modifier = Modifier
+                .fillMaxWidth()
+                .showSoftKeyboard(focused == username)
+                .semantics { contentType = ContentType.Username },
             label = stringResource(MR.strings.username),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         )
@@ -206,6 +204,7 @@ private fun CredentialFields(username: TextFieldState, password: TextFieldState)
             state = password,
             label = stringResource(MR.strings.password),
             contentType = ContentType.Password,
+            modifier = Modifier.showSoftKeyboard(focused == password),
         )
     }
 }

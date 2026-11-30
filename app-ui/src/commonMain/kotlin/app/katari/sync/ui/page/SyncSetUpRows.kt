@@ -26,11 +26,16 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The page before setup (D027): what syncs and what stays, each opening What syncs to choose before the first sync,
- * then the ways in. Where the device has nowhere to keep its
- * sign-in, such as a desktop without a keyring, it says so first (D061), and signing in still says so if tried.
+ * then the ways in, with the server the device synced with before it disconnected ([lastServer]) filled in. Where the
+ * device has nowhere to keep its sign-in, such as a desktop without a keyring, it says so first (D061), and signing in
+ * still says so if tried.
  */
 @Composable
-internal fun setUpPreferences(canKeepSignIn: Boolean, actions: SyncPageActions): List<Preference> = buildList {
+internal fun setUpPreferences(
+    canKeepSignIn: Boolean,
+    lastServer: String?,
+    actions: SyncPageActions,
+): List<Preference> = buildList {
     add(
         Preference.PreferenceItem.CustomPreference(title = "intro", framed = false) {
             RowGroupNote(stringResource(MR.strings.sync_intro))
@@ -66,7 +71,7 @@ internal fun setUpPreferences(canKeepSignIn: Boolean, actions: SyncPageActions):
             },
         )
     }
-    add(Preference.PreferenceItem.CustomPreference(title = "ways-in", framed = false) { WaysIn(actions, null) })
+    add(Preference.PreferenceItem.CustomPreference(title = "ways-in", framed = false) { WaysIn(actions, lastServer) })
     add(
         Preference.PreferenceItem.CustomPreference(title = "no-server", framed = false) {
             SyncGuideAction(stringResource(MR.strings.sync_guide_no_server), SyncGuide.SERVER)
@@ -109,7 +114,7 @@ private fun WaysIn(actions: SyncPageActions, server: String?) {
     PageActions(
         main = PageAction(
             label = stringResource(linkCodeEntryLabel),
-            onClick = actions.enterCode,
+            onClick = { actions.enterCode(server) },
             icon = linkCodeEntryIcon,
         ),
         others = listOf(
