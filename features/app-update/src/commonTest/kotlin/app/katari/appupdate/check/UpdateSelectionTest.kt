@@ -20,7 +20,7 @@ class UpdateSelectionTest {
 
         val stable = select(releases, "v", AppUpdateChannel.STABLE, "1.12.0")!!
         stable.version shouldBe "1.13.1"
-        stable.notes.map { it.version } shouldBe listOf("1.13.1", "1.12.1")
+        stable.notes.prefaces shouldBe listOf("Notes of v1.13.1", "Notes of v1.12.1")
         stable.asset.sha256 shouldBe "ab".repeat(32)
 
         val prerelease = select(releases, "v", AppUpdateChannel.PRERELEASE, "1.12.0")!!
@@ -42,11 +42,11 @@ class UpdateSelectionTest {
 
         val android = select(releases, "v", AppUpdateChannel.PRERELEASE, "2.0.0")!!
         android.version shouldBe "2.1.0"
-        android.notes.map { it.version } shouldBe listOf("2.1.0")
+        android.notes.prefaces shouldBe listOf("Notes of v2.1.0")
 
         val desktop = select(releases, "desktop-v", AppUpdateChannel.PRERELEASE, "0.1.0-alpha.1")!!
         desktop.version shouldBe "3.0.0"
-        desktop.notes.map { it.version } shouldBe listOf("3.0.0", "0.2.0-alpha.1")
+        desktop.notes.prefaces shouldBe listOf("Notes of desktop-v3.0.0", "Notes of desktop-v0.2.0-alpha.1")
     }
 
     private fun select(releases: List<GithubRelease>, tagPrefix: String, channel: AppUpdateChannel, installed: String) =
