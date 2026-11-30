@@ -298,6 +298,8 @@ private fun ReorderableCollectionItemScope.MergeEditorRow(
     val leaving = mergeTitle.leaving
     val open = onOpenTitle?.takeUnless { isMain }?.let { { it(mergeTitle.id) } }
     val hasMenu = open != null || position != null
+    val removeIcon = if (leaving == null) MaterialSymbols.Rounded.Close else MaterialSymbols.Rounded.Undo
+    val removeLabel = if (leaving == null) MR.strings.merge_editor_remove else MR.strings.merge_editor_keep
     val badge = when {
         isMain -> MR.strings.label_target
         !mergeTitle.inMerge && edit.exists -> MR.strings.label_new
@@ -333,22 +335,8 @@ private fun ReorderableCollectionItemScope.MergeEditorRow(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (mergeTitle.removable && !isMain) {
                                 IconButton(
-                                    icon = if (leaving ==
-                                        null
-                                    ) {
-                                        MaterialSymbols.Rounded.Close
-                                    } else {
-                                        MaterialSymbols.Rounded.Undo
-                                    },
-                                    contentDescription = stringResource(
-                                        if (leaving ==
-                                            null
-                                        ) {
-                                            MR.strings.merge_editor_remove
-                                        } else {
-                                            MR.strings.merge_editor_keep
-                                        },
-                                    ),
+                                    icon = removeIcon,
+                                    contentDescription = stringResource(removeLabel),
                                     onClick = { onEditChange(edit.withLeavingToggled(mergeTitle.id)) },
                                 )
                             }
@@ -366,7 +354,7 @@ private fun ReorderableCollectionItemScope.MergeEditorRow(
                         modifier = Modifier.weight(1f, fill = false),
                         role = TextRole.ItemTitle,
                         tone = if (leaving != null) ContentTone.Disabled else ContentTone.Inherit,
-                        // Beside a badge a title keeps to one line, so the row's buttons stay at its end in a narrow column
+                        // Beside a badge a title keeps to one line, so the row's buttons stay at its end
                         maxLines = if (badge != null) 1 else 2,
                         overflow = TextOverflow.Ellipsis,
                     )
