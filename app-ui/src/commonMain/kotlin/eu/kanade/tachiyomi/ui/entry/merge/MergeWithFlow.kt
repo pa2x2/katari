@@ -1,11 +1,6 @@
 package eu.kanade.tachiyomi.ui.entry.merge
 
-import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.merge.EntryMergeCandidateFeature
-import app.katari.entry.interactions.merge.EntryMergeCommitIntent
-import app.katari.entry.interactions.merge.EntryMergeEditorEntry
-import app.katari.entry.interactions.merge.EntryMergeEditorEntryOrigin
-import app.katari.entry.interactions.merge.EntryMergeEditorEntryReference
 import app.katari.entry.interactions.merge.EntryMergeExecutionResult
 import app.katari.entry.interactions.merge.EntryMergeFeature
 import app.katari.entry.interactions.merge.EntryMergeMemberPreparationIntent
@@ -15,11 +10,9 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import eu.kanade.presentation.entry.components.LikelyMergeTarget
-import eu.kanade.presentation.entry.components.MergeEditorEntry
 import eu.kanade.presentation.entry.components.MergeTarget
 import eu.kanade.presentation.entry.components.MergeTargetSearchController
 import eu.kanade.presentation.entry.components.buildMergeTargets
-import eu.kanade.presentation.entry.components.toMergeEditorLock
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
@@ -49,8 +42,8 @@ class MergeWithFlow(
     @Assisted private val scope: CoroutineScope,
     /** Runs once a merge is saved, such as the library clearing its selection. */
     @Assisted private val onMerged: () -> Unit,
-    private val context: PlatformContext,
     private val entryMergeFeature: EntryMergeFeature,
+    private val mergeEdits: MergeEdits,
     private val entryMergeCandidateFeature: EntryMergeCandidateFeature,
     private val getLibraryEntries: GetLibraryEntries,
     private val categoryRepository: CategoryRepository,
@@ -177,67 +170,19 @@ class MergeWithFlow(
         }
     }
 
-    fun moveEntry(fromIndex: Int, toIndex: Int) {
-        updateEditor { editor ->
-            val entries = editor.entries.toMutableList()
-            if (fromIndex !in entries.indices || toIndex !in entries.indices) return@updateEditor editor
-            val entry = entries.removeAt(fromIndex)
-            entries.add(toIndex, entry)
-            editor.copy(entries = entries.toImmutableList())
-        }
-    }
-
-    fun setRoot(entryId: Long) {
-        updateEditor { editor ->
-            if (editor.entries.none { it.id == entryId }) return@updateEditor editor
-            val reference = editor.referencesById[entryId] ?: return@updateEditor editor
-            if (editor.targetLocked) return@updateEditor editor
-            editor.copy(
-                targetId = entryId,
-                targetReference = reference,
-                removedIds = editor.removedIds - entryId,
-                libraryRemovalIds = editor.libraryRemovalIds - entryId,
-            )
-        }
-    }
-
-    fun toggleRemoval(entryId: Long) {
-        updateEditor { editor ->
-            val entry = editor.entries.firstOrNull { it.id == entryId } ?: return@updateEditor editor
-            if (!entry.isRemovable || entryId == editor.targetId) return@updateEditor editor
-            editor.copy(removedIds = editor.removedIds.toggled(entryId))
-        }
-    }
-
-    fun toggleLibraryRemoval(entryId: Long) {
-        updateEditor { editor ->
-            val entry = editor.entries.firstOrNull { it.id == entryId } ?: return@updateEditor editor
-            if (!entry.isRemovable || entryId == editor.targetId) return@updateEditor editor
-            editor.copy(libraryRemovalIds = editor.libraryRemovalIds.toggled(entryId))
-        }
+    fun update(edit: MergeEdit) {
+        sheetState.update { sheet -> (sheet as? MergeWithSheet.Edit)?.copy(edit = edit) ?: sheet }
     }
 
     fun confirm() {
         val editor = sheetState.value as? MergeWithSheet.Edit ?: return
         scope.launchIO {
-            val result = entryMergeFeature.execute(
-                EntryMergeCommitIntent(
-                    editReference = editor.editReference,
-                    target = editor.targetReference,
-                    orderedEntries = editor.entries.mapNotNull { editor.referencesById[it.id] },
-                    removedEntries = editor.referencesById.referencesFor(editor.removedIds),
-                    libraryRemovalEntries = editor.referencesById.referencesFor(editor.libraryRemovalIds),
-                ),
-            )
+            val result = entryMergeFeature.execute(editor.edit.commitIntent())
             if (result is EntryMergeExecutionResult.Applied) {
                 dismiss()
                 onMerged()
             }
         }
-    }
-
-    private inline fun updateEditor(crossinline transform: (MergeWithSheet.Edit) -> MergeWithSheet.Edit) {
-        sheetState.update { sheet -> (sheet as? MergeWithSheet.Edit)?.let(transform) ?: sheet }
     }
 
     /** The merge [entry] makes with [target], [target] as its root; [entry] joins [targetCategoryIds] if not in the library. */
@@ -263,44 +208,10 @@ class MergeWithFlow(
             is EntryMergePreparationResult.Ready -> result.editor
             is EntryMergePreparationResult.Rejected -> return null
         }
-        val targetEditorEntry = editor.entries.firstOrNull { it.reference == editor.target } ?: return null
-        return MergeWithSheet.Edit(
-            entry = entry,
-            editReference = editor.editReference,
-            targetId = targetEditorEntry.entry.id,
-            targetReference = targetEditorEntry.reference,
-            targetLocked = editor.targetLocked,
-            lock = editor.toMergeEditorLock(::sourceName),
-            entries = editor.entries.map(::toEditorEntry).toImmutableList(),
-            referencesById = editor.entries.associate { it.entry.id to it.reference },
-            removedIds = emptySet(),
-            libraryRemovalIds = emptySet(),
-        )
-    }
-
-    private fun toEditorEntry(editorEntry: EntryMergeEditorEntry): MergeEditorEntry {
-        val isExisting = editorEntry.origin == EntryMergeEditorEntryOrigin.EXISTING_MEMBER
-        return MergeEditorEntry(
-            id = editorEntry.entry.id,
-            entry = editorEntry.entry,
-            subtitle = editorEntry.mergeMemberSubtitle(context, sourceName(editorEntry.entry.source)),
-            isRemovable = editorEntry.removable,
-            isMember = isExisting,
-            isNew = !isExisting,
-            locked = editorEntry.locked,
-        )
+        return MergeWithSheet.Edit(entry = entry, edit = mergeEdits.open(editor) ?: return null)
     }
 
     private fun sourceName(sourceId: Long): String = sourceManager.getDisplayInfo(sourceId).name
 }
 
 private const val LIKELY_TARGETS_SHOWN = 5
-
-private fun Map<Long, EntryMergeEditorEntryReference>.referencesFor(
-    entryIds: Collection<Long>,
-): Set<EntryMergeEditorEntryReference> {
-    val ids = entryIds.toSet()
-    return filterKeys { it in ids }.values.toSet()
-}
-
-private fun Set<Long>.toggled(id: Long): Set<Long> = if (id in this) this - id else this + id

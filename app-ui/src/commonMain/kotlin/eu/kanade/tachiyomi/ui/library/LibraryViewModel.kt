@@ -27,9 +27,6 @@ import app.katari.entry.interactions.lifecycle.profile.EntryProfileMoveFeature
 import app.katari.entry.interactions.lifecycle.profile.EntryProfileMovePreview
 import app.katari.entry.interactions.lifecycle.profile.EntryProfileMoveRequest
 import app.katari.entry.interactions.lifecycle.profile.EntryProfileMoveResult
-import app.katari.entry.interactions.merge.EntryMergeCommitIntent
-import app.katari.entry.interactions.merge.EntryMergeEditReference
-import app.katari.entry.interactions.merge.EntryMergeEditorEntryReference
 import app.katari.entry.interactions.merge.EntryMergeExecutionResult
 import app.katari.entry.interactions.merge.EntryMergeFeature
 import app.katari.entry.interactions.merge.EntryMergePreparationResult
@@ -58,8 +55,6 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.core.preference.asState
 import eu.kanade.presentation.entry.DownloadAction
-import eu.kanade.presentation.entry.components.MergeEditorLock
-import eu.kanade.presentation.entry.components.toMergeEditorLock
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.library.RemovedMergedEntry
 import eu.kanade.presentation.library.RemovedTitle
@@ -69,6 +64,8 @@ import eu.kanade.presentation.library.offersDownloadedItemsRemoval
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
+import eu.kanade.tachiyomi.ui.entry.merge.MergeEdit
+import eu.kanade.tachiyomi.ui.entry.merge.MergeEdits
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithFlow
 import eu.kanade.tachiyomi.ui.entry.olderchapters.EntryOlderChapters
 import eu.kanade.tachiyomi.ui.library.grouping.resolveLibraryPages
@@ -151,6 +148,7 @@ class LibraryViewModel(
     private val olderChapters: EntryOlderChapters,
     private val entryMigrationFeature: EntryMigrationFeature,
     private val entryMergeFeature: EntryMergeFeature,
+    private val mergeEdits: MergeEdits,
     mergeWithFactory: MergeWithFlow.Factory,
     private val entryLibraryMembershipFeature: EntryLibraryMembershipFeature,
     private val entryConsumptionFeature: EntryConsumptionFeature,
@@ -926,29 +924,8 @@ class LibraryViewModel(
                     return@launchIO
                 }
             }
-            val target = editor.entries.firstOrNull { it.reference == editor.target } ?: return@launchIO
-            val dialog = Dialog.MergeEntry(
-                editReference = editor.editReference,
-                entries = editor.entries.map { item ->
-                    MergeEntry(
-                        id = item.entry.id,
-                        reference = item.reference,
-                        entry = item.entry,
-                        sourceName = getSourceDisplayName(item.entry.source),
-                        isFromExistingMerge = item.removable,
-                        locked = item.locked,
-                    )
-                }.toImmutableList(),
-                targetId = target.entry.id,
-                targetReference = target.reference,
-                targetLocked = editor.targetLocked,
-                lock = editor.toMergeEditorLock(::getSourceDisplayName),
-            )
-            mutableState.update {
-                it.copy(
-                    dialog = dialog,
-                )
-            }
+            val edit = mergeEdits.open(editor) ?: return@launchIO
+            mutableState.update { it.copy(dialog = Dialog.MergeEntry(edit)) }
         }
     }
 
@@ -965,53 +942,21 @@ class LibraryViewModel(
         mutableState.update { it.copy(selection = it.selection - keys, dialog = null) }
     }
 
-    fun reorderMergeSelection(fromIndex: Int, toIndex: Int) {
+    fun updateMergeEdit(edit: MergeEdit) {
         mutableState.update { state ->
-            when (val dialog = state.dialog) {
-                is Dialog.MergeEntry -> {
-                    if (fromIndex !in dialog.entries.indices || toIndex !in dialog.entries.indices) return@update state
-                    val reordered = dialog.entries.toMutableList().apply {
-                        val item = removeAt(fromIndex)
-                        add(toIndex, item)
-                    }
-                    state.copy(dialog = dialog.copy(entries = reordered.toImmutableList()))
-                }
-                else -> state
-            }
-        }
-    }
-
-    fun setMergeTarget(id: Long) {
-        mutableState.update { state ->
-            when (val dialog = state.dialog) {
-                is Dialog.MergeEntry -> {
-                    val entry = dialog.entries.firstOrNull { it.id == id } ?: return@update state
-                    if (dialog.targetLocked) return@update state
-                    state.copy(dialog = dialog.copy(targetId = id, targetReference = entry.reference))
-                }
-                else -> state
-            }
+            val dialog = state.dialog as? Dialog.MergeEntry ?: return@update state
+            state.copy(dialog = dialog.copy(edit = edit))
         }
     }
 
     fun confirmMergeSelection() {
-        when (val dialog = mutableState.value.dialog) {
-            is Dialog.MergeEntry -> {
-                viewModelScope.launchNonCancellable {
-                    val result = entryMergeFeature.execute(
-                        EntryMergeCommitIntent(
-                            editReference = dialog.editReference,
-                            target = dialog.targetReference,
-                            orderedEntries = dialog.entries.map(MergeEntry::reference),
-                        ),
-                    )
-                    if (result is EntryMergeExecutionResult.Applied) {
-                        clearSelection()
-                        closeDialog()
-                    }
-                }
+        val dialog = mutableState.value.dialog as? Dialog.MergeEntry ?: return
+        viewModelScope.launchNonCancellable {
+            val result = entryMergeFeature.execute(dialog.edit.commitIntent())
+            if (result is EntryMergeExecutionResult.Applied) {
+                clearSelection()
+                closeDialog()
             }
-            else -> return
         }
     }
 
@@ -1029,14 +974,7 @@ class LibraryViewModel(
             val items: List<LibraryItem>,
             val initialSelection: List<CheckboxState<Category>>,
         ) : Dialog
-        data class MergeEntry(
-            val editReference: EntryMergeEditReference,
-            val entries: ImmutableList<LibraryViewModel.MergeEntry>,
-            val targetId: Long,
-            val targetReference: EntryMergeEditorEntryReference,
-            val targetLocked: Boolean,
-            val lock: MergeEditorLock?,
-        ) : Dialog
+        data class MergeEntry(val edit: MergeEdit) : Dialog
 
         /** The selection can't be merged for [reason]; [items] are the selected titles it is about. */
         data class MergeRefused(val reason: EntryMergeRejection, val items: List<LibraryItem>) : Dialog
@@ -1068,30 +1006,6 @@ class LibraryViewModel(
 
     sealed interface RemovalEvent {
         data class LockedInMerge(val memberTitle: String, val mergedEntryTitle: String) : RemovalEvent
-    }
-
-    @Immutable
-    data class MergeEntry(
-        val id: Long,
-        val reference: EntryMergeEditorEntryReference,
-        val entry: Entry,
-        val sourceName: String,
-        val isFromExistingMerge: Boolean,
-        val locked: Boolean,
-    ) {
-        val title: String
-            get() = entry.displayTitle
-
-        val subtitle: String
-            get() = buildString {
-                val creator = entry.author?.takeIf { it.isNotBlank() }
-                    ?: entry.artist?.takeIf { it.isNotBlank() }
-                append(sourceName)
-                if (creator != null && !creator.equals(sourceName, ignoreCase = true)) {
-                    append(" • ")
-                    append(creator)
-                }
-            }
     }
 
     private data class AppliedLibraryFilters(

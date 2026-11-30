@@ -79,7 +79,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A row led by an entry's cover, such as an update or history item | `CoverRow` | `coverSlot = CoverRowSlot.Wide` when the list mixes landscape and book covers; no `cover` continues the row above |
 | A place a search found, with the match highlighted | `SearchResultRow` | |
 | A row with actions on a swipe from either edge | `SwipeActionsRow` | |
-| The grip a row of a reorderable list is dragged by, such as a category or a queued download | `ReorderHandle` | Takes the list's drag modifier; shows the move cursor with a mouse. Never a `DragHandle` icon of your own |
+| The grip a row of a reorderable list is dragged by, such as a category or a queued download, and the row's other ways to move | `ReorderHandle`, `ReorderMenuItems`, `Modifier.dragsWithMouse` | The grip takes the list's drag modifier and shows the move cursor with a mouse; given the row's `ReorderPosition` it takes focus and moves the row with Alt and the arrows, Home and End, and offers the moves to screen readers. `ReorderMenuItems` puts the moves in the row's ⋮ or right-click menu, with their keys in a window worked with a mouse; `dragsWithMouse` on the row lets a mouse pick it up anywhere. Never a `DragHandle` icon of your own |
 | A line across a list marking a point in it, such as missing chapters | `MarkerLine` | |
 | Tree lines from an expanded item to its children | `Modifier.treeStem`, `Modifier.treeBranch` | |
 | Fills a row or item while it is selected | `Modifier.selectionFill` | |
@@ -167,11 +167,12 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 
 | Job | Component | Notes |
 |---|---|---|
-| A sheet | `Sheet`, `SheetHeader`, `SheetActions` | Side sheet from medium windows on, at the side the press that opened it landed on, with two columns of rows in large windows, where its content fills it: rows wrap two to a line and text, cards and tiles take the whole width; a side sheet's header ends with a close button, so give every sheet a `SheetHeader`; actions look like a dialog's. A page opened inside a sheet passes `onBack` and an optional `subtitle` to its header |
+| A sheet | `Sheet`, `SheetHeader`, `SheetActions` | Side sheet from medium windows on, at the side the press that opened it landed on, with two columns of rows in large windows, where its content fills it: rows wrap two to a line and text, cards and tiles take the whole width; a side sheet's header ends with a close button, so give every sheet a `SheetHeader`; actions look like a dialog's. A page opened inside a sheet passes `onBack` and an optional `subtitle` to its header. A sheet holding edits sets `enableImplicitDismiss = false` and asks before they are dropped from `onBlockedDismiss`, such as with a `ConfirmDialog` |
 | A sheet of settings split into tabs | `TabbedSheet` | |
 | A viewer's settings over its pages or video, such as a reader's or the player's | `ViewerSettingsPanel` | Side panel outside a narrow upright window, half-height sheet inside one; its content starts afresh each time it opens. Given `overrides`, rows whose setting the open title has its own value for show a dot and a reset |
 | What a viewer's settings panel shows | `ViewerSettingsPages` | A header naming whose settings they are, then tabs; its subpage, with a back button, takes the tabs' place, such as the list behind a "Change source" row |
 | A sheet's list in two parts, such as a filter's options beside its long list of languages | `SheetSplitList` | Side by side in a large window's two-column sheet, one list otherwise |
+| A sheet's list beside a summary of what it makes, such as a merge's titles beside the merged entry and its chapter list | `SheetSummaryList` | Side by side, the list wider, with a `preview` under the summary in a large window's two-column sheet; otherwise the summary leads the list and the preview is left out |
 | A short choice opened from a button, such as the profile switcher or an entry's update choices | `Popover`, `rememberPopoverAnchor` | Beside its button from medium windows on, nothing dimmed; the button marks itself with `Modifier.popoverAnchor`. A sheet in compact windows or when the button isn't on screen |
 | One thing picked from a short list opened from a button, such as the device a chapter downloads on | `PickerPopover` | A `Popover` of `PickerChoice` rows, headed by what the pick is for; a choice that can't be picked says why; `onBack` for a later step of the same pick, such as how much to download |
 | A sheet that explains one item, such as an engine or a library | `DetailsSheet`, `DetailsSection` | |
@@ -187,7 +188,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A menu and its items | `DropdownMenu`, `DropdownMenuItem`, `CheckMenuItem`, `RadioMenuItem`, `NestedMenuItem`, `DropdownMenuDivider` | |
 | A "More" button opening a menu | `OverflowMenu` | |
 | A pill showing a menu's current choice that opens the menu | `MenuPill` | |
-| A right-click menu | `ContextMenu` | |
+| A right-click menu | `ContextMenu`, `ContextMenuBox` | `ContextMenuBox` opens a row's ⋮ menu items at the pointer on a right-click anywhere on the row |
 
 ## Feedback
 

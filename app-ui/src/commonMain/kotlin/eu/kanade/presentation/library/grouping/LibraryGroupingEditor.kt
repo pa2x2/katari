@@ -14,9 +14,11 @@ import app.katari.presentation.kit.content.LibraryMetrics
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.CheckRow
 import app.katari.presentation.kit.list.ReorderHandle
+import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.dragsWithMouse
 import sh.calvin.reorderable.ReorderableCollectionItemScope
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -58,12 +60,15 @@ fun LibraryGroupingEditor(
     }
 
     val listState = rememberLazyListState()
+    fun move(from: Int, to: Int) {
+        orderedDimensions.add(to, orderedDimensions.removeAt(from))
+        commitGrouping()
+    }
     val reorderableState = rememberReorderableLazyListState(listState, PaddingValues()) { from, to ->
         val fromIndex = orderedDimensions.indexOfFirst { it.name == from.key }
         val toIndex = orderedDimensions.indexOfFirst { it.name == to.key }
         if (fromIndex == -1 || toIndex == -1) return@rememberReorderableLazyListState
-        orderedDimensions.add(toIndex, orderedDimensions.removeAt(fromIndex))
-        commitGrouping()
+        move(fromIndex, toIndex)
     }
 
     Column(modifier = modifier) {
@@ -83,6 +88,7 @@ fun LibraryGroupingEditor(
                     ) {
                         LibraryGroupingDimensionItem(
                             dimension = dimension,
+                            position = ReorderPosition(index, orderedDimensions.size) { to -> move(index, to) },
                             checked = dimension in enabledDimensions,
                             roleLabel = groupingRoleLabel(
                                 dimension = dimension,
@@ -123,6 +129,7 @@ private fun groupingRoleLabel(
 @Composable
 private fun ReorderableCollectionItemScope.LibraryGroupingDimensionItem(
     dimension: LibraryGroupingDimension,
+    position: ReorderPosition,
     checked: Boolean,
     roleLabel: String?,
     onCheckedChange: (Boolean) -> Unit,
@@ -131,9 +138,10 @@ private fun ReorderableCollectionItemScope.LibraryGroupingDimensionItem(
         title = libraryGroupingDimensionLabel(dimension),
         checked = checked,
         onCheckedChange = onCheckedChange,
+        modifier = Modifier.dragsWithMouse(this),
         subtitle = roleLabel,
         trailing = {
-            ReorderHandle(Modifier.draggableHandle())
+            ReorderHandle(Modifier.draggableHandle(), position = position)
         },
     )
 }

@@ -3,28 +3,37 @@ package eu.kanade.tachiyomi.ui.entry.merge
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.merge.EntryMergeCommitIntent
 import app.katari.entry.interactions.merge.EntryMergeDissolveIntent
-import app.katari.entry.interactions.merge.EntryMergeEditorEntryReference
 import app.katari.entry.interactions.merge.EntryMergeEditorProjection
 import app.katari.entry.interactions.merge.EntryMergeExecutionResult
 import app.katari.entry.interactions.merge.EntryMergeFeature
-import app.katari.entry.interactions.merge.EntryMergeRemoveEntriesIntent
+import app.katari.entry.interactions.merge.EntryMergePreparationResult
+import app.katari.entry.interactions.merge.EntryMergePrepareIntent
 import app.katari.entry.interactions.merge.EntryMergeSubject
+import app.katari.presentation.kit.feedback.SnackbarDuration
+import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.feedback.SnackbarResult
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
-import eu.kanade.presentation.entry.components.toMergeEditorLock
 import eu.kanade.tachiyomi.ui.entry.EntryStateAccess
 import eu.kanade.tachiyomi.ui.entry.members.EntryMembers
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.service.showsMergedMembersReversed
 import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.i18n.*
+import tachiyomi.i18n.platform.pluralStringResource
+import tachiyomi.i18n.platform.stringResource
 
 /** The sheets an entry screen lists and manages its merge through. */
 @AssistedInject
@@ -33,7 +42,9 @@ class EntryMergeModel(
     @Assisted private val context: PlatformContext,
     @Assisted private val state: EntryStateAccess,
     @Assisted private val members: EntryMembers,
+    @Assisted private val snackbarHostState: SnackbarHostState,
     private val entryMergeFeature: EntryMergeFeature,
+    private val mergeEdits: MergeEdits,
     private val sourceManager: SourceManager,
 ) {
 
@@ -44,11 +55,17 @@ class EntryMergeModel(
             context: PlatformContext,
             state: EntryStateAccess,
             members: EntryMembers,
+            snackbarHostState: SnackbarHostState,
         ): EntryMergeModel
     }
 
     private val sheetState = MutableStateFlow<EntryMergeSheet?>(null)
     val sheet: StateFlow<EntryMergeSheet?> = sheetState.asStateFlow()
+
+    private val mergedEntryMovedEvents = Channel<Long>(Channel.CONFLATED)
+
+    /** A save made another title the main one: the merged entry now shows under that title's id. */
+    val mergedEntryMoved: Flow<Long> = mergedEntryMovedEvents.receiveAsFlow()
 
     fun dismiss() {
         sheetState.value = null
@@ -82,128 +99,70 @@ class EntryMergeModel(
         if (!loaded.isPartOfMerge) return
         scope.launchIO {
             val editor = members.existingMergeEditor(loaded.entry) ?: return@launchIO
-            val (targetId, mergeMembers) = sheetMembers(loaded.entry, editor) ?: return@launchIO
-            sheetState.value = EntryMergeSheet.Manage(
-                editReference = editor.editReference,
-                targetId = targetId,
-                savedTargetId = targetId,
-                targetLocked = editor.targetLocked,
-                lock = editor.toMergeEditorLock(::sourceName),
-                members = mergeMembers.toImmutableList(),
-            )
+            sheetState.value = EntryMergeSheet.Manage(mergeEdits.open(editor) ?: return@launchIO)
         }
     }
 
-    fun removeMembers(entryIds: List<Long>) {
+    fun updateManage(edit: MergeEdit) {
+        sheetState.update { sheet -> (sheet as? EntryMergeSheet.Manage)?.copy(edit = edit) ?: sheet }
+    }
+
+    /** Saves Manage merge; a merged entry shown under another main title then shows under the new one. */
+    fun saveManage() {
         val loaded = state.loaded ?: return
-        val manage = sheetState.value as? EntryMergeSheet.Manage
+        val edit = (sheetState.value as? EntryMergeSheet.Manage)?.edit ?: return
         scope.launchIO {
-            if (entryIds.isEmpty()) return@launchIO
-            if (manage != null) {
-                save(manage, entryIds)
-            } else {
-                entryMergeFeature.execute(
-                    EntryMergeRemoveEntriesIntent(
-                        subject = EntryMergeSubject(loaded.entry.profileId, loaded.entry.id),
-                        entryIds = entryIds.toSet(),
-                        removeFromLibrary = false,
-                        removeDownloads = false,
-                    ),
-                )
-            }
+            val result = entryMergeFeature.execute(edit.commitIntent())
+            if (result !is EntryMergeExecutionResult.Applied) return@launchIO
             dismiss()
-        }
-    }
-
-    fun reorderMembers(fromIndex: Int, toIndex: Int) {
-        updateManage { manage ->
-            if (fromIndex !in manage.members.indices || toIndex !in manage.members.indices) {
-                return@updateManage manage
+            val shownEntryId = result.outcome.visibleSubject?.entryId
+            if (!edit.unmerges && shownEntryId != null && shownEntryId != loaded.entry.id) {
+                mergedEntryMovedEvents.trySend(shownEntryId)
             }
-            val reordered = manage.members.toMutableList().apply {
-                val item = removeAt(fromIndex)
-                add(toIndex, item)
-            }
-            val reorderedRemovalIds = reordered.mapNotNull { member ->
-                member.id.takeIf { it in manage.removableIds }
-            }.toImmutableList()
-            val reorderedLibraryRemovalIds = reordered.mapNotNull { member ->
-                member.id.takeIf { it in manage.libraryRemovalIds }
-            }.toImmutableList()
-            manage.copy(
-                members = reordered.toImmutableList(),
-                removableIds = reorderedRemovalIds,
-                libraryRemovalIds = reorderedLibraryRemovalIds,
-            )
         }
     }
 
-    fun setManageTarget(entryId: Long) {
-        updateManage { manage ->
-            if (manage.members.none { it.id == entryId }) return@updateManage manage
-            manage.copy(
-                targetId = entryId,
-                removableIds = manage.removableIds.filterNot { it == entryId }.toImmutableList(),
-                libraryRemovalIds = manage.libraryRemovalIds.filterNot { it == entryId }.toImmutableList(),
-            )
-        }
-    }
-
-    fun toggleMemberRemoval(entryId: Long) {
-        updateManage { manage ->
-            if (entryId == manage.targetId || manage.members.none { it.id == entryId }) return@updateManage manage
-            manage.copy(removableIds = manage.removableIds.toggled(entryId).toImmutableList())
-        }
-    }
-
-    fun toggleMemberLibraryRemoval(entryId: Long) {
-        updateManage { manage ->
-            if (entryId == manage.targetId || manage.members.none { it.id == entryId }) return@updateManage manage
-            manage.copy(libraryRemovalIds = manage.libraryRemovalIds.toggled(entryId).toImmutableList())
-        }
-    }
-
-    fun toggleMoveHere(entryId: Long) {
-        updateManage { manage ->
-            if (manage.lock?.takenEntries?.none { it.entry.id == entryId } != false) return@updateManage manage
-            manage.copy(movingHereIds = manage.movingHereIds.toggled(entryId).toImmutableList())
-        }
-    }
-
-    fun saveOrder() {
-        val manage = sheetState.value as? EntryMergeSheet.Manage ?: return
-        scope.launchIO {
-            save(manage, manage.removableIds + manage.libraryRemovalIds)
-            dismiss()
-        }
-    }
-
+    /** Unmerges the merge at once, and offers to merge the same titles again in the same order. */
     fun unmergeAll() {
         val loaded = state.loaded ?: return
+        val edit = (sheetState.value as? EntryMergeSheet.Manage)?.edit ?: return
         scope.launchIO {
             val result = entryMergeFeature.execute(
                 EntryMergeDissolveIntent(EntryMergeSubject(loaded.entry.profileId, loaded.entry.id)),
             )
-            if (result is EntryMergeExecutionResult.Applied) dismiss()
+            if (result !is EntryMergeExecutionResult.Applied) return@launchIO
+            dismiss()
+            val titles = edit.storedOrder.map { it.entry.entry }
+            scope.launch {
+                val undo = snackbarHostState.showSnackbar(
+                    message = context.pluralStringResource(
+                        MR.plurals.merge_unmerged,
+                        titles.size,
+                        titles.size,
+                        edit.name,
+                    ),
+                    actionLabel = context.stringResource(MR.strings.action_undo),
+                    duration = SnackbarDuration.Long,
+                )
+                if (undo == SnackbarResult.ActionPerformed) launchIO { remerge(titles, edit.main.entry.entry) }
+            }
         }
     }
 
-    private inline fun updateManage(crossinline transform: (EntryMergeSheet.Manage) -> EntryMergeSheet.Manage) {
-        sheetState.update { sheet -> (sheet as? EntryMergeSheet.Manage)?.let(transform) ?: sheet }
-    }
-
-    private suspend fun save(manage: EntryMergeSheet.Manage, entryIdsToRemove: Collection<Long>) {
-        val entry = state.loaded?.entry ?: return
-        val target = manage.members.firstOrNull { it.id == manage.targetId } ?: return
+    /** Merges [titles] again in their stored order, under [main], as they were before Unmerge. */
+    private suspend fun remerge(titles: List<Entry>, main: Entry) {
+        val editor = when (val result = entryMergeFeature.prepare(EntryMergePrepareIntent(titles, root = main))) {
+            is EntryMergePreparationResult.Ready -> result.editor
+            is EntryMergePreparationResult.Rejected -> return
+        }
+        val referencesById = editor.entries.associate { it.entry.id to it.reference }
+        val ordered = titles.mapNotNull { referencesById[it.id] }
+        if (ordered.size != editor.entries.size) return
         entryMergeFeature.execute(
             EntryMergeCommitIntent(
-                editReference = manage.editReference,
-                target = target.reference,
-                // The sheet's order is its own inverse, so applying it again restores the stored order
-                orderedEntries = manage.members.inMergeSheetOrder(entry, manage.targetId).map(MergeMember::reference),
-                removedEntries = manage.members.referencesFor(entryIdsToRemove - manage.libraryRemovalIds.toSet()),
-                libraryRemovalEntries = manage.members.referencesFor(manage.libraryRemovalIds),
-                claimedEntryIds = manage.movingHereIds.toSet(),
+                editReference = editor.editReference,
+                target = referencesById[main.id] ?: return,
+                orderedEntries = ordered,
             ),
         )
     }
@@ -228,8 +187,8 @@ class EntryMergeModel(
 }
 
 /**
- * [this] stored merge order as the Manage merge sheet lists it: like the episode list, with the merged entry itself, which
- * the source keeps first, staying on top.
+ * [this] stored merge order as the Titles sheet lists it: like the episode list, with the merged entry itself, which the
+ * source keeps first, staying on top.
  */
 private fun List<MergeMember>.inMergeSheetOrder(
     entry: Entry,
@@ -239,12 +198,3 @@ private fun List<MergeMember>.inMergeSheetOrder(
     val (target, others) = partition { it.id == targetId }
     return target + others.asReversed()
 }
-
-private fun List<MergeMember>.referencesFor(
-    entryIds: Collection<Long>,
-): Set<EntryMergeEditorEntryReference> {
-    val ids = entryIds.toSet()
-    return filter { it.id in ids }.mapTo(linkedSetOf(), MergeMember::reference)
-}
-
-private fun List<Long>.toggled(id: Long): List<Long> = if (id in this) this - id else this + id

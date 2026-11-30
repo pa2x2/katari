@@ -391,6 +391,16 @@ UPDATE entries SET
 WHERE _id = :entryId
 AND profile_id = :profileId;
 
+-- A merged entry's own name, notes, chapter sort and filters and library pin, which its main title holds.
+setMergedEntryOwnData:
+UPDATE entries SET
+    display_name = :displayName,
+    notes = :notes,
+    chapter_flags = :chapterFlags,
+    library_pinned = CASE WHEN favorite = 1 THEN :libraryPinned ELSE 0 END
+WHERE _id = :entryId
+AND profile_id = :profileId;
+
 updateNotes {
     UPDATE entries SET
         notes = :notes

@@ -1,17 +1,14 @@
 package eu.kanade.tachiyomi.ui.entry.merge
 
 import androidx.compose.runtime.Immutable
-import app.katari.entry.interactions.merge.EntryMergeEditReference
 import app.katari.entry.interactions.merge.EntryMergeEditorEntryReference
-import eu.kanade.presentation.entry.components.MergeEditorLock
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.domain.entry.model.Entry
 
 /** The merge sheet an entry screen shows for the merge the entry is in. */
 sealed interface EntryMergeSheet {
-    /** The titles merged entry [entryTitle] holds, to look at and open; [targetId] is its Root. */
+    /** The titles merged entry [entryTitle] holds, to look at and open; [targetId] is its main title. */
     data class Titles(
         val entryTitle: String,
         val entryType: EntryType,
@@ -19,18 +16,7 @@ sealed interface EntryMergeSheet {
         val titles: ImmutableList<MergedTitle>,
     ) : EntryMergeSheet
 
-    data class Manage(
-        val editReference: EntryMergeEditReference,
-        val targetId: Long,
-        val savedTargetId: Long,
-        val targetLocked: Boolean,
-        val lock: MergeEditorLock?,
-        val members: ImmutableList<MergeMember>,
-        val removableIds: ImmutableList<Long> = persistentListOf(),
-        val libraryRemovalIds: ImmutableList<Long> = persistentListOf(),
-        /** Titles another merge holds that move into this one on save. */
-        val movingHereIds: ImmutableList<Long> = persistentListOf(),
-    ) : EntryMergeSheet
+    data class Manage(val edit: MergeEdit) : EntryMergeSheet
 }
 
 @Immutable

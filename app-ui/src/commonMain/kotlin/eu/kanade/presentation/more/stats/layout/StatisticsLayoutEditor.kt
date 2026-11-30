@@ -15,9 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import app.katari.platform.presentation.platformPresentation
@@ -27,10 +25,12 @@ import app.katari.presentation.kit.control.Switch
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ReorderHandle
+import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.dragsWithMouse
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetActions
 import app.katari.presentation.kit.sheet.SheetHeader
@@ -61,7 +61,7 @@ internal fun StatisticsLayoutEditor(
     val cards = statisticsCards(isOverview)
     fun sectionCards(group: StatisticsCardGroup) = draft.order.filter { it in cards && it.group == group }
 
-    // Cards only move within their section, so both drag and accessibility moves resolve against it.
+    // Cards only move within their section, so drags and the grip's moves resolve against it.
     fun moveWithinSection(card: StatisticsCard, target: StatisticsCard) {
         if (card.group != target.group) return
         draft = draft.move(card, draft.order.indexOf(target) - draft.order.indexOf(card))
@@ -72,8 +72,6 @@ internal fun StatisticsLayoutEditor(
         val target = cards.firstOrNull { it.id == to.key } ?: return@rememberReorderableLazyListState
         moveWithinSection(card, target)
     }
-    val moveUp = stringResource(MR.strings.statistics_move_up)
-    val moveDown = stringResource(MR.strings.statistics_move_down)
     Sheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(SHEET_HEIGHT_FRACTION)) {
             SheetHeader(
@@ -101,31 +99,15 @@ internal fun StatisticsLayoutEditor(
                             ) {
                                 SettingsRow(
                                     title = label,
-                                    modifier = Modifier.semantics {
-                                        customActions = buildList {
-                                            section.getOrNull(index - 1)?.let { previous ->
-                                                add(
-                                                    CustomAccessibilityAction(moveUp) {
-                                                        moveWithinSection(card, previous)
-                                                        true
-                                                    },
-                                                )
-                                            }
-                                            section.getOrNull(index + 1)?.let { next ->
-                                                add(
-                                                    CustomAccessibilityAction(moveDown) {
-                                                        moveWithinSection(card, next)
-                                                        true
-                                                    },
-                                                )
-                                            }
-                                        }
-                                    },
+                                    modifier = Modifier.dragsWithMouse(this@ReorderableItem),
                                     subtitle = card.availabilityHint()?.let { stringResource(it) },
                                     leading = {
                                         ReorderHandle(
                                             modifier = Modifier.draggableHandle(),
                                             contentDescription = stringResource(MR.strings.statistics_reorder),
+                                            position = ReorderPosition(index, section.size) { to ->
+                                                moveWithinSection(card, section[to])
+                                            },
                                         )
                                     },
                                     trailing = { Switch(checked = shown, onCheckedChange = null) },

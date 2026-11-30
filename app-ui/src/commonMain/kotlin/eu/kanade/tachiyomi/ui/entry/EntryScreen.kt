@@ -134,6 +134,14 @@ class EntryScreen(
             create(entryId)
         }
 
+        // The merged entry shows under its main title's id, so after another title became the main one the screen
+        // opens it under that id; a title opened on its own stays itself
+        LaunchedEffect(viewModel) {
+            viewModel.merge.mergedEntryMoved.collect { mainId ->
+                if (bypassMerge != true) navigator.replace(EntryScreen(mainId))
+            }
+        }
+
         // Before the entry loads, so its progress is asked of the other devices at once
         val sync = rememberEntrySync(entryId) { navigator.push(SyncQuestionsScreen()) }
         val state by viewModel.state.collectAsStateWithLifecycle()
