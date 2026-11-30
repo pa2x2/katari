@@ -19,12 +19,14 @@ internal suspend fun ApplicationCall.respondSetupPage(
     respondPage("Set up this server", status) {
         centreCard {
             h1 { +"Set up this server" }
-            p("lede") { +"Create the admin account. Devices sign in with it, and it manages everyone else's." }
+            p("lede") {
+                +"Create the admin account. Your own devices sync with it, and it manages everyone else's accounts."
+            }
             formError(error)
             postForm(SETUP_PATH, token) {
                 field("Setup code", "code", autocomplete = "off", code = true, error = error)
                 p("hint") {
-                    +"Printed in the server log when it starts: "
+                    +"The server prints it in its log when it starts. With Docker: "
                     code { +"docker logs katari-sync" }
                 }
                 field(

@@ -17,8 +17,12 @@ internal suspend fun ApplicationCall.respondDeleteAccountPage(
         centreCard {
             h1 { +"Delete ${account.username}?" }
             p("lede") {
-                +"This removes the account and everything it synced to this server, records and files. "
-                +"Its ${plural(account.devices, "device")} stop syncing and keep everything they hold."
+                +"This removes the account and everything it synced to this server, records and files."
+                when (account.devices) {
+                    0L -> Unit
+                    1L -> +" Its device stops syncing and keeps everything it holds."
+                    else -> +" Its ${account.devices} devices stop syncing and keep everything they hold."
+                }
             }
             formError(error)
             postForm(managedAccountActionPath(account.id, ManagedAccountAction.Delete), token) {

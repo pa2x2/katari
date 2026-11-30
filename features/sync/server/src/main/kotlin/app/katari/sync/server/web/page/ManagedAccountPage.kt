@@ -43,7 +43,7 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
             }
             val adminText = when {
                 !account.isAdmin -> "Admins manage every account on this server."
-                keepsAdmin -> "The only enabled admin stays one."
+                keepsAdmin -> "This is the only enabled admin, so it stays an admin."
                 else -> "Take away managing the server's accounts."
             }
             setting("Admin", adminText) {
@@ -56,7 +56,7 @@ internal suspend fun ApplicationCall.respondManagedAccount(managed: ManagedAccou
             val accessText = when {
                 account.isDisabled -> "Disabled: its devices don't sync and it can't sign in."
                 keepsAdmin -> "The only enabled admin can't be disabled."
-                else -> "Stop its devices syncing and its sign-ins; its data stays."
+                else -> "Its devices stop syncing and it can't sign in. Its data stays."
             }
             setting("Access", accessText) {
                 postForm(managedAccountActionPath(account.id, ManagedAccountAction.SetDisabled), token) {
