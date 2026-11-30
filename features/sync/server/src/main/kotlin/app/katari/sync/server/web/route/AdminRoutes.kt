@@ -12,6 +12,7 @@ import app.katari.sync.server.web.page.ManagedAccountAction
 import app.katari.sync.server.web.page.NEW_ACCOUNT_PATH
 import app.katari.sync.server.web.page.Notice
 import app.katari.sync.server.web.page.managedAccountPath
+import app.katari.sync.server.web.page.respondAccountReady
 import app.katari.sync.server.web.page.respondAddAccountPage
 import app.katari.sync.server.web.page.respondAdminStart
 import app.katari.sync.server.web.page.respondDeleteAccountPage
@@ -47,7 +48,14 @@ internal fun Route.adminRoutes(services: SyncServices) {
                 )
             }
             when (val outcome = storage { administration.add(call.actorId, username, password) }) {
-                is AdminOutcome.Done -> call.respondSeeOther(Notice.AccountAdded.path("/"))
+                is AdminOutcome.Done -> {
+                    val code = storage { services.devices.issueLinkCode(outcome.value.id, issuedBy = null) }
+                    call.respondAccountReady(
+                        outcome.value.username,
+                        code.code,
+                        call.browserAddress(services.config.trustedProxies),
+                    )
+                }
                 AdminOutcome.UsernameTaken ->
                     call.respondAddAccountPage(
                         FormError(FormMessages.USERNAME_TAKEN, "username"),

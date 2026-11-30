@@ -10,7 +10,6 @@ import kotlinx.html.role
  * so nothing a link carries is written into the page.
  */
 internal enum class Notice(val key: String, val text: String) {
-    AccountAdded("account-added", "Account added. It can sign in now."),
     AccountDeleted("account-deleted", "Account deleted. Its devices carry on without sync, keeping what they hold."),
     AdminMade("admin-made", "The account is an admin now."),
     AdminRemoved("admin-removed", "The account is no longer an admin."),
