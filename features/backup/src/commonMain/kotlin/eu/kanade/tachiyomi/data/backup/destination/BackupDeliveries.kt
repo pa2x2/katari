@@ -111,9 +111,7 @@ class BackupDeliveries(
             destination.save(backup, preferences.keep(destinationId).get())
             outbox.remove(backup)
             preferences.lastBackupAt(destinationId).set(Clock.System.now().toEpochMilliseconds())
-            preferences.kept(destinationId).set(
-                destination.backups().count { it.device == null || it.device.isThisDevice },
-            )
+            preferences.kept(destinationId).set(destination.backups().count { it.isOwn })
             preferences.lastFailure(destinationId).delete()
             preferences.waitingSince(destinationId).delete()
             BackupDelivery.Delivered(destination, backup.details)

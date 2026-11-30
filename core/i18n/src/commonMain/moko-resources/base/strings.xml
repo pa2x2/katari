@@ -1678,6 +1678,9 @@
     <string name="action_create">Create</string>
     <string name="backup_created">Backup created</string>
     <string name="backup_saved_to">Saved to %1$s</string>
+    <string name="backup_destination_sync_server">Sync server</string>
+    <string name="backup_destination_not_set_up">Not set up on this device</string>
+    <string name="backup_waiting_for_sync">Waiting for this device to sync</string>
     <string name="invalid_backup_file_cant_restore">Can\'t restore %1$s</string>
     <string name="invalid_backup_file_cant_restore_unnamed">Can\'t restore this file</string>
     <string name="invalid_backup_file_empty">This file is empty</string>

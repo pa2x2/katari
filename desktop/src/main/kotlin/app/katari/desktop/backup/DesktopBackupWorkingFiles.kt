@@ -13,6 +13,9 @@ class DesktopBackupWorkingFiles(private val directories: DesktopDirectories) : B
     override val outboxDirectory: File
         get() = directories.data.resolve("backup-outbox").toFile()
 
+    override val fetchedDirectory: File
+        get() = directories.data.resolve("backup-fetched").toFile()
+
     override fun newRestoreErrorLog(): File {
         val file = directories.cache.resolve("katari_restore_error.txt").toFile()
         file.delete()

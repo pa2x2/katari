@@ -33,6 +33,9 @@ kotlin {
                 implementation(projects.core.domain)
                 implementation(projects.sources.entrySourceApi)
                 implementation(projects.sources.extensionRuntime)
+                // The account's server is one of the places backups go.
+                implementation(projects.features.backup)
+                implementation(projects.core.icons.materialSymbols)
                 implementation(libs.kotlinx.serialization.json)
                 implementation(libs.kotlinx.serialization.protobuf)
                 implementation(libs.okio)

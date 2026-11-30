@@ -12,6 +12,9 @@ interface BackupWorkingFiles {
     /** The app's own folder where backups wait for their destinations, kept across restarts unlike a cache. */
     val outboxDirectory: File
 
+    /** The app's own folder for a backup downloaded from a destination, kept until the restore reading it is done. */
+    val fetchedDirectory: File
+
     /** A new, empty file to list what a restore could not restore in, replacing the previous restore's. */
     fun newRestoreErrorLog(): File
 }
