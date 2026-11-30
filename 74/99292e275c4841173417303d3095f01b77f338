@@ -1,0 +1,49 @@
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/BackupsCard.kt
+  s_ffb2764b3661bd::t_10dd0f774aafe0 25,33,36,49,81,106
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/ConfirmDialogs.kt
+  s_ffb2764b3661bd::t_bdbdddac6f8d1f 3-9,12-40,42-69,71
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/DeleteBackupDialog.kt
+  s_ffb2764b3661bd::t_88b69788598eea 4,7-22
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/DeviceTable.kt
+  s_ffb2764b3661bd::t_835dc5a5a0996b 17,25,37,57
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/FormFields.kt
+  s_ffb2764b3661bd::t_4b62945c87699d 35-36,41,45,54,62
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/FormMessages.kt
+  s_ffb2764b3661bd::t_1331bd83b1bb73 18-22
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/ManagedAccountDialogs.kt
+  s_ffb2764b3661bd::t_1c4bba6cfea840 4,8-30,32-48,50-53,55-59,67-68,71-74,79,81-121
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/ManagedAccountPage.kt
+  s_ffb2764b3661bd::t_2d6abe28371a28 6,19,21-26,30,45-49,56,73,91,101
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/OwnAccountDialogs.kt
+  s_ffb2764b3661bd::t_123967a05829d4 3,6-34,36-52,54,57-68
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/OwnAccountPage.kt
+  s_ffb2764b3661bd::t_0226da6278d473 9,18-19,29-30,33,48,51,65,77
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/RemoveDeviceDialog.kt
+  s_ffb2764b3661bd::t_b25faeebe32632 4-7,11,13-30,32
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/AdminRoutes.kt
+  s_ffb2764b3661bd::t_36a4040a0c4b37 11-12,115,190,193,199-203,205-207,228-241
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/OwnAccountRoutes.kt
+  s_ffb2764b3661bd::t_a4a8a116d4d1cb 20-22,50,113-114,125-127,130-132,139,145-152,160-183
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/OwnBackupRoutes.kt
+  s_ffb2764b3661bd::t_ab2419496c2660 10-12,14,20,58-59,62,66-68,71-75,79,89-95
+features/sync/server/src/main/resources/web/katari.css
+  s_ffb2764b3661bd::t_ce5e09e0591b30 67-68,93,238-260,571
+features/sync/server/src/test/kotlin/app/katari/sync/server/web/WebAccessTest.kt
+  s_ffb2764b3661bd::t_cc24b40ec53947 107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7499292e275c4841173417303d3095f01b77f338",
+  "prompts": {},
+  "sessions": {
+    "s_ffb2764b3661bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "939b4a59-80aa-4a8f-ba78-f7ed55806937",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
