@@ -13,8 +13,11 @@ internal suspend fun ApplicationCall.respondPasswordReset(accountId: Long, usern
                 +"Give it to $username; it is shown only this once. Their web sign-ins have ended, and their devices "
                 +"keep syncing."
             }
-            secret(password)
-            actions { linkButton("Done", managedAccountPath(accountId), ButtonStyle.Filled) }
+            copyableValue(password, large = true)
+            actions {
+                copyStatus()
+                linkButton("Done", managedAccountPath(accountId), ButtonStyle.Filled)
+            }
         }
     }
 }

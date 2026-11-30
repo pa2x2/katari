@@ -8,6 +8,7 @@ import kotlinx.html.FormMethod
 import kotlinx.html.InputType
 import kotlinx.html.a
 import kotlinx.html.button
+import kotlinx.html.code
 import kotlinx.html.div
 import kotlinx.html.form
 import kotlinx.html.id
@@ -15,6 +16,7 @@ import kotlinx.html.input
 import kotlinx.html.label
 import kotlinx.html.p
 import kotlinx.html.role
+import kotlinx.html.span
 
 internal enum class ButtonStyle(val classes: String) {
     Filled("bt f"),
@@ -82,21 +84,28 @@ internal fun FlowContent.actions(content: FlowContent.() -> Unit) {
     div("actions") { content() }
 }
 
-/** A one-time secret shown once, with a copy button the script reveals. */
-internal fun FlowContent.secret(value: String) {
-    p("secret") {
-        id = "secret"
-        +value
+/** A value to give someone, such as a one-time code or password, with a copy button the script reveals. */
+internal fun FlowContent.copyableValue(value: String, large: Boolean = false) {
+    div("value") {
+        code(if (large) "large" else null) { +value }
+        copyButton("Copy", text = value)
     }
-    copyButton("Copy", copies = "secret", classes = "bt t copy")
 }
 
-/** A button that copies the text of the element with id [copies], which the script reveals and runs. */
-internal fun FlowContent.copyButton(label: String, copies: String, classes: String) {
+/** A button that copies [text], which the script reveals and runs. */
+internal fun FlowContent.copyButton(label: String, text: String, classes: String = "bt t") {
     button(type = ButtonType.button, classes = classes) {
-        attributes["data-copy"] = copies
+        attributes["data-copy"] = text
         attributes["hidden"] = "hidden"
         +label
+    }
+}
+
+/** Where the script says whether a copy button copied; read out by screen readers as it changes. */
+internal fun FlowContent.copyStatus() {
+    span("copy-status") {
+        id = "copy-status"
+        role = "status"
     }
 }
 

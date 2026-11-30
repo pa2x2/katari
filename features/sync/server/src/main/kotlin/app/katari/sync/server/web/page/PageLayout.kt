@@ -92,7 +92,7 @@ private fun HTML.katariPage(title: String, visitor: WebVisitor?, content: MAIN.(
     }
 }
 
-/** A narrow card centred on the page, for one form or message. */
-internal fun FlowContent.centreCard(content: FlowContent.() -> Unit) {
-    div("card center") { content() }
+/** A card centred on the page, for one form or message; [wide] for one that sets content side by side. */
+internal fun FlowContent.centreCard(wide: Boolean = false, content: FlowContent.() -> Unit) {
+    div(if (wide) "card center wide" else "card center") { content() }
 }

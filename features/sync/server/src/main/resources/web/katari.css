@@ -227,34 +227,42 @@ code {
   opacity: 0.7;
 }
 
-/* One-time secrets: an invite code or a new password */
-.secret {
-  font-family: ui-monospace, "Roboto Mono", monospace;
-  font-size: 22px;
-  line-height: 32px;
-  letter-spacing: 3px;
-  text-align: center;
+/* Values to give someone, such as an invite's address and code or a new password: shown as text, copied by a button */
+.value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
   background: var(--background);
-  border: 1px solid var(--outline-variant);
   border-radius: 12px;
-  padding: 12px;
-  margin: 8px 0 4px;
-  user-select: all;
-  /* Breaks only at the dashes between groups. */
-  overflow-wrap: normal;
+  padding: 4px 4px 4px 14px;
 }
-.copy { display: flex; margin: 0 auto; }
-
-/* An invite: how to use it, its QR code, and the address and code the QR code holds */
-.lede.path-intro { margin-bottom: 4px; }
-.path { font-weight: 500; margin: 0 0 4px; }
-.invite { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; }
-.qr { display: block; flex: 0 0 auto; width: 136px; height: 136px; }
-.invite-details { flex: 1 1 200px; min-width: 0; }
-.invite-details .lbl:first-child { margin-top: 0; }
-.invite-details .secret { margin: 0; padding: 8px 12px; text-align: start; }
-.invite-details .secret.address { font-size: 14px; letter-spacing: 0; overflow-wrap: anywhere; }
+.value code {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+  background: none;
+  border: none;
+  padding: 0;
+  user-select: all;
+}
+.value code.large { font-size: 22px; line-height: 32px; letter-spacing: 3px; overflow-wrap: normal; }
+.copy-status { color: var(--on-surface-variant); font-size: 12px; line-height: 16px; }
 .actions .lead { margin-right: auto; }
+
+/* An invite: the two ways to use it, scanning its QR code or typing its address and code */
+.card.center.wide { max-width: 800px; }
+.ways { display: grid; gap: 16px; }
+.way { min-width: 0; background: var(--background); border-radius: 16px; padding: 16px; }
+.way h2 { font-size: 14px; line-height: 20px; margin: 0 0 4px; }
+.way .value { background: var(--surface-container); }
+.steps { margin: 0 0 12px; padding-left: 20px; color: var(--on-surface-variant); }
+.steps b { color: var(--on-surface); font-weight: 500; }
+.qr { display: block; width: 200px; height: 200px; margin: 4px auto 0; }
+@media (min-width: 760px) {
+  .ways { grid-template-columns: 1fr 1.3fr; }
+}
 
 /* Server figures */
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
@@ -353,5 +361,5 @@ code {
   .list td.name { flex: 1 0 100%; color: var(--on-surface); font-size: 14px; line-height: 20px; }
   .list td[data-label]::before { content: attr(data-label) ": "; }
   .list .row-action { flex: 1 0 100%; text-align: left; width: auto; margin-top: 4px; font-size: 14px; }
-  .secret { font-size: 18px; letter-spacing: 2px; }
+  .value code.large { font-size: 18px; letter-spacing: 2px; }
 }

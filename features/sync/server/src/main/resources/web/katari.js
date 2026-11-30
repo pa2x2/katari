@@ -1,24 +1,41 @@
-// Copy buttons for one-time codes and passwords. The pages work without it: the code is shown as text either way.
+// Copy buttons for one-time codes and passwords, and their status line. The pages work without it: every value is
+// shown as text either way.
+const status = document.getElementById("copy-status");
+
 document.querySelectorAll("[data-copy]").forEach((button) => {
-  const target = document.getElementById(button.dataset.copy);
-  if (!target) return;
   const label = button.textContent;
   button.hidden = false;
   button.addEventListener("click", async () => {
-    // As laid out, so a block of several lines, such as an invite's address and code, copies as lines.
-    const text = target.innerText.trim();
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      // The clipboard API needs HTTPS or localhost; selecting the text lets the person copy it themselves.
-      const range = document.createRange();
-      range.selectNodeContents(target);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      return;
-    }
+    const copied = await copy(button.dataset.copy);
+    button.focus();
+    if (status) status.textContent = copied ? "Copied to the clipboard" : "Couldn't copy. Select the text and copy it.";
+    if (!copied) return;
     button.textContent = "Copied";
     setTimeout(() => { button.textContent = label; }, 2000);
   });
 });
+
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // The clipboard API exists only over HTTPS and on localhost, and most servers at home are opened over plain HTTP.
+    // The older copy command still works there while the click lasts.
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.append(area);
+    area.select();
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch {
+      copied = false;
+    }
+    area.remove();
+    return copied;
+  }
+}
