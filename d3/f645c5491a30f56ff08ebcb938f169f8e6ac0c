@@ -1,0 +1,43 @@
+features/sync/server/src/main/kotlin/app/katari/sync/server/SyncServices.kt
+  s_ea673f34f359f4::t_b02d3bf26d796c 57-58
+features/sync/server/src/main/kotlin/app/katari/sync/server/administration/AccountAdministration.kt
+  s_ea673f34f359f4::t_00b3da168f56c0 8,28,42,105,111,121,126-141
+features/sync/server/src/main/kotlin/app/katari/sync/server/administration/ManagedAccount.kt
+  s_ea673f34f359f4::t_39a6804bdea030 3,12
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/DeviceTable.kt
+  s_ea673f34f359f4::t_9f9d789fbad66b 3,6,18-20,23,26,38,43,51,55-63,71-81
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/ManagedAccountPage.kt
+  s_ea673f34f359f4::t_894fd67bc3363d 32,35
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/OwnAccountPage.kt
+  s_ea673f34f359f4::t_9460072f07c0b7 34,37-38
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/PagePaths.kt
+  s_ea673f34f359f4::t_52705d06c159f3 23-25
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/RemoveDevicePage.kt
+  s_ea673f34f359f4::t_ef8ed8e283b716 1-42
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/AdminRoutes.kt
+  s_ea673f34f359f4::t_1d77eabf025395 3,16,18,29,117-148
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/route/OwnAccountRoutes.kt
+  s_ea673f34f359f4::t_dfca40cada810d 18-19,25,60-71
+features/sync/server/src/test/kotlin/app/katari/sync/server/web/WebAccessTest.kt
+  s_ea673f34f359f4::t_dd282a2e22b5d2 98,106
+website/src/pages/docs/sync-server.astro
+  s_ea673f34f359f4::t_13c524cbf5859a 97
+website/src/pages/docs/sync.astro
+  s_ea673f34f359f4::t_88a98d8e97f2d7 316-317
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d3f645c5491a30f56ff08ebcb938f169f8e6ac0c",
+  "prompts": {},
+  "sessions": {
+    "s_ea673f34f359f4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16aa36bc-499d-4a86-a6a5-98a92772328d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
