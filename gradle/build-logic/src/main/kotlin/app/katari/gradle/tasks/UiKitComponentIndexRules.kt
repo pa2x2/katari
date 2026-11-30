@@ -91,7 +91,8 @@ private fun String.isKitSource(): Boolean {
         contains("/kotlin/app/katari/presentation/kit/")
 }
 
+// Type parameters may hold one level of their own, as in <reified T : Enum<T>>
 private val TOP_LEVEL_FUNCTION =
-    Regex("""^(?:(?:public|actual|expect|inline)\s+)*fun\s+(?:<[^>]*>\s+)?(?:[\w.]+\.)?(\w+)\s*\(""")
+    Regex("""^(?:(?:public|actual|expect|inline)\s+)*fun\s+(?:<(?:[^<>]|<[^<>]*>)*>\s+)?(?:[\w.]+\.)?(\w+)\s*\(""")
 private val COMPOSABLE = Regex("""@Composable\b""")
 private val INDEXED_NAME = Regex("""`(?:[\w.]+\.)?(\w+)`""")
