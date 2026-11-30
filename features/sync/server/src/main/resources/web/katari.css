@@ -222,8 +222,8 @@ code {
   margin-bottom: 16px;
 }
 .card.center { max-width: 440px; margin: 16px auto; }
-.card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
-.card-head h2 { margin: 0; flex: 1 0 auto; }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; }
+.page-head h1 { margin: 0; flex: 1 0 auto; }
 .card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .card-actions form { display: contents; }
 
@@ -373,10 +373,15 @@ code {
 .list tr:last-child td { border-bottom: none; }
 .list .name a { font-weight: 500; text-decoration: none; }
 .list .name a:hover { text-decoration: underline; }
-.list .num { font-variant-numeric: tabular-nums; }
+.list .num { font-variant-numeric: tabular-nums; text-align: right; }
+.list th.num { text-align: right; }
+.list .time { padding-left: 32px; }
 .list .row-action { text-align: right; width: 1%; }
 .list .row-action form { margin: 0; }
 .empty { padding: 8px 0; }
+/* An account's summary line, its row on a phone */
+.accounts .summary { display: none; }
+.list tr.disabled td, .list tr.disabled .name a { color: var(--on-surface-variant); }
 /* A device silent for a month: dimmed, and tagged as such beside its name */
 .list tr.inactive td { color: var(--on-surface-variant); }
 time[title] { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--outline); }
@@ -424,6 +429,20 @@ time[title] { text-decoration: underline dotted; text-underline-offset: 3px; tex
   .list td { display: block; padding: 0; border: none; color: var(--on-surface-variant); font-size: 12px; line-height: 16px; }
   .list td.name { flex: 1 0 100%; color: var(--on-surface); font-size: 14px; line-height: 20px; }
   .list td[data-label]::before { content: attr(data-label) ": "; }
+  .accounts tr { position: relative; padding-right: 24px; }
+  .accounts td:not(.name) { display: none; }
+  .accounts .summary { display: block; margin-top: 2px; color: var(--on-surface-variant); font-size: 12px; line-height: 16px; }
+  /* The whole row opens the account, the name's link stretched over it. */
+  .accounts .name a::after { content: ""; position: absolute; inset: 0; }
+  .accounts tr::after {
+    content: "›";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--on-surface-variant);
+    font-size: 20px;
+  }
   .list .row-action { flex: 1 0 100%; text-align: left; width: auto; margin-top: 4px; font-size: 14px; }
   .value code.large { font-size: 17px; letter-spacing: 1px; }
 }
