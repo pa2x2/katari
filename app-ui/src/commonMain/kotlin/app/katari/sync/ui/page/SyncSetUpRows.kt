@@ -5,8 +5,6 @@ import androidx.compose.runtime.Composable
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.CheckCircle
 import app.katari.icons.materialsymbols.rounded.Dns
-import app.katari.icons.materialsymbols.rounded.Keyboard
-import app.katari.icons.materialsymbols.rounded.QrCodeScanner
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.button.PageAction
 import app.katari.presentation.kit.button.PageActions
@@ -19,7 +17,8 @@ import app.katari.sync.client.server.shownAddress
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.guide.SyncGuideAction
-import app.katari.sync.ui.link.linkCodeScanning
+import app.katari.sync.ui.link.linkCodeEntryIcon
+import app.katari.sync.ui.link.linkCodeEntryLabel
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import tachiyomi.i18n.*
@@ -113,19 +112,11 @@ private fun WaysIn(actions: SyncPageActions, server: String?) {
             icon = MaterialSymbols.Rounded.Dns,
         ),
         others = listOf(
-            if (linkCodeScanning) {
-                PageAction(
-                    label = stringResource(MR.strings.sync_action_scan_code),
-                    onClick = actions.enterCode,
-                    icon = MaterialSymbols.Rounded.QrCodeScanner,
-                )
-            } else {
-                PageAction(
-                    label = stringResource(MR.strings.sync_action_enter_code),
-                    onClick = actions.enterCode,
-                    icon = MaterialSymbols.Rounded.Keyboard,
-                )
-            },
+            PageAction(
+                label = stringResource(linkCodeEntryLabel),
+                onClick = actions.enterCode,
+                icon = linkCodeEntryIcon,
+            ),
         ),
     )
 }

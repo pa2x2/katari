@@ -10,8 +10,6 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.CheckCircle
 import app.katari.icons.materialsymbols.rounded.Devices
 import app.katari.icons.materialsymbols.rounded.Dns
-import app.katari.icons.materialsymbols.rounded.Keyboard
-import app.katari.icons.materialsymbols.rounded.QrCodeScanner
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.feedback.GuidePageHeading
 import app.katari.presentation.kit.list.RowGroup
@@ -20,8 +18,9 @@ import app.katari.presentation.kit.list.SettingsRow
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.guide.SyncGuideAction
+import app.katari.sync.ui.link.linkCodeEntryIcon
+import app.katari.sync.ui.link.linkCodeEntryLabel
 import app.katari.sync.ui.link.linkCodeEntryScreen
-import app.katari.sync.ui.link.linkCodeScanning
 import app.katari.sync.ui.signin.SyncSignInScreen
 import app.katari.sync.ui.status.SyncStatusState
 import app.katari.sync.ui.status.icon
@@ -116,17 +115,9 @@ internal class SyncStep(statusState: SyncStatusState) : OnboardingStep {
             RowGroup {
                 row {
                     SettingsRow(
-                        title = if (linkCodeScanning) {
-                            stringResource(MR.strings.sync_action_scan_code)
-                        } else {
-                            stringResource(MR.strings.sync_action_enter_code)
-                        },
+                        title = stringResource(linkCodeEntryLabel),
                         subtitle = stringResource(MR.strings.onboarding_sync_code_summary),
-                        icon = if (linkCodeScanning) {
-                            MaterialSymbols.Rounded.QrCodeScanner
-                        } else {
-                            MaterialSymbols.Rounded.Keyboard
-                        },
+                        icon = linkCodeEntryIcon,
                         onClick = { navigator.push(linkCodeEntryScreen()) },
                     )
                 }

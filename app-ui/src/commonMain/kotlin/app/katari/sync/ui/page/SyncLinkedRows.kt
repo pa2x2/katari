@@ -39,6 +39,8 @@ import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.guide.rememberOpenSyncGuide
 import app.katari.sync.ui.guide.serverFixLabel
 import app.katari.sync.ui.instant.InstantSyncSetup
+import app.katari.sync.ui.link.linkCodeEntryIcon
+import app.katari.sync.ui.link.linkCodeEntryLabel
 import app.katari.sync.ui.status.SyncHeadline
 import app.katari.sync.ui.status.icon
 import app.katari.sync.ui.status.stopsSync
@@ -244,20 +246,17 @@ private fun attentionRows(
         is SyncHeadline.Questions ->
             listOf(row(stringResource(MR.strings.sync_action_answer_questions), actions.openQuestions))
         SyncHeadline.SignInAgain -> listOf(row(stringResource(MR.strings.sync_action_sign_in_again), signInAgain))
-        // Signing in tells the person how to make the account again, and says so again if they haven't yet
-        SyncHeadline.ServerReset -> {
-            val title = stringResource(MR.strings.sync_action_set_up_again)
-            listOf(
+        // Worded for whoever reads it, not only the person who runs the server: either signs in once an account
+        // exists again, or takes an invite where codes go
+        SyncHeadline.ServerReset -> listOf(
+            Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_server_reset_text)),
+            row(stringResource(MR.strings.sync_action_sign_in_again), signInAgain),
+            stringResource(linkCodeEntryLabel).let { title ->
                 Preference.PreferenceItem.CustomPreference(title = title) {
-                    TextPreferenceWidget(
-                        title = title,
-                        subtitle = stringResource(MR.strings.sync_server_reset_text),
-                        icon = MaterialSymbols.Rounded.Dns,
-                        onPreferenceClick = signInAgain,
-                    )
-                },
-            )
-        }
+                    TextPreferenceWidget(title = title, icon = linkCodeEntryIcon, onPreferenceClick = actions.enterCode)
+                }
+            },
+        )
         is SyncHeadline.Failed -> listOf(
             Preference.PreferenceItem.InfoPreference(stringResource(platformPresentation.syncFailedHelp)),
         )
@@ -269,7 +268,10 @@ private fun attentionRows(
         )
         is SyncHeadline.ServerTooOld -> {
             val openGuide = rememberOpenSyncGuide()
-            listOf(row(serverFixLabel(ServerFix.UPDATE)) { openGuide(ServerFix.UPDATE.page) })
+            listOf(
+                Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_server_too_old_text)),
+                row(serverFixLabel(ServerFix.UPDATE)) { openGuide(ServerFix.UPDATE.page) },
+            )
         }
         SyncHeadline.AppTooOld -> listOfNotNull(
             LocalAppUiGraph.current.appUpdateSettings.checkRow()?.let { checkRow ->
