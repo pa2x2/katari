@@ -1,0 +1,33 @@
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/link/EnterCodeScreen.kt
+  s_ea673f34f359f4::t_50b7b949e866b7 40,53-54,56,65-66
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/main/link/AppLink.kt
+  s_ea673f34f359f4::t_995c6065ca2b08 3-4,9,20-22,45,48-51
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/main/link/AppLinkNavigation.kt
+  s_ea673f34f359f4::t_6270d142743595 3,10-11,20
+app/src/main/AndroidManifest.xml
+  s_ea673f34f359f4::t_62ec1b9c2028c8 99-108
+desktop/src/main/kotlin/app/katari/desktop/application/launch/LaunchLinks.kt
+  s_ea673f34f359f4::t_aa6c018f12d689 19
+features/sync/protocol/src/commonMain/kotlin/app/katari/sync/protocol/link/SyncLinks.kt
+  s_ea673f34f359f4::t_b95b4ac9e55b65 5
+gradle/build-logic/src/main/kotlin/app/katari/gradle/appimage/DesktopAppImage.kt
+  s_ea673f34f359f4::t_342e006ad59a25 48
+website/src/pages/docs/sync.astro
+  s_ea673f34f359f4::t_99b6e208b8f35c 76-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "87e728bee55d8343f22a07065f02a710045a1249",
+  "prompts": {},
+  "sessions": {
+    "s_ea673f34f359f4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16aa36bc-499d-4a86-a6a5-98a92772328d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
