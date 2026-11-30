@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.entry.library
 
+import eu.kanade.presentation.library.RemovedMergedEntry
 import kotlinx.collections.immutable.ImmutableList
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.domain.category.model.Category
@@ -20,6 +21,7 @@ sealed interface EntryLibraryDialog {
 
     data class RemoveMergedEntry(
         val members: ImmutableList<Entry>,
+        val mergedEntry: RemovedMergedEntry,
         val offersDownloadedItems: Boolean,
     ) : EntryLibraryDialog
 

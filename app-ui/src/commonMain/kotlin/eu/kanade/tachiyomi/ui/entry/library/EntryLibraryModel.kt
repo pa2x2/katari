@@ -18,6 +18,8 @@ import app.katari.presentation.kit.feedback.SnackbarResult
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import eu.kanade.presentation.library.RemovedMergedEntry
+import eu.kanade.presentation.library.RemovedTitle
 import eu.kanade.presentation.library.offersDownloadedItemsRemoval
 import eu.kanade.tachiyomi.ui.entry.EntryStateAccess
 import eu.kanade.tachiyomi.ui.entry.EntryViewModel
@@ -39,6 +41,7 @@ import tachiyomi.domain.entry.interactor.SetEntryCategories
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.library.service.LibraryPreferences
+import tachiyomi.domain.source.service.SourceInfoNames
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 
@@ -60,6 +63,7 @@ class EntryLibraryModel(
     private val categoryRepository: CategoryRepository,
     private val setEntryCategories: SetEntryCategories,
     private val entryRepository: EntryRepository,
+    private val sourceNames: SourceInfoNames,
     libraryPreferences: LibraryPreferences,
 ) {
 
@@ -264,6 +268,10 @@ class EntryLibraryModel(
             val mergeMembers = loaded.memberIds.mapNotNull { memberId -> entryOrNull(memberId) }.toImmutableList()
             dialogState.value = EntryLibraryDialog.RemoveMergedEntry(
                 members = mergeMembers,
+                mergedEntry = RemovedMergedEntry(
+                    name = loaded.entry.displayTitle,
+                    titles = mergeMembers.map { RemovedTitle(it, sourceNames.of(it.source)) },
+                ),
                 offersDownloadedItems = offersDownloadedItemsRemoval(mergeMembers, downloadRuntime),
             )
         }

@@ -384,8 +384,9 @@ data object LibraryTab : Tab {
             }
             is LibraryViewModel.Dialog.DeleteEntries -> {
                 DeleteLibraryEntriesDialog(
+                    entryCount = dialog.entryCount,
+                    mergedEntries = dialog.mergedEntries,
                     offersDownloadedItems = dialog.offersDownloadedItems,
-                    containsMergedEntries = dialog.containsMergedEntries,
                     onDismissRequest = onDismissRequest,
                     onConfirm = { deleteFromLibrary, deleteChapter ->
                         viewModel.removeEntries(dialog.entries, deleteFromLibrary, deleteChapter)

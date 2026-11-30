@@ -1,0 +1,9 @@
+-- The entry each title is shown as outside its own page: the merged entry it belongs to, otherwise itself.
+CREATE VIEW visibleEntryView AS
+SELECT
+    ENT._id AS entry_id,
+    coalesce(MRG.target_entry_id, ENT._id) AS visible_entry_id
+FROM entries ENT
+LEFT JOIN merged_entries MRG
+ON MRG.profile_id = ENT.profile_id
+AND MRG.entry_id = ENT._id;

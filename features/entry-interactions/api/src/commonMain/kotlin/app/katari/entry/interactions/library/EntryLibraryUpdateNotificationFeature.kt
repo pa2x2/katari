@@ -38,18 +38,30 @@ data class EntryLibraryUpdateNotificationGroup(
     val updates: List<EntryLibraryUpdateNotificationItem>,
 )
 
+/**
+ * One notification for [visibleEntry], the entry the library shows: a merged entry gets one for the new children of
+ * all its titles, which [updates] lists by the title each came from.
+ */
 data class EntryLibraryUpdateNotificationItem(
-    val originEntry: Entry,
     val visibleEntry: Entry,
-    val children: List<EntryChapter>,
+    val updates: List<EntryLibraryUpdateNotificationInput>,
     val description: EntryLibraryUpdateNotificationText,
+    /** Names the titles the children come from, when that isn't only [visibleEntry] under its own name. */
+    val titles: EntryLibraryUpdateNotificationText?,
     /** Set when another entry in the same group has the same title, so the type tells the two apart. */
     val typeLabel: StringResource?,
     val destination: EntryLibraryUpdateNotificationDestination,
     val actions: Set<EntryLibraryUpdateNotificationAction>,
     val markConsumedLabel: StringResource,
     val viewChildrenLabel: StringResource,
-)
+) {
+    val children: List<EntryChapter>
+        get() = updates.flatMap(EntryLibraryUpdateNotificationInput::children)
+
+    /** The title and child a tap opens: the first new child. */
+    val firstUpdate: EntryLibraryUpdateNotificationInput
+        get() = updates.first { it.children.isNotEmpty() }
+}
 
 /**
  * Wording of the summary over one update's group. Every participating content type shares it, so mixed-type

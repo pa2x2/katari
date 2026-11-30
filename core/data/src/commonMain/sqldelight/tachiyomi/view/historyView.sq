@@ -33,6 +33,8 @@ JOIN (
 ) AS max_last_read
 ON chapters.entry_id = max_last_read.entry_id;
 
+-- A merged entry's records all pass when any of its titles matches, by title or display name, so the search shows
+-- the same row as History without one.
 history:
 SELECT
     id,
@@ -57,10 +59,29 @@ AND (
     OR maxReadAtChapterId = historyView.chapterId
 )
 AND (
-    lower(historyView.title) LIKE ('%' || lower(:query) || '%')
-    OR (
+    (
         historyView.type = 'anime'
         AND lower(historyView.chapterName) LIKE ('%' || lower(:query) || '%')
+    )
+    OR EXISTS (
+        SELECT 1
+        FROM entries MATCHED
+        WHERE (
+            MATCHED._id = historyView.entryId
+            OR MATCHED._id IN (
+                SELECT MEMBER.entry_id
+                FROM merged_entries OWNER
+                JOIN merged_entries MEMBER
+                ON MEMBER.profile_id = OWNER.profile_id
+                AND MEMBER.target_entry_id = OWNER.target_entry_id
+                WHERE OWNER.profile_id = historyView.profile_id
+                AND OWNER.entry_id = historyView.entryId
+            )
+        )
+        AND (
+            lower(MATCHED.title) LIKE ('%' || lower(:query) || '%')
+            OR lower(MATCHED.display_name) LIKE ('%' || lower(:query) || '%')
+        )
     )
 )
 ORDER BY readAt DESC;

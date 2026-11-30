@@ -227,45 +227,29 @@ class NotificationReceiver : BroadcastReceiver() {
 
     private fun markConsumed(payload: ChildIdsPayload?) {
         payload ?: return
-        markConsumed(payload.profileId, payload.entryId, payload.childIds)
+        async(scope, Dispatchers.IO) {
+            entryActionHandler.markConsumed(payload.profileId, payload.childIds)
+        }
     }
 
     private fun markConsumed(payload: ChildUrlsPayload?) {
         payload ?: return
-        markConsumed(payload.profileId, payload.entryId, payload.childUrls)
-    }
-
-    private fun markConsumed(profileId: Long, entryId: Long, childIds: LongArray) {
         async(scope, Dispatchers.IO) {
-            entryActionHandler.markConsumed(profileId, entryId, childIds)
-        }
-    }
-
-    private fun markConsumed(profileId: Long, entryId: Long, childUrls: Array<String>) {
-        async(scope, Dispatchers.IO) {
-            entryActionHandler.markConsumed(profileId, entryId, childUrls)
+            entryActionHandler.markConsumed(payload.profileId, payload.entryId, payload.childUrls)
         }
     }
 
     private fun downloadChildren(payload: ChildIdsPayload?) {
         payload ?: return
-        downloadChildren(payload.profileId, payload.entryId, payload.childIds)
+        async(scope, Dispatchers.IO) {
+            entryActionHandler.downloadChildren(payload.profileId, payload.childIds)
+        }
     }
 
     private fun downloadChildren(payload: ChildUrlsPayload?) {
         payload ?: return
-        downloadChildren(payload.profileId, payload.entryId, payload.childUrls)
-    }
-
-    private fun downloadChildren(profileId: Long, entryId: Long, childIds: LongArray) {
         async(scope, Dispatchers.IO) {
-            entryActionHandler.downloadChildren(profileId, entryId, childIds)
-        }
-    }
-
-    private fun downloadChildren(profileId: Long, entryId: Long, childUrls: Array<String>) {
-        async(scope, Dispatchers.IO) {
-            entryActionHandler.downloadChildren(profileId, entryId, childUrls)
+            entryActionHandler.downloadChildren(payload.profileId, payload.entryId, payload.childUrls)
         }
     }
 
@@ -830,45 +814,38 @@ internal class NotificationEntryActionHandler(
         ) == EntryOpenResult.Opened
     }
 
-    suspend fun markConsumed(profileId: Long, entryId: Long, childIds: LongArray) {
-        val entry = entryRepository.getEntryById(entryId, profileId) ?: return
-        val chapters = loadChapters(childIds)
-        if (chapters.isNotEmpty()) {
+    suspend fun markConsumed(profileId: Long, childIds: LongArray) {
+        forEachOwner(profileId, childIds) { entry, chapters ->
             entryConsumptionFeature.setConsumed(entry, chapters, consumed = true)
         }
     }
 
     suspend fun markConsumed(profileId: Long, entryId: Long, childUrls: Array<String>) {
-        val childIds = loadChildIds(entryId, childUrls)
-        if (childIds.isNotEmpty()) {
-            markConsumed(profileId, entryId, childIds)
-        }
+        markConsumed(profileId, loadChildIds(entryId, childUrls))
     }
 
-    suspend fun downloadChildren(profileId: Long, entryId: Long, childIds: LongArray) {
-        val entry = entryRepository.getEntryById(entryId, profileId) ?: return
-        val chapters = loadChapters(childIds)
-        if (chapters.isNotEmpty()) {
-            entryDownloadActionFeature.download(
-                entry = entry,
-                chapters = chapters,
-            )
+    suspend fun downloadChildren(profileId: Long, childIds: LongArray) {
+        forEachOwner(profileId, childIds) { entry, chapters ->
+            entryDownloadActionFeature.download(entry = entry, chapters = chapters)
         }
     }
 
     suspend fun downloadChildren(profileId: Long, entryId: Long, childUrls: Array<String>) {
-        val childIds = loadChildIds(entryId, childUrls)
-        if (childIds.isNotEmpty()) {
-            downloadChildren(profileId, entryId, childIds)
-        }
+        downloadChildren(profileId, loadChildIds(entryId, childUrls))
     }
 
-    private suspend fun loadChapters(childIds: LongArray): List<EntryChapter> {
-        return buildList {
-            childIds.forEach { childId ->
-                entryChapterRepository.getChapterById(childId)?.let(::add)
+    /** Runs [action] for each title the children belong to, as a merged entry's notification holds several. */
+    private suspend fun forEachOwner(
+        profileId: Long,
+        childIds: LongArray,
+        action: suspend (Entry, List<EntryChapter>) -> Unit,
+    ) {
+        childIds.toList().mapNotNull { entryChapterRepository.getChapterById(it) }
+            .groupBy(EntryChapter::entryId)
+            .forEach { (entryId, chapters) ->
+                val entry = entryRepository.getEntryById(entryId, profileId) ?: return@forEach
+                action(entry, chapters)
             }
-        }
     }
 
     private suspend fun loadChildIds(entryId: Long, childUrls: Array<String>): LongArray {

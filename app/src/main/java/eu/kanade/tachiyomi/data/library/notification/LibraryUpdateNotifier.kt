@@ -325,7 +325,7 @@ class LibraryUpdateNotifier(
         context.notify(summaryId, channelId) {
             setContentTitle(title)
             if (childUpdates.size == 1 && !profile.hidesContent) {
-                setContentText(childUpdates.first().originEntry.displayTitle.chop(NOTIF_TITLE_MAX_LEN))
+                setContentText(childUpdates.first().visibleEntry.displayTitle.chop(NOTIF_TITLE_MAX_LEN))
             } else {
                 setContentText(count)
 
@@ -333,7 +333,7 @@ class LibraryUpdateNotifier(
                     setStyle(
                         NotificationCompat.BigTextStyle().bigText(
                             childUpdates.joinToString("\n") {
-                                it.originEntry.displayTitle.chop(NOTIF_TITLE_MAX_LEN)
+                                it.visibleEntry.displayTitle.chop(NOTIF_TITLE_MAX_LEN)
                             },
                         ),
                     )
@@ -368,7 +368,7 @@ class LibraryUpdateNotifier(
             context.notify(
                 childUpdates.map { update ->
                     NotificationManagerCompat.NotificationWithIdAndTag(
-                        update.originEntry.id.hashCode(),
+                        update.visibleEntry.id.hashCode(),
                         createNewEntryNotification(profile, update, channelId, groupKey, summaryId),
                     )
                 },
@@ -383,9 +383,9 @@ class LibraryUpdateNotifier(
         groupKey: String,
         summaryId: Int,
     ): Notification {
-        val icon = getEntryIcon(update.originEntry)
+        val icon = getEntryIcon(update.visibleEntry)
         return context.notificationBuilder(channelId) {
-            setContentTitle(update.originEntry.displayTitle)
+            setContentTitle(update.visibleEntry.displayTitle)
 
             val description = listOfNotNull(
                 update.typeLabel?.let { context.stringResource(it) },
@@ -393,7 +393,8 @@ class LibraryUpdateNotifier(
             )
                 .joinToString(" · ")
             setContentText(description)
-            setStyle(NotificationCompat.BigTextStyle().bigText(description))
+            val titles = update.titles?.let { context.render(it) }
+            setStyle(NotificationCompat.BigTextStyle().bigText(listOfNotNull(description, titles).joinToString("\n")))
             setSubText(profile.label)
 
             setSmallIcon(R.drawable.ic_katari)
@@ -415,7 +416,7 @@ class LibraryUpdateNotifier(
                     context.stringResource(update.markConsumedLabel),
                     NotificationReceiver.markConsumedPendingIntent(
                         context,
-                        update.originEntry,
+                        update.visibleEntry,
                         update.children.toTypedArray(),
                         summaryId,
                         throughApp = profile.requiresUnlock,
@@ -435,7 +436,7 @@ class LibraryUpdateNotifier(
                     context.stringResource(MR.strings.action_download),
                     NotificationReceiver.downloadChildrenPendingIntent(
                         context,
-                        update.originEntry,
+                        update.visibleEntry,
                         update.children.toTypedArray(),
                         summaryId,
                         throughApp = profile.requiresUnlock,
@@ -498,7 +499,12 @@ private fun EntryLibraryUpdateNotificationItem.destinationIntent(
     summaryNotificationId: Int,
 ): PendingIntent = when (destination) {
     EntryLibraryUpdateNotificationDestination.OPEN_CHILD -> checkNotNull(
-        NotificationReceiver.openChildPendingActivity(context, visibleEntry, originEntry, children.first()),
+        NotificationReceiver.openChildPendingActivity(
+            context,
+            visibleEntry,
+            firstUpdate.entry,
+            firstUpdate.children.first(),
+        ),
     ) { "Library-update notifications selected a child destination that Open could not render" }
     EntryLibraryUpdateNotificationDestination.ENTRY_DETAILS -> NotificationReceiver.openEntryPendingActivity(
         context,

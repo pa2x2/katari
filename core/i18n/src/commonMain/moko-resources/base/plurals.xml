@@ -16,6 +16,18 @@
         <item quantity="one">%d feed</item>
         <item quantity="other">%d feeds</item>
     </plurals>
+    <plurals name="remove_merged_entry_titles">
+        <item quantity="one">%2$s leaves the library with its %1$d title:</item>
+        <item quantity="other">%2$s leaves the library with all %1$d of its titles:</item>
+    </plurals>
+    <plurals name="remove_entries_leave_library">
+        <item quantity="one">%d entry leaves the library.</item>
+        <item quantity="other">%d entries leave the library.</item>
+    </plurals>
+    <plurals name="remove_merged_entry_takes_titles">
+        <item quantity="one">%2$s takes its %1$d title with it.</item>
+        <item quantity="other">%2$s takes its %1$d titles with it.</item>
+    </plurals>
     <plurals name="merge_target_titles">
         <item quantity="one">%d title</item>
         <item quantity="other">%d titles</item>

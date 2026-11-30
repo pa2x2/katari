@@ -61,6 +61,8 @@ import eu.kanade.presentation.entry.DownloadAction
 import eu.kanade.presentation.entry.components.MergeEditorLock
 import eu.kanade.presentation.entry.components.toMergeEditorLock
 import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.presentation.library.RemovedMergedEntry
+import eu.kanade.presentation.library.RemovedTitle
 import eu.kanade.presentation.library.components.LibraryDisplaySettings
 import eu.kanade.presentation.library.components.LibraryToolbarTitle
 import eu.kanade.presentation.library.offersDownloadedItemsRemoval
@@ -757,15 +759,21 @@ class LibraryViewModel(
     fun openDeleteEntriesDialog() {
         val selectedItems = mutableState.value.selectedLibraryItems
         val entryIds = selectedActionEntryIds(selectedItems)
-        val containsMergedEntries = selectedItems.any(LibraryItem::isMerged)
         viewModelScope.launchIO {
             val entries = getActionEntries(entryIds)
+            val mergedEntries = selectedItems.filter(LibraryItem::isMerged).map { item ->
+                RemovedMergedEntry(
+                    name = item.title,
+                    titles = item.memberEntries.map { RemovedTitle(it, sourceNames.of(it.source)) },
+                )
+            }
             mutableState.update {
                 it.copy(
                     dialog = Dialog.DeleteEntries(
                         entries = entries,
+                        entryCount = selectedItems.size,
+                        mergedEntries = mergedEntries,
                         offersDownloadedItems = offersDownloadedItemsRemoval(entries, downloadRuntime),
-                        containsMergedEntries = containsMergedEntries,
                     ),
                 )
             }
@@ -1032,10 +1040,13 @@ class LibraryViewModel(
 
         /** The selection can't be merged for [reason]; [items] are the selected titles it is about. */
         data class MergeRefused(val reason: EntryMergeRejection, val items: List<LibraryItem>) : Dialog
+
+        /** [entries] are every title removed, the merged entries' included; [entryCount] the library entries. */
         data class DeleteEntries(
             val entries: List<Entry>,
+            val entryCount: Int,
+            val mergedEntries: List<RemovedMergedEntry>,
             val offersDownloadedItems: Boolean,
-            val containsMergedEntries: Boolean,
         ) : Dialog
         data class MoveProfile(val profiles: List<Profile>) : Dialog
 
