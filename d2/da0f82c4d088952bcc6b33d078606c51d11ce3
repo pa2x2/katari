@@ -1,0 +1,97 @@
+.agents/skills/ui-kit/components.md
+  s_ffb2764b3661bd::t_59303c951b97bc 59
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/backup/SyncServerBackupPage.kt
+  s_ffb2764b3661bd::t_c28075e54dfc2a 1-27
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsDataScreen.kt
+  s_ffb2764b3661bd::t_faa884510906cb 41-42,64,165-167,169,176-194
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsScreens.kt
+  s_ffb2764b3661bd::t_5f72a27cf162cf 4,29
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/BackupTimeText.kt
+  s_ffb2764b3661bd::t_e4cb4e5bd6db9d 1-23
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/CreateBackupScreen.kt
+  s_ffb2764b3661bd::t_23571c15d06d2c 7,10-11,16-18,20,26,30-33,36,41-46,48,58,72,75-78,85,104-109,111-112,129-135,138-145,149,151-176,178-203,207-214,224,236-237,240,243
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/DataSettingsGraph.kt
+  s_ffb2764b3661bd::t_ed0dc29fc078cd 4,7,20-21
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/RestoreBackupLauncher.kt
+  s_ffb2764b3661bd::t_e451457cdf42a0 13,19-20,33
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/automatic/AutomaticBackupsScreen.kt
+  s_ffb2764b3661bd::t_735b3748252541 1-111
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/automatic/AutomaticContentsScreen.kt
+  s_ffb2764b3661bd::t_9ba26a32a960de 1-64
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/contents/AutomaticContentsSummary.kt
+  s_ffb2764b3661bd::t_f81f69eb1f15bf 1-30
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/contents/BackupContentsItems.kt
+  s_ffb2764b3661bd::t_05d7b242f92f69 1-102
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/BackupDestinationPage.kt
+  s_ffb2764b3661bd::t_fbc0a87f402dc3 1-23
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/BackupDestinationRow.kt
+  s_ffb2764b3661bd::t_4bff43ce34eb1a 1-52
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/BackupDestinationScreen.kt
+  s_ffb2764b3661bd::t_4a10742aed3372 1-118
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/BackupDestinationState.kt
+  s_ffb2764b3661bd::t_9b31787181080f 1-23
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/BackupDestinationSummary.kt
+  s_ffb2764b3661bd::t_c508c00628b7c2 1-48
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/BackupDestinationsViewModel.kt
+  s_ffb2764b3661bd::t_1ef1488cb88236 1-84
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/StorageLocationPage.kt
+  s_ffb2764b3661bd::t_a86696dc283a2d 1-30
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/restoresource/DestinationBackupsScreen.kt
+  s_ffb2764b3661bd::t_759b03f38b3ca0 1-163
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/restoresource/RestoreSourcesScreen.kt
+  s_ffb2764b3661bd::t_b089c41a4d6510 1-166
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/restoresource/RestoreSourcesViewModel.kt
+  s_ffb2764b3661bd::t_f091e86c0a8610 1-100
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/restoresource/StoredBackupRow.kt
+  s_ffb2764b3661bd::t_71271473949061 1-61
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/restoresource/StoredBackupSet.kt
+  s_ffb2764b3661bd::t_1bfa99bb30ef8f 1-36
+app/src/main/java/eu/kanade/tachiyomi/data/backup/BackupNavigation.kt
+  s_ffb2764b3661bd::t_84cc7403f56ca4 1-25
+app/src/main/java/eu/kanade/tachiyomi/data/backup/BackupNotifier.kt
+  s_ffb2764b3661bd::t_f711cb1373bc59 8,11,16,144-180
+app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupDeliveryJob.kt
+  s_ffb2764b3661bd::t_d2e261ed90e894 39-47
+app/src/main/java/eu/kanade/tachiyomi/data/notification/Notifications.kt
+  s_ffb2764b3661bd::t_8893ee84914986 50-52
+app/src/main/java/eu/kanade/tachiyomi/ui/main/MainActivity.kt
+  s_ffb2764b3661bd::t_090f42390a6ebc 60,62,524-529
+core/domain/src/commonMain/kotlin/tachiyomi/domain/backup/service/BackupPreferences.kt
+  s_ffb2764b3661bd::t_41929fbf6f33f2 24-26,49-52
+core/i18n/src/commonMain/moko-resources/base/plurals.xml
+  s_ffb2764b3661bd::t_2d2dead7c5f059 690-705
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_ffb2764b3661bd::t_f61250d3f43947 1684-1727
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/SelectionRows.kt
+  s_ffb2764b3661bd::t_6c4105fe8a55c7 38-39,56-57,65,67,95,97
+desktop/src/main/kotlin/app/katari/desktop/backup/DesktopBackupCreateSchedule.kt
+  s_ffb2764b3661bd::t_86f354b4d20a4a 113-121
+desktop/src/main/kotlin/app/katari/desktop/backup/DesktopBackupNotifier.kt
+  s_ffb2764b3661bd::t_a339b9b5e5f9fd 5,13,19,28-29,125-153,252
+desktop/src/main/kotlin/app/katari/desktop/home/HomeDestination.kt
+  s_ffb2764b3661bd::t_5c2be663a1059a 37-39
+desktop/src/main/kotlin/app/katari/desktop/home/HomeDestinations.kt
+  s_ffb2764b3661bd::t_0e3a666a67c52d 15,109,133-134
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/destination/BackupDeliveries.kt
+  s_ffb2764b3661bd::t_145a7b95fb0d56 4,21,46-47,50,54,110-131,139,155-156,158,160-162,165-166,169-171,173-177,180-182,187,190-195,210-214,230-239
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/backup/SyncServerDestination.kt
+  s_ffb2764b3661bd::t_a926b10314ddec 52,135-138
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/DownloadScopes.kt
+  s_ffb2764b3661bd::t_578630ca6c5ecf 27-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d2da0f82c4d088952bcc6b33d078606c51d11ce3",
+  "prompts": {},
+  "sessions": {
+    "s_ffb2764b3661bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "939b4a59-80aa-4a8f-ba78-f7ed55806937",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
