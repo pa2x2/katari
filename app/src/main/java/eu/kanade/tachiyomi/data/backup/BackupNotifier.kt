@@ -125,6 +125,19 @@ class BackupNotifier(
         }
     }
 
+    /** A backup the user made got to a backup destination, named [destination]. */
+    fun showBackupSaved(destination: String) {
+        context.cancelNotification(Notifications.ID_BACKUP_PROGRESS)
+
+        with(completeNotificationBuilder) {
+            setContentTitle(context.stringResource(MR.strings.backup_created))
+            setContentText(context.stringResource(MR.strings.backup_saved_to, destination))
+            clearActions()
+
+            show(Notifications.ID_BACKUP_COMPLETE)
+        }
+    }
+
     fun showRestoreProgress(
         content: String = "",
         progress: Int = 0,

@@ -9,6 +9,9 @@ interface BackupWorkingFiles {
     /** Where a backup being written keeps the parts it can only copy into the backup once they are complete. */
     val scratchDirectory: File
 
+    /** The app's own folder where backups wait for their destinations, kept across restarts unlike a cache. */
+    val outboxDirectory: File
+
     /** A new, empty file to list what a restore could not restore in, replacing the previous restore's. */
     fun newRestoreErrorLog(): File
 }

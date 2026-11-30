@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tachiyomi.domain.backup.model.BackupOptions
+import tachiyomi.domain.backup.model.BackupTarget
 import tachiyomi.domain.backup.service.BackupCreateSchedule
 import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.i18n.*
@@ -205,7 +206,7 @@ private class CreateBackupViewModel(
     fun createBackup(uri: DocumentUri) {
         val current = state.value
         backupCreateSchedule.startNow(
-            uri,
+            BackupTarget.Document(uri),
             current.options.copy(profileIds = current.selectedProfileIds.takeIf { current.profiles.isNotEmpty() }),
         )
     }

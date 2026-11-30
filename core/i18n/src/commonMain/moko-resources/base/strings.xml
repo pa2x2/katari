@@ -1677,6 +1677,7 @@
     <string name="pref_backup_interval">Automatic backup frequency</string>
     <string name="action_create">Create</string>
     <string name="backup_created">Backup created</string>
+    <string name="backup_saved_to">Saved to %1$s</string>
     <string name="invalid_backup_file_cant_restore">Can\'t restore %1$s</string>
     <string name="invalid_backup_file_cant_restore_unnamed">Can\'t restore this file</string>
     <string name="invalid_backup_file_empty">This file is empty</string>

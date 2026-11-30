@@ -5,6 +5,7 @@ import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.workDataOf
@@ -13,9 +14,9 @@ import eu.kanade.tachiyomi.util.system.enqueueUniquePeriodicWorkFromCurrentClock
 import eu.kanade.tachiyomi.util.system.isRunning
 import eu.kanade.tachiyomi.util.system.workManager
 import tachiyomi.domain.backup.model.BackupOptions
+import tachiyomi.domain.backup.model.BackupTarget
 import tachiyomi.domain.backup.service.BackupCreateSchedule
 import tachiyomi.domain.backup.service.BackupPreferences
-import tachiyomi.domain.storage.DocumentUri
 import java.util.concurrent.TimeUnit
 
 @Inject
@@ -58,10 +59,11 @@ class AndroidBackupCreateSchedule(
         }
     }
 
-    override fun startNow(uri: DocumentUri, options: BackupOptions) {
+    override fun startNow(target: BackupTarget, options: BackupOptions) {
         val inputData = workDataOf(
             BackupCreateJob.IS_AUTO_BACKUP_KEY to false,
-            BackupCreateJob.LOCATION_URI_KEY to uri.value,
+            BackupCreateJob.LOCATION_URI_KEY to (target as? BackupTarget.Document)?.uri?.value,
+            BackupCreateJob.DESTINATION_KEY to (target as? BackupTarget.Destination)?.id,
             BackupCreateJob.OPTIONS_KEY to options.asBooleanArray(),
             BackupCreateJob.PROFILES_KEY to options.profileIds?.toLongArray(),
         )
@@ -72,8 +74,28 @@ class AndroidBackupCreateSchedule(
         application.workManager.enqueueUniqueWork(TAG_MANUAL, ExistingWorkPolicy.KEEP, request)
     }
 
+    override fun deliver(destinationId: String, needsNetwork: Boolean) {
+        val request = OneTimeWorkRequestBuilder<BackupDeliveryJob>()
+            .addTag(TAG_DELIVERY)
+            .setConstraints(
+                Constraints.Builder()
+                    .setRequiredNetworkType(if (needsNetwork) NetworkType.CONNECTED else NetworkType.NOT_REQUIRED)
+                    .build(),
+            )
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.MINUTES)
+            .setInputData(workDataOf(BackupDeliveryJob.DESTINATION_KEY to destinationId))
+            .build()
+        // Each delivery takes the newest backup, so a newer one replaces one still waiting or taking an older one
+        application.workManager.enqueueUniqueWork(
+            "$TAG_DELIVERY:$destinationId",
+            ExistingWorkPolicy.REPLACE,
+            request,
+        )
+    }
+
     private companion object {
         const val TAG_AUTO = "BackupCreator"
         const val TAG_MANUAL = "$TAG_AUTO:manual"
+        const val TAG_DELIVERY = "BackupDelivery"
     }
 }

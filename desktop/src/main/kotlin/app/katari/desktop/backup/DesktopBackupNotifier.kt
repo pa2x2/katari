@@ -22,6 +22,7 @@ import tachiyomi.i18n.PlatformStrings
 import tachiyomi.i18n.action_cancel
 import tachiyomi.i18n.action_show_errors
 import tachiyomi.i18n.backup_created
+import tachiyomi.i18n.backup_saved_to
 import tachiyomi.i18n.creating_backup
 import tachiyomi.i18n.creating_backup_entries_progress
 import tachiyomi.i18n.creating_backup_error
@@ -99,6 +100,19 @@ class DesktopBackupNotifier(
                 kind = AppNotificationKind.BACKUP_RESTORE_COMPLETE,
                 title = stringResource(MR.strings.backup_created),
                 body = displayable(location),
+            ),
+        )
+    }
+
+    /** A backup the user made got to a backup destination, named [destination]. */
+    fun showBackupSaved(destination: String) {
+        withdrawBackupProgress()
+        notifications.show(
+            BACKUP_COMPLETE,
+            DesktopNotification(
+                kind = AppNotificationKind.BACKUP_RESTORE_COMPLETE,
+                title = stringResource(MR.strings.backup_created),
+                body = stringResource(MR.strings.backup_saved_to, destination),
             ),
         )
     }

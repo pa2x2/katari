@@ -41,7 +41,6 @@ import eu.kanade.presentation.more.settings.screen.data.StorageInfo
 import eu.kanade.presentation.more.settings.screen.data.collectPickedStorageDirectory
 import eu.kanade.presentation.more.settings.screen.data.rememberRestoreBackupLauncher
 import eu.kanade.presentation.more.settings.screen.data.storageLocationDisplayPath
-import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.data.export.LibraryExporter
 import eu.kanade.tachiyomi.data.export.LibraryExporter.ExportOptions
 import kotlinx.coroutines.Dispatchers
@@ -60,7 +59,6 @@ import tachiyomi.i18n.platform.stringResource
 import tachiyomi.presentation.core.i18n.fileSize
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.collectAsState
 
 class SettingsDataScreen : SearchableSettings() {
 
@@ -124,7 +122,6 @@ class SettingsDataScreen : SearchableSettings() {
         val navigator = LocalNavigator.currentOrThrow
 
         val scope = rememberCoroutineScope()
-        val lastAutoBackup by backupPreferences.lastAutoBackupTimestamp.collectAsState()
 
         val restoreBackup = rememberRestoreBackupLauncher()
         val convertedFormats = remember(graph) { graph.backupConverter.formats }
@@ -182,14 +179,7 @@ class SettingsDataScreen : SearchableSettings() {
                         true
                     },
                 ),
-                Preference.PreferenceItem.InfoPreference(
-                    if (backupCreateSchedule.isAutomaticBackupOffered) {
-                        stringResource(MR.strings.backup_info) + "\n\n" +
-                            stringResource(MR.strings.last_auto_backup_info, relativeTimeSpanString(lastAutoBackup))
-                    } else {
-                        stringResource(MR.strings.backup_info)
-                    },
-                ),
+                Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.backup_info)),
             ),
         )
     }
