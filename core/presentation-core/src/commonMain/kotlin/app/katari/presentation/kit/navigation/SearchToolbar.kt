@@ -23,6 +23,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Search
 import app.katari.presentation.kit.button.IconButton
@@ -74,7 +75,7 @@ fun SearchToolbar(
         if (searchQuery == null) onChangeSearchQuery("") else focusRequester.requestFocus()
     }
 
-    AppBar(
+    AppBarLayout(
         modifier = modifier,
         titleContent = {
             if (searchQuery == null) {
@@ -92,6 +93,7 @@ fun SearchToolbar(
             }
         },
         navigateUp = if (searchQuery == null) navigateUp else onClickCloseSearch,
+        navigationIcon = null,
         actions = {
             key("search") {
                 if (searchEnabled && searchQuery == null) {
@@ -107,9 +109,13 @@ fun SearchToolbar(
             }
             key("actions") { actions() }
         },
+        isActionMode = false,
+        onCancelActionMode = {},
+        containerAlpha = null,
         scrollBehavior = scrollBehavior,
         overlay = overlay,
         large = large && searchQuery == null,
+        titleMinWidth = if (searchQuery == null) 0.dp else SearchFieldMinWidth,
     )
 }
 
@@ -176,3 +182,7 @@ private fun SearchField(
         },
     )
 }
+
+// The field's icon, padding and clear button take 124dp of this, so the query keeps room for about nine characters;
+// on a 411dp phone that leaves three of the bar's buttons beside it.
+private val SearchFieldMinWidth = 200.dp

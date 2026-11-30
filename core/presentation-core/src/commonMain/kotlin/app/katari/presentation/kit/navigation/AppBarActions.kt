@@ -28,7 +28,9 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Icon actions first, each with a tooltip that names its shortcut; overflow actions collect in one "More" menu at the
- * end. An action's shortcut runs it while the actions are shown.
+ * end. An action's shortcut runs it while the actions are shown. In an app bar, icon actions the bar has no room for
+ * move into that menu from the end of the list, above the overflow actions, and what they open anchors to the menu's
+ * button.
  */
 @Composable
 fun AppBarActions(actions: List<AppBar.AppBarAction>) {
@@ -43,19 +45,44 @@ fun AppBarActions(actions: List<AppBar.AppBarAction>) {
         }
     }
 
+    val folds = LocalFoldsAppBarActions.current
+    val fold = remember { AppBarActionFold() }
+    val iconActions = actions.filterIsInstance<AppBar.Action>()
+    val overflowActions = actions.filterIsInstance<AppBar.OverflowAction>()
+    val foldedCount = if (folds) fold.folded.coerceAtMost(iconActions.size) else 0
+    val foldedActions = iconActions.takeLast(foldedCount)
+
     // A menu anchors to its parent layout, so each one shares a Box with its button rather than anchoring to the
-    // whole actions row.
-    actions.filterIsInstance<AppBar.Action>().forEach { action ->
-        Box(modifier = action.anchor?.let { Modifier.popoverAnchor(it) } ?: Modifier) {
+    // whole actions row. A folded action's button isn't placed, so its menu and popover move to the overflow button.
+    iconActions.forEachIndexed { index, action ->
+        val folded = index >= iconActions.size - foldedCount
+        val anchor = action.anchor?.takeUnless { folded }
+        Box(
+            modifier = Modifier
+                .then(
+                    if (folds) {
+                        Modifier.appBarActionSlot(
+                            AppBarActionSlot(fold, isOverflow = false, menuHasActions = false),
+                        )
+                    } else {
+                        Modifier
+                    },
+                )
+                .then(anchor?.let { Modifier.popoverAnchor(it) } ?: Modifier),
+        ) {
             ActionButton(action)
-            action.menu?.invoke()
+            if (!folded) action.menu?.invoke()
         }
     }
 
-    val overflowActions = actions.filterIsInstance<AppBar.OverflowAction>()
-    if (overflowActions.isNotEmpty()) {
+    if (overflowActions.isNotEmpty() || (folds && iconActions.isNotEmpty())) {
         var showMenu by remember { mutableStateOf(false) }
-        Box {
+        val slot = AppBarActionSlot(fold, isOverflow = true, menuHasActions = overflowActions.isNotEmpty())
+        Box(
+            modifier = foldedActions.mapNotNull { it.anchor }.fold(
+                if (folds) Modifier.appBarActionSlot(slot) else Modifier,
+            ) { modifier, anchor -> modifier.popoverAnchor(anchor) },
+        ) {
             val description = stringResource(MR.strings.action_menu_overflow_description)
             Tooltip(description) {
                 IconButton(
@@ -66,11 +93,21 @@ fun AppBarActions(actions: List<AppBar.AppBarAction>) {
                 )
             }
             DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                foldedActions.forEach { action ->
+                    DropdownMenuItem(
+                        label = action.title,
+                        onClick = action.onClick,
+                        icon = action.icon,
+                        enabled = action.enabled,
+                    )
+                }
+                if (foldedActions.isNotEmpty() && overflowActions.isNotEmpty()) DropdownMenuDivider()
                 overflowActions.forEachIndexed { index, action ->
                     if (index > 0 && overflowActions[index - 1].group != action.group) DropdownMenuDivider()
                     DropdownMenuItem(label = action.title, onClick = action.onClick, icon = action.icon)
                 }
             }
+            foldedActions.forEach { it.menu?.invoke() }
         }
     }
 }
