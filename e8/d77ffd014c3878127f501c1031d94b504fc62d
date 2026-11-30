@@ -1,0 +1,49 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/GlobalSearchScreen.kt
+  s_96343784dc9c11::t_345139fedc50c1 12,27-28,36,47,70-72,78,80,105-116
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/MigrateSearchScreen.kt
+  s_783f551aef6592::t_7388a56838925b 60
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/GlobalSearchToolbar.kt
+  s_783f551aef6592::t_75117b46f5c221 40,91-92
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/source/globalsearch/GlobalSearchScreen.kt
+  s_783f551aef6592::t_42f77a79fcfbc3 18,23,27,41,76
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/source/globalsearch/GlobalSearchViewModel.kt
+  s_783f551aef6592::t_57ec1788e2fbe9 23,26,53,66,75-77,98,102,104,110,138-140,144,153-160,185-190,194,199,203,209,264,274,285-287,289-290,293-297,316-321
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/EntryScreen.kt
+  s_783f551aef6592::t_a7e359ee76c28b 386-388
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/search/EntrySearchNavigation.kt
+  s_783f551aef6592::t_c808eb140ddec7 5,10-11,13,15,51
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_783f551aef6592::t_4eec582cba2dc0 2764-2767
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/presentation/AnimeEntryTypePresentationProvider.kt
+  s_783f551aef6592::t_17fe1ed19549bc 34
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/presentation/EntryTypePresentationFeature.kt
+  s_783f551aef6592::t_986a69087cc4ab 38-39,143
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/presentation/BookEntryTypePresentationProvider.kt
+  s_783f551aef6592::t_6aa90c8cbf467e 34
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/presentation/MangaEntryTypePresentationProvider.kt
+  s_783f551aef6592::t_e13e4b7d0e190c 35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e8d77ffd014c3878127f501c1031d94b504fc62d",
+  "prompts": {},
+  "sessions": {
+    "s_783f551aef6592": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b5914cc3-6dcc-4f74-bb98-bb33210b7693",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_96343784dc9c11": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e8a7bb96-2b30-45cf-ba52-5d00311f6473",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
