@@ -156,11 +156,7 @@ data object LibraryTab : Tab {
             onPinClicked = viewModel::setSelectionPinned
                 .takeUnless { pinAction == LibraryPinSelectionAction.Hidden },
             pinSelection = pinAction == LibraryPinSelectionAction.Pin,
-            onMergeClicked = when {
-                state.selection.size == 1 -> viewModel::startMergeWith
-                viewModel.isMergeSelectionAvailable() -> viewModel::openMergeDialog
-                else -> null
-            },
+            onMergeClicked = if (state.selection.size == 1) viewModel::startMergeWith else viewModel::openMergeDialog,
             mergesOneTitle = state.selection.size == 1,
             onChangeCategoryClicked = viewModel::openChangeCategoryDialog,
             onMarkAsReadClicked = { viewModel.markReadSelection(true) }
@@ -395,6 +391,13 @@ data object LibraryTab : Tab {
                         viewModel.removeEntries(dialog.entries, deleteFromLibrary, deleteChapter)
                         viewModel.clearSelection()
                     },
+                )
+            }
+            is LibraryViewModel.Dialog.MergeRefused -> {
+                MergeRefusedDialog(
+                    dialog = dialog,
+                    onDismissRequest = onDismissRequest,
+                    onDeselect = viewModel::deselectMergeRefused,
                 )
             }
             is LibraryViewModel.Dialog.MergeEntry -> {

@@ -7,6 +7,11 @@ sealed interface EntryMergePreparationResult {
 
     data class Rejected(
         val reason: EntryMergeRejection,
+        /**
+         * The selected entries [reason] is about: those of a type other than most of the selection, those already in a
+         * merge, or those whose source lists them as a merged entry. Empty when it isn't about some of them.
+         */
+        val entryIds: Set<Long> = emptySet(),
     ) : EntryMergePreparationResult
 }
 

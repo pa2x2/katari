@@ -278,6 +278,11 @@
     <string name="merge_target_picker_empty">Nothing in your library matches “%1$s”. Try another title.</string>
     <string name="merge_target_picker_none">Nothing in your library to merge with</string>
     <string name="merge_target_picker_likely">Likely matches</string>
+    <string name="merge_refused_title">Can\'t merge these</string>
+    <string name="merge_refused_kinds">A merged entry holds one kind of title. These are a different kind from the rest:</string>
+    <string name="merge_refused_merged_entries">These are merged entries already. A merge can take in titles, not a second merged entry: unmerge one of them first, or select only one.</string>
+    <string name="merge_refused_source_lists">Their sources list these as merged entries of their own. A merged entry can follow only one source\'s list.</string>
+    <string name="merge_refused_deselect">Deselect these</string>
     <string name="merge_targets_note_manga">Only manga are listed: a merged entry holds one kind.</string>
     <string name="merge_targets_note_anime">Only anime are listed: a merged entry holds one kind.</string>
     <string name="merge_targets_note_book">Only books are listed: a merged entry holds one kind.</string>
