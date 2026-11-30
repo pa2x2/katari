@@ -3,7 +3,7 @@ package app.katari.sync.server.web.page
 import app.katari.sync.server.ServerVersion
 import app.katari.sync.server.web.request.FormTokens
 import app.katari.sync.server.web.request.WebVisitor
-import app.katari.sync.server.web.request.visitor
+import app.katari.sync.server.web.request.WebVisitorKey
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.html.respondHtml
@@ -37,11 +37,12 @@ internal suspend fun ApplicationCall.respondPage(
     status: HttpStatusCode = HttpStatusCode.OK,
     content: MAIN.() -> Unit,
 ) {
-    val visitor = visitor
+    // Absent only when finding the visitor itself failed; the failure page then shows as to someone signed out.
+    val visitor = attributes.getOrNull(WebVisitorKey)
     respondHtml(status) { katariPage(title, visitor, content) }
 }
 
-private fun HTML.katariPage(title: String, visitor: WebVisitor, content: MAIN.() -> Unit) {
+private fun HTML.katariPage(title: String, visitor: WebVisitor?, content: MAIN.() -> Unit) {
     lang = "en"
     head {
         meta(charset = "utf-8")
@@ -58,7 +59,7 @@ private fun HTML.katariPage(title: String, visitor: WebVisitor, content: MAIN.()
                 img(src = "$ASSETS_PATH/logo.svg", alt = "", classes = "logo")
                 span("nm") { +"Katari sync" }
             }
-            visitor.account?.let { account ->
+            visitor?.account?.let { account ->
                 nav("who") {
                     span("me") {
                         +account.username
@@ -75,8 +76,8 @@ private fun HTML.katariPage(title: String, visitor: WebVisitor, content: MAIN.()
         main("body") { content() }
         footer("foot") {
             // Admins, who upgrade the server, see its version; nobody else is told which version runs.
-            if (visitor.account?.isAdmin == true) +"Katari sync server ${ServerVersion.name} · "
-            visitor.newerServer?.let { newer ->
+            if (visitor?.account?.isAdmin == true) +"Katari sync server ${ServerVersion.name} · "
+            visitor?.newerServer?.let { newer ->
                 a(href = newer.page, target = "_blank") {
                     attributes["rel"] = "noopener"
                     +"${newer.version} is available"

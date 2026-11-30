@@ -3,6 +3,7 @@ package app.katari.sync.server.web
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.http.group
 import app.katari.sync.server.web.page.ASSETS_PATH
+import app.katari.sync.server.web.page.respondNotFound
 import app.katari.sync.server.web.request.webRequests
 import app.katari.sync.server.web.route.adminRoutes
 import app.katari.sync.server.web.route.ownAccountRoutes
@@ -12,6 +13,7 @@ import app.katari.sync.server.web.route.startRoute
 import io.ktor.http.CacheControl
 import io.ktor.server.application.Application
 import io.ktor.server.http.content.staticResources
+import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
 
 /**
@@ -31,6 +33,8 @@ fun Application.webPages(services: SyncServices) {
             startRoute(services)
             adminRoutes(services)
             ownAccountRoutes(services)
+            // Any other address a browser opens, below every route above in precedence.
+            get("{...}") { call.respondNotFound() }
         }
     }
 }
