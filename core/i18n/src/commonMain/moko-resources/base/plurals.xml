@@ -687,4 +687,20 @@
         <item quantity="one">Show %d more fix</item>
         <item quantity="other">Show %d more fixes</item>
     </plurals>
+    <plurals name="backup_kept">
+        <item quantity="one">%d kept</item>
+        <item quantity="other">%d kept</item>
+    </plurals>
+    <plurals name="backup_count">
+        <item quantity="one">%d backup</item>
+        <item quantity="other">%d backups</item>
+    </plurals>
+    <plurals name="backup_device_count">
+        <item quantity="one">%d device</item>
+        <item quantity="other">%d devices</item>
+    </plurals>
+    <plurals name="backup_profile_count">
+        <item quantity="one">%d profile</item>
+        <item quantity="other">%d profiles</item>
+    </plurals>
 </resources>

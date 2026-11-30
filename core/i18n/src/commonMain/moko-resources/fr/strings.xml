@@ -638,7 +638,6 @@
     <string name="notification_updating_progress">Mise a jour de la bibliothèque... (%s)</string>
     <string name="onboarding_action_finish">Commencer</string>
     <string name="create_backup_file_error">Impossible de créer un fichier de sauvegarde</string>
-    <string name="last_auto_backup_info">Dernière sauvegarde automatique : %s</string>
     <string name="source_settings">Paramètres sources</string>
     <string name="action_add_anyway">Ajouter tout de même</string>
     <string name="label_upcoming">À venir</string>

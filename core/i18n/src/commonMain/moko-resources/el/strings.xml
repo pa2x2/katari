@@ -599,7 +599,6 @@
     <string name="file_null_uri_error">Δεν έχει επιλεγεί αρχείο</string>
     <string name="relative_time_span_never">Ποτέ</string>
     <string name="pref_flash_page_summ">Μειώνει το ghosting σε οθόνες e-ink</string>
-    <string name="last_auto_backup_info">Τελευταία αυτόματη δημιουργία αντιγράφων ασφαλείας: %s</string>
     <string name="pref_flash_page">Λευκό φλας κατά την αλλαγή σελίδας</string>
     <string name="pref_storage_usage">Χρήση αποθηκευτικού χώρου</string>
     <string name="label_data_storage">Δεδομένα και χώρος αποθήκευσης</string>

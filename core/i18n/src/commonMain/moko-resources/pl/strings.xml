@@ -634,7 +634,6 @@
     <string name="action_create">Utwórz</string>
     <string name="pref_flash_page">Miganie przy zmianie strony</string>
     <string name="private_settings">Dołącz wrażliwe ustawienia (np. tokeny logowania)</string>
-    <string name="last_auto_backup_info">Ostatnia automatyczna kopia zapasowa: %s</string>
     <string name="has_results">Ma wyniki</string>
     <string name="manga_display_interval_title">Oszacuj co</string>
     <string name="available_disk_space_info">Wolne: %1$s / Ogółem: %2$s</string>

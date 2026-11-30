@@ -615,7 +615,6 @@
     <string name="relative_time_span_never">Mai</string>
     <string name="pref_flash_page_summ">Redueix l’efecte fantasma en pantalles de tinta electrònica</string>
     <string name="action_apply">Aplica</string>
-    <string name="last_auto_backup_info">Darrera còpia de seguretat automàtica: %s</string>
     <string name="no_scanlators_found">No s’ha trobat cap scanlator</string>
     <string name="scanlator">Scanlator</string>
     <string name="pref_flash_page">Centelleig en canviar de pàgina</string>

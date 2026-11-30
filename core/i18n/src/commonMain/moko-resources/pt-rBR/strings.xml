@@ -624,7 +624,6 @@
     <string name="pref_flash_page_summ">Reduz o efeito fantasma em telas e-ink</string>
     <string name="pref_flash_page">Flash ao mudar de página</string>
     <string name="relative_time_span_never">Nunca</string>
-    <string name="last_auto_backup_info">Último backup automático feito em: %s</string>
     <string name="pref_storage_usage">Uso de armazenamento</string>
     <string name="action_apply">Aplicar</string>
     <string name="no_scanlators_found">Nenhum scanlator encontrado</string>

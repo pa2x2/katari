@@ -629,7 +629,6 @@
     <string name="pref_onboarding_guide">Guida di benvenuto</string>
     <string name="pref_storage_location_info">Usato per i backup automatici, download capitoli e fonti locali.</string>
     <string name="available_disk_space_info">Disponibile: %1$s / Totale: %2$s</string>
-    <string name="last_auto_backup_info">Ultimo backup automatico: %s</string>
     <string name="no_scanlators_found">Nessuno scanlator trovato</string>
     <string name="pref_flash_page">Lampeggia al cambio pagina</string>
     <string name="onboarding_permission_ignore_battery_opts_description">Evita interruzioni a lunghi aggiornamenti libreria, download e ripristino di backup.</string>

@@ -580,7 +580,6 @@
     <string name="error_user_agent_string_blank">Felhasználói ágens (user agent) szöveg nem lehet üres</string>
     <string name="action_menu_overflow_description">További lehetőségek</string>
     <string name="library_sync_complete">Könyvtár szinkronizálása elkészült</string>
-    <string name="last_auto_backup_info">Utolsó automatikus biztonsági mentés: %s</string>
     <string name="selected">Kiválasztott</string>
     <string name="no_scanlators_found">Nincsenek szkennelő-fordítók</string>
     <string name="not_selected">Nem kiválasztott</string>

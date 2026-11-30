@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.backup.destination
 
 import app.katari.profiles.core.ProfileDatabase
+import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -17,6 +18,7 @@ import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.domain.work.WorkOutcome
 import java.io.File
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 
 /**
  * Gets backups to their destinations, the same on every platform; the platforms' background work only runs these
@@ -41,14 +43,15 @@ class BackupDeliveries(
     /** One automatic backup, made for the destinations the person picked. */
     suspend fun backUpAutomatically(onProgress: (BackupCreationProgress) -> Unit): WorkOutcome {
         val picked = preferences.automaticDestinations.get().mapNotNull { destinations[it] }
-        if (picked.isEmpty()) return WorkOutcome.Done
+        val options = automaticOptions()
+        if (picked.isEmpty() || options == null) return WorkOutcome.Done
         picked.forEach { outbox.setOwed(it.id, true) }
 
-        val ready = picked.filter { isReady(it) }
+        val ready = picked.filter { readinessOf(it) == BackupReadiness.Ready }
         if (ready.isNotEmpty()) {
             val file = outbox.newFile()
             try {
-                val details = create(file, automaticOptions(), isManual = false, onProgress)
+                val details = create(file, options, isManual = false, onProgress)
                 outbox.putCopies(ready.map { it.id }, file, details)
                 ready.forEach { outbox.setOwed(it.id, false) }
             } catch (e: CancellationException) {
@@ -104,9 +107,28 @@ class BackupDeliveries(
             outbox.clear(destinationId)
             return BackupDelivery.Idle
         }
-        val backup = outbox.newest(destinationId) ?: owedBackup(destination, onProgress) ?: return idleOrWaiting(
-            destination,
-        )
+        val backup = outbox.newest(destinationId) ?: run {
+            if (!outbox.isOwed(destinationId)) return BackupDelivery.Idle
+            when (val readiness = readinessOf(destination)) {
+                null -> return BackupDelivery.Unreachable
+                is BackupReadiness.Waiting -> return waiting(destination, readiness.reason)
+                BackupReadiness.Ready -> Unit
+            }
+            val options = automaticOptions() ?: run {
+                outbox.setOwed(destinationId, false)
+                return BackupDelivery.Idle
+            }
+            try {
+                owedBackup(destinationId, options, onProgress)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Creating the backup for $destinationId failed" }
+                outbox.setOwed(destinationId, false)
+                failed(destinationId, e.message)
+                return BackupDelivery.Failed(destination, e.message, isManual = false)
+            }
+        }
         return try {
             destination.save(backup, preferences.keep(destinationId).get())
             outbox.remove(backup)
@@ -114,6 +136,7 @@ class BackupDeliveries(
             preferences.kept(destinationId).set(destination.backups().count { it.isOwn })
             preferences.lastFailure(destinationId).delete()
             preferences.waitingSince(destinationId).delete()
+            preferences.waitingTold(destinationId).delete()
             BackupDelivery.Delivered(destination, backup.details)
         } catch (e: CancellationException) {
             throw e
@@ -129,44 +152,47 @@ class BackupDeliveries(
     }
 
     private suspend fun owedBackup(
-        destination: BackupDestination,
+        destinationId: String,
+        options: BackupOptions,
         onProgress: (BackupCreationProgress) -> Unit,
-    ): OutgoingBackup? {
-        if (!outbox.isOwed(destination.id) || !isReady(destination)) return null
+    ): OutgoingBackup {
         val file = outbox.newFile()
-        return try {
-            outbox.put(destination.id, file, create(file, automaticOptions(), isManual = false, onProgress))
-            outbox.setOwed(destination.id, false)
-            outbox.newest(destination.id)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            logcat(LogPriority.ERROR, e) { "Creating the backup for ${destination.id} failed" }
+        try {
+            outbox.put(destinationId, file, create(file, options, isManual = false, onProgress))
+        } finally {
             file.delete()
-            outbox.setOwed(destination.id, false)
-            failed(destination.id, e.message)
-            null
         }
+        outbox.setOwed(destinationId, false)
+        return checkNotNull(outbox.newest(destinationId)) { "The backup made for $destinationId is gone" }
     }
 
-    private suspend fun idleOrWaiting(destination: BackupDestination): BackupDelivery {
-        if (!outbox.isOwed(destination.id)) return BackupDelivery.Idle
+    /** The destination is owed a backup it isn't ready for; the person hears of it once it has waited [TELL_AFTER]. */
+    private fun waiting(destination: BackupDestination, reason: StringResource): BackupDelivery.Waiting {
+        val now = Clock.System.now().toEpochMilliseconds()
         val waitingSince = preferences.waitingSince(destination.id)
-        if (waitingSince.get() == 0L) waitingSince.set(Clock.System.now().toEpochMilliseconds())
-        return BackupDelivery.Waiting(destination, waitingSince.get())
+        val since = waitingSince.get().takeIf { it > 0 } ?: now.also(waitingSince::set)
+        val told = preferences.waitingTold(destination.id)
+        val tellNow = !told.get() && now - since >= TELL_AFTER.inWholeMilliseconds
+        if (tellNow) told.set(true)
+        return BackupDelivery.Waiting(destination, reason, since, tellNow)
     }
 
-    private suspend fun isReady(destination: BackupDestination): Boolean = try {
-        destination.readiness() == BackupReadiness.Ready
+    /** Null when the destination can't tell now, such as when asking it failed. */
+    private suspend fun readinessOf(destination: BackupDestination): BackupReadiness? = try {
+        destination.readiness()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
         logcat(LogPriority.WARN, e) { "Couldn't tell whether ${destination.id} is ready for a backup" }
-        false
+        null
     }
 
-    private suspend fun automaticOptions(): BackupOptions =
-        preferences.automaticContents.get().options(profileDatabase.getProfiles(includeArchived = true).map { it.id })
+    /**
+     * What an automatic backup holds now, of the profiles the device has now; null when the person left nothing in it.
+     */
+    suspend fun automaticOptions(): BackupOptions? = preferences.automaticContents.get()
+        .options(profileDatabase.getProfiles(includeArchived = true).map { it.id })
+        .takeIf { it.canCreate() && it.profileIds?.isEmpty() != true }
 
     private suspend fun create(
         file: File,
@@ -180,6 +206,11 @@ class BackupDeliveries(
 
     private fun failed(destinationId: String, message: String?) {
         preferences.lastFailure(destinationId).set(message.orEmpty().ifEmpty { "?" })
+    }
+
+    private companion object {
+        // A server waits for this device to sync, which a device in use does within a day
+        val TELL_AFTER = 1.days
     }
 }
 
@@ -196,8 +227,16 @@ sealed interface BackupDelivery {
         override val outcome = WorkOutcome.Done
     }
 
-    /** The destination is owed a backup but isn't ready for one, since [sinceMillis]. */
-    data class Waiting(val destination: BackupDestination, val sinceMillis: Long) : BackupDelivery {
+    /**
+     * The destination is owed a backup but isn't ready for one, for [reason], since [sinceMillis]. [tellNow] when it
+     * has waited long enough that the person should hear of it, once per wait.
+     */
+    data class Waiting(
+        val destination: BackupDestination,
+        val reason: StringResource,
+        val sinceMillis: Long,
+        val tellNow: Boolean,
+    ) : BackupDelivery {
         override val outcome = WorkOutcome.RetryLater
     }
 

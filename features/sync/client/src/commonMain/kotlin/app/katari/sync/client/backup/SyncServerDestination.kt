@@ -49,7 +49,7 @@ class SyncServerDestination(
     private val preferences: SyncPreferences,
     private val fetched: FetchedBackups,
 ) : BackupDestination {
-    override val id: String = "sync-server"
+    override val id: String = ID
     override val name = MR.strings.backup_destination_sync_server
     override val icon = MaterialSymbols.Rounded.Cloud
     override val needsNetwork: Boolean = true
@@ -132,4 +132,8 @@ class SyncServerDestination(
             StoredBackup.Device(deviceName, isThisDevice = it == thisDevice, isRemoved = deviceRemoved)
         },
     )
+
+    companion object {
+        const val ID: String = "sync-server"
+    }
 }

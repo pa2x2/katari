@@ -654,7 +654,6 @@
     <string name="label_data_storage">데이터와 저장공간</string>
     <string name="pref_flash_page">페이지 전환시 플래시 켜기</string>
     <string name="pref_flash_page_summ">E잉크 디스플레이의 잔상 감소</string>
-    <string name="last_auto_backup_info">마지막 자동 백업: %s</string>
     <string name="relative_time_span_never">없음</string>
     <string name="available_disk_space_info">사용가능: %1$s / 전체: %2$s</string>
     <string name="theme_nord">Nord</string>

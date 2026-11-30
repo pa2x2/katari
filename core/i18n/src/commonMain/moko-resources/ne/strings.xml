@@ -598,7 +598,6 @@
     <string name="pref_relative_format_summary">\"%2$s\" को सट्टा \"%1$s\"</string>
     <string name="relative_time_span_never">कहिले पनि होइन</string>
     <string name="pref_flash_page_summ">ई-इंक स्क्रिनहरूमा गोस्टिङ घटाउँछ</string>
-    <string name="last_auto_backup_info">पछिल्लो पटक स्वचालित ब्याकअप गरिएको: %s</string>
     <string name="pref_flash_page">पृष्ठ बदलिँदा स्क्रिनमा सेतो फ्ल्यास हुन्छ</string>
     <string name="label_data_storage">डेटा र भण्डारण</string>
     <string name="file_null_uri_error">फाइल पिकर एपमा फाइल फर्काउन असफल भयो</string>

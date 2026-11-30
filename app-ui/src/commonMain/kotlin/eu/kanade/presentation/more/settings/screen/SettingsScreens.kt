@@ -1,6 +1,7 @@
 package eu.kanade.presentation.more.settings.screen
 
 import app.katari.ui.di.AppUiGraph
+import eu.kanade.presentation.more.settings.screen.data.automatic.AutomaticBackupsScreen
 
 /**
  * Every Settings screen this platform offers, the main list's and the viewers' own: what settings search finds, and
@@ -25,6 +26,7 @@ private fun mainSettingsScreens() = listOf(
     SettingsBrowseScreen(),
     DuplicateDetectionSettingsScreen(),
     SettingsDataScreen(),
+    AutomaticBackupsScreen(),
     SettingsNotificationsScreen(),
     SettingsSecurityScreen(),
     SettingsProfilesScreen(),

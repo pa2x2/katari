@@ -599,7 +599,6 @@
     <string name="file_null_uri_error">ไม่มีไฟล์ถูกเลือกไว้</string>
     <string name="relative_time_span_never">ไม่เลย</string>
     <string name="pref_flash_page_summ">ลดภาพซ้อนบนจอแสดงผล E-Ink</string>
-    <string name="last_auto_backup_info">สำรองข้อมูลอัตโนมัติครั้งล่าสุด: %s</string>
     <string name="pref_flash_page">แฟลชเมื่อเปลี่ยนหน้า</string>
     <string name="pref_storage_usage">การใช้พื้นที่เก็บข้อมูล</string>
     <string name="label_data_storage">ข้อมูลและการจัดเก็บข้อมูล</string>

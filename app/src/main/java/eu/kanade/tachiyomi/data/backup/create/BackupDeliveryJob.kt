@@ -36,8 +36,15 @@ class BackupDeliveryJob(private val context: Context, workerParams: WorkerParame
             is BackupDelivery.Delivered -> if (delivery.backup.isManual) {
                 notifier.showBackupSaved(context.stringResource(delivery.destination.name))
             }
-            is BackupDelivery.Failed -> if (delivery.isManual) notifier.showBackupError(delivery.message)
-            else -> Unit
+            is BackupDelivery.Failed -> if (delivery.isManual) {
+                notifier.showBackupError(delivery.message)
+            } else {
+                notifier.showDestinationFailed(delivery.destination, delivery.message)
+            }
+            is BackupDelivery.Waiting -> if (delivery.tellNow) {
+                notifier.showDestinationWaiting(delivery.destination, delivery.reason)
+            }
+            BackupDelivery.Idle, BackupDelivery.Unreachable -> Unit
         }
         return when (delivery.outcome) {
             WorkOutcome.Done -> Result.success()

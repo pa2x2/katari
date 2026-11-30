@@ -24,7 +24,13 @@ internal val DownloadScopes = PreferenceScopeTable {
     )
 
     // Automatic backups and their destinations are this device's: each device keeps its own backups
-    device(DeviceBound.STORAGE, "backup_interval", "backup_destinations", "backup_contents")
+    device(
+        DeviceBound.STORAGE,
+        "backup_interval",
+        "backup_destinations",
+        "backup_contents",
+        "backup_manual_destination",
+    )
     devicePrefix(DeviceBound.STORAGE, "backup_keep_")
 
     // EntryMediaCacheAutoClearPreference keys of the manga, book and anime caches

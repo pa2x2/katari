@@ -639,7 +639,6 @@
     <string name="manga_interval_custom_amount">Frecuencia de actualización personalizada:</string>
     <string name="notification_updating_progress">Actualizando a biblioteca… (%s)</string>
     <string name="file_null_uri_error">Non se elixiu ningún arquivo</string>
-    <string name="last_auto_backup_info">Última copia de seguridade automática: %s</string>
     <string name="manga_display_modified_interval_title">Actualizar cada</string>
     <string name="manga_interval_expected_update_soon">Pronto</string>
     <string name="exclude_scanlators">Excluír equipos de tradución</string>

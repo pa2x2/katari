@@ -444,7 +444,6 @@
     <string name="restoring_backup_error">Памылка аднаўлення з рэзервоўкі</string>
     <string name="restoring_backup_canceled">Аднаўленне адменена</string>
     <string name="backup_info">Варта захоўваць копіі рэзервовак таксама і ў іншых месцах. Рэзервоўкі могуць утрымліваць канфідэнцыйныя даныя, у тым ліку захаваныя паролі; будзьце асцярожныя, калі дзеліцеся імі.</string>
-    <string name="last_auto_backup_info">Апошняе аўтаматычнае рэзерваванне: %s</string>
     <string name="label_data">Даныя</string>
     <string name="pref_storage_usage">Выкарыстанне сховішча</string>
     <string name="available_disk_space_info">Даступна: %1$s / Усяго: %2$s</string>

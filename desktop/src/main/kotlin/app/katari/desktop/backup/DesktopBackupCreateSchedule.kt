@@ -110,8 +110,15 @@ class DesktopBackupCreateSchedule(
             is BackupDelivery.Delivered -> if (delivery.backup.isManual) {
                 notifier.showBackupSaved(stringResource(delivery.destination.name))
             }
-            is BackupDelivery.Failed -> if (delivery.isManual) notifier.showBackupError(delivery.message)
-            else -> Unit
+            is BackupDelivery.Failed -> if (delivery.isManual) {
+                notifier.showBackupError(delivery.message)
+            } else {
+                notifier.showDestinationFailed(delivery.destination, delivery.message)
+            }
+            is BackupDelivery.Waiting -> if (delivery.tellNow) {
+                notifier.showDestinationWaiting(delivery.destination, delivery.reason)
+            }
+            BackupDelivery.Idle, BackupDelivery.Unreachable -> Unit
         }
         return delivery.outcome
     }

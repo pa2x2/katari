@@ -598,7 +598,6 @@
     <string name="intervals_header">Đoạn thời gian</string>
     <string name="onboarding_permission_install_apps">Cài đặt quyền ứng dụng</string>
     <string name="action_menu_overflow_description">Thêm tùy chọn</string>
-    <string name="last_auto_backup_info">Lần sao lưu tự động cuối cùng: %s</string>
     <string name="selected">Đã chọn</string>
     <string name="no_scanlators_found">Không tìm thấy nhóm dịch nào</string>
     <string name="not_selected">Chưa chọn</string>

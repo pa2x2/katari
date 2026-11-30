@@ -2,6 +2,7 @@ package app.katari.desktop.backup
 
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.link.LinkOpener
+import app.katari.desktop.home.HomeDestination
 import app.katari.desktop.notification.DesktopNotification
 import app.katari.desktop.notification.DesktopNotifications
 import app.katari.desktop.notification.NotificationAction
@@ -9,11 +10,13 @@ import app.katari.desktop.notification.NotificationProgress
 import app.katari.desktop.notification.NotificationResponse
 import app.katari.desktop.notification.NotificationUrgency
 import app.katari.notification.AppNotificationKind
+import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.backup.create.BackupCreationProgress
+import eu.kanade.tachiyomi.data.backup.destination.BackupDestination
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreReporter
 import tachiyomi.domain.backup.service.BackupRestoreRunner
 import tachiyomi.domain.storage.DocumentUri
@@ -22,6 +25,8 @@ import tachiyomi.i18n.PlatformStrings
 import tachiyomi.i18n.action_cancel
 import tachiyomi.i18n.action_show_errors
 import tachiyomi.i18n.backup_created
+import tachiyomi.i18n.backup_destination_failed
+import tachiyomi.i18n.backup_destination_waiting
 import tachiyomi.i18n.backup_saved_to
 import tachiyomi.i18n.creating_backup
 import tachiyomi.i18n.creating_backup_entries_progress
@@ -113,6 +118,35 @@ class DesktopBackupNotifier(
                 kind = AppNotificationKind.BACKUP_RESTORE_COMPLETE,
                 title = stringResource(MR.strings.backup_created),
                 body = stringResource(MR.strings.backup_saved_to, destination),
+            ),
+        )
+    }
+
+    /** An automatic backup didn't get to [destination] for [message]; the notification opens the destination's page. */
+    fun showDestinationFailed(destination: BackupDestination, message: String?) {
+        val name = stringResource(destination.name)
+        showDestinationNotice(destination, stringResource(MR.strings.backup_destination_failed, name), message)
+    }
+
+    /** A backup has waited long for [destination], for [reason]. */
+    fun showDestinationWaiting(destination: BackupDestination, reason: StringResource) {
+        val name = stringResource(destination.name)
+        showDestinationNotice(
+            destination,
+            stringResource(MR.strings.backup_destination_waiting, name),
+            stringResource(reason),
+        )
+    }
+
+    // One per destination, each replacing its own last one
+    private fun showDestinationNotice(destination: BackupDestination, title: String, text: String?) {
+        notifications.show(
+            "$DESTINATION_PREFIX${destination.id}",
+            DesktopNotification(
+                kind = AppNotificationKind.BACKUP_RESTORE_COMPLETE,
+                title = title,
+                body = text,
+                onClick = NotificationResponse.Open(HomeDestination.BackupDestination(destination.id)),
             ),
         )
     }
@@ -215,6 +249,7 @@ class DesktopBackupNotifier(
         const val BACKUP_COMPLETE = "backup-complete"
         const val RESTORE_PROGRESS = "restore-progress"
         const val RESTORE_COMPLETE = "restore-complete"
+        const val DESTINATION_PREFIX = "backup-destination:"
 
         // A count for each entry would call the notification server for each; a few a second follow it as well
         val PROGRESS_INTERVAL = 500.milliseconds

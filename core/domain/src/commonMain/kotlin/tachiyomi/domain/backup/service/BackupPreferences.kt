@@ -21,6 +21,9 @@ class BackupPreferences(
         AutomaticBackupContents::decode,
     )
 
+    /** The destination Create backup saves to, as the person last picked it; empty for a file they choose. */
+    val manualDestination: Preference<String> = preferenceStore.getString("backup_manual_destination", "")
+
     /** How many of this device's backups the destination keeps; the oldest go when a newer one arrives there. */
     fun keep(destinationId: String): Preference<Int> = preferenceStore.getInt("backup_keep_$destinationId", 4)
 
@@ -42,6 +45,10 @@ class BackupPreferences(
      */
     fun waitingSince(destinationId: String): Preference<Long> =
         preferenceStore.getLong(Preference.appStateKey("backup_waiting_since_$destinationId"), 0L)
+
+    /** Whether the person was told the backup waiting for the destination waits long. */
+    fun waitingTold(destinationId: String): Preference<Boolean> =
+        preferenceStore.getBoolean(Preference.appStateKey("backup_waiting_told_$destinationId"), false)
 
     companion object {
         /** The id of the destination that keeps backups in the storage location's automatic backup folder. */

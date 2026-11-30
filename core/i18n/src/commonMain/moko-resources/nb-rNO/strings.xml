@@ -603,7 +603,6 @@
     <string name="pref_storage_location_info">Brukt for automatiske sikkerhetskopier, nedlastede kapitler og lokal kilde.</string>
     <string name="action_apply">Bruk</string>
     <string name="action_menu_overflow_description">Flere valg</string>
-    <string name="last_auto_backup_info">Siste automatisk sikkerhetskopi: %s</string>
     <string name="selected">Valgt</string>
     <string name="no_scanlators_found">Ingen skanningsoversettere funnet</string>
     <string name="not_selected">Ikke valgt</string>

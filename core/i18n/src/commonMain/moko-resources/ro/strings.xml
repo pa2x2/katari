@@ -588,7 +588,6 @@
     <string name="action_update_category">Actualizați categoria</string>
     <string name="action_menu_overflow_description">Mai multe opțiuni</string>
     <string name="library_sync_complete">Sincronizare bibliotecă completă</string>
-    <string name="last_auto_backup_info">Ultima copie de rezervă creata la: %s</string>
     <string name="pref_page_rotate_invert">Răsturnați orientarea paginilor late rotite</string>
     <string name="selected">Selectat</string>
     <string name="no_scanlators_found">Nici un scanlator nu a fost găsit</string>

@@ -652,7 +652,6 @@
     <string name="non_library_settings">সব পড়া এন্ট্রি</string>
     <string name="empty_backup_error">ব্যাকআপ করার মতো কোন এন্ট্রি নেই</string>
     <string name="create_backup_file_error">ব্যাকআপ ফাইল তৈরি করা যায়নি</string>
-    <string name="last_auto_backup_info">শেষবার স্বয়ংক্রিয়ভাবে ব্যাকআপ নেওয়া হয়েছে: %s</string>
     <string name="pref_storage_usage">স্টোরেজ ব্যবহার</string>
     <string name="available_disk_space_info">খালি: %1$s/ মোট: %2$s</string>
     <string name="export">এক্সপোর্ট</string>
