@@ -10,6 +10,7 @@ import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.model.BackupOptions
+import tachiyomi.domain.backup.model.BackupTarget
 import tachiyomi.domain.backup.service.BackupCreateSchedule
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.storage.DocumentUri
@@ -63,8 +64,23 @@ class BackupDeliveries(
         return WorkOutcome.Done
     }
 
-    /** A backup the person made for [destinationId], which its delivery then takes there. */
-    suspend fun backUpInto(
+    /**
+     * A backup the person made. Returns the document it was written to, or null when [target] is a destination, whose
+     * delivery tells how it ended.
+     */
+    suspend fun backUpManually(
+        target: BackupTarget,
+        options: BackupOptions,
+        onProgress: (BackupCreationProgress) -> Unit,
+    ): DocumentUri? = when (target) {
+        is BackupTarget.Destination -> {
+            backUpInto(target.id, options, onProgress)
+            null
+        }
+        is BackupTarget.Document -> creatorFactory.create(onProgress).backup(target.uri, options).uri
+    }
+
+    private suspend fun backUpInto(
         destinationId: String,
         options: BackupOptions,
         onProgress: (BackupCreationProgress) -> Unit,

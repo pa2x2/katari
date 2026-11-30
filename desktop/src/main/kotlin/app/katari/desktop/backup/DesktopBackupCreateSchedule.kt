@@ -7,7 +7,6 @@ import app.katari.desktop.work.ResumableWork
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import eu.kanade.tachiyomi.data.backup.create.BackupCreator
 import eu.kanade.tachiyomi.data.backup.destination.BackupDeliveries
 import eu.kanade.tachiyomi.data.backup.destination.BackupDelivery
 import kotlinx.coroutines.CancellationException
@@ -34,7 +33,6 @@ import kotlin.time.Duration.Companion.minutes
 @SingleIn(AppScope::class)
 class DesktopBackupCreateSchedule(
     private val work: InProcessWork,
-    private val creatorFactory: BackupCreator.Factory,
     private val deliveries: BackupDeliveries,
     private val backupPreferences: BackupPreferences,
     // Restoring sets up the automatic backups again, which this does.
@@ -120,15 +118,10 @@ class DesktopBackupCreateSchedule(
 
     private suspend fun backUp(target: BackupTarget, options: BackupOptions) {
         try {
-            when (target) {
-                // Its delivery says how it ended
-                is BackupTarget.Destination ->
-                    deliveries.backUpInto(target.id, options, notifier::showBackupProgress)
-                is BackupTarget.Document -> {
-                    val created = creatorFactory.create(notifier::showBackupProgress).backup(target.uri, options)
-                    logcat(LogPriority.INFO) { "Created the backup ${created.uri.value}" }
-                    notifier.showBackupComplete(created.uri)
-                }
+            val document = deliveries.backUpManually(target, options, notifier::showBackupProgress)
+            if (document != null) {
+                logcat(LogPriority.INFO) { "Created the backup ${document.value}" }
+                notifier.showBackupComplete(document)
             }
         } catch (e: CancellationException) {
             throw e

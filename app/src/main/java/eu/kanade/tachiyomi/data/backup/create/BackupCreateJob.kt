@@ -12,9 +12,11 @@ import eu.kanade.tachiyomi.data.backup.destination.BackupDeliveries
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
+import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.model.BackupOptions
+import tachiyomi.domain.backup.model.BackupTarget
 import tachiyomi.domain.backup.service.BackupRestoreRunner
 import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.domain.work.WorkOutcome
@@ -25,9 +27,6 @@ class BackupCreateJob(private val context: Context, workerParams: WorkerParamete
 
     @Inject
     private lateinit var notifier: BackupNotifier
-
-    @Inject
-    private lateinit var backupCreatorFactory: BackupCreator.Factory
 
     @Inject
     private lateinit var restoreRunner: BackupRestoreRunner
@@ -52,32 +51,24 @@ class BackupCreateJob(private val context: Context, workerParams: WorkerParamete
                     WorkOutcome.Failed -> Result.failure()
                 }
             } else {
-                backUpManually()
+                val target = inputData.getString(DESTINATION_KEY)?.let(BackupTarget::Destination)
+                    ?: inputData.getString(LOCATION_URI_KEY)?.let { BackupTarget.Document(DocumentUri(it)) }
+                    ?: return Result.failure()
+                val options = inputData.getBooleanArray(OPTIONS_KEY)
+                    ?.let { BackupOptions.fromBooleanArray(it, inputData.getLongArray(PROFILES_KEY)?.toSet()) }
+                    ?: BackupOptions()
+                deliveries.backUpManually(target, options, notifier::showBackupProgress)
+                    ?.let(notifier::showBackupComplete)
+                Result.success()
             }
-        } finally {
-            context.cancelNotification(Notifications.ID_BACKUP_PROGRESS)
-        }
-    }
-
-    private suspend fun backUpManually(): Result {
-        val options = inputData.getBooleanArray(OPTIONS_KEY)
-            ?.let { BackupOptions.fromBooleanArray(it, inputData.getLongArray(PROFILES_KEY)?.toSet()) }
-            ?: BackupOptions()
-        return try {
-            val destination = inputData.getString(DESTINATION_KEY)
-            if (destination != null) {
-                // Its delivery says how it ended
-                deliveries.backUpInto(destination, options, notifier::showBackupProgress)
-            } else {
-                val location = inputData.getString(LOCATION_URI_KEY)?.let(::DocumentUri) ?: return Result.failure()
-                val created = backupCreatorFactory.create(notifier::showBackupProgress).backup(location, options)
-                notifier.showBackupComplete(created.uri)
-            }
-            Result.success()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
-            notifier.showBackupError(e.message)
+            if (!isAutoBackup) notifier.showBackupError(e.message)
             Result.failure()
+        } finally {
+            context.cancelNotification(Notifications.ID_BACKUP_PROGRESS)
         }
     }
 
