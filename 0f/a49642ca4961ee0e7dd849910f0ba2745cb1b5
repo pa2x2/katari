@@ -1,0 +1,19 @@
+website/src/pages/docs/merged-entries.astro
+  s_ea673f34f359f4::t_6c0192d87c9a22 19-24,33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0fa49642ca4961ee0e7dd849910f0ba2745cb1b5",
+  "prompts": {},
+  "sessions": {
+    "s_ea673f34f359f4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16aa36bc-499d-4a86-a6a5-98a92772328d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
