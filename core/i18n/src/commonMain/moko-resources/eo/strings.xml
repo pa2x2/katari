@@ -353,7 +353,6 @@
     <string name="restoring_backup_error">Savkopia restaŭro fiaskis</string>
     <string name="restore_in_progress">Restaŭro jam estas farata</string>
     <string name="backup_in_progress">Savkopio jam estas farata</string>
-    <string name="pref_backup_interval">Ofteco de aŭtomata savkopio</string>
     <string name="pref_restore_backup_summ">Restaŭri bibliotekon de savkopia dosiero</string>
     <string name="pref_restore_backup">Restaŭri savkopion</string>
     <string name="pref_create_folder_per_manga_summary">Kreas dosierujojn laŭ elementaj titoloj</string>

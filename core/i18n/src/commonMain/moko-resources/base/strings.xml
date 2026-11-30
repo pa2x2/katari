@@ -1674,7 +1674,6 @@
     <string name="pref_create_backup_summ">Can be used to restore current library</string>
     <string name="pref_restore_backup">Restore backup</string>
     <string name="pref_restore_backup_summ">Restore library from backup file</string>
-    <string name="pref_backup_interval">Automatic backup frequency</string>
     <string name="action_create">Create</string>
     <string name="backup_created">Backup created</string>
     <string name="backup_saved_to">Saved to %1$s</string>
@@ -1682,6 +1681,7 @@
     <string name="backup_destination_not_set_up">Not set up on this device</string>
     <string name="backup_waiting_for_sync">Waiting for this device to sync</string>
     <string name="pref_automatic_backups">Automatic backups</string>
+    <string name="pref_backup_how_often">How often</string>
     <string name="automatic_backups_to">%1$s · to %2$s</string>
     <string name="backup_save_to">Save to</string>
     <string name="backup_to_file">A file you choose</string>
@@ -1690,14 +1690,15 @@
     <string name="backup_whats_included">What\'s included</string>
     <string name="backup_contents_profiles">%1$d of %2$d profiles</string>
     <string name="backup_contents_everything">Everything</string>
-    <string name="backup_contents_except">Everything except %1$s</string>
+    <string name="backup_contents_parts">%1$d of %2$d parts</string>
     <string name="backup_contents_nothing">Nothing</string>
     <string name="backup_contents_empty">With nothing picked, no automatic backups are made.</string>
-    <string name="backup_last_at">Last backup %1$s</string>
+    <string name="backup_last_at">Last backup: %1$s</string>
     <string name="backup_none_yet">No backups yet</string>
-    <string name="backup_last_failed">Last backup failed: %1$s</string>
-    <string name="backup_waiting_since">Waiting to back up, first tried %1$s</string>
+    <string name="backup_last_failed">Latest try failed: %1$s</string>
+    <string name="backup_waiting_since">Waiting to back up, first tried: %1$s</string>
     <string name="action_back_up_now">Back up now</string>
+    <string name="backup_keep_header">Keep</string>
     <string name="backup_keep">Backups to keep</string>
     <string name="backup_keep_summary">The newest ones; older ones are deleted</string>
     <string name="backup_keep_fewer">Keep fewer backups</string>
@@ -1708,7 +1709,7 @@
     <string name="backup_destination_waiting">Backups to %1$s are waiting</string>
     <string name="backup_place_server">Server</string>
     <string name="backup_kind_automatic">Automatic</string>
-    <string name="backup_kind_manual">Made with Create backup</string>
+    <string name="backup_kind_manual">Manual</string>
     <string name="restore_choose_file">Choose a file…</string>
     <string name="restore_choose_file_summary">A backup saved anywhere, or from another app</string>
     <string name="restore_destinations">Destinations</string>

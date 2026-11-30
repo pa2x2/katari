@@ -430,7 +430,6 @@
     <string name="pref_create_backup_summ">தற்போதைய நூலகத்தை மீட்டெடுக்க பயன்படுத்தலாம்</string>
     <string name="pref_restore_backup">காப்புப்பிரதியை மீட்டமைக்கவும்</string>
     <string name="pref_restore_backup_summ">காப்புப்பிரதி கோப்பிலிருந்து நூலகத்தை மீட்டெடுக்கவும்</string>
-    <string name="pref_backup_interval">தானியங்கி காப்பு அதிர்வெண்</string>
     <string name="action_create">உருவாக்கு</string>
     <string name="backup_created">காப்புப்பிரதி உருவாக்கப்பட்டது</string>
     <string name="invalid_backup_file">தவறான காப்புப்பிரதி கோப்பு:</string>

@@ -107,8 +107,11 @@ class DesktopBackupCreateSchedule(
             notifier.withdrawBackupProgress()
         }
         when (delivery) {
-            is BackupDelivery.Delivered -> if (delivery.backup.isManual) {
-                notifier.showBackupSaved(stringResource(delivery.destination.name))
+            is BackupDelivery.Delivered -> {
+                notifier.withdrawDestinationNotice(delivery.destination)
+                if (delivery.backup.isManual) {
+                    notifier.showBackupSaved(stringResource(delivery.destination.name))
+                }
             }
             is BackupDelivery.Failed -> if (delivery.isManual) {
                 notifier.showBackupError(delivery.message)

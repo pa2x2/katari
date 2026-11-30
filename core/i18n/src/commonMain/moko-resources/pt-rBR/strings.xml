@@ -123,7 +123,6 @@
     <string name="pref_create_backup_summ">Pode ser usado para restaurar a biblioteca atual</string>
     <string name="pref_restore_backup">Restaurar backup</string>
     <string name="pref_restore_backup_summ">Restaura a biblioteca de um arquivo de backup</string>
-    <string name="pref_backup_interval">Frequência de backup automático</string>
     <string name="backup_created">Backup criado</string>
     <string name="restore_completed">Restauração concluída</string>
     <string name="backup_choice">Do que você deseja fazer backup?</string>

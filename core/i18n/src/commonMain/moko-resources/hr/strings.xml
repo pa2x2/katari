@@ -133,7 +133,6 @@
     <string name="restore_duration">%1$02d min, %2$02d s</string>
     <string name="restore_completed">Obnavljanje je završeno</string>
     <string name="backup_created">Sigurnosna kopija je stvorena</string>
-    <string name="pref_backup_interval">Učestalost automatskog spremanja sigurnosnih kopija</string>
     <string name="pref_restore_backup_summ">Obnovi biblioteku iz sigurnosne kopije</string>
     <string name="pref_restore_backup">Obnovi sigurnosnu kopiju</string>
     <string name="pref_create_backup_summ">Može se koristiti za obnavljanje trenutačne biblioteke</string>

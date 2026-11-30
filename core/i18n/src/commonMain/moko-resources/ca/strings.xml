@@ -151,7 +151,6 @@
     <string name="pref_create_backup_summ">Es pot utilitzar per a restaurar la biblioteca actual</string>
     <string name="pref_restore_backup">Restaura una còpia de seguretat</string>
     <string name="pref_restore_backup_summ">Restaura la biblioteca del fitxer de còpia de seguretat</string>
-    <string name="pref_backup_interval">Freqüència de la còpia de seguretat automàtica</string>
     <string name="backup_created">S’ha creat la còpia de seguretat</string>
     <string name="restore_completed">S’ha completat la restauració</string>
     <string name="backup_choice">De què voleu fer una còpia de seguretat?</string>

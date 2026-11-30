@@ -203,7 +203,6 @@
     <string name="pref_create_backup_summ">Có thể được sử dụng để khôi phục thư viện hiện tại</string>
     <string name="pref_restore_backup">Khôi phục sao lưu</string>
     <string name="pref_restore_backup_summ">Khôi phục thư viện từ tập tin sao lưu</string>
-    <string name="pref_backup_interval">Tần suất sao lưu tự động</string>
     <string name="backup_created">Sao lưu đã được tạo</string>
     <string name="restore_completed">Khôi phục hoàn tất</string>
     <string name="backup_choice">Bạn có muốn sao lưu không?</string>

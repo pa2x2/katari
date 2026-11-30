@@ -142,7 +142,6 @@
     <string name="pref_create_backup">백업 생성</string>
     <string name="pref_restore_backup">백업 복원</string>
     <string name="pref_restore_backup_summ">백업 파일에서 서재 복원</string>
-    <string name="pref_backup_interval">백업 주기</string>
     <string name="backup_created">백업 생성됨</string>
     <string name="restore_completed">복원 완료</string>
     <string name="restoring_backup">백업 복원중</string>

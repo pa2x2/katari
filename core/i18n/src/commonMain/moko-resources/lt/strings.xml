@@ -264,7 +264,6 @@
     <string name="ext_installer_legacy">Pasenusi</string>
     <string name="pref_grayscale">Nespalvotai</string>
     <string name="pref_zoom_start">Priartinimo pradinė padėtis</string>
-    <string name="pref_backup_interval">Atsarginių kopijų kūrimo dažnis</string>
     <string name="third_to_last">Trečias nuo paskutinio skaityto</string>
     <string name="disabled">Išjungtas</string>
     <string name="pref_hide_threshold">Jautrumas, skirtas paslėpti meniu slinkant</string>

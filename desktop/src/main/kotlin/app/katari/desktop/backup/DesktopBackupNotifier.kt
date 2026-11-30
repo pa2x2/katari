@@ -138,6 +138,11 @@ class DesktopBackupNotifier(
         )
     }
 
+    /** A backup got to [destination], so what its notice said no longer holds. */
+    fun withdrawDestinationNotice(destination: BackupDestination) {
+        notifications.withdraw("$DESTINATION_PREFIX${destination.id}")
+    }
+
     // One per destination, each replacing its own last one
     private fun showDestinationNotice(destination: BackupDestination, title: String, text: String?) {
         notifications.show(

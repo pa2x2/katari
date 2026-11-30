@@ -157,6 +157,11 @@ class BackupNotifier(
         )
     }
 
+    /** A backup got to [destination], so what its notice said no longer holds. */
+    fun withdrawDestinationNotice(destination: BackupDestination) {
+        NotificationManagerCompat.from(context).cancel(destination.id, Notifications.ID_BACKUP_DESTINATION)
+    }
+
     // One per destination, each replacing its own last one
     private fun showDestinationNotice(destination: BackupDestination, title: String, text: String?) {
         val notification = context.notificationBuilder(AppNotificationKind.BACKUP_RESTORE_COMPLETE.id) {

@@ -7,6 +7,7 @@ import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import eu.kanade.tachiyomi.data.backup.destination.BackupDeliveries
 import eu.kanade.tachiyomi.data.backup.destination.BackupDestinations
 import eu.kanade.tachiyomi.data.backup.destination.StoredBackup
 import kotlinx.coroutines.CancellationException
@@ -41,6 +42,7 @@ sealed interface BackupListLoad {
 @ContributesIntoMap(AppUiScope::class)
 class RestoreSourcesViewModel(
     private val destinations: BackupDestinations,
+    private val deliveries: BackupDeliveries,
     private val files: StorageFileResolver,
 ) : ViewModel() {
     val loads: StateFlow<Map<String, BackupListLoad>>
@@ -94,7 +96,7 @@ class RestoreSourcesViewModel(
     }
 
     suspend fun delete(destinationId: String, backup: StoredBackup) {
-        checkNotNull(destinations[destinationId]).delete(backup)
+        deliveries.delete(destinationId, backup)
         reload(destinationId)
     }
 }

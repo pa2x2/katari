@@ -151,7 +151,6 @@
     <string name="pref_create_backup_summ">可以用来还原当前书架内容</string>
     <string name="pref_restore_backup">还原备份</string>
     <string name="pref_restore_backup_summ">从备份文件中还原书架内容</string>
-    <string name="pref_backup_interval">自动备份频率</string>
     <string name="backup_created">已创建备份</string>
     <string name="restore_completed">还原完毕</string>
     <string name="backup_choice">想要备份什么？</string>

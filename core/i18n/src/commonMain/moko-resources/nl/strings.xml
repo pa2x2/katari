@@ -103,7 +103,6 @@
     <string name="pref_create_backup_summ">Kan worden gebruikt om de huidige bibliotheek te herstellen</string>
     <string name="pref_restore_backup">Back-up herstellen</string>
     <string name="pref_restore_backup_summ">Herstellen van back-up bestand</string>
-    <string name="pref_backup_interval">Frequentie van automatische back-ups</string>
     <string name="backup_created">Back-up gemaakt</string>
     <string name="restore_completed">Herstellen voltooid</string>
     <string name="backup_choice">Wat wil je back-uppen?</string>

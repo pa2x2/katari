@@ -392,7 +392,6 @@
     <string name="pref_storage_location">সংৰক্ষণ স্থান</string>
     <string name="pref_create_backup">বেকআপ সৃষ্টি কৰক</string>
     <string name="pref_restore_backup">বেকআপ পুনৰুদ্ধাৰ কৰক</string>
-    <string name="pref_backup_interval">স্বয়ংক্ৰিয় বেকআপ কম্পনাংক</string>
     <string name="backup_created">বেকআপ সৃষ্টি কৰা হৈছে</string>
     <string name="pref_create_backup_summ">বৰ্তমান পুথিভঁৰাল পুনৰুদ্ধাৰ কৰিবলৈ ব্যৱহাৰ কৰিব পাৰি</string>
     <string name="invalid_backup_file">অবৈধ বেকআপ ফাইল:</string>

@@ -211,7 +211,6 @@
     <string name="invalid_backup_file_missing_manga">Hindi naglalaman ang backup ng kahit anong mga entry sa aklatan.</string>
     <string name="invalid_backup_file">Di-wastong backup file:</string>
     <string name="backup_created">Nai-backup na</string>
-    <string name="pref_backup_interval">Awtomatikong dalas ng pag-backup</string>
     <string name="pref_restore_backup_summ">I-restore ang aklatan mula sa backup file</string>
     <string name="pref_restore_backup">I-restore ang backup</string>
     <string name="pref_create_backup_summ">Magagamit para ma-restore ang kasalukuyang aklatan</string>

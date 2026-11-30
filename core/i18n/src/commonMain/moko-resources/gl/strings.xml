@@ -236,7 +236,6 @@
     <string name="confirm_set_chapter_settings">Estás seguro de querer gardar estes axustes como por defecto?</string>
     <string name="picture_saved">Imaxe gardada</string>
     <string name="pref_restore_backup">Restaurar a copia de seguridade</string>
-    <string name="pref_backup_interval">Frecuencia das copias de seguridade</string>
     <string name="backup_restore_missing_sources">Fontes faltantes:</string>
     <string name="pref_invalidate_download_cache">Reconstruír o índice de descargas</string>
     <string name="pref_dump_crash_logs_summary">Garda os rexistros de erros nun ficheiro para compartilo cos desenvolvedores</string>

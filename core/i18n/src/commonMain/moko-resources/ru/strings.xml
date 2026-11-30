@@ -177,7 +177,6 @@
     <string name="local_source">Источник на устройстве</string>
     <string name="manga">Серии библиотеки</string>
     <string name="no_more_results">Больше нет результатов</string>
-    <string name="pref_backup_interval">Частота автоматических резервных копий</string>
     <string name="pref_create_backup">Создать резервную копию</string>
     <string name="pref_create_backup_summ">Можно использовать для восстановления текущей библиотеки</string>
     <string name="pref_crop_borders">Обрезать поля</string>

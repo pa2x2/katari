@@ -144,7 +144,6 @@
     <string name="pref_create_backup_summ">สามารถใช้ในการเรียกคืนค่าคลังปัจจุบัน</string>
     <string name="pref_restore_backup">เรียกคืนค่าการสำรองข้อมูล</string>
     <string name="pref_restore_backup_summ">เรียกคืนค่าคลังจากแฟ้มข้อมูลสำรอง</string>
-    <string name="pref_backup_interval">ความถี่ในการสำรองข้อมูลอัตโนมัติ</string>
     <string name="backup_created">สร้างการสำรองข้อมูลแล้ว</string>
     <string name="restore_completed">คืนค่าเสร็จสมบูรณ์</string>
     <string name="backup_choice">ต้องการสำรองข้อมูลใดบ้าง?</string>

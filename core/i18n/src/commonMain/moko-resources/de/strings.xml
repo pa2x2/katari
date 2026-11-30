@@ -122,7 +122,6 @@
     <string name="pref_create_backup_summ">Kann benutzt werden, um die aktuelle Bibliothek wiederherzustellen</string>
     <string name="pref_restore_backup">Datensicherung wiederherstellen</string>
     <string name="pref_restore_backup_summ">Bibliothek mit Hilfe einer Datensicherung wiederherstellen</string>
-    <string name="pref_backup_interval">Automatische Sicherungshäufigkeit</string>
     <string name="backup_created">Datensicherung erstellt</string>
     <string name="restore_completed">Wiederherstellen abgeschlossen</string>
     <string name="backup_choice">Was möchtest du sichern?</string>

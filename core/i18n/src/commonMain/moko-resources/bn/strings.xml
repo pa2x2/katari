@@ -125,7 +125,6 @@
     <string name="pref_create_backup_summ">বর্তমান সংগ্রহশালা পুনরুদ্ধারের জন্য ব্যাবহার করা যাবে</string>
     <string name="pref_restore_backup">ব্যাকআপ পুনরুদ্ধার</string>
     <string name="pref_restore_backup_summ">ব্যাকআপ ফাইল থেকে সংগ্রহশালা পুনরুদ্ধার করুন</string>
-    <string name="pref_backup_interval">ব্যাকআপ ফ্রিকোয়েন্সি</string>
     <string name="backup_created">ব্যাকআপ তৈরী হয়েছে</string>
     <string name="restore_completed">পুনরুদ্ধার সম্পন্ন হয়েছে</string>
     <string name="backup_choice">আপনি কি ব্যাকআপ করতে ইচ্ছুক?</string>

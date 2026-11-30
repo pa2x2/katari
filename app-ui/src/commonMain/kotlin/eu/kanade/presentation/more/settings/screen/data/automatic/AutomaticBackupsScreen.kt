@@ -67,7 +67,7 @@ class AutomaticBackupsScreen : SearchableSettings() {
             Preference.PreferenceItem.ListPreference(
                 preference = preferences.backupInterval,
                 entries = backupIntervalEntries(),
-                title = stringResource(MR.strings.pref_backup_interval),
+                title = stringResource(MR.strings.pref_backup_how_often),
                 onValueChanged = {
                     scope.launchNonCancellable { schedule.setupTask(it) }
                     true

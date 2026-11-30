@@ -181,7 +181,6 @@
     <string name="pref_create_backup_summ">Pode ser usado para restaurar a biblioteca atual</string>
     <string name="pref_restore_backup">Restaurar cópia de segurança</string>
     <string name="pref_restore_backup_summ">Restaurar biblioteca a partir de cópia de segurança</string>
-    <string name="pref_backup_interval">Frequência de cópia de segurança</string>
     <string name="restoring_backup">Restaurando cópia de segurança</string>
     <string name="creating_backup">Criando cópia de segurança</string>
     <string name="label_migration">Migrar</string>

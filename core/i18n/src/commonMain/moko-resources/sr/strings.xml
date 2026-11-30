@@ -144,7 +144,6 @@
     <string name="pref_create_backup_summ">Може се користити за враћање на тренутно стање колекције</string>
     <string name="pref_restore_backup">Врати се на резервну копију</string>
     <string name="pref_restore_backup_summ">Врати се на колекцију из резервне копије</string>
-    <string name="pref_backup_interval">Учесталост прављења резервних копија</string>
     <string name="backup_created">Направљена је резервна копија</string>
     <string name="restore_completed">Враћање је завршено</string>
     <string name="backup_choice">Шта све желите да буде у резервној копији?</string>

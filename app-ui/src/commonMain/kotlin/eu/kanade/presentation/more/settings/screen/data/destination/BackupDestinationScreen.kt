@@ -63,7 +63,7 @@ class BackupDestinationScreen(private val destinationId: String) : Screen() {
                         )
                     },
                     Preference.PreferenceGroup(
-                        title = stringResource(MR.strings.backup_keep),
+                        title = stringResource(MR.strings.backup_keep_header),
                         preferenceItems = listOfNotNull(
                             Preference.PreferenceItem.StepperPreference(
                                 preference = graph.backupPreferences.keep(destinationId),

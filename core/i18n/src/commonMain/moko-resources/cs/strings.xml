@@ -174,7 +174,6 @@
     <string name="double_tap_anim_speed_fast">Rychle</string>
     <string name="pref_create_backup">Vytvořit zálohu</string>
     <string name="pref_restore_backup">Obnovit zálohu</string>
-    <string name="pref_backup_interval">Frekvence automatických záloh</string>
     <string name="backup_created">Záloha vytvořena</string>
     <string name="restore_completed">Obnova dokončena</string>
     <string name="backup_choice">Co chcete zálohovat?</string>

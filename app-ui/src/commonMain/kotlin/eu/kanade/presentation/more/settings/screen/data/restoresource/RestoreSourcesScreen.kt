@@ -27,8 +27,8 @@ import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationState
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationsViewModel
 import eu.kanade.presentation.more.settings.screen.data.rememberBackupFilePicker
+import eu.kanade.presentation.more.settings.screen.data.rememberBackupTimeText
 import eu.kanade.presentation.util.Screen
-import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.data.backup.destination.BackupDestinationPlace
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -152,7 +152,7 @@ private fun RestoreDestinationRow(
     }
 }
 
-/** Such as "7 backups · 3 devices · newest 2 hours ago". */
+/** Such as "7 backups · 3 devices · newest Nov 30, 2026, 9:41 AM". */
 @Composable
 private fun loadedSummary(load: BackupListLoad.Loaded): String {
     val backups = load.backups
@@ -161,6 +161,6 @@ private fun loadedSummary(load: BackupListLoad.Loaded): String {
     return listOfNotNull(
         pluralStringResource(MR.plurals.backup_count, backups.size, backups.size),
         pluralStringResource(MR.plurals.backup_device_count, devices, devices).takeIf { devices > 1 },
-        stringResource(MR.strings.restore_newest, relativeTimeSpanString(backups.maxOf { it.madeAt })),
+        stringResource(MR.strings.restore_newest, rememberBackupTimeText(backups.maxOf { it.madeAt })),
     ).joinToString(" · ")
 }

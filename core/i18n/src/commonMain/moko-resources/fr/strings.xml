@@ -184,7 +184,6 @@
     <string name="pref_create_backup_summ">Peut être utilisé pour restaurer la bibliothèque actuelle</string>
     <string name="pref_restore_backup">Restaurer une sauvegarde</string>
     <string name="pref_restore_backup_summ">Restaurer la bibliothèque à partir d\'un fichier de sauvegarde</string>
-    <string name="pref_backup_interval">Fréquence de sauvegarde</string>
     <string name="backup_created">Sauvegarde créée</string>
     <string name="restoring_backup">Restauration de sauvegarde en cours</string>
     <string name="creating_backup">Création de sauvegarde en cours</string>

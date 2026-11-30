@@ -33,8 +33,11 @@ class BackupDeliveryJob(private val context: Context, workerParams: WorkerParame
             context.cancelNotification(Notifications.ID_BACKUP_PROGRESS)
         }
         when (delivery) {
-            is BackupDelivery.Delivered -> if (delivery.backup.isManual) {
-                notifier.showBackupSaved(context.stringResource(delivery.destination.name))
+            is BackupDelivery.Delivered -> {
+                notifier.withdrawDestinationNotice(delivery.destination)
+                if (delivery.backup.isManual) {
+                    notifier.showBackupSaved(context.stringResource(delivery.destination.name))
+                }
             }
             is BackupDelivery.Failed -> if (delivery.isManual) {
                 notifier.showBackupError(delivery.message)

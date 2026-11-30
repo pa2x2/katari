@@ -125,7 +125,6 @@
     <string name="pref_create_backup_summ">वर्तमान पुस्तकालय को पुनर्स्थापित करने के लिए उपयोग किया जा सकता है</string>
     <string name="pref_restore_backup">बैकअप पुनर्स्थापित करे</string>
     <string name="pref_restore_backup_summ">बैकअप फ़ाइल से लाइब्रेरी पुनर्स्थापित करें</string>
-    <string name="pref_backup_interval">बैकअप फ़्रीक्वेंसी</string>
     <string name="backup_created">बैकअप बनाया गया है</string>
     <string name="restore_completed">पुनर्स्थापना पूर्ण हुआ</string>
     <string name="backup_choice">आप बैकअप के लिए क्या चाहते हैं?</string>

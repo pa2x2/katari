@@ -133,7 +133,7 @@ class BackupDeliveries(
             destination.save(backup, preferences.keep(destinationId).get())
             outbox.remove(backup)
             preferences.lastBackupAt(destinationId).set(Clock.System.now().toEpochMilliseconds())
-            preferences.kept(destinationId).set(destination.backups().count { it.isOwn })
+            countKept(destination)
             preferences.lastFailure(destinationId).delete()
             preferences.waitingSince(destinationId).delete()
             preferences.waitingTold(destinationId).delete()
@@ -166,8 +166,23 @@ class BackupDeliveries(
         return checkNotNull(outbox.newest(destinationId)) { "The backup made for $destinationId is gone" }
     }
 
-    /** The destination is owed a backup it isn't ready for; the person hears of it once it has waited [TELL_AFTER]. */
+    /** Deletes [backup] from where [destinationId] keeps it, which then may keep one fewer of this device's. */
+    suspend fun delete(destinationId: String, backup: StoredBackup) {
+        val destination = checkNotNull(destinations[destinationId]) { "No backup destination $destinationId" }
+        destination.delete(backup)
+        countKept(destination)
+    }
+
+    private suspend fun countKept(destination: BackupDestination) {
+        preferences.kept(destination.id).set(destination.backups().count { it.isOwn })
+    }
+
+    /**
+     * The destination is owed a backup it isn't ready for; the person hears of it once it has waited [TELL_AFTER]. A
+     * failure of an older backup no longer says how the destination stands.
+     */
     private fun waiting(destination: BackupDestination, reason: StringResource): BackupDelivery.Waiting {
+        preferences.lastFailure(destination.id).delete()
         val now = Clock.System.now().toEpochMilliseconds()
         val waitingSince = preferences.waitingSince(destination.id)
         val since = waitingSince.get().takeIf { it > 0 } ?: now.also(waitingSince::set)
