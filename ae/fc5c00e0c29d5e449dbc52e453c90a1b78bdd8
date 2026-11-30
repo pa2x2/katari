@@ -1,0 +1,19 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/DeleteLibraryEntriesDialog.kt
+  s_a9da0dff88de85::t_5ebd867ec0cda4 4-5,51,89-105,107-129,136-153
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "aefc5c00e0c29d5e449dbc52e453c90a1b78bdd8",
+  "prompts": {},
+  "sessions": {
+    "s_a9da0dff88de85": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73213938-da48-48b5-8588-d53d78e901de",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
