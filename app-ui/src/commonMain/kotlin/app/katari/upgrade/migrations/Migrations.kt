@@ -5,6 +5,7 @@ import app.katari.upgrade.Migration
 val migrations: List<Migration>
     get() = listOf(
         SetupBackupCreateMigration(),
+        BackupDestinationsMigration(),
         SetupLibraryUpdateMigration(),
         SetupStatisticsRecapMigration(),
         TrustExtensionRepositoryMigration(),

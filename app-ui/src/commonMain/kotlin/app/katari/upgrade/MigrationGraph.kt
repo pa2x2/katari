@@ -5,8 +5,11 @@ import app.katari.profiles.core.ProfileDatabase
 import app.katari.profiles.core.ProfileStore
 import eu.kanade.domain.base.InstallationPreferences
 import eu.kanade.domain.source.service.GlobalSourcePreferences
+import eu.kanade.tachiyomi.data.backup.destination.BackupDestinations
 import tachiyomi.core.common.preference.PlatformPreferenceFiles
+import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.domain.backup.service.BackupCreateSchedule
+import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.repository.CategoryRepository
 import tachiyomi.domain.download.service.DownloadPreferences
@@ -33,5 +36,10 @@ interface MigrationGraph {
     val extensionStoreRepository: ExtensionStoreRepository
     val libraryUpdateSchedule: LibraryUpdateSchedule
     val backupCreateSchedule: BackupCreateSchedule
+    val backupPreferences: BackupPreferences
+    val backupDestinations: BackupDestinations
+
+    /** The store of the app's own state, such as the version the app-upgrade migrations last ran for. */
+    val preferenceStore: PreferenceStore
     val statisticsRecapSchedule: StatisticsRecapSchedule
 }
