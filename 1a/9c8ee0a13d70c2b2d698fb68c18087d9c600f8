@@ -1,0 +1,19 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/ActionButtonRow.kt
+  s_246c8fca6709b0::t_d2181e47aa6a0e 14,22-23,70-71,86,102,105-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1a9c8ee0a13d70c2b2d698fb68c18087d9c600f8",
+  "prompts": {},
+  "sessions": {
+    "s_246c8fca6709b0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3127fec7-2fba-40d2-8ea1-1354a936857e",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
