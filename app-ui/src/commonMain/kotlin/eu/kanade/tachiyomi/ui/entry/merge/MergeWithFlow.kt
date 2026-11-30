@@ -115,6 +115,9 @@ class MergeWithFlow(
                 targetsByMemberId[candidate.entry.id]?.let { LikelyMergeTarget(it, candidate.reasons) }
             }
             .distinctBy { it.target.id }
+            // The finder, best match first, lists every title past its threshold, which in a library of similarly
+            // named titles is most of it; past the strongest few, the rest belong A to Z with the others
+            .take(LIKELY_TARGETS_SHOWN)
             .toImmutableList()
     }
 
@@ -290,6 +293,8 @@ class MergeWithFlow(
 
     private fun sourceName(sourceId: Long): String = sourceManager.getDisplayInfo(sourceId).name
 }
+
+private const val LIKELY_TARGETS_SHOWN = 5
 
 private fun Map<Long, EntryMergeEditorEntryReference>.referencesFor(
     entryIds: Collection<Long>,
