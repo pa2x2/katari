@@ -118,6 +118,14 @@ class MergeWithFlow(
             .toImmutableList()
     }
 
+    /** Opens the merge [entry] makes with [target], skipping the picker, as Possible duplicates does for a match. */
+    fun startWith(entry: Entry, target: Entry) {
+        targetSearchController.cancelPending()
+        scope.launchIO {
+            sheetState.value = createEditor(entry, target, targetCategoryIds = emptyList()) ?: return@launchIO
+        }
+    }
+
     /**
      * Whether a screen showing [entry] on its own offers Merge with…: not for a title already in a merge, which its
      * merged entry's Manage merge takes care of.

@@ -2780,7 +2780,7 @@
     <string name="remove_from_library">Remove from library</string>
     <string name="unknown_title">Unknown title</string>
     <string name="possible_duplicates_title">Possible duplicates</string>
-    <string name="possible_duplicates_summary">You have entries in your library that may match this entry.\n\nSelect an entry to migrate or add anyway.</string>
+    <string name="possible_duplicates_summary">These titles in your library may be the same work. Merge to read them as one entry, migrate to move your library entry to this source, or add this one anyway.</string>
     <string name="possible_duplicates_score">Score: %1$d%%</string>
     <string name="possible_duplicates_strong_match">Strong match</string>
     <string name="possible_duplicates_reason_author">Author</string>

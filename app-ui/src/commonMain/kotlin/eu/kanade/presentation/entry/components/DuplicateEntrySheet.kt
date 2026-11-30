@@ -56,7 +56,7 @@ import tachiyomi.presentation.core.util.collectAsState
 
 /**
  * Warns that entries already in the library look like the one being added: each as a cover row with its source,
- * status and author, a pill on a strong match, and Open and Migrate. Add anyway is the sheet's main action.
+ * status and author, a pill on a strong match, and Open, Merge and Migrate. Add anyway is the sheet's main action.
  */
 @Composable
 fun DuplicateEntrySheet(
@@ -65,6 +65,8 @@ fun DuplicateEntrySheet(
     onConfirm: () -> Unit,
     onOpenEntry: (entry: Entry) -> Unit,
     onMigrate: (entry: Entry) -> Unit,
+    /** Merges the title being added with this library entry, which becomes the merged entry's root. */
+    onMerge: (entry: Entry) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val graph = LocalAppUiGraph.current
@@ -101,6 +103,10 @@ fun DuplicateEntrySheet(
                                 onDismissRequest()
                                 onOpenEntry(duplicate.entry)
                             },
+                            onMerge = {
+                                onDismissRequest()
+                                onMerge(duplicate.entry)
+                            },
                             onMigrate = if (migration.supportsDuplicateMigration(duplicate.entry)) {
                                 {
                                     onDismissRequest()
@@ -135,6 +141,7 @@ private fun DuplicateEntryRow(
     sourceInfo: SourceDisplayInfo,
     showScore: Boolean,
     onOpenEntry: () -> Unit,
+    onMerge: () -> Unit,
     onMigrate: (() -> Unit)?,
 ) {
     val entry = duplicate.entry
@@ -206,6 +213,12 @@ private fun DuplicateEntryRow(
             Button(
                 label = stringResource(MR.strings.action_open),
                 onClick = onOpenEntry,
+                style = ButtonStyle.Tonal,
+                size = ButtonSize.Small,
+            )
+            Button(
+                label = stringResource(MR.strings.action_merge),
+                onClick = onMerge,
                 style = ButtonStyle.Tonal,
                 size = ButtonSize.Small,
             )

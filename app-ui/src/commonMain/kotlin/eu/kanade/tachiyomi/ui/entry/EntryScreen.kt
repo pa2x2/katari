@@ -518,6 +518,7 @@ class EntryScreen(
             model = viewModel.library,
             onOpenEntry = { navigator.push(EntryScreen(it)) },
             onEditCategories = { navigator.push(CategoryScreen()) },
+            onMerge = viewModel.mergeWith::startWith,
         )
 
         EntryMergeSheets(

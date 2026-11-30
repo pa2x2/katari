@@ -444,6 +444,7 @@ data class CatalogScreen(
                     onMigrate = {
                         viewModel.showMigrateEntryDialog(current = it, target = dialog.entry)
                     },
+                    onMerge = { viewModel.mergeWith.startWith(dialog.entry, it) },
                 )
             }
             is CatalogViewModel.Dialog.ChangeEntryCategory -> {
