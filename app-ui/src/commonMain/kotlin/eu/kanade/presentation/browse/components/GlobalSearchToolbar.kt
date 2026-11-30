@@ -37,6 +37,7 @@ fun GlobalSearchToolbar(
     onChangeSearchFilter: (SourceFilter) -> Unit,
     onlyShowHasResults: Boolean,
     onToggleResults: () -> Unit,
+    entryTypeChip: (@Composable () -> Unit)?,
     scrollBehavior: AppBarScrollBehavior,
 ) {
     Column {
@@ -86,6 +87,8 @@ fun GlobalSearchToolbar(
                         },
                     )
                 }
+
+                entryTypeChip?.invoke()
 
                 FilterChip(
                     label = stringResource(MR.strings.has_results),

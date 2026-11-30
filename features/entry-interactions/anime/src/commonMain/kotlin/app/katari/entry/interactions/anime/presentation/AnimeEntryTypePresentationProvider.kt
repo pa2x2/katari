@@ -31,6 +31,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         childCountReasonLabel = MR.strings.possible_duplicates_reason_episode_count,
         mergeTargetsNoteLabel = MR.strings.merge_targets_note_anime,
         mergeTargetsAllLabel = MR.strings.merge_targets_all_anime,
+        noPinnedSourcesLabel = MR.strings.no_pinned_sources_anime,
         childNumberDisplayLabel = MR.strings.display_mode_episode,
         childNumberShortLabel = MR.strings.display_mode_episode_short,
         childNumberSettingLabel = MR.strings.show_episode_number,

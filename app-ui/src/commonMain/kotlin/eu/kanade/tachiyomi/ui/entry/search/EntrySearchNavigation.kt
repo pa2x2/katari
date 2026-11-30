@@ -2,16 +2,17 @@ package eu.kanade.tachiyomi.ui.entry.search
 
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
 import cafe.adriel.voyager.navigator.Navigator
+import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 
 /**
- * Perform a search using the provided query. A global search opens on top; any other goes back to the screen the entry
- * was opened from, when that screen searches.
+ * Perform a search using the provided query. A global search opens on top, narrowed to [entryType] (the type of the
+ * entry it starts from); any other goes back to the screen the entry was opened from, when that screen searches.
  */
-suspend fun performSearch(navigator: Navigator, query: String, global: Boolean) {
+suspend fun performSearch(navigator: Navigator, query: String, global: Boolean, entryType: EntryType?) {
     if (global) {
-        navigator.push(GlobalSearchScreen(query))
+        navigator.push(GlobalSearchScreen(query, entryType = entryType))
         return
     }
 
@@ -47,6 +48,6 @@ suspend fun performGenreSearch(
         navigator.pop()
         previousController.searchGenre(genreName)
     } else {
-        performSearch(navigator, genreName, global = false)
+        performSearch(navigator, genreName, global = false, entryType = null)
     }
 }

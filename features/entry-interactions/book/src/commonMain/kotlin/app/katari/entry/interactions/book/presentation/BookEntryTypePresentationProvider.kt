@@ -31,6 +31,7 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
         childCountReasonLabel = MR.strings.possible_duplicates_reason_chapter_count,
         mergeTargetsNoteLabel = MR.strings.merge_targets_note_book,
         mergeTargetsAllLabel = MR.strings.merge_targets_all_book,
+        noPinnedSourcesLabel = MR.strings.no_pinned_sources_book,
         childNumberDisplayLabel = MR.strings.display_mode_chapter,
         childNumberShortLabel = MR.strings.display_mode_chapter_short,
         childNumberSettingLabel = MR.strings.show_chapter_number,

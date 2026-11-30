@@ -57,6 +57,7 @@ fun MigrateSearchScreen(
                 onChangeSearchFilter = onChangeSearchFilter,
                 onlyShowHasResults = state.onlyShowHasResults,
                 onToggleResults = onToggleResults,
+                entryTypeChip = null,
                 scrollBehavior = scrollBehavior,
             )
         },

@@ -383,7 +383,9 @@ class EntryScreen(
                 }
                 Unit
             }.takeIf { viewModel.isContinueApplicable(successState.entry) },
-            onSearch = { query, global -> scope.launch { performSearch(navigator, query, global) } },
+            onSearch = { query, global ->
+                scope.launch { performSearch(navigator, query, global, successState.entry.type) }
+            },
             onCoverClicked = viewModel::showCoverDialog,
             onShareClicked = { linkSharing.share(context, checkNotNull(availableWebView).url) }.takeIf {
                 availableWebView != null && linkSharing.isAvailable
