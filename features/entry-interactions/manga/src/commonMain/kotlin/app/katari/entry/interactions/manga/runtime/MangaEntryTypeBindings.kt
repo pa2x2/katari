@@ -122,8 +122,7 @@ object MangaEntryTypeBindings {
     @IntoMap
     @EntryTypeKey(EntryType.MANGA)
     @SingleIn(AppScope::class)
-    internal fun libraryProgress(entryProgressRepository: EntryProgressRepository): EntryLibraryProgressProvider =
-        MangaLibraryProgressProvider(entryProgressRepository)
+    internal fun libraryProgress(): EntryLibraryProgressProvider = MangaLibraryProgressProvider
 
     @Provides
     @IntoMap

@@ -6,7 +6,7 @@ import app.katari.entry.interactions.navigation.EntryContinueTargetResult
 import app.katari.entry.interactions.navigation.SeededEntryContinueBatchFeature
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.EntryChapterCounts
 import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.service.EntryLibraryContinueTarget
@@ -22,21 +22,6 @@ internal class DefaultEntryLibraryProgressFeature(
 ) : EntryLibraryProgressFeature {
     override fun isApplicable(type: EntryType): Boolean = type in types.applicable
 
-    override suspend fun calculate(
-        entry: Entry,
-        chapters: List<EntryChapter>,
-        lastRead: Long,
-    ): EntryLibraryProgressResolution {
-        if (!isApplicable(entry.type)) return EntryLibraryProgressResolution.Inapplicable(entry.type)
-        val evidence = interaction.evidence(entry, chapters)
-        val continueTarget = if (entry.type in types.continueTarget) {
-            continueFeature.nextTarget(entry).toLibraryTarget(entry.type)
-        } else {
-            EntryLibraryContinueTarget.Inapplicable
-        }
-        return buildResolution(entry, chapters, lastRead, evidence, continueTarget)
-    }
-
     override suspend fun calculateBatch(
         members: List<EntryLibraryProgressMember>,
     ): Map<Long, EntryLibraryProgressResolution> {
@@ -50,7 +35,6 @@ internal class DefaultEntryLibraryProgressFeature(
                 entries = entries,
                 seed = EntryContinueBatchSeed(
                     completeOwnerIds = entries.mapTo(mutableSetOf(), Entry::id),
-                    chapters = members.flatMap(EntryLibraryProgressMember::chapters),
                     progressStates = progressStates,
                 ),
             )
@@ -66,7 +50,6 @@ internal class DefaultEntryLibraryProgressFeature(
                 } else {
                     val evidence = interaction.evidence(
                         entry = entry,
-                        chapters = member.chapters,
                         progressStates = progressByEntryId[entry.id].orEmpty(),
                     )
                     val continueTarget = if (entry.type in types.continueTarget) {
@@ -77,7 +60,7 @@ internal class DefaultEntryLibraryProgressFeature(
                     }
                     put(
                         entry.id,
-                        buildResolution(entry, member.chapters, member.lastRead, evidence, continueTarget),
+                        buildResolution(entry, member.chapterCounts, member.lastRead, evidence, continueTarget),
                     )
                 }
             }
@@ -86,18 +69,17 @@ internal class DefaultEntryLibraryProgressFeature(
 
     private fun buildResolution(
         entry: Entry,
-        chapters: List<EntryChapter>,
+        chapterCounts: EntryChapterCounts,
         lastRead: Long,
         evidence: EntryLibraryProgressEvidence,
         continueTarget: EntryLibraryContinueTarget,
     ): EntryLibraryProgressResolution {
         return EntryLibraryProgressResolution.Available(
             EntryLibraryProgressSummary(
-                totalCount = chapters.size.toLong(),
-                consumedCount = chapters.count(EntryChapter::read).toLong(),
-                hasStarted = chapters.any(EntryChapter::read) || evidence.hasMediaProgress,
-                bookmarkCount = chapters.count(EntryChapter::bookmark).toLong()
-                    .takeIf { entry.type in types.bookmark },
+                totalCount = chapterCounts.total,
+                consumedCount = chapterCounts.read,
+                hasStarted = chapterCounts.read > 0 || evidence.hasMediaProgress,
+                bookmarkCount = chapterCounts.bookmarked.takeIf { entry.type in types.bookmark },
                 inProgressItemId = evidence.inProgressItemId,
                 inProgressFraction = evidence.inProgressFraction,
                 lastRead = maxOf(lastRead, evidence.lastActivityAt),

@@ -15,8 +15,10 @@ interface EntryOpenProcessor {
 /** Picks the child that continuing an entry opens. The pick needs no viewer, so a type contributes it everywhere. */
 interface EntryContinueProcessor {
     /**
-     * Picks the chapter to continue with. [chapters] are only the ones the entry's list shows, across its merge members
-     * and in no particular order. [progressStates] can still hold progress of other chapters, which must not be picked.
+     * Picks the chapter to continue with. [chapters] are only the ones Continue can land on, the unread ones and the read
+     * ones with unfinished progress, of those the entry's list shows, across its merge members and in no particular
+     * order; the pick can't depend on the chapters left out. [progressStates] can still hold progress of other chapters,
+     * which must not be picked.
      */
     fun findNext(entry: Entry, chapters: List<EntryChapter>, progressStates: List<EntryProgressState>): EntryChapter?
 }

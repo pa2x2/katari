@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.navigation
 
-import kotlinx.coroutines.flow.first
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
@@ -66,13 +65,13 @@ internal class DefaultEntryContinueBatchPreparation(
             entry.id to ownershipByEntryId[entry.id]?.orderedOwners.orEmpty().ifEmpty { listOf(entry) }
         }
         val ownerIds = ownersByEntryId.values.flatten().map(Entry::id).distinct()
-        val completeOwnerIds = seed?.completeOwnerIds.orEmpty()
-        val missingOwnerIds = ownerIds.filterNot(completeOwnerIds::contains)
-        val loadedChapters = chapterRepository.getChaptersByEntryIds(missingOwnerIds).first()
-        val chaptersByEntryId = seed.orEmptyChaptersFor(ownerIds)
-            .plus(loadedChapters)
+        val chaptersByEntryId = chapterRepository.getContinueCandidatesByEntryIds(ownerIds)
             .groupBy(EntryChapter::entryId)
-        val loadedProgressEntryIds = missingOwnerIds.filterTo(mutableSetOf()) { it in chaptersByEntryId }
+        val completeOwnerIds = seed?.completeOwnerIds.orEmpty()
+        // An owner with nothing Continue can land on needs no progress
+        val loadedProgressEntryIds = ownerIds.filterTo(mutableSetOf()) {
+            it !in completeOwnerIds && it in chaptersByEntryId
+        }
         val progressByEntryId = seed.orEmptyProgressFor(ownerIds)
             .plus(progressRepository.getByEntryIds(loadedProgressEntryIds))
             .groupBy(EntryProgressState::entryId)
@@ -94,12 +93,6 @@ internal class DefaultEntryContinueBatchPreparation(
             )
         }
     }
-}
-
-private fun EntryContinueBatchSeed?.orEmptyChaptersFor(ownerIds: List<Long>): List<EntryChapter> {
-    if (this == null) return emptyList()
-    val ownerIdSet = ownerIds.toSet()
-    return chapters.filter { it.entryId in ownerIdSet }
 }
 
 private fun EntryContinueBatchSeed?.orEmptyProgressFor(ownerIds: List<Long>): List<EntryProgressState> {
