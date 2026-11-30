@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.service.MergedReading
 
 /** Feature-owned boundary for child ordering, display construction, and optional progress labels. */
 interface EntryChildListFeature {
@@ -13,18 +14,21 @@ interface EntryChildListFeature {
         entry: Entry,
         chapters: List<EntryChapter>,
         memberIds: List<Long>,
+        reading: MergedReading,
     ): EntryChildOrderResult
 
     fun firstReadingChild(
         entry: Entry,
         chapters: List<EntryChapter>,
         memberIds: List<Long>,
+        reading: MergedReading,
     ): EntryFirstChildResult
 
     fun displayOrder(
         entry: Entry,
         chapters: List<EntryChapter>,
         memberIds: List<Long>,
+        reading: MergedReading,
     ): EntryChildOrderResult
 
     fun displayList(request: EntryChildListRequest): EntryChildListResult

@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.update
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.platform.stringResource
@@ -297,7 +298,13 @@ class EntryPreviewModel(
     }
 
     private suspend fun candidates(entry: Entry): List<EntryPreviewChildCandidate> {
-        return chapterItems(entry).applyFilters(entry, libraryPreferences.downloadedOnly.get()).map { item ->
+        // A preview starts at the first title's first chapter, whatever the merge holds
+        val chapters = chapterItems(entry).applyFilters(
+            entry,
+            MergedReading.Parts,
+            libraryPreferences.downloadedOnly.get(),
+        )
+        return chapters.map { item ->
             EntryPreviewChildCandidate(
                 entry = item.entry,
                 child = item.chapter,

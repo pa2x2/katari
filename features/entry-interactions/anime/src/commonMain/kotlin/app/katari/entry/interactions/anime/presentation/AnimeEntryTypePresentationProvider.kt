@@ -34,6 +34,8 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         noPinnedSourcesLabel = MR.strings.no_pinned_sources_anime,
         childNumberDisplayLabel = MR.strings.display_mode_episode,
         childNumberShortLabel = MR.strings.display_mode_episode_short,
+        currentVersionLabel = MR.strings.merge_version_watching,
+        childNameSettingTitle = MR.strings.name_episodes_by,
         childNumberSettingLabel = MR.strings.show_episode_number,
         deleteChildrenConfirmationLabel = MR.strings.confirm_delete_episodes,
         noChildrenFoundLabel = MR.strings.anime_no_episodes,

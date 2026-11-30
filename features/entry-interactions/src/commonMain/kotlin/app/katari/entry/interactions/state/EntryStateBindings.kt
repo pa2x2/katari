@@ -25,12 +25,14 @@ object EntryStateBindings {
         downloadLifecycle: EntryDownloadLifecycleEventSink,
         history: EntryHistoryFeature,
         chapters: EntryChapterRepository,
+        getEntryWithChapters: GetEntryWithChapters,
     ): EntryConsumptionFeature = DefaultEntryConsumptionFeature(
         applicableTypes = consumptionProcessors.keys,
         interaction = interactions.consumption,
         downloadLifecycle = downloadLifecycle,
         history = history,
         chapters = chapters,
+        getEntryWithChapters = getEntryWithChapters,
     )
 
     @Provides

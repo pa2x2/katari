@@ -34,6 +34,8 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
         noPinnedSourcesLabel = MR.strings.no_pinned_sources_book,
         childNumberDisplayLabel = MR.strings.display_mode_chapter,
         childNumberShortLabel = MR.strings.display_mode_chapter_short,
+        currentVersionLabel = MR.strings.merge_version_reading,
+        childNameSettingTitle = MR.strings.name_chapters_by,
         childNumberSettingLabel = MR.strings.show_chapter_number,
         deleteChildrenConfirmationLabel = MR.strings.confirm_delete_chapters,
         noChildrenFoundLabel = MR.strings.no_chapters_error,

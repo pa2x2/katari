@@ -35,26 +35,39 @@ fun Entry.mergedMembersForDisplay(memberIds: List<Long>): List<Long> =
 private fun Entry.mergedMembersForReading(memberIds: List<Long>): List<Long> =
     if (!mergedBySource && sortDescending()) memberIds.asReversed() else memberIds
 
+/** [this] chapters in the order the chapter list shows them: one per chapter in a versions merge, else title by title. */
 fun List<EntryChapter>.sortedForMergedDisplay(
     entry: Entry,
+    reading: MergedReading,
     mergedEntryIds: List<Long> = map(EntryChapter::entryId).distinct(),
 ): List<EntryChapter> {
-    return sortedByMemberAndGroup(
-        memberIds = entry.mergedMembersForDisplay(mergedEntryIds),
-        comparator = getChapterSort(entry),
-        descending = entry.sortDescending(),
-    )
+    return when (reading.kind) {
+        MergeKind.VERSIONS -> versionedForDisplay(entry, mergedEntryIds, reading).map(VersionedChapter::shown)
+        MergeKind.PARTS -> sortedByMemberAndGroup(
+            memberIds = entry.mergedMembersForDisplay(mergedEntryIds),
+            comparator = getChapterSort(entry),
+            descending = entry.sortDescending(),
+        )
+    }
 }
 
+/**
+ * [this] chapters in the order they are read, oldest first: a versions merge reads each chapter once
+ * ([versionedForReading]); parts are read title by title.
+ */
 fun List<EntryChapter>.sortedForReading(
     entry: Entry,
+    reading: MergedReading,
     mergedEntryIds: List<Long> = map(EntryChapter::entryId).distinct(),
 ): List<EntryChapter> {
-    return sortedByMemberAndGroup(
-        memberIds = entry.mergedMembersForReading(mergedEntryIds),
-        comparator = getChapterSort(entry, sortDescending = false),
-        descending = false,
-    )
+    return when (reading.kind) {
+        MergeKind.VERSIONS -> versionedForReading(entry, mergedEntryIds, reading).map(VersionedChapter::shown)
+        MergeKind.PARTS -> sortedByMemberAndGroup(
+            memberIds = entry.mergedMembersForReading(mergedEntryIds),
+            comparator = getChapterSort(entry, sortDescending = false),
+            descending = false,
+        )
+    }
 }
 
 private fun List<EntryChapter>.sortedByMemberAndGroup(
@@ -77,3 +90,14 @@ fun List<EntryChapter>.groupedByMergedMember(
         idSelector = EntryChapter::entryId,
     )
 }
+
+/**
+ * [this] chapters with one copy of each number per title, as a viewer set to skip duplicates reads them: [current]
+ * itself, else the copy from its scanlator, else the first.
+ */
+fun List<EntryChapter>.withoutDuplicateNumbers(current: EntryChapter): List<EntryChapter> =
+    groupBy { it.entryId to it.numberKey }.values.map { copies ->
+        copies.find { it.id == current.id }
+            ?: copies.find { it.scanlator == current.scanlator }
+            ?: copies.first()
+    }

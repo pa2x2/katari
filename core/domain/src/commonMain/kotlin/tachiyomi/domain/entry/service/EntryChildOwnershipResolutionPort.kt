@@ -22,4 +22,8 @@ data class EntryChildOwnershipResolution(
     val requestedEntryId: Long,
     val visibleEntryId: Long,
     val orderedOwners: List<Entry>,
-)
+) {
+    /** How [orderedOwners] relate, as the merge's main title records it or Katari guesses. */
+    val mergeKind: MergeKind
+        get() = orderedOwners.find { it.id == visibleEntryId }?.mergeKind(orderedOwners) ?: MergeKind.PARTS
+}

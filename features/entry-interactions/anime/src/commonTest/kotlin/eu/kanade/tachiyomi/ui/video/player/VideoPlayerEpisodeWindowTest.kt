@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.service.EntryChapterFilters
+import tachiyomi.domain.entry.service.MergedReading
 
 class VideoPlayerEpisodeWindowTest {
 
@@ -32,11 +33,11 @@ class VideoPlayerEpisodeWindowTest {
         val filters = EntryChapterFilters(entry, downloadedOnly = false)
         val isShown = { episode: EntryChapter -> filters.shows(episode) { episode.id in downloaded } }
 
-        episodes.episodeWindow(entry, episodeId = 3L, isShown = isShown)!!.run {
+        episodes.episodeWindow(entry, episodeId = 3L, isShown = isShown, reading = MergedReading.Parts)!!.run {
             previous?.id shouldBe 1L
             next?.id shouldBe 5L
         }
-        episodes.episodeWindow(entry, episodeId = 2L, isShown = isShown)!!.run {
+        episodes.episodeWindow(entry, episodeId = 2L, isShown = isShown, reading = MergedReading.Parts)!!.run {
             previous?.id shouldBe 1L
             next?.id shouldBe 3L
         }

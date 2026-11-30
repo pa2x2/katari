@@ -77,7 +77,6 @@ import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
 import eu.kanade.tachiyomi.ui.reader.model.filterDownloaded
 import eu.kanade.tachiyomi.ui.reader.model.ref
-import eu.kanade.tachiyomi.ui.reader.model.removeDuplicates
 import eu.kanade.tachiyomi.ui.reader.model.toEntryChapter
 import eu.kanade.tachiyomi.ui.reader.model.toReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.unref
@@ -141,6 +140,7 @@ import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.service.EntryChapterFilters
 import tachiyomi.domain.entry.service.EntryCustomCoverWriter
 import tachiyomi.domain.entry.service.sortedForReading
+import tachiyomi.domain.entry.service.withoutDuplicateNumbers
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
@@ -381,7 +381,8 @@ internal class ReaderViewModel(
     private suspend fun loadChapterList(manga: Entry): List<ReaderChapter> {
         val entry = getEntry.await(manga.id)
             ?: throw ReaderLoadException("Entry ${manga.id} not found", canRetry = false)
-        val chapters = getAllEntryChapters(manga, applyScanlatorFilter = true)
+        val merged = getEntryWithChapters.awaitMerged(manga, applyScanlatorFilter = true)
+        val chapters = merged.chapters
             .let { filtered ->
                 // A chapter opened directly, like from a notification, is shown even if its scanlator is excluded
                 if (filtered.any { it.id == chapterId }) {
@@ -402,27 +403,27 @@ internal class ReaderViewModel(
                 canRetry = false,
             )
 
+        val reading = merged.viewing(manga, selectedChapter)
         val chaptersForReader = when {
             (readerSettings.skipRead.effectiveValue || readerSettings.skipFiltered.effectiveValue) -> {
                 val filters = EntryChapterFilters(manga, libraryPreferences.downloadedOnly.get())
-                val filteredChapters = chapters.filterNot {
-                    when {
-                        readerSettings.skipRead.effectiveValue && it.read -> true
-                        readerSettings.skipFiltered.effectiveValue -> {
-                            val chapterManga = mangaById[it.entryId] ?: manga
-                            !filters.shows(it) {
-                                chapterManga.source == LocalSource.ID ||
-                                    downloadManager.isChapterDownloaded(
-                                        it.name,
-                                        it.scanlator,
-                                        it.url,
-                                        chapterManga.downloadFolderTitle,
-                                        chapterManga.source,
-                                    )
-                            }
-                        }
-                        else -> false
+                val shownIds = if (readerSettings.skipFiltered.effectiveValue) {
+                    filters.shownIds(chapters, reading) { chapter ->
+                        val chapterManga = mangaById[chapter.entryId] ?: manga
+                        chapterManga.source == LocalSource.ID ||
+                            downloadManager.isChapterDownloaded(
+                                chapter.name,
+                                chapter.scanlator,
+                                chapter.url,
+                                chapterManga.downloadFolderTitle,
+                                chapterManga.source,
+                            )
                     }
+                } else {
+                    null
+                }
+                val filteredChapters = chapters.filterNot {
+                    (readerSettings.skipRead.effectiveValue && it.read) || (shownIds != null && it.id !in shownIds)
                 }
 
                 if (filteredChapters.any { it.id == chapterId }) {
@@ -438,9 +439,9 @@ internal class ReaderViewModel(
             .flatMap { entryId -> entryChapterGroupRepository.getByEntryId(entryId) }
             .associate { ChapterGroupId(it.entryId, it.key) to it.title }
         return chaptersForReader
-            .sortedForReading(entry, mergedEntryIds)
+            .sortedForReading(entry, reading, mergedEntryIds)
             .run {
-                if (readerSettings.skipDuplicate.effectiveValue) removeDuplicates(selectedChapter) else this
+                if (readerSettings.skipDuplicate.effectiveValue) withoutDuplicateNumbers(selectedChapter) else this
             }
             .run {
                 if (libraryPreferences.downloadedOnly.get()) {

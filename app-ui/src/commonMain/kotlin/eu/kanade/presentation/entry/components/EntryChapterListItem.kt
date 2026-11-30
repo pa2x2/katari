@@ -12,6 +12,7 @@ import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.FileDownloadOff
 import app.katari.icons.materialsymbols.rounded.RemoveDone
+import app.katari.presentation.kit.list.ChapterCopies
 import app.katari.presentation.kit.list.ChapterRow
 import app.katari.presentation.kit.list.SwipeAction
 import app.katari.presentation.kit.list.SwipeActionsRow
@@ -58,6 +59,9 @@ fun EntryChapterListItem(
     translateStatusProvider: () -> EntryTranslateStatus? = { null },
     onTranslateClick: ((ChapterTranslateAction) -> Unit)? = null,
     downloadElsewhere: DownloadElsewhereRequest? = null,
+    origin: String? = null,
+    copies: ChapterCopies? = null,
+    depth: Int = 0,
 ) {
     val start = swipeAction(
         action = chapterSwipeStartAction,
@@ -106,6 +110,9 @@ fun EntryChapterListItem(
             onPreviewClick = onPreviewClick,
             unreadLabel = stringResource(presentation.unconsumedIndicatorLabel),
             selected = selected,
+            depth = depth,
+            origin = origin,
+            copies = copies,
             onLongClick = onLongClick,
             trailing = {
                 EntryChapterDownloadIndicator(

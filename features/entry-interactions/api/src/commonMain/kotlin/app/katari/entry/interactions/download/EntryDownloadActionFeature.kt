@@ -3,6 +3,7 @@ package app.katari.entry.interactions.download
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.service.MergedReading
 
 /** Feature-owned boundary for user-initiated individual and bulk download actions. */
 interface EntryDownloadActionFeature {
@@ -69,6 +70,8 @@ data class EntryBulkDownloadRequest(
     /** The currently visible children, or `null` when the type provider must load the candidate pool. */
     val visibleCandidates: List<EntryChapter>? = null,
     val memberEntryIds: List<Long> = emptyList(),
+    /** How a merged entry's titles are read, which orders Next; the library downloads each title as parts. */
+    val reading: MergedReading = MergedReading.Parts,
 ) {
     init {
         require(sourceIds.isNotEmpty()) { "Bulk Download request must contain at least one source" }

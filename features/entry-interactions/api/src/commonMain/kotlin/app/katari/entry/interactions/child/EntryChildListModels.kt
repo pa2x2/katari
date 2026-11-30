@@ -4,10 +4,12 @@ import dev.icerock.moko.resources.StringResource
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
+import tachiyomi.domain.entry.service.MergedReading
 
 data class EntryChildListRequest(
     val entry: Entry,
     val chapters: List<EntryChapter>,
+    val reading: MergedReading,
     val memberIds: List<Long> = chapters.map(EntryChapter::entryId).distinct(),
     val memberTitleById: Map<Long, String> = emptyMap(),
     val fallbackTitle: String = entry.displayTitle,
@@ -16,7 +18,14 @@ data class EntryChildListRequest(
     val chapterGroups: List<EntryChapterGroup> = emptyList(),
     /** Every chapter before the filters, which tells a group with no chapters yet from one whose chapters are hidden. */
     val allChapters: List<EntryChapter> = chapters,
-)
+) {
+    /**
+     * Whether a merge of parts lists [memberId] given the [shown] chapters the filters leave it: a title with none yet
+     * still gets its header, which says so and shows a failed refresh, while one whose chapters are all hidden doesn't.
+     */
+    fun listsMember(memberId: Long, shown: List<EntryChapter>): Boolean =
+        shown.isNotEmpty() || allChapters.none { it.entryId == memberId }
+}
 
 data class EntryChildProgressLabel(
     val resource: StringResource,
@@ -55,7 +64,9 @@ sealed interface EntryChildListRow {
         val count: Int,
     ) : EntryChildListRow
 
+    /** A chapter, and in a versions merge the other titles' copies of it, which the row unfolds. */
     data class Child(
         val chapter: EntryChapter,
+        val otherVersions: List<EntryChapter> = emptyList(),
     ) : EntryChildListRow
 }

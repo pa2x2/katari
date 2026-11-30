@@ -6,6 +6,7 @@ import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.service.EntryChapterFilters
+import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
@@ -29,10 +30,10 @@ internal class EntryContinueChapterVisibility(
         } else {
             emptySet()
         }
-        val chapters = input.chapters.filter { chapter -> filters.shows(chapter) { chapter.id in downloadedIds } }
-        val chapterIds = chapters.mapTo(hashSetOf(), EntryChapter::id)
-        return EntryContinuePreparedInput(
-            chapters = chapters,
+        val reading = MergedReading.fromProgress(input.mergeKind, listOwner, input.chapters, input.progressStates)
+        val chapterIds = filters.shownIds(input.chapters, reading) { chapter -> chapter.id in downloadedIds }
+        return input.copy(
+            chapters = input.chapters.filter { it.id in chapterIds },
             progressStates = input.progressStates.filter { it.chapterId == null || it.chapterId in chapterIds },
         )
     }

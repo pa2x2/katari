@@ -426,6 +426,8 @@ class EntryScreen(
             onOpenTitleClicked = { titleId -> navigator.push(EntryScreen(titleId, bypassMerge = true)) },
             onGroupHeaderClicked = viewModel::toggleGroupExpanded,
             onGroupHeaderLongClicked = viewModel::toggleGroupSelection,
+            mergeListActions = viewModel.mergeListActions,
+            memberHeadersToReveal = viewModel.memberHeadersToReveal,
             onChapterSelected = viewModel.selection::toggle,
             onAllChapterSelected = viewModel.selection::setAll,
             onInvertSelection = viewModel.selection::invert,
@@ -503,7 +505,8 @@ class EntryScreen(
             EntryViewModel.Dialog.SettingsSheet -> EntryChapterSettingsDialog(
                 onDismissRequest = onDismissRequest,
                 entry = successState.entry,
-                isMerged = successState.isMerged,
+                mergeKind = successState.mergeKind.takeIf { successState.canChooseMergeKind },
+                onMergeKindChanged = viewModel.displaySettings::setMergeKind,
                 onDownloadFilterChanged = viewModel.displaySettings::setDownloadedFilter,
                 onUnreadFilterChanged = viewModel.displaySettings::setUnreadFilter,
                 onBookmarkedFilterChanged = viewModel.displaySettings::setBookmarkedFilter,

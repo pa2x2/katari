@@ -11,6 +11,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressLocator
 import tachiyomi.domain.entry.model.EntryProgressState
+import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.library.service.LibraryPreferences
 
 class EntryContinueChapterVisibilityTest {
@@ -41,7 +42,7 @@ class EntryContinueChapterVisibilityTest {
         val shown = visibility.shown(
             listOwner = entry,
             owners = listOf(entry),
-            input = EntryContinuePreparedInput(episodes, listOf(fillerProgress)),
+            input = EntryContinuePreparedInput(episodes, listOf(fillerProgress), MergeKind.PARTS),
         )
 
         shown.chapters.map(EntryChapter::id) shouldContainExactly listOf(1L, 2L, 3L, 6L)

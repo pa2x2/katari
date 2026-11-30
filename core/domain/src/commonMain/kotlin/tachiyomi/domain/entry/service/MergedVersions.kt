@@ -1,0 +1,209 @@
+package tachiyomi.domain.entry.service
+
+import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.EntryProgressState
+
+/*
+ * A versions merge holds copies of one story, so its list, Continue, viewers and downloads all walk one chapter per
+ * number. Each chapter shows the copy of the title being read, which is the one whose copy was last chosen; another
+ * title's copy fills a number that title lacks. Reading such a fill-in chooses nothing, so it leaves reading where it
+ * was instead of hopping between translations.
+ */
+
+/**
+ * One chapter of a versions merge. [versions] holds every title's copy, the one shown and opened first; a title that
+ * lists the chapter from several scanlators adds each.
+ */
+data class VersionedChapter(val versions: List<EntryChapter>) {
+    init {
+        require(versions.isNotEmpty()) { "A chapter has at least one copy" }
+    }
+
+    val shown: EntryChapter
+        get() = versions.first()
+
+    /** Read state is shared by every copy, so a chapter read in any title counts as read. */
+    val read: Boolean
+        get() = versions.any(EntryChapter::read)
+}
+
+/** What decides a merged entry's reading order besides its chapters. */
+data class MergedReading(
+    val kind: MergeKind,
+    /** The title whose copies a versions merge shows and reads first; null before anything was read. */
+    val readingMemberId: Long?,
+    /** The copy open in a viewer, which stands for its chapter even beside a copy from another scanlator. */
+    val openChapterId: Long? = null,
+) {
+    companion object {
+        /** A single title, or titles read one after another. */
+        val Parts = MergedReading(MergeKind.PARTS, readingMemberId = null)
+
+        /** A merge of [kind] holding [chapters], as the list or Continue reads it from [progress]. */
+        fun fromProgress(
+            kind: MergeKind,
+            entry: Entry,
+            chapters: List<EntryChapter>,
+            progress: List<EntryProgressState>,
+        ) =
+            MergedReading(
+                kind,
+                readingMemberId = if (kind == MergeKind.VERSIONS) chapters.readingMemberId(entry, progress) else null,
+            )
+
+        /**
+         * A merge of [kind] holding [chapters] as a viewer showing [open] reads it: on from [open]'s title when it
+         * was chosen among other titles' copies, else on in the title [progress] says is being read.
+         */
+        fun viewing(
+            kind: MergeKind,
+            entry: Entry,
+            chapters: List<EntryChapter>,
+            progress: List<EntryProgressState>,
+            open: EntryChapter,
+        ): MergedReading {
+            if (kind != MergeKind.VERSIONS) return MergedReading(kind, open.entryId, open.id)
+            val shared = chapters.sharedCopyIds(entry)
+            val readingMemberId = open.entryId.takeIf { open.id in shared }
+                ?: progress.lastChosenMemberId(shared)
+                ?: open.entryId
+            return MergedReading(kind, readingMemberId, openChapterId = open.id)
+        }
+    }
+}
+
+/**
+ * The title being read among [this] chapters of a versions merge: the one whose copy was last opened, by [progress],
+ * where another title has the chapter too. Null before anything was read.
+ */
+fun List<EntryChapter>.readingMemberId(entry: Entry, progress: List<EntryProgressState>): Long? =
+    progress.lastChosenMemberId(sharedCopyIds(entry))
+
+private fun List<EntryProgressState>.lastChosenMemberId(sharedCopyIds: Set<Long>): Long? {
+    val opened = filter { it.locatorUpdatedAt > 0 }
+    // When only fill-ins were read, or progress names no chapter, the title last opened is the one being read
+    return opened.filter { it.chapterId in sharedCopyIds }.ifEmpty { opened }
+        .maxByOrNull(EntryProgressState::locatorUpdatedAt)
+        ?.entryId
+}
+
+/** The copies of [this] chapters of a versions merge that another title has too, where reading one is a choice. */
+private fun List<EntryChapter>.sharedCopyIds(entry: Entry): Set<Long> =
+    versionedForReading(entry, map(EntryChapter::entryId).distinct(), MergedReading(MergeKind.VERSIONS, null))
+        .filter { chapter -> chapter.versions.distinctBy(EntryChapter::entryId).size > 1 }
+        .flatMapTo(hashSetOf()) { chapter -> chapter.versions.map(EntryChapter::id) }
+
+/**
+ * [this] chapters of a versions merge, one per chapter in reading order, oldest first. [memberIds] are the titles in
+ * merge order; the copies of [reading]'s title come first, then each title's in merge order.
+ *
+ * Titles are laid over one another rather than sorted by number, so volumes whose numbering restarts and chapters
+ * without a number keep their place: a chapter only one title has goes right after the chapter before it in that title.
+ */
+fun List<EntryChapter>.versionedForReading(
+    entry: Entry,
+    memberIds: List<Long>,
+    reading: MergedReading,
+): List<VersionedChapter> {
+    val readingMemberId = reading.readingMemberId
+    val chaptersByMember = groupBy(EntryChapter::entryId)
+    val memberOrder = (listOfNotNull(readingMemberId) + memberIds + chaptersByMember.keys)
+        .distinct()
+        .filter(chaptersByMember::containsKey)
+    val comparator = Comparator(getChapterSort(entry, sortDescending = false))
+
+    val sequence = mutableListOf<MutableList<EntryChapter>>()
+    val byKey = HashMap<ChapterNumberKey, MutableList<EntryChapter>>()
+    memberOrder.forEach { memberId ->
+        val chapters = chaptersByMember.getValue(memberId).sortedByGroup(comparator, descending = false)
+        val keyOf = chapters.versionKeys()
+        var insertAt = 0
+        chapters.forEach { chapter ->
+            val key = keyOf(chapter)
+            val existing = key?.let(byKey::get)
+            if (existing != null) {
+                existing += chapter
+                insertAt = sequence.indexOfFrom(existing, insertAt) + 1
+            } else {
+                val versions = mutableListOf(chapter)
+                sequence.add(insertAt++, versions)
+                if (key != null) byKey[key] = versions
+            }
+        }
+    }
+    return sequence.map { versions ->
+        val open = versions.indexOfFirst { it.id == reading.openChapterId }
+        if (open > 0) versions.add(0, versions.removeAt(open))
+        VersionedChapter(versions)
+    }
+}
+
+/**
+ * The key a title's chapter shares with its copies in other titles. Titles split into volumes differently, or not at
+ * all, so the number alone matches unless the title restarts its numbering in each volume. Chapters without a number
+ * match nothing.
+ */
+private fun List<EntryChapter>.versionKeys(): (EntryChapter) -> ChapterNumberKey? {
+    val restartsNumbering = filter(EntryChapter::isRecognizedNumber)
+        .groupBy(EntryChapter::chapterNumber)
+        .values
+        .any { copies -> copies.distinctBy(EntryChapter::groupKey).size > 1 }
+    return { chapter ->
+        when {
+            !chapter.isRecognizedNumber -> null
+            restartsNumbering -> chapter.numberKey
+            else -> ChapterNumberKey(groupKey = null, number = chapter.chapterNumber)
+        }
+    }
+}
+
+/** Where [element] sits, looked for from [from] onwards first, since a title's chapters mostly follow one another. */
+private fun <T> List<T>.indexOfFrom(element: T, from: Int): Int {
+    for (index in from until size) if (this[index] === element) return index
+    return indexOfFirst { it === element }
+}
+
+/** [this] chapters of a versions merge as the chapter list shows them: [versionedForReading], newest first when sorted so. */
+fun List<EntryChapter>.versionedForDisplay(
+    entry: Entry,
+    memberIds: List<Long>,
+    reading: MergedReading,
+): List<VersionedChapter> {
+    val ordered = versionedForReading(entry, memberIds, reading)
+    return if (entry.sortDescending()) ordered.asReversed() else ordered
+}
+
+/**
+ * The chapter Continue opens when none is in progress, [isRead] telling which copies are done. A versions merge goes on
+ * after the last chapter read in any title, from [reading]'s title when it has it; parts go on with the first unread
+ * chapter in reading order.
+ */
+fun List<EntryChapter>.firstToContinue(
+    entry: Entry,
+    reading: MergedReading,
+    isRead: (EntryChapter) -> Boolean = EntryChapter::read,
+): EntryChapter? {
+    val memberIds = map(EntryChapter::entryId).distinct()
+    return when (reading.kind) {
+        MergeKind.VERSIONS -> {
+            val chapters = versionedForReading(entry, memberIds, reading)
+            val lastRead = chapters.indexOfLast { chapter -> chapter.versions.any(isRead) }
+            chapters.getOrNull(lastRead + 1)?.shown
+        }
+        MergeKind.PARTS -> sortedForReading(entry, reading, memberIds).firstOrNull { !isRead(it) }
+    }
+}
+
+/**
+ * [chapters] with every other title's copy of them among [this] chapters of a versions merge, which share their read
+ * state.
+ */
+fun List<EntryChapter>.withAllVersionsOf(chapters: Collection<EntryChapter>, entry: Entry): List<EntryChapter> {
+    val ids = chapters.mapTo(hashSetOf(), EntryChapter::id)
+    val memberIds = map(EntryChapter::entryId).distinct()
+    val copies = versionedForReading(entry, memberIds, MergedReading(MergeKind.VERSIONS, readingMemberId = null))
+        .filter { chapter -> chapter.versions.any { it.id in ids } }
+        .flatMap(VersionedChapter::versions)
+    return (chapters + copies).distinctBy(EntryChapter::id)
+}

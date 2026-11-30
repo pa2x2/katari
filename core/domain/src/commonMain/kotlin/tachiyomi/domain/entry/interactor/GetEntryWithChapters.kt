@@ -8,14 +8,34 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.repository.EntryChapterRepository
+import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.service.EntryChildOwnershipResolutionPort
+import tachiyomi.domain.entry.service.MergeKind
+import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.mergedByMember
+import tachiyomi.domain.entry.service.sortedForReading
+import tachiyomi.domain.entry.service.withoutDuplicateNumbers
+
+/** An entry's chapters, every title's in merge order when it is a merge, and how those titles relate. */
+data class MergedChapters(
+    val chapters: List<EntryChapter>,
+    val memberIds: List<Long>,
+    val kind: MergeKind,
+    /** The titles' progress, loaded for a versions merge only, where it tells which title is being read. */
+    val progress: List<EntryProgressState> = emptyList(),
+) {
+    /** How a viewer showing [open] of [entry] reads on. */
+    fun viewing(entry: Entry, open: EntryChapter): MergedReading =
+        MergedReading.viewing(kind, entry, chapters, progress, open)
+}
 
 @Inject
 class GetEntryWithChapters(
     private val entryChapterRepository: EntryChapterRepository,
     private val childOwnership: EntryChildOwnershipResolutionPort,
+    private val progressRepository: EntryProgressRepository,
 ) {
 
     fun subscribe(
@@ -43,16 +63,48 @@ class GetEntryWithChapters(
         entry: Entry,
         bypassMerge: Boolean = false,
         applyScanlatorFilter: Boolean = false,
-    ): List<EntryChapter> {
-        val orderedOwners = if (bypassMerge) {
-            listOf(entry)
-        } else {
-            childOwnership.resolveChildOwnership(entry.profileId, entry.id).orderedOwners.ifEmpty { listOf(entry) }
-        }
-        return orderedOwners
+    ): List<EntryChapter> = awaitMerged(entry, bypassMerge, applyScanlatorFilter).chapters
+
+    /** [entry]'s chapters, every title's when it is a merge, with how its titles relate. */
+    suspend fun awaitMerged(
+        entry: Entry,
+        bypassMerge: Boolean = false,
+        applyScanlatorFilter: Boolean = false,
+    ): MergedChapters {
+        val ownership = childOwnership.takeUnless { bypassMerge }?.resolveChildOwnership(entry.profileId, entry.id)
+        val orderedOwners = ownership?.orderedOwners.orEmpty().ifEmpty { listOf(entry) }
+        val chapters = orderedOwners
             .map { owner ->
                 entryChapterRepository.getChaptersByEntryIdAwait(owner.id, applyScanlatorFilter)
             }
             .mergedByMember(entry)
+        val memberIds = orderedOwners.map(Entry::id)
+        val kind = ownership?.mergeKind ?: MergeKind.PARTS
+        return MergedChapters(
+            chapters = chapters,
+            memberIds = memberIds,
+            kind = kind,
+            progress = if (kind ==
+                MergeKind.VERSIONS
+            ) {
+                progressRepository.getByEntryIds(memberIds.toSet())
+            } else {
+                emptyList()
+            },
+        )
+    }
+
+    /**
+     * [visibleEntry]'s chapters in the order they are read on from [current], open in a viewer; with
+     * [deduplicateByNumber], one copy of each number per title ([withoutDuplicateNumbers]).
+     */
+    suspend fun awaitReadingOnFrom(
+        visibleEntry: Entry,
+        current: EntryChapter,
+        deduplicateByNumber: Boolean,
+    ): List<EntryChapter> {
+        val merged = awaitMerged(visibleEntry)
+        val ordered = merged.chapters.sortedForReading(visibleEntry, merged.viewing(visibleEntry, current))
+        return if (deduplicateByNumber) ordered.withoutDuplicateNumbers(current) else ordered
     }
 }

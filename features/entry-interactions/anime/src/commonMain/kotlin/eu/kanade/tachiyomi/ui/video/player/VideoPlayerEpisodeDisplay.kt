@@ -13,6 +13,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
 import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.model.groupId
+import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.sortedForReading
 
 internal data class VideoPlayerEpisodeDisplayData(
@@ -34,6 +35,7 @@ internal fun buildVideoPlayerEpisodeDisplayData(
     chapterGroups: List<EntryChapterGroup>,
     allChapters: List<EntryChapter>,
     childListFeature: EntryChildListFeature,
+    reading: MergedReading,
 ): VideoPlayerEpisodeDisplayData {
     val playbackStateByEpisodeId = playbackStates
         .mapNotNull { state -> state.chapterId?.let { it to state } }
@@ -45,6 +47,7 @@ internal fun buildVideoPlayerEpisodeDisplayData(
             EntryChildListRequest(
                 entry = entry,
                 chapters = filteredEpisodes,
+                reading = reading,
                 memberIds = memberIds,
                 memberTitleById = memberTitleById,
                 includeMissingCounts = false,
@@ -62,7 +65,7 @@ internal fun buildVideoPlayerEpisodeDisplayData(
         chapters = displayedEpisodes,
         playbackStateByChapterId = playbackStateByEpisodeId,
         primaryChapterId = selectPrimaryEpisodeIdForDisplay(
-            episodes = filteredEpisodes.sortedForReading(entry, memberIds),
+            episodes = filteredEpisodes.sortedForReading(entry, reading, memberIds),
             playbackStateByEpisodeId = playbackStateByEpisodeId,
         ),
         chapterListItems = rows.toEpisodeListItems(

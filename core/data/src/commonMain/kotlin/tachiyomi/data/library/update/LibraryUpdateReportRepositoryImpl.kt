@@ -141,6 +141,12 @@ class LibraryUpdateReportRepositoryImpl(
         }
     }
 
+    override suspend fun recordRefreshFailed(entryId: Long, failedAt: Long, error: String?) {
+        handler.await {
+            entry_update_statusQueries.recordRefreshFailed(entryId = entryId, failedAt = failedAt, error = error)
+        }
+    }
+
     private fun checkedOutcome(newChapters: Int): EntryUpdateOutcome {
         return if (newChapters > 0) EntryUpdateOutcome.NEW_CHAPTERS else EntryUpdateOutcome.NO_CHANGES
     }

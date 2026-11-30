@@ -6,6 +6,7 @@ import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.service.EntryChildOwnershipResolutionPort
+import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.mergedByMember
 
 internal interface EntryContinueBatchPreparation {
@@ -20,6 +21,7 @@ internal interface EntryContinueBatchPreparation {
 internal data class EntryContinuePreparedInput(
     val chapters: List<EntryChapter>,
     val progressStates: List<EntryProgressState>,
+    val mergeKind: MergeKind,
 )
 
 internal class DefaultEntryContinueBatchPreparation(
@@ -65,7 +67,17 @@ internal class DefaultEntryContinueBatchPreparation(
             entry.id to ownershipByEntryId[entry.id]?.orderedOwners.orEmpty().ifEmpty { listOf(entry) }
         }
         val ownerIds = ownersByEntryId.values.flatten().map(Entry::id).distinct()
-        val chaptersByEntryId = chapterRepository.getContinueCandidatesByEntryIds(ownerIds)
+        val mergeKindByEntryId = entries.associate { entry ->
+            entry.id to (ownershipByEntryId[entry.id]?.mergeKind ?: MergeKind.PARTS)
+        }
+        // A versions merge goes on after the last chapter read in any title, so it needs the read chapters too
+        val versionOwnerIds = entries.filter { mergeKindByEntryId[it.id] == MergeKind.VERSIONS }
+            .flatMap { ownersByEntryId.getValue(it.id) }
+            .mapTo(mutableSetOf(), Entry::id)
+        val chaptersByEntryId = (
+            chapterRepository.getContinueCandidatesByEntryIds(ownerIds - versionOwnerIds) +
+                chapterRepository.getChaptersByEntryIdsAwait(versionOwnerIds)
+            )
             .groupBy(EntryChapter::entryId)
         val completeOwnerIds = seed?.completeOwnerIds.orEmpty()
         // An owner with nothing Continue can land on needs no progress
@@ -89,7 +101,7 @@ internal class DefaultEntryContinueBatchPreparation(
             entry.id to chapterVisibility.shown(
                 listOwner = listOwner,
                 owners = owners,
-                input = EntryContinuePreparedInput(chapters, progressStates),
+                input = EntryContinuePreparedInput(chapters, progressStates, mergeKindByEntryId.getValue(entry.id)),
             )
         }
     }

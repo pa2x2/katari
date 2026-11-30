@@ -34,7 +34,11 @@ internal class VideoPlayerProgressOffers(
             readyStates.map { setOf(it.ownerEntryId) + it.memberIds }.distinctUntilChanged().collectLatest { entryIds ->
                 offers.offers(entryIds).collect { offer ->
                     val current = ready.value as? VideoPlayerViewModel.State.Ready ?: return@collect
-                    val episodes = current.allChapters.sortedForReading(current.entry, current.memberIds)
+                    val episodes = current.allChapters.sortedForReading(
+                        current.entry,
+                        current.reading,
+                        current.memberIds,
+                    )
                     videoProgressOffer(offer, episodes, current.chapterId, current.resumePositionMs)
                         ?.let { shown.value = it }
                 }

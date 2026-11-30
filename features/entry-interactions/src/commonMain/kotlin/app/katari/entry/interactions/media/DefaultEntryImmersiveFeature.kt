@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.source.entry.supportedEntryTypes
 import kotlinx.coroutines.CancellationException
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.service.MergedReading
 
 internal class DefaultEntryImmersiveFeature(
     private val types: EntryImmersiveTypes,
@@ -114,6 +115,8 @@ internal class DefaultEntryImmersiveFeature(
                         entry = request.entry,
                         chapters = request.children,
                         memberIds = request.memberIds,
+                        // A preview starts at the first title's first chapter, whatever the merge holds
+                        reading = MergedReading.Parts,
                     )
                 ) {
                     is EntryFirstChildResult.Available -> result.chapter

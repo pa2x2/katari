@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.flowOf
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryProgressRepository
+import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.sortedForMergedDisplay
 import tachiyomi.domain.entry.service.sortedForReading
 import tachiyomi.i18n.*
@@ -24,13 +25,15 @@ internal class BookChildListProcessor(
         entry: Entry,
         chapters: List<EntryChapter>,
         memberIds: List<Long>,
-    ): List<EntryChapter> = chapters.sortedForReading(entry, memberIds)
+        reading: MergedReading,
+    ): List<EntryChapter> = chapters.sortedForReading(entry, reading, memberIds)
 
     override fun sortedForDisplay(
         entry: Entry,
         chapters: List<EntryChapter>,
         memberIds: List<Long>,
-    ): List<EntryChapter> = chapters.sortedForMergedDisplay(entry, memberIds)
+        reading: MergedReading,
+    ): List<EntryChapter> = chapters.sortedForMergedDisplay(entry, reading, memberIds)
 
     override fun progressLabels(request: EntryChildProgressRequest): Flow<Map<Long, EntryChildProgressLabel>> {
         val stateFlows = request.memberIds.distinct().map(entryProgressRepository::getByEntryIdAsFlow)

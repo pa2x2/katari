@@ -16,6 +16,7 @@ import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.button.FloatingActionButton
 import app.katari.presentation.kit.button.SmallFloatingActionButton
+import app.katari.presentation.kit.chip.FloatingNote
 import app.katari.presentation.kit.feedback.Tooltip
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.ui.handoff.HandOffNote
@@ -25,6 +26,7 @@ import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.shouldExpandFAB
@@ -41,6 +43,8 @@ fun EntryContinueActions(
     onTargetReached: () -> Unit,
     onContinueReading: () -> Unit,
     handOffNote: HandOffNote? = null,
+    /** Where the chapter it continues with comes from in a merge, when that isn't where reading was. */
+    mergeNote: String? = null,
 ) {
     val scope = rememberCoroutineScope()
     val targetPosition by remember(listState, continueTargetListIndex, topOcclusionPx) {
@@ -98,7 +102,12 @@ fun EntryContinueActions(
             }
         }
 
-        if (visible && handOffNote != null) ResumeHandOffNote(handOffNote)
+        if (visible && mergeNote != null) {
+            FloatingNote(mergeNote)
+        }
+        if (visible && handOffNote != null) {
+            ResumeHandOffNote(handOffNote)
+        }
 
         FloatingActionButton(
             label = continueLabel(isReading, targetChapter, entryType),
@@ -132,4 +141,37 @@ private fun continueLabel(isReading: Boolean, targetChapter: EntryChapter?, entr
 private enum class EntryContinueTargetPosition {
     Above,
     Below,
+}
+
+/**
+ * Says where Continue's chapter comes from in a merge when it moves away from where reading was: in a versions merge,
+ * the title that has it while the one being read doesn't; in a merge of parts, the next part it starts.
+ */
+@Composable
+fun continueMergeNote(
+    kind: MergeKind,
+    target: EntryChapter?,
+    readingMemberId: Long?,
+    memberIds: List<Long>,
+    readMemberIds: Set<Long>,
+    /** Each title's source, or its own title when they share one, which tells versions apart. */
+    memberNameById: Map<Long, String>,
+    memberTitleById: Map<Long, String>,
+): String? {
+    val targetMember = target?.entryId ?: return null
+    if (memberIds.size <= 1) return null
+    return when (kind) {
+        MergeKind.VERSIONS -> {
+            val readingMember = readingMemberId ?: memberIds.first()
+            if (targetMember == readingMember) return null
+            stringResource(
+                MR.strings.merge_continue_other_version,
+                memberNameById[targetMember].orEmpty(),
+                memberNameById[readingMember].orEmpty(),
+            )
+        }
+        MergeKind.PARTS -> memberTitleById[targetMember]?.takeIf {
+            targetMember !in readMemberIds && readMemberIds.isNotEmpty()
+        }
+    }
 }
