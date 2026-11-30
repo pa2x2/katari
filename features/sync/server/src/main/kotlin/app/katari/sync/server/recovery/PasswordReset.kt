@@ -14,9 +14,11 @@ class PasswordReset(
     private val passwords: PasswordHasher,
     private val random: SecureRandom,
 ) {
-    /** The new password, or null when no account has [username]. */
-    fun reset(username: String): String? {
-        val account = storage.accounts.byUsername(username.trim()) ?: return null
+    fun reset(username: String): PasswordResetOutcome {
+        val account = storage.accounts.byUsername(username.trim())
+            ?: return PasswordResetOutcome.NoSuchAccount(
+                admins = storage.accounts.summaries().filter { it.isAdmin }.map { it.username },
+            )
         val password = GeneratedPasswords.generate(random)
         val hash = passwords.hash(password)
         storage.transaction {
@@ -24,6 +26,13 @@ class PasswordReset(
             storage.accounts.setDisabled(account.id, disabled = false)
             storage.webSessions.deleteForAccount(account.id)
         }
-        return password
+        return PasswordResetOutcome.Reset(password)
     }
+}
+
+sealed interface PasswordResetOutcome {
+    data class Reset(val password: String) : PasswordResetOutcome
+
+    /** Who forgot their own username is most likely an admin, so the command names the admins to pick from. */
+    data class NoSuchAccount(val admins: List<String>) : PasswordResetOutcome
 }

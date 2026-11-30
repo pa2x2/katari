@@ -4,6 +4,7 @@ import app.katari.sync.server.account.PasswordHasher
 import app.katari.sync.server.config.ServerConfig
 import app.katari.sync.server.config.logSettings
 import app.katari.sync.server.recovery.PasswordReset
+import app.katari.sync.server.recovery.PasswordResetOutcome
 import app.katari.sync.server.storage.DataDirectoryProblem
 import app.katari.sync.server.storage.sqlite.SqliteServerStorage
 import java.security.SecureRandom
@@ -40,10 +41,19 @@ fun main(args: Array<String>) {
 private fun resetPassword(config: ServerConfig, username: String) {
     if (!config.databaseFile.exists()) exit("No server database at ${config.databaseFile}")
     val random = SecureRandom()
-    val password = SqliteServerStorage.open(config.databaseFile).use { storage ->
+    val outcome = SqliteServerStorage.open(config.databaseFile).use { storage ->
         PasswordReset(storage, PasswordHasher(random = random), random).reset(username)
-    } ?: exit("No account is named $username")
-    println("The new password of $username is $password")
+    }
+    when (outcome) {
+        is PasswordResetOutcome.Reset -> println("The new password of $username is ${outcome.password}")
+        is PasswordResetOutcome.NoSuchAccount -> exit(
+            "No account is named $username. " + when (outcome.admins.size) {
+                0 -> "The server has no accounts yet: create the admin account on its web page."
+                1 -> "The admin account is ${outcome.admins.single()}."
+                else -> "The admin accounts are ${outcome.admins.joinToString()}."
+            },
+        )
+    }
 }
 
 private fun exit(message: String): Nothing {
