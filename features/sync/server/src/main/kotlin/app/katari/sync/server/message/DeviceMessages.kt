@@ -73,7 +73,7 @@ class DeviceMessages(
      */
     fun waitingFor(device: DeviceId): WaitingMessages {
         val now = clock.now().toEpochMilliseconds()
-        return storage.transaction {
+        return storage.read {
             val totals = storage.messages.waitingTotals(device, now)
             val fitsAlong = totals.count in 1..INLINE_MAX_COUNT && totals.payloadBytes <= INLINE_MAX_BYTES
             WaitingMessages(

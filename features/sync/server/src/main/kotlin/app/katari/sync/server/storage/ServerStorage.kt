@@ -34,4 +34,11 @@ interface ServerStorage : AutoCloseable {
      * [block] runs on the calling thread and must not suspend or hand work to other threads.
      */
     fun <T> transaction(block: () -> T): T
+
+    /**
+     * Runs [block] on one consistent snapshot without the write lock, so it neither waits for writes nor holds them
+     * up; store calls made inside it may only read, and a write fails. Within a [transaction] it joins that one. Like
+     * [transaction], [block] runs on the calling thread and must not suspend or hand work to other threads.
+     */
+    fun <T> read(block: () -> T): T
 }

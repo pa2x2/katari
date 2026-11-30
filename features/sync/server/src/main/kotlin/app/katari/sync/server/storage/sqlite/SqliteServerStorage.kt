@@ -39,6 +39,8 @@ class SqliteServerStorage private constructor(private val driver: SqliteFileDriv
 
     override fun <T> transaction(block: () -> T): T = database.transactionWithResult { block() }
 
+    override fun <T> read(block: () -> T): T = driver.reading { database.transactionWithResult { block() } }
+
     override fun close() = driver.close()
 
     companion object {

@@ -30,36 +30,54 @@ class RecordPull(
     private val storage: ServerStorage,
     private val pageSize: Int,
 ) {
-    fun pull(device: Device, request: PullRequest): PullOutcome = storage.transaction {
+    // The position is checked and taken under the write lock, and the page is read from a snapshot after it without
+    // the lock, so pushes and other devices' pulls don't wait for it. Retention keeps everything after a position a
+    // device holds, so what the page needs is still there when it is read.
+    fun pull(device: Device, request: PullRequest): PullOutcome =
+        when (val position = storage.transaction { take(device, request) }) {
+            is Position.Refused -> PullOutcome.Refused(position.code)
+            is Position.Held -> storage.read { page(device.accountId, request, position) }
+        }
+
+    private fun take(device: Device, request: PullRequest): Position {
         val accountId = device.accountId
         val sequence = storage.records.sequence(accountId)
-        if (request.after > sequence) return@transaction PullOutcome.Refused(SyncErrorCode.CURSOR_UNKNOWN)
+        if (request.after > sequence) return Position.Refused(SyncErrorCode.CURSOR_UNKNOWN)
         val chainThere = storage.chainAt(accountId, request.after)
-            ?: return@transaction PullOutcome.Refused(SyncErrorCode.CURSOR_EXPIRED)
+            ?: return Position.Refused(SyncErrorCode.CURSOR_EXPIRED)
         if (request.afterChain.isNotEmpty() && request.afterChain != chainThere.toHexString()) {
-            return@transaction PullOutcome.Refused(SyncErrorCode.CURSOR_UNKNOWN)
+            return Position.Refused(SyncErrorCode.CURSOR_UNKNOWN)
         }
         val deletionsAfter = deletionsNeededAfter(device, request, sequence)
-            ?: return@transaction PullOutcome.Refused(SyncErrorCode.CURSOR_EXPIRED)
+            ?: return Position.Refused(SyncErrorCode.CURSOR_EXPIRED)
         if (!request.resync && deletionsAfter < storage.records.markersDroppedThrough(accountId)) {
-            return@transaction PullOutcome.Refused(SyncErrorCode.CURSOR_EXPIRED)
+            return Position.Refused(SyncErrorCode.CURSOR_EXPIRED)
         }
         if (request.liveOnly && request.after == 0L) storage.devices.setDownloadStart(device.id, sequence)
         storage.devices.setSyncedUpTo(device.id, request.after)
+        return Position.Held(chainThere, deletionsAfter)
+    }
+
+    private fun page(accountId: Long, request: PullRequest, position: Position.Held): PullOutcome {
+        // Wiping the account's synced data in between started its history over, which no position before it survives.
+        if (!storage.chainAt(accountId, request.after).contentEquals(position.chain)) {
+            return PullOutcome.Refused(SyncErrorCode.CURSOR_EXPIRED)
+        }
+        val sequence = storage.records.sequence(accountId)
         val limit = request.limit.takeIf { it in 1..pageSize } ?: pageSize
         val found = storage.records.page(
             accountId = accountId,
             after = request.after,
             through = sequence,
             limit = limit + 1,
-            markersAfter = deletionsAfter,
+            markersAfter = position.deletionsAfter,
         )
         val hasMore = found.size > limit
         val records = found.take(limit)
         // Sequences between the last record and the account's are copies since replaced or left out, so a complete
         // page moves the device to the account's sequence.
         val nextCursor = if (hasMore) records.last().sequence else sequence
-        PullOutcome.Page(
+        return PullOutcome.Page(
             PullPage(
                 records = records,
                 nextCursor = nextCursor,
@@ -80,6 +98,17 @@ class RecordPull(
         request.after == 0L -> sequence
         else -> device.downloadStart?.let { maxOf(it, request.after) }
     }
+}
+
+/** What taking a device's position came to. */
+private sealed interface Position {
+    data class Refused(val code: SyncErrorCode) : Position
+
+    /**
+     * [chain] is the account's history chain at the position, and [deletionsAfter] where the device needs deletions
+     * from ([deletionsNeededAfter]).
+     */
+    class Held(val chain: ByteArray, val deletionsAfter: Long) : Position
 }
 
 sealed interface PullOutcome {

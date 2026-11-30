@@ -40,13 +40,13 @@ internal fun Route.liveRoute(services: SyncServices) {
             // Taken before the storage is read, so what comes in between is announced again rather than missed
             var sentDevices = devices.value
             var sentMessage = messages.value
-            var sent = storage { services.storage.identityOf(device.accountId) }
+            var sent = storage { services.storage.read { services.storage.identityOf(device.accountId) } }
             announce(services, device, sent, sentDevices)
             combine(services.changes.sequence(device.accountId), devices, messages, ::Triple)
                 .collect { (sequence, deviceCount, newestMessage) ->
                     if (sequence > sent.sequence || deviceCount != sentDevices || newestMessage > sentMessage) {
                         if (sequence > sent.sequence) {
-                            sent = storage { services.storage.identityOf(device.accountId) }
+                            sent = storage { services.storage.read { services.storage.identityOf(device.accountId) } }
                         }
                         sentDevices = deviceCount
                         sentMessage = newestMessage
