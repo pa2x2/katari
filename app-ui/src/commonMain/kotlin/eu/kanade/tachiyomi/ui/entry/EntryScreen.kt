@@ -62,6 +62,7 @@ import eu.kanade.tachiyomi.ui.entry.activity.EntryActivityViewModel
 import eu.kanade.tachiyomi.ui.entry.cover.EntryCoverViewer
 import eu.kanade.tachiyomi.ui.entry.library.EntryLibraryDialogs
 import eu.kanade.tachiyomi.ui.entry.merge.EntryMergeSheets
+import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 import eu.kanade.tachiyomi.ui.entry.missingsource.EntryMissingSourceSheet
 import eu.kanade.tachiyomi.ui.entry.missingsource.MissingSourceViewModel
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
@@ -333,7 +334,7 @@ class EntryScreen(
                 viewModel.library.toggleFavorite()
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             },
-            onAddToMergeClicked = viewModel.merge::showTargetPicker.takeIf {
+            onMergeWithClicked = { viewModel.mergeWith.start(successState.entry) }.takeIf {
                 !successState.isPartOfMerge &&
                     (successState.isFromSource || successState.entry.favorite)
             },
@@ -523,6 +524,7 @@ class EntryScreen(
             model = viewModel.merge,
             onOpenEntry = { memberId, bypass -> navigator.push(EntryScreen(memberId, bypassMerge = bypass)) },
         )
+        MergeWithSheets(viewModel.mergeWith, viewModel.snackbarHostState)
 
         EntryMissingSourceSheet(
             model = missingSource,

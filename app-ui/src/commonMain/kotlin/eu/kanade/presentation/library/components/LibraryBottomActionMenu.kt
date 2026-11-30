@@ -50,6 +50,8 @@ fun LibraryBottomActionMenu(
 @Composable
 fun librarySelectionActions(
     onMergeClicked: (() -> Unit)?,
+    /** Merging starts from one title, which Merge with… pairs with another, rather than joining the selection. */
+    mergesOneTitle: Boolean,
     onPinClicked: (() -> Unit)?,
     pinSelection: Boolean,
     onChangeCategoryClicked: (() -> Unit)?,
@@ -88,7 +90,9 @@ fun librarySelectionActions(
         if (onMergeClicked != null) {
             add(
                 ItemAction(
-                    label = stringResource(MR.strings.action_merge),
+                    label = stringResource(
+                        if (mergesOneTitle) MR.strings.action_merge_with else MR.strings.action_merge,
+                    ),
                     icon = EntryActionIcons.merge,
                     onClick = onMergeClicked,
                 ),

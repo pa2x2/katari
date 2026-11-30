@@ -29,6 +29,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 fun MergeTargetPickerSheet(
     title: String,
+    subtitle: String,
     query: String,
     entries: ImmutableList<MergeEditorEntry>,
     onDismissRequest: () -> Unit,
@@ -38,7 +39,7 @@ fun MergeTargetPickerSheet(
 ) {
     Sheet(onDismissRequest = onDismissRequest, modifier = modifier, capHeight = true) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            SheetHeader(title = title)
+            SheetHeader(title = title, subtitle = subtitle)
             SearchField(
                 query = query,
                 onQueryChange = onQueryChange,

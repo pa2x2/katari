@@ -44,11 +44,9 @@ import eu.kanade.presentation.browse.CatalogContent
 import eu.kanade.presentation.browse.MissingSourceScreen
 import eu.kanade.presentation.browse.components.BrowseEntryPreviewSheet
 import eu.kanade.presentation.browse.components.BrowseFeedNameDialog
-import eu.kanade.presentation.browse.components.BrowseMergeEditorSheet
 import eu.kanade.presentation.browse.components.CatalogEntryActionsMenu
 import eu.kanade.presentation.browse.components.DeleteBrowsePresetDialog
 import eu.kanade.presentation.browse.components.DuplicateDetectionLoadingDialog
-import eu.kanade.presentation.browse.components.MergeTargetPickerDialog
 import eu.kanade.presentation.browse.components.RemoveMangaDialog
 import eu.kanade.presentation.browse.immersive.rememberEntryImmersivePositionState
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
@@ -64,6 +62,7 @@ import eu.kanade.tachiyomi.ui.browse.source.browse.preset.SourceFilterPresetActi
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.displayName
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
+import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 import eu.kanade.tachiyomi.ui.entry.search.EntryGenreSearchOrigin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collectLatest
@@ -320,7 +319,7 @@ data class CatalogScreen(
                                         viewModel.dismissDialog()
                                         viewModel.confirmBrowseLibraryAction(entryItem)
                                     },
-                                    onMergeIntoLibrary = { viewModel.showMergeTargetPicker(entryItem) },
+                                    onMergeWith = { viewModel.showMergeTargetPicker(entryItem) },
                                     onOpen = {
                                         viewModel.dismissDialog()
                                         navigator.push(EntryScreen(chooser.entry.id, fromSource = true))
@@ -336,6 +335,7 @@ data class CatalogScreen(
             }
         }
 
+        MergeWithSheets(viewModel.mergeWith, snackbarHostState)
         val onDismissRequest = viewModel::dismissDialog
         val draftPreset = if (feedsEnabled) viewModel.draftPreset() else null
         val draftCustomPreset = if (feedsEnabled) viewModel.draftCustomPreset() else null
@@ -443,33 +443,6 @@ data class CatalogScreen(
                     onMigrate = {
                         viewModel.showMigrateEntryDialog(current = it, target = dialog.entry)
                     },
-                )
-            }
-            is CatalogViewModel.Dialog.SelectEntryMergeTarget -> {
-                MergeTargetPickerDialog(
-                    title = stringResource(MR.strings.action_merge_into_library),
-                    query = dialog.query,
-                    visibleTargets = dialog.visibleTargets,
-                    onDismissRequest = onDismissRequest,
-                    onQueryChange = viewModel::updateMergeTargetQuery,
-                    onSelectTarget = viewModel::openMergeEditor,
-                )
-            }
-            is CatalogViewModel.Dialog.EditEntryMerge -> {
-                BrowseMergeEditorSheet(
-                    entries = dialog.entries,
-                    targetId = dialog.targetId,
-                    targetLocked = dialog.targetLocked,
-                    lock = dialog.lock,
-                    removedIds = dialog.removedIds,
-                    libraryRemovalIds = dialog.libraryRemovalIds,
-                    confirmEnabled = dialog.enabled,
-                    onDismissRequest = onDismissRequest,
-                    onMove = viewModel::moveMergeEntry,
-                    onSelectTarget = viewModel::setMergeTarget,
-                    onToggleRemove = viewModel::toggleMergeEntryRemoval,
-                    onToggleLibraryRemove = viewModel::toggleMergeEntryLibraryRemoval,
-                    onConfirm = viewModel::confirmBrowseMerge,
                 )
             }
             is CatalogViewModel.Dialog.ChangeEntryCategory -> {

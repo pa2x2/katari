@@ -416,7 +416,7 @@ private fun Screen.FeedsTabContent(
                                                     actionModel.dismissDialog()
                                                     actionModel.confirmBrowseLibraryAction(chooser.entry)
                                                 },
-                                                onMergeIntoLibrary = {
+                                                onMergeWith = {
                                                     actionModel.showMergeTargetPicker(chooser.entry)
                                                 },
                                                 onOpen = {
@@ -484,6 +484,7 @@ private fun Screen.FeedsTabContent(
                     dialog = actionState.dialog,
                     viewModel = actionModel,
                     navigator = navigator,
+                    snackbarHostState = snackbarHostState,
                 )
             }
         }

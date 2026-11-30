@@ -66,6 +66,7 @@ import eu.kanade.presentation.library.offersDownloadedItemsRemoval
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
+import eu.kanade.tachiyomi.ui.entry.merge.MergeWithFlow
 import eu.kanade.tachiyomi.ui.entry.olderchapters.EntryOlderChapters
 import eu.kanade.tachiyomi.ui.library.grouping.resolveLibraryPages
 import eu.kanade.tachiyomi.ui.library.update.activeProfileState
@@ -150,6 +151,7 @@ class LibraryViewModel(
     private val olderChapters: EntryOlderChapters,
     private val entryMigrationFeature: EntryMigrationFeature,
     private val entryMergeFeature: EntryMergeFeature,
+    mergeWithFactory: MergeWithFlow.Factory,
     private val entryLibraryMembershipFeature: EntryLibraryMembershipFeature,
     private val entryConsumptionFeature: EntryConsumptionFeature,
     private val entryLibraryFilterFeature: EntryLibraryFilterFeature,
@@ -163,6 +165,8 @@ class LibraryViewModel(
     private val libraryUpdateQueue: LibraryUpdateQueue,
     private val releasePeriodFilter: ReleasePeriodFilterAvailability,
 ) : GatedStateViewModel<LibraryViewModel.State>(State()) {
+
+    val mergeWith: MergeWithFlow = mergeWithFactory.create(viewModelScope, onMerged = ::clearSelection)
 
     val moveEvents = Channel<MoveEvent>(Channel.BUFFERED)
     val removalEvents = Channel<RemovalEvent>(Channel.BUFFERED)
@@ -207,7 +211,10 @@ class LibraryViewModel(
         profileStore.currentProfileIdFlow
             .distinctUntilChanged()
             .drop(1)
-            .onEach { closeDialog() }
+            .onEach {
+                closeDialog()
+                mergeWith.dismiss()
+            }
             .launchIn(viewModelScope)
         mutableState.map(::mergeSelectionActionInput)
             .distinctUntilChanged()
@@ -907,6 +914,12 @@ class LibraryViewModel(
 
     fun selectedMigrationSubjects(): List<EntryMigrationSubject> {
         return migrationSubjects(mutableState.value).orEmpty()
+    }
+
+    /** Merge with…, for the one selected title. */
+    fun startMergeWith() {
+        val item = mutableState.value.selectedLibraryItems.singleOrNull() ?: return
+        mergeWith.start(item.entry)
     }
 
     fun openMergeDialog() {

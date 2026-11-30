@@ -48,6 +48,7 @@ import eu.kanade.tachiyomi.ui.entry.downloads.EntryChapterDownloads
 import eu.kanade.tachiyomi.ui.entry.library.EntryLibraryModel
 import eu.kanade.tachiyomi.ui.entry.members.EntryMembers
 import eu.kanade.tachiyomi.ui.entry.merge.EntryMergeModel
+import eu.kanade.tachiyomi.ui.entry.merge.MergeWithFlow
 import eu.kanade.tachiyomi.ui.entry.olderchapters.EntryOlderChapters
 import eu.kanade.tachiyomi.ui.entry.olderchapters.OlderChaptersStatus
 import eu.kanade.tachiyomi.ui.entry.preview.EntryPreviewModel
@@ -120,6 +121,7 @@ class EntryViewModel(
     sourceRefreshFactory: EntrySourceRefresh.Factory,
     previewFactory: EntryPreviewModel.Factory,
     mergeFactory: EntryMergeModel.Factory,
+    mergeWithFactory: MergeWithFlow.Factory,
     libraryFactory: EntryLibraryModel.Factory,
     displaySettingsFactory: EntryChapterDisplaySettings.Factory,
     marksFactory: EntryChapterMarks.Factory,
@@ -184,7 +186,9 @@ class EntryViewModel(
         chapterItems = { entry -> downloads.chapterItems(members.displayedChapters(), entry) },
     )
 
-    val merge: EntryMergeModel = mergeFactory.create(viewModelScope, context, snackbarHostState, stateAccess, members)
+    val merge: EntryMergeModel = mergeFactory.create(viewModelScope, context, stateAccess, members)
+
+    val mergeWith: MergeWithFlow = mergeWithFactory.create(viewModelScope, onMerged = {})
 
     val library: EntryLibraryModel = libraryFactory.create(
         viewModelScope,

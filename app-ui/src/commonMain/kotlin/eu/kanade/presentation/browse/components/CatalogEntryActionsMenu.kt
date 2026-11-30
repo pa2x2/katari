@@ -16,7 +16,7 @@ fun CatalogEntryActionsMenu(
     favorite: Boolean,
     onDismissRequest: () -> Unit,
     onLibraryAction: () -> Unit,
-    onMergeIntoLibrary: () -> Unit,
+    onMergeWith: () -> Unit,
     onOpen: () -> Unit,
 ) {
     DropdownMenu(expanded = true, onDismissRequest = onDismissRequest) {
@@ -26,8 +26,8 @@ fun CatalogEntryActionsMenu(
             icon = EntryActionIcons.library(favorite),
         )
         DropdownMenuItem(
-            label = stringResource(MR.strings.action_merge_into_library),
-            onClick = onMergeIntoLibrary,
+            label = stringResource(MR.strings.action_merge_with),
+            onClick = onMergeWith,
             icon = EntryActionIcons.merge,
         )
         DropdownMenuItem(

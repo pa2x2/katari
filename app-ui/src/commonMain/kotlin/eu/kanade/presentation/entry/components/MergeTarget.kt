@@ -29,8 +29,10 @@ fun buildMergeTargets(
     sourceNames: SourceInfoNames,
     entryType: EntryType? = null,
     excludedEntryIds: Set<Long> = emptySet(),
+    excludeMerged: Boolean = false,
 ): ImmutableList<MergeTarget> {
     return libraryItems.mapNotNull { item ->
+        if (excludeMerged && item.isMerged) return@mapNotNull null
         if (entryType != null && item.entry.type != entryType) {
             return@mapNotNull null
         }
@@ -53,15 +55,8 @@ fun buildMergeTargets(
             entry = MergeEditorEntry(
                 id = item.entry.id,
                 entry = item.entry,
-                subtitle = buildString {
-                    append(mergedSourceNames(item.sources.map { sourceNames.of(it.id) }))
-                    if (item.isMerged) {
-                        append(" • ")
-                        append(item.memberEntries.size)
-                        append(" ")
-                        append(if (item.memberEntries.size == 1) "member" else "members")
-                    }
-                },
+                subtitle = mergedSourceNames(item.sources.map { sourceNames.of(it.id) }),
+                titleCount = if (item.isMerged) item.memberEntries.size else 1,
             ),
         )
     }.toImmutableList()

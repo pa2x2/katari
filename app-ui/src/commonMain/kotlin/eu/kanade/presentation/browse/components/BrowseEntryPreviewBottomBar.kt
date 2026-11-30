@@ -22,7 +22,7 @@ internal fun BrowseEntryPreviewBottomBar(
             label = stringResource(if (favorite) MR.strings.in_library else MR.strings.add_to_library),
             onClick = onLibraryAction,
         ),
-        dismiss = DialogAction(stringResource(MR.strings.action_add_to_merge), onMergeAction),
+        dismiss = DialogAction(stringResource(MR.strings.action_merge_with), onMergeAction),
         neutral = DialogAction(stringResource(MR.strings.action_open), onOpenEntry),
     )
 }

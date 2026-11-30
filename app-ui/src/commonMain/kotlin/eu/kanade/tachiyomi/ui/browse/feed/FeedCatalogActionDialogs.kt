@@ -1,21 +1,19 @@
 package eu.kanade.tachiyomi.ui.browse.feed
 
 import androidx.compose.runtime.Composable
+import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.sourcemigration.dialog.MigrateEntryDialog
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.presentation.browse.components.BrowseEntryPreviewSheet
-import eu.kanade.presentation.browse.components.BrowseMergeEditorSheet
 import eu.kanade.presentation.browse.components.DuplicateDetectionLoadingDialog
-import eu.kanade.presentation.browse.components.MergeTargetPickerDialog
 import eu.kanade.presentation.browse.components.RemoveMangaDialog
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogViewModel
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
-import tachiyomi.i18n.*
-import tachiyomi.presentation.core.i18n.stringResource
+import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 
 /** The dialogs a feed entry's library actions open, driven by the feed's catalog action model. */
 @Composable
@@ -23,7 +21,9 @@ internal fun Screen.FeedCatalogActionDialogs(
     dialog: CatalogViewModel.Dialog?,
     viewModel: CatalogViewModel,
     navigator: Navigator,
+    snackbarHostState: SnackbarHostState,
 ) {
+    MergeWithSheets(viewModel.mergeWith, snackbarHostState)
     val onDismissRequest = viewModel::dismissDialog
     when (dialog) {
         is CatalogViewModel.Dialog.EntryPreview -> {
@@ -57,33 +57,6 @@ internal fun Screen.FeedCatalogActionDialogs(
                 onMigrate = {
                     viewModel.showMigrateEntryDialog(current = it, target = dialog.entry)
                 },
-            )
-        }
-        is CatalogViewModel.Dialog.SelectEntryMergeTarget -> {
-            MergeTargetPickerDialog(
-                title = stringResource(MR.strings.action_merge_into_library),
-                query = dialog.query,
-                visibleTargets = dialog.visibleTargets,
-                onDismissRequest = onDismissRequest,
-                onQueryChange = viewModel::updateMergeTargetQuery,
-                onSelectTarget = viewModel::openMergeEditor,
-            )
-        }
-        is CatalogViewModel.Dialog.EditEntryMerge -> {
-            BrowseMergeEditorSheet(
-                entries = dialog.entries,
-                targetId = dialog.targetId,
-                targetLocked = dialog.targetLocked,
-                lock = dialog.lock,
-                removedIds = dialog.removedIds,
-                libraryRemovalIds = dialog.libraryRemovalIds,
-                confirmEnabled = dialog.enabled,
-                onDismissRequest = onDismissRequest,
-                onMove = viewModel::moveMergeEntry,
-                onSelectTarget = viewModel::setMergeTarget,
-                onToggleRemove = viewModel::toggleMergeEntryRemoval,
-                onToggleLibraryRemove = viewModel::toggleMergeEntryLibraryRemoval,
-                onConfirm = viewModel::confirmBrowseMerge,
             )
         }
         is CatalogViewModel.Dialog.ChangeEntryCategory -> {
