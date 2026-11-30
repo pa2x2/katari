@@ -6,13 +6,13 @@ import app.katari.sync.protocol.server.ServerIdentity
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.device.Device
 import app.katari.sync.server.record.identityOf
+import app.katari.sync.server.storage.storage
 import io.ktor.server.routing.Route
 import io.ktor.server.websocket.DefaultWebSocketServerSession
 import io.ktor.server.websocket.webSocket
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToByteArray
 import kotlinx.serialization.protobuf.ProtoBuf
 
@@ -41,13 +40,13 @@ internal fun Route.liveRoute(services: SyncServices) {
             // Taken before the storage is read, so what comes in between is announced again rather than missed
             var sentDevices = devices.value
             var sentMessage = messages.value
-            var sent = withContext(Dispatchers.IO) { services.storage.identityOf(device.accountId) }
+            var sent = storage { services.storage.identityOf(device.accountId) }
             announce(services, device, sent, sentDevices)
             combine(services.changes.sequence(device.accountId), devices, messages, ::Triple)
                 .collect { (sequence, deviceCount, newestMessage) ->
                     if (sequence > sent.sequence || deviceCount != sentDevices || newestMessage > sentMessage) {
                         if (sequence > sent.sequence) {
-                            sent = withContext(Dispatchers.IO) { services.storage.identityOf(device.accountId) }
+                            sent = storage { services.storage.identityOf(device.accountId) }
                         }
                         sentDevices = deviceCount
                         sentMessage = newestMessage
@@ -73,7 +72,7 @@ private suspend fun DefaultWebSocketServerSession.announce(
     server: ServerIdentity,
     devices: Long,
 ) {
-    val waiting = withContext(Dispatchers.IO) { services.messages.waitingFor(device.id) }
+    val waiting = storage { services.messages.waitingFor(device.id) }
     val changes = ChangesAvailable(
         server = server,
         devices = devices,

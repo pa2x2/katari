@@ -3,6 +3,7 @@ package app.katari.sync.server.web.route
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.account.FirstAdminOutcome
 import app.katari.sync.server.http.clientAddress
+import app.katari.sync.server.storage.storage
 import app.katari.sync.server.web.page.FormMessages
 import app.katari.sync.server.web.page.respondSetupPage
 import app.katari.sync.server.web.request.SETUP_PATH
@@ -12,8 +13,6 @@ import io.ktor.server.response.respondRedirect
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /** Until setup, every page is the setup page ([app.katari.sync.server.web.request.webRequests]); this takes its form. */
 internal fun Route.setupRoutes(services: SyncServices) {
@@ -26,7 +25,7 @@ internal fun Route.setupRoutes(services: SyncServices) {
             return@post call.respondSetupPage(FormMessages.PASSWORDS_DIFFER, username, HttpStatusCode.BadRequest)
         }
         val from = call.clientAddress(services.config.trustedProxies)
-        val outcome = withContext(Dispatchers.IO) {
+        val outcome = storage {
             services.firstAdminSetup.createAdmin(form["code"].orEmpty(), username, password, from)
         }
         when (outcome) {

@@ -1,6 +1,7 @@
 package app.katari.sync.server.web.request
 
 import app.katari.sync.server.SyncServices
+import app.katari.sync.server.storage.storage
 import app.katari.sync.server.web.page.respondFormExpired
 import app.katari.sync.server.web.page.respondSetupPage
 import io.ktor.http.HttpMethod
@@ -9,8 +10,6 @@ import io.ktor.server.application.RouteScopedPlugin
 import io.ktor.server.application.createRouteScopedPlugin
 import io.ktor.server.request.httpMethod
 import io.ktor.server.request.path
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 internal const val SETUP_PATH = "/setup"
 
@@ -23,7 +22,7 @@ internal fun webRequests(services: SyncServices): RouteScopedPlugin<Unit> =
     createRouteScopedPlugin("WebRequests") {
         onCall { call ->
             WebSecurityHeaders.apply(call)
-            val visitor = withContext(Dispatchers.IO) { call.findVisitor(services) }
+            val visitor = storage { call.findVisitor(services) }
             call.attributes.put(WebVisitorKey, visitor)
             val isPost = call.request.httpMethod == HttpMethod.Post
             if (isPost) {

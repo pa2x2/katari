@@ -3,10 +3,10 @@ package app.katari.sync.server.retention
 import app.katari.sync.server.device.AccountDevices
 import app.katari.sync.server.invite.Invites
 import app.katari.sync.server.message.DeviceMessages
+import app.katari.sync.server.storage.StorageThreads
 import app.katari.sync.server.websession.WebSessions
 import io.ktor.util.logging.KtorSimpleLogger
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -26,7 +26,7 @@ class RetentionSchedule(
 ) {
     private val log = KtorSimpleLogger("app.katari.sync.server.retention")
 
-    fun start(scope: CoroutineScope): Job = scope.launch(Dispatchers.IO) {
+    fun start(scope: CoroutineScope): Job = scope.launch(StorageThreads) {
         while (isActive) {
             sweep()
             delay(interval)
