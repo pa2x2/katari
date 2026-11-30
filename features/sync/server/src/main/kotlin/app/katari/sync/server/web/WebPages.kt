@@ -39,5 +39,5 @@ fun Application.webPages(services: SyncServices) {
     }
 }
 
-// An hour: assets change only with the server's version, and a new one is picked up soon after an upgrade.
+// An hour: pages ask for each asset under the server's version (assetPath), so an upgrade never meets a cached one.
 private const val ASSET_MAX_AGE_SECONDS = 60 * 60

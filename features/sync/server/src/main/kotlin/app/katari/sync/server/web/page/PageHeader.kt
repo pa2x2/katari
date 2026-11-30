@@ -28,7 +28,7 @@ internal enum class PageSection {
 internal fun FlowContent.pageHeader(visitor: WebVisitor?, section: PageSection?) {
     header("top") {
         a(href = "/", classes = "brand") {
-            img(src = "$ASSETS_PATH/logo.svg", alt = "", classes = "logo")
+            img(src = assetPath("logo.svg"), alt = "", classes = "logo")
             span("nm") { +"Katari sync" }
         }
         val account = visitor?.account ?: return@header

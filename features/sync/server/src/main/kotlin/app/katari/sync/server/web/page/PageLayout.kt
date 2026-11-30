@@ -24,6 +24,12 @@ import kotlinx.html.title
 /** Where the stylesheet, script, font and logo are served from; the server's resources under `web/`. */
 internal const val ASSETS_PATH = "/assets"
 
+/**
+ * The address pages load [file] from, under the server's version so a browser that cached an older server's asset
+ * fetches this one's with the pages that need it.
+ */
+internal fun assetPath(file: String): String = "$ASSETS_PATH/$file?v=${ServerVersion.name}"
+
 /** The website's guide to running the server: setup, accounts, HTTPS and updating. */
 private const val GUIDE_URL = "https://pa2x2.github.io/katari/docs/sync-server/"
 
@@ -45,9 +51,9 @@ private fun HTML.katariPage(title: String, visitor: WebVisitor?, section: PageSe
         meta(name = "viewport", content = "width=device-width, initial-scale=1")
         meta(name = "color-scheme", content = "light dark")
         title("$title · Katari sync")
-        link(rel = "stylesheet", href = "$ASSETS_PATH/katari.css")
-        link(rel = "icon", href = "$ASSETS_PATH/logo.svg", type = "image/svg+xml")
-        script(src = "$ASSETS_PATH/katari.js") { defer = true }
+        link(rel = "stylesheet", href = assetPath("katari.css"))
+        link(rel = "icon", href = assetPath("logo.svg"), type = "image/svg+xml")
+        script(src = assetPath("katari.js")) { defer = true }
     }
     body {
         pageHeader(visitor, section)
