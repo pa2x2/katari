@@ -302,9 +302,17 @@ class EntryScreen(
             }
         }
 
-        // The library holds a title opened on its own as part of its merged entry, so its library choices are made there
+        // The library holds a title opened on its own as part of its merged entry, so its library choices are made there.
+        // Opened from that merged entry, the title goes back to it rather than stacking a second copy.
         val onOpenMergedEntry = {
-            successState.mergedEntry?.let { navigator.push(EntryScreen(it.entry.id)) }
+            successState.mergedEntry?.let { mergedEntry ->
+                val below = navigator.items.getOrNull(navigator.items.lastIndex - 1)
+                if (below is EntryScreen && below.showsMergedEntry(mergedEntry.entry.id)) {
+                    navigator.pop()
+                } else {
+                    navigator.push(EntryScreen(mergedEntry.entry.id))
+                }
+            }
             Unit
         }
         val libraryChoicesHere = successState.entry.favorite && successState.mergedEntry == null
@@ -557,6 +565,8 @@ class EntryScreen(
             )
         }
     }
+
+    private fun showsMergedEntry(mergedEntryId: Long): Boolean = entryId == mergedEntryId && bypassMerge != true
 
     private fun openChapter(
         context: PlatformContext,
