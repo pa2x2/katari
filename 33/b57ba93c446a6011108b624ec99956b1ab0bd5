@@ -1,0 +1,19 @@
+website/src/site/Footer.astro
+  s_c359cd63f47cff::t_4d2c9edfa00bfd 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "33b57ba93c446a6011108b624ec99956b1ab0bd5",
+  "prompts": {},
+  "sessions": {
+    "s_c359cd63f47cff": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f537a54-ac64-45ed-871f-3a8c30e93f8d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
