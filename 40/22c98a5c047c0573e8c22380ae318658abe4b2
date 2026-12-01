@@ -1,0 +1,19 @@
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/apply/ApplySession.kt
+  s_878a5d52014462::t_02734efc3f1c31 131,137,144,146,148,151-152,154,170-171,182,184,188-190,192-193
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4022c98a5c047c0573e8c22380ae318658abe4b2",
+  "prompts": {},
+  "sessions": {
+    "s_878a5d52014462": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "644c3e74-888e-4391-8c82-9d532ff3abd4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
