@@ -1,0 +1,81 @@
+.agents/skills/ui-kit/components.md
+  s_e2a247ff984a97::t_b0c20d2ba44b68 281-282,320
+app-ui/src/commonMain/kotlin/app/katari/upcoming/components/calendar/Calendar.kt
+  s_e2a247ff984a97::t_23e11c7331a7ea 18-20,32,66-85
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/LogoHeader.kt
+  s_e2a247ff984a97::t_52a789cbdd9cc2 3,6,14,30,34-41
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/appearance/SeasonalDecorationsSetting.kt
+  s_e2a247ff984a97::t_1f6dc4ce96fdb7 15
+core/domain/src/commonMain/kotlin/app/katari/domain/decoration/EventPlace.kt
+  s_e2a247ff984a97::t_1f71cbaca49450 4
+core/domain/src/commonMain/kotlin/app/katari/domain/decoration/SeasonalCalendar.kt
+  s_e2a247ff984a97::t_388e419a90b3d3 12
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_e2a247ff984a97::t_9cc751d6d2ea4f 1094-1096
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/CalendarDayCell.kt
+  s_e2a247ff984a97::t_fbe91f13e60bcb 7,12,22-23,33,35-51,54
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/decoration/SeasonalAccent.kt
+  s_e2a247ff984a97::t_df7348864b7883 1-22
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/decoration/SeasonalDecorations.kt
+  s_e2a247ff984a97::t_f59d1fc59f6043 37-40
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/decoration/SeasonalEvent.kt
+  s_e2a247ff984a97::t_96b3b1901d444e 3-6,18-21,23,25-57
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/AppBar.kt
+  s_e2a247ff984a97::t_6add72a2f84360 14,55-57,196,335,351-360,366,371-375,380,386-388,410-417
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/FloatingDockItem.kt
+  s_e2a247ff984a97::t_f6b25ffcac603f 43,100
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/progress/LoadingIndicator.kt
+  s_e2a247ff984a97::t_b6157ef159a3ff 3-4,7,15-16,23-29
+app-ui/src/commonMain/kotlin/app/katari/ui/host/HomeHost.kt
+  s_3cff79caec2707::t_13f0ce87273aa6 11,18,28,90-95
+app-ui/src/commonMain/kotlin/app/katari/upcoming/components/calendar/CalendarDay.kt
+  s_3bdfd594f92e8a::t_dcd142257a222c 7,10,22-23,31
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/decoration/DecorationMenu.kt
+  s_8891986f7d2ad5::t_08ab63e777f8a3 1-94
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/decoration/SeasonalMarksKey.kt
+  s_3bdfd594f92e8a::t_37cff4bf536199 1-41
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/EmptyScreen.kt
+  s_3bdfd594f92e8a::t_daf79fba5de8f0 4,27,136-139
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/refresh/PullRefresh.kt
+  s_3bdfd594f92e8a::t_a6ede287de6e4c 6,24,26,74-96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0370f4073d1d4d265d32bed540438d969160939f",
+  "prompts": {},
+  "sessions": {
+    "s_3bdfd594f92e8a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1aea3b28-d16e-4218-a3df-19f14a3af542",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_3cff79caec2707": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a5f16503557328881",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_8891986f7d2ad5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-ac84f9ee96e74b3be",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_e2a247ff984a97": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a6e72246-14b0-42fa-a048-23ffee3cec32",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
