@@ -10,6 +10,9 @@ import app.katari.sync.protocol.push.PushRequest
 import app.katari.sync.protocol.record.RecordEnvelope
 import app.katari.sync.protocol.record.SequencedRecord
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 /**
  * Pushes every change waiting to be sent, a kind at a time with parents first ([PendingChanges.kinds]), in chunks of
@@ -50,31 +53,47 @@ class PushChanges(
         afterPull: Boolean,
         onFiles: (done: Long, total: Long) -> Unit = { _, _ -> },
         onTaken: (Int) -> Unit = {},
-    ): Boolean {
+    ): Boolean = coroutineScope {
         var stale = false
-        pending.kinds().forEach { kind ->
-            var after = 0L
-            while (true) {
-                val page = pending.after(kind, after, CHUNK)
-                val chunk = page.map { it.envelope }.withinBytes()
-                if (chunk.isEmpty()) break
-                val (plain, naming) = chunk.partition { it.files.isEmpty() }
-                if (push(client, plain, afterPull, onTaken)) stale = true
-                if (naming.isNotEmpty()) {
-                    val files = naming.flatMap { it.files }.distinct()
-                    var settled = 0L
-                    val waiting = uploads.ensure(client, files) { count ->
-                        settled += count
-                        onFiles(settled, files.size.toLong())
-                    }
-                    if (push(client, naming.filter { it.files.none(waiting::contains) }, afterPull, onTaken)) {
-                        stale = true
-                    }
-                }
-                after = page[chunk.lastIndex].row
-            }
+        // What an answer leaves for the database is done while the next push is on its way, which a first upload
+        // otherwise waits on for an eighth of its time; the answer after waits for it, so answers settle in order.
+        var settling: Job? = null
+        var acknowledged = 0L
+        suspend fun push(records: List<RecordEnvelope>) {
+            if (records.isEmpty()) return
+            val answer = send(client, records, afterPull, acknowledged)
+            answer.taken.maxOfOrNull { it.sequence }?.let { acknowledged = maxOf(acknowledged, it) }
+            if (answer.stale) stale = true
+            onTaken(answer.taken.size)
+            settling?.join()
+            settling = launch { settle(answer) }
         }
-        return stale
+        try {
+            pending.kinds().forEach { kind ->
+                var after = 0L
+                while (true) {
+                    val page = pending.after(kind, after, CHUNK)
+                    val chunk = page.map { it.envelope }.withinBytes()
+                    if (chunk.isEmpty()) break
+                    val (plain, naming) = chunk.partition { it.files.isEmpty() }
+                    push(plain)
+                    if (naming.isNotEmpty()) {
+                        val files = naming.flatMap { it.files }.distinct()
+                        var settled = 0L
+                        val waiting = uploads.ensure(client, files) { count ->
+                            settled += count
+                            onFiles(settled, files.size.toLong())
+                        }
+                        push(naming.filter { it.files.none(waiting::contains) })
+                    }
+                    after = page[chunk.lastIndex].row
+                }
+            }
+        } finally {
+            // A push that failed still leaves the one before it marked taken, so it isn't sent again
+            settling?.join()
+        }
+        stale
     }
 
     /** The first of these changes that fit in [CHUNK_BYTES] of payload, and always the first one. */
@@ -87,37 +106,57 @@ class PushChanges(
         return if (fitting == -1) this else take(maxOf(fitting, 1))
     }
 
-    /** Pushes [records], tells [onTaken] how many the server took, and returns whether it refused some as stale. */
-    private suspend fun push(
+    /**
+     * Pushes [records] and moves the device past them when the server took nothing else since its position, before
+     * the next push asks from there. That may come before they are marked taken: a run stopped in between pushes them
+     * again under the same change ids, which the server answers as taken (D022), or once it forgot those as stale with
+     * the copy they made, which merges to nothing new.
+     *
+     * The answer is checked against the newest copy the server acknowledged earlier in the run ([acknowledged]), which
+     * may not be marked taken yet, so a server restored to a copy from before it is still found.
+     */
+    private suspend fun send(
         client: SyncServerClient,
         records: List<RecordEnvelope>,
         afterPull: Boolean,
-        onTaken: (Int) -> Unit,
-    ): Boolean {
-        if (records.isEmpty()) return false
-        var stale = false
+        acknowledged: Long,
+    ): Answer {
         val state = connection.state()
         val response = client.push(PushRequest(records, after = state.position, afterChain = state.chain))
-        continuity.check(response.server)
+        continuity.check(response.server, acknowledged)
         val sent = records.associateBy { it.changeId }
-        val taken = ArrayList<PendingChanges.Taken>()
-        val current = ArrayList<SequencedRecord>()
+        val answer = Answer()
         response.results.forEach { result ->
             val envelope = sent[result.changeId] ?: return@forEach
             when (result.outcome) {
-                PushOutcome.ACCEPTED -> taken += PendingChanges.Taken(envelope.key, envelope.changeId, result.sequence)
+                PushOutcome.ACCEPTED ->
+                    answer.taken += PendingChanges.Taken(envelope.key, envelope.changeId, result.sequence)
                 PushOutcome.STALE -> {
-                    stale = true
-                    result.current?.let(current::add)
-                    if (afterPull && result.sequence == 0L && envelope.basedOn != 0L) pending.rebase(envelope.key)
+                    answer.stale = true
+                    result.current?.let(answer.current::add)
+                    if (afterPull && result.sequence == 0L && envelope.basedOn != 0L) answer.rebase += envelope.key
                 }
             }
         }
-        pending.taken(taken)
-        if (current.isNotEmpty()) incoming.applyAhead(current)
-        onTaken(taken.size)
         if (response.caughtUp) connection.passOwnPush(response.server)
-        return stale
+        return answer
+    }
+
+    private suspend fun settle(answer: Answer) {
+        answer.rebase.forEach { pending.rebase(it) }
+        pending.taken(answer.taken)
+        if (answer.current.isNotEmpty()) incoming.applyAhead(answer.current)
+    }
+
+    /**
+     * What one push's answer leaves to do: the changes the server took, the copies it refused changes over, and the
+     * changes to push as new records.
+     */
+    private class Answer {
+        val taken = ArrayList<PendingChanges.Taken>()
+        val current = ArrayList<SequencedRecord>()
+        val rebase = ArrayList<String>()
+        var stale = false
     }
 
     private companion object {
