@@ -42,11 +42,12 @@ jobs:
         with:
           ref: ${{ steps.ref.outputs.ref }}
 
-      - name: Checkout captures
+      # Not into assets/, which holds the repository's own files the site reads, such as Pon's drawings.
+      - name: Checkout published captures
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: assets
-          path: assets
+          path: published
 
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -59,7 +60,7 @@ jobs:
         working-directory: website
         run: |
           npm ci
-          npm run sync -- --from ../assets
+          npm run sync -- --from ../published
 
       # The download buttons link the newest release's APKs, which the build reads from GitHub.
       - name: Build
