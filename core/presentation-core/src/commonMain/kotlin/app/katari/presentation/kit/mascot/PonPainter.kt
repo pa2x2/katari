@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.vector.VectorPainter
 import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import app.katari.icons.mascot.PonDrawing
+import kotlinx.coroutines.delay
 
 /**
  * Draws [drawing] with each group the art names moving as [PonMotions] says, about the pivot the art gives it. Still when
@@ -20,8 +21,9 @@ import app.katari.icons.mascot.PonDrawing
  */
 @Composable
 internal fun rememberPonPainter(drawing: PonDrawing, moving: Boolean): VectorPainter {
-    val clock = if (moving) rememberPonClock() else null
     val vector = drawing.vector
+    val motions = remember(vector) { vector.root.motions() }
+    val clock = if (moving && motions.isNotEmpty()) rememberPonClock(motions) else null
     return rememberVectorPainter(
         defaultWidth = vector.defaultWidth,
         defaultHeight = vector.defaultHeight,
@@ -32,15 +34,26 @@ internal fun rememberPonPainter(drawing: PonDrawing, moving: Boolean): VectorPai
     ) { _, _ -> PonGroup(vector.root, clock, alpha = 1f) }
 }
 
-// Milliseconds since Pon started moving, a frame at a time
+// Milliseconds since Pon started moving, a frame at a time while a part moves. While none does, as between blinks, it
+// asks for no frames: on Linux every frame holds the AWT lock through vsync, and clicks wait behind it.
 @Composable
-private fun rememberPonClock(): State<Long> {
+private fun rememberPonClock(motions: List<PonMotion>): State<Long> {
     val millis = remember { mutableLongStateOf(0L) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(motions) {
         val start = withFrameMillis { it }
-        while (true) withFrameMillis { millis.longValue = it - start }
+        while (true) {
+            val now = withFrameMillis { it - start }
+            millis.longValue = now
+            val still = motions.minOf { it.stillFor(now) }
+            if (still > 0) delay(still)
+        }
     }
     return millis
+}
+
+private fun VectorGroup.motions(): List<PonMotion> = buildList {
+    PonMotions[name]?.let(::add)
+    for (node in this@motions) if (node is VectorGroup) addAll(node.motions())
 }
 
 // alpha: how visible the groups around this one leave it, which a vector group can't carry, so its paths take it

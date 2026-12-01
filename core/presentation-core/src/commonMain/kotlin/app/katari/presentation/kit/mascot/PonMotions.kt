@@ -94,13 +94,29 @@ internal class PonMotion(
 ) {
     /** Where the part is [millis] after Pon started moving. */
     fun at(millis: Long): PonPlacement {
-        val progress = ((millis + offsetMillis) % periodMillis).toFloat() / periodMillis
-        val next = frames.indexOfFirst { it.at > progress }.takeIf { it > 0 } ?: return frames.last().placement
+        val progress = progress(millis)
+        val next = next(progress) ?: return frames.last().placement
         val from = frames[next - 1]
         val to = frames[next]
         val fraction = from.easing.transform((progress - from.at) / (to.at - from.at))
         return from.placement.lerp(to.placement, fraction)
     }
+
+    /** How long after [millis] the part stays where it is: 0 while it moves, the rest of a hold (a blink's wait). */
+    fun stillFor(millis: Long): Long {
+        val progress = progress(millis)
+        val next = next(progress) ?: return 0
+        return if (frames[next - 1].placement == frames[next].placement) {
+            ((frames[next].at - progress) * periodMillis).toLong()
+        } else {
+            0
+        }
+    }
+
+    private fun progress(millis: Long) = ((millis + offsetMillis) % periodMillis).toFloat() / periodMillis
+
+    // The frame the part is moving towards
+    private fun next(progress: Float) = frames.indexOfFirst { it.at > progress }.takeIf { it > 0 }
 }
 
 /** A keyframe: the part's [placement] at [at] of the period, eased by [easing] on the way to the next frame. */
