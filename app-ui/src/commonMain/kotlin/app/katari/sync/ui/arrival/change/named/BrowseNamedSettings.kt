@@ -4,6 +4,7 @@ import app.katari.core.common.CustomPreferences
 import app.katari.coverlayout.labelRes
 import app.katari.entry.interactions.settings.EntryInteractionPreferences
 import app.katari.platform.presentation.platformPresentation
+import app.katari.presentation.kit.layout.labelRes
 import app.katari.sync.ui.arrival.change.setChanges
 import app.katari.sync.ui.arrival.change.valueChange
 import app.katari.ui.di.LocalAppUiGraph
@@ -17,7 +18,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Browse's settings changed where they are used: long-press priorities, extensions' incognito mode and the not rated
- * content warning, catalog display modes, the migration screens' sort and options, and the anime preview.
+ * content warning, catalog display modes and cover sizes, the migration screens' sort and options, and the anime preview.
  */
 internal val browseNamedSettings = listOf(
     valueSetting(platformPresentation.browseLongPressPriorityLabel, {
@@ -66,6 +67,22 @@ internal val browseNamedSettings = listOf(
             )
         },
         preference = { source -> { SourcePreferences(it, Json).sourceDisplayMode(source) } },
+    ) { name, value ->
+        listOfNotNull(valueChange(name, stringResource(value.before.labelRes), stringResource(value.after.labelRes)))
+    },
+    valueSetting(MR.strings.pref_library_cover_size, { SourcePreferences(it, Json).browseCoverSize }) {
+        stringResource(it.labelRes)
+    },
+    familySetting(
+        prefix = SourcePreferences.SOURCE_COVER_SIZE_KEY_FAMILY.value,
+        item = String::toLongOrNull,
+        name = { source ->
+            stringResource(
+                MR.strings.sync_setting_source_cover_size,
+                LocalAppUiGraph.current.changeLookups.sourceName(source),
+            )
+        },
+        preference = { source -> { SourcePreferences(it, Json).sourceCoverSize(source) } },
     ) { name, value ->
         listOfNotNull(valueChange(name, stringResource(value.before.labelRes), stringResource(value.after.labelRes)))
     },

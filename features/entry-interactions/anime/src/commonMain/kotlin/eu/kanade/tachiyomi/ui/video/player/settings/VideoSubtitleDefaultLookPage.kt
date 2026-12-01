@@ -42,7 +42,7 @@ import tachiyomi.presentation.core.util.collectAsState
  */
 internal class VideoSubtitleDefaultLookPage(private val preferences: AnimePlayerPreferences) : DefaultSubtitleLookPage {
     @Composable
-    override fun Content(navigateUp: () -> Unit) {
+    override fun Content(navigateUp: () -> Unit, syncHeader: @Composable () -> Unit) {
         // Held while the page is open, so a slider follows the finger rather than the stored value catching up
         var look by remember { mutableStateOf(preferences.subtitleDefault()) }
         val keepInPicture by preferences.subtitlesInPicture.collectAsState()
@@ -83,6 +83,7 @@ internal class VideoSubtitleDefaultLookPage(private val preferences: AnimePlayer
                 }
                 RowList(contentPadding = PaddingValues(bottom = paddingValues.calculateBottomPadding())) {
                     item { RowGroupNote(stringResource(MR.strings.pref_anime_default_subtitle_look_note)) }
+                    item { syncHeader() }
                     item {
                         RowGroupItem(RowGroupPosition.Alone) {
                             Column {

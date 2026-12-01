@@ -1,5 +1,6 @@
 package app.katari.sync.ui.arrival.change
 
+import app.katari.profiles.core.Profile
 import app.katari.profiles.core.ProfileManager
 import app.katari.sync.ui.arrival.change.named.NamedSetting
 import app.katari.sync.ui.arrival.change.named.NamedSettings
@@ -17,8 +18,8 @@ import tachiyomi.domain.entry.interactor.GetEntryById
 import tachiyomi.domain.source.service.SourceManager
 
 /**
- * What telling an arrived change needs from the rest of the app: names of sources and categories, stored feeds, and the
- * settings no Settings row stores.
+ * What telling an arrived change needs from the rest of the app: names of sources and categories, stored feeds, the
+ * settings no Settings row stores and those this platform doesn't offer.
  */
 @Inject
 class ChangeLookups(
@@ -33,10 +34,13 @@ class ChangeLookups(
 ) {
     internal fun namedSetting(key: String): NamedSetting? = namedSettings.of(key)
 
+    /** Whether this platform offers the setting [key]: another device's change to one it doesn't changes nothing here. */
+    internal fun offers(key: String): Boolean = namedSettings.offers(key)
+
     fun sourceName(sourceKey: Long): String = sourceManager.getDisplayInfo(sourceKey).name
 
-    /** The name of the profile with [profileId]; null when it is gone. */
-    fun profileName(profileId: Long): String? = profileManager.profiles.value.find { it.id == profileId }?.name
+    /** The profile with [profileId]; null when it is gone. */
+    fun profile(profileId: Long): Profile? = profileManager.profiles.value.find { it.id == profileId }
 
     /** The installed extension's name, or its package name once it is uninstalled. */
     fun extensionName(pkgName: String): String = extensionManagement.installed(pkgName)?.name ?: pkgName

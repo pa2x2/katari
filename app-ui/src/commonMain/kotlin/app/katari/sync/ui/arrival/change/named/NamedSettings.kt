@@ -8,8 +8,8 @@ import dev.zacsweers.metro.Inject
 
 /**
  * Every synced setting no Settings row stores, each named and told as the place that changes it does
- * ([NamedSetting]). Settings whose classes this module can't reach are read through what their features expose. Built
- * on first use, as the viewers' settings are.
+ * ([NamedSetting]), and the synced settings this platform doesn't offer. Settings whose classes this module can't reach
+ * are read through what their features expose. Built on first use, as the viewers' settings are.
  */
 @Inject
 class NamedSettings(
@@ -29,5 +29,9 @@ class NamedSettings(
             translationNamedSettings(translation, profileStore)
     }
 
+    private val notOffered: Set<String> by lazy { readerSettingsNotOffered(viewerSettings(), profileStore) }
+
     internal fun of(key: String): NamedSetting? = all.firstOrNull { it.matches(key) }
+
+    internal fun offers(key: String): Boolean = key !in notOffered
 }
