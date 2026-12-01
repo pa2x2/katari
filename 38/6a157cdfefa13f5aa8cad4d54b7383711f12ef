@@ -1,0 +1,47 @@
+.agents/skills/ui-kit/components.md
+  s_7002ce97183ae3::t_05d04da5e2617d 22,25
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/SourceMigrationReviewScreen.kt
+  s_7002ce97183ae3::t_eb08e76999f6ba 25,195-198
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/CatalogContent.kt
+  s_7002ce97183ae3::t_663ff6e027ca17 26,30-31,108-125,128-130,133-148
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/MissingSourceScreen.kt
+  s_7002ce97183ae3::t_27473aa5589277 7,29,31
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/history/activity/HistoryActivityScreenContent.kt
+  s_7002ce97183ae3::t_42d15d6a99bd4a 24-25,76-77,80-81
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/restoresource/DestinationBackupsScreen.kt
+  s_7002ce97183ae3::t_c47adfbf030afd 3,12,21-22,108,111-115,117
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/earlier/StatisticsEarlierActivityScreenContent.kt
+  s_7002ce97183ae3::t_96ede661cb27d4 15,51-53
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/top/StatisticsTopTitlesScreenContent.kt
+  s_7002ce97183ae3::t_f64016f82d4eb7 21-22,52-53,56-57
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogImmersiveContent.kt
+  s_7002ce97183ae3::t_6b5ea9f207eccc 12,16-17,66-81
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/CatalogFeedBrowseContent.kt
+  s_7002ce97183ae3::t_649dcf63c7627f 26,30-31,182-199,201-227
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/EntryImmersiveFeedContent.kt
+  s_7002ce97183ae3::t_19a92da3e59c08 20,24-25,87-103
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/related/RelatedEntriesDialog.kt
+  s_7002ce97183ae3::t_2d9863be083ce4 24-25,90,94-95
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/stats/recap/StatisticsRecapScreen.kt
+  s_7002ce97183ae3::t_27a2d5992f1fe2 10,13,51-60,100,102,113
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/EmptyScreen.kt
+  s_7002ce97183ae3::t_ccc70feb9d79eb 92-98
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/Problem.kt
+  s_7002ce97183ae3::t_1e9361996c25e3 28-32,41,52,69-101,103-105,107-114,152,174-175,177,187-205,209
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "386a157cdfefa13f5aa8cad4d54b7383711f12ef",
+  "prompts": {},
+  "sessions": {
+    "s_7002ce97183ae3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d891935c-4e4b-44c5-8718-5101922bd355",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
