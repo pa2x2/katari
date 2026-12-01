@@ -84,7 +84,8 @@ const Dark = props.cut === "head" ? undefined : drawing(`${props.cut}/${props.po
     }
   }
 
-  /* The origins and periods are the ones assets/mascot/README.md gives, in the drawings' own viewBox units. */
+  /* Origins are in the drawings' own viewBox units: the breath scales from the feet, the tail turns at its root and
+     the leaf at its stem. */
   @media (prefers-reduced-motion: no-preference) {
     .moves :global(.pon-all) {
       transform-box: view-box;
