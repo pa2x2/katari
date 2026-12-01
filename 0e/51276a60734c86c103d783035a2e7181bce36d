@@ -1,0 +1,23 @@
+app-ui/src/commonMain/kotlin/app/katari/backup/googledrive/page/GoogleDriveBackupPage.kt
+  s_878a5d52014462::t_6145e4c3615b9a 106,111-112
+app-ui/src/commonMain/kotlin/app/katari/backup/googledrive/page/RenameFolderDialog.kt
+  s_878a5d52014462::t_95b647ce67e5ca 22
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_878a5d52014462::t_392799fb827d88 1714
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0e51276a60734c86c103d783035a2e7181bce36d",
+  "prompts": {},
+  "sessions": {
+    "s_878a5d52014462": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "644c3e74-888e-4391-8c82-9d532ff3abd4",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
