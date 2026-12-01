@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.9.1] - 2026-12-01
+
+### Changed
+
+- **Backups:** A device's Google Drive folder takes the device's name in Katari and is renamed along with it.
+
+### Improved
+
+- **Backups:** A destination's page shows *Backing up…* while a backup to it runs.
+- **Statistics:** A year recap opened on one device is no longer marked new on your other devices.
+- **Statistics:** The year recap notification goes away once the recap is opened on any device.
+
+### Fixed
+
+- **Sync:** Reading sessions of a migrated title no longer keep syncing back and forth between devices.
+
 ## [3.9.0] - 2026-12-01
 
 > Before updating: Syncing needs sync server 1.2.0, so update your server first, or this device stops syncing until you do.
@@ -1527,7 +1543,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.9.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.9.1...HEAD
+[3.9.1]: https://github.com/pa2x2/katari/releases/tag/v3.9.1
 [3.9.0]: https://github.com/pa2x2/katari/releases/tag/v3.9.0
 [3.8.0]: https://github.com/pa2x2/katari/releases/tag/v3.8.0
 [3.7.1]: https://github.com/pa2x2/katari/releases/tag/v3.7.1
