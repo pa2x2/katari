@@ -1,14 +1,11 @@
 package app.katari.presentation.kit.mascot
 
-import androidx.compose.animation.core.EaseInOut
-import androidx.compose.animation.core.InfiniteTransition
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.graphics.vector.Group
 import androidx.compose.ui.graphics.vector.Path
 import androidx.compose.ui.graphics.vector.VectorGroup
@@ -16,16 +13,17 @@ import androidx.compose.ui.graphics.vector.VectorPainter
 import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import app.katari.icons.mascot.PonDrawing
+import kotlinx.coroutines.delay
 
 /**
- * Draws [drawing] with its named groups moving as on the website: `pon-all` breathes from the feet, `pon-tail` sways
- * and `pon-leaf` stirs, each easing to its peak and back. Origins are in the drawing's viewport units. Still when
+ * Draws [drawing] with each group the art names moving as [PonMotions] says, about the pivot the art gives it. Still when
  * [moving] is false.
  */
 @Composable
 internal fun rememberPonPainter(drawing: PonDrawing, moving: Boolean): VectorPainter {
-    val motion = if (moving) rememberPonMotion() else null
     val vector = drawing.vector
+    val motions = remember(vector) { vector.root.motions() }
+    val clock = if (moving && motions.isNotEmpty()) rememberPonClock(motions) else null
     return rememberVectorPainter(
         defaultWidth = vector.defaultWidth,
         defaultHeight = vector.defaultHeight,
@@ -33,58 +31,58 @@ internal fun rememberPonPainter(drawing: PonDrawing, moving: Boolean): VectorPai
         viewportHeight = vector.viewportHeight,
         name = vector.name,
         autoMirror = false,
-    ) { _, _ -> PonGroup(vector.root, motion) }
+    ) { _, _ -> PonGroup(vector.root, clock, alpha = 1f) }
 }
 
-// The tail sways with the breath; the leaf stirs on its own beat
-private class PonMotion(val breath: State<Float>, val stir: State<Float>)
-
+// Milliseconds since Pon started moving, a frame at a time while a part moves. While none does, as between blinks, it
+// asks for no frames: on Linux every frame holds the AWT lock through vsync, and clicks wait behind it.
 @Composable
-private fun rememberPonMotion(): PonMotion {
-    val transition = rememberInfiniteTransition(label = "Pon")
-    return PonMotion(breath = transition.peak(BREATH_MILLIS), stir = transition.peak(LEAF_MILLIS))
-}
-
-// 0 at rest, 1 at the peak, halfway through each cycle
-@Composable
-private fun InfiniteTransition.peak(periodMillis: Int): State<Float> = animateFloat(
-    initialValue = 0f,
-    targetValue = 1f,
-    animationSpec = infiniteRepeatable(tween(periodMillis / 2, easing = EaseInOut), RepeatMode.Reverse),
-    label = "Pon",
-)
-
-@Composable
-private fun PonGroup(group: VectorGroup, motion: PonMotion?) {
-    val breath = motion?.breath?.value ?: 0f
-    val (pivotX, pivotY, rotation, scaleX, scaleY) = when (group.name) {
-        BREATH_GROUP -> PonGroupMotion(100f, 192f, 0f, 1f + BREATH_WIDTH * breath, 1f + BREATH_HEIGHT * breath)
-        TAIL_GROUP -> PonGroupMotion(130f, 172f, TAIL_DEGREES * breath, 1f, 1f)
-        LEAF_GROUP -> PonGroupMotion(98f, 33f, LEAF_DEGREES * (motion?.stir?.value ?: 0f), 1f, 1f)
-        else -> PonGroupMotion(group.pivotX, group.pivotY, group.rotation, group.scaleX, group.scaleY)
+private fun rememberPonClock(motions: List<PonMotion>): State<Long> {
+    val millis = remember { mutableLongStateOf(0L) }
+    LaunchedEffect(motions) {
+        val start = withFrameMillis { it }
+        while (true) {
+            val now = withFrameMillis { it - start }
+            millis.longValue = now
+            val still = motions.minOf { it.stillFor(now) }
+            if (still > 0) delay(still)
+        }
     }
+    return millis
+}
+
+private fun VectorGroup.motions(): List<PonMotion> = buildList {
+    PonMotions[name]?.let(::add)
+    for (node in this@motions) if (node is VectorGroup) addAll(node.motions())
+}
+
+// alpha: how visible the groups around this one leave it, which a vector group can't carry, so its paths take it
+@Composable
+private fun PonGroup(group: VectorGroup, clock: State<Long>?, alpha: Float) {
+    val placement = clock?.let { PonMotions[group.name]?.at(it.value) } ?: PonPlacement()
+    val shown = alpha * placement.alpha
     Group(
         name = group.name,
-        rotation = rotation,
-        pivotX = pivotX,
-        pivotY = pivotY,
-        scaleX = scaleX,
-        scaleY = scaleY,
-        translationX = group.translationX,
-        translationY = group.translationY,
+        rotation = group.rotation + placement.rotation,
+        pivotX = group.pivotX,
+        pivotY = group.pivotY,
+        scaleX = group.scaleX * placement.scaleX,
+        scaleY = group.scaleY * placement.scaleY,
+        translationX = group.translationX + placement.x,
+        translationY = group.translationY + placement.y,
         clipPathData = group.clipPathData,
     ) {
         for (node in group) {
             when (node) {
-                is VectorGroup -> PonGroup(node, motion)
+                is VectorGroup -> PonGroup(node, clock, shown)
                 is VectorPath -> Path(
                     pathData = node.pathData,
                     pathFillType = node.pathFillType,
                     name = node.name,
                     fill = node.fill,
-                    fillAlpha = node.fillAlpha,
+                    fillAlpha = node.fillAlpha * shown,
                     stroke = node.stroke,
-                    strokeAlpha = node.strokeAlpha,
+                    strokeAlpha = node.strokeAlpha * shown,
                     strokeLineWidth = node.strokeLineWidth,
                     strokeLineCap = node.strokeLineCap,
                     strokeLineJoin = node.strokeLineJoin,
@@ -97,22 +95,3 @@ private fun PonGroup(group: VectorGroup, motion: PonMotion?) {
         }
     }
 }
-
-private data class PonGroupMotion(
-    val pivotX: Float,
-    val pivotY: Float,
-    val rotation: Float,
-    val scaleX: Float,
-    val scaleY: Float,
-)
-
-// The groups the art names, and how far each moves at its peak
-private const val BREATH_GROUP = "pon-all"
-private const val TAIL_GROUP = "pon-tail"
-private const val LEAF_GROUP = "pon-leaf"
-private const val BREATH_WIDTH = 0.012f
-private const val BREATH_HEIGHT = 0.025f
-private const val TAIL_DEGREES = 5f
-private const val LEAF_DEGREES = -7f
-private const val BREATH_MILLIS = 3200
-private const val LEAF_MILLIS = 2600

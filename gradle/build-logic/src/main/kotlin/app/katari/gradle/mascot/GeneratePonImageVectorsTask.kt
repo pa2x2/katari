@@ -114,6 +114,10 @@ abstract class GeneratePonImageVectorsTask : DefaultTask() {
             is PonGroup -> {
                 val parameters = buildList {
                     node.name?.let { add("name = \"$it\"") }
+                    node.pivot?.let { (x, y) ->
+                        add("pivotX = ${f(x)}")
+                        add("pivotY = ${f(y)}")
+                    }
                     node.transform?.let { transform ->
                         if (transform.e != 0f) add("translationX = ${f(transform.e)}")
                         if (transform.f != 0f) add("translationY = ${f(transform.f)}")
