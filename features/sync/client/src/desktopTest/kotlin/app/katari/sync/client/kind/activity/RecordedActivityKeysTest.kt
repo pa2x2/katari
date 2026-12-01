@@ -2,8 +2,18 @@ package app.katari.sync.client.kind.activity
 
 import app.katari.sync.client.RecordExchange
 import app.katari.sync.client.SyncTestDevice
+import app.katari.sync.client.SyncingTestDevice
+import app.katari.sync.client.TestSyncServer
+import app.katari.sync.client.account.AccountCall
 import app.katari.sync.client.firstsync.ExistingRows
+import app.katari.sync.client.firstsync.ProfileChoice
+import app.katari.sync.client.firstsync.ProfilePairing
+import app.katari.sync.client.firstsync.SettingsWinner
+import app.katari.sync.client.rows
+import app.katari.sync.client.run.SyncOutcome
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -25,6 +35,47 @@ class RecordedActivityKeysTest {
                 ExistingRows(b.driver, b.handler, b.drain).recordKept { _, _ -> }
 
                 exchange.pushFrom(b).shouldBeEmpty()
+            }
+        }
+    }
+
+    @Test
+    fun `syncing again after a migration settles its activity once`(): Unit = runBlocking {
+        TestSyncServer(directory).use { server ->
+            val account = server.account("reader")
+            SyncingTestDevice(directory.resolve("a.db")).use { a ->
+                SyncingTestDevice(directory.resolve("b.db")).use { b ->
+                    a.sql(*READ_ENTRY)
+                    a.join(server, account)
+                    a.sync() shouldBe SyncOutcome.SYNCED
+                    b.join(server, account)
+                    b.sync() shouldBe SyncOutcome.SYNCED
+                    a.sql(*MIGRATION)
+                    a.sync() shouldBe SyncOutcome.SYNCED
+                    b.sync() shouldBe SyncOutcome.SYNCED
+
+                    // Syncing again starts over with no records, naming the entry the activity moved to
+                    b.account.stopSyncing() shouldBe AccountCall.Done(Unit)
+                    b.account.startSyncing() shouldBe AccountCall.Done(true)
+                    val proposal = b.account.firstSyncProposal()
+                        .shouldBeInstanceOf<AccountCall.Done<List<ProfilePairing>>>().value
+                    b.account.answerFirstSync(
+                        proposal.map { ProfileChoice(it.profileId, it.pairedWith?.uuid, SettingsWinner.ACCOUNT) },
+                    )
+                    b.sync() shouldBe SyncOutcome.SYNCED
+                    a.sync() shouldBe SyncOutcome.SYNCED
+                    b.sync() shouldBe SyncOutcome.SYNCED
+                    val positions = listOf(a, b).map { it.connection.state().position }
+                    a.sync() shouldBe SyncOutcome.SYNCED
+                    b.sync() shouldBe SyncOutcome.SYNCED
+
+                    // Nothing is sent back and forth any more
+                    listOf(a, b).map { it.connection.state().position } shouldBe positions
+                    b.library() shouldBe a.library()
+                    listOf(a, b).forEach { device ->
+                        device.local.rows("SELECT event_id FROM activity_completion_events").size shouldBe 1
+                    }
+                }
             }
         }
     }

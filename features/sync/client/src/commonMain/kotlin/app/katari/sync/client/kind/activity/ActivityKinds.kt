@@ -207,7 +207,13 @@ object ActivityCompletionKind : SyncedKind<ActivityCompletionPayload>(
     /** An event never changes once it happened. */
     override fun merge(local: ActivityCompletionPayload, incoming: ActivityCompletionPayload) = local
 
-    /** Stored under its record key, which is the same on every device, as this device's event ID for it. */
+    /**
+     * Stored under its record key, which is the same on every device, as this device's event ID for it. A completion
+     * of the same chapter at the same moment is this one already, under another event ID: the one this device recorded
+     * it from, or one written for another record of it, as a device that records its rows with no record to keep the
+     * replaced entry's key by ([recordedEntryKey]) names the entry that replaced it. That row stays the only one, now
+     * this record's. One whose chapter was deleted can't be told apart from another of the same moment.
+     */
     override suspend fun apply(writes: LocalWrites, key: String, payload: ActivityCompletionPayload): ApplyOutcome {
         val entryId = writes.entryId(writes.database.entryFollowingReplacement(payload.entryKey, payload.occurredAt))
             .idOr { return it }
@@ -215,6 +221,12 @@ object ActivityCompletionKind : SyncedKind<ActivityCompletionPayload>(
             writes.chapterId(writes.database.chapterFollowingMove(it)).idOr { outcome -> return outcome }
         }
         payload.sessionId?.let { writes.activitySession(it).idOr { outcome -> return outcome } }
+        val here = chapterId?.let {
+            writes.database.sync_applyQueries
+                .activityCompletionAt(entryId, it, payload.occurredAt, payload.cause)
+                .awaitAsOneOrNull()
+        }
+        if (here != null) return ApplyOutcome.Applied(LocalRef.of(here))
         writes.database.sync_applyQueries.insertActivityCompletion(
             eventId = key,
             entryId = entryId,

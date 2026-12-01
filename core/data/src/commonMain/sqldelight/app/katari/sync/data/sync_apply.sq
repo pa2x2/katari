@@ -349,6 +349,12 @@ insertActivitySegment:
 INSERT INTO activity_segments(session_id, chapter_id, local_date, time_zone_id, started_at, ended_at, duration)
 VALUES (:sessionId, :chapterId, :localDate, :timeZoneId, :startedAt, :endedAt, :duration);
 
+activityCompletionAt:
+SELECT event_id
+FROM activity_completion_events
+WHERE entry_id = :entryId AND chapter_id = :chapterId AND occurred_at = :occurredAt AND cause = :cause
+LIMIT 1;
+
 insertActivityCompletion:
 INSERT OR IGNORE INTO activity_completion_events(
     event_id, entry_id, chapter_id, session_id, occurred_at, local_date, time_zone_id, cause
