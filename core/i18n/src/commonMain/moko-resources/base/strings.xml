@@ -1714,7 +1714,7 @@
     <string name="google_drive_rename_title">Rename the Katari folder</string>
     <string name="google_drive_rename_text">The folder is renamed in your Drive too, and the backups stay in it.</string>
     <string name="google_drive_rename_failed">Couldn\'t rename the folder: %1$s</string>
-    <string name="google_drive_backups_note">Only backups Katari made are listed. To restore a backup you put in Drive yourself, use Choose a file….</string>
+    <string name="google_drive_backups_note">Only backups Katari made are listed. To restore a backup you put in Drive yourself, use Choose a file…</string>
     <string name="backup_destination_not_set_up">Not set up on this device</string>
     <string name="backup_waiting_for_sync">Waiting for this device to sync</string>
     <string name="pref_automatic_backups">Automatic backups</string>
