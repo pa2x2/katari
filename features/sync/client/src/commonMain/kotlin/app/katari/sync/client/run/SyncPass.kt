@@ -315,7 +315,9 @@ class SyncPass(
     private suspend fun takeOnAnyNetwork(client: SyncServerClient, device: DeviceId, request: SyncRequest) {
         messageInbox.fetch(client)
         ungrouped.fill()
-        if (request.entriesFirst.isNotEmpty()) handOff.fetchFirst(client, device, request.entriesFirst)
+        if (request.entriesFirst.isNotEmpty()) {
+            handOff.fetchFirst(client, device, request.entriesFirst, after = connection.state().position)
+        }
     }
 
     /** Returns false when the server stopped answering midway. */

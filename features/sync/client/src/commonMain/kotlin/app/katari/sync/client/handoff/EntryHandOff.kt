@@ -123,8 +123,17 @@ class EntryHandOff(
         resolveRunning(entryIds, HandOffCheck.Unreachable) { true }
     }
 
-    /** Fetches and applies the records of [entryIds] ahead of the device's position. */
-    internal suspend fun fetchFirst(client: SyncServerClient, device: DeviceId, entryIds: Collection<Long>) {
+    /**
+     * Fetches and applies the records of [entryIds] ahead of the device's position, [after]: only the copies written
+     * since, as the pulls up to there brought the rest. Taking an entry's whole group again would merge every chapter
+     * and reading session it has, which on a long entry outlasts [CHECK_LIMIT].
+     */
+    internal suspend fun fetchFirst(
+        client: SyncServerClient,
+        device: DeviceId,
+        entryIds: Collection<Long>,
+        after: Long,
+    ) {
         entryIds.forEach { entryId ->
             val key = handler.await { LocalReads(this, device, settings).entryKey(entryId) }
             if (key == null) {
@@ -132,7 +141,7 @@ class EntryHandOff(
                 checkStates.update { it + (entryId to HandOffCheck.Checked(null)) }
                 return@forEach
             }
-            val records = client.group(RecordGroups.entry(key)).records
+            val records = client.group(RecordGroups.entry(key), after).records
             val found = watching(client, device, records) { incoming.applyAhead(records) }
             checkStates.update { it + (entryId to HandOffCheck.Checked(found.firstOrNull { it.entryId == entryId })) }
         }

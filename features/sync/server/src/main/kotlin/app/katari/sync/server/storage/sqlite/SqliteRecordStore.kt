@@ -98,9 +98,9 @@ internal class SqliteRecordStore(private val database: SyncServerDatabase) : Rec
             .withFiles(accountId)
     }
 
-    override fun group(accountId: Long, group: String, limit: Int): List<SequencedRecord> =
+    override fun group(accountId: Long, group: String, after: Long, limit: Int): List<SequencedRecord> =
         database.transactionWithResult {
-            records.inGroup(accountId, group, limit.toLong(), ::StoredRow).executeAsList().withFiles(accountId)
+            records.inGroup(accountId, group, after, limit.toLong(), ::StoredRow).executeAsList().withFiles(accountId)
         }
 
     private fun List<StoredRow>.withFiles(accountId: Long): List<SequencedRecord> {
