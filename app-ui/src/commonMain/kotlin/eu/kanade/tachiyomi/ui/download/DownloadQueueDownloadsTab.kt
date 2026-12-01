@@ -19,6 +19,7 @@ import app.katari.icons.materialsymbols.rounded.Cancel
 import app.katari.icons.materialsymbols.roundedfilled.Pause
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.button.FloatingActionButton
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
@@ -58,6 +59,7 @@ internal fun downloadQueueDownloadsTab(viewModel: DownloadQueueViewModel): TabCo
                 if (downloadList.isEmpty()) {
                     EmptyScreen(
                         stringRes = MR.strings.information_no_downloads,
+                        reason = EmptyReason.NothingRecent,
                         modifier = Modifier.padding(contentPadding),
                     )
                 } else {

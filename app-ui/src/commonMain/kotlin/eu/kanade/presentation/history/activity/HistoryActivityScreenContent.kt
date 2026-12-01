@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Refresh
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
@@ -57,7 +58,11 @@ fun HistoryActivityScreenContent(
         HistoryActivityViewModel.State.Loading -> LoadingScreen(Modifier.padding(paddingValues))
         HistoryActivityViewModel.State.Failed -> ActivityLoadFailed(paddingValues, onRetry)
         is HistoryActivityViewModel.State.Success -> if (state.days.isEmpty()) {
-            EmptyScreen(stringRes = MR.strings.statistics_no_activity, modifier = Modifier.padding(paddingValues))
+            EmptyScreen(
+                stringRes = MR.strings.statistics_no_activity,
+                modifier = Modifier.padding(paddingValues),
+                reason = EmptyReason.NothingRecent,
+            )
         } else {
             ActivityDayList(state, summary, types, oneTitle, paddingValues, onEntryClick, onLoadMore)
         }

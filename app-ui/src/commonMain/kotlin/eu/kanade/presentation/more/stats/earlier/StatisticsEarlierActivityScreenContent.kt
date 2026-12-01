@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
 import app.katari.presentation.kit.content.LeadFigure
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.layout.RowList
@@ -54,7 +55,11 @@ fun StatisticsEarlierActivityScreenContent(
             val details = state.details
             val totalDuration = details.totals.sumOf { it.durationMillis }
             if (totalDuration <= 0L) {
-                EmptyScreen(stringRes = MR.strings.statistics_no_activity, modifier = Modifier.padding(paddingValues))
+                EmptyScreen(
+                    stringRes = MR.strings.statistics_no_activity,
+                    modifier = Modifier.padding(paddingValues),
+                    reason = EmptyReason.NothingRecent,
+                )
             } else {
                 EarlierActivityList(details, totalDuration, selectedType, types, paddingValues, onEntryClick)
             }

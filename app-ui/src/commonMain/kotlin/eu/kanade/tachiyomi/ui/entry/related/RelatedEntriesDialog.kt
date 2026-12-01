@@ -17,6 +17,7 @@ import app.katari.coverlayout.collectSourceLayout
 import app.katari.coverlayout.rememberSourceCoverSizing
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Refresh
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
@@ -99,6 +100,7 @@ fun RelatedEntriesDialog(
                     is RelatedEntriesViewModel.State.Unavailable -> EmptyScreen(
                         message = stringResource(MR.strings.no_results_found),
                         modifier = Modifier.fillMaxSize(),
+                        reason = EmptyReason.NoMatch,
                         actions = listOf(
                             EmptyScreenAction(
                                 stringRes = MR.strings.action_retry,
@@ -113,6 +115,7 @@ fun RelatedEntriesDialog(
                             EmptyScreen(
                                 message = stringResource(MR.strings.no_results_found),
                                 modifier = Modifier.fillMaxSize(),
+                                reason = EmptyReason.NoMatch,
                                 actions = listOf(
                                     EmptyScreenAction(
                                         stringRes = MR.strings.action_retry,

@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.dialog.ConfirmDialog
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
@@ -111,7 +112,10 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
                 is BackupListLoad.Loaded -> RowList(contentPadding = contentPadding) {
                     if (load.backups.isEmpty()) {
                         item {
-                            NoResults(message = stringResource(MR.strings.restore_no_backups))
+                            NoResults(
+                                message = stringResource(MR.strings.restore_no_backups),
+                                reason = EmptyReason.Nothing,
+                            )
                         }
                     }
                     storedBackupSets(load.backups).forEach { set ->

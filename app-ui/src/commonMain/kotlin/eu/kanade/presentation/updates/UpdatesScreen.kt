@@ -18,6 +18,7 @@ import app.katari.icons.materialsymbols.rounded.CalendarMonth
 import app.katari.icons.materialsymbols.rounded.Deselect
 import app.katari.icons.materialsymbols.rounded.FilterList
 import app.katari.icons.materialsymbols.rounded.SelectAll
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
@@ -62,6 +63,7 @@ fun <T> UpdatesScreen(
     emptyContent: @Composable (Modifier) -> Unit = {
         EmptyScreen(
             stringRes = MR.strings.information_no_recent,
+            reason = EmptyReason.NothingRecent,
             modifier = it,
         )
     },

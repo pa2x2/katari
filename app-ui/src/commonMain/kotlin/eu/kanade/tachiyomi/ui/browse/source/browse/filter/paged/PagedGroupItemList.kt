@@ -16,6 +16,7 @@ import app.katari.entry.interactions.catalogue.EntryCatalogueFilterSuggestionsRe
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupItem
@@ -86,6 +87,11 @@ internal fun PagedGroupItemList(
                                         MR.strings.no_results_found
                                     },
                                 ),
+                                reason = if (scope == EntryFilterPageScope.SELECTED) {
+                                    EmptyReason.Nothing
+                                } else {
+                                    EmptyReason.NoMatch
+                                },
                             )
                         }
                     }

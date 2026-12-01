@@ -15,6 +15,7 @@ import app.katari.icons.materialsymbols.rounded.FilterListOff
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.surface.Card
@@ -172,6 +173,7 @@ fun UpdatesFilteredEmptyScreen(
 ) {
     EmptyScreen(
         message = stringResource(MR.strings.updates_no_match, summary),
+        reason = EmptyReason.NoMatch,
         modifier = modifier,
         actions = listOf(
             EmptyScreenAction(

@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Refresh
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
@@ -58,7 +59,11 @@ fun StatisticsTopTitlesScreenContent(
                 ),
             )
             state.loading || !state.endReached -> LoadingScreen(Modifier.padding(paddingValues))
-            else -> EmptyScreen(MR.strings.statistics_empty_period, Modifier.padding(paddingValues))
+            else -> EmptyScreen(
+                MR.strings.statistics_empty_period,
+                Modifier.padding(paddingValues),
+                reason = EmptyReason.NothingRecent,
+            )
         }
         return
     }
