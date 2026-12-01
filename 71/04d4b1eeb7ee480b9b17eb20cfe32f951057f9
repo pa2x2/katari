@@ -1,0 +1,19 @@
+README.md
+  s_19867cccc425b9::t_03ad0a1b79b1dd 17,21-27,35-39,89-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7104d4b1eeb7ee480b9b17eb20cfe32f951057f9",
+  "prompts": {},
+  "sessions": {
+    "s_19867cccc425b9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "84c81ae8-b984-49ff-b4af-2ea930ceb815",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
