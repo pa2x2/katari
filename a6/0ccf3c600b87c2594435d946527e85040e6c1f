@@ -1,0 +1,39 @@
+app-ui/src/desktopMain/kotlin/eu/kanade/presentation/more/stats/recap/motion/RecapPace.desktop.kt
+  s_88b645579263b9::t_9b75c44dc54493 5
+core/platform/src/androidMain/kotlin/app/katari/core/platform/motion/SystemAnimations.android.kt
+  s_88b645579263b9::t_c60e5b64c556d7 1,5,13-14
+core/platform/src/commonMain/kotlin/app/katari/core/platform/motion/SystemAnimations.kt
+  s_88b645579263b9::t_dbf9d213c2191a 1-6
+core/platform/src/desktopMain/kotlin/app/katari/core/platform/motion/SystemAnimations.desktop.kt
+  s_88b645579263b9::t_96136089db870c 1-6
+app-ui/src/androidMain/kotlin/eu/kanade/presentation/more/stats/recap/motion/RecapPace.android.kt
+  s_e2a247ff984a97::t_14fa0416d342a1 4
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/recap/story/RecapStoryPlayer.kt
+  s_e2a247ff984a97::t_5b8b5bd792edff 43,108
+app/src/main/java/eu/kanade/tachiyomi/data/coil/AndroidImageLoaderPlatform.kt
+  s_e2a247ff984a97::t_4a326ec57ceb19 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a60ccf3c600b87c2594435d946527e85040e6c1f",
+  "prompts": {},
+  "sessions": {
+    "s_88b645579263b9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73a1e249-c921-4e09-8ea3-71cccbd23927",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_e2a247ff984a97": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a6e72246-14b0-42fa-a048-23ffee3cec32",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
