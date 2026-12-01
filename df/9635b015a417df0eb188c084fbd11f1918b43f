@@ -1,0 +1,35 @@
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/activity/ActivityKinds.kt
+  s_f831b29d41b101::t_e2586ac16f1a63 44-45,54-64,67,118-121,147,181-186,212,215
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/activity/RecordedActivityKeys.kt
+  s_f831b29d41b101::t_d687c284f0b60c 1-37
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/entry/EntryKind.kt
+  s_f831b29d41b101::t_d2730cf146c314 202,215
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/replacement/EntryReplacementKind.kt
+  s_f831b29d41b101::t_2a7fbd8efda9c3 170
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/replacement/ProfileMoves.kt
+  s_f831b29d41b101::t_49e1a0009122ab 7,10-11
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/replacement/ReplacedEntryActivity.kt
+  s_f831b29d41b101::t_4d9fd589a1f877 3,13-14
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/replacement/StandingReplacement.kt
+  s_f831b29d41b101::t_ccf99b6aefe2cc 31-32,35
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/replacement/carry/ReplacedEntryEdits.kt
+  s_f831b29d41b101::t_df7fe33cdbbb71 61
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/kind/activity/RecordedActivityKeysTest.kt
+  s_f831b29d41b101::t_73990a23b81eed 1-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "df9635b015a417df0eb188c084fbd11f1918b43f",
+  "prompts": {},
+  "sessions": {
+    "s_f831b29d41b101": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2a0d79d1-db82-42a9-b8bc-8204815062dd",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
