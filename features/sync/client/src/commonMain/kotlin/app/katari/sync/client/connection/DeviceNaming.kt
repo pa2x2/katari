@@ -1,5 +1,6 @@
 package app.katari.sync.client.connection
 
+import app.katari.core.common.platform.ThisDevice
 import app.katari.sync.client.message.MessageHandlers
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.protocol.device.DeviceDescription

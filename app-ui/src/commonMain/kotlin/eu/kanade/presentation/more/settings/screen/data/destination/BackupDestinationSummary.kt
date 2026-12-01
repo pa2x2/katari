@@ -17,8 +17,11 @@ data class BackupDestinationSummary(val text: String, val tone: ContentTone, val
 fun backupDestinationSummary(state: BackupDestinationState): BackupDestinationSummary {
     val place = state.place
     return when {
-        place is BackupDestinationPlace.NeedsSetup ->
-            BackupDestinationSummary(stringResource(place.reason), ContentTone.Inherit, isProblem = false)
+        place is BackupDestinationPlace.NeedsSetup -> BackupDestinationSummary(
+            stringResource(place.reason),
+            if (place.isProblem) ContentTone.Error else ContentTone.Inherit,
+            isProblem = place.isProblem,
+        )
         state.lastFailure.isNotEmpty() -> BackupDestinationSummary(
             stringResource(MR.strings.backup_last_failed, state.lastFailure),
             ContentTone.Error,

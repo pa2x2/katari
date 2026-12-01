@@ -4,7 +4,7 @@ import app.katari.android.sync.AndroidInstantSyncSetup
 import app.katari.android.sync.AndroidSyncBackgroundWork
 import app.katari.android.sync.AndroidSyncNotifications
 import app.katari.android.sync.AndroidThisDevice
-import app.katari.sync.client.connection.ThisDevice
+import app.katari.core.common.platform.ThisDevice
 import app.katari.sync.client.trigger.SyncBackgroundWork
 import app.katari.sync.ui.instant.InstantSyncSetup
 import app.katari.sync.ui.notice.SyncNotifications

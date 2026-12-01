@@ -77,6 +77,7 @@ dependencies {
     implementation(projects.appUi)
     implementation(projects.features.appUpdate)
     implementation(projects.features.backup)
+    implementation(projects.features.backup.googleDrive)
     implementation(projects.core.presentationCore)
     implementation(projects.core.data)
     implementation(projects.core.domain)

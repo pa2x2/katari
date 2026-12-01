@@ -3,6 +3,7 @@ package app.katari.sync.client
 import app.cash.sqldelight.async.coroutines.await
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.db.SqlDriver
+import app.katari.core.common.platform.ThisDevice
 import app.katari.data.database.DatabaseRepositoryImpl
 import app.katari.data.database.TemporarySchema
 import app.katari.data.database.createSqlDriver
@@ -13,7 +14,6 @@ import app.katari.sync.client.apply.SyncWriting
 import app.katari.sync.client.arrival.ArrivedBatches
 import app.katari.sync.client.capture.CaptureTriggers
 import app.katari.sync.client.capture.SyncCapture
-import app.katari.sync.client.connection.ThisDevice
 import app.katari.sync.client.file.capture.FileCapture
 import app.katari.sync.client.file.local.OwnedFiles
 import app.katari.sync.client.firstsync.FirstSync

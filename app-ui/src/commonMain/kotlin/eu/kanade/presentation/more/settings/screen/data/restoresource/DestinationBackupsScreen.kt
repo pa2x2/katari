@@ -20,6 +20,7 @@ import app.katari.presentation.kit.files.DocumentAccess
 import app.katari.presentation.kit.files.DocumentPickerRequest
 import app.katari.presentation.kit.files.rememberDocumentPicker
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.ui.di.LocalAppUiGraph
@@ -52,6 +53,7 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
         val messages = rememberScreenMessages()
         val scope = rememberCoroutineScope()
         val destination = remember(graph) { graph.backupDestinations[destinationId] } ?: return
+        val page = remember(graph) { graph.backupDestinationPages.firstOrNull { it.destinationId == destinationId } }
         val model = metroViewModel<RestoreSourcesViewModel>()
         val loads by model.loads.collectAsState()
         val fetching by model.fetching.collectAsState()
@@ -141,6 +143,9 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
                                 },
                             )
                         }
+                    }
+                    page?.backupsNote?.let { note ->
+                        item { RowGroupNote(stringResource(note), showIcon = true) }
                     }
                 }
                 else -> LoadingScreen()

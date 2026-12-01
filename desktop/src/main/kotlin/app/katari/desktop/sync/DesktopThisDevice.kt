@@ -1,7 +1,7 @@
 package app.katari.desktop.sync
 
 import app.katari.core.common.platform.DesktopOperatingSystem
-import app.katari.sync.client.connection.ThisDevice
+import app.katari.core.common.platform.ThisDevice
 import app.katari.ui.buildinfo.AppBuild
 import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.more.settings.screen.about.versionText

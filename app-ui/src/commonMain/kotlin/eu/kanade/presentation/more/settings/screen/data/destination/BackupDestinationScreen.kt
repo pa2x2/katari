@@ -19,7 +19,6 @@ import eu.kanade.presentation.more.settings.screen.data.contents.backupProfiles
 import eu.kanade.presentation.more.settings.screen.data.contents.holdsAnything
 import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
-import eu.kanade.tachiyomi.data.backup.destination.BackupDestinationPlace
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -35,7 +34,6 @@ class BackupDestinationScreen(private val destinationId: String) : Screen() {
         val states by model.states.collectAsState()
         val state = states.firstOrNull { it.destination.id == destinationId } ?: return
         val page = remember(graph) { graph.backupDestinationPages.firstOrNull { it.destinationId == destinationId } }
-        val openPlace = page?.rememberOpenPlace()
         val contents by graph.backupPreferences.automaticContents.collectAsState()
         val profiles = remember(graph) { backupProfiles(graph.profileManager) }
 
@@ -43,43 +41,37 @@ class BackupDestinationScreen(private val destinationId: String) : Screen() {
             titleRes = state.destination.name,
             onBackPressed = LocalBackPress.current,
             itemsProvider = {
-                listOfNotNull(
-                    Preference.PreferenceItem.CustomPreference(title = lastBackupTitle(state)) {
-                        LastBackupRow(
-                            state = state,
-                            canBackUp = state.isSetUp && contents.holdsAnything(profiles),
-                            onBackUp = { model.backUpNow(destinationId) },
-                        )
-                    },
-                    page?.let {
-                        Preference.PreferenceItem.TextPreference(
-                            title = stringResource(it.placeTitle),
-                            subtitle = when (val place = state.place) {
-                                is BackupDestinationPlace.Ready -> place.description
-                                is BackupDestinationPlace.NeedsSetup -> stringResource(place.reason)
-                                null -> null
-                            },
-                            onClick = openPlace,
-                        )
-                    },
-                    Preference.PreferenceGroup(
-                        title = stringResource(MR.strings.backup_keep_header),
-                        preferenceItems = listOfNotNull(
-                            Preference.PreferenceItem.StepperPreference(
-                                preference = graph.backupPreferences.keep(destinationId),
-                                valueRange = KEEP_RANGE,
-                                step = 1,
-                                kind = StepperKind.Amount,
-                                decreaseContentDescription = stringResource(MR.strings.backup_keep_fewer),
-                                increaseContentDescription = stringResource(MR.strings.backup_keep_more),
-                                editContentDescription = stringResource(MR.strings.backup_keep_edit),
-                                title = stringResource(MR.strings.backup_keep),
-                                subtitle = stringResource(MR.strings.backup_keep_summary),
+                buildList<Preference> {
+                    add(
+                        Preference.PreferenceItem.CustomPreference(title = lastBackupTitle(state)) {
+                            LastBackupRow(
+                                state = state,
+                                canBackUp = state.isSetUp && contents.holdsAnything(profiles),
+                                onBackUp = { model.backUpNow(destinationId) },
+                            )
+                        },
+                    )
+                    page?.let { addAll(it.placeItems(state.place)) }
+                    add(
+                        Preference.PreferenceGroup(
+                            title = stringResource(MR.strings.backup_keep_header),
+                            preferenceItems = listOfNotNull(
+                                Preference.PreferenceItem.StepperPreference(
+                                    preference = graph.backupPreferences.keep(destinationId),
+                                    valueRange = KEEP_RANGE,
+                                    step = 1,
+                                    kind = StepperKind.Amount,
+                                    decreaseContentDescription = stringResource(MR.strings.backup_keep_fewer),
+                                    increaseContentDescription = stringResource(MR.strings.backup_keep_more),
+                                    editContentDescription = stringResource(MR.strings.backup_keep_edit),
+                                    title = stringResource(MR.strings.backup_keep),
+                                    subtitle = stringResource(MR.strings.backup_keep_summary),
+                                ),
+                                page?.note?.let { Preference.PreferenceItem.InfoPreference(stringResource(it)) },
                             ),
-                            page?.note?.let { Preference.PreferenceItem.InfoPreference(stringResource(it)) },
                         ),
-                    ),
-                )
+                    )
+                }
             },
         )
     }

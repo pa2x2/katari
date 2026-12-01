@@ -1685,6 +1685,36 @@
     <string name="backup_created">Backup created</string>
     <string name="backup_saved_to">Saved to %1$s</string>
     <string name="backup_destination_sync_server">Sync server</string>
+    <string name="backup_destination_google_drive">Google Drive</string>
+    <string name="google_drive_access_removed">Katari\'s access to your Drive was removed. Sign in again</string>
+    <string name="google_drive_folder_name">Folder name</string>
+    <string name="google_drive_folder_note">Made in My Drive, with a folder for each device inside</string>
+    <!-- A path in the person's Google Drive: "My Drive" is what Google calls its root; takes the Katari folder's name and the device's -->
+    <string name="google_drive_path">My Drive › %1$s › %2$s</string>
+    <string name="google_drive_sign_in">Sign in to Google</string>
+    <string name="google_drive_code_title">Your code for Google</string>
+    <string name="google_drive_code_copied">Copied</string>
+    <string name="google_drive_code_instructions">On Google\'s page, paste the code, pick your account and allow Katari to keep backups in your Drive.</string>
+    <!-- Takes the address of Google's page, such as google.com/device -->
+    <string name="google_drive_open_page">Open %1$s</string>
+    <string name="google_drive_copy_code">Copy code</string>
+    <!-- Takes the time left, such as 29:41 -->
+    <string name="google_drive_waiting">Waiting for you to allow access · the code works for %1$s more</string>
+    <string name="google_drive_declined">Access wasn\'t allowed on Google\'s page.</string>
+    <string name="google_drive_expired">The code ran out before it was entered. Sign in again for a new one.</string>
+    <string name="google_drive_sign_in_failed">Signing in failed: %1$s</string>
+    <string name="google_drive_no_secret_store">Katari has nowhere safe on this device to keep the sign-in.</string>
+    <string name="google_drive_qr_description">QR code that opens Google\'s sign-in page</string>
+    <string name="google_drive_account">Google account</string>
+    <string name="google_drive_action_sign_in">Sign in</string>
+    <string name="google_drive_action_sign_out">Sign out</string>
+    <string name="google_drive_sign_out_title">Sign out of Google Drive?</string>
+    <string name="google_drive_sign_out_text">The backups stay in your Drive. Automatic backups stop going there until you sign in again.</string>
+    <string name="google_drive_open_in_drive">Open in Drive</string>
+    <string name="google_drive_rename_title">Rename the Katari folder</string>
+    <string name="google_drive_rename_text">The folder is renamed in your Drive too, and the backups stay in it.</string>
+    <string name="google_drive_rename_failed">Couldn\'t rename the folder: %1$s</string>
+    <string name="google_drive_backups_note">Only backups Katari made are listed. To restore a backup you put in Drive yourself, use Choose a file…</string>
     <string name="backup_destination_not_set_up">Not set up on this device</string>
     <string name="backup_waiting_for_sync">Waiting for this device to sync</string>
     <string name="pref_automatic_backups">Automatic backups</string>

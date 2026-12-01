@@ -9,6 +9,8 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoSet
 import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationPage
+import eu.kanade.presentation.more.settings.screen.data.destination.placeItem
+import eu.kanade.tachiyomi.data.backup.destination.BackupDestinationPlace
 import tachiyomi.i18n.*
 
 /** The account's sync server, which the person signs in to and changes on the Sync page. */
@@ -16,8 +18,13 @@ import tachiyomi.i18n.*
 @ContributesIntoSet(AppScope::class)
 class SyncServerBackupPage : BackupDestinationPage {
     override val destinationId: String = SyncServerDestination.ID
-    override val placeTitle = MR.strings.backup_place_server
     override val note = MR.strings.backup_sync_server_note
+    override val backupsNote = null
+
+    @Composable
+    override fun placeItems(place: BackupDestinationPlace?) = listOf(
+        placeItem(MR.strings.backup_place_server, place, rememberOpenPlace()),
+    )
 
     @Composable
     override fun rememberOpenPlace(): () -> Unit {

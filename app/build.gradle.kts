@@ -269,6 +269,7 @@ dependencies {
     implementation(dependencies.project(mapOf("path" to projects.appUi.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.appUpdate.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.backup.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.backup.googleDrive.path)))
     implementation(dependencies.project(mapOf("path" to projects.core.i18n.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.libraryUpdate.path)))
     implementation(dependencies.project(mapOf("path" to projects.core.archive.path)))

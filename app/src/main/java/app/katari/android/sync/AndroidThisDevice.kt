@@ -3,7 +3,7 @@ package app.katari.android.sync
 import android.app.Application
 import android.os.Build
 import android.provider.Settings
-import app.katari.sync.client.connection.ThisDevice
+import app.katari.core.common.platform.ThisDevice
 import app.katari.ui.buildinfo.AppBuild
 import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.more.settings.screen.about.versionText
