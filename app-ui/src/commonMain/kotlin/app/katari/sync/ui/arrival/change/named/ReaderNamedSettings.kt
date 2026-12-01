@@ -30,6 +30,19 @@ internal fun readerNamedSettings(
         }.orEmpty()
 }
 
+/**
+ * The readers' synced settings this platform doesn't offer, by key: the manga reader's long press where nothing is long
+ * pressed. Another device's change to one of them changes nothing here.
+ */
+internal fun readerSettingsNotOffered(
+    viewerSettings: EntryViewerSettingsFeature,
+    profileStore: ProfileStore,
+): Set<String> {
+    if (platformPresentation.pageActionsOnLongPressLabel != null) return emptySet()
+    val manga = viewerSettings.destinations.map { it.settings }.filterIsInstance<MangaReaderSettings>().firstOrNull()
+    return setOfNotNull(manga?.let { profileStore.preferenceKey(it.reading.readWithLongTap.profilePreference) })
+}
+
 private fun mangaReader(manga: MangaReaderSettings, profileStore: ProfileStore): List<NamedSetting> {
     val colorFilter = manga.colorFilter
     return listOfNotNull(

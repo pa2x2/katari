@@ -24,7 +24,8 @@ internal class ArrivedRow(val settings: List<ArrivedSetting>, val parts: List<Ch
 
 /**
  * [changes], newest first, as the rows that tell them in that order. A row whose settings read as they did before is
- * left out: another device changed them and changed them back, or wrote the value this device read by default.
+ * left out: another device changed them and changed them back, or wrote the value this device read by default. So is a
+ * setting this platform doesn't offer, whose change changes nothing here.
  */
 @Composable
 internal fun arrivedRows(
@@ -32,7 +33,10 @@ internal fun arrivedRows(
     settingRows: Map<String, Preference.PreferenceItem<*, *>>,
     lookups: ChangeLookups,
 ): List<ArrivedRow> =
-    changes.groupBy { setting -> setting.menu?.let { MenuRow(it, setting.profileId, setting.keepMine) } ?: setting.id }
+    changes.filter { lookups.offers(it.key) }.groupBy { setting ->
+        setting.menu?.let { MenuRow(it, setting.profileId, setting.keepMine) }
+            ?: setting.id
+    }
         .values
         .mapNotNull { settings ->
             val parts = arrivedChanges(settings, settingRows, lookups)

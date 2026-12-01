@@ -95,16 +95,24 @@ internal fun <T> orderSetting(
     preference: (PreferenceStore) -> Preference<List<T>>,
     label: @Composable (T) -> String,
 ): NamedSetting = namedSetting(name, preference) { text, value, _ ->
-    val (before, after) = value
-    setChanges(text, before.toSet(), after.toSet(), label).ifEmpty {
-        val orders =
-            valueChange(text, before.map { label(it) }.joinToString(", "), after.map { label(it) }.joinToString(", "))
-        listOfNotNull(
-            orders?.let {
-                ChangePart(text, stringResource(MR.strings.sync_arrived_reordered), it.full, readsAlone = false)
-            },
-        )
-    }
+    orderChanges(text, value.before, value.after, label)
+}
+
+/** What [orderSetting] tells of an ordered list named [name], for a list a setting holds inside another value. */
+@Composable
+internal fun <T> orderChanges(
+    name: String,
+    before: List<T>,
+    after: List<T>,
+    label: @Composable (T) -> String,
+): List<ChangePart> = setChanges(name, before.toSet(), after.toSet(), label).ifEmpty {
+    val orders =
+        valueChange(name, before.map { label(it) }.joinToString(", "), after.map { label(it) }.joinToString(", "))
+    listOfNotNull(
+        orders?.let {
+            ChangePart(name, stringResource(MR.strings.sync_arrived_reordered), it.full, readsAlone = false)
+        },
+    )
 }
 
 /**

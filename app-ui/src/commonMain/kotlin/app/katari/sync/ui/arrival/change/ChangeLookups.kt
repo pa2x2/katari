@@ -17,8 +17,8 @@ import tachiyomi.domain.entry.interactor.GetEntryById
 import tachiyomi.domain.source.service.SourceManager
 
 /**
- * What telling an arrived change needs from the rest of the app: names of sources and categories, stored feeds, and the
- * settings no Settings row stores.
+ * What telling an arrived change needs from the rest of the app: names of sources and categories, stored feeds, the
+ * settings no Settings row stores and those this platform doesn't offer.
  */
 @Inject
 class ChangeLookups(
@@ -32,6 +32,9 @@ class ChangeLookups(
     private val profileManager: ProfileManager,
 ) {
     internal fun namedSetting(key: String): NamedSetting? = namedSettings.of(key)
+
+    /** Whether this platform offers the setting [key]: another device's change to one it doesn't changes nothing here. */
+    internal fun offers(key: String): Boolean = namedSettings.offers(key)
 
     fun sourceName(sourceKey: Long): String = sourceManager.getDisplayInfo(sourceKey).name
 

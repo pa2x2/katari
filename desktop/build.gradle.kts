@@ -136,6 +136,7 @@ dependencies {
     runtimeOnly(libs.libmpv.linux.x64)
 
     testImplementation(libs.bundles.test)
+    testImplementation(libs.kotlinx.coroutines.test)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
