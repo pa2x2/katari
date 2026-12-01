@@ -1,0 +1,19 @@
+.gitattributes
+  s_a3851dddfa38f2::t_45f2a33675cca3 7,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0475097fa6c7dfccc885ce87c1012a2c5029af71",
+  "prompts": {},
+  "sessions": {
+    "s_a3851dddfa38f2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f18e267-c7d8-44c9-97d1-a67733bdb9f9",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
