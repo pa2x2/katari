@@ -1,0 +1,19 @@
+features/code-sign-in/src/commonMain/kotlin/app/katari/codesignin/CodeSignIn.kt
+  s_2e24f12d3e4557::t_f4842a92587a6b 49-50,59-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6c66d74e3019da8505fa121b66a7dfefc95b9bd9",
+  "prompts": {},
+  "sessions": {
+    "s_2e24f12d3e4557": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "768b80b9-f02f-40a9-8f21-774927707b1b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
