@@ -2,15 +2,17 @@
 import { docs } from "../../docs/contents.ts";
 import { entryPath } from "../../guide/contents.ts";
 import PlatformLabel from "../../guide/PlatformLabel.astro";
+import Pon from "../../mascot/Pon.astro";
 import Page from "../../site/Page.astro";
 import { leavesSite, REPOSITORY, sitePath } from "../../site/links.ts";
 
-// Where most visitors are headed: the start, a fix, or the other manual.
+// Where most visitors are headed: the start, a fix, or the other manual. Pon's face in the corner matches the mood of each.
 const shortcuts = [
   {
     title: "New to Katari?",
     text: "Get the app, then add your first title.",
     tone: "start",
+    face: "hello",
     links: [
       { label: "Download", href: sitePath("download/") },
       { label: "Install and updates", href: sitePath("docs/install/") },
@@ -21,6 +23,7 @@ const shortcuts = [
     title: "Something not working?",
     text: "Cloudflare checks, missing extensions, video that won't play.",
     tone: "help",
+    face: "worried",
     links: [
       { label: "Troubleshooting", href: sitePath("docs/troubleshooting/") },
       { label: "Report a problem", href: `${REPOSITORY}/issues`, external: true },
@@ -30,9 +33,10 @@ const shortcuts = [
     title: "Writing an extension?",
     text: "Set up a project, write a source, publish a store.",
     tone: "developers",
+    face: "looking-hard",
     links: [{ label: "Developers →", href: sitePath("developers/") }],
   },
-];
+] as const;
 ---
 
 <Page title="Docs · Katari" description="Step-by-step help with setting up and using Katari." section="docs">
@@ -46,6 +50,9 @@ const shortcuts = [
       {
         shortcuts.map((shortcut) => (
           <div class={shortcut.tone}>
+            <span class="face">
+              <Pon cut="head" face={shortcut.face} />
+            </span>
             <strong>{shortcut.title}</strong>
             <p>{shortcut.text}</p>
             <p class="links">
@@ -112,9 +119,17 @@ const shortcuts = [
   }
 
   .shortcuts div {
-    padding: 1.1rem 1.25rem;
+    position: relative;
+    padding: 1.1rem 5.5rem 1.1rem 1.25rem;
     border: 1px solid var(--border);
     border-radius: 0.75rem;
+  }
+
+  .face {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 3.75rem;
   }
 
   .shortcuts .start {
