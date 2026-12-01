@@ -84,6 +84,8 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
 
     fun ref(entryId: Long): LocalRef = LocalRef.of(entryId)
 
+    override suspend fun key(reads: LocalReads, ref: LocalRef): String? = reads.entryKey(ref.long(0))
+
     override suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<EntryPayload> {
         val row = reads.entry(ref.long(0)) ?: return LocalRead.Missing
         val key = reads.entryKeyOf(row) ?: return LocalRead.NotSynced
