@@ -17,7 +17,8 @@ internal val PonMotions: Map<String, PonMotion> = mapOf(
     "pon-sleep" to PonMotion(4800, frame(0f), frame(0.5f, scaleX = 1.016f, scaleY = 1.04f), frame(1f)),
     "pon-tail" to PonMotion(3200, frame(0f), frame(0.5f, rotation = 5f), frame(1f)),
     "pon-leaf" to PonMotion(2600, frame(0f), frame(0.5f, rotation = -7f), frame(1f)),
-    "pon-wave" to PonMotion(1400, frame(0f, rotation = -9f), frame(0.5f, rotation = 14f), frame(1f, rotation = -9f)),
+    // More towards the head than away: further out, the paw would leave the bust's frame
+    "pon-wave" to PonMotion(1400, frame(0f, rotation = -16f), frame(0.5f, rotation = 3f), frame(1f, rotation = -16f)),
     // Shrinks as Pon breathes in and swells as it breathes out, on the sleeper's breath
     "pon-bubble" to PonMotion(
         4800,
@@ -32,7 +33,7 @@ internal val PonMotions: Map<String, PonMotion> = mapOf(
         3000,
         frame(0f),
         frame(0.2f, rotation = -12f, y = -2f),
-        frame(0.45f, rotation = 9f, y = -3f),
+        frame(0.45f, rotation = 4f, y = -3f),
         frame(0.65f, rotation = -4f),
         frame(1f),
     ),
@@ -51,11 +52,12 @@ internal val PonMotions: Map<String, PonMotion> = mapOf(
         frame(0.5f, x = 1f, y = -1f, scaleX = 1.04f, scaleY = 1.04f),
         frame(1f, scaleX = 0.97f, scaleY = 0.97f),
     ),
+    // Below where it's drawn: it sits near the top of the bust's frame
     "pon-leaf-off" to PonMotion(
         2200,
-        frame(0f, y = 1f, rotation = -8f),
-        frame(0.5f, y = -4f, rotation = 10f),
-        frame(1f, y = 1f, rotation = -8f),
+        frame(0f, y = 5f, rotation = -8f),
+        frame(0.5f, y = 1f, rotation = 10f),
+        frame(1f, y = 5f, rotation = -8f),
     ),
     // The spirals are mirrored, so they turn opposite ways
     "pon-spin-l" to PonMotion(2400, frame(0f, easing = LinearEasing), frame(1f, rotation = 360f)),
