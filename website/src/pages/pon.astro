@@ -1,0 +1,237 @@
+---
+import Pon from "../mascot/Pon.astro";
+import Page from "../site/Page.astro";
+import { leavesSite, REPOSITORY } from "../site/links.ts";
+
+// The whole-Pon files as downloads: imported as URLs, so the build copies them into the site.
+const files = import.meta.glob<string>("../../../assets/mascot/full/*.svg", { eager: true, query: "?url", import: "default" });
+const file = (name: string) => {
+  const found = files[`../../../assets/mascot/full/${name}.svg`];
+  if (!found) throw new Error(`assets/mascot has no full/${name}.svg`);
+  return found;
+};
+
+// What each pose means, and where the app shows it.
+const poses = [
+  { pose: "hello", name: "Hello", text: "Waves when you open Katari for the first time, and from the top of More and About." },
+  { pose: "read", name: "Reading", text: "Pon's favourite thing. Points you to something to read, like the guide at the end of the first steps." },
+  { pose: "empty", name: "Nothing here", text: "Holds up a blank book when a library, list or download queue is empty." },
+  { pose: "search", name: "Searching", text: "Looks through a magnifier when a search finds nothing." },
+  { pose: "asleep", name: "Asleep", text: "Dozes over a book when nothing new has come out lately, on the Updates tab and the home screen widget." },
+  { pose: "error", name: "Oops", text: "The disguise bursts in smoke and the leaf pops off: something failed." },
+] as const;
+
+const faces = [
+  ["hello", "Hello"],
+  ["reading", "Reading"],
+  ["delighted", "Delighted"],
+  ["pleased-with-itself", "Pleased with itself"],
+  ["surprised", "Surprised"],
+  ["puzzled", "Puzzled"],
+  ["looking-hard", "Looking hard"],
+  ["straining", "Straining"],
+  ["worried", "Worried"],
+  ["teary", "Teary"],
+  ["dizzy", "Dizzy"],
+  ["asleep", "Asleep"],
+] as const;
+---
+
+<Page title="Meet Pon · Katari" description="Pon, Katari's mascot: a tanuki who always has a book open.">
+  <main data-pagefind-body data-pagefind-filter="section:Pon">
+    <section class="intro">
+      <div class="copy">
+        <p class="kicker">Mascot</p>
+        <h1>Meet Pon</h1>
+        <p class="lead">
+          Pon is Katari's mascot: a tanuki who always has a book open. You'll find Pon around the app and this site, reading when
+          there's something to read, searching when something's missing, and dozing when nothing's new.
+        </p>
+      </div>
+      <div class="hello"><Pon cut="full" pose="hello" /></div>
+    </section>
+
+    <section>
+      <h2>Why "Pon"</h2>
+      <p>
+        In Japanese folk tales, tanuki drum on their round bellies, and the drum goes <i lang="ja-Latn">pon-poko</i>. Pon is the first
+        beat. The tales also give tanuki a trick: a leaf on the head lets them change shape. That's the leaf Pon wears, and why a
+        failure ends in a puff of smoke.
+      </p>
+      <p>
+        Katari, <span lang="ja">語り</span>, means telling stories, and tanuki have been in Japan's stories for a very long time.
+      </p>
+    </section>
+
+    <section>
+      <h2>What Pon is up to</h2>
+      <ul class="poses">
+        {
+          poses.map((entry) => (
+            <li>
+              <div class="figure"><Pon cut="full" pose={entry.pose} /></div>
+              <h3>{entry.name}</h3>
+              <p>{entry.text}</p>
+              <p class="files">
+                SVG: <a href={file(`${entry.pose}-light`)} download={`pon-${entry.pose}-light.svg`}>light</a> ·{" "}
+                <a href={file(`${entry.pose}-dark`)} download={`pon-${entry.pose}-dark.svg`}>dark</a>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h2>Pon's faces</h2>
+      <p>Where only Pon's head fits, its face does the talking.</p>
+      <ul class="faces">
+        {
+          faces.map(([face, name]) => (
+            <li>
+              <Pon cut="head" face={face} />
+              <span>{name}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h2>Use Pon</h2>
+      <p>
+        Every drawing of Pon, in light, dark and grey, at every size, is an SVG file in
+        <a href={`${REPOSITORY}/tree/main/assets/mascot`} {...leavesSite()}>Katari's repository</a>. Pon is shared under
+        <a href={`${REPOSITORY}/blob/main/assets/mascot/LICENSE`} {...leavesSite()}>Creative Commons Attribution 4.0</a>: use Pon
+        anywhere, crediting "Pon, Katari's mascot" with a link to Katari.
+      </p>
+    </section>
+  </main>
+</Page>
+
+<style>
+  main {
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 4rem var(--gutter) 0;
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    align-items: center;
+    gap: 2rem 4rem;
+  }
+
+  h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+  }
+
+  .lead {
+    margin: 0;
+    color: var(--text);
+    font-size: 1.2rem;
+  }
+
+  section + section {
+    margin-top: 4.5rem;
+  }
+
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.8rem;
+  }
+
+  section > p {
+    max-width: 44rem;
+    color: var(--text);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .poses {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem 2rem;
+  }
+
+  .figure {
+    width: 10rem;
+    margin-bottom: 1.25rem;
+  }
+
+  h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.2rem;
+  }
+
+  .poses p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .poses .files {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .faces {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.5rem 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .faces li {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  .faces li :global(.pon) {
+    width: 4.5rem;
+  }
+
+  @media (max-width: 64rem) {
+    .faces {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 48rem) {
+    main {
+      padding-top: 2.5rem;
+    }
+
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hello {
+      grid-row: 1;
+      width: 10rem;
+    }
+
+    .poses {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem 1.25rem;
+    }
+
+    .figure {
+      width: 100%;
+      max-width: 9rem;
+    }
+
+    .faces {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>
