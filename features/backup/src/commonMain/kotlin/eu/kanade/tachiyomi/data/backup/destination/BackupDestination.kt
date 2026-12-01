@@ -4,6 +4,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.storage.DocumentUri
+import tachiyomi.i18n.MR
+import tachiyomi.i18n.action_set_up
 
 /**
  * A place backups go and are restored from, such as the storage location's folder or a sync server. Destinations are
@@ -50,7 +52,15 @@ sealed interface BackupDestinationPlace {
     /** [description] says where, such as a folder's path or a server's address. */
     data class Ready(val description: String) : BackupDestinationPlace
 
-    data class NeedsSetup(val reason: StringResource) : BackupDestinationPlace
+    /**
+     * [isProblem] for a set-up that stopped working, such as a sign-in the service no longer takes, which the person
+     * should look into; [action] names what sets it up again.
+     */
+    data class NeedsSetup(
+        val reason: StringResource,
+        val isProblem: Boolean = false,
+        val action: StringResource = MR.strings.action_set_up,
+    ) : BackupDestinationPlace
 }
 
 sealed interface BackupReadiness {

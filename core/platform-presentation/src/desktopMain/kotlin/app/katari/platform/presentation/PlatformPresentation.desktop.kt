@@ -77,4 +77,5 @@ actual val platformPresentation = PlatformPresentation(
         icon = PlatformSymbols.Rounded.TrackpadInput2,
     ),
     otherAppExtensionsNote = null,
+    signInPageQrNote = PlatformStrings.google_drive_qr_note,
 )

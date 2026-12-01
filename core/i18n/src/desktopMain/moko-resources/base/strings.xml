@@ -94,4 +94,6 @@
     <string name="pref_start_at_login">Start at login</string>
     <string name="pref_start_at_login_summary">Starts hidden in the tray when you sign in, so sync and background work run from the start</string>
     <string name="sync_mark_hint">The cloud or computer after a setting\'s name says whether it syncs with your other devices. Click it, or right-click the setting, to change that.</string>
+    <!-- Under a QR code on the Google sign-in code dialog; takes the address of Google's page, such as google.com/device -->
+    <string name="google_drive_qr_note">Or scan this on a phone to open %1$s there, then type the code.</string>
 </resources>

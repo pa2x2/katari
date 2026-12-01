@@ -7,6 +7,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoSet
 import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
+import eu.kanade.tachiyomi.data.backup.destination.BackupDestinationPlace
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.i18n.*
 
@@ -15,8 +16,13 @@ import tachiyomi.i18n.*
 @ContributesIntoSet(AppScope::class)
 class StorageLocationPage : BackupDestinationPage {
     override val destinationId: String = BackupPreferences.STORAGE_LOCATION
-    override val placeTitle = MR.strings.backup_place_folder
     override val note = null
+    override val backupsNote = null
+
+    @Composable
+    override fun placeItems(place: BackupDestinationPlace?) = listOf(
+        placeItem(MR.strings.backup_place_folder, place, rememberOpenPlace()),
+    )
 
     @Composable
     override fun rememberOpenPlace(): () -> Unit {

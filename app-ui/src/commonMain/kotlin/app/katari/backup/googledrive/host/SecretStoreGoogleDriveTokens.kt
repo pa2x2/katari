@@ -1,4 +1,4 @@
-package app.katari.backup.googledrive
+package app.katari.backup.googledrive.host
 
 import app.katari.backup.googledrive.account.GoogleDriveTokens
 import app.katari.translation.provider.server.SecretStore

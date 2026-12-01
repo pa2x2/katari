@@ -22,6 +22,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.sync.client.server.shownAddress
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.presentation.util.toCountdownString
 import kotlinx.coroutines.delay
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -85,7 +86,10 @@ internal fun LinkDeviceDialog(onDismissRequest: () -> Unit) {
                             textAlign = TextAlign.Center,
                         )
                         Text(
-                            stringResource(MR.strings.sync_link_expires, timeLeft(code.expiresAtMillis - now)),
+                            stringResource(
+                                MR.strings.sync_link_expires,
+                                (code.expiresAtMillis - now).milliseconds.toCountdownString(),
+                            ),
                             role = TextRole.Supporting,
                             textAlign = TextAlign.Center,
                         )
@@ -94,10 +98,4 @@ internal fun LinkDeviceDialog(onDismissRequest: () -> Unit) {
             }
         }
     }
-}
-
-/** Minutes and seconds, such as 1:41. */
-private fun timeLeft(millis: Long): String {
-    val left = millis.coerceAtLeast(0).milliseconds
-    return "${left.inWholeMinutes}:${(left.inWholeSeconds % 60).toString().padStart(2, '0')}"
 }

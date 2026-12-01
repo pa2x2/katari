@@ -116,6 +116,11 @@ data class PlatformPresentation(
      * apps keep their extensions apart, as on desktop.
      */
     val otherAppExtensionsNote: StringResource?,
+    /**
+     * Under a QR code that opens a sign-in page on a phone, for a computer to show beside its sign-in code; null where
+     * the app runs on the phone itself, which opens the page there. Takes the page's address.
+     */
+    val signInPageQrNote: StringResource?,
 )
 
 /** How a Settings entry for a page of its own shows in the list of settings. */

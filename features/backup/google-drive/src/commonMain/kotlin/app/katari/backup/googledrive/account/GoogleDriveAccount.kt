@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.network.withoutSourceHandling
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -57,13 +58,26 @@ class GoogleDriveAccount(
         preferences.accessRemoved.changes(),
         preferences.folderName.changes(),
         preferences.deviceFolderName.changes(),
-    ) { account, removed, folder, device ->
+        preferences.deviceFolderId.changes(),
+    ) { account, removed, folder, deviceName, deviceId ->
         when {
             account.isEmpty() -> GoogleDriveState.SignedOut
             removed -> GoogleDriveState.AccessRemoved(account)
-            else -> GoogleDriveState.SignedIn(account, folder, device.ifEmpty { thisDevice.platformName() })
+            else -> GoogleDriveState.SignedIn(
+                account,
+                folder,
+                deviceName.ifEmpty {
+                    thisDevice.platformName()
+                },
+                deviceId,
+            )
         }
     }
+        // The platform's name for the device may take a lookup, such as the computer's host name
+        .flowOn(Dispatchers.IO)
+
+    /** The Katari folder's name, as the person last gave it. */
+    val folderName: String get() = preferences.folderName.get()
 
     /** False where this device has nowhere safe to keep the sign-in, such as a desktop without a keyring. */
     val canSignIn: Boolean get() = tokens.isAvailable
@@ -139,8 +153,10 @@ class GoogleDriveAccount(
     /** This installation's id, which marks its device folder and its backups. */
     internal fun installationId(): String = installation.installationId.get()
 
-    /** The name of this device's folder, which its backups carry for Restore to list them under. */
-    internal fun deviceFolderName(): String = preferences.deviceFolderName.get()
+    /** The name of this device's folder, as it was made or as it will be; its backups carry it for Restore. */
+    suspend fun deviceFolderName(): String = withContext(Dispatchers.IO) {
+        preferences.deviceFolderName.get().ifEmpty { thisDevice.platformName() }
+    }
 
     private suspend fun accessToken(fresh: Boolean): String = access.withLock {
         current?.takeIf { !fresh && it.expiresAt - EXPIRY_MARGIN > System.currentTimeMillis() }?.let { return it.value }

@@ -19,3 +19,9 @@ fun Duration.toDurationString(context: PlatformContext, fallback: String): Strin
         }.joinToString(" ").ifBlank { fallback }
     }
 }
+
+/** A countdown's time left as minutes and seconds, such as 1:41; a time already past reads 0:00. */
+fun Duration.toCountdownString(): String {
+    val left = coerceAtLeast(Duration.ZERO)
+    return "${left.inWholeMinutes}:${(left.inWholeSeconds % 60).toString().padStart(2, '0')}"
+}
