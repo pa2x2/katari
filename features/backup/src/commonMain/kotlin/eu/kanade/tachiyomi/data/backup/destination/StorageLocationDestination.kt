@@ -45,8 +45,15 @@ class StorageLocationDestination(
         }
         .flowOn(Dispatchers.IO)
 
-    // A folder on the device always holds the device's state as it is.
-    override suspend fun readiness(): BackupReadiness = BackupReadiness.Ready
+    // A folder on the device always holds the device's state as it is, once there is one: until a storage location is
+    // picked, which a new install's first automatic backup can run before, a backup would only be made to fail.
+    override suspend fun readiness(): BackupReadiness = withContext(Dispatchers.IO) {
+        if (storageManager.getAutomaticBackupsDirectory() != null) {
+            BackupReadiness.Ready
+        } else {
+            BackupReadiness.Waiting(MR.strings.no_location_set)
+        }
+    }
 
     override suspend fun save(backup: OutgoingBackup, keep: Int) = withContext(Dispatchers.IO) {
         val folder = folder()
