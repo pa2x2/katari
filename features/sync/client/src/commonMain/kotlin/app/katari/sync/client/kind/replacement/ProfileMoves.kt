@@ -1,14 +1,14 @@
 package app.katari.sync.client.kind.replacement
 
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
-import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.record.LocalReads
+import tachiyomi.data.Database
 
 /** The key of the chapter [chapterKey] under the entry its entry moved to, which keeps the chapter's URL. */
-internal suspend fun LocalWrites.chapterFollowingMove(chapterKey: String): String {
-    val stored = database.sync_recordsQueries.getByKey(chapterKey).awaitAsOneOrNull()?.takeUnless { it.deleted }
+internal suspend fun Database.chapterFollowingMove(chapterKey: String): String {
+    val stored = sync_recordsQueries.getByKey(chapterKey).awaitAsOneOrNull()?.takeUnless { it.deleted }
         ?: return chapterKey
     val chapter = ChapterKind.decode(stored.payload)
     val to = movedTo(chapter.entryKey) ?: return chapterKey

@@ -167,7 +167,7 @@ object EntryReplacementKind : SyncedKind<EntryReplacementPayload>(
         val toId = when (val resolved = writes.entryId(replacement.to)) {
             // A move back to where the entry was moved away from: the record saying it came back hasn't arrived, so
             // the entry has no row there yet to take the rows back
-            Resolved.Gone -> return if (writes.movedTo(replacement.to) == payload.from) {
+            Resolved.Gone -> return if (writes.database.movedTo(replacement.to) == payload.from) {
                 ApplyOutcome.WaitsFor(replacement.to)
             } else {
                 ApplyOutcome.Applied(null)

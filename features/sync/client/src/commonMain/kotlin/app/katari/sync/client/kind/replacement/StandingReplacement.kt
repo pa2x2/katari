@@ -1,7 +1,6 @@
 package app.katari.sync.client.kind.replacement
 
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
-import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.protocol.clock.HybridTimestamp
 import tachiyomi.data.Database
@@ -29,11 +28,11 @@ internal suspend fun Database.standingReplacement(entryKey: String): StandingRep
 }
 
 /** The record key of the entry that replaced [entryKey], while that replacement holds. */
-internal suspend fun LocalWrites.replacementOf(entryKey: String): String? =
-    database.standingReplacement(entryKey)?.takeIf { it.holds }?.replacement?.to
+internal suspend fun Database.replacementOf(entryKey: String): String? =
+    standingReplacement(entryKey)?.takeIf { it.holds }?.replacement?.to
 
 /** The record key of the entry [entryKey] became by moving to another profile, while it hasn't moved back. */
-internal suspend fun LocalWrites.movedTo(entryKey: String): String? = database.standingReplacement(entryKey)
+internal suspend fun Database.movedTo(entryKey: String): String? = standingReplacement(entryKey)
     ?.takeIf { it.holds && it.replacement.cause == Replacement.Cause.PROFILE_MOVE }
     ?.replacement
     ?.to
