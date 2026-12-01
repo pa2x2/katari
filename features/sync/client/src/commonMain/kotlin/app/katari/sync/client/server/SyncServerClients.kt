@@ -4,8 +4,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.NetworkHelper
-import okhttp3.CookieJar
-import okhttp3.EventListener
+import eu.kanade.tachiyomi.network.withoutSourceHandling
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import java.time.Duration
@@ -49,16 +48,6 @@ class SyncServerClients internal constructor(base: () -> OkHttpClient) {
     fun of(server: HttpUrl, token: String? = null): SyncServerClient = SyncServerClient(transports, server, token)
 
     private companion object {
-        fun OkHttpClient.withoutSourceHandling(): OkHttpClient = newBuilder()
-            .apply {
-                interceptors().clear()
-                networkInterceptors().clear()
-            }
-            .eventListener(EventListener.NONE)
-            .cookieJar(CookieJar.NO_COOKIES)
-            .cache(null)
-            .build()
-
         val CONNECT_TIMEOUT = 10.seconds
         val READ_TIMEOUT = 15.seconds
         val CALL_TIMEOUT = 30.seconds
