@@ -44,7 +44,8 @@ fun rememberSyncStatusAction(graph: SyncUiGraph = LocalAppUiGraph.current, onCli
     val syncNow = AppBar.LongPress(stringResource(MR.strings.sync_action_sync_now)) {
         if (current?.canSyncNow == true) scope.launch { graph.syncAccount.syncNow() }
     }
-    return statusAction(headline, title, onClick).copy(longPress = syncNow.takeIf { status?.isOn == true })
+    return statusAction(headline, title, onClick)
+        .copy(longPress = syncNow.takeIf { status?.isOn == true }, showsProgress = true)
 }
 
 private fun statusAction(headline: SyncHeadline, title: String, onClick: () -> Unit): AppBar.Action =

@@ -18,6 +18,7 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Spin
 import app.katari.presentation.kit.content.SpinningIcon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.progressReading
 import app.katari.presentation.kit.feedback.HoverTooltip
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.theme.ContentTone
@@ -42,6 +43,10 @@ enum class IconButtonSize { Standard, Large }
  * [shortcut], the shortcut that does what the button does, unless the button already sits in a tooltip, such as an app
  * bar action's.
  *
+ * [showsProgress] marks a [contentDescription] that follows work under way, such as sync's status icon with a sync's
+ * percent: the tooltip shows every change, while accessibility services read it as it was moments ago
+ * ([progressReading]).
+ *
  * [onLongClick] gives a long press a second action, such as sync's status icon syncing at once where a tap opens the
  * Sync page; [onLongClickLabel] names it to accessibility services.
  *
@@ -65,6 +70,7 @@ fun IconButton(
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
     repeatWhileHeld: Boolean = false,
+    showsProgress: Boolean = false,
 ) {
     require(!repeatWhileHeld || onLongClick == null) { "A button that repeats while held has no long press" }
     val pressSource = remember { MutableInteractionSource() }
@@ -75,16 +81,17 @@ fun IconButton(
     // Squares off while pressed
     val shapes = IconButtonDefaults.shapes()
     val toneDimmed = !enabled && tone != ContentTone.Inherit && tone != ContentTone.Original
+    val spoken = contentDescription?.let { if (showsProgress) progressReading(it) else it }
     val content: @Composable () -> Unit = {
         // A tone replaces the content colour the button dims when disabled, so a disabled toned icon dims its tone.
         val iconTone = if (toneDimmed) ContentTone.Inherit else tone
         val toned: @Composable () -> Unit = {
             if (badgeCount != null && badgeCount > 0) {
                 BadgedBox(badge = { Badge { Text(badgeCount.toString()) } }) {
-                    SpinningIcon(icon, contentDescription, spin, arrows, iconTone)
+                    SpinningIcon(icon, spoken, spin, arrows, iconTone)
                 }
             } else {
-                SpinningIcon(icon, contentDescription, spin, arrows, iconTone)
+                SpinningIcon(icon, spoken, spin, arrows, iconTone)
             }
         }
         if (toneDimmed) {

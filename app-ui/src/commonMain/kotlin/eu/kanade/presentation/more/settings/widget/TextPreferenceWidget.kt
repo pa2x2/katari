@@ -15,6 +15,7 @@ fun TextPreferenceWidget(
     subtitle: String? = null,
     subtitleTone: ContentTone = ContentTone.Inherit,
     subtitleState: TonedSpan? = null,
+    showsProgress: Boolean = false,
     icon: ImageVector? = null,
     iconAlert: Boolean = false,
     isProfileSpecific: Boolean = false,
@@ -34,6 +35,7 @@ fun TextPreferenceWidget(
         subtitleMaxLines = SUBTITLE_MAX_LINES,
         subtitleTone = subtitleTone,
         subtitleState = subtitleState,
+        showsProgress = showsProgress,
         enabled = enabled,
         onClick = onPreferenceClick,
     )

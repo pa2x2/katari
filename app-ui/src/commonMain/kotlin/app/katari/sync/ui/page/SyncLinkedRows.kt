@@ -152,6 +152,7 @@ private fun statusCard(
             } else {
                 null
             },
+            showsProgress = true,
             icon = headline?.icon(),
             iconAlert = headline?.stopsSync() == true,
             widget = {

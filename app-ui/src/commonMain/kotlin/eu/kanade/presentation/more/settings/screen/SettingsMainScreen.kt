@@ -141,6 +141,7 @@ internal fun SettingsMainList(twoPane: Boolean) {
                         TextPreferenceWidget(
                             title = stringResource(item.titleRes),
                             subtitle = item.formatSubtitle(),
+                            showsProgress = item.subtitleShowsProgress,
                             icon = item.icon,
                             onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
                         )
@@ -162,6 +163,8 @@ private data class Item(
     val titleRes: StringResource,
     val subtitleRes: StringResource? = null,
     val formatSubtitle: @Composable () -> String? = { subtitleRes?.let { stringResource(it) } },
+    /** Whether the subtitle follows work under way, such as Sync's status with a sync's percent. */
+    val subtitleShowsProgress: Boolean = false,
     val icon: ImageVector,
     val screen: VoyagerScreen,
 )
@@ -260,6 +263,7 @@ private fun itemGroups() = listOf(
         Item(
             titleRes = MR.strings.sync_title,
             formatSubtitle = { rememberSyncHeadline()?.let { syncHeadlineText(it) } },
+            subtitleShowsProgress = true,
             icon = MaterialSymbols.Rounded.CloudSync,
             screen = SyncScreen(),
         ),
