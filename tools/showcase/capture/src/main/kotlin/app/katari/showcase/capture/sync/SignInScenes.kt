@@ -29,11 +29,14 @@ class SignInScenes {
         enterText(textField("Password"), argument("syncPassword"))
         hideKeyboard()
         tap(By.text("Sign in"))
+        // An account the phone never synced with asks whether it syncs there or only keeps backups; syncing is picked.
+        find(By.text("Use this server for"))
+        tap(By.text("Continue"))
         find(By.textStartsWith("Up to date"), SIGN_IN_TIMEOUT_MS)
     }
 
     private companion object {
-        // Signing in sends the whole library; a CI runner's emulator is slow at it.
+        // The first sync sends the whole library; a CI runner's emulator is slow at it.
         const val SIGN_IN_TIMEOUT_MS = 3 * 60_000L
     }
 }

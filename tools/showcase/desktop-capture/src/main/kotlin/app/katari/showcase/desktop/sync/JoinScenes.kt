@@ -25,6 +25,9 @@ internal class JoinScenes : DesktopScene {
         Desktop.enterText(Selector.field("Username"), scene.argument("syncUsername"))
         Desktop.enterText(Selector.field("Password"), scene.argument("syncPassword"))
         Desktop.click(Selector.button("Sign in"))
+        // An account the desktop never synced with asks whether it syncs there or only keeps backups; syncing is picked.
+        Desktop.find(Selector.text("Use this server for"))
+        Desktop.click(Selector.button("Continue"))
         Desktop.find(Selector.text("This device is linked"), SIGN_IN_TIMEOUT_MS)
         nextGuideStep(awaiting = "You're all set")
         Desktop.click(Selector.text("Get started"))
@@ -32,7 +35,7 @@ internal class JoinScenes : DesktopScene {
     }
 
     private companion object {
-        // Signing in takes in the account's library; a CI runner is slow at it.
+        // The first sync takes in the account's library; a CI runner is slow at it.
         const val SIGN_IN_TIMEOUT_MS = 3 * 60_000L
     }
 }
