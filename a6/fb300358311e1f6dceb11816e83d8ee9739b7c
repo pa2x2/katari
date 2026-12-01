@@ -1,0 +1,19 @@
+website/src/mascot/Pon.astro
+  s_c359cd63f47cff::t_5156aff52da1ab 134-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a6fb300358311e1f6dceb11816e83d8ee9739b7c",
+  "prompts": {},
+  "sessions": {
+    "s_c359cd63f47cff": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f537a54-ac64-45ed-871f-3a8c30e93f8d",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
