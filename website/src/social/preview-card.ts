@@ -1,6 +1,6 @@
 /**
  * The 1200×630 picture chat apps and social sites show for a link to the site: the tagline beside the home page's
- * shots, drawn by satori from plain element objects and rasterized by resvg.
+ * shots, with Pon greeting beside the name, drawn by satori from plain element objects and rasterized by resvg.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -8,6 +8,7 @@ import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
 import mincho from "@fontsource/shippori-mincho/files/shippori-mincho-latin-700-normal.woff?inline";
 import { offeredPlatforms } from "../download/desktop-release.ts";
+import pon from "../../../assets/mascot/head/hello.svg?raw";
 import logo from "../site/katari.svg?raw";
 
 /**
@@ -25,6 +26,8 @@ interface Element {
   props: Record<string, unknown> & { style?: Record<string, unknown> };
 }
 
+const svgSource = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+
 const element = (type: string, style: Record<string, unknown>, children?: unknown, extra: object = {}): Element => ({
   type,
   props: { style, children, ...extra },
@@ -38,9 +41,9 @@ const phone = (src: string, width: number, style: Record<string, unknown>) =>
   );
 
 // The window controls Shot.astro draws in a desktop window's title bar.
-const controls = `data:image/svg+xml;base64,${Buffer.from(
+const controls = svgSource(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 12" fill="none" stroke="#f4f1e8" stroke-opacity=".7" stroke-width="1.4"><path d="M1 6.5h9M22.5 2.5h7v7h-7zM43 2.5l7 7m0-7-7 7"/></svg>',
-).toString("base64")}`;
+);
 
 const desktopWindow = (src: string, width: number, style: Record<string, unknown>) =>
   element(
@@ -98,10 +101,10 @@ export async function renderPreviewCard(): Promise<Uint8Array> {
     [
       element("div", { display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 0 0 80px", width: 620 }, [
         element("div", { display: "flex", alignItems: "center", marginBottom: 44, fontSize: 40 }, [
-          element("img", { width: 76, height: 76, marginRight: 22 }, undefined, {
-            src: `data:image/svg+xml;base64,${Buffer.from(logo).toString("base64")}`,
-          }),
+          element("img", { width: 76, height: 76, marginRight: 22 }, undefined, { src: svgSource(logo) }),
           "Katari",
+          // The head's viewBox is 164 by 152.
+          element("img", { width: 108, height: 100, marginLeft: 18 }, undefined, { src: svgSource(pon) }),
         ]),
         element("div", { fontSize: 56, lineHeight: 1.12 }, "Every kind of story."),
         element("div", { fontSize: 56, lineHeight: 1.12, color: "#d8895f" }, "One library."),
