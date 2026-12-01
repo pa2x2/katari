@@ -10,9 +10,8 @@ internal object DriveProperties {
     const val KIND_FOLDER = "backups"
     const val KIND_BACKUP = "backup"
 
-    /** The installation that made a device folder or a backup, and its name then. */
+    /** The installation whose device folder it is, or that made a backup. */
     const val DEVICE = "katariDevice"
-    const val DEVICE_NAME = "katariDeviceName"
 
     /** A backup's creation time in epoch milliseconds, how many profiles it holds, and whether the person made it. */
     const val MADE_AT = "katariMadeAt"

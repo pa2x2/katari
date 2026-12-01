@@ -43,13 +43,7 @@ class SyncPreferences(profileStore: ProfileStore) {
      */
     val changesOnMobileData: Preference<Boolean> = store.getBoolean("sync_changes_on_mobile_data", true)
 
-    /**
-     * The name the person gave this device for its account's device list, blank for the platform's name. App state,
-     * so no backup carries it to another device.
-     */
-    val deviceName: Preference<String> = store.getString(Preference.appStateKey("sync_device_name"))
-
-    // What this device syncs. App state, like its name: a backup restored on another device must not carry them there.
+    // What this device syncs. App state: a backup restored on another device must not carry them there.
     val dataOff: Preference<Set<String>> = store.getStringSet(Preference.appStateKey("sync_data_off"))
     val areasOff: Preference<Set<String>> = store.getStringSet(Preference.appStateKey("sync_areas_off"))
 

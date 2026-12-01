@@ -7,7 +7,7 @@ import app.katari.codesignin.AccessToken
 import app.katari.codesignin.CodeSignIn
 import app.katari.codesignin.CodeSignInFailure
 import app.katari.codesignin.SignInCode
-import app.katari.core.common.platform.ThisDevice
+import app.katari.domain.device.DeviceName
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -17,7 +17,6 @@ import eu.kanade.tachiyomi.network.withoutSourceHandling
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -28,7 +27,8 @@ import kotlin.time.toJavaDuration
 
 /**
  * This device's Google Drive account: signing in and out, the access token Drive's calls use, and the Katari folder
- * with this device's folder in it, made on first use and found again by their private properties.
+ * with this device's folder in it, made on first use and found again by their private properties. The device's folder
+ * carries the device's name, so Restore on every device names its backups by it.
  */
 @Inject
 @SingleIn(AppScope::class)
@@ -36,7 +36,7 @@ class GoogleDriveAccount(
     private val codeSignIn: CodeSignIn,
     private val tokens: GoogleDriveTokens,
     private val preferences: GoogleDrivePreferences,
-    private val thisDevice: ThisDevice,
+    private val deviceName: DeviceName,
     private val installation: InstallationPreferences,
     network: NetworkHelper,
 ) {
@@ -57,24 +57,15 @@ class GoogleDriveAccount(
         preferences.account.changes(),
         preferences.accessRemoved.changes(),
         preferences.folderName.changes(),
-        preferences.deviceFolderName.changes(),
+        deviceName.changes(),
         preferences.deviceFolderId.changes(),
-    ) { account, removed, folder, deviceName, deviceId ->
+    ) { account, removed, folder, device, deviceId ->
         when {
             account.isEmpty() -> GoogleDriveState.SignedOut
             removed -> GoogleDriveState.AccessRemoved(account)
-            else -> GoogleDriveState.SignedIn(
-                account,
-                folder,
-                deviceName.ifEmpty {
-                    thisDevice.platformName()
-                },
-                deviceId,
-            )
+            else -> GoogleDriveState.SignedIn(account, folder, device, deviceId)
         }
     }
-        // The platform's name for the device may take a lookup, such as the computer's host name
-        .flowOn(Dispatchers.IO)
 
     /** The Katari folder's name, as the person last gave it. */
     val folderName: String get() = preferences.folderName.get()
@@ -153,10 +144,35 @@ class GoogleDriveAccount(
     /** This installation's id, which marks its device folder and its backups. */
     internal fun installationId(): String = installation.installationId.get()
 
-    /** The name of this device's folder, as it was made or as it will be; its backups carry it for Restore. */
-    suspend fun deviceFolderName(): String = withContext(Dispatchers.IO) {
-        preferences.deviceFolderName.get().ifEmpty { thisDevice.platformName() }
+    /** The name of this device's folder, which is the device's name. */
+    suspend fun deviceFolderName(): String = withContext(Dispatchers.IO) { deviceName.get() }
+
+    /**
+     * Gives this device's folder in Drive the name the device has now, once it has a folder there and the name
+     * changed since. Any call into Drive does it first ([folders]), so a rename that fails here is made by the next.
+     */
+    suspend fun followDeviceName() {
+        if (preferences.deviceFolderId.get().isEmpty()) return
+        if (preferences.deviceFolderName.get() == deviceFolderName()) return
+        try {
+            withDrive { _, _ -> }
+        } catch (e: GoogleDriveSignedOut) {
+            // Signing in again renames it
+        } catch (e: IOException) {
+            // The next backup renames it
+        } catch (e: DriveFailure) {
+            // Likewise
+        }
     }
+
+    /**
+     * The names of every device's folder Katari made in this Drive, by the installation whose folder it is. Katari sees
+     * only the files it made, so the folders listed are only its own.
+     */
+    internal suspend fun deviceFolderNames(api: GoogleDriveApi): Map<String, String> =
+        api.list("mimeType='${GoogleDriveApi.FOLDER_TYPE}' and trashed=false")
+            .mapNotNull { folder -> folder.appProperties[DriveProperties.DEVICE]?.let { it to folder.name } }
+            .toMap()
 
     private suspend fun accessToken(fresh: Boolean): String = access.withLock {
         current?.takeIf { !fresh && it.expiresAt - EXPIRY_MARGIN > System.currentTimeMillis() }?.let { return it.value }
@@ -176,8 +192,11 @@ class GoogleDriveAccount(
     private suspend fun folders(): String = folders.withLock {
         val root = katariFolder()
         val known = preferences.deviceFolderId.get()
-        val device = known.takeIf { it.isNotEmpty() }?.let { id -> existing(id)?.takeIf { root.id in it.parents } }
+        val found = known.takeIf { it.isNotEmpty() }?.let { id -> existing(id)?.takeIf { root.id in it.parents } }
             ?: deviceFolder(root.id)
+        val name = deviceFolderName()
+        // The device was renamed since, or the person renamed its folder in Drive
+        val device = if (found.name == name) found else api.rename(found.id, name)
         preferences.deviceFolderId.set(device.id)
         preferences.deviceFolderName.set(device.name)
         device.id
@@ -202,10 +221,8 @@ class GoogleDriveAccount(
         val installation = installationId()
         val query = "'$root' in parents and mimeType='${GoogleDriveApi.FOLDER_TYPE}' and " +
             DriveProperties.has(DriveProperties.DEVICE, installation) + " and trashed=false"
-        return api.list(query).firstOrNull() ?: run {
-            val name = withContext(Dispatchers.IO) { thisDevice.platformName() }
-            api.createFolder(name, root, mapOf(DriveProperties.DEVICE to installation))
-        }
+        return api.list(query).firstOrNull()
+            ?: api.createFolder(deviceFolderName(), root, mapOf(DriveProperties.DEVICE to installation))
     }
 
     /** The file [id], or null once it is gone or in the trash. */
