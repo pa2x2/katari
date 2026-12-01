@@ -8,8 +8,9 @@ import app.katari.sync.server.device.Device
 import app.katari.sync.server.storage.ServerStorage
 
 /**
- * Hands out records after a device's position and records that position as how far the device has synced, which is
- * what holds back the removal of deletion markers it has not seen.
+ * Hands out records after a device's position and records how far the device has synced, that position or the one
+ * it says it applied up to ([PullRequest.syncedUpTo]), which is what holds back the removal of deletion markers it has
+ * not applied.
  *
  * A position past the account's sequence, or one whose history chain differs from the one the device was handed
  * there, is refused as [SyncErrorCode.CURSOR_UNKNOWN]: the device synced with a server that had given out more, or
@@ -58,7 +59,7 @@ class RecordPull(
             return Position.Refused(SyncErrorCode.CURSOR_EXPIRED)
         }
         if (request.liveOnly && request.after == 0L) storage.devices.setDownloadStart(device.id, sequence)
-        storage.devices.setSyncedUpTo(device.id, request.after)
+        storage.devices.setSyncedUpTo(device.id, request.syncedUpTo ?: request.after)
         return Position.Held(chainThere, deletionsAfter)
     }
 
@@ -88,6 +89,7 @@ class RecordPull(
                 hasMore = hasMore,
                 server = storage.identityOf(accountId),
                 nextChain = checkNotNull(storage.chainAt(accountId, nextCursor)).toHexString(),
+                keepsSyncedUpTo = true,
             ),
         )
     }

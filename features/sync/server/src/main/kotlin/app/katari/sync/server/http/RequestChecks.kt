@@ -53,6 +53,7 @@ internal object RequestChecks {
 
     fun check(request: PullRequest) {
         require(request.after >= 0 && request.limit >= 0) { "Negative position or limit" }
+        request.syncedUpTo?.let { require(it in 0..request.after) { "Synced position past the pull's" } }
         request.device?.let(::check)
     }
 

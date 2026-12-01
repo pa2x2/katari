@@ -6,8 +6,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 
 /**
- * A page of records in sequence order. The device commits a page before asking for the next, so a pull interrupted
- * anywhere resumes from [nextCursor].
+ * A page of records in sequence order. The device commits each page with the position it moves the device to, so a
+ * pull interrupted anywhere resumes after the last page committed.
  */
 @Serializable
 data class PullPage(
@@ -18,4 +18,6 @@ data class PullPage(
     @ProtoNumber(4) val server: ServerIdentity,
     /** The account's history chain at [nextCursor] ([ServerIdentity.chain]); the next pull sends it back. */
     @ProtoNumber(5) val nextChain: String = "",
+    /** The server takes [PullRequest.syncedUpTo], so the device may ask for the next page while it applies this one. */
+    @ProtoNumber(6) val keepsSyncedUpTo: Boolean = false,
 )

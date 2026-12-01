@@ -9,7 +9,10 @@ data class Device(
     val description: DeviceDescription,
     val registeredAtMillis: Long,
     val lastSeenMillis: Long,
-    /** The position the device last pulled from, or null before its first pull. */
+    /**
+     * The position the device's last pull said it had applied up to
+     * ([app.katari.sync.protocol.pull.PullRequest.syncedUpTo]), or null before its first pull.
+     */
     val syncedUpTo: Long?,
     /**
      * The account's sequence when the device's latest download that leaves deletions out
