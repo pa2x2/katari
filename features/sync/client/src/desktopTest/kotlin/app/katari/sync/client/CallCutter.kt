@@ -9,6 +9,7 @@ import okhttp3.Response
 import okio.Buffer
 import okio.BufferedSink
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -40,14 +41,13 @@ internal class CallCutter : Interceptor {
     @Volatile
     var cutNext: String? = null
 
-    @Volatile
-    private var held: Pair<String, CountDownLatch>? = null
+    private val held = ConcurrentHashMap<String, CountDownLatch>()
 
     /**
      * The next call to [path] waits, as on a server that took the connection and hasn't answered, until the returned
      * latch is counted down.
      */
-    fun holdNext(path: String): CountDownLatch = CountDownLatch(1).also { held = path to it }
+    fun holdNext(path: String): CountDownLatch = CountDownLatch(1).also { held[path] = it }
 
     val client: OkHttpClient = OkHttpClient.Builder().addInterceptor(this).build()
 
@@ -58,10 +58,7 @@ internal class CallCutter : Interceptor {
             cutNext = null
             throw IOException("Connection dropped")
         }
-        held?.takeIf { path.endsWith(it.first) }?.let { (_, latch) ->
-            held = null
-            latch.await()
-        }
+        held.keys.firstOrNull { path.endsWith(it) }?.let { held.remove(it) }?.await()
         val body = chain.request().body
         if (cutNextUpload && chain.request().method == "PUT" && body != null) {
             cutNextUpload = false
