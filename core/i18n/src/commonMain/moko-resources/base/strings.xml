@@ -3823,7 +3823,7 @@
     <string name="sync_use_sync_off">Turning it on starts with a first sync</string>
     <string name="sync_use_backups_switch">Backups</string>
     <string name="sync_stop_title">Stop syncing?</string>
-    <string name="sync_stop_text">This device keeps its library and settings as they are and stops getting changes from your other devices. Turning sync on again starts with a first sync.</string>
+    <string name="sync_stop_text">This device keeps its library and settings as they are and stops getting changes from your other devices. Turning sync on again starts with a first sync. To stop only for a while, pause syncing instead: it carries on where it left off.</string>
     <string name="sync_action_stop_syncing">Stop syncing</string>
     <string name="sync_nothing_uses_title">Disconnect from %1$s?</string>
     <string name="sync_nothing_uses_text">This device no longer syncs or keeps backups there. Its backups stay on the server.</string>
