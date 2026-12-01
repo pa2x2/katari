@@ -1,0 +1,49 @@
+assets/mascot/bust/asleep-dark.svg
+  s_776cd32bd6e54d::t_1a150d63c396a7 1
+assets/mascot/bust/asleep-grey-dark.svg
+  s_776cd32bd6e54d::t_a641020c9bc166 1
+assets/mascot/bust/asleep-grey-light.svg
+  s_776cd32bd6e54d::t_56fa567ce72bcf 1
+assets/mascot/bust/asleep-light.svg
+  s_776cd32bd6e54d::t_af4a5bd78a19f7 1
+assets/mascot/bust/empty-dark.svg
+  s_776cd32bd6e54d::t_5a2598d190f6ca 1
+assets/mascot/bust/empty-grey-dark.svg
+  s_776cd32bd6e54d::t_cc8e9eab3a7982 1
+assets/mascot/bust/empty-grey-light.svg
+  s_776cd32bd6e54d::t_00213bf182cd95 1
+assets/mascot/bust/empty-light.svg
+  s_776cd32bd6e54d::t_65cb1348c31485 1
+assets/mascot/full/asleep-dark.svg
+  s_776cd32bd6e54d::t_d6322cdc6ec580 1
+assets/mascot/full/asleep-grey-dark.svg
+  s_776cd32bd6e54d::t_e421c63cb810f5 1
+assets/mascot/full/asleep-grey-light.svg
+  s_776cd32bd6e54d::t_99afda9e8301d2 1
+assets/mascot/full/asleep-light.svg
+  s_776cd32bd6e54d::t_7405fa6e3a0f4b 1
+assets/mascot/full/empty-dark.svg
+  s_776cd32bd6e54d::t_6a0c8c43f84c78 1
+assets/mascot/full/empty-grey-dark.svg
+  s_776cd32bd6e54d::t_0464f354016dd4 1
+assets/mascot/full/empty-grey-light.svg
+  s_776cd32bd6e54d::t_d65626b573d7de 1
+assets/mascot/full/empty-light.svg
+  s_776cd32bd6e54d::t_45ee63c4d18c3b 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3e1ab89269f1dae858d60d765ceac170093f9b0f",
+  "prompts": {},
+  "sessions": {
+    "s_776cd32bd6e54d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2f52d32d-138e-47e1-8b99-0db02513ec81",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
