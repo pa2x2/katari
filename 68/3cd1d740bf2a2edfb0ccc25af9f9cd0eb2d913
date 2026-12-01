@@ -1,0 +1,21 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/recap/page/RecapPageFrame.kt
+  s_7002ce97183ae3::t_c390d8167b125a 8,15,24-25,71-72,74-79
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/mascot/Pon.kt
+  s_7002ce97183ae3::t_501a1fa8d6d84d 94,96,102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "683cd1d740bf2a2edfb0ccc25af9f9cd0eb2d913",
+  "prompts": {},
+  "sessions": {
+    "s_7002ce97183ae3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d891935c-4e4b-44c5-8718-5101922bd355",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
