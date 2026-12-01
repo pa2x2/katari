@@ -13,6 +13,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -22,11 +23,24 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Newspaper
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.layout.FramedScrollColumn
+import app.katari.presentation.kit.mascot.Pon
+import app.katari.presentation.kit.mascot.PonCut
+import app.katari.presentation.kit.mascot.PonPose
 import app.katari.presentation.kit.navigation.ActionButtons
 import app.katari.presentation.kit.navigation.BottomActionBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.navigation.ScreenAction
 import app.katari.presentation.kit.theme.KatariTheme
+
+/** What heads an [InfoScreen] or a [GuideScreen] page, above its heading. */
+@Immutable
+sealed interface PageArt {
+    /** An icon naming what the page is about, such as a palette for appearance settings. */
+    class Symbol(val icon: ImageVector) : PageArt
+
+    /** Pon in [pose], for a page that speaks for Katari itself, such as a welcome or a crash. */
+    class Mascot(val pose: PonPose) : PageArt
+}
 
 /**
  * A full screen that explains something and asks to accept it, such as onboarding or a crash report. [content] runs the
@@ -35,7 +49,7 @@ import app.katari.presentation.kit.theme.KatariTheme
  */
 @Composable
 fun InfoScreen(
-    icon: ImageVector,
+    art: PageArt,
     headingText: String,
     subtitleText: String,
     acceptText: String,
@@ -75,7 +89,7 @@ fun InfoScreen(
         )
 
         FramedScrollColumn(modifier = Modifier.fillMaxWidth(), contentPadding = paddingValues) {
-            InfoPage(icon = icon, headingText = headingText, subtitleText = subtitleText, content = content)
+            InfoPage(art = art, headingText = headingText, subtitleText = subtitleText, content = content)
         }
     }
 }
@@ -98,7 +112,7 @@ internal fun infoActions(
 /** An [InfoScreen]'s or [GuideScreen] page's icon, heading and subtitle above its [content]. */
 @Composable
 internal fun InfoPage(
-    icon: ImageVector,
+    art: PageArt,
     headingText: String,
     subtitleText: String,
     modifier: Modifier = Modifier,
@@ -107,14 +121,17 @@ internal fun InfoPage(
 ) {
     Column(modifier = modifier.padding(topPadding).padding(bottom = KatariTheme.spacing.l)) {
         Column(modifier = Modifier.padding(horizontal = KatariTheme.spacing.l)) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier
-                    .padding(bottom = KatariTheme.spacing.s)
-                    .size(48.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
+            when (art) {
+                is PageArt.Symbol -> Icon(
+                    imageVector = art.icon,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(bottom = KatariTheme.spacing.s)
+                        .size(48.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                is PageArt.Mascot -> Pon(art.pose, PonCut.Bust, Modifier.padding(bottom = KatariTheme.spacing.s))
+            }
             Text(
                 text = headingText,
                 style = MaterialTheme.typography.headlineLarge,
@@ -134,7 +151,7 @@ internal fun InfoPage(
 @Composable
 private fun InfoScaffoldPreview() {
     InfoScreen(
-        icon = MaterialSymbols.Rounded.Newspaper,
+        art = PageArt.Symbol(MaterialSymbols.Rounded.Newspaper),
         headingText = "Heading",
         subtitleText = "Subtitle",
         acceptText = "Accept",

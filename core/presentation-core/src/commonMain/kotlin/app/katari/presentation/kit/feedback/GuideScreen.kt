@@ -35,9 +35,11 @@ import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** What one page of a [GuideScreen] is about: the icon, heading and line above its content. */
+/** What one page of a [GuideScreen] is about: the art, heading and line above its content. */
 @Immutable
-class GuidePageHeading(val icon: ImageVector, val heading: String, val subtitle: String)
+class GuidePageHeading(val art: PageArt, val heading: String, val subtitle: String) {
+    constructor(icon: ImageVector, heading: String, subtitle: String) : this(PageArt.Symbol(icon), heading, subtitle)
+}
 
 /**
  * A guide of several pages a person goes through in order, such as the first-run setup. A bar at the top says how far
@@ -91,7 +93,7 @@ fun GuideScreen(
                 val pageHeading = heading(shown)
                 FramedScrollColumn(modifier = Modifier.fillMaxWidth()) {
                     InfoPage(
-                        icon = pageHeading.icon,
+                        art = pageHeading.art,
                         headingText = pageHeading.heading,
                         subtitleText = pageHeading.subtitle,
                         topPadding = PaddingValues(top = KatariTheme.spacing.xl),
