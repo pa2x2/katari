@@ -16,6 +16,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -25,10 +28,13 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.content.LocalTabularFigures
 import app.katari.presentation.kit.content.LogoSize
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.content.TonedText
+import app.katari.presentation.kit.content.progressReading
+import app.katari.presentation.kit.content.tonedString
 import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
@@ -47,6 +53,9 @@ import kotlin.math.roundToInt
  * [subtitleTone] marks a subtitle that reports a state by its colour role, such as a warning. [iconAlert] marks the
  * icon instead, for a row that tells of a problem while its subtitle explains it calmly. [subtitleState] follows the
  * subtitle with a short state in its own tone, marked by a dot, such as Live after the account on Sync's status.
+ * [showsProgress] marks a row whose texts follow work under way, such as Sync's status with a sync's percent: they show
+ * every change in figures of one width, while accessibility services read them as they were moments ago
+ * ([progressReading]).
  *
  * [setting] is the setting the row edits, whose mark the app shows after the title ([SettingMarks]).
  *
@@ -73,6 +82,7 @@ fun SettingsRow(
     subtitleMaxLines: Int = Int.MAX_VALUE,
     subtitleTone: ContentTone = ContentTone.Inherit,
     subtitleState: TonedSpan? = null,
+    showsProgress: Boolean = false,
     enabled: Boolean = true,
     role: Role? = null,
     onClick: (() -> Unit)? = null,
@@ -104,26 +114,35 @@ fun SettingsRow(
                 }
             },
             words = {
-                RowTitle(title, mark.titleSuffix)
-                if (subtitleState != null) {
-                    TonedText(
-                        spans = listOfNotNull(
+                CompositionLocalProvider(LocalTabularFigures provides showsProgress) {
+                    RowTitle(title, mark.titleSuffix, if (showsProgress) readAs(progressReading(title)) else Modifier)
+                    if (subtitleState != null) {
+                        val spans = listOfNotNull(
                             subtitle?.takeIf { it.isNotBlank() }?.let { TonedSpan(it, subtitleTone) },
                             subtitleState.copy(text = "\u25CF\u00A0${subtitleState.text}", keepWhole = true),
-                        ),
-                        role = TextRole.Supporting,
-                        separator = " · ",
-                        maxLines = subtitleMaxLines,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                } else if (!subtitle.isNullOrBlank()) {
-                    Text(
-                        subtitle,
-                        role = TextRole.Supporting,
-                        tone = subtitleTone,
-                        maxLines = subtitleMaxLines,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                        )
+                        TonedText(
+                            spans = spans,
+                            modifier = if (showsProgress) {
+                                readAs(progressReading(tonedString(spans, SUBTITLE_SEPARATOR).text))
+                            } else {
+                                Modifier
+                            },
+                            role = TextRole.Supporting,
+                            separator = SUBTITLE_SEPARATOR,
+                            maxLines = subtitleMaxLines,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    } else if (!subtitle.isNullOrBlank()) {
+                        Text(
+                            subtitle,
+                            modifier = if (showsProgress) readAs(progressReading(subtitle)) else Modifier,
+                            role = TextRole.Supporting,
+                            tone = subtitleTone,
+                            maxLines = subtitleMaxLines,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             },
             trailing = {
@@ -223,10 +242,10 @@ internal fun RowFrame(
  * there, otherwise on the next line, so a title that wraps doesn't leave it on a line of its own.
  */
 @Composable
-internal fun RowTitle(title: String, suffix: (@Composable () -> Unit)? = null) {
+internal fun RowTitle(title: String, suffix: (@Composable () -> Unit)? = null, modifier: Modifier = Modifier) {
     val role = LocalRowDensity.current.titleRole
     if (suffix == null) {
-        Text(title, role = role)
+        Text(title, modifier = modifier, role = role)
         return
     }
     val gap = KatariTheme.spacing.s
@@ -234,7 +253,7 @@ internal fun RowTitle(title: String, suffix: (@Composable () -> Unit)? = null) {
     val titleLayout = remember { TitleLayout() }
     Layout(
         content = {
-            Text(title, role = role, onTextLayout = { titleLayout.result = it })
+            Text(title, modifier = modifier, role = role, onTextLayout = { titleLayout.result = it })
             Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
                 suffix()
             }
@@ -291,3 +310,8 @@ private fun Modifier.bleed(horizontal: Dp): Modifier = layout { measurable, cons
         placeable.place(-extra / 2, 0)
     }
 }
+
+private const val SUBTITLE_SEPARATOR = " · "
+
+/** Has accessibility services read [text] in place of what the text shows. */
+private fun readAs(text: String): Modifier = Modifier.clearAndSetSemantics { this.text = AnnotatedString(text) }

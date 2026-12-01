@@ -9,9 +9,11 @@ import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LogoSize
 import app.katari.presentation.kit.list.ReorderHandle
+import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.dragsWithMouse
 import app.katari.presentation.kit.surface.Pill
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sourcemigration.config.MigrationSource
@@ -22,14 +24,14 @@ import sh.calvin.reorderable.ReorderableLazyListState
 
 /**
  * A source the migration may search, tapped to move it between the selected and available lists. Selected sources
- * are searched in order, so with [dragEnabled] the row carries a handle to reorder it.
+ * are searched in order, so with [reorder] the row carries a handle to reorder it.
  */
 @Composable
 internal fun LazyItemScope.MigrationConfigSourceRow(
     source: MigrationSource,
     position: RowGroupPosition,
     showLanguage: Boolean,
-    dragEnabled: Boolean,
+    reorder: ReorderPosition?,
     state: ReorderableLazyListState,
     key: Any,
     onClick: () -> Unit,
@@ -38,13 +40,14 @@ internal fun LazyItemScope.MigrationConfigSourceRow(
     ReorderableItem(
         state = state,
         key = key,
-        enabled = dragEnabled,
+        enabled = reorder != null,
     ) { isDragging ->
         RowGroupItem(position = position, modifier = Modifier.animateItem(), lifted = isDragging) {
             SettingsRow(
                 title = source.name,
+                modifier = Modifier.dragsWithMouse(this, enabled = reorder != null),
                 leading = { sourceRows.Icon(source = source.source, size = LogoSize.Row, modifier = Modifier) },
-                trailing = if (showLanguage || dragEnabled) {
+                trailing = if (showLanguage || reorder != null) {
                     {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
@@ -53,8 +56,8 @@ internal fun LazyItemScope.MigrationConfigSourceRow(
                             if (showLanguage) {
                                 Pill(text = LocaleHelper.getShortDisplayName(source.shortLanguage, uppercase = true))
                             }
-                            if (dragEnabled) {
-                                ReorderHandle(Modifier.draggableHandle())
+                            if (reorder != null) {
+                                ReorderHandle(Modifier.draggableHandle(), position = reorder)
                             }
                         }
                     }

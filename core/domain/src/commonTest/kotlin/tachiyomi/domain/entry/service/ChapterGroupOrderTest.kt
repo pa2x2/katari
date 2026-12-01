@@ -22,8 +22,10 @@ class ChapterGroupOrderTest {
             chapter(id = 11, number = 1.0, sourceOrder = 4, group = "v1" to 0),
         )
 
-        chapters.sortedForReading(entry).map(EntryChapter::id) shouldBe listOf(11L, 12L, 90L, 21L, 22L)
-        chapters.sortedForMergedDisplay(entry).map(EntryChapter::id) shouldBe listOf(22L, 21L, 90L, 12L, 11L)
+        chapters.sortedForReading(entry, MergedReading.Parts).map(EntryChapter::id) shouldBe
+            listOf(11L, 12L, 90L, 21L, 22L)
+        chapters.sortedForMergedDisplay(entry, MergedReading.Parts).map(EntryChapter::id) shouldBe
+            listOf(22L, 21L, 90L, 12L, 11L)
     }
 
     private fun chapter(id: Long, number: Double, sourceOrder: Long, group: Pair<String, Int>?): EntryChapter {

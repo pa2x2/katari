@@ -27,15 +27,12 @@ interface SeededEntryContinueBatchFeature {
     ): Map<Long, EntryContinueTargetResult>
 }
 
+/** Progress a batch has already read: every progress state of each of [completeOwnerIds], and of no other entry. */
 data class EntryContinueBatchSeed(
     val completeOwnerIds: Set<Long>,
-    val chapters: List<EntryChapter>,
     val progressStates: List<EntryProgressState>,
 ) {
     init {
-        require(chapters.all { it.entryId in completeOwnerIds }) {
-            "Seeded Continue chapters must belong to complete owners"
-        }
         require(progressStates.all { it.entryId in completeOwnerIds }) {
             "Seeded Continue progress must belong to complete owners"
         }

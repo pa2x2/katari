@@ -162,6 +162,8 @@ internal class VideoPlayerWatchInputTarget(
 
     override fun openSettings() = actions.openSettings(null)
 
+    override fun toggleSettings() = if (ui.settingsVisible) actions.dismissSettings() else openSettings()
+
     override val episodesVisible get() = ui.episodesDrawerVisible
 
     override fun toggleEpisodes() =

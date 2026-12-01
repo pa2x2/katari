@@ -1,0 +1,25 @@
+-- One-time codes an admin makes for someone who forgot their password, at most one per account; whoever has it picks
+-- the account's new password.
+CREATE TABLE reset_codes(
+    -- SHA-256 of the code in its normalised form.
+    code_hash BLOB NOT NULL PRIMARY KEY,
+    account_id INTEGER NOT NULL UNIQUE REFERENCES accounts(_id) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+);
+
+replace:
+INSERT OR REPLACE INTO reset_codes(code_hash, account_id, expires_at)
+VALUES (:codeHash, :accountId, :expiresAt);
+
+accountOf:
+SELECT account_id
+FROM reset_codes
+WHERE code_hash = :codeHash AND expires_at > :now;
+
+delete:
+DELETE FROM reset_codes
+WHERE code_hash = :codeHash;
+
+deleteExpired:
+DELETE FROM reset_codes
+WHERE expires_at <= :now;

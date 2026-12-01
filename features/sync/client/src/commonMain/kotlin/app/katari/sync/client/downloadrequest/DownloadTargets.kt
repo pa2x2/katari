@@ -46,7 +46,7 @@ class DownloadTargets(
         preferences.choicesChanges(),
         handler.subscribeToList { sync_recordsQueries.byKind(InstalledExtensionKind.name) },
     ) { state, devices, choices, installRows ->
-        val thisDevice = state.takeIf { it.isLinked }?.device ?: return@combine emptyList()
+        val thisDevice = state.takeIf { it.syncs }?.device ?: return@combine emptyList()
         val installs = if (pkgName != null && choices.syncs(DataGroup.INSTALLED_EXTENSIONS)) {
             installRows
                 .filter { !it.deleted && InstalledExtensionKind.reads(it.kind_version.toInt()) }
@@ -59,7 +59,8 @@ class DownloadTargets(
             .groupBy { it.device }
             .filterValues { it.maxWith(DeviceInstall.ORDER).installed }
             .keys
-        devices.filter { it.id != thisDevice }.map { device ->
+        // A device that only keeps backups in the account takes no messages
+        devices.filter { it.id != thisDevice && !it.backupsOnly }.map { device ->
             DownloadTarget(device, readiness(device, keepers, withExtension))
         }
     }.distinctUntilChanged()

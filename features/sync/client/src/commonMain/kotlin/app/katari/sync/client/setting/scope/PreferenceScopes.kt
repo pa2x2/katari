@@ -38,6 +38,12 @@ object PreferenceScopes {
         return prefixes.firstOrNull { key.startsWith(it.key) }?.value
     }
 
+    /**
+     * Every key that can sync, by itself or with its menu's settings. Families marked by a prefix are left out, as their
+     * keys only exist at run time.
+     */
+    val syncedKeys: Set<String> = keys.filterValues { it.scope != PreferenceScope.DEVICE }.keys
+
     /** The keys that sync or stay with [menu]'s settings. */
     fun keysOf(menu: MenuSettings): Set<String> = keys.filterValues { it.menu == menu }.keys
 

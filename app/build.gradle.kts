@@ -64,8 +64,8 @@ android {
     defaultConfig {
         applicationId = "app.katari"
 
-        versionCode = 114
-        versionName = "3.8.0"
+        versionCode = 115
+        versionName = "3.9.0"
 
         buildConfigField("String", "MPV_ADDON_RELEASES_URL", "\"\"")
     }
@@ -269,6 +269,7 @@ dependencies {
     implementation(dependencies.project(mapOf("path" to projects.appUi.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.appUpdate.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.backup.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.backup.googleDrive.path)))
     implementation(dependencies.project(mapOf("path" to projects.core.i18n.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.libraryUpdate.path)))
     implementation(dependencies.project(mapOf("path" to projects.core.archive.path)))

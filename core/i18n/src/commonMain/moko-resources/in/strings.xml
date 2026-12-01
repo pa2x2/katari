@@ -121,7 +121,6 @@
     <string name="pref_create_backup_summ">Dapat digunakan untuk memulihkan isi pustaka saat ini</string>
     <string name="pref_restore_backup">Pulihkan cadangan</string>
     <string name="pref_restore_backup_summ">Pulihkan isi pustaka dari berkas cadangan</string>
-    <string name="pref_backup_interval">Frekuensi pencadangan otomatis</string>
     <string name="backup_created">Cadangan dibuat</string>
     <string name="restore_completed">Pemulihan selesai</string>
     <string name="backup_choice">Apa saja yang ingin Anda cadangkan?</string>
@@ -601,7 +600,6 @@
     <string name="relative_time_span_never">Tidak pernah</string>
     <string name="pref_flash_page_summ">Mengurangi ghosting pada tampilan e-ink</string>
     <string name="action_apply">Terapkan</string>
-    <string name="last_auto_backup_info">Terakhir dicadangkan secara otomatis: %s</string>
     <string name="no_scanlators_found">Tidak ditemukan pemindai</string>
     <string name="scanlator">Pemindai</string>
     <string name="pref_flash_page">Perlihatkan kilatan saat halaman berubah</string>

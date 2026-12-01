@@ -48,6 +48,9 @@ interface LibraryUpdateReportRepository {
      */
     suspend fun recordRefreshed(entryId: Long, checkedAt: Long, newChapters: Int)
 
+    /** Records a failed chapter refresh of a Library entry made outside library updates, as a failed update would. */
+    suspend fun recordRefreshFailed(entryId: Long, failedAt: Long, error: String?)
+
     data class Decision(
         val entryId: Long,
         val reason: EntryUpdateDecisionReason,

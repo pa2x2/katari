@@ -385,7 +385,6 @@
     <string name="pref_highest">Altuena</string>
     <string name="pref_restore_backup">Babeskopia erabili</string>
     <string name="pref_restore_backup_summ">Berreskuratu liburutegia babeskopia fitxategitik</string>
-    <string name="pref_backup_interval">Babeskopien maiztasuna</string>
     <string name="action_sort_alpha">Alfabetikoki</string>
     <string name="label_warning">Oharra</string>
     <string name="confirm_lock_change">Autentifikatu aldaketa berresteko</string>

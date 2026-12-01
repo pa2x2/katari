@@ -35,7 +35,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  * while disabled, such as to explain or fix why. With [onOpen], the setting also has a page of its own, such as a sync
  * area's list of settings: an arrow says the row opens it, and only the switch, set apart by a line, turns it on and
  * off. [setting] is the setting the row turns on and off, whose mark the app shows after the title ([SettingMarks]).
- * [preview] shows what the setting makes at the row's end, such as the colour a filter mixes.
+ * [preview] shows what the setting makes at the row's end, such as the colour a filter mixes. [subtitleTone] and
+ * [iconAlert] are as on [SettingsRow], for a subtitle that reports a state, such as a backup destination's last failure.
  */
 @Composable
 fun ToggleRow(
@@ -52,6 +53,8 @@ fun ToggleRow(
     onDisabledClick: (() -> Unit)? = null,
     onOpen: (() -> Unit)? = null,
     preview: (@Composable () -> Unit)? = null,
+    subtitleTone: ContentTone = ContentTone.Inherit,
+    iconAlert: Boolean = false,
 ) {
     val compact = LocalRowDensity.current == RowDensity.Compact
     if (onOpen != null && !compact) {
@@ -59,7 +62,9 @@ fun ToggleRow(
             title = title,
             modifier = modifier,
             subtitle = subtitle,
+            subtitleTone = subtitleTone,
             icon = icon,
+            iconAlert = iconAlert,
             leading = leading,
             trailing = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -87,7 +92,9 @@ fun ToggleRow(
         title = title,
         modifier = modifier,
         subtitle = subtitle,
+        subtitleTone = subtitleTone,
         icon = icon,
+        iconAlert = iconAlert,
         leading = if (compact) {
             { Checkbox(checked, onCheckedChange = null, enabled = enabled) }
         } else {

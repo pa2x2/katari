@@ -92,6 +92,8 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
 
     fun ref(chapterId: Long): LocalRef = LocalRef.of(chapterId)
 
+    override suspend fun key(reads: LocalReads, ref: LocalRef): String? = reads.chapterKey(ref.long(0))
+
     override suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<ChapterPayload> {
         val row = reads.database.sync_local_rowsQueries.chapterRow(ref.long(0)).awaitAsOneOrNull()
             ?: return LocalRead.Missing

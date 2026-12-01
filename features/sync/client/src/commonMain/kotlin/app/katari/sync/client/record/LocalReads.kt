@@ -1,5 +1,6 @@
 package app.katari.sync.client.record
 
+import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.setting.read.SettingReads
@@ -8,8 +9,10 @@ import app.katari.sync.protocol.device.DeviceId
 import tachiyomi.data.Database
 
 /**
- * Reads of local rows and preferences during one drain, with the keys of the records rows refer to. Keys found or assigned here are
- * remembered for the rest of the drain, so a category given a random key keeps it when its memberships refer to it.
+ * Reads of local rows and preferences within one transaction, such as a drain's, with the keys of the records rows
+ * refer to. Entry rows and the keys found or assigned here are remembered while it lasts, so a category given a random
+ * key keeps it when its memberships refer to it: nothing may change what an entry's or chapter's key is computed from
+ * while an instance is in use.
  */
 class LocalReads internal constructor(
     val database: Database,
@@ -18,6 +21,11 @@ class LocalReads internal constructor(
     val settings: SettingReads,
 ) {
     private val entries = HashMap<Long, EntryRow?>()
+
+    // Keys are hashes, which each of an entry's chapters, and each record of a chapter, would otherwise read and compute
+    // again: a first sync spent a sixth of its recording on them
+    private val entryKeys = HashMap<Long, String?>()
+    private val chapterKeys = HashMap<Long, String?>()
     private val profileUuids = HashMap<Long, String?>()
     private val randomKeys = HashMap<Pair<String, LocalRef>, String>()
 
@@ -25,8 +33,12 @@ class LocalReads internal constructor(
         database.sync_local_rowsQueries.entryRow(entryId).awaitAsOneOrNull()
     }
 
+    /** The titles merged entry [rootEntryId]'s source listed last, in its order. */
+    suspend fun sourceListing(profileId: Long, rootEntryId: Long): List<Long> =
+        database.sync_local_rowsQueries.sourceListing(profileId, rootEntryId).awaitAsList()
+
     /** The key of the entry, or null when it is gone or never syncs (local-source entries). */
-    suspend fun entryKey(entryId: Long): String? = entry(entryId)?.let(::entryKeyOf)
+    suspend fun entryKey(entryId: Long): String? = entryKeys.getOrPut(entryId) { entry(entryId)?.let(::entryKeyOf) }
 
     fun entryKeyOf(entry: EntryRow): String? = entryKey(
         profileUuid = entry.profile_uuid,
@@ -41,9 +53,9 @@ class LocalReads internal constructor(
         return RecordKeys.derive(ENTRY, profileUuid, idScheme, externalId.toString(), url, type)
     }
 
-    suspend fun chapterKey(chapterId: Long): String? {
-        val chapter = database.sync_local_rowsQueries.chapterRow(chapterId).awaitAsOneOrNull() ?: return null
-        return chapterKey(entryKey(chapter.entry_id) ?: return null, chapter.url)
+    suspend fun chapterKey(chapterId: Long): String? = chapterKeys.getOrPut(chapterId) {
+        val chapter = database.sync_local_rowsQueries.chapterRow(chapterId).awaitAsOneOrNull()
+        chapter?.let { entryKey(it.entry_id)?.let { entryKey -> chapterKey(entryKey, it.url) } }
     }
 
     fun chapterKey(entryKey: String, url: String): String = RecordKeys.derive(CHAPTER, entryKey, url)

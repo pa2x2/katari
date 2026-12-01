@@ -79,7 +79,7 @@ ON CONFLICT(entry_id) DO UPDATE SET
     new_chapters = 0,
     consecutive_failures = entry_update_status.consecutive_failures + 1;
 
--- A chapter refresh outside library updates checked a Library entry. It ends the failure streak and replaces a failed
+-- A chapter refresh outside library updates checked a Library entry, or a title merged into one. It ends the failure streak and replaces a failed
 -- outcome, but leaves any other decision to the update that made it, so the report keeps what that update found.
 recordRefreshed:
 UPDATE entry_update_status
@@ -90,4 +90,27 @@ SET
     new_chapters = CASE WHEN outcome = 'failed' THEN :newChapters ELSE new_chapters END,
     last_checked_at = :checkedAt,
     consecutive_failures = 0
-WHERE entry_id = :entryId AND entry_id IN (SELECT _id FROM entries WHERE favorite = 1);
+WHERE entry_id = :entryId AND entry_id IN (
+    SELECT _id FROM entries WHERE favorite = 1
+    UNION
+    SELECT ME.entry_id FROM merged_entries ME JOIN entries T ON T._id = ME.target_entry_id WHERE T.favorite = 1
+);
+
+-- A chapter refresh outside library updates failed for a Library entry, or a title merged into one. Its failure shows where library updates' show,
+-- until a later refresh or update of the entry succeeds.
+recordRefreshFailed:
+INSERT INTO entry_update_status(entry_id, decided_at, outcome, error, consecutive_failures)
+SELECT :entryId, :failedAt, 'failed', :error, 1
+WHERE :entryId IN (
+    SELECT _id FROM entries WHERE favorite = 1
+    UNION
+    SELECT ME.entry_id FROM merged_entries ME JOIN entries T ON T._id = ME.target_entry_id WHERE T.favorite = 1
+)
+ON CONFLICT(entry_id) DO UPDATE SET
+    decided_at = excluded.decided_at,
+    outcome = 'failed',
+    reason = NULL,
+    reason_category_id = NULL,
+    error = excluded.error,
+    new_chapters = 0,
+    consecutive_failures = entry_update_status.consecutive_failures + 1;

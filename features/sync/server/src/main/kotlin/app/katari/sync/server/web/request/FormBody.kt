@@ -20,6 +20,17 @@ internal val FormKey = AttributeKey<Parameters>("WebForm")
 internal val ApplicationCall.form: Parameters
     get() = attributes[FormKey]
 
+/**
+ * The form token the POST sent. An upload's body is its file, which [webRequests] doesn't read before checking the
+ * token, so an upload form sends it in its address ([uploadForm][app.katari.sync.server.web.page.uploadForm]).
+ */
+internal fun ApplicationCall.sentFormToken(form: Parameters): String? =
+    if (request.contentType().match(ContentType.MultiPart.FormData)) {
+        request.queryParameters[FormTokens.FIELD]
+    } else {
+        form[FormTokens.FIELD]
+    }
+
 internal suspend fun ApplicationCall.readForm(): Parameters {
     if (!request.contentType().match(ContentType.Application.FormUrlEncoded)) return Parameters.Empty
     val bytes = receiveChannel().readBuffer(MAX_FORM_BYTES + 1).readByteArray()

@@ -3,6 +3,7 @@ package app.katari.entry.interactions.child
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.EntryChapterGroup
 import tachiyomi.domain.entry.model.groupId
+import tachiyomi.domain.entry.service.MergeKind
 
 /**
  * [this] rows, whose chapters come group by group within each member, with a header over each group. A member gets
@@ -25,6 +26,12 @@ internal fun List<EntryChildListRow>.withChapterGroupHeaders(request: EntryChild
     val emptyGroups = ArrayDeque<EntryChapterGroup>()
     // A missing-chapter count before a group's first chapter goes under that group's header
     val missingCounts = mutableListOf<EntryChildListRow>()
+    // A versions merge takes its volumes from the title read, so another title's copy filling a gap heads nothing
+    val versionsVolumesFrom = if (request.reading.kind == MergeKind.VERSIONS) {
+        request.reading.readingMemberId ?: request.memberIds.firstOrNull()
+    } else {
+        null
+    }
 
     /** Heads the declared groups without chapters that come before [position] in display order, or all with null. */
     fun addEmptyGroups(position: Int?) {
@@ -59,6 +66,12 @@ internal fun List<EntryChildListRow>.withChapterGroupHeaders(request: EntryChild
             is EntryChildListRow.GroupHeader -> rows += row
             is EntryChildListRow.Child -> {
                 val chapter = row.chapter
+                if (versionsVolumesFrom != null && chapter.entryId != versionsVolumesFrom) {
+                    rows += missingCounts
+                    missingCounts.clear()
+                    rows += row
+                    continue
+                }
                 val newMember = chapter.entryId != member
                 if (newMember) startMember(chapter.entryId)
                 if (headed && (newMember || chapter.groupKey != group)) {

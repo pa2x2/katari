@@ -13,6 +13,7 @@ import okhttp3.HttpUrl
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.localized.pluralStringResource
 import tachiyomi.i18n.localized.stringResource
+import tachiyomi.i18n.sync_account_disabled_text
 import tachiyomi.i18n.sync_account_disabled_title
 import tachiyomi.i18n.sync_download_request_and_more
 import tachiyomi.i18n.sync_download_request_failed_title
@@ -49,7 +50,9 @@ class DesktopSyncNotifications(private val notifications: DesktopNotifications) 
         val ended = server?.let { stringResource(MR.strings.sync_ended_text, it.host) }
         val (title, body) = when (reason) {
             SyncStop.REMOVED -> stringResource(MR.strings.sync_removed_title) to ended
-            SyncStop.ACCOUNT_DISABLED -> stringResource(MR.strings.sync_account_disabled_title) to ended
+            SyncStop.ACCOUNT_DISABLED ->
+                stringResource(MR.strings.sync_account_disabled_title) to
+                    stringResource(MR.strings.sync_account_disabled_text)
             SyncStop.SERVER_RESET ->
                 stringResource(MR.strings.sync_status_server_reset) to
                     stringResource(MR.strings.sync_notification_reset_text)

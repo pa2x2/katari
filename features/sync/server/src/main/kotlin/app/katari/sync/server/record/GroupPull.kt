@@ -1,6 +1,7 @@
 package app.katari.sync.server.record
 
 import app.katari.sync.protocol.pull.GroupRecords
+import app.katari.sync.protocol.pull.GroupRequest
 import app.katari.sync.server.storage.ServerStorage
 
 /**
@@ -8,9 +9,9 @@ import app.katari.sync.server.storage.ServerStorage
  * has not seen what comes before them.
  */
 class GroupPull(private val storage: ServerStorage) {
-    fun of(accountId: Long, group: String): GroupRecords = storage.transaction {
+    fun of(accountId: Long, request: GroupRequest): GroupRecords = storage.read {
         GroupRecords(
-            records = storage.records.group(accountId, group, MAX_RECORDS),
+            records = storage.records.group(accountId, request.group, request.after, MAX_RECORDS),
             server = storage.identityOf(accountId),
         )
     }

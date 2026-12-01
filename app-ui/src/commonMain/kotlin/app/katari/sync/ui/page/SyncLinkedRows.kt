@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
 import app.katari.icons.materialsymbols.rounded.CloudSync
 import app.katari.icons.materialsymbols.rounded.Devices
 import app.katari.icons.materialsymbols.rounded.Dns
@@ -39,6 +40,8 @@ import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.guide.rememberOpenSyncGuide
 import app.katari.sync.ui.guide.serverFixLabel
 import app.katari.sync.ui.instant.InstantSyncSetup
+import app.katari.sync.ui.link.linkCodeEntryIcon
+import app.katari.sync.ui.link.linkCodeEntryLabel
 import app.katari.sync.ui.status.SyncHeadline
 import app.katari.sync.ui.status.icon
 import app.katari.sync.ui.status.stopsSync
@@ -47,6 +50,7 @@ import app.katari.ui.di.LocalAppUiGraph
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import okhttp3.HttpUrl
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -54,7 +58,8 @@ import tachiyomi.presentation.core.util.collectAsState
 
 /**
  * The page of a linked device (D050): the status card, what waits for the person, how many records are held aside
- * (D067) or wait for a device's clock, the account's devices with Link a device, the options, and Disconnect.
+ * (D067) or wait for a device's clock, the account's devices with Link a device, what the server is used for (D017),
+ * the options, and Disconnect.
  */
 @Composable
 internal fun linkedPreferences(
@@ -67,11 +72,12 @@ internal fun linkedPreferences(
     profilesNotSynced: List<ProfileSync>,
     missingExtensions: List<MissingExtension>,
     arrived: Int,
+    use: ServerUse,
     actions: SyncPageActions,
 ): List<Preference> = buildList {
     add(statusCard(link, status, headline, actions))
     // In the status card, under the status they explain
-    addAll(attentionRows(headline, link, actions))
+    addAll(attentionRows(headline, link.server, link.accountName, actions))
     if (status.live == LiveUpdatesState.NOT_WORKING) add(liveUpdatesNotWorkingRow())
     if (status.files.refusedAsTooLarge > 0) {
         add(filesNotOnServerRow(MR.strings.sync_files_too_large, MR.strings.sync_files_too_large_text))
@@ -93,23 +99,29 @@ internal fun linkedPreferences(
     if (link.stopped != SyncStop.SIGN_IN_AGAIN && link.stopped != SyncStop.SERVER_RESET) {
         val reachable = status.activity !is SyncStatus.Activity.Unreachable &&
             status.activity != SyncStatus.Activity.Offline
-        add(devicesGroup(devices, reachable, actions))
+        add(devicesGroup(devices, canLink = reachable && link.stopped == null, actions))
     }
+    add(serverUseGroup(use, actions))
     val linkedOptions = listOfNotNull(
         arrivedRow(arrived, actions).takeIf { arrived > 0 },
         whatSyncsRow(choices, profilesNotSynced.map { it.name }, actions),
-        serverAddressRow(link, actions),
+        serverAddressRow(link.server, actions),
+        accountPageRow(link.server),
     )
     add(syncOptionsGroup(preferences, linkedOptions))
-    add(
-        Preference.PreferenceItem.CustomPreference(title = stringResource(MR.strings.sync_disconnect)) {
-            TextPreferenceWidget(
-                title = stringResource(MR.strings.sync_disconnect),
-                icon = MaterialSymbols.Rounded.Logout,
-                onPreferenceClick = actions.disconnect,
-            )
-        },
-    )
+    add(disconnectRow(actions))
+}
+
+@Composable
+internal fun disconnectRow(actions: SyncPageActions): Preference.PreferenceItem<*, *> {
+    val title = stringResource(MR.strings.sync_disconnect)
+    return Preference.PreferenceItem.CustomPreference(title = title) {
+        TextPreferenceWidget(
+            title = title,
+            icon = MaterialSymbols.Rounded.Logout,
+            onPreferenceClick = actions.disconnect,
+        )
+    }
 }
 
 @Composable
@@ -140,15 +152,20 @@ private fun statusCard(
             } else {
                 null
             },
+            showsProgress = true,
             icon = headline?.icon(),
             iconAlert = headline?.stopsSync() == true,
             widget = {
+                // A stop the server may end asks it again in place of a sync, which can't run until it does
+                val checksAgain = link.stopped?.checksAgain == true
                 Button(
-                    label = stringResource(MR.strings.sync_action_sync_now),
+                    label = stringResource(
+                        if (checksAgain) MR.strings.sync_action_check_again else MR.strings.sync_action_sync_now,
+                    ),
                     onClick = actions.syncNow,
                     style = ButtonStyle.Tonal,
                     size = ButtonSize.Small,
-                    enabled = status.canSyncNow,
+                    enabled = if (checksAgain) status.canCheckAgain else status.canSyncNow,
                 )
             },
         )
@@ -217,11 +234,12 @@ private fun missingExtensionsRow(
     }
 }
 
-/** Rows for what waits for the person, each opening where it is settled. */
+/** Rows for what waits for the person signed in to [accountName] on [server], each opening where it is settled. */
 @Composable
-private fun attentionRows(
+internal fun attentionRows(
     headline: SyncHeadline?,
-    link: SyncStatus.Link.Linked,
+    server: HttpUrl,
+    accountName: String?,
     actions: SyncPageActions,
 ): List<Preference.PreferenceItem<*, *>> {
     val row: @Composable (String, () -> Unit) -> Preference.PreferenceItem<*, *> = { title, onClick ->
@@ -233,27 +251,26 @@ private fun attentionRows(
             )
         }
     }
-    val signInAgain = { actions.signIn(link.server.shownAddress, link.accountName) }
+    val signInAgain = { actions.signIn(server.shownAddress, accountName) }
     return when (headline) {
         SyncHeadline.ChoicesWaiting ->
             listOf(row(stringResource(MR.strings.sync_action_continue_choosing), actions.openChoices))
         is SyncHeadline.Questions ->
             listOf(row(stringResource(MR.strings.sync_action_answer_questions), actions.openQuestions))
         SyncHeadline.SignInAgain -> listOf(row(stringResource(MR.strings.sync_action_sign_in_again), signInAgain))
-        // Signing in tells the person how to make the account again, and says so again if they haven't yet
-        SyncHeadline.ServerReset -> {
-            val title = stringResource(MR.strings.sync_action_set_up_again)
-            listOf(
+        // Worded for whoever reads it, not only the person who runs the server: either signs in once an account
+        // exists again, or takes an invite where codes go
+        SyncHeadline.ServerReset -> listOf(
+            Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_server_reset_text)),
+            row(stringResource(MR.strings.sync_action_sign_in_again), signInAgain),
+            stringResource(linkCodeEntryLabel).let { title ->
                 Preference.PreferenceItem.CustomPreference(title = title) {
-                    TextPreferenceWidget(
-                        title = title,
-                        subtitle = stringResource(MR.strings.sync_server_reset_text),
-                        icon = MaterialSymbols.Rounded.Dns,
-                        onPreferenceClick = signInAgain,
-                    )
-                },
-            )
-        }
+                    TextPreferenceWidget(title = title, icon = linkCodeEntryIcon, onPreferenceClick = {
+                        actions.enterCode(server.shownAddress)
+                    })
+                }
+            },
+        )
         is SyncHeadline.Failed -> listOf(
             Preference.PreferenceItem.InfoPreference(stringResource(platformPresentation.syncFailedHelp)),
         )
@@ -265,8 +282,19 @@ private fun attentionRows(
         )
         is SyncHeadline.ServerTooOld -> {
             val openGuide = rememberOpenSyncGuide()
-            listOf(row(serverFixLabel(ServerFix.UPDATE)) { openGuide(ServerFix.UPDATE.page) })
+            listOf(
+                Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_server_too_old_text)),
+                row(serverFixLabel(ServerFix.UPDATE)) { openGuide(ServerFix.UPDATE.page) },
+            )
         }
+        SyncHeadline.AppTooOld -> listOfNotNull(
+            LocalAppUiGraph.current.appUpdateSettings.checkRow()?.let { checkRow ->
+                Preference.PreferenceItem.CustomPreference(title = "check-for-updates") { checkRow() }
+            },
+        )
+        is SyncHeadline.AccountDisabled -> listOf(
+            Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_account_disabled_text)),
+        )
         else -> emptyList()
     }
 }
@@ -329,17 +357,32 @@ private fun whatSyncsRow(
     }
 }
 
+/** The account's page on the server's web page, where its password, devices and synced data are managed. */
+@Composable
+internal fun accountPageRow(server: HttpUrl): Preference.PreferenceItem<out Any, out Any> {
+    val title = stringResource(MR.strings.sync_account_page)
+    val openAccountPage = rememberOpenAccountPage(server)
+    return Preference.PreferenceItem.CustomPreference(title = title) {
+        TextPreferenceWidget(
+            title = title,
+            subtitle = stringResource(MR.strings.sync_account_page_summary),
+            icon = MaterialSymbols.AutoMirroredRounded.OpenInNew,
+            onPreferenceClick = openAccountPage,
+        )
+    }
+}
+
 /** Where this device's server is, opening the dialog that follows it to a new address. */
 @Composable
-private fun serverAddressRow(
-    link: SyncStatus.Link.Linked,
+internal fun serverAddressRow(
+    server: HttpUrl,
     actions: SyncPageActions,
 ): Preference.PreferenceItem<out Any, out Any> {
     val title = stringResource(MR.strings.sync_server_address)
     return Preference.PreferenceItem.CustomPreference(title = title) {
         TextPreferenceWidget(
             title = title,
-            subtitle = link.server.shownAddress,
+            subtitle = server.shownAddress,
             icon = MaterialSymbols.Rounded.Dns,
             onPreferenceClick = actions.changeServer,
         )

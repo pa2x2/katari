@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,9 +26,12 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Info
+import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
+import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
 import app.katari.icons.materialsymbols.roundedfilled.Bookmark
 import app.katari.icons.materialsymbols.roundedfilled.Circle
 import app.katari.presentation.kit.button.IconButton
+import app.katari.presentation.kit.chip.AssistChip
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.Icon
@@ -42,6 +46,7 @@ import app.katari.presentation.kit.theme.LocalContentColor
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.theme.color
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import androidx.compose.ui.semantics.selected as selectedState
 
@@ -57,6 +62,10 @@ import androidx.compose.ui.semantics.selected as selectedState
  *
  * In a [SwipeActionsRow] worked with a mouse, the swipe actions show as buttons first among the trailing controls
  * while the pointer is over the row.
+ *
+ * A list holding several titles' copies of one chapter, such as a merge of translations, lists the chapter once: its
+ * row ends in a chip counting the [copies] that unfold under it, each a row one [depth] in, and the details of a copy
+ * from another title than expected end with its [origin].
  *
  * Chapter lists on screens run edge to edge, so the row takes the content inset there; inside a sheet it takes the
  * sheet's row inset. [depth] indents the nested entries of a table of contents. A row that isn't [enabled] is dimmed and
@@ -90,6 +99,8 @@ fun ChapterRow(
     trailing: (@Composable () -> Unit)? = null,
     progressFraction: Float? = null,
     enabled: Boolean = true,
+    origin: String? = null,
+    copies: ChapterCopies? = null,
 ) {
     val spacing = KatariTheme.spacing
     val inset = if (LocalRowDensity.current == RowDensity.Compact) LocalRowInset.current else spacing.contentInset
@@ -135,6 +146,7 @@ fun ChapterRow(
                     duration = duration,
                     progress = progress,
                     scanlator = scanlator,
+                    origin = origin,
                 )
                 if (progressFraction != null) {
                     LinearProgressIndicator(
@@ -156,9 +168,13 @@ fun ChapterRow(
                 }
             },
             trailing = {
-                if (onInfoClick != null || trailing != null || LocalRowHoverActions.current?.shown == true) {
+                if (
+                    onInfoClick != null || trailing != null || copies != null ||
+                    LocalRowHoverActions.current?.shown == true
+                ) {
                     RowTrailing {
                         RowHoverActionButtons()
+                        if (copies != null) ChapterCopiesChip(copies)
                         if (onInfoClick != null) {
                             IconButton(
                                 icon = MaterialSymbols.Rounded.Info,
@@ -235,12 +251,14 @@ internal fun ChapterDetails(
     duration: String?,
     progress: String?,
     scanlator: String?,
+    origin: String? = null,
 ) {
     val parts = listOfNotNull(
         date?.let { it to false },
         duration?.let { it to false },
         progress?.let { it to true },
         scanlator?.let { it to false },
+        origin?.let { it to false },
     )
     if (parts.isEmpty() && kind == null) return
     val dimmed = ContentTone.Disabled.color()
@@ -263,6 +281,32 @@ internal fun ChapterDetails(
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+/**
+ * The other titles' copies a [ChapterRow] unfolds under it: [count] of them, besides the row's own. [onToggle] unfolds
+ * or folds them.
+ */
+@Immutable
+data class ChapterCopies(
+    val count: Int,
+    val expanded: Boolean,
+    val onToggle: () -> Unit,
+)
+
+/** Counts every copy of the chapter, the row's own included, and unfolds the others. */
+@Composable
+private fun ChapterCopiesChip(copies: ChapterCopies) {
+    AssistChip(
+        label = (copies.count + 1).toString(),
+        onClick = copies.onToggle,
+        trailingIcon = if (copies.expanded) {
+            MaterialSymbols.Rounded.KeyboardArrowUp
+        } else {
+            MaterialSymbols.Rounded.KeyboardArrowDown
+        },
+        onClickLabel = pluralStringResource(MR.plurals.merge_other_versions, copies.count, copies.count),
+    )
 }
 
 private val UnreadMarkSize = 8.dp

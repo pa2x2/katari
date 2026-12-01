@@ -4,8 +4,9 @@
 # Windows forced line-endings
 /.idea/* text eol=crlf
 
-# Gradle wrapper
+# Gradle wrapper; its generator writes the .bat with CRLF, so keep those bytes as committed
 *.jar binary
+gradlew.bat -text
 
 # Prebuilt Android libraries
 *.aar binary

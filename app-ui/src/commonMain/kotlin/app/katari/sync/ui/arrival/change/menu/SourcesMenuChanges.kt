@@ -5,51 +5,65 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.sync.ui.arrival.change.ChangeLookups
 import app.katari.sync.ui.arrival.change.ChangePart
 import app.katari.sync.ui.arrival.change.KeyChange
+import app.katari.sync.ui.arrival.change.named.namedSetting
 import app.katari.sync.ui.arrival.change.setChanges
+import app.katari.ui.di.LocalAppUiGraph
+import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.util.system.LocaleHelper
+import kotlinx.serialization.json.Json
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** Browse's source languages and the sources pinned or hidden, by the names Browse shows. */
 @Composable
-internal fun sourcesChanges(changes: List<KeyChange>, lookups: ChangeLookups): List<ChangePart> {
-    val context = currentPlatformContext()
-    return changes.flatMap { change ->
-        change.of { lookups.sourcePreferences(it).enabledLanguages }?.let {
-            return@flatMap setChanges(
-                name = stringResource(MR.strings.sync_arrived_source_languages),
-                before = it.before,
-                after = it.after,
-                label = { language -> LocaleHelper.getSourceDisplayName(language, context) },
-            )
-        }
-        change.of { lookups.sourcePreferences(it).disabledSources }?.let {
-            val names = sourceNames(it.before + it.after, lookups)
-            return@flatMap setChanges(
-                name = stringResource(MR.strings.sync_arrived_hidden_sources),
-                before = it.before,
-                after = it.after,
-                label = { source -> names.getValue(source) },
-                added = MR.strings.sync_arrived_hid,
-                removed = MR.strings.sync_arrived_unhid,
-                readsAlone = true,
-            )
-        }
-        change.of { lookups.sourcePreferences(it).pinnedSources }?.let {
-            val names = sourceNames(it.before + it.after, lookups)
-            return@flatMap setChanges(
-                name = stringResource(MR.strings.sync_arrived_pinned_sources),
-                before = it.before,
-                after = it.after,
-                label = { source -> names.getValue(source) },
-                added = MR.strings.sync_arrived_pinned,
-                removed = MR.strings.sync_arrived_unpinned,
-                readsAlone = true,
-            )
-        }
-        emptyList()
-    }
+internal fun sourcesChanges(changes: List<KeyChange>): List<ChangePart> = changes.flatMap { change ->
+    sourcesMenu.first { it.matches(change.key) }.changes(change).orEmpty()
 }
+
+private val sourcesMenu = listOf(
+    namedSetting(MR.strings.sync_arrived_source_languages, { SourcePreferences(it, Json).enabledLanguages }) {
+            name,
+            value,
+            _,
+        ->
+        val context = currentPlatformContext()
+        setChanges(name, value.before, value.after, { language ->
+            LocaleHelper.getSourceDisplayName(language, context)
+        })
+    },
+    namedSetting(MR.strings.sync_arrived_hidden_sources, { SourcePreferences(it, Json).disabledSources }) {
+            name,
+            value,
+            _,
+        ->
+        val names = sourceNames(value.before + value.after, LocalAppUiGraph.current.changeLookups)
+        setChanges(
+            name = name,
+            before = value.before,
+            after = value.after,
+            label = { source -> names.getValue(source) },
+            added = MR.strings.sync_arrived_hid,
+            removed = MR.strings.sync_arrived_unhid,
+            readsAlone = true,
+        )
+    },
+    namedSetting(MR.strings.sync_arrived_pinned_sources, { SourcePreferences(it, Json).pinnedSources }) {
+            name,
+            value,
+            _,
+        ->
+        val names = sourceNames(value.before + value.after, LocalAppUiGraph.current.changeLookups)
+        setChanges(
+            name = name,
+            before = value.before,
+            after = value.after,
+            label = { source -> names.getValue(source) },
+            added = MR.strings.sync_arrived_pinned,
+            removed = MR.strings.sync_arrived_unpinned,
+            readsAlone = true,
+        )
+    },
+)
 
 /**
  * The names of [sources], stored by their keys as text, with the language after a name two of them share, as Browse

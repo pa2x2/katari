@@ -29,7 +29,8 @@ internal fun VideoPlayerSourcePicker(
         VideoSourcePreviewEffect(options, draft, onPreview)
         ViewerSettingsPages(
             scope = title,
-            tabTitles = listOf(stringResource(MR.strings.viewer_settings_source)),
+            tabs = listOf(VideoPlayerSettingsTab.Source),
+            tabTitle = { stringResource(it.title) },
         ) {
             VideoSourceRowsColumn(
                 rows = rows,

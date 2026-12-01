@@ -3,6 +3,7 @@ package app.katari.sync.ui.status
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.Cloud
 import app.katari.icons.materialsymbols.rounded.CloudDone
 import app.katari.icons.materialsymbols.rounded.CloudDownload
 import app.katari.icons.materialsymbols.rounded.CloudOff
@@ -24,6 +25,11 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 fun syncHeadlineText(headline: SyncHeadline): String = when (headline) {
     SyncHeadline.NotSetUp -> stringResource(MR.strings.sync_summary_standalone)
+    is SyncHeadline.NotSyncing -> if (headline.backsUp) {
+        stringResource(MR.strings.sync_summary_backups_only, headline.server)
+    } else {
+        stringResource(MR.strings.sync_summary_not_in_use)
+    }
     is SyncHeadline.Removed -> stringResource(MR.strings.sync_status_removed)
     is SyncHeadline.AccountDisabled ->
         stringResource(MR.strings.sync_status_account_disabled, headline.server.orEmpty())
@@ -146,6 +152,8 @@ fun SyncHeadline.stopsSync(): Boolean = when (this) {
 
 fun SyncHeadline.icon(): ImageVector = when (this) {
     SyncHeadline.NotSetUp -> MaterialSymbols.Rounded.CloudSync
+    is SyncHeadline.NotSyncing ->
+        if (backsUp) MaterialSymbols.Rounded.Cloud else MaterialSymbols.Rounded.SyncDisabled
     is SyncHeadline.Removed, is SyncHeadline.AccountDisabled -> platformPresentation.thisDeviceRemovedIcon
     SyncHeadline.SignInAgain, SyncHeadline.ServerReset, SyncHeadline.AppTooOld, is SyncHeadline.ServerTooOld,
     SyncHeadline.ChoicesWaiting, SyncHeadline.TokenUnreadable, is SyncHeadline.Questions, is SyncHeadline.HeldKinds,

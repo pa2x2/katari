@@ -5,7 +5,7 @@ import app.katari.sync.server.storage.ServerStorage
 
 /** How much a device taking the whole account will download. */
 class SnapshotSummary(private val storage: ServerStorage) {
-    fun of(accountId: Long): SnapshotInfo = storage.transaction {
+    fun of(accountId: Long): SnapshotInfo = storage.read {
         val records = storage.records.liveTotals(accountId)
         val files = storage.files.referencedTotals(accountId)
         SnapshotInfo(

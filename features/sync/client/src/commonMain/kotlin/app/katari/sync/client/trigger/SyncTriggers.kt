@@ -20,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import tachiyomi.data.DatabaseHandler
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 
 /**
@@ -54,9 +56,12 @@ import kotlin.time.Duration.Companion.minutes
  *   progress and goes on when the app leaves the front.
  * - A run that left work, or couldn't read the device's token ([SyncOutcome.leavesWork]): the platform's retry work
  *   ([SyncBackgroundWork.retry]), which backs off while runs keep leaving it.
+ * - Syncing stopped in a way the server may end, such as a disabled account or a protocol version mismatch
+ *   ([app.katari.sync.client.connection.SyncStop.checksAgain]): a run once a day while the app is open, besides the
+ *   one each time it comes to the front.
  *
- * None of it runs while the device isn't linked to an account (D001); while syncing is paused, runs end at once. The
- * one call an unlinked device makes is to tell its server, each time the app comes to the front, of a registration it
+ * None of it runs while the device doesn't sync with an account (D001); while syncing is paused, runs end at once. The
+ * one call a device that doesn't sync makes is to tell its server, each time the app comes to the front, of a registration it
  * disconnected while the server couldn't be reached ([Disconnection.tellServer]).
  */
 @Inject
@@ -87,13 +92,13 @@ class SyncTriggers(
             if (started) return
             started = true
         }
-        val linked = connection.states().map { it.isLinked }.distinctUntilChanged()
+        val syncing = connection.states().map { it.syncs }.distinctUntilChanged()
         val listening = combine(isOpen, isConnectedInBackground) { open, connected -> open || connected }
         scope.launch { live.wanted(listening).collectLatest { wanted -> if (wanted) live.listen() } }
-        scope.launch { linked.collectLatest { isLinked -> if (isLinked) sendLocalEdits() } }
-        scope.launch { linked.collectLatest { isLinked -> if (isLinked) deviceList.follow() } }
+        scope.launch { syncing.collectLatest { syncs -> if (syncs) sendLocalEdits() } }
+        scope.launch { syncing.collectLatest { syncs -> if (syncs) deviceList.follow() } }
         scope.launch {
-            connection.states().map { state -> state.stage.takeIf { state.isLinked && it.movesLibrary } }
+            connection.states().map { state -> state.stage.takeIf { state.syncs && it.movesLibrary } }
                 .distinctUntilChanged { old, new -> (old == null) == (new == null) }
                 .collect { stage ->
                     // A first download waits for Wi-Fi as the person chose for it (D022), a full resync as for changes
@@ -107,38 +112,48 @@ class SyncTriggers(
                     }
                 }
         }
-        scope.launch { linked.collect { isLinked -> if (!isLinked) work.dropLongRun() } }
+        scope.launch { syncing.collect { syncs -> if (!syncs) work.dropLongRun() } }
         scope.launch {
             combine(
-                linked,
+                syncing,
                 preferences.syncInBackground.changes(),
                 preferences.paused.changes(),
                 preferences.backgroundInterval.changes(),
-            ) { isLinked, inBackground, paused, minutes ->
-                (isLinked && inBackground && !paused) to minutes.minutes
+            ) { syncs, inBackground, paused, minutes ->
+                (syncs && inBackground && !paused) to minutes.minutes
             }
                 .distinctUntilChanged()
                 .collect { (enabled, every) -> work.schedulePeriodic(enabled, every) }
         }
         scope.launch {
             combine(
-                linked,
+                syncing,
                 preferences.syncInBackground.changes(),
                 preferences.instant.changes(),
                 preferences.paused.changes(),
                 isOpen,
-            ) { isLinked, inBackground, instant, paused, open ->
-                (isLinked && inBackground && instant && !paused) to open
+            ) { syncs, inBackground, instant, paused, open ->
+                (syncs && inBackground && instant && !paused) to open
             }
                 .distinctUntilChanged()
                 // Told again whenever the app opens: a platform may only let the app start it from the front
                 .collect { (connected, _) -> work.keepConnected(connected) }
         }
         scope.launch { runs.ends.collect { outcome -> if (outcome.leavesWork) work.retry() } }
+        scope.launch {
+            connection.states().map { it.syncs && it.stopped?.checksAgain == true }
+                .distinctUntilChanged()
+                .collectLatest { waiting ->
+                    while (waiting) {
+                        delay(1.days)
+                        runs.request(SyncRequest())
+                    }
+                }
+        }
         // What waited for syncing to resume, or for Wi-Fi, goes as soon as it may
         scope.launch {
-            combine(linked, preferences.paused.changes(), changeRule.allows()) { isLinked, paused, allowed ->
-                isLinked && !paused && allowed
+            combine(syncing, preferences.paused.changes(), changeRule.allows()) { syncs, paused, allowed ->
+                syncs && !paused && allowed
             }
                 .distinctUntilChanged()
                 .drop(1)
@@ -174,7 +189,7 @@ class SyncTriggers(
 
     fun appCameToFront() {
         scope.launch {
-            if (!connection.state().isLinked) {
+            if (!connection.state().syncs) {
                 runs.exclusive { disconnection.tellServer() }
                 return@launch
             }
@@ -194,7 +209,7 @@ class SyncTriggers(
     /** Fetches [entryId]'s changes ahead of everything else, as when it is opened (D052). */
     fun entryOpened(entryId: Long) {
         scope.launch {
-            if (!connection.state().isLinked) return@launch
+            if (!connection.state().syncs) return@launch
             // Checking from now, while a run already going finishes before the one that fetches it
             handOff.checking(setOf(entryId))
             runs.request(SyncRequest(entriesFirst = setOf(entryId)))
@@ -202,7 +217,7 @@ class SyncTriggers(
     }
 
     private fun handOff() {
-        scope.launch { if (connection.state().isLinked) work.handOff() }
+        scope.launch { if (connection.state().syncs) work.handOff() }
     }
 
     private suspend fun sendLocalEdits(): Nothing = coroutineScope {

@@ -7,16 +7,27 @@ import app.katari.showcase.desktop.openLibraryEntry
 /** Opens the first page of Pepper&Carrot's English episode 6, which the comic shots read on both apps. */
 internal fun openComicEpisode() {
     openLibraryEntry("Pepper&Carrot")
-    // The entry opens with the group of the chapter it would resume expanded: Personal's Japanese episode, until a
-    // scene reads the English one. A click on the English group's header toggles it, and the header doesn't say which
-    // way, so it is clicked only while none of the group's episodes are listed under it.
-    Desktop.find(ENGLISH_GROUP)
-    if (!Desktop.has(ENGLISH_EPISODE)) Desktop.click(ENGLISH_GROUP)
-    Desktop.click(Selector.text("Episode 6: The Potion Contest"))
+    // The merge of the English and Japanese editions lists each episode once, as the edition read last has it:
+    // Personal's Japanese one, until a scene reads the English one. The other edition's copy unfolds under it from the
+    // row's chip, which counts the copies.
+    Desktop.find(EPISODE_6_IN_EITHER)
+    if (!Desktop.has(ENGLISH_EPISODE)) {
+        val row = Desktop.find(JAPANESE_EPISODE).parent?.bounds ?: error("The Japanese episode 6 has no row")
+        Desktop.click(
+            Selector("copies chip of the Japanese episode 6") {
+                COPIES in it.texts && row.contains(it.bounds)
+            },
+        )
+    }
+    Desktop.click(ENGLISH_EPISODE)
     Desktop.find(Selector.text("1 / 10"))
 }
 
-// The English member's header sums it up as "Pepper&Carrot (EN) · 8 chapters"; the entry's line of sources goes on
-// after the name with a comma.
-private val ENGLISH_GROUP = Selector.textMatches(Regex("""Pepper&Carrot \(EN\) · .*"""))
-private val ENGLISH_EPISODE = Selector.textStartsWith("Episode ")
+private val ENGLISH_EPISODE = Selector.text("Episode 6: The Potion Contest")
+private val JAPANESE_EPISODE = Selector.text("第6話")
+private val EPISODE_6_IN_EITHER = Selector("episode 6 in either edition") {
+    ENGLISH_EPISODE.matches(it) || JAPANESE_EPISODE.matches(it)
+}
+
+// The chip counts every copy of the episode, one for each edition.
+private const val COPIES = "2"

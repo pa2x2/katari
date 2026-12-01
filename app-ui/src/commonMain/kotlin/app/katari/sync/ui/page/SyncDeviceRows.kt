@@ -24,8 +24,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 internal fun devicesGroup(
     devices: SyncViewModel.DevicesState,
-    // Only the server gives out link codes
-    serverReachable: Boolean,
+    // Only a server that answers and takes this device's calls gives out a link code the new device can use
+    canLink: Boolean,
     actions: SyncPageActions,
 ): Preference.PreferenceGroup {
     val rows = buildList<Preference.PreferenceItem<out Any, out Any>> {
@@ -48,7 +48,7 @@ internal fun devicesGroup(
                     title = stringResource(MR.strings.sync_link_device),
                     subtitle = stringResource(MR.strings.sync_link_device_summary),
                     icon = MaterialSymbols.Rounded.QrCode2,
-                    enabled = serverReachable,
+                    enabled = canLink,
                     onPreferenceClick = actions.linkDevice,
                 )
             },
@@ -57,17 +57,28 @@ internal fun devicesGroup(
     return Preference.PreferenceGroup(title = stringResource(MR.strings.sync_devices), preferenceItems = rows)
 }
 
+/**
+ * The device's platform, app version and last sync, or that it only keeps backups, which tell apart devices with
+ * similar names.
+ */
 @Composable
-private fun DeviceRow(device: AccountDevice, actions: SyncPageActions) {
+internal fun deviceSummary(device: AccountDevice): String {
     val description = device.device.description
     // Another device with its live channel open is reached at once, which says more than when it last synced
     val lastSynced = when {
+        // It doesn't sync, so when it last called the server says nothing of its library
+        device.device.backupsOnly -> stringResource(MR.strings.sync_device_backups_only)
         device.device.connected && !device.isThisDevice -> stringResource(MR.strings.sync_device_connected)
         device.device.lastSeenMillis > 0 -> relativeTimeSpanString(device.device.lastSeenMillis)
         else -> stringResource(MR.strings.sync_device_not_synced)
     }
-    val summary =
-        stringResource(MR.strings.sync_device_summary, description.platform, description.appVersion, lastSynced)
+    return stringResource(MR.strings.sync_device_summary, description.platform, description.appVersion, lastSynced)
+}
+
+@Composable
+private fun DeviceRow(device: AccountDevice, actions: SyncPageActions) {
+    val description = device.device.description
+    val summary = deviceSummary(device)
     TextPreferenceWidget(
         title = description.name,
         subtitle = if (device.isThisDevice) {

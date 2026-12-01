@@ -124,7 +124,6 @@
     <string name="pref_create_backup_summ">Boleh digunakan untuk memulihkan pustaka semasa</string>
     <string name="pref_restore_backup">Pulihkan sandaran</string>
     <string name="pref_restore_backup_summ">Pulihkan pustaka daripada fail sandaran</string>
-    <string name="pref_backup_interval">Kekerapan sandaran automatik</string>
     <string name="backup_created">Sandaran dicipta</string>
     <string name="restore_completed">Pemulihan selesai</string>
     <string name="backup_choice">Apakah yang ingin anda sandarkan?</string>
@@ -638,7 +637,6 @@
     <string name="label_data_storage">Data dan storan</string>
     <string name="pref_flash_page">Kilat pada perubahan muka surat</string>
     <string name="pref_flash_page_summ">Mengurangkan kesan \'ghosting\' pada skrin e-ink</string>
-    <string name="last_auto_backup_info">Sandaran automatik terakhir:%s</string>
     <string name="notification_updating_progress">Mengemaskini pustaka… (%s)</string>
     <string name="label_upcoming">Akan datang</string>
     <string name="pref_webtoon_disable_zoom_out">Lumpuhkan zum keluar</string>

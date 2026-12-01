@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -119,4 +120,15 @@ fun ProvideTextRole(role: TextRole, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun resolveStyle(role: TextRole?): TextStyle = role?.style(MaterialTheme.typography) ?: LocalTextStyle.current
+private fun resolveStyle(role: TextRole?): TextStyle {
+    val style = role?.style(MaterialTheme.typography) ?: LocalTextStyle.current
+    return if (LocalTabularFigures.current) style.copy(fontFeatureSettings = TABULAR_FIGURES) else style
+}
+
+/**
+ * Digits as wide as each other in the texts under it, such as a row's percent while work goes on, so the text keeps
+ * its size as the figures change: a text that changes size is announced to accessibility services as a change.
+ */
+internal val LocalTabularFigures = staticCompositionLocalOf { false }
+
+private const val TABULAR_FIGURES = "tnum"

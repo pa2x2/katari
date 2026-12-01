@@ -103,7 +103,6 @@
     <string name="pref_create_backup_summ">Kan worden gebruikt om de huidige bibliotheek te herstellen</string>
     <string name="pref_restore_backup">Back-up herstellen</string>
     <string name="pref_restore_backup_summ">Herstellen van back-up bestand</string>
-    <string name="pref_backup_interval">Frequentie van automatische back-ups</string>
     <string name="backup_created">Back-up gemaakt</string>
     <string name="restore_completed">Herstellen voltooid</string>
     <string name="backup_choice">Wat wil je back-uppen?</string>
@@ -592,7 +591,6 @@
     <string name="label_titles_in_global_update">In globale update</string>
     <string name="relative_time_span_never">Nooit</string>
     <string name="pref_flash_page_summ">Vermindert ghosting bij e-ink schermen</string>
-    <string name="last_auto_backup_info">Voor het laatst een automatische back-up gemaakt op: %s</string>
     <string name="action_move_to_bottom_all_for_series">Breng serie naar beneden</string>
     <string name="pref_flash_page">Scherm wit flitsen bij het wisselen van pagina\'s</string>
     <string name="pref_storage_usage">Opslaggebruik</string>

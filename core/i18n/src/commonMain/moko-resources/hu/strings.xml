@@ -489,7 +489,6 @@
     <string name="pref_create_backup_summ">Felhasználható az aktuális könyvtár visszaállítására</string>
     <string name="pref_restore_backup">Biztonsági mentésből visszaállítás</string>
     <string name="pref_restore_backup_summ">Könyvtár visszaállítása biztonsági mentésről</string>
-    <string name="pref_backup_interval">Biztonsági mentések gyakorisága</string>
     <string name="restoring_backup">Biztonsági mentés helyreállítása</string>
     <string name="restoring_backup_error">Nem sikerült a biztonsági mentés helyreállítása</string>
     <string name="clear_database_completed">Elemek törölve</string>
@@ -580,7 +579,6 @@
     <string name="error_user_agent_string_blank">Felhasználói ágens (user agent) szöveg nem lehet üres</string>
     <string name="action_menu_overflow_description">További lehetőségek</string>
     <string name="library_sync_complete">Könyvtár szinkronizálása elkészült</string>
-    <string name="last_auto_backup_info">Utolsó automatikus biztonsági mentés: %s</string>
     <string name="selected">Kiválasztott</string>
     <string name="no_scanlators_found">Nincsenek szkennelő-fordítók</string>
     <string name="not_selected">Nem kiválasztott</string>

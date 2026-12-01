@@ -5,12 +5,15 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import app.katari.notification.AppNotificationKind
+import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.backup.create.BackupCreationProgress
+import eu.kanade.tachiyomi.data.backup.destination.BackupDestination
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreReporter
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
@@ -123,6 +126,61 @@ class BackupNotifier(
 
             show(Notifications.ID_BACKUP_COMPLETE)
         }
+    }
+
+    /** A backup the user made got to a backup destination, named [destination]. */
+    fun showBackupSaved(destination: String) {
+        context.cancelNotification(Notifications.ID_BACKUP_PROGRESS)
+
+        with(completeNotificationBuilder) {
+            setContentTitle(context.stringResource(MR.strings.backup_created))
+            setContentText(context.stringResource(MR.strings.backup_saved_to, destination))
+            clearActions()
+
+            show(Notifications.ID_BACKUP_COMPLETE)
+        }
+    }
+
+    /** An automatic backup didn't get to [destination] for [message]; the notification opens the destination's page. */
+    fun showDestinationFailed(destination: BackupDestination, message: String?) {
+        val name = context.stringResource(destination.name)
+        showDestinationNotice(destination, context.stringResource(MR.strings.backup_destination_failed, name), message)
+    }
+
+    /** A backup has waited long for [destination], for [reason]. */
+    fun showDestinationWaiting(destination: BackupDestination, reason: StringResource) {
+        val name = context.stringResource(destination.name)
+        showDestinationNotice(
+            destination,
+            context.stringResource(MR.strings.backup_destination_waiting, name),
+            context.stringResource(reason),
+        )
+    }
+
+    /** A backup got to [destination], so what its notice said no longer holds. */
+    fun withdrawDestinationNotice(destination: BackupDestination) {
+        NotificationManagerCompat.from(context).cancel(destination.id, Notifications.ID_BACKUP_DESTINATION)
+    }
+
+    // One per destination, each replacing its own last one
+    private fun showDestinationNotice(destination: BackupDestination, title: String, text: String?) {
+        val notification = context.notificationBuilder(AppNotificationKind.BACKUP_RESTORE_COMPLETE.id) {
+            setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
+            setSmallIcon(R.drawable.ic_katari)
+            setContentTitle(title)
+            setContentText(text)
+            setContentIntent(BackupNavigation.pendingIntent(context, destination.id))
+            setAutoCancel(true)
+        }.build()
+        context.notify(
+            listOf(
+                NotificationManagerCompat.NotificationWithIdAndTag(
+                    destination.id,
+                    Notifications.ID_BACKUP_DESTINATION,
+                    notification,
+                ),
+            ),
+        )
     }
 
     fun showRestoreProgress(

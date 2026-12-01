@@ -29,6 +29,9 @@ class UiKitComponentIndexRulesTest {
             @Composable
             internal fun KitOnly() {}
 
+            @Composable
+            inline fun <reified T : Enum<T>> Tabs(tabs: List<T>) {}
+
             fun notComposable() {}
 
             interface Scope {
@@ -45,6 +48,7 @@ class UiKitComponentIndexRulesTest {
             | A card | `Card`, `Modifier.selectionFill` | Not a `Surface` |
             | A picker | `rememberPicker` | |
             | A tile | `RemovedTile` | |
+            | Tabs | `Tabs` | |
             """.trimIndent(),
         )
 

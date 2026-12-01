@@ -9,13 +9,18 @@ import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
 import eu.kanade.presentation.entry.components.SetIntervalDialog
 import eu.kanade.presentation.library.DeleteLibraryEntriesDialog
+import tachiyomi.domain.entry.model.Entry
 
-/** Shows [model]'s dialog; [onOpenEntry] opens another entry and [onEditCategories] the category settings. */
+/**
+ * Shows [model]'s dialog; [onOpenEntry] opens another entry, [onEditCategories] the category settings and [onMerge]
+ * merges the entry with a library entry it duplicates.
+ */
 @Composable
 fun EntryLibraryDialogs(
     model: EntryLibraryModel,
     onOpenEntry: (Long) -> Unit,
     onEditCategories: () -> Unit,
+    onMerge: (entry: Entry, duplicate: Entry) -> Unit,
 ) {
     val current by model.dialog.collectAsStateWithLifecycle()
     val onDismissRequest = { model.dismiss() }
@@ -38,6 +43,7 @@ fun EntryLibraryDialogs(
                 onConfirm = model::addDespiteDuplicates,
                 onOpenEntry = { onOpenEntry(it.id) },
                 onMigrate = model::showMigrateDialog,
+                onMerge = { onMerge(dialog.entry, it) },
             )
         }
         is EntryLibraryDialog.RemoveFromLibrary -> {
@@ -49,8 +55,9 @@ fun EntryLibraryDialogs(
         }
         is EntryLibraryDialog.RemoveMergedEntry -> {
             DeleteLibraryEntriesDialog(
+                entryCount = 1,
+                mergedEntries = listOf(dialog.mergedEntry),
                 offersDownloadedItems = dialog.offersDownloadedItems,
-                containsMergedEntries = true,
                 onDismissRequest = onDismissRequest,
                 onConfirm = { deleteEntry, deleteChapter ->
                     model.removeMergedEntry(dialog.members, deleteEntry, deleteChapter)

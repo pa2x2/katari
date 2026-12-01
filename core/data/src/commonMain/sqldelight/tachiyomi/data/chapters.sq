@@ -69,6 +69,33 @@ FROM chapters
 WHERE entry_id IN :entryIds AND date_fetch >= :since
 ORDER BY entry_id, source_order;
 
+getChapterCountsByEntryIds:
+SELECT
+    entry_id,
+    count(*) AS total,
+    count(CASE WHEN read = 1 THEN 1 END) AS readCount,
+    count(CASE WHEN bookmark = 1 THEN 1 END) AS bookmarkCount,
+    coalesce(max(date_upload), 0) AS latestUpload
+FROM chapters
+WHERE entry_id IN :entryIds
+GROUP BY entry_id;
+
+getContinueCandidatesByEntryIds:
+-- The chapters Continue can land on: unread ones, and read ones whose progress isn't finished
+SELECT *
+FROM chapters
+WHERE entry_id IN :entryIds
+AND (
+    read = 0
+    OR EXISTS (
+        SELECT 1
+        FROM entry_progress_state
+        WHERE entry_progress_state.chapter_id = chapters._id
+        AND entry_progress_state.completed = 0
+    )
+)
+ORDER BY entry_id, _id;
+
 chapterTableInvalidation:
 SELECT _id
 FROM chapters

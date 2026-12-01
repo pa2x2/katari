@@ -223,7 +223,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
     )
 
     val data = MR.strings.label_data_storage
-    put(listOf(data, MR.strings.label_backup), "backup_interval" to MR.strings.pref_backup_interval)
+    put(listOf(data, MR.strings.pref_automatic_backups), "backup_interval" to MR.strings.pref_backup_how_often)
     put(
         listOf(data, MR.strings.pref_storage_usage),
         "auto_clear_chapter_cache" to MR.strings.pref_auto_clear_chapter_cache,

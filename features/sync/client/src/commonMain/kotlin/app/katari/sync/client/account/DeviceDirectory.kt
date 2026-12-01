@@ -48,6 +48,7 @@ class DeviceDirectory(private val handler: DatabaseHandler) {
                     lastSeenAt = device.lastSeenMillis,
                     syncedUpTo = device.syncedUpTo,
                     messageKinds = device.description.messageKinds.joinToString(KINDS_SEPARATOR),
+                    backupsOnly = device.backupsOnly,
                 )
             }
         }
@@ -74,6 +75,7 @@ class DeviceDirectory(private val handler: DatabaseHandler) {
                 lastSeenMillis = row.last_seen_at,
                 syncedUpTo = row.synced_up_to,
                 connected = id in connected,
+                backupsOnly = row.backups_only,
             )
         }
     }

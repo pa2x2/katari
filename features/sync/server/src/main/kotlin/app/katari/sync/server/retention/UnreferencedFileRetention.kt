@@ -14,12 +14,13 @@ class UnreferencedFileRetention(
     private val content: FileContentStore,
     private val clock: Clock,
 ) {
-    fun sweep() {
+    /** How many files it removed. */
+    fun sweep(): Int {
         val before = clock.now().minus(GRACE).toEpochMilliseconds()
-        storage.files.unreferencedClaimedBefore(before).forEach { file ->
+        return storage.files.unreferencedClaimedBefore(before).count { file ->
             // Checked again under the write lock: a claim or a push may have come in since the list was read.
             storage.transaction {
-                if (storage.files.removeIfUnreferencedClaimedBefore(file, before)) content.delete(file)
+                storage.files.removeIfUnreferencedClaimedBefore(file, before).also { if (it) content.delete(file) }
             }
         }
     }

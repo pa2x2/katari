@@ -8,12 +8,12 @@ import kotlinx.html.h1
 import kotlinx.html.p
 
 internal suspend fun ApplicationCall.respondAddAccountPage(
-    error: String? = null,
+    error: FormError? = null,
     username: String = "",
     status: HttpStatusCode = HttpStatusCode.OK,
 ) {
     val token = visitor.formToken
-    respondPage("Add account", status) {
+    respondPage("Add account", status, PageSection.Accounts) {
         centreCard {
             h1 { +"Add account" }
             p("lede") {
@@ -22,9 +22,15 @@ internal suspend fun ApplicationCall.respondAddAccountPage(
             }
             formError(error)
             postForm(NEW_ACCOUNT_PATH, token) {
-                field("Username", "username", autocomplete = "off", value = username)
-                field("Password", "password", autocomplete = "new-password", type = InputType.password)
-                field("Repeat password", "repeat", autocomplete = "new-password", type = InputType.password)
+                field(
+                    "Username",
+                    "username",
+                    autocomplete = "off",
+                    value = username,
+                    error = error,
+                    rules = FieldRules.NewUsername,
+                )
+                newPasswordFields("Password", "Repeat password", error)
                 actions {
                     linkButton("Cancel", "/", ButtonStyle.Text)
                     submitButton("Add account", ButtonStyle.Filled)

@@ -1,41 +1,52 @@
 package app.katari.sync.server.web.request
 
 import app.katari.sync.server.SyncServices
+import app.katari.sync.server.storage.storage
 import app.katari.sync.server.web.page.respondFormExpired
+import app.katari.sync.server.web.page.respondServerFailure
 import app.katari.sync.server.web.page.respondSetupPage
 import io.ktor.http.HttpMethod
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.RouteScopedPlugin
 import io.ktor.server.application.createRouteScopedPlugin
+import io.ktor.server.application.hooks.CallFailed
+import io.ktor.server.application.log
+import io.ktor.server.engine.defaultExceptionStatusCode
 import io.ktor.server.request.httpMethod
 import io.ktor.server.request.path
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
 
 internal const val SETUP_PATH = "/setup"
 
 /**
  * Runs before every web page route, so none can skip it: finds the visitor ([WebVisitor]), refuses any POST whose form
- * token is not the visitor's ([FormTokens]) before its handler runs, and shows the setup page in place of every page
- * until the server has its admin account.
+ * token is not the visitor's ([FormTokens]) before its handler runs, shows the setup page in place of every page
+ * until the server has its admin account, and answers a route that fails unexpectedly with a page rather than an empty
+ * 500.
  */
 internal fun webRequests(services: SyncServices): RouteScopedPlugin<Unit> =
     createRouteScopedPlugin("WebRequests") {
         onCall { call ->
             WebSecurityHeaders.apply(call)
-            val visitor = withContext(Dispatchers.IO) { call.findVisitor(services) }
+            val visitor = storage { call.findVisitor(services) }
             call.attributes.put(WebVisitorKey, visitor)
             val isPost = call.request.httpMethod == HttpMethod.Post
             if (isPost) {
                 val form = call.readForm()
                 call.attributes.put(FormKey, form)
-                if (!FormTokens.matches(form[FormTokens.FIELD], visitor.formToken)) {
+                if (!FormTokens.matches(call.sentFormToken(form), visitor.formToken)) {
                     call.respondFormExpired()
                     return@onCall
                 }
             }
             val settingUp = isPost && call.request.path() == SETUP_PATH
             if (services.firstAdminSetup.setupCode != null && !settingUp) call.respondSetupPage()
+        }
+        on(CallFailed) { call, cause ->
+            // A refusal Ktor answers with its own status (a form too large) and a dropped connection stay as they are.
+            if (cause is CancellationException || defaultExceptionStatusCode(cause) != null) return@on
+            call.application.log.error("Web page ${call.request.path()} failed", cause)
+            call.respondServerFailure()
         }
     }
 
@@ -44,7 +55,14 @@ private fun ApplicationCall.findVisitor(services: SyncServices): WebVisitor {
     val sessionToken = request.cookies[WebCookies.SESSION]?.takeIf(String::isNotEmpty)
     if (sessionToken != null) {
         val account = services.webSessions.accountOf(sessionToken)
-        if (account != null) return WebVisitor(account, sessionToken, FormTokens.forSession(sessionToken))
+        if (account != null) {
+            return WebVisitor(
+                account,
+                sessionToken,
+                FormTokens.forSession(sessionToken),
+                newerServer = services.updates.available.takeIf { account.isAdmin },
+            )
+        }
         WebCookies.clearSession(this, trustedProxies)
     }
     val formToken = request.cookies[WebCookies.FORM]?.takeIf(String::isNotEmpty)

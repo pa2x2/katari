@@ -40,8 +40,11 @@ data class SyncStatus(
     val live: LiveUpdatesState,
 ) {
     sealed interface Link {
-        /** Standalone, never set up or after disconnecting. */
-        data object NotSetUp : Link
+        /**
+         * Standalone, never set up or after disconnecting. [lastServer] is the server it synced with before it
+         * disconnected, for signing in again; null when it never synced, or once the person read why it was removed.
+         */
+        data class NotSetUp(val lastServer: HttpUrl?) : Link
 
         /**
          * Standalone again because of [reason] ([SyncStop.REMOVED] or [SyncStop.ACCOUNT_DISABLED]), which stays until
@@ -51,6 +54,17 @@ data class SyncStatus(
 
         /** Signed in to [accountName] on [server]; [stopped] when syncing is paused until something changes. */
         data class Linked(val server: HttpUrl, val accountName: String?, val stopped: SyncStop?) : Link
+
+        /**
+         * Signed in to [accountName] on [server] without syncing (D017); [backsUp] when automatic backups go there.
+         * [stopped] when the server said the sign-in needs doing again or the account is disabled.
+         */
+        data class NotSyncing(
+            val server: HttpUrl,
+            val accountName: String?,
+            val stopped: SyncStop?,
+            val backsUp: Boolean,
+        ) : Link
     }
 
     sealed interface Activity {
@@ -165,6 +179,13 @@ data class SyncStatus(
      */
     val canSyncNow: Boolean
         get() = isOn && activity !is Activity.Syncing && activity !in HELD_BACK
+
+    /**
+     * Whether syncing is stopped in a way that asking the server again may end ([SyncStop.checksAgain]), and no run is
+     * asking now: the Sync page's Check again.
+     */
+    val canCheckAgain: Boolean
+        get() = (link as? Link.Linked)?.stopped?.checksAgain == true && activity !is Activity.Syncing
 
     private companion object {
         val HELD_BACK = setOf(

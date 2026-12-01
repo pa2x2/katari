@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import tachiyomi.domain.entry.model.DuplicateMatchReason
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.source.service.SourceInfoNames
@@ -24,13 +25,22 @@ data class MergeTarget(
         get() = searchableTitle
 }
 
+/** A library entry that looks like the title being merged, and what about it matched. */
+@Immutable
+data class LikelyMergeTarget(
+    val target: MergeTarget,
+    val reasons: List<DuplicateMatchReason>,
+)
+
 fun buildMergeTargets(
     libraryItems: List<LibraryItem>,
     sourceNames: SourceInfoNames,
     entryType: EntryType? = null,
     excludedEntryIds: Set<Long> = emptySet(),
+    excludeMerged: Boolean = false,
 ): ImmutableList<MergeTarget> {
     return libraryItems.mapNotNull { item ->
+        if (excludeMerged && item.isMerged) return@mapNotNull null
         if (entryType != null && item.entry.type != entryType) {
             return@mapNotNull null
         }
@@ -53,15 +63,8 @@ fun buildMergeTargets(
             entry = MergeEditorEntry(
                 id = item.entry.id,
                 entry = item.entry,
-                subtitle = buildString {
-                    append(mergedSourceNames(item.sources.map { sourceNames.of(it.id) }))
-                    if (item.isMerged) {
-                        append(" • ")
-                        append(item.memberEntries.size)
-                        append(" ")
-                        append(if (item.memberEntries.size == 1) "member" else "members")
-                    }
-                },
+                subtitle = mergedSourceNames(item.sources.map { sourceNames.of(it.id) }),
+                titleCount = if (item.isMerged) item.memberEntries.size else 1,
             ),
         )
     }.toImmutableList()

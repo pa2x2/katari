@@ -20,7 +20,20 @@ internal class EntryMergeSourceGroupCoordinator(
     private val metadataLifecycle: () -> EntryMetadataLifecycleFeature,
 ) : EntryMergeSourceGroupFeature {
 
-    override suspend fun sync(root: Entry, listed: List<Entry>): EntryMergeSourceGroupResult {
+    override suspend fun sync(root: Entry, listed: List<Entry>): EntryMergeSourceGroupResult =
+        sync(root, listed, claiming = emptySet())
+
+    /**
+     * Takes [entryIds], titles [root]'s source lists that another merge holds, into [root]'s merge in source order, as
+     * a user asked. The merge they leave keeps its other titles, or stops being a merge when only one is left.
+     */
+    internal suspend fun claim(root: Entry, entryIds: Set<Long>): EntryMergeSourceGroupResult {
+        val profile = host.profile(root.profileId)
+        return sync(root, profile.entries(profile.sourceListing(root.id)), claiming = entryIds)
+    }
+
+    /** Applies [listed] as [sync] does, taking [claiming] from whatever merge holds them. */
+    private suspend fun sync(root: Entry, listed: List<Entry>, claiming: Set<Long>): EntryMergeSourceGroupResult {
         val profile = host.profile(root.profileId)
         val current = profile.entries(listOf(root.id)).singleOrNull()
             ?.takeIf(Entry::mergedBySource)
@@ -44,14 +57,19 @@ internal class EntryMergeSourceGroupCoordinator(
             when {
                 other == null -> if (current.favorite || entryId !in inLibrary) claimed += entryId
                 other.targetEntryId == current.id -> claimed += entryId
-                current.favorite && profile.lockingRoot(other, entryId)?.favorite == false -> {
+                entryId in claiming ||
+                    (current.favorite && profile.lockingRoot(other, entryId)?.favorite == false) -> {
                     claimed += entryId
                     expectedGroups[other.targetEntryId] = other
                 }
             }
         }
         val unlinked = previouslyLocked - claimed
-        val order = sourceGroupOrder(group.memberIds, current.id, listing, claimed, unlinked)
+        // A merged entry in the Library keeps the members its source stops listing, as the person's own until they
+        // remove them, so a source that lists only some of its titles for a while takes nothing out of the Library
+        val leaving = if (current.favorite) emptySet() else unlinked
+        val order = sourceGroupOrder(group.memberIds, current.id, listing, claimed, leaving)
+        val unlisted = (group.unlisted + unlinked - leaving).filterTo(mutableSetOf()) { it in order && it !in claimed }
         val groups = buildList {
             if (order.size >= 2) add(EntryMergeMembershipSnapshot(current.profileId, current.id, order))
             expectedGroups.values.filter { it.targetEntryId != current.id }.forEach { other ->
@@ -62,7 +80,7 @@ internal class EntryMergeSourceGroupCoordinator(
                 }
             }
         }
-        val stored = profile.entries((claimed + unlinked).toList()).associateBy(Entry::id)
+        val stored = profile.entries(claimed.toList()).associateBy(Entry::id)
         val favorites = stored.values.filter(Entry::favorite).map(Entry::id).toSet()
         val listedMembers = listed.filter { it.id in claimed }.distinctBy(Entry::id)
         val titles = listedMembers
@@ -79,14 +97,7 @@ internal class EntryMergeSourceGroupCoordinator(
             expectedGroups = expectedGroups.values.toList(),
             groups = groups,
             libraryAdditions = if (current.favorite) claimed - favorites else emptySet(),
-            libraryRemovals = if (current.favorite) {
-                unlinked.filterTo(
-                    mutableSetOf(),
-                    favorites::contains,
-                )
-            } else {
-                emptySet()
-            },
+            unlisted = unlisted,
             downloadTitles = downloadTitles,
             titles = titles,
             joinedEntryIds = claimed - group.memberIds.toSet(),
@@ -116,7 +127,7 @@ internal class EntryMergeSourceGroupCoordinator(
         if (!current.mergedBySource) return leaveMergeOutsideLibrary(profile, current)
         val listing = profile.sourceListing(current.id)
         if (listing.isEmpty()) return EntryMergeSourceGroupResult.Applied(emptySet())
-        return sync(current, profile.entries(listing))
+        return sync(current, profile.entries(listing), claiming = emptySet())
     }
 
     private suspend fun leaveMergeOutsideLibrary(
@@ -185,6 +196,10 @@ internal class EntryMergeSourceGroupCoordinator(
                 libraryAdditionEntryIds = emptySet(),
                 libraryAdditionCategoryIds = emptyList(),
                 libraryRemovalEntryIds = libraryRemovals,
+                // A member that goes on without the root is no longer one its source stopped listing
+                unlisted = group.unlisted.filterTo(mutableSetOf()) { entryId ->
+                    groups.any { it.targetEntryId == group.root.id && entryId in it.orderedEntryIds }
+                },
             ),
         )
     }
@@ -197,7 +212,7 @@ internal class EntryMergeSourceGroupCoordinator(
         expectedGroups: List<EntryMergeMembershipSnapshot>,
         groups: List<EntryMergeMembershipSnapshot>,
         libraryAdditions: Set<Long>,
-        libraryRemovals: Set<Long>,
+        unlisted: Set<Long>,
         downloadTitles: Map<Long, String>,
         titles: Map<Long, String>,
         joinedEntryIds: Set<Long>,
@@ -217,7 +232,8 @@ internal class EntryMergeSourceGroupCoordinator(
                 } else {
                     profile.categoryIds(root.id)
                 },
-                libraryRemovalEntryIds = libraryRemovals,
+                libraryRemovalEntryIds = emptySet(),
+                unlisted = unlisted,
                 downloadTitles = downloadTitles,
                 titles = titles,
             ),

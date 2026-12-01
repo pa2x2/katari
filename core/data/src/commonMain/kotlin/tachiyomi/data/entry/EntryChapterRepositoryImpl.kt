@@ -1,5 +1,6 @@
 package tachiyomi.data.entry
 
+import app.cash.sqldelight.Query
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
@@ -8,6 +9,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import logcat.LogPriority
@@ -18,6 +20,7 @@ import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.data.query.chunkedForSqlQuery
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.EntryChapterCounts
 import tachiyomi.domain.entry.model.EntryChapterSummary
 import tachiyomi.domain.entry.model.RenamedChapter
 import tachiyomi.domain.entry.repository.EntryChapterRepository
@@ -43,23 +46,51 @@ class EntryChapterRepositoryImpl(
     }
 
     override fun getChaptersByEntryIds(entryIds: List<Long>): Flow<List<EntryChapter>> {
-        if (entryIds.isEmpty()) return kotlinx.coroutines.flow.flowOf(emptyList())
+        return observeByEntryIds(entryIds) { entryIdChunk ->
+            chaptersQueries.getChaptersByEntryIds(entryIdChunk, EntryMapper::mapChapter)
+        }
+    }
+
+    override fun getChapterCountsByEntryIds(entryIds: List<Long>): Flow<Map<Long, EntryChapterCounts>> {
+        return observeByEntryIds(entryIds) { entryIdChunk ->
+            chaptersQueries.getChapterCountsByEntryIds(entryIdChunk) { entryId, total, read, bookmarked, latestUpload ->
+                entryId to EntryChapterCounts(
+                    total = total,
+                    read = read,
+                    bookmarked = bookmarked,
+                    latestUpload = latestUpload,
+                )
+            }
+        }.map(List<Pair<Long, EntryChapterCounts>>::toMap)
+    }
+
+    /**
+     * Observes [query] over [entryIds] as one list. When the IDs don't fit one query, every chunk is read again in one
+     * transaction on each chapter change, so a list never mixes chunks from before and after it.
+     */
+    private fun <T : Any> observeByEntryIds(
+        entryIds: List<Long>,
+        query: Database.(List<Long>) -> Query<T>,
+    ): Flow<List<T>> {
+        if (entryIds.isEmpty()) return flowOf(emptyList())
         val entryIdChunks = entryIds.distinct().chunkedForSqlQuery()
         if (entryIdChunks.size == 1) {
-            return handler.subscribeToList {
-                chaptersQueries.getChaptersByEntryIds(entryIdChunks.single(), EntryMapper::mapChapter)
-            }
+            return handler.subscribeToList { query(entryIdChunks.single()) }
         }
         return handler.subscribeToList {
             chaptersQueries.chapterTableInvalidation()
         }.map { Unit }
             .mapLatest {
                 handler.await(inTransaction = true) {
-                    entryIdChunks.flatMap { entryIdChunk ->
-                        chaptersQueries.getChaptersByEntryIds(entryIdChunk, EntryMapper::mapChapter).awaitAsList()
-                    }
+                    entryIdChunks.flatMap { entryIdChunk -> query(entryIdChunk).awaitAsList() }
                 }
             }
+    }
+
+    override suspend fun getContinueCandidatesByEntryIds(entryIds: Collection<Long>): List<EntryChapter> {
+        return entryIds.distinct().chunkedForSqlQuery().flatMap { chunk ->
+            handler.awaitList { chaptersQueries.getContinueCandidatesByEntryIds(chunk, EntryMapper::mapChapter) }
+        }
     }
 
     override suspend fun getChaptersByEntryIdAwait(entryId: Long, applyScanlatorFilter: Boolean): List<EntryChapter> {

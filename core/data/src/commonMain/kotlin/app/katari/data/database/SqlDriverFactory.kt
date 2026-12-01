@@ -33,7 +33,7 @@ internal fun configuredSqlDriver(
                 val connection = driver.open(name).apply {
                     execSQL("PRAGMA busy_timeout = 3000")
                 }
-                return TemporarySchemaConnection(connection, temporarySchema)
+                return ChangedRowsConnection(TemporarySchemaConnection(connection, temporarySchema))
             }
         },
         databaseType = databaseType,

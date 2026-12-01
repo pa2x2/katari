@@ -2,13 +2,13 @@ package eu.kanade.presentation.browse
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.catalogue.EntryCatalogueSourceInfo
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.TravelExplore
+import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.layout.CardFlow
@@ -20,9 +20,10 @@ import eu.kanade.presentation.browse.components.GlobalSearchItemCardRow
 import eu.kanade.presentation.browse.components.GlobalSearchLoadingResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchToolbar
-import eu.kanade.presentation.browse.components.KeepSearchResultsAtTop
 import eu.kanade.presentation.browse.components.catalogShowsTypeBadge
 import eu.kanade.presentation.browse.components.sourceOrigin
+import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchItem
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchItemResult
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchViewModel
@@ -30,6 +31,7 @@ import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SourceFilter
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.library.model.CoverSize
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -40,6 +42,7 @@ fun GlobalSearchScreen(
     onSearch: (String) -> Unit,
     onChangeSearchFilter: (SourceFilter) -> Unit,
     onToggleResults: () -> Unit,
+    onToggleOnlyEntryType: () -> Unit,
     getItem: @Composable (GlobalSearchItem) -> State<GlobalSearchItem>,
     onClickSource: (EntryCatalogueSourceInfo) -> Unit,
     onClickItem: (GlobalSearchItem) -> Unit,
@@ -62,13 +65,17 @@ fun GlobalSearchScreen(
                 onChangeSearchFilter = onChangeSearchFilter,
                 onlyShowHasResults = state.onlyShowHasResults,
                 onToggleResults = onToggleResults,
+                entryTypeChip = state.entryType?.let { type ->
+                    { EntryTypeChip(type = type, selected = state.onlyEntryType, onClick = onToggleOnlyEntryType) }
+                },
                 scrollBehavior = scrollBehavior,
             )
         },
     ) { paddingValues ->
         if (state.pinnedFilterHasNoSources) {
+            val shownTypeLabel = state.shownType?.entryTypePresentation()?.noPinnedSourcesLabel
             EmptyScreen(
-                stringRes = MR.strings.no_pinned_sources,
+                stringRes = shownTypeLabel ?: MR.strings.no_pinned_sources,
                 modifier = Modifier.padding(paddingValues),
                 actions = listOf(
                     EmptyScreenAction(
@@ -93,6 +100,18 @@ fun GlobalSearchScreen(
     }
 }
 
+/** Narrows the search to the type of the entry it started from, or widens it to every type. */
+@Composable
+private fun EntryTypeChip(type: EntryType, selected: Boolean, onClick: () -> Unit) {
+    val presentation = type.entryTypePresentation()
+    FilterChip(
+        label = stringResource(presentation.displayNameLabel),
+        selected = selected,
+        onClick = onClick,
+        icon = presentation.badgeIcon,
+    )
+}
+
 @Composable
 internal fun GlobalSearchContent(
     items: Map<EntryCatalogueSourceInfo, GlobalSearchItemResult>,
@@ -105,11 +124,8 @@ internal fun GlobalSearchContent(
     coverSize: CoverSize,
     typeBadges: Boolean,
 ) {
-    val gridState = rememberLazyStaggeredGridState()
-    KeepSearchResultsAtTop(firstSourceId = items.keys.firstOrNull()?.id, state = gridState)
-
     CardFlow(
-        state = gridState,
+        firstItemKey = items.keys.firstOrNull()?.id,
         contentPadding = contentPadding + PaddingValues(top = KatariTheme.spacing.s),
     ) {
         items.forEach { (source, result) ->

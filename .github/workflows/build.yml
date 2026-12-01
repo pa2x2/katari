@@ -201,6 +201,17 @@ jobs:
           done
           echo "Healthy after ${SECONDS}s"
 
+      # A new server's host reads the setup code for its admin account from the log.
+      - name: Check the log gives the setup code
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if ! docker logs "$CONTAINER" 2>&1 | grep -q 'create the admin account with the setup code'; then
+            echo "::error::The server's log has no setup code"
+            exit 1
+          fi
+
       # Recovery opens the database beside the serving server, as an admin locked out of a running server would.
       - name: Run the recovery command
         shell: bash
@@ -210,7 +221,8 @@ jobs:
           status=0
           output="$(docker exec "$CONTAINER" katari-sync-server reset-password image-check 2>&1)" || status=$?
           echo "$output"
-          if [[ "$status" != 2 || "$output" != "No account is named image-check" ]]; then
+          expected="No account is named image-check. The server has no accounts yet: create the admin account on its web page."
+          if [[ "$status" != 2 || "$output" != "$expected" ]]; then
             echo "::error::The recovery command exited $status instead of reporting the missing account alone"
             exit 1
           fi

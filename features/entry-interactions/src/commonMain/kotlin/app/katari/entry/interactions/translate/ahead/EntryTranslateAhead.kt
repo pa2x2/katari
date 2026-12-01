@@ -11,8 +11,6 @@ import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryRepository
-import tachiyomi.domain.entry.service.numberKey
-import tachiyomi.domain.entry.service.sortedForReading
 
 /**
  * Translates the next unread chapters ahead of the reader once a quarter of the current one is read, as download ahead
@@ -41,7 +39,7 @@ internal class EntryTranslateAhead(
         if (amount <= 0 || !fraction.isFinite() || fraction < THRESHOLD) return
         mutex.withLock {
             if (child.id in triggered) return
-            val order = readingOrder(visibleEntry, child, deduplicateByNumber)
+            val order = getEntryWithChapters.awaitReadingOnFrom(visibleEntry, child, deduplicateByNumber)
             val index = order.indexOfFirst { it.id == child.id }
             if (index < 0) return
             triggered += child.id
@@ -63,20 +61,6 @@ internal class EntryTranslateAhead(
                     }
                     feature.translateWithCurrentSettings(entry, chapters)
                 }
-        }
-    }
-
-    private suspend fun readingOrder(
-        visibleEntry: Entry,
-        currentChild: EntryChapter,
-        deduplicateByNumber: Boolean,
-    ): List<EntryChapter> {
-        val ordered = getEntryWithChapters.awaitChapters(visibleEntry).sortedForReading(visibleEntry)
-        if (!deduplicateByNumber) return ordered
-        return ordered.groupBy { it.entryId to it.numberKey }.values.map { children ->
-            children.find { it.id == currentChild.id }
-                ?: children.find { it.scanlator == currentChild.scanlator }
-                ?: children.first()
         }
     }
 

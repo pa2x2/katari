@@ -10,7 +10,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 |---|---|---|
 | A screen: bars, floating action, snackbars, insets, room for the dock, how wide content grows | `Scaffold` | Pick the content width with its `frame` (see `adaptive-layout`). The screen's main actions, such as Restore or Save, go in `actions` as `ScreenAction`s, the main one last: a bottom bar that stacks them when a label doesn't fit, or the end of the `AppBar` in a short window. Never a `BottomActionBar` of buttons by hand |
 | A screen's top bar, with an action mode while items are selected | `AppBar`, `AppBarTitle`, `UpButton` | `UpButton` takes another icon where "up" closes something, such as a full-screen editor |
-| The bar's actions: icons with tooltips, the rest in one "More" menu | `AppBarActions`, `AppBarAvatarButton` | The avatar button ends the actions, such as the active profile; an action's `spin` turns its icon while its work runs, or only its `arrows` over a still icon, such as sync's cloud |
+| The bar's actions: icons with tooltips, the rest in one "More" menu | `AppBarActions`, `AppBarAvatarButton` | The avatar button ends the actions, such as the active profile; an action's `spin` turns its icon while its work runs, or only its `arrows` over a still icon, such as sync's cloud; `showsProgress` for a title that follows work under way, which accessibility services read as it was moments ago |
 | Filter chips or a summary line under the app bar, in the same top bar | `AppBarExtension` | Filled like the bar (`actionMode` for a bar in action mode); never a `Surface` or row of your own under the bar |
 | A large title that collapses on scroll and grows back | `rememberAppBarScrollBehavior`, `rememberAppBarExpander` | The expander grows it back when content returns to its top from code |
 | An app bar that turns into a search field | `SearchToolbar` | |
@@ -54,9 +54,9 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A note between row group cards: how the rows below are used, or a card's stand-in when it is empty | `RowGroupNote` | |
 | Another way on between row group cards, such as typing a code instead of scanning it | `RowGroupAction` | A text button lined up with the cards' edge; never a `Button` in a padded `Box` of your own |
 | A group that opens and closes, such as a volume of chapters, a report section or a filter group | `CollapsibleRowGroupHeader`, `CollapsibleRowGroupSubheader` | The subheader is a row inside a card. Optional icon, `error` tone, toned summary and `actions`; `opensPage` for a group shown on a page of its own. Never a clickable row with an arrow of your own |
-| The base of every row: icon, title, subtitle, trailing control | `SettingsRow` | Use a more specific row below when one fits. `expanded` for a row that opens rows under it in its card, such as the changes behind a setting another device changed; `subtitleTone` for a subtitle that reports a state, such as a warning; `subtitleState` for a short state after the subtitle in its own tone, marked by a dot, such as Live on Sync's status; `iconAlert` for a row that tells of a problem its subtitle explains calmly |
+| The base of every row: icon, title, subtitle, trailing control | `SettingsRow` | Use a more specific row below when one fits. `expanded` for a row that opens rows under it in its card, such as the changes behind a setting another device changed; `subtitleTone` for a subtitle that reports a state, such as a warning; `subtitleState` for a short state after the subtitle in its own tone, marked by a dot, such as Live on Sync's status; `iconAlert` for a row that tells of a problem its subtitle explains calmly; `showsProgress` for texts that follow work under way, such as Sync's status with a sync's percent, which accessibility services read as they were moments ago |
 | Answers to the row above in the same card, such as which side of a conflict to keep | `RowActions` | The last is the proposed one and stands out; they wrap where the card is narrow |
-| An on/off setting | `ToggleRow` | Switch on screens, checkbox in sheets, picked by row density; `leading` for a picture such as a profile's avatar; `onOpen` for a setting with a page of its own, such as a sync area: the text opens the page and only the switch toggles |
+| An on/off setting | `ToggleRow` | Switch on screens, checkbox in sheets, picked by row density; `leading` for a picture such as a profile's avatar; `onOpen` for a setting with a page of its own, such as a sync area: the text opens the page and only the switch toggles; `subtitleTone` and `iconAlert` as on `SettingsRow`, such as a backup destination's last failure |
 | One of a set where any number can be picked | `CheckRow` | `avatar` for an item with one, such as a profile |
 | One of a set where only one can be chosen | `ChoiceRow` | `avatar` for an option with one, such as a profile |
 | A filter that includes, excludes or ignores | `TriStateRow` | |
@@ -75,11 +75,11 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A choice of fonts, each title drawn in its font | `FontChoiceRow` | |
 | A choice of app themes, each drawn as a small screen | `ThemeChoiceRow` | |
 | Sets a sheet's content to compact rows | `ProvideRowDensity` | Sheets set it; rows never pick density themselves |
-| A chapter, episode or table-of-contents entry, on the entry screen or in a reader or player list | `ChapterRow`, `ChapterMarks` | `progressFraction` adds a watched or read bar |
+| A chapter, episode or table-of-contents entry, on the entry screen or in a reader or player list | `ChapterRow`, `ChapterMarks` | `progressFraction` adds a watched or read bar; in a list of several titles' copies of one chapter, `copies` ends the row in a chip unfolding the others (each a row at `depth` 1) and `origin` names a copy's title |
 | A row led by an entry's cover, such as an update or history item | `CoverRow` | `coverSlot = CoverRowSlot.Wide` when the list mixes landscape and book covers; no `cover` continues the row above |
 | A place a search found, with the match highlighted | `SearchResultRow` | |
 | A row with actions on a swipe from either edge | `SwipeActionsRow` | |
-| The grip a row of a reorderable list is dragged by, such as a category or a queued download | `ReorderHandle` | Takes the list's drag modifier; shows the move cursor with a mouse. Never a `DragHandle` icon of your own |
+| The grip a row of a reorderable list is dragged by, such as a category or a queued download, and the row's other ways to move | `ReorderHandle`, `ReorderMenuItems`, `Modifier.dragsWithMouse` | The grip takes the list's drag modifier and shows the move cursor with a mouse; given the row's `ReorderPosition` it takes focus and moves the row with Alt and the arrows, Home and End, and offers the moves to screen readers. `ReorderMenuItems` puts the moves in the row's ⋮ or right-click menu, with their keys in a window worked with a mouse; `dragsWithMouse` on the row lets a mouse pick it up anywhere. Never a `DragHandle` icon of your own |
 | A line across a list marking a point in it, such as missing chapters | `MarkerLine` | |
 | Tree lines from an expanded item to its children | `Modifier.treeStem`, `Modifier.treeBranch` | |
 | Fills a row or item while it is selected | `Modifier.selectionFill` | |
@@ -117,7 +117,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Job | Component | Notes |
 |---|---|---|
 | The app's button, including destructive confirms | `Button` | Style by its `style` enum and `destructive` |
-| An icon button, with a tooltip and shortcut keys on hover | `IconButton`, `IconToggleButton` | `spin` turns the icon, the way its arrows point, while the work it stands for runs; with `arrows` drawn over a still icon, only they turn; `repeatWhileHeld` acts on press and repeats, faster and faster, while held, for a button that steps a value |
+| An icon button, with a tooltip and shortcut keys on hover | `IconButton`, `IconToggleButton` | `spin` turns the icon, the way its arrows point, while the work it stands for runs; with `arrows` drawn over a still icon, only they turn; `repeatWhileHeld` acts on press and repeats, faster and faster, while held, for a button that steps a value; `showsProgress` for a description that follows work under way: the tooltip shows each change, accessibility services read it as it was moments ago |
 | A button inside a line of text, drawn at the text's size, such as the sync mark after a setting's title | `InlineIconButton` | The line keeps its height; the touch target reaches around the icon |
 | Lines between groups of icon buttons in one row, such as a formatting bar | `ButtonGroupDivider` | |
 | An item's actions in a row that scrolls or wraps, such as an entry's library and web view actions | `ActionButtonRow`, `ActionButton` | |
@@ -167,11 +167,12 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 
 | Job | Component | Notes |
 |---|---|---|
-| A sheet | `Sheet`, `SheetHeader`, `SheetActions` | Side sheet from medium windows on, at the side the press that opened it landed on, with two columns of rows in large windows, where its content fills it: rows wrap two to a line and text, cards and tiles take the whole width; a side sheet's header ends with a close button, so give every sheet a `SheetHeader`; actions look like a dialog's. A page opened inside a sheet passes `onBack` and an optional `subtitle` to its header |
-| A sheet of settings split into tabs | `TabbedSheet` | |
+| A sheet | `Sheet`, `SheetHeader`, `SheetActions` | Side sheet from medium windows on, at the side the press that opened it landed on, with two columns of rows in large windows, where its content fills it: rows wrap two to a line and text, cards and tiles take the whole width; a side sheet's header ends with a close button, so give every sheet a `SheetHeader`; actions look like a dialog's. A page opened inside a sheet passes `onBack` and an optional `subtitle` to its header. A sheet holding edits sets `enableImplicitDismiss = false` and asks before they are dropped from `onBlockedDismiss`, such as with a `ConfirmDialog` |
+| A sheet of settings split into tabs | `TabbedSheet` | Its tabs are an enum; it opens at the tab of that enum shown last while the app runs |
 | A viewer's settings over its pages or video, such as a reader's or the player's | `ViewerSettingsPanel` | Side panel outside a narrow upright window, half-height sheet inside one; its content starts afresh each time it opens. Given `overrides`, rows whose setting the open title has its own value for show a dot and a reset |
 | What a viewer's settings panel shows | `ViewerSettingsPages` | A header naming whose settings they are, then tabs; its subpage, with a back button, takes the tabs' place, such as the list behind a "Change source" row |
 | A sheet's list in two parts, such as a filter's options beside its long list of languages | `SheetSplitList` | Side by side in a large window's two-column sheet, one list otherwise |
+| A sheet's list beside a summary of what it makes, such as a merge's titles beside the merged entry and its chapter list | `SheetSummaryList` | Side by side, the list wider, with a `preview` under the summary in a large window's two-column sheet; otherwise the summary leads the list and the preview is left out |
 | A short choice opened from a button, such as the profile switcher or an entry's update choices | `Popover`, `rememberPopoverAnchor` | Beside its button from medium windows on, nothing dimmed; the button marks itself with `Modifier.popoverAnchor`. A sheet in compact windows or when the button isn't on screen |
 | One thing picked from a short list opened from a button, such as the device a chapter downloads on | `PickerPopover` | A `Popover` of `PickerChoice` rows, headed by what the pick is for; a choice that can't be picked says why; `onBack` for a later step of the same pick, such as how much to download |
 | A sheet that explains one item, such as an engine or a library | `DetailsSheet`, `DetailsSection` | |
@@ -187,7 +188,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A menu and its items | `DropdownMenu`, `DropdownMenuItem`, `CheckMenuItem`, `RadioMenuItem`, `NestedMenuItem`, `DropdownMenuDivider` | |
 | A "More" button opening a menu | `OverflowMenu` | |
 | A pill showing a menu's current choice that opens the menu | `MenuPill` | |
-| A right-click menu | `ContextMenu` | |
+| A right-click menu | `ContextMenu`, `ContextMenuBox` | `ContextMenuBox` opens a row's ⋮ menu items at the pointer on a right-click anywhere on the row |
 
 ## Feedback
 
@@ -291,7 +292,7 @@ See the `adaptive-layout` skill for which to use at which window size.
 | The cover size a grid shows, which the grid's own gestures and a control beside it both change, such as a display panel's slider | `rememberCoverSizing` | Ctrl + wheel, touchpad and touch pinches step the size with a pill saying how many fit per row; `columns` is the grid's count |
 | Columns for a cover grid, and how many a grid lays out | `coverGridCells`, `GridCells.columnCount` | |
 | How wide a cover on a sideways shelf is, such as a global search result | `coverShelfWidth` | Follows the cover size as grids do |
-| Cards of varying height in columns | `CardFlow` | |
+| Cards of varying height in columns | `CardFlow` | `firstItemKey` keeps a flow at its top there when content loads or sorts in above its first card |
 | A screen's content that isn't one of these lists, grids or panes, such as a page laid out as one column, tabs above a pager or a button over a list | `FramedContent`, `FramedScrollColumn` | Keeps it in the screen's frame, clear of the side dock and system bars; `FramedScrollColumn` scrolls from edge to edge and lets artwork bleed with `columnInset` |
 | A lazy list or grid with a mouse scrollbar | `ScrollbarFrame` | |
 | List and detail side by side | `TwoPanes` | |

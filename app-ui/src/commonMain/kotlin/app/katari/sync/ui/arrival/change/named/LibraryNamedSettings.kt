@@ -12,6 +12,7 @@ import app.katari.ui.di.LocalAppUiGraph
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.presentation.library.grouping.libraryGroupingDimensionLabel
 import eu.kanade.presentation.more.settings.screen.libraryupdates.titleRes
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
@@ -22,13 +23,17 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The library's settings changed on rows of their own make: its display mode, Library updates' skip rules, paused
+ * The library's settings changed on rows of their own make: its display mode, its grouping, Library updates' skip rules, paused
  * sources and types, duplicate detection's title exclusions, and the categories Upcoming shows or leaves out.
  */
 internal val libraryNamedSettings = listOf(
     valueSetting(MR.strings.action_display_mode, {
         LibraryPreferences(it).displayMode
     }) { stringResource(it.labelRes) },
+    // Told by its levels, as the summary joins them with the arrow a change is told with
+    namedSetting(MR.strings.library_grouping_hierarchy, { LibraryPreferences(it).grouping }) { name, value, _ ->
+        orderChanges(name, value.before.dimensions, value.after.dimensions) { libraryGroupingDimensionLabel(it) }
+    },
     namedSetting(MR.strings.library_updates_skip_when, { LibraryPreferences(it).updateSkipRules }) { _, value, _ ->
         val before = LibraryPreferences.skipRulesOf(value.before)
         val after = LibraryPreferences.skipRulesOf(value.after)

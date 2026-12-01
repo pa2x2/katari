@@ -34,6 +34,16 @@ class Disconnection(
         end(reason, tellServerLater = false)
     }
 
+    /**
+     * The device stops syncing and stays in its account to keep backups there (D017): capture stops and the sync
+     * bookkeeping goes as when it leaves, while the registration and its token stay.
+     */
+    internal suspend fun stopSyncing() {
+        capture.stop()
+        connection.stopSyncing()
+        handOff.forget()
+    }
+
     /** The person disconnected the device: it leaves, and tells its server so now or once it can ([tellServer]). */
     internal suspend fun disconnect() {
         end(reason = null, tellServerLater = true)
@@ -43,8 +53,8 @@ class Disconnection(
     /**
      * Tells the server of the registration this device left by while it couldn't hear of it, if any. One the server
      * no longer knows, and one this device can no longer sign for, need nothing more; a server that can't be reached,
-     * or a token that can't be read now, leave it for the next try. Runs with no sync run going, since a device
-     * registering anew replaces the token.
+     * one that refuses only for a while, and a token that can't be read now leave it for the next try. Runs with no
+     * sync run going, since a device registering anew replaces the token.
      */
     internal suspend fun tellServer() {
         val state = connection.state()
@@ -60,6 +70,10 @@ class Disconnection(
             try {
                 clients.of(server, token).revoke(device)
             } catch (e: SyncFailure.Refused) {
+                if (e.reason.passes) {
+                    logcat(LogPriority.INFO, e) { "The sync server can't remove this device's registration now" }
+                    return
+                }
                 // Removed already, or a token the server doesn't take: nothing this device can tell it any more
                 logcat(LogPriority.INFO, e) { "The sync server refused to remove this device's registration" }
             } catch (e: SyncFailure) {

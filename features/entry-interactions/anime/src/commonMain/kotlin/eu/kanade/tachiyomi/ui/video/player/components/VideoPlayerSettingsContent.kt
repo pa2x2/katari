@@ -53,7 +53,7 @@ internal val VideoSourceChoice.settingsSection: VideoPlayerSettingsSection
     }
 
 /** The player's tabs, in the order of the slots every viewer's settings share. */
-private enum class VideoPlayerSettingsTab(val title: StringResource) {
+internal enum class VideoPlayerSettingsTab(val title: StringResource) {
     Playback(MR.strings.viewer_settings_playback),
     Picture(MR.strings.viewer_settings_picture),
     SubtitlesAudio(MR.strings.viewer_settings_subtitles_audio),
@@ -253,12 +253,13 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
 
     ViewerSettingsPages(
         scope = title,
-        tabTitles = tabs.map { stringResource(it.title) },
+        tabs = tabs,
+        tabTitle = { stringResource(it.title) },
         menu = settingsMenu,
         subpage = subpage,
-        initialTab = initialSection?.let { tabs.indexOf(it.tab) }?.takeIf { it >= 0 },
-    ) { index ->
-        when (tabs.getOrNull(index)) {
+        initialTab = initialSection?.tab,
+    ) { tab ->
+        when (tab) {
             VideoPlayerSettingsTab.Playback -> {
                 VideoPlayerSpeedRow(speed = playback.sessionPlaybackSpeed, onSelect = onSelectSpeed)
                 if (playback.showsAdaptiveQualitySelector) {
@@ -338,7 +339,6 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                 }
                 if (engine != null) VideoPlayerEngineRow(choice = engine, onSelect = onSelectEngine)
             }
-            null -> Unit
         }
     }
 }

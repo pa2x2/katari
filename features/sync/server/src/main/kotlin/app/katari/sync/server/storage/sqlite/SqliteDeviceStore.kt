@@ -4,6 +4,7 @@ import app.katari.sync.protocol.device.DeviceDescription
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.server.device.Device
 import app.katari.sync.server.device.DeviceStore
+import app.katari.sync.server.device.VersionRefusedDevice
 
 internal class SqliteDeviceStore(database: SyncServerDatabase) : DeviceStore {
     private val queries = database.devicesQueries
@@ -52,12 +53,31 @@ internal class SqliteDeviceStore(database: SyncServerDatabase) : DeviceStore {
         queries.touch(seenAt = seenAtMillis, id = id.value)
     }
 
+    override fun noteVersionRefused(id: DeviceId, protocol: Int, atMillis: Long) {
+        queries.noteVersionRefused(refusedAt = atMillis, protocol = protocol.toLong(), id = id.value)
+    }
+
+    override fun versionRefusedSince(sinceMillis: Long): List<VersionRefusedDevice> =
+        queries.versionRefusedSince(sinceMillis).executeAsList().map {
+            VersionRefusedDevice(
+                username = it.username,
+                name = it.name,
+                platform = it.platform,
+                protocol = checkNotNull(it.refused_protocol).toInt(),
+                refusedAtMillis = checkNotNull(it.version_refused_at),
+            )
+        }
+
     override fun setSyncedUpTo(id: DeviceId, position: Long) {
         queries.setSyncedUpTo(position = position, id = id.value)
     }
 
     override fun setDownloadStart(id: DeviceId, position: Long) {
         queries.setDownloadStart(position = position, id = id.value)
+    }
+
+    override fun setBackupsOnly(id: DeviceId, backupsOnly: Boolean) {
+        queries.setBackupsOnly(backupsOnly = backupsOnly, id = id.value)
     }
 
     override fun revoke(id: DeviceId) {
@@ -92,5 +112,7 @@ internal class SqliteDeviceStore(database: SyncServerDatabase) : DeviceStore {
         syncedUpTo = synced_up_to,
         downloadStart = download_start,
         isRevoked = is_revoked,
+        versionRefusedAtMillis = version_refused_at,
+        backupsOnly = backups_only,
     )
 }

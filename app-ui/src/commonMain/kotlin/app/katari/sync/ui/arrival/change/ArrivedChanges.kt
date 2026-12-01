@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import app.katari.sync.client.arrival.ArrivedSetting
 import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.ui.arrival.change.menu.chapterListDefaultChanges
+import app.katari.sync.ui.arrival.change.menu.defaultSubtitleLookChanges
 import app.katari.sync.ui.arrival.change.menu.libraryFilterChanges
 import app.katari.sync.ui.arrival.change.menu.librarySortChanges
 import app.katari.sync.ui.arrival.change.menu.savedFeedChanges
@@ -41,8 +42,9 @@ internal fun arrivedChanges(
         MenuSettings.LIBRARY_FILTERS -> libraryFilterChanges(changes)
         MenuSettings.CHAPTER_LIST_DEFAULTS -> chapterListDefaultChanges(changes)
         MenuSettings.UPDATES_FILTERS -> updatesFilterChanges(changes, lookups)
-        MenuSettings.SOURCES -> sourcesChanges(changes, lookups)
+        MenuSettings.SOURCES -> sourcesChanges(changes)
         MenuSettings.SAVED_FEEDS -> savedFeedChanges(changes, lookups)
+        MenuSettings.DEFAULT_SUBTITLE_LOOK -> defaultSubtitleLookChanges(changes)
     }
 }
 

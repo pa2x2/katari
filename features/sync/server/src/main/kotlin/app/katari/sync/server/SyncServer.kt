@@ -2,9 +2,11 @@ package app.katari.sync.server
 
 import app.katari.sync.server.config.ServerConfig
 import app.katari.sync.server.http.syncApi
+import app.katari.sync.server.storage.prepareDataDirectory
 import app.katari.sync.server.storage.sqlite.SqliteServerStorage
 import app.katari.sync.server.web.webPages
 import io.ktor.server.application.ApplicationStopped
+import io.ktor.server.application.ServerReady
 import io.ktor.server.cio.CIO
 import io.ktor.server.cio.CIOApplicationEngine
 import io.ktor.server.engine.EmbeddedServer
@@ -12,7 +14,6 @@ import io.ktor.server.engine.embeddedServer
 import io.ktor.util.logging.KtorSimpleLogger
 import kotlinx.coroutines.runBlocking
 import java.security.SecureRandom
-import kotlin.io.path.createDirectories
 import kotlin.time.Clock
 
 /**
@@ -29,7 +30,9 @@ class SyncServer(
     deviceAppVersion: String? = null,
 ) : AutoCloseable {
     private val log = KtorSimpleLogger("app.katari.sync.server")
-    private val storage = config.dataDirectory.createDirectories().let { SqliteServerStorage.open(config.databaseFile) }
+    private val storage = prepareDataDirectory(config.dataDirectory).let {
+        SqliteServerStorage.open(config.databaseFile)
+    }
     val services = SyncServices(config, storage, clock, random, deviceAppVersion).also { it.content.prepare() }
 
     // CIO rather than Netty: pure Kotlin with a fraction of the dependencies, which keeps the image small and the same
@@ -39,9 +42,15 @@ class SyncServer(
             syncApi(services)
             webPages(services)
             val retention = services.retention.start(this)
+            val updates = if (config.checkForUpdates) services.updates.start(this) else null
+            monitor.subscribe(ServerReady) {
+                log.info(startupNotice(config.host, port, services.firstAdminSetup.setupCode))
+            }
             monitor.subscribe(ApplicationStopped) {
                 retention.cancel()
+                updates?.cancel()
                 storage.close()
+                log.info("Stopped")
             }
         }
 
@@ -55,9 +64,6 @@ class SyncServer(
             "Katari sync server ${ServerVersion.name}, data directory ${config.dataDirectory}, " +
                 "instance ${storage.instanceId}",
         )
-        services.firstAdminSetup.setupCode?.let { code ->
-            log.info("No accounts yet. The setup code for creating the admin account is $code")
-        }
         server.start(wait = wait)
     }
 

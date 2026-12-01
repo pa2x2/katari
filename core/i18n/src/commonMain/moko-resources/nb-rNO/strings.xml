@@ -142,7 +142,6 @@
     <string name="pref_create_backup_summ">Kan brukes til å gjenopprette nåværende bibliotek</string>
     <string name="pref_restore_backup">Gjenopprett sikkerhetskopi</string>
     <string name="pref_restore_backup_summ">Gjenopprett bibliotek fra sikkerhetskopifil</string>
-    <string name="pref_backup_interval">Sikkerhetskopieringsfrekvens</string>
     <string name="backup_created">Sikkerhetskopi opprettet</string>
     <string name="restore_completed">Gjenoppretting fullført</string>
     <string name="backup_choice">Hva ønsker du å sikkerhetskopiere?</string>
@@ -603,7 +602,6 @@
     <string name="pref_storage_location_info">Brukt for automatiske sikkerhetskopier, nedlastede kapitler og lokal kilde.</string>
     <string name="action_apply">Bruk</string>
     <string name="action_menu_overflow_description">Flere valg</string>
-    <string name="last_auto_backup_info">Siste automatisk sikkerhetskopi: %s</string>
     <string name="selected">Valgt</string>
     <string name="no_scanlators_found">Ingen skanningsoversettere funnet</string>
     <string name="not_selected">Ikke valgt</string>

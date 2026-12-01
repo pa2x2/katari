@@ -136,6 +136,7 @@ internal fun VideoPlayerTopBarActions(
                 modifier = Modifier.mediaControl(),
                 size = IconButtonSize.Large,
                 tone = ContentTone.OnMedia,
+                shortcut = VideoPlayerShortcuts.Settings,
             )
         }
         if (childWebView != null) {

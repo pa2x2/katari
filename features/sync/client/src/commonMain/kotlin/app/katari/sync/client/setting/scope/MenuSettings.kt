@@ -1,8 +1,8 @@
 package app.katari.sync.client.setting.scope
 
 /**
- * Settings changed together from a menu outside Settings, such as the library menu's filters, which no Settings screen
- * lists one by one. They sync or stay on the device as one ([app.katari.sync.client.part.ChoiceSet.menusOff]), with
+ * Settings changed together from a menu or a page of their own, such as the library menu's filters, which no Settings
+ * screen lists one by one. They sync or stay on the device as one ([app.katari.sync.client.part.ChoiceSet.menusOff]), with
  * the area their keys belong to.
  */
 enum class MenuSettings {
@@ -23,4 +23,7 @@ enum class MenuSettings {
 
     /** The feeds saved in Browse, with their presets, from its Feeds tab. */
     SAVED_FEEDS,
+
+    /** How subtitles look in series without a look of their own, from its page in the players' Settings. */
+    DEFAULT_SUBTITLE_LOOK,
 }

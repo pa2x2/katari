@@ -1,11 +1,11 @@
 package app.katari.sync.client.apply
 
 import app.cash.sqldelight.async.coroutines.awaitAsOne
+import app.katari.core.common.platform.ThisDevice
 import app.katari.profiles.core.ProfileStore
 import app.katari.sync.client.arrival.ArrivalNotes
 import app.katari.sync.client.arrival.ArrivedBatches
 import app.katari.sync.client.connection.SyncStage
-import app.katari.sync.client.connection.ThisDevice
 import app.katari.sync.client.kind.profile.LocalProfileDeletion
 import app.katari.sync.client.kind.replacement.carry.MigrationCarryRules
 import app.katari.sync.client.outbox.OutboxDrain

@@ -13,6 +13,8 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.profiles.core.Profile
+import app.katari.profiles.ui.components.ProfilePill
 import app.katari.sync.client.arrival.ArrivedSetting
 import app.katari.sync.client.arrival.KeepMine
 import app.katari.sync.ui.arrival.change.ChangeLookups
@@ -71,7 +73,7 @@ private fun arrivedPreferences(
                 preferenceItems = dayRows.map { row ->
                     val title = row.newest.name(settingRows, lookups) ?: row.newest.areaTitle() ?: row.newest.key
                     Preference.PreferenceItem.CustomPreference(title = title) {
-                        val profile = row.newest.profileId?.takeIf { profileNamed }?.let(lookups::profileName)
+                        val profile = row.newest.profileId?.takeIf { profileNamed }?.let(lookups::profile)
                         ArrivedRowContent(row, title, profile, onKeepMine)
                     }
                 },
@@ -80,21 +82,20 @@ private fun arrivedPreferences(
 }
 
 /**
- * One setting, or a menu's changes, with what changed, whose it is ([profile], when the page lists several profiles'),
+ * One setting, or a menu's changes, with whose it is ([profile], when the page lists several profiles'), what changed,
  * where it is and where it came from.
  */
 @Composable
 private fun ArrivedRowContent(
     row: ArrivedRow,
     title: String,
-    profile: String?,
+    profile: Profile?,
     onKeepMine: (ArrivedSetting) -> Unit,
 ) {
     val newest = row.newest
     val area = newest.areaTitle()
     val parts = row.parts.orEmpty()
     val origin = listOfNotNull(
-        profile,
         area.takeIf { it != title },
         stringResource(MR.strings.sync_arrived_from, newest.fromName()),
     ).joinToString(" · ")
@@ -104,6 +105,7 @@ private fun ArrivedRowContent(
     Column {
         SettingsRow(
             title = title,
+            titleSuffix = profile?.let { { ProfilePill(it) } },
             subtitle = parts.takeIf { it.isNotEmpty() }?.line(title),
             below = { Text(origin, role = TextRole.Supporting) },
             trailing = when (row.keepMine) {

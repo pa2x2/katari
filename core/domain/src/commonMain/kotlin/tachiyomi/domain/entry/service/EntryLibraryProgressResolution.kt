@@ -2,7 +2,7 @@ package tachiyomi.domain.entry.service
 
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.EntryChapterCounts
 
 /**
  * Domain-side port used while constructing unified Library items.
@@ -11,24 +11,10 @@ import tachiyomi.domain.entry.model.EntryChapter
  * Domain avoids reversing the existing `entry-interactions:api -> domain` dependency.
  */
 interface EntryLibraryProgressResolutionPort {
-    suspend fun calculate(
-        entry: Entry,
-        chapters: List<EntryChapter>,
-        lastRead: Long,
-    ): EntryLibraryProgressResolution
-
+    /** Every member's resolution, by entry ID. */
     suspend fun calculateBatch(
         members: List<EntryLibraryProgressMember>,
-    ): Map<Long, EntryLibraryProgressResolution> {
-        return buildMap {
-            members.forEach { member ->
-                put(
-                    member.entry.id,
-                    calculate(member.entry, member.chapters, member.lastRead),
-                )
-            }
-        }
-    }
+    ): Map<Long, EntryLibraryProgressResolution>
 
     fun merge(
         entryType: EntryType,
@@ -38,7 +24,7 @@ interface EntryLibraryProgressResolutionPort {
 
 data class EntryLibraryProgressMember(
     val entry: Entry,
-    val chapters: List<EntryChapter>,
+    val chapterCounts: EntryChapterCounts,
     val lastRead: Long,
 )
 

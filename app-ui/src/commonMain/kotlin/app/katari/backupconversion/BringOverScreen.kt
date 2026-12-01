@@ -44,6 +44,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.more.settings.screen.data.BackupFileRow
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
+import eu.kanade.presentation.more.settings.screen.data.RestorePath
 import eu.kanade.presentation.more.settings.screen.data.backupReadAmount
 import eu.kanade.presentation.more.settings.screen.data.rememberBackupFilePicker
 import eu.kanade.presentation.util.Screen
@@ -62,7 +63,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * read what comes over, then restore it through the restore screen or save it as a Katari backup. Opened on [file]
  * when another screen already has it, such as the restore screen pointing a foreign backup here (D002).
  */
-class BringOverScreen(private val file: DocumentUri? = null) : Screen() {
+class BringOverScreen(private val file: DocumentUri? = null) : Screen(), RestorePath {
 
     @Composable
     override fun Content() {

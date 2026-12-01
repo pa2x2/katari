@@ -30,7 +30,7 @@ class DeviceMessaging(
         require(body.payload.size <= MessageLimits.MAX_PAYLOAD_BYTES) {
             "Message payload of ${body.payload.size} bytes"
         }
-        if (!connection.state().isLinked) return
+        if (!connection.state().syncs) return
         outbox.add(to, body, lifetime, replaces)
         runs.request(SyncRequest(onlyIfChanged = true))
     }

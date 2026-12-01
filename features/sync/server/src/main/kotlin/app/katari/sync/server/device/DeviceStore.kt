@@ -27,9 +27,18 @@ interface DeviceStore {
     /** Moves the device's last-seen time forward to [seenAtMillis]; it never moves back. */
     fun touch(id: DeviceId, seenAtMillis: Long)
 
+    /** Notes that the server refused the device's app, which speaks sync [protocol], at [atMillis]. */
+    fun noteVersionRefused(id: DeviceId, protocol: Int, atMillis: Long)
+
+    /** Devices refused for their protocol at [sinceMillis] or later and not let in since, most recent first. */
+    fun versionRefusedSince(sinceMillis: Long): List<VersionRefusedDevice>
+
     fun setSyncedUpTo(id: DeviceId, position: Long)
 
     fun setDownloadStart(id: DeviceId, position: Long)
+
+    /** Whether the device keeps backups without syncing; one that does no longer holds back deletion markers. */
+    fun setBackupsOnly(id: DeviceId, backupsOnly: Boolean)
 
     fun revoke(id: DeviceId)
 

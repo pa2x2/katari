@@ -20,8 +20,10 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.SourceExtensionPackages
+import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.observation.ObservedItemStore
 import eu.kanade.tachiyomi.ui.base.observation.collectAsState
+import eu.kanade.tachiyomi.ui.browse.ContentTypeFilter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -48,6 +50,7 @@ import java.util.concurrent.atomic.AtomicLong
 class GlobalSearchViewModel(
     @Assisted initialQuery: String,
     @Assisted initialExtensionFilter: String?,
+    @Assisted entryType: EntryType?,
     private val extensionPackages: SourceExtensionPackages,
     private val networkToLocalEntry: NetworkToLocalEntry,
     private val getEntry: GetEntry,
@@ -60,7 +63,7 @@ class GlobalSearchViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppUiScope::class)
     interface Factory : ManualViewModelAssistedFactory {
-        fun create(initialQuery: String, initialExtensionFilter: String?): GlobalSearchViewModel
+        fun create(initialQuery: String, initialExtensionFilter: String?, entryType: EntryType?): GlobalSearchViewModel
     }
 
     /** The cover size of the results' shelves: Browse's. */
@@ -69,7 +72,9 @@ class GlobalSearchViewModel(
     val typeBadges by libraryPreferences.entryTypeBadge.asState(viewModelScope)
 
     val state: StateFlow<GlobalSearchViewModel.State>
-        field = MutableStateFlow<GlobalSearchViewModel.State>(State(searchQuery = initialQuery))
+        field = MutableStateFlow<GlobalSearchViewModel.State>(
+            State(searchQuery = initialQuery, entryType = entryType, onlyEntryType = entryType != null),
+        )
 
     private val coroutineDispatcher = Executors.newFixedThreadPool(5).asCoroutineDispatcher()
     private var searchJob: Job? = null
@@ -90,20 +95,19 @@ class GlobalSearchViewModel(
 
     private var lastQuery: String? = null
     private var lastSourceFilter: SourceFilter? = null
+    private var lastShownType: EntryType? = null
 
     private var extensionFilter: String? = initialExtensionFilter
 
-    private val sortComparator = { map: Map<EntryCatalogueSourceInfo, GlobalSearchItemResult> ->
+    private fun sortComparator(map: Map<EntryCatalogueSourceInfo, GlobalSearchItemResult>, shownType: EntryType?) =
         compareBy<EntryCatalogueSourceInfo>(
-            { (map[it] as? GlobalSearchItemResult.Success)?.isEmpty ?: true },
+            { (map[it]?.ofType(shownType) as? GlobalSearchItemResult.Success)?.isEmpty ?: true },
             { "${it.id}" !in pinnedSources },
             { "${it.name.lowercase()} (${it.language})" },
         )
-    }
 
     init {
-        val hasPinnedSources = getEnabledSources().any { it.isPinned(pinnedSources) }
-        state.update { it.copy(hasPinnedSources = hasPinnedSources) }
+        updateHasPinnedSources()
         viewModelScope.launch {
             preferences.globalSearchFilterState.changes().collectLatest { onlyShowHasResults ->
                 state.update { it.copy(onlyShowHasResults = onlyShowHasResults) }
@@ -131,10 +135,13 @@ class GlobalSearchViewModel(
         return itemStore.collectAsState(initialItem)
     }
 
-    private fun getEnabledSources(): List<EntryCatalogueSourceInfo> {
+    // A source that doesn't say what it offers may have the type, so it stays.
+    private fun getEnabledSources(shownType: EntryType?): List<EntryCatalogueSourceInfo> {
+        val typeFilter = shownType?.let { ContentTypeFilter(entryTypes = setOf(it), includeUnspecified = true) }
         return catalogueFeature.sources()
             .filter { it.language in enabledLanguages || it.isLocal }
             .filterNot { it.isDisabled(disabledSources) }
+            .filter { typeFilter?.matches(it.supportedEntryTypes) != false }
             .sortedWith(
                 compareBy(
                     { "${it.id}" !in pinnedSources },
@@ -143,8 +150,14 @@ class GlobalSearchViewModel(
             )
     }
 
-    private suspend fun getSelectedSources(): List<EntryCatalogueSourceInfo> {
-        val enabledSources = getEnabledSources()
+    private fun updateHasPinnedSources() {
+        state.update { state ->
+            state.copy(hasPinnedSources = getEnabledSources(state.shownType).any { it.isPinned(pinnedSources) })
+        }
+    }
+
+    private suspend fun getSelectedSources(shownType: EntryType?): List<EntryCatalogueSourceInfo> {
+        val enabledSources = getEnabledSources(shownType)
 
         val filter = extensionFilter
         if (filter.isNullOrEmpty()) {
@@ -169,23 +182,31 @@ class GlobalSearchViewModel(
         preferences.globalSearchFilterState.toggle()
     }
 
+    fun toggleOnlyEntryType() {
+        state.update { it.copy(onlyEntryType = !it.onlyEntryType) }
+        updateHasPinnedSources()
+        search()
+    }
+
     fun search() {
         val query = state.value.searchQuery
         val sourceFilter = state.value.sourceFilter
+        val shownType = state.value.shownType
 
         if (query.isNullOrBlank()) return
 
         val sameQuery = this.lastQuery == query
-        if (sameQuery && this.lastSourceFilter == sourceFilter) return
+        if (sameQuery && this.lastSourceFilter == sourceFilter && this.lastShownType == shownType) return
 
         this.lastQuery = query
         this.lastSourceFilter = sourceFilter
+        this.lastShownType = shownType
 
         searchJob?.cancel()
         val generation = searchGeneration.incrementAndGet()
 
         searchJob = viewModelScope.launchIO {
-            val sources = getSelectedSources()
+            val sources = getSelectedSources(shownType)
                 .let {
                     if (sourceFilter != SourceFilter.PinnedOnly) {
                         it
@@ -240,7 +261,7 @@ class GlobalSearchViewModel(
     private fun updateItems(items: Map<EntryCatalogueSourceInfo, GlobalSearchItemResult>) {
         state.update {
             it.copy(
-                items = items.toSortedMap(sortComparator(items)),
+                items = items.toSortedMap(sortComparator(items, it.shownType)),
             )
         }
     }
@@ -250,7 +271,7 @@ class GlobalSearchViewModel(
         state.update {
             if (generation != searchGeneration.get()) return@update it
             val items = it.items + (source to result)
-            it.copy(items = items.toSortedMap(sortComparator(items)))
+            it.copy(items = items.toSortedMap(sortComparator(items, it.shownType)))
         }
     }
 
@@ -261,10 +282,19 @@ class GlobalSearchViewModel(
         val onlyShowHasResults: Boolean = false,
         val items: Map<EntryCatalogueSourceInfo, GlobalSearchItemResult> = mapOf(),
         val hasPinnedSources: Boolean = true,
+        /** The type of the entry the search started from, or null when it didn't start from one. */
+        val entryType: EntryType? = null,
+        val onlyEntryType: Boolean = false,
     ) {
+        /** The only type the search asks for and shows, or null for every type. */
+        val shownType: EntryType? = entryType.takeIf { onlyEntryType }
         val progress: Int = items.count { it.value !is GlobalSearchItemResult.Loading }
         val total: Int = items.size
-        val filteredItems = items.filter { (_, result) -> result.isVisible(onlyShowHasResults) }
+
+        // Items keep every result a source found, so widening to every type shows them without asking again.
+        val filteredItems = items
+            .mapValues { (_, result) -> result.ofType(shownType) }
+            .filter { (_, result) -> result.isVisible(onlyShowHasResults) }
         val pinnedFilterHasNoSources: Boolean = sourceFilter == SourceFilter.PinnedOnly && !hasPinnedSources
     }
 }
@@ -281,6 +311,12 @@ sealed interface GlobalSearchItemResult {
     ) : GlobalSearchItemResult {
         val isEmpty: Boolean
             get() = result.isEmpty()
+    }
+
+    /** Leaves out the results of other types than [type], when one is given. */
+    fun ofType(type: EntryType?): GlobalSearchItemResult {
+        if (type == null || this !is Success) return this
+        return Success(result.filter { it.entryType == type })
     }
 
     fun isVisible(onlyShowHasResults: Boolean): Boolean {

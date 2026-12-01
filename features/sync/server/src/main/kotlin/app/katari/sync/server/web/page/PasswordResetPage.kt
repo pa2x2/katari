@@ -1,20 +1,60 @@
 package app.katari.sync.server.web.page
 
+import app.katari.sync.protocol.link.ResetLink
 import io.ktor.server.application.ApplicationCall
+import kotlinx.html.b
+import kotlinx.html.div
 import kotlinx.html.h1
+import kotlinx.html.h2
+import kotlinx.html.li
+import kotlinx.html.ol
 import kotlinx.html.p
 
-/** The new password, shown only in the answer that set it: the server keeps only its hash. */
-internal suspend fun ApplicationCall.respondPasswordReset(accountId: Long, username: String, password: String) {
-    respondPage("New password") {
-        centreCard {
-            h1 { +"New password for $username" }
-            p("lede") {
-                +"Give it to $username; it is shown only this once. Their web sign-ins have ended, and their devices "
-                +"keep syncing."
+/**
+ * [username]'s reset code, shown only in the answer that made it: the server keeps only its hash. With the server's
+ * [address], as the app needs both: as a QR code of the two that opens choosing a new password, or typed in the app or
+ * on this page's sign-in.
+ */
+internal suspend fun ApplicationCall.respondResetCodeReady(
+    accountId: Long,
+    username: String,
+    code: String,
+    address: String,
+) {
+    respondPage("Reset code", section = PageSection.Accounts) {
+        centreCard(wide = true) {
+            h1 { +"Reset code for $username" }
+            p("lede") { +"Give it to $username. It works once, for 1 day." }
+            div("ways") {
+                div("way") {
+                    h2 { +"Scan it on their phone" }
+                    ol("steps") {
+                        li { inKatariOpen("Settings → Sync") }
+                        li { choose("Scan a code") }
+                    }
+                    qrCode(ResetLink(address, code).encode(), label = "QR code of the server address and reset code")
+                }
+                div("way") {
+                    h2 { +"Or type it in" }
+                    ol("steps") {
+                        li {
+                            inKatariOpen("Settings → Sync → Enter a code")
+                            +", or on this page's sign-in choose "
+                            b { +"Forgot your password?" }
+                        }
+                        li { +"Type these, then choose a new password" }
+                    }
+                    p("lbl") { +"Server address" }
+                    copyableValue(address)
+                    p("lbl") { +"Reset code" }
+                    copyableValue(code, large = true)
+                }
             }
-            secret(password)
-            actions { linkButton("Done", managedAccountPath(accountId), ButtonStyle.Filled) }
+            actions {
+                copyStatus()
+                copyButton("Copy both", text = "Server address: $address\nReset code: $code", classes = "bt t lead")
+                linkButton("Done", managedAccountPath(accountId), ButtonStyle.Filled)
+            }
         }
     }
 }

@@ -3,6 +3,8 @@ package app.katari.sync.server.web.route
 import app.katari.sync.server.SyncServices
 import app.katari.sync.server.account.FirstAdminOutcome
 import app.katari.sync.server.http.clientAddress
+import app.katari.sync.server.storage.storage
+import app.katari.sync.server.web.page.FormError
 import app.katari.sync.server.web.page.FormMessages
 import app.katari.sync.server.web.page.respondSetupPage
 import app.katari.sync.server.web.request.SETUP_PATH
@@ -12,8 +14,6 @@ import io.ktor.server.response.respondRedirect
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /** Until setup, every page is the setup page ([app.katari.sync.server.web.request.webRequests]); this takes its form. */
 internal fun Route.setupRoutes(services: SyncServices) {
@@ -23,29 +23,41 @@ internal fun Route.setupRoutes(services: SyncServices) {
         val username = form["username"].orEmpty()
         val password = form["password"].orEmpty()
         if (password != form["repeat"]) {
-            return@post call.respondSetupPage(FormMessages.PASSWORDS_DIFFER, username, HttpStatusCode.BadRequest)
+            return@post call.respondSetupPage(
+                FormError(FormMessages.PASSWORDS_DIFFER, "repeat"),
+                username,
+                HttpStatusCode.BadRequest,
+            )
         }
         val from = call.clientAddress(services.config.trustedProxies)
-        val outcome = withContext(Dispatchers.IO) {
+        val outcome = storage {
             services.firstAdminSetup.createAdmin(form["code"].orEmpty(), username, password, from)
         }
         when (outcome) {
             is FirstAdminOutcome.Created -> call.signIn(services, outcome.account.id)
             FirstAdminOutcome.AlreadySetUp -> call.respondSeeOther("/")
             FirstAdminOutcome.WrongCode -> call.respondSetupPage(
-                "That setup code isn't right. Check the server log; a restart prints a new one.",
+                FormError("That setup code isn't right. Check the server log; a restart prints a new one.", "code"),
                 username,
                 HttpStatusCode.Forbidden,
             )
             is FirstAdminOutcome.Throttled -> call.respondSetupPage(
-                FormMessages.tooManyAttempts(outcome.retryAfter),
+                FormError(FormMessages.tooManyAttempts(outcome.retryAfter)),
                 username,
                 HttpStatusCode.TooManyRequests,
             )
             FirstAdminOutcome.InvalidUsername ->
-                call.respondSetupPage(FormMessages.USERNAME_RULE, username, HttpStatusCode.BadRequest)
+                call.respondSetupPage(
+                    FormError(FormMessages.USERNAME_RULE, "username"),
+                    username,
+                    HttpStatusCode.BadRequest,
+                )
             FirstAdminOutcome.InvalidPassword ->
-                call.respondSetupPage(FormMessages.PASSWORD_RULE, username, HttpStatusCode.BadRequest)
+                call.respondSetupPage(
+                    FormError(FormMessages.PASSWORD_RULE, "password"),
+                    username,
+                    HttpStatusCode.BadRequest,
+                )
         }
     }
 }

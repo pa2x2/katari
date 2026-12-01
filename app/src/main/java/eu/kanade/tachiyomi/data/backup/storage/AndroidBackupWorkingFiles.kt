@@ -10,5 +10,11 @@ class AndroidBackupWorkingFiles(private val context: Context) : BackupWorkingFil
     override val scratchDirectory: File
         get() = context.cacheDir
 
+    override val outboxDirectory: File
+        get() = File(context.filesDir, "backup-outbox")
+
+    override val fetchedDirectory: File
+        get() = File(context.filesDir, "backup-fetched")
+
     override fun newRestoreErrorLog(): File = context.createFileInCacheDir("katari_restore_error.txt")
 }

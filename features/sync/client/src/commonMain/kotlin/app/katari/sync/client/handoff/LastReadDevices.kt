@@ -26,7 +26,7 @@ class LastReadDevices(
      * at an older time than [lastReadMillis], which says the reading was this device's.
      */
     suspend fun otherDeviceName(chapterId: Long, lastReadMillis: Long): String? {
-        val thisDevice = connection.state().takeIf { it.isLinked }?.device ?: return null
+        val thisDevice = connection.state().takeIf { it.syncs }?.device ?: return null
         val row = handler.await {
             sync_recordsQueries.getByLocalRef(HistoryKind.name, LocalRef.of(chapterId).json).awaitAsOneOrNull()
         } ?: return null

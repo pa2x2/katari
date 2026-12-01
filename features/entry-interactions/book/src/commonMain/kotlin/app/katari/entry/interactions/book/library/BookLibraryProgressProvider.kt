@@ -4,32 +4,14 @@ import app.katari.entry.interactions.book.runtime.requireBook
 import app.katari.entry.interactions.library.EntryLibraryProgressEvidence
 import app.katari.entry.interactions.library.EntryLibraryProgressProvider
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
-import tachiyomi.domain.entry.repository.EntryProgressRepository
 
-internal class BookLibraryProgressProvider(
-    private val entryProgressRepository: EntryProgressRepository,
-) : EntryLibraryProgressProvider {
+internal object BookLibraryProgressProvider : EntryLibraryProgressProvider {
 
-    override suspend fun evidence(entry: Entry, chapters: List<EntryChapter>): EntryLibraryProgressEvidence {
+    override fun evidence(entry: Entry, progressStates: List<EntryProgressState>): EntryLibraryProgressEvidence {
         entry.requireBook()
-        val states = chapters
-            .map(EntryChapter::entryId)
-            .distinct()
-            .flatMap { entryId -> entryProgressRepository.getByEntryId(entryId) }
-        return evidence(entry, chapters, states)
-    }
-
-    override suspend fun evidence(
-        entry: Entry,
-        chapters: List<EntryChapter>,
-        progressStates: List<EntryProgressState>,
-    ): EntryLibraryProgressEvidence {
-        entry.requireBook()
-        val chapterIds = chapters.mapTo(mutableSetOf(), EntryChapter::id)
         val states = progressStates
-            .filter { it.chapterId in chapterIds }
+            .filter { it.chapterId != null }
         val inProgress = states
             .filter { !it.completed && !it.locator.isEmpty }
             .maxByOrNull { it.locatorUpdatedAt }

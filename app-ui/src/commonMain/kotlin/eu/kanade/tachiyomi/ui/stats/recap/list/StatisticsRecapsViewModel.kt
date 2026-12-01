@@ -8,6 +8,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import eu.kanade.tachiyomi.ui.stats.localToday
 import eu.kanade.tachiyomi.ui.stats.recap.delivery.StatisticsUnopenedYearRecap
 import eu.kanade.tachiyomi.ui.stats.recap.delivery.listedRecapYears
 import eu.kanade.tachiyomi.ui.stats.recap.period.StatisticsRecapPeriod
@@ -20,7 +21,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.statistics.recap.StatisticsRecapRepository
-import java.time.LocalDate
 import java.time.YearMonth
 
 /** Every recap the active profile can watch: years with activity, and each finished month with activity. */
@@ -37,16 +37,16 @@ class StatisticsRecapsViewModel(
         field = MutableStateFlow<StatisticsRecapsViewModel.State?>(null)
 
     init {
-        val today = LocalDate.now()
-        val currentMonth = YearMonth.from(today)
         viewModelScope.launchIO {
             @OptIn(ExperimentalCoroutinesApi::class)
             activeProfileProvider.activeProfileIdFlow
                 .flatMapLatest { profileId ->
                     combine(
                         recapRepository.subscribeActiveMonths(profileId),
-                        unopenedYearRecap.subscribe(today),
-                    ) { activeMonths, unopened ->
+                        unopenedYearRecap.subscribe(),
+                        localToday(),
+                    ) { activeMonths, unopened, today ->
+                        val currentMonth = YearMonth.from(today)
                         val months = activeMonths.map {
                             RecapMonth(StatisticsRecapPeriod.Month(YearMonth.parse(it.month)), it.durationMillis)
                         }

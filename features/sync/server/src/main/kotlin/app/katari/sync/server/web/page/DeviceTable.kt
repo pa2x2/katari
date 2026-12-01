@@ -1,6 +1,6 @@
 package app.katari.sync.server.web.page
 
-import app.katari.sync.protocol.device.DeviceDescription
+import app.katari.sync.protocol.device.LinkedDevice
 import kotlinx.html.FlowContent
 import kotlinx.html.ThScope
 import kotlinx.html.p
@@ -11,15 +11,18 @@ import kotlinx.html.td
 import kotlinx.html.th
 import kotlinx.html.thead
 import kotlinx.html.tr
+import kotlin.time.Duration.Companion.days
 
-internal class DeviceRow(val id: Long, val description: DeviceDescription, val lastSeenMillis: Long)
-
-/** An account's linked devices, each with [action] in its last column when there is one. */
+/**
+ * An account's linked devices, each with Remove when [removal] says where removing it posts. A connected
+ * device says so as the app does (D011); one silent for longer than [INACTIVE_AFTER] is dimmed and tagged, as one that
+ * may no longer be in use.
+ */
 internal fun FlowContent.deviceTable(
-    devices: List<DeviceRow>,
+    devices: List<LinkedDevice>,
     nowMillis: Long,
     emptyText: String,
-    action: (FlowContent.(DeviceRow) -> Unit)? = null,
+    removal: DeviceRemoval? = null,
 ) {
     if (devices.isEmpty()) {
         p("sub empty") { +emptyText }
@@ -31,24 +34,42 @@ internal fun FlowContent.deviceTable(
                 th(ThScope.col) { +"Device" }
                 th(ThScope.col) { +"App" }
                 th(ThScope.col) { +"Last sync" }
-                if (action != null) th(ThScope.col) { span("hidden-label") { +"Remove" } }
+                if (removal != null) th(ThScope.col) { span("hidden-label") { +"Remove" } }
             }
         }
         tbody {
             devices.forEach { device ->
-                tr {
-                    td("name") { +device.description.name }
+                val isInactive = device.isInactive(nowMillis)
+                tr(if (isInactive) "inactive" else null) {
+                    td("name") {
+                        +device.description.name
+                        if (device.backupsOnly) span("tag muted") { +"backups only" }
+                        if (isInactive) span("tag muted") { +"inactive" }
+                    }
                     td {
                         attributes["data-label"] = "App"
-                        +"${device.description.platform} · ${device.description.appVersion}"
+                        +device.appText
                     }
                     td {
                         attributes["data-label"] = "Last sync"
-                        +lastSyncText(device.lastSeenMillis, nowMillis)
+                        lastSync(device, nowMillis)
                     }
-                    if (action != null) td("row-action") { action(device) }
+                    removal?.let { td("row-action") { removeDeviceDialog(device, nowMillis, it) } }
                 }
             }
         }
     }
 }
+
+/** When [device] last synced, or that it is connected now, as the app's device list says it. */
+internal fun FlowContent.lastSync(device: LinkedDevice, nowMillis: Long) {
+    if (device.connected) +"Connected now" else syncTime(device.lastSeenMillis, nowMillis)
+}
+
+internal val LinkedDevice.appText: String
+    get() = "${description.platform} · ${description.appVersion}"
+
+private fun LinkedDevice.isInactive(nowMillis: Long): Boolean =
+    !connected && nowMillis - lastSeenMillis > INACTIVE_AFTER.inWholeMilliseconds
+
+private val INACTIVE_AFTER = 30.days

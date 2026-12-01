@@ -41,6 +41,15 @@ abstract class SyncedKind<P : Any>(
     internal abstract suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<P>
 
     /**
+     * The key of the record the row [ref] makes now, null when it makes none: always the one [read] finds, for a kind
+     * that knows it without reading what the record would hold.
+     */
+    internal open suspend fun key(
+        reads: LocalReads,
+        ref: LocalRef,
+    ): String? = (read(reads, ref) as? LocalRead.Found)?.key
+
+    /**
      * Writes to the row [ref] locates what its record holds and the row lost, when the row was deleted with its owner,
      * which leaves its record ([CaptureTrigger.owners]), and made again since. The drain does it before it first reads
      * a row it drains an edit of, so the edit adds to the record rather than starting it over. A restore doesn't: the

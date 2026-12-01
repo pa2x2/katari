@@ -392,7 +392,6 @@
     <string name="pref_storage_location">সংৰক্ষণ স্থান</string>
     <string name="pref_create_backup">বেকআপ সৃষ্টি কৰক</string>
     <string name="pref_restore_backup">বেকআপ পুনৰুদ্ধাৰ কৰক</string>
-    <string name="pref_backup_interval">স্বয়ংক্ৰিয় বেকআপ কম্পনাংক</string>
     <string name="backup_created">বেকআপ সৃষ্টি কৰা হৈছে</string>
     <string name="pref_create_backup_summ">বৰ্তমান পুথিভঁৰাল পুনৰুদ্ধাৰ কৰিবলৈ ব্যৱহাৰ কৰিব পাৰি</string>
     <string name="invalid_backup_file">অবৈধ বেকআপ ফাইল:</string>
@@ -415,7 +414,6 @@
     <string name="restoring_backup">বেকআপ পুনৰুদ্ধাৰ কৰি আছে</string>
     <string name="restoring_backup_error">বেকআপ পুনৰুদ্ধাৰ বিফল</string>
     <string name="restoring_backup_canceled">পুনৰুদ্ধাৰ বাতিল কৰা হৈছে</string>
-    <string name="last_auto_backup_info">শেষ স্বয়ংক্ৰিয় বেকআপ: %s</string>
     <string name="backup_info">আপুনি আন স্থানতো বেকআপৰ কপি ৰাখিব লাগে। বেকআপসমূহত সংবেদনশীল তথ্য থাকিব পাৰে য\'ত সংৰক্ষিত পাছৱাৰ্ড অন্তৰ্ভুক্ত; শ্বেয়াৰ কৰিলে সাৱধান হওক।</string>
     <string name="label_data">তথ্য</string>
     <string name="available_disk_space_info">উপলব্ধ: %1$s / মুঠ: %2$s</string>

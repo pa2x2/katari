@@ -6,6 +6,7 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.core.common.extensions.EMPTY
 import app.katari.sync.client.apply.ApplyOutcome
 import app.katari.sync.client.apply.LocalWrites
+import app.katari.sync.client.apply.Resolved
 import app.katari.sync.client.apply.idOr
 import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.capture.CaptureTrigger.Event
@@ -83,15 +84,21 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
 
     fun ref(entryId: Long): LocalRef = LocalRef.of(entryId)
 
+    override suspend fun key(reads: LocalReads, ref: LocalRef): String? = reads.entryKey(ref.long(0))
+
     override suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<EntryPayload> {
         val row = reads.entry(ref.long(0)) ?: return LocalRead.Missing
         val key = reads.entryKeyOf(row) ?: return LocalRead.NotSynced
         // A cover sync knows nothing of here, as after a restore wrote the row under a new ID, leaves the record's.
         val cover = reads.database.wanted(FileOwner.CustomCover(row._id))
         val replaced = reads.database.standingReplacement(key)
+        // A merged entry's listed titles come first, so a device creating it has them to put inside it
+        val listedIds = if (row.merged_by_source) reads.sourceListing(row.profile_id, row._id) else emptyList()
+        val listedKeys = listedIds.mapNotNull { id -> reads.entryKey(id)?.let { id to it } }
         return LocalRead.Found(
             key = key,
-            parents = listOf(RecordRef(ProfileKind, ProfileKind.ref(row.profile_uuid))),
+            parents = listOf(RecordRef(ProfileKind, ProfileKind.ref(row.profile_uuid))) +
+                listedKeys.map { (id, _) -> RecordRef(EntryKind, ref(id)) },
         ) { previous, stamps ->
             EntryPayload(
                 profileUuid = row.profile_uuid,
@@ -130,6 +137,11 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 },
                 returned = returned(row.favorite, replaced, stamps.editedAt(5)) ?: previous?.returned
                     ?: Stamped(false, Stamped.UNKNOWN_EDIT),
+                sourceMerge = if (row.merged_by_source) {
+                    EntrySourceMerge(listedKeys.map { (_, listedKey) -> listedKey })
+                } else {
+                    previous?.sourceMerge
+                },
             )
         }
     }
@@ -165,6 +177,10 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
             ?: incoming.sourceName,
         details = fieldOfNewer(serializer, local, incoming) { it.details } ?: local.details ?: incoming.details,
         returned = latest(local.returned, incoming.returned),
+        // As the details: a device that doesn't know of merged entries never takes the listing away
+        sourceMerge = fieldOfNewer(serializer, local, incoming) { it.sourceMerge }
+            ?: local.sourceMerge
+            ?: incoming.sourceMerge,
     )
 
     override val files: (EntryPayload) -> List<FileReference> = { payload ->
@@ -178,12 +194,21 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
      * custom cover is put in place after the transaction, fetched first when no file here holds it. An entry another
      * one replaced stays out of the library, and its changes carry over to the replacement instead, until the person
      * brings it back ([EntryPayload.returned]). An entry moved to another profile has no row of its own any more, as
-     * after moving it here, so its record makes none until it moves back. Local-source entries never sync.
+     * after moving it here, so its record makes none until it moves back. Local-source entries never sync. A merged
+     * entry's listed titles go inside it where this device hasn't refreshed it yet ([applySourceMerge]).
      */
     override suspend fun apply(writes: LocalWrites, key: String, payload: EntryPayload): ApplyOutcome {
         if (payload.source.idScheme == SourceIdScheme.LOCAL.key) return ApplyOutcome.Applied(null)
         if (writes.movedTo(key) != null) return ApplyOutcome.Applied(null)
         val profileId = writes.profileId(payload.profileUuid).idOr { return it }
+        // Waits for the listed titles it lacks, which are its parents; one deleted here is left out
+        val listedIds = payload.sourceMerge?.listing?.mapNotNull { listedKey ->
+            when (val listed = writes.entryId(listedKey)) {
+                is Resolved.Found -> listed.id
+                is Resolved.Missing -> return ApplyOutcome.WaitsFor(listed.key)
+                Resolved.Gone -> null
+            }
+        }
         val source = writes.sourceKey(payload.source)
         val queries = writes.database.sync_applyQueries
         payload.sourceName?.let { queries.nameSource(source, it) }
@@ -237,6 +262,7 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
             existing
         }
         writes.database.want(FileOwner.CustomCover(entryId), payload.customCover.value)
+        listedIds?.let { writes.applySourceMerge(profileId, entryId, favorite, it) }
         return ApplyOutcome.Applied(ref(entryId))
     }
 }

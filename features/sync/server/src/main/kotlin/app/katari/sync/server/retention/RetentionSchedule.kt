@@ -1,12 +1,14 @@
 package app.katari.sync.server.retention
 
+import app.katari.sync.server.activity.AccountActivity
 import app.katari.sync.server.device.AccountDevices
 import app.katari.sync.server.invite.Invites
 import app.katari.sync.server.message.DeviceMessages
+import app.katari.sync.server.resetcode.ResetCodes
+import app.katari.sync.server.storage.StorageThreads
 import app.katari.sync.server.websession.WebSessions
 import io.ktor.util.logging.KtorSimpleLogger
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -20,13 +22,16 @@ class RetentionSchedule(
     private val files: UnreferencedFileRetention,
     private val devices: AccountDevices,
     private val invites: Invites,
+    private val resetCodes: ResetCodes,
     private val webSessions: WebSessions,
     private val messages: DeviceMessages,
+    private val activity: AccountActivity,
+    private val compaction: StorageCompaction,
     private val interval: Duration = 1.hours,
 ) {
     private val log = KtorSimpleLogger("app.katari.sync.server.retention")
 
-    fun start(scope: CoroutineScope): Job = scope.launch(Dispatchers.IO) {
+    fun start(scope: CoroutineScope): Job = scope.launch(StorageThreads) {
         while (isActive) {
             sweep()
             delay(interval)
@@ -37,11 +42,16 @@ class RetentionSchedule(
         // A failed sweep only delays removal until the next one, so it must not stop the schedule.
         runCatching {
             markers.sweep()
-            files.sweep()
+            val removedFiles = files.sweep()
+            if (removedFiles > 0) log.info("Removed $removedFiles files no synced item uses any more")
             devices.forgetExpiredLinkCodes()
             invites.forgetExpired()
+            resetCodes.forgetExpired()
             webSessions.forgetExpired()
             messages.forgetExpired()
+            activity.forgetOld()
+            // Last, so it gets back what the sweeps before it freed.
+            compaction.sweep()
         }.onFailure { log.error("Retention sweep failed", it) }
     }
 }

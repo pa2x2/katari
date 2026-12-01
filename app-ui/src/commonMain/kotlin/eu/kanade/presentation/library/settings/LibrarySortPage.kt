@@ -10,6 +10,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.list.SelectRow
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.SortRow
 import app.katari.presentation.kit.theme.ContentTone
@@ -93,6 +94,17 @@ internal fun LibrarySortPage(
                         },
                     )
                 }
+            }
+        }
+        if (sortingMode == LibrarySort.Type.Random) {
+            row(key = "reshuffle") {
+                val reshuffles = LibrarySort.reshuffles
+                SelectRow(
+                    label = stringResource(MR.strings.library_reshuffle),
+                    options = reshuffles.map { stringResource(it.label) },
+                    selectedIndex = reshuffles.indexOf(currentSort.reshuffle),
+                    onSelect = { index -> viewModel.setReshuffle(category, reshuffles[index]) },
+                )
             }
         }
     }

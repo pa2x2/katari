@@ -112,8 +112,7 @@ object AnimeEntryTypeBindings {
     @IntoMap
     @EntryTypeKey(EntryType.ANIME)
     @SingleIn(AppScope::class)
-    internal fun libraryProgress(entryProgressRepository: EntryProgressRepository): EntryLibraryProgressProvider =
-        AnimeLibraryProgressProvider(entryProgressRepository)
+    internal fun libraryProgress(): EntryLibraryProgressProvider = AnimeLibraryProgressProvider
 
     @Provides
     @IntoMap

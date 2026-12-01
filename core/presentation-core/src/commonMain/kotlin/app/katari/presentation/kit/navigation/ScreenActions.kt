@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +34,9 @@ class ScreenAction(
  * instead of the bottom bar taking a quarter of the height.
  */
 internal val LocalScreenActions = staticCompositionLocalOf<List<ScreenAction>> { emptyList() }
+
+/** The screen's main action, which a single-line text field in its content runs from the keyboard's Done key. */
+internal val LocalScreenMainAction = compositionLocalOf<ScreenAction?> { null }
 
 /** [actions] sharing the width, or stacked with the main one on top where a label doesn't fit ([shareOrStack]). */
 @Composable

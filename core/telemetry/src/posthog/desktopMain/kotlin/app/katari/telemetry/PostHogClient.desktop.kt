@@ -1,6 +1,5 @@
 package app.katari.telemetry
 
-import com.posthog.kmp.ErrorTrackingConfig
 import com.posthog.kmp.PostHog
 import com.posthog.kmp.PostHogBeforeSend
 import com.posthog.kmp.PostHogConfig
@@ -17,15 +16,14 @@ internal actual object PostHogClient {
     ) {
         val session = LinuxSession.read().properties
         val beforeSend = PostHogBeforeSend { event ->
-            addedProperties(event.event)?.let { added -> event.copy(properties = added + session + event.properties) }
+            addedProperties(event.event)?.let { added -> event.copy { properties = added + session + properties } }
         }
-        val config = PostHogConfig(
-            projectToken = token,
-            host = PostHogProject.HOST,
-            preloadFeatureFlags = false,
-            beforeSend = listOf(beforeSend),
-            errorTracking = ErrorTrackingConfig(autoCapture = true),
-        )
+        val config = PostHogConfig(token) {
+            this.host = PostHogProject.HOST
+            preloadFeatureFlags = false
+            this.beforeSend = listOf(beforeSend)
+            errorTracking { autoCapture = true }
+        }
         PostHog.setup(config, PostHogContext())
         // PostHog keeps an opt-out from an earlier run, while the user's switches are what decide
         if (PostHog.isOptedOut()) PostHog.optIn()

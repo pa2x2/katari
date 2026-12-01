@@ -5,8 +5,8 @@ import app.katari.sync.ui.arrival.change.ChangePart
 import app.katari.sync.ui.arrival.change.FilterChange
 import app.katari.sync.ui.arrival.change.KeyChange
 import app.katari.sync.ui.arrival.change.filterChanges
-import app.katari.sync.ui.arrival.change.switchChange
-import app.katari.sync.ui.arrival.change.valueChange
+import app.katari.sync.ui.arrival.change.named.switchSetting
+import app.katari.sync.ui.arrival.change.named.valueSetting
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.TriState
@@ -39,39 +39,22 @@ internal fun chapterListDefaultChanges(changes: List<KeyChange>): List<ChangePar
             }
         }
     }
-    val chosen = changes.mapNotNull { change ->
-        change.of { LibraryPreferences(it).sortChapterBySourceOrNumber }?.let {
-            return@mapNotNull valueChange(
-                stringResource(MR.strings.action_sort),
-                sortText(it.before),
-                sortText(it.after),
-            )
-        }
-        change.of { LibraryPreferences(it).sortChapterByAscendingOrDescending }?.let {
-            return@mapNotNull valueChange(
-                stringResource(MR.strings.action_sort),
-                directionText(it.before),
-                directionText(it.after),
-            )
-        }
-        change.of { LibraryPreferences(it).displayChapterByNameOrNumber }?.let {
-            return@mapNotNull valueChange(
-                stringResource(MR.strings.action_display),
-                displayText(it.before),
-                displayText(it.after),
-            )
-        }
-        change.of { LibraryPreferences(it).showChapterPreviews }?.let {
-            return@mapNotNull switchChange(
-                stringResource(MR.strings.chapter_previews_and_summaries),
-                it.before,
-                it.after,
-            )
-        }
-        null
+    val chosen = changes.flatMap { change ->
+        chapterListChoices.firstOrNull { it.matches(change.key) }?.changes(change).orEmpty()
     }
     return filterChanges(stringResource(MR.strings.action_filter), filtered) + chosen
 }
+
+private val chapterListChoices = listOf(
+    valueSetting(MR.strings.action_sort, { LibraryPreferences(it).sortChapterBySourceOrNumber }) { sortText(it) },
+    valueSetting(MR.strings.action_sort, { LibraryPreferences(it).sortChapterByAscendingOrDescending }) {
+        directionText(it)
+    },
+    valueSetting(MR.strings.action_display, {
+        LibraryPreferences(it).displayChapterByNameOrNumber
+    }) { displayText(it) },
+    switchSetting(MR.strings.chapter_previews_and_summaries) { LibraryPreferences(it).showChapterPreviews },
+)
 
 private class ChapterFilter(
     val label: StringResource,

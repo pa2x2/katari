@@ -8,6 +8,7 @@ import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.numberKey
 import tachiyomi.domain.entry.service.sortedForReading
 import tachiyomi.domain.library.service.GlobalLibraryPreferences
@@ -65,7 +66,15 @@ internal class DefaultEntryDownloadLifecycleFeature(
         val marked = event.markedIds.takeIf { removeAfterMarked }.orEmpty()
         val consumed = event.consumedIds.takeIf { removeAfterReadSlots >= 0 }.orEmpty()
         if (marked.isEmpty() && consumed.isEmpty()) return
-        val readingOrder = getEntryWithChapters.awaitChapters(event.visibleEntry).sortedForReading(event.visibleEntry)
+        val merged = getEntryWithChapters.awaitMerged(event.visibleEntry)
+        // In a versions merge, the order runs through the title read there
+        val readFrom = merged.chapters.filter {
+            it.id in consumed || it.id in marked
+        }.map(EntryChapter::entryId).distinct()
+        val readingOrder = merged.chapters.sortedForReading(
+            event.visibleEntry,
+            MergedReading(merged.kind, readingMemberId = readFrom.singleOrNull()),
+        )
         // One made unread here since sync took it in is no longer consumed
         val stillRead = readingOrder.filter(EntryChapter::read)
         val behind = stillRead.filter { it.id in consumed }.mapNotNull { readingOrder.behind(it, removeAfterReadSlots) }
@@ -84,7 +93,11 @@ internal class DefaultEntryDownloadLifecycleFeature(
         val identity = EntryDownloadIdentity.from(currentOwner.entry, event.child)
         if (identity in downloadAheadTriggered) return
 
-        val readingOrder = readingOrder(event.visibleEntry, event.child, event.deduplicateByNumber)
+        val readingOrder = getEntryWithChapters.awaitReadingOnFrom(
+            event.visibleEntry,
+            event.child,
+            event.deduplicateByNumber,
+        )
         val currentIndex = readingOrder.indexOfFirst { it.id == event.child.id }
         if (currentIndex < 0) return
         val next = readingOrder.getOrNull(currentIndex + 1) ?: return
@@ -130,7 +143,11 @@ internal class DefaultEntryDownloadLifecycleFeature(
         val removeAfterReadSlots = downloadPreferences.removeAfterReadSlots.get()
         val cleanupEnabled = removeAfterReadSlots >= 0
         if (cleanupEnabled) {
-            val readingOrder = readingOrder(event.visibleEntry, event.child, event.deduplicateByNumber)
+            val readingOrder = getEntryWithChapters.awaitReadingOnFrom(
+                event.visibleEntry,
+                event.child,
+                event.deduplicateByNumber,
+            )
             readingOrder.behind(event.child, removeAfterReadSlots)?.let { child ->
                 val duplicates = if (event.completeEquivalentChildrenByNumber) {
                     completedDuplicates(event.visibleEntry, child)
@@ -194,20 +211,6 @@ internal class DefaultEntryDownloadLifecycleFeature(
         val categories = getCategories.await(entry.id, entry.profileId).map { it.id }
             .ifEmpty { listOf(DEFAULT_CATEGORY_ID) }
         return categories.any { it in excluded }
-    }
-
-    private suspend fun readingOrder(
-        visibleEntry: Entry,
-        currentChild: EntryChapter,
-        deduplicateByNumber: Boolean,
-    ): List<EntryChapter> {
-        val ordered = getEntryWithChapters.awaitChapters(visibleEntry).sortedForReading(visibleEntry)
-        if (!deduplicateByNumber) return ordered
-        return ordered.groupBy { it.entryId to it.numberKey }.values.map { children ->
-            children.find { it.id == currentChild.id }
-                ?: children.find { it.scanlator == currentChild.scanlator }
-                ?: children.first()
-        }
     }
 
     private companion object {

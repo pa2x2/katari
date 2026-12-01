@@ -20,6 +20,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
@@ -27,6 +28,8 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.entry.service.MergeKind
+import tachiyomi.domain.entry.service.mergeKind
 import tachiyomi.domain.source.model.SourceDisplayInfo
 import tachiyomi.domain.source.service.SourceManager
 
@@ -76,20 +79,45 @@ class EntryMembers(
         }
     }
 
+    /**
+     * On a title opened on its own, the merged entry it belongs to, again whenever the merge, the merged entry or its
+     * chapters change; null on any other screen and while the title belongs to no merge.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun mergedEntryChanges(): Flow<MergedEntrySummary?> {
+        if (!bypassMerge) return flowOf(null)
+        return getEntry.subscribe(entryId).flatMapLatest { entry ->
+            entryMergeFeature.observeExisting(entry).flatMapLatest { editor ->
+                val target = editor?.entries?.firstOrNull { it.reference == editor.target }?.entry
+                if (target == null || editor.entries.size < 2) {
+                    flowOf(null)
+                } else {
+                    getEntryWithChapters.subscribe(target, bypassMerge = false).map { (mergedEntry, chapters) ->
+                        MergedEntrySummary(
+                            entry = mergedEntry,
+                            titleCount = editor.entries.size,
+                            chapterCount = chapters.size,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     suspend fun displayedIds(): List<Long> {
         if (bypassMerge) return listOf(entryId)
-        val entry = entryOrNull(entryId) ?: return listOf(entryId)
+        val entry = entry(entryId) ?: return listOf(entryId)
         return existingMergeEditor(entry)?.entries?.map { it.entry.id }.orEmpty().ifEmpty { listOf(entryId) }
     }
 
     suspend fun displayedChapters(): List<EntryChapter> {
-        val entry = entryOrNull(entryId) ?: return emptyList()
+        val entry = entry(entryId) ?: return emptyList()
         return getEntryWithChapters.awaitChapters(entry, bypassMerge = bypassMerge)
     }
 
     suspend fun forEachDisplayed(block: suspend (Entry) -> Unit) {
         displayedIds().forEach { memberId ->
-            entryOrNull(memberId)?.let { memberEntry -> block(memberEntry) }
+            entry(memberId)?.let { memberEntry -> block(memberEntry) }
         }
     }
 
@@ -104,13 +132,14 @@ class EntryMembers(
             mergeGroupMemberIds
         }
         val membersById = editor?.entries.orEmpty().associateBy { it.entry.id }
-        val members = memberIds.mapNotNull { memberId -> membersById[memberId]?.entry ?: entryOrNull(memberId) }
+        val members = memberIds.mapNotNull { memberId -> membersById[memberId]?.entry ?: entry(memberId) }
         val sources = members.ifEmpty { listOf(entry) }
             .map(Entry::source)
             .distinct()
             .map(sourceManager::getDisplayInfo)
         val sourceNameById = sources.associate { it.id to it.getDisplayNameForEntryInfo(sourcePreferences) }
         val sourceName = mergedSourceNames(sourceNameById.values.toList())
+        val mergeTargetId = mergeTargetId(editor, entry)
         return EntryMembersPresentation(
             sourceName = sourceName,
             sourceSearchQuery = sources.singleOrNull()?.librarySearchQuery() ?: sourceName,
@@ -123,13 +152,17 @@ class EntryMembers(
             } else {
                 emptyMap()
             },
-            mergeTargetId = editor?.entries?.firstOrNull { it.reference == editor.target }?.entry?.id
-                ?: entryMergeNavigationFeature.resolveNavigation(
-                    EntryMergeSubject(entry.profileId, entry.id),
-                ).visibleEntryId,
+            mergeTargetId = mergeTargetId,
             mergeGroupMemberIds = mergeGroupMemberIds,
+            mergeKind = members.find { it.id == mergeTargetId }?.mergeKind(members) ?: MergeKind.PARTS,
         )
     }
+
+    private suspend fun mergeTargetId(editor: EntryMergeEditorProjection?, entry: Entry): Long =
+        editor?.entries?.firstOrNull { it.reference == editor.target }?.entry?.id
+            ?: entryMergeNavigationFeature.resolveNavigation(
+                EntryMergeSubject(entry.profileId, entry.id),
+            ).visibleEntryId
 
     suspend fun existingMergeEditor(entry: Entry): EntryMergeEditorProjection? {
         return when (val result = entryMergeFeature.prepare(EntryMergePrepareIntent(listOf(entry)))) {
@@ -156,7 +189,7 @@ class EntryMembers(
     suspend fun toRefreshFromSource(manualFetch: Boolean, current: Entry?): List<Entry> {
         val mergedMembers = refreshOwners(current)
         if (mergedMembers.size <= 1) {
-            return listOfNotNull(current ?: entryOrNull(entryId))
+            return listOfNotNull(current ?: entry(entryId))
         }
 
         return if (manualFetch) {
@@ -167,7 +200,7 @@ class EntryMembers(
     }
 
     private suspend fun refreshOwners(current: Entry?): List<Entry> {
-        val entry = current ?: entryOrNull(entryId) ?: return emptyList()
+        val entry = current ?: entry(entryId) ?: return emptyList()
         return if (bypassMerge) {
             listOf(entry)
         } else {
@@ -175,7 +208,7 @@ class EntryMembers(
         }
     }
 
-    private suspend fun entryOrNull(id: Long): Entry? {
+    suspend fun entry(id: Long): Entry? {
         return runCatching { entryRepository.getEntryById(id) }.getOrNull()
     }
 }
@@ -191,4 +224,13 @@ data class EntryMembersPresentation(
     val memberSourceNameById: Map<Long, String>,
     val mergeTargetId: Long,
     val mergeGroupMemberIds: ImmutableList<Long>,
+    /** How the shown members relate; a title opened on its own reads like parts. */
+    val mergeKind: MergeKind,
+)
+
+/** The merged entry a title opened on its own belongs to; [entry] is its Root, whose name and cover it shows. */
+data class MergedEntrySummary(
+    val entry: Entry,
+    val titleCount: Int,
+    val chapterCount: Int,
 )

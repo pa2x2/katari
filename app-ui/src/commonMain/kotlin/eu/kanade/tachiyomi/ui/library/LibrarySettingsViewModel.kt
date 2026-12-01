@@ -52,6 +52,12 @@ class LibrarySettingsViewModel(
         }
     }
 
+    fun setReshuffle(category: Category?, reshuffle: LibrarySort.Reshuffle) {
+        viewModelScope.launchIO {
+            setSortModeForCategory.setReshuffle(category?.takeIf { !it.isSystemCategory }, reshuffle)
+        }
+    }
+
     fun setGrouping(grouping: LibraryGrouping) {
         libraryPreferences.grouping.set(grouping)
     }

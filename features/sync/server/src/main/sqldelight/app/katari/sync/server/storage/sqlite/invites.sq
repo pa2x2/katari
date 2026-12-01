@@ -1,22 +1,35 @@
 -- One-time invites admins make for new accounts. Not tied to the admin who made one: it creates an account of its own.
 CREATE TABLE invites(
+    _id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     -- SHA-256 of the code in its normalised form.
-    code_hash BLOB NOT NULL PRIMARY KEY,
-    expires_at INTEGER NOT NULL
+    code_hash BLOB NOT NULL UNIQUE,
+    expires_at INTEGER NOT NULL,
+    -- Who the admin made it for, in their own words; null when they didn't say.
+    note TEXT
 );
 
 insert:
-INSERT INTO invites(code_hash, expires_at)
-VALUES (:codeHash, :expiresAt);
+INSERT INTO invites(code_hash, expires_at, note)
+VALUES (:codeHash, :expiresAt, :note);
 
 countUnexpired:
 SELECT count(*)
 FROM invites
 WHERE code_hash = :codeHash AND expires_at > :now;
 
+unexpired:
+SELECT _id, expires_at, note
+FROM invites
+WHERE expires_at > :now
+ORDER BY expires_at;
+
 delete:
 DELETE FROM invites
 WHERE code_hash = :codeHash AND expires_at > :now;
+
+deleteById:
+DELETE FROM invites
+WHERE _id = :id AND expires_at > :now;
 
 deleteExpired:
 DELETE FROM invites

@@ -1,6 +1,7 @@
 package tachiyomi.domain.library.service
 
 import eu.kanade.tachiyomi.source.entry.EntryType
+import kotlinx.serialization.json.Json
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.TriState
@@ -13,6 +14,7 @@ import tachiyomi.domain.library.model.LibraryGroupType
 import tachiyomi.domain.library.model.LibraryGrouping
 import tachiyomi.domain.library.model.LibraryPinnedDisplayStyle
 import tachiyomi.domain.library.model.LibrarySort
+import tachiyomi.domain.library.random.LibraryRandomOrders
 import tachiyomi.domain.library.update.model.LibraryUpdateSkipRules
 import tachiyomi.domain.library.update.model.SourceUpdatePause
 
@@ -44,7 +46,12 @@ class LibraryPreferences(
         LibrarySort.Serializer::deserialize,
     )
 
-    val randomSortSeed: Preference<Int> = preferenceStore.getInt("library_random_sort_seed", 0)
+    val randomOrders: Preference<LibraryRandomOrders> = preferenceStore.getObjectFromString(
+        Preference.appStateKey("library_random_orders"),
+        LibraryRandomOrders(),
+        { orders -> Json.encodeToString(orders) },
+        { text -> Json.decodeFromString(text) },
+    )
 
     val coverSize: Preference<CoverSize> = preferenceStore.getEnum("pref_library_cover_size", CoverSize.default)
 

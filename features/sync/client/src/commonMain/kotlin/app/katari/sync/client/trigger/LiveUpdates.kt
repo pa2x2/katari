@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.io.IOException
@@ -143,7 +144,7 @@ class LiveUpdates(
                 runs.ends.first { it != SyncOutcome.TOKEN_UNREADABLE }
                 continue
             }
-            val ended = CompletableDeferred<Unit>()
+            val ended = CompletableDeferred<Boolean>()
             val heard = AtomicBoolean(false)
             val channel = clients.of(server, token).live(
                 object : LiveChannel.Listener {
@@ -161,12 +162,12 @@ class LiveUpdates(
                         }
                     }
 
-                    override fun onEnded(refused: Boolean) {
-                        ended.complete(Unit)
+                    override fun onEnded(reached: Boolean) {
+                        ended.complete(reached)
                     }
                 },
             )
-            try {
+            val reached = try {
                 ended.await()
             } finally {
                 channel.close()
@@ -176,11 +177,20 @@ class LiveUpdates(
                 backoff = FIRST_BACKOFF
                 unheard = 0
                 state.value = LiveUpdatesState.CLOSED
-            } else if (++unheard >= UNHEARD_TO_FAIL) {
+            } else if (reached && ++unheard >= UNHEARD_TO_FAIL) {
+                // Only a server that answered without opening the channel says something in front of it doesn't pass
+                // it on; one that can't be reached is told by the status as that
                 state.value = LiveUpdatesState.NOT_WORKING
             }
-            delay(backoff)
-            backoff = (backoff * 2).coerceAtMost(MAX_BACKOFF)
+            val moved = withTimeoutOrNull(backoff) { connection.states().first { it.server != server } } != null
+            if (moved) {
+                // Another address is another server, whose channel opens at once and is judged on its own
+                backoff = FIRST_BACKOFF
+                unheard = 0
+                state.value = LiveUpdatesState.CLOSED
+            } else {
+                backoff = (backoff * 2).coerceAtMost(MAX_BACKOFF)
+            }
         }
     }
 
@@ -228,7 +238,7 @@ class LiveUpdates(
     private fun SyncConnectionState.isBehind(server: ServerIdentity?) =
         server != null && (server.sequence > position || server.instanceId != instanceId)
 
-    private fun SyncConnectionState.listens() = isLinked && stopped == null && stage == SyncStage.READY
+    private fun SyncConnectionState.listens() = syncs && stopped == null && stage == SyncStage.READY
 
     private companion object {
         val FIRST_BACKOFF: Duration = 2.seconds
@@ -248,8 +258,9 @@ enum class LiveUpdatesState {
     OPEN,
 
     /**
-     * Each of the last channels ended before the server announced anything, as when a proxy in front of the server
-     * doesn't pass WebSockets on, so changes from other devices come only with runs. Kept until a channel works.
+     * Each of the last channels that reached the server ended before it announced anything, as when a proxy in front
+     * of the server doesn't pass WebSockets on, so changes from other devices come only with runs. Kept until a channel
+     * works or the device moves to another address.
      */
     NOT_WORKING,
 }

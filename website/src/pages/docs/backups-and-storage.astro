@@ -5,10 +5,11 @@ import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
 import PlatformAnswers from "../../guide/PlatformAnswers.astro";
 import Task from "../../guide/Task.astro";
+import { plannedCapture } from "../../media/planned-captures.ts";
 import { sitePath } from "../../site/links.ts";
 ---
 
-<GuidePage manual="docs" slug="backups-and-storage" lead="Katari keeps automatic backups, your own comics and downloads in one folder you choose.">
+<GuidePage manual="docs" slug="backups-and-storage" lead="Katari keeps your own comics and downloads in one folder you choose, and backs up to that folder, your sync server or Google Drive.">
   <Task id="storage-folder" title="The storage folder">
     <p>
       Setup asks for it, and <Path>Settings › Data and storage › Storage location</Path> changes it. Give Katari a folder of its own; it
@@ -31,6 +32,10 @@ import { sitePath } from "../../site/links.ts";
     <ol>
       <li>Open <Path>Settings › Data and storage</Path> and select <strong>Create backup</strong>.</li>
       <li>
+        Under <strong>Save to</strong>, pick <strong>A file you choose</strong> or one of the <a href="#automatic">places automatic
+        backups go</a>. Katari remembers the choice.
+      </li>
+      <li>
         Tick what to keep: library entries, chapters, history, categories, all read entries, app settings, extension stores and
         source settings.
       </li>
@@ -45,10 +50,28 @@ import { sitePath } from "../../site/links.ts";
     </p>
   </Task>
 
-  <Task id="automatic" title="Automatic backups">
+  <Task
+    id="automatic"
+    title="Automatic backups"
+    shot={{
+      image: plannedCapture("backup-destinations.png"),
+      alt: "Automatic backups saving to the storage location and the sync server, with Google Drive to set up",
+      caption: "Where backups go",
+    }}
+  >
     <p>
-      Katari backs up every profile by itself every 12 hours and keeps the last four in <code>autobackup/</code>. Change how often under
-      <strong>Automatic backup frequency</strong>.
+      Katari backs up every profile by itself every 12 hours. <Path>Settings › Data and storage › Automatic backups</Path> sets
+      <strong>How often</strong>, and under <strong>Save to</strong> a switch for each place backups go:
+    </p>
+    <ul>
+      <li><strong>Storage location</strong>, the <code>autobackup/</code> folder of the storage folder. It's on until you turn it off.</li>
+      <li><strong>Sync server</strong>, the <a href={sitePath("docs/sync-server/")}>server</a> this device signed in to.</li>
+      <li><strong>Google Drive</strong>, a folder in your Drive, once you <a href="#google-drive">set it up</a>.</li>
+    </ul>
+    <p>
+      Every place gets the same backup, and one that can't take it now doesn't hold up the others. Select a place to see its last backup,
+      back up to it now, and set <strong>Backups to keep</strong>: the newest four stay and older ones are deleted.
+      <strong>What's included</strong> picks the profiles and parts automatic backups hold.
     </p>
     <PlatformAnswers>
       <p slot="android">Backups run in the background, also while Katari is closed.</p>
@@ -61,6 +84,37 @@ import { sitePath } from "../../site/links.ts";
     <Callout label="No logins">
       <p>Automatic backups never include sensitive settings. After restoring one, log in to your sources again.</p>
     </Callout>
+  </Task>
+
+  <Task id="google-drive" title="Back up to Google Drive">
+    <ol>
+      <li>In <Path>Settings › Data and storage › Automatic backups</Path>, select <strong>Set up</strong> next to Google Drive.</li>
+      <li>
+        Name the folder, <strong>Katari backups</strong> unless you change it. Katari makes it in My Drive with a folder for each device
+        inside, and shows where backups will go, such as <strong>My Drive › Katari backups › Pixel 6a</strong>.
+      </li>
+      <li>
+        Select <strong>Sign in to Google</strong>. Katari shows a code and copies it. On any phone or computer, open
+        <code>google.com/device</code>, enter the code, pick your account and allow Katari. Katari finishes signing in by itself.
+      </li>
+      <li>Turn on Google Drive's switch.</li>
+    </ol>
+    <PlatformAnswers>
+      <p slot="android"><strong>Open google.com/device</strong> opens Google's page in your browser.</p>
+      <p slot="linux">
+        Katari also shows a QR code that opens Google's page on a phone. It keeps the sign-in in the desktop's keyring; without one running,
+        such as GNOME Keyring or KWallet, it can't sign in.
+      </p>
+    </PlatformAnswers>
+    <p>
+      Katari sees only the folders and backups it made, never the rest of your Drive. Give the folder the same name on each device to keep
+      their backups together. Changing <strong>Folder</strong> on Google Drive's page renames the folder in Drive, and the backups stay
+      in it; <strong>Open in Drive</strong> shows this device's folder.
+    </p>
+    <p>
+      <strong>Sign out</strong> on Google Drive's page leaves the backups in your Drive. If you remove Katari's access in your Google
+      account, the next backup fails with a notification and Google Drive asks you to <strong>Sign in</strong> again.
+    </p>
   </Task>
 
   <Task id="left-out" title="What a backup leaves out">
@@ -84,8 +138,9 @@ import { sitePath } from "../../site/links.ts";
   <Task id="restore" title="Restore">
     <ol>
       <li>
-        Select <strong>Restore backup</strong> in <Path>Settings › Data and storage</Path>, or <strong>I have a backup</strong> in setup,
-        and pick the <code>.tachibk</code> file.
+        Select <strong>Restore backup</strong> in <Path>Settings › Data and storage</Path>, or <strong>I have a backup</strong> in setup.
+        Pick a <code>.tachibk</code> file with <strong>Choose a file…</strong>, or select a place under <strong>Destinations</strong>
+        to see its backups by device, this one first.
       </li>
       <li>Choose what to bring back: library, categories, app settings, extension stores, source settings.</li>
       <li>
@@ -98,6 +153,7 @@ import { sitePath } from "../../site/links.ts";
       </li>
     </ol>
     <p>
+      Google Drive lists only backups Katari made; download one you put in Drive yourself and pick it with <strong>Choose a file…</strong> instead.
       Restoring doesn't switch the profile you're using. A backup of another app, such as Mihon, Aniyomi or LNReader, is brought over
       instead: picking one here sends you to <a href={sitePath("docs/coming-from-another-app/")}>Bring over from another app</a>.
     </p>

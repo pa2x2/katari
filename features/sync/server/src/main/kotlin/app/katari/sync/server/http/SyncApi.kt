@@ -5,7 +5,6 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.plugins.compression.Compression
 import io.ktor.server.plugins.compression.deflate
-import io.ktor.server.plugins.compression.gzip
 import io.ktor.server.plugins.compression.matchContentType
 import io.ktor.server.routing.routing
 import io.ktor.server.websocket.WebSockets
@@ -17,9 +16,13 @@ import kotlin.time.Duration.Companion.seconds
  */
 fun Application.syncApi(services: SyncServices) {
     install(Compression) {
-        gzip { matchContentType(ProtobufContentType) }
+        encoder(AnswerGzip) { matchContentType(ProtobufContentType) }
         deflate { matchContentType(ProtobufContentType) }
-        maxDecodedContentLength = maxOf(services.config.maxRequestBytes, services.config.maxFileBytes)
+        maxDecodedContentLength = maxOf(
+            services.config.maxRequestBytes,
+            services.config.maxFileBytes,
+            services.config.maxBackupBytes,
+        )
     }
     install(WebSockets) {
         // Under the idle timeouts of common reverse proxies, so a quiet live channel stays open.
@@ -30,13 +33,14 @@ fun Application.syncApi(services: SyncServices) {
     routing {
         infoRoutes(services)
         group("protocol version") {
-            install(ProtocolVersionCheck)
+            install(protocolVersionCheck(services.versionRefusals))
             registrationRoutes(services)
             group("device") {
                 install(deviceAuthenticationPlugin(services.authentication))
                 deviceRoutes(services)
                 recordRoutes(services)
                 fileRoutes(services)
+                backupRoutes(services)
                 liveRoute(services)
                 messageRoutes(services)
             }

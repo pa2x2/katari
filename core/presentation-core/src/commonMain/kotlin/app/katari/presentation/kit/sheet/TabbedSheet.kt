@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -38,23 +37,42 @@ import app.katari.presentation.kit.pager.HorizontalPager
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 import kotlinx.coroutines.launch
+import kotlin.reflect.KClass
 
 /**
- * A sheet of settings split into tabs, such as a library's filter, sort and display options. Each page scrolls on
- * its own; the sheet keeps the height of the tallest page it has shown, so nothing moves under the finger when a
- * page gets shorter. [menu] fills an overflow menu beside the tabs and receives a callback that closes it.
+ * A sheet of settings split into [tabs], each titled by [tabTitle], such as a library's filter, sort and display
+ * options. Each page scrolls on its own; the sheet keeps the height of the tallest page it has shown, so nothing moves
+ * under the finger when a page gets shorter. It opens at the tab of its kind, the enum [tabs] are, shown last while the
+ * app runs. [menu] fills an overflow menu beside the tabs and receives a callback that closes it.
  */
 @Composable
-fun TabbedSheet(
-    onDismissRequest: () -> Unit,
-    tabTitles: List<String>,
+inline fun <reified T : Enum<T>> TabbedSheet(
+    noinline onDismissRequest: () -> Unit,
+    tabs: List<T>,
+    noinline tabTitle: @Composable (T) -> String,
     modifier: Modifier = Modifier,
-    pagerState: PagerState = rememberPagerState { tabTitles.size },
-    menu: (@Composable ColumnScope.(close: () -> Unit) -> Unit)? = null,
+    noinline menu: (@Composable ColumnScope.(close: () -> Unit) -> Unit)? = null,
     backdrop: SheetBackdrop = SheetBackdrop.Dimmed,
     snackbarHostState: SnackbarHostState? = null,
-    content: @Composable ColumnScope.(page: Int) -> Unit,
+    noinline content: @Composable ColumnScope.(tab: T) -> Unit,
 ) {
+    TabbedSheet(T::class, onDismissRequest, tabs, tabTitle, modifier, menu, backdrop, snackbarHostState, content)
+}
+
+@PublishedApi
+@Composable
+internal fun <T : Enum<T>> TabbedSheet(
+    kind: KClass<T>,
+    onDismissRequest: () -> Unit,
+    tabs: List<T>,
+    tabTitle: @Composable (T) -> String,
+    modifier: Modifier,
+    menu: (@Composable ColumnScope.(close: () -> Unit) -> Unit)?,
+    backdrop: SheetBackdrop,
+    snackbarHostState: SnackbarHostState?,
+    content: @Composable ColumnScope.(tab: T) -> Unit,
+) {
+    val pagerState = rememberTabPagerState(kind, tabs)
     Sheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
@@ -64,7 +82,7 @@ fun TabbedSheet(
     ) {
         Column {
             TabPages(
-                tabTitles = tabTitles,
+                tabTitles = tabs.map { tabTitle(it) },
                 pagerState = pagerState,
                 fill = false,
                 buttonsFollow = menu != null || LocalSheetClose.current != null,
@@ -72,8 +90,9 @@ fun TabbedSheet(
                     menu?.let { OverflowMenu(content = it) }
                     SheetCloseButton()
                 },
-                content = content,
-            )
+            ) { page ->
+                content(tabs[page])
+            }
         }
     }
 }

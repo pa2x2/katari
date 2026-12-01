@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import app.katari.platform.presentation.platformPresentation
+import app.katari.presentation.kit.content.LinkText
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
@@ -28,7 +29,8 @@ internal fun DisconnectDialog(
     onDismissRequest: () -> Unit,
 ) {
     val link = status?.link as? SyncStatus.Link.Linked
-    val server = link?.server?.host.orEmpty()
+    val notSyncing = status?.link as? SyncStatus.Link.NotSyncing
+    val server = (link?.server ?: notSyncing?.server)?.host.orEmpty()
     val unsent = status?.unsent?.toInt() ?: 0
     val held = when (status?.unsentBecause) {
         SyncStatus.UnsentReason.PAUSED -> MR.strings.sync_disconnect_unsent_paused
@@ -56,7 +58,21 @@ internal fun DisconnectDialog(
                     tone = ContentTone.Warning,
                 )
             }
-            Text(stringResource(MR.strings.sync_disconnect_text, server))
+            Text(
+                stringResource(
+                    if (notSyncing !=
+                        null
+                    ) {
+                        MR.strings.sync_disconnect_not_syncing_text
+                    } else {
+                        MR.strings.sync_disconnect_text
+                    },
+                    server,
+                ),
+            )
+            link?.let {
+                LinkText(stringResource(MR.strings.sync_action_open_account_page), rememberOpenAccountPage(it.server))
+            }
         }
     }
 }

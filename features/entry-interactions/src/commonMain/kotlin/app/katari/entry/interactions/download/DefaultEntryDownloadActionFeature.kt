@@ -6,6 +6,8 @@ import app.katari.entry.interactions.download.runtime.EntryDownloadSourceAccess
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.service.MergeKind
+import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.sortedForReading
 
 internal class DefaultEntryDownloadActionFeature(
@@ -120,7 +122,12 @@ internal class DefaultEntryDownloadActionFeature(
         return when (val availability = bulkAvailabilityResolved(listOf(target), request.action)) {
             EntryDownloadActionAvailability.Available -> {
                 val pool = interaction.resolveBulkDownloadCandidatePool(request.entry, request.visibleCandidates)
-                pool.selectBulkDownloadCandidates(request.entry, request.action, request.memberEntryIds)
+                pool.selectBulkDownloadCandidates(
+                    request.entry,
+                    request.action,
+                    request.memberEntryIds,
+                    request.reading,
+                )
                     .takeIf(List<EntryChapter>::isNotEmpty)
                     ?.let(EntryBulkDownloadResolutionResult::Candidates)
                     ?: EntryBulkDownloadResolutionResult.NoCandidates
@@ -222,11 +229,18 @@ private fun List<EntryChapter>.selectBulkDownloadCandidates(
     entry: Entry,
     action: EntryBulkDownloadAction,
     memberEntryIds: List<Long>,
+    reading: MergedReading,
 ): List<EntryChapter> {
     return when (action.type) {
-        EntryBulkDownloadActionType.NEXT -> filterNot(EntryChapter::read)
-            .sortedForReading(entry, memberEntryIds.ifEmpty { map(EntryChapter::entryId).distinct() })
-            .let { chapters -> action.limit?.let(chapters::take) ?: chapters }
+        EntryBulkDownloadActionType.NEXT -> {
+            val ordered =
+                sortedForReading(entry, reading, memberEntryIds.ifEmpty { map(EntryChapter::entryId).distinct() })
+            // A versions merge goes on after the last chapter read, as Continue does
+            val from = if (reading.kind == MergeKind.VERSIONS) ordered.indexOfLast(EntryChapter::read) + 1 else 0
+            ordered.drop(from)
+                .filterNot(EntryChapter::read)
+                .let { chapters -> action.limit?.let(chapters::take) ?: chapters }
+        }
         EntryBulkDownloadActionType.UNREAD -> filterNot(EntryChapter::read)
         EntryBulkDownloadActionType.BOOKMARKED -> filter(EntryChapter::bookmark)
     }

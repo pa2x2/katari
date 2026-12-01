@@ -162,7 +162,10 @@ fun Scaffold(
                 } else {
                     { BottomActionBar { ActionButtons(actions, Modifier.weight(1f)) } }
                 },
-                content = content,
+                content = { padding ->
+                    // A screen lists its main action last
+                    CompositionLocalProvider(LocalScreenMainAction provides actions.lastOrNull()) { content(padding) }
+                },
                 snackbar = { ScreenSnackbarHost(snackbars) },
                 contentWindowInsets = remainingWindowInsets,
                 fab = {

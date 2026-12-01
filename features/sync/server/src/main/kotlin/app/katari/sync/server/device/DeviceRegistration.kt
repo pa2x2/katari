@@ -3,17 +3,20 @@ package app.katari.sync.server.device
 import app.katari.sync.protocol.device.DeviceDescription
 import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.device.LinkCodeAccount
+import app.katari.sync.protocol.device.OneTimeCodeKind
 import app.katari.sync.protocol.device.RegisterDeviceRequest
 import app.katari.sync.protocol.device.RegisterDeviceResponse
 import app.katari.sync.server.account.Account
 import app.katari.sync.server.account.PasswordCheck
 import app.katari.sync.server.account.PasswordCheckOutcome
+import app.katari.sync.server.activity.AccountActivity
 import app.katari.sync.server.attemptlimit.AttemptLimiter
 import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.onetimecode.OneTimeCode
 import app.katari.sync.server.record.identityOf
 import app.katari.sync.server.storage.ServerStorage
 import app.katari.sync.server.token.BearerTokens
+import io.ktor.util.logging.KtorSimpleLogger
 import java.security.SecureRandom
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -25,7 +28,7 @@ import kotlin.time.Duration
  *
  * Failed sign-ins are limited as [PasswordCheck] limits them; a link code names no account until it is right, so its
  * guesses are limited per address only ([AttemptLimiter.codesFrom]), whether the code is used to join or only looked
- * up ([accountOfLinkCode]).
+ * up ([lookUpCode]).
  */
 class DeviceRegistration(
     private val storage: ServerStorage,
@@ -35,7 +38,10 @@ class DeviceRegistration(
     private val random: SecureRandom,
     private val attempts: AttemptLimiter,
     private val descriptions: DeviceDescriptions,
+    private val activity: AccountActivity,
 ) {
+    private val log = KtorSimpleLogger("app.katari.sync.server.device")
+
     fun register(request: RegisterDeviceRequest, remoteAddress: String): RegistrationOutcome =
         joinAccount(request, remoteAddress).also { outcome ->
             if (outcome is RegistrationOutcome.Registered) changes.announceDevicesChanged(outcome.accountId)
@@ -63,33 +69,53 @@ class DeviceRegistration(
     }
 
     /**
-     * The account a link code joins and the device that shows it, leaving the code to join with (D027). A wrong,
-     * expired or used code is refused as joining with it would be, and counts as a guess the same way.
+     * What [code] is, leaving it to be used (D027): the account a link code joins and the device that shows it; when
+     * [alsoInvites], an unused invite; and when [alsoResetCodes], the account whose password a reset code sets. A
+     * wrong, expired or used code is refused as using it would be, and counts as a guess the same way.
      */
-    fun accountOfLinkCode(code: String, remoteAddress: String): LinkCodeLookupOutcome {
+    fun lookUpCode(
+        code: String,
+        alsoInvites: Boolean,
+        alsoResetCodes: Boolean,
+        remoteAddress: String,
+    ): LinkCodeLookupOutcome {
         val keys = listOf(AttemptLimiter.codesFrom(remoteAddress))
         attempts.blockedFor(keys)?.let { return LinkCodeLookupOutcome.Throttled(it) }
-        val issued = storage.linkCodes.unexpired(OneTimeCode.hash(code), clock.now().toEpochMilliseconds())
+        val hash = OneTimeCode.hash(code)
+        val now = clock.now().toEpochMilliseconds()
+        val issued = storage.linkCodes.unexpired(hash, now)
         val account = issued?.accountId?.let(storage.accounts::byId)
-        if (issued == null || account == null) {
-            attempts.failed(keys)
-            return LinkCodeLookupOutcome.Refused
+        if (issued != null && account != null) {
+            val issuer = issued.issuedBy?.let(storage.devices::byId)?.takeUnless { it.isRevoked }
+            return LinkCodeLookupOutcome.Found(
+                LinkCodeAccount(account.username, issuer?.description?.name, fromWebPage = issued.issuedBy == null),
+            )
         }
-        val issuer = issued.issuedBy?.let(storage.devices::byId)?.takeUnless { it.isRevoked }
-        return LinkCodeLookupOutcome.Found(LinkCodeAccount(account.username, fromDevice = issuer?.description?.name))
+        if (alsoInvites && storage.invites.isUnexpired(hash, now)) {
+            return LinkCodeLookupOutcome.Found(LinkCodeAccount(kind = OneTimeCodeKind.INVITE))
+        }
+        val reset = if (alsoResetCodes) storage.resetCodes.accountOf(hash, now)?.let(storage.accounts::byId) else null
+        if (reset != null) {
+            return LinkCodeLookupOutcome.Found(LinkCodeAccount(reset.username, kind = OneTimeCodeKind.RESET_CODE))
+        }
+        attempts.failed(keys)
+        return LinkCodeLookupOutcome.Refused
     }
 
     /** Links a new device to [account]. Must run inside a transaction of [storage]. */
     fun link(account: Account, description: DeviceDescription): RegisterDeviceResponse {
         val id = newDeviceId()
         val token = BearerTokens.generate(random)
+        val kept = descriptions.kept(description)
         storage.devices.insert(
             id = id,
             accountId = account.id,
-            description = descriptions.kept(description),
+            description = kept,
             tokenHash = BearerTokens.hash(token),
             registeredAtMillis = clock.now().toEpochMilliseconds(),
         )
+        activity.linked(account.id, id)
+        log.info("Linked ${kept.loggedName} to the account ${account.username}")
         return RegisterDeviceResponse(
             device = id,
             token = token,

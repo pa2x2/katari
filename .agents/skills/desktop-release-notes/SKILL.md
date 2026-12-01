@@ -16,7 +16,7 @@ changelog writing rules; this skill adds what only the desktop app's changelog n
    for outcomes desktop users notice: the `desktop` module, desktop source sets, and shared code as the desktop app
    runs it. Changes to `app/` and Android source sets are not the desktop app's.
 3. With no `desktop-v*` tag yet, this is the desktop app's first release: there is no earlier version to compare
-   with, so describe what the app offers at `HEAD` in a few `✨ Added` outcomes instead of listing changes, and ask the
+   with, so describe what the app offers at `HEAD` in a few `Added` outcomes instead of listing changes, and ask the
    user to confirm them before writing.
 
 ## Update desktop/CHANGELOG.md

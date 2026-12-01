@@ -11,6 +11,14 @@ internal object FormMessages {
     const val PASSWORDS_DIFFER = "The two passwords are not the same."
     const val USERNAME_TAKEN = "Another account already has this username."
     const val WRONG_PASSWORD = "That password isn't right."
+    const val ACCOUNT_DISABLED = "This account is disabled. Ask the server's admin."
+    const val RESET_CODE_REFUSED = "That reset code isn't right, or it was used or expired. Ask your server's admin " +
+        "for a new one."
+
+    const val NO_BACKUP_FILE = "Choose a backup file to upload."
+
+    fun backupTooLarge(maxBytes: Long): String = "This server takes backups up to ${byteSizeText(maxBytes)}, so " +
+        "nothing was uploaded. Its admin can raise the limit with KATARI_SYNC_MAX_BACKUP_BYTES."
 
     fun tooManyAttempts(retryAfter: Duration): String {
         val minutes = retryAfter.inWholeMinutes + 1

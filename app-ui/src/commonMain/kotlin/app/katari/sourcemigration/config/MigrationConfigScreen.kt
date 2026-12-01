@@ -24,6 +24,7 @@ import app.katari.icons.materialsymbols.rounded.SelectAll
 import app.katari.presentation.kit.button.FloatingActionButton
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupPosition
@@ -214,7 +215,8 @@ class MigrationConfigScreen private constructor(
                             source = item,
                             position = RowGroupPosition.of(index, sources.size),
                             showLanguage = showLanguage,
-                            dragEnabled = selectedSourceList && sources.size > 1,
+                            reorder = ReorderPosition(index, sources.size) { to -> viewModel.orderSource(index, to) }
+                                .takeIf { selectedSourceList && sources.size > 1 },
                             state = reorderableState,
                             key = if (selectedSourceList) item.id else "available-${item.id}",
                             onClick = { viewModel.toggleSelection(item.id) },

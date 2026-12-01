@@ -2,8 +2,9 @@ package app.katari.sync.ui.signin
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.sync.client.account.AfterJoin
+import app.katari.sync.client.account.CodeLookup
 import app.katari.sync.client.account.JoinResult
-import app.katari.sync.client.account.LinkCodeLookup
 import app.katari.sync.client.account.SyncAccount
 import app.katari.sync.ui.address.AddressCheck
 import app.katari.sync.ui.address.TypedAddressCheck
@@ -18,7 +19,8 @@ import tachiyomi.core.common.util.lang.launchIO
 /**
  * Joining an account (D027): the server address is checked as it is typed, so the screen can warn about plain HTTP or
  * point to an empty server's web page before anyone signs in, and then the device signs in, redeems an invite, or
- * redeems a link code, which is looked up first so the person sees whose account it joins.
+ * redeems a link code. A typed or scanned code is looked up first, so the person sees whose account a link code joins
+ * and an invite goes on to creating the account.
  */
 @Inject
 @ViewModelKey
@@ -48,15 +50,19 @@ class SyncJoinViewModel(private val account: SyncAccount) : ViewModel() {
         account.redeemInvite(address, code, username, password)
     }
 
-    /** Finds which account [code] joins, without using it up, so joining can be asked about. */
-    fun lookUpLinkCode(address: String, code: String) {
+    fun redeemResetCode(address: String, code: String, password: String) = joining(JoinPath.RESET_CODE) {
+        account.redeemResetCode(address, code, password)
+    }
+
+    /**
+     * Finds what [code] is, without using it up: a link code, so joining its account can be asked about, or an invite,
+     * which goes on to creating an account.
+     */
+    fun lookUpCode(address: String, code: String) {
         if (lookUp.value == LookUpState.LookingUp) return
         lookUp.value = LookUpState.LookingUp
         viewModelScope.launchIO {
-            lookUp.value = when (val found = account.lookUpLinkCode(address, code)) {
-                is LinkCodeLookup.Found -> LookUpState.Found(found.accountName, found.fromDevice)
-                is LinkCodeLookup.Failed -> LookUpState.Failed(found.result)
-            }
+            lookUp.value = LookUpState.Done(account.lookUpCode(address, code))
         }
     }
 
@@ -66,7 +72,7 @@ class SyncJoinViewModel(private val account: SyncAccount) : ViewModel() {
 
     /** Forgets why the last look-up failed, such as when the person edits what they typed. */
     fun forgetFailedLookUp() {
-        if (lookUp.value is LookUpState.Failed) lookUp.value = LookUpState.Idle
+        if ((lookUp.value as? LookUpState.Done)?.lookup is CodeLookup.Failed) lookUp.value = LookUpState.Idle
     }
 
     fun redeemLinkCode(address: String, code: String) = joining(JoinPath.LINK_CODE) {
@@ -84,7 +90,7 @@ class SyncJoinViewModel(private val account: SyncAccount) : ViewModel() {
         viewModelScope.launchIO {
             val result = attempt()
             join.value = if (result is JoinResult.Joined) {
-                JoinState.Joined(result.choicesWaiting)
+                JoinState.Joined(result.next)
             } else {
                 JoinState.Failed(result, path)
             }
@@ -96,9 +102,7 @@ class SyncJoinViewModel(private val account: SyncAccount) : ViewModel() {
 
         data object LookingUp : LookUpState
 
-        data class Found(val accountName: String, val fromDevice: String?) : LookUpState
-
-        data class Failed(val result: JoinResult) : LookUpState
+        data class Done(val lookup: CodeLookup) : LookUpState
     }
 
     sealed interface JoinState {
@@ -106,7 +110,7 @@ class SyncJoinViewModel(private val account: SyncAccount) : ViewModel() {
 
         data object Joining : JoinState
 
-        data class Joined(val choicesWaiting: Boolean) : JoinState
+        data class Joined(val next: AfterJoin) : JoinState
 
         data class Failed(val result: JoinResult, val path: JoinPath) : JoinState
     }

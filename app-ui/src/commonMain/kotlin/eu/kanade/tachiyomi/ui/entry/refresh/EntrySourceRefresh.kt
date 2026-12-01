@@ -31,12 +31,14 @@ import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
+import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
 
 /**
  * Fetching the details and chapters of every member an entry screen covers from their sources. One refresh runs at a
- * time, the screen shows it running, and its first failure ends it with a message. A failure the source reported offers
- * the failing member's page in WebView, where the app has one, so a site's bot check or login can be passed.
+ * time and the screen shows it running. A member that fails doesn't stop the others: the refresh ends with one message
+ * for all failures. A single failure offers the failing member's page in WebView, where the app has one, so a site's
+ * bot check or login can be passed; several offer to show where each failure is listed, with its own WebView and Retry.
  */
 @AssistedInject
 class EntrySourceRefresh(
@@ -70,6 +72,15 @@ class EntrySourceRefresh(
     /** Pages the user asked to open from a failure's message. */
     val webViewOpenings: Flow<FailedSourcePage> = webViewRequests.receiveAsFlow()
 
+    private val failureReveals = Channel<List<Long>>(Channel.CONFLATED)
+
+    /** The members whose failures the user asked to see, from the message about several. */
+    val failuresToReveal: Flow<List<Long>> = failureReveals.receiveAsFlow()
+
+    /** Whether a failed member's page can open in WebView here. */
+    val opensWebView: Boolean
+        get() = webViewDestination.isAvailable
+
     fun fetchAll(manualFetch: Boolean = true) {
         launch(manualFetch = manualFetch, fetchInfo = true, fetchChapters = true)
     }
@@ -94,6 +105,24 @@ class EntrySourceRefresh(
         }.also { job = it }
     }
 
+    /** Refreshes the chapters of one member again, such as one whose last refresh failed. */
+    fun retry(memberId: Long) {
+        scope.launchIO {
+            val member = members.entry(memberId) ?: return@launchIO
+            refreshMember(member, manualFetch = true, fetchDetails = false, fetchChapters = true)
+                ?.let { reportFailures(listOf(it)) }
+        }
+    }
+
+    /** Opens a member's page in WebView, such as to pass the bot check its refresh failed on. */
+    fun openWebView(memberId: Long) {
+        scope.launchIO {
+            val member = members.entry(memberId) ?: return@launchIO
+            val webView = webViewFeature.resolveEntry(member) as? EntryWebViewResolution.Available ?: return@launchIO
+            webViewRequests.trySend(FailedSourcePage(member, webView))
+        }
+    }
+
     suspend fun await() {
         val refreshJob = job
         if (refreshJob?.isActive == true) {
@@ -107,6 +136,7 @@ class EntrySourceRefresh(
         fetchChapters: Boolean,
     ) {
         state.loaded ?: return
+        val failures = mutableListOf<MemberFailure>()
         try {
             // Refreshing a merged entry can bring in members, which are refreshed in the same pass
             val refreshed = mutableSetOf<Long>()
@@ -115,47 +145,90 @@ class EntrySourceRefresh(
                     .filter { refreshed.add(it.id) }
                 if (membersToRefresh.isEmpty()) break
                 for (memberEntry in membersToRefresh) {
-                    when (
-                        val result = sourceRefreshFeature.refresh(
-                            EntrySourceRefreshRequest(
-                                entry = memberEntry,
-                                fetchDetails = fetchDetails,
-                                fetchChildren = fetchChapters,
-                                manual = manualFetch,
-                            ),
-                        )
-                    ) {
-                        is EntrySourceRefreshResult.Refreshed -> Unit
-                        is EntrySourceRefreshResult.SourceUnavailable -> {
-                            showFailure(context.stringResource(MR.strings.loader_not_implemented_error))
-                            return
-                        }
-                        is EntrySourceRefreshResult.Failed -> when (val reason = result.reason) {
-                            EntrySourceRefreshFailure.NoChildren -> {
-                                val entryType = state.loaded?.entry?.type
-                                showFailure(
-                                    context.stringResource(
-                                        entryType.entryTypePresentation(entryTypePresentationFeature)
-                                            .noChildrenFoundLabel,
-                                    ),
-                                    memberEntry,
-                                )
-                                return
-                            }
-                            is EntrySourceRefreshFailure.Operation -> {
-                                logcat(LogPriority.ERROR, reason.error)
-                                showFailure(errorMessages.message(context, reason.error), memberEntry)
-                                return
-                            }
-                        }
-                    }
+                    refreshMember(memberEntry, manualFetch, fetchDetails, fetchChapters)?.let(failures::add)
                 }
             }
         } catch (_: CancellationException) {
-            // ignore
+            return
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
             showFailure(errorMessages.message(context, e))
+            return
+        }
+        reportFailures(failures)
+    }
+
+    /** Refreshes [member] from its source; the failure, if it fails. */
+    private suspend fun refreshMember(
+        member: Entry,
+        manualFetch: Boolean,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): MemberFailure? {
+        val result = sourceRefreshFeature.refresh(
+            EntrySourceRefreshRequest(
+                entry = member,
+                fetchDetails = fetchDetails,
+                fetchChildren = fetchChapters,
+                manual = manualFetch,
+            ),
+        )
+        return when (result) {
+            is EntrySourceRefreshResult.Refreshed -> null
+            is EntrySourceRefreshResult.SourceUnavailable -> {
+                MemberFailure(member, context.stringResource(MR.strings.loader_not_implemented_error), webView = false)
+            }
+            is EntrySourceRefreshResult.Failed -> when (val reason = result.reason) {
+                EntrySourceRefreshFailure.NoChildren -> MemberFailure(
+                    member,
+                    context.stringResource(
+                        state.loaded?.entry?.type.entryTypePresentation(
+                            entryTypePresentationFeature,
+                        ).noChildrenFoundLabel,
+                    ),
+                )
+                is EntrySourceRefreshFailure.Operation -> {
+                    logcat(LogPriority.ERROR, reason.error)
+                    MemberFailure(member, errorMessages.message(context, reason.error))
+                }
+            }
+        }
+    }
+
+    /**
+     * One message for every member that failed: a merge names the failing member's source, and several failures offer
+     * to show where each one is listed.
+     */
+    private fun reportFailures(failures: List<MemberFailure>) {
+        val loaded = state.loaded ?: return
+        val failure = failures.singleOrNull()
+        when {
+            failures.isEmpty() -> Unit
+            failure != null && loaded.memberIds.size <= 1 -> {
+                showFailure(failure.message, failure.member.takeIf { failure.webView })
+            }
+            failure != null -> {
+                val name = loaded.memberSourceNameById[failure.member.id]
+                    ?: loaded.memberTitleById[failure.member.id]
+                    ?: failure.member.displayTitle
+                showFailure(
+                    context.stringResource(MR.strings.merge_refresh_failure, name, failure.message),
+                    failure.member.takeIf { failure.webView },
+                )
+            }
+            else -> scope.launch {
+                val result = snackbarHostState.showSnackbar(
+                    message = context.pluralStringResource(
+                        MR.plurals.merge_refresh_failures,
+                        failures.size,
+                        failures.size,
+                    ),
+                    actionLabel = context.stringResource(MR.strings.action_show),
+                    duration = SnackbarDuration.Long,
+                    withDismissAction = true,
+                )
+                if (result == SnackbarResult.ActionPerformed) failureReveals.trySend(failures.map { it.member.id })
+            }
         }
     }
 
@@ -181,3 +254,6 @@ class EntrySourceRefresh(
 }
 
 class FailedSourcePage(val entry: Entry, val webView: EntryWebViewResolution.Available)
+
+/** A member a refresh couldn't fetch, and whether its page may hold what fixes it, such as a bot check. */
+private class MemberFailure(val member: Entry, val message: String, val webView: Boolean = true)

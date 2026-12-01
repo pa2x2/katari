@@ -4,6 +4,7 @@ import app.katari.sync.server.web.page.SIGN_IN_PATH
 import app.katari.sync.server.web.page.respondNotAllowed
 import app.katari.sync.server.web.request.visitor
 import io.ktor.http.HttpMethod
+import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.createRouteScopedPlugin
 import io.ktor.server.request.httpMethod
 import io.ktor.server.response.respondRedirect
@@ -15,6 +16,10 @@ internal val RequireSignIn = createRouteScopedPlugin("RequireSignIn") {
         if (call.request.httpMethod == HttpMethod.Get) call.respondRedirect(SIGN_IN_PATH) else call.respondNotAllowed()
     }
 }
+
+/** The visitor a route behind [RequireSignIn] serves. */
+internal val ApplicationCall.signedIn
+    get() = checkNotNull(visitor.account)
 
 /**
  * Lets only admins through, in front of every admin route. The services check again with the account as stored when

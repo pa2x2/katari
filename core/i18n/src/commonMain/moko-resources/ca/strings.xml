@@ -151,7 +151,6 @@
     <string name="pref_create_backup_summ">Es pot utilitzar per a restaurar la biblioteca actual</string>
     <string name="pref_restore_backup">Restaura una còpia de seguretat</string>
     <string name="pref_restore_backup_summ">Restaura la biblioteca del fitxer de còpia de seguretat</string>
-    <string name="pref_backup_interval">Freqüència de la còpia de seguretat automàtica</string>
     <string name="backup_created">S’ha creat la còpia de seguretat</string>
     <string name="restore_completed">S’ha completat la restauració</string>
     <string name="backup_choice">De què voleu fer una còpia de seguretat?</string>
@@ -615,7 +614,6 @@
     <string name="relative_time_span_never">Mai</string>
     <string name="pref_flash_page_summ">Redueix l’efecte fantasma en pantalles de tinta electrònica</string>
     <string name="action_apply">Aplica</string>
-    <string name="last_auto_backup_info">Darrera còpia de seguretat automàtica: %s</string>
     <string name="no_scanlators_found">No s’ha trobat cap scanlator</string>
     <string name="scanlator">Scanlator</string>
     <string name="pref_flash_page">Centelleig en canviar de pàgina</string>

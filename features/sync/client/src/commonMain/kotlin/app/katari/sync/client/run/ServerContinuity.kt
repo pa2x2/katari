@@ -17,13 +17,16 @@ class ServerContinuity(
     private val handler: DatabaseHandler,
     private val connection: SyncConnection,
 ) {
-    /** Throws [ResyncNeeded] when [server] isn't the one the device synced with. */
-    suspend fun check(server: ServerIdentity) {
+    /**
+     * Throws [ResyncNeeded] when [server] isn't the one the device synced with. [acknowledged] is the newest sequence
+     * of a copy the server acknowledged that may not be stored as acknowledged yet.
+     */
+    suspend fun check(server: ServerIdentity, acknowledged: Long = 0) {
         val state = connection.state()
         if (state.instanceId != null && server.instanceId != state.instanceId) {
             throw ResyncNeeded(SyncStage.RESYNC, server)
         }
-        val reached = maxOf(state.position, handler.awaitOne { sync_recordsQueries.newestBase() })
+        val reached = maxOf(state.position, acknowledged, handler.awaitOne { sync_recordsQueries.newestBase() })
         if (server.sequence < reached) throw ResyncNeeded(SyncStage.RESYNC, server)
     }
 }

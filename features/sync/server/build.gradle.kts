@@ -7,11 +7,12 @@ plugins {
     alias(katari.plugins.kotlin.jvm)
     alias(katari.plugins.spotless)
     alias(libs.plugins.sqldelight)
+    alias(libs.plugins.kotlin.serialization)
     application
 }
 
 // The server's own version, shown on its web page and released apart from the apps.
-version = "1.1.2"
+version = "1.2.0"
 
 application {
     applicationName = "katari-sync-server"
@@ -47,6 +48,8 @@ dependencies {
 
     implementation(libs.bundles.ktor.server)
     implementation(libs.kotlinx.coroutines.core)
+    // The daily check for a newer release reads GitHub's release list.
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.sqldelight.sqliteDriver)
     implementation(libs.bouncycastle.prov)
     // The web page shows an invite as a QR code the app's scanner reads.

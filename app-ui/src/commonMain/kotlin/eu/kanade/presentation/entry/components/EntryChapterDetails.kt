@@ -27,6 +27,11 @@ fun entryChapterTitle(entry: Entry, chapter: EntryChapter): String {
     }
 }
 
+/** A chapter's number in short, such as "Ch. 39", which says how far a title reaches. */
+@Composable
+fun entryChapterShortNumber(entry: Entry, chapter: EntryChapter): String =
+    stringResource(entry.type.entryTypePresentation().childNumberShortLabel, formatChapterNumber(chapter.chapterNumber))
+
 /** When the chapter came out: the source's own wording when it gave no date, since the stored date is then a guess. */
 @Composable
 fun entryChapterDate(chapter: EntryChapter): String = chapter.dateText ?: relativeDateText(chapter.dateUpload)

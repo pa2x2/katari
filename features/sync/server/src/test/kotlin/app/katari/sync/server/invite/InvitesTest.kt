@@ -27,7 +27,7 @@ class InvitesTest {
                 RedeemInviteRequest(DeviceDescription("Phone", "Android", "1"), code, username, "a long password"),
                 remoteAddress = "192.0.2.1",
             )
-            val code = checkNotNull(invites.issue(admin))
+            val code = checkNotNull(invites.issue(admin, note = null))
 
             redeem(code, "Anna") shouldBe RedemptionOutcome.UsernameTaken
             val registered = redeem(code, "sam").shouldBeInstanceOf<RedemptionOutcome.Registered>()
@@ -37,7 +37,7 @@ class InvitesTest {
             server.services.storage.accounts.byId(device.device.accountId)?.username shouldBe "sam"
             device.push(record("entry:1", basedOn = 0)).results.single().outcome shouldBe PushOutcome.ACCEPTED
 
-            val late = checkNotNull(invites.issue(admin))
+            val late = checkNotNull(invites.issue(admin, note = null))
             server.clock.advance(1.days)
             redeem(late, "max") shouldBe RedemptionOutcome.Refused
             server.services.storage.accounts.byUsername("max").shouldBeNull()

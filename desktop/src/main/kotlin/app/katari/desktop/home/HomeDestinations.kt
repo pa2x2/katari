@@ -12,6 +12,7 @@ import cafe.adriel.voyager.navigator.Navigator
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationScreen
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
@@ -105,6 +106,7 @@ class HomeDestinations(
             ?.let { DestinationProfile.Of(it.profileId) }
         HomeDestination.Extensions,
         HomeDestination.DownloadQueue,
+        is HomeDestination.BackupDestination,
         HomeDestination.SyncPage,
         HomeDestination.SyncQuestions,
         is HomeDestination.Link,
@@ -128,6 +130,8 @@ class HomeDestinations(
             HomeDestination.Extensions -> HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Extensions))
             is HomeDestination.Link -> navigator.openAppLink(destination.link)
             HomeDestination.SyncPage -> navigator.push(SettingsScreen(SettingsScreen.Destination.Sync))
+            is HomeDestination.BackupDestination ->
+                navigator.push(SettingsScreen(BackupDestinationScreen(destination.destinationId)))
             HomeDestination.SyncQuestions -> navigator.push(SyncQuestionsScreen())
         }
     }

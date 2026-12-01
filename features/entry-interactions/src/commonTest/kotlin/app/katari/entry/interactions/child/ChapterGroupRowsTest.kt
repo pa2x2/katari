@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
+import tachiyomi.domain.entry.service.MergedReading
 
 class ChapterGroupRowsTest {
 
@@ -24,6 +25,7 @@ class ChapterGroupRowsTest {
         val request = EntryChildListRequest(
             entry = entry,
             chapters = shown,
+            reading = MergedReading.Parts,
             chapterGroups = groups,
             allChapters = shown + hiddenByFilter,
         )

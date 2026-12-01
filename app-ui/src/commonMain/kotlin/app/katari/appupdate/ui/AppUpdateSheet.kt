@@ -1,13 +1,22 @@
 package app.katari.appupdate.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import app.katari.appupdate.AppUpdateStatus
 import app.katari.appupdate.check.AvailableUpdate
+import app.katari.appupdate.check.ChangeKind
 import app.katari.appupdate.check.GithubRelease
 import app.katari.appupdate.check.UpdateAsset
-import app.katari.appupdate.check.VersionNotes
+import app.katari.appupdate.check.UpdateNotes
+import app.katari.appupdate.check.combineReleaseNotes
+import app.katari.presentation.kit.button.Button
+import app.katari.presentation.kit.button.ButtonSize
+import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.sheet.SheetActions
@@ -17,8 +26,10 @@ import app.katari.presentation.kit.theme.KatariPreviewTheme
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.components.MarkdownRender
+import org.intellij.markdown.flavours.MarkdownFlavourDescriptor
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -58,39 +69,68 @@ fun AppUpdateSheet(
                 onDismiss = onDismiss,
             )
         },
-        notes = if (update.notes.isNotEmpty() || broughtAlongNotes != null) {
+        notes = if (update.notes.hasChanges || broughtAlongNotes != null) {
             { ReleaseNotes(update.notes, broughtAlongNotes) }
         } else {
             null
         },
+        warnings = update.notes.warnings,
     )
 }
 
-/** Each version's notes under its own heading, newest first, then what the update brings along. */
+/**
+ * What every release since the installed version changed, one list per kind with its count, then what the update
+ * brings along. A long list of fixes shows its first [FIXES_SHOWN] until opened.
+ */
 @Composable
-private fun ReleaseNotes(notes: List<VersionNotes>, broughtAlong: (@Composable () -> Unit)?) {
+private fun ReleaseNotes(notes: UpdateNotes, broughtAlong: (@Composable () -> Unit)?) {
     val flavour = remember { GFMFlavourDescriptor() }
-    val headed = notes.size > 1 || broughtAlong != null
-    notes.forEachIndexed { index, versionNotes ->
-        // One version's notes speak for themselves; several need telling apart. The label matches the notes' own ###
-        // headings in size, so its colour and the divider set it above them.
-        if (headed) {
-            if (index > 0) PaneDivider()
-            Text(text = versionNotes.version, role = TextRole.ScreenTitle, tone = ContentTone.Primary)
-        }
-        MarkdownRender(
-            content = versionNotes.notes,
-            flavour = flavour,
-            listBlockSpacing = KatariTheme.spacing.xs,
-            listItemSpacing = KatariTheme.spacing.xs,
-            listSectionSpacing = KatariTheme.spacing.s,
-        )
-    }
+    notes.prefaces.forEach { preface -> NotesMarkdown(preface, flavour) }
+    notes.kinds.forEach { kind -> ChangeKindNotes(kind, flavour) }
     if (broughtAlong != null) {
-        if (notes.isNotEmpty()) PaneDivider()
+        if (notes.hasChanges) PaneDivider()
         broughtAlong()
     }
 }
+
+@Composable
+private fun ChangeKindNotes(kind: ChangeKind, flavour: MarkdownFlavourDescriptor) {
+    val folds = kind.isFixes && kind.changes.size > FIXES_SHOWN
+    var open by rememberSaveable(kind.heading) { mutableStateOf(false) }
+    val shown = if (folds && !open) kind.changes.take(FIXES_SHOWN) else kind.changes
+    Text(
+        text = "${kind.heading} · ${kind.changes.size}",
+        role = TextRole.GroupLabel,
+        tone = ContentTone.Primary,
+    )
+    NotesMarkdown(shown.joinToString("\n") { "- $it" }, flavour)
+    if (folds) {
+        Button(
+            label = if (open) {
+                stringResource(MR.strings.app_update_fewer_fixes)
+            } else {
+                val hidden = kind.changes.size - FIXES_SHOWN
+                pluralStringResource(MR.plurals.app_update_more_fixes, hidden, hidden)
+            },
+            onClick = { open = !open },
+            style = ButtonStyle.Text,
+            size = ButtonSize.Small,
+        )
+    }
+}
+
+@Composable
+private fun NotesMarkdown(content: String, flavour: MarkdownFlavourDescriptor) {
+    MarkdownRender(
+        content = content,
+        flavour = flavour,
+        listBlockSpacing = KatariTheme.spacing.xs,
+        listItemSpacing = KatariTheme.spacing.xs,
+        listSectionSpacing = KatariTheme.spacing.s,
+    )
+}
+
+private const val FIXES_SHOWN = 3
 
 @Composable
 private fun AppUpdateStatus.detail(): UpdateSheetDetail? = when (this) {
@@ -154,9 +194,15 @@ private fun AppUpdateSheetPreview() {
                 version = "1.13.0",
                 prerelease = false,
                 asset = UpdateAsset(name = "katari-v1.13.0.apk", url = "", size = 64_620_723, sha256 = null),
-                notes = listOf(
-                    VersionNotes("1.13.0", "### ✨ Added\n\n- The update prompt is a sheet."),
-                    VersionNotes("1.12.0", "### 🐛 Fixed\n\n- Something that was broken."),
+                notes = combineReleaseNotes(
+                    listOf(
+                        "### Added\n\n- **App:** The update prompt is a sheet.",
+                        "### Fixed\n\n" +
+                            "- **Library:** Covers keep their size.\n" +
+                            "- **Sync:** Signing in no longer fails.\n" +
+                            "- **Library:** Badges no longer cover the unread count.\n" +
+                            "- **App:** Starting no longer crashes.",
+                    ),
                 ),
             ),
             status = AppUpdateStatus.Downloading(0.42f),

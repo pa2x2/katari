@@ -16,36 +16,72 @@ import Task from "../../guide/Task.astro";
     <p>Start from wherever the titles are:</p>
     <ul>
       <li>In the library, select the titles and choose <strong>Merge</strong>.</li>
-      <li>On a title's page, select <strong>Add to merge</strong> and pick the library entry to merge it into.</li>
-      <li>In Browse or a feed, press and hold a title and choose <strong>Merge into library...</strong></li>
+      <li>
+        On a title's page, in Browse or a feed (press and hold the title), or with one title selected in the library, choose
+        <strong>Merge with…</strong> and pick the library entry to merge it with. The titles that look like the same work are listed
+        first, under <strong>Likely matches</strong>.
+      </li>
+      <li>When adding a title finds <strong>Possible duplicates</strong> in the library, select <strong>Merge</strong> on one of them.</li>
     </ul>
     <p>
-      Katari then lists the titles in the order the merged entry will show them. The one marked <strong>Root</strong> is the title the
-      others join. Drag them into the order you want and select <strong>Merge</strong>.
+      Katari then shows the merged entry the titles make and lists its titles. Drag them into the order you want, or move one with
+      <strong>Move up</strong> and <strong>Move down</strong> in its <strong>⋮</strong> menu or with <strong>Alt</strong> and the
+      arrow keys, and select <strong>Merge</strong>.
+    </p>
+    <ul>
+      <li>
+        In a merge of parts, the chapter list shows the titles in this order. <strong>Read first</strong> marks the title reading
+        starts from: the top one, or the bottom one while the chapter list sorts newest first.
+      </li>
+      <li>
+        In a merge of <a href="#reading">versions</a>, each chapter shows the copy from the version you read last, else from the first
+        title in the list that has it.
+      </li>
+    </ul>
+    <p>
+      The cover and details come from the <strong>Main</strong> title, which you pick under <strong>Main title</strong>. Adding titles
+      to a merged entry marks the ones joining it <strong>New</strong>.
     </p>
     <Callout label="What can merge">
       <p>
         Titles must be in the same profile and of the same kind: all comics, all video, or all books. At most one of them can already
-        be a merged entry.
+        be a merged entry. When the selected titles can't be merged, <strong>Merge</strong> says why and names the titles in the way.
       </p>
     </Callout>
   </Task>
 
-  <Task id="manage" title="Change a merge" shot={{ image: manageMerge, alt: "A merged entry's two editions in order, the first marked Root", caption: "Manage merge" }}>
+  <Task id="manage" title="Change a merge" shot={{ image: manageMerge, alt: "A merged entry's two editions in order, the first marked Main", caption: "Manage merge" }}>
     <p>
-      Open the merged entry and choose <Path>⋮ › Manage merge</Path>. Each title's <strong>⋮</strong> menu has <strong>Set as root</strong>,
-      <strong>Remove</strong>, <strong>Remove from library</strong> and <strong>Open</strong>. Select <strong>Save</strong> to keep the changes.
+      Open the merged entry and choose <Path>⋮ › Manage merge</Path>. It works like the merge you made:
+    </p>
+    <ul>
+      <li>
+        Pick another <strong>Main title</strong> to take the cover and details from it. The merged entry keeps its name, notes, chapter
+        sort and filters, and update setting.
+      </li>
+      <li>
+        The <strong>×</strong> button at the end of a title takes it out of the merge. Check <strong>Also remove from library</strong>
+        under it to remove it from the library too, which deletes its downloads. The button then undoes it.
+      </li>
+      <li><strong>Open on its own</strong> in a title's <strong>⋮</strong> menu opens that title alone.</li>
+    </ul>
+    <p>
+      The line above the buttons says what saving does. <strong>Save</strong> works once something has changed, and reads
+      <strong>Unmerge</strong> when only the main title would be left. Once you've changed something, closing the sheet asks whether
+      to discard the changes.
     </p>
     <p>
-      A title that is part of a merge says <strong>This entry is part of a merged entry.</strong> on its own page, with buttons to open the
-      merged entry or manage it.
+      The link showing how many titles a merged entry has, such as 3 titles, opens <strong>Titles</strong>, which lists them and marks the <strong>Main</strong> one.
+      Select a title to open it on its own, or <strong>Manage merge</strong> to change the merge. A title opened on its own shows
+      <strong>In</strong> and the merged entry's name where <strong>In library</strong> would be, and selecting it opens the merged entry.
     </p>
     <p>To give the merged entry a name of its own, choose <Path>⋮ › Set display name</Path>.</p>
   </Task>
 
   <Task id="unmerge" title="Unmerge">
     <p>
-      <strong>Unmerge</strong> in <strong>Manage merge</strong> splits the entry back into its titles straight away, without asking.
+      <strong>Unmerge</strong> in <strong>Manage merge</strong> splits the entry back into its titles straight away. Select
+      <strong>Undo</strong> on the message that follows to merge the same titles again, in the same order and under the same main title.
     </p>
     <p>Removing a merged entry from the library removes all of its titles together.</p>
   </Task>
@@ -57,19 +93,63 @@ import Task from "../../guide/Task.astro";
     </p>
     <ul>
       <li>
-        In <strong>Manage merge</strong>, the source's seasons are locked. They follow the source: when it adds or drops a season, so
-        does the merged entry.
+        In <strong>Manage merge</strong>, the source's seasons are locked. They follow the source: a season it adds joins the merged
+        entry at its next update.
+      </li>
+      <li>
+        A season the source stops listing stays in the merged entry, marked <strong>No longer listed</strong>, until you remove it
+        with its <strong>×</strong> button. If the source lists it again, it locks again.
       </li>
       <li>You can still merge your own titles into it, and unmerge them again.</li>
-      <li>A season that is already in another of your merged entries stays there.</li>
+      <li>
+        A season that is already in another of your merged entries stays there, and <strong>Manage merge</strong> names that merged
+        entry. To bring the season over, choose <strong>Move here</strong> from its <strong>⋮</strong> menu and select
+        <strong>Save</strong>.
+      </li>
       <li>Seasons leave the library together, by removing the merged entry.</li>
     </ul>
   </Task>
 
   <Task id="reading" title="Read a merged entry">
+    <p>
+      A merge holds either <strong>versions of one story</strong>, such as translations or other sites, or <strong>parts</strong> read one
+      after another, such as seasons. Katari takes titles from different sources for versions and titles from one source for parts. To
+      change that, open the chapter list's settings and pick under <Path>Display › Titles in this merge</Path>. A merge its source
+      supplies always holds parts.
+    </p>
+    <p>In a merge of versions:</p>
     <ul>
-      <li>The chapter list has a header for each title, with its source and chapter count. Select a header to fold that title away.</li>
+      <li>
+        Each chapter is listed once, from the version you are reading. A chapter that version doesn't have comes from another one, which
+        its date line names. Select the number at the end of a row to unfold the other versions' copies, and select a copy to read it
+        there instead.
+      </li>
+      <li>Reading or marking a chapter in one version marks it in all of them.</li>
+      <li>
+        Continue goes on after the last chapter you read, in your version where it has the chapter. When it doesn't, a note above the
+        button says which version Continue takes it from, and reading that chapter keeps you in your version.
+      </li>
+      <li>
+        The header above the chapters names the version that goes furthest. Unfold it to see each version, how far it goes, when it last
+        got a chapter, and which one you are reading.
+      </li>
+      <li>Download amounts, such as the next 5, count each chapter once and download the copy its row shows.</li>
+    </ul>
+    <p>
+      In a merge of parts, each title has a header with its chapter count and when it last got a chapter. Select a header to fold that
+      title away. When Continue moves on to the next part, a note above the button names it.
+    </p>
+    <Callout label="Failed refreshes">
+      <p>
+        Refreshing carries on with the other titles. The failed title's header shows the error with WebView and Retry until a refresh of
+        it succeeds.
+      </p>
+    </Callout>
+    <ul>
       <li>History and Updates name the title a chapter comes from when it differs from the merged entry's name.</li>
+      <li>Searching the library or History finds a merged entry by any of its titles.</li>
+      <li>Statistics ranks a merged entry as one title, with all its time.</li>
+      <li>New items arrive in one notification for the merged entry, which names the titles they came from.</li>
       <li>
         The cover shows how many titles it holds. To hide that, turn off <strong>Merged entries</strong> under <strong>Cover badges</strong>
         in the library's display settings.

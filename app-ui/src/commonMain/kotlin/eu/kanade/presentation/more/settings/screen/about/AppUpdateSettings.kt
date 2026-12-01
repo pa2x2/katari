@@ -11,4 +11,10 @@ interface AppUpdateSettings {
      * can't update itself.
      */
     fun aboutRows(): List<@Composable () -> Unit>
+
+    /**
+     * The Check for updates row alone, as the Sync page shows it while its server needs a newer Katari; null where the
+     * build can't update itself.
+     */
+    fun checkRow(): (@Composable () -> Unit)?
 }

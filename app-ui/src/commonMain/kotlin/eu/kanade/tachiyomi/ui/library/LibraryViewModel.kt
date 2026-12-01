@@ -27,13 +27,11 @@ import app.katari.entry.interactions.lifecycle.profile.EntryProfileMoveFeature
 import app.katari.entry.interactions.lifecycle.profile.EntryProfileMovePreview
 import app.katari.entry.interactions.lifecycle.profile.EntryProfileMoveRequest
 import app.katari.entry.interactions.lifecycle.profile.EntryProfileMoveResult
-import app.katari.entry.interactions.merge.EntryMergeCommitIntent
-import app.katari.entry.interactions.merge.EntryMergeEditReference
-import app.katari.entry.interactions.merge.EntryMergeEditorEntryReference
 import app.katari.entry.interactions.merge.EntryMergeExecutionResult
 import app.katari.entry.interactions.merge.EntryMergeFeature
 import app.katari.entry.interactions.merge.EntryMergePreparationResult
 import app.katari.entry.interactions.merge.EntryMergePrepareIntent
+import app.katari.entry.interactions.merge.EntryMergeRejection
 import app.katari.entry.interactions.migration.EntryMigrationFeature
 import app.katari.entry.interactions.migration.EntryMigrationSelectionResult
 import app.katari.entry.interactions.migration.EntryMigrationSubject
@@ -57,44 +55,44 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.core.preference.asState
 import eu.kanade.presentation.entry.DownloadAction
-import eu.kanade.presentation.entry.components.MergeEditorLock
-import eu.kanade.presentation.entry.components.toMergeEditorLock
 import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.presentation.library.RemovedMergedEntry
+import eu.kanade.presentation.library.RemovedTitle
 import eu.kanade.presentation.library.components.LibraryDisplaySettings
 import eu.kanade.presentation.library.components.LibraryToolbarTitle
 import eu.kanade.presentation.library.offersDownloadedItemsRemoval
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
+import eu.kanade.tachiyomi.ui.entry.merge.MergeEdit
+import eu.kanade.tachiyomi.ui.entry.merge.MergeEdits
+import eu.kanade.tachiyomi.ui.entry.merge.MergeWithFlow
 import eu.kanade.tachiyomi.ui.entry.olderchapters.EntryOlderChapters
 import eu.kanade.tachiyomi.ui.library.grouping.resolveLibraryPages
 import eu.kanade.tachiyomi.ui.library.update.activeProfileState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import tachiyomi.core.common.preference.CheckboxState
+import tachiyomi.core.common.util.lang.debounceAfterFirst
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.pausedWhileUnsubscribed
@@ -114,6 +112,9 @@ import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.model.LibraryItemKey
 import tachiyomi.domain.library.model.LibrarySort
 import tachiyomi.domain.library.model.effectiveLibrarySort
+import tachiyomi.domain.library.random.LibraryRandomOrders
+import tachiyomi.domain.library.random.LibraryShuffles
+import tachiyomi.domain.library.random.libraryRandomOrderScope
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.service.LibrarySortKey
 import tachiyomi.domain.library.service.LibraryUpdateQueue
@@ -127,9 +128,10 @@ import tachiyomi.domain.source.service.SourceInfoNames
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 @Inject
 @ViewModelKey
 @ContributesIntoMap(AppUiScope::class, binding = binding<ViewModel>())
@@ -151,6 +153,8 @@ class LibraryViewModel(
     private val olderChapters: EntryOlderChapters,
     private val entryMigrationFeature: EntryMigrationFeature,
     private val entryMergeFeature: EntryMergeFeature,
+    private val mergeEdits: MergeEdits,
+    mergeWithFactory: MergeWithFlow.Factory,
     private val entryLibraryMembershipFeature: EntryLibraryMembershipFeature,
     private val entryConsumptionFeature: EntryConsumptionFeature,
     private val entryLibraryFilterFeature: EntryLibraryFilterFeature,
@@ -163,7 +167,12 @@ class LibraryViewModel(
     private val entryContinueFeature: EntryContinueFeature,
     private val libraryUpdateQueue: LibraryUpdateQueue,
     private val releasePeriodFilter: ReleasePeriodFilterAvailability,
+    private val libraryShuffles: LibraryShuffles,
 ) : GatedStateViewModel<LibraryViewModel.State>(State()) {
+
+    private val libraryShownAt = MutableStateFlow<Long?>(null)
+
+    val mergeWith: MergeWithFlow = mergeWithFactory.create(viewModelScope, onMerged = ::clearSelection)
 
     val moveEvents = Channel<MoveEvent>(Channel.BUFFERED)
     val removalEvents = Channel<RemovalEvent>(Channel.BUFFERED)
@@ -176,6 +185,11 @@ class LibraryViewModel(
     /** This profile's library update, whichever screen or schedule started it. */
     val updateState: StateFlow<LibraryUpdateState?> = libraryUpdateQueue.activeProfileState(activeProfileProvider)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
+
+    /** Random orders due to be drawn again are drawn as the library comes on screen, never while it is there. */
+    fun onLibraryShown() {
+        libraryShownAt.value = Clock.System.now().toEpochMilliseconds()
+    }
 
     fun canContinue(type: EntryType): Boolean = entryContinueFeature.isApplicable(type)
 
@@ -208,21 +222,16 @@ class LibraryViewModel(
         profileStore.currentProfileIdFlow
             .distinctUntilChanged()
             .drop(1)
-            .onEach { closeDialog() }
-            .launchIn(viewModelScope)
-        mutableState.map(::mergeSelectionActionInput)
-            .distinctUntilChanged()
-            .mapLatest(::resolveMergeSelectionAvailability)
-            .flowOn(Dispatchers.IO)
-            .onEach { available ->
-                mutableState.update { state -> state.copy(mergeSelectionAvailable = available) }
+            .onEach {
+                closeDialog()
+                mergeWith.dismiss()
             }
             .launchIn(viewModelScope)
         gatedScope.launchIO {
             observeProfileScopedState(profileStore.currentProfileIdFlow) { profileId ->
                 val scopedLibraryPreferences = LibraryPreferences(profileStore.profileStore(profileId))
                 combine(
-                    mutableState.map { it.searchQuery }.distinctUntilChanged().debounce(0.25.seconds),
+                    mutableState.map { it.searchQuery }.distinctUntilChanged().debounceAfterFirst(0.25.seconds),
                     getCategories.subscribeForProfile(profileId),
                     getLibraryItemsFlow(profileId),
                     observeLibraryFilterPreferences(scopedLibraryPreferences),
@@ -252,6 +261,7 @@ class LibraryViewModel(
                         showSystemCategory = showSystemCategory,
                         categories = categories,
                         favorites = filteredFavorites,
+                        finished = favorites.filter { it.unconsumedCount == 0L },
                         entryTypes = favorites.mapTo(mutableSetOf()) { it.entry.type },
                         hasActiveFilters = filterResult.hasActiveFilters,
                         filterAvailability = filterResult.availability,
@@ -267,7 +277,6 @@ class LibraryViewModel(
                             state.copy(
                                 isLoading = true,
                                 selection = emptySet(),
-                                mergeSelectionAvailable = false,
                                 hasActiveFilters = false,
                                 dialog = null,
                                 libraryData = LibraryData(),
@@ -296,6 +305,9 @@ class LibraryViewModel(
                 .distinctUntilChanged()
                 .flatMapLatest { profileId ->
                     val scopedLibraryPreferences = LibraryPreferences(profileStore.profileStore(profileId))
+                    // Orders are judged once per showing; a sort, data or setting change while the library is on
+                    // screen waits for the next one.
+                    var reshuffledAt: Long? = null
                     observeGroupedLibraryPages(
                         libraryData = mutableState
                             .map { it.libraryData }
@@ -303,7 +315,12 @@ class LibraryViewModel(
                             .distinctUntilChanged(),
                         grouping = scopedLibraryPreferences.grouping.changes(),
                         sortingMode = scopedLibraryPreferences.sortingMode.changes(),
-                        randomSortSeed = scopedLibraryPreferences.randomSortSeed.changes(),
+                        randomSort = combine(
+                            scopedLibraryPreferences.randomOrders.changes(),
+                            scopedLibraryPreferences.categorizedDisplaySettings.changes(),
+                            libraryShownAt,
+                            ::LibraryRandomSortState,
+                        ),
                         applyGrouping = { data, grouping ->
                             resolveLibraryPages(
                                 items = data.favorites,
@@ -318,11 +335,23 @@ class LibraryViewModel(
                                 },
                             )
                         },
-                        applySort = { pages, data, sortingMode, randomSortSeed ->
+                        applySort = { pages, data, sortingMode, randomSort ->
+                            val orders = if (randomSort.shownAt != reshuffledAt) {
+                                reshuffledAt = randomSort.shownAt
+                                libraryShuffles.ordersFor(pages, data, sortingMode, randomSort)
+                                    .also { orders ->
+                                        if (orders != randomSort.orders) {
+                                            scopedLibraryPreferences.randomOrders.set(orders)
+                                        }
+                                    }
+                            } else {
+                                randomSort.orders
+                            }
                             pages.applySort(
                                 favoritesById = data.favoritesById,
                                 globalSort = sortingMode,
-                                randomSortSeed = randomSortSeed,
+                                randomOrders = orders,
+                                sortsSeparately = randomSort.sortsSeparately,
                             )
                         },
                     )
@@ -414,14 +443,16 @@ class LibraryViewModel(
     private fun List<LibraryPage>.applySort(
         favoritesById: Map<LibraryItemKey, LibraryItem>,
         globalSort: LibrarySort,
-        randomSortSeed: Int,
+        randomOrders: LibraryRandomOrders,
+        sortsSeparately: Boolean,
     ): List<LibraryPage> {
         return map { page ->
             val sort = page.category.effectiveLibrarySort(globalSort)
             if (sort.type == LibrarySort.Type.Random) {
+                val order = randomOrders.of(libraryRandomOrderScope(page.category, sortsSeparately))
                 return@map page.copy(
                     itemIds = page.itemIds
-                        .inRandomOrder(randomSortSeed)
+                        .inRandomOrder(order.seed)
                         .prioritizePinned(favoritesById),
                 )
             }
@@ -762,15 +793,21 @@ class LibraryViewModel(
     fun openDeleteEntriesDialog() {
         val selectedItems = mutableState.value.selectedLibraryItems
         val entryIds = selectedActionEntryIds(selectedItems)
-        val containsMergedEntries = selectedItems.any(LibraryItem::isMerged)
         viewModelScope.launchIO {
             val entries = getActionEntries(entryIds)
+            val mergedEntries = selectedItems.filter(LibraryItem::isMerged).map { item ->
+                RemovedMergedEntry(
+                    name = item.title,
+                    titles = item.memberEntries.map { RemovedTitle(it, sourceNames.of(it.source)) },
+                )
+            }
             mutableState.update {
                 it.copy(
                     dialog = Dialog.DeleteEntries(
                         entries = entries,
+                        entryCount = selectedItems.size,
+                        mergedEntries = mergedEntries,
                         offersDownloadedItems = offersDownloadedItemsRemoval(entries, downloadRuntime),
-                        containsMergedEntries = containsMergedEntries,
                     ),
                 )
             }
@@ -898,10 +935,6 @@ class LibraryViewModel(
         }
     }
 
-    fun isMergeSelectionAvailable(): Boolean {
-        return mutableState.value.mergeSelectionAvailable
-    }
-
     fun canMigrateSelection(): Boolean {
         return migrationSubjects(mutableState.value) != null
     }
@@ -910,87 +943,56 @@ class LibraryViewModel(
         return migrationSubjects(mutableState.value).orEmpty()
     }
 
+    /** Merge with…, for the one selected title. */
+    fun startMergeWith() {
+        val item = mutableState.value.selectedLibraryItems.singleOrNull() ?: return
+        mergeWith.start(item.entry)
+    }
+
     fun openMergeDialog() {
         val selectedItems = mutableState.value.selectedLibraryItems
         viewModelScope.launchIO {
             val entries = selectedItems.flatMap(LibraryItem::memberEntries).distinctBy(Entry::id)
             val editor = when (val result = entryMergeFeature.prepare(EntryMergePrepareIntent(entries))) {
                 is EntryMergePreparationResult.Ready -> result.editor
-                is EntryMergePreparationResult.Rejected -> return@launchIO
+                is EntryMergePreparationResult.Rejected -> {
+                    showMergeRefused(result, selectedItems)
+                    return@launchIO
+                }
             }
-            val target = editor.entries.firstOrNull { it.reference == editor.target } ?: return@launchIO
-            val dialog = Dialog.MergeEntry(
-                editReference = editor.editReference,
-                entries = editor.entries.map { item ->
-                    MergeEntry(
-                        id = item.entry.id,
-                        reference = item.reference,
-                        entry = item.entry,
-                        sourceName = getSourceDisplayName(item.entry.source),
-                        isFromExistingMerge = item.removable,
-                        locked = item.locked,
-                    )
-                }.toImmutableList(),
-                targetId = target.entry.id,
-                targetReference = target.reference,
-                targetLocked = editor.targetLocked,
-                lock = editor.toMergeEditorLock(::getSourceDisplayName),
-            )
-            mutableState.update {
-                it.copy(
-                    dialog = dialog,
-                )
-            }
+            val edit = mergeEdits.open(editor) ?: return@launchIO
+            mutableState.update { it.copy(dialog = Dialog.MergeEntry(edit)) }
         }
     }
 
-    fun reorderMergeSelection(fromIndex: Int, toIndex: Int) {
-        mutableState.update { state ->
-            when (val dialog = state.dialog) {
-                is Dialog.MergeEntry -> {
-                    if (fromIndex !in dialog.entries.indices || toIndex !in dialog.entries.indices) return@update state
-                    val reordered = dialog.entries.toMutableList().apply {
-                        val item = removeAt(fromIndex)
-                        add(toIndex, item)
-                    }
-                    state.copy(dialog = dialog.copy(entries = reordered.toImmutableList()))
-                }
-                else -> state
-            }
-        }
+    private fun showMergeRefused(refusal: EntryMergePreparationResult.Rejected, selectedItems: List<LibraryItem>) {
+        if (refusal.reason.mergeRefusedMessage == null) return
+        val refusedItems = selectedItems.filter { item -> item.memberEntries.any { it.id in refusal.entryIds } }
+        mutableState.update { it.copy(dialog = Dialog.MergeRefused(refusal.reason, refusedItems)) }
     }
 
-    fun setMergeTarget(id: Long) {
+    /** Takes the titles a refused merge named out of the selection. */
+    fun deselectMergeRefused() {
+        val dialog = mutableState.value.dialog as? Dialog.MergeRefused ?: return
+        val keys = dialog.items.mapTo(mutableSetOf(), LibraryItem::key)
+        mutableState.update { it.copy(selection = it.selection - keys, dialog = null) }
+    }
+
+    fun updateMergeEdit(edit: MergeEdit) {
         mutableState.update { state ->
-            when (val dialog = state.dialog) {
-                is Dialog.MergeEntry -> {
-                    val entry = dialog.entries.firstOrNull { it.id == id } ?: return@update state
-                    if (dialog.targetLocked) return@update state
-                    state.copy(dialog = dialog.copy(targetId = id, targetReference = entry.reference))
-                }
-                else -> state
-            }
+            val dialog = state.dialog as? Dialog.MergeEntry ?: return@update state
+            state.copy(dialog = dialog.copy(edit = edit))
         }
     }
 
     fun confirmMergeSelection() {
-        when (val dialog = mutableState.value.dialog) {
-            is Dialog.MergeEntry -> {
-                viewModelScope.launchNonCancellable {
-                    val result = entryMergeFeature.execute(
-                        EntryMergeCommitIntent(
-                            editReference = dialog.editReference,
-                            target = dialog.targetReference,
-                            orderedEntries = dialog.entries.map(MergeEntry::reference),
-                        ),
-                    )
-                    if (result is EntryMergeExecutionResult.Applied) {
-                        clearSelection()
-                        closeDialog()
-                    }
-                }
+        val dialog = mutableState.value.dialog as? Dialog.MergeEntry ?: return
+        viewModelScope.launchNonCancellable {
+            val result = entryMergeFeature.execute(dialog.edit.commitIntent())
+            if (result is EntryMergeExecutionResult.Applied) {
+                clearSelection()
+                closeDialog()
             }
-            else -> return
         }
     }
 
@@ -1008,18 +1010,17 @@ class LibraryViewModel(
             val items: List<LibraryItem>,
             val initialSelection: List<CheckboxState<Category>>,
         ) : Dialog
-        data class MergeEntry(
-            val editReference: EntryMergeEditReference,
-            val entries: ImmutableList<LibraryViewModel.MergeEntry>,
-            val targetId: Long,
-            val targetReference: EntryMergeEditorEntryReference,
-            val targetLocked: Boolean,
-            val lock: MergeEditorLock?,
-        ) : Dialog
+        data class MergeEntry(val edit: MergeEdit) : Dialog
+
+        /** The selection can't be merged for [reason]; [items] are the selected titles it is about. */
+        data class MergeRefused(val reason: EntryMergeRejection, val items: List<LibraryItem>) : Dialog
+
+        /** [entries] are every title removed, the merged entries' included; [entryCount] the library entries. */
         data class DeleteEntries(
             val entries: List<Entry>,
+            val entryCount: Int,
+            val mergedEntries: List<RemovedMergedEntry>,
             val offersDownloadedItems: Boolean,
-            val containsMergedEntries: Boolean,
         ) : Dialog
         data class MoveProfile(val profiles: List<Profile>) : Dialog
 
@@ -1043,54 +1044,11 @@ class LibraryViewModel(
         data class LockedInMerge(val memberTitle: String, val mergedEntryTitle: String) : RemovalEvent
     }
 
-    @Immutable
-    data class MergeEntry(
-        val id: Long,
-        val reference: EntryMergeEditorEntryReference,
-        val entry: Entry,
-        val sourceName: String,
-        val isFromExistingMerge: Boolean,
-        val locked: Boolean,
-    ) {
-        val title: String
-            get() = entry.displayTitle
-
-        val subtitle: String
-            get() = buildString {
-                val creator = entry.author?.takeIf { it.isNotBlank() }
-                    ?: entry.artist?.takeIf { it.isNotBlank() }
-                append(sourceName)
-                if (creator != null && !creator.equals(sourceName, ignoreCase = true)) {
-                    append(" • ")
-                    append(creator)
-                }
-            }
-    }
-
     private data class AppliedLibraryFilters(
         val items: List<LibraryItem>,
         val hasActiveFilters: Boolean,
         val availability: EntryLibraryFilterAvailability,
     )
-
-    private data class MergeSelectionActionInput(
-        val selection: Set<LibraryItemKey>,
-        val entries: List<Entry>,
-    )
-
-    private fun mergeSelectionActionInput(state: State): MergeSelectionActionInput {
-        return MergeSelectionActionInput(
-            selection = state.selection,
-            entries = state.selectedLibraryItems.flatMap(LibraryItem::memberEntries).distinctBy(Entry::id),
-        )
-    }
-
-    private suspend fun resolveMergeSelectionAvailability(input: MergeSelectionActionInput): Boolean {
-        if (input.selection.isEmpty()) return false
-        return entryMergeFeature.prepare(
-            EntryMergePrepareIntent(input.entries),
-        ) is EntryMergePreparationResult.Ready
-    }
 
     private fun migrationSubjects(state: State): List<EntryMigrationSubject>? {
         return when (
@@ -1110,6 +1068,8 @@ class LibraryViewModel(
         /** The search query [favorites] were narrowed by; lags the typed query by the search debounce. */
         val searchQuery: String? = null,
         val favorites: List<LibraryItem> = emptyList(),
+        /** Entries with nothing left unread, before filters and search narrow the library. */
+        val finished: List<LibraryItem> = emptyList(),
         /** Entry types in the whole library, before filters and search narrow it. */
         val entryTypes: Set<EntryType> = emptySet(),
         val hasActiveFilters: Boolean = false,
@@ -1127,7 +1087,6 @@ class LibraryViewModel(
         val isLoading: Boolean = true,
         val searchQuery: String? = null,
         val selection: Set<LibraryItemKey> = setOf(),
-        internal val mergeSelectionAvailable: Boolean = false,
         val hasActiveFilters: Boolean = false,
         val showCategoryTabs: Boolean = false,
         val showEntryCount: Boolean = false,
@@ -1227,22 +1186,22 @@ internal fun observeGroupedLibraryPages(
     libraryData: Flow<LibraryViewModel.LibraryData>,
     grouping: Flow<LibraryGrouping>,
     sortingMode: Flow<LibrarySort>,
-    randomSortSeed: Flow<Int>,
+    randomSort: Flow<LibraryRandomSortState>,
     applyGrouping: (LibraryViewModel.LibraryData, LibraryGrouping) -> List<LibraryPage>,
     applySort: (
         pages: List<LibraryPage>,
         data: LibraryViewModel.LibraryData,
         sortingMode: LibrarySort,
-        randomSortSeed: Int,
+        randomSort: LibraryRandomSortState,
     ) -> List<LibraryPage>,
 ): Flow<GroupedLibraryPages> {
     return combine(
         libraryData,
         grouping,
         sortingMode,
-        randomSortSeed,
-    ) { data, grouping, sortingMode, randomSortSeed ->
-        val pages = applySort(applyGrouping(data, grouping), data, sortingMode, randomSortSeed)
+        randomSort,
+    ) { data, grouping, sortingMode, randomSort ->
+        val pages = applySort(applyGrouping(data, grouping), data, sortingMode, randomSort)
             .withTabItemCounts()
         GroupedLibraryPages(
             profileId = checkNotNull(data.profileId),

@@ -7,7 +7,7 @@ data class AccountSummary(
     val isDisabled: Boolean,
     /** Linked and not revoked. */
     val devices: Long,
-    /** When one of its linked devices was last seen, or null when none has been. */
+    /** When any of its devices, removed ones included, was last seen, or null when none has been. */
     val lastSeenMillis: Long?,
     /** Payloads and files kept for it, before compression. */
     val storedBytes: Long,

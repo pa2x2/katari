@@ -13,8 +13,22 @@ import tachiyomi.data.DatabaseHandler
 @Inject
 class PendingChanges(private val handler: DatabaseHandler) {
     /** Up to [limit] changes, in the order a push sends them. */
-    suspend fun next(limit: Long): List<RecordEnvelope> = buildList {
-        kinds().forEach { kind -> addAll(after(kind, afterRow = 0, limit - size).map { it.envelope }) }
+    suspend fun next(limit: Long): List<RecordEnvelope> = after(kinds(), from = null, limit).map { it.envelope }
+
+    /**
+     * The next [limit] changes of [kinds], running on from one kind to the next so a push takes several kinds at once:
+     * after [from], which is one of them, or from the first.
+     */
+    suspend fun after(kinds: List<String>, from: Pending?, limit: Long): List<Pending> = buildList {
+        var kind = from?.let { kinds.indexOf(it.envelope.kind) } ?: 0
+        var afterRow = from?.row ?: 0
+        while (size < limit && kind in kinds.indices) {
+            addAll(after(kinds[kind], afterRow, limit - size))
+            if (size < limit) {
+                kind++
+                afterRow = 0
+            }
+        }
     }
 
     /**
@@ -24,11 +38,8 @@ class PendingChanges(private val handler: DatabaseHandler) {
     suspend fun kinds(): List<String> = handler.awaitList { sync_recordsQueries.pendingKinds() }
         .sortedWith(compareBy({ SyncKinds.rank(it) }, { it }))
 
-    /**
-     * The next [limit] changes of [kind] after the one stored at [afterRow], in the order they were stored, for a push
-     * to go through them in chunks.
-     */
-    suspend fun after(kind: String, afterRow: Long, limit: Long): List<Pending> = handler.await {
+    /** The next [limit] changes of [kind] after the one stored at [afterRow], in the order they were stored. */
+    private suspend fun after(kind: String, afterRow: Long, limit: Long): List<Pending> = handler.await {
         if (limit <= 0) return@await emptyList()
         val device = sync_stateQueries.get().awaitAsOne().device_id?.let(::DeviceId) ?: return@await emptyList()
         sync_recordsQueries.pendingOfKindAfter(kind, afterRow, limit).awaitAsList().map { record ->

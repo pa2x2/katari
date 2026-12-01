@@ -18,6 +18,8 @@ import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.domain.entry.interactor.SetEntryChapterFlags
 import tachiyomi.domain.entry.interactor.SetEntryDefaultChapterFlags
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.service.MergeKind
+import tachiyomi.domain.entry.service.withChosenMergeKind
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.platform.stringResource
 
@@ -109,6 +111,15 @@ class EntryChapterDisplaySettings(
     /** Sorts by [sort], or flips the order when the chapters are sorted by it already. */
     fun setSorting(sort: Long) {
         setFlags { flags -> flags.setSortingModeOrFlipOrder(sort) }
+    }
+
+    /** Records how the merge's titles relate on its main title, which holds it for the whole merge. */
+    fun setMergeKind(kind: MergeKind) {
+        val loaded = state.loaded ?: return
+        scope.launchNonCancellable {
+            val target = members.entry(loaded.mergeTargetId) ?: return@launchNonCancellable
+            setEntryChapterFlags.await(target.id, target.chapterFlags.withChosenMergeKind(kind))
+        }
     }
 
     fun setExcludedScanlators(excludedScanlators: Set<String>) {

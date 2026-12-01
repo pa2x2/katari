@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
+import tachiyomi.domain.entry.service.MergeKind
 
 internal class ProviderBackedEntryOpenInteraction(
     private val processors: Map<EntryType, EntryOpenProcessor>,
@@ -23,5 +24,7 @@ internal class ProviderBackedEntryContinueInteraction(
         entry: Entry,
         chapters: List<EntryChapter>,
         progressStates: List<EntryProgressState>,
-    ): EntryChapter? = processors.requireProcessor("continue", entry.type).findNext(entry, chapters, progressStates)
+        mergeKind: MergeKind,
+    ): EntryChapter? = processors.requireProcessor("continue", entry.type)
+        .findNext(entry, chapters, progressStates, mergeKind)
 }

@@ -18,7 +18,6 @@ fun CatalogScreenEventsEffect(
 ) {
     val keptChangesMessage = stringResource(MR.strings.browse_search_kept_filter_changes)
     val reviewLabel = stringResource(MR.strings.action_review)
-    val nothingToMergeMessage = stringResource(MR.strings.merge_target_picker_none)
     val context = currentPlatformContext()
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -31,7 +30,6 @@ fun CatalogScreenEventsEffect(
                     )
                     if (result == SnackbarResult.ActionPerformed) viewModel.openFilterSheet()
                 }
-                CatalogViewModel.Event.NothingToMerge -> snackbarHostState.showSnackbar(nothingToMergeMessage)
                 is CatalogViewModel.Event.LockedInMerge -> snackbarHostState.showSnackbar(
                     context.contextStringResource(
                         MR.strings.merge_locked_member_removal,

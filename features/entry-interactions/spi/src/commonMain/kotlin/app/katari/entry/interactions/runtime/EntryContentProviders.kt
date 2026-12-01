@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.service.MergedReading
 
 enum class EntryImmersiveLoadMode {
     ENTRY,
@@ -43,8 +44,19 @@ interface EntryImmersiveProcessor {
 }
 
 interface EntryChildListProcessor {
-    fun sortedForReading(entry: Entry, chapters: List<EntryChapter>, memberIds: List<Long>): List<EntryChapter>
-    fun sortedForDisplay(entry: Entry, chapters: List<EntryChapter>, memberIds: List<Long>): List<EntryChapter>
+    fun sortedForReading(
+        entry: Entry,
+        chapters: List<EntryChapter>,
+        memberIds: List<Long>,
+        reading: MergedReading,
+    ): List<EntryChapter>
+
+    fun sortedForDisplay(
+        entry: Entry,
+        chapters: List<EntryChapter>,
+        memberIds: List<Long>,
+        reading: MergedReading,
+    ): List<EntryChapter>
 }
 
 interface EntryChildProgressProcessor {

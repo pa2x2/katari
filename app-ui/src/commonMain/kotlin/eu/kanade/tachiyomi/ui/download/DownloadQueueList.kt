@@ -15,6 +15,7 @@ import app.katari.entry.interactions.download.EntryDownloadQueueGroup
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ReorderHandle
+import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
@@ -139,6 +140,10 @@ internal fun DownloadQueueList(
                                     },
                                     onDragStopped = onDragStopped,
                                 ),
+                                position = ReorderPosition(index, group.items.size) { to ->
+                                    viewModel.arrange(download.key, group.items[to].key)
+                                    viewModel.submitArrangement()
+                                },
                                 onMove = { toTop -> viewModel.moveItem(download, toTop) },
                                 onMoveSeries = { toTop -> viewModel.moveSeries(download, toTop) },
                                 onCancel = { viewModel.cancel(download) },

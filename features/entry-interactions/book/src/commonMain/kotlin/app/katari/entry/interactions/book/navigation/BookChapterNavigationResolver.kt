@@ -6,6 +6,7 @@ import app.katari.entry.interactions.viewer.entryChildWindow
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.sortedForReading
 
 internal class BookChapterNavigationResolver(
@@ -21,12 +22,16 @@ internal class BookChapterNavigationResolver(
      */
     suspend fun resolveAll(entry: Entry, currentChapterId: Long): List<EntryChapter> {
         entry.requireBook()
-        val shown = getEntryWithChapters.awaitChapters(entry, applyScanlatorFilter = true)
+        val merged = getEntryWithChapters.awaitMerged(entry, applyScanlatorFilter = true)
+        val shown = merged.chapters
         val chapters = if (shown.any { it.id == currentChapterId }) {
             shown
         } else {
             shown + getEntryWithChapters.awaitChapters(entry).filter { it.id == currentChapterId }
         }
-        return chapters.sortedForReading(entry)
+        val reading = chapters.find { it.id == currentChapterId }
+            ?.let { merged.viewing(entry, it) }
+            ?: MergedReading(merged.kind, readingMemberId = null)
+        return chapters.sortedForReading(entry, reading)
     }
 }

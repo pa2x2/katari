@@ -10,17 +10,23 @@ import kotlinx.html.role
  * so nothing a link carries is written into the page.
  */
 internal enum class Notice(val key: String, val text: String) {
-    AccountAdded("account-added", "Account added. It can sign in now."),
     AccountDeleted("account-deleted", "Account deleted. Its devices carry on without sync, keeping what they hold."),
     AdminMade("admin-made", "The account is an admin now."),
     AdminRemoved("admin-removed", "The account is no longer an admin."),
-    AccountDisabled("disabled", "Account disabled. Its devices stop syncing and keep their data."),
+    AccountDisabled("disabled", "Account disabled. Its devices pause syncing until you enable it."),
     AccountEnabled("enabled", "Account enabled. Its devices sync again."),
+    InviteCancelled("invite-cancelled", "Invite cancelled. Its code no longer works."),
     DeviceRemoved("device-removed", "Device removed. It stops syncing and keeps everything it holds."),
+    BackupDeleted("backup-deleted", "Backup deleted."),
+    BackupUploaded("backup-uploaded", "Backup uploaded. Every device lists it under Restore backup."),
     PasswordChanged("password-changed", "Password changed. Every other web sign-in has ended."),
     SyncedDataDeleted(
         "synced-data-deleted",
         "Your synced data is deleted from this server and your devices are removed. They keep everything they hold.",
+    ),
+    OwnAccountDeleted(
+        "own-account-deleted",
+        "Your account is deleted from this server. Your devices carry on without sync, keeping what they hold.",
     ),
     ;
 

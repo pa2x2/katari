@@ -21,7 +21,7 @@ to `main` creates as a draft; publishing that draft builds the image and pushes 
    the server serves it, and `features/sync/server/Dockerfile`. The apps' sync code (`features/sync/client/` and the
    apps' sync screens) belongs to the apps' changelogs, not this one.
 3. With no `sync-server-v*` tag yet, this is the server's first release: there is no earlier version to compare with,
-   so describe what the server offers at `HEAD` in a few `✨ Added` outcomes instead of listing changes, and ask the
+   so describe what the server offers at `HEAD` in a few `Added` outcomes instead of listing changes, and ask the
    user to confirm them before writing.
 
 ## What its notes must also say

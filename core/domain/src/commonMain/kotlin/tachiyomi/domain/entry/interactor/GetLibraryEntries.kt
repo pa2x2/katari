@@ -2,11 +2,8 @@ package tachiyomi.domain.entry.interactor
 
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
@@ -16,12 +13,13 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
+import tachiyomi.core.common.util.lang.debounceAfterFirst
 import tachiyomi.core.common.util.lang.resubscribeOnFailure
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.category.repository.CategoryRepository
 import tachiyomi.domain.category.repository.LibraryCategoryMappingObserver
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.EntryChapterCounts
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.repository.LibraryLastReadObserver
@@ -38,7 +36,6 @@ import tachiyomi.domain.source.service.HiddenSourceIds
 import tachiyomi.domain.source.service.SourceManager
 import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(FlowPreview::class)
 @Inject
 class GetLibraryEntries(
     private val entryRepository: EntryRepository,
@@ -82,12 +79,10 @@ class GetLibraryEntries(
         expectedProfileId: Long? = null,
     ): Flow<List<LibraryItem>> {
         return observeLibraryFavoriteSets(entries, expectedProfileId)
+            .debounceAfterFirst(LIBRARY_INVALIDATION_DEBOUNCE)
             .flatMapLatest { observation ->
                 when (observation) {
-                    LibraryFavoriteSetObservation.Empty -> flow {
-                        delay(LIBRARY_INVALIDATION_DEBOUNCE)
-                        emit(emptyList())
-                    }
+                    LibraryFavoriteSetObservation.Empty -> flowOf(emptyList())
                     is LibraryFavoriteSetObservation.Populated -> observeMembership(observation)
                 }
             }
@@ -97,7 +92,6 @@ class GetLibraryEntries(
     private fun observeMembership(
         observation: LibraryFavoriteSetObservation.Populated,
     ): Flow<List<LibraryItem>> = flow {
-        delay(LIBRARY_INVALIDATION_DEBOUNCE)
         val initialFavorites = observation.updates.receive()
         val favorites = flow {
             emit(initialFavorites)
@@ -106,12 +100,12 @@ class GetLibraryEntries(
         val profileId = observation.key.profileId
         val entryIds = observation.key.orderedEntryIds
         val details = combine(
-            entryChapterRepository.getChaptersByEntryIds(entryIds),
+            entryChapterRepository.getChapterCountsByEntryIds(entryIds),
             observeCategoryIds(profileId, entryIds),
             observeLibraryLastRead(profileId),
-        ) { chapters, categories, lastRead ->
+        ) { chapterCounts, categories, lastRead ->
             LibraryDetailInput(
-                chapters = chapters,
+                chapterCountsByEntryId = chapterCounts,
                 categoryIdsByEntryId = categories,
                 lastReadByEntryId = lastRead,
             )
@@ -131,7 +125,7 @@ class GetLibraryEntries(
                     favorites = currentFavorites,
                     groups = groups,
                     hiddenSources = hiddenSources,
-                    chapters = detailInput.chapters,
+                    chapterCountsByEntryId = detailInput.chapterCountsByEntryId,
                     categoryIdsByEntryId = detailInput.categoryIdsByEntryId,
                     lastReadByEntryId = detailInput.lastReadByEntryId,
                 )
@@ -139,7 +133,7 @@ class GetLibraryEntries(
                 // Any write to the entries table re-emits unchanged favorites, such as when browsing
                 // persists catalogue results; rebuilding the whole library for those is wasted work.
                 .distinctUntilChanged()
-                .debounce(LIBRARY_INVALIDATION_DEBOUNCE)
+                .debounceAfterFirst(LIBRARY_INVALIDATION_DEBOUNCE)
                 .mapLatest { input ->
                     val items = previousInput
                         ?.takeIf(input::isPinOnlyUpdateFrom)
@@ -148,7 +142,7 @@ class GetLibraryEntries(
                             favorites = input.favorites,
                             groups = input.groups,
                             hiddenSources = input.hiddenSources,
-                            chapters = input.chapters,
+                            chapterCountsByEntryId = input.chapterCountsByEntryId,
                             categoryIdsByEntryId = input.categoryIdsByEntryId,
                             lastReadByEntryId = input.lastReadByEntryId,
                         )
@@ -168,7 +162,7 @@ class GetLibraryEntries(
         if (favorites.isEmpty()) return emptyList()
 
         val entryIds = favorites.map { it.id }
-        val chapters = entryChapterRepository.getChaptersByEntryIds(entryIds).first()
+        val chapterCountsByEntryId = entryChapterRepository.getChapterCountsByEntryIds(entryIds).first()
         val categoryIdsByEntryId = categoryRepository.getCategoryIdsByEntryIds(profileId, entryIds)
         val lastReadByEntryId = entryRepository.getLibraryLastRead(profileId)
 
@@ -176,7 +170,7 @@ class GetLibraryEntries(
             favorites = favorites,
             groups = groups,
             hiddenSources = hiddenSources,
-            chapters = chapters,
+            chapterCountsByEntryId = chapterCountsByEntryId,
             categoryIdsByEntryId = categoryIdsByEntryId,
             lastReadByEntryId = lastReadByEntryId,
         )
@@ -201,36 +195,30 @@ class GetLibraryEntries(
         favorites: List<Entry>,
         groups: List<LibraryGroupIdentity>,
         hiddenSources: Set<Long>,
-        chapters: List<EntryChapter>,
+        chapterCountsByEntryId: Map<Long, EntryChapterCounts>,
         categoryIdsByEntryId: Map<Long, List<Long>>,
         lastReadByEntryId: Map<Long, Long>,
     ): List<LibraryItem> {
         if (favorites.isEmpty()) return emptyList()
 
-        val chaptersByEntryId = chapters.groupBy(EntryChapter::entryId)
+        fun chapterCountsOf(entry: Entry) = chapterCountsByEntryId[entry.id] ?: EntryChapterCounts.NONE
+
         val progressMembers = favorites.map { entry ->
             EntryLibraryProgressMember(
                 entry = entry,
-                chapters = chaptersByEntryId[entry.id].orEmpty(),
+                chapterCounts = chapterCountsOf(entry),
                 lastRead = lastReadByEntryId[entry.id] ?: 0L,
             )
         }
         val libraryStateByEntryId = entryLibraryProgressResolver.calculateBatch(progressMembers)
         val itemsById = favorites.associate { entry ->
-            val entryChapters = chaptersByEntryId[entry.id].orEmpty()
-            val libraryState = libraryStateByEntryId[entry.id] ?: entryLibraryProgressResolver.calculate(
-                entry = entry,
-                chapters = entryChapters,
-                lastRead = lastReadByEntryId[entry.id] ?: 0L,
-            )
-
             entry.id to buildLibraryItem(
                 entry = entry,
                 memberEntries = listOf(entry),
-                chapters = entryChapters,
+                chapterCounts = chapterCountsOf(entry),
                 categories = categoryIdsByEntryId[entry.id].orDefaultCategory(),
                 isMerged = false,
-                libraryState = libraryState,
+                libraryState = libraryStateByEntryId.getValue(entry.id),
             )
         }
 
@@ -281,7 +269,7 @@ class GetLibraryEntries(
     private fun buildLibraryItem(
         entry: Entry,
         memberEntries: List<Entry>,
-        chapters: List<EntryChapter>,
+        chapterCounts: EntryChapterCounts,
         categories: List<Long>,
         isMerged: Boolean,
         libraryState: EntryLibraryProgressResolution,
@@ -300,7 +288,7 @@ class GetLibraryEntries(
             memberEntryIds = memberEntries.map { LibraryItemKey(entry.type, it.id) },
             memberEntries = memberEntries,
             progressSummary = libraryState,
-            latestUpload = chapters.maxOfOrNull { it.dateUpload }?.takeIf { it > 0 } ?: entry.lastUpdate,
+            latestUpload = chapterCounts.latestUpload.takeIf { it > 0 } ?: entry.lastUpdate,
             downloadCount = 0,
         )
     }
@@ -319,13 +307,13 @@ private data class LibraryBuildInput(
     val favorites: List<Entry>,
     val groups: List<LibraryGroupIdentity>,
     val hiddenSources: Set<Long>,
-    val chapters: List<EntryChapter>,
+    val chapterCountsByEntryId: Map<Long, EntryChapterCounts>,
     val categoryIdsByEntryId: Map<Long, List<Long>>,
     val lastReadByEntryId: Map<Long, Long>,
 )
 
 private data class LibraryDetailInput(
-    val chapters: List<EntryChapter>,
+    val chapterCountsByEntryId: Map<Long, EntryChapterCounts>,
     val categoryIdsByEntryId: Map<Long, List<Long>>,
     val lastReadByEntryId: Map<Long, Long>,
 )
@@ -338,7 +326,7 @@ private data class LibraryGroupIdentity(
 private fun LibraryBuildInput.isPinOnlyUpdateFrom(previous: LibraryBuildInput): Boolean {
     return groups === previous.groups &&
         hiddenSources === previous.hiddenSources &&
-        chapters === previous.chapters &&
+        chapterCountsByEntryId === previous.chapterCountsByEntryId &&
         categoryIdsByEntryId === previous.categoryIdsByEntryId &&
         lastReadByEntryId === previous.lastReadByEntryId &&
         favorites.isPinOnlyUpdateFrom(previous.favorites)

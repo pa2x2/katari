@@ -107,7 +107,7 @@ class SyncChoiceChanges(
     suspend fun asksWhoseSetting(key: String): Boolean = asksWhoseSettings { it.withSettingSynced(key) }
 
     private suspend fun asksWhoseSettings(turnOn: (ChoiceSet) -> ChoiceSet): Boolean =
-        connection.state().isLinked && writing.write { it.changedWhileOff(turnOn) }
+        connection.state().syncs && writing.write { it.changedWhileOff(turnOn) }
 
     /**
      * Turns syncing [area] on or off. Turned on, the settings the device changed meanwhile give way to the account's,
@@ -187,7 +187,7 @@ class SyncChoiceChanges(
         save: () -> Unit,
     ) {
         save()
-        if (!connection.state().isLinked) return
+        if (!connection.state().syncs) return
         writing.write { session ->
             before(session)
             session.followChoices()

@@ -50,6 +50,11 @@ internal class TestSyncServer(
 
     fun linkCode(accountId: Long): String = running().services.devices.issueLinkCode(accountId, issuedBy = null).code
 
+    /** Disables or enables [accountId], as an admin does on the web page. */
+    fun setDisabled(accountId: Long, disabled: Boolean) {
+        running().services.storage.accounts.setDisabled(accountId, disabled)
+    }
+
     /**
      * Links a device to [accountId] that never syncs, as one on a version from before what a test checks: the account
      * lists it, and it tells nothing.
@@ -102,6 +107,11 @@ internal class TestSyncServer(
         start()
     }
 
+    /** Stops answering at its address, as a server that is down, until [comeBack]. */
+    fun goAway() = stop()
+
+    fun comeBack() = start()
+
     /** A new server with no data under the same address. */
     fun replaceWithEmpty() {
         stop()
@@ -113,7 +123,7 @@ internal class TestSyncServer(
         val environment = mapOf(ServerConfig.PULL_PAGE_SIZE to "$pageSize") +
             listOfNotNull(maxFileBytes?.let { ServerConfig.MAX_FILE_BYTES to "$it" })
         val config = ServerConfig.fromEnvironment(environment)
-            .copy(dataDirectory = data.toPath(), host = "127.0.0.1", port = port)
+            .copy(dataDirectory = data.toPath(), host = "127.0.0.1", port = port, checkForUpdates = false)
         server = SyncServer(config).also { it.start(wait = false) }
     }
 

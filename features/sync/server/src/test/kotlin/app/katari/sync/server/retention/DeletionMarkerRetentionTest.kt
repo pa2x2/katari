@@ -3,6 +3,7 @@ package app.katari.sync.server.retention
 import app.katari.sync.protocol.error.SyncErrorCode
 import app.katari.sync.protocol.push.PushOutcome
 import app.katari.sync.server.TestServer
+import app.katari.sync.server.activity.DeviceRemover
 import app.katari.sync.server.record
 import app.katari.sync.server.record.PullOutcome
 import io.kotest.matchers.shouldBe
@@ -41,12 +42,55 @@ class DeletionMarkerRetentionTest {
             retention.sweep()
             revoked.markerIsAfter(0) shouldBe true
 
-            server.services.devices.revoke(account, revoked.device.id)
+            server.services.devices.revoke(account, revoked.device.id, DeviceRemover.OnWeb("admin"))
             retention.sweep()
 
             silent.pull(after = 0).shouldBeInstanceOf<PullOutcome.Refused>().code shouldBe SyncErrorCode.CURSOR_EXPIRED
             silent.pull(after = 0, liveOnly = true).shouldBeInstanceOf<PullOutcome.Page>()
             fast.pull(after = 2).shouldBeInstanceOf<PullOutcome.Page>()
+        }
+    }
+
+    @Test
+    fun `a device asking for a page before applying the one before still holds the markers it hasn't applied`(
+        @TempDir dataDirectory: Path,
+    ) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            val pusher = server.device(account)
+            val puller = server.device(account)
+            puller.pull(after = 0)
+            pusher.push(record("entry:1", basedOn = 0))
+            pusher.push(record("entry:1", basedOn = 1, deleted = true))
+            pusher.push(record("entry:2", basedOn = 0))
+            pusher.pull(after = 3)
+
+            puller.pull(after = 2, syncedUpTo = 0).shouldBeInstanceOf<PullOutcome.Page>()
+            DeletionMarkerRetention(server.services.storage, server.clock).sweep()
+
+            puller.markerIsAfter(0) shouldBe true
+        }
+    }
+
+    @Test
+    fun `a device that stops syncing no longer holds markers back, and is listed as keeping backups only`(
+        @TempDir dataDirectory: Path,
+    ) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            val syncing = server.device(account)
+            val stopped = server.device(account)
+            stopped.pull(after = 0)
+            syncing.push(record("entry:1", basedOn = 0))
+            syncing.push(record("entry:1", basedOn = 1, deleted = true))
+            syncing.pull(after = 2)
+
+            val devices = server.services.devices
+            devices.setSyncing(stopped.device, syncs = false)
+            DeletionMarkerRetention(server.services.storage, server.clock).sweep()
+
+            syncing.pull(after = 0).shouldBeInstanceOf<PullOutcome.Refused>().code shouldBe SyncErrorCode.CURSOR_EXPIRED
+            devices.list(account).devices.single { it.id == stopped.device.id }.backupsOnly shouldBe true
         }
     }
 

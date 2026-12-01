@@ -15,13 +15,19 @@ CREATE TABLE devices(
     token_hash BLOB NOT NULL UNIQUE,
     registered_at INTEGER NOT NULL,
     last_seen_at INTEGER NOT NULL,
-    -- The position the device last pulled from, null until its first pull.
+    -- The position the device's last pull said it had applied up to, null until its first pull.
     synced_up_to INTEGER,
     -- The account's sequence when the device's latest download that leaves deletions out began, the deletions after
     -- which it still takes. NULL before such a download, or for one begun before the server kept this.
     download_start INTEGER,
     -- A revoked device keeps its row, so its id is never given out again and its token is answered as revoked.
-    is_revoked INTEGER AS Boolean NOT NULL DEFAULT 0
+    is_revoked INTEGER AS Boolean NOT NULL DEFAULT 0,
+    -- When the server last refused the device's app for its sync protocol, and that protocol version; both null until
+    -- it first does.
+    version_refused_at INTEGER,
+    refused_protocol INTEGER,
+    -- The device keeps backups in the account without syncing; it pulls nothing, so it holds back no deletions.
+    backups_only INTEGER AS Boolean NOT NULL DEFAULT 0
 );
 
 CREATE INDEX devices_account_index ON devices(account_id);
@@ -71,6 +77,15 @@ UPDATE devices
 SET download_start = :position
 WHERE _id = :id;
 
+-- A device that stops syncing no longer holds back deletion markers; it starts over with a first sync if it syncs
+-- again.
+setBackupsOnly:
+UPDATE devices
+SET backups_only = :backupsOnly,
+    synced_up_to = CASE WHEN :backupsOnly THEN NULL ELSE synced_up_to END,
+    download_start = CASE WHEN :backupsOnly THEN NULL ELSE download_start END
+WHERE _id = :id;
+
 revoke:
 UPDATE devices
 SET is_revoked = 1
@@ -88,3 +103,17 @@ revokeAllInAccount:
 UPDATE devices
 SET is_revoked = 1
 WHERE account_id = :accountId;
+
+noteVersionRefused:
+UPDATE devices
+SET version_refused_at = :refusedAt, refused_protocol = :protocol
+WHERE _id = :id;
+
+-- Devices refused for their protocol at :since or later that haven't been let in since: a call the server takes moves
+-- last_seen_at past the refusal.
+versionRefusedSince:
+SELECT a.username, d.name, d.platform, d.refused_protocol, d.version_refused_at
+FROM devices d
+JOIN accounts a ON a._id = d.account_id
+WHERE d.is_revoked = 0 AND d.version_refused_at >= :since AND d.version_refused_at > d.last_seen_at
+ORDER BY d.version_refused_at DESC;

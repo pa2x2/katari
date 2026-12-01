@@ -71,4 +71,5 @@ actual val platformPresentation = PlatformPresentation(
     unmeteredNetworkIcon = PlatformSymbols.Rounded.Wifi,
     touchpadSettings = null,
     otherAppExtensionsNote = PlatformStrings.onboarding_other_app_extensions,
+    signInPageQrNote = null,
 )

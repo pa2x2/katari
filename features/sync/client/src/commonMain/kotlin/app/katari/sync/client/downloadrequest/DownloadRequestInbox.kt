@@ -27,9 +27,10 @@ import kotlin.time.Clock
 
 /**
  * Takes the download requests the account's other devices send here and keeps each until its entry is here and the
- * [DownloadRequestPerformer] carried it out, or it expires. Messages come before the records of a run, so a request
- * about an entry added on the other device a moment ago comes before its entry does; every run that synced looks again
- * ([DownloadRequestRetry]). Requests are carried out apart from the run that brought them, one at a time, oldest first.
+ * [DownloadRequestPerformer] carried it out, or it expires. Messages come alongside the records of a run, so a
+ * request about an entry added on the other device a moment ago can come before its entry does; every run that synced
+ * looks again ([DownloadRequestRetry]). Requests are carried out apart from the run that brought them, one at a time,
+ * oldest first.
  */
 @Inject
 @SingleIn(AppScope::class)
@@ -70,7 +71,7 @@ class DownloadRequestInbox(
     }
 
     private suspend fun carryOut() {
-        if (!connection.state().isLinked) {
+        if (!connection.state().syncs) {
             // A request from an account this device left has no one to answer to
             handler.await { sync_download_requestsQueries.clear() }
             return

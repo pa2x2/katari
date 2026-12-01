@@ -1,8 +1,10 @@
 package eu.kanade.presentation.more.settings.screen.data
 
 import app.katari.entry.interactions.media.EntryMediaCacheFeature
+import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationPage
 import eu.kanade.tachiyomi.data.backup.conversion.BackupConverter
 import eu.kanade.tachiyomi.data.backup.create.BackupFileNames
+import eu.kanade.tachiyomi.data.backup.destination.BackupDestinations
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreStatus
 import eu.kanade.tachiyomi.data.export.LibraryExportDocuments
 import tachiyomi.domain.backup.service.BackupCreateSchedule
@@ -15,6 +17,8 @@ import tachiyomi.domain.storage.service.StoragePreferences
 interface DataSettingsGraph {
     val backupConverter: BackupConverter
     val backupCreateSchedule: BackupCreateSchedule
+    val backupDestinations: BackupDestinations
+    val backupDestinationPages: Set<BackupDestinationPage>
     val backupFileNames: BackupFileNames
     val backupPreferences: BackupPreferences
     val backupRestoreRunner: BackupRestoreRunner

@@ -6,13 +6,15 @@ import tachiyomi.domain.entry.model.Entry
 
 /**
  * The merge of an entry merged by its source. The root and every member its source listed last are locked; the
- * other members were added by a user.
+ * other members were added by a user, or are [unlisted] ones the source stopped listing.
  */
 internal data class EntryMergeSourceGroup(
     val root: Entry,
     /** The root's merge, or null while the root holds no members. */
     val membership: EntryMergeMembershipSnapshot?,
     val listing: List<Long>,
+    /** Members the source listed before and lists no longer, which stay until a user removes them. */
+    val unlisted: Set<Long>,
 ) {
     val memberIds: List<Long> = membership?.orderedEntryIds ?: listOf(root.id)
 
@@ -33,6 +35,7 @@ internal suspend fun EntryMergeProfileHost.sourceGroupOf(
         root = root,
         membership = membership?.takeIf { it.targetEntryId == root.id },
         listing = if (root.id > 0L) sourceListing(root.id) else emptyList(),
+        unlisted = if (root.id > 0L) sourceUnlisted(root.id) else emptySet(),
     )
 }
 

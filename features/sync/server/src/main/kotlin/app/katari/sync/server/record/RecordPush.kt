@@ -5,6 +5,7 @@ import app.katari.sync.protocol.push.PushRequest
 import app.katari.sync.protocol.push.PushResponse
 import app.katari.sync.protocol.push.PushResult
 import app.katari.sync.protocol.record.RecordEnvelope
+import app.katari.sync.server.activity.AccountActivity
 import app.katari.sync.server.device.Device
 import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.storage.ServerStorage
@@ -32,6 +33,7 @@ import app.katari.sync.server.storage.ServerStorage
 class RecordPush(
     private val storage: ServerStorage,
     private val changes: AccountChanges,
+    private val activity: AccountActivity,
 ) {
     fun push(device: Device, request: PushRequest): PushResponse {
         val accountId = device.accountId
@@ -46,6 +48,7 @@ class RecordPush(
             val stored = storage.records.sequencesOf(accountId, request.records.map { it.key }).toMutableMap()
             var sequence = before.sequence
             var chain = checkNotNull(storage.chainAt(accountId, sequence))
+            val written = mutableListOf<RecordEnvelope>()
             val results = request.records.map { record ->
                 applied[record.changeId]?.let { return@map PushResult(record.changeId, PushOutcome.ACCEPTED, it) }
                 val current = stored[record.key] ?: 0
@@ -54,12 +57,15 @@ class RecordPush(
                 chain = HistoryChain.next(chain, sequence, record.key, record.changeId)
                 // Stamped with the device that pushed it, whatever the envelope claims.
                 storage.records.write(accountId, record.copy(device = device.id), sequence, chain, current != 0L)
+                written += record
                 applied[record.changeId] = sequence
                 stored[record.key] = sequence
                 PushResult(record.changeId, PushOutcome.ACCEPTED, sequence)
             }
             wrote = sequence != before.sequence
             if (wrote) storage.records.advanceSequenceTo(accountId, sequence)
+            // Only what this push wrote: a retried change was counted when it was first applied.
+            activity.sent(device, written)
             PushResponse(
                 results = withCurrentCopies(accountId, request.records, results),
                 server = storage.identityOf(accountId),

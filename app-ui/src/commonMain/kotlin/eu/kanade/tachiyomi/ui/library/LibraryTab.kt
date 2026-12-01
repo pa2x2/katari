@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -44,6 +45,7 @@ import cafe.adriel.voyager.navigator.tab.TabOptions
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.entry.DownloadAction
+import eu.kanade.presentation.entry.components.MergeEditorSheet
 import eu.kanade.presentation.entry.selectionEntryTypePresentation
 import eu.kanade.presentation.library.DeleteLibraryEntriesDialog
 import eu.kanade.presentation.library.EmptyLibraryScreen
@@ -69,6 +71,7 @@ import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.entrySelectionActionLabels
+import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
@@ -116,6 +119,10 @@ data object LibraryTab : Tab {
         val settingsViewModel = metroViewModel<LibrarySettingsViewModel>(key = activeProfile?.id?.toString())
         val state by viewModel.state.collectAsStateWithLifecycle()
         val updateState by viewModel.updateState.collectAsStateWithLifecycle()
+        LifecycleStartEffect(viewModel) {
+            viewModel.onLibraryShown()
+            onStopOrDispose {}
+        }
 
         val snackbarHostState = remember { SnackbarHostState() }
         val scrollToTopTarget = remember { LibraryScrollToTopTarget() }
@@ -155,7 +162,8 @@ data object LibraryTab : Tab {
             onPinClicked = viewModel::setSelectionPinned
                 .takeUnless { pinAction == LibraryPinSelectionAction.Hidden },
             pinSelection = pinAction == LibraryPinSelectionAction.Pin,
-            onMergeClicked = viewModel::openMergeDialog.takeIf { viewModel.isMergeSelectionAvailable() },
+            onMergeClicked = if (state.selection.size == 1) viewModel::startMergeWith else viewModel::openMergeDialog,
+            mergesOneTitle = state.selection.size == 1,
             onChangeCategoryClicked = viewModel::openChangeCategoryDialog,
             onMarkAsReadClicked = { viewModel.markReadSelection(true) }
                 .takeIf { viewModel.canSetConsumedSelection() },
@@ -354,6 +362,7 @@ data object LibraryTab : Tab {
             )
         }
 
+        MergeWithSheets(viewModel.mergeWith, snackbarHostState)
         val onDismissRequest = viewModel::closeDialog
         when (val dialog = state.dialog) {
             is LibraryViewModel.Dialog.SettingsSheet -> run {
@@ -381,8 +390,9 @@ data object LibraryTab : Tab {
             }
             is LibraryViewModel.Dialog.DeleteEntries -> {
                 DeleteLibraryEntriesDialog(
+                    entryCount = dialog.entryCount,
+                    mergedEntries = dialog.mergedEntries,
                     offersDownloadedItems = dialog.offersDownloadedItems,
-                    containsMergedEntries = dialog.containsMergedEntries,
                     onDismissRequest = onDismissRequest,
                     onConfirm = { deleteFromLibrary, deleteChapter ->
                         viewModel.removeEntries(dialog.entries, deleteFromLibrary, deleteChapter)
@@ -390,13 +400,21 @@ data object LibraryTab : Tab {
                     },
                 )
             }
-            is LibraryViewModel.Dialog.MergeEntry -> {
-                MergeLibraryEntriesSheet(
+            is LibraryViewModel.Dialog.MergeRefused -> {
+                MergeRefusedDialog(
                     dialog = dialog,
                     onDismissRequest = onDismissRequest,
-                    onMove = viewModel::reorderMergeSelection,
-                    onSelectTarget = viewModel::setMergeTarget,
+                    onDeselect = viewModel::deselectMergeRefused,
+                )
+            }
+            is LibraryViewModel.Dialog.MergeEntry -> {
+                MergeEditorSheet(
+                    title = stringResource(MR.strings.action_merge),
+                    confirmLabel = stringResource(MR.strings.action_merge),
+                    edit = dialog.edit,
+                    onEditChange = viewModel::updateMergeEdit,
                     onConfirm = viewModel::confirmMergeSelection,
+                    onDismissRequest = onDismissRequest,
                 )
             }
             is LibraryViewModel.Dialog.UpdateMode -> {

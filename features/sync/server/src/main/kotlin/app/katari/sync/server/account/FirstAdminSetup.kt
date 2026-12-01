@@ -4,6 +4,7 @@ import app.katari.sync.protocol.account.AccountCredentials
 import app.katari.sync.server.attemptlimit.AttemptLimiter
 import app.katari.sync.server.onetimecode.OneTimeCode
 import app.katari.sync.server.storage.ServerStorage
+import io.ktor.util.logging.KtorSimpleLogger
 import java.security.SecureRandom
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Clock
@@ -22,6 +23,7 @@ class FirstAdminSetup(
     random: SecureRandom,
     private val attempts: AttemptLimiter,
 ) {
+    private val log = KtorSimpleLogger("app.katari.sync.server.account")
     private val code = AtomicReference(
         if (storage.accounts.count() == 0L) OneTimeCode.generate(SETUP_CODE_LENGTH, random) else null,
     )
@@ -50,6 +52,7 @@ class FirstAdminSetup(
             }
         }
         code.set(null)
+        account?.let { log.info("Created the admin account ${it.username} with the setup code") }
         return account?.let(FirstAdminOutcome::Created) ?: FirstAdminOutcome.AlreadySetUp
     }
 

@@ -15,6 +15,7 @@ import app.katari.domain.library.model.search.QueryNode
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.model.LibraryItemSource
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
@@ -31,7 +32,7 @@ internal class LibrarySearchMatcher(
 
     private fun QueryNode.matches(item: LibraryItem): Boolean {
         return when (this) {
-            is AndNode -> children.all { it.matches(item) }
+            is AndNode -> matchesAll(children, item)
             is OrNode -> children.any { it.matches(item) }
             is NotNode -> !child.matches(item)
             is EmptyQueryNode -> true
@@ -43,20 +44,37 @@ internal class LibrarySearchMatcher(
         }
     }
 
+    /**
+     * Source and language terms of one group describe a single title: "source:A language:ja" matches a merged
+     * entry only when one of its titles comes from A in Japanese, not when A and Japanese belong to different titles.
+     */
+    private fun matchesAll(children: List<QueryNode>, item: LibraryItem): Boolean {
+        val (sourceTerms, otherTerms) = children.partition { it is FieldQueryNode && it.describesOneSource }
+        return otherTerms.all { it.matches(item) } &&
+            (
+                sourceTerms.isEmpty() ||
+                    item.sources.any { source ->
+                        sourceTerms.all { (it as FieldQueryNode).matchesSource(item, source) }
+                    }
+                )
+    }
+
+    private val FieldQueryNode.describesOneSource: Boolean
+        get() = !negated && field in SOURCE_FIELDS
+
     private fun GeneralQueryNode.matches(item: LibraryItem): Boolean {
-        val entry = item.entry
         val categoryNames = item.categories.mapNotNull(categoryNamesById::get)
-        val match = listOfNotNull(
-            entry.title,
-            entry.displayName,
-            entry.author,
-            entry.artist,
-            entry.description,
-            *item.sources.map(LibraryItemSource::name).toTypedArray(),
-            *entry.genre.orEmpty().toTypedArray(),
-            *categoryNames.toTypedArray(),
-        ).any { it.contains(value, ignoreCase = true) } ||
-            entry.genre.orEmpty().any { genre -> genre.equals(value, ignoreCase = true) }
+        val match = item.memberEntries.any { entry ->
+            listOfNotNull(
+                entry.title,
+                entry.displayName,
+                entry.author,
+                entry.artist,
+                entry.description,
+                *entry.genre.orEmpty().toTypedArray(),
+            ).any { it.contains(value, ignoreCase = true) }
+        } ||
+            (item.sources.map(LibraryItemSource::name) + categoryNames).any { it.contains(value, ignoreCase = true) }
         return if (negated) !match else match
     }
 
@@ -69,26 +87,31 @@ internal class LibrarySearchMatcher(
     }
 
     private fun FieldQueryNode.matches(item: LibraryItem): Boolean {
-        val entry = item.entry
+        val members = item.memberEntries
         val match = when (field) {
-            EntryField.TITLE -> matchText(listOf(entry.title, entry.displayName))
-            EntryField.AUTHOR -> matchText(listOf(entry.author))
-            EntryField.ARTIST -> matchText(listOf(entry.artist))
-            EntryField.DESCRIPTION -> matchText(listOf(entry.description))
-            EntryField.GENRE -> matchText(entry.genre.orEmpty())
-            EntryField.NOTES -> matchText(listOf(entry.notes))
-            EntryField.LANGUAGE -> matchText(item.languages)
-            EntryField.SOURCE -> {
-                matchText(item.sources.map(LibraryItemSource::name)) ||
-                    (value.equals(LOCAL_SOURCE_ID_ALIAS, ignoreCase = true) && LOCAL_SOURCE_ID in item.sourceIds) ||
-                    (
-                        value.equals(MULTI_SOURCE_ID_ALIAS, ignoreCase = true) && item.isMultiSource
-                        )
-            }
-            EntryField.SOURCE_ID -> value.toLongOrNull() in item.sourceIds
+            EntryField.TITLE -> matchText(members.flatMap { listOf(it.title, it.displayName) })
+            EntryField.AUTHOR -> matchText(members.map(Entry::author))
+            EntryField.ARTIST -> matchText(members.map(Entry::artist))
+            EntryField.DESCRIPTION -> matchText(members.map(Entry::description))
+            EntryField.GENRE -> matchText(members.flatMap { it.genre.orEmpty() })
+            EntryField.NOTES -> matchText(members.map(Entry::notes))
+            EntryField.LANGUAGE, EntryField.SOURCE, EntryField.SOURCE_ID -> item.sources.any { matchesSource(item, it) }
         }
 
         return if (negated) !match else match
+    }
+
+    private fun FieldQueryNode.matchesSource(item: LibraryItem, source: LibraryItemSource): Boolean {
+        return when (field) {
+            EntryField.LANGUAGE -> matchText(listOf(source.language.takeIf(String::isNotBlank)))
+            EntryField.SOURCE -> {
+                matchText(listOf(source.name)) ||
+                    (value.equals(LOCAL_SOURCE_ID_ALIAS, ignoreCase = true) && source.id == LOCAL_SOURCE_ID) ||
+                    (value.equals(MULTI_SOURCE_ID_ALIAS, ignoreCase = true) && item.isMultiSource)
+            }
+            EntryField.SOURCE_ID -> value.toLongOrNull() == source.id
+            else -> error("$field does not describe a source")
+        }
     }
 
     private fun FieldQueryNode.matchText(values: List<String?>): Boolean {
@@ -131,6 +154,7 @@ internal class LibrarySearchMatcher(
     }
 
     private companion object {
+        val SOURCE_FIELDS = setOf(EntryField.SOURCE, EntryField.SOURCE_ID, EntryField.LANGUAGE)
         const val LOCAL_SOURCE_ID_ALIAS = "local"
         const val MULTI_SOURCE_ID_ALIAS = "multi"
     }

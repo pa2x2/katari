@@ -21,6 +21,8 @@ import app.katari.sync.server.file.UploadOutcome
 import app.katari.sync.server.record.PullOutcome
 import app.katari.sync.server.storage.sqlite.SqliteServerStorage
 import io.kotest.matchers.shouldBe
+import io.ktor.utils.io.ByteReadChannel
+import kotlinx.coroutines.runBlocking
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.util.UUID
@@ -47,7 +49,8 @@ class TestServer(dataDirectory: Path, val clock: SettableClock = SettableClock()
     fun upload(accountId: Long, content: String): FileReference {
         val bytes = content.encodeToByteArray()
         val sha256 = MessageDigest.getInstance("SHA-256").digest(bytes).toHexString()
-        services.files.upload(accountId, FileCategory.COVER, sha256, bytes.inputStream()) shouldBe UploadOutcome.Stored
+        runBlocking { services.files.upload(accountId, FileCategory.COVER, sha256, ByteReadChannel(bytes)) } shouldBe
+            UploadOutcome.Stored
         return FileReference(FileCategory.COVER, sha256, bytes.size.toLong())
     }
 
@@ -74,8 +77,16 @@ class TestServer(dataDirectory: Path, val clock: SettableClock = SettableClock()
             PushRequest(records.toList(), after = after),
         )
 
-        fun pull(after: Long, liveOnly: Boolean = false, afterChain: String = "", limit: Int = 0): PullOutcome =
-            services.pull.pull(device, PullRequest(after, limit, liveOnly, afterChain))
+        fun pull(
+            after: Long,
+            liveOnly: Boolean = false,
+            afterChain: String = "",
+            limit: Int = 0,
+            syncedUpTo: Long? = null,
+        ): PullOutcome = services.pull.pull(
+            device,
+            PullRequest(after, limit, liveOnly, afterChain, syncedUpTo = syncedUpTo),
+        )
 
         fun send(text: String, to: LinkedTestDevice, replaces: String = ""): SendMessageResponse? =
             send(text, to.device.id, replaces)

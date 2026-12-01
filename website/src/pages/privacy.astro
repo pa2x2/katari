@@ -7,7 +7,7 @@ import { leavesSite, REPOSITORY, sitePath } from "../site/links.ts";
 <Page title="Privacy policy · Katari" description="What Katari sends, where it goes, and how to turn it off.">
   <main data-pagefind-body data-pagefind-filter="section:Privacy">
     <h1>Privacy policy</h1>
-    <p class="updated">Last updated 10 November 2026</p>
+    <p class="updated">Last updated 1 December 2026</p>
     <p>
       Katari keeps your library, reading and watching progress, history, downloads, backups and settings on your device.
       It has no accounts, and no server of its own that receives them. This page lists everything that leaves your
@@ -86,6 +86,10 @@ import { leavesSite, REPOSITORY, sitePath } from "../site/links.ts";
         <a href={sitePath("docs/sync-server/")}>sync server</a> you run yourself.
       </li>
       <li>
+        <strong>Google Drive backups</strong> send your backups to your own Google Drive once you set them up.
+        <a href="#google-drive">Google Drive</a> below covers what Katari does with your Google account.
+      </li>
+      <li>
         <strong>Check for updates automatically</strong>, in <Path>Settings › About</Path>, asks GitHub for the newest
         release of Katari, and on Android of the mpv add-on, every 6 hours while Katari is open. Updates download from
         GitHub too.
@@ -115,6 +119,46 @@ import { leavesSite, REPOSITORY, sitePath } from "../site/links.ts";
         learns the names of the sites Katari connects to.
       </li>
     </ul>
+
+    <h2 id="google-drive">Google Drive</h2>
+    <p>
+      Katari connects to Google only after you choose <a href={sitePath("docs/backups-and-storage/#google-drive")}>Google Drive</a> as a
+      place for backups and sign in on Google's own page. It never sees your Google password.
+    </p>
+    <ul>
+      <li>
+        <strong>What Katari can reach</strong>: only the folders and files Katari itself made in your Drive (Google's
+        <code>drive.file</code> access). It can't see, open or change anything else in your Drive.
+      </li>
+      <li>
+        <strong>What it reads</strong>: your Google account's email address, to show which account is signed in, and the list of
+        Katari's own backups, to show them under Restore and to delete the oldest ones past the number you chose to keep.
+      </li>
+      <li>
+        <strong>What it stores in your Drive</strong>: a folder you name in My Drive, a folder in it for each device, and the backups,
+        which hold what you chose under <strong>What's included</strong>. Each backup carries private labels that only Katari sees: the
+        device's name, a random identifier of the installation that made it, when it was made, how many profiles it holds and whether
+        you made it yourself.
+      </li>
+      <li>
+        <strong>Where your data goes</strong>: straight between your device and Google. No server of Katari's is in between, and Katari's
+        developer never receives your backups, your email address or access to your Drive. The sign-in stays on your device, kept in
+        the Android Keystore or your Linux desktop's keyring.
+      </li>
+      <li>
+        <strong>Stopping it</strong>: <strong>Sign out</strong> on Google Drive's page in Katari drops the sign-in, and you can remove
+        Katari's access any time in your
+        <a href="https://myaccount.google.com/connections" {...leavesSite()}>Google account</a>. Backups already in your Drive stay there
+        until you delete them.
+      </li>
+    </ul>
+    <p>
+      Katari's use and transfer of information received from Google APIs adheres to the
+      <a href="https://developers.google.com/terms/api-services-user-data-policy" {...leavesSite()}>Google API Services User Data
+      Policy</a>, including the Limited Use requirements. Google user data is used only to keep and restore your backups, never for
+      advertising, never shared or sold, and never used to train AI models.
+      <a href="https://policies.google.com/privacy" {...leavesSite()}>Google's privacy policy</a> covers what Google keeps in your Drive.
+    </p>
 
     <h2 id="this-website">This website</h2>
     <p>

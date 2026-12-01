@@ -5,15 +5,20 @@ import app.katari.sync.server.account.PasswordChange
 import app.katari.sync.server.account.PasswordCheck
 import app.katari.sync.server.account.PasswordHasher
 import app.katari.sync.server.account.SyncedDataWipe
+import app.katari.sync.server.activity.AccountActivity
 import app.katari.sync.server.administration.AccountAdministration
+import app.katari.sync.server.administration.AccountDeletion
 import app.katari.sync.server.attemptlimit.AttemptLimiter
+import app.katari.sync.server.backup.BackupTransfers
 import app.katari.sync.server.config.ServerConfig
 import app.katari.sync.server.device.AccountDevices
 import app.katari.sync.server.device.DeviceAuthentication
 import app.katari.sync.server.device.DeviceDescriptions
 import app.katari.sync.server.device.DeviceRegistration
+import app.katari.sync.server.device.VersionRefusals
 import app.katari.sync.server.file.FileContentStore
 import app.katari.sync.server.file.FileTransfers
+import app.katari.sync.server.http.SupportedProtocolVersions
 import app.katari.sync.server.invite.Invites
 import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.live.ConnectedDevices
@@ -22,10 +27,13 @@ import app.katari.sync.server.record.GroupPull
 import app.katari.sync.server.record.RecordPull
 import app.katari.sync.server.record.RecordPush
 import app.katari.sync.server.record.SnapshotSummary
+import app.katari.sync.server.resetcode.ResetCodes
 import app.katari.sync.server.retention.DeletionMarkerRetention
 import app.katari.sync.server.retention.RetentionSchedule
+import app.katari.sync.server.retention.StorageCompaction
 import app.katari.sync.server.retention.UnreferencedFileRetention
 import app.katari.sync.server.storage.ServerStorage
+import app.katari.sync.server.update.UpdateCheck
 import app.katari.sync.server.websession.WebSessions
 import java.security.SecureRandom
 import kotlin.time.Clock
@@ -48,26 +56,36 @@ class SyncServices(
     val passwordCheck = PasswordCheck(storage, passwords, attempts)
 
     val firstAdminSetup = FirstAdminSetup(storage, passwords, clock, random, attempts)
-    val registration = DeviceRegistration(storage, changes, passwordCheck, clock, random, attempts, deviceDescriptions)
+    val activity = AccountActivity(storage, clock)
+    val registration =
+        DeviceRegistration(storage, changes, passwordCheck, clock, random, attempts, deviceDescriptions, activity)
     val invites = Invites(storage, passwords, registration, clock, random, attempts)
-    val administration = AccountAdministration(storage, passwords, content, changes, clock, random)
+    val resetCodes = ResetCodes(storage, passwords, registration, clock, random, attempts)
+    val devices = AccountDevices(storage, changes, connected, clock, random, deviceDescriptions, activity)
+    val accountDeletion = AccountDeletion(storage, passwordCheck, content, changes)
+    val administration = AccountAdministration(storage, passwords, changes, accountDeletion, resetCodes, devices, clock)
     val passwordChange = PasswordChange(storage, passwords, passwordCheck)
-    val dataWipe = SyncedDataWipe(storage, passwordCheck, content, changes)
+    val dataWipe = SyncedDataWipe(storage, passwordCheck, content, changes, activity)
     val webSessions = WebSessions(storage, clock, random)
     val authentication = DeviceAuthentication(storage, clock)
-    val devices = AccountDevices(storage, changes, connected, clock, random, deviceDescriptions)
+    val versionRefusals = VersionRefusals(storage, SupportedProtocolVersions, clock)
     val messages = DeviceMessages(storage, changes, connected, clock)
-    val push = RecordPush(storage, changes)
-    val pull = RecordPull(storage, config.pullPageSize)
+    val push = RecordPush(storage, changes, activity)
+    val pull = RecordPull(storage, config.pullPageSize, activity)
     val groups = GroupPull(storage)
     val snapshot = SnapshotSummary(storage)
     val files = FileTransfers(storage, content, clock, config.maxFileBytes)
+    val backups = BackupTransfers(storage, content, clock, config.maxBackupBytes)
     val retention = RetentionSchedule(
         markers = DeletionMarkerRetention(storage, clock),
         files = UnreferencedFileRetention(storage, content, clock),
         devices = devices,
         invites = invites,
+        resetCodes = resetCodes,
         webSessions = webSessions,
         messages = messages,
+        activity = activity,
+        compaction = StorageCompaction(storage),
     )
+    val updates = UpdateCheck(ServerVersion.release)
 }

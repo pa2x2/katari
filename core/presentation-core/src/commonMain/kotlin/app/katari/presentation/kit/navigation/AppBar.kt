@@ -43,7 +43,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ArrowBack
 import app.katari.icons.materialsymbols.rounded.Close
@@ -161,8 +163,12 @@ fun AppBar(
     )
 }
 
+/**
+ * [titleMinWidth] is the room the title keeps beside the actions, such as a search field's; actions that would take
+ * it fold into the overflow menu.
+ */
 @Composable
-private fun AppBarLayout(
+internal fun AppBarLayout(
     titleContent: @Composable () -> Unit,
     modifier: Modifier,
     navigateUp: (() -> Unit)?,
@@ -174,6 +180,7 @@ private fun AppBarLayout(
     scrollBehavior: AppBarScrollBehavior?,
     overlay: Boolean,
     large: Boolean,
+    titleMinWidth: Dp = 0.dp,
 ) {
     val screenTitle = if (LocalScreenTitles.current != null) remember { AppBarScreenTitle() } else null
     screenTitle?.let { ReportScreenTitle(it.title) }
@@ -189,8 +196,12 @@ private fun AppBarLayout(
             navigateUp = navigateUp,
             navigationIcon = navigationIcon,
             actions = {
-                actions()
-                if (!isActionMode && screenActions.isNotEmpty()) AppBarScreenActions(screenActions)
+                val row = this
+                val hasNavigation = isActionMode || navigateUp != null
+                AppBarActionsRow(reservedWidth = titleStartWidth(hasNavigation) + titleMinWidth) {
+                    row.actions()
+                    if (!isActionMode && screenActions.isNotEmpty()) AppBarScreenActions(screenActions)
+                }
             },
             isActionMode = isActionMode,
             onCancelActionMode = onCancelActionMode,
@@ -201,6 +212,10 @@ private fun AppBarLayout(
         )
     }
 }
+
+// Material's bar measures its actions first and gives the title what is left after the room before it: a 4dp inset and
+// the 48dp up button, or a 12dp inset without one, then the title's own 4dp padding on each side.
+private fun titleStartWidth(hasNavigation: Boolean): Dp = (if (hasNavigation) 4.dp + 48.dp else 12.dp) + 8.dp
 
 // UI automation, such as the showcase capture scenes, finds the bar by this to keep what it scrolls to out from under it.
 private const val APP_BAR_TEST_TAG = "app_bar"

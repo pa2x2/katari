@@ -50,6 +50,9 @@ interface EntryMergeProfileHost {
     /** What [rootEntryId]'s source last listed as its members, in source order; empty when it isn't merged by its source. */
     suspend fun sourceListing(rootEntryId: Long): List<Long>
 
+    /** Members of [rootEntryId]'s merge its source listed before and lists no longer; they stay as the person's own. */
+    suspend fun sourceUnlisted(rootEntryId: Long): Set<Long>
+
     suspend fun categoryIds(entryId: Long): List<Long>
 
     suspend fun duplicateCandidates(entry: Entry): List<DuplicateEntryCandidate>

@@ -14,6 +14,8 @@ internal class SeedRestore : DesktopScene {
         Desktop.click(Selector.textStartsWith("I have a backup"))
         nextGuideStep(awaiting = "Restore backup")
         Desktop.click(Selector.text("Choose a backup file"))
+        // Restore offers the backups its destinations keep beside a file; none is set up yet.
+        Desktop.click(Selector.text("Choose a file…"))
         FileDialog.choose(scene.argument("seed"))
         Desktop.click(Selector.text("Restore"))
         Desktop.find(Selector.textStartsWith("Restore completed"), RESTORE_TIMEOUT_MS)

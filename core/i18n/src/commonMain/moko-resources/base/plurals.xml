@@ -16,9 +16,45 @@
         <item quantity="one">%d feed</item>
         <item quantity="other">%d feeds</item>
     </plurals>
-    <plurals name="entry_merged_entries_count">
-        <item quantity="one">%d merged entry</item>
-        <item quantity="other">%d merged entries</item>
+    <plurals name="merge_versions_count">
+        <item quantity="one">%d version</item>
+        <item quantity="other">%d versions</item>
+    </plurals>
+    <plurals name="merge_other_versions">
+        <item quantity="one">%d other version</item>
+        <item quantity="other">%d other versions</item>
+    </plurals>
+    <plurals name="merge_refresh_failures">
+        <item quantity="one">%d source couldn’t refresh</item>
+        <item quantity="other">%d sources couldn’t refresh</item>
+    </plurals>
+    <plurals name="remove_merged_entry_titles">
+        <item quantity="one">%2$s leaves the library with its %1$d title:</item>
+        <item quantity="other">%2$s leaves the library with all %1$d of its titles:</item>
+    </plurals>
+    <plurals name="remove_entries_leave_library">
+        <item quantity="one">%d entry leaves the library.</item>
+        <item quantity="other">%d entries leave the library.</item>
+    </plurals>
+    <plurals name="remove_merged_entry_takes_titles">
+        <item quantity="one">%2$s takes its %1$d title with it.</item>
+        <item quantity="other">%2$s takes its %1$d titles with it.</item>
+    </plurals>
+    <plurals name="merge_editor_leaving">
+        <item quantity="one">%d title leaves the merge</item>
+        <item quantity="other">%d titles leave the merge</item>
+    </plurals>
+    <plurals name="merge_editor_leaving_library">
+        <item quantity="one">%d title leaves the merge and your library, and its downloads are deleted</item>
+        <item quantity="other">%d titles leave the merge and your library, and their downloads are deleted</item>
+    </plurals>
+    <plurals name="merge_unmerged">
+        <item quantity="one">%2$s split into %1$d title</item>
+        <item quantity="other">%2$s split into %1$d titles</item>
+    </plurals>
+    <plurals name="merge_target_titles">
+        <item quantity="one">%d title</item>
+        <item quantity="other">%d titles</item>
     </plurals>
     <plurals name="chapter_translation_queued">
         <item quantity="one">%d chapter queued for translation</item>
@@ -336,8 +372,8 @@
         <item quantity="other">%1$d entries were skipped</item>
     </plurals>
     <plurals name="migrationEntriesScreen.mergedGroupSummary">
-        <item quantity="one">Root • %1$d child</item>
-        <item quantity="other">Root • %1$d children</item>
+        <item quantity="one">Merged entry • %1$d title</item>
+        <item quantity="other">Merged entry • %1$d titles</item>
     </plurals>
 
     <plurals name="notification_update_error">
@@ -646,5 +682,25 @@
     <plurals name="backup_conversion_count_parts">
         <item quantity="one">%d part</item>
         <item quantity="other">%d parts</item>
+    </plurals>
+    <plurals name="app_update_more_fixes">
+        <item quantity="one">Show %d more fix</item>
+        <item quantity="other">Show %d more fixes</item>
+    </plurals>
+    <plurals name="backup_kept">
+        <item quantity="one">%d kept</item>
+        <item quantity="other">%d kept</item>
+    </plurals>
+    <plurals name="backup_count">
+        <item quantity="one">%d backup</item>
+        <item quantity="other">%d backups</item>
+    </plurals>
+    <plurals name="backup_device_count">
+        <item quantity="one">%d device</item>
+        <item quantity="other">%d devices</item>
+    </plurals>
+    <plurals name="backup_profile_count">
+        <item quantity="one">%d profile</item>
+        <item quantity="other">%d profiles</item>
     </plurals>
 </resources>

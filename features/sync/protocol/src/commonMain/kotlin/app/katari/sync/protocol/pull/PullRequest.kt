@@ -5,8 +5,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 
 /**
- * Asks for the records written after [after], oldest first. The server takes [after] as the position the device has
- * synced up to, which is what lets it drop deletion markers every device has passed.
+ * Asks for the records written after [after], oldest first. The server takes [syncedUpTo], or else [after], as the
+ * position the device has synced up to, which is what lets it drop deletion markers every device has passed.
  */
 @Serializable
 data class PullRequest(
@@ -36,4 +36,12 @@ data class PullRequest(
      * device applied the deletions behind the dropped markers before: such a pull isn't refused for them.
      */
     @ProtoNumber(6) val resync: Boolean = false,
+    /**
+     * Where the device has applied up to, when it asks for a page before applying the one that ends at [after], so the
+     * network and its database work at once. Null when it applied everything before [after]. A server that keeps it
+     * says so ([PullPage.keepsSyncedUpTo]); one that predates it would take [after] instead and could drop the
+     * deletion markers of a page the device never applies, so the device asks it for a page only after applying the
+     * one before.
+     */
+    @ProtoNumber(7) val syncedUpTo: Long? = null,
 )

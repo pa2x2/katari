@@ -57,7 +57,9 @@ import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
 import eu.kanade.presentation.components.DownloadedOnlyBannerTone
 import eu.kanade.presentation.components.IncognitoModeBannerTone
 import eu.kanade.presentation.components.IndexingBannerTone
+import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationScreen
 import eu.kanade.presentation.util.AssistContentScreen
+import eu.kanade.tachiyomi.data.backup.BackupNavigation
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegate
@@ -517,6 +519,12 @@ class MainActivity : BaseActivity() {
             }
             TranslationSettingsNavigation.ACTION_OPEN_SETTINGS -> {
                 navigator.push(SettingsScreen(SettingsScreen.Destination.Translation))
+                null
+            }
+            BackupNavigation.ACTION_OPEN_DESTINATION -> {
+                val destination = intent.getStringExtra(BackupNavigation.EXTRA_DESTINATION) ?: return false
+                navigator.popUntilRoot()
+                navigator.push(SettingsScreen(BackupDestinationScreen(destination)))
                 null
             }
             SyncNavigation.ACTION_OPEN_SYNC -> {

@@ -3,7 +3,9 @@ package app.katari.presentation.kit.content
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,11 +42,20 @@ fun TonedText(
     minLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Clip,
 ) {
-    val colors = spans.map { it.tone.color() }
-    val text = buildAnnotatedString {
+    val text = tonedString(spans, separator, colors = spans.map { it.tone.color() })
+    Text(text = text, modifier = modifier, role = role, maxLines = maxLines, minLines = minLines, overflow = overflow)
+}
+
+/** The text [TonedText] shows of [spans], in their [colors] when given. */
+internal fun tonedString(
+    spans: List<TonedSpan>,
+    separator: String,
+    colors: List<Color> = emptyList(),
+): AnnotatedString =
+    buildAnnotatedString {
         spans.forEachIndexed { index, span ->
             if (index > 0) append(separator)
-            val color = colors[index]
+            val color = colors.getOrElse(index) { Color.Unspecified }
             val spanText = if (span.keepWhole) span.text.replace(' ', NO_BREAK_SPACE) else span.text
             if (color.isSpecified) {
                 withStyle(SpanStyle(color = color)) { append(spanText) }
@@ -53,7 +64,5 @@ fun TonedText(
             }
         }
     }
-    Text(text = text, modifier = modifier, role = role, maxLines = maxLines, minLines = minLines, overflow = overflow)
-}
 
 private const val NO_BREAK_SPACE = '\u00A0'

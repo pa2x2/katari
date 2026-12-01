@@ -48,13 +48,13 @@ export const SCENE_GROUPS: Record<string, SceneGroup> = {
   readers: { scenes: phone("reader.BookScenes", "reader.ComicScenes", "reader.PlayerScenes") },
   desktop: { scenes: desktop("reader.BookScenes", "reader.ComicScenes", "reader.PlayerScenes", "settings.BringOverScenes") },
   // The phone signs in with its seeded library, the desktop joins and takes it in, and the phone's reader then hears
-  // of the desktop reading on.
+  // of the desktop reading on. The phone also backs up to the server, which the server's web page then lists.
   sync: {
     syncs: true,
     scenes: [
       ...phone("sync.SignInScenes"),
       ...desktop("sync.JoinScenes", "sync.LibraryScenes"),
-      ...phone("sync.SyncPageScenes", "sync.LinkCodeScenes"),
+      ...phone("sync.SyncPageScenes", "settings.BackupDestinationScenes", "sync.LinkCodeScenes"),
       { platform: "phone", name: "sync.HandOffScenes", alongside: "sync.ReadAheadScenes" },
       { platform: "browser", name: "sync-server" },
     ],

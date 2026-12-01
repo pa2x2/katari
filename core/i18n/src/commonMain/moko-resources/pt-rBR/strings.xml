@@ -123,7 +123,6 @@
     <string name="pref_create_backup_summ">Pode ser usado para restaurar a biblioteca atual</string>
     <string name="pref_restore_backup">Restaurar backup</string>
     <string name="pref_restore_backup_summ">Restaura a biblioteca de um arquivo de backup</string>
-    <string name="pref_backup_interval">Frequência de backup automático</string>
     <string name="backup_created">Backup criado</string>
     <string name="restore_completed">Restauração concluída</string>
     <string name="backup_choice">Do que você deseja fazer backup?</string>
@@ -624,7 +623,6 @@
     <string name="pref_flash_page_summ">Reduz o efeito fantasma em telas e-ink</string>
     <string name="pref_flash_page">Flash ao mudar de página</string>
     <string name="relative_time_span_never">Nunca</string>
-    <string name="last_auto_backup_info">Último backup automático feito em: %s</string>
     <string name="pref_storage_usage">Uso de armazenamento</string>
     <string name="action_apply">Aplicar</string>
     <string name="no_scanlators_found">Nenhum scanlator encontrado</string>

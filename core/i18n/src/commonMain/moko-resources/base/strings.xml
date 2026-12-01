@@ -9,6 +9,7 @@
     <string name="library_selected_count">%1$d selected</string>
     <string name="action_back">Back</string>
     <string name="action_next">Next</string>
+    <string name="action_continue">Continue</string>
     <string name="action_previous">Previous</string>
     <string name="not_selected">Not selected</string>
     <string name="action_menu_overflow_description">More options</string>
@@ -79,6 +80,12 @@
     <string name="action_sort_chapter_fetch_date">Item fetch date</string>
     <string name="action_sort_date_added">Date added</string>
     <string name="action_sort_random">Random</string>
+    <string name="library_reshuffle">Shuffle again</string>
+    <string name="library_reshuffle_when_chosen">Only when I choose Random</string>
+    <string name="library_reshuffle_each_launch">Each time Katari starts</string>
+    <string name="library_reshuffle_daily">Every day</string>
+    <string name="library_reshuffle_weekly">Every week</string>
+    <string name="library_reshuffle_entry_read">When I finish a title</string>
     <string name="action_search">Search</string>
     <string name="action_search_hint">Search…</string>
     <string name="action_search_settings">Search settings</string>
@@ -197,6 +204,7 @@
     <string name="action_apply">Apply</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_discard">Discard</string>
+    <string name="action_keep_editing">Keep editing</string>
     <string name="action_ok">OK</string>
     <string name="action_done">Done</string>
     <string name="action_switch">Switch</string>
@@ -211,6 +219,8 @@
     <string name="action_oldest">Oldest</string>
     <string name="action_asc">Ascending</string>
     <string name="action_desc">Descending</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
     <string name="action_move_to_top">Move to top</string>
     <string name="action_move_to_top_all_for_series">Move series to top</string>
     <string name="action_move_to_bottom">Move to bottom</string>
@@ -222,7 +232,6 @@
     <string name="action_uninstall">Uninstall</string>
     <string name="action_share">Share</string>
     <string name="action_save">Save</string>
-    <string name="action_set_as_root">Set as root</string>
     <string name="action_reset">Reset</string>
     <string name="action_clear">Clear</string>
     <string name="action_clear_filters">Clear filters</string>
@@ -246,9 +255,7 @@
     <string name="action_not_now">Not now</string>
     <string name="action_add_anyway">Add anyway</string>
     <string name="action_open">Open</string>
-    <string name="action_open_merged_entry">Open merged entry</string>
-    <string name="action_add_to_merge">Add to merge</string>
-    <string name="action_merge_into_library">Merge into library...</string>
+    <string name="action_merge_with">Merge with…</string>
     <string name="action_duplicates">Duplicate</string>
     <string name="action_keep">Keep</string>
     <string name="action_keep_in_library">Keep in library</string>
@@ -257,23 +264,70 @@
     <string name="action_manage_merge">Manage merge</string>
     <string name="action_unmerge">Unmerge</string>
 
-    <string name="label_target">Root</string>
+    <string name="label_target">Main</string>
     <string name="label_member">Member</string>
+    <string name="label_merged_entry">Merged entry</string>
     <string name="label_new">New</string>
 
     <string name="merge_members_count">%d members</string>
-    <string name="merge_member_notice">This entry is part of a merged entry.</string>
-    <string name="merge_editor_marked_remove">Will be removed from the merge</string>
-    <string name="merge_editor_marked_library_remove">Will be removed from the merge and the library</string>
+    <string name="merge_kind_title">Titles in this merge</string>
+    <string name="merge_kind_versions">Versions of one story</string>
+    <string name="merge_kind_versions_summary">One list, each chapter once, read in any version</string>
+    <string name="merge_kind_parts">Parts, one after another</string>
+    <string name="merge_kind_parts_summary">Each title in turn, like seasons</string>
+    <string name="merge_versions_newest">Newest: %1$s · %2$s</string>
+    <string name="merge_version_reaches">Up to %1$s</string>
+    <string name="merge_version_new">new %1$s</string>
+    <string name="merge_version_reading">Reading</string>
+    <string name="merge_version_watching">Watching</string>
+    <string name="merge_version_failed">%1$s couldn’t refresh</string>
+    <string name="merge_refresh_failure">%1$s: %2$s</string>
+    <string name="merge_continue_other_version">From %1$s · %2$s doesn’t have it yet</string>
+    <string name="action_show">Show</string>
+    <string name="merge_titles_title">Titles</string>
+    <string name="merged_entry_title_adds">This title adds %1$s</string>
+    <string name="entry_in_merged_entry">In %1$s</string>
+    <string name="merge_editor_marked_remove">Will leave the merge</string>
+    <string name="merge_editor_marked_library_remove">Will leave the merge and your library</string>
     <string name="merge_editor_locked">Locked</string>
-    <string name="merge_editor_taken">In another merged entry</string>
+    <string name="merge_editor_taken">In %1$s</string>
+    <string name="merge_editor_moving_here">Moves here from %1$s</string>
+    <string name="merge_editor_moving_here_last">Moves here from %1$s, which then stops being merged</string>
+    <string name="merge_editor_unlisted">No longer listed by %1$s</string>
+    <string name="action_move_here">Move here</string>
+    <string name="action_keep_there">Keep it there</string>
+    <string name="action_open_title">Open %1$s</string>
     <string name="merge_editor_locked_note">Locked members come from %1$s and follow its list.</string>
     <string name="merge_locked_member_removal">%1$s comes with %2$s from its source. Remove %2$s to take it out of the library.</string>
-    <string name="merge_editor_summary">Top to bottom = merged entry order. Remove members from their ⋮ menu.</string>
+    <string name="merge_editor_summary">The chapter list shows these titles in this order.</string>
+    <string name="merge_editor_summary_versions">Each chapter shows the copy from the version you read last, else from the first title here that has it.</string>
+    <string name="merge_editor_main_title">Main title</string>
+    <string name="merge_editor_main_source">Cover and details from %1$s</string>
+    <string name="merge_editor_main_keeps">The merged entry keeps its name, notes, chapter sort and filters, and update setting.</string>
+    <string name="merge_editor_read_first">Read first</string>
+    <string name="merge_editor_remove">Remove from merge</string>
+    <string name="merge_editor_keep">Keep in merge</string>
+    <string name="merge_editor_remove_from_library">Also remove from library</string>
+    <string name="merge_editor_preview">Chapter list</string>
+    <string name="merge_editor_too_few">Keep at least two titles to merge.</string>
+    <string name="merge_editor_discard_title">Discard changes to this merge?</string>
+    <string name="action_open_on_its_own">Open on its own</string>
     <string name="merge_target_picker_empty">Nothing in your library matches “%1$s”. Try another title.</string>
     <string name="merge_target_picker_none">Nothing in your library to merge with</string>
-    <string name="merge_target_picker_merged_summary">%1$s • %2$d members</string>
-    <string name="remove_merged_manga_warning">Merged entries are removed from the library as whole groups.</string>
+    <string name="merge_target_picker_likely">Likely matches</string>
+    <string name="merge_refused_title">Can\'t merge these</string>
+    <string name="merge_refused_kinds">A merged entry holds one kind of title. These are a different kind from the rest:</string>
+    <string name="merge_refused_merged_entries">These are merged entries already. A merge can take in titles, not a second merged entry: unmerge one of them first, or select only one.</string>
+    <string name="merge_refused_source_lists">Their sources list these as merged entries of their own. A merged entry can follow only one source\'s list.</string>
+    <string name="merge_refused_deselect">Deselect these</string>
+    <string name="merge_targets_note_manga">Only manga are listed: a merged entry holds one kind.</string>
+    <string name="merge_targets_note_anime">Only anime are listed: a merged entry holds one kind.</string>
+    <string name="merge_targets_note_book">Only books are listed: a merged entry holds one kind.</string>
+    <string name="merge_targets_note_generic">Only titles of this kind are listed: a merged entry holds one kind.</string>
+    <string name="merge_targets_all_manga">All manga</string>
+    <string name="merge_targets_all_anime">All anime</string>
+    <string name="merge_targets_all_book">All books</string>
+    <string name="merge_targets_all_generic">All titles</string>
 
     <!-- Operations -->
     <string name="loading">Loading…</string>
@@ -724,6 +778,8 @@
     <string name="key_space">Space</string>
     <string name="key_page_up">Page Up</string>
     <string name="key_page_down">Page Down</string>
+    <string name="key_up">↑</string>
+    <string name="key_down">↓</string>
     <string name="key_home">Home</string>
     <string name="key_end">End</string>
     <string name="key_menu">Menu</string>
@@ -750,12 +806,17 @@
     <string name="onboarding_start_new_summary">Set it up from scratch</string>
     <string name="onboarding_start_backup">I have a backup</string>
     <string name="onboarding_start_backup_summary">Restore a %1$s backup file</string>
+    <string name="onboarding_start_other_device">I use %1$s on another device</string>
+    <string name="onboarding_start_other_device_summary">Link this one to your sync server</string>
     <string name="onboarding_restore_subtitle">Choose a %1$s backup file. It is restored in the background while you finish setting up.</string>
     <string name="onboarding_restore_choose">Choose a backup file</string>
     <string name="onboarding_sync_heading">Use %1$s on more devices?</string>
     <string name="onboarding_sync_subtitle">Keep your library, progress and settings the same everywhere, through a sync server you run yourself.</string>
-    <string name="onboarding_sync_code_summary">On a linked device, Sync → Link a device shows it</string>
+    <string name="onboarding_sync_code_summary">From a linked device\'s Sync → Link a device or your account\'s web page, or an invite from your server\'s admin</string>
     <string name="onboarding_sync_sign_in_summary">For the first device of an account</string>
+    <string name="onboarding_sync_sign_in_account_summary">With your username and password</string>
+    <string name="onboarding_sync_link_heading">Link this device</string>
+    <string name="onboarding_sync_link_subtitle">Your library, progress and settings come from your other devices.</string>
     <string name="onboarding_sync_no_server">No server yet? How to run one</string>
     <string name="onboarding_sync_linked_heading">This device is linked</string>
     <string name="onboarding_sync_linked_account">%1$s on %2$s</string>
@@ -1620,9 +1681,88 @@
     <string name="pref_create_backup_summ">Can be used to restore current library</string>
     <string name="pref_restore_backup">Restore backup</string>
     <string name="pref_restore_backup_summ">Restore library from backup file</string>
-    <string name="pref_backup_interval">Automatic backup frequency</string>
     <string name="action_create">Create</string>
     <string name="backup_created">Backup created</string>
+    <string name="backup_saved_to">Saved to %1$s</string>
+    <string name="backup_destination_sync_server">Sync server</string>
+    <string name="backup_destination_google_drive">Google Drive</string>
+    <string name="google_drive_access_removed">Katari\'s access to your Drive was removed. Sign in again</string>
+    <string name="google_drive_folder_name">Folder name</string>
+    <string name="google_drive_folder_note">Made in My Drive, with a folder for each device inside</string>
+    <!-- A path in the person's Google Drive: "My Drive" is what Google calls its root; takes the Katari folder's name and the device's -->
+    <string name="google_drive_path">My Drive › %1$s › %2$s</string>
+    <string name="google_drive_sign_in">Sign in to Google</string>
+    <string name="google_drive_code_title">Your code for Google</string>
+    <string name="google_drive_code_copied">Copied</string>
+    <string name="google_drive_code_instructions">On Google\'s page, paste the code, pick your account and allow Katari to keep backups in your Drive.</string>
+    <!-- Takes the address of Google's page, such as google.com/device -->
+    <string name="google_drive_open_page">Open %1$s</string>
+    <string name="google_drive_copy_code">Copy code</string>
+    <!-- Takes the time left, such as 29:41 -->
+    <string name="google_drive_waiting">Waiting for you to allow access · the code works for %1$s more</string>
+    <string name="google_drive_declined">Access wasn\'t allowed on Google\'s page.</string>
+    <string name="google_drive_expired">The code ran out before it was entered. Sign in again for a new one.</string>
+    <string name="google_drive_sign_in_failed">Signing in failed: %1$s</string>
+    <string name="google_drive_no_secret_store">Katari has nowhere safe on this device to keep the sign-in.</string>
+    <string name="google_drive_qr_description">QR code that opens Google\'s sign-in page</string>
+    <string name="google_drive_account">Google account</string>
+    <string name="google_drive_action_sign_in">Sign in</string>
+    <string name="google_drive_action_sign_out">Sign out</string>
+    <string name="google_drive_sign_out_title">Sign out of Google Drive?</string>
+    <string name="google_drive_sign_out_text">The backups stay in your Drive. Automatic backups stop going there until you sign in again.</string>
+    <string name="google_drive_open_in_drive">Open in Drive</string>
+    <string name="google_drive_rename_title">Rename the Katari folder</string>
+    <string name="google_drive_rename_text">The folder is renamed in your Drive too, and the backups stay in it.</string>
+    <string name="google_drive_rename_failed">Couldn\'t rename the folder: %1$s</string>
+    <string name="google_drive_backups_note">Only backups Katari made are listed. To restore a backup you put in Drive yourself, use Choose a file…</string>
+    <string name="backup_destination_not_set_up">Not set up on this device</string>
+    <string name="backup_waiting_for_sync">Waiting for this device to sync</string>
+    <string name="pref_automatic_backups">Automatic backups</string>
+    <string name="pref_backup_how_often">How often</string>
+    <string name="automatic_backups_to">%1$s · to %2$s</string>
+    <string name="backup_save_to">Save to</string>
+    <string name="backup_to_file">A file you choose</string>
+    <string name="backup_to_file_summary">Opens the file picker</string>
+    <string name="backup_save_to_info">Every destination gets the same backup. One that can\'t take it now doesn\'t hold up the others.</string>
+    <string name="backup_whats_included">What\'s included</string>
+    <string name="backup_contents_profiles">%1$d of %2$d profiles</string>
+    <string name="backup_contents_everything">Everything</string>
+    <string name="backup_contents_parts">%1$d of %2$d parts</string>
+    <string name="backup_contents_nothing">Nothing</string>
+    <string name="backup_contents_empty">With nothing picked, no automatic backups are made.</string>
+    <string name="backup_last_at">Last backup: %1$s</string>
+    <string name="backup_none_yet">No backups yet</string>
+    <string name="backup_last_failed">Latest try failed: %1$s</string>
+    <string name="backup_waiting_since">Waiting to back up, first tried: %1$s</string>
+    <string name="action_back_up_now">Back up now</string>
+    <string name="backup_keep_header">Keep</string>
+    <string name="backup_keep">Backups to keep</string>
+    <string name="backup_keep_summary">The newest ones; older ones are deleted</string>
+    <string name="backup_keep_fewer">Keep fewer backups</string>
+    <string name="backup_keep_more">Keep more backups</string>
+    <string name="backup_keep_edit">Edit how many backups to keep</string>
+    <string name="backup_place_folder">Folder</string>
+    <string name="backup_destination_failed">Backup to %1$s failed</string>
+    <string name="backup_destination_waiting">Backups to %1$s are waiting</string>
+    <string name="backup_place_server">Server</string>
+    <string name="backup_kind_automatic">Automatic</string>
+    <string name="backup_kind_manual">Manual</string>
+    <string name="restore_choose_file">Choose a file…</string>
+    <string name="restore_choose_file_summary">A backup saved anywhere, or from another app</string>
+    <string name="restore_destinations">Destinations</string>
+    <string name="restore_list_failed">Couldn\'t list the backups: %1$s</string>
+    <string name="restore_no_backups">No backups</string>
+    <string name="restore_newest">newest %1$s</string>
+    <string name="restore_fetch_failed">Couldn\'t get the backup</string>
+    <string name="restore_downloading">Downloading…</string>
+    <string name="restore_save_copy">Save a copy as a file</string>
+    <string name="restore_copy_saved">Saved a copy of the backup</string>
+    <string name="restore_delete_title">Delete this backup?</string>
+    <string name="restore_delete_text">It\'s deleted from %1$s for good.</string>
+    <string name="restore_set_uploaded">Uploaded</string>
+    <string name="restore_set_this_device">%1$s · this device</string>
+    <string name="restore_set_removed_device">%1$s · removed from your account</string>
+    <string name="backup_sync_server_note">While this device syncs, a backup waits until it has every change from the server, so it never holds an older state. Backups stay on the server if this device is removed, until you delete them on the server\'s page.</string>
     <string name="invalid_backup_file_cant_restore">Can\'t restore %1$s</string>
     <string name="invalid_backup_file_cant_restore_unnamed">Can\'t restore this file</string>
     <string name="invalid_backup_file_empty">This file is empty</string>
@@ -2069,7 +2209,6 @@
     <string name="restoring_backup_error">Restoring backup failed</string>
     <string name="restoring_backup_canceled">Canceled restore</string>
     <string name="backup_info">You should keep copies of backups in other places as well. Backups may contain sensitive data including any stored passwords; be careful if sharing.</string>
-    <string name="last_auto_backup_info">Last automatically backed up: %s</string>
     <string name="label_data">Data</string>
     <string name="pref_storage_usage">Storage usage</string>
     <string name="available_disk_space_info">Available: %1$s / Total: %2$s</string>
@@ -2647,6 +2786,7 @@
     <string name="library_update_check_skipped">Check skipped</string>
     <string name="manga_from_library">From library</string>
     <string name="downloaded_chapters">Downloaded items</string>
+    <string name="remove_downloads_of_every_title">From every title</string>
     <string name="intervals_header">Intervals</string>
     <!-- For badges/buttons on library covers. -->
     <string name="overlay_header">Cover badges</string>
@@ -2736,6 +2876,10 @@
     <string name="has_results">Has results</string>
     <string name="local_source_help_guide">Local source guide</string>
     <string name="no_pinned_sources">You have no pinned sources</string>
+    <string name="no_pinned_sources_manga">None of your pinned sources offers manga</string>
+    <string name="no_pinned_sources_anime">None of your pinned sources offers anime</string>
+    <string name="no_pinned_sources_book">None of your pinned sources offers books</string>
+    <string name="no_pinned_sources_generic">None of your pinned sources offers titles of this kind</string>
     <string name="action_search_all_sources">Search all sources</string>
     <string name="chapter_not_found">Chapter not found</string>
     <string name="local_invalid_format">Invalid chapter format</string>
@@ -2762,7 +2906,7 @@
     <string name="remove_from_library">Remove from library</string>
     <string name="unknown_title">Unknown title</string>
     <string name="possible_duplicates_title">Possible duplicates</string>
-    <string name="possible_duplicates_summary">You have entries in your library that may match this entry.\n\nSelect an entry to migrate or add anyway.</string>
+    <string name="possible_duplicates_summary">These titles in your library may be the same work. Merge to read them as one entry, migrate to move your library entry to this source, or add this one anyway.</string>
     <string name="possible_duplicates_score">Score: %1$d%%</string>
     <string name="possible_duplicates_strong_match">Strong match</string>
     <string name="possible_duplicates_reason_author">Author</string>
@@ -2855,6 +2999,9 @@
     <string name="chapter_error">Error</string>
     <string name="chapter_paused">Paused</string>
     <string name="show_title">Source title</string>
+    <string name="name_chapters_by">Name chapters by</string>
+    <string name="name_episodes_by">Name episodes by</string>
+    <string name="name_items_by">Name items by</string>
     <string name="chapter_previews_and_summaries">Previews and summaries</string>
     <string name="chapter_kind_filler">Filler</string>
     <string name="chapter_kind_extra">Extra</string>
@@ -3115,6 +3262,8 @@
     <string name="notification_updating_progress">Updating library… (%s)</string>
     <string name="notification_library_update_next">Next: %s</string>
     <string name="notification_new_items">New items found</string>
+    <!-- Names the titles of a merged entry that new items came from, such as "In Pepper&Carrot, ペッパー＆キャロット" -->
+    <string name="notification_update_in_titles">In %1$s</string>
     <string name="notification_chapters_single">Chapter %1$s</string>
     <string name="notification_chapters_single_and_more">Chapter %1$s and %2$d more</string>
     <string name="notification_chapters_multiple">Chapters %1$s</string>
@@ -3139,6 +3288,7 @@
     <string name="app_update_version">Version %1$s</string>
     <string name="app_update_now">Update now</string>
     <string name="app_update_skip_version">Skip this version</string>
+    <string name="app_update_fewer_fixes">Show fewer fixes</string>
     <string name="app_update_cancel_download">Cancel download</string>
     <string name="app_update_allow_installs">Allow installs</string>
     <string name="app_update_permission_note">Android needs your permission for Katari to install updates. Allow Katari to install apps, then come back. You only need to do this once.</string>
@@ -3344,8 +3494,8 @@
     <string name="migrationListScreen.migrateDialog.copyMergedExplanation">Copying keeps selected members and matches in their current merged entries.</string>
     <string name="migrationListScreen.migrateDialog.replaceRootExplanation">Each selected root is replaced by its match, which becomes the new root. Members you added stay with the new root; those that came from the old source leave with the old one.</string>
     <string name="migrationListScreen.migrateDialog.replaceMemberExplanation">Each selected member is replaced in place. Its root and the other members remain.</string>
-    <string name="migrationListScreen.migrateDialog.sameGroupTargetExplanation">A match already belongs to the same merged entry. Replacing it removes the selected duplicate and may dissolve a two-member group.</string>
-    <string name="migrationListScreen.migrateDialog.otherGroupTargetExplanation">A match belongs to another merged entry. It moves into the selected member’s group, and its previous group may be dissolved.</string>
+    <string name="migrationListScreen.migrateDialog.sameGroupTargetExplanation">A match already belongs to the same merged entry. Replacing it removes the selected duplicate, and a merged entry left with one title stops being merged.</string>
+    <string name="migrationListScreen.migrateDialog.otherGroupTargetExplanation">A match belongs to another merged entry. It moves into the selected title’s merged entry, and the one it leaves stops being merged if only one title is left.</string>
     <string name="migrationListScreen.migrateDialog.standaloneToMergedExplanation">A match for a standalone entry already belongs to a merged entry. It remains in that merged entry.</string>
     <string name="migrationListScreen.progressDialog.cancelLabel">Cancel</string>
     <string name="migrationListScreen.matchWithoutChapterToast">No items found, this entry cannot be used for migration</string>
@@ -3417,8 +3567,6 @@
     <string name="book_reader_continuous_scroll">Continuous scrolling</string>
     <string name="statistics_customize">Customize</string>
     <string name="statistics_reset_layout">Reset layout</string>
-    <string name="statistics_move_up">Move up</string>
-    <string name="statistics_move_down">Move down</string>
     <string name="statistics_reorder">Reorder card</string>
     <string name="statistics_all_cards_hidden">All cards are hidden. Use Customize to show them.</string>
     <string name="statistics_empty_period">No recorded activity in this period</string>
@@ -3659,6 +3807,27 @@
     <!-- Sync: where it lives and how it reports -->
     <string name="sync_title">Sync</string>
     <string name="sync_summary_standalone">Share your library and reading progress between devices</string>
+    <string name="sync_summary_backups_only">Not syncing · backups go to %1$s</string>
+    <string name="sync_summary_not_in_use">Not syncing or backing up</string>
+    <string name="sync_use_title">Use this server for</string>
+    <string name="sync_device_backups_only">Backups only</string>
+    <string name="sync_use_signed_in">Signed in as %1$s on %2$s. You can change this later on the Sync page.</string>
+    <string name="sync_use_sync">Sync and back up</string>
+    <string name="sync_use_sync_summary">Your library, progress and settings stay the same on all your devices. The first sync merges this device with the account.</string>
+    <string name="sync_use_backups">Only back up</string>
+    <string name="sync_use_backups_summary">Backups of this device go to the server. Nothing is synced, and nothing is downloaded.</string>
+    <string name="sync_use_change_failed">Couldn\'t change it: the server can\'t be reached</string>
+    <string name="sync_use_sync_switch">Sync</string>
+    <string name="sync_use_sync_on">Your library, progress and settings stay the same on all your devices</string>
+    <string name="sync_use_sync_off">Turning it on starts with a first sync</string>
+    <string name="sync_use_backups_switch">Backups</string>
+    <string name="sync_stop_title">Stop syncing?</string>
+    <string name="sync_stop_text">This device keeps its library and settings as they are and stops getting changes from your other devices. Turning sync on again starts with a first sync.</string>
+    <string name="sync_action_stop_syncing">Stop syncing</string>
+    <string name="sync_nothing_uses_title">Disconnect from %1$s?</string>
+    <string name="sync_nothing_uses_text">This device no longer syncs or keeps backups there. Its backups stay on the server.</string>
+    <string name="sync_action_stay_signed_in">Stay signed in</string>
+    <string name="sync_disconnect_not_syncing_text">This device signs out of %1$s. The backups it kept there stay, and your account and other devices are not affected.</string>
     <string name="sync_status_up_to_date">Up to date</string>
     <!-- %1$s says when, such as "2 minutes ago" -->
     <string name="sync_status_up_to_date_at">Up to date · %1$s</string>
@@ -3734,8 +3903,8 @@
     <string name="sync_what_stays_title">Stays on this device</string>
     <string name="sync_what_stays">Downloads, tracker logins, cookies, screen and storage settings</string>
     <string name="sync_action_sign_in_with_address">Sign in with server address</string>
-    <string name="sync_action_scan_code">Scan a code from a linked device</string>
-    <string name="sync_action_enter_code">Enter a code from a linked device</string>
+    <string name="sync_action_scan_code">Scan a code</string>
+    <string name="sync_action_enter_code">Enter a code</string>
     <string name="sync_no_keyring">No keyring found. Sync keeps this device\'s sign-in in the desktop\'s keyring (Secret Service), and none is running. Start one, such as GNOME Keyring or KWallet, then sign in.</string>
 
     <!-- Sync: signing in -->
@@ -3743,28 +3912,30 @@
     <string name="sync_server_address">Server address</string>
     <string name="sync_action_sign_in">Sign in</string>
     <string name="sync_server_checking">Checking the server…</string>
-    <string name="sync_server_plain_http_local">Not encrypted.</string>
+    <string name="sync_server_plain_http_local">Not encrypted. Fine on your home network; use the https:// address elsewhere.</string>
     <string name="sync_server_plain_http_refused">Plain http:// works only for addresses on your local network. Use the server\'s https:// address.</string>
     <!-- %1$s is the server's address -->
     <string name="sync_server_needs_setup">This server has no accounts yet. Open %1$s in a browser to create the admin account, then sign in here.</string>
     <!-- %1$s is the server's address -->
-    <string name="sync_server_reset_needs_setup">This server was reset and has no accounts. Open %1$s in a browser to create the admin account again, then sign in here. This device still has your library.</string>
+    <string name="sync_server_reset_needs_setup">This server was reset and has no accounts yet. Whoever runs it creates the admin account again by opening %1$s in a browser; then sign in here. This device still has your library.</string>
     <string name="sync_server_malformed">That isn\'t a server address.</string>
     <string name="sync_server_unreachable">Can\'t reach this server. Check the address and your connection.</string>
     <string name="sync_server_not_sync">Something answered at this address, but it isn\'t a Katari sync server.</string>
     <string name="sync_server_needs_newer_app">This server needs a newer Katari. Update the app to sync with it.</string>
-    <string name="sync_server_needs_update">This server is too old for this version of Katari. Update the server first.</string>
+    <string name="sync_server_needs_update">This server is too old for this version of Katari. Whoever runs it needs to update it first.</string>
     <string name="sync_refused_credentials">The username or password is wrong.</string>
+    <string name="sync_forgot_password_hint">Forgot your password? Only your server\'s admin can reset it: ask them for a reset code and use it below.</string>
     <string name="sync_refused_link_code">This code doesn\'t work. It may have expired or been used; show a new one on the linked device.</string>
+    <string name="sync_refused_code">This code doesn\'t work. It may have expired or been used: a linked device\'s code lasts 2 minutes, an invite or a reset code a day.</string>
+    <string name="sync_refused_credentials_rules">The server doesn\'t accept this username or password. Change them to fit the rules under the fields.</string>
     <string name="sync_refused_invite">This invite code doesn\'t work. It may have expired or been used.</string>
+    <string name="sync_refused_reset_code">This reset code doesn\'t work. It may have expired or been used; ask your server\'s admin for a new one.</string>
     <!-- %1$s says how long, such as "5 minutes" -->
     <string name="sync_refused_throttled">Too many attempts. Try again in %1$s.</string>
     <string name="sync_refused_username_taken">That username is taken. Choose another.</string>
     <string name="sync_refused_account_disabled">This account is disabled.</string>
     <string name="sync_refused_other">The server didn\'t let this device join.</string>
     <string name="sync_join_unreachable">Can\'t reach the server. Try again.</string>
-    <string name="sync_action_use_invite">I have an invite code</string>
-    <string name="sync_action_use_account">I already have an account</string>
     <string name="sync_guide_no_server">No server yet? Running a sync server</string>
     <string name="sync_guide_update_server">How to update the server</string>
     <string name="sync_guide_admin_account">Setting up the admin account</string>
@@ -3775,22 +3946,29 @@
     <string name="sync_files_missing_text">The device that added them couldn\'t upload them, as when the server or a proxy in front of it refuses them for their size, or the server lost them. Katari asks for them again a day later.</string>
     <string name="sync_files_too_large_text">The server, or a proxy in front of it, refused them for their size. Their titles synced without them, and Katari offers them again a day later. Raising the server\'s or the proxy\'s upload limit lets them through.</string>
     <string name="sync_live_not_working_text">Changes from other devices come when you open the app and every few minutes. The server may need to let WebSockets through.</string>
-    <string name="sync_invite_code">Invite code</string>
+    <string name="sync_not_a_code">This QR code isn\'t a Katari code.</string>
+    <string name="sync_create_account_title">Create your account</string>
+    <string name="sync_invite_for">An invite to %1$s. Choose the username and password you\'ll sign in with.</string>
+    <string name="sync_username_rule">Letters, digits, dots, dashes or underscores</string>
+    <string name="sync_password_rule">At least %1$d characters</string>
     <string name="sync_choose_username">Choose a username</string>
     <string name="sync_choose_password">Choose a password</string>
+    <string name="sync_choose_new_password_title">Choose a new password</string>
+    <string name="sync_reset_code_for">A reset code for %1$s on %2$s. Choose the password you\'ll sign in with; your other devices keep syncing.</string>
+    <string name="sync_new_password">New password</string>
+    <string name="sync_action_save_and_sign_in">Save and sign in</string>
     <string name="sync_action_create_account">Create account</string>
 
     <!-- Sync: codes from a linked device -->
     <string name="sync_scan_title">Scan a code</string>
-    <string name="sync_scan_hint">Open Sync → Link a device on a device that is already linked.</string>
+    <string name="sync_scan_hint">Scan a code from a linked device\'s Sync → Link a device or your account\'s web page, or an invite from your server\'s admin.</string>
     <string name="sync_action_enter_code_instead">Enter the code instead</string>
     <string name="sync_enter_code_title">Enter a code</string>
-    <string name="sync_enter_code_hint">On a device that is already linked, open Sync → Link a device and type the server address and code it shows.</string>
+    <string name="sync_enter_code_hint">Type the server address and a code: from a linked device\'s Sync → Link a device or your account\'s web page, or an invite from your server\'s admin.</string>
     <string name="sync_link_code">Code</string>
     <string name="sync_camera_needed">Katari needs the camera to scan the code.</string>
     <string name="sync_action_allow_camera">Allow camera</string>
     <string name="sync_camera_unavailable">No camera is available.</string>
-    <string name="sync_not_a_link_code">This QR code isn\'t a Katari link code.</string>
     <!-- %1$s is the account's name, %2$s the server's address -->
     <string name="sync_join_title">Join %1$s on %2$s?</string>
     <!-- %1$s is the server's address -->
@@ -3798,6 +3976,7 @@
     <string name="sync_link_code_checking">Checking the code…</string>
     <!-- %1$s is the name of the device that showed the code -->
     <string name="sync_join_from">The code came from %1$s.</string>
+    <string name="sync_join_from_web_page">The code came from the account's web page.</string>
     <string name="sync_action_join">Join</string>
     <string name="sync_joining">Joining…</string>
 
@@ -3818,6 +3997,7 @@
     <string name="sync_account_on_server">%1$s · %2$s</string>
     <!-- %1$s says when, such as "2 minutes ago" -->
     <string name="sync_action_sync_now">Sync now</string>
+    <string name="sync_action_check_again">Check again</string>
     <string name="sync_devices">Devices</string>
     <string name="sync_this_device">This device</string>
     <!-- %1$s is the platform, %2$s the app version, %3$s when it last synced -->
@@ -3906,6 +4086,7 @@
     <string name="sync_menu_place_updates">Set in the Updates filter</string>
     <string name="sync_menu_place_sources">Set in Browse\'s source and extension filters</string>
     <string name="sync_menu_place_feeds">Set in Browse\'s Feeds tab</string>
+    <string name="sync_menu_place_subtitle_look">Set on its page in the players\' settings</string>
     <string name="sync_choice_area_off_note">These settings stay on this device while their area isn't synced.</string>
     <string name="sync_choice_never_downloads">Downloads</string>
     <string name="sync_choice_never_downloads_summary">Chapters and episodes stay where they were downloaded</string>
@@ -3982,6 +4163,7 @@
     <string name="sync_arrived_filtered_out">Filtered out %1$s</string>
     <string name="sync_arrived_stopped_filtering">Stopped filtering by %1$s</string>
     <string name="sync_arrived_sort">%1$s, %2$s</string>
+    <string name="sync_arrived_random_sort">%1$s, %2$s: %3$s</string>
     <string name="sync_arrived_source_languages">Source languages</string>
     <string name="sync_arrived_hidden_sources">Hidden sources</string>
     <string name="sync_arrived_pinned_sources">Pinned sources</string>
@@ -3995,12 +4177,14 @@
     <string name="sync_arrived_resumed">Resumed %1$s</string>
     <string name="sync_arrived_showed">Showed %1$s</string>
     <string name="sync_arrived_reordered">Changed the order</string>
+    <string name="sync_arrived_changed">Changed</string>
     <string name="sync_arrived_recap_title">%1$s (%2$s recap)</string>
     <string name="sync_setting_navigation_order">Navigation order</string>
     <string name="sync_setting_navigation_bar">Tabs in the navigation bar</string>
     <string name="sync_setting_migration_sort">Migration source sort</string>
     <string name="sync_setting_migration_sort_direction">Migration source sort direction</string>
     <string name="sync_setting_source_display_mode">Display mode in %1$s</string>
+    <string name="sync_setting_source_cover_size">Cover size in %1$s</string>
     <string name="sync_setting_paused_sources">Sources paused from updates</string>
     <string name="sync_setting_update_types">Types to update</string>
     <string name="sync_setting_upcoming_included_categories">Categories Upcoming shows</string>
@@ -4034,6 +4218,9 @@
     <string name="sync_setting_keep_device">This device\'s value</string>
     <string name="sync_view_note">Each switch here says whether its setting syncs on this device.</string>
     <string name="sync_disconnect">Disconnect this device</string>
+    <string name="sync_account_page">Your account on the web</string>
+    <string name="sync_account_page_summary">Password, devices, synced data and activity</string>
+    <string name="sync_action_open_account_page">Open the web page</string>
     <string name="sync_disconnect_title">Disconnect this device?</string>
     <!-- %1$s is the server's address -->
     <string name="sync_disconnect_text">This device stops syncing with %1$s. Your library, history and settings stay here, and the app works on its own again. Your account and other devices are not affected; deleting the account or its data is done on the server\'s web page.</string>
@@ -4043,11 +4230,12 @@
     <string name="sync_server_other">Another sync server answers at this address, not the one this device syncs with. To sync with it, disconnect this device and sign in there.</string>
     <string name="sync_removed_title">This device was removed from your account</string>
     <string name="sync_account_disabled_title">Your sync account was disabled</string>
+    <string name="sync_account_disabled_text">Syncing resumes by itself once the server\'s admin enables your account again. Everything stays on this device.</string>
     <!-- %1$s is the server's address -->
     <string name="sync_ended_text">It no longer syncs with %1$s. Everything stays on this device, which works on its own again.</string>
     <string name="sync_action_sign_in_again">Sign in again</string>
-    <string name="sync_action_set_up_again">Set it up again</string>
-    <string name="sync_server_reset_text">It has no accounts now. This device still has your library and fills the server in again.</string>
+    <string name="sync_server_reset_text">Your account is gone from it. Once whoever runs it has set it up again, sign in with the account they make for you, or with an invite from them. This device keeps your library and fills the server in again.</string>
+    <string name="sync_server_too_old_text">Whoever runs it updates it, and syncing resumes by itself. Until then, everything stays on this device.</string>
     <string name="sync_action_continue_choosing">Continue setting up</string>
     <string name="sync_action_answer_questions">Review and answer</string>
 
@@ -4106,7 +4294,7 @@
     <string name="sync_notification_account_disabled">Your sync account was disabled</string>
     <string name="sync_notification_sign_in_again">Sign in to sync again</string>
     <string name="sync_notification_ended_text">Everything stays on this device. Open Sync to sign in again.</string>
-    <string name="sync_notification_reset_text">Everything stays on this device. Open Sync to set the server up again.</string>
+    <string name="sync_notification_reset_text">Everything stays on this device. Open Sync to see how to sync again.</string>
 
     <!-- Sync: restoring a backup on a synced device -->
     <string name="sync_restore_reach">How far the restore reaches</string>

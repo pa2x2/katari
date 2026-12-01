@@ -150,7 +150,7 @@ class OutboxDrain(
                     val held = database.sync_recordsQueries.getByLocalRef(parent.kind.name, parent.ref.json)
                         .awaitAsOneOrNull()
                     if (held != null) {
-                        val current = currentKey(parent.kind, parent.ref)
+                        val current = parent.kind.key(reads, parent.ref)
                         if (current == null || current == held.record_key) return@forEach
                     }
                     touch(parent.kind, parent.ref, deletedRecordKey = null, fields = 0, stamp = null)
@@ -158,9 +158,6 @@ class OutboxDrain(
                 }
             }
         }
-
-        private suspend fun currentKey(kind: SyncedKind<*>, ref: LocalRef): String? =
-            (kind.read(reads, ref) as? LocalRead.Found)?.key
 
         /**
          * Stores the records drained, those others refer to first ([SyncKinds.rank]). Whether a chapter is in a profile

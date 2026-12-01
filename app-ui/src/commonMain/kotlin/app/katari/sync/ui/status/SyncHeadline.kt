@@ -12,6 +12,9 @@ import app.katari.sync.client.status.SyncStatus
 sealed interface SyncHeadline {
     data object NotSetUp : SyncHeadline
 
+    /** Signed in to [server] without syncing (D017); [backsUp] when automatic backups go there. */
+    data class NotSyncing(val server: String, val backsUp: Boolean) : SyncHeadline
+
     data class Removed(val server: String?) : SyncHeadline
 
     data class AccountDisabled(val server: String?) : SyncHeadline
@@ -109,10 +112,16 @@ sealed interface SyncHeadline {
 fun SyncStatus.headline(nowMillis: Long): SyncHeadline {
     val link = link
     when (link) {
-        SyncStatus.Link.NotSetUp -> return SyncHeadline.NotSetUp
+        is SyncStatus.Link.NotSetUp -> return SyncHeadline.NotSetUp
         is SyncStatus.Link.Ended -> return when (link.reason) {
             SyncStop.ACCOUNT_DISABLED -> SyncHeadline.AccountDisabled(link.server?.host)
             else -> SyncHeadline.Removed(link.server?.host)
+        }
+        is SyncStatus.Link.NotSyncing -> return when (link.stopped) {
+            SyncStop.SIGN_IN_AGAIN -> SyncHeadline.SignInAgain
+            SyncStop.SERVER_RESET -> SyncHeadline.ServerReset
+            SyncStop.ACCOUNT_DISABLED -> SyncHeadline.AccountDisabled(link.server.host)
+            else -> SyncHeadline.NotSyncing(link.server.host, link.backsUp)
         }
         is SyncStatus.Link.Linked -> Unit
     }

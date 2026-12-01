@@ -137,6 +137,11 @@ data class Entry(
         const val CHAPTER_DISPLAY_NUMBER = 0x00100000L
         const val CHAPTER_DISPLAY_MASK = 0x00100000L
 
+        // Set on a merge's main title when the user picked how its titles relate; neither set leaves it to the guess
+        const val CHAPTER_MERGE_VERSIONS = 0x00200000L
+        const val CHAPTER_MERGE_PARTS = 0x00400000L
+        const val CHAPTER_MERGE_KIND_MASK = 0x00600000L
+
         const val DEFAULT_CHAPTER_FLAGS = CHAPTER_SORTING_NUMBER
 
         /** A chapter filter's state from [flags], [show] and [hide] being the filter's two flags. */

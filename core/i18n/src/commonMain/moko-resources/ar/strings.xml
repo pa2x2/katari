@@ -120,7 +120,6 @@
     <string name="pref_create_backup_summ">يمكن استخدامها لإستعادة المكتبة الحالية</string>
     <string name="pref_restore_backup">إستعادة النسخة الإحتياطية</string>
     <string name="pref_restore_backup_summ">إستعادة مكتبة من ملف نسخة إحتياطية</string>
-    <string name="pref_backup_interval">معدل النسخ الاحتياطي التلقائي</string>
     <string name="backup_created">أُنشئت نسخة احتياطية</string>
     <string name="restore_completed">اكتملت الاستعادة</string>
     <string name="backup_choice">ما الذي تريد نسخه احتياطيّاً؟</string>
@@ -600,7 +599,6 @@
     <string name="label_data_storage">البيانات والتخزين</string>
     <string name="relative_time_span_never">أبدًا</string>
     <string name="pref_flash_page_summ">يخفِّف الحرق في شاشات الحبر</string>
-    <string name="last_auto_backup_info">آخر احتياط تلقائي: %s</string>
     <string name="pref_flash_page">أشرق الشاشة إذا تغيرت الصفحة</string>
     <string name="pref_storage_usage">التخزين</string>
     <string name="action_create">أنشئ</string>

@@ -5,8 +5,6 @@ import androidx.compose.runtime.Composable
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.CheckCircle
 import app.katari.icons.materialsymbols.rounded.Dns
-import app.katari.icons.materialsymbols.rounded.Keyboard
-import app.katari.icons.materialsymbols.rounded.QrCodeScanner
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.button.PageAction
 import app.katari.presentation.kit.button.PageActions
@@ -19,7 +17,8 @@ import app.katari.sync.client.server.shownAddress
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.guide.SyncGuideAction
-import app.katari.sync.ui.link.linkCodeScanning
+import app.katari.sync.ui.link.linkCodeEntryIcon
+import app.katari.sync.ui.link.linkCodeEntryLabel
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import tachiyomi.i18n.*
@@ -27,11 +26,16 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The page before setup (D027): what syncs and what stays, each opening What syncs to choose before the first sync,
- * then the ways in. Where the device has nowhere to keep its
- * sign-in, such as a desktop without a keyring, it says so first (D061), and signing in still says so if tried.
+ * then the ways in, with the server the device synced with before it disconnected ([lastServer]) filled in. Where the
+ * device has nowhere to keep its sign-in, such as a desktop without a keyring, it says so first (D061), and signing in
+ * still says so if tried.
  */
 @Composable
-internal fun setUpPreferences(canKeepSignIn: Boolean, actions: SyncPageActions): List<Preference> = buildList {
+internal fun setUpPreferences(
+    canKeepSignIn: Boolean,
+    lastServer: String?,
+    actions: SyncPageActions,
+): List<Preference> = buildList {
     add(
         Preference.PreferenceItem.CustomPreference(title = "intro", framed = false) {
             RowGroupNote(stringResource(MR.strings.sync_intro))
@@ -67,7 +71,7 @@ internal fun setUpPreferences(canKeepSignIn: Boolean, actions: SyncPageActions):
             },
         )
     }
-    add(Preference.PreferenceItem.CustomPreference(title = "ways-in", framed = false) { WaysIn(actions, null) })
+    add(Preference.PreferenceItem.CustomPreference(title = "ways-in", framed = false) { WaysIn(actions, lastServer) })
     add(
         Preference.PreferenceItem.CustomPreference(title = "no-server", framed = false) {
             SyncGuideAction(stringResource(MR.strings.sync_guide_no_server), SyncGuide.SERVER)
@@ -104,28 +108,21 @@ internal fun endedPreferences(link: SyncStatus.Link.Ended, actions: SyncPageActi
     },
 )
 
+// In the first-run guide's order: most devices join an account another device already syncs with
 @Composable
 private fun WaysIn(actions: SyncPageActions, server: String?) {
     PageActions(
         main = PageAction(
-            label = stringResource(MR.strings.sync_action_sign_in_with_address),
-            onClick = { actions.signIn(server, null) },
-            icon = MaterialSymbols.Rounded.Dns,
+            label = stringResource(linkCodeEntryLabel),
+            onClick = { actions.enterCode(server) },
+            icon = linkCodeEntryIcon,
         ),
         others = listOf(
-            if (linkCodeScanning) {
-                PageAction(
-                    label = stringResource(MR.strings.sync_action_scan_code),
-                    onClick = actions.enterCode,
-                    icon = MaterialSymbols.Rounded.QrCodeScanner,
-                )
-            } else {
-                PageAction(
-                    label = stringResource(MR.strings.sync_action_enter_code),
-                    onClick = actions.enterCode,
-                    icon = MaterialSymbols.Rounded.Keyboard,
-                )
-            },
+            PageAction(
+                label = stringResource(MR.strings.sync_action_sign_in_with_address),
+                onClick = { actions.signIn(server, null) },
+                icon = MaterialSymbols.Rounded.Dns,
+            ),
         ),
     )
 }

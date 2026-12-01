@@ -1,6 +1,7 @@
 package app.katari.sync.server.http
 
 import app.katari.sync.protocol.account.RedeemInviteRequest
+import app.katari.sync.protocol.account.RedeemResetCodeRequest
 import app.katari.sync.protocol.device.DeviceDescription
 import app.katari.sync.protocol.device.LinkCodeAccountRequest
 import app.katari.sync.protocol.device.RegisterDeviceRequest
@@ -33,11 +34,16 @@ internal object RequestChecks {
     }
 
     fun check(request: LinkCodeAccountRequest) {
-        require(request.code.length <= MAX_CODE_LENGTH) { "Link code length" }
+        require(request.code.length <= MAX_CODE_LENGTH) { "Code length" }
     }
 
     fun check(request: RedeemInviteRequest) {
         require(request.code.length <= MAX_CODE_LENGTH) { "Invite code length" }
+        check(request.device)
+    }
+
+    fun check(request: RedeemResetCodeRequest) {
+        require(request.code.length <= MAX_CODE_LENGTH) { "Reset code length" }
         check(request.device)
     }
 
@@ -47,11 +53,13 @@ internal object RequestChecks {
 
     fun check(request: PullRequest) {
         require(request.after >= 0 && request.limit >= 0) { "Negative position or limit" }
+        request.syncedUpTo?.let { require(it in 0..request.after) { "Synced position past the pull's" } }
         request.device?.let(::check)
     }
 
     fun check(request: GroupRequest) {
         require(request.group.length in 1..MAX_KEY_LENGTH) { "Group length" }
+        require(request.after >= 0) { "Negative position" }
     }
 
     fun check(request: SendMessageRequest) {

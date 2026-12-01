@@ -353,7 +353,6 @@
     <string name="restoring_backup_error">Savkopia restaŭro fiaskis</string>
     <string name="restore_in_progress">Restaŭro jam estas farata</string>
     <string name="backup_in_progress">Savkopio jam estas farata</string>
-    <string name="pref_backup_interval">Ofteco de aŭtomata savkopio</string>
     <string name="pref_restore_backup_summ">Restaŭri bibliotekon de savkopia dosiero</string>
     <string name="pref_restore_backup">Restaŭri savkopion</string>
     <string name="pref_create_folder_per_manga_summary">Kreas dosierujojn laŭ elementaj titoloj</string>
@@ -603,7 +602,6 @@
     <string name="pref_create_backup_summ">Povas esti uzita por restaŭri aktualan bibliotekon</string>
     <string name="create_backup_file_error">Ne eblis krei savkopian dosieron</string>
     <string name="restore_miui_warning">Savkopiado/restaŭro ne funkcios ĝuste se MIUI-optimumigo estas malŝaltita.</string>
-    <string name="last_auto_backup_info">Lasta aŭtomata ĝisdatigo: %s</string>
     <string name="pref_auto_clear_chapter_cache">Viŝi ĉapitran kaŝmemoron je apa lanĉo</string>
     <string name="pref_reset_viewer_flags_error">Ne eblis restarigi legilajn agordojn</string>
     <string name="pref_dump_crash_logs_summary">Konservas protokolojn pri eraroj dosieren por kunigi kun la programistoj</string>

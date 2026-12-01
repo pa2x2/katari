@@ -40,7 +40,7 @@ internal fun VideoPlayerSkipButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Where keys work the player, the button takes focus when it shows, so Enter presses it until focus moves on
+    // Where keys work the player, the button takes focus when it shows, so Enter presses it until Tab moves on
     val focus = remember { FocusRequester() }
     val takesFocus = LocalKeyboardShortcuts.current != null
     LaunchedEffect(takesFocus) { if (takesFocus) focus.requestFocus() }

@@ -1,0 +1,14 @@
+-- Invites gain an id to cancel one by and the admin's optional note of who it is for.
+CREATE TABLE invites_new(
+    _id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    code_hash BLOB NOT NULL UNIQUE,
+    expires_at INTEGER NOT NULL,
+    note TEXT
+);
+
+INSERT INTO invites_new(code_hash, expires_at)
+SELECT code_hash, expires_at FROM invites;
+
+DROP TABLE invites;
+
+ALTER TABLE invites_new RENAME TO invites;

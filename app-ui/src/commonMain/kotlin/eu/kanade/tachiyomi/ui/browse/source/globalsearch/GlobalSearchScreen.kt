@@ -15,13 +15,16 @@ import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.core.util.ifCatalogSourcesLoaded
 import eu.kanade.presentation.browse.GlobalSearchScreen
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import kotlinx.coroutines.launch
 
+/** [entryType] is the type of the entry the search starts from; the search starts narrowed to the sources offering it. */
 class GlobalSearchScreen(
     val searchQuery: String = "",
     private val extensionFilter: String? = null,
+    private val entryType: EntryType? = null,
 ) : Screen() {
 
     @Composable
@@ -35,7 +38,7 @@ class GlobalSearchScreen(
         val scope = rememberCoroutineScope()
 
         val viewModel = assistedMetroViewModel<GlobalSearchViewModel, GlobalSearchViewModel.Factory> {
-            create(initialQuery = searchQuery, initialExtensionFilter = extensionFilter)
+            create(initialQuery = searchQuery, initialExtensionFilter = extensionFilter, entryType = entryType)
         }
         val state by viewModel.state.collectAsState()
         var showSingleLoadingScreen by remember {
@@ -70,6 +73,7 @@ class GlobalSearchScreen(
                 getItem = { viewModel.getItem(it) },
                 onChangeSearchFilter = viewModel::setSourceFilter,
                 onToggleResults = viewModel::toggleFilterResults,
+                onToggleOnlyEntryType = viewModel::toggleOnlyEntryType,
                 onClickSource = {
                     navigator.push(CatalogScreen(it.id, state.searchQuery))
                 },

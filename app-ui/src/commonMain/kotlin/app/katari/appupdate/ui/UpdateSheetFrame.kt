@@ -17,6 +17,8 @@ import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.surface.Card
+import app.katari.presentation.kit.surface.NoticeCard
+import app.katari.presentation.kit.surface.NoticeTone
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -24,8 +26,9 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The frame both update sheets share: title, a one-line summary, what the update brings in a card that scrolls inside
- * the capped sheet, then where the download or install stands, then [actions]. Swiping it away is "Not now".
+ * The frame both update sheets share: title, a one-line summary, [warnings] to read before updating, what the update
+ * brings in a card that scrolls inside the capped sheet, then where the download or install stands, then [actions].
+ * Swiping it away is "Not now".
  */
 @Composable
 fun UpdateSheetFrame(
@@ -36,6 +39,7 @@ fun UpdateSheetFrame(
     onDismiss: () -> Unit,
     actions: @Composable () -> Unit,
     notes: (@Composable ColumnScope.() -> Unit)?,
+    warnings: List<String> = emptyList(),
 ) {
     Sheet(onDismissRequest = onDismiss, capHeight = true) {
         Column {
@@ -59,13 +63,21 @@ fun UpdateSheetFrame(
                 role = TextRole.Body,
                 tone = ContentTone.Secondary,
             )
+            warnings.forEach { warning ->
+                NoticeCard(
+                    text = warning,
+                    tone = NoticeTone.Warning,
+                    modifier = Modifier.padding(top = KatariTheme.spacing.m),
+                )
+            }
             if (notes != null) {
+                // Inset like the notices above it, which keeps its text in line with the title's
                 Card(
                     modifier = Modifier
                         .weight(1f, fill = false)
                         .padding(
-                            start = KatariTheme.spacing.rowInset,
-                            end = KatariTheme.spacing.rowInset,
+                            start = KatariTheme.spacing.m,
+                            end = KatariTheme.spacing.m,
                             top = KatariTheme.spacing.m,
                         )
                         .fillMaxWidth(),

@@ -20,7 +20,7 @@ plugins {
 
 // The desktop app's own version, released and tagged `desktop-v<version>` apart from the Android app's. The release
 // workflow reads it from this line.
-version = "1.5.0"
+version = "1.6.0"
 
 val generateDesktopBuildInfo = tasks.register<GenerateDesktopBuildInfoTask>("generateDesktopBuildInfo") {
     packageName.set("app.katari.desktop.application")
@@ -77,6 +77,7 @@ dependencies {
     implementation(projects.appUi)
     implementation(projects.features.appUpdate)
     implementation(projects.features.backup)
+    implementation(projects.features.backup.googleDrive)
     implementation(projects.core.presentationCore)
     implementation(projects.core.data)
     implementation(projects.core.domain)
@@ -136,6 +137,7 @@ dependencies {
     runtimeOnly(libs.libmpv.linux.x64)
 
     testImplementation(libs.bundles.test)
+    testImplementation(libs.kotlinx.coroutines.test)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 

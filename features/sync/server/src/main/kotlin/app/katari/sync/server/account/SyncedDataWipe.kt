@@ -1,11 +1,13 @@
 package app.katari.sync.server.account
 
 import app.katari.sync.protocol.device.DeviceId
+import app.katari.sync.server.activity.AccountActivity
 import app.katari.sync.server.file.FileContentStore
 import app.katari.sync.server.live.AccountChanges
 import app.katari.sync.server.record.HistoryChain
 import app.katari.sync.server.record.chainAt
 import app.katari.sync.server.storage.ServerStorage
+import io.ktor.util.logging.KtorSimpleLogger
 import kotlin.time.Duration
 
 /**
@@ -22,7 +24,10 @@ class SyncedDataWipe(
     private val passwordCheck: PasswordCheck,
     private val content: FileContentStore,
     private val changes: AccountChanges,
+    private val activity: AccountActivity,
 ) {
+    private val log = KtorSimpleLogger("app.katari.sync.server.account")
+
     fun wipe(account: Account, password: String, remoteAddress: String): WipeOutcome {
         when (val check = passwordCheck.check(account.username, password, remoteAddress)) {
             is PasswordCheckOutcome.Matched -> if (check.account.id != account.id) return WipeOutcome.WrongPassword
@@ -38,9 +43,13 @@ class SyncedDataWipe(
             val previous = checkNotNull(storage.chainAt(account.id, sequence))
             storage.records.clear(account.id, restart, HistoryChain.restart(previous, restart))
             storage.files.removeAccount(account.id)
+            activity.syncedDataDeleted(account.id, account.username)
             devices
         }
         content.deleteAccount(account.id)
+        log.info(
+            "${account.username} deleted their synced data, which removed ${revoked.size} devices from the account",
+        )
         revoked.forEach(changes::announceRevoked)
         return WipeOutcome.Wiped
     }

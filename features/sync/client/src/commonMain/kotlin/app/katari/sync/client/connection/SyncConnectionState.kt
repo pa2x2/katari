@@ -7,7 +7,10 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /** This device's connection to its sync server, as `sync_state` keeps it. */
 data class SyncConnectionState(
-    /** Whether changes are captured, which they are from signing in until the device leaves its account. */
+    /**
+     * Whether changes are captured, which they are while the device syncs: from choosing to sync after signing in
+     * until it leaves its account or stops syncing to only keep backups there.
+     */
     val enabled: Boolean,
     val device: DeviceId?,
     val server: HttpUrl?,
@@ -26,8 +29,6 @@ data class SyncConnectionState(
      */
     val downloadRestartedAs: SyncStage?,
     val stopped: SyncStop?,
-    /** The protocol version the app had when [stopped] for a version mismatch. */
-    val stoppedProtocol: Int,
     /** Epoch milliseconds. */
     val lastSyncedAt: Long?,
     /** Epoch milliseconds of the first failure to reach the server since it was last reached. */
@@ -41,8 +42,11 @@ data class SyncConnectionState(
     val leftDevice: DeviceId?,
     val leftServer: HttpUrl?,
 ) {
-    /** Whether the device belongs to an account, signed in and registered, whether or not it syncs right now. */
-    val isLinked: Boolean get() = enabled && device != null && server != null
+    /** Whether the device belongs to an account, signed in and registered, whether or not it syncs. */
+    val isLinked: Boolean get() = device != null && server != null
+
+    /** Whether the device syncs with its account, paused or not, rather than only keeping backups there. */
+    val syncs: Boolean get() = enabled && isLinked
 
     internal companion object {
         fun of(row: Sync_state) = SyncConnectionState(
@@ -57,7 +61,6 @@ data class SyncConnectionState(
             stageTarget = row.stage_target,
             downloadRestartedAs = row.download_restarted_as?.let(SyncStage::of),
             stopped = SyncStop.of(row.stopped),
-            stoppedProtocol = row.stopped_protocol.toInt(),
             lastSyncedAt = row.last_synced_at,
             unreachableSince = row.unreachable_since,
             messagesHandled = row.messages_handled,

@@ -17,12 +17,14 @@ import app.katari.core.common.sanitizeBrowseLongPressActionPriority
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Add
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.dragsWithMouse
 import eu.kanade.presentation.browse.components.SourcePickerSheet
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -47,12 +49,15 @@ internal fun LongPressActionsOverview(
         sanitizeBrowseLongPressActionPriority(defaultPriority).toMutableStateList()
     }
     val listState = rememberLazyListState()
+    fun move(from: Int, to: Int) {
+        priority.add(to, priority.removeAt(from))
+        onDefaultPriorityChange(priority.toList())
+    }
     val reorderableState = rememberReorderableLazyListState(listState, contentPadding) { from, to ->
         val fromIndex = priority.indexOfFirst { actionKey(it) == from.key }
         val toIndex = priority.indexOfFirst { actionKey(it) == to.key }
         if (fromIndex == -1 || toIndex == -1) return@rememberReorderableLazyListState
-        priority.add(toIndex, priority.removeAt(fromIndex))
-        onDefaultPriorityChange(priority.toList())
+        move(fromIndex, toIndex)
     }
     var showSourcePicker by rememberSaveable { mutableStateOf(false) }
     val sourceById = remember(sources) { sources.associateBy(Source::id) }
@@ -75,8 +80,9 @@ internal fun LongPressActionsOverview(
                     LongPressActionRow(
                         action = action,
                         supportingText = defaultActionSupportingText(action),
+                        modifier = Modifier.dragsWithMouse(this),
                         handleModifier = Modifier.draggableHandle(),
-                        showDragHandle = true,
+                        position = ReorderPosition(index, priority.size) { to -> move(index, to) },
                     )
                 }
             }

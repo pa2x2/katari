@@ -45,7 +45,7 @@ fun Project.registerDesktopAppImage(release: Boolean, icon: Provider<RegularFile
             "Katari",
             "Katari",
             "katari",
-            listOf("katari", "tachiyomi", "app.katari"),
+            listOf("katari", "tachiyomi", "app.katari", "katari-sync"),
         )
     } else {
         AppImageIdentity("app.katari.desktop.dev", "Katari Dev", "Katari-Dev", "katari-dev", emptyList())

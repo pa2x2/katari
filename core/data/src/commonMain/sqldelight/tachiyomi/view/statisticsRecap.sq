@@ -1,6 +1,7 @@
+-- The recap counts a merged entry as one title, under its own name and cover, as Top titles does.
 recapSegments:
 SELECT
-    V.entry_id,
+    V.visible_entry_id AS entry_id,
     CH.chapter_number,
     V.local_date,
     V.started_at,
@@ -31,7 +32,7 @@ SELECT
     ENT.cover_last_modified
 FROM entries ENT
 WHERE ENT._id IN (
-    SELECT entry_id
+    SELECT visible_entry_id
     FROM statisticsView
     WHERE profile_id = :profileId
     AND session_id IN (
@@ -44,20 +45,23 @@ WHERE ENT._id IN (
 );
 
 recapCompletions:
-SELECT CMP.entry_id, ENT.type, CMP.local_date, count(*) AS count
+SELECT VIS.visible_entry_id AS entry_id, ENT.type, CMP.local_date, count(*) AS count
 FROM activity_completion_events CMP
 JOIN entries ENT ON ENT._id = CMP.entry_id
+JOIN visibleEntryView VIS ON VIS.entry_id = CMP.entry_id
 WHERE ENT.profile_id = :profileId
 AND CMP.cause = 'consumption'
 AND CMP.local_date >= :startLocalDate
 AND CMP.local_date <= :endLocalDate
-GROUP BY CMP.entry_id, CMP.local_date
+GROUP BY VIS.visible_entry_id, CMP.local_date
 ORDER BY CMP.local_date;
 
--- Status 2 is completed and 4 is publishing finished, as sources report them.
+-- Status 2 is completed and 4 is publishing finished, as sources report them. A merged entry is finished when one
+-- of its titles is.
 recapFinishedEntries:
-SELECT ENT._id
+SELECT DISTINCT VIS.visible_entry_id
 FROM entries ENT
+JOIN visibleEntryView VIS ON VIS.entry_id = ENT._id
 WHERE ENT.profile_id = :profileId
 AND ENT.status IN (2, 4)
 AND EXISTS (SELECT 1 FROM chapters WHERE entry_id = ENT._id)
@@ -70,17 +74,17 @@ AND (
 ) BETWEEN :startLocalDate AND :endLocalDate;
 
 recapFirstActiveDates:
-SELECT entry_id, min(local_date) AS first_date
+SELECT visible_entry_id AS entry_id, min(local_date) AS first_date
 FROM statisticsView
 WHERE profile_id = :profileId
-AND entry_id IN (
-    SELECT entry_id
+AND visible_entry_id IN (
+    SELECT visible_entry_id
     FROM statisticsView
     WHERE profile_id = :profileId
     AND local_date >= :startLocalDate
     AND local_date <= :endLocalDate
 )
-GROUP BY entry_id;
+GROUP BY visible_entry_id;
 
 recapProfileFirstActiveDate:
 SELECT min(local_date) AS first_date
@@ -88,7 +92,7 @@ FROM statisticsView
 WHERE profile_id = :profileId;
 
 recapEntryTotals:
-SELECT entry_id, CAST(sum(duration) AS INTEGER) AS duration
+SELECT visible_entry_id AS entry_id, CAST(sum(duration) AS INTEGER) AS duration
 FROM statisticsView
 WHERE profile_id = :profileId
 AND session_id IN (
@@ -98,7 +102,7 @@ AND session_id IN (
 )
 AND local_date >= :startLocalDate
 AND local_date <= :endLocalDate
-GROUP BY entry_id
+GROUP BY visible_entry_id
 ORDER BY duration DESC;
 
 recapHasActivity:

@@ -14,15 +14,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,6 +48,7 @@ import app.katari.presentation.kit.layout.FramedScrollColumn
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.TwoPanes
+import app.katari.presentation.kit.list.ChapterCopies
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.navigation.Scaffold
@@ -69,10 +73,12 @@ import eu.kanade.presentation.entry.components.EntryContinueActions
 import eu.kanade.presentation.entry.components.EntryInfoBox
 import eu.kanade.presentation.entry.components.EntryToolbar
 import eu.kanade.presentation.entry.components.ExpandableEntryDescription
-import eu.kanade.presentation.entry.components.MergeNotice
+import eu.kanade.presentation.entry.components.MergeVersionsHeader
+import eu.kanade.presentation.entry.components.MergedEntryRow
 import eu.kanade.presentation.entry.components.MergedMemberHeader
 import eu.kanade.presentation.entry.components.MissingChapterCountListItem
 import eu.kanade.presentation.entry.components.chapterSelectionActions
+import eu.kanade.presentation.entry.components.continueMergeNote
 import eu.kanade.presentation.entry.components.entryChapterDate
 import eu.kanade.presentation.entry.components.entryChapterKindLabel
 import eu.kanade.presentation.entry.components.entryChapterPreview
@@ -86,8 +92,10 @@ import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFo
 import eu.kanade.tachiyomi.ui.entry.EntryViewModel
 import eu.kanade.tachiyomi.ui.entry.activity.EntryActivityViewModel
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
+import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterVersionRow
 import eu.kanade.tachiyomi.ui.entry.entrySelectionActionLabels
 import eu.kanade.tachiyomi.ui.entry.preview.EntryPreviewState
+import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
@@ -113,7 +121,7 @@ fun EntryScreen(
     downloadProgressProvider: (chapterId: Long) -> Int,
     translation: EntryChapterTranslationUi?,
     onAddToLibraryClicked: () -> Unit,
-    onAddToMergeClicked: (() -> Unit)?,
+    onMergeWithClicked: (() -> Unit)?,
     onWebViewClicked: (() -> Unit)?,
     onWebViewLongClicked: (() -> Unit)?,
     onDuplicatesClicked: (() -> Unit)?,
@@ -139,7 +147,8 @@ fun EntryScreen(
     updatesAnchor: PopoverAnchor,
     onEditDisplayNameClicked: (() -> Unit)?,
     onManageMergeClicked: (() -> Unit)?,
-    onOpenMergedEntryClicked: (() -> Unit)?,
+    onTitlesClicked: (() -> Unit)?,
+    onOpenMergedEntryClicked: () -> Unit,
     onMigrateClicked: (() -> Unit)?,
     onMissingSourceClicked: (() -> Unit)?,
     onRelatedEntriesClicked: (() -> Unit)?,
@@ -154,8 +163,11 @@ fun EntryScreen(
     // For chapter swipe
     onChapterSwipe: (EntryChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
     onMemberHeaderClicked: (Long) -> Unit,
+    onOpenTitleClicked: (Long) -> Unit,
     onGroupHeaderClicked: (ChapterGroupId) -> Unit,
     onGroupHeaderLongClicked: (ChapterGroupId) -> Unit,
+    mergeListActions: EntryMergeListActions,
+    memberHeadersToReveal: Flow<Long>,
 
     // Chapter selection
     onChapterSelected: (EntryChapterList.Item, Boolean, Boolean) -> Unit,
@@ -209,7 +221,7 @@ fun EntryScreen(
             downloadProgressProvider = downloadProgressProvider,
             translation = translation,
             onAddToLibraryClicked = onAddToLibraryClicked,
-            onAddToMergeClicked = onAddToMergeClicked,
+            onMergeWithClicked = onMergeWithClicked,
             onWebViewClicked = onWebViewClicked,
             onWebViewLongClicked = onWebViewLongClicked,
             onDuplicatesClicked = onDuplicatesClicked,
@@ -229,6 +241,7 @@ fun EntryScreen(
             updatesAnchor = updatesAnchor,
             onEditDisplayNameClicked = onEditDisplayNameClicked,
             onManageMergeClicked = onManageMergeClicked,
+            onTitlesClicked = onTitlesClicked,
             onOpenMergedEntryClicked = onOpenMergedEntryClicked,
             onMigrateClicked = onMigrateClicked,
             onMissingSourceClicked = onMissingSourceClicked,
@@ -240,8 +253,11 @@ fun EntryScreen(
             onMultiDeleteClicked = onMultiDeleteClicked,
             onChapterSwipe = onChapterSwipe,
             onMemberHeaderClicked = onMemberHeaderClicked,
+            onOpenTitleClicked = onOpenTitleClicked,
             onGroupHeaderClicked = onGroupHeaderClicked,
             onGroupHeaderLongClicked = onGroupHeaderLongClicked,
+            mergeListActions = mergeListActions,
+            memberHeadersToReveal = memberHeadersToReveal,
             onChapterPreviewClicked = onChapterPreviewClicked,
             onChapterSelected = onChapterSelected,
             onAllChapterSelected = onAllChapterSelected,
@@ -271,7 +287,7 @@ fun EntryScreen(
             downloadProgressProvider = downloadProgressProvider,
             translation = translation,
             onAddToLibraryClicked = onAddToLibraryClicked,
-            onAddToMergeClicked = onAddToMergeClicked,
+            onMergeWithClicked = onMergeWithClicked,
             onWebViewClicked = onWebViewClicked,
             onWebViewLongClicked = onWebViewLongClicked,
             onDuplicatesClicked = onDuplicatesClicked,
@@ -291,6 +307,7 @@ fun EntryScreen(
             updatesAnchor = updatesAnchor,
             onEditDisplayNameClicked = onEditDisplayNameClicked,
             onManageMergeClicked = onManageMergeClicked,
+            onTitlesClicked = onTitlesClicked,
             onOpenMergedEntryClicked = onOpenMergedEntryClicked,
             onMigrateClicked = onMigrateClicked,
             onMissingSourceClicked = onMissingSourceClicked,
@@ -302,8 +319,11 @@ fun EntryScreen(
             onMultiDeleteClicked = onMultiDeleteClicked,
             onChapterSwipe = onChapterSwipe,
             onMemberHeaderClicked = onMemberHeaderClicked,
+            onOpenTitleClicked = onOpenTitleClicked,
             onGroupHeaderClicked = onGroupHeaderClicked,
             onGroupHeaderLongClicked = onGroupHeaderLongClicked,
+            mergeListActions = mergeListActions,
+            memberHeadersToReveal = memberHeadersToReveal,
             onChapterPreviewClicked = onChapterPreviewClicked,
             onChapterSelected = onChapterSelected,
             onAllChapterSelected = onAllChapterSelected,
@@ -336,7 +356,7 @@ private fun EntryScreenSmallImpl(
     downloadProgressProvider: (chapterId: Long) -> Int,
     translation: EntryChapterTranslationUi?,
     onAddToLibraryClicked: () -> Unit,
-    onAddToMergeClicked: (() -> Unit)?,
+    onMergeWithClicked: (() -> Unit)?,
     onWebViewClicked: (() -> Unit)?,
     onWebViewLongClicked: (() -> Unit)?,
     onDuplicatesClicked: (() -> Unit)?,
@@ -363,7 +383,8 @@ private fun EntryScreenSmallImpl(
     updatesAnchor: PopoverAnchor,
     onEditDisplayNameClicked: (() -> Unit)?,
     onManageMergeClicked: (() -> Unit)?,
-    onOpenMergedEntryClicked: (() -> Unit)?,
+    onTitlesClicked: (() -> Unit)?,
+    onOpenMergedEntryClicked: () -> Unit,
     onMigrateClicked: (() -> Unit)?,
     onMissingSourceClicked: (() -> Unit)?,
     onRelatedEntriesClicked: (() -> Unit)?,
@@ -378,8 +399,11 @@ private fun EntryScreenSmallImpl(
     // For chapter swipe
     onChapterSwipe: (EntryChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
     onMemberHeaderClicked: (Long) -> Unit,
+    onOpenTitleClicked: (Long) -> Unit,
     onGroupHeaderClicked: (ChapterGroupId) -> Unit,
     onGroupHeaderLongClicked: (ChapterGroupId) -> Unit,
+    mergeListActions: EntryMergeListActions,
+    memberHeadersToReveal: Flow<Long>,
     onChapterPreviewClicked: (EntryChapterList.Item) -> Unit,
 
     // Chapter selection
@@ -396,7 +420,10 @@ private fun EntryScreenSmallImpl(
     onOlderChaptersRetry: () -> Unit,
 ) {
     val chapterListState = rememberLazyListState()
+    // The rows the list shows above the chapters, one more on a title opened on its own that belongs to a merge.
+    val rowsBeforeChapters = if (state.mergedEntry != null) 5 else 4
     var topBarHeight by remember { mutableIntStateOf(0) }
+    RevealMemberHeaders(memberHeadersToReveal, state, chapterListState, rowsBeforeChapters, topBarHeight)
     var highlightedChapterId by remember { mutableStateOf<Long?>(null) }
     var chapterHighlightGeneration by remember { mutableIntStateOf(0) }
 
@@ -486,8 +513,7 @@ private fun EntryScreenSmallImpl(
             onContinueReading?.let { continueAction ->
                 // Shown once progress is known, so it doesn't offer to start what is already being read.
                 val isFABVisible = state.hasUnreadChapters && !isAnySelected && state.childProgressLoaded
-                val targetListIndex = state.chapterListIndex(state.continueTargetChapterId)
-                    ?.plus(if (state.showMergeNotice) 5 else 4)
+                val targetListIndex = state.chapterListIndex(state.continueTargetChapterId)?.plus(rowsBeforeChapters)
                 EntryContinueActions(
                     listState = chapterListState,
                     continueTargetListIndex = targetListIndex,
@@ -502,6 +528,15 @@ private fun EntryScreenSmallImpl(
                     },
                     onContinueReading = continueAction,
                     handOffNote = sync.handOffNote,
+                    mergeNote = continueMergeNote(
+                        kind = state.mergeKind,
+                        target = state.continueTargetChapter,
+                        readingMemberId = state.readingMemberId,
+                        memberIds = state.memberIds,
+                        readMemberIds = state.readMemberIds,
+                        memberNameById = state.memberNameById,
+                        memberTitleById = state.memberTitleById,
+                    ),
                 )
             }
         },
@@ -534,27 +569,28 @@ private fun EntryScreenSmallImpl(
                             entry = state.entry,
                             sourceName = state.sourceName,
                             isStubSource = state.isSourceMissing,
-                            mergedEntryCount = state.memberIds.size,
+                            titleCount = state.memberIds.size,
                             onCoverClick = onCoverClicked,
                             onSourceClick = sourceClickAction(
                                 state,
-                                onManageMergeClicked,
+                                onTitlesClicked,
                                 onMissingSourceClicked,
                                 onSearch,
                             ),
-                            onMergedEntriesClick = onManageMergeClicked,
+                            onTitlesClick = onTitlesClicked,
                             doSearch = onSearch,
                         )
                     }
 
-                    if (state.showMergeNotice) {
+                    state.mergedEntry?.let { mergedEntry ->
                         item(
-                            key = EntryScreenItem.MERGE_NOTICE,
-                            contentType = EntryScreenItem.MERGE_NOTICE,
+                            key = EntryScreenItem.MERGED_ENTRY,
+                            contentType = EntryScreenItem.MERGED_ENTRY,
                         ) {
-                            MergeNotice(
-                                onOpenMergedEntry = onOpenMergedEntryClicked,
-                                onManageMerge = onManageMergeClicked,
+                            MergedEntryRow(
+                                mergedEntry = mergedEntry,
+                                titleChapterCount = state.chapters.size,
+                                onClick = onOpenMergedEntryClicked,
                             )
                         }
                     }
@@ -569,9 +605,10 @@ private fun EntryScreenSmallImpl(
                             sync.question?.let { EntryQuestionBanner(it, sync.onChooseQuestion) }
                             EntryActionRow(
                                 favorite = state.entry.favorite,
+                                mergedEntryTitle = state.mergedEntry?.entry?.displayTitle,
                                 updatesLabel = updatesLabel,
                                 onAddToLibraryClicked = onAddToLibraryClicked,
-                                onAddToMergeClicked = onAddToMergeClicked,
+                                onMergeWithClicked = onMergeWithClicked,
                                 onWebViewClicked = onWebViewClicked,
                                 onWebViewLongClicked = onWebViewLongClicked,
                                 onDuplicatesClicked = onDuplicatesClicked,
@@ -638,6 +675,7 @@ private fun EntryScreenSmallImpl(
                         sharedChapterItems(
                             entry = state.entry,
                             chapters = listItem,
+                            versionRows = state.versionRows,
                             childProgressLabels = state.childProgressLabels,
                             readChapterDurations = activity.readChapterDurations,
                             highlightedChapterId = highlightedChapterId,
@@ -652,8 +690,10 @@ private fun EntryScreenSmallImpl(
                             onChapterSelected = onChapterSelected,
                             onChapterSwipe = onChapterSwipe,
                             onMemberHeaderClicked = onMemberHeaderClicked,
+                            onOpenTitleClicked = onOpenTitleClicked,
                             onGroupHeaderClicked = onGroupHeaderClicked,
                             onGroupHeaderLongClicked = onGroupHeaderLongClicked,
+                            mergeListActions = mergeListActions,
                             onChapterPreviewClicked = onChapterPreviewClicked,
                         )
                         if (!olderChaptersFirst) {
@@ -686,7 +726,7 @@ fun EntryScreenLargeImpl(
     downloadProgressProvider: (chapterId: Long) -> Int,
     translation: EntryChapterTranslationUi?,
     onAddToLibraryClicked: () -> Unit,
-    onAddToMergeClicked: (() -> Unit)?,
+    onMergeWithClicked: (() -> Unit)?,
     onWebViewClicked: (() -> Unit)?,
     onWebViewLongClicked: (() -> Unit)?,
     onDuplicatesClicked: (() -> Unit)?,
@@ -713,7 +753,8 @@ fun EntryScreenLargeImpl(
     updatesAnchor: PopoverAnchor,
     onEditDisplayNameClicked: (() -> Unit)?,
     onManageMergeClicked: (() -> Unit)?,
-    onOpenMergedEntryClicked: (() -> Unit)?,
+    onTitlesClicked: (() -> Unit)?,
+    onOpenMergedEntryClicked: () -> Unit,
     onMigrateClicked: (() -> Unit)?,
     onMissingSourceClicked: (() -> Unit)?,
     onRelatedEntriesClicked: (() -> Unit)?,
@@ -728,8 +769,11 @@ fun EntryScreenLargeImpl(
     // For swipe actions
     onChapterSwipe: (EntryChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
     onMemberHeaderClicked: (Long) -> Unit,
+    onOpenTitleClicked: (Long) -> Unit,
     onGroupHeaderClicked: (ChapterGroupId) -> Unit,
     onGroupHeaderLongClicked: (ChapterGroupId) -> Unit,
+    mergeListActions: EntryMergeListActions,
+    memberHeadersToReveal: Flow<Long>,
     onChapterPreviewClicked: (EntryChapterList.Item) -> Unit,
 
     // Chapter selection
@@ -759,6 +803,7 @@ fun EntryScreenLargeImpl(
     var topBarHeight by remember { mutableIntStateOf(0) }
 
     val chapterListState = rememberLazyListState()
+    RevealMemberHeaders(memberHeadersToReveal, state, chapterListState, rowsBeforeChapters = 1, topBarHeight)
     var highlightedChapterId by remember { mutableStateOf<Long?>(null) }
     var chapterHighlightGeneration by remember { mutableIntStateOf(0) }
 
@@ -847,6 +892,15 @@ fun EntryScreenLargeImpl(
                     },
                     onContinueReading = continueAction,
                     handOffNote = sync.handOffNote,
+                    mergeNote = continueMergeNote(
+                        kind = state.mergeKind,
+                        target = state.continueTargetChapter,
+                        readingMemberId = state.readingMemberId,
+                        memberIds = state.memberIds,
+                        readMemberIds = state.readMemberIds,
+                        memberNameById = state.memberNameById,
+                        memberTitleById = state.memberTitleById,
+                    ),
                 )
             }
         },
@@ -870,29 +924,31 @@ fun EntryScreenLargeImpl(
                             entry = state.entry,
                             sourceName = state.sourceName,
                             isStubSource = state.isSourceMissing,
-                            mergedEntryCount = state.memberIds.size,
+                            titleCount = state.memberIds.size,
                             onCoverClick = onCoverClicked,
                             onSourceClick = sourceClickAction(
                                 state,
-                                onManageMergeClicked,
+                                onTitlesClicked,
                                 onMissingSourceClicked,
                                 onSearch,
                             ),
-                            onMergedEntriesClick = onManageMergeClicked,
+                            onTitlesClick = onTitlesClicked,
                             doSearch = onSearch,
                         )
-                        if (state.showMergeNotice) {
-                            MergeNotice(
-                                onOpenMergedEntry = onOpenMergedEntryClicked,
-                                onManageMerge = onManageMergeClicked,
+                        state.mergedEntry?.let { mergedEntry ->
+                            MergedEntryRow(
+                                mergedEntry = mergedEntry,
+                                titleChapterCount = state.chapters.size,
+                                onClick = onOpenMergedEntryClicked,
                             )
                         }
                         sync.question?.let { EntryQuestionBanner(it, sync.onChooseQuestion) }
                         EntryActionRow(
                             favorite = state.entry.favorite,
+                            mergedEntryTitle = state.mergedEntry?.entry?.displayTitle,
                             updatesLabel = updatesLabel,
                             onAddToLibraryClicked = onAddToLibraryClicked,
-                            onAddToMergeClicked = onAddToMergeClicked,
+                            onMergeWithClicked = onMergeWithClicked,
                             onWebViewClicked = onWebViewClicked,
                             onWebViewLongClicked = onWebViewLongClicked,
                             onDuplicatesClicked = onDuplicatesClicked,
@@ -964,6 +1020,7 @@ fun EntryScreenLargeImpl(
                                 sharedChapterItems(
                                     entry = state.entry,
                                     chapters = listItem,
+                                    versionRows = state.versionRows,
                                     childProgressLabels = state.childProgressLabels,
                                     readChapterDurations = activity.readChapterDurations,
                                     highlightedChapterId = highlightedChapterId,
@@ -978,8 +1035,10 @@ fun EntryScreenLargeImpl(
                                     onChapterSelected = onChapterSelected,
                                     onChapterSwipe = onChapterSwipe,
                                     onMemberHeaderClicked = onMemberHeaderClicked,
+                                    onOpenTitleClicked = onOpenTitleClicked,
                                     onGroupHeaderClicked = onGroupHeaderClicked,
                                     onGroupHeaderLongClicked = onGroupHeaderLongClicked,
+                                    mergeListActions = mergeListActions,
                                     onChapterPreviewClicked = onChapterPreviewClicked,
                                 )
                                 if (!olderChaptersFirst) {
@@ -1089,6 +1148,7 @@ private fun sharedChapterSelectionActions(
 private fun LazyListScope.sharedChapterItems(
     entry: Entry,
     chapters: List<EntryChapterList>,
+    versionRows: Map<Long, EntryChapterVersionRow>,
     childProgressLabels: Map<Long, EntryChildProgressLabel>,
     readChapterDurations: Map<Long, Long>,
     highlightedChapterId: Long?,
@@ -1103,20 +1163,25 @@ private fun LazyListScope.sharedChapterItems(
     onChapterSelected: (EntryChapterList.Item, Boolean, Boolean) -> Unit,
     onChapterSwipe: (EntryChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
     onMemberHeaderClicked: (Long) -> Unit,
+    onOpenTitleClicked: (Long) -> Unit,
     onGroupHeaderClicked: (ChapterGroupId) -> Unit,
     onGroupHeaderLongClicked: (ChapterGroupId) -> Unit,
+    mergeListActions: EntryMergeListActions,
     onChapterPreviewClicked: (EntryChapterList.Item) -> Unit,
 ) {
     // Member headers, and group headers outside a merge, split the list, so each member's or group's chapters are a
     // card of their own; a merged member's group headers are rows of its card.
     val positions = RowGroupPosition.ofRuns(chapters) {
-        it !is EntryChapterList.MemberHeader && (it !is EntryChapterList.GroupHeader || it.nested)
+        it !is EntryChapterList.MemberHeader &&
+            it !is EntryChapterList.VersionsHeader &&
+            (it !is EntryChapterList.GroupHeader || it.nested)
     }
     itemsIndexed(
         items = chapters,
         key = { _, item ->
             when (item) {
                 is EntryChapterList.MemberHeader -> "member-header-${item.entryId}"
+                is EntryChapterList.VersionsHeader -> "versions-header"
                 is EntryChapterList.GroupHeader ->
                     "group-header-${item.group.entryId}-${item.group.groupKey?.let { "key-$it" } ?: "none"}"
                 is EntryChapterList.MissingCount -> "missing-count-${item.id}"
@@ -1126,6 +1191,7 @@ private fun LazyListScope.sharedChapterItems(
         contentType = { _, item ->
             when (item) {
                 is EntryChapterList.MemberHeader,
+                is EntryChapterList.VersionsHeader,
                 is EntryChapterList.GroupHeader,
                 -> EntryScreenItem.CHAPTER_GROUP_HEADER
                 else -> EntryScreenItem.CHAPTER
@@ -1138,13 +1204,26 @@ private fun LazyListScope.sharedChapterItems(
         when (item) {
             is EntryChapterList.MemberHeader -> {
                 MergedMemberHeader(
+                    memberId = item.entryId,
                     title = item.title,
                     sourceName = item.sourceName,
                     childCount = item.childCount,
                     unreadCount = item.unreadCount,
+                    lastNewAt = item.lastNewAt,
+                    failure = item.failure,
                     expanded = item.expanded,
                     entryType = entry.type,
+                    actions = mergeListActions,
                     onClick = { onMemberHeaderClicked(item.entryId) },
+                    onOpen = { onOpenTitleClicked(item.entryId) },
+                )
+            }
+            is EntryChapterList.VersionsHeader -> Column {
+                MergeVersionsHeader(
+                    entry = entry,
+                    versions = item.versions,
+                    expanded = item.expanded,
+                    actions = mergeListActions,
                 )
             }
             is EntryChapterList.GroupHeader -> {
@@ -1173,6 +1252,9 @@ private fun LazyListScope.sharedChapterItems(
                 MissingChapterCountListItem(count = item.count, entryType = entry.type)
             }
             is EntryChapterList.Item -> RowGroupItem(position = positions[index] ?: RowGroupPosition.Alone) {
+                val versionRow = versionRows[item.id]
+                // An unfolded copy opens itself; selecting stays with the chapters' own rows
+                val unfolded = versionRow?.unfolded == true
                 EntryChapterListItem(
                     title = entryChapterTitle(entry, item.chapter),
                     date = entryChapterDate(item.chapter),
@@ -1199,19 +1281,24 @@ private fun LazyListScope.sharedChapterItems(
                     chapterSwipeStartAction = chapterSwipeStartAction,
                     chapterSwipeEndAction = chapterSwipeEndAction,
                     onLongClick = {
+                        if (unfolded) return@EntryChapterListItem
                         onChapterSelected(item, !item.selected, true)
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
                     onClick = {
-                        onChapterItemClick(
-                            chapterItem = item,
-                            isAnyChapterSelected = isAnyChapterSelected,
-                            onToggleSelection = { onChapterSelected(item, !item.selected, false) },
-                            onChapterClicked = onChapterClicked,
-                        )
+                        if (unfolded) {
+                            if (!isAnyChapterSelected) onChapterClicked?.invoke(item.chapter)
+                        } else {
+                            onChapterItemClick(
+                                chapterItem = item,
+                                isAnyChapterSelected = isAnyChapterSelected,
+                                onToggleSelection = { onChapterSelected(item, !item.selected, false) },
+                                onChapterClicked = onChapterClicked,
+                            )
+                        }
                     },
-                    onToggleSelection = { onChapterSelected(item, !item.selected, false) },
-                    onSelectRange = { onChapterSelected(item, true, true) },
+                    onToggleSelection = { if (!unfolded) onChapterSelected(item, !item.selected, false) },
+                    onSelectRange = { if (!unfolded) onChapterSelected(item, true, true) },
                     onOpen = onChapterClicked?.let { open -> { open(item.chapter) } },
                     onDownloadClick = if (onDownloadChapter != null) {
                         { onDownloadChapter(listOf(item), it) }
@@ -1224,6 +1311,11 @@ private fun LazyListScope.sharedChapterItems(
                     translateStatusProvider = { translation?.statuses?.get(item.id) },
                     onTranslateClick = translation?.let { ui -> { action -> ui.onAction(listOf(item), action) } },
                     downloadElsewhere = if (onDownloadChapter != null) entryChaptersElsewhere(listOf(item)) else null,
+                    origin = versionRow?.sourceName,
+                    copies = versionRow?.takeIf { it.otherCount > 0 }?.let { row ->
+                        ChapterCopies(row.otherCount, row.expanded) { mergeListActions.onToggleCopies(item.id) }
+                    },
+                    depth = if (unfolded) 1 else 0,
                 )
             }
         }
@@ -1243,14 +1335,35 @@ private fun onChapterItemClick(
     }
 }
 
-/** Several sources have no single name to search for, so their line opens Manage merge, which lists each member's. */
+/** Scrolls to the header of each member [memberHeadersToReveal] names, such as one whose refresh failed. */
+@Composable
+private fun RevealMemberHeaders(
+    memberHeadersToReveal: Flow<Long>,
+    state: EntryViewModel.State.Success,
+    listState: LazyListState,
+    rowsBeforeChapters: Int,
+    /** How far the top bar covers the list, which the revealed header has to clear. */
+    topOcclusionPx: Int,
+) {
+    val currentState by rememberUpdatedState(state)
+    val currentTopOcclusionPx by rememberUpdatedState(topOcclusionPx)
+    LaunchedEffect(memberHeadersToReveal, listState) {
+        memberHeadersToReveal.collect { memberId ->
+            currentState.memberHeaderListIndex(memberId)?.let {
+                listState.animateScrollToItem(it + rowsBeforeChapters, scrollOffset = -currentTopOcclusionPx)
+            }
+        }
+    }
+}
+
+/** Several sources have no single name to search for, so their line opens the titles, which name each one's. */
 private fun sourceClickAction(
     state: EntryViewModel.State.Success,
-    onManageMergeClicked: (() -> Unit)?,
+    onTitlesClicked: (() -> Unit)?,
     onMissingSourceClicked: (() -> Unit)?,
     onSearch: (query: String, global: Boolean) -> Unit,
 ): () -> Unit {
-    return onManageMergeClicked?.takeIf { state.isMultiSource }
+    return onTitlesClicked?.takeIf { state.isMultiSource }
         ?: onMissingSourceClicked?.takeIf { state.isSourceMissing }
         ?: { onSearch(state.sourceSearchQuery, false) }
 }

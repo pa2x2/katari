@@ -47,6 +47,9 @@ object Notifications {
     const val ID_RESTORE_COMPLETE = -504
     const val ID_RESTORE_EXTENSIONS = -505
 
+    /** Tagged with the backup destination's id, so each destination has its own. */
+    const val ID_BACKUP_DESTINATION = -506
+
     const val ID_STATISTICS_RECAP = -801
     const val ID_STATISTICS_YEAR_RECAP = -802
 

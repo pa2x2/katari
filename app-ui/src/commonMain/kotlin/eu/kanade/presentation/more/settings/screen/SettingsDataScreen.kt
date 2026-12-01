@@ -38,10 +38,11 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.data.CreateBackupScreen
 import eu.kanade.presentation.more.settings.screen.data.LibraryExportColumnsDialog
 import eu.kanade.presentation.more.settings.screen.data.StorageInfo
+import eu.kanade.presentation.more.settings.screen.data.automatic.AutomaticBackupsScreen
+import eu.kanade.presentation.more.settings.screen.data.automatic.backupIntervalEntries
 import eu.kanade.presentation.more.settings.screen.data.collectPickedStorageDirectory
 import eu.kanade.presentation.more.settings.screen.data.rememberRestoreBackupLauncher
 import eu.kanade.presentation.more.settings.screen.data.storageLocationDisplayPath
-import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.data.export.LibraryExporter
 import eu.kanade.tachiyomi.data.export.LibraryExporter.ExportOptions
 import kotlinx.coroutines.Dispatchers
@@ -123,9 +124,6 @@ class SettingsDataScreen : SearchableSettings() {
         val backupCreateSchedule = remember(graph) { graph.backupCreateSchedule }
         val navigator = LocalNavigator.currentOrThrow
 
-        val scope = rememberCoroutineScope()
-        val lastAutoBackup by backupPreferences.lastAutoBackupTimestamp.collectAsState()
-
         val restoreBackup = rememberRestoreBackupLauncher()
         val convertedFormats = remember(graph) { graph.backupConverter.formats }
 
@@ -164,34 +162,34 @@ class SettingsDataScreen : SearchableSettings() {
                     onClick = { navigator.push(BringOverScreen()) },
                 ),
 
-                // Automatic backups
-                Preference.PreferenceItem.ListPreference(
-                    preference = backupPreferences.backupInterval,
-                    entries = mapOf(
-                        0 to stringResource(MR.strings.off),
-                        6 to stringResource(MR.strings.update_6hour),
-                        12 to stringResource(MR.strings.update_12hour),
-                        24 to stringResource(MR.strings.update_24hour),
-                        48 to stringResource(MR.strings.update_48hour),
-                        168 to stringResource(MR.strings.update_weekly),
-                    ),
-                    title = stringResource(MR.strings.pref_backup_interval),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.pref_automatic_backups),
+                    subtitle = automaticBackupsSummary(backupPreferences),
                     visible = backupCreateSchedule.isAutomaticBackupOffered,
-                    onValueChanged = {
-                        scope.launchNonCancellable { backupCreateSchedule.setupTask(it) }
-                        true
-                    },
+                    onClick = { navigator.push(AutomaticBackupsScreen()) },
                 ),
-                Preference.PreferenceItem.InfoPreference(
-                    if (backupCreateSchedule.isAutomaticBackupOffered) {
-                        stringResource(MR.strings.backup_info) + "\n\n" +
-                            stringResource(MR.strings.last_auto_backup_info, relativeTimeSpanString(lastAutoBackup))
-                    } else {
-                        stringResource(MR.strings.backup_info)
-                    },
-                ),
+                Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.backup_info)),
             ),
         )
+    }
+
+    /** How often automatic backups run and where they go, such as "Every 12 hours · to Storage location". */
+    @Composable
+    private fun automaticBackupsSummary(backupPreferences: BackupPreferences): String {
+        val graph = LocalAppUiGraph.current
+        val interval by backupPreferences.backupInterval.collectAsState()
+        val picked by backupPreferences.automaticDestinations.collectAsState()
+        val every = backupIntervalEntries()[interval] ?: interval.toString()
+        val names = graph.backupDestinations.all.filter { it.id in picked }.map { stringResource(it.name) }
+        return if (interval == 0 || names.isEmpty()) {
+            every
+        } else {
+            stringResource(
+                MR.strings.automatic_backups_to,
+                every,
+                names.joinToString(", "),
+            )
+        }
     }
 
     @Composable

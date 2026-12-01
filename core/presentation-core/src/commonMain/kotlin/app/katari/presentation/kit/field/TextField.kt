@@ -21,12 +21,14 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.LocalDialogConfirm
 import app.katari.presentation.kit.list.LocalInDialog
+import app.katari.presentation.kit.navigation.LocalScreenMainAction
 import app.katari.presentation.kit.shortcut.typingFocus
 
 /**
  * The app's text field: outlined, with an optional [label], [placeholder] and [supportingText] that turns into the
- * error message when [isError]. In a dialog it spans the dialog, and a single-line field's Done key runs the dialog's
- * confirm action while it is enabled, unless the caller sets its own keyboard action.
+ * error message when [isError]. In a dialog it spans the dialog. A single-line field's Done key, Enter on a keyboard,
+ * runs the dialog's confirm action, or on a screen with main actions the main one, while it is enabled, unless the
+ * caller sets its own keyboard action.
  */
 @Composable
 fun TextField(
@@ -50,11 +52,11 @@ fun TextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     interactionSource: MutableInteractionSource? = null,
 ) {
-    val dialog = dialogFieldBehaviour(singleLine, keyboardOptions, keyboardActions)
+    val behaviour = fieldBehaviour(singleLine, keyboardOptions, keyboardActions)
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.then(dialog.modifier).typingFocus(),
+        modifier = modifier.then(behaviour.modifier).typingFocus(),
         enabled = enabled,
         readOnly = readOnly,
         label = label?.let { { Text(it) } },
@@ -65,8 +67,8 @@ fun TextField(
         suffix = suffix?.let { { Text(it) } },
         supportingText = supportingText?.let { { Text(it) } },
         isError = isError,
-        keyboardOptions = dialog.keyboardOptions,
-        keyboardActions = dialog.keyboardActions,
+        keyboardOptions = behaviour.keyboardOptions,
+        keyboardActions = behaviour.keyboardActions,
         singleLine = singleLine,
         maxLines = maxLines,
         minLines = minLines,
@@ -95,11 +97,11 @@ fun TextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
-    val dialog = dialogFieldBehaviour(singleLine, keyboardOptions, keyboardActions)
+    val behaviour = fieldBehaviour(singleLine, keyboardOptions, keyboardActions)
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.then(dialog.modifier).typingFocus(),
+        modifier = modifier.then(behaviour.modifier).typingFocus(),
         enabled = enabled,
         readOnly = readOnly,
         label = label?.let { { Text(it) } },
@@ -110,8 +112,8 @@ fun TextField(
         suffix = suffix?.let { { Text(it) } },
         supportingText = supportingText?.let { { Text(it) } },
         isError = isError,
-        keyboardOptions = dialog.keyboardOptions,
-        keyboardActions = dialog.keyboardActions,
+        keyboardOptions = behaviour.keyboardOptions,
+        keyboardActions = behaviour.keyboardActions,
         singleLine = singleLine,
         maxLines = maxLines,
         minLines = minLines,
@@ -133,10 +135,10 @@ fun TextField(
     inputTransformation: InputTransformation? = null,
     outputTransformation: OutputTransformation? = null,
 ) {
-    val dialog = dialogFieldBehaviour(singleLine, keyboardOptions, KeyboardActions.Default)
+    val behaviour = fieldBehaviour(singleLine, keyboardOptions, KeyboardActions.Default)
     OutlinedTextField(
         state = state,
-        modifier = modifier.then(dialog.modifier).typingFocus(),
+        modifier = modifier.then(behaviour.modifier).typingFocus(),
         enabled = enabled,
         inputTransformation = inputTransformation,
         outputTransformation = outputTransformation,
@@ -145,8 +147,8 @@ fun TextField(
         trailingIcon = trailingIcon,
         supportingText = supportingText?.let { { Text(it) } },
         isError = isError,
-        keyboardOptions = dialog.keyboardOptions,
-        onKeyboardAction = dialog.keyboardActionHandler,
+        keyboardOptions = behaviour.keyboardOptions,
+        onKeyboardAction = behaviour.keyboardActionHandler,
         lineLimits = if (singleLine) TextFieldLineLimits.SingleLine else TextFieldLineLimits.Default,
     )
 }
@@ -167,48 +169,48 @@ fun SecureTextField(
     trailingIcon: (@Composable () -> Unit)? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
-    val dialog = dialogFieldBehaviour(singleLine = true, keyboardOptions, KeyboardActions.Default)
+    val behaviour = fieldBehaviour(singleLine = true, keyboardOptions, KeyboardActions.Default)
     OutlinedSecureTextField(
         state = state,
-        modifier = modifier.then(dialog.modifier).typingFocus(),
+        modifier = modifier.then(behaviour.modifier).typingFocus(),
         enabled = enabled,
         label = label?.let { { Text(it) } },
         trailingIcon = trailingIcon,
         supportingText = supportingText?.let { { Text(it) } },
         isError = isError,
         textObfuscationMode = if (revealed) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
-        keyboardOptions = dialog.keyboardOptions,
-        onKeyboardAction = dialog.keyboardActionHandler,
+        keyboardOptions = behaviour.keyboardOptions,
+        onKeyboardAction = behaviour.keyboardActionHandler,
     )
 }
 
-private class DialogFieldBehaviour(
+private class FieldBehaviour(
     val modifier: Modifier,
     val keyboardOptions: KeyboardOptions,
     callerActions: KeyboardActions,
-    confirm: (() -> Unit)?,
+    submit: (() -> Unit)?,
 ) {
-    val keyboardActions: KeyboardActions = confirm?.let { KeyboardActions(onDone = { it() }) } ?: callerActions
-    val keyboardActionHandler: KeyboardActionHandler? = confirm?.let { action -> KeyboardActionHandler { action() } }
+    val keyboardActions: KeyboardActions = submit?.let { KeyboardActions(onDone = { it() }) } ?: callerActions
+    val keyboardActionHandler: KeyboardActionHandler? = submit?.let { action -> KeyboardActionHandler { action() } }
 }
 
 @Composable
-private fun dialogFieldBehaviour(
+private fun fieldBehaviour(
     singleLine: Boolean,
     keyboardOptions: KeyboardOptions,
     keyboardActions: KeyboardActions,
-): DialogFieldBehaviour {
-    if (!LocalInDialog.current) return DialogFieldBehaviour(Modifier, keyboardOptions, keyboardActions, confirm = null)
-    val confirm = LocalDialogConfirm.current
-    val ownAction = keyboardActions != KeyboardActions.Default || keyboardOptions.imeAction != ImeAction.Unspecified
-    return if (confirm == null || !singleLine || ownAction) {
-        DialogFieldBehaviour(Modifier.fillMaxWidth(), keyboardOptions, keyboardActions, confirm = null)
+): FieldBehaviour {
+    val inDialog = LocalInDialog.current
+    val modifier = if (inDialog) Modifier.fillMaxWidth() else Modifier
+    val submit: (() -> Unit)? = if (inDialog) {
+        LocalDialogConfirm.current?.let { confirm -> { if (confirm.enabled) confirm.onClick() } }
     } else {
-        DialogFieldBehaviour(
-            modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = keyboardOptions.copy(imeAction = ImeAction.Done),
-            callerActions = keyboardActions,
-            confirm = { if (confirm.enabled) confirm.onClick() },
-        )
+        LocalScreenMainAction.current?.let { action -> { if (action.enabled && !action.loading) action.onClick() } }
+    }
+    val ownAction = keyboardActions != KeyboardActions.Default || keyboardOptions.imeAction != ImeAction.Unspecified
+    return if (submit == null || !singleLine || ownAction) {
+        FieldBehaviour(modifier, keyboardOptions, keyboardActions, submit = null)
+    } else {
+        FieldBehaviour(modifier, keyboardOptions.copy(imeAction = ImeAction.Done), keyboardActions, submit)
     }
 }

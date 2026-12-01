@@ -21,8 +21,9 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The first-run guide: how the person starts (new, from a Katari backup, or from another app's), that start's own page,
- * then appearance, storage, permissions, linking to a sync account, and the last page.
+ * The first-run guide: how the person starts (new, from a Katari backup, from another app's, or already on another
+ * device), that start's own page, then appearance, storage, permissions, linking to a sync account, and the last page.
+ * Someone already on another device skips appearance, which arrives with sync, and is asked to link this device.
  */
 @Composable
 fun OnboardingScreen(onComplete: () -> Unit) {
@@ -34,19 +35,19 @@ fun OnboardingScreen(onComplete: () -> Unit) {
         listOfNotNull(
             WelcomeStep(start = start, onStartChange = { start = it }),
             when (start) {
-                OnboardingStart.New -> null
+                OnboardingStart.New, OnboardingStart.OtherDevice -> null
                 OnboardingStart.Backup -> RestoreStep()
                 OnboardingStart.OtherApp -> OtherAppStep()
             },
-            ThemeStep(graph.uiPreferences, graph.appThemeHost),
+            ThemeStep(graph.uiPreferences, graph.appThemeHost).takeIf { start != OnboardingStart.OtherDevice },
             StorageStep(graph.storagePreferences),
             PermissionStep(
                 permissions = graph.onboardingPermissions,
                 privacyPreferences = graph.privacyPreferences,
                 telemetryIncluded = Telemetry.isIncluded,
             ).takeIf { hasPermissionStep },
-            SyncStep(graph.syncStatusState),
-            FinishStep(startedFromBackup = start != OnboardingStart.New),
+            SyncStep(graph.syncStatusState, linksAnotherDevice = start == OnboardingStart.OtherDevice),
+            FinishStep(startedFromBackup = start == OnboardingStart.Backup || start == OnboardingStart.OtherApp),
         )
     }
     val isLastStep = currentStep == steps.lastIndex

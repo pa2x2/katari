@@ -8,12 +8,14 @@ SELECT
     SEG.ended_at,
     SEG.duration,
     SES.entry_id,
+    VIS.visible_entry_id,
     ENT.profile_id,
     ENT.type,
     ENT.title
 FROM activity_segments SEG
 JOIN activity_sessions SES ON SES.session_id = SEG.session_id
-JOIN entries ENT ON ENT._id = SES.entry_id;
+JOIN entries ENT ON ENT._id = SES.entry_id
+JOIN visibleEntryView VIS ON VIS.entry_id = SES.entry_id;
 
 activityTotalsInWindow:
 SELECT
@@ -69,12 +71,11 @@ AND (:endLocalDate IS NULL OR CMP.local_date <= :endLocalDate)
 GROUP BY ENT.type, CMP.local_date
 ORDER BY CMP.local_date, ENT.type;
 
+-- A merged entry ranks as one title with the time of all its titles, under its own name and cover.
 topActivityEntriesInWindow:
 WITH entry_totals AS (
     SELECT
-        entry_id,
-        type,
-        title,
+        visible_entry_id AS entry_id,
         CAST(sum(duration) AS INTEGER) AS duration
     FROM statisticsView
     WHERE profile_id = :profileId
@@ -85,16 +86,17 @@ WITH entry_totals AS (
     )
     AND (:startLocalDate IS NULL OR local_date >= :startLocalDate)
     AND (:endLocalDate IS NULL OR local_date <= :endLocalDate)
-    GROUP BY entry_id
+    GROUP BY visible_entry_id
 ), ranked AS (
     SELECT
-        entry_id,
-        type,
-        title,
-        duration,
-        row_number() OVER (ORDER BY duration DESC, title COLLATE NOCASE) AS overall_rank,
-        row_number() OVER (PARTITION BY type ORDER BY duration DESC, title COLLATE NOCASE) AS type_rank
-    FROM entry_totals
+        TOT.entry_id,
+        ENT.type,
+        ENT.title,
+        TOT.duration,
+        row_number() OVER (ORDER BY TOT.duration DESC, ENT.title COLLATE NOCASE) AS overall_rank,
+        row_number() OVER (PARTITION BY ENT.type ORDER BY TOT.duration DESC, ENT.title COLLATE NOCASE) AS type_rank
+    FROM entry_totals TOT
+    JOIN entries ENT ON ENT._id = TOT.entry_id
 )
 SELECT
     RNK.entry_id,
@@ -109,22 +111,22 @@ SELECT
 FROM ranked RNK
 JOIN entries ENT ON ENT._id = RNK.entry_id
 LEFT JOIN (
-    SELECT entry_id, count(*) AS completion_count
-    FROM activity_completion_events
-    WHERE cause = 'consumption'
-    AND (:startLocalDate IS NULL OR local_date >= :startLocalDate)
-    AND (:endLocalDate IS NULL OR local_date <= :endLocalDate)
-    GROUP BY entry_id
+    SELECT VIS.visible_entry_id AS entry_id, count(*) AS completion_count
+    FROM activity_completion_events CMP
+    JOIN visibleEntryView VIS ON VIS.entry_id = CMP.entry_id
+    WHERE CMP.cause = 'consumption'
+    AND (:startLocalDate IS NULL OR CMP.local_date >= :startLocalDate)
+    AND (:endLocalDate IS NULL OR CMP.local_date <= :endLocalDate)
+    GROUP BY VIS.visible_entry_id
 ) CMP ON CMP.entry_id = RNK.entry_id
 WHERE RNK.overall_rank <= 5 OR RNK.type_rank <= 5
 ORDER BY RNK.duration DESC, RNK.title COLLATE NOCASE;
 
+-- Ranks titles as topActivityEntriesInWindow does.
 topActivityEntriesPage:
 WITH entry_totals AS (
     SELECT
-        entry_id,
-        type,
-        title,
+        visible_entry_id AS entry_id,
         CAST(sum(duration) AS INTEGER) AS duration
     FROM statisticsView
     WHERE profile_id = :profileId
@@ -136,12 +138,12 @@ WITH entry_totals AS (
     )
     AND (:startLocalDate IS NULL OR local_date >= :startLocalDate)
     AND local_date <= :endLocalDate
-    GROUP BY entry_id
+    GROUP BY visible_entry_id
 )
 SELECT
     TOT.entry_id,
-    TOT.type,
-    TOT.title,
+    ENT.type,
+    ENT.title,
     TOT.duration,
     ENT.thumbnail_url,
     ENT.source,
@@ -151,14 +153,15 @@ SELECT
 FROM entry_totals TOT
 JOIN entries ENT ON ENT._id = TOT.entry_id
 LEFT JOIN (
-    SELECT entry_id, count(*) AS completion_count
-    FROM activity_completion_events
-    WHERE cause = 'consumption'
-    AND (:startLocalDate IS NULL OR local_date >= :startLocalDate)
-    AND local_date <= :endLocalDate
-    GROUP BY entry_id
+    SELECT VIS.visible_entry_id AS entry_id, count(*) AS completion_count
+    FROM activity_completion_events CMP
+    JOIN visibleEntryView VIS ON VIS.entry_id = CMP.entry_id
+    WHERE CMP.cause = 'consumption'
+    AND (:startLocalDate IS NULL OR CMP.local_date >= :startLocalDate)
+    AND CMP.local_date <= :endLocalDate
+    GROUP BY VIS.visible_entry_id
 ) CMP ON CMP.entry_id = TOT.entry_id
-ORDER BY TOT.duration DESC, TOT.title COLLATE NOCASE
+ORDER BY TOT.duration DESC, ENT.title COLLATE NOCASE
 LIMIT :limit OFFSET :offset;
 
 activitySegmentsInWindow:

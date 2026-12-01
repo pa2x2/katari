@@ -6,6 +6,7 @@ import app.katari.entry.interactions.merge.EntryMergeBackupGroup
 import app.katari.entry.interactions.merge.EntryMergeBackupGroupMember
 import app.katari.entry.interactions.merge.EntryMergeBackupIdentity
 import app.katari.entry.interactions.merge.EntryMergeBackupMember
+import app.katari.entry.interactions.merge.EntryMergeBackupSkipReason
 import app.katari.entry.interactions.persistence.backup.EntryBackupRestoreEvent
 import app.katari.entry.interactions.persistence.backup.EntryBackupRestoreFinalizingEvent
 import app.katari.entry.interactions.persistence.backup.EntryBackupRestoreIssue
@@ -28,6 +29,7 @@ internal class EntryMergeBackupRestoreParticipation(
         )
         val groups = pending.getOrPut(key) { linkedMapOf() }
         val group = groups.getOrPut(target) { PendingGroup(target, mutableListOf()) }
+        group.titles[identity] = event.entry.displayTitle
         group.members.removeAll { it.identity == identity }
         group.members += EntryMergeBackupGroupMember(
             identity,
@@ -57,11 +59,13 @@ internal class EntryMergeBackupRestoreParticipation(
                 )
             },
         )
+        val groupsByTarget = groups.associateBy(PendingGroup::target)
         result.skippedGroups.forEach { skipped ->
+            val group = groupsByTarget.getValue(skipped.target)
             event.issues.add(
                 EntryBackupRestoreIssue(
                     participantId = ENTRY_MERGE_BACKUP_STATE_ID,
-                    description = "Skipped merge ${skipped.target.sourceId}:${skipped.target.url}: ${skipped.reason}",
+                    description = "${group.name()}: merge not restored, ${skipped.reason.explanation()}",
                 ),
             )
         }
@@ -80,7 +84,19 @@ private class PendingRestoreState(
 private data class PendingGroup(
     val target: EntryMergeBackupIdentity,
     val members: MutableList<EntryMergeBackupGroupMember>,
-)
+    val titles: MutableMap<EntryMergeBackupIdentity, String> = linkedMapOf(),
+) {
+    /** The merged entry's title, or, when the backup lacks it, the titles that were merged into it. */
+    fun name(): String = titles[target] ?: titles.values.joinToString()
+}
+
+private fun EntryMergeBackupSkipReason.explanation(): String = when (this) {
+    EntryMergeBackupSkipReason.MIXED_ENTRY_TYPES -> "as its titles aren't all of one kind"
+    EntryMergeBackupSkipReason.MISSING_TARGET -> "as the title the others were merged into wasn't restored"
+    EntryMergeBackupSkipReason.INSUFFICIENT_MEMBERS -> "as only one of its titles was restored"
+    EntryMergeBackupSkipReason.CONFLICT -> "as its titles changed on this device while the restore ran"
+    EntryMergeBackupSkipReason.OPERATIONAL_FAILURE -> "as it couldn't be saved"
+}
 
 private val SESSION_STATE_KEY =
     EntryBackupRestoreSessionStateKey<PendingRestoreState>(

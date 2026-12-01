@@ -2,7 +2,7 @@ package tachiyomi.domain.backup.service
 
 import app.katari.core.common.platform.PlatformFacility
 import tachiyomi.domain.backup.model.BackupOptions
-import tachiyomi.domain.storage.DocumentUri
+import tachiyomi.domain.backup.model.BackupTarget
 
 @PlatformFacility
 interface BackupCreateSchedule {
@@ -16,8 +16,14 @@ interface BackupCreateSchedule {
      */
     suspend fun setupTask(prefInterval: Int? = null)
 
-    /** Backs up into the document at [uri] now, unless a backup the user started still runs. */
-    fun startNow(uri: DocumentUri, options: BackupOptions)
+    /** Backs up into [target] now, unless a backup the user started still runs. */
+    fun startNow(target: BackupTarget, options: BackupOptions)
 
     suspend fun isManualBackupRunning(): Boolean
+
+    /**
+     * Runs the destination's delivery: its own background work, which retries on its own schedule until what waits
+     * for the destination got there, so one destination never holds up another. [needsNetwork] makes it wait for one.
+     */
+    fun deliver(destinationId: String, needsNetwork: Boolean)
 }

@@ -1,6 +1,7 @@
 package tachiyomi.data
 
 import app.cash.sqldelight.ColumnAdapter
+import app.katari.core.common.extensions.JsonObjectEmpty
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -32,10 +33,17 @@ object UpdateStrategyColumnAdapter : ColumnAdapter<EntryUpdateStrategy, Long> {
 
 object MemoColumnAdapter : ColumnAdapter<JsonObject, ByteArray> {
     override fun decode(databaseValue: ByteArray): JsonObject {
-        return Json.decodeFromString<JsonObject>(databaseValue.decodeToString())
+        return decodeStoredJsonObject(databaseValue.decodeToString())
     }
 
     override fun encode(value: JsonObject): ByteArray {
         return value.toString().encodeToByteArray()
     }
 }
+
+/** Nearly every stored JSON object is empty, and running the parser for each of tens of thousands of rows adds up. */
+internal fun decodeStoredJsonObject(text: String): JsonObject {
+    return if (text == EMPTY_JSON_OBJECT) JsonObjectEmpty else Json.decodeFromString<JsonObject>(text)
+}
+
+private const val EMPTY_JSON_OBJECT = "{}"

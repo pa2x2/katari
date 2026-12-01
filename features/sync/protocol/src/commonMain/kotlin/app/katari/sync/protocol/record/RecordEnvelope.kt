@@ -44,6 +44,18 @@ data class RecordEnvelope(
      */
     @ProtoNumber(10) val group: String = "",
 ) {
+    /**
+     * The most bytes this envelope takes encoded as one of a push's records, so a device keeps a push under a server's
+     * request limit without encoding it twice. It counts every field, though one left at its default is not sent, and
+     * three bytes for each character outside ASCII. Each field number is under 16, so each tag takes one byte.
+     */
+    fun encodedSizeAtMost(): Long = delimited(
+        delimited(utf8AtMost(key)) + delimited(utf8AtMost(kind)) + varint(kindVersion.toLong()) + varint(basedOn) +
+            delimited(utf8AtMost(changeId)) + FIXED64 + BOOLEAN + delimited(payload.size.toLong()) +
+            files.sumOf { delimited(ENUM_AT_MOST + delimited(utf8AtMost(it.sha256)) + varint(it.size)) } +
+            delimited(utf8AtMost(group)),
+    )
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         return other is RecordEnvelope &&
@@ -73,3 +85,21 @@ data class RecordEnvelope(
         return result
     }
 }
+
+// Each with its one-byte tag
+private const val FIXED64 = 9L
+private const val BOOLEAN = 2L
+private const val ENUM_AT_MOST = 11L
+
+/** A field of [length] bytes, with its tag and length. */
+private fun delimited(length: Long): Long = 1 + varintSize(length) + length
+
+/** A varint field holding [value], with its tag. */
+private fun varint(value: Long): Long = 1 + varintSize(value)
+
+// Seven bits a byte; a negative value takes all ten
+private fun varintSize(value: Long): Long =
+    if (value < 0) 10 else maxOf(1, (Long.SIZE_BITS - value.countLeadingZeroBits() + 6) / 7).toLong()
+
+// A UTF-16 unit takes at most three bytes in UTF-8, and a surrogate pair four, under the six counted for its two units
+private fun utf8AtMost(text: String): Long = text.sumOf { if (it.code < 0x80) 1L else 3L }

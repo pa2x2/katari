@@ -45,33 +45,66 @@ changelog, and hands each app's and the server's changelog to its own skill.
 
 5. Use a Keep a Changelog-compatible section named `[X.Y.Z]` with the current date for a
    numbered release, or an undated `[Unreleased]` section for pending changes. Use only the
-   applicable decorated category headings from this mapping:
+   applicable category headings from this mapping:
 
-   - `✨ Added` - for new features.
-   - `🔄 Changed` - for changes in existing functionality.
-   - `🧩 Improved` - for enhancement in existing functionality.
-   - `🗑️ Removed` - for now removed features.
-   - `🐛 Fixed` - for any bug fixes.
-   - `🧩 Other` - for technical stuff.
-   - `⚡️ Performance` - for optimizations in existing functionality.
+   - `Added` - for new features.
+   - `Changed` - for changes in existing functionality.
+   - `Improved` - for enhancement in existing functionality.
+   - `Removed` - for now removed features.
+   - `Fixed` - for any bug fixes.
+   - `Other` - for technical stuff.
+   - `Performance` - for optimizations in existing functionality.
 
    Use this shape:
 
    ```markdown
    ## [X.Y.Z] - YYYY-MM-DD
 
-   ### ✨ Added
+   > Before updating: what someone must know or do first, as one line.
 
-   - A distinct outcome for the changelog's audience.
+   ### Added
+
+   - **Video player:** Plays at any speed from 0.25x to 4x.
    ```
 
-6. Use `unslop` skill to write notes. If it is unavailable, describe outcomes in concise,
-   natural, polished language. Let each heading
-   provide the category context. Keep the tone factual rather than promotional, and make
-   each bullet understandable without commit or implementation context.
-   A bullet names what changed in one short line; it doesn't document the feature. Leave out how it works, where its
-   controls are, what its labels read and how old settings carry over; that belongs on the website. A bullet that needs a
-   second sentence is documenting. Drop minor side effects rather than giving them bullets of their own.
+   The apps' update sheet reads their release bodies from GitHub and relies on this shape: it merges the notes of every
+   release since the installed one into one list per heading, groups lines by their area label, folds the `Fixed`
+   list, and shows the quoted lines above the first heading as warnings. In the apps' changelogs a warning is plain
+   text, without links or formatting, starting with "Before updating:", and only for something that would hurt someone
+   who updates without reading it, such as data the update deletes or a server version it needs.
+
+6. Write each line by these rules. Use the `unslop` skill on the result, except that the area label is the format, not
+   decoration.
+   - In the Android and desktop changelogs, a line starts with a bold area label: `- **Sync:** Disconnecting takes effect
+     at once, even offline.` The label is one of the areas listed below, and lines with the same label sit together
+     within a heading. When a change belongs to none of them, add a name the app shows for it (a tab, a screen, a
+     settings page) to the list in this file, in the same change as the notes. The sync server's changelog has no
+     labels.
+   - One change per line. When a line holds two changes, give the second its own line if people notice it on its own,
+     and leave it out if it only completes the first. A line is one sentence: how to use a feature, where its controls
+     are and how old settings carry over belong on the website.
+   - The verb comes early. Start with a short subject and its verb, and put who does it, when, and under what conditions
+     after it. With the label, the subject is often the area itself and drops out:
+     `**Comic reader:** Scrolling the long strip no longer stutters.`
+   - Say what the reader sees, can do, or no longer runs into, not how the app does it. Leave the cause out unless the
+     reader needs it to recognise the case.
+   - Use words the app shows or that someone who never saw the code would use: not "tonal button", "content column",
+     "segment", "native crash" or "decoded".
+   - Put the names the app shows for screens, settings and buttons in italics, exactly as the app writes them:
+     `**Sync:** *Keep mine* is no longer offered for a setting you changed after another device's change arrived.`
+   - Every line is a full sentence, under Added and Removed too: `**Library:** Covers can be *Extra small*.`, not
+     "Extra small cover size."
+   - No catch-all lines such as "Various sync fixes" or "Statistics is easier to read": name each change, or leave it
+     out when no one would notice it.
+   - No filler: no "now" (the heading already says it is new), and no "plainly", "much" or "also" unless the line says
+     what they compare with.
+   - Keep the tone factual rather than promotional, and make each line understandable without commit or implementation
+     context.
+
+   Areas: Library, Updates, History, Browse, Global search, Migration, Entry page, Merged entries, Downloads,
+   Comic reader, Book reader, Video player, Viewer settings, Translation, Text-to-speech, Sync, Backups, Profiles,
+   Statistics, Setup, Settings, Appearance, Notifications, App.
+
 7. Preserve released entries and avoid repeating documented outcomes. Keep `[Unreleased]`
    first and numbered releases in descending version order. When preparing a release,
    move its applicable unreleased notes into the release section. If there are no new

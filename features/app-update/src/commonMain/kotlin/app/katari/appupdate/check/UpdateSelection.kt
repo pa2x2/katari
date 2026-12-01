@@ -38,34 +38,13 @@ fun selectUpdate(
         version = target.versionName,
         prerelease = target.prerelease,
         asset = asset.toUpdateAsset(),
-        notes = newer
-            .filter { it.version <= target.version }
-            .mapNotNull { candidate ->
-                cleanReleaseNotes(candidate.release.body.orEmpty())
-                    .takeIf { it.isNotEmpty() }
-                    ?.let { VersionNotes(candidate.versionName, it) }
-            },
+        notes = combineReleaseNotes(
+            newer
+                .filter { it.version <= target.version }
+                .map { cleanReleaseNotes(it.release.body.orEmpty()) },
+        ),
     )
 }
-
-/** The newest release the app can update to, with the notes of every release since the installed version. */
-data class AvailableUpdate(
-    val release: GithubRelease,
-    /** The tag without its prefix, e.g. `1.13.0` or `1.13.0-beta1`. */
-    val version: String,
-    val prerelease: Boolean,
-    val asset: UpdateAsset,
-    /** Newest first, starting with this update's own notes. Releases without notes are left out. */
-    val notes: List<VersionNotes>,
-) {
-    val pageUrl: String get() = release.pageUrl
-}
-
-data class VersionNotes(
-    val version: String,
-    /** Markdown. */
-    val notes: String,
-)
 
 private data class Candidate(
     val release: GithubRelease,

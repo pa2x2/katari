@@ -11,11 +11,14 @@ import androidx.core.content.getSystemService
 import com.posthog.PostHog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import java.time.Instant
 
 /**
  * Reports each time Android ended the app because it stopped responding, which PostHog's error tracking doesn't see.
  * Android keeps a record of each, with the stacks of the app's threads, and they are read on the next start. The records
- * came with Android 11, so earlier versions report none.
+ * came with Android 11, so earlier versions report none. A report's stack is the main thread's; beside it go every
+ * thread's state, Java frames and locks, which tell a main thread that was busy from one that waited on another, and
+ * why Android decided the app stopped responding where the record says.
  */
 internal class ApplicationNotRespondingReports(private val application: Application) {
     fun reportNew(scope: CoroutineScope) {
@@ -37,9 +40,18 @@ internal class ApplicationNotRespondingReports(private val application: Applicat
 
     @RequiresApi(Build.VERSION_CODES.R)
     private fun capture(record: ApplicationExitInfo) {
-        val trace = record.traceInputStream?.use { it.bufferedReader().readText() }
-        val freeze = ApplicationNotResponding(record.description, trace?.let(::mainThreadStack).orEmpty())
-        PostHog.captureException(freeze, mapOf(EXCEPTION_LEVEL to "fatal"))
+        val trace = record.traceInputStream?.use { ApplicationNotRespondingTrace(it.bufferedReader().readText()) }
+        val freeze = ApplicationNotResponding(record.description, trace?.mainThreadStack.orEmpty())
+        val properties = buildMap {
+            put(EXCEPTION_LEVEL, "fatal")
+            // The event is sent on the next start, so its own time is not when Android ended the app
+            put("anr_ended_at", Instant.ofEpochMilli(record.timestamp).toString())
+            trace?.reason?.let { put("anr_reason", it) }
+            // PostHog deobfuscates only the stack, so a release's dump keeps R8's names; each frame names the mapping
+            // it needs (r8-map-id-…), which PostHog keeps as the release's symbol set for retrace
+            trace?.let { put("anr_threads", it.javaThreads) }
+        }
+        PostHog.captureException(freeze, properties)
     }
 }
 

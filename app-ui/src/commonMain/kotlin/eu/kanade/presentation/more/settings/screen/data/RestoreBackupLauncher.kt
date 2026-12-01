@@ -10,40 +10,27 @@ import app.katari.presentation.kit.files.rememberDocumentPicker
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import eu.kanade.presentation.more.settings.screen.data.restoresource.RestoreSourcesScreen
 import kotlinx.coroutines.launch
 import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.i18n.*
 
 /**
- * Starts a backup restore: asks for a backup file and opens [RestoreBackupScreen] for it, unless a restore is
- * already running.
+ * Starts a backup restore: opens Restore backup, where the person picks a file or a destination's backup, unless a
+ * restore is already running.
  */
 @Composable
 fun rememberRestoreBackupLauncher(): () -> Unit {
     val graph = LocalAppUiGraph.current
     val backupRestoreRunner = remember(graph) { graph.backupRestoreRunner }
-    val backupSystemWarning = remember(graph) { graph.backupSystemWarning }
     val messages = rememberScreenMessages()
     val navigator = LocalNavigator.currentOrThrow
     val scope = rememberCoroutineScope()
 
-    val chooseBackup = rememberBackupFilePicker(mimeType = "*/*") {
-        if (it == null) {
-            messages.show(MR.strings.file_null_uri_error)
-            return@rememberBackupFilePicker
-        }
-
-        navigator.push(RestoreBackupScreen(it))
-    }
-
     return {
         scope.launch {
             if (!backupRestoreRunner.isRunning()) {
-                if (backupSystemWarning.applies) {
-                    messages.show(MR.strings.restore_miui_warning)
-                }
-
-                chooseBackup()
+                navigator.push(RestoreSourcesScreen())
             } else {
                 messages.show(MR.strings.restore_in_progress)
             }

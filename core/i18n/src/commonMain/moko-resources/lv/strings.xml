@@ -323,7 +323,6 @@
     <string name="split_tall_images_summary">Uzlabo lasītāja veiktspēju, sadalot garus lejupielādētus attēlus</string>
     <string name="pref_create_backup">Izveidot dublējumu</string>
     <string name="invalid_backup_file">Nederīgs dublējuma fails</string>
-    <string name="pref_backup_interval">Dublējumu biežums</string>
     <string name="backup_info">Kopijas vajadzētu glabāt arī citās vietās.</string>
     <string name="pref_verbose_logging_summary">Drukāt verbose žurnālus sistēmas žurnālā (samazina programmas veiktspēju)</string>
     <string name="pref_dump_crash_logs_summary">Saglabā kļūdu žurnālus failā priekš koplietošanas ar izstrādātājiem</string>
@@ -601,7 +600,6 @@
     <string name="pref_storage_location_info">Izmanto automātiskajām dublējumkopijām, nodaļu lejupielādei un vietējam avotam.</string>
     <string name="action_apply">Pieteikties</string>
     <string name="action_menu_overflow_description">Vairāk iespēju</string>
-    <string name="last_auto_backup_info">Pēdējā automātiskā dublēšana: %s</string>
     <string name="selected">Atlasīts</string>
     <string name="no_scanlators_found">Nav atrasts neviens scanlators</string>
     <string name="not_selected">Nav atlasīts</string>

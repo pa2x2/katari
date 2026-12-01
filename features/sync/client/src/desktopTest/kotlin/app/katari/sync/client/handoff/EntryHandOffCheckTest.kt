@@ -42,6 +42,16 @@ class EntryHandOffCheckTest {
     }
 
     @Test
+    fun `an opened entry takes the progress made since its device's position before the pull`(): Unit = runBlocking {
+        withProgressOnB { a, entryId, _ ->
+            a.triggers.entryOpened(entryId)
+            val check = withTimeout(20.seconds) { a.handOff.checks.first { it[entryId] is HandOffCheck.Checked } }
+            (check[entryId] as HandOffCheck.Checked).arrival?.entryId shouldBe entryId
+            a.local.rows("SELECT position FROM entry_progress_state") shouldBe listOf("600")
+        }
+    }
+
+    @Test
     fun `a check behind a server that never answers is told unreachable within its limit`(): Unit = runBlocking {
         withProgressOnB { a, entryId, gate ->
             a.runs.request()

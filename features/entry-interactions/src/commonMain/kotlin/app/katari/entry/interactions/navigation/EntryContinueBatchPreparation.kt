@@ -1,12 +1,12 @@
 package app.katari.entry.interactions.navigation
 
-import kotlinx.coroutines.flow.first
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.service.EntryChildOwnershipResolutionPort
+import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.mergedByMember
 
 internal interface EntryContinueBatchPreparation {
@@ -21,6 +21,7 @@ internal interface EntryContinueBatchPreparation {
 internal data class EntryContinuePreparedInput(
     val chapters: List<EntryChapter>,
     val progressStates: List<EntryProgressState>,
+    val mergeKind: MergeKind,
 )
 
 internal class DefaultEntryContinueBatchPreparation(
@@ -66,13 +67,23 @@ internal class DefaultEntryContinueBatchPreparation(
             entry.id to ownershipByEntryId[entry.id]?.orderedOwners.orEmpty().ifEmpty { listOf(entry) }
         }
         val ownerIds = ownersByEntryId.values.flatten().map(Entry::id).distinct()
-        val completeOwnerIds = seed?.completeOwnerIds.orEmpty()
-        val missingOwnerIds = ownerIds.filterNot(completeOwnerIds::contains)
-        val loadedChapters = chapterRepository.getChaptersByEntryIds(missingOwnerIds).first()
-        val chaptersByEntryId = seed.orEmptyChaptersFor(ownerIds)
-            .plus(loadedChapters)
+        val mergeKindByEntryId = entries.associate { entry ->
+            entry.id to (ownershipByEntryId[entry.id]?.mergeKind ?: MergeKind.PARTS)
+        }
+        // A versions merge goes on after the last chapter read in any title, so it needs the read chapters too
+        val versionOwnerIds = entries.filter { mergeKindByEntryId[it.id] == MergeKind.VERSIONS }
+            .flatMap { ownersByEntryId.getValue(it.id) }
+            .mapTo(mutableSetOf(), Entry::id)
+        val chaptersByEntryId = (
+            chapterRepository.getContinueCandidatesByEntryIds(ownerIds - versionOwnerIds) +
+                chapterRepository.getChaptersByEntryIdsAwait(versionOwnerIds)
+            )
             .groupBy(EntryChapter::entryId)
-        val loadedProgressEntryIds = missingOwnerIds.filterTo(mutableSetOf()) { it in chaptersByEntryId }
+        val completeOwnerIds = seed?.completeOwnerIds.orEmpty()
+        // An owner with nothing Continue can land on needs no progress
+        val loadedProgressEntryIds = ownerIds.filterTo(mutableSetOf()) {
+            it !in completeOwnerIds && it in chaptersByEntryId
+        }
         val progressByEntryId = seed.orEmptyProgressFor(ownerIds)
             .plus(progressRepository.getByEntryIds(loadedProgressEntryIds))
             .groupBy(EntryProgressState::entryId)
@@ -90,16 +101,10 @@ internal class DefaultEntryContinueBatchPreparation(
             entry.id to chapterVisibility.shown(
                 listOwner = listOwner,
                 owners = owners,
-                input = EntryContinuePreparedInput(chapters, progressStates),
+                input = EntryContinuePreparedInput(chapters, progressStates, mergeKindByEntryId.getValue(entry.id)),
             )
         }
     }
-}
-
-private fun EntryContinueBatchSeed?.orEmptyChaptersFor(ownerIds: List<Long>): List<EntryChapter> {
-    if (this == null) return emptyList()
-    val ownerIdSet = ownerIds.toSet()
-    return chapters.filter { it.entryId in ownerIdSet }
 }
 
 private fun EntryContinueBatchSeed?.orEmptyProgressFor(ownerIds: List<Long>): List<EntryProgressState> {

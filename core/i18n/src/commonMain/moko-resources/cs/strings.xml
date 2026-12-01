@@ -174,7 +174,6 @@
     <string name="double_tap_anim_speed_fast">Rychle</string>
     <string name="pref_create_backup">Vytvořit zálohu</string>
     <string name="pref_restore_backup">Obnovit zálohu</string>
-    <string name="pref_backup_interval">Frekvence automatických záloh</string>
     <string name="backup_created">Záloha vytvořena</string>
     <string name="restore_completed">Obnova dokončena</string>
     <string name="backup_choice">Co chcete zálohovat?</string>
@@ -600,7 +599,6 @@
     <string name="relative_time_span_never">Nikdy</string>
     <string name="pref_flash_page_summ">Snižuje vytváření artefaktů na e-ink displejích</string>
     <string name="action_apply">Použít</string>
-    <string name="last_auto_backup_info">Poslední automatická záloha: %s</string>
     <string name="no_scanlators_found">Žádní překladatelé nenalezeni</string>
     <string name="scanlator">Překladatel</string>
     <string name="pref_flash_page">Bliknout při změně stránky</string>

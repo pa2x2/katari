@@ -30,6 +30,12 @@ sealed class SyncFailure(message: String, cause: Throwable? = null) : Exception(
 /** What a refusal asks of the device. */
 sealed interface Refusal {
     /**
+     * Whether the server may stop refusing with nothing done on this device: an admin enables the account, or the
+     * server or the app is updated. A call it refuses for this is worth making again later.
+     */
+    val passes: Boolean get() = false
+
+    /**
      * The username and password, the link code or the invite didn't match, or the code was used or ran out; the
      * server doesn't say which, so a guess learns nothing. A refused token is [TokenNotAccepted] instead.
      */
@@ -46,9 +52,14 @@ sealed interface Refusal {
 
     data object DeviceRemoved : Refusal
 
-    data object AccountDisabled : Refusal
+    data object AccountDisabled : Refusal {
+        override val passes: Boolean get() = true
+    }
 
     data object UsernameTaken : Refusal
+
+    /** The username or password of a new account breaks the server's rules, which the app checks before sending. */
+    data object CredentialsBreakRules : Refusal
 
     /** The server holds nothing to check the device's position against any more; it resyncs, keeping deletions out. */
     data object PositionExpired : Refusal
@@ -57,7 +68,9 @@ sealed interface Refusal {
     data object PositionUnknown : Refusal
 
     /** The app's protocol version is outside the server's range; [compatibility] says which side must update. */
-    data class Incompatible(val compatibility: ProtocolCompatibility) : Refusal
+    data class Incompatible(val compatibility: ProtocolCompatibility) : Refusal {
+        override val passes: Boolean get() = true
+    }
 }
 
 private fun refusalOf(error: SyncError): Refusal = when (error.code) {
@@ -69,6 +82,7 @@ private fun refusalOf(error: SyncError): Refusal = when (error.code) {
     SyncErrorCode.DEVICE_REVOKED -> Refusal.DeviceRemoved
     SyncErrorCode.ACCOUNT_DISABLED -> Refusal.AccountDisabled
     SyncErrorCode.USERNAME_TAKEN -> Refusal.UsernameTaken
+    SyncErrorCode.CREDENTIALS_BREAK_RULES -> Refusal.CredentialsBreakRules
     SyncErrorCode.CURSOR_EXPIRED -> Refusal.PositionExpired
     SyncErrorCode.CURSOR_UNKNOWN -> Refusal.PositionUnknown
     // A server that sends no range refuses every version this app speaks, so it is the one behind.

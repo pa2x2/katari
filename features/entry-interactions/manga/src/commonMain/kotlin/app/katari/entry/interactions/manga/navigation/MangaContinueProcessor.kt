@@ -7,13 +7,16 @@ import app.katari.entry.interactions.navigation.EntryContinueProcessor
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
-import tachiyomi.domain.entry.service.sortedForReading
+import tachiyomi.domain.entry.service.MergeKind
+import tachiyomi.domain.entry.service.MergedReading
+import tachiyomi.domain.entry.service.firstToContinue
 
 internal object MangaContinueProcessor : EntryContinueProcessor {
     override fun findNext(
         entry: Entry,
         chapters: List<EntryChapter>,
         progressStates: List<EntryProgressState>,
+        mergeKind: MergeKind,
     ): EntryChapter? {
         entry.requireManga()
         val chapterById = chapters.associateBy { it.id }
@@ -23,6 +26,6 @@ internal object MangaContinueProcessor : EntryContinueProcessor {
             .sortedByDescending { it.lastReadAt }
             .mapNotNull { it.chapterId?.let(chapterById::get) }
             .firstOrNull()
-            ?: chapters.sortedForReading(entry).firstOrNull { !it.read }
+            ?: chapters.firstToContinue(entry, MergedReading.fromProgress(mergeKind, entry, chapters, progressStates))
     }
 }
