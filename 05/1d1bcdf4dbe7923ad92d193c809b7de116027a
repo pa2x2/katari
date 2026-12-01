@@ -1,0 +1,33 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/stats/LocalToday.kt
+  s_82bb947e67922f::t_b741667fcfb56f 1-26
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/stats/StatsViewModel.kt
+  s_82bb947e67922f::t_65ea4caba21927 209
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/stats/recap/delivery/StatisticsUnopenedYearRecap.kt
+  s_41335ce66e3557::t_7bca37d958e610 5,10,13,29-38
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/stats/recap/list/StatisticsRecapsViewModel.kt
+  s_41335ce66e3557::t_89007fbafb0416 11,46-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "051d1bcdf4dbe7923ad92d193c809b7de116027a",
+  "prompts": {},
+  "sessions": {
+    "s_41335ce66e3557": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f7472f51-36d2-4e00-9894-d793795afdf6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_82bb947e67922f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a38c6a4d-3bc4-4c56-a24d-0df95a3a7865",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
