@@ -77,7 +77,8 @@ import { sitePath } from "../../site/links.ts";
       Katari too.
     </p>
     <p>
-      The first sync uploads this device's library, or downloads the account's.
+      Katari then asks what to <strong>Use this server for</strong>. Choose <strong>Sync and back up</strong>, and the first sync uploads
+      this device's library, or downloads the account's. <a href="#server-use">Sync or only back up</a> explains the other choice.
     </p>
     <p>
       <PlatformLabel platform="Android" lead />Covers, fonts and the first download wait for Wi-Fi unless
@@ -128,6 +129,24 @@ import { sitePath } from "../../site/links.ts";
       <strong>Show a code</strong> under <strong>Connect a device</strong>.
     </p>
     <p>On a new install, pick <strong>I use Katari on another device</strong> in setup: it goes straight to linking.</p>
+  </Task>
+
+  <Task
+    id="server-use"
+    title="Sync or only back up"
+    shot={{ image: plannedCapture("sync-server-use.png"), alt: "Use this server for, with Sync and back up or Only back up", caption: "Use this server for" }}
+  >
+    <p>
+      Every device that joins the account, by signing in, an invite or a code, asks what to <strong>Use this server for</strong>.
+      <strong>Sync and back up</strong> syncs it. <strong>Only back up</strong> syncs nothing and downloads nothing: the server becomes one
+      of this device's <a href={sitePath("docs/backups-and-storage/#automatic")}>places for automatic backups</a>, and your other devices
+      list it as <strong>Backups only</strong>.
+    </p>
+    <p>
+      The <strong>Sync</strong> and <strong>Backups</strong> switches under <strong>Use this server for</strong> on the Sync page change
+      it later. Turning <strong>Sync</strong> off asks first, and the device keeps its library and settings as they are. Turning it on again
+      starts with a first sync.
+    </p>
   </Task>
 
   <Task
@@ -320,7 +339,8 @@ import { sitePath } from "../../site/links.ts";
       <li>
         <strong>Disconnect this device</strong> stops it syncing at once, even offline. Its library, history and settings stay, and your
         account and other devices carry on. The server removes it from their lists once it can be reached. If changes made here haven't been
-        sent yet, Disconnect warns that the other devices won't get them and says how to send them first.
+        sent yet, Disconnect warns that the other devices won't get them and says how to send them first. The backups a device kept on the
+        server stay there, and turning off both <strong>Sync</strong> and <strong>Backups</strong> offers to disconnect.
       </li>
       <li>
         If the server moved to a new address, enter it under <strong>Server address</strong>; the device stays signed in when the same server

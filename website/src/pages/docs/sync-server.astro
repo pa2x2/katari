@@ -33,7 +33,8 @@ volumes:
     <ul>
       <li>Docker on an x86_64 or arm64 machine that stays on.</li>
       <li>
-        Room for every account's covers and fonts, which take most of the space, and their libraries and history, which take little.
+        Room for every account's covers and fonts and the backups devices keep there, which take most of the space, and their libraries and
+        history, which take little.
       </li>
       <li>
         For devices outside your home network, an <code>https://</code> address. Katari accepts plain <code>http://</code> only for addresses
@@ -117,12 +118,25 @@ volumes:
     />
     <p>
       Everyone can sign in to the web page to see their devices and how much their library, covers and fonts take, change their password,
-      remove a device, or delete their synced data or their whole account under <strong>My account</strong>. An admin sees the same
+      remove a device, or delete their synced data or their whole account under <strong>My account</strong>. Its <strong>Backups</strong>
+      lists the backups each device keeps on the server, to download or delete, and <strong>Upload a backup</strong> adds a backup file
+      that every device then lists under <strong>Restore backup</strong>. An admin sees the same
       storage on each account's page. <strong>See activity</strong> lists, for the last 30 days, each hour a device synced with what it
       sent and received, and when devices were linked or removed, so you can tell which device changed what. Admins can open it on each
       account's page too. The only admin can't delete their own account until another account is an admin. How people use sync on their
       devices is in <a href={sitePath("docs/sync/")}>Sync</a>.
     </p>
+    <WideShots
+      shots={[
+        {
+          image: plannedCapture("sync-server-account.png"),
+          alt: "My account with the account's storage, devices and backups",
+          caption: "My account",
+          device: "browser",
+          address: "http://127.0.0.1:8080/account",
+        },
+      ]}
+    />
   </Task>
 
   <Task id="https" title="HTTPS behind a reverse proxy">
@@ -183,6 +197,10 @@ volumes:
         <tr>
           <td><code>KATARI_SYNC_MAX_FILE_BYTES</code></td> <td data-label="Default">64 MiB</td>
           <td data-label="What it sets">The largest cover or font a device can upload, in bytes.</td>
+        </tr>
+        <tr>
+          <td><code>KATARI_SYNC_MAX_BACKUP_BYTES</code></td> <td data-label="Default">512 MiB</td>
+          <td data-label="What it sets">The largest backup a device or the web page can upload, in bytes.</td>
         </tr>
         <tr>
           <td><code>KATARI_SYNC_MAX_REQUEST_BYTES</code></td> <td data-label="Default">32 MiB</td>

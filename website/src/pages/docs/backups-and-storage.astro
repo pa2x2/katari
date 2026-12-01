@@ -5,6 +5,7 @@ import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
 import PlatformAnswers from "../../guide/PlatformAnswers.astro";
 import Task from "../../guide/Task.astro";
+import { plannedCapture } from "../../media/planned-captures.ts";
 import { sitePath } from "../../site/links.ts";
 ---
 
@@ -31,6 +32,10 @@ import { sitePath } from "../../site/links.ts";
     <ol>
       <li>Open <Path>Settings › Data and storage</Path> and select <strong>Create backup</strong>.</li>
       <li>
+        Under <strong>Save to</strong>, pick <strong>A file you choose</strong> or one of the <a href="#automatic">places automatic
+        backups go</a>. Katari remembers the choice.
+      </li>
+      <li>
         Tick what to keep: library entries, chapters, history, categories, all read entries, app settings, extension stores and
         source settings.
       </li>
@@ -45,7 +50,15 @@ import { sitePath } from "../../site/links.ts";
     </p>
   </Task>
 
-  <Task id="automatic" title="Automatic backups">
+  <Task
+    id="automatic"
+    title="Automatic backups"
+    shot={{
+      image: plannedCapture("backup-destinations.png"),
+      alt: "Automatic backups saving to the storage location and the sync server, with Google Drive to set up",
+      caption: "Where backups go",
+    }}
+  >
     <p>
       Katari backs up every profile by itself every 12 hours. <Path>Settings › Data and storage › Automatic backups</Path> sets
       <strong>How often</strong>, and under <strong>Save to</strong> a switch for each place backups go:
