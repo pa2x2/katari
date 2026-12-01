@@ -1,5 +1,6 @@
 package app.katari.sync.ui.arrival.change
 
+import app.katari.profiles.core.Profile
 import app.katari.profiles.core.ProfileManager
 import app.katari.sync.ui.arrival.change.named.NamedSetting
 import app.katari.sync.ui.arrival.change.named.NamedSettings
@@ -38,8 +39,8 @@ class ChangeLookups(
 
     fun sourceName(sourceKey: Long): String = sourceManager.getDisplayInfo(sourceKey).name
 
-    /** The name of the profile with [profileId]; null when it is gone. */
-    fun profileName(profileId: Long): String? = profileManager.profiles.value.find { it.id == profileId }?.name
+    /** The profile with [profileId]; null when it is gone. */
+    fun profile(profileId: Long): Profile? = profileManager.profiles.value.find { it.id == profileId }
 
     /** The installed extension's name, or its package name once it is uninstalled. */
     fun extensionName(pkgName: String): String = extensionManagement.installed(pkgName)?.name ?: pkgName
