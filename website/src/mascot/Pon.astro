@@ -1,9 +1,9 @@
 ---
 /**
  * Pon, Katari's mascot, drawn from the files in assets/mascot. The drawing is inlined rather than loaded as an image so
- * the breathing, tail and leaf motion below can reach the groups inside it. Full and bust cuts have a light and a dark
- * file, and the page shows the one for its theme; a head has one file and stays still. Pon fills the width of whatever
- * holds it, so the caller sizes and places it.
+ * the motion below can reach the groups inside it. Full and bust cuts have a light and a dark file, and the page shows
+ * the one for its theme; a head has one file. Pon fills the width of whatever holds it, so the caller sizes and places
+ * it.
  *
  * Every Pon is a link to Pon's own page, except on that page, where it is only a picture.
  */
@@ -46,7 +46,7 @@ const Light = drawing(props.cut === "head" ? `head/${props.face}` : `${props.cut
 const Dark = props.cut === "head" ? undefined : drawing(`${props.cut}/${props.pose}-dark`);
 ---
 
-<Holder class:list={["pon", props.cut, { moves: Dark, link: linked }]} {...holder}>
+<Holder class:list={["pon", props.cut, { link: linked }]} {...holder}>
   <Light class={Dark && "light"} />
   {Dark && <Dark class="dark" />}
 </Holder>
@@ -91,25 +91,85 @@ const Dark = props.cut === "head" ? undefined : drawing(`${props.cut}/${props.po
     }
   }
 
-  /* Origins are in the drawings' own viewBox units: the breath scales from the feet, the tail turns at its root and
-     the leaf at its stem. */
+  /* A drawing names each part that moves in it (pon-<part>) and gives the point it turns and grows from as the group's
+     transform-origin, so every Pon moves whatever its drawing names, the same way. PonMotions.kt in the app's kit
+     moves the same parts by the same keyframes: change both together. Transforms are written translate, rotate,
+     scale, the order the app applies them in. */
   @media (prefers-reduced-motion: no-preference) {
-    .moves :global(.pon-all) {
+    .pon :global([class^="pon-"]) {
       transform-box: view-box;
-      transform-origin: 100px 192px;
+    }
+
+    .pon :global(.pon-all) {
       animation: pon-breathe 3.2s ease-in-out infinite;
     }
 
-    .moves :global(.pon-tail) {
-      transform-box: view-box;
-      transform-origin: 130px 172px;
+    .pon :global(.pon-sleep) {
+      animation: pon-sleep 4.8s ease-in-out infinite;
+    }
+
+    .pon :global(.pon-tail) {
       animation: pon-tail 3.2s ease-in-out infinite;
     }
 
-    .moves :global(.pon-leaf) {
-      transform-box: view-box;
-      transform-origin: 98px 33px;
+    .pon :global(.pon-leaf) {
       animation: pon-leaf 2.6s ease-in-out infinite;
+    }
+
+    .pon :global(.pon-wave) {
+      animation: pon-wave 1.4s ease-in-out infinite;
+    }
+
+    .pon :global(.pon-bubble) {
+      animation: pon-bubble 4.8s ease-in-out infinite;
+    }
+
+    .pon :global(.pon-z1) {
+      animation: pon-z 4.8s ease-in-out infinite;
+    }
+
+    .pon :global(.pon-z2) {
+      animation: pon-z 4.8s ease-in-out -2.4s infinite;
+    }
+
+    .pon :global(.pon-question) {
+      animation: pon-question 3s ease-in-out infinite;
+    }
+
+    .pon :global(.pon-glass) {
+      animation: pon-glass 4.2s ease-in-out infinite;
+    }
+
+    .pon :global(.pon-head) {
+      animation: pon-head 4.4s ease-in-out infinite;
+    }
+
+    .pon :global(.pon-smoke) {
+      animation: pon-smoke 3.6s ease-in-out infinite;
+    }
+
+    .pon :global(.pon-leaf-off) {
+      animation: pon-leaf-off 2.2s ease-in-out infinite;
+    }
+
+    .pon :global(.pon-spin-l) {
+      animation: pon-spin 2.4s linear infinite;
+    }
+
+    .pon :global(.pon-spin-r) {
+      animation: pon-spin 2.4s linear infinite reverse;
+    }
+
+    .pon :global(:is(.pon-blink-l, .pon-blink-r)) {
+      animation: pon-blink 5.2s ease-in-out infinite;
+    }
+
+    .pon :global(.pon-tears) {
+      animation: pon-tears 2.6s ease-in infinite;
+    }
+
+    .pon :global(.pon-sweat) {
+      animation: pon-sweat 3s ease-in infinite;
     }
   }
 
@@ -144,6 +204,13 @@ const Dark = props.cut === "head" ? undefined : drawing(`${props.cut}/${props.po
     }
   }
 
+  /* A sleeper's breath: slower and deeper. */
+  @keyframes pon-sleep {
+    50% {
+      transform: scale(1.016, 1.04);
+    }
+  }
+
   @keyframes pon-tail {
     50% {
       transform: rotate(5deg);
@@ -153,6 +220,170 @@ const Dark = props.cut === "head" ? undefined : drawing(`${props.cut}/${props.po
   @keyframes pon-leaf {
     50% {
       transform: rotate(-7deg);
+    }
+  }
+
+  /* The raised forearm swings at the elbow, more towards the head than away: further out, the paw would leave the
+     bust's frame. */
+  @keyframes pon-wave {
+    0%,
+    100% {
+      transform: rotate(-16deg);
+    }
+    50% {
+      transform: rotate(3deg);
+    }
+  }
+
+  /* The sleeper's bubble shrinks as Pon breathes in and swells as it breathes out. */
+  @keyframes pon-bubble {
+    0%,
+    100% {
+      transform: scale(1.12);
+    }
+    50% {
+      transform: scale(0.62);
+    }
+  }
+
+  /* Each z rises and fades; the two run half a breath apart. */
+  @keyframes pon-z {
+    0% {
+      transform: translate(-2px, 3px);
+      opacity: 0.2;
+    }
+    40% {
+      transform: translate(-0.4px, 0.2px);
+      opacity: 1;
+    }
+    60% {
+      transform: translate(0.4px, -1.2px);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(2px, -4px);
+      opacity: 0.2;
+    }
+  }
+
+  /* The question mark rocks on its dot and bobs. */
+  @keyframes pon-question {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    20% {
+      transform: translate(0, -2px) rotate(-12deg);
+    }
+    45% {
+      transform: translate(0, -3px) rotate(4deg);
+    }
+    65% {
+      transform: translate(0, 0) rotate(-4deg);
+    }
+  }
+
+  /* The magnifier sweeps at the elbow; the enlarged eye under it stays put. */
+  @keyframes pon-glass {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    30% {
+      transform: rotate(-4deg);
+    }
+    65% {
+      transform: rotate(3deg);
+    }
+  }
+
+  /* Reading: the head follows a line slowly, then goes back quickly to start the next. */
+  @keyframes pon-head {
+    0% {
+      transform: rotate(-2deg);
+    }
+    72% {
+      transform: rotate(2.5deg);
+      animation-timing-function: ease-in;
+    }
+    82%,
+    100% {
+      transform: rotate(-2deg);
+    }
+  }
+
+  @keyframes pon-smoke {
+    0%,
+    100% {
+      transform: translate(0, 0) scale(0.97);
+    }
+    50% {
+      transform: translate(1px, -1px) scale(1.04);
+    }
+  }
+
+  /* The leaf that popped off hovers and wobbles, below where it's drawn: it sits near the top of the bust's frame. */
+  @keyframes pon-leaf-off {
+    0%,
+    100% {
+      transform: translate(0, 5px) rotate(-8deg);
+    }
+    50% {
+      transform: translate(0, 1px) rotate(10deg);
+    }
+  }
+
+  @keyframes pon-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Each open eye closes to a line on its mask and opens again. */
+  @keyframes pon-blink {
+    0%,
+    93%,
+    100% {
+      transform: scale(1, 1);
+    }
+    95.5% {
+      transform: scale(1, 0.08);
+    }
+  }
+
+  /* The drops well up, hang, then fall and fade. */
+  @keyframes pon-tears {
+    0% {
+      transform: translate(0, -2px);
+      opacity: 0;
+    }
+    15%,
+    55% {
+      transform: translate(0, 0);
+      opacity: 1;
+    }
+    85%,
+    100% {
+      transform: translate(0, 7px);
+      opacity: 0;
+    }
+  }
+
+  /* The sweat drop appears on the temple and runs down. */
+  @keyframes pon-sweat {
+    0% {
+      transform: translate(0, -1px);
+      opacity: 0;
+    }
+    15%,
+    50% {
+      transform: translate(0, 0);
+      opacity: 1;
+    }
+    90%,
+    100% {
+      transform: translate(1px, 6px);
+      opacity: 0;
     }
   }
 </style>

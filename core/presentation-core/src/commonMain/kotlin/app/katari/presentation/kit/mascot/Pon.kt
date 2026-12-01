@@ -76,8 +76,9 @@ enum class PonFace(internal val tones: PonFaceTones) {
 
 /**
  * Pon, Katari's mascot, in [pose]. Pon takes the drawing for the surface it sits on, light or dark, and turns grey in
- * the Monochrome theme. The whole of Pon and the bust breathe, sway their tail and stir their leaf, and stay still when
- * the system asks for less motion. A bust fades out below the shoulders, so whatever is under it can overlap that.
+ * the Monochrome theme. The whole of Pon and the bust move as the pose does (breathing, a wave, a sleeper's bubble, …),
+ * and stay still when the system asks for less motion. A bust fades out below the shoulders, so whatever is under it
+ * can overlap that.
  *
  * The kit's empty and problem screens choose the pose for their situation; other code draws Pon only in its own one-off
  * spots, such as the setup guide's first page. Never over content.
@@ -94,13 +95,16 @@ fun Pon(pose: PonPose, cut: PonCut, modifier: Modifier = Modifier) {
     )
 }
 
-/** Pon's head making [face], 48 dp wide: a small spot such as a sheet's title. Heads keep still. */
+/**
+ * Pon's head making [face], 48 dp wide: a small spot such as a sheet's title. Open eyes blink now and then, and a face
+ * with something that moves (a sleeper's bubble, tears) moves it, unless the system asks for less motion.
+ */
 @Composable
 fun Pon(face: PonFace, modifier: Modifier = Modifier) {
     val drawing = face.tones.drawing(monochrome = KatariTheme.colors.isMonochrome)
     val aspect = drawing.vector.defaultWidth / drawing.vector.defaultHeight
     Image(
-        painter = rememberPonPainter(drawing, moving = false),
+        painter = rememberPonPainter(drawing, moving = !rememberReducedMotion()),
         contentDescription = null,
         modifier = modifier.size(HEAD_SIZE, HEAD_SIZE / aspect),
     )

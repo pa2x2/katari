@@ -6,7 +6,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
  * Pon, Katari's mascot, as the app draws it. The drawings are generated from `assets/mascot`, one object per folder
  * there, and each drawing comes in tones: [PonTones] for a figure or bust, [PonFaceTones] for a head or icon.
  *
- * A drawing keeps the groups the art names: `pon-all` (the whole figure, which breathes), `pon-tail` and `pon-leaf`.
+ * A drawing keeps the groups the art names for the parts that move in it (`pon-all`, the whole figure, `pon-wave`, …),
+ * each with the pivot the art gives it.
  */
 object PonFull
 

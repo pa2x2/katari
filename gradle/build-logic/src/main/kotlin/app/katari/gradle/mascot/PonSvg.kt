@@ -12,12 +12,13 @@ import kotlin.math.sqrt
 
 /**
  * One of Pon's drawings read from its SVG in `assets/mascot`, in the shape both generators write out: groups keep the
- * names the art gives them (`pon-all`, `pon-tail`, `pon-leaf`), which is what lets the app move them.
+ * names the art gives the parts that move (`pon-all`, `pon-wave`, …) and the point each turns on, which is what lets
+ * the app move them.
  *
  * The drawings use a small part of SVG, and anything else fails the build rather than drawing wrong:
  * - paths with a fill or a round-capped stroke, an opacity, a transform and an arm clip;
  * - one ellipse, the ground shadow;
- * - groups with a class, a transform or the bust's fade mask.
+ * - groups with a class, a transform, a pivot (`transform-origin`) or the bust's fade mask.
  * The mask isn't drawn: its gradient's band becomes [fade], which the app draws over the drawing.
  */
 internal class PonSvg(
@@ -48,6 +49,7 @@ internal class PonSvg(
                     transform = origin.takeUnless {
                         minX == 0f && minY == 0f
                     },
+                    pivot = null,
                     clip = null,
                     children,
                 ),
@@ -78,11 +80,18 @@ internal class PonSvg(
             val children = element.elementChildren().mapNotNull(::node)
             val name = element.attribute("class")
             val transform = element.attribute("transform")?.let(PonTransform::parse)
+            val pivot = element.attribute("transform-origin")?.let(::pivot)
             // The app moves a named group about its own pivot, so a transform of its own goes on a group inside it
             return if (name != null && transform != null) {
-                PonGroup(name, transform = null, clip = null, listOf(PonGroup(null, transform, clip = null, children)))
+                PonGroup(
+                    name,
+                    transform = null,
+                    pivot,
+                    clip = null,
+                    listOf(PonGroup(null, transform, pivot = null, clip = null, children)),
+                )
             } else {
-                PonGroup(name, transform, clip = null, children)
+                PonGroup(name, transform, pivot, clip = null, children)
             }
         }
 
@@ -98,7 +107,20 @@ internal class PonSvg(
             )
             val transform = element.attribute("transform")?.let(PonTransform::parse)
             val clip = element.attribute("clip-path")?.let { clipPathData(reference(it)) }
-            return if (transform == null && clip == null) path else PonGroup(null, transform, clip, listOf(path))
+            return if (transform == null &&
+                clip == null
+            ) {
+                path
+            } else {
+                PonGroup(null, transform, pivot = null, clip, listOf(path))
+            }
+        }
+
+        // The art writes a pivot as two numbers in the group's own units
+        private fun pivot(value: String): Pair<Float, Float> {
+            val numbers = value.trim().split(Regex("""\s+""")).mapNotNull(String::toFloatOrNull)
+            check(numbers.size == 2) { "$fileName: transform-origin $value isn't two numbers" }
+            return numbers[0] to numbers[1]
         }
 
         private fun ellipse(element: Element): String {
@@ -155,6 +177,8 @@ internal sealed interface PonNode
 internal class PonGroup(
     val name: String?,
     val transform: PonTransform?,
+    /** The point the app moves the group about, in the group's own units; null for one that doesn't move. */
+    val pivot: Pair<Float, Float>?,
     val clip: String?,
     val children: List<PonNode>,
 ) : PonNode
