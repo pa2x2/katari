@@ -16,4 +16,14 @@ interface StatisticsRecapRepository {
 
     /** Months with timed activity and the time each holds, latest first. */
     fun subscribeActiveMonths(profileId: Long): Flow<List<StatisticsRecapMonth>>
+
+    /**
+     * The latest year recap edition, such as `2026-so-far` or `2026`, opened on any of the person's devices; null
+     * before the first.
+     */
+    fun subscribeOpenedYearRecap(profileId: Long): Flow<String?>
+
+    suspend fun getOpenedYearRecap(profileId: Long): String?
+
+    suspend fun setOpenedYearRecap(profileId: Long, edition: String)
 }

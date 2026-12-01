@@ -114,6 +114,11 @@ SELECT profile_id, started_at, cleared_at
 FROM statistics_epochs
 WHERE profile_id = :profileId;
 
+yearRecapOpenedRow:
+SELECT profile_id, edition
+FROM year_recaps_opened
+WHERE profile_id = :profileId;
+
 categoryRow:
 SELECT _id, profile_id, name, sort, flags
 FROM categories

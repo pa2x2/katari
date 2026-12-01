@@ -35,6 +35,7 @@ import app.katari.sync.client.kind.setting.ProfileSettingKind
 import app.katari.sync.client.kind.setting.SharedSettingKind
 import app.katari.sync.client.kind.setting.SourceSettingKind
 import app.katari.sync.client.kind.statistics.StatisticsEpochKind
+import app.katari.sync.client.kind.statistics.YearRecapOpenedKind
 import app.katari.sync.client.kind.subtitletiming.SubtitleTimingKind
 import app.katari.sync.client.record.SyncedKind
 
@@ -51,6 +52,7 @@ object SyncKinds {
         ActivitySegmentKind,
         ActivityCompletionKind,
         StatisticsEpochKind,
+        YearRecapOpenedKind,
         LibraryUpdateKind,
         CategoryKind,
         CategoryMembershipKind,

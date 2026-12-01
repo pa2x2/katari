@@ -105,9 +105,15 @@ export class PhoneSession {
     pinShowcaseClock(this.device);
     this.clockPinnedAt = Date.now();
     // Every scene starts the app afresh, so it reads this, whatever the scenes before it opened.
-    writePreferences(this.device, APP_ID, APP_PREFERENCES, {
-      [`__APP_STATE_profile_${PERSONAL_PROFILE_ID}:statistics_last_opened_year_recap`]:
-        this.scenes.yearRecapOpened.includes(scene) ? YEAR_RECAP_EDITION : "",
+    const yearRecapOpened = this.scenes.yearRecapOpened.includes(scene);
+    editDatabase(this.device, APP_ID, APP_DATABASE, (database) => {
+      database.prepare("DELETE FROM year_recaps_opened WHERE profile_id = :profileId").run({
+        profileId: PERSONAL_PROFILE_ID,
+      });
+      if (!yearRecapOpened) return;
+      database
+        .prepare("INSERT INTO year_recaps_opened(profile_id, edition) VALUES (:profileId, :edition)")
+        .run({ profileId: PERSONAL_PROFILE_ID, edition: YEAR_RECAP_EDITION });
     });
     await restoreStatusBar(this.device, `before ${scene}`);
     await runInstrumentation(this.device, APP_ID, scene, { mihonBackup: this.mihonBackupUri, ...args });

@@ -360,6 +360,11 @@ INSERT INTO statistics_epochs(profile_id, started_at, cleared_at)
 VALUES (:profileId, :startedAt, :clearedAt)
 ON CONFLICT(profile_id) DO UPDATE SET started_at = excluded.started_at, cleared_at = excluded.cleared_at;
 
+upsertYearRecapOpened:
+INSERT INTO year_recaps_opened(profile_id, edition)
+VALUES (:profileId, :edition)
+ON CONFLICT(profile_id) DO UPDATE SET edition = excluded.edition;
+
 -- Categories
 
 categoryExists:
