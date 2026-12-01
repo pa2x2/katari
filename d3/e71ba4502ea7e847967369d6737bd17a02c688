@@ -1,0 +1,75 @@
+app-ui/src/commonMain/kotlin/app/katari/backup/googledrive/host/SecretStoreGoogleDriveTokens.kt
+  s_2e24f12d3e4557::t_f62919ceb453cf 1
+app-ui/src/commonMain/kotlin/app/katari/backup/googledrive/page/GoogleDriveBackupPage.kt
+  s_878a5d52014462::t_3feced861413e2 1-159
+app-ui/src/commonMain/kotlin/app/katari/backup/googledrive/page/GoogleDrivePageViewModel.kt
+  s_2e24f12d3e4557::t_f19df56f168250 1-53
+app-ui/src/commonMain/kotlin/app/katari/backup/googledrive/page/RenameFolderDialog.kt
+  s_2e24f12d3e4557::t_8c970224fb9250 1-38
+app-ui/src/commonMain/kotlin/app/katari/backup/googledrive/setup/GoogleDriveSetupScreen.kt
+  s_878a5d52014462::t_e7b9ed1cf6f5a7 1-114
+app-ui/src/commonMain/kotlin/app/katari/backup/googledrive/setup/GoogleDriveSetupViewModel.kt
+  s_2e24f12d3e4557::t_944a4679207912 1-90
+app-ui/src/commonMain/kotlin/app/katari/backup/googledrive/setup/SignInCodeDialog.kt
+  s_878a5d52014462::t_496818beb15e1c 1-104
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/backup/SyncServerBackupPage.kt
+  s_2e24f12d3e4557::t_4a97959e5cadd8 12-13,22-27
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/link/LinkDeviceDialog.kt
+  s_878a5d52014462::t_9ac846d965ae1e 25,89-92
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/BackupDestinationPage.kt
+  s_2e24f12d3e4557::t_75c37ff5f32029 5-7,20-27,31-43
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/BackupDestinationRow.kt
+  s_2e24f12d3e4557::t_4d581ac23f31e7 9,15-16,39,43,45,48
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/BackupDestinationScreen.kt
+  s_878a5d52014462::t_f2dfc7c7694fa9 44-70,73-74
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/BackupDestinationSummary.kt
+  s_2e24f12d3e4557::t_ad1ff202df4122 20-24
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/StorageLocationPage.kt
+  s_2e24f12d3e4557::t_c523808be4655f 10,20-25
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/restoresource/DestinationBackupsScreen.kt
+  s_2e24f12d3e4557::t_e3a0d90b6cc4f8 23,55,146-148
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/util/DurationString.kt
+  s_2e24f12d3e4557::t_13251ec3209b1f 22-27
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_2e24f12d3e4557::t_8193f12d89a3ca 1690-1716
+core/i18n/src/desktopMain/moko-resources/base/strings.xml
+  s_2e24f12d3e4557::t_431a3bf9e95070 97-98
+core/platform-presentation/src/androidMain/kotlin/app/katari/platform/presentation/PlatformPresentation.android.kt
+  s_2e24f12d3e4557::t_2e721d8fef9c5c 74
+core/platform-presentation/src/commonMain/kotlin/app/katari/platform/presentation/PlatformPresentation.kt
+  s_2e24f12d3e4557::t_fc8251d0ce7c1e 119-123
+core/platform-presentation/src/desktopMain/kotlin/app/katari/platform/presentation/PlatformPresentation.desktop.kt
+  s_2e24f12d3e4557::t_d606bd5078d50c 80
+features/backup/google-drive/src/commonMain/kotlin/app/katari/backup/googledrive/GoogleDriveDestination.kt
+  s_2e24f12d3e4557::t_2e4dc7622c4c18 30,56-57
+features/backup/google-drive/src/commonMain/kotlin/app/katari/backup/googledrive/account/GoogleDriveAccount.kt
+  s_2e24f12d3e4557::t_7f23494096c706 20,61-62,66-73,76-80,156-159
+features/backup/google-drive/src/commonMain/kotlin/app/katari/backup/googledrive/account/GoogleDriveState.kt
+  s_2e24f12d3e4557::t_34dc0d3e39a2df 10-19
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/destination/BackupDestination.kt
+  s_2e24f12d3e4557::t_1767a11b031786 7-8,55-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d3e71ba4502ea7e847967369d6737bd17a02c688",
+  "prompts": {},
+  "sessions": {
+    "s_2e24f12d3e4557": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "768b80b9-f02f-40a9-8f21-774927707b1b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_878a5d52014462": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "644c3e74-888e-4391-8c82-9d532ff3abd4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
