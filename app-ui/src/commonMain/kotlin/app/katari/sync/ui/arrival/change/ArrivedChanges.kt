@@ -42,7 +42,7 @@ internal fun arrivedChanges(
         MenuSettings.LIBRARY_FILTERS -> libraryFilterChanges(changes)
         MenuSettings.CHAPTER_LIST_DEFAULTS -> chapterListDefaultChanges(changes)
         MenuSettings.UPDATES_FILTERS -> updatesFilterChanges(changes, lookups)
-        MenuSettings.SOURCES -> sourcesChanges(changes, lookups)
+        MenuSettings.SOURCES -> sourcesChanges(changes)
         MenuSettings.SAVED_FEEDS -> savedFeedChanges(changes, lookups)
         MenuSettings.DEFAULT_SUBTITLE_LOOK -> defaultSubtitleLookChanges(changes)
     }
