@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.preference.minusAssign
 import tachiyomi.core.common.preference.plusAssign
-import tachiyomi.domain.backup.model.BackupTarget
 import tachiyomi.domain.backup.service.BackupCreateSchedule
 import tachiyomi.domain.backup.service.BackupPreferences
 import kotlin.time.Duration.Companion.seconds
@@ -50,11 +49,11 @@ class BackupDestinationsViewModel(
 
     /** A backup with what automatic backups hold, which goes to [destinationId] now. */
     fun backUpNow(destinationId: String) {
-        viewModelScope.launch {
-            val options = deliveries.automaticOptions() ?: return@launch
-            schedule.startNow(BackupTarget.Destination(destinationId), options)
-        }
+        viewModelScope.launch { deliveries.backUpNow(destinationId) }
     }
+
+    /** A backup the person started still runs, which a new one would not start beside. */
+    suspend fun isManualBackupRunning(): Boolean = schedule.isManualBackupRunning()
 
     private fun stateOf(destination: BackupDestination): Flow<BackupDestinationState> {
         val id = destination.id
@@ -77,8 +76,9 @@ class BackupDestinationsViewModel(
             destination.place(),
             preferences.automaticDestinations.changes(),
             preferences.keep(id).changes(),
-        ) { state, place, automatic, keep ->
-            state.copy(place = place, isAutomatic = id in automatic, keep = keep)
+            deliveries.underWay,
+        ) { state, place, automatic, keep, underWay ->
+            state.copy(place = place, isAutomatic = id in automatic, keep = keep, isBackingUp = id in underWay)
         }
     }
 }

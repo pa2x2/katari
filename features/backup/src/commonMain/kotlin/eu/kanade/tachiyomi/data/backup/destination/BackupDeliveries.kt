@@ -8,6 +8,9 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.backup.create.BackupCreationProgress
 import eu.kanade.tachiyomi.data.backup.create.BackupCreator
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.model.BackupOptions
@@ -40,6 +43,21 @@ class BackupDeliveries(
     // The schedule runs these passes, so it can only be reached once both exist.
     private val schedule: Lazy<BackupCreateSchedule>,
 ) {
+    /**
+     * The destinations a backup is under way for: from when one is asked for or being made for them until their
+     * delivery took it there or stopped for now. A backup made for a destination stays under way while its delivery
+     * waits to run, such as for a network, so the gap between the two passes never reads as done. Held in memory only.
+     */
+    val underWay: StateFlow<Set<String>>
+        field = MutableStateFlow(emptySet<String>())
+
+    /** A backup with what automatic backups hold, which goes to [destinationId] now; under way from the call. */
+    suspend fun backUpNow(destinationId: String) {
+        val options = automaticOptions() ?: return
+        underWay.update { it + destinationId }
+        schedule.value.startNow(BackupTarget.Destination(destinationId), options)
+    }
+
     /** One automatic backup, made for the destinations the person picked. */
     suspend fun backUpAutomatically(onProgress: (BackupCreationProgress) -> Unit): WorkOutcome {
         val picked = preferences.automaticDestinations.get().mapNotNull { destinations[it] }
@@ -50,6 +68,7 @@ class BackupDeliveries(
         val ready = picked.filter { readinessOf(it) == BackupReadiness.Ready }
         if (ready.isNotEmpty()) {
             val file = outbox.newFile()
+            underWay.update { it + ready.map(BackupDestination::id) }
             try {
                 val details = create(file, options, isManual = false, onProgress)
                 outbox.putCopies(ready.map { it.id }, file, details)
@@ -58,6 +77,7 @@ class BackupDeliveries(
                 throw e
             } catch (e: Exception) {
                 logcat(LogPriority.ERROR, e) { "Creating the automatic backup failed" }
+                underWay.update { it - ready.map(BackupDestination::id).toSet() }
                 ready.forEach { failed(it.id, e.message) }
             } finally {
                 file.delete()
@@ -88,21 +108,37 @@ class BackupDeliveries(
         options: BackupOptions,
         onProgress: (BackupCreationProgress) -> Unit,
     ) {
-        val destination = checkNotNull(destinations[destinationId]) { "No backup destination $destinationId" }
-        val file = outbox.newFile()
+        underWay.update { it + destinationId }
+        // Its delivery ends what is under way, so only a backup that never got to the outbox ends it here
         try {
-            outbox.put(destinationId, file, create(file, options, isManual = true, onProgress))
-        } finally {
-            file.delete()
+            val destination = checkNotNull(destinations[destinationId]) { "No backup destination $destinationId" }
+            val file = outbox.newFile()
+            try {
+                outbox.put(destinationId, file, create(file, options, isManual = true, onProgress))
+            } finally {
+                file.delete()
+            }
+            schedule.value.deliver(destinationId, destination.needsNetwork)
+        } catch (e: Throwable) {
+            underWay.update { it - destinationId }
+            throw e
         }
-        schedule.value.deliver(destinationId, destination.needsNetwork)
     }
 
     /**
      * Takes the newest backup waiting for [destinationId] there, making the backup it is owed first once it is ready
      * for one.
      */
-    suspend fun deliver(destinationId: String, onProgress: (BackupCreationProgress) -> Unit): BackupDelivery {
+    suspend fun deliver(destinationId: String, onProgress: (BackupCreationProgress) -> Unit): BackupDelivery = try {
+        deliverNewest(destinationId, onProgress)
+    } finally {
+        underWay.update { it - destinationId }
+    }
+
+    private suspend fun deliverNewest(
+        destinationId: String,
+        onProgress: (BackupCreationProgress) -> Unit,
+    ): BackupDelivery {
         val destination = destinations[destinationId] ?: run {
             outbox.clear(destinationId)
             return BackupDelivery.Idle
@@ -118,6 +154,7 @@ class BackupDeliveries(
                 outbox.setOwed(destinationId, false)
                 return BackupDelivery.Idle
             }
+            underWay.update { it + destinationId }
             try {
                 owedBackup(destinationId, options, onProgress)
             } catch (e: CancellationException) {
@@ -129,6 +166,7 @@ class BackupDeliveries(
                 return BackupDelivery.Failed(destination, e.message, isManual = false)
             }
         }
+        underWay.update { it + destinationId }
         return try {
             destination.save(backup, preferences.keep(destinationId).get())
             outbox.remove(backup)
