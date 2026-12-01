@@ -1,5 +1,6 @@
 package app.katari.sync.client
 
+import app.katari.core.common.platform.ThisDevice
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.network.NetworkState
 import app.katari.sync.client.account.AccountCall
@@ -15,7 +16,6 @@ import app.katari.sync.client.capture.SyncCapture
 import app.katari.sync.client.connection.DeviceNaming
 import app.katari.sync.client.connection.DeviceTokenStore
 import app.katari.sync.client.connection.SyncConnection
-import app.katari.sync.client.connection.ThisDevice
 import app.katari.sync.client.downloadrequest.DownloadRequestInbox
 import app.katari.sync.client.downloadrequest.DownloadRequestResult
 import app.katari.sync.client.downloadrequest.DownloadRequestRetry

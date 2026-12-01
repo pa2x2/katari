@@ -59,8 +59,10 @@ kotlin {
                 // A source's settings screen shows the preference tree the source settings host reads.
                 implementation(projects.sources.sourceCompat)
                 implementation(projects.features.sync.client)
-                // The sync device token is kept in the store for secrets that translation servers' keys use.
+                // The sync device token and the Google Drive sign-in are kept in the store for secrets that translation
+                // servers' keys use.
                 implementation(projects.features.translation.providers.serverConnection)
+                implementation(projects.features.backup.googleDrive)
                 implementation(projects.features.textRecognition.ui)
                 implementation(projects.features.translation.ui)
                 implementation(projects.features.tts.ui)

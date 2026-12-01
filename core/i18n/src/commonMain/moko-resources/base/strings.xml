@@ -1685,6 +1685,8 @@
     <string name="backup_created">Backup created</string>
     <string name="backup_saved_to">Saved to %1$s</string>
     <string name="backup_destination_sync_server">Sync server</string>
+    <string name="backup_destination_google_drive">Google Drive</string>
+    <string name="google_drive_access_removed">Katari\'s access to your Drive was removed. Sign in again</string>
     <string name="backup_destination_not_set_up">Not set up on this device</string>
     <string name="backup_waiting_for_sync">Waiting for this device to sync</string>
     <string name="pref_automatic_backups">Automatic backups</string>

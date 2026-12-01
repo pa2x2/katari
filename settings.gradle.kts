@@ -204,6 +204,7 @@ include(
 include(
     ":features:app-update",
     ":features:backup",
+    ":features:backup:google-drive",
     ":features:code-sign-in",
     ":features:entry-interactions",
     ":features:entry-interactions:anime",

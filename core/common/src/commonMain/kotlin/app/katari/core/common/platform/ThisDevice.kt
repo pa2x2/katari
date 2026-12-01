@@ -1,10 +1,9 @@
-package app.katari.sync.client.connection
-
-import app.katari.core.common.platform.PlatformFacility
+package app.katari.core.common.platform
 
 /**
- * What the platform says about this device for its account's device list. The account sees it through
- * [DeviceNaming], which puts the name the person gave the device in place of [platformName].
+ * What the platform says about this device, for the places that list it among the person's other devices: a sync
+ * account's device list, which puts the name the person gave the device in place of [platformName], and the folders
+ * cloud storage keeps each device's backups in.
  */
 @PlatformFacility
 interface ThisDevice {

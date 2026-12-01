@@ -1,11 +1,11 @@
 package app.katari.desktop.di
 
+import app.katari.core.common.platform.ThisDevice
 import app.katari.desktop.sync.DesktopInstantSyncSetup
 import app.katari.desktop.sync.DesktopSyncNotifications
 import app.katari.desktop.sync.DesktopThisDevice
 import app.katari.desktop.sync.InProcessSyncBackgroundWork
 import app.katari.desktop.work.ResumableWork
-import app.katari.sync.client.connection.ThisDevice
 import app.katari.sync.client.trigger.SyncBackgroundWork
 import app.katari.sync.ui.instant.InstantSyncSetup
 import app.katari.sync.ui.notice.SyncNotifications
