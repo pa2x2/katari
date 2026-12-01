@@ -349,6 +349,12 @@ insertActivitySegment:
 INSERT INTO activity_segments(session_id, chapter_id, local_date, time_zone_id, started_at, ended_at, duration)
 VALUES (:sessionId, :chapterId, :localDate, :timeZoneId, :startedAt, :endedAt, :duration);
 
+activityCompletionAt:
+SELECT event_id
+FROM activity_completion_events
+WHERE entry_id = :entryId AND chapter_id = :chapterId AND occurred_at = :occurredAt AND cause = :cause
+LIMIT 1;
+
 insertActivityCompletion:
 INSERT OR IGNORE INTO activity_completion_events(
     event_id, entry_id, chapter_id, session_id, occurred_at, local_date, time_zone_id, cause
@@ -359,6 +365,11 @@ upsertStatisticsEpoch:
 INSERT INTO statistics_epochs(profile_id, started_at, cleared_at)
 VALUES (:profileId, :startedAt, :clearedAt)
 ON CONFLICT(profile_id) DO UPDATE SET started_at = excluded.started_at, cleared_at = excluded.cleared_at;
+
+upsertYearRecapOpened:
+INSERT INTO year_recaps_opened(profile_id, edition)
+VALUES (:profileId, :edition)
+ON CONFLICT(profile_id) DO UPDATE SET edition = excluded.edition;
 
 -- Categories
 

@@ -5,10 +5,12 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.control.StepperKind
+import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.ui.di.LocalAppUiGraph
@@ -19,6 +21,7 @@ import eu.kanade.presentation.more.settings.screen.data.contents.backupProfiles
 import eu.kanade.presentation.more.settings.screen.data.contents.holdsAnything
 import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
+import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -36,6 +39,8 @@ class BackupDestinationScreen(private val destinationId: String) : Screen() {
         val page = remember(graph) { graph.backupDestinationPages.firstOrNull { it.destinationId == destinationId } }
         val contents by graph.backupPreferences.automaticContents.collectAsState()
         val profiles = remember(graph) { backupProfiles(graph.profileManager) }
+        val messages = rememberScreenMessages()
+        val scope = rememberCoroutineScope()
 
         PreferenceScaffold(
             titleRes = state.destination.name,
@@ -43,11 +48,19 @@ class BackupDestinationScreen(private val destinationId: String) : Screen() {
             itemsProvider = {
                 buildList<Preference> {
                     add(
-                        Preference.PreferenceItem.CustomPreference(title = lastBackupTitle(state)) {
+                        Preference.PreferenceItem.CustomPreference(title = backupHeadline(state)) {
                             LastBackupRow(
                                 state = state,
                                 canBackUp = state.isSetUp && contents.holdsAnything(profiles),
-                                onBackUp = { model.backUpNow(destinationId) },
+                                onBackUp = {
+                                    scope.launch {
+                                        if (model.isManualBackupRunning()) {
+                                            messages.show(MR.strings.backup_in_progress)
+                                        } else {
+                                            model.backUpNow(destinationId)
+                                        }
+                                    }
+                                },
                             )
                         },
                     )
@@ -81,14 +94,14 @@ class BackupDestinationScreen(private val destinationId: String) : Screen() {
     }
 }
 
-/** When the destination last took a backup and how it stands now, with Back up now. */
+/** When the destination last took a backup, or that one is under way, and how it stands now, with Back up now. */
 @Composable
 private fun LastBackupRow(state: BackupDestinationState, canBackUp: Boolean, onBackUp: () -> Unit) {
     val summary = backupDestinationSummary(state)
     // A failure or a wait says more than how many are kept
     val showsSummary = summary.tone != ContentTone.Inherit
     SettingsRow(
-        title = lastBackupTitle(state),
+        title = backupHeadline(state),
         subtitle = if (showsSummary) {
             summary.text
         } else {
@@ -103,7 +116,8 @@ private fun LastBackupRow(state: BackupDestinationState, canBackUp: Boolean, onB
                 onClick = onBackUp,
                 style = ButtonStyle.Tonal,
                 size = ButtonSize.Small,
-                enabled = canBackUp,
+                enabled = canBackUp && !state.isBackingUp,
+                loading = state.isBackingUp,
             )
         },
     )

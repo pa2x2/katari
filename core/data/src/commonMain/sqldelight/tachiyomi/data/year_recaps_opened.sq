@@ -1,0 +1,19 @@
+-- The latest year recap edition, such as `2026-so-far` or `2026`, the person opened on any of their devices, so a
+-- recap opened on one is neither marked new nor notified on the others.
+CREATE TABLE year_recaps_opened(
+    profile_id INTEGER NOT NULL PRIMARY KEY,
+    edition TEXT NOT NULL,
+    FOREIGN KEY(profile_id) REFERENCES profiles(_id) ON DELETE CASCADE
+);
+
+getByProfile:
+SELECT edition
+FROM year_recaps_opened
+WHERE profile_id = :profileId;
+
+-- Opening the same recap again leaves the row alone, so it isn't synced as an edit each time.
+upsert:
+INSERT INTO year_recaps_opened(profile_id, edition)
+VALUES (:profileId, :edition)
+ON CONFLICT(profile_id) DO UPDATE SET edition = excluded.edition
+WHERE edition != excluded.edition;

@@ -199,7 +199,7 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
      */
     override suspend fun apply(writes: LocalWrites, key: String, payload: EntryPayload): ApplyOutcome {
         if (payload.source.idScheme == SourceIdScheme.LOCAL.key) return ApplyOutcome.Applied(null)
-        if (writes.movedTo(key) != null) return ApplyOutcome.Applied(null)
+        if (writes.database.movedTo(key) != null) return ApplyOutcome.Applied(null)
         val profileId = writes.profileId(payload.profileUuid).idOr { return it }
         // Waits for the listed titles it lacks, which are its parents; one deleted here is left out
         val listedIds = payload.sourceMerge?.listing?.mapNotNull { listedKey ->
@@ -212,7 +212,7 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
         val source = writes.sourceKey(payload.source)
         val queries = writes.database.sync_applyQueries
         payload.sourceName?.let { queries.nameSource(source, it) }
-        val favorite = payload.favorite.value && writes.replacementOf(key) == null
+        val favorite = payload.favorite.value && writes.database.replacementOf(key) == null
         val pinned = payload.libraryPinned.value && favorite
         val existing = queries.entryId(profileId, source, payload.url, payload.type).awaitAsOneOrNull()
         val details = payload.details

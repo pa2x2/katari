@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.ui.stats.recap.delivery
 
-import app.katari.profiles.core.ProfileStore
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.ui.stats.localToday
 import eu.kanade.tachiyomi.ui.stats.recap.period.StatisticsRecapPeriod
@@ -13,7 +12,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.statistics.recap.StatisticsRecapRepository
-import tachiyomi.domain.statistics.service.StatisticsPreferences
 
 /**
  * The active profile's year recap that is new and not opened yet, while it has activity to show; null otherwise.
@@ -22,7 +20,6 @@ import tachiyomi.domain.statistics.service.StatisticsPreferences
 @Inject
 class StatisticsUnopenedYearRecap(
     private val activeProfileProvider: ActiveProfileProvider,
-    private val profileStore: ProfileStore,
     private val recapRepository: StatisticsRecapRepository,
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -33,7 +30,7 @@ class StatisticsUnopenedYearRecap(
     ).flatMapLatest { (recap, profileId) ->
         if (recap == null) return@flatMapLatest flowOf(null)
         combine(
-            StatisticsPreferences(profileStore.profileStore(profileId)).lastOpenedYearRecap.changes(),
+            recapRepository.subscribeOpenedYearRecap(profileId),
             recapRepository.subscribeHasActivity(profileId, recap.start.toString(), recap.end.toString()),
         ) { lastOpened, hasActivity -> recap.takeIf { hasActivity && lastOpened != it.editionKey } }
     }

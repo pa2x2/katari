@@ -77,7 +77,7 @@ class StatisticsRecapViewModel(
 
     init {
         if (period is StatisticsRecapPeriod.Year && period.editionKey == newYearRecap(LocalDate.now())?.editionKey) {
-            preferences.lastOpenedYearRecap.set(period.editionKey)
+            viewModelScope.launchIO { recapRepository.setOpenedYearRecap(profileId, period.editionKey) }
         }
         viewModelScope.launchIO {
             val loaded = try {

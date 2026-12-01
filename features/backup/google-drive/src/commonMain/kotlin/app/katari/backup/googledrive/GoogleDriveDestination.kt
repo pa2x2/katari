@@ -74,7 +74,6 @@ class GoogleDriveDestination(
         val properties = mapOf(
             DriveProperties.KIND to DriveProperties.KIND_BACKUP,
             DriveProperties.DEVICE to installation,
-            DriveProperties.DEVICE_NAME to account.deviceFolderName(),
             DriveProperties.MADE_AT to details.createdAt.toString(),
             DriveProperties.PROFILES to details.profiles.toString(),
             DriveProperties.MANUAL to details.isManual.toString(),
@@ -89,7 +88,10 @@ class GoogleDriveDestination(
 
     override suspend fun backups(): List<StoredBackup> = withDrive { api, _ ->
         val installation = account.installationId()
-        api.list(backupsQuery(device = null)).map { file -> file.stored(installation) }.sortedByDescending { it.madeAt }
+        val deviceNames = account.deviceFolderNames(api)
+        api.list(backupsQuery(device = null))
+            .map { file -> file.stored(installation, deviceNames) }
+            .sortedByDescending { it.madeAt }
     }
 
     override suspend fun fetch(backup: StoredBackup): DocumentUri = fetched.fetch(this, backup) { target ->
@@ -123,7 +125,8 @@ class GoogleDriveDestination(
         ?: createdTime?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
         ?: 0L
 
-    private fun DriveFile.stored(installation: String): StoredBackup {
+    /** This backup as Restore lists it, its device named by that device's folder in [deviceNames]. */
+    private fun DriveFile.stored(installation: String, deviceNames: Map<String, String>): StoredBackup {
         val device = appProperties[DriveProperties.DEVICE]
         return StoredBackup(
             id = id,
@@ -137,7 +140,7 @@ class GoogleDriveDestination(
             },
             device = device?.let {
                 StoredBackup.Device(
-                    name = appProperties[DriveProperties.DEVICE_NAME].orEmpty(),
+                    name = deviceNames[it].orEmpty(),
                     isThisDevice = it == installation,
                     isRemoved = false,
                 )

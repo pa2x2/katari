@@ -1,9 +1,8 @@
 package app.katari.core.common.platform
 
 /**
- * What the platform says about this device, for the places that list it among the person's other devices: a sync
- * account's device list, which puts the name the person gave the device in place of [platformName], and the folders
- * cloud storage keeps each device's backups in.
+ * What the platform says about this device, for the places that list it among the person's other devices, such as a
+ * sync account's device list. Those name it by the name the person gave it, falling back to [platformName].
  */
 @PlatformFacility
 interface ThisDevice {

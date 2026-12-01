@@ -24,6 +24,7 @@ kotlin {
                 api(projects.features.codeSignIn)
 
                 implementation(projects.core.icons.materialSymbols)
+                implementation(projects.core.metro)
                 implementation(libs.kotlinx.coroutines.core)
                 implementation(libs.kotlinx.serialization.json)
             }

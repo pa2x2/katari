@@ -1,5 +1,21 @@
 # Desktop Changelog
 
+## [1.6.1] - 2026-12-01
+
+### Changed
+
+- **Backups:** A device's Google Drive folder takes the device's name in Katari and is renamed along with it.
+
+### Improved
+
+- **Backups:** A destination's page shows *Backing up…* while a backup to it runs.
+- **Statistics:** A year recap opened on one device is no longer marked new on your other devices.
+- **Statistics:** The year recap notification goes away once the recap is opened on any device.
+
+### Fixed
+
+- **Sync:** Reading sessions of a migrated title no longer keep syncing back and forth between devices.
+
 ## [1.6.0] - 2026-12-01
 
 > Before updating: Syncing needs sync server 1.2.0, so update your server first, or this device stops syncing until you do.
@@ -635,7 +651,8 @@
 - Cloudflare checks and extension logins open in a built-in web view.
 - The AppImage checks for new desktop releases and updates itself.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.6.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.6.1...HEAD
+[1.6.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.6.1
 [1.6.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.6.0
 [1.5.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.5.0
 [1.4.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.4.0

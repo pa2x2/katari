@@ -1,0 +1,48 @@
+-- A completion of the same chapter at the same moment that sync wrote again under another event ID is the same
+-- completion: one a device wrote back from its own record, or recorded once more under the key of the entry that replaced
+-- the one it happened on. One row of each stays, preferring one a record holds, and the records of the others let go of
+-- their rows. A completion whose chapter was deleted can't be told apart from another of the same moment, and stays.
+CREATE TABLE repeated_completions(event_id TEXT NOT NULL PRIMARY KEY);
+
+INSERT INTO repeated_completions(event_id)
+SELECT Repeated.event_id
+FROM activity_completion_events Repeated
+WHERE Repeated.chapter_id IS NOT NULL
+AND EXISTS (
+    SELECT 1
+    FROM activity_completion_events Kept
+    WHERE Kept.entry_id = Repeated.entry_id
+    AND Kept.chapter_id = Repeated.chapter_id
+    AND Kept.occurred_at = Repeated.occurred_at
+    AND Kept.cause = Repeated.cause
+    AND Kept.event_id != Repeated.event_id
+    AND (
+        EXISTS (
+            SELECT 1 FROM sync_records R
+            WHERE R.kind = 'activity.completion' AND R.local_ref = json_array(Kept.event_id)
+        ) > EXISTS (
+            SELECT 1 FROM sync_records R
+            WHERE R.kind = 'activity.completion' AND R.local_ref = json_array(Repeated.event_id)
+        )
+        OR (
+            EXISTS (
+                SELECT 1 FROM sync_records R
+                WHERE R.kind = 'activity.completion' AND R.local_ref = json_array(Kept.event_id)
+            ) = EXISTS (
+                SELECT 1 FROM sync_records R
+                WHERE R.kind = 'activity.completion' AND R.local_ref = json_array(Repeated.event_id)
+            )
+            AND Kept.event_id > Repeated.event_id
+        )
+    )
+);
+
+UPDATE sync_records
+SET local_ref = NULL
+WHERE kind = 'activity.completion'
+AND local_ref IN (SELECT json_array(event_id) FROM repeated_completions);
+
+DELETE FROM activity_completion_events
+WHERE event_id IN (SELECT event_id FROM repeated_completions);
+
+DROP TABLE repeated_completions;

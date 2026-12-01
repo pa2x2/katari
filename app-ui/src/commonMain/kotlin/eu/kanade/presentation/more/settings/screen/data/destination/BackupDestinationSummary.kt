@@ -36,16 +36,16 @@ fun backupDestinationSummary(state: BackupDestinationState): BackupDestinationSu
     }
 }
 
-/** When the destination last took a backup and how many of this device's it keeps. */
+/** When the destination last took a backup, or that one is under way, and how many of this device's it keeps. */
 @Composable
 fun lastBackupText(state: BackupDestinationState): String = listOf(
-    lastBackupTitle(state),
+    backupHeadline(state),
     pluralStringResource(MR.plurals.backup_kept, state.kept, state.kept).takeIf { state.lastBackupAt > 0 },
 ).filterNotNull().joinToString(" · ")
 
 @Composable
-fun lastBackupTitle(state: BackupDestinationState): String = if (state.lastBackupAt > 0) {
-    stringResource(MR.strings.backup_last_at, relativeTimeSpanString(state.lastBackupAt))
-} else {
-    stringResource(MR.strings.backup_none_yet)
+fun backupHeadline(state: BackupDestinationState): String = when {
+    state.isBackingUp -> stringResource(MR.strings.backup_backing_up)
+    state.lastBackupAt > 0 -> stringResource(MR.strings.backup_last_at, relativeTimeSpanString(state.lastBackupAt))
+    else -> stringResource(MR.strings.backup_none_yet)
 }

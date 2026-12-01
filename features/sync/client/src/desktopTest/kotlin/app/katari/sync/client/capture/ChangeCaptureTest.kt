@@ -16,6 +16,7 @@ import tachiyomi.data.entry.EntryRepositoryImpl
 import tachiyomi.data.entry.SubtitleTimingRepositoryImpl
 import tachiyomi.data.history.HistoryRepositoryImpl
 import tachiyomi.data.library.update.LibraryUpdateReportRepositoryImpl
+import tachiyomi.data.statistics.recap.StatisticsRecapRepositoryImpl
 import tachiyomi.domain.category.model.NewCategory
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressLocator
@@ -133,6 +134,12 @@ class ChangeCaptureTest {
             }
             expect("statistics reset", "statistics.epoch") {
                 db.activityQueries.resetStatisticsEpoch(1, 300)
+            }
+            val recaps = StatisticsRecapRepositoryImpl(device.handler)
+            expect("year recap opened", "statistics.year-recap-opened") { recaps.setOpenedYearRecap(1, "2026-so-far") }
+            expect("the same year recap opened again") { recaps.setOpenedYearRecap(1, "2026-so-far") }
+            expect("the next year recap opened", "statistics.year-recap-opened") {
+                recaps.setOpenedYearRecap(1, "2026")
             }
             expect("library update started and finished", "library.update", "library.update") {
                 val reports = LibraryUpdateReportRepositoryImpl(device.handler, device.defaultProfile)

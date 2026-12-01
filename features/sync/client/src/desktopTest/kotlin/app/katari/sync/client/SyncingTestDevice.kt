@@ -3,6 +3,7 @@ package app.katari.sync.client
 import app.katari.core.common.platform.ThisDevice
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.network.NetworkState
+import app.katari.domain.device.DeviceName
 import app.katari.sync.client.account.AccountCall
 import app.katari.sync.client.account.AfterJoin
 import app.katari.sync.client.account.DeviceDirectory
@@ -137,17 +138,14 @@ internal class SyncingTestDevice(
             ),
         ),
     )
-    val naming = DeviceNaming(
-        object : ThisDevice {
-            override fun platformName() = file.nameWithoutExtension
+    private val thisDevice = object : ThisDevice {
+        override fun platformName() = file.nameWithoutExtension
 
-            override val platform = "Linux"
+        override val platform = "Linux"
 
-            override val appVersion get() = local.appVersion
-        },
-        preferences,
-        messageHandlers,
-    )
+        override val appVersion get() = local.appVersion
+    }
+    val naming = DeviceNaming(thisDevice, DeviceName(local.preferences.profiles, thisDevice), messageHandlers)
     val steps = SyncSteps()
     private val messageOutbox = MessageOutbox(local.handler)
 

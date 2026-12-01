@@ -58,7 +58,7 @@ internal class ReplacedEntryEdits(private val writes: LocalWrites) {
     suspend fun <P : Any> movedAway(kind: SyncedKind<P>, payload: P): Boolean {
         if (kind === EntryKind || (kind !== ChapterKind && kind !in CARRIED)) return false
         val entryKey = kind.entryKeyOf(payload) ?: return false
-        return writes.movedTo(entryKey) != null
+        return writes.database.movedTo(entryKey) != null
     }
 
     /**

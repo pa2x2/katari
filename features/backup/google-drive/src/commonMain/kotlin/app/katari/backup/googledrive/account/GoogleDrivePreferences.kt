@@ -27,7 +27,7 @@ class GoogleDrivePreferences(profileStore: ProfileStore) {
     val folderId: Preference<String> = store.getString(Preference.appStateKey("google_drive_folder_id"))
     val deviceFolderId: Preference<String> = store.getString(Preference.appStateKey("google_drive_device_folder_id"))
 
-    /** The name of this device's folder, as it was made. */
+    /** The name this device's folder has in Drive, which falls behind the device's name until Drive renames it. */
     val deviceFolderName: Preference<String> =
         store.getString(Preference.appStateKey("google_drive_device_folder_name"))
 
