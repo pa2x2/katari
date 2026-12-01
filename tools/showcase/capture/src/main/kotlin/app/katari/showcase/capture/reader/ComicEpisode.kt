@@ -1,32 +1,42 @@
 package app.katari.showcase.capture.reader
 
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.BySelector
 import app.katari.showcase.capture.ShowcaseDevice.device
+import app.katari.showcase.capture.ShowcaseDevice.dragUp
 import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.scrollTo
 import app.katari.showcase.capture.ShowcaseDevice.settle
 import app.katari.showcase.capture.ShowcaseDevice.tap
 import app.katari.showcase.capture.openEntry
+import java.util.regex.Pattern
 
 /** Opens the first page of Pepper&Carrot's English episode 6, which the comic shots read on both apps. */
 internal fun openComicEpisode() {
     openEntry("Pepper&Carrot")
-    // The entry opens with the group of the chapter it would resume expanded: Personal's Japanese episode, until a
-    // scene reads the English one. A tap on the English group's header toggles it, and the header doesn't say which
-    // way, so it is tapped only while none of the group's episodes are listed under it.
-    find(ENGLISH_GROUP)
-    if (!device.hasObject(ENGLISH_EPISODE)) tap(ENGLISH_GROUP)
-    scrollTo(By.text(EPISODE))
-    tap(By.text(EPISODE))
+    // The merge of the English and Japanese editions lists each episode once, as the edition read last has it:
+    // Personal's Japanese one, until a scene reads the English one. The other edition's copy unfolds under it from the
+    // row's chip, which counts the copies.
+    scrollTo(By.text(EPISODE_6_IN_EITHER))
+    if (!device.hasObject(By.text(ENGLISH_EPISODE))) {
+        // The Resume button floats over the bottom of the list, and Android leaves out of the tree what it covers, so
+        // the episode's row is brought up to the middle of the screen first.
+        val below = find(By.text(JAPANESE_EPISODE)).visibleBounds.top - device.displayHeight / 2
+        if (below > 0) dragUp(below.toFloat() / device.displayHeight)
+        // The chip shows once the merge's editions have loaded, after the episodes.
+        tap(By.text(COPIES).hasAncestor(By.clickable(true).hasChild(By.text(JAPANESE_EPISODE))))
+        scrollTo(By.text(ENGLISH_EPISODE))
+    }
+    tap(By.text(ENGLISH_EPISODE))
     find(By.text("1 / 10"))
     // The page loads after the reader shows its counter.
     settle(extraMs = 3_000)
 }
 
-private const val EPISODE = "Episode 6: The Potion Contest"
+private const val ENGLISH_EPISODE = "Episode 6: The Potion Contest"
+private const val JAPANESE_EPISODE = "第6話"
+private val EPISODE_6_IN_EITHER = Pattern.compile(
+    "${Pattern.quote(ENGLISH_EPISODE)}|${Pattern.quote(JAPANESE_EPISODE)}",
+)
 
-// The English member's header sums it up as "Pepper&Carrot (EN) · 8 chapters"; the entry's line of sources, which
-// opens the merge's settings, goes on after the name with a comma.
-private val ENGLISH_GROUP: BySelector = By.textContains("Pepper&Carrot (EN) · ")
-private val ENGLISH_EPISODE: BySelector = By.textStartsWith("Episode ")
+// The chip counts every copy of the episode, one for each edition.
+private const val COPIES = "2"

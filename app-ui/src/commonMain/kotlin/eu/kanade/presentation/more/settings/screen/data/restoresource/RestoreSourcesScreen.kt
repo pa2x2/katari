@@ -24,6 +24,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.more.settings.screen.data.BackupSection
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
+import eu.kanade.presentation.more.settings.screen.data.RestorePath
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationState
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationsViewModel
 import eu.kanade.presentation.more.settings.screen.data.rememberBackupFilePicker
@@ -39,7 +40,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * its backups on its own, so a slow or unreachable one never holds up the others; one opens its backups on a page of
  * their own.
  */
-class RestoreSourcesScreen : Screen() {
+class RestoreSourcesScreen : Screen(), RestorePath {
 
     @Composable
     override fun Content() {
