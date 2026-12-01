@@ -1,0 +1,19 @@
+website/src/mascot/Pon.astro
+  s_c359cd63f47cff::t_d75c1f45b6154d 3-8,11,41-44,49,52,116-135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d645fa45527045c1a71af86bf5ba2760f3142ca3",
+  "prompts": {},
+  "sessions": {
+    "s_c359cd63f47cff": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f537a54-ac64-45ed-871f-3a8c30e93f8d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
