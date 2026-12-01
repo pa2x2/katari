@@ -1,0 +1,113 @@
+assets/mascot/bust/asleep-dark.svg
+  s_51400abe76ec13::t_4b9ee618e3d197 1
+assets/mascot/bust/asleep-grey-dark.svg
+  s_51400abe76ec13::t_da0db75b646e52 1
+assets/mascot/bust/asleep-grey-light.svg
+  s_51400abe76ec13::t_f1a1ba0271b178 1
+assets/mascot/bust/asleep-light.svg
+  s_51400abe76ec13::t_d835daaae3f892 1
+assets/mascot/bust/empty-dark.svg
+  s_51400abe76ec13::t_15013ae8456133 1
+assets/mascot/bust/empty-grey-dark.svg
+  s_51400abe76ec13::t_19ef9e260cb8b7 1
+assets/mascot/bust/empty-grey-light.svg
+  s_51400abe76ec13::t_9e0dd97310c036 1
+assets/mascot/bust/empty-light.svg
+  s_51400abe76ec13::t_a410a1461963f4 1
+assets/mascot/bust/error-dark.svg
+  s_51400abe76ec13::t_ae8c18b6bba345 1
+assets/mascot/bust/error-grey-dark.svg
+  s_51400abe76ec13::t_3f3493e6eed296 1
+assets/mascot/bust/error-grey-light.svg
+  s_51400abe76ec13::t_c6d1d4530dfd2d 1
+assets/mascot/bust/error-light.svg
+  s_51400abe76ec13::t_30889165bd647a 1
+assets/mascot/bust/hello-dark.svg
+  s_51400abe76ec13::t_9f735a5304373e 1
+assets/mascot/bust/hello-grey-dark.svg
+  s_51400abe76ec13::t_6b0eb45d2ae2fa 1
+assets/mascot/bust/hello-grey-light.svg
+  s_51400abe76ec13::t_f075893a3270a3 1
+assets/mascot/bust/hello-light.svg
+  s_51400abe76ec13::t_baf587be909c12 1
+assets/mascot/bust/read-dark.svg
+  s_51400abe76ec13::t_44ea6cf9f19831 1
+assets/mascot/bust/read-grey-dark.svg
+  s_51400abe76ec13::t_73ee6ae9fad7f3 1
+assets/mascot/bust/read-grey-light.svg
+  s_51400abe76ec13::t_2267ca5c1ebd42 1
+assets/mascot/bust/read-light.svg
+  s_51400abe76ec13::t_6f1a4b87d46e18 1
+assets/mascot/bust/search-dark.svg
+  s_51400abe76ec13::t_1288a26f59b51f 1
+assets/mascot/bust/search-grey-dark.svg
+  s_51400abe76ec13::t_b1fc1f510803a2 1
+assets/mascot/bust/search-grey-light.svg
+  s_51400abe76ec13::t_bed364c9d48767 1
+assets/mascot/bust/search-light.svg
+  s_51400abe76ec13::t_9b546062426825 1
+assets/mascot/full/asleep-dark.svg
+  s_51400abe76ec13::t_7304dde1b0094f 1
+assets/mascot/full/asleep-grey-dark.svg
+  s_51400abe76ec13::t_f22af690bfa363 1
+assets/mascot/full/asleep-grey-light.svg
+  s_51400abe76ec13::t_090e0188dcccf9 1
+assets/mascot/full/asleep-light.svg
+  s_51400abe76ec13::t_080eafb75b8334 1
+assets/mascot/full/empty-dark.svg
+  s_51400abe76ec13::t_46d15a7a6408a1 1
+assets/mascot/full/empty-grey-dark.svg
+  s_51400abe76ec13::t_27e59df13301e5 1
+assets/mascot/full/empty-grey-light.svg
+  s_51400abe76ec13::t_0467899455e534 1
+assets/mascot/full/empty-light.svg
+  s_51400abe76ec13::t_dcc4101892a441 1
+assets/mascot/full/error-dark.svg
+  s_51400abe76ec13::t_0206b81e826703 1
+assets/mascot/full/error-grey-dark.svg
+  s_51400abe76ec13::t_2b491d05935124 1
+assets/mascot/full/error-grey-light.svg
+  s_51400abe76ec13::t_cd110c9d40876b 1
+assets/mascot/full/error-light.svg
+  s_51400abe76ec13::t_9b55956b64f2e1 1
+assets/mascot/full/hello-dark.svg
+  s_51400abe76ec13::t_5f9d9c784d4aec 1
+assets/mascot/full/hello-grey-dark.svg
+  s_51400abe76ec13::t_eac2d3f1557b56 1
+assets/mascot/full/hello-grey-light.svg
+  s_51400abe76ec13::t_ec760880bbc4bd 1
+assets/mascot/full/hello-light.svg
+  s_51400abe76ec13::t_63243086c1f7ee 1
+assets/mascot/full/read-dark.svg
+  s_51400abe76ec13::t_9015a7ce0f8d5f 1
+assets/mascot/full/read-grey-dark.svg
+  s_51400abe76ec13::t_eff3f228d2d74c 1
+assets/mascot/full/read-grey-light.svg
+  s_51400abe76ec13::t_d27abd9d548e0a 1
+assets/mascot/full/read-light.svg
+  s_51400abe76ec13::t_4a755572a8e708 1
+assets/mascot/full/search-dark.svg
+  s_51400abe76ec13::t_a04f5f042eaed5 1
+assets/mascot/full/search-grey-dark.svg
+  s_51400abe76ec13::t_7fd007eaa17f6e 1
+assets/mascot/full/search-grey-light.svg
+  s_51400abe76ec13::t_4ecf39846b23b9 1
+assets/mascot/full/search-light.svg
+  s_51400abe76ec13::t_e201e7d40a37d9 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e3fd9155373f7e4082fbde9e67e908962f67ad3c",
+  "prompts": {},
+  "sessions": {
+    "s_51400abe76ec13": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c602e914-5dee-4e34-bd8e-130d8473e413",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
