@@ -1,0 +1,21 @@
+website/src/pages/docs/backups-and-storage.astro
+  s_2e24f12d3e4557::t_e5a4825eb6754f 11,50-61,76-106,128-130,143
+website/src/pages/privacy.astro
+  s_2e24f12d3e4557::t_f8ff74c30e3777 10,88-91,123-162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9bbee731c810d80eb0faef136fd94fe33cc59d68",
+  "prompts": {},
+  "sessions": {
+    "s_2e24f12d3e4557": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "768b80b9-f02f-40a9-8f21-774927707b1b",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
