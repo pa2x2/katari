@@ -1,0 +1,21 @@
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/run/SyncPass.kt
+  s_878a5d52014462::t_0791133becca7e 59-64,354-355,363-364,366
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/server/SyncServerClient.kt
+  s_878a5d52014462::t_431f19d6bce976 38,76-77,79-82,293
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d46cec1c506025a9260885d5a7e7a3e3d9500a73",
+  "prompts": {},
+  "sessions": {
+    "s_878a5d52014462": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "644c3e74-888e-4391-8c82-9d532ff3abd4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
