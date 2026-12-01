@@ -17,12 +17,12 @@ import {
   existsSync,
   mkdirSync,
   openSync,
-  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
 import { SHOWCASE_NOW, SHOWCASE_TIME_ZONE, YEAR_RECAP_EDITION } from "../../seed/showcase-clock.ts";
 import type { Display } from "./display.ts";
@@ -191,17 +191,24 @@ export class DesktopApp {
 
   /**
    * Marks the year recap opened in every profile the app has made, as the phone scenes outside the library's group find
-   * it (scenes.ts): until it is, the dock's More carries a mark for it. The app reads a profile's file as it starts.
+   * it (scenes.ts): until it is, the dock's More carries a mark for it. The app is closed between scenes, so its
+   * database is written directly.
    */
   private markYearRecapOpened(): void {
-    const profiles = join(this.folders().XDG_CONFIG_HOME, APP_FOLDER, "profiles");
-    if (!existsSync(profiles)) return;
-    for (const profile of readdirSync(profiles)) {
-      const file = join(profiles, profile, "profile.json");
-      if (!existsSync(file)) continue;
-      const preferences = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
-      preferences["__APP_STATE_statistics_last_opened_year_recap"] = { type: "string", value: YEAR_RECAP_EDITION };
-      writeFileSync(file, JSON.stringify(preferences, null, 4));
+    const file = join(this.folders().XDG_DATA_HOME, APP_FOLDER, "katari.db");
+    if (!existsSync(file)) return;
+    const database = new DatabaseSync(file);
+    try {
+      database
+        .prepare(
+          `INSERT INTO year_recaps_opened(profile_id, edition)
+           SELECT _id, :edition FROM profiles
+           WHERE true
+           ON CONFLICT(profile_id) DO UPDATE SET edition = excluded.edition`,
+        )
+        .run({ edition: YEAR_RECAP_EDITION });
+    } finally {
+      database.close();
     }
   }
 

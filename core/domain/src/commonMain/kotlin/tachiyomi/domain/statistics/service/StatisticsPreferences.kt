@@ -44,12 +44,6 @@ class StatisticsPreferences(
         "",
     )
 
-    /** The last year recap edition opened, so the new one is marked until it's seen. */
-    val lastOpenedYearRecap: Preference<String> = preferenceStore.getString(
-        Preference.appStateKey("statistics_last_opened_year_recap"),
-        "",
-    )
-
     /** Titles hidden from recaps by hand, as `year:entryId`; a title hidden once stays hidden for that year. */
     val recapHiddenEntries: Preference<Set<String>> = preferenceStore.getStringSet(
         "statistics_recap_hidden_entries",

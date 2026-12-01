@@ -50,6 +50,7 @@ private val KINDS: Map<String, Pair<ActivityArea, String>> = mapOf(
     "activity.segment" to (ActivityArea.Statistics to "session parts"),
     "activity.completion" to (ActivityArea.Statistics to "finished chapters"),
     "statistics.epoch" to (ActivityArea.Statistics to "statistics restarts"),
+    "statistics.year-recap-opened" to (ActivityArea.Statistics to "year recaps opened"),
     "entry.update-mode" to (ActivityArea.TitleSettings to "update modes"),
     "entry.excluded-scanlator" to (ActivityArea.TitleSettings to "excluded scanlators"),
     "entry.viewer-setting" to (ActivityArea.TitleSettings to "viewer settings"),

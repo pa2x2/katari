@@ -15,6 +15,7 @@ import dev.zacsweers.metro.Multibinds
 import eu.kanade.tachiyomi.core.security.PrivacyPreferences
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.NetworkPreferences
+import eu.kanade.tachiyomi.ui.stats.recap.delivery.OpenedYearRecapNotice
 import kotlinx.coroutines.CoroutineScope
 import tachiyomi.core.common.preference.InstalledProfilePreferenceOwner
 import tachiyomi.core.common.preference.PreferenceStore
@@ -39,6 +40,7 @@ interface AppProcessGraph : MigrationGraph {
     val restoreStamping: RestoreStamping
     val syncTriggers: SyncTriggers
     val syncNotices: SyncNotices
+    val openedYearRecapNotice: OpenedYearRecapNotice
     val automaticChecks: AutomaticChecks
     val installedExtensionLog: InstalledExtensionLog
     val appStateReader: AppStateReader

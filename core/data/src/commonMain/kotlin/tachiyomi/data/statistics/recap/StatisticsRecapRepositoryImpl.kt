@@ -130,4 +130,16 @@ class StatisticsRecapRepositoryImpl(
             StatisticsActivityPolicy.MINIMUM_SESSION_DURATION_MILLIS,
         ) { month, duration -> StatisticsRecapMonth(month, duration ?: 0L) }
     }
+
+    override fun subscribeOpenedYearRecap(profileId: Long): Flow<String?> = handler.subscribeToOneOrNull {
+        year_recaps_openedQueries.getByProfile(profileId)
+    }
+
+    override suspend fun getOpenedYearRecap(profileId: Long): String? = handler.awaitOneOrNull {
+        year_recaps_openedQueries.getByProfile(profileId)
+    }
+
+    override suspend fun setOpenedYearRecap(profileId: Long, edition: String) {
+        handler.await { year_recaps_openedQueries.upsert(profileId, edition) }
+    }
 }

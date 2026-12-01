@@ -16,6 +16,7 @@ import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.service.LibraryUpdateSchedule
 import tachiyomi.domain.library.update.repository.LibraryUpdateRulesRepository
+import tachiyomi.domain.statistics.recap.StatisticsRecapRepository
 import tachiyomi.domain.statistics.service.StatisticsRecapSchedule
 
 /**
@@ -42,4 +43,5 @@ interface MigrationGraph {
     /** The store of the app's own state, such as the version the app-upgrade migrations last ran for. */
     val preferenceStore: PreferenceStore
     val statisticsRecapSchedule: StatisticsRecapSchedule
+    val statisticsRecapRepository: StatisticsRecapRepository
 }

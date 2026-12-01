@@ -1,0 +1,6 @@
+-- Which year recap was opened moves from each device's preferences to a synced row (the app upgrade copies it over).
+CREATE TABLE year_recaps_opened(
+    profile_id INTEGER NOT NULL PRIMARY KEY,
+    edition TEXT NOT NULL,
+    FOREIGN KEY(profile_id) REFERENCES profiles(_id) ON DELETE CASCADE
+);
