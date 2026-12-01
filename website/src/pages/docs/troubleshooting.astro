@@ -5,10 +5,12 @@ import Path from "../../guide/Path.astro";
 import PlatformAnswers from "../../guide/PlatformAnswers.astro";
 import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Task from "../../guide/Task.astro";
+import Pon from "../../mascot/Pon.astro";
 import { leavesSite, REPOSITORY, sitePath } from "../../site/links.ts";
 ---
 
 <GuidePage manual="docs" slug="troubleshooting" lead="The problems people run into most, and what fixes them.">
+  <Pon slot="beside-title" cut="bust" pose="error" />
   <Task id="verify" title="A source asks you to prove you're human">
     <p>Sites behind Cloudflare and similar checks fail with <strong>Failed to bypass Cloudflare</strong> or an HTTP error such as 403.</p>
     <ol>
