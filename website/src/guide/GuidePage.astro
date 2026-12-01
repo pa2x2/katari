@@ -35,9 +35,18 @@ const sections = Astro.locals.guideSections;
       <PageSections sections={sections} />
     </aside>
     <main data-pagefind-body data-pagefind-filter={`section:${manual.name}`}>
-      <p class="kicker" data-pagefind-ignore>{group.title}</p>
-      <h1>{entry.title}{entry.platform && <PlatformLabel platform={entry.platform} />}</h1>
-      <p class="lead">{lead}</p>
+      <header class="title">
+        <p class="kicker" data-pagefind-ignore>{group.title}</p>
+        <h1>{entry.title}{entry.platform && <PlatformLabel platform={entry.platform} />}</h1>
+        <p class="lead">{lead}</p>
+        {
+          Astro.slots.has("beside-title") && (
+            <div class="beside-title">
+              <slot name="beside-title" />
+            </div>
+          )
+        }
+      </header>
       <Fragment set:html={body} />
       <footer class="page-end">
         <p>
@@ -158,6 +167,51 @@ const sections = Astro.locals.guideSections;
     100% {
       --fade-top: 3rem;
       --fade-bottom: 0px;
+    }
+  }
+
+  /* A picture a page puts beside its title stands to the right of the whole title, and on phones, where the title needs
+     the full width, beside the lead under it. */
+  .title {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "kicker beside"
+      "heading beside"
+      "lead beside";
+    column-gap: 2rem;
+  }
+
+  .title .kicker {
+    grid-area: kicker;
+  }
+
+  .title h1 {
+    grid-area: heading;
+  }
+
+  .title .lead {
+    grid-area: lead;
+  }
+
+  .beside-title {
+    grid-area: beside;
+    align-self: center;
+    width: 10rem;
+  }
+
+  @media (width < 36rem) {
+    .title {
+      grid-template-areas:
+        "kicker kicker"
+        "heading heading"
+        "lead beside";
+      column-gap: 1rem;
+    }
+
+    .beside-title {
+      align-self: start;
+      width: 5.5rem;
     }
   }
 
