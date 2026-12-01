@@ -91,15 +91,15 @@ fun Pon(pose: PonPose, cut: PonCut, modifier: Modifier = Modifier) {
     )
 }
 
-/** Pon's head making [face], [size] wide: a small spot such as a sheet's title. Heads keep still. */
+/** Pon's head making [face], 48 dp wide: a small spot such as a sheet's title. Heads keep still. */
 @Composable
-fun Pon(face: PonFace, modifier: Modifier = Modifier, size: Dp = HEAD_SIZE) {
+fun Pon(face: PonFace, modifier: Modifier = Modifier) {
     val drawing = face.tones.drawing(monochrome = KatariTheme.colors.isMonochrome)
     val aspect = drawing.vector.defaultWidth / drawing.vector.defaultHeight
     Image(
         painter = rememberPonPainter(drawing, moving = false),
         contentDescription = null,
-        modifier = modifier.size(size, size / aspect),
+        modifier = modifier.size(HEAD_SIZE, HEAD_SIZE / aspect),
     )
 }
 
