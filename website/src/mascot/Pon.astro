@@ -131,6 +131,11 @@ const Dark = props.cut === "head" ? undefined : drawing(`${props.cut}/${props.po
     .link:is(:hover, :focus-visible) :global(svg) {
       transform: translateY(-4%) rotate(-3deg);
     }
+
+    /* A bust ends in a straight cut at the shoulders, which a tilt would turn into a slanted edge. */
+    .bust.link:is(:hover, :focus-visible) :global(svg) {
+      transform: translateY(-4%);
+    }
   }
 
   @keyframes pon-breathe {
