@@ -1711,6 +1711,7 @@
     <string name="google_drive_sign_out_title">Sign out of Google Drive?</string>
     <string name="google_drive_sign_out_text">The backups stay in your Drive. Automatic backups stop going there until you sign in again.</string>
     <string name="google_drive_open_in_drive">Open in Drive</string>
+    <string name="google_drive_rename_title">Rename the Katari folder</string>
     <string name="google_drive_rename_text">The folder is renamed in your Drive too, and the backups stay in it.</string>
     <string name="google_drive_rename_failed">Couldn\'t rename the folder: %1$s</string>
     <string name="google_drive_backups_note">Only backups Katari made are listed. To restore a backup you put in Drive yourself, use Choose a file….</string>

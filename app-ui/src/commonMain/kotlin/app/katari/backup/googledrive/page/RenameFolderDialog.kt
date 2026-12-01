@@ -19,7 +19,7 @@ internal fun RenameFolderDialog(name: String, onRename: (String) -> Unit, onDism
     var value by rememberSaveable { mutableStateOf(name) }
     Dialog(
         onDismissRequest = onDismissRequest,
-        title = stringResource(MR.strings.google_drive_folder_name),
+        title = stringResource(MR.strings.google_drive_rename_title),
         confirm = DialogAction(
             stringResource(MR.strings.action_rename),
             onClick = { onRename(value) },

@@ -17,7 +17,6 @@ import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.feedback.rememberScreenMessages
-import app.katari.presentation.kit.theme.ContentTone
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metro.AppScope
@@ -104,15 +103,13 @@ private fun accountItem(account: String, onSignOut: () -> Unit) =
         }
     }
 
-/** Google stopped taking the sign-in, so the row asks to sign in again (D010). */
+/** Google stopped taking the sign-in, which the page's last backup row says, so this row signs in again (D010). */
 @Composable
 private fun accessRemovedItem(account: String, openSetup: () -> Unit) =
     Preference.PreferenceItem.CustomPreference(title = stringResource(MR.strings.google_drive_account)) {
         TextPreferenceWidget(
-            title = account,
-            subtitle = stringResource(MR.strings.google_drive_access_removed),
-            subtitleTone = ContentTone.Error,
-            iconAlert = true,
+            title = stringResource(MR.strings.google_drive_account),
+            subtitle = account,
             widget = {
                 Button(
                     label = stringResource(MR.strings.google_drive_action_sign_in),
