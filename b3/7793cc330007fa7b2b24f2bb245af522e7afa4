@@ -1,0 +1,29 @@
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/record/PendingChanges.kt
+  s_878a5d52014462::t_4ac233276861c5 16-31,41-42
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/run/PushChanges.kt
+  s_878a5d52014462::t_51031535dbbc93 18-20,73-86,88,90,99-108
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/run/SyncPass.kt
+  s_878a5d52014462::t_0af16ed232c149 47-48,171-178,187-198,200,222-234,339-340
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/CallCutter.kt
+  s_878a5d52014462::t_a7c357789e6695 39-42,57-60
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/resync/ReplacedServerTest.kt
+  s_878a5d52014462::t_25ecff2ef06dde 3,14,96-115
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/status/UnreachableStatusTest.kt
+  s_878a5d52014462::t_432fca15280778 37,44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b37793cc330007fa7b2b24f2bb245af522e7afa4",
+  "prompts": {},
+  "sessions": {
+    "s_878a5d52014462": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "644c3e74-888e-4391-8c82-9d532ff3abd4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
