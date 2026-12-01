@@ -1,0 +1,19 @@
+website/src/site/Footer.astro
+  s_ef7b0cfa7e085e::t_2c56a180f3b8a2 2,28-30,66,73-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "55ea3efcaba1db2382e177cbbc166cc69c0eac9c",
+  "prompts": {},
+  "sessions": {
+    "s_ef7b0cfa7e085e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "901b8570-be2f-49a8-b394-fc9951bf0fd2",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
