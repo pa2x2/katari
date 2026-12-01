@@ -1,0 +1,19 @@
+tools/showcase/capture/src/main/kotlin/app/katari/showcase/capture/ShowcaseDevice.kt
+  s_8951ed349241d1::t_f379836fe48aed 357-384
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "456fa9c412876b489e74317d0ccec6018786ef45",
+  "prompts": {},
+  "sessions": {
+    "s_8951ed349241d1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4739d0c2-fef0-4878-ab05-73283174308a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
