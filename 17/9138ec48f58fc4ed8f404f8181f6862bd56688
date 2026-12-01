@@ -1,0 +1,43 @@
+.agents/skills/ui-kit/components.md
+  s_878a5d52014462::t_fc1c5d8210478a 57
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/page/SyncLinkedRows.kt
+  s_878a5d52014462::t_1a7e33bd053768 155
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/status/SyncRow.kt
+  s_878a5d52014462::t_118f2157d59b70 22
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/status/SyncStatusAction.kt
+  s_878a5d52014462::t_c383ab7a16566d 47-48
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/onboarding/SyncStep.kt
+  s_878a5d52014462::t_0b921e34b689af 95
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsMainScreen.kt
+  s_878a5d52014462::t_5e1fa1c5276702 144,166-167,266
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/widget/TextPreferenceWidget.kt
+  s_878a5d52014462::t_6b8d0bdff106b0 18,38
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/ProgressReading.kt
+  s_878a5d52014462::t_d7b27095147117 1-33
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/Text.kt
+  s_878a5d52014462::t_494dab9ed21bdd 10,123-134
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/TonedText.kt
+  s_878a5d52014462::t_7771e773bd08c0 6,8,45-55,58
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/SettingsRow.kt
+  s_878a5d52014462::t_39d94f18d6bb01 19-21,31,36-37,56-58,85,117-120,123-145,245,248,256,313-317
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/AppBarActions.kt
+  s_878a5d52014462::t_45a21ee54b0799 16,125,166-170
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/status/SyncStatusFlow.kt
+  s_878a5d52014462::t_719ff5dd86f285 37,133-134,235
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "179138ec48f58fc4ed8f404f8181f6862bd56688",
+  "prompts": {},
+  "sessions": {
+    "s_878a5d52014462": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "644c3e74-888e-4391-8c82-9d532ff3abd4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
