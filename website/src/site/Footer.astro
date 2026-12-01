@@ -1,4 +1,5 @@
 ---
+import Pon from "../mascot/Pon.astro";
 import { leavesSite, RELEASES, REPOSITORY, sitePath } from "./links.ts";
 
 const columns = [
@@ -24,6 +25,9 @@ const columns = [
 ---
 
 <footer>
+  <div class="pon">
+    <Pon cut="full" pose="asleep" />
+  </div>
   <div class="inner">
     <div class="brand">
       <img class="logo" src={sitePath("katari.svg")} alt="" width="40" height="40" />
@@ -59,10 +63,20 @@ const columns = [
 
 <style>
   footer {
+    position: relative;
     margin-top: 6rem;
     border-top: 1px solid var(--border);
     color: var(--text-muted);
     font-size: 0.9rem;
+  }
+
+  /* Pon dozes on the footer's top line, at the right edge of the page's width. At this width it stands about as tall as
+     the footer's top margin, so it never reaches into the end of the page above. */
+  .pon {
+    position: absolute;
+    right: max(var(--gutter), (100% - var(--page-width)) / 2 + var(--gutter));
+    bottom: 100%;
+    width: 5.75rem;
   }
 
   .inner,

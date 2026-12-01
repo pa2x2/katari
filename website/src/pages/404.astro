@@ -1,25 +1,40 @@
 ---
+import Pon from "../mascot/Pon.astro";
 import Page from "../site/Page.astro";
 import { sitePath } from "../site/links.ts";
 ---
 
 <Page title="Page not found · Katari" description="This page of the Katari site doesn't exist.">
   <main>
-    <p class="kicker">404</p>
-    <h1>Lost the thread</h1>
-    <p>There is no page at this address. It may have moved, or the link has a typo.</p>
-    <div class="actions">
-      <a class="button" href={sitePath()}>Back to Katari</a>
-      <a class="button quiet" href={sitePath("docs/")}>Open the docs</a>
+    <div class="pon">
+      <Pon cut="full" pose="search" />
+    </div>
+    <div>
+      <p class="kicker">404</p>
+      <h1>Lost the thread</h1>
+      <p>There is no page at this address. It may have moved, or the link has a typo.</p>
+      <div class="actions">
+        <a class="button" href={sitePath()}>Back to Katari</a>
+        <a class="button quiet" href={sitePath("docs/")}>Open the docs</a>
+      </div>
     </div>
   </main>
 </Page>
 
 <style>
+  /* Pon searches beside the message, and above it once the window is too narrow for both. */
   main {
-    max-width: 40rem;
-    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 40rem) 14rem;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem 4rem;
     padding: 6rem var(--gutter) 0;
+  }
+
+  .pon {
+    grid-column: 2;
+    grid-row: 1;
   }
 
   h1 {
@@ -36,5 +51,17 @@ import { sitePath } from "../site/links.ts";
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+  }
+
+  @media (max-width: 48rem) {
+    main {
+      grid-template-columns: minmax(0, 40rem);
+      padding-top: 2.5rem;
+    }
+
+    .pon {
+      grid-column: 1;
+      width: 9rem;
+    }
   }
 </style>
