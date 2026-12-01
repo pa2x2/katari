@@ -34,7 +34,7 @@ import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.transformLatest
 import tachiyomi.domain.backup.service.BackupPreferences
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * [SyncStatus] as it changes, from the connection, the runs, the network, the live channel, the outbox, questions, held
@@ -130,8 +130,8 @@ class SyncStatusFlow(
 
     /**
      * How far a download and the run's step got, as the status shows them, changing only as what is shown does and at
-     * most every [PROGRESS_EVERY]: a step can move hundreds of times a minute, and a screen showing every change never
-     * settles, which accessibility services and UI tests wait for.
+     * most every [PROGRESS_EVERY], as other work's progress notifications do: a step can move hundreds of times a
+     * minute. Screens show each change, and let accessibility services read them less often still.
      */
     private fun shownProgress(): Flow<ShownProgress> = combine(
         connection.states().map(::downloadPercent).distinctUntilChanged(),
@@ -232,6 +232,6 @@ class SyncStatusFlow(
         }
 
     private companion object {
-        val PROGRESS_EVERY = 2.seconds
+        val PROGRESS_EVERY = 500.milliseconds
     }
 }

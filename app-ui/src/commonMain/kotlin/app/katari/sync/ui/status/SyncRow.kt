@@ -19,6 +19,7 @@ fun SyncRow(onClick: () -> Unit) {
         title = stringResource(MR.strings.sync_title),
         subtitle = headline?.let { syncHeadlineText(it) },
         subtitleTone = headline?.tone() ?: ContentTone.Inherit,
+        showsProgress = true,
         icon = headline?.icon() ?: MaterialSymbols.Rounded.CloudSync,
         onPreferenceClick = onClick,
     )

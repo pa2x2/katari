@@ -10,12 +10,16 @@ import app.katari.sync.protocol.push.PushRequest
 import app.katari.sync.protocol.record.RecordEnvelope
 import app.katari.sync.protocol.record.SequencedRecord
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 /**
- * Pushes every change waiting to be sent, a kind at a time with parents first ([PendingChanges.kinds]), in chunks of
- * [CHUNK] in the order they were stored. A change keeps its id until the server acknowledges it, and only an
- * acknowledgement marks it sent, so a push retried after its answer was lost is recognised by the server as the one it
- * took (D022) and nothing is stored twice.
+ * Pushes every change waiting to be sent, kinds with parents first ([PendingChanges.kinds]) and each kind's changes in
+ * the order they were stored, in chunks of up to [CHUNK_BYTES] (or one larger change alone) that run on from one kind
+ * to the next: an edit that changes a few kinds at once goes in a single push. A change keeps its id until the server
+ * acknowledges it, and only an acknowledgement marks it sent, so a push retried after its answer was lost is
+ * recognised by the server as the one it took (D022) and nothing is stored twice.
  *
  * Records naming custom covers or fonts go after the rest of their chunk, once the server has their files
  * ([FileUploads]); a record whose file waits for Wi-Fi stays unsent with it, holding back nothing else.
@@ -50,16 +54,30 @@ class PushChanges(
         afterPull: Boolean,
         onFiles: (done: Long, total: Long) -> Unit = { _, _ -> },
         onTaken: (Int) -> Unit = {},
-    ): Boolean {
+    ): Boolean = coroutineScope {
         var stale = false
-        pending.kinds().forEach { kind ->
-            var after = 0L
+        // What an answer leaves for the database is done while the next push is on its way, which a first upload
+        // otherwise waits on for an eighth of its time; the answer after waits for it, so answers settle in order.
+        var settling: Job? = null
+        var acknowledged = 0L
+        suspend fun push(records: List<RecordEnvelope>) {
+            if (records.isEmpty()) return
+            val answer = send(client, records, afterPull, acknowledged)
+            answer.taken.maxOfOrNull { it.sequence }?.let { acknowledged = maxOf(acknowledged, it) }
+            if (answer.stale) stale = true
+            onTaken(answer.taken.size)
+            settling?.join()
+            settling = launch { settle(answer) }
+        }
+        try {
+            val kinds = pending.kinds()
+            var last: PendingChanges.Pending? = null
             while (true) {
-                val page = pending.after(kind, after, CHUNK)
-                val chunk = page.map { it.envelope }.withinBytes()
+                val page = nextChunk(kinds, last)
+                val chunk = page.map { it.envelope }.throughKindNamingFiles()
                 if (chunk.isEmpty()) break
                 val (plain, naming) = chunk.partition { it.files.isEmpty() }
-                if (push(client, plain, afterPull, onTaken)) stale = true
+                push(plain)
                 if (naming.isNotEmpty()) {
                     val files = naming.flatMap { it.files }.distinct()
                     var settled = 0L
@@ -67,64 +85,104 @@ class PushChanges(
                         settled += count
                         onFiles(settled, files.size.toLong())
                     }
-                    if (push(client, naming.filter { it.files.none(waiting::contains) }, afterPull, onTaken)) {
-                        stale = true
-                    }
+                    push(naming.filter { it.files.none(waiting::contains) })
                 }
-                after = page[chunk.lastIndex].row
+                last = page[chunk.lastIndex]
+            }
+        } finally {
+            // A push that failed still leaves the one before it marked taken, so it isn't sent again
+            settling?.join()
+        }
+        stale
+    }
+
+    /**
+     * These changes through the last of the first kind with one naming a file. Records naming files are pushed after
+     * the rest of their chunk, so the chunk ends with their kind; otherwise they would go after kinds that refer to
+     * them, such as an entry's chapters.
+     */
+    private fun List<RecordEnvelope>.throughKindNamingFiles(): List<RecordEnvelope> {
+        val kind = firstOrNull { it.files.isNotEmpty() }?.kind ?: return this
+        return take(indexOfLast { it.kind == kind } + 1)
+    }
+
+    /**
+     * The changes of [kinds] after [from] that fit in [CHUNK_BYTES] encoded, and always the first one. They are read
+     * [READ_STEP] at a time, so a push reads few that it leaves for the next.
+     */
+    private suspend fun nextChunk(kinds: List<String>, from: PendingChanges.Pending?): List<PendingChanges.Pending> {
+        val chunk = mutableListOf<PendingChanges.Pending>()
+        var bytes = 0L
+        while (true) {
+            val read = pending.after(kinds, chunk.lastOrNull() ?: from, READ_STEP)
+            if (read.isEmpty()) return chunk
+            read.forEach { change ->
+                bytes += change.envelope.encodedSizeAtMost()
+                if (bytes > CHUNK_BYTES && chunk.isNotEmpty()) return chunk
+                chunk += change
             }
         }
-        return stale
     }
 
-    /** The first of these changes that fit in [CHUNK_BYTES] of payload, and always the first one. */
-    private fun List<RecordEnvelope>.withinBytes(): List<RecordEnvelope> {
-        var bytes = 0L
-        val fitting = indexOfFirst { envelope ->
-            bytes += envelope.payload.size
-            bytes > CHUNK_BYTES
-        }
-        return if (fitting == -1) this else take(maxOf(fitting, 1))
-    }
-
-    /** Pushes [records], tells [onTaken] how many the server took, and returns whether it refused some as stale. */
-    private suspend fun push(
+    /**
+     * Pushes [records] and moves the device past them when the server took nothing else since its position, before
+     * the next push asks from there. That may come before they are marked taken: a run stopped in between pushes them
+     * again under the same change ids, which the server answers as taken (D022), or once it forgot those as stale with
+     * the copy they made, which merges to nothing new.
+     *
+     * The answer is checked against the newest copy the server acknowledged earlier in the run ([acknowledged]), which
+     * may not be marked taken yet, so a server restored to a copy from before it is still found.
+     */
+    private suspend fun send(
         client: SyncServerClient,
         records: List<RecordEnvelope>,
         afterPull: Boolean,
-        onTaken: (Int) -> Unit,
-    ): Boolean {
-        if (records.isEmpty()) return false
-        var stale = false
+        acknowledged: Long,
+    ): Answer {
         val state = connection.state()
         val response = client.push(PushRequest(records, after = state.position, afterChain = state.chain))
-        continuity.check(response.server)
+        continuity.check(response.server, acknowledged)
         val sent = records.associateBy { it.changeId }
-        val taken = ArrayList<PendingChanges.Taken>()
-        val current = ArrayList<SequencedRecord>()
+        val answer = Answer()
         response.results.forEach { result ->
             val envelope = sent[result.changeId] ?: return@forEach
             when (result.outcome) {
-                PushOutcome.ACCEPTED -> taken += PendingChanges.Taken(envelope.key, envelope.changeId, result.sequence)
+                PushOutcome.ACCEPTED ->
+                    answer.taken += PendingChanges.Taken(envelope.key, envelope.changeId, result.sequence)
                 PushOutcome.STALE -> {
-                    stale = true
-                    result.current?.let(current::add)
-                    if (afterPull && result.sequence == 0L && envelope.basedOn != 0L) pending.rebase(envelope.key)
+                    answer.stale = true
+                    result.current?.let(answer.current::add)
+                    if (afterPull && result.sequence == 0L && envelope.basedOn != 0L) answer.rebase += envelope.key
                 }
             }
         }
-        pending.taken(taken)
-        if (current.isNotEmpty()) incoming.applyAhead(current)
-        onTaken(taken.size)
         if (response.caughtUp) connection.passOwnPush(response.server)
-        return stale
+        return answer
+    }
+
+    private suspend fun settle(answer: Answer) {
+        answer.rebase.forEach { pending.rebase(it) }
+        pending.taken(answer.taken)
+        if (answer.current.isNotEmpty()) incoming.applyAhead(answer.current)
+    }
+
+    /**
+     * What one push's answer leaves to do: the changes the server took, the copies it refused changes over, and the
+     * changes to push as new records.
+     */
+    private class Answer {
+        val taken = ArrayList<PendingChanges.Taken>()
+        val current = ArrayList<SequencedRecord>()
+        val rebase = ArrayList<String>()
+        var stale = false
     }
 
     private companion object {
-        // Each push is a round trip and a commit on both ends, which a large library's first upload makes thousands of;
-        // a lost answer costs little to send again either way. The payload bound keeps a chunk of large records under
-        // the smallest request limit a server can be given (1 MiB).
-        const val CHUNK = 1000L
-        const val CHUNK_BYTES = 512L * 1024
+        // Each push is a round trip and a commit on both ends, and a large library's first upload spent most of its
+        // time waiting on them at 1,000 records a push. So a push takes as many as fit well under the smallest request
+        // limit a server can be given (1 MiB): about 3,000 of a library's usual records, at 200 to 300 bytes each, and
+        // up to 8,000 deletions. A lost answer costs little to send again either way.
+        const val CHUNK_BYTES = 768L * 1024
+        const val READ_STEP = 500L
     }
 }

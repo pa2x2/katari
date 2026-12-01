@@ -35,6 +35,7 @@ import app.katari.sync.protocol.server.ServerInfo
 import app.katari.sync.protocol.snapshot.SnapshotInfo
 import app.katari.sync.protocol.version.SyncProtocolVersion
 import eu.kanade.tachiyomi.network.await
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -72,10 +73,17 @@ class SyncServerClient internal constructor(
     val server: HttpUrl,
     private val token: String?,
 ) {
-    /** Whether the server has answered any call made through this client, whatever it answered. */
-    @Volatile
-    var answered: Boolean = false
-        private set
+    private val firstAnswer = CompletableDeferred<Unit>()
+
+    /**
+     * Whether the sync server has answered any call made through this client with a body in its protocol, what was
+     * asked for or a refusal; a page in its place, such as a proxy's or a network portal's, doesn't count, nor do a
+     * file's bytes or an answer with no body.
+     */
+    val answered: Boolean get() = firstAnswer.isCompleted
+
+    /** Returns once the sync server has answered a call made through this client, as [answered] counts answers. */
+    suspend fun awaitAnswer() = firstAnswer.await()
 
     suspend fun info(): ServerInfo = call(get(SyncHttp.INFO, versioned = false))
 
@@ -152,7 +160,7 @@ class SyncServerClient internal constructor(
         return execute(request, transports.files) { response ->
             when {
                 response.isSuccessful -> UploadResult.STORED
-                isSyncError(response) -> throw failureOf(response)
+                isSyncBody(response) -> throw failureOf(response)
                 response.code == HTTP_BAD_REQUEST -> UploadResult.CHANGED
                 response.code == HTTP_TOO_LARGE -> UploadResult.TOO_LARGE
                 else -> throw SyncFailure.NotASyncServer(response.code)
@@ -191,7 +199,7 @@ class SyncServerClient internal constructor(
             when {
                 response.isSuccessful ->
                     decode(AccountBackup.serializer(), response) ?: throw SyncFailure.NotASyncServer(response.code)
-                isSyncError(response) -> throw failureOf(response)
+                isSyncBody(response) -> throw failureOf(response)
                 response.code == HTTP_TOO_LARGE -> null
                 else -> throw SyncFailure.NotASyncServer(response.code)
             }
@@ -286,7 +294,7 @@ class SyncServerClient internal constructor(
         } catch (e: IOException) {
             throw SyncFailure.Unreachable(e)
         }
-        answered = true
+        if (isSyncBody(response)) firstAnswer.complete(Unit)
         return coroutineScope {
             // A caller cut short, such as a run when the device leaves its account, stops reading at once rather than
             // once a page or a file has come in full: the blocking read ends only when the call is cancelled
@@ -320,12 +328,13 @@ class SyncServerClient internal constructor(
             target.sink().use { response.body.source().readAll(it) }
             true
         }
-        isSyncError(response) -> throw failureOf(response)
+        isSyncBody(response) -> throw failureOf(response)
         response.code == HTTP_NOT_FOUND -> false
         else -> throw SyncFailure.NotASyncServer(response.code)
     }
 
-    private fun isSyncError(response: Response): Boolean = response.body.contentType()
+    /** Whether [response] carries a body in the sync protocol, never a file's bytes or a page in the server's place. */
+    private fun isSyncBody(response: Response): Boolean = response.body.contentType()
         ?.let { "${it.type}/${it.subtype}" == SyncHttp.CONTENT_TYPE } == true
 
     private fun failureOf(response: Response): SyncFailure {

@@ -131,6 +131,7 @@ internal fun ActionButton(action: AppBar.Action) {
             arrows = action.arrows,
             onLongClick = action.longPress?.onLongClick,
             onLongClickLabel = action.longPress?.label,
+            showsProgress = action.showsProgress,
         )
     }
     if (action.longPress != null) button() else Tooltip(action.title, shortcut = action.shortcut, content = button)
@@ -162,6 +163,11 @@ sealed interface AppBar {
         val longPress: LongPress? = null,
         /** Marks this action's button for a [Popover] it opens, such as one a choice in its [menu] leads to. */
         val anchor: PopoverAnchor? = null,
+        /**
+         * Whether [title] follows work under way, such as sync's status icon with a sync's percent: accessibility
+         * services read it as it was moments ago ([IconButton]'s `showsProgress`).
+         */
+        val showsProgress: Boolean = false,
     ) : AppBarAction
 
     /**

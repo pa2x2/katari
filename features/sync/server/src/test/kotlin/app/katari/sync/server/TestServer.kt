@@ -77,8 +77,16 @@ class TestServer(dataDirectory: Path, val clock: SettableClock = SettableClock()
             PushRequest(records.toList(), after = after),
         )
 
-        fun pull(after: Long, liveOnly: Boolean = false, afterChain: String = "", limit: Int = 0): PullOutcome =
-            services.pull.pull(device, PullRequest(after, limit, liveOnly, afterChain))
+        fun pull(
+            after: Long,
+            liveOnly: Boolean = false,
+            afterChain: String = "",
+            limit: Int = 0,
+            syncedUpTo: Long? = null,
+        ): PullOutcome = services.pull.pull(
+            device,
+            PullRequest(after, limit, liveOnly, afterChain, syncedUpTo = syncedUpTo),
+        )
 
         fun send(text: String, to: LinkedTestDevice, replaces: String = ""): SendMessageResponse? =
             send(text, to.device.id, replaces)

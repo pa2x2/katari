@@ -33,15 +33,16 @@ class UnreachableStatusTest {
                     a.sync() shouldBe SyncOutcome.UNREACHABLE
                     val since = a.connection.state().unreachableSince.shouldNotBeNull()
 
-                    // The next run waits on a server that took the connection and hasn't answered, as a silent one does
-                    val info = cutter.holdNext(SyncHttp.INFO)
+                    // The next run's calls wait on a server that took the connection and hasn't answered, as a silent
+                    // one does
+                    val messages = cutter.holdNext(SyncHttp.FETCH_MESSAGES)
+                    val pull = cutter.holdNext(SyncHttp.PULL)
                     a.runs.request()
                     a.runs.running.first { it }
                     a.status.status().first().activity shouldBe SyncStatus.Activity.Unreachable(since)
 
-                    // It answers, and the run goes on to a pull that takes a while
-                    val pull = cutter.holdNext(SyncHttp.PULL)
-                    info.countDown()
+                    // It answers one of them, while the pull still takes a while
+                    messages.countDown()
                     withTimeout(10.seconds) {
                         a.status.status().first { it.activity is SyncStatus.Activity.Syncing }
                     }

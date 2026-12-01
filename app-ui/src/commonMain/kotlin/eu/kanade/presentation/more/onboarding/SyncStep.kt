@@ -92,6 +92,7 @@ internal class SyncStep(statusState: SyncStatusState, private val linksAnotherDe
                     title = stringResource(MR.strings.sync_title),
                     subtitle = syncHeadlineText(headline),
                     subtitleTone = headline.tone(),
+                    showsProgress = true,
                     icon = headline.icon(),
                 )
             }

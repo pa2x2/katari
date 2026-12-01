@@ -33,6 +33,9 @@ import app.katari.sync.protocol.version.ProtocolCompatibility
 import app.katari.sync.protocol.version.SyncProtocolVersion
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.io.IOException
@@ -44,20 +47,24 @@ import java.io.IOException
  * count as waiting to be sent, and Disconnect warns of them, while syncing is paused or stopped or the server can't be
  * reached. While the person paused syncing, that is all a run does.
  *
- * Messages waiting to go to the account's other devices ([MessageOutbox]) go first, once the server answers, whatever
- * stage the device is at and on any network, so a run that has a long way to go doesn't hold them up.
+ * Messages waiting to go to the account's other devices ([MessageOutbox]) go first, whatever stage the device is at
+ * and on any network, so a run that has a long way to go doesn't hold them up.
  *
  * A device still joining its account goes on with its first sync ([FirstSyncSteps]), one stored stage after another,
  * and pushes nothing until it has taken the account's records, so what it held before merges with them first. A
  * device whose server turned out lost or restored resyncs in full ([FullResync]) before anything else; where changes
  * wait for Wi-Fi ([ChangeTransferRule]), so does the resync, once the run has taken what step 1 below takes.
  *
+ * The messages waiting for a device that is ready or resyncs ([MessageInbox]) are fetched alongside the rest of its
+ * run, on any network too, as nothing in it waits for them: a request they bring that names an entry not here yet
+ * waits for it ([app.katari.sync.client.downloadrequest.DownloadRequestInbox]). A server that never answers still fails
+ * the run within that small call's time limit, which ends the calls beside it.
+ *
  * A device that is ready runs, in this order:
- * 1. The messages waiting for it ([MessageInbox]), on any network too. Then the entries it was asked about first
- *    ([EntryHandOff]), so their progress is here before anything else. Where changes wait for Wi-Fi
- *    ([ChangeTransferRule]), the run ends here. Records stored before an update that keeps their groups get them
- *    first ([UngroupedRecords]), a batch at a time, so the first migration applied after it doesn't read every record
- *    while every other write waits.
+ * 1. Records stored before an update that keeps their groups get them ([UngroupedRecords]), a batch at a time, so the
+ *    first migration applied after it doesn't read every record while every other write waits. Then the entries it
+ *    was asked about first ([EntryHandOff]), so their progress is here before anything else. Where changes wait for
+ *    Wi-Fi ([ChangeTransferRule]), the run ends here.
  * 2. Every page after its position, then the records held for later, which those pages may have made applicable.
  * 3. The settings and files heard but not recorded yet ([SettingsCapture.flush], [FileCapture.flush]), the outbox
  *    drained, and every change pushed.
@@ -167,28 +174,33 @@ class SyncPass(
         val client = clients.of(checkNotNull(state.server), token)
         var info: ServerInfo? = null
         return try {
-            // Also how a server that takes connections but never answers is found within a small call's time limit,
-            // before a page of records waits the long ones
-            info = client.info()
-            // A server that answers is reachable from now, not only once the run is done, which a large pull makes long
-            connection.reached(synced = false)
-            if (state.stopped.isVersionStop() && !speaksThisApp(info)) return SyncOutcome.IDLE
-            if (!state.syncs) return checkKeepsBackups(client, state)
-            messageOutbox.deliver(client)
-            stages(client, checkNotNull(state.device), request).also { outcome ->
-                // The server took the device's calls again, so its account was enabled
-                if (state.stopped == SyncStop.ACCOUNT_DISABLED) connection.stop(null)
-                connection.reached(synced = outcome == SyncOutcome.SYNCED)
+            coroutineScope {
+                // A server is reachable from its first answer, not only once the run is done, which a large pull makes
+                // long; a ready device's run asks for no info, so any of its calls may answer first
+                val heard = launch {
+                    client.awaitAnswer()
+                    connection.reached(synced = false)
+                }
+                runOn(client, state, request) { info = it }.also {
+                    if (client.answered) heard.join() else heard.cancel()
+                }
             }
         } catch (e: SyncFailure.Refused) {
             handOff.unreachable(request.entriesFirst)
-            // The instance names the server's storage: another one means it started over and the account went with it
-            refused(e.reason, serverStartedOver = info != null && info.instanceId != state.instanceId)
+            // The instance names the server's storage: another one means it started over and the account went with it.
+            // A ready device's run didn't ask for it; when it can't now, the next run decides, keeping the token.
+            val instance = if (e.reason == Refusal.TokenNotAccepted && info == null) {
+                try {
+                    client.info().instanceId
+                } catch (failure: SyncFailure) {
+                    return notReached(failure, request, client)
+                }
+            } else {
+                info?.instanceId
+            }
+            refused(e.reason, serverStartedOver = instance != null && instance != state.instanceId)
         } catch (e: SyncFailure) {
-            logcat(LogPriority.INFO, e) { "Sync server not reached" }
-            handOff.unreachable(request.entriesFirst)
-            connection.unreachable()
-            SyncOutcome.UNREACHABLE
+            notReached(e, request, client)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -196,6 +208,30 @@ class SyncPass(
             // reachable, so the run is reported as failed rather than as an unreachable server.
             if (client.answered) connection.reached(synced = false)
             throw e
+        }
+    }
+
+    /** The calls of a run made with the device's [client]; [onInfo] hears the server's info when the run asks for it. */
+    private suspend fun runOn(
+        client: SyncServerClient,
+        state: SyncConnectionState,
+        request: SyncRequest,
+        onInfo: (ServerInfo) -> Unit,
+    ): SyncOutcome {
+        // Also how a server that takes connections but never answers is found within a small call's time limit, before
+        // a page of records waits the long ones. A ready device needs nothing else from it: the messages its run
+        // fetches are as small a call, whose failure ends the calls beside it, so its runs leave it out and save a
+        // round trip.
+        if (!state.isReadyToExchange) {
+            val info = client.info().also(onInfo)
+            if (state.stopped.isVersionStop() && !speaksThisApp(info)) return SyncOutcome.IDLE
+            if (!state.syncs) return checkKeepsBackups(client, state)
+        }
+        messageOutbox.deliver(client)
+        return stages(client, checkNotNull(state.device), request).also { outcome ->
+            // The server took the device's calls again, so its account was enabled
+            if (state.stopped == SyncStop.ACCOUNT_DISABLED) connection.stop(null)
+            connection.reached(synced = outcome == SyncOutcome.SYNCED)
         }
     }
 
@@ -209,6 +245,21 @@ class SyncPass(
         if (state.stopped == SyncStop.ACCOUNT_DISABLED) connection.stop(null)
         return SyncOutcome.IDLE
     }
+
+    private suspend fun notReached(e: SyncFailure, request: SyncRequest, client: SyncServerClient): SyncOutcome {
+        logcat(LogPriority.INFO, e) { "Sync server not reached" }
+        handOff.unreachable(request.entriesFirst)
+        // One that answered earlier in the run is unreachable from now, not from a run before
+        if (client.answered) connection.reached(synced = false)
+        connection.unreachable()
+        return SyncOutcome.UNREACHABLE
+    }
+
+    private val SyncStage.takesMessages: Boolean
+        get() = this == SyncStage.READY || this == SyncStage.RESYNC || this == SyncStage.RESYNC_WITHOUT_DELETIONS
+
+    private val SyncConnectionState.isReadyToExchange: Boolean
+        get() = syncs && stopped == null && stage == SyncStage.READY
 
     /** Whether a device that stopped syncing for [SyncConnectionState.stopped] asks the server again now. */
     private fun resumes(state: SyncConnectionState): Boolean = state.stopped?.checksAgain ?: true
@@ -225,53 +276,68 @@ class SyncPass(
         return compatibility == ProtocolCompatibility.SUPPORTED
     }
 
-    private suspend fun stages(client: SyncServerClient, device: DeviceId, request: SyncRequest): SyncOutcome {
-        repeat(MAX_STAGES) {
-            val state = connection.state()
-            try {
-                when (state.stage) {
-                    SyncStage.JOINING -> firstSync.join(client)
-                    SyncStage.CHOOSING -> return SyncOutcome.IDLE
-                    SyncStage.RECORDING -> steps.step(SyncStep.Kind.PREPARING) { firstSync.recordRows(it) }
-                    SyncStage.RECORDING_KEPT -> steps.step(SyncStep.Kind.PREPARING) { firstSync.recordKept(it) }
-                    SyncStage.DOWNLOADING -> {
-                        if (waitsForWifi(state)) return SyncOutcome.WAITING_FOR_WIFI
-                        pull.pullAll(client, device, liveOnly = true)
-                        resync.finishDownload(state.downloadRestartedAs)
+    private suspend fun stages(client: SyncServerClient, device: DeviceId, request: SyncRequest): SyncOutcome =
+        coroutineScope {
+            // Beside the stages rather than in one, so a resync found needed midway doesn't cut the fetch off
+            var messages: Job? = null
+            repeat(MAX_STAGES) {
+                val state = connection.state()
+                if (messages == null && state.stage.takesMessages) messages = launch { messageInbox.fetch(client) }
+                stage(client, device, request, state)?.let { return@coroutineScope it }
+            }
+            logcat(LogPriority.ERROR) { "Sync stages didn't settle" }
+            SyncOutcome.FAILED
+        }
+
+    /** Runs the stage the device is at, returning how the run ended, or null when it goes on to the next stage. */
+    private suspend fun stage(
+        client: SyncServerClient,
+        device: DeviceId,
+        request: SyncRequest,
+        state: SyncConnectionState,
+    ): SyncOutcome? {
+        try {
+            when (state.stage) {
+                SyncStage.JOINING -> firstSync.join(client)
+                SyncStage.CHOOSING -> return SyncOutcome.IDLE
+                SyncStage.RECORDING -> steps.step(SyncStep.Kind.PREPARING) { firstSync.recordRows(it) }
+                SyncStage.RECORDING_KEPT -> steps.step(SyncStep.Kind.PREPARING) { firstSync.recordKept(it) }
+                SyncStage.DOWNLOADING -> {
+                    if (waitsForWifi(state)) return SyncOutcome.WAITING_FOR_WIFI
+                    pull.pullAll(client, device, liveOnly = true)
+                    resync.finishDownload(state.downloadRestartedAs)
+                }
+                SyncStage.SETTINGS -> firstSync.recordSettings()
+                SyncStage.RESYNC, SyncStage.RESYNC_WITHOUT_DELETIONS -> {
+                    if (!changeRule.allowsNow()) {
+                        takeOnAnyNetwork(client, device, request)
+                        return SyncOutcome.WAITING_FOR_WIFI
                     }
-                    SyncStage.SETTINGS -> firstSync.recordSettings()
-                    SyncStage.RESYNC, SyncStage.RESYNC_WITHOUT_DELETIONS -> {
-                        if (!changeRule.allowsNow()) {
-                            takeOnAnyNetwork(client, device, request)
-                            return SyncOutcome.WAITING_FOR_WIFI
-                        }
-                        pull.pullAll(client, device, liveOnly = state.stage == SyncStage.RESYNC_WITHOUT_DELETIONS)
-                        resync.finish(state.stage)
-                    }
-                    SyncStage.READY -> return exchange(client, device, request)
+                    pull.pullAll(client, device, liveOnly = state.stage == SyncStage.RESYNC_WITHOUT_DELETIONS)
+                    resync.finish(state.stage)
                 }
-            } catch (e: ResyncNeeded) {
-                val server = e.server ?: client.snapshot().server
-                // A position refused by another instance means nothing there, whatever the refusal said
-                val reason = if (state.instanceId != null && server.instanceId != state.instanceId) {
-                    SyncStage.RESYNC
-                } else {
-                    e.stage
-                }
-                logcat(LogPriority.WARN) { "The sync server can't continue from this device's position ($reason)" }
-                when (state.stage) {
-                    // A first download takes the server's records from the start instead, and still goes on to the
-                    // device's settings after
-                    SyncStage.DOWNLOADING -> resync.restartDownload(reason, server)
-                    // A resync after a lost or restored server stays one: resyncing without deletions deletes what the
-                    // server doesn't send back, which is what it lost
-                    SyncStage.RESYNC -> resync.start(SyncStage.RESYNC, server)
-                    else -> resync.start(reason, server)
-                }
+                SyncStage.READY -> return exchange(client, device, request)
+            }
+        } catch (e: ResyncNeeded) {
+            val server = e.server ?: client.snapshot().server
+            // A position refused by another instance means nothing there, whatever the refusal said
+            val reason = if (state.instanceId != null && server.instanceId != state.instanceId) {
+                SyncStage.RESYNC
+            } else {
+                e.stage
+            }
+            logcat(LogPriority.WARN) { "The sync server can't continue from this device's position ($reason)" }
+            when (state.stage) {
+                // A first download takes the server's records from the start instead, and still goes on to the
+                // device's settings after
+                SyncStage.DOWNLOADING -> resync.restartDownload(reason, server)
+                // A resync after a lost or restored server stays one: resyncing without deletions deletes what the
+                // server doesn't send back, which is what it lost
+                SyncStage.RESYNC -> resync.start(SyncStage.RESYNC, server)
+                else -> resync.start(reason, server)
             }
         }
-        logcat(LogPriority.ERROR) { "Sync stages didn't settle" }
-        return SyncOutcome.FAILED
+        return null
     }
 
     private suspend fun exchange(client: SyncServerClient, device: DeviceId, request: SyncRequest): SyncOutcome {
@@ -313,7 +379,6 @@ class SyncPass(
 
     /** Step 1 of a device that is ready, which a resync waiting for Wi-Fi takes too. */
     private suspend fun takeOnAnyNetwork(client: SyncServerClient, device: DeviceId, request: SyncRequest) {
-        messageInbox.fetch(client)
         ungrouped.fill()
         if (request.entriesFirst.isNotEmpty()) {
             handOff.fetchFirst(client, device, request.entriesFirst, after = connection.state().position)

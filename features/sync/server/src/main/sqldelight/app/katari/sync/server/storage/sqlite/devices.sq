@@ -15,7 +15,7 @@ CREATE TABLE devices(
     token_hash BLOB NOT NULL UNIQUE,
     registered_at INTEGER NOT NULL,
     last_seen_at INTEGER NOT NULL,
-    -- The position the device last pulled from, null until its first pull.
+    -- The position the device's last pull said it had applied up to, null until its first pull.
     synced_up_to INTEGER,
     -- The account's sequence when the device's latest download that leaves deletions out began, the deletions after
     -- which it still takes. NULL before such a download, or for one begun before the server kept this.
