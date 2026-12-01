@@ -1,0 +1,27 @@
+.agents/skills/ui-kit/components.md
+  s_7002ce97183ae3::t_98ac61fb5eefd5 223
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/LogoHeader.kt
+  s_7002ce97183ae3::t_58ff775873a86e 12-13,19,37
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/MoreScreen.kt
+  s_7002ce97183ae3::t_74760f399d355c 61
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/about/AboutScreen.kt
+  s_7002ce97183ae3::t_22be8a8f0eac08 94-97
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/mascot/Pon.kt
+  s_7002ce97183ae3::t_99a882e3daf3d0 4-5,8,16,33,87,109-135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2f7c88feef23c3d8a7b117ad36e4aef89e83e324",
+  "prompts": {},
+  "sessions": {
+    "s_7002ce97183ae3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d891935c-4e4b-44c5-8718-5101922bd355",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
