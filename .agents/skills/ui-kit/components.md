@@ -220,6 +220,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | An icon, alone or inside a line of text | `Icon`, `InlineIcon` | |
 | A small icon on a round disc marking a step between items | `IconBadge` | |
 | Katari's mascot in a one-off spot, such as a greeting on a guide's page or beside the Katari name | `Pon` | A `PonPose` in a `PonCut` (whole, bust); a `PonFace` for a head in a small spot. Empty and problem screens already draw Pon, so a screen picks one of those instead. Never over content |
+| Katari's mascot standing on the row group under a heading, such as below the logo on About and More | `PonOnRows` | Place it as the list item just before the group: the group's card covers Pon below the shoulders |
 | Badges, such as on a list row | `Badge`, `BadgeGroup` | |
 | Badges along the top of a cover, such as a library cover's unread count and entry type | `CoverBadges` | End badges move below the start ones when both don't fit |
 | A count or dot pinned to an icon or navigation item | `NotificationBadge`, `BadgedBox` | |

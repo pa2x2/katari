@@ -1,8 +1,11 @@
 package app.katari.presentation.kit.mascot
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
@@ -10,6 +13,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.katari.icons.mascot.Asleep
@@ -26,6 +30,7 @@ import app.katari.icons.mascot.PonTones
 import app.katari.icons.mascot.Read
 import app.katari.icons.mascot.Search
 import app.katari.presentation.kit.theme.KatariTheme
+import kotlin.math.roundToInt
 
 /** What Pon is doing: each pose says something about the screen it's on. */
 enum class PonPose(internal val full: PonTones, internal val bust: PonTones) {
@@ -79,9 +84,7 @@ enum class PonFace(internal val tones: PonFaceTones) {
  */
 @Composable
 fun Pon(pose: PonPose, cut: PonCut, modifier: Modifier = Modifier) {
-    val colors = KatariTheme.colors
-    val tones = if (cut.bust) pose.bust else pose.full
-    val drawing = tones.drawing(darkSurface = colors.isDark, monochrome = colors.isMonochrome)
+    val drawing = ponDrawing(pose, cut)
     val aspect = drawing.vector.defaultWidth / drawing.vector.defaultHeight
     val size = if (cut.bust) Modifier.size(cut.size, cut.size / aspect) else Modifier.size(cut.size * aspect, cut.size)
     Image(
@@ -101,6 +104,33 @@ fun Pon(face: PonFace, modifier: Modifier = Modifier) {
         contentDescription = null,
         modifier = modifier.size(HEAD_SIZE, HEAD_SIZE / aspect),
     )
+}
+
+/**
+ * Pon's bust in [pose] standing on the top edge of the row group that follows it in a list: the group's card covers
+ * Pon below the shoulders, where the bust fades. About and More show it under the Katari logo.
+ */
+@Composable
+fun PonOnRows(pose: PonPose, modifier: Modifier = Modifier) {
+    val drawing = ponDrawing(pose, PonCut.SmallBust)
+    val shown = drawing.fade?.let { it.start / drawing.vector.viewportHeight } ?: 1f
+    // The next item starts where the fade does; a list draws later items over earlier ones, so its card hides the rest
+    Box(
+        contentAlignment = Alignment.TopCenter,
+        modifier = modifier.fillMaxWidth().layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints)
+            layout(placeable.width, (placeable.height * shown).roundToInt()) { placeable.place(0, 0) }
+        },
+    ) {
+        Pon(pose, PonCut.SmallBust)
+    }
+}
+
+@Composable
+private fun ponDrawing(pose: PonPose, cut: PonCut): PonDrawing {
+    val colors = KatariTheme.colors
+    val tones = if (cut.bust) pose.bust else pose.full
+    return tones.drawing(darkSurface = colors.isDark, monochrome = colors.isMonochrome)
 }
 
 private val HEAD_SIZE = 48.dp

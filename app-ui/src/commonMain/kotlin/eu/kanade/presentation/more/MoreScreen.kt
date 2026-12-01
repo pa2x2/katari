@@ -58,7 +58,7 @@ fun MoreScreen(
         RowList(contentPadding = contentPadding) {
             item {
                 LogoHeader(
-                    iconPadding = PaddingValues(vertical = KatariTheme.spacing.xxl),
+                    iconPadding = PaddingValues(top = KatariTheme.spacing.xxl, bottom = KatariTheme.spacing.m),
                     below = {
                         ActiveProfileCard(
                             modifier = Modifier.padding(
