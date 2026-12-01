@@ -1,0 +1,79 @@
+app-ui/build.gradle.kts
+  s_2e24f12d3e4557::t_1140cebb90ff1d 62-63,65
+app-ui/src/commonMain/kotlin/app/katari/backup/googledrive/SecretStoreGoogleDriveTokens.kt
+  s_2e24f12d3e4557::t_9a51003eb2ff67 1-28
+app/build.gradle.kts
+  s_2e24f12d3e4557::t_3a10af13b6da95 272
+app/src/main/java/app/katari/android/di/SyncBindings.kt
+  s_2e24f12d3e4557::t_14a39f315d6879 7
+app/src/main/java/app/katari/android/sync/AndroidThisDevice.kt
+  s_2e24f12d3e4557::t_1e520b26db05de 6
+core/common/src/commonMain/kotlin/app/katari/core/common/platform/ThisDevice.kt
+  s_2e24f12d3e4557::t_2c2647a5e794f3 1,4-6
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_2e24f12d3e4557::t_5595e40d48923a 1688-1689
+core/icons/material-symbols/src/commonMain/valkyrieResources/rounded/add_to_drive.svg
+  s_2e24f12d3e4557::t_a7c300bdc6ae40 1-6
+desktop/build.gradle.kts
+  s_2e24f12d3e4557::t_adc74e0141612f 80
+desktop/src/main/kotlin/app/katari/desktop/di/SyncBindings.kt
+  s_2e24f12d3e4557::t_0d77c0af31d256 3
+desktop/src/main/kotlin/app/katari/desktop/sync/DesktopThisDevice.kt
+  s_2e24f12d3e4557::t_af62dd217e5a6d 4
+features/backup/google-drive/build.gradle.kts
+  s_2e24f12d3e4557::t_47c8ef115fd927 1-32
+features/backup/google-drive/src/commonMain/kotlin/app/katari/backup/googledrive/GoogleDriveDestination.kt
+  s_878a5d52014462::t_2a0fd772bd336c 1-148
+features/backup/google-drive/src/commonMain/kotlin/app/katari/backup/googledrive/account/DriveProperties.kt
+  s_2e24f12d3e4557::t_8d936d10e02f85 1-23
+features/backup/google-drive/src/commonMain/kotlin/app/katari/backup/googledrive/account/GoogleDriveAccount.kt
+  s_2e24f12d3e4557::t_cd980d1caa3b62 1-221
+features/backup/google-drive/src/commonMain/kotlin/app/katari/backup/googledrive/account/GoogleDrivePreferences.kt
+  s_2e24f12d3e4557::t_099030cff672f6 1-37
+features/backup/google-drive/src/commonMain/kotlin/app/katari/backup/googledrive/account/GoogleDriveSignIn.kt
+  s_2e24f12d3e4557::t_37354e1e1ae76c 1-18
+features/backup/google-drive/src/commonMain/kotlin/app/katari/backup/googledrive/account/GoogleDriveState.kt
+  s_2e24f12d3e4557::t_f9efd9cce5bf9d 1-12
+features/backup/google-drive/src/commonMain/kotlin/app/katari/backup/googledrive/account/GoogleDriveTokens.kt
+  s_2e24f12d3e4557::t_ce0cd586f0ec10 1-17
+features/backup/google-drive/src/commonMain/kotlin/app/katari/backup/googledrive/api/DriveFailure.kt
+  s_2e24f12d3e4557::t_5376a81cf90cf8 1-19
+features/backup/google-drive/src/commonMain/kotlin/app/katari/backup/googledrive/api/DriveFile.kt
+  s_2e24f12d3e4557::t_7cbb3e0fbec4dc 1-18
+features/backup/google-drive/src/commonMain/kotlin/app/katari/backup/googledrive/api/GoogleDriveApi.kt
+  s_2e24f12d3e4557::t_d2360c38699dcd 1-240
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/apply/SyncWriting.kt
+  s_878a5d52014462::t_e23a910e168ee3 4
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/connection/DeviceNaming.kt
+  s_2e24f12d3e4557::t_fdb0d35954e249 3
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/SyncTestDevice.kt
+  s_878a5d52014462::t_81fb4c63780802 6
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/SyncingTestDevice.kt
+  s_878a5d52014462::t_307dd863a0f22d 3
+settings.gradle.kts
+  s_2e24f12d3e4557::t_262dc5413ccad9 207
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "442bd7d5dcc00dfa12aed1c1e3c17328b7bf1c60",
+  "prompts": {},
+  "sessions": {
+    "s_2e24f12d3e4557": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "768b80b9-f02f-40a9-8f21-774927707b1b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_878a5d52014462": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "644c3e74-888e-4391-8c82-9d532ff3abd4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
