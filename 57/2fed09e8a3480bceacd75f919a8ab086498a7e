@@ -1,0 +1,25 @@
+app/src/main/AndroidManifest.xml
+  s_878a5d52014462::t_865918191de686 62-63
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/record/PendingChanges.kt
+  s_878a5d52014462::t_da02fd44cfa461 16-31,41-42
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/run/PushChanges.kt
+  s_878a5d52014462::t_5a81ed57d97b98 19-21,74-87,89,91,100-109
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/run/SyncPass.kt
+  s_878a5d52014462::t_a78eb8c6c2df76 48-49,174-181,190-201,203,225-237,346-347,407,410
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "572fed09e8a3480bceacd75f919a8ab086498a7e",
+  "prompts": {},
+  "sessions": {
+    "s_878a5d52014462": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "644c3e74-888e-4391-8c82-9d532ff3abd4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
