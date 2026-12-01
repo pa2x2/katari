@@ -1,0 +1,19 @@
+website/src/search/SiteSearch.astro
+  s_ef7b0cfa7e085e::t_a4f27a9e827dc0 6,36-40,80,85-91,152,187-188,352-359,364-372
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0e13807e5b9b9d667fbc603fcf02a5ecd5eca860",
+  "prompts": {},
+  "sessions": {
+    "s_ef7b0cfa7e085e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "901b8570-be2f-49a8-b394-fc9951bf0fd2",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
