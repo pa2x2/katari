@@ -411,6 +411,23 @@ internal object ShowcaseDevice {
         }
     }
 
+    /**
+     * Clears every notification through the shade, as demo mode doesn't hide notification icons from the status bar of
+     * the screenshots that follow. The shade closes once it is empty, so whether it worked is read from the notification
+     * service instead: [posted] is text of a notification that is gone once they are cleared.
+     */
+    fun clearNotifications(posted: String) {
+        device.openNotification()
+        tap(By.text("Clear all"))
+        val deadline = SystemClock.uptimeMillis() + CLEAR_NOTIFICATIONS_TIMEOUT_MS
+        while (shell("dumpsys notification --noredact").contains(posted)) {
+            if (SystemClock.uptimeMillis() > deadline) fail("The notifications could not be cleared")
+            SystemClock.sleep(500)
+        }
+        // Back would reach the app if the shade had already closed.
+        shell("cmd statusbar collapse")
+    }
+
     fun awaitGone(selector: BySelector, timeoutMs: Long = TIMEOUT_MS) {
         if (!device.wait(Until.gone(selector), timeoutMs)) fail("$selector stayed on screen")
     }
@@ -549,6 +566,7 @@ internal object ShowcaseDevice {
     }
 
     private const val TIMEOUT_MS = 30_000L
+    private const val CLEAR_NOTIFICATIONS_TIMEOUT_MS = 10_000L
 
     // The kit's test tag on the home dock.
     private const val FLOATING_DOCK = "floating_dock"

@@ -3,6 +3,7 @@ package app.katari.showcase.capture.sync
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import app.katari.showcase.capture.ShowcaseDevice.argument
+import app.katari.showcase.capture.ShowcaseDevice.capture
 import app.katari.showcase.capture.ShowcaseDevice.enterText
 import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.hideKeyboard
@@ -15,7 +16,8 @@ import org.junit.runner.RunWith
 
 /**
  * Signs the phone in to the sync group's account (the `syncServer`, `syncUsername` and `syncPassword` arguments), which
- * takes in its library for the desktop to join. No still: the sync shots come once the desktop has joined.
+ * takes in its library for the desktop to join. Its still is the question every device joining an account asks; the
+ * Sync page's shots come once the desktop has joined.
  */
 @RunWith(AndroidJUnit4::class)
 class SignInScenes {
@@ -31,6 +33,7 @@ class SignInScenes {
         tap(By.text("Sign in"))
         // An account the phone never synced with asks whether it syncs there or only keeps backups; syncing is picked.
         find(By.text("Use this server for"))
+        capture("sync-server-use")
         tap(By.text("Continue"))
         find(By.textStartsWith("Up to date"), SIGN_IN_TIMEOUT_MS)
     }

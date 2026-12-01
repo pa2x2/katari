@@ -7,7 +7,7 @@ import androidx.test.uiautomator.Until
 import app.katari.showcase.capture.HomeTab
 import app.katari.showcase.capture.ShowcaseDevice.appId
 import app.katari.showcase.capture.ShowcaseDevice.argument
-import app.katari.showcase.capture.ShowcaseDevice.device
+import app.katari.showcase.capture.ShowcaseDevice.clearNotifications
 import app.katari.showcase.capture.ShowcaseDevice.fail
 import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.launch
@@ -40,7 +40,8 @@ class SeedRestore {
         )
         startRestore()
         awaitRestoreCompleted()
-        clearNotifications()
+        // The restore's notifications set off the system's notification cooldown notice too.
+        clearNotifications(RESTORE_COMPLETED)
     }
 
     /**
@@ -83,29 +84,11 @@ class SeedRestore {
         }
     }
 
-    /**
-     * The restore's notifications set off the system's notification cooldown notice, and demo mode doesn't hide
-     * notification icons from the status bar of every screenshot that follows.
-     */
-    private fun clearNotifications() {
-        device.openNotification()
-        tap(By.text("Clear all"))
-        // The shade closes once it is empty, so whether it worked is read from the notification service instead.
-        val deadline = SystemClock.uptimeMillis() + CLEAR_TIMEOUT_MS
-        while (shell("dumpsys notification --noredact").contains(RESTORE_COMPLETED)) {
-            if (SystemClock.uptimeMillis() > deadline) fail("The notifications could not be cleared")
-            SystemClock.sleep(500)
-        }
-        // Back would reach the app if the shade had already closed.
-        shell("cmd statusbar collapse")
-    }
-
     private companion object {
         const val RESTORE_SCREEN_TITLE = "Restore backup"
         const val START_TIMEOUT_MS = 60_000L
         const val RESTORE_COMPLETED = "Restore completed"
         const val RESTORE_TIMEOUT_MS = 180_000L
-        const val CLEAR_TIMEOUT_MS = 10_000L
         const val STORAGE_FOLDER = "Katari"
         const val STORAGE_PATH = "/storage/emulated/0/$STORAGE_FOLDER"
     }
