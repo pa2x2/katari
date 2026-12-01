@@ -1,0 +1,125 @@
+---
+/**
+ * Pon, Katari's mascot, drawn from the files in assets/mascot (its README says which cut and pose fit where). The
+ * drawing is inlined rather than loaded as an image so the motion that README describes can reach the groups inside it.
+ * Full and bust cuts have a light and a dark file, and the page shows the one for its theme; a head has one file and
+ * stays still. Pon fills the width of whatever holds it, so the caller sizes and places it.
+ */
+import type { SvgComponent } from "astro/types";
+
+type Pose = "read" | "empty" | "asleep" | "search" | "error" | "hello";
+type Face =
+  | "reading"
+  | "hello"
+  | "delighted"
+  | "surprised"
+  | "puzzled"
+  | "looking-hard"
+  | "worried"
+  | "teary"
+  | "dizzy"
+  | "asleep"
+  | "pleased-with-itself"
+  | "straining";
+
+type Props = { cut: "full" | "bust"; pose: Pose } | { cut: "head"; face: Face };
+
+const drawings = import.meta.glob<SvgComponent>("../../../assets/mascot/{full,bust,head}/*.svg", {
+  eager: true,
+  import: "default",
+});
+const drawing = (name: string) => {
+  const found = drawings[`../../../assets/mascot/${name}.svg`];
+  if (!found) throw new Error(`assets/mascot has no ${name}.svg`);
+  return found;
+};
+
+const props = Astro.props;
+const Light = drawing(props.cut === "head" ? `head/${props.face}` : `${props.cut}/${props.pose}-light`);
+const Dark = props.cut === "head" ? undefined : drawing(`${props.cut}/${props.pose}-dark`);
+---
+
+<span class:list={["pon", props.cut, { moves: Dark }]} aria-hidden="true">
+  <Light class={Dark && "light"} />
+  {Dark && <Dark class="dark" />}
+</span>
+
+<style>
+  .pon {
+    display: block;
+  }
+
+  /* A full drawing runs 12 viewBox units past the middle of its ground shadow (at 194 of a viewBox ending at 206).
+     Taking that off the box stands Pon on the bottom edge of whatever holds it; a vertical margin's percentage is of the
+     holder's width, which Pon fills, so 12 of the 216 units wide is 5.5%. */
+  .full {
+    margin-bottom: -5.5%;
+  }
+
+  .pon :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .pon :global(.dark) {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .pon :global(.light) {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .pon :global(.dark) {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .pon :global(.light) {
+      display: none;
+    }
+
+    :global(:root:not([data-theme="light"])) .pon :global(.dark) {
+      display: block;
+    }
+  }
+
+  /* The origins and periods are the ones assets/mascot/README.md gives, in the drawings' own viewBox units. */
+  @media (prefers-reduced-motion: no-preference) {
+    .moves :global(.pon-all) {
+      transform-box: view-box;
+      transform-origin: 100px 192px;
+      animation: pon-breathe 3.2s ease-in-out infinite;
+    }
+
+    .moves :global(.pon-tail) {
+      transform-box: view-box;
+      transform-origin: 130px 172px;
+      animation: pon-tail 3.2s ease-in-out infinite;
+    }
+
+    .moves :global(.pon-leaf) {
+      transform-box: view-box;
+      transform-origin: 98px 33px;
+      animation: pon-leaf 2.6s ease-in-out infinite;
+    }
+  }
+
+  @keyframes pon-breathe {
+    50% {
+      transform: scale(1.012, 1.025);
+    }
+  }
+
+  @keyframes pon-tail {
+    50% {
+      transform: rotate(5deg);
+    }
+  }
+
+  @keyframes pon-leaf {
+    50% {
+      transform: rotate(-7deg);
+    }
+  }
+</style>
