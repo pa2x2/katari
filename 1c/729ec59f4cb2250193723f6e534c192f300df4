@@ -1,0 +1,29 @@
+core/icons/mascot/src/commonMain/kotlin/app/katari/icons/mascot/PonDrawings.kt
+  s_51400abe76ec13::t_0850046a344a72 9-10
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/mascot/Pon.kt
+  s_51400abe76ec13::t_ffb4754197276b 79-81,98-101,107
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/mascot/PonMotions.kt
+  s_51400abe76ec13::t_94b7e75ccc71e2 1-151
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/mascot/PonPainter.kt
+  s_51400abe76ec13::t_2b49689a371314 4,6-8,18,23,32,35,37-43,46,48-50,53-59,64,70,72
+gradle/build-logic/src/main/kotlin/app/katari/gradle/mascot/GeneratePonImageVectorsTask.kt
+  s_51400abe76ec13::t_f85662a4b1b1be 117-120
+gradle/build-logic/src/main/kotlin/app/katari/gradle/mascot/PonSvg.kt
+  s_51400abe76ec13::t_2d7bb793e42681 15-16,21,52,83,86-92,94,110-123,180-181
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1c729ec59f4cb2250193723f6e534c192f300df4",
+  "prompts": {},
+  "sessions": {
+    "s_51400abe76ec13": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c602e914-5dee-4e34-bd8e-130d8473e413",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
