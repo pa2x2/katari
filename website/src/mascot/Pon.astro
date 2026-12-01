@@ -125,11 +125,11 @@ const Dark = props.cut === "head" ? undefined : drawing(`${props.cut}/${props.po
     }
 
     .pon :global(.pon-z1) {
-      animation: pon-z 4.8s ease-in-out infinite;
+      animation: pon-z 4.8s linear infinite;
     }
 
     .pon :global(.pon-z2) {
-      animation: pon-z 4.8s ease-in-out -2.4s infinite;
+      animation: pon-z 4.8s linear -2.4s infinite;
     }
 
     .pon :global(.pon-question) {
@@ -246,23 +246,24 @@ const Dark = props.cut === "head" ? undefined : drawing(`${props.cut}/${props.po
     }
   }
 
-  /* Each z rises and fades; the two run half a breath apart. */
+  /* Each z fades in, rises steadily and fades out, gone before it starts again lower down; the two run half a breath
+     apart. */
   @keyframes pon-z {
     0% {
       transform: translate(-2px, 3px);
-      opacity: 0.2;
+      opacity: 0;
     }
-    40% {
-      transform: translate(-0.4px, 0.2px);
+    30% {
+      transform: translate(-0.8px, 0.9px);
       opacity: 1;
     }
-    60% {
-      transform: translate(0.4px, -1.2px);
+    70% {
+      transform: translate(0.8px, -1.9px);
       opacity: 1;
     }
     100% {
       transform: translate(2px, -4px);
-      opacity: 0.2;
+      opacity: 0;
     }
   }
 

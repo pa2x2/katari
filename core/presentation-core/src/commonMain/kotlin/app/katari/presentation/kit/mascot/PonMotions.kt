@@ -155,13 +155,13 @@ private fun frame(
     easing: Easing = EaseInOut,
 ) = PonFrame(at, PonPlacement(rotation, scaleX, scaleY, x, y, alpha), easing)
 
-// Each z rises and fades; the two run half a breath apart
+// Each z fades in, rises steadily and fades out, gone before it starts again lower down; the two run half a breath apart
 private fun riseAndFade(offsetMillis: Int) = PonMotion(
     4800,
-    frame(0f, x = -2f, y = 3f, alpha = 0.2f),
-    frame(0.4f, x = -0.4f, y = 0.2f),
-    frame(0.6f, x = 0.4f, y = -1.2f),
-    frame(1f, x = 2f, y = -4f, alpha = 0.2f),
+    frame(0f, x = -2f, y = 3f, alpha = 0f, easing = LinearEasing),
+    frame(0.3f, x = -0.8f, y = 0.9f, easing = LinearEasing),
+    frame(0.7f, x = 0.8f, y = -1.9f, easing = LinearEasing),
+    frame(1f, x = 2f, y = -4f, alpha = 0f),
     offsetMillis = offsetMillis,
 )
 
