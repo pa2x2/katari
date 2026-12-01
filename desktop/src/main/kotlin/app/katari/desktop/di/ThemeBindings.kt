@@ -6,10 +6,12 @@ import app.katari.desktop.appearance.DesktopAppThemeHost
 import app.katari.desktop.appearance.FontconfigInterfaceFont
 import app.katari.desktop.appearance.PortalAccentColor
 import app.katari.desktop.appearance.PortalColorScheme
+import app.katari.desktop.appearance.PortalReducedMotion
 import app.katari.desktop.appearance.PortalSettings
 import app.katari.presentation.kit.theme.SystemAccentColor
 import app.katari.presentation.kit.theme.SystemColorScheme
 import app.katari.presentation.kit.theme.SystemInterfaceFont
+import app.katari.presentation.kit.theme.SystemReducedMotion
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
@@ -46,6 +48,16 @@ interface ThemeBindings {
             @AppCoroutineScope scope: CoroutineScope,
         ): SystemAccentColor = when (operatingSystem) {
             DesktopOperatingSystem.LINUX -> PortalAccentColor(portalSettings.value, scope)
+        }
+
+        @Provides
+        @SingleIn(AppScope::class)
+        fun systemReducedMotion(
+            operatingSystem: DesktopOperatingSystem,
+            portalSettings: Lazy<PortalSettings>,
+            @AppCoroutineScope scope: CoroutineScope,
+        ): SystemReducedMotion = when (operatingSystem) {
+            DesktopOperatingSystem.LINUX -> PortalReducedMotion(portalSettings.value, scope)
         }
 
         @Provides
