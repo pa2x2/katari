@@ -22,6 +22,7 @@ import app.katari.icons.materialsymbols.roundedfilled.Pause
 import app.katari.presentation.kit.button.FloatingActionButton
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
+import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.Scaffold
@@ -191,7 +192,10 @@ class SourceMigrationReviewScreen(
         ) { contentPadding ->
             when {
                 !state.isLoaded -> LoadingScreen()
-                session == null -> EmptyScreen(MR.strings.internal_error)
+                session == null -> ProblemContent(
+                    message = stringResource(MR.strings.internal_error),
+                    actions = emptyList(),
+                )
                 else -> SourceMigrationReviewContent(
                     state = state,
                     lazyListState = lazyListState,

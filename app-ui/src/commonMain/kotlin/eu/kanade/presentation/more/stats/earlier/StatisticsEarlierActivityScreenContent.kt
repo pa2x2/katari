@@ -12,6 +12,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
+import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
@@ -47,8 +48,9 @@ fun StatisticsEarlierActivityScreenContent(
 ) {
     when (state) {
         StatisticsEarlierActivityViewModel.State.Loading -> LoadingScreen(Modifier.padding(paddingValues))
-        StatisticsEarlierActivityViewModel.State.Failed -> EmptyScreen(
-            stringRes = MR.strings.statistics_could_not_load_activity,
+        StatisticsEarlierActivityViewModel.State.Failed -> ProblemContent(
+            message = stringResource(MR.strings.statistics_could_not_load_activity),
+            actions = emptyList(),
             modifier = Modifier.padding(paddingValues),
         )
         is StatisticsEarlierActivityViewModel.State.Success -> {

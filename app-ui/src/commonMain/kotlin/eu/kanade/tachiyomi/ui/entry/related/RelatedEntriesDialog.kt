@@ -21,6 +21,8 @@ import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
+import app.katari.presentation.kit.feedback.ProblemAction
+import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.refresh.RefreshButton
 import app.katari.presentation.kit.sheet.Sheet
@@ -85,12 +87,12 @@ fun RelatedEntriesDialog(
                     RelatedEntriesViewModel.State.Loading,
                     -> LoadingScreen(Modifier.fillMaxSize())
 
-                    is RelatedEntriesViewModel.State.Error -> EmptyScreen(
+                    is RelatedEntriesViewModel.State.Error -> ProblemContent(
                         message = errorMessages.message(context, currentState.throwable),
                         modifier = Modifier.fillMaxSize(),
                         actions = listOf(
-                            EmptyScreenAction(
-                                stringRes = MR.strings.action_retry,
+                            ProblemAction(
+                                label = stringResource(MR.strings.action_retry),
                                 icon = MaterialSymbols.Rounded.Refresh,
                                 onClick = viewModel::retry,
                             ),

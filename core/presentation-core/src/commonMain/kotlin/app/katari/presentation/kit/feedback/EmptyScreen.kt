@@ -17,7 +17,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.util.fastForEach
 import app.katari.presentation.kit.button.StackedActionButton
-import app.katari.presentation.kit.content.MouseSelectableText
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.LocalContentSides
 import app.katari.presentation.kit.layout.sidesPadding
@@ -90,16 +89,13 @@ fun EmptyScreen(
         verticalArrangement = Arrangement.Center,
     ) {
         Pon(reason.pose, if (currentWindowLayout().isShort) PonCut.Bust else PonCut.Whole)
-        // The message may be an error's details, such as a source's reply
-        MouseSelectableText {
-            Text(
-                text = message,
-                modifier = Modifier.paddingFromBaseline(top = KatariTheme.spacing.xl),
-                role = TextRole.Body,
-                tone = ContentTone.Secondary,
-                textAlign = TextAlign.Center,
-            )
-        }
+        Text(
+            text = message,
+            modifier = Modifier.paddingFromBaseline(top = KatariTheme.spacing.xl),
+            role = TextRole.Body,
+            tone = ContentTone.Secondary,
+            textAlign = TextAlign.Center,
+        )
 
         if (!actions.isNullOrEmpty()) {
             Row(

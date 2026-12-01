@@ -19,9 +19,10 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A prompt and its actions raised from the bottom edge, such as unsaved changes | `BottomActionBar` | Its contents line up with the screen's frame. A screen's main actions go in `Scaffold(actions)` instead |
 | Actions on a selection | `SelectionActionBar`, `SelectionAction` | Raised from the bottom in narrow windows, floating from Medium |
 | A screen with no app bar names itself to the window | `ReportScreenTitle` | App bars report their own title |
-| A screen whose whole content is empty | `EmptyScreen` | A kaomoji, a message and optional actions |
+| A screen whose whole content is empty | `EmptyScreen` | Pon, a message and optional actions; its `EmptyReason` says whether nothing was added, nothing happened lately or nothing matched, and Pon shows it |
 | A screen still loading | `LoadingScreen` | `message` names the step it waits on, `progress` adds a bar, `action` offers a way past the wait; the indicator never moves. `onMedia` over video or artwork |
 | A full screen saying what was opened can't be shown | `ProblemScreen` | `ProblemCard` for a problem inside content that keeps showing |
+| A screen's content, under its bars, saying something failed, such as a source that can't be reached | `ProblemContent` | Pon's error pose, an optional heading, the message and actions, the first one main. Never an `EmptyScreen` for a failure |
 | A full screen that explains something and asks to accept it, such as a crash report | `InfoScreen` | |
 | A guide of several pages gone through in order, such as the first-run setup | `GuideScreen` | A progress bar and "2 of 6" at the top; each page's heading slides in with its content; an optional Skip before Next |
 

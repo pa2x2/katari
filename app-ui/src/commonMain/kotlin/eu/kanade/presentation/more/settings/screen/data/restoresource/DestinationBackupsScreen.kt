@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.settings.screen.data.restoresource
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -8,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.dialog.ConfirmDialog
@@ -16,6 +18,8 @@ import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.NoResults
+import app.katari.presentation.kit.feedback.ProblemAction
+import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.files.DocumentAccess
 import app.katari.presentation.kit.files.DocumentPickerRequest
@@ -101,13 +105,16 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
             },
         ) { contentPadding ->
             when (val load = loads[destinationId]) {
-                is BackupListLoad.Failed -> EmptyScreen(
+                is BackupListLoad.Failed -> ProblemContent(
                     message = stringResource(MR.strings.restore_list_failed, load.message),
                     actions = listOf(
-                        EmptyScreenAction(MR.strings.action_retry, MaterialSymbols.Rounded.Refresh) {
-                            model.reload(destinationId)
-                        },
+                        ProblemAction(
+                            label = stringResource(MR.strings.action_retry),
+                            onClick = { model.reload(destinationId) },
+                            icon = MaterialSymbols.Rounded.Refresh,
+                        ),
                     ),
+                    modifier = Modifier.padding(contentPadding),
                 )
                 is BackupListLoad.Loaded -> RowList(contentPadding = contentPadding) {
                     if (load.backups.isEmpty()) {
