@@ -1,0 +1,39 @@
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/ArrivedChanges.kt
+  s_82bb947e67922f::t_64f5de3e49ab96 7,47
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/menu/DefaultSubtitleLookChanges.kt
+  s_82bb947e67922f::t_206ab5cfe289ca 1-60
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/choice/SyncChoiceNames.kt
+  s_82bb947e67922f::t_aa37312dca1339 112,125
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/animeplayer/DefaultSubtitleLookScreen.kt
+  s_82bb947e67922f::t_108b4797552288 4-5,17-20
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_82bb947e67922f::t_ab0fdc9cefe93a 4059,4150
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoSubtitleLookRows.kt
+  s_82bb947e67922f::t_20a4402d9bbcfc 8-10,34-35,87
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/settings/VideoSubtitleDefaultLookPage.kt
+  s_82bb947e67922f::t_755ed6db36985a 45,86
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/settings/DefaultSubtitleLookPage.kt
+  s_82bb947e67922f::t_d2a4eb1a4751e3 7-8,12
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/settings/SubtitleLookLabels.kt
+  s_82bb947e67922f::t_9acce5aedbe36c 1-39
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/MenuSettings.kt
+  s_82bb947e67922f::t_71a97728a9c9f0 4-5,26-28
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/PlayerScopes.kt
+  s_82bb947e67922f::t_e2b028d0fa8310 22-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "34b9deb5a089680dd04025d2294729c45663c5ad",
+  "prompts": {},
+  "sessions": {
+    "s_82bb947e67922f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a38c6a4d-3bc4-4c56-a24d-0df95a3a7865",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
