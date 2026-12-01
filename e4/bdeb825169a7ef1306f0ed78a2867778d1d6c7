@@ -1,0 +1,35 @@
+.agents/skills/ui-kit/components.md
+  s_a3851dddfa38f2::t_6c04499ab99705 295
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/GlobalSearchScreen.kt
+  s_a3851dddfa38f2::t_cb6fe548b776ed 128
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/MigrateSearchScreen.kt
+  s_a3851dddfa38f2::t_efee502b1f4d22 90
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/StatisticsDashboardPage.kt
+  s_a3851dddfa38f2::t_736d4a466be5ea 105-109,116,121,125,287-290
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/layout/CardFlow.kt
+  s_2e24f12d3e4557::t_6f5bbd8f631f92 13-14,32-37,41,48,66-87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e4bdeb825169a7ef1306f0ed78a2867778d1d6c7",
+  "prompts": {},
+  "sessions": {
+    "s_2e24f12d3e4557": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "768b80b9-f02f-40a9-8f21-774927707b1b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_a3851dddfa38f2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f18e267-c7d8-44c9-97d1-a67733bdb9f9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
