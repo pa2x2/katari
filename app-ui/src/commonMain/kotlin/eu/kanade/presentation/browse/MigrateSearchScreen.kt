@@ -1,7 +1,6 @@
 package eu.kanade.presentation.browse
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
@@ -15,7 +14,6 @@ import eu.kanade.presentation.browse.components.GlobalSearchErrorResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchLoadingResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchToolbar
-import eu.kanade.presentation.browse.components.KeepSearchResultsAtTop
 import eu.kanade.presentation.browse.components.catalogShowsTypeBadge
 import eu.kanade.presentation.browse.components.sourceOrigin
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchItemResult
@@ -88,11 +86,8 @@ internal fun MigrateSearchContent(
     coverSize: CoverSize,
     typeBadges: Boolean,
 ) {
-    val gridState = rememberLazyStaggeredGridState()
-    KeepSearchResultsAtTop(firstSourceId = items.keys.firstOrNull()?.id, state = gridState)
-
     CardFlow(
-        state = gridState,
+        firstItemKey = items.keys.firstOrNull()?.id,
         contentPadding = contentPadding + PaddingValues(top = KatariTheme.spacing.s),
     ) {
         items.forEach { (source, result) ->

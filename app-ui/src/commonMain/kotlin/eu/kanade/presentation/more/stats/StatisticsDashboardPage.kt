@@ -102,22 +102,27 @@ internal fun StatisticsDashboardPage(
     val context = currentPlatformContext()
 
     CardFlow(
+        firstItemKey = when {
+            newYearRecapTitle != null -> RECAP_BANNER_KEY
+            todayGoal != null -> TODAY_KEY
+            else -> RANGE_KEY
+        },
         state = gridState,
         contentPadding = PaddingValues(bottom = bottomPadding + KatariTheme.spacing.xl),
         // Sections hold two or three cards, so a third column would sit empty beside them.
         maxColumns = 2,
     ) {
         newYearRecapTitle?.let { title ->
-            item(key = "recap-banner", span = StaggeredGridItemSpan.FullLine) {
+            item(key = RECAP_BANNER_KEY, span = StaggeredGridItemSpan.FullLine) {
                 DashboardCardItem { StatisticsYearRecapBanner(title = title, onOpen = onOpenNewYearRecap) }
             }
         }
         todayGoal?.let { goal ->
-            item(key = "today", span = StaggeredGridItemSpan.FullLine) {
+            item(key = TODAY_KEY, span = StaggeredGridItemSpan.FullLine) {
                 DashboardCardItem { StatisticsTodayStrip(goal, formatter) }
             }
         }
-        item(key = "range", span = StaggeredGridItemSpan.FullLine) {
+        item(key = RANGE_KEY, span = StaggeredGridItemSpan.FullLine) {
             DashboardItem { StatisticsRangeSelector(state.range, onRangeSelected) }
         }
         if (StatisticsCard.ACTIVITY in layout.hidden) {
@@ -279,3 +284,7 @@ private fun DashboardCardItem(content: @Composable () -> Unit) {
 private fun EmptyStatisticsCard(title: StringResource) {
     DashboardCard(title = stringResource(title)) { Text(stringResource(MR.strings.statistics_empty_period)) }
 }
+
+private const val RECAP_BANNER_KEY = "recap-banner"
+private const val TODAY_KEY = "today"
+private const val RANGE_KEY = "range"
