@@ -1,5 +1,70 @@
 # Desktop Changelog
 
+## [1.6.0] - 2026-12-01
+
+> Before updating: Syncing needs sync server 1.2.0, so update your server first, or this device stops syncing until you do.
+
+### Added
+
+- **Library:** *Shuffle again* sets when the Random sort draws a new order, from only when you choose it to every week or when you finish a title.
+- **Library:** *Remove* lists the titles that leave with a merged entry.
+- **Merged entries:** A merge is either *Versions of one story* or *Parts, one after another*.
+- **Merged entries:** A merge of versions lists each chapter once and reads on in the version you read last.
+- **Merged entries:** *Manage merge* names the merged entry that holds a season and offers *Move here*.
+- **Merged entries:** A season its source stops listing stays in the show, unlocked and marked as no longer listed.
+- **Merged entries:** *Merge* on titles that can't be merged says why and names them.
+- **Merged entries:** Each match in a possible-duplicates warning can be merged with the title.
+- **Video player:** S opens and closes the settings panel.
+- **Backups:** Backups can go to Google Drive, which keeps them in a folder of your Drive, one per device.
+- **Backups:** Your sync server can keep device's backups.
+- **Backups:** *Restore backup* lists the backups each destination keeps, and each can be downloaded, saved as a file or deleted.
+- **Backups:** Each destination has a page with its last backup, its latest failure, *Back up now* and how many backups to keep.
+- **Sync:** A device can use the server only for backups and switch to syncing later.
+- **Sync:** A password reset from the server hands over a code, and you choose the new password in Katari.
+- **Sync:** A katari-sync link, from a message or a web page, opens Katari's code entry.
+- **Setup:** The first page offers *I use Katari on another device* to link this device to your sync server.
+- **App:** Rows in reorderable lists move one place with Alt and the up or down arrow, and to the top or bottom with Alt and Home or End.
+
+### Changed
+
+- **Library:** Each category keeps its own random order.
+- **Merged entries:** *Merge with…* is the one action for merging, in the Library, on an entry page and in Browse.
+- **Merged entries:** A new main title keeps the merged entry's name, notes and settings.
+- **Merged entries:** *Merge* and *Manage merge* show the merged entry, its main title and what each change does.
+- **Statistics:** A merged entry ranks as one title with all its time.
+- **Notifications:** New items of a merged entry arrive in one notification.
+- **Backups:** Automatic backups go to the destinations you choose.
+- **Sync:** Invites go in the same code entry as a linked device's code.
+- **Sync:** A disabled account pauses syncing until the server's admin enables it again.
+
+### Improved
+
+- **Library:** Search finds a merged entry by any of its titles.
+- **Library:** The search field keeps its room in a narrow window, and buttons that don't fit move into the ⋮ menu.
+- **Merged entries:** *Merge with…* lists the five *Likely matches* first, then every title of the same kind.
+- **Merged entries:** A merged entry says how many of its titles couldn't refresh.
+- **Sync:** *Changed on other devices* describes every synced setting.
+- **Sync:** *Changed on other devices* names the profile each change belongs to.
+- **Sync:** A reset or outdated server is explained, and syncing resumes by itself once it is set up or updated.
+- **App:** Sheets with tabs open at the tab you used last while Katari runs.
+- **App:** The update sheet lists the changes of every release since yours as one list per kind, with fixes folded.
+- **App:** Scrollbars show while you scroll or point at them, then fade out.
+
+### Performance
+
+- **Library:** A large library loads faster.
+- **Sync:** Syncing a large library finishes sooner.
+
+### Fixed
+
+- **Video player:** Enter skips an intro or credits after you click a control such as *Settings*.
+- **Entry page:** Opening a long entry no longer ends in *Can't reach your other devices* while the server is fine.
+- **Statistics:** The page stays at its top when the recap banner or goal strip loads in.
+- **Statistics:** The year recap marks appear when a new day starts while the app is open.
+- **Sync:** *Changed on other devices* no longer shows another setting's values, or crashes, as a menu's changes keep arriving.
+- **Sync:** A show merged by its source arrives on your other devices with its season list.
+- **Sync:** Disconnecting while the account is disabled still frees this device's place on the server.
+
 ## [1.5.0] - 2026-11-29
 
 ### ✨ Added
@@ -570,7 +635,8 @@
 - Cloudflare checks and extension logins open in a built-in web view.
 - The AppImage checks for new desktop releases and updates itself.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.5.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.6.0...HEAD
+[1.6.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.6.0
 [1.5.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.5.0
 [1.4.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.4.0
 [1.3.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.3.0
