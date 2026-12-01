@@ -40,7 +40,9 @@ class EntryScenes {
     fun manageMerge() {
         openProfile("Personal")
         openEntry("Pepper&Carrot")
-        find(By.textContains("ペッパー"))
+        // The merge's editions, and the episodes of the one read last, are listed once the merge has loaded.
+        find(By.text("2 versions"))
+        find(By.text("第8話"))
         tapAction("Manage merge")
         find(By.text("Unmerge"))
         capture("manage-merge")
