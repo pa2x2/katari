@@ -16,10 +16,10 @@ import kotlinx.coroutines.launch
 
 /**
  * Pushes every change waiting to be sent, kinds with parents first ([PendingChanges.kinds]) and each kind's changes in
- * the order they were stored, in chunks of up to [CHUNK] that run on from one kind to the next: an edit that changes a
- * few kinds at once goes in a single push. A change keeps its id until the server acknowledges it, and only an
- * acknowledgement marks it sent, so a push retried after its answer was lost is recognised by the server as the one it
- * took (D022) and nothing is stored twice.
+ * the order they were stored, in chunks of up to [CHUNK_BYTES] (or one larger change alone) that run on from one kind
+ * to the next: an edit that changes a few kinds at once goes in a single push. A change keeps its id until the server
+ * acknowledges it, and only an acknowledgement marks it sent, so a push retried after its answer was lost is
+ * recognised by the server as the one it took (D022) and nothing is stored twice.
  *
  * Records naming custom covers or fonts go after the rest of their chunk, once the server has their files
  * ([FileUploads]); a record whose file waits for Wi-Fi stays unsent with it, holding back nothing else.
@@ -73,8 +73,8 @@ class PushChanges(
             val kinds = pending.kinds()
             var last: PendingChanges.Pending? = null
             while (true) {
-                val page = pending.after(kinds, last, CHUNK)
-                val chunk = page.map { it.envelope }.withinBytes().throughKindNamingFiles()
+                val page = nextChunk(kinds, last)
+                val chunk = page.map { it.envelope }.throughKindNamingFiles()
                 if (chunk.isEmpty()) break
                 val (plain, naming) = chunk.partition { it.files.isEmpty() }
                 push(plain)
@@ -106,14 +106,22 @@ class PushChanges(
         return take(indexOfLast { it.kind == kind } + 1)
     }
 
-    /** The first of these changes that fit in [CHUNK_BYTES] of payload, and always the first one. */
-    private fun List<RecordEnvelope>.withinBytes(): List<RecordEnvelope> {
+    /**
+     * The changes of [kinds] after [from] that fit in [CHUNK_BYTES] encoded, and always the first one. They are read
+     * [READ_STEP] at a time, so a push reads few that it leaves for the next.
+     */
+    private suspend fun nextChunk(kinds: List<String>, from: PendingChanges.Pending?): List<PendingChanges.Pending> {
+        val chunk = mutableListOf<PendingChanges.Pending>()
         var bytes = 0L
-        val fitting = indexOfFirst { envelope ->
-            bytes += envelope.payload.size
-            bytes > CHUNK_BYTES
+        while (true) {
+            val read = pending.after(kinds, chunk.lastOrNull() ?: from, READ_STEP)
+            if (read.isEmpty()) return chunk
+            read.forEach { change ->
+                bytes += change.envelope.encodedSizeAtMost()
+                if (bytes > CHUNK_BYTES && chunk.isNotEmpty()) return chunk
+                chunk += change
+            }
         }
-        return if (fitting == -1) this else take(maxOf(fitting, 1))
     }
 
     /**
@@ -170,10 +178,11 @@ class PushChanges(
     }
 
     private companion object {
-        // Each push is a round trip and a commit on both ends, which a large library's first upload makes thousands of;
-        // a lost answer costs little to send again either way. The payload bound keeps a chunk of large records under
-        // the smallest request limit a server can be given (1 MiB).
-        const val CHUNK = 1000L
-        const val CHUNK_BYTES = 512L * 1024
+        // Each push is a round trip and a commit on both ends, and a large library's first upload spent most of its
+        // time waiting on them at 1,000 records a push. So a push takes as many as fit well under the smallest request
+        // limit a server can be given (1 MiB): about 3,000 of a library's usual records, at 200 to 300 bytes each, and
+        // up to 8,000 deletions. A lost answer costs little to send again either way.
+        const val CHUNK_BYTES = 768L * 1024
+        const val READ_STEP = 500L
     }
 }
