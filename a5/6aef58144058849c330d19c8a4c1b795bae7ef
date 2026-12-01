@@ -1,0 +1,21 @@
+app-ui/src/commonMain/kotlin/app/katari/appupdate/ui/UpdateSheetFrame.kt
+  s_7002ce97183ae3::t_8d73b0596995cf 16,49
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/sheet/SheetHeader.kt
+  s_7002ce97183ae3::t_a00b5f543ece09 16-17,28-29,39,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a56aef58144058849c330d19c8a4c1b795bae7ef",
+  "prompts": {},
+  "sessions": {
+    "s_7002ce97183ae3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d891935c-4e4b-44c5-8718-5101922bd355",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
