@@ -44,8 +44,8 @@ import java.io.IOException
  * count as waiting to be sent, and Disconnect warns of them, while syncing is paused or stopped or the server can't be
  * reached. While the person paused syncing, that is all a run does.
  *
- * Messages waiting to go to the account's other devices ([MessageOutbox]) go first, once the server answers, whatever
- * stage the device is at and on any network, so a run that has a long way to go doesn't hold them up.
+ * Messages waiting to go to the account's other devices ([MessageOutbox]) go first, whatever stage the device is at
+ * and on any network, so a run that has a long way to go doesn't hold them up.
  *
  * A device still joining its account goes on with its first sync ([FirstSyncSteps]), one stored stage after another,
  * and pushes nothing until it has taken the account's records, so what it held before merges with them first. A
@@ -168,12 +168,14 @@ class SyncPass(
         var info: ServerInfo? = null
         return try {
             // Also how a server that takes connections but never answers is found within a small call's time limit,
-            // before a page of records waits the long ones
-            info = client.info()
-            // A server that answers is reachable from now, not only once the run is done, which a large pull makes long
-            connection.reached(synced = false)
-            if (state.stopped.isVersionStop() && !speaksThisApp(info)) return SyncOutcome.IDLE
-            if (!state.syncs) return checkKeepsBackups(client, state)
+            // before a page of records waits the long ones. A ready device needs nothing else from it, and its first
+            // calls, sending and fetching messages, are as small, so its runs leave it out and save a round trip.
+            if (!state.isReadyToExchange) {
+                info = client.info()
+                reachable()
+                if (state.stopped.isVersionStop() && !speaksThisApp(info)) return SyncOutcome.IDLE
+                if (!state.syncs) return checkKeepsBackups(client, state)
+            }
             messageOutbox.deliver(client)
             stages(client, checkNotNull(state.device), request).also { outcome ->
                 // The server took the device's calls again, so its account was enabled
@@ -182,13 +184,20 @@ class SyncPass(
             }
         } catch (e: SyncFailure.Refused) {
             handOff.unreachable(request.entriesFirst)
-            // The instance names the server's storage: another one means it started over and the account went with it
-            refused(e.reason, serverStartedOver = info != null && info.instanceId != state.instanceId)
+            // The instance names the server's storage: another one means it started over and the account went with it.
+            // A ready device's run didn't ask for it; when it can't now, the next run decides, keeping the token.
+            val instance = if (e.reason == Refusal.TokenNotAccepted && info == null) {
+                try {
+                    client.info().instanceId
+                } catch (failure: SyncFailure) {
+                    return notReached(failure, request)
+                }
+            } else {
+                info?.instanceId
+            }
+            refused(e.reason, serverStartedOver = instance != null && instance != state.instanceId)
         } catch (e: SyncFailure) {
-            logcat(LogPriority.INFO, e) { "Sync server not reached" }
-            handOff.unreachable(request.entriesFirst)
-            connection.unreachable()
-            SyncOutcome.UNREACHABLE
+            notReached(e, request)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -209,6 +218,19 @@ class SyncPass(
         if (state.stopped == SyncStop.ACCOUNT_DISABLED) connection.stop(null)
         return SyncOutcome.IDLE
     }
+
+    // A server that answers is reachable from now, not only once the run is done, which a large pull makes long
+    private suspend fun reachable() = connection.reached(synced = false)
+
+    private suspend fun notReached(e: SyncFailure, request: SyncRequest): SyncOutcome {
+        logcat(LogPriority.INFO, e) { "Sync server not reached" }
+        handOff.unreachable(request.entriesFirst)
+        connection.unreachable()
+        return SyncOutcome.UNREACHABLE
+    }
+
+    private val SyncConnectionState.isReadyToExchange: Boolean
+        get() = syncs && stopped == null && stage == SyncStage.READY
 
     /** Whether a device that stopped syncing for [SyncConnectionState.stopped] asks the server again now. */
     private fun resumes(state: SyncConnectionState): Boolean = state.stopped?.checksAgain ?: true
@@ -314,6 +336,8 @@ class SyncPass(
     /** Step 1 of a device that is ready, which a resync waiting for Wi-Fi takes too. */
     private suspend fun takeOnAnyNetwork(client: SyncServerClient, device: DeviceId, request: SyncRequest) {
         messageInbox.fetch(client)
+        // A ready device's run, which asked for no info, has heard the server by now
+        reachable()
         ungrouped.fill()
         if (request.entriesFirst.isNotEmpty()) {
             handOff.fetchFirst(client, device, request.entriesFirst, after = connection.state().position)

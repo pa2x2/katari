@@ -1,5 +1,6 @@
 package app.katari.sync.client.resync
 
+import app.katari.sync.client.CallCutter
 import app.katari.sync.client.SyncingTestDevice
 import app.katari.sync.client.TestSyncServer
 import app.katari.sync.client.account.AccountCall
@@ -10,6 +11,7 @@ import app.katari.sync.client.firstsync.ProfilePairing
 import app.katari.sync.client.firstsync.SettingsWinner
 import app.katari.sync.client.run.SyncOutcome
 import app.katari.sync.client.showRows
+import app.katari.sync.protocol.http.SyncHttp
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.longs.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
@@ -87,6 +89,26 @@ class ReplacedServerTest {
                         a.library() shouldContain """["category","default","Made after the backup",2,0]"""
                         b.library() shouldBe a.library()
                     }
+                }
+            }
+        }
+
+    @Test
+    fun `a token refused while the server info can't be fetched is kept until that tells why`(): Unit =
+        runBlocking {
+            TestSyncServer(directory).use { server ->
+                val cutter = CallCutter()
+                SyncingTestDevice(directory.resolve("a.db"), cutter.client).use { a ->
+                    a.join(server, server.account("reader"))
+                    a.sync() shouldBe SyncOutcome.SYNCED
+
+                    server.replaceWithEmpty()
+                    cutter.cutNext = SyncHttp.INFO
+                    a.sync() shouldBe SyncOutcome.UNREACHABLE
+                    a.connection.state().stopped shouldBe null
+
+                    a.sync() shouldBe SyncOutcome.IDLE
+                    a.connection.state().stopped shouldBe SyncStop.SERVER_RESET
                 }
             }
         }

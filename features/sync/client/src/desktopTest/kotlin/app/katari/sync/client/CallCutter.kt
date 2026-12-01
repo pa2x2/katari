@@ -36,6 +36,10 @@ internal class CallCutter : Interceptor {
     val pushes = AtomicInteger()
     val uploads = AtomicInteger()
 
+    /** The next call to this path fails without reaching the server. */
+    @Volatile
+    var cutNext: String? = null
+
     @Volatile
     private var held: Pair<String, CountDownLatch>? = null
 
@@ -50,6 +54,10 @@ internal class CallCutter : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         if (unreachable) throw IOException("No route to the server")
         val path = chain.request().url.encodedPath
+        cutNext?.takeIf { path.endsWith(it) }?.let {
+            cutNext = null
+            throw IOException("Connection dropped")
+        }
         held?.takeIf { path.endsWith(it.first) }?.let { (_, latch) ->
             held = null
             latch.await()

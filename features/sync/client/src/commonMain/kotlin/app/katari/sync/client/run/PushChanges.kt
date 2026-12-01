@@ -15,8 +15,9 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * Pushes every change waiting to be sent, a kind at a time with parents first ([PendingChanges.kinds]), in chunks of
- * [CHUNK] in the order they were stored. A change keeps its id until the server acknowledges it, and only an
+ * Pushes every change waiting to be sent, kinds with parents first ([PendingChanges.kinds]) and each kind's changes in
+ * the order they were stored, in chunks of up to [CHUNK] that run on from one kind to the next: an edit that changes a
+ * few kinds at once goes in a single push. A change keeps its id until the server acknowledges it, and only an
  * acknowledgement marks it sent, so a push retried after its answer was lost is recognised by the server as the one it
  * took (D022) and nothing is stored twice.
  *
@@ -69,31 +70,40 @@ class PushChanges(
             settling = launch { settle(answer) }
         }
         try {
-            pending.kinds().forEach { kind ->
-                var after = 0L
-                while (true) {
-                    val page = pending.after(kind, after, CHUNK)
-                    val chunk = page.map { it.envelope }.withinBytes()
-                    if (chunk.isEmpty()) break
-                    val (plain, naming) = chunk.partition { it.files.isEmpty() }
-                    push(plain)
-                    if (naming.isNotEmpty()) {
-                        val files = naming.flatMap { it.files }.distinct()
-                        var settled = 0L
-                        val waiting = uploads.ensure(client, files) { count ->
-                            settled += count
-                            onFiles(settled, files.size.toLong())
-                        }
-                        push(naming.filter { it.files.none(waiting::contains) })
+            val kinds = pending.kinds()
+            var last: PendingChanges.Pending? = null
+            while (true) {
+                val page = pending.after(kinds, last, CHUNK)
+                val chunk = page.map { it.envelope }.withinBytes().throughKindNamingFiles()
+                if (chunk.isEmpty()) break
+                val (plain, naming) = chunk.partition { it.files.isEmpty() }
+                push(plain)
+                if (naming.isNotEmpty()) {
+                    val files = naming.flatMap { it.files }.distinct()
+                    var settled = 0L
+                    val waiting = uploads.ensure(client, files) { count ->
+                        settled += count
+                        onFiles(settled, files.size.toLong())
                     }
-                    after = page[chunk.lastIndex].row
+                    push(naming.filter { it.files.none(waiting::contains) })
                 }
+                last = page[chunk.lastIndex]
             }
         } finally {
             // A push that failed still leaves the one before it marked taken, so it isn't sent again
             settling?.join()
         }
         stale
+    }
+
+    /**
+     * These changes through the last of the first kind with one naming a file. Records naming files are pushed after
+     * the rest of their chunk, so the chunk ends with their kind; otherwise they would go after kinds that refer to
+     * them, such as an entry's chapters.
+     */
+    private fun List<RecordEnvelope>.throughKindNamingFiles(): List<RecordEnvelope> {
+        val kind = firstOrNull { it.files.isNotEmpty() }?.kind ?: return this
+        return take(indexOfLast { it.kind == kind } + 1)
     }
 
     /** The first of these changes that fit in [CHUNK_BYTES] of payload, and always the first one. */
