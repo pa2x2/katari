@@ -41,7 +41,8 @@ object ActivitySessionKind : SyncedKind<ActivitySessionPayload>(
     override suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<ActivitySessionPayload> {
         val row = reads.database.sync_local_rowsQueries.activitySessionRow(ref.text(0)).awaitAsOneOrNull()
             ?: return LocalRead.Missing
-        val entryKey = reads.entryKey(row.entry_id) ?: return LocalRead.NotSynced
+        val current = reads.entryKey(row.entry_id) ?: return LocalRead.NotSynced
+        val entryKey = reads.database.recordedEntryKey(current, reads.recorded(this, ref)?.entryKey, row.started_at)
         return LocalRead.Found(
             key = RecordKeys.derive(name, row.session_id),
             parents = listOf(RecordRef(EntryKind, EntryKind.ref(row.entry_id))),
@@ -50,12 +51,20 @@ object ActivitySessionKind : SyncedKind<ActivitySessionPayload>(
         }
     }
 
-    /** A session only grows while it lasts, so the copy that ends later holds all of the other. */
-    override fun merge(local: ActivitySessionPayload, incoming: ActivitySessionPayload) =
-        maxOf(local, incoming, compareBy<ActivitySessionPayload>({ it.endedAt }, { it.duration }, { it.startedAt }))
+    /**
+     * A session only grows while it lasts, so the copy that ends later holds all of the other. Copies that differ only
+     * in their entry name the old entry and the one that replaced it, which lead to the same row everywhere
+     * ([entryFollowingReplacement]); the entry key settles which of them every device keeps, as a device that kept its
+     * own would send it back each time it heard of the other.
+     */
+    override fun merge(local: ActivitySessionPayload, incoming: ActivitySessionPayload) = maxOf(
+        local,
+        incoming,
+        compareBy<ActivitySessionPayload>({ it.endedAt }, { it.duration }, { it.startedAt }, { it.entryKey }),
+    )
 
     override suspend fun apply(writes: LocalWrites, key: String, payload: ActivitySessionPayload): ApplyOutcome {
-        val entryId = writes.entryId(writes.entryFollowingReplacement(payload.entryKey, payload.startedAt))
+        val entryId = writes.entryId(writes.database.entryFollowingReplacement(payload.entryKey, payload.startedAt))
             .idOr { return it }
         writes.database.sync_applyQueries.upsertActivitySession(
             sessionId = payload.sessionId,
@@ -106,7 +115,10 @@ object ActivitySegmentKind : SyncedKind<ActivitySegmentPayload>(
         val session = reads.database.sync_local_rowsQueries.activitySessionRow(row.session_id).awaitAsOneOrNull()
             ?: return LocalRead.Missing
         if (reads.entryKey(session.entry_id) == null) return LocalRead.NotSynced
-        val chapterKey = row.chapter_id?.let { reads.chapterKey(it) }
+        val recorded = reads.recorded(this, ref)
+        val chapterKey = row.chapter_id
+            ?.let { reads.chapterKey(it) }
+            ?.let { reads.database.recordedChapterKey(it, recorded?.chapterKey) }
         return LocalRead.Found(
             key = RecordKeys.derive(name, row.session_id, chapterKey.orEmpty(), row.local_date, row.time_zone_id),
             parents = listOfNotNull(
@@ -132,7 +144,7 @@ object ActivitySegmentKind : SyncedKind<ActivitySegmentPayload>(
     override suspend fun apply(writes: LocalWrites, key: String, payload: ActivitySegmentPayload): ApplyOutcome {
         writes.activitySession(payload.sessionId).idOr { return it }
         val chapterId = payload.chapterKey?.let {
-            writes.chapterId(writes.chapterFollowingMove(it)).idOr { outcome -> return outcome }
+            writes.chapterId(writes.database.chapterFollowingMove(it)).idOr { outcome -> return outcome }
         }
         val queries = writes.database.sync_applyQueries
         queries.deleteActivitySegment(payload.sessionId, chapterId, payload.localDate, payload.timeZoneId)
@@ -166,8 +178,12 @@ object ActivityCompletionKind : SyncedKind<ActivityCompletionPayload>(
     override suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<ActivityCompletionPayload> {
         val row = reads.database.sync_local_rowsQueries.activityCompletionRow(ref.text(0)).awaitAsOneOrNull()
             ?: return LocalRead.Missing
-        val entryKey = reads.entryKey(row.entry_id) ?: return LocalRead.NotSynced
-        val chapterKey = row.chapter_id?.let { reads.chapterKey(it) }
+        val current = reads.entryKey(row.entry_id) ?: return LocalRead.NotSynced
+        val recorded = reads.recorded(this, ref)
+        val entryKey = reads.database.recordedEntryKey(current, recorded?.entryKey, row.occurred_at)
+        val chapterKey = row.chapter_id
+            ?.let { reads.chapterKey(it) }
+            ?.let { reads.database.recordedChapterKey(it, recorded?.chapterKey) }
         return LocalRead.Found(
             key = RecordKeys.derive(name, entryKey, chapterKey.orEmpty(), row.occurred_at.toString(), row.cause),
             parents = listOfNotNull(
@@ -191,14 +207,26 @@ object ActivityCompletionKind : SyncedKind<ActivityCompletionPayload>(
     /** An event never changes once it happened. */
     override fun merge(local: ActivityCompletionPayload, incoming: ActivityCompletionPayload) = local
 
-    /** Stored under its record key, which is the same on every device, as this device's event ID for it. */
+    /**
+     * Stored under its record key, which is the same on every device, as this device's event ID for it. A completion
+     * of the same chapter at the same moment is this one already, under another event ID: the one this device recorded
+     * it from, or one written for another record of it, as a device that records its rows with no record to keep the
+     * replaced entry's key by ([recordedEntryKey]) names the entry that replaced it. That row stays the only one, now
+     * this record's. One whose chapter was deleted can't be told apart from another of the same moment.
+     */
     override suspend fun apply(writes: LocalWrites, key: String, payload: ActivityCompletionPayload): ApplyOutcome {
-        val entryId = writes.entryId(writes.entryFollowingReplacement(payload.entryKey, payload.occurredAt))
+        val entryId = writes.entryId(writes.database.entryFollowingReplacement(payload.entryKey, payload.occurredAt))
             .idOr { return it }
         val chapterId = payload.chapterKey?.let {
-            writes.chapterId(writes.chapterFollowingMove(it)).idOr { outcome -> return outcome }
+            writes.chapterId(writes.database.chapterFollowingMove(it)).idOr { outcome -> return outcome }
         }
         payload.sessionId?.let { writes.activitySession(it).idOr { outcome -> return outcome } }
+        val here = chapterId?.let {
+            writes.database.sync_applyQueries
+                .activityCompletionAt(entryId, it, payload.occurredAt, payload.cause)
+                .awaitAsOneOrNull()
+        }
+        if (here != null) return ApplyOutcome.Applied(LocalRef.of(here))
         writes.database.sync_applyQueries.insertActivityCompletion(
             eventId = key,
             entryId = entryId,

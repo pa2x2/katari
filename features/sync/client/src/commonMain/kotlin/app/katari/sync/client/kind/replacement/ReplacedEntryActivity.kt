@@ -1,6 +1,6 @@
 package app.katari.sync.client.kind.replacement
 
-import app.katari.sync.client.apply.LocalWrites
+import tachiyomi.data.Database
 
 /**
  * The entry that activity recorded on [entryKey] at [atMillis] (epoch milliseconds) belongs to. A replacement, by a
@@ -10,8 +10,8 @@ import app.katari.sync.client.apply.LocalWrites
  * where its activity belongs again; a migrated one keeps only what was recorded after its return, as the migration
  * took everything before.
  */
-internal suspend fun LocalWrites.entryFollowingReplacement(entryKey: String, atMillis: Long): String {
-    val standing = database.standingReplacement(entryKey) ?: return entryKey
+internal suspend fun Database.entryFollowingReplacement(entryKey: String, atMillis: Long): String {
+    val standing = standingReplacement(entryKey) ?: return entryKey
     val returnedAt = standing.returnedAt
     val follows = when {
         returnedAt == null -> true
