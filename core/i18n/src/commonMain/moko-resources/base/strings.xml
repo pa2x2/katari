@@ -4056,6 +4056,7 @@
     <string name="sync_menu_place_updates">Set in the Updates filter</string>
     <string name="sync_menu_place_sources">Set in Browse\'s source and extension filters</string>
     <string name="sync_menu_place_feeds">Set in Browse\'s Feeds tab</string>
+    <string name="sync_menu_place_subtitle_look">Set on its page in the players\' settings</string>
     <string name="sync_choice_area_off_note">These settings stay on this device while their area isn't synced.</string>
     <string name="sync_choice_never_downloads">Downloads</string>
     <string name="sync_choice_never_downloads_summary">Chapters and episodes stay where they were downloaded</string>
@@ -4146,6 +4147,7 @@
     <string name="sync_arrived_resumed">Resumed %1$s</string>
     <string name="sync_arrived_showed">Showed %1$s</string>
     <string name="sync_arrived_reordered">Changed the order</string>
+    <string name="sync_arrived_changed">Changed</string>
     <string name="sync_arrived_recap_title">%1$s (%2$s recap)</string>
     <string name="sync_setting_navigation_order">Navigation order</string>
     <string name="sync_setting_navigation_bar">Tabs in the navigation bar</string>

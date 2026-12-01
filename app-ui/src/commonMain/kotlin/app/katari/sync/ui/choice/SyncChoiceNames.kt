@@ -109,6 +109,7 @@ internal fun MenuSettings.title(): String = stringResource(
         MenuSettings.UPDATES_FILTERS -> MR.strings.sync_menu_updates_filters
         MenuSettings.SOURCES -> MR.strings.sync_menu_sources
         MenuSettings.SAVED_FEEDS -> MR.strings.sync_menu_saved_feeds
+        MenuSettings.DEFAULT_SUBTITLE_LOOK -> MR.strings.pref_anime_default_subtitle_look
     },
 )
 
@@ -121,6 +122,7 @@ internal fun MenuSettings.place(): String = stringResource(
         MenuSettings.UPDATES_FILTERS -> MR.strings.sync_menu_place_updates
         MenuSettings.SOURCES -> MR.strings.sync_menu_place_sources
         MenuSettings.SAVED_FEEDS -> MR.strings.sync_menu_place_feeds
+        MenuSettings.DEFAULT_SUBTITLE_LOOK -> MR.strings.sync_menu_place_subtitle_look
     },
 )
 
