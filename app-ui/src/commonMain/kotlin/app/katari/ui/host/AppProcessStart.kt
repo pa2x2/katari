@@ -100,7 +100,8 @@ object AppProcessStart {
      * never edits (the database's edits are captured from its first write), records what a restore the last process
      * stopped in had written, and then starts what makes sync run by itself and what tells of it by notification. On a
      * device that doesn't sync, none of them does anything. The extensions installed here are kept either way, after
-     * capture resumes so the changes found at start are captured.
+     * capture resumes so the changes found at start are captured, and a year recap's notification is withdrawn once
+     * the recap is opened, here or on another device.
      */
     @HostEntryPoint
     fun startSync(graph: AppProcessGraph) {
@@ -111,6 +112,7 @@ object AppProcessStart {
             graph.syncTriggers.start()
             graph.syncNotices.start()
             graph.installedExtensionLog.start()
+            graph.openedYearRecapNotice.start()
         }
     }
 

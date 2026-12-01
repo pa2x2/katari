@@ -14,11 +14,12 @@ class StatisticsRecapNotificationJob(context: Context, workerParams: WorkerParam
 
     private val graph = context.appGraph
 
-    private val notifier = StatisticsRecapNotifier(context)
-
     override suspend fun doWork(): Result {
         return try {
-            graph.statisticsRecapDue.deliver(graph.activeProfileProvider.activeProfileId, notifier::post)
+            graph.statisticsRecapDue.deliver(
+                graph.activeProfileProvider.activeProfileId,
+                graph.statisticsRecapNotifications::post,
+            )
             Result.success()
         } catch (error: Exception) {
             logcat(LogPriority.ERROR, error)
