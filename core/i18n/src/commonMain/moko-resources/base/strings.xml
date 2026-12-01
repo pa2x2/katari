@@ -1732,6 +1732,7 @@
     <string name="backup_contents_empty">With nothing picked, no automatic backups are made.</string>
     <string name="backup_last_at">Last backup: %1$s</string>
     <string name="backup_none_yet">No backups yet</string>
+    <string name="backup_backing_up">Backing up…</string>
     <string name="backup_last_failed">Latest try failed: %1$s</string>
     <string name="backup_waiting_since">Waiting to back up, first tried: %1$s</string>
     <string name="action_back_up_now">Back up now</string>
