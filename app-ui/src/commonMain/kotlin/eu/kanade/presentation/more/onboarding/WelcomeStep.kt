@@ -2,11 +2,11 @@ package eu.kanade.presentation.more.onboarding
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.RocketLaunch
 import app.katari.presentation.kit.feedback.GuidePageHeading
+import app.katari.presentation.kit.feedback.PageArt
 import app.katari.presentation.kit.list.ChoiceRow
 import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.mascot.PonPose
 import app.katari.ui.di.LocalAppUiGraph
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -27,7 +27,7 @@ internal class WelcomeStep(
 
     @Composable
     override fun heading() = GuidePageHeading(
-        icon = MaterialSymbols.Rounded.RocketLaunch,
+        art = PageArt.Mascot(PonPose.Hello),
         heading = stringResource(MR.strings.onboarding_welcome_heading, stringResource(MR.strings.app_name)),
         subtitle = stringResource(MR.strings.onboarding_welcome_subtitle),
     )

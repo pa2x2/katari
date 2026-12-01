@@ -11,27 +11,37 @@ import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.util.fastForEach
 import app.katari.presentation.kit.button.StackedActionButton
-import app.katari.presentation.kit.content.MouseSelectableText
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.LocalContentSides
 import app.katari.presentation.kit.layout.sidesPadding
+import app.katari.presentation.kit.mascot.Pon
+import app.katari.presentation.kit.mascot.PonCut
+import app.katari.presentation.kit.mascot.PonPose
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.presentation.kit.window.currentWindowLayout
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import kotlin.random.Random
+
+/** Why there is nothing to show, which decides how Pon looks above the message. */
+enum class EmptyReason(internal val pose: PonPose) {
+    /** Nothing has been added here, such as an empty library or no categories. */
+    Nothing(PonPose.Empty),
+
+    /** Nothing has happened lately, such as no recent updates or no downloads queued. */
+    NothingRecent(PonPose.Asleep),
+
+    /** A search or filter matched nothing. */
+    NoMatch(PonPose.Search),
+}
 
 data class EmptyScreenAction(
     val stringRes: StringResource,
@@ -43,29 +53,32 @@ data class EmptyScreenAction(
 fun EmptyScreen(
     stringRes: StringResource,
     modifier: Modifier = Modifier,
+    reason: EmptyReason = EmptyReason.Nothing,
     actions: List<EmptyScreenAction>? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     EmptyScreen(
         message = stringResource(stringRes),
         modifier = modifier,
+        reason = reason,
         actions = actions,
         content = content,
     )
 }
 
 /**
- * Fills a screen whose whole content is empty, with a kaomoji, a [message] and optional [actions], centred in the
- * screen's frame.
+ * Fills a screen whose whole content is empty, with Pon showing the [reason], a [message] and optional [actions],
+ * centred in the screen's frame. A window too short for the whole of Pon gets its bust, so the message and actions stay
+ * in view. Something that failed is a problem instead, not an empty screen.
  */
 @Composable
 fun EmptyScreen(
     message: String,
     modifier: Modifier = Modifier,
+    reason: EmptyReason = EmptyReason.Nothing,
     actions: List<EmptyScreenAction>? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
-    val face = remember { getRandomErrorFace() }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -75,17 +88,14 @@ fun EmptyScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Face(face, TextRole.Display)
-        // The message may be an error's details, such as a source's reply
-        MouseSelectableText {
-            Text(
-                text = message,
-                modifier = Modifier.paddingFromBaseline(top = KatariTheme.spacing.xl),
-                role = TextRole.Body,
-                tone = ContentTone.Secondary,
-                textAlign = TextAlign.Center,
-            )
-        }
+        Pon(reason.pose, if (currentWindowLayout().isShort) PonCut.Bust else PonCut.Whole)
+        Text(
+            text = message,
+            modifier = Modifier.paddingFromBaseline(top = KatariTheme.spacing.xl),
+            role = TextRole.Body,
+            tone = ContentTone.Secondary,
+            textAlign = TextAlign.Center,
+        )
 
         if (!actions.isNullOrEmpty()) {
             Row(
@@ -107,13 +117,16 @@ fun EmptyScreen(
     }
 }
 
-/** Says that a list, picker or sheet section has nothing to show, such as a search with no matches. */
+/**
+ * Says that a list, picker or sheet section has nothing to show, such as a search with no matches, with Pon's bust
+ * showing the [reason].
+ */
 @Composable
 fun NoResults(
     modifier: Modifier = Modifier,
     message: String = stringResource(MR.strings.no_results_found),
+    reason: EmptyReason = EmptyReason.NoMatch,
 ) {
-    val face = remember { getRandomErrorFace() }
     Column(
         modifier = modifier
             .sidesPadding(LocalContentSides.current)
@@ -122,34 +135,7 @@ fun NoResults(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
     ) {
-        Face(face, TextRole.SheetTitle)
+        Pon(reason.pose, PonCut.SmallBust)
         Text(message, role = TextRole.Body, tone = ContentTone.Secondary, textAlign = TextAlign.Center)
     }
-}
-
-// Kaomoji are drawn left to right in every locale.
-@Composable
-private fun Face(face: String, role: TextRole) {
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Text(face, role = role, tone = ContentTone.Secondary)
-    }
-}
-
-private val ErrorFaces = listOf(
-    "(･o･;)",
-    "Σ(ಠ_ಠ)",
-    "ಥ_ಥ",
-    "(˘･_･˘)",
-    "(；￣Д￣)",
-    "(･Д･。",
-    "(╬ಠ益ಠ)",
-    "(╥﹏╥)",
-    "(⋟﹏⋞)",
-    "Ò︵Ó",
-    " ˙ᯅ˙)",
-    "(¬_¬)",
-)
-
-private fun getRandomErrorFace(): String {
-    return ErrorFaces[Random.nextInt(ErrorFaces.size)]
 }

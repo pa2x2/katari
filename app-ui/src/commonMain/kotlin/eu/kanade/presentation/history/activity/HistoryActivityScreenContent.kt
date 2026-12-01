@@ -17,9 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Refresh
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
+import app.katari.presentation.kit.feedback.ProblemAction
+import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
@@ -57,7 +60,11 @@ fun HistoryActivityScreenContent(
         HistoryActivityViewModel.State.Loading -> LoadingScreen(Modifier.padding(paddingValues))
         HistoryActivityViewModel.State.Failed -> ActivityLoadFailed(paddingValues, onRetry)
         is HistoryActivityViewModel.State.Success -> if (state.days.isEmpty()) {
-            EmptyScreen(stringRes = MR.strings.statistics_no_activity, modifier = Modifier.padding(paddingValues))
+            EmptyScreen(
+                stringRes = MR.strings.statistics_no_activity,
+                modifier = Modifier.padding(paddingValues),
+                reason = EmptyReason.NothingRecent,
+            )
         } else {
             ActivityDayList(state, summary, types, oneTitle, paddingValues, onEntryClick, onLoadMore)
         }
@@ -66,12 +73,12 @@ fun HistoryActivityScreenContent(
 
 @Composable
 private fun ActivityLoadFailed(paddingValues: PaddingValues, onRetry: () -> Unit) {
-    EmptyScreen(
-        stringRes = MR.strings.statistics_could_not_load_activity,
+    ProblemContent(
+        message = stringResource(MR.strings.statistics_could_not_load_activity),
         modifier = Modifier.padding(paddingValues),
         actions = listOf(
-            EmptyScreenAction(
-                stringRes = MR.strings.action_retry,
+            ProblemAction(
+                label = stringResource(MR.strings.action_retry),
                 icon = MaterialSymbols.Rounded.Refresh,
                 onClick = onRetry,
             ),

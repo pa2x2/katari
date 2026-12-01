@@ -19,6 +19,7 @@ import app.katari.icons.materialsymbols.roundedfilled.Keep
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.field.SearchField
@@ -102,6 +103,7 @@ private fun SourceList(
                 MR.strings.source_empty_screen
             },
             modifier = Modifier.padding(contentPadding),
+            reason = if (state.hasSources || contentTypeFilter.isActive) EmptyReason.NoMatch else EmptyReason.Nothing,
         )
         else -> {
             RowList(

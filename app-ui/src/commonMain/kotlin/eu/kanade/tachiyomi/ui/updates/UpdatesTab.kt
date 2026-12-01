@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.core.common.HomeScreenTabs
 import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.download.EntryDownloadState
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.navigation.HideDocks
@@ -191,7 +192,11 @@ data object UpdatesTab : Tab {
                                 modifier = Modifier.weight(1f),
                             )
                         } else {
-                            EmptyScreen(stringRes = MR.strings.information_no_recent, modifier = Modifier.weight(1f))
+                            EmptyScreen(
+                                stringRes = MR.strings.information_no_recent,
+                                modifier = Modifier.weight(1f),
+                                reason = EmptyReason.NothingRecent,
+                            )
                         }
                     }
                 }

@@ -20,6 +20,7 @@ import app.katari.icons.materialsymbols.automirroredrounded.ArrowForward
 import app.katari.icons.materialsymbols.rounded.Deselect
 import app.katari.icons.materialsymbols.rounded.SelectAll
 import app.katari.presentation.kit.button.FloatingActionButton
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.rememberScreenMessages
@@ -157,6 +158,7 @@ data class MigrateEntriesScreen(
                     EmptyScreen(
                         stringRes = MR.strings.no_results_found,
                         modifier = Modifier.padding(contentPadding),
+                        reason = EmptyReason.NoMatch,
                     )
                 }
                 else -> {

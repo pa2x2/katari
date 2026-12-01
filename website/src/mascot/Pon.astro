@@ -1,11 +1,14 @@
 ---
 /**
- * Pon, Katari's mascot, drawn from the files in assets/mascot (its README says which cut and pose fit where). The
- * drawing is inlined rather than loaded as an image so the motion that README describes can reach the groups inside it.
- * Full and bust cuts have a light and a dark file, and the page shows the one for its theme; a head has one file and
- * stays still. Pon fills the width of whatever holds it, so the caller sizes and places it.
+ * Pon, Katari's mascot, drawn from the files in assets/mascot. The drawing is inlined rather than loaded as an image so
+ * the breathing, tail and leaf motion below can reach the groups inside it. Full and bust cuts have a light and a dark
+ * file, and the page shows the one for its theme; a head has one file and stays still. Pon fills the width of whatever
+ * holds it, so the caller sizes and places it.
+ *
+ * Every Pon is a link to Pon's own page, except on that page, where it is only a picture.
  */
 import type { SvgComponent } from "astro/types";
+import { sitePath } from "../site/links.ts";
 
 type Pose = "read" | "empty" | "asleep" | "search" | "error" | "hello";
 type Face =
@@ -35,14 +38,18 @@ const drawing = (name: string) => {
 };
 
 const props = Astro.props;
+const page = sitePath("pon/");
+const linked = Astro.url.pathname !== page;
+const Holder = linked ? "a" : "span";
+const holder = linked ? { href: page, "aria-label": "Meet Pon" } : { "aria-hidden": "true" as const };
 const Light = drawing(props.cut === "head" ? `head/${props.face}` : `${props.cut}/${props.pose}-light`);
 const Dark = props.cut === "head" ? undefined : drawing(`${props.cut}/${props.pose}-dark`);
 ---
 
-<span class:list={["pon", props.cut, { moves: Dark }]} aria-hidden="true">
+<Holder class:list={["pon", props.cut, { moves: Dark, link: linked }]} {...holder}>
   <Light class={Dark && "light"} />
   {Dark && <Dark class="dark" />}
-</span>
+</Holder>
 
 <style>
   .pon {
@@ -103,6 +110,31 @@ const Dark = props.cut === "head" ? undefined : drawing(`${props.cut}/${props.po
       transform-box: view-box;
       transform-origin: 98px 33px;
       animation: pon-leaf 2.6s ease-in-out infinite;
+    }
+  }
+
+  .link {
+    border-radius: 0.5rem;
+  }
+
+  .link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  /* A linked Pon hops when the pointer or the keyboard lands on it, to show it can be followed. */
+  @media (prefers-reduced-motion: no-preference) {
+    .link :global(svg) {
+      transition: transform 0.18s ease-out;
+    }
+
+    .link:is(:hover, :focus-visible) :global(svg) {
+      transform: translateY(-4%) rotate(-3deg);
+    }
+
+    /* A bust ends in a straight cut at the shoulders, which a tilt would turn into a slanted edge. */
+    .bust.link:is(:hover, :focus-visible) :global(svg) {
+      transform: translateY(-4%);
     }
   }
 

@@ -32,7 +32,7 @@ fun StoryTheme(
             )
             .copy(onSurfaceVariant = palette.muted, outline = palette.muted, outlineVariant = palette.faint)
     }
-    val colors = remember(scheme) { KatariColors(scheme, isDark = true) }
+    val colors = remember(scheme) { KatariColors(scheme, isDark = true, isMonochrome = false) }
     val inheritedTypography = MaterialTheme.typography
     val typography = remember(inheritedTypography, page) {
         if (page) storyTypography(inheritedTypography) else inheritedTypography

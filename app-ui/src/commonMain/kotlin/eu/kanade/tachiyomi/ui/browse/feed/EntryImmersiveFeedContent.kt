@@ -17,9 +17,12 @@ import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.content.LogoSize
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
+import app.katari.presentation.kit.feedback.ProblemAction
+import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.feedback.SnackbarResult
@@ -81,17 +84,23 @@ internal fun EntryImmersiveFeedContent(
     }
 
     if (timelineState.itemRefs.isEmpty()) {
-        EmptyScreen(
-            modifier = modifier,
-            message = timelineState.error?.message ?: stringResource(MR.strings.no_results_found),
-            actions = persistentListOf(
-                EmptyScreenAction(
-                    stringRes = MR.strings.action_retry,
-                    icon = MaterialSymbols.Rounded.Refresh,
-                    onClick = { timelineModel.refresh() },
-                ),
-            ),
-        )
+        val retry =
+            EmptyScreenAction(MR.strings.action_retry, MaterialSymbols.Rounded.Refresh) { timelineModel.refresh() }
+        val failure = timelineState.error?.message
+        if (failure != null) {
+            ProblemContent(
+                message = failure,
+                actions = listOf(ProblemAction(stringResource(retry.stringRes), retry.onClick, retry.icon)),
+                modifier = modifier,
+            )
+        } else {
+            EmptyScreen(
+                stringRes = MR.strings.no_results_found,
+                modifier = modifier,
+                reason = EmptyReason.NoMatch,
+                actions = persistentListOf(retry),
+            )
+        }
         return
     }
 

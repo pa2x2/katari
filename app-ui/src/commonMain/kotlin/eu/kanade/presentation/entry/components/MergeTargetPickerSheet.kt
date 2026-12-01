@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.field.SearchField
 import app.katari.presentation.kit.layout.RowList
@@ -61,6 +62,7 @@ fun MergeTargetPickerSheet(
             if (likely?.isEmpty() == true && others.isEmpty()) {
                 EmptyScreen(
                     message = stringResource(MR.strings.merge_target_picker_empty, query),
+                    reason = EmptyReason.NoMatch,
                     modifier = Modifier.weight(1f, fill = false),
                 )
             } else {

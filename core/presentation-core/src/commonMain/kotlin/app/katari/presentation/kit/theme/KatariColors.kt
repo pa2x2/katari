@@ -16,7 +16,13 @@ import com.materialkolor.ktx.toHct
  * still reads as success in Nord or Strawberry without clashing with it.
  */
 @Immutable
-class KatariColors internal constructor(scheme: ColorScheme, isDark: Boolean) {
+class KatariColors internal constructor(scheme: ColorScheme, isDark: Boolean, isMonochrome: Boolean) {
+    /** Whether the surfaces are dark, for kit drawings that come in a light and a dark form, such as Pon. */
+    internal val isDark: Boolean = isDark
+
+    /** Whether the user picked the Monochrome theme, in which drawings that have colour of their own turn grey. */
+    internal val isMonochrome: Boolean = isMonochrome
+
     val primary: Color = scheme.primary
     val onPrimary: Color = scheme.onPrimary
     val primaryContainer: Color = scheme.primaryContainer

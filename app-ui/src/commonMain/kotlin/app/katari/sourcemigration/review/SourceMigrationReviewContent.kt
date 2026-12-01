@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupGap
@@ -165,7 +166,7 @@ internal fun SourceMigrationReviewContent(
 
         if (state.visibleGroups.isEmpty()) {
             item(key = "empty-filter") {
-                NoResults(message = stringResource(MR.strings.empty_screen))
+                NoResults(message = stringResource(MR.strings.empty_screen), reason = EmptyReason.Nothing)
             }
         }
     }

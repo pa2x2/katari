@@ -26,6 +26,7 @@ import app.katari.icons.materialsymbols.rounded.TravelExplore
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.layout.CoverGrid
 import app.katari.presentation.kit.layout.CoverSizing
@@ -239,6 +240,7 @@ private fun LibrarySearchNoResults(
 ) {
     EmptyScreen(
         message = stringResource(MR.strings.library_search_no_match, searchQuery),
+        reason = EmptyReason.NoMatch,
         modifier = modifier.padding(contentPadding),
     ) {
         if (onGlobalSearchClicked != null) {

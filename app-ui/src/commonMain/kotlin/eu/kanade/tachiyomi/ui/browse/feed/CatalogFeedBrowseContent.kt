@@ -23,9 +23,12 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.Help
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
 import app.katari.icons.materialsymbols.rounded.Refresh
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
+import app.katari.presentation.kit.feedback.ProblemAction
+import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.feedback.SnackbarResult
@@ -176,41 +179,52 @@ fun CatalogFeedBrowseContent(
     }
 
     if (state.itemRefs.isEmpty()) {
-        EmptyScreen(
-            modifier = Modifier.padding(contentPadding),
-            message = state.error?.let(feedErrorMessage) ?: stringResource(MR.strings.no_results_found),
-            actions = if (requiresRepair) {
-                emptyList()
-            } else if (source?.id == LOCAL_SOURCE_ID) {
-                listOf(
+        val actions = if (requiresRepair) {
+            emptyList()
+        } else if (source?.id == LOCAL_SOURCE_ID) {
+            listOf(
+                EmptyScreenAction(
+                    stringRes = MR.strings.local_source_help_guide,
+                    icon = MaterialSymbols.AutoMirroredRounded.Help,
+                    onClick = onLocalSourceHelpClick,
+                ),
+            )
+        } else {
+            listOfNotNull(
+                EmptyScreenAction(
+                    stringRes = MR.strings.action_retry,
+                    icon = MaterialSymbols.Rounded.Refresh,
+                    onClick = viewModel::refresh,
+                ),
+                onWebViewClick?.let {
                     EmptyScreenAction(
-                        stringRes = MR.strings.local_source_help_guide,
-                        icon = MaterialSymbols.AutoMirroredRounded.Help,
-                        onClick = onLocalSourceHelpClick,
-                    ),
-                )
-            } else {
-                listOfNotNull(
-                    EmptyScreenAction(
-                        stringRes = MR.strings.action_retry,
-                        icon = MaterialSymbols.Rounded.Refresh,
-                        onClick = viewModel::refresh,
-                    ),
-                    onWebViewClick?.let {
-                        EmptyScreenAction(
-                            stringRes = MR.strings.action_open_in_web_view,
-                            icon = MaterialSymbols.Rounded.OpenInBrowser,
-                            onClick = it,
-                        )
-                    },
-                    EmptyScreenAction(
-                        stringRes = MR.strings.label_help,
-                        icon = MaterialSymbols.AutoMirroredRounded.Help,
-                        onClick = onHelpClick,
-                    ),
-                )
-            },
-        )
+                        stringRes = MR.strings.action_open_in_web_view,
+                        icon = MaterialSymbols.Rounded.OpenInBrowser,
+                        onClick = it,
+                    )
+                },
+                EmptyScreenAction(
+                    stringRes = MR.strings.label_help,
+                    icon = MaterialSymbols.AutoMirroredRounded.Help,
+                    onClick = onHelpClick,
+                ),
+            )
+        }
+        val failure = state.error
+        if (failure != null) {
+            ProblemContent(
+                message = feedErrorMessage(failure),
+                actions = actions.map { ProblemAction(stringResource(it.stringRes), it.onClick, it.icon) },
+                modifier = Modifier.padding(contentPadding),
+            )
+        } else {
+            EmptyScreen(
+                stringRes = MR.strings.no_results_found,
+                modifier = Modifier.padding(contentPadding),
+                reason = EmptyReason.NoMatch,
+                actions = actions,
+            )
+        }
         return
     }
 

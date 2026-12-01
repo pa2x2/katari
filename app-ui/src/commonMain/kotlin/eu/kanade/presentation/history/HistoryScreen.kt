@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.DeleteSweep
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.NoResults
@@ -93,6 +94,7 @@ fun HistoryScreen(
                 } else {
                     EmptyScreen(
                         stringRes = MR.strings.information_no_recent_history,
+                        reason = EmptyReason.NothingRecent,
                         modifier = Modifier.padding(contentPadding),
                     )
                 }

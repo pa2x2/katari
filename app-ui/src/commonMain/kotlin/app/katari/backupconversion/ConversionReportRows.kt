@@ -7,6 +7,7 @@ import app.katari.backupconversion.BringOverViewModel.StoreCheck
 import app.katari.missingextensions.model.CantInstall
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.list.CoverageRow
 import app.katari.presentation.kit.list.RowGroupGap
@@ -41,7 +42,9 @@ internal fun LazyListScope.conversionReportItems(
 ) {
     item(key = "report-header") { RowGroupHeader(stringResource(MR.strings.backup_conversion_what_comes_over)) }
     if (report.rows.isEmpty()) {
-        item(key = "report-empty") { NoResults(message = stringResource(MR.strings.backup_conversion_nothing)) }
+        item(key = "report-empty") {
+            NoResults(message = stringResource(MR.strings.backup_conversion_nothing), reason = EmptyReason.Nothing)
+        }
     }
     rowGroupItems(report.rows, key = { it.kind }) { reportRow ->
         val row = reportRow.withStores(stores)

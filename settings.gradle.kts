@@ -173,6 +173,7 @@ include(
     ":core:domain",
     ":core:i18n",
     ":core:icons:custom-material-symbols",
+    ":core:icons:mascot",
     ":core:icons:material-symbols",
     ":core:icons:platform-symbols",
     ":core:icons:simple-icons",

@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.list.currentRowInset
 import app.katari.presentation.kit.theme.ContentTone
@@ -53,6 +54,7 @@ internal fun GroupFilterBody(
                 message = stringResource(
                     if (state.query.isNotBlank()) MR.strings.no_results_found else MR.strings.browse_filter_no_selected,
                 ),
+                reason = if (state.query.isNotBlank()) EmptyReason.NoMatch else EmptyReason.Nothing,
             )
         } else if (children.all { it.isOptionToggle() }) {
             FlowRow(

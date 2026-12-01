@@ -15,6 +15,7 @@ import app.katari.missingextensions.ui.MissingExtensionsNotice
 import app.katari.missingextensions.ui.OtherDeviceExtensionsNotice
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.button.Button
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
@@ -76,14 +77,11 @@ fun ExtensionScreen(
         when {
             state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
             state.isEmpty -> {
-                val msg = if (!searchQuery.isNullOrEmpty() || state.filter.activeFilterCount > 0) {
-                    MR.strings.no_results_found
-                } else {
-                    MR.strings.empty_screen
-                }
+                val filtered = !searchQuery.isNullOrEmpty() || state.filter.activeFilterCount > 0
                 EmptyScreen(
-                    stringRes = msg,
+                    stringRes = if (filtered) MR.strings.no_results_found else MR.strings.empty_screen,
                     modifier = Modifier.padding(contentPadding),
+                    reason = if (filtered) EmptyReason.NoMatch else EmptyReason.Nothing,
                     actions = listOf(
                         EmptyScreenAction(
                             stringRes = MR.strings.extensionStores,

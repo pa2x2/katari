@@ -87,6 +87,8 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ```
 
+Pon, Katari's mascot, is the exception: its drawings in [assets/mascot](assets/mascot) are shared under [Creative Commons Attribution 4.0](assets/mascot/LICENSE). Use them anywhere, crediting "Pon, Katari's mascot" with a link to this repository.
+
 <div align="center">
 
 <picture>

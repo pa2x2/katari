@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.language.api.tag.LanguageTag
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.field.SearchField
 import app.katari.presentation.kit.layout.RowList
@@ -67,6 +68,7 @@ fun TtsLanguagePickerList(
                             MR.strings.no_results_found
                         },
                     ),
+                    reason = if (query.isBlank()) EmptyReason.Nothing else EmptyReason.NoMatch,
                 )
             }
         }
