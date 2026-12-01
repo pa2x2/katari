@@ -46,7 +46,8 @@ class CodeSignIn(network: NetworkHelper) {
 
     /**
      * Waits until the person allowed or turned down [code], asking the service at the pace it set, and at once
-     * whenever [checkNow] emits, such as when the person comes back to the app.
+     * whenever [checkNow] emits, such as when the person comes back to the app. A check that can't reach the service
+     * is tried again until the code runs out.
      *
      * @throws CodeSignInFailure.Declined, [CodeSignInFailure.Expired] or [CodeSignInFailure.Refused].
      */
@@ -55,11 +56,17 @@ class CodeSignIn(network: NetworkHelper) {
         while (true) {
             if (System.currentTimeMillis() >= code.expiresAt) throw CodeSignInFailure.Expired()
             withTimeoutOrNull(interval) { checkNow.first() }
-            val answer = post(service.tokenUrl) {
-                add("client_id", service.clientId)
-                add("client_secret", service.clientSecret)
-                add("device_code", code.deviceCode)
-                add("grant_type", DEVICE_CODE_GRANT)
+            val answer = try {
+                post(service.tokenUrl) {
+                    add("client_id", service.clientId)
+                    add("client_secret", service.clientSecret)
+                    add("device_code", code.deviceCode)
+                    add("grant_type", DEVICE_CODE_GRANT)
+                }
+            } catch (e: IOException) {
+                // The app is in the background while the person is on the service's page, where Android may cut its
+                // network; the code still works, so a failed check is asked again
+                continue
             }
             when (answer.error) {
                 null -> return SignInGrant(
