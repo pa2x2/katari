@@ -354,8 +354,34 @@ internal object ShowcaseDevice {
 
     /** Injects one touch event; [sync] waits until the app has handled it. */
     fun touch(action: Int, downTime: Long, x: Float, y: Float, sync: Boolean = true) {
-        val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, y, 0)
-        event.source = InputDevice.SOURCE_TOUCHSCREEN
+        // A finger's, as a person's touch is: the system's own screens, such as the folder picker, drop a pointer whose
+        // tool they can't tell.
+        val pointer = MotionEvent.PointerProperties().apply {
+            id = 0
+            toolType = MotionEvent.TOOL_TYPE_FINGER
+        }
+        val coords = MotionEvent.PointerCoords().apply {
+            this.x = x
+            this.y = y
+            pressure = 1f
+            size = 1f
+        }
+        val event = MotionEvent.obtain(
+            downTime,
+            SystemClock.uptimeMillis(),
+            action,
+            1,
+            arrayOf(pointer),
+            arrayOf(coords),
+            0,
+            0,
+            1f,
+            1f,
+            0,
+            0,
+            InputDevice.SOURCE_TOUCHSCREEN,
+            0,
+        )
         try {
             if (!instrumentation.uiAutomation.injectInputEvent(event, sync)) fail("The touch could not be injected")
         } finally {
