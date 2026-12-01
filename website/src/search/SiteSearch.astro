@@ -3,6 +3,7 @@
 // text worth finding with data-pagefind-body, so the header, footer and download buttons stay out of the results.
 // Results drop down under the header's field; narrow headers have no room for the field, so an icon turns the whole
 // header into it.
+import Pon from "../mascot/Pon.astro";
 import { sitePath } from "../site/links.ts";
 
 interface Props {
@@ -32,7 +33,11 @@ const { section } = Astro.props;
     <button class="collapse" type="button" aria-label="Close search">✕</button>
   </form>
   <div class="results" id="site-search-results" hidden>
-    <p class="status" aria-live="polite"></p>
+    <div class="status">
+      <div class="pon" data-for="nothing-found"><Pon cut="bust" pose="search" /></div>
+      <div class="pon" data-for="unavailable"><Pon cut="bust" pose="error" /></div>
+      <p aria-live="polite"></p>
+    </div>
     <ol></ol>
   </div>
 </div>
@@ -72,9 +77,17 @@ const { section } = Astro.props;
   const input = root.querySelector<HTMLInputElement>("input")!;
   const results = root.querySelector<HTMLElement>(".results")!;
   const status = results.querySelector<HTMLElement>(".status")!;
+  const message = status.querySelector("p")!;
   const list = results.querySelector<HTMLOListElement>("ol")!;
   const section = root.dataset.section;
   let loading: Promise<Pagefind> | undefined;
+
+  // A dead end shows its line with the Pon drawn for it; with no state the status is empty and takes no room.
+  const showStatus = (state?: "nothing-found" | "unavailable", text = "") => {
+    if (state) status.dataset.state = state;
+    else delete status.dataset.state;
+    message.textContent = text;
+  };
 
   // The index is only fetched once someone starts searching, so pages load without it.
   const load = () =>
@@ -136,7 +149,7 @@ const { section } = Astro.props;
     try {
       pagefind = await load();
     } catch {
-      status.textContent = "Search isn't available right now.";
+      showStatus("unavailable", "Search isn't available right now.");
       list.replaceChildren();
       results.hidden = false;
       return;
@@ -171,7 +184,8 @@ const { section } = Astro.props;
         return item;
       }),
     );
-    status.textContent = pages.length ? "" : `Nothing found for "${query}".`;
+    if (pages.length) showStatus();
+    else showStatus("nothing-found", `Nothing found for "${query}".`);
     results.hidden = false;
   };
 
@@ -335,14 +349,27 @@ const { section } = Astro.props;
     display: none;
   }
 
-  .status {
+  .status[data-state] {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.6rem;
+  }
+
+  .status p {
     margin: 0;
-    padding: 0 0.6rem;
     color: var(--text-muted);
   }
 
-  .status:not(:empty) {
-    padding: 0.6rem;
+  .status .pon {
+    display: none;
+    flex: none;
+    width: 4.75rem;
+  }
+
+  .status[data-state="nothing-found"] [data-for="nothing-found"],
+  .status[data-state="unavailable"] [data-for="unavailable"] {
+    display: block;
   }
 
   /* The results are built by the script, so Astro's scoped selectors can't reach them. */
