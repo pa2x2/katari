@@ -30,7 +30,6 @@ import eu.kanade.tachiyomi.ui.stats.recap.delivery.StatisticsUnopenedYearRecap
 import eu.kanade.tachiyomi.ui.stats.recap.period.StatisticsRecapPeriod
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -58,9 +57,7 @@ import tachiyomi.domain.statistics.model.StatisticsActivityTimeline
 import tachiyomi.domain.statistics.model.StatisticsCardLayout
 import tachiyomi.domain.statistics.repository.StatisticsRepository
 import tachiyomi.domain.statistics.service.StatisticsPreferences
-import java.time.Duration
 import java.time.LocalDate
-import java.time.ZonedDateTime
 import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -209,12 +206,7 @@ class StatsViewModel(
             }
         }
         viewModelScope.launchIO {
-            while (true) {
-                val now = ZonedDateTime.now()
-                val nextMidnight = now.toLocalDate().plusDays(1L).atStartOfDay(now.zone)
-                delay(Duration.between(now, nextMidnight).toMillis().coerceAtLeast(1_000L) + 250L)
-                refreshToday()
-            }
+            localToday().collect { today.value = it }
         }
     }
 
