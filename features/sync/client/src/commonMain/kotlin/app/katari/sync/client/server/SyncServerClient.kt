@@ -132,7 +132,8 @@ class SyncServerClient internal constructor(
 
     suspend fun pull(request: PullRequest): PullPage = call(post(SyncHttp.PULL, request), transports.pages)
 
-    suspend fun group(group: String): GroupRecords = call(post(SyncHttp.GROUP, GroupRequest(group)), transports.pages)
+    suspend fun group(group: String, after: Long = 0): GroupRecords =
+        call(post(SyncHttp.GROUP, GroupRequest(group, after)), transports.pages)
 
     suspend fun snapshot(): SnapshotInfo = call(get(SyncHttp.SNAPSHOT))
 

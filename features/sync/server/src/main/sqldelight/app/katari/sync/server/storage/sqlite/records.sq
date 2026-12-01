@@ -65,7 +65,7 @@ LIMIT :limit;
 inGroup:
 SELECT record_key, sequence, kind, kind_version, based_on, change_id, device_id, is_deleted, payload, record_group
 FROM records
-WHERE account_id = :accountId AND record_group = :recordGroup AND record_group != ''
+WHERE account_id = :accountId AND record_group = :recordGroup AND record_group != '' AND sequence > :after
 ORDER BY sequence
 LIMIT :limit;
 

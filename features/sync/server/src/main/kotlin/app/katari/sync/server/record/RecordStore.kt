@@ -41,8 +41,11 @@ interface RecordStore {
      */
     fun page(accountId: Long, after: Long, through: Long, limit: Int, markersAfter: Long): List<SequencedRecord>
 
-    /** The stored copies in [group] ([RecordEnvelope.group]), in sequence order, at most [limit]. */
-    fun group(accountId: Long, group: String, limit: Int): List<SequencedRecord>
+    /**
+     * The stored copies in [group] ([RecordEnvelope.group]) with sequences past [after], in sequence order, at most
+     * [limit].
+     */
+    fun group(accountId: Long, group: String, after: Long, limit: Int): List<SequencedRecord>
 
     fun liveTotals(accountId: Long): RecordTotals
 

@@ -58,6 +58,7 @@ internal object RequestChecks {
 
     fun check(request: GroupRequest) {
         require(request.group.length in 1..MAX_KEY_LENGTH) { "Group length" }
+        require(request.after >= 0) { "Negative position" }
     }
 
     fun check(request: SendMessageRequest) {

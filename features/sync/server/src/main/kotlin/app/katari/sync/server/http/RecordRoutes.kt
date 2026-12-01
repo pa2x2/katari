@@ -32,7 +32,7 @@ internal fun Route.recordRoutes(services: SyncServices) {
     post(SyncHttp.GROUP) {
         val request = call.receiveProto<GroupRequest>(services.config.maxRequestBytes)
         RequestChecks.check(request)
-        call.respondProto(storage { services.groups.of(call.device.accountId, request.group) })
+        call.respondProto(storage { services.groups.of(call.device.accountId, request) })
     }
     get(SyncHttp.SNAPSHOT) {
         call.respondProto(storage { services.snapshot.of(call.device.accountId) })
