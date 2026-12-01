@@ -28,6 +28,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.more.settings.screen.data.BackupSection
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
+import eu.kanade.presentation.more.settings.screen.data.RestorePath
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.data.backup.destination.StoredBackup
 import kotlinx.coroutines.CancellationException
@@ -42,7 +43,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * device's first, then the others', the removed ones' and the uploaded ones. A backup restores when picked; its menu
  * saves a copy as a file or deletes it.
  */
-class DestinationBackupsScreen(private val destinationId: String) : Screen() {
+class DestinationBackupsScreen(private val destinationId: String) : Screen(), RestorePath {
 
     @Composable
     override fun Content() {
