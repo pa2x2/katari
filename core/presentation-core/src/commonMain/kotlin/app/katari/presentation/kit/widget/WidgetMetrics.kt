@@ -1,6 +1,7 @@
 package app.katari.presentation.kit.widget
 
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.theme.KatariSpacing
 
@@ -21,6 +22,15 @@ object WidgetMetrics {
 
     /** Inset of a message, such as the locked notice, from the widget's edges. */
     val messageInset: Dp = KatariSpacing.s
+
+    /** Pon's asleep head over the message that nothing is new; the drawing is 164 by 152. */
+    val asleepHeadSize: DpSize = DpSize(48.dp, 44.dp)
+
+    /** The small Pon over the locked notice, the size the drawing is made for. */
+    val lockedPonSize: DpSize = DpSize(40.dp, 37.dp)
+
+    /** Gap between Pon and the message under it. */
+    val mascotGap: Dp = KatariSpacing.s
 
     /** Space the cover-screen widget keeps free at its bottom, over the device's own cover-screen controls. */
     val coverScreenBottomInset: Dp = KatariSpacing.xl
