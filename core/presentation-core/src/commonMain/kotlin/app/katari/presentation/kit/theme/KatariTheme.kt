@@ -96,7 +96,9 @@ private fun BaseKatariTheme(
             isAmoled = isAmoled,
         )
     }
-    val colors = remember(colorScheme, isDark) { KatariColors(colorScheme, isDark) }
+    val colors = remember(colorScheme, isDark, appTheme) {
+        KatariColors(colorScheme, isDark, isMonochrome = appTheme == AppTheme.MONOCHROME)
+    }
     MaterialExpressiveTheme(colorScheme = colorScheme, typography = typography, shapes = KatariShapes.material) {
         CompositionLocalProvider(LocalKatariColors provides colors, content = content)
     }

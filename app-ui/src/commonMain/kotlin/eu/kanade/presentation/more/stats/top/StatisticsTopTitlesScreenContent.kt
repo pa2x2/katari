@@ -14,9 +14,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Refresh
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
+import app.katari.presentation.kit.feedback.ProblemAction
+import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
@@ -46,19 +49,23 @@ fun StatisticsTopTitlesScreenContent(
 ) {
     if (state.titles.isEmpty()) {
         when {
-            state.failed -> EmptyScreen(
-                stringRes = MR.strings.statistics_could_not_load_activity,
+            state.failed -> ProblemContent(
+                message = stringResource(MR.strings.statistics_could_not_load_activity),
                 modifier = Modifier.padding(paddingValues),
                 actions = listOf(
-                    EmptyScreenAction(
-                        stringRes = MR.strings.action_retry,
+                    ProblemAction(
+                        label = stringResource(MR.strings.action_retry),
                         icon = MaterialSymbols.Rounded.Refresh,
                         onClick = onLoadMore,
                     ),
                 ),
             )
             state.loading || !state.endReached -> LoadingScreen(Modifier.padding(paddingValues))
-            else -> EmptyScreen(MR.strings.statistics_empty_period, Modifier.padding(paddingValues))
+            else -> EmptyScreen(
+                MR.strings.statistics_empty_period,
+                Modifier.padding(paddingValues),
+                reason = EmptyReason.NothingRecent,
+            )
         }
         return
     }

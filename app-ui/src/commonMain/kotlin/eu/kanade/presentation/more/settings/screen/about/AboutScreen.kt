@@ -91,7 +91,10 @@ class AboutScreen : Screen() {
             ) {
                 item {
                     LogoHeader(
-                        iconPadding = PaddingValues(vertical = KatariTheme.spacing.xxl + KatariTheme.spacing.xl),
+                        iconPadding = PaddingValues(
+                            top = KatariTheme.spacing.xxl + KatariTheme.spacing.xl,
+                            bottom = KatariTheme.spacing.m,
+                        ),
                     )
                 }
 

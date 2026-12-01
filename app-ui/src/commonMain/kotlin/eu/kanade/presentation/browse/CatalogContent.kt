@@ -23,9 +23,12 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.Settings
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
+import app.katari.presentation.kit.feedback.ProblemAction
+import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.feedback.SnackbarResult
@@ -102,40 +105,47 @@ fun CatalogContent(
     }
 
     if (catalogList.itemCount == 0) {
-        EmptyScreen(
-            modifier = Modifier.padding(contentPadding),
-            message = when (errorState) {
-                is LoadState.Error -> getErrorMessage(errorState)
-                else -> stringResource(MR.strings.no_results_found)
-            },
-            actions = buildList {
+        val actions = buildList {
+            add(
+                EmptyScreenAction(
+                    stringRes = MR.strings.action_retry,
+                    icon = MaterialSymbols.Rounded.Refresh,
+                    onClick = catalogList::refresh,
+                ),
+            )
+            onWebViewClick?.let {
                 add(
                     EmptyScreenAction(
-                        stringRes = MR.strings.action_retry,
-                        icon = MaterialSymbols.Rounded.Refresh,
-                        onClick = catalogList::refresh,
+                        stringRes = MR.strings.action_open_in_web_view,
+                        icon = MaterialSymbols.Rounded.OpenInBrowser,
+                        onClick = it,
                     ),
                 )
-                onWebViewClick?.let {
-                    add(
-                        EmptyScreenAction(
-                            stringRes = MR.strings.action_open_in_web_view,
-                            icon = MaterialSymbols.Rounded.OpenInBrowser,
-                            onClick = it,
-                        ),
-                    )
-                }
-                onSettingsClick?.let {
-                    add(
-                        EmptyScreenAction(
-                            stringRes = MR.strings.action_settings,
-                            icon = MaterialSymbols.Rounded.Settings,
-                            onClick = it,
-                        ),
-                    )
-                }
-            },
-        )
+            }
+            onSettingsClick?.let {
+                add(
+                    EmptyScreenAction(
+                        stringRes = MR.strings.action_settings,
+                        icon = MaterialSymbols.Rounded.Settings,
+                        onClick = it,
+                    ),
+                )
+            }
+        }
+        if (errorState is LoadState.Error) {
+            ProblemContent(
+                message = getErrorMessage(errorState),
+                actions = actions.map { ProblemAction(stringResource(it.stringRes), it.onClick, it.icon) },
+                modifier = Modifier.padding(contentPadding),
+            )
+        } else {
+            EmptyScreen(
+                stringRes = MR.strings.no_results_found,
+                modifier = Modifier.padding(contentPadding),
+                reason = EmptyReason.NoMatch,
+                actions = actions,
+            )
+        }
         return
     }
 

@@ -9,15 +9,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.RocketLaunch
 import app.katari.missingextensions.ui.MissingExtensionsNoticeViewModel
 import app.katari.missingextensions.ui.MissingExtensionsSheet
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.feedback.GuidePageHeading
+import app.katari.presentation.kit.feedback.PageArt
 import app.katari.presentation.kit.list.ControlRow
 import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.mascot.PonPose
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.ui.status.rememberSyncStatus
 import app.katari.ui.di.LocalAppUiGraph
@@ -42,7 +42,7 @@ internal class FinishStep(private val startedFromBackup: Boolean) : OnboardingSt
     override fun heading(): GuidePageHeading {
         val offer = extensionsOffer(startedFromBackup)
         return GuidePageHeading(
-            icon = MaterialSymbols.Rounded.RocketLaunch,
+            art = PageArt.Mascot(PonPose.Read),
             heading = stringResource(MR.strings.onboarding_finish_heading),
             subtitle = if (offer == null) {
                 stringResource(MR.strings.onboarding_finish_subtitle, stringResource(MR.strings.app_name))

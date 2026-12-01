@@ -6,6 +6,7 @@ actual interface PlatformKatariThemeGraph : KatariThemeGraph {
     val systemColorScheme: SystemColorScheme
     val systemAccentColor: SystemAccentColor
     val systemInterfaceFont: SystemInterfaceFont
+    val systemReducedMotion: SystemReducedMotion
 }
 
 @Composable

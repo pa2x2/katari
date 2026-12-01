@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.Lock
 import app.katari.icons.materialsymbols.rounded.Public
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.button.Button
@@ -26,6 +25,11 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.MouseSelectableText
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.layout.LocalContentSides
+import app.katari.presentation.kit.layout.sidesPadding
+import app.katari.presentation.kit.mascot.Pon
+import app.katari.presentation.kit.mascot.PonCut
+import app.katari.presentation.kit.mascot.PonPose
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.surface.Card
@@ -34,6 +38,7 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.presentation.kit.window.currentWindowLayout
 
 /** A way out of a problem. The first action of a problem is its main one. */
 data class ProblemAction(
@@ -44,13 +49,10 @@ data class ProblemAction(
 
 /**
  * A full screen saying that what the user opened can't be shown, such as a chapter its source refused. The bar names
- * what was being opened ([title] and [subtitle]) and leads back; the centre says what failed in [heading], why in
- * [message], and whose words [message] are in [attribution] when they come from elsewhere, such as a source. With a
- * mouse, the message and attribution can be selected and copied.
+ * what was being opened ([title] and [subtitle]) and leads back; the centre is a [ProblemContent].
  */
 @Composable
 fun ProblemScreen(
-    icon: ImageVector,
     heading: String,
     message: String,
     navigateUp: () -> Unit,
@@ -64,26 +66,52 @@ fun ProblemScreen(
         modifier = modifier,
         topBar = { AppBar(title = title, subtitle = subtitle, navigateUp = navigateUp, large = false) },
     ) { paddingValues ->
-        Box(
+        ProblemContent(
+            message = message,
+            actions = actions,
+            modifier = Modifier.padding(paddingValues),
+            heading = heading,
+            attribution = attribution,
+        )
+    }
+}
+
+/**
+ * Fills a screen's content, under its bars, with a problem: Pon's disguise bursting in smoke, what failed in
+ * [heading] when the screen doesn't already say it, why in [message], and whose words [message] are in [attribution]
+ * when they come from elsewhere, such as a source. Such as a source that can't be reached or statistics that couldn't
+ * load. A window too short for the whole of Pon gets its bust. With a mouse, the message and attribution can be
+ * selected and copied.
+ */
+@Composable
+fun ProblemContent(
+    message: String,
+    actions: List<ProblemAction>,
+    modifier: Modifier = Modifier,
+    heading: String? = null,
+    attribution: String? = null,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .sidesPadding(LocalContentSides.current)
+            .verticalScroll(rememberScrollState()),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState()),
-            contentAlignment = Alignment.Center,
+                .widthIn(max = KatariTheme.sizes.readableWidth)
+                .padding(horizontal = KatariTheme.spacing.xxl, vertical = KatariTheme.spacing.xl),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = KatariTheme.sizes.readableWidth)
-                    .padding(horizontal = KatariTheme.spacing.xxl, vertical = KatariTheme.spacing.xl),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                ProblemExplanation(
-                    icon = icon,
-                    heading = heading,
-                    message = message,
-                    attribution = attribution,
-                    headingRole = TextRole.DetailTitle,
-                )
+            ProblemExplanation(
+                art = { Pon(PonPose.Error, if (currentWindowLayout().isShort) PonCut.Bust else PonCut.Whole) },
+                heading = heading,
+                message = message,
+                attribution = attribution,
+                headingRole = TextRole.DetailTitle,
+            )
+            if (actions.isNotEmpty()) {
                 // Stacked actions keep a button's width on wide screens instead of stretching across them.
                 Column(
                     modifier = Modifier
@@ -121,7 +149,7 @@ fun ProblemCard(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             ProblemExplanation(
-                icon = icon,
+                art = { ProblemIcon(icon) },
                 heading = heading,
                 message = message,
                 attribution = attribution,
@@ -143,14 +171,10 @@ fun ProblemCard(
     }
 }
 
+// A card inside content that keeps showing, such as a reader's pages, marks its problem with an icon: Pon never
+// appears over content
 @Composable
-private fun ProblemExplanation(
-    icon: ImageVector,
-    heading: String,
-    message: String,
-    attribution: String?,
-    headingRole: TextRole,
-) {
+private fun ProblemIcon(icon: ImageVector) {
     Surface(container = SurfaceContainer.SecondaryContainer, shape = KatariTheme.shapes.full) {
         Icon(
             imageVector = icon,
@@ -160,16 +184,29 @@ private fun ProblemExplanation(
                 .size(KatariTheme.sizes.iconLarge),
         )
     }
-    Text(
-        text = heading,
-        modifier = Modifier.padding(top = KatariTheme.spacing.xl),
-        role = headingRole,
-        textAlign = TextAlign.Center,
-    )
+}
+
+@Composable
+private fun ProblemExplanation(
+    art: @Composable () -> Unit,
+    heading: String?,
+    message: String,
+    attribution: String?,
+    headingRole: TextRole,
+) {
+    art()
+    heading?.let {
+        Text(
+            text = it,
+            modifier = Modifier.padding(top = KatariTheme.spacing.xl),
+            role = headingRole,
+            textAlign = TextAlign.Center,
+        )
+    }
     MouseSelectableText {
         Text(
             text = message,
-            modifier = Modifier.padding(top = KatariTheme.spacing.m),
+            modifier = Modifier.padding(top = if (heading == null) KatariTheme.spacing.xl else KatariTheme.spacing.m),
             role = TextRole.Body,
             tone = ContentTone.Secondary,
             textAlign = TextAlign.Center,
@@ -203,7 +240,6 @@ private fun ProblemActionButton(action: ProblemAction, main: Boolean, modifier: 
 @Composable
 private fun ProblemScreenPreview() {
     ProblemScreen(
-        icon = MaterialSymbols.Rounded.Lock,
         heading = "Couldn’t open this chapter",
         message = "This chapter is locked. Unlock it on the website to read it.",
         navigateUp = {},

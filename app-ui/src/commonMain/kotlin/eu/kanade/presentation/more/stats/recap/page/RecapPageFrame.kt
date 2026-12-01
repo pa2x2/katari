@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.TransformOrigin
@@ -19,6 +21,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import app.katari.presentation.kit.content.StoryMetrics
+import app.katari.presentation.kit.mascot.Pon
+import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.StoryPalette
@@ -64,12 +68,15 @@ internal fun RecapPageFrame(
                         ),
                 ) {
                     PageContent(modifier = Modifier.weight(1f).fillMaxWidth(), content = content)
-                    RecapText(
-                        text = footer.uppercase(),
-                        role = TextRole.Badge,
-                        tone = ContentTone.Secondary,
+                    // Pon signs every page, so a page shared on its own still shows whose app made it
+                    Row(
                         modifier = Modifier.padding(top = KatariTheme.spacing.l),
-                    )
+                        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Pon(PonFace.PleasedWithItself)
+                        RecapText(text = footer.uppercase(), role = TextRole.Badge, tone = ContentTone.Secondary)
+                    }
                 }
             }
         }

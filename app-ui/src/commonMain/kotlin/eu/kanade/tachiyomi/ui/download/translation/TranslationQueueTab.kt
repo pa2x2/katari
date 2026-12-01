@@ -30,6 +30,7 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.FloatingActionButton
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.SettingsRow
@@ -74,6 +75,7 @@ internal fun translationQueueTab(model: TranslationQueueViewModel): TabContent {
                 if (rows != null && queue.isEmpty()) {
                     EmptyScreen(
                         stringRes = MR.strings.information_no_translations,
+                        reason = EmptyReason.NothingRecent,
                         modifier = Modifier.padding(contentPadding),
                     )
                 } else {

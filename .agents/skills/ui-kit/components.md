@@ -19,10 +19,11 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A prompt and its actions raised from the bottom edge, such as unsaved changes | `BottomActionBar` | Its contents line up with the screen's frame. A screen's main actions go in `Scaffold(actions)` instead |
 | Actions on a selection | `SelectionActionBar`, `SelectionAction` | Raised from the bottom in narrow windows, floating from Medium |
 | A screen with no app bar names itself to the window | `ReportScreenTitle` | App bars report their own title |
-| A screen whose whole content is empty | `EmptyScreen` | A kaomoji, a message and optional actions |
+| A screen whose whole content is empty | `EmptyScreen` | Pon, a message and optional actions; its `EmptyReason` says whether nothing was added, nothing happened lately or nothing matched, and Pon shows it |
 | A screen still loading | `LoadingScreen` | `message` names the step it waits on, `progress` adds a bar, `action` offers a way past the wait; the indicator never moves. `onMedia` over video or artwork |
 | A full screen saying what was opened can't be shown | `ProblemScreen` | `ProblemCard` for a problem inside content that keeps showing |
-| A full screen that explains something and asks to accept it, such as a crash report | `InfoScreen` | |
+| A screen's content, under its bars, saying something failed, such as a source that can't be reached | `ProblemContent` | Pon's error pose, an optional heading, the message and actions, the first one main. Never an `EmptyScreen` for a failure |
+| A full screen that explains something and asks to accept it, such as a crash report | `InfoScreen` | Headed by a `PageArt`: an icon, or Pon for a page that speaks for Katari itself, such as the crash report |
 | A guide of several pages gone through in order, such as the first-run setup | `GuideScreen` | A progress bar and "2 of 6" at the top; each page's heading slides in with its content; an optional Skip before Next |
 
 ## Navigation
@@ -218,6 +219,8 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Read-only formatted text the user wrote | `RichText`, `markdownStyle` | |
 | An icon, alone or inside a line of text | `Icon`, `InlineIcon` | |
 | A small icon on a round disc marking a step between items | `IconBadge` | |
+| Katari's mascot in a one-off spot, such as a greeting on a guide's page or beside the Katari name | `Pon` | A `PonPose` in a `PonCut` (whole, bust); a `PonFace` for a head in a small spot. Empty and problem screens already draw Pon, so a screen picks one of those instead. Never over content |
+| Katari's mascot standing on the row group under a heading, such as below the logo on About and More | `PonOnRows` | Place it as the list item just before the group: the group's card covers Pon below the shoulders |
 | Badges, such as on a list row | `Badge`, `BadgeGroup` | |
 | Badges along the top of a cover, such as a library cover's unread count and entry type | `CoverBadges` | End badges move below the start ones when both don't fit |
 | A count or dot pinned to an icon or navigation item | `NotificationBadge`, `BadgedBox` | |

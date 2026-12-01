@@ -13,6 +13,8 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ArrowBack
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.mascot.Pon
+import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.menu.OverflowMenu
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -23,7 +25,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  * A sheet's title row, with optional [actions] such as a guide button and an overflow [menu] at its end, and in a side
  * sheet a close button after them. A page opened
  * inside the sheet passes [onBack], which leads the row with a back button. [subtitle] sums up the page under the
- * title, such as how many of its items are selected.
+ * title, such as how many of its items are selected. A sheet that speaks for Katari itself, such as an app update,
+ * leads its title with Pon making [mascot].
  */
 @Composable
 fun SheetHeader(
@@ -33,6 +36,7 @@ fun SheetHeader(
     menu: (@Composable ColumnScope.(close: () -> Unit) -> Unit)? = null,
     onBack: (() -> Unit)? = null,
     subtitle: String? = null,
+    mascot: PonFace? = null,
 ) {
     Row(
         modifier = modifier
@@ -50,6 +54,7 @@ fun SheetHeader(
                 onClick = onBack,
             )
         }
+        mascot?.let { Pon(it, Modifier.padding(end = KatariTheme.spacing.m)) }
         Column(
             modifier = Modifier
                 .weight(1f)

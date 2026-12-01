@@ -7,6 +7,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.presentation.kit.feedback.InfoScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
+import app.katari.presentation.kit.feedback.PageArt
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import tachiyomi.i18n.*
@@ -40,7 +41,7 @@ internal fun ReaderStartupErrorScreen(
         container = SurfaceContainer.Background,
     ) {
         InfoScreen(
-            icon = MaterialSymbols.Rounded.Error,
+            art = PageArt.Symbol(MaterialSymbols.Rounded.Error),
             headingText = stringResource(MR.strings.chapter_error),
             subtitleText = failure.message,
             acceptText = if (failure.canRetry) {

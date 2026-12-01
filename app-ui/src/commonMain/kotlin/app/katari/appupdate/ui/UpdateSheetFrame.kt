@@ -13,6 +13,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
@@ -45,6 +46,7 @@ fun UpdateSheetFrame(
         Column {
             SheetHeader(
                 title = title,
+                mascot = PonFace.Hello,
                 actions = if (onOpenReleasePage != null) {
                     {
                         IconButton(

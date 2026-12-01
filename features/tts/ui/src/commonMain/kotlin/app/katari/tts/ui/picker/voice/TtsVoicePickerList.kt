@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.language.api.tag.LanguageTag
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupGap
@@ -205,6 +206,7 @@ private fun TtsVoicePickerContent(
                             MR.strings.no_results_found
                         },
                     ),
+                    reason = if (searchQuery.isBlank()) EmptyReason.Nothing else EmptyReason.NoMatch,
                 )
             }
         }

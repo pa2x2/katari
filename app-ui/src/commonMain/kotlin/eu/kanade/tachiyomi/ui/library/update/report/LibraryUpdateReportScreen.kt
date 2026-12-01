@@ -8,6 +8,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.migration.EntryMigrationSubject
 import app.katari.entry.interactions.source.EntryWebViewResolution
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
@@ -73,6 +74,7 @@ class LibraryUpdateReportScreen(private val thisDevice: Boolean = false) : Scree
                     LibraryUpdateReportViewModel.State.Loading -> LoadingScreen()
                     is LibraryUpdateReportViewModel.State.Empty -> EmptyScreen(
                         stringRes = MR.strings.library_updates_last_update_none,
+                        reason = EmptyReason.NothingRecent,
                     )
                     is LibraryUpdateReportViewModel.State.Ready -> LibraryUpdateReportContent(
                         state = current,

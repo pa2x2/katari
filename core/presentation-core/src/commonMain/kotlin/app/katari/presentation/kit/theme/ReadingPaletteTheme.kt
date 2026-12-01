@@ -26,7 +26,13 @@ fun ReadingPaletteTheme(
             ?: inheritedScheme
     }
     val colors = remember(scheme, palette, inheritedColors) {
-        palette?.let { KatariColors(scheme, isDark = it.background.luminance() < DARK_BACKGROUND_LUMINANCE) }
+        palette?.let {
+            KatariColors(
+                scheme,
+                isDark = it.background.luminance() < DARK_BACKGROUND_LUMINANCE,
+                isMonochrome = inheritedColors.isMonochrome,
+            )
+        }
             ?: inheritedColors
     }
     MaterialTheme(

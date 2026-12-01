@@ -3,8 +3,6 @@ package app.katari.entry.interactions.book.reader.failure
 import androidx.compose.runtime.Composable
 import app.katari.book.api.BookFailureReason
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.Book
-import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.icons.materialsymbols.rounded.Public
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.feedback.ProblemAction
@@ -39,7 +37,6 @@ internal fun BookReaderFailureScreen(
         if (isEmpty()) add(ProblemAction(stringResource(MR.strings.book_reader_back_to_book), onClose))
     }
     ProblemScreen(
-        icon = if (bookCannotOpen) MaterialSymbols.Rounded.Book else MaterialSymbols.Rounded.Error,
         heading = if (bookCannotOpen) {
             stringResource(MR.strings.book_reader_failure_book)
         } else {

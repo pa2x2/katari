@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
@@ -14,9 +16,12 @@ import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
 import androidx.glance.text.Text
 import androidx.glance.unit.ColorProvider
 import app.katari.presentation.kit.widget.WidgetMetrics
@@ -24,6 +29,7 @@ import app.katari.presentation.kit.widget.widgetMessageStyle
 import tachiyomi.core.common.Constants
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
+import tachiyomi.presentation.widget.R
 import tachiyomi.presentation.widget.util.calculateRowAndColumnCount
 
 @Composable
@@ -42,10 +48,21 @@ fun UpdatesWidget(
         if (data == null) {
             CircularProgressIndicator(color = contentColor)
         } else if (data.isEmpty()) {
-            Text(
-                text = context.stringResource(MR.strings.information_no_recent),
-                style = widgetMessageStyle(contentColor),
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(
+                    provider = ImageProvider(R.drawable.pon_head_asleep),
+                    contentDescription = null,
+                    modifier = GlanceModifier.size(
+                        WidgetMetrics.asleepHeadSize.width,
+                        WidgetMetrics.asleepHeadSize.height,
+                    ),
+                )
+                Spacer(GlanceModifier.height(WidgetMetrics.mascotGap))
+                Text(
+                    text = context.stringResource(MR.strings.information_no_recent),
+                    style = widgetMessageStyle(contentColor),
+                )
+            }
         } else {
             val (rowCount, columnCount) = LocalSize.current.calculateRowAndColumnCount(topPadding, bottomPadding)
             Column(

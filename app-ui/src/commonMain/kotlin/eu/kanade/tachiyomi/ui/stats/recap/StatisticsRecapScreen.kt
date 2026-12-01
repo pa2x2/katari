@@ -7,8 +7,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
+import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
@@ -46,8 +48,16 @@ data class StatisticsRecapScreen(private val period: StatisticsRecapPeriod) : Sc
 
         when (val current = state) {
             StatisticsRecapViewModel.State.Loading -> LoadingScreen()
-            StatisticsRecapViewModel.State.Failed -> RecapMessage(MR.strings.statistics_could_not_load_activity)
-            StatisticsRecapViewModel.State.Empty -> RecapMessage(MR.strings.statistics_empty_period)
+            StatisticsRecapViewModel.State.Failed -> RecapMessage {
+                ProblemContent(
+                    message = stringResource(MR.strings.statistics_could_not_load_activity),
+                    actions = emptyList(),
+                    modifier = it,
+                )
+            }
+            StatisticsRecapViewModel.State.Empty -> RecapMessage {
+                EmptyScreen(MR.strings.statistics_empty_period, it, reason = EmptyReason.NothingRecent)
+            }
             is StatisticsRecapViewModel.State.Success -> {
                 val story = current.story
                 val palettes = remember(seeds) { mutableMapOf<Int, StoryPalette>() }
@@ -87,8 +97,9 @@ data class StatisticsRecapScreen(private val period: StatisticsRecapPeriod) : Sc
         }
     }
 
+    // A recap that can't be shown keeps the recap's bar, so its screen can be left
     @Composable
-    private fun RecapMessage(message: StringResource) {
+    private fun RecapMessage(content: @Composable (Modifier) -> Unit) {
         val navigator = LocalNavigator.currentOrThrow
         Scaffold(
             topBar = { scrollBehavior ->
@@ -99,7 +110,7 @@ data class StatisticsRecapScreen(private val period: StatisticsRecapPeriod) : Sc
                 )
             },
         ) { paddingValues ->
-            EmptyScreen(stringRes = message, modifier = Modifier.padding(paddingValues))
+            content(Modifier.padding(paddingValues))
         }
     }
 }
