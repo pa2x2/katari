@@ -15,6 +15,26 @@ data class ExtensionStoreFilter(
     val isActive: Boolean
         get() = stores.isNotEmpty() && enabledStoreCount < stores.size
 
+    /** Whether picking stores can change the list: there is more than one, or a filter is left from when there was. */
+    val isPickable: Boolean
+        get() = stores.size > 1 || isActive
+
+    /**
+     * The stores left out once [store]'s chip is pressed. While every store shows, only [store] shows next; otherwise it
+     * joins or leaves the stores that show, and once every store or none would show, all of them do and the filter is off.
+     */
+    fun disabledAfterToggling(store: ExtensionStore): Set<String> {
+        val storeUrls = stores.mapTo(LinkedHashSet()) { it.indexUrl }
+        val disabled = if (!isActive) {
+            storeUrls - store.indexUrl
+        } else if (isEnabled(store)) {
+            (disabledStoreUrls intersect storeUrls) + store.indexUrl
+        } else {
+            (disabledStoreUrls intersect storeUrls) - store.indexUrl
+        }
+        return if (disabled.size == storeUrls.size) emptySet() else disabled
+    }
+
     fun isEnabled(store: ExtensionStore): Boolean {
         return store.indexUrl !in disabledStoreUrls
     }

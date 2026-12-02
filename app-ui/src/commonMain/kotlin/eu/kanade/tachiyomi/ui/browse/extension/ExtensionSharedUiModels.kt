@@ -38,14 +38,6 @@ data class ExtensionListState(
     val filter: ExtensionFilterState = ExtensionFilterState(),
 ) {
     val isEmpty = items.isEmpty()
-
-    val visibleLanguageCount: Int
-        get() = items.values
-            .asSequence()
-            .flatten()
-            .flatMap { it.extension.languagesForDisplay().asSequence() }
-            .distinct()
-            .count()
 }
 
 @Immutable
@@ -58,14 +50,9 @@ data class ExtensionFilterState(
     val enabledLanguageCount: Int
         get() = languages.count(enabledLanguages::contains)
 
-    val hasLanguageFilter: Boolean
-        get() = languages.isNotEmpty() && enabledLanguageCount < languages.size
-
+    // The languages are the ones the person reads, shared with Sources and global search, not a narrowing of this list
     val activeFilterCount: Int
-        get() =
-            (if (contentTypes.isActive) 1 else 0) +
-                (if (stores.isActive) 1 else 0) +
-                (if (hasLanguageFilter) 1 else 0)
+        get() = (if (contentTypes.isActive) 1 else 0) + (if (stores.isActive) 1 else 0)
 
     val selectedEntryTypes: Set<EntryType>
         get() = contentTypes.entryTypes

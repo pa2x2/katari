@@ -154,10 +154,10 @@ private fun ExtensionContent(
         contentPadding = contentPadding + PaddingValues(top = KatariTheme.spacing.s),
         wrapGroups = true,
     ) {
-        if (state.filter.activeFilterCount > 0) {
-            item(key = "extension-filter-summary") {
-                ExtensionFilterSummary(state, onClick = onOpenFilter)
-            }
+        // The summary's slot stays first in the list even while no filter is on: a row inserted above the first one
+        // would leave the list anchored on the row below it, scrolled past the summary
+        item(key = "extension-filter-summary") {
+            if (state.filter.activeFilterCount > 0) ExtensionFilterSummary(state, onClick = onOpenFilter)
         }
 
         val installPermissionWarning = platformPresentation.installPermissionWarning
@@ -347,8 +347,8 @@ private fun ExtensionFilterSummary(state: ExtensionListState, onClick: () -> Uni
         FilterSummaryPill(
             pluralStringResource(
                 MR.plurals.extension_filter_languages_count,
-                count = state.visibleLanguageCount,
-                state.visibleLanguageCount,
+                count = state.filter.enabledLanguageCount,
+                state.filter.enabledLanguageCount,
             ),
             onClick,
         )

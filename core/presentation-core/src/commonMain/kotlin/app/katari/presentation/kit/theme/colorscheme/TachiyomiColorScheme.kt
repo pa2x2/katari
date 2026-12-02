@@ -86,6 +86,7 @@ internal object TachiyomiColorScheme : BaseColorScheme() {
         surfaceContainerLow = Color(0xFFF7F2FA),
         surfaceContainer = Color(0xFFF3EDF7), // Navigation bar background
         surfaceContainerHigh = Color(0xFFFCF7FF),
-        surfaceContainerHighest = Color(0xFFFCF7FF),
+        // Darker than High, so row group cards and search fields stand out on a sheet, which is High
+        surfaceContainerHighest = Color(0xFFE6E0E9),
     )
 }

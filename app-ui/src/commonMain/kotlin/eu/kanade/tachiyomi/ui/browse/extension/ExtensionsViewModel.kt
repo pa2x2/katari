@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.browse.extension
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.core.platform.PlatformContext
+import app.katari.domain.extension.model.ExtensionStore
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
 import app.katari.entry.interactions.source.EntrySourceHomeFeature
 import app.katari.entry.interactions.source.EntrySourceHomeResolution
@@ -43,7 +44,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import logcat.LogPriority
-import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.resubscribeOnFailure
 import tachiyomi.core.common.util.system.logcat
@@ -227,20 +227,25 @@ class ExtensionsViewModel(
         contentTypeFilterController.showAll()
     }
 
-    fun toggleStore(storeUrl: String) {
-        storeFilterController.toggle(storeUrl)
+    fun toggleStore(store: ExtensionStore) {
+        storeFilterController.toggle(filter.value.stores, store)
     }
 
     fun toggleLanguage(language: String) {
         toggleLanguage.await(language)
     }
 
+    fun clearLanguages() {
+        toggleLanguage.turnOff(filter.value.languages)
+    }
+
+    fun showAllStores() {
+        storeFilterController.showAll()
+    }
+
     fun resetFilters() {
         showAllContentTypes()
-        storeFilterController.showAll()
-        preferences.enabledLanguages.getAndSet { enabledLanguages ->
-            enabledLanguages + filter.value.languages
-        }
+        showAllStores()
     }
 
     fun updateAllExtensions() {

@@ -34,6 +34,20 @@ class ExtensionStoreFilterTest {
         filter.matches(untrustedExtension().copy(store = hidden)) shouldBe false
     }
 
+    // Store chips start from "All": picking one store there must show only it, not hide it as a plain toggle would
+    @Test
+    fun `picking a store while all show narrows to it, and leaving none shows all again`() {
+        val first = extensionStore("first")
+        val second = extensionStore("second")
+        val third = extensionStore("third")
+        val all = ExtensionStoreFilter(stores = listOf(first, second, third))
+
+        val onlyFirst = all.copy(disabledStoreUrls = all.disabledAfterToggling(first))
+        onlyFirst.disabledStoreUrls shouldBe setOf(second.indexUrl, third.indexUrl)
+
+        onlyFirst.disabledAfterToggling(first) shouldBe emptySet()
+    }
+
     private fun untrustedExtension() = Extension.NotLoaded(
         name = "Untrusted",
         pkgName = "untrusted.extension",
