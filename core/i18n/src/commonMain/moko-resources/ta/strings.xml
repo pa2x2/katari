@@ -77,10 +77,7 @@
     <string name="non_library_settings">உள்ளீடுகள் அனைத்தும்</string>
     <string name="creating_backup">காப்புப்பிரதியை உருவாக்குதல்</string>
     <string name="creating_backup_error">காப்புப்பிரதி தோல்வியடைந்தது</string>
-    <string name="backup_info">நீங்கள் காப்புப்பிரதிகளின் நகல்களை மற்ற இடங்களிலும் வைத்திருக்க வேண்டும். சேமிக்கப்பட்ட கடவுச்சொற்கள் உட்பட முக்கியமான தரவு காப்புப்பிரதிகளில் இருக்கலாம்; பகிர்வு செய்தால் கவனமாக இருங்கள்.</string>
     <string name="label_data">தகவல்கள்</string>
-    <string name="pref_storage_usage">சேமிப்பக பயன்பாடு</string>
-    <string name="pref_clear_chapter_cache">தெளிவான அத்தியாயம் கேச்</string>
     <string name="pref_debug_info">பிழைத்திருத்த செய்தி</string>
     <string name="website">வலைத்தளம்</string>
     <string name="version">பதிப்பு</string>
@@ -460,11 +457,8 @@
     <string name="restoring_backup">காப்புப்பிரதியை மீட்டமைத்தல்</string>
     <string name="restoring_backup_error">காப்புப்பிரதியை மீட்டெடுப்பது தோல்வியடைந்தது</string>
     <string name="restoring_backup_canceled">ரத்து செய்யப்பட்ட மீட்டமை</string>
-    <string name="available_disk_space_info">கிடைக்கிறது: %1$s / மொத்தம்: %2$s</string>
-    <string name="used_cache">பயன்படுத்தப்பட்டது: %1$s</string>
     <string name="cache_deleted">கேச் அழிக்கப்பட்டது, %1$d கோப்புகள் நீக்கப்பட்டன</string>
     <string name="cache_delete_error">அழிக்கும்போது பிழை ஏற்பட்டது</string>
-    <string name="pref_auto_clear_chapter_cache">பயன்பாட்டு வெளியீட்டில் அத்தியாயம் கேச் அழிக்கவும்</string>
     <string name="syncing_library">நூலகம் ஒத்திசைத்தல்</string>
     <string name="library_sync_complete">நூலக ஒத்திசைவு முடிந்தது</string>
     <string name="label_network">நெட்வொர்க்கிங்</string>

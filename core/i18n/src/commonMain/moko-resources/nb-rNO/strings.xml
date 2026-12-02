@@ -147,8 +147,6 @@
     <string name="backup_choice">Hva ønsker du å sikkerhetskopiere?</string>
     <string name="restoring_backup">Gjenoppretter sikkerhetskopi</string>
     <string name="creating_backup">Oppretter sikkerhetskopi</string>
-    <string name="pref_clear_chapter_cache">Tøm kapittelhurtigbuffer</string>
-    <string name="used_cache">Brukt: %1$s</string>
     <string name="cache_deleted">Hurtigbuffer tømt. %1$d filer slettet</string>
     <string name="cache_delete_error">Feil oppstod under opprensing</string>
     <string name="pref_clear_cookies">Tøm informasjonskapsler</string>
@@ -462,7 +460,6 @@
     <string name="pref_verbose_logging">Sirlig loggføring</string>
     <string name="pref_verbose_logging_summary">Skriv utfyllende logg til systemloggen (reduserer programytelse)</string>
     <string name="label_warning">Advarsel</string>
-    <string name="backup_info">Du bør oppbevare ekstra kopier av sikkershetskopier andre steder også. Sikkerhetskopier kan inneholde sensitiv data, inkludert eventuelle lagrede passord. Vær forsiktig ved deling.</string>
     <string name="update_72hour">Hver 3. dag</string>
     <string name="action_show_manga">Vis oppføring</string>
     <string name="privacy_policy">Personvernerklæring</string>
@@ -479,7 +476,6 @@
     <string name="action_move_to_top_all_for_series">Flytt serien til toppen</string>
     <string name="extension_api_error">Klarte ikke å hente tilgjengelige utvidelser</string>
     <string name="rotation_reverse_portrait">Omvendt portrett</string>
-    <string name="pref_auto_clear_chapter_cache">Tøm kapittel hurtigbufferen ved oppstart av appen</string>
     <string name="disabled_nav">Deaktivert</string>
     <string name="empty_backup_error">Ingen bibliotekoppføringer å sikkerhetskopiere</string>
     <string name="error_saving_picture">Feil ved lagring av bilde</string>
@@ -607,7 +603,6 @@
     <string name="not_selected">Ikke valgt</string>
     <string name="scanlator">Skanningsoversetter</string>
     <string name="pref_flash_page">Blink ved sidebytte</string>
-    <string name="pref_storage_usage">Lagringsbruk</string>
     <string name="action_bar_up_description">Naviger opp</string>
     <string name="label_data_storage">Data og lagring</string>
     <string name="file_null_uri_error">Ingen fil valgt</string>
@@ -624,7 +619,6 @@
     <string name="manga_interval_expected_update">Nye kapitler forventes om omtrent %1$s, sjekker omtrent hver %2$s.</string>
     <string name="onboarding_permission_notifications">Tillat varslinger</string>
     <string name="onboarding_permission_install_apps">Tillat å installere apper</string>
-    <string name="available_disk_space_info">Tilgjengelig: %1$s / Totalt: %2$s</string>
     <string name="manga_interval_custom_amount">Egendefinert oppdateringsfrekvens:</string>
     <string name="invalid_backup_file_error">Fullstendig feil:</string>
     <string name="onboarding_permission_ignore_battery_opts_description">Unngå avbrudd i langvarige oppdateringer av biblioteket, nedlastinger og gjenoppretting av sikkerhetskopier.</string>

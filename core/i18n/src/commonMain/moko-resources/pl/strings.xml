@@ -154,8 +154,6 @@
     <string name="backup_choice">Co zawrzeć w kopii zapasowej?</string>
     <string name="restoring_backup">Przywracanie kopii zapasowej</string>
     <string name="creating_backup">Tworzenie kopii zapasowej</string>
-    <string name="pref_clear_chapter_cache">Wyczyść cache rozdziałów</string>
-    <string name="used_cache">W użyciu: %1$s</string>
     <string name="cache_deleted">Wyczyszczono cache, %1$d plików zostało usunięte</string>
     <string name="cache_delete_error">Podczas czyszczenia wystąpił błąd</string>
     <string name="pref_clear_cookies">Usuń ciasteczka</string>
@@ -458,14 +456,12 @@
     <string name="ext_install_service_notif">Instalowanie rozszerzenia…</string>
     <string name="ext_installer_shizuku_stopped">Shizuku nie jest aktywne</string>
     <string name="pref_verbose_logging_summary">Zapisuje szczegółowe logi w logu systemu (obniża wydajność aplikacji)</string>
-    <string name="backup_info">Radzimy przechowywać kopie również w innych miejscach.</string>
     <string name="action_sort_count">Ilość wejść</string>
     <string name="action_display_language_badge">Język</string>
     <string name="label_warning">Ostrzeżenie</string>
     <string name="update_72hour">Co 3 dni</string>
     <string name="ext_update_all">Zaktualizuj wszystko</string>
     <string name="ext_installer_legacy">Przestarzały</string>
-    <string name="pref_auto_clear_chapter_cache">Wyczyść cache rozdziałów przy uruchamianiu aplikacji</string>
     <string name="extension_api_error">Nie można uzyskać listy rozszerzeń</string>
     <string name="publishing_finished">Opublikowane w całości</string>
     <string name="database_clean">Nie ma nic do wyczyszczynia</string>
@@ -609,7 +605,6 @@
     <string name="onboarding_permission_install_apps">Zainstaluj uprawnienia aplikacji</string>
     <string name="onboarding_permission_install_apps_description">Do instalacji rozszerzeń.</string>
     <string name="onboarding_permission_action_grant">Zezwól</string>
-    <string name="pref_storage_usage">Zużycie pamięci</string>
     <string name="manga_interval_custom_amount">Niestandardowa częstotliwość aktualizacji:</string>
     <string name="no_scanlators_found">Nie znaleziono skanlatorów</string>
     <string name="file_null_uri_error">Nie wybrano pliku</string>
@@ -635,7 +630,6 @@
     <string name="private_settings">Dołącz wrażliwe ustawienia (np. tokeny logowania)</string>
     <string name="has_results">Ma wyniki</string>
     <string name="manga_display_interval_title">Oszacuj co</string>
-    <string name="available_disk_space_info">Wolne: %1$s / Ogółem: %2$s</string>
     <string name="manga_interval_expected_update_soon">Wkrótce</string>
     <string name="exclude_scanlators">Wyklucz skanlatorów</string>
     <string name="pref_webtoon_disable_zoom_out">Wyłącz oddalenie</string>

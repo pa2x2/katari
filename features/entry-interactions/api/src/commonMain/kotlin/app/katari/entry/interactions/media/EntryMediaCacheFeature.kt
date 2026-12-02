@@ -12,8 +12,8 @@ value class EntryMediaCacheId(val value: String) {
 
 data class EntryMediaCacheSetting(
     val id: EntryMediaCacheId,
-    val clearLabel: StringResource,
-    val autoClearLabel: StringResource,
+    val name: StringResource,
+    val shortName: StringResource,
     val autoClearOnLaunch: Preference<Boolean>,
 )
 

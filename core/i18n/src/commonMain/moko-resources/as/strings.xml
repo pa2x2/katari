@@ -414,15 +414,9 @@
     <string name="restoring_backup">বেকআপ পুনৰুদ্ধাৰ কৰি আছে</string>
     <string name="restoring_backup_error">বেকআপ পুনৰুদ্ধাৰ বিফল</string>
     <string name="restoring_backup_canceled">পুনৰুদ্ধাৰ বাতিল কৰা হৈছে</string>
-    <string name="backup_info">আপুনি আন স্থানতো বেকআপৰ কপি ৰাখিব লাগে। বেকআপসমূহত সংবেদনশীল তথ্য থাকিব পাৰে য\'ত সংৰক্ষিত পাছৱাৰ্ড অন্তৰ্ভুক্ত; শ্বেয়াৰ কৰিলে সাৱধান হওক।</string>
     <string name="label_data">তথ্য</string>
-    <string name="available_disk_space_info">উপলব্ধ: %1$s / মুঠ: %2$s</string>
-    <string name="pref_clear_chapter_cache">অধ্যায় কেশ্ব খালী কৰক</string>
-    <string name="pref_storage_usage">সংৰক্ষণ ব্যৱহাৰ</string>
-    <string name="used_cache">ব্যৱহৃত: %1$s</string>
     <string name="cache_deleted">কেশ্ব খালী কৰা হৈছে, %1$d ফাইল মচা হৈছে</string>
     <string name="cache_delete_error">খালী কৰোঁতে ত্ৰুটি ঘটিছে</string>
-    <string name="pref_auto_clear_chapter_cache">এপ লঞ্চ হ\'লে অধ্যায় কেশ্ব খালী কৰক</string>
     <string name="syncing_library">পুথিভঁৰাল সমন্বয় কৰি আছে</string>
     <string name="library_sync_complete">পুথিভঁৰাল সমন্বয় সম্পূৰ্ণ</string>
     <string name="label_network">নেটৱৰ্কিং</string>

@@ -185,7 +185,6 @@
     <string name="label_network">Nettverk</string>
     <string name="pref_dns_over_https">DNS over HTTPS (DoH)</string>
     <string name="label_data">Data</string>
-    <string name="used_cache">Brukt: %1$s</string>
     <string name="clear_database_source_item_count">%1$d ikkje-bibliotek manga i databasen</string>
     <string name="version">Versjon</string>
     <string name="help_translate">Hjelp med å omsetje</string>

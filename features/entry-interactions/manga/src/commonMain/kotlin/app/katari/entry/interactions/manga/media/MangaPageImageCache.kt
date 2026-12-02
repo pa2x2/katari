@@ -14,8 +14,8 @@ internal class MangaPageImageCache(cache: () -> EntryPageImageCache) {
     private val delegate by lazy(cache)
 
     val id = EntryMediaCacheId("manga.page-images")
-    val clearLabel = MR.strings.pref_clear_chapter_cache
-    val autoClearLabel = MR.strings.pref_auto_clear_chapter_cache
+    val name = MR.strings.page_cache
+    val shortName = MR.strings.page_cache_short
     val autoClearPreference = EntryMediaCacheAutoClearPreference("auto_clear_chapter_cache")
     val sizeBytes: Long get() = delegate.sizeBytes
 

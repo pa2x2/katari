@@ -294,7 +294,6 @@
     <string name="restoring_backup_canceled">प्रतिसंस्कारः अलोप्यत</string>
     <string name="restore_completed">प्रतिसंस्कारं समापितम्</string>
     <string name="restore_miui_warning">यदि MIUI वृद्धिकरणम् अशक्तं कृतं तर्हि प्रतिलेखनम्/प्रतिसंस्कारः क्रियां युक्तं न कुर्यात्।</string>
-    <string name="backup_info">स्वयङ्कृतप्रतिलेखनानि अतीव निर्दिशितानि। त्वया अन्यस्थानेषु अपि प्रतिकृतीनां स्थापनम् उचितं भविष्यति॥</string>
     <string name="pref_restore_backup_summ">प्रतिलेखनसञ्चिकायाः ग्रन्थालयं समाददातु</string>
     <string name="backup_created">प्रतिलेखनं निर्मितम्</string>
     <string name="invalid_backup_file">अनाप्ता प्रतिलेखनसञ्चिका</string>
@@ -374,7 +373,6 @@
     <string name="pref_incognito_mode">प्रच्छन्ननामदशा</string>
     <string name="pref_clear_cookies">ज्ञापकानि मार्जयतु</string>
     <string name="cookies_cleared">ज्ञापकानि मार्जितानि</string>
-    <string name="used_cache">उपयुक्तम् - %1$s</string>
     <string name="clear_database_completed">निवेशाः नाशिताः</string>
     <string name="check_for_updates">नवीकरणेभ्यः मार्गतु</string>
     <string name="unknown_error">अज्ञातदोषः</string>
@@ -409,7 +407,6 @@
     <string name="loader_not_implemented_error">मूलं न लभ्यम्</string>
     <string name="action_show_manga">माङ्गां दर्शयतु</string>
     <string name="action_display_cover_only_grid">केवलं मुखचित्रेण इष्टिकाविन्यासः</string>
-    <string name="pref_clear_chapter_cache">अध्यायस्य काष्वस्तु मार्जयतु</string>
     <string name="privacy_policy">गुप्ततानीतिः</string>
     <string name="licenses">अपावृतप्रभावकानि अनुज्ञापत्राणि</string>
     <string name="pref_enable_acra">ध्वंसावेदनानि प्रेषयतु</string>
@@ -467,7 +464,6 @@
     <string name="pref_acra_summary">स्खलितानां परिहरणे साहाय्यं करिष्यति। संवेदनशीलदत्तांशाः न प्रेषिष्यते॥</string>
     <string name="dialog_with_checkbox_remove_description">अस्य अध्यायस्य पठिततिथिम् एतत् निष्करोति। त्वं निश्चितं किम्</string>
     <string name="cache_delete_error">काष्वस्तु मार्जयति सति एकः दोषः भूतः</string>
-    <string name="pref_auto_clear_chapter_cache">अनुप्रयोगपिधाने अध्यायस्य काष्वस्तु मार्जयतु</string>
     <string name="cache_deleted">काष्वस्तु मार्जितम्। %1$d-सञ्चिकाः नाशिताः भूताः</string>
     <string name="error_category_exists">अनेन नाम्ना पूर्वमेव एकः वर्गः अस्ति</string>
     <string name="confirm_set_image_as_cover">इदं चित्रं मुखचित्रम् इव उपयोजनीयं किम्</string>

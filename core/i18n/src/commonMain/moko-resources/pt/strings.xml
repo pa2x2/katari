@@ -88,8 +88,6 @@
     <string name="third_to_last">Antepenúltimo capítulo lido</string>
     <string name="fourth_to_last">Quarto capítulo lido antes do último</string>
     <string name="fifth_to_last">Quinto capítulo lido antes do último</string>
-    <string name="pref_clear_chapter_cache">Limpar a cache dos capítulos</string>
-    <string name="used_cache">Usado: %1$s</string>
     <string name="cache_deleted">Cache limpa. %1$d ficheiros foram eliminados</string>
     <string name="cache_delete_error">Ocorreu um erro ao limpar a cache</string>
     <string name="pref_clear_cookies">Limpar cookies</string>
@@ -452,7 +450,6 @@
     <string name="save_chapter_as_cbz">Guardar como ficheiro CBZ</string>
     <string name="clear_database_source_item_count">%1$d itens que não estão na biblioteca no banco de dados</string>
     <string name="database_clean">Nada para limpar</string>
-    <string name="pref_auto_clear_chapter_cache">Limpar a cache de capítulos ao fechar a app</string>
     <string name="pref_hide_threshold">Sensibilidade para ocultar menu ao deslocar</string>
     <string name="pref_high">Alta</string>
     <string name="pref_low">Baixa</string>
@@ -460,7 +457,6 @@
     <string name="pref_remove_exclude_categories">Categorias excluídas</string>
     <string name="label_background_activity">Atividade em segundo plano</string>
     <string name="pref_inverted_colors">Invertido</string>
-    <string name="backup_info">Deve manter cópias em outros locais também.</string>
     <string name="pref_tablet_ui_mode">Interface de tablet</string>
     <string name="pref_verbose_logging">Registo de eventos detalhado</string>
     <string name="privacy_policy">Política de privacidade</string>
@@ -585,8 +581,6 @@
     <string name="action_bar_up_description">Navegar para cima</string>
     <string name="unlock_app_title">Desbloquear %s</string>
     <string name="label_data_storage">Dados e armazenamento</string>
-    <string name="pref_storage_usage">Uso de armazenamento</string>
-    <string name="available_disk_space_info">Disponível: %1$s / Total: %2$s</string>
     <string name="download_cache_invalidated">A recriar índice de descargas</string>
     <string name="exception_unknown_host">Não foi possível resolver %s</string>
     <string name="manga_interval_custom_amount">Frequência de atualização personalizada:</string>

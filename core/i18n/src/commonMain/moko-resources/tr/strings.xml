@@ -148,8 +148,6 @@
     <string name="backup_choice">Neyi yedeklemek istiyorsunuz?</string>
     <string name="restoring_backup">Yedek geri yükleniyor</string>
     <string name="creating_backup">Yedek oluşturuluyor</string>
-    <string name="pref_clear_chapter_cache">Bölüm önbelleğini temizle</string>
-    <string name="used_cache">Kullanılan: %1$s</string>
     <string name="cache_deleted">Önbellek temizlendi, %1$d dosya silindi</string>
     <string name="cache_delete_error">Temizlenirken sorun oluştu</string>
     <string name="pref_clear_cookies">Çerezleri temizle</string>
@@ -460,12 +458,10 @@
     <string name="action_sort_count">Toplam girdi</string>
     <string name="label_warning">Uyarı</string>
     <string name="action_display_language_badge">Dil</string>
-    <string name="backup_info">Yedeklerin kopyalarını başka yerlerde de tutmalısınız. Yedekler, şifreler dahil olmak üzere hassas verileri içerebilirler; paylaşıyorsanız dikkat edin.</string>
     <string name="pref_verbose_logging">Ayrıntılı günlük kaydı</string>
     <string name="pref_verbose_logging_summary">Ayrıntılı günlükleri sistem günlüğüne yaz (uygulama performansını düşürür)</string>
     <string name="update_72hour">3 günde bir</string>
     <string name="ext_update_all">Tümünü güncelle</string>
-    <string name="pref_auto_clear_chapter_cache">Uygulama başlatıldığında bölüm önbelleğini temizle</string>
     <string name="clear_database_source_item_count">Veri tabanında %1$d kitaplık dışı girdi</string>
     <string name="database_clean">Temizlenecek bir şey yok</string>
     <string name="extension_api_error">Kullanılabilir uzantılar alınamadı</string>
@@ -602,7 +598,6 @@
     <string name="no_scanlators_found">Çeviren bulunamadı</string>
     <string name="scanlator">Çeviren</string>
     <string name="pref_flash_page">Sayfa değişiminde ışık çak</string>
-    <string name="pref_storage_usage">Depolama kullanımı</string>
     <string name="label_data_storage">Veri ve depolama</string>
     <string name="exclude_scanlators">Çevirenleri hariç tut</string>
     <string name="action_create">Oluştur</string>
@@ -628,7 +623,6 @@
     <string name="onboarding_permission_install_apps_description">Kaynak uzantılarını yüklemek için.</string>
     <string name="onboarding_permission_notifications_description">Kitaplık güncellemeleri ve daha fazlası için bildirim alın.</string>
     <string name="onboarding_permission_action_grant">İzin Ver</string>
-    <string name="available_disk_space_info">Kullanılabilir: %1$s / Toplam: %2$s</string>
     <string name="private_settings">Hassas ayarları dahil et (örn. oturum açma bilgileri)</string>
     <string name="manga_interval_expected_update">Sonraki bölümlerin %1$s içinde yayınlanacağı tahmin ediliyor, her %2$s içinde bir kontrol ediliyor.</string>
     <string name="invalid_backup_file_error">Tüm hata:</string>

@@ -285,7 +285,6 @@
     <string name="restore_in_progress">रिस्टोर पहिले नै प्रगतिमा छ</string>
     <string name="label_network">नेटवर्किङ</string>
     <string name="restoring_backup_error">ब्याकअप रिस्टोर असफल भयो</string>
-    <string name="backup_info">तपाईंले ब्याकअपको प्रतिलिपिहरू अन्य ठाउँहरूमा पनि राख्नु पर्छ। ब्याकअपहरूमा कुनै पनि भण्डारण गरिएका पासवर्डहरू सहित संवेदनशील डेटा समावेश हुन सक्छ; साझा गर्दा होसियार ।</string>
     <string name="pref_highest">सबैभन्दा उच्च</string>
     <string name="disabled">असक्षम</string>
     <string name="restoring_backup_canceled">रिस्टोर रद्द गरियो</string>
@@ -310,7 +309,6 @@
     <string name="download_notifier_download_paused">डाउनलोड्स रोकियो</string>
     <string name="download_notifier_no_network">कुनै नेटवर्क जडान उपलब्ध छैन</string>
     <string name="backup_restore_missing_sources">छुटेको स्रोतहरू:</string>
-    <string name="pref_clear_chapter_cache">अध्याय cache खाली गर्नुहोस्</string>
     <string name="pref_remove_exclude_categories">बहिष्कृत वर्गहरू</string>
     <string name="fifth_to_last">अन्तिम पढिएको अध्याय भन्दा ४ अध्याय अघि</string>
     <string name="pref_download_new_categories_details">बहिष्कृत गरिएका वर्गको इन्ट्री समावेश गरिएका वर्गमा भए पनि डाउनलोड गरिने छैन।</string>
@@ -323,7 +321,6 @@
     <string name="notification_chapters_single">अध्याय %1$s</string>
     <string name="scale_type_original_size">मूल आकार</string>
     <string name="pref_zoom_start">जूम सुरु स्थिति</string>
-    <string name="pref_auto_clear_chapter_cache">एप खोलेमा अध्याय cache खाली गर्नुहोस्</string>
     <string name="information_webview_outdated">राम्रो संगतताको लागि कृपया WebView एप अपडेट गर्नुहोस्</string>
     <string name="pager_viewer">पृष्ठांकित</string>
     <string name="pref_image_scale_type">स्केल को प्रकार</string>
@@ -336,7 +333,6 @@
     <string name="pref_restore_backup">ब्याकअप रिस्टोर गर्नुहोस्</string>
     <string name="pref_restore_backup_summ">ब्याकअप फाइलबाट पुस्तकालय रिस्टोर गर्नुहोस्</string>
     <string name="invalid_backup_file_missing_manga">ब्याकअपमा कुनै पनि पुस्तकालयका इन्ट्री समावेश छैन।</string>
-    <string name="used_cache">प्रयोग गरिएको: %1$s</string>
     <string name="cache_deleted">Cache खाली गरियो। %1$d फाइलहरू हटाएका छन्</string>
     <string name="notification_chapters_single_and_more">अध्याय %1$s र %2$d अरू</string>
     <string name="channel_ext_updates">एक्सटेन्शन अपडेट्स</string>
@@ -626,13 +622,11 @@
     <string name="ext_revoke_trust">विश्वसनीय अज्ञात एक्सटेन्शनहरू रद्द गर्नुहोस्</string>
     <string name="action_apply">अप्लाई</string>
     <string name="pref_storage_location">भण्डारण स्थान</string>
-    <string name="available_disk_space_info">उपलब्ध: %1$s / कुल: %2$s</string>
     <string name="manga_interval_expected_update">नयाँ अध्यायहरू लगभग %1$s मा रिलीज हुने भविष्यवाणी गरिएको छ, हरेक %2$s को वरिपरि जाँच गर्दै।</string>
     <string name="manga_interval_expected_update_soon">छिटै</string>
     <string name="manga_interval_custom_amount">कस्टम अपडेट फ्रिक्वेन्सी:</string>
     <string name="exclude_scanlators">स्क्यानलेटर समावेश नगर्नुहोस्</string>
     <string name="no_scanlators_found">कुनै स्क्यानलेटर फेला परेन</string>
-    <string name="pref_storage_usage">भण्डारण प्रयोग</string>
     <string name="no_location_set">कुनै भण्डारण स्थान सेट गरिएको छैन</string>
     <string name="pref_storage_location_info">स्वचालित ब्याकअप, अध्याय डाउनलोड, र स्थानीय स्रोतको लागि प्रयोग गरिन्छ।</string>
     <string name="action_create">सिर्जना गर्नुहोस्</string>

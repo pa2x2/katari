@@ -310,7 +310,6 @@
     <string name="restore_in_progress">Ang pagpasig-uli nagpadayon na</string>
     <string name="restoring_backup_error">Napakyas ang pag-uli sa backup</string>
     <string name="restoring_backup_canceled">Gikansela ang pagpasig-uli</string>
-    <string name="backup_info">Ang mga awtomatikong pag-backup girekomendar kaayo. Kinahanglan nimong tipigan ang mga kopya sa ubang mga dapit usab.</string>
     <string name="label_network">Network</string>
     <string name="pref_clear_cookies">Tin-aw nga cookies</string>
     <string name="pref_dns_over_https">DNS sa HTTPS (DoH)</string>
@@ -324,7 +323,6 @@
     <string name="restoring_backup">Pag-uli sa backup</string>
     <string name="cookies_cleared">Gilimpyohan ang mga cookies</string>
     <string name="label_data">Data</string>
-    <string name="pref_clear_chapter_cache">Hawani ang cache sa kapitulo</string>
     <string name="creating_backup_error">Napakyas ang pag-backup</string>
     <string name="delete_category_confirmation">Gusto ba nimong papason ang kategoryang \"%s\"?</string>
     <string name="delete_category">Pagtangtang sa kategorya</string>
@@ -333,11 +331,9 @@
     <string name="theme_lavender">Lavender</string>
     <string name="action_remove_everything">Kuhaa ang tanan</string>
     <string name="pref_app_language">Pinulongan sa app</string>
-    <string name="used_cache">Gigamit: %1$s</string>
     <string name="database_clean">Limpyo ang database</string>
     <string name="pref_refresh_library_covers">I-refresh ang mga hapin sa librarya</string>
     <string name="pref_verbose_logging_summary">I-print ang verbose logs ngadto sa system log (gipamenos ang performance sa app)</string>
-    <string name="pref_auto_clear_chapter_cache">Hawani ang cache sa kapitulo sa pagsira sa app</string>
     <string name="pref_clear_database">Klaro nga database</string>
     <string name="clear_database_source_item_count">%1$d non-library manga sa database</string>
     <string name="pref_dump_crash_logs_summary">Gitipigan ang mga log sa sayup sa usa ka file aron ipaambit sa mga nag-develop</string>

@@ -50,8 +50,8 @@ internal class DefaultEntryMediaCacheFeature(
         return artifacts.map { artifact ->
             EntryMediaCacheSetting(
                 id = artifact.id,
-                clearLabel = artifact.clearLabel,
-                autoClearLabel = artifact.autoClearLabel,
+                name = artifact.name,
+                shortName = artifact.shortName,
                 autoClearOnLaunch = preferencesById.getValue(artifact.id),
             )
         }

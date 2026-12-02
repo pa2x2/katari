@@ -188,8 +188,6 @@
     <string name="restoring_backup_error">რეზერვის აღდგენა ვერ მოხერხდა</string>
     <string name="restoring_backup_canceled">აღდგენა გაუქმებულია</string>
     <string name="label_data">მონაცემები</string>
-    <string name="pref_clear_chapter_cache">თავის ქეშის გასუფთავება</string>
-    <string name="used_cache">გამოყენებულია: %1$s</string>
     <string name="cache_deleted">ქეში გასუფთავებულია. წაიშალა %1$d ფაილი</string>
     <string name="cache_delete_error">შსევდომა დაფიქსირდა ქეშის გასუფთავებისას</string>
     <string name="pref_clear_cookies">Cookie -ების გასუფთავება</string>

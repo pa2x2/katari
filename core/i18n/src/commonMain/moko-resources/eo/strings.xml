@@ -269,8 +269,6 @@
     <string name="pref_clear_database">Viŝi datumbazon</string>
     <string name="cache_delete_error">Eraro okazis dum viŝado</string>
     <string name="cache_deleted">Kaŝmemoro viŝita, %1$d dosieroj forigitaj</string>
-    <string name="used_cache">Uzata: %1$s</string>
-    <string name="pref_clear_chapter_cache">Viŝi ĉapitran kaŝmemoron</string>
     <string name="label_data">Datumoj</string>
     <string name="cookies_cleared">Kuketoj viŝitaj</string>
     <string name="pref_clear_cookies">Viŝi kuketojn</string>
@@ -437,7 +435,6 @@
     <string name="ext_info_language">Lingvo</string>
     <string name="ext_installer_pref">Instalilo</string>
     <string name="ext_installer_legacy">Malmoderna</string>
-    <string name="available_disk_space_info">Disponebla: %1$s / Tuta: %2$s</string>
     <string name="popular">Popularaj</string>
     <string name="has_results">Havantaj rezultoj</string>
     <string name="unknown_title">Nekonata titolo</string>
@@ -589,11 +586,9 @@
     <string name="backup_restore_content_full">Vi devos instali mankantajn etendaĵojn poste por uzi ilin.</string>
     <string name="pref_reset_user_agent_string">Restarigi defaŭltan ĉenon por \"user agent\"</string>
     <string name="private_settings">Inkluzivi konfidencajn agordojn (ekz. ensalutajn ĵetonojn)</string>
-    <string name="pref_storage_usage">Konserveja uzo</string>
     <string name="error_user_agent_string_blank">Ĉeno por \"user agent\" ne povas malpleni</string>
     <string name="error_user_agent_string_invalid">Nevalida ĉeno por \"user agent\"</string>
     <string name="empty_backup_error">Neniu biblioteka elemento por savkopii</string>
-    <string name="backup_info">Vi konservu kopiojn de savkopioj ankaŭ en aliaj lokoj. Savkopioj povas enhavi konfidencajn datumojn inkluzive konservitajn pasvortojn; atentu se vi konigos ilin.</string>
     <string name="invalid_backup_file_unknown">Savkopia dosiero estas difektita</string>
     <string name="action_create">Krei</string>
     <string name="invalid_backup_file_json">JSON-savkopio ne subtenata</string>
@@ -602,7 +597,6 @@
     <string name="pref_create_backup_summ">Povas esti uzita por restaŭri aktualan bibliotekon</string>
     <string name="create_backup_file_error">Ne eblis krei savkopian dosieron</string>
     <string name="restore_miui_warning">Savkopiado/restaŭro ne funkcios ĝuste se MIUI-optimumigo estas malŝaltita.</string>
-    <string name="pref_auto_clear_chapter_cache">Viŝi ĉapitran kaŝmemoron je apa lanĉo</string>
     <string name="pref_reset_viewer_flags_error">Ne eblis restarigi legilajn agordojn</string>
     <string name="pref_dump_crash_logs_summary">Konservas protokolojn pri eraroj dosieren por kunigi kun la programistoj</string>
     <string name="label_background_activity">Fona aktiveco</string>

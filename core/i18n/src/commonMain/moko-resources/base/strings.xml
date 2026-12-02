@@ -1720,6 +1720,8 @@
     <string name="pref_automatic_backups">Automatic backups</string>
     <string name="pref_backup_how_often">How often</string>
     <string name="automatic_backups_to">%1$s · to %2$s</string>
+    <!-- A destination's backup state on the Automatic backups row, when backups go to more than one, such as "Google Drive: Latest try failed: …" -->
+    <string name="automatic_backups_destination_state">%1$s: %2$s</string>
     <string name="backup_save_to">Save to</string>
     <string name="backup_to_file">A file you choose</string>
     <string name="backup_to_file_summary">Opens the file picker</string>
@@ -2209,22 +2211,23 @@
     <string name="restoring_backup">Restoring backup</string>
     <string name="restoring_backup_error">Restoring backup failed</string>
     <string name="restoring_backup_canceled">Canceled restore</string>
-    <string name="backup_info">You should keep copies of backups in other places as well. Backups may contain sensitive data including any stored passwords; be careful if sharing.</string>
     <string name="label_data">Data</string>
-    <string name="pref_storage_usage">Storage usage</string>
-    <string name="available_disk_space_info">Available: %1$s / Total: %2$s</string>
-    <string name="pref_clear_chapter_cache">Clear page cache</string>
-    <string name="pref_clear_anime_playback_cache">Clear playback cache</string>
-    <string name="pref_clear_book_cache">Clear book cache</string>
-    <string name="used_cache">Used: %1$s</string>
+    <string name="pref_storage">Storage</string>
+    <string name="disk_space_free_of_total">%1$s free of %2$s</string>
+    <string name="pref_caches">Caches</string>
+    <string name="page_cache">Page cache</string>
+    <string name="page_cache_short">Pages</string>
+    <string name="playback_cache">Playback cache</string>
+    <string name="playback_cache_short">Playback</string>
+    <string name="book_cache">Book cache</string>
+    <string name="book_cache_short">Books</string>
     <string name="cache_deleted">Cache cleared, %1$d files deleted</string>
     <string name="cache_delete_error">Error occurred while clearing</string>
-    <string name="pref_auto_clear_chapter_cache">Clear page cache on app launch</string>
-    <string name="pref_auto_clear_anime_playback_cache">Clear playback cache on app launch</string>
-    <string name="pref_auto_clear_book_cache">Clear book cache on app launch</string>
+    <string name="clear_caches_on_launch">Clear when the app starts</string>
     <string name="export">Export</string>
-    <string name="library_list">Library List</string>
-    <string name="library_exported">Library Exported</string>
+    <string name="library_list">Library list</string>
+    <string name="library_list_summary">Titles, authors and artists of your library as a CSV file</string>
+    <string name="library_exported">Library exported</string>
 
     <!-- Sync section -->
     <string name="syncing_library">Syncing library</string>

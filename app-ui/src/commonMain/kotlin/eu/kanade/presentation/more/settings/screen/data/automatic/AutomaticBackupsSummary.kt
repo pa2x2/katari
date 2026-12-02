@@ -1,0 +1,53 @@
+package eu.kanade.presentation.more.settings.screen.data.automatic
+
+import androidx.compose.runtime.Composable
+import app.katari.presentation.kit.content.TonedSpan
+import app.katari.presentation.kit.theme.ContentTone
+import app.katari.ui.di.LocalAppUiGraph
+import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationState
+import eu.kanade.presentation.more.settings.screen.data.destination.backupDestinationSummary
+import eu.kanade.presentation.more.settings.screen.data.destination.backupHeadline
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
+
+/** How often automatic backups run and where they go, such as "Every 12 hours · to Storage location". */
+@Composable
+fun automaticBackupsSummary(interval: Int, automaticDestinations: Set<String>): String {
+    val graph = LocalAppUiGraph.current
+    val every = backupIntervalEntries()[interval] ?: interval.toString()
+    val names = graph.backupDestinations.all.filter { it.id in automaticDestinations }.map { stringResource(it.name) }
+    return if (interval == 0 || names.isEmpty()) {
+        every
+    } else {
+        stringResource(MR.strings.automatic_backups_to, every, names.joinToString(", "))
+    }
+}
+
+/**
+ * How automatic backups stand, under their summary: a destination that failed or waits to back up, in its tone, or
+ * else when the last backup was made. Null while automatic backups are off. A destination's state carries its name
+ * where backups go to more than one.
+ */
+@Composable
+fun automaticBackupsState(interval: Int, states: List<BackupDestinationState>): TonedSpan? {
+    val automatic = states.filter { it.isAutomatic }
+    if (interval == 0 || automatic.isEmpty()) return null
+    val summaries = automatic.map { it to backupDestinationSummary(it) }
+    val attention = summaries.firstOrNull { (_, summary) -> summary.isProblem }
+        ?: summaries.firstOrNull { (_, summary) -> summary.tone != ContentTone.Inherit }
+    if (attention != null) {
+        val (state, summary) = attention
+        val text = if (automatic.size > 1) {
+            stringResource(
+                MR.strings.automatic_backups_destination_state,
+                stringResource(state.destination.name),
+                summary.text,
+            )
+        } else {
+            summary.text
+        }
+        return TonedSpan(text, summary.tone)
+    }
+    val latest = automatic.firstOrNull { it.isBackingUp } ?: automatic.maxBy { it.lastBackupAt }
+    return TonedSpan(backupHeadline(latest))
+}

@@ -148,8 +148,6 @@
     <string name="backup_choice">Τι αντίγραφο ασφαλείας θέλετε να δημιουργήσετε;</string>
     <string name="restoring_backup">Επαναφορά αντιγράφων ασφαλείας</string>
     <string name="creating_backup">Δημιουργία αντιγράφων ασφαλείας</string>
-    <string name="pref_clear_chapter_cache">Καθάρισμα προσωρινής μνήμης κεφαλαίου</string>
-    <string name="used_cache">Χρησιμοποιήθηκε: %1$s</string>
     <string name="cache_deleted">Η προσωρινή μνήμη διαγράφηκε, %1$d αρχεία διαγράφηκαν</string>
     <string name="cache_delete_error">Παρουσιάστηκε σφάλμα κατά την εκκαθάριση</string>
     <string name="pref_clear_cookies">Διαγραφή cookies</string>
@@ -462,10 +460,8 @@
     <string name="pref_verbose_logging_summary">Εκτύπωση λεπτομερών αρχείων καταγραφής στο αρχείο καταγραφής συστήματος (μειώνει την απόδοση της εφαρμογής)</string>
     <string name="action_display_language_badge">Γλώσσα</string>
     <string name="label_warning">Προειδοποίηση</string>
-    <string name="backup_info">Θα πρέπει να κρατάτε αντίγραφα αντιγράφων ασφαλείας και σε άλλα μέρη. Τα αντίγραφα ασφαλείας ενδέχεται να περιέχουν ευαίσθητα δεδομένα, συμπεριλαμβανομένων τυχόν αποθηκευμένων κωδικών πρόσβασης, να είστε προσεκτικοί αν τα μοιράζεστε.</string>
     <string name="update_72hour">Κάθε 3 ημέρες</string>
     <string name="ext_update_all">Ενημέρωση όλων</string>
-    <string name="pref_auto_clear_chapter_cache">Εκκαθάριση της προσωρινής μνήμης κεφαλαίων κατά την εκκίνηση της εφαρμογής</string>
     <string name="clear_database_source_item_count">%1$d καταχωρήσεις εκτός βιβλιοθήκης στη βάση δεδομένων</string>
     <string name="database_clean">Τίποτα προς εκκαθάριση</string>
     <string name="extension_api_error">Αποτυχία ανάκτησης διαθέσιμων επεκτάσεων</string>
@@ -599,7 +595,6 @@
     <string name="relative_time_span_never">Ποτέ</string>
     <string name="pref_flash_page_summ">Μειώνει το ghosting σε οθόνες e-ink</string>
     <string name="pref_flash_page">Λευκό φλας κατά την αλλαγή σελίδας</string>
-    <string name="pref_storage_usage">Χρήση αποθηκευτικού χώρου</string>
     <string name="label_data_storage">Δεδομένα και χώρος αποθήκευσης</string>
     <string name="action_create">Δημιουργία</string>
     <string name="action_apply">Υποβολή</string>
@@ -628,7 +623,6 @@
     <string name="onboarding_permission_install_apps_description">Για εγκατάσταση επεκτάσεων πηγών.</string>
     <string name="onboarding_permission_notifications_description">Ειδοποιηθείτε για ενημερώσεις της βιβλιοθήκης και άλλων.</string>
     <string name="onboarding_permission_action_grant">Παραχώρηση</string>
-    <string name="available_disk_space_info">Διαθέσιμο: %1$s / Σύνολο: %2$s</string>
     <string name="private_settings">Συμπεριλάβετε ευαίσθητες ρυθμίσεις (π.χ. διακριτικά σύνδεσης)</string>
     <string name="invalid_backup_file_error">Πλήρες σφάλμα:</string>
     <string name="onboarding_storage_help_info">Ενημερώνετε από μια παλαιότερη έκδοση και δεν είστε σίγουροι τι να επιλέξετε; Ανατρέξτε στον οδηγό αποθήκευσης για περισσότερες πληροφορίες.</string>

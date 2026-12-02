@@ -106,8 +106,6 @@
     <string name="fourth_to_last">Четвърта предпоследна прочетена глава</string>
     <string name="fifth_to_last">Пета предпоследна прочетена глава</string>
     <string name="pref_download_new">Изтегляй нови глави</string>
-    <string name="pref_clear_chapter_cache">Изчисти кеша на главите</string>
-    <string name="used_cache">Използвани: %1$s</string>
     <string name="cache_deleted">Кеш изчистен. %1$d файла бяха изчистени</string>
     <string name="cache_delete_error">Възникна грешка при изчистването на кеша</string>
     <string name="pref_clear_cookies">Изчисти бисквитки</string>
@@ -428,7 +426,6 @@
     <string name="pref_remove_exclude_categories">Изключени категории</string>
     <string name="pref_category_auto_download">Автоматично изтегляне</string>
     <string name="pref_download_new_categories_details">Манга в изключени категории няма да бъде изтеглена, дори да се намира във включени категории.</string>
-    <string name="backup_info">Автоматичното запазване е препоръчително. Препоръчваме да съхранявате резервните копия на няколко места.</string>
     <string name="pref_verbose_logging">Описателно записване</string>
     <string name="help_translate">Помогни с превода</string>
     <string name="manga_from_library">Манга от библиотеката</string>
@@ -465,7 +462,6 @@
     <string name="pref_tablet_ui_mode">Потребителски интерфейс на таблет</string>
     <string name="clear_database_source_item_count">%1$d небиблиотечна манга в базата данни</string>
     <string name="database_clean">Нищо за почистване</string>
-    <string name="pref_auto_clear_chapter_cache">Изчистване на кеша на главата при затваряне на приложението</string>
     <string name="privacy_policy">Политика за поверителност</string>
     <string name="ext_update_all">Обнови всички</string>
     <string name="extension_api_error">Неуспешно получаване на списък с разширения</string>
@@ -544,7 +540,6 @@
     <string name="pref_relative_format_summary">\"%1$s\" вместо \"%2$s\"</string>
     <string name="pref_flash_style_white">Бяло</string>
     <string name="pref_flash_style_white_black">Бяло и черно</string>
-    <string name="available_disk_space_info">Налични: %1$s / Общо: %2$s</string>
     <string name="manga_display_modified_interval_title">Задай обновление на всеки</string>
     <string name="label_local">Локален</string>
     <string name="action_sort_random">Случайно</string>

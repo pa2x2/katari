@@ -84,8 +84,8 @@ class EntryMediaCacheFeatureTest {
         override val autoClearPreference: EntryMediaCacheAutoClearPreference,
         private val clearAction: () -> Int = { 2 },
     ) : EntryMediaCacheArtifact {
-        override val clearLabel: StringResource = mockk()
-        override val autoClearLabel: StringResource = mockk()
+        override val name: StringResource = mockk()
+        override val shortName: StringResource = mockk()
         override val sizeBytes: Long = 0L
         var clearCount = 0
             private set
