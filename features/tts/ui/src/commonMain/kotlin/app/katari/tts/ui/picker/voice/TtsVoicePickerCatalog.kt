@@ -1,11 +1,13 @@
 package app.katari.tts.ui.picker.voice
 
 import androidx.compose.runtime.Immutable
+import app.katari.language.api.name.LanguageName
+import app.katari.language.api.name.languageName
+import app.katari.language.api.name.languageNameOrder
 import app.katari.language.api.tag.LanguageTag
 import app.katari.tts.api.provider.TtsVoiceProcessing
 import app.katari.tts.api.voice.TtsVoice
 import app.katari.tts.api.voice.TtsVoiceId
-import app.katari.tts.ui.settings.displayName
 import java.util.Locale
 
 @Immutable
@@ -27,15 +29,14 @@ internal data class TtsVoicePickerCatalog(
 
 @Immutable
 internal data class TtsVoiceLanguageGroup(
-    val language: LanguageTag,
-    val displayName: String,
+    val language: LanguageName,
     val voices: List<TtsVoicePickerEntry>,
 )
 
 @Immutable
 internal data class TtsVoicePickerEntry(
     val voice: TtsVoice,
-    val languageDisplayName: String,
+    val language: LanguageName,
     private val searchText: List<String>,
 ) {
     fun matches(normalizedQuery: String): Boolean = searchText.any { normalizedQuery in it }
@@ -52,24 +53,24 @@ internal fun ttsVoicePickerCatalog(
             val candidateLanguage = Locale.forLanguageTag(voice.language.value).language
             if (voice.language != language && candidateLanguage != requestedLanguage) return@mapNotNull null
         }
-        val languageDisplayName = voice.language.displayName(locale)
+        val languageName = voice.language.languageName(locale)
         TtsVoicePickerEntry(
             voice = voice,
-            languageDisplayName = languageDisplayName,
-            searchText = listOf(
+            language = languageName,
+            searchText = listOfNotNull(
                 voice.name.lowercase(locale),
                 voice.id.value.lowercase(locale),
                 voice.language.value.lowercase(locale),
-                languageDisplayName.lowercase(locale),
+                languageName.name.lowercase(locale),
+                languageName.nativeName?.lowercase(locale),
             ),
         )
     }
     val groups = entries
         .groupBy { it.voice.language }
-        .map { (tag, groupedVoices) ->
+        .map { (_, groupedVoices) ->
             TtsVoiceLanguageGroup(
-                language = tag,
-                displayName = groupedVoices.first().languageDisplayName,
+                language = groupedVoices.first().language,
                 voices = groupedVoices.sortedWith(
                     compareBy<TtsVoicePickerEntry>(
                         { it.voice.processing == TtsVoiceProcessing.NetworkRequired },
@@ -79,7 +80,7 @@ internal fun ttsVoicePickerCatalog(
                 ),
             )
         }
-        .sortedWith(compareBy({ it.displayName.lowercase(locale) }, { it.language.value }))
+        .sortedWith(compareBy(languageNameOrder(locale), TtsVoiceLanguageGroup::language))
     return TtsVoicePickerCatalog(
         groups = groups,
         entriesById = entries.associateBy { it.voice.id },

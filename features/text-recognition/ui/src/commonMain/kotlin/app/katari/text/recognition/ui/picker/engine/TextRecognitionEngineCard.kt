@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.katari.language.api.name.displayName
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
@@ -22,7 +23,6 @@ import app.katari.presentation.kit.theme.TextRole
 import app.katari.text.recognition.api.component.KnownTextRecognitionComponent
 import app.katari.text.recognition.api.provider.KnownTextRecognitionProvider
 import app.katari.text.recognition.api.provider.TextRecognitionBuildAvailability
-import app.katari.text.recognition.ui.language.displayName
 import app.katari.text.recognition.ui.settings.isIncluded
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource

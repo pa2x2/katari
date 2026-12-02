@@ -9,6 +9,9 @@ import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Add
 import app.katari.icons.materialsymbols.rounded.Delete
+import app.katari.language.api.name.displayName
+import app.katari.language.api.name.languageName
+import app.katari.language.api.name.languageNameOrder
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.state.ModelArtifactState
@@ -27,7 +30,6 @@ import app.katari.presentation.kit.theme.TextRole
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipeline
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipelineSelection
 import app.katari.text.recognition.api.provider.KnownTextRecognitionProvider
-import app.katari.text.recognition.ui.language.displayName
 import app.katari.text.recognition.ui.language.shortDisplayNames
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -53,7 +55,7 @@ fun TextRecognitionLanguagesList(
     fun providerName(group: TextRecognitionLanguageGroup): String =
         providers.firstOrNull { it.id == group.preset.provider }?.name ?: group.preset.provider.value
 
-    val choices = overview.choices.sortedBy { it.language.displayName() }
+    val choices = overview.choices.sortedWith(compareBy(languageNameOrder()) { it.language.languageName() })
     // The choices and the row that adds one share a card.
     val choiceRowCount = choices.size + 1
     RowList(modifier = modifier.fillMaxSize(), contentPadding = contentPadding) {

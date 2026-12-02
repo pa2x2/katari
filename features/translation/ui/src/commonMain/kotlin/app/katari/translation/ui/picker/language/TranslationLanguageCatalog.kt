@@ -1,41 +1,15 @@
 package app.katari.translation.ui.picker.language
 
+import app.katari.language.api.name.LanguageName
+import app.katari.language.api.name.languageNames
 import app.katari.language.api.tag.LanguageTag
 import app.katari.translation.api.language.TranslationLanguageSupport
-import java.text.Collator
 import java.util.Locale
-
-data class TranslationLanguageOption(
-    val tag: LanguageTag,
-    val displayName: String,
-    val nativeName: String,
-)
-
-/**
- * Builds the picker entry for [tag]: [displayName] is localized for the UI, [nativeName] is the
- * language written in itself (for example "Español"), falling back to [displayName] when the
- * runtime has no native display data for the tag.
- */
-fun translationLanguageOption(
-    tag: LanguageTag,
-    displayLocale: Locale = Locale.getDefault(),
-): TranslationLanguageOption {
-    val tagLocale = Locale.forLanguageTag(tag.value)
-    val displayName = tagLocale.getDisplayName(displayLocale).ifBlank { tag.value }
-    val nativeName = tagLocale.getDisplayName(tagLocale)
-    return TranslationLanguageOption(
-        tag = tag,
-        displayName = displayName,
-        nativeName = nativeName
-            .takeUnless { it.isBlank() || it.equals(tag.value, ignoreCase = true) }
-            ?: displayName,
-    )
-}
 
 fun translationLanguageOptions(
     availableLocales: Array<Locale> = Locale.getAvailableLocales(),
     displayLocale: Locale = Locale.getDefault(),
-): List<TranslationLanguageOption> = translationLanguageOptionsOf(
+): List<LanguageName> = languageNames(
     tags = availableLocales.mapNotNull { locale ->
         val candidate = if (locale.script.isBlank()) locale.language else "${locale.language}-${locale.script}"
         LanguageTag.parse(candidate)
@@ -43,50 +17,20 @@ fun translationLanguageOptions(
     displayLocale = displayLocale,
 )
 
-/** Picker entries for [tags], without duplicates and ordered by their name in [displayLocale]. */
-fun translationLanguageOptionsOf(
-    tags: Collection<LanguageTag>,
-    displayLocale: Locale = Locale.getDefault(),
-): List<TranslationLanguageOption> {
-    val collator = Collator.getInstance(displayLocale)
-    return tags
-        .distinctBy(LanguageTag::value)
-        .map { translationLanguageOption(it, displayLocale) }
-        .sortedWith { first, second ->
-            collator.compare(first.displayName, second.displayName)
-                .takeUnless { it == 0 }
-                ?: first.tag.value.compareTo(second.tag.value)
-        }
-}
-
 fun translationLanguageOptions(
     support: TranslationLanguageSupport,
     role: TranslationLanguageRole,
     counterpart: LanguageTag?,
     availableLocales: Array<Locale> = Locale.getAvailableLocales(),
     displayLocale: Locale = Locale.getDefault(),
-): List<TranslationLanguageOption> {
+): List<LanguageName> {
     if (support == TranslationLanguageSupport.AnyLanguage) {
         return translationLanguageOptions(availableLocales, displayLocale)
     }
-    return translationLanguageOptions(
+    return languageNames(
         tags = support.selectableLanguages(role, counterpart),
         displayLocale = displayLocale,
     )
-}
-
-fun translationLanguageOptions(
-    tags: Set<LanguageTag>,
-    displayLocale: Locale = Locale.getDefault(),
-): List<TranslationLanguageOption> {
-    val collator = Collator.getInstance(displayLocale)
-    return tags
-        .map { translationLanguageOption(it, displayLocale) }
-        .sortedWith { first, second ->
-            collator.compare(first.displayName, second.displayName)
-                .takeUnless { it == 0 }
-                ?: first.tag.value.compareTo(second.tag.value)
-        }
 }
 
 fun TranslationLanguageSupport.selectableLanguages(
@@ -156,9 +100,3 @@ enum class TranslationLanguageRole {
     Source,
     Target,
 }
-
-fun LanguageTag.displayName(
-    locale: Locale = Locale.getDefault(),
-): String = Locale.forLanguageTag(value)
-    .getDisplayName(locale)
-    .ifBlank { value }

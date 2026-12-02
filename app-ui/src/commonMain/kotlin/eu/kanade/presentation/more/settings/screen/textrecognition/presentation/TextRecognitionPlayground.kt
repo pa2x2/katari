@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.semantics
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Image
 import app.katari.icons.materialsymbols.rounded.Language
+import app.katari.language.api.name.displayName
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.state.ModelArtifactState
@@ -31,7 +32,6 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.text.recognition.api.host.TextRecognitionHostActions
 import app.katari.text.recognition.ui.approval.TextRecognitionPlatformModelsDialog
-import app.katari.text.recognition.ui.language.displayName
 import app.katari.text.recognition.ui.playground.TextRecognitionPlaygroundResult
 import app.katari.text.recognition.ui.settings.TextRecognitionPlaygroundState
 import app.katari.text.recognition.ui.settings.TextRecognitionSettingsState

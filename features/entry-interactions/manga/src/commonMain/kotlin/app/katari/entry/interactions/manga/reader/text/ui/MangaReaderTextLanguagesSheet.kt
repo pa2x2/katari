@@ -3,6 +3,7 @@ package app.katari.entry.interactions.manga.reader.text.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextState
+import app.katari.language.api.name.displayName
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupNote
@@ -10,7 +11,6 @@ import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.ToggleRow
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
-import app.katari.translation.ui.picker.language.displayName
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 

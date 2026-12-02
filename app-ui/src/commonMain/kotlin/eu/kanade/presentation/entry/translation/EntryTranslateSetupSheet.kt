@@ -20,6 +20,7 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.translate.EntryTranslatePlan
 import app.katari.entry.interactions.translate.EntryTranslatePreparation
 import app.katari.entry.interactions.translate.EntryTranslateRequirement
+import app.katari.language.api.name.displayName
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
@@ -34,7 +35,6 @@ import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
-import app.katari.translation.ui.picker.language.displayName
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 

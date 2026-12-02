@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
+import app.katari.language.api.name.matches
 import app.katari.presentation.kit.field.SearchField
 import app.katari.presentation.kit.list.ToggleRow
 import app.katari.presentation.kit.list.rowGroupItems
@@ -40,16 +41,15 @@ fun ExtensionFilterSheet(
     val context = currentPlatformContext()
     var languageQuery by rememberSaveable { mutableStateOf("") }
     val languageNames = remember(state.languages, context) {
-        state.languages.associateWith { LocaleHelper.getSourceDisplayName(it, context) }
+        state.languages.associateWith { LocaleHelper.getSourceLanguageName(it) }
     }
-    val shownLanguages = remember(state.languages, languageNames, languageQuery) {
-        val query = languageQuery.trim()
-        if (query.isEmpty()) {
-            state.languages
-        } else {
-            state.languages.filter {
-                languageNames.getValue(it).contains(query, ignoreCase = true) || it.contains(query, ignoreCase = true)
-            }
+    val shownLanguages = remember(state.languages, languageNames, languageQuery, context) {
+        state.languages.filter { language ->
+            languageNames.getValue(language)?.matches(languageQuery)
+                ?: LocaleHelper.getSourceDisplayName(
+                    language,
+                    context,
+                ).contains(languageQuery.trim(), ignoreCase = true)
         }
     }
     BrowseFilterSheet(
@@ -115,8 +115,10 @@ fun ExtensionFilterSheet(
                     items = shownLanguages,
                     key = { it },
                 ) { language ->
+                    val name = languageNames.getValue(language)
                     ToggleRow(
-                        title = languageNames.getValue(language),
+                        title = name?.name ?: LocaleHelper.getSourceDisplayName(language, context),
+                        subtitle = name?.nativeName,
                         checked = language in state.enabledLanguages,
                         onCheckedChange = { onToggleLanguage(language) },
                     )

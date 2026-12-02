@@ -4,10 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import app.katari.core.platform.currentPlatformContext
+import app.katari.language.api.name.displayName
 import app.katari.language.api.tag.LanguageTag
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.tts.api.voice.TtsDefaultVoiceSelection
-import app.katari.tts.ui.settings.displayName
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.screen.rememberTtsSettingsViewModel

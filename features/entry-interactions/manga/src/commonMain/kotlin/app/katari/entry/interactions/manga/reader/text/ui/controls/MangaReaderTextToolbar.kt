@@ -25,6 +25,7 @@ import app.katari.icons.materialsymbols.rounded.InkSelection
 import app.katari.icons.materialsymbols.rounded.Subtitles
 import app.katari.icons.materialsymbols.rounded.Visibility
 import app.katari.icons.materialsymbols.rounded.VisibilityOff
+import app.katari.language.api.name.displayName
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.state.ModelArtifactState
@@ -42,7 +43,6 @@ import app.katari.presentation.kit.surface.OverlayPanel
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
-import app.katari.translation.ui.picker.language.displayName
 import app.katari.translation.ui.presentation.language.TranslationDirectionText
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.i18n.*

@@ -10,6 +10,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import app.katari.language.api.name.LanguageName
+import app.katari.language.api.name.matching
+import app.katari.language.api.name.nativeNameAndTag
 import app.katari.language.api.tag.LanguageTag
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.NoResults
@@ -18,24 +21,18 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ChoiceRow
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.tts.ui.settings.TtsLanguageOption
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 fun TtsLanguagePickerList(
-    options: List<TtsLanguageOption>,
+    options: List<LanguageName>,
     selected: LanguageTag?,
     onSelect: (LanguageTag) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var query by remember { mutableStateOf("") }
-    val filtered = remember(options, query) {
-        options.filter { option ->
-            query.isBlank() || option.displayName.contains(query, ignoreCase = true) ||
-                option.tag.value.contains(query, ignoreCase = true)
-        }
-    }
+    val filtered = remember(options, query) { options.matching(query) }
     RowList(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(vertical = KatariTheme.spacing.s),
@@ -52,10 +49,10 @@ fun TtsLanguagePickerList(
         }
         rowGroupItems(filtered, key = { it.tag.value }) { option ->
             ChoiceRow(
-                title = option.displayName,
+                title = option.name,
                 selected = option.tag == selected,
                 onClick = { onSelect(option.tag) },
-                subtitle = option.tag.value,
+                subtitle = option.nativeNameAndTag(),
             )
         }
         if (filtered.isEmpty()) {

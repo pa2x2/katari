@@ -4,9 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import app.katari.entry.viewer.settings.ui.ReaderSharedSettingDetails
+import app.katari.language.api.name.displayName
 import app.katari.language.api.tag.LanguageTag
 import app.katari.presentation.kit.list.SettingsRow
-import app.katari.translation.ui.picker.language.displayName
 import app.katari.translation.ui.presentation.TranslationSessionExternalAction
 import app.katari.translation.ui.presentation.language.translationEffectiveTargetSummary
 import app.katari.translation.ui.session.TranslationSessionHostCoordinator

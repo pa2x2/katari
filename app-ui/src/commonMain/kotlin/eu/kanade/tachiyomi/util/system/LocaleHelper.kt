@@ -1,28 +1,32 @@
 package eu.kanade.tachiyomi.util.system
 
 import app.katari.core.platform.PlatformContext
+import app.katari.language.api.name.LanguageName
+import app.katari.language.api.name.languageName
+import app.katari.language.api.name.languageNameOrder
+import app.katari.language.api.tag.LanguageTag
 import eu.kanade.domain.source.interactor.SourceListState
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 import java.util.Locale
 
 /**
- * Names of source and app languages, and the order sources are grouped by language in.
+ * Names of source languages, and the order sources are grouped by language in. A source language is a language tag, or
+ * "all" for a source in several languages.
  */
 object LocaleHelper {
 
     /**
-     * Sorts by display name, except keeps the "all" (displayed as "Multi") locale at the top.
+     * Sorts by name in the app's language, as [languageNameOrder] does, except keeps "all" (displayed as "Multi") at the
+     * top. Read it each time it is used: it sorts for the app language of that moment.
      */
-    val comparator = { a: String, b: String ->
-        if (a == "all") {
-            -1
-        } else if (b == "all") {
-            1
-        } else {
-            getLocalizedDisplayName(a).compareTo(getLocalizedDisplayName(b))
+    val comparator: Comparator<String>
+        get() {
+            val names = languageNameOrder()
+            return compareBy<String> { it != "all" }
+                .then(compareBy(nullsLast(names)) { getSourceLanguageName(it) })
+                .thenBy { it }
         }
-    }
 
     /**
      * Returns display name of a string language code.
@@ -33,18 +37,21 @@ object LocaleHelper {
             SourceListState.PINNED_KEY -> context.stringResource(MR.strings.pinned_sources)
             "other" -> context.stringResource(MR.strings.other_source)
             "all" -> context.stringResource(MR.strings.multi_lang)
-            else -> getLocalizedDisplayName(lang)
+            null -> ""
+            else -> getSourceLanguageName(lang)?.name ?: lang
         }
     }
 
-    fun getDisplayName(lang: String): String {
-        val normalizedLang = when (lang) {
+    /** The language [lang] stands for; null for "all" and the other keys that are no language. */
+    fun getSourceLanguageName(lang: String): LanguageName? {
+        val tag = when (lang) {
+            // These parse as language codes ("all" is Allar), but in a source list they never mean one.
+            "all", "other", SourceListState.PINNED_KEY, SourceListState.LAST_USED_KEY -> return null
             "zh-CN" -> "zh-Hans"
             "zh-TW" -> "zh-Hant"
             else -> lang
         }
-
-        return Locale.forLanguageTag(normalizedLang).displayName
+        return LanguageTag.parse(tag)?.languageName()
     }
 
     fun getShortDisplayName(lang: String?, uppercase: Boolean = false): String {
@@ -56,24 +63,5 @@ object LocaleHelper {
             else -> lang
         }
             .let { if (uppercase) it.uppercase(Locale.ENGLISH) else it }
-    }
-
-    /**
-     * Returns display name of a string language code.
-     *
-     * @param lang empty for system language
-     */
-    fun getLocalizedDisplayName(lang: String?): String {
-        if (lang == null) {
-            return ""
-        }
-
-        val locale = when (lang) {
-            "" -> Locale.getDefault()
-            "zh-CN" -> Locale.forLanguageTag("zh-Hans")
-            "zh-TW" -> Locale.forLanguageTag("zh-Hant")
-            else -> Locale.forLanguageTag(lang)
-        }
-        return locale.getDisplayName(locale).replaceFirstChar { it.uppercase(locale) }
     }
 }

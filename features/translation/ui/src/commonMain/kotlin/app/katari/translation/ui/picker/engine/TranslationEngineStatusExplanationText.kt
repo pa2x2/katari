@@ -1,9 +1,9 @@
 package app.katari.translation.ui.picker.engine
 
 import androidx.compose.runtime.Composable
+import app.katari.language.api.name.displayName
 import app.katari.translation.api.preparation.TranslationSystemSetupReason
 import app.katari.translation.api.preparation.TranslationUnavailableReason
-import app.katari.translation.ui.picker.language.displayName
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 

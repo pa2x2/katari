@@ -1,12 +1,12 @@
 package app.katari.sync.ui.arrival.change.named
 
+import app.katari.language.api.name.displayName
 import app.katari.profiles.core.ProfileStore
 import app.katari.translation.api.host.TranslationHostActions
 import app.katari.translation.api.preference.getLanguageTags
 import app.katari.translation.api.preference.getTargetLanguageSelection
 import app.katari.translation.api.request.TranslationSourceLanguageSelection
 import app.katari.translation.api.request.TranslationTargetLanguageSelection
-import app.katari.translation.ui.picker.language.displayName
 import eu.kanade.tachiyomi.ui.translator.session.TranslatorLanguagePreferences
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
