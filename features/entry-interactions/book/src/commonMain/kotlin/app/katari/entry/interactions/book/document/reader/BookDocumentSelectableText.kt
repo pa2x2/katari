@@ -20,8 +20,6 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import app.katari.book.api.document.BookDocumentBlock
 import app.katari.book.api.document.BookDocumentBlockKind
 import app.katari.book.api.document.BookDocumentInlineStyleRange
@@ -57,7 +55,6 @@ internal fun BookDocumentSelectableText(
     onAnchorClick: (BookDocumentLinkTarget) -> Unit,
     onExternalLinkClick: (String) -> Unit,
     leadingSelectionText: String = "",
-    preserveTerminalSpacing: Boolean = true,
     baseFontSizeSp: Float = BOOK_DOCUMENT_BASE_TEXT_SIZE_SP,
     standIn: Boolean = false,
     canonicalStart: Int? = null,
@@ -174,7 +171,6 @@ internal fun BookDocumentSelectableText(
             currentSearchMatchColor = palette.currentSearchMatch,
         )
     }
-    val terminalSpacing = if (preserveTerminalSpacing) bookDocumentTerminalSpacing(text, textScale) else 0.dp
     val quoteModifier = if (block.role.kind == BookDocumentBlockKind.QUOTE) {
         val quoteColor = palette.outline
         Modifier
@@ -231,15 +227,8 @@ internal fun BookDocumentSelectableText(
                     } else {
                         Modifier
                     },
-                )
-                .padding(bottom = terminalSpacing),
+                ),
         )
         linkMenu?.let { (url, position) -> BookDocumentLinkMenu(url, position) { linkMenu = null } }
     }
-}
-
-/** The gap a paragraph's extra terminal line breaks leave below it. */
-internal fun bookDocumentTerminalSpacing(text: String, textScale: Float): Dp {
-    val breaks = text.length - text.trimEnd('\n').length
-    return (breaks - 1).coerceAtLeast(0).times(20 * textScale).dp
 }

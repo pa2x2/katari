@@ -7,14 +7,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Constraints
 import app.katari.book.api.document.BookDocumentBlock
 
-/**
- * A text block laid out off-screen the way [BookDocumentSelectableText] draws it, for page breaks and float splits.
- * [trailingBreaks] are the paragraph's terminal line breaks, which the drawn text leaves out.
- */
+/** A text block laid out off-screen the way [BookDocumentSelectableText] draws it, for page breaks and float splits. */
 internal class BookDocumentMeasuredText(
     val layout: TextLayoutResult,
     private val presentation: BookDocumentTextPresentation,
-    val trailingBreaks: Int,
 ) {
     /** Offset in the block's text where [line] ends, without display-only characters. */
     fun sourceLineEnd(line: Int): Int {
@@ -36,9 +32,9 @@ internal fun TextMeasurer.measureBookDocumentText(
     typography: BookDocumentTypography,
     width: Int,
 ): BookDocumentMeasuredText {
-    val trailingBreaks = blockText.length - blockText.trimEnd('\n').length
+    // The drawn text leaves out the paragraph's terminal line breaks
     val presentation =
-        bookDocumentTextPresentation(blockText.dropLast(trailingBreaks), block.inlineStyles, block.style.textTransform)
+        bookDocumentTextPresentation(blockText.trimEnd('\n'), block.inlineStyles, block.style.textTransform)
     val fontSize = bookDocumentFontSize(block, typography.textScale, BOOK_DOCUMENT_BASE_TEXT_SIZE_SP)
     val annotated = presentation.toSelectableAnnotatedString(
         fonts,
@@ -54,5 +50,5 @@ internal fun TextMeasurer.measureBookDocumentText(
         style = bookDocumentTextStyle(block, fontSize, fonts, typography),
         constraints = Constraints(maxWidth = width.coerceAtLeast(0)),
     )
-    return BookDocumentMeasuredText(layout, presentation, trailingBreaks)
+    return BookDocumentMeasuredText(layout, presentation)
 }

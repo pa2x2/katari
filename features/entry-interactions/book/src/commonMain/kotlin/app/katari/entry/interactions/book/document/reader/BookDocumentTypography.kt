@@ -54,6 +54,12 @@ internal data class BookDocumentTypography(
         }
     }
 
+    /** The space [block] keeps above it, in em of the base text size. */
+    fun spacingBeforeEm(block: BookDocumentBlock): Float = block.style.spacingBeforeEm
+
+    /** The space [block] keeps below it, in em of the base text size. */
+    fun spacingAfterEm(block: BookDocumentBlock): Float = block.style.spacingAfterEm
+
     /** The reader's face for [block], or null where the book's stays: headings and monospaced text such as code. */
     fun fontFamily(block: BookDocumentBlock): FontFamily? = font?.takeIf {
         block.role.kind != BookDocumentBlockKind.HEADING &&

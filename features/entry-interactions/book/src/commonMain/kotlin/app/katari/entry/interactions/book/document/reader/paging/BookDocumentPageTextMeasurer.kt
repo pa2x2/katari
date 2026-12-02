@@ -3,16 +3,15 @@ package app.katari.entry.interactions.book.document.reader.paging
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
 import app.katari.book.api.document.BookDocumentBlockKind
 import app.katari.entry.interactions.book.document.reader.BOOK_DOCUMENT_BASE_TEXT_SIZE_SP
 import app.katari.entry.interactions.book.document.reader.BookDocumentTypography
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerItem
+import app.katari.entry.interactions.book.document.reader.blockSpacing
 import app.katari.entry.interactions.book.document.reader.box.boxedContentWidthPx
 import app.katari.entry.interactions.book.document.reader.box.boxedVerticalPx
 import app.katari.entry.interactions.book.document.reader.floats.floatContentWidthPx
 import app.katari.entry.interactions.book.document.reader.measureBookDocumentText
-import app.katari.presentation.kit.content.ReadingMetrics
 import app.katari.presentation.kit.theme.KatariTheme
 import kotlinx.coroutines.Dispatchers
 import tachiyomi.domain.entry.model.EntryChapter
@@ -82,17 +81,14 @@ internal class BookDocumentPageTextMeasurer(
             val width = (boxedWidth - quotePadding).coerceAtLeast(0)
             val measured = textMeasurer.measureBookDocumentText(block, text, fonts, typography, width)
             val layout = measured.layout
-            val trailingBreaks = measured.trailingBreaks
-            val preserveSpacing = !fragment.lastOnPage && item.content.id != item.section.document.blocks.last().id
-            val terminalSpacing = if (preserveSpacing) {
-                ((trailingBreaks - 1).coerceAtLeast(0) * 20 * textScale).dp.roundToPx()
-            } else {
-                0
-            }
-            val height = layout.size.height + ReadingMetrics.blockGap.roundToPx() * 2 + terminalSpacing +
-                boxedVerticalPx(slices, emDp) +
-                (block.style.spacingBeforeEm * BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * textScale).dp.roundToPx() +
-                (block.style.spacingAfterEm * BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * textScale).dp.roundToPx()
+            val spacing = typography.blockSpacing(
+                block = item.content,
+                previous = item.section.document.blocks.getOrNull(blockIndex - 1),
+                cutAbove = fragment.firstOnPage || fragment.start > 0,
+                cutBelow = fragment.lastOnPage || fragment.end < item.content.logicalLength,
+            )
+            val height = layout.size.height + boxedVerticalPx(slices, emDp) +
+                spacing.top(textScale).roundToPx() + spacing.bottom(textScale).roundToPx()
             val skipped = block.logicalStart - item.content.logicalStart - fragment.start
             val ends = (0 until layout.lineCount).map(measured::sourceLineEnd)
                 .filter { it > 0 }.distinct().map { it + skipped }

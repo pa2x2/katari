@@ -49,6 +49,6 @@ class BookDocumentPageTextSliceTest {
         assertEquals(listOf(emphasis.copy(start = 0, endExclusive = 9)), continued.inlineStyles)
         assertEquals(15, continued.logicalStart)
         assertEquals(block.id, continued.id)
-        assertEquals(block.style.flow.copy(firstLineIndentEm = 0f, spacingBeforeEm = 0f), continued.style.flow)
+        assertEquals(block.style.flow.copy(firstLineIndentEm = 0f), continued.style.flow)
     }
 }

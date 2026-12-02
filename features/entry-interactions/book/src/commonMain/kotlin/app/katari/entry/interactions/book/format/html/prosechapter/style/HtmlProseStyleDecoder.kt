@@ -35,8 +35,8 @@ internal fun BookDocumentStyle.resolvedFor(element: Element): BookDocumentStyle 
         smallCaps = properties["font-variant"].toSmallCaps() ?: smallCaps,
         textShadow = properties["text-shadow"]?.toTextShadow() ?: textShadow.takeIf { "text-shadow" !in properties },
         flow = BookDocumentFlowStyle(
-            spacingBeforeEm = properties["margin-top"].toSpacingEm(),
-            spacingAfterEm = properties["margin-bottom"].toSpacingEm(),
+            spacingBeforeEm = properties["margin-top"]?.toSpacingEm() ?: element.browserSpacingEm(),
+            spacingAfterEm = properties["margin-bottom"]?.toSpacingEm() ?: element.browserSpacingEm(),
             lineHeightScale = properties["line-height"].toLineHeightScale() ?: lineHeightScale,
             firstLineIndentEm = parseCssLength(properties["text-indent"])?.toEm()?.coerceIn(-8f, 8f)
                 ?: firstLineIndentEm,
@@ -44,6 +44,22 @@ internal fun BookDocumentStyle.resolvedFor(element: Element): BookDocumentStyle 
             languageTag = element.declaredLanguageTag() ?: languageTag,
         ),
     )
+}
+
+/**
+ * The top and bottom margin a browser gives [this] element when the book sets none, in em of the base text size: a
+ * heading's are in its own em, so they are scaled by a browser's heading sizes.
+ */
+private fun Element.browserSpacingEm(): Float = when (normalName()) {
+    "p", "pre", "ol", "ul", "figure" -> 1f
+    "h1" -> 0.67f * 2f
+    "h2" -> 0.83f * 1.5f
+    "h3" -> 1f * 1.17f
+    "h4" -> 1.33f
+    "h5" -> 1.67f * 0.83f
+    "h6" -> 2.33f * 0.67f
+    "hr" -> 0.5f
+    else -> 0f
 }
 
 /** The style without the spacing around the block, for blocks whose element's margins belong to a box. */
@@ -199,7 +215,7 @@ private fun String?.toLetterSpacingEm(): Float? {
     return parseCssLength(this)?.toEm()?.coerceIn(-0.5f, 2f)
 }
 
-private fun String?.toSpacingEm(): Float = parseCssLength(this)?.toEm()?.coerceIn(0f, 8f) ?: 0f
+private fun String.toSpacingEm(): Float = parseCssLength(this)?.toEm()?.coerceIn(0f, 8f) ?: 0f
 
 private fun String?.toFontScale(): Float? {
     val value = this?.trim()?.lowercase() ?: return null

@@ -26,7 +26,10 @@ import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** Projects and renders one composed semantic block without retaining chapter-wide Android spans. */
+/**
+ * Projects and renders one composed semantic block, with [spacing] above and below it, without retaining chapter-wide
+ * Android spans.
+ */
 @Composable
 internal fun BookDocumentBlockRenderer(
     block: BookDocumentBlock,
@@ -35,8 +38,8 @@ internal fun BookDocumentBlockRenderer(
     resourceLoader: BookPublicationResourceLoader?,
     onAnchorClick: (BookDocumentLinkTarget) -> Unit,
     onExternalLinkClick: (String) -> Unit,
+    spacing: BookDocumentBlockSpacing,
     selectionIdentity: String = block.id.value,
-    preserveTerminalSpacing: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalBookDocumentReaderPalette.current
@@ -45,10 +48,7 @@ internal fun BookDocumentBlockRenderer(
         owningContent.text.substring(block.logicalStart, block.logicalEndExclusive)
     }
     Column(
-        modifier = modifier.padding(
-            top = (block.style.spacingBeforeEm * BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * textScale).dp,
-            bottom = (block.style.spacingAfterEm * BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * textScale).dp,
-        ),
+        modifier = modifier.padding(top = spacing.top(textScale), bottom = spacing.bottom(textScale)),
     ) {
         when (val content = block.content) {
             is BookDocumentBlockContent.Text -> BookDocumentSelectableText(
@@ -60,7 +60,6 @@ internal fun BookDocumentBlockRenderer(
                 separatorAfter = "\n\n",
                 onAnchorClick = onAnchorClick,
                 onExternalLinkClick = onExternalLinkClick,
-                preserveTerminalSpacing = preserveTerminalSpacing,
                 canonicalStart = 0,
             )
             is BookDocumentBlockContent.ListBlock -> Column(
@@ -115,7 +114,6 @@ internal fun BookDocumentBlockRenderer(
                 resourceLoader = resourceLoader,
                 onAnchorClick = onAnchorClick,
                 onExternalLinkClick = onExternalLinkClick,
-                preserveTerminalSpacing = preserveTerminalSpacing,
             )
             is BookDocumentBlockContent.SideBySide -> BookDocumentSideBySideRenderer(
                 content = content,

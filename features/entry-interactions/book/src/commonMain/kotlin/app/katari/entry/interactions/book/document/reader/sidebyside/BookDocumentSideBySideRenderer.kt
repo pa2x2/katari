@@ -27,6 +27,7 @@ import app.katari.entry.interactions.book.document.reader.BOOK_DOCUMENT_BASE_TEX
 import app.katari.entry.interactions.book.document.reader.BookDocumentBlockRenderer
 import app.katari.entry.interactions.book.document.reader.BookDocumentTypography
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentTypography
+import app.katari.entry.interactions.book.document.reader.blockSpacing
 import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxEdges
 import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxIndex
 import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxSlice
@@ -191,6 +192,7 @@ private fun SideBySideItem(
     emDp: Float,
 ) {
     val styling = LocalBookDocumentAuthoredStyling.current
+    val typography = LocalBookDocumentTypography.current
     val body = item.body
     val boxIndex =
         remember(body, itemBox) { BookDocumentBoxIndex(body.blocks.size, body.boxes - setOfNotNull(itemBox)) }
@@ -211,8 +213,8 @@ private fun SideBySideItem(
                     resourceLoader = resourceLoader,
                     onAnchorClick = onAnchorClick,
                     onExternalLinkClick = onExternalLinkClick,
+                    spacing = typography.blockSpacing(nested, body.blocks.getOrNull(index - 1)),
                     selectionIdentity = "$selectionIdentity:$index:${nested.id.value}",
-                    preserveTerminalSpacing = index != body.blocks.lastIndex,
                     modifier = Modifier.bookDocumentBoxes(slices, styling, emDp, itemSurface),
                 )
             }

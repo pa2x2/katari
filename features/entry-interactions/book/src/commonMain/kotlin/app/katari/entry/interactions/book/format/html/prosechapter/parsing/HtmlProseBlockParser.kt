@@ -63,7 +63,14 @@ internal class HtmlProseBlockParser(
         children.forEach { node ->
             if (node in excludedChildren) return@forEach
             when {
-                paragraphBreaks.startsBreak(node) -> flushInline()
+                paragraphBreaks.startsBreak(node) -> {
+                    val size = destination.size
+                    flushInline()
+                    if (destination.size > size) {
+                        destination[destination.lastIndex] =
+                            destination.last().withBlankLinesBelow(paragraphBreaks.blankLinesAt(node))
+                    }
+                }
                 paragraphBreaks.inBreak(node) -> Unit
                 node is TextNode -> inline.add(node)
                 node is Element && !node.isBlockElement() -> inline.add(node)

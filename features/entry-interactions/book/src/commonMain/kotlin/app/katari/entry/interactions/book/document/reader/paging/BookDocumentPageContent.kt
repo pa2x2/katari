@@ -80,7 +80,8 @@ internal fun BookDocumentPageFragmentContent(
         onExternalLinkClick = onExternalLinkClick,
         onTransitionRetry = onTransitionRetry,
         transitionVerticalPadding = 0.dp,
-        preserveTerminalSpacing = !fragment.lastOnPage,
+        startsPage = fragment.firstOnPage,
+        endsPage = fragment.lastOnPage,
         continuesFromPreviousPage = fragment.start > 0,
         continuesOnNextPage = fragment.end < ((item as? BookDocumentViewerItem.Block)?.content?.logicalLength ?: 0),
     )
