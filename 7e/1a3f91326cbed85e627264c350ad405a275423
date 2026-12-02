@@ -1,0 +1,31 @@
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/entry/EntryKind.kt
+  s_446ba07cf4bbb0::t_46786cee0f9a03 198-199
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/entry/EntrySourceMergeWrites.kt
+  s_6cfceb5e0b8772::t_c3b9594231b6eb 4,11-15,24-28,31-32
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/kind/entry/EntrySourceMergeTest.kt
+  s_6cfceb5e0b8772::t_e40fb496495174 29,34,39-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7e1a3f91326cbed85e627264c350ad405a275423",
+  "prompts": {},
+  "sessions": {
+    "s_446ba07cf4bbb0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aac8f038-e21a-429e-86a4-8b10030c01fb",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_6cfceb5e0b8772": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4e42cae3-88ec-423e-bea0-137fd026547f",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
