@@ -21,6 +21,9 @@ import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.Tooltip
+import app.katari.presentation.kit.surface.SurfaceContainer
+import app.katari.presentation.kit.surface.colors
+import app.katari.presentation.kit.surface.currentSurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -40,10 +43,18 @@ internal fun SearchFieldFrame(
     counter: String? = null,
     innerTextField: @Composable () -> Unit,
 ) {
+    // The field stands a step out from what it sits on; on a sheet, itself filled High, a High field would vanish
+    val fill = if (currentSurfaceContainer() ==
+        SurfaceContainer.High
+    ) {
+        SurfaceContainer.Highest
+    } else {
+        SurfaceContainer.High
+    }
     Row(
         modifier = modifier
             .heightIn(min = SearchFieldHeight)
-            .background(KatariTheme.colors.surfaceContainerHigh, KatariTheme.shapes.full)
+            .background(fill.colors(KatariTheme.colors).first, KatariTheme.shapes.full)
             .padding(start = KatariTheme.spacing.l, end = KatariTheme.spacing.xs),
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
         verticalAlignment = Alignment.CenterVertically,

@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -71,6 +70,7 @@ import app.katari.presentation.kit.list.RowDensity
 import app.katari.presentation.kit.navigation.LocalDockOnScreen
 import app.katari.presentation.kit.pointer.onWheelScrollEnd
 import app.katari.presentation.kit.shortcut.KeyboardShortcutLayer
+import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.FoldHalf
@@ -387,8 +387,8 @@ private fun SheetLayout(
                         flingBehavior = flingBehavior,
                     )
                     .then(if (edge == SheetEdge.Bottom) Modifier.windowInsetsPadding(insets) else Modifier),
+                container = SurfaceContainer.High,
                 shape = KatariTheme.shapes.extraLarge,
-                color = KatariTheme.colors.surfaceContainerHigh,
                 content = {
                     DialogBackHandler(
                         enabled = closeRequest != null && anchoredDraggableState.targetValue != SHEET_HIDDEN,
