@@ -1,0 +1,19 @@
+website/src/pages/docs/book-reader.astro
+  s_74b0f3f6c879e5::t_2efa943ee42e60 56-57,65-71,78-86,89-91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "94753a60ea5401cca1d9d94c05552a1d8376af81",
+  "prompts": {},
+  "sessions": {
+    "s_74b0f3f6c879e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e9311210-3cfe-45b4-be0d-2562781d0d4e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
