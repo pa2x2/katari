@@ -1,0 +1,29 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsBookDocumentReaderScreen.kt
+  s_74b0f3f6c879e5::t_842eded34945d0 169-173
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderScreen.kt
+  s_74b0f3f6c879e5::t_48e84bcd2b388e 57,537-538,614
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderSettingsPages.kt
+  s_74b0f3f6c879e5::t_485d32d6d2be00 14,16-22
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/settings/MangaReaderSettingsPanel.kt
+  s_74b0f3f6c879e5::t_916a76cad32166 67
+features/entry-viewer-settings-api/src/commonMain/kotlin/app/katari/entry/viewer/settings/shared/ReaderSettingsSection.kt
+  s_74b0f3f6c879e5::t_e3b939729c5571 7
+features/entry-viewer-settings-ui/src/commonMain/kotlin/app/katari/entry/viewer/settings/ui/ReaderSettingsPanel.kt
+  s_74b0f3f6c879e5::t_c776e786e9e7ab 133
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5b0323319f9beb8e3d5d83ad3d6189f9fbca78bb",
+  "prompts": {},
+  "sessions": {
+    "s_74b0f3f6c879e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e9311210-3cfe-45b4-be0d-2562781d0d4e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
