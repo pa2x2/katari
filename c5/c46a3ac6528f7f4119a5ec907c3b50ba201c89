@@ -1,0 +1,21 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/field/SearchFieldFrame.kt
+  s_921b7bd7933b5c::t_633cbb3afc6ede 24-26,46-53,57
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/sheet/Sheet.kt
+  s_921b7bd7933b5c::t_eac5c9068ec134 73,390
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c5c46a3ac6528f7f4119a5ec907c3b50ba201c89",
+  "prompts": {},
+  "sessions": {
+    "s_921b7bd7933b5c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8f253bcc-fa65-46f0-bd8d-7c320211c24e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
