@@ -1,4 +1,4 @@
-package eu.kanade.presentation.more.settings.screen.data.restoresource
+package eu.kanade.presentation.more.settings.screen.data.destination.backups
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -31,7 +31,6 @@ import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.more.settings.screen.data.BackupSection
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
 import eu.kanade.presentation.more.settings.screen.data.RestorePath
@@ -47,7 +46,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * The backups one destination holds, by the device that made them where it keeps several devices' (D014): this
  * device's first, then the others', the removed ones' and the uploaded ones. A backup restores when picked; its menu
- * saves a copy as a file or deletes it.
+ * saves a copy as a file or deletes it. Opened from Restore backup or the destination's page, whose count follows what
+ * is deleted here ([BackupListsPage]).
  */
 class DestinationBackupsScreen(private val destinationId: String) : Screen(), RestorePath {
 
@@ -59,7 +59,7 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
         val scope = rememberCoroutineScope()
         val destination = remember(graph) { graph.backupDestinations[destinationId] } ?: return
         val page = remember(graph) { graph.backupDestinationPages.firstOrNull { it.destinationId == destinationId } }
-        val model = metroViewModel<RestoreSourcesViewModel>()
+        val model = rememberStoredBackupsViewModel()
         val loads by model.loads.collectAsState()
         val fetching by model.fetching.collectAsState()
         LaunchedEffect(model) { model.load(destinationId) }

@@ -1748,6 +1748,7 @@
     <string name="backup_destination_failed">Backup to %1$s failed</string>
     <string name="backup_destination_waiting">Backups to %1$s are waiting</string>
     <string name="backup_place_server">Server</string>
+    <string name="backup_backups">Backups</string>
     <string name="backup_open_folder">Open folder</string>
     <string name="backup_open_on_web">Open on the web</string>
     <string name="backup_kind_automatic">Automatic</string>
@@ -1765,9 +1766,10 @@
     <string name="restore_delete_title">Delete this backup?</string>
     <string name="restore_delete_text">It\'s deleted from %1$s for good.</string>
     <string name="restore_set_uploaded">Uploaded</string>
+    <string name="restore_set_own">This device</string>
     <string name="restore_set_this_device">%1$s · this device</string>
     <string name="restore_set_removed_device">%1$s · removed from your account</string>
-    <string name="backup_sync_server_note">While this device syncs, a backup waits until it has every change from the server, so it never holds an older state. Backups stay on the server if this device is removed, until you delete them on the server\'s page.</string>
+    <string name="backup_sync_server_note">While this device syncs, a backup waits until it has every change from the server, so it never holds an older state. Backups stay on the server if this device is removed, until you delete them here or on the server\'s page.</string>
     <string name="invalid_backup_file_cant_restore">Can\'t restore %1$s</string>
     <string name="invalid_backup_file_cant_restore_unnamed">Can\'t restore this file</string>
     <string name="invalid_backup_file_empty">This file is empty</string>
