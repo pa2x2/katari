@@ -211,6 +211,14 @@ internal class BookDocumentReaderSettingsProvider(
         codec = ViewerSettingCodecs.Boolean,
     )
 
+    override val readingsSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, BookDocumentReaderPreferences.READINGS_KEY),
+        scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
+        processorDefault = true,
+        profilePreference = preferences.readings,
+        codec = ViewerSettingCodecs.Boolean,
+    )
+
     override val textAlignmentSetting = ViewerSettingDefinition(
         id = ViewerSettingId(id, BookDocumentReaderPreferences.TEXT_ALIGNMENT_KEY),
         scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
@@ -329,6 +337,7 @@ internal class BookDocumentReaderSettingsProvider(
         wordSpacingSetting,
         marginsSetting,
         hyphenationSetting,
+        readingsSetting,
         textAlignmentSetting,
         keepScreenAliveSetting,
         showStatusBarSetting,

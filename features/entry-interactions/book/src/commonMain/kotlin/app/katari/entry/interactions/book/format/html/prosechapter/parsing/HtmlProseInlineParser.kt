@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.parsing
 
+import app.katari.entry.interactions.book.document.model.BookDocumentInlineStyle
 import app.katari.entry.interactions.book.document.model.BookDocumentInlineStyleRange
 import app.katari.entry.interactions.book.document.model.BookDocumentLink
 import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
@@ -62,16 +63,8 @@ internal data class HtmlProseInlineFragment(
                 }
             },
             inlineStyles = inlineStyles.mapNotNull { style ->
-                val clippedStart = maxOf(style.start, boundedStart)
-                val clippedEnd = minOf(style.endExclusive, boundedEnd)
-                if (clippedEnd <= clippedStart) {
-                    null
-                } else {
-                    BookDocumentInlineStyleRange(
-                        start = clippedStart - boundedStart,
-                        endExclusive = clippedEnd - boundedStart,
-                        style = style.style,
-                    )
+                style.clipped(boundedStart, boundedEnd)?.let {
+                    it.copy(start = it.start - boundedStart, endExclusive = it.endExclusive - boundedStart)
                 }
             },
             anchors = anchors.mapValues { (_, offset) ->
@@ -117,7 +110,7 @@ internal class HtmlProseInlineParser(
             whitespacePending = false
         }
         val start = text.length
-        element.childNodes().forEach(::appendNode)
+        if (element.normalName() == "ruby") appendRuby(element) else element.childNodes().forEach(::appendNode)
         val end = text.length
         if (end <= start) return
         element.bookDocumentLinkTarget()?.let { target ->
@@ -126,6 +119,42 @@ internal class HtmlProseInlineParser(
         element.documentInlineStyle()?.let { style ->
             styles += BookDocumentInlineStyleRange(start, end, style)
         }
+    }
+
+    /**
+     * Appends the base text of a ruby and gives each base the reading its `rt` follows it with, as a style range.
+     * Bases are what comes before each `rt`: one reading over the whole word, or one per character. `rp` holds the
+     * brackets that show a reading inline where ruby isn't drawn, which a drawn reading leaves out. A reading made only
+     * of a mark over every character, such as `・`, is how web novels emphasise words, so it becomes an emphasis mark.
+     */
+    private fun appendRuby(ruby: Element) {
+        var baseStart = text.length
+        ruby.childNodes().forEach { child ->
+            when ((child as? Element)?.normalName()) {
+                "rt", "rtc" -> {
+                    val reading = child.text().trim()
+                    val start = (baseStart until text.length).firstOrNull { !text[it].isWhitespace() }
+                    if (reading.isNotEmpty() && start != null) styles += rubyStyle(start, text.length, reading)
+                    baseStart = text.length
+                }
+                "rp" -> Unit
+                // The spaces between a ruby's parts only lay out its source
+                null -> if (child !is TextNode || child.wholeText.isNotBlank()) appendNode(child)
+                else -> appendNode(child)
+            }
+        }
+    }
+
+    private fun rubyStyle(start: Int, end: Int, reading: String): BookDocumentInlineStyleRange {
+        val base = text.substring(start, end).filterNot(Char::isWhitespace)
+        val mark = reading.first().toString()
+        val emphasis = mark in EMPHASIS_MARKS && reading.all { it == reading.first() } &&
+            reading.length == base.length
+        return BookDocumentInlineStyleRange(
+            start,
+            end,
+            if (emphasis) BookDocumentInlineStyle(emphasisMark = mark) else BookDocumentInlineStyle(reading = reading),
+        )
     }
 
     private fun appendText(value: String) {
@@ -144,6 +173,9 @@ internal class HtmlProseInlineParser(
         }
     }
 }
+
+// Marks web novels write as a reading over each character to emphasise a word
+private val EMPHASIS_MARKS = setOf("・", "･", "﹅", "﹆", "•", "◦", "●", "○", "◉", "◎", "▲", "△")
 
 private fun Element.bookDocumentLinkTarget(): BookDocumentLinkTarget? {
     val resourceId = attr(BOOK_RESOURCE_ID_ATTRIBUTE).trim()

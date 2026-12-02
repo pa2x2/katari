@@ -23,6 +23,7 @@ internal val BookReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
         "book_document_reader_word_spacing",
         "book_document_reader_text_alignment",
         "book_document_reader_hyphenation",
+        "book_document_reader_readings",
         "book_document_reader_show_text_selection_menu",
         "book_document_reader_show_reading_progress",
         "book_document_reader_reading_progress_style",

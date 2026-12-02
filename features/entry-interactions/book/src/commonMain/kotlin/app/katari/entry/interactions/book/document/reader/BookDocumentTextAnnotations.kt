@@ -43,7 +43,12 @@ internal fun BookDocumentTextPresentation.toSelectableAnnotatedString(
     inlineStyles.forEach { range ->
         val start = this@toSelectableAnnotatedString.start(range.start)
         val end = this@toSelectableAnnotatedString.end(range.endExclusive)
-        if (end > start) addStyle(range.style.toComposeSpanStyle(baseFontSize, fonts, authored), start, end)
+        if (end <= start) return@forEach
+        val style = range.style
+        // Readings and emphasis marks are drawn over the text, not styled into it
+        if (style != BookDocumentInlineStyle(reading = style.reading, emphasisMark = style.emphasisMark)) {
+            addStyle(style.toComposeSpanStyle(baseFontSize, fonts, authored), start, end)
+        }
     }
     links.forEachIndexed { index, link ->
         val start = this@toSelectableAnnotatedString.start(link.start)

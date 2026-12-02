@@ -50,6 +50,14 @@ internal data class BookDocumentSection<T>(
         BookDocumentBoxIndex(document.document.content)
     }
 
+    val hasReadings: Boolean by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        document.blocks.any { block -> block.inlineStyles.any { it.style.reading != null } }
+    }
+
+    val hasEmphasisMarks: Boolean by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        document.blocks.any { block -> block.inlineStyles.any { it.style.emphasisMark != null } }
+    }
+
     fun viewerBlockIndex(blockId: app.katari.entry.interactions.book.document.model.BookDocumentBlockId): Int =
         viewerBlockIndices[blockId.value] ?: -1
 

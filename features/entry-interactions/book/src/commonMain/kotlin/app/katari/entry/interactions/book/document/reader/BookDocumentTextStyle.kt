@@ -67,6 +67,7 @@ internal fun bookDocumentTextStyle(
         smallCaps = block.style.smallCaps,
         shadow = shadow,
         hyphenate = typography.hyphenates(block),
+        roomAboveLines = typography.markRoom,
     )
 }
 
@@ -81,4 +82,4 @@ internal fun BookDocumentTypography.wordSpace(block: BookDocumentBlock): String 
 internal fun BookDocumentTypography.softHyphens(block: BookDocumentBlock, text: String): IntArray =
     if (hyphenates(block)) softHyphenOffsets(text, block.style.languageTag) else IntArray(0)
 
-private const val SIX_PER_EM_SPACE = "\u2006"
+internal const val SIX_PER_EM_SPACE = "\u2006"

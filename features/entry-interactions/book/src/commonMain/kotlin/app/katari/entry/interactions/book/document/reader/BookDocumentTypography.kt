@@ -38,7 +38,19 @@ internal data class BookDocumentTypography(
     val hyphenation: Boolean = true,
     /** The face the reader draws body text in; null keeps the book's faces. */
     val font: FontFamily? = null,
+    val readings: Boolean = true,
+    /**
+     * Whether every line keeps room above it for the readings and emphasis marks drawn over the text. The chapter
+     * decides, through [forChapter], so its lines keep one even rhythm whether or not each one has marks.
+     */
+    val markRoom: Boolean = false,
 ) {
+    /** This typography for the chapter [section] shows: room for marks when the chapter draws any. */
+    fun forChapter(section: BookDocumentSection<*>): BookDocumentTypography {
+        val room = section.hasEmphasisMarks || (readings && section.hasReadings)
+        return if (room == markRoom) this else copy(markRoom = room)
+    }
+
     val blockInset: Dp
         get() = ReadingMetrics.blockInset(
             when (margins) {
@@ -53,14 +65,17 @@ internal data class BookDocumentTypography(
     fun columnWidth(density: Density): Dp =
         ReadingMetrics.columnWidth((BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * textScale).sp, blockInset, density)
 
-    fun lineHeightScale(block: BookDocumentBlock): Float = when {
-        block.role.kind == BookDocumentBlockKind.HEADING -> block.style.lineHeightScale
-        else -> when (lineSpacing) {
-            BookDocumentLineSpacing.BOOK -> block.style.lineHeightScale
-            BookDocumentLineSpacing.TIGHT -> 1.3f
-            BookDocumentLineSpacing.NORMAL -> 1.5f
-            BookDocumentLineSpacing.LOOSE -> 1.8f
+    fun lineHeightScale(block: BookDocumentBlock): Float {
+        val scale = when {
+            block.role.kind == BookDocumentBlockKind.HEADING -> block.style.lineHeightScale
+            else -> when (lineSpacing) {
+                BookDocumentLineSpacing.BOOK -> block.style.lineHeightScale
+                BookDocumentLineSpacing.TIGHT -> 1.3f
+                BookDocumentLineSpacing.NORMAL -> 1.5f
+                BookDocumentLineSpacing.LOOSE -> 1.8f
+            }
         }
+        return if (markRoom) scale + BOOK_DOCUMENT_MARK_SCALE else scale
     }
 
     /** The space [block] keeps above it, in em of the base text size. */
@@ -150,3 +165,6 @@ internal data class BookDocumentTypography(
 internal val LocalBookDocumentTypography = staticCompositionLocalOf { BookDocumentTypography() }
 
 internal const val BOOK_DOCUMENT_BASE_TEXT_SIZE_SP = 16f
+
+/** Size of readings and emphasis marks against the text they go with. */
+internal const val BOOK_DOCUMENT_MARK_SCALE = 0.5f

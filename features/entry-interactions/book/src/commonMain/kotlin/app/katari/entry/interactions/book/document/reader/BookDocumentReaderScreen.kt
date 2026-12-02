@@ -160,6 +160,7 @@ internal fun BookDocumentReaderScreen(
     val letterSpacingSetting by settingBindings.letterSpacing.state.collectAsState()
     val wordSpacingSetting by settingBindings.wordSpacing.state.collectAsState()
     val hyphenationSetting by settingBindings.hyphenation.state.collectAsState()
+    val readingsSetting by settingBindings.readings.state.collectAsState()
     val marginsSetting by settingBindings.margins.state.collectAsState()
     val textAlignmentSetting by settingBindings.textAlignment.state.collectAsState()
     val showTextSelectionMenuSetting by settingBindings.showTextSelectionMenu.state.collectAsState()
@@ -306,6 +307,7 @@ internal fun BookDocumentReaderScreen(
             alignment = textAlignmentSetting.effectiveValue,
             hyphenation = hyphenationSetting.effectiveValue,
             font = fonts.family(fontSetting.effectiveValue),
+            readings = readingsSetting.effectiveValue,
         ),
         LocalBookDocumentReaderPalette provides readerPalette,
         LocalBookDocumentAuthoredStyling provides authoredStyling,

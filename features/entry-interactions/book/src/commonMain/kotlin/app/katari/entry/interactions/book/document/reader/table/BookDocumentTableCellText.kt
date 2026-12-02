@@ -44,6 +44,8 @@ internal fun bookDocumentTableTexts(
                 cellBlock.style.textTransform,
                 typography.wordSpace(cellBlock),
                 typography.softHyphens(cellBlock, text),
+                // Table cells draw no marks over their text
+                readings = false,
             ).toSelectableAnnotatedString(
                 fonts = fonts,
                 links = emptyList(),

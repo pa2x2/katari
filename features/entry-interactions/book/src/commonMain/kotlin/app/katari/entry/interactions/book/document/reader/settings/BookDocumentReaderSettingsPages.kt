@@ -36,6 +36,13 @@ internal fun BookDocumentReaderTextPage(
                 subtitle = stringResource(MR.strings.pref_book_document_reader_hyphenation_summary),
             )
         }
+        row {
+            ViewerSettingToggleRow(
+                title = stringResource(MR.strings.pref_book_document_reader_readings),
+                binding = bindings.readings,
+                subtitle = stringResource(MR.strings.pref_book_document_reader_readings_summary),
+            )
+        }
     }
 }
 

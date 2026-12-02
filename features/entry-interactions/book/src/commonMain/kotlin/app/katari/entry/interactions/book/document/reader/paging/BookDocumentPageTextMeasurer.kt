@@ -47,6 +47,7 @@ internal class BookDocumentPageTextMeasurer(
 
     private fun measureText(fragment: BookDocumentPageFragment): Pair<Int, List<Int>> {
         val item = fragment.item as BookDocumentViewerItem.Block
+        val typography = typography.forChapter(item.section)
         val block = fragment.renderedTextBlock()
         val source = item.section.document.document.content.text
         val text = source.substring(block.logicalStart, block.logicalEndExclusive)

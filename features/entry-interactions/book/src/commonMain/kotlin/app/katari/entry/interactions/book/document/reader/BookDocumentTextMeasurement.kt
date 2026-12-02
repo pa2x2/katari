@@ -13,16 +13,10 @@ internal class BookDocumentMeasuredText(
     private val presentation: BookDocumentTextPresentation,
 ) {
     /** Offset in the block's text where [line] ends, without display-only characters. */
-    fun sourceLineEnd(line: Int): Int {
-        val end = layout.getLineEnd(line)
-        return end - presentation.insertedOffsets.count { it < end }
-    }
+    fun sourceLineEnd(line: Int): Int = presentation.source(layout.getLineEnd(line))
 
     /** Offset in the block's text where [line] starts. */
-    fun sourceLineStart(line: Int): Int {
-        val start = layout.getLineStart(line)
-        return start - presentation.insertedOffsets.count { it < start }
-    }
+    fun sourceLineStart(line: Int): Int = presentation.source(layout.getLineStart(line))
 }
 
 internal fun TextMeasurer.measureBookDocumentText(
@@ -41,6 +35,7 @@ internal fun TextMeasurer.measureBookDocumentText(
         block.style.textTransform,
         typography.wordSpace(block),
         typography.softHyphens(block, visibleText),
+        typography.readings,
     )
     val fontSize = bookDocumentFontSize(block, typography.textScale, BOOK_DOCUMENT_BASE_TEXT_SIZE_SP)
     val annotated = presentation.toSelectableAnnotatedString(
