@@ -1,4 +1,4 @@
-package eu.kanade.presentation.more.settings.screen.data.restoresource
+package eu.kanade.presentation.more.settings.screen.data.destination.backups
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -34,13 +34,13 @@ sealed interface BackupListLoad {
 }
 
 /**
- * The backups each destination holds, for Restore backup. Each destination is listed on its own (D019), so a slow or
- * unreachable one never holds up the others.
+ * The backups each destination holds, for Restore backup and each destination's page ([BackupListsPage]). Each
+ * destination is listed on its own (D019), so a slow or unreachable one never holds up the others.
  */
 @Inject
 @ViewModelKey
 @ContributesIntoMap(AppUiScope::class)
-class RestoreSourcesViewModel(
+class StoredBackupsViewModel(
     private val destinations: BackupDestinations,
     private val deliveries: BackupDeliveries,
     private val files: StorageFileResolver,

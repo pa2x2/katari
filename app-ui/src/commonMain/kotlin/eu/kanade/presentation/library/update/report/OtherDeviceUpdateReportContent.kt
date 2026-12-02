@@ -71,6 +71,7 @@ fun OtherDeviceUpdateReportContent(
                     SettingsRow(
                         title = stringResource(MR.strings.library_update_report_this_device_update),
                         subtitle = libraryUpdateRunSummaryText(here),
+                        opensPage = true,
                         onClick = onOpenHere,
                     )
                 }

@@ -93,6 +93,7 @@ class SettingsLibraryScreen : SearchableSettings() {
                         count = userCategoriesCount,
                         userCategoriesCount,
                     ),
+                    opensPage = true,
                     onClick = { navigator.push(CategoryScreen()) },
                 ),
                 Preference.PreferenceItem.ListPreference(

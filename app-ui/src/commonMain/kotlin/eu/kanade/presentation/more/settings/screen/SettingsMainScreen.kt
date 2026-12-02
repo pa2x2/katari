@@ -143,6 +143,7 @@ internal fun SettingsMainList(twoPane: Boolean) {
                             subtitle = item.formatSubtitle(),
                             showsProgress = item.subtitleShowsProgress,
                             icon = item.icon,
+                            opensPage = true,
                             onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
                         )
                     }

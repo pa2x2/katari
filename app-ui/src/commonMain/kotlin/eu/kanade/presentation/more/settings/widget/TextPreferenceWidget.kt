@@ -21,6 +21,7 @@ fun TextPreferenceWidget(
     isProfileSpecific: Boolean = false,
     widget: @Composable (() -> Unit)? = null,
     enabled: Boolean = true,
+    opensPage: Boolean = false,
     onPreferenceClick: (() -> Unit)? = null,
 ) {
     SettingsRow(
@@ -37,6 +38,7 @@ fun TextPreferenceWidget(
         subtitleState = subtitleState,
         showsProgress = showsProgress,
         enabled = enabled,
+        opensPage = opensPage,
         onClick = onPreferenceClick,
     )
 }

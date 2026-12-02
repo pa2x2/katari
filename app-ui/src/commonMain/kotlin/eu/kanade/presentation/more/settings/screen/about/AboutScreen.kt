@@ -82,6 +82,7 @@ class AboutScreen : Screen() {
                 add {
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.licenses),
+                        opensPage = true,
                         onPreferenceClick = { navigator.push(OpenSourceLicensesScreen()) },
                     )
                 }

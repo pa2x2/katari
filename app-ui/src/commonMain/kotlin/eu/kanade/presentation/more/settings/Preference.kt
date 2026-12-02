@@ -36,6 +36,8 @@ sealed class Preference {
             /** The preference the screen this row opens stores its value in, such as a sheet's. */
             override val storedPreference: PreferenceData<*>? = null,
             val widget: @Composable (() -> Unit)? = null,
+            /** Whether [onClick] opens a page of its own, which the row's arrow then says. */
+            val opensPage: Boolean = false,
             val onClick: (() -> Unit)? = null,
         ) : PreferenceItem<String, Unit>() {
             override val icon: ImageVector? = null

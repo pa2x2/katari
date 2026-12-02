@@ -93,6 +93,7 @@ class AutomaticBackupsScreen : SearchableSettings() {
             Preference.PreferenceItem.TextPreference(
                 title = stringResource(MR.strings.backup_whats_included),
                 subtitle = automaticContentsSummary(contents, profiles),
+                opensPage = true,
                 onClick = { navigator.push(AutomaticContentsScreen()) },
             ),
         )

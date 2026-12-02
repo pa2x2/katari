@@ -72,6 +72,7 @@ class SettingsLibraryUpdatesScreen : SearchableSettings() {
                     ?: state.lastRun?.let { libraryUpdateRunSummaryText(it) }
                     ?: stringResource(MR.strings.library_updates_last_update_none),
                 isProfileSpecific = true,
+                opensPage = true,
                 onClick = { navigator.push(LibraryUpdateReportScreen()) }
                     .takeIf { state.lastRun != null || state.otherDeviceRun != null },
             ),
@@ -184,6 +185,7 @@ class SettingsLibraryUpdatesScreen : SearchableSettings() {
                             )
                         }
                     },
+                    opensPage = true,
                     onClick = { onOpenCategory(row.category.id) },
                 )
             } + listOfNotNull(

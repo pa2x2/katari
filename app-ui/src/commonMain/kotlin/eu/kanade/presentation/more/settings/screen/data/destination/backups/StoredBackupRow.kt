@@ -1,7 +1,8 @@
-package eu.kanade.presentation.more.settings.screen.data.restoresource
+package eu.kanade.presentation.more.settings.screen.data.destination.backups
 
 import androidx.compose.runtime.Composable
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.menu.ContextMenuBox
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.menu.OverflowMenu
 import eu.kanade.presentation.more.settings.screen.data.rememberBackupTimeText
@@ -34,28 +35,32 @@ fun StoredBackupRow(
             backup.profiles?.takeIf { it > 0 }?.let { pluralStringResource(MR.plurals.backup_profile_count, it, it) },
         ).joinToString(" · ")
     }
-    SettingsRow(
-        title = rememberBackupTimeText(backup.madeAt),
-        subtitle = details,
-        enabled = !isFetching,
-        trailing = {
-            OverflowMenu { close ->
-                DropdownMenuItem(
-                    label = stringResource(MR.strings.restore_save_copy),
-                    onClick = {
-                        close()
-                        onSaveCopy()
-                    },
-                )
-                DropdownMenuItem(
-                    label = stringResource(MR.strings.action_delete),
-                    onClick = {
-                        close()
-                        onDelete()
-                    },
-                )
-            }
+    // A right-click on the row opens what its ⋮ menu holds
+    ContextMenuBox(menu = { close -> StoredBackupMenuItems(close, onSaveCopy, onDelete) }, enabled = !isFetching) {
+        SettingsRow(
+            title = rememberBackupTimeText(backup.madeAt),
+            subtitle = details,
+            enabled = !isFetching,
+            trailing = { OverflowMenu { close -> StoredBackupMenuItems(close, onSaveCopy, onDelete) } },
+            onClick = onRestore,
+        )
+    }
+}
+
+@Composable
+private fun StoredBackupMenuItems(close: () -> Unit, onSaveCopy: () -> Unit, onDelete: () -> Unit) {
+    DropdownMenuItem(
+        label = stringResource(MR.strings.restore_save_copy),
+        onClick = {
+            close()
+            onSaveCopy()
         },
-        onClick = onRestore,
+    )
+    DropdownMenuItem(
+        label = stringResource(MR.strings.action_delete),
+        onClick = {
+            close()
+            onDelete()
+        },
     )
 }

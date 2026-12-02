@@ -92,10 +92,12 @@ class SettingsAdvancedScreen : SearchableSettings() {
             ),
             Preference.PreferenceItem.TextPreference(
                 title = stringResource(MR.strings.pref_debug_info),
+                opensPage = true,
                 onClick = { navigator.push(DebugInfoScreen()) },
             ),
             Preference.PreferenceItem.TextPreference(
                 title = stringResource(MR.strings.pref_onboarding_guide),
+                opensPage = true,
                 onClick = { navigator.push(OnboardingScreen()) },
             ),
             getDataGroup(),
@@ -137,6 +139,7 @@ class SettingsAdvancedScreen : SearchableSettings() {
                     title = stringResource(MR.strings.pref_clear_database),
                     subtitle = stringResource(MR.strings.pref_clear_database_summary),
                     visible = graph.entryDestructiveRemovalFeature.isOffered,
+                    opensPage = true,
                     onClick = { navigator.push(ClearDatabaseScreen()) },
                 ),
                 Preference.PreferenceItem.TextPreference(

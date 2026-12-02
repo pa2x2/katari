@@ -3,7 +3,10 @@ package app.katari.core.platform.link
 import app.katari.core.common.platform.PlatformFacility
 import app.katari.core.platform.PlatformContext
 
-/** Opens web links outside the app, in whatever the user has set to handle them. */
+/**
+ * Opens links outside the app, in whatever the user has set to handle them: web pages, and folders on the device by
+ * their URI, such as the storage location's backups folder, in the system's file manager.
+ */
 @PlatformFacility
 interface LinkOpener {
     /**

@@ -260,6 +260,8 @@ private fun UnavailableRow(
         CantInstall.INCOMPATIBLE -> MR.strings.missing_extensions_incompatible
     }
     val listing = extension.listing
+    // One the stores don't list may be in a store not added yet
+    val opensStores = extension.cantInstall == CantInstall.NOT_LISTED
     SettingsRow(
         title = extension.name,
         subtitle = stringResource(
@@ -269,7 +271,8 @@ private fun UnavailableRow(
         ),
         icon = MaterialSymbols.Rounded.Extension.takeIf { listing == null },
         leading = listing?.let { { ExtensionItemIcon(it, InstallStep.Idle) } },
-        onClick = onOpenStores.takeIf { extension.cantInstall == CantInstall.NOT_LISTED },
+        opensPage = opensStores,
+        onClick = onOpenStores.takeIf { opensStores },
     )
 }
 
