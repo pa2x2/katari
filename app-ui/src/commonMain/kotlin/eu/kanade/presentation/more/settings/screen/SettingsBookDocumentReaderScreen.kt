@@ -5,6 +5,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
+import app.katari.entry.interactions.reader.settings.BookDocumentLetterSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentLineSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentMargins
 import app.katari.entry.interactions.reader.settings.BookDocumentParagraphSpacing
@@ -14,6 +15,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.presetNameRes
@@ -84,6 +86,12 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
         }
         val firstLineIndent = remember(provider, binder) {
             binder.bind(provider.firstLineIndentSetting).asProfilePreference()
+        }
+        val letterSpacing = remember(provider, binder) {
+            binder.bind(provider.letterSpacingSetting).asProfilePreference()
+        }
+        val wordSpacing = remember(provider, binder) {
+            binder.bind(provider.wordSpacingSetting).asProfilePreference()
         }
         val margins = remember(provider, binder) { binder.bind(provider.marginsSetting).asProfilePreference() }
         val textAlignment = remember(provider, binder) {
@@ -215,6 +223,16 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                         preference = firstLineIndent,
                         entries = BookDocumentFirstLineIndent.entries.associateWith { stringResource(it.stringRes) },
                         title = stringResource(MR.strings.pref_book_document_reader_first_line_indent),
+                    ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = letterSpacing,
+                        entries = BookDocumentLetterSpacing.entries.associateWith { stringResource(it.stringRes) },
+                        title = stringResource(MR.strings.pref_book_document_reader_letter_spacing),
+                    ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = wordSpacing,
+                        entries = BookDocumentWordSpacing.entries.associateWith { stringResource(it.stringRes) },
+                        title = stringResource(MR.strings.pref_book_document_reader_word_spacing),
                     ),
                     Preference.PreferenceItem.ListPreference(
                         preference = margins,

@@ -11,10 +11,12 @@ import app.katari.book.api.document.BookDocumentBlock
 import app.katari.book.api.document.BookDocumentBlockKind
 import app.katari.book.api.document.BookDocumentFontFamily
 import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
+import app.katari.entry.interactions.reader.settings.BookDocumentLetterSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentLineSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentMargins
 import app.katari.entry.interactions.reader.settings.BookDocumentParagraphSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.presentation.kit.content.ReadingMargin
 import app.katari.presentation.kit.content.ReadingMetrics
 
@@ -29,6 +31,8 @@ internal data class BookDocumentTypography(
     val lineSpacing: BookDocumentLineSpacing = BookDocumentLineSpacing.BOOK,
     val paragraphSpacing: BookDocumentParagraphSpacing = BookDocumentParagraphSpacing.BOOK,
     val firstLineIndent: BookDocumentFirstLineIndent = BookDocumentFirstLineIndent.BOOK,
+    val letterSpacing: BookDocumentLetterSpacing = BookDocumentLetterSpacing.BOOK,
+    val wordSpacing: BookDocumentWordSpacing = BookDocumentWordSpacing.BOOK,
     val margins: BookDocumentMargins = BookDocumentMargins.BOOK,
     val alignment: BookDocumentTextAlignment = BookDocumentTextAlignment.BOOK,
     /** The face the reader draws body text in; null keeps the book's faces. */
@@ -97,9 +101,33 @@ internal data class BookDocumentTypography(
 
     /** The reader's face for [block], or null where the book's stays: headings and monospaced text such as code. */
     fun fontFamily(block: BookDocumentBlock): FontFamily? = font?.takeIf {
-        block.role.kind != BookDocumentBlockKind.HEADING &&
-            block.style.fontFamily != BookDocumentFontFamily.Generic(BookDocumentFontFamily.GenericFamily.MONOSPACE)
+        block.role.kind != BookDocumentBlockKind.HEADING && !block.isMonospaced()
     }
+
+    /** Extra space between the letters of [block], in em of its text size; monospaced text keeps the book's. */
+    fun letterSpacingEm(block: BookDocumentBlock): Float = when {
+        block.role.kind == BookDocumentBlockKind.HEADING || block.isMonospaced() -> block.style.letterSpacingEm
+        else -> when (letterSpacing) {
+            BookDocumentLetterSpacing.BOOK -> block.style.letterSpacingEm
+            BookDocumentLetterSpacing.NORMAL -> 0f
+            BookDocumentLetterSpacing.WIDE -> 0.05f
+            BookDocumentLetterSpacing.WIDER -> 0.1f
+        }
+    }
+
+    /** Extra space between the words of [block], in em of its text size; monospaced text keeps its columns. */
+    fun wordSpacingEm(block: BookDocumentBlock): Float = when {
+        block.role.kind == BookDocumentBlockKind.HEADING || block.isMonospaced() -> block.style.wordSpacingEm
+        else -> when (wordSpacing) {
+            BookDocumentWordSpacing.BOOK -> block.style.wordSpacingEm
+            BookDocumentWordSpacing.NORMAL -> 0f
+            BookDocumentWordSpacing.WIDE -> 0.16f
+            BookDocumentWordSpacing.WIDER -> 0.32f
+        }
+    }
+
+    private fun BookDocumentBlock.isMonospaced(): Boolean = role.kind == BookDocumentBlockKind.PREFORMATTED ||
+        style.fontFamily == BookDocumentFontFamily.Generic(BookDocumentFontFamily.GenericFamily.MONOSPACE)
 
     /** Null when neither the book nor the reader aligns [block], which reads as start-aligned. */
     fun alignment(block: BookDocumentBlock): BookDocumentAlignment? {

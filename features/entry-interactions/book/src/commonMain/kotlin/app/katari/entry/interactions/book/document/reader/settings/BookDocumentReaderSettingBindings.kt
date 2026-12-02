@@ -2,6 +2,7 @@ package app.katari.entry.interactions.book.document.reader.settings
 
 import app.katari.entry.interactions.book.reader.translation.BookAutomaticTranslationPreferences
 import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
+import app.katari.entry.interactions.reader.settings.BookDocumentLetterSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentLineSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentMargins
 import app.katari.entry.interactions.reader.settings.BookDocumentParagraphSpacing
@@ -9,6 +10,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderFont
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.viewer.settings.ViewerSettingBinder
@@ -33,6 +35,8 @@ internal class BookDocumentReaderSettingBindings private constructor(
     val lineSpacing: ViewerSettingBinding<BookDocumentLineSpacing>,
     val paragraphSpacing: ViewerSettingBinding<BookDocumentParagraphSpacing>,
     val firstLineIndent: ViewerSettingBinding<BookDocumentFirstLineIndent>,
+    val letterSpacing: ViewerSettingBinding<BookDocumentLetterSpacing>,
+    val wordSpacing: ViewerSettingBinding<BookDocumentWordSpacing>,
     val margins: ViewerSettingBinding<BookDocumentMargins>,
     val textAlignment: ViewerSettingBinding<BookDocumentTextAlignment>,
     val keepScreenAlive: ViewerSettingBinding<Boolean>,
@@ -67,6 +71,8 @@ internal class BookDocumentReaderSettingBindings private constructor(
         lineSpacing,
         paragraphSpacing,
         firstLineIndent,
+        letterSpacing,
+        wordSpacing,
         margins,
         textAlignment,
         keepScreenAlive,
@@ -102,6 +108,8 @@ internal class BookDocumentReaderSettingBindings private constructor(
                 lineSpacing = entryBinder.bind(provider.lineSpacingSetting),
                 paragraphSpacing = entryBinder.bind(provider.paragraphSpacingSetting),
                 firstLineIndent = entryBinder.bind(provider.firstLineIndentSetting),
+                letterSpacing = entryBinder.bind(provider.letterSpacingSetting),
+                wordSpacing = entryBinder.bind(provider.wordSpacingSetting),
                 margins = entryBinder.bind(provider.marginsSetting),
                 textAlignment = entryBinder.bind(provider.textAlignmentSetting),
                 keepScreenAlive = entryBinder.bind(provider.keepScreenAliveSetting),

@@ -56,8 +56,17 @@ internal fun bookDocumentTextStyle(
     },
     localeList = block.style.languageTag?.let { language -> LocaleList(Locale(language)) },
     italic = block.style.italic,
-    letterSpacing = block.style.letterSpacingEm.takeIf { it != 0f }?.em ?: TextUnit.Unspecified,
+    letterSpacing = typography.letterSpacingEm(block).takeIf { it != 0f }?.em ?: TextUnit.Unspecified,
     smallCaps = block.style.smallCaps,
     shadow = shadow,
     hyphenate = typography.alignment(block) == BookDocumentAlignment.JUSTIFY,
 )
+
+/**
+ * The letter spacing the spaces between words of [block] are drawn with, which widens them by its word spacing: text
+ * layout has no word spacing of its own. Unspecified when the words keep the font's spacing.
+ */
+internal fun BookDocumentTypography.wordSpaceLetterSpacing(block: BookDocumentBlock): TextUnit {
+    val word = wordSpacingEm(block)
+    return if (word == 0f) TextUnit.Unspecified else (letterSpacingEm(block) + word).em
+}

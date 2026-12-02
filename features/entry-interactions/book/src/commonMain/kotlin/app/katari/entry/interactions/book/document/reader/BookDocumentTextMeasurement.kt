@@ -45,6 +45,7 @@ internal fun TextMeasurer.measureBookDocumentText(
         fontSize.value,
         Color.Unspecified,
         {},
+        wordSpaceLetterSpacing = typography.wordSpaceLetterSpacing(block),
     )
     val layout = measure(
         text = annotated,

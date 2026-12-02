@@ -37,6 +37,22 @@ enum class BookDocumentFirstLineIndent(val stringRes: StringResource) {
     LARGE(MR.strings.book_document_reader_first_line_indent_large),
 }
 
+/** NORMAL draws letters as the font sets them, whatever spacing the book adds. */
+enum class BookDocumentLetterSpacing(val stringRes: StringResource) {
+    BOOK(MR.strings.book_document_reader_typography_book),
+    NORMAL(MR.strings.book_document_reader_letter_spacing_normal),
+    WIDE(MR.strings.book_document_reader_letter_spacing_wide),
+    WIDER(MR.strings.book_document_reader_letter_spacing_wider),
+}
+
+/** NORMAL leaves the font's own space between words, whatever spacing the book adds. */
+enum class BookDocumentWordSpacing(val stringRes: StringResource) {
+    BOOK(MR.strings.book_document_reader_typography_book),
+    NORMAL(MR.strings.book_document_reader_word_spacing_normal),
+    WIDE(MR.strings.book_document_reader_word_spacing_wide),
+    WIDER(MR.strings.book_document_reader_word_spacing_wider),
+}
+
 /** LEFT and JUSTIFY apply to paragraphs the book aligns to the start or justifies; centred and end-aligned text stays. */
 enum class BookDocumentTextAlignment(val stringRes: StringResource) {
     BOOK(MR.strings.book_document_reader_typography_book),

@@ -30,7 +30,8 @@ internal fun BookDocumentStyle.resolvedFor(element: Element): BookDocumentStyle 
         fontSizeScale = properties["font-size"].toFontScale() ?: fontSizeScale,
         bold = properties["font-weight"].toBold() ?: bold,
         italic = properties["font-style"].toItalic() ?: italic,
-        letterSpacingEm = properties["letter-spacing"].toLetterSpacingEm() ?: letterSpacingEm,
+        letterSpacingEm = properties["letter-spacing"].toTextSpacingEm() ?: letterSpacingEm,
+        wordSpacingEm = properties["word-spacing"].toTextSpacingEm() ?: wordSpacingEm,
         textTransform = properties["text-transform"].toTextTransform(textTransform),
         smallCaps = properties["font-variant"].toSmallCaps() ?: smallCaps,
         textShadow = properties["text-shadow"]?.toTextShadow() ?: textShadow.takeIf { "text-shadow" !in properties },
@@ -85,7 +86,7 @@ internal fun Element.documentInlineStyle(): BookDocumentInlineStyle? {
     val small = tag == "small"
     val languageTag = declaredLanguageTag()
     val direction = attr("dir").toTextDirection()
-    val letterSpacing = properties["letter-spacing"].toLetterSpacingEm()
+    val letterSpacing = properties["letter-spacing"].toTextSpacingEm()
     val textTransform = properties["text-transform"].toTextTransform(null)
     val smallCaps = properties["font-variant"].toSmallCaps() == true
     val textShadow = properties["text-shadow"].toTextShadow()
@@ -210,7 +211,8 @@ private fun String?.toTextTransform(inherited: BookDocumentTextTransform?): Book
         else -> inherited
     }
 
-private fun String?.toLetterSpacingEm(): Float? {
+/** Letter or word spacing, within what the document model allows. */
+private fun String?.toTextSpacingEm(): Float? {
     if (this?.trim().equals("normal", ignoreCase = true)) return 0f
     return parseCssLength(this)?.toEm()?.coerceIn(-0.5f, 2f)
 }

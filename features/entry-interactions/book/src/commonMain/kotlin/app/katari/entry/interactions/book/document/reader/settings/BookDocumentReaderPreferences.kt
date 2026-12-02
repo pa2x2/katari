@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.book.document.reader.settings
 
 import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
+import app.katari.entry.interactions.reader.settings.BookDocumentLetterSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentLineSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentMargins
 import app.katari.entry.interactions.reader.settings.BookDocumentParagraphSpacing
@@ -9,6 +10,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
@@ -61,6 +63,10 @@ internal class BookDocumentReaderPreferences(
         preferenceStore.getEnum(PARAGRAPH_SPACING_KEY, BookDocumentParagraphSpacing.BOOK)
     val firstLineIndent: Preference<BookDocumentFirstLineIndent> =
         preferenceStore.getEnum(FIRST_LINE_INDENT_KEY, BookDocumentFirstLineIndent.BOOK)
+    val letterSpacing: Preference<BookDocumentLetterSpacing> =
+        preferenceStore.getEnum(LETTER_SPACING_KEY, BookDocumentLetterSpacing.BOOK)
+    val wordSpacing: Preference<BookDocumentWordSpacing> =
+        preferenceStore.getEnum(WORD_SPACING_KEY, BookDocumentWordSpacing.BOOK)
     val margins: Preference<BookDocumentMargins> = preferenceStore.getEnum(MARGINS_KEY, BookDocumentMargins.BOOK)
     val textAlignment: Preference<BookDocumentTextAlignment> =
         preferenceStore.getEnum(TEXT_ALIGNMENT_KEY, BookDocumentTextAlignment.BOOK)
@@ -102,6 +108,8 @@ internal class BookDocumentReaderPreferences(
         const val LINE_SPACING_KEY = "book_document_reader_line_spacing"
         const val PARAGRAPH_SPACING_KEY = "book_document_reader_paragraph_spacing"
         const val FIRST_LINE_INDENT_KEY = "book_document_reader_first_line_indent"
+        const val LETTER_SPACING_KEY = "book_document_reader_letter_spacing"
+        const val WORD_SPACING_KEY = "book_document_reader_word_spacing"
         const val MARGINS_KEY = "book_document_reader_margins"
         const val TEXT_ALIGNMENT_KEY = "book_document_reader_text_alignment"
         const val KEEP_SCREEN_ALIVE_KEY = "book_document_reader_keep_screen_alive"

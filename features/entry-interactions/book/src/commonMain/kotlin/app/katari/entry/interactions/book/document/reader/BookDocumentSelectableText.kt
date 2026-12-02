@@ -134,6 +134,7 @@ internal fun BookDocumentSelectableText(
         }
     }
     val fontSize = bookDocumentFontSize(block, textScale, baseFontSizeSp)
+    val wordSpaceLetterSpacing = typography.wordSpaceLetterSpacing(block)
     val annotatedText = remember(
         presentation,
         fonts,
@@ -147,6 +148,7 @@ internal fun BookDocumentSelectableText(
         authored,
         marks,
         palette,
+        wordSpaceLetterSpacing,
     ) {
         presentation.toSelectableAnnotatedString(
             links = links,
@@ -170,6 +172,7 @@ internal fun BookDocumentSelectableText(
             searchMarks = marks,
             searchMatchColor = palette.searchMatch,
             currentSearchMatchColor = palette.currentSearchMatch,
+            wordSpaceLetterSpacing = wordSpaceLetterSpacing,
         )
     }
     val quoteModifier = if (block.role.kind == BookDocumentBlockKind.QUOTE) {

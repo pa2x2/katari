@@ -14,6 +14,7 @@ import app.katari.entry.interactions.book.document.reader.bookDocumentFontSize
 import app.katari.entry.interactions.book.document.reader.bookDocumentTextPresentation
 import app.katari.entry.interactions.book.document.reader.bookDocumentTextStyle
 import app.katari.entry.interactions.book.document.reader.toSelectableAnnotatedString
+import app.katari.entry.interactions.book.document.reader.wordSpaceLetterSpacing
 
 internal data class BookDocumentTableCellText(
     val text: AnnotatedString,
@@ -31,6 +32,8 @@ internal fun bookDocumentTableTexts(
     cells.map { cell ->
         val cellBlock = block.forTableCell(cell)
         val fontSize = bookDocumentFontSize(cellBlock, textScale, BOOK_DOCUMENT_BASE_TEXT_SIZE_SP)
+        // Table cells keep the book's own layout, which their column widths were measured for.
+        val typography = BookDocumentTypography(textScale = textScale)
         val text = cell.content.text.trimEnd('\n')
         val terminalBreaks = cell.content.text.length - text.length
         BookDocumentTableCellText(
@@ -46,9 +49,9 @@ internal fun bookDocumentTableTexts(
                 baseFontSize = fontSize.value,
                 linkColor = Color.Unspecified,
                 onLinkClick = {},
+                wordSpaceLetterSpacing = typography.wordSpaceLetterSpacing(cellBlock),
             ),
-            // Table cells keep the book's own layout, which their column widths were measured for.
-            style = bookDocumentTextStyle(cellBlock, fontSize, fonts, BookDocumentTypography(textScale = textScale)),
+            style = bookDocumentTextStyle(cellBlock, fontSize, fonts, typography),
             bottomSpacing = with(density) {
                 ((terminalBreaks - 1).coerceAtLeast(0) * 20 * textScale).dp.roundToPx()
             },

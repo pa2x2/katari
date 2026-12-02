@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import app.katari.book.api.document.BookDocumentInlineStyle
 import app.katari.book.api.document.BookDocumentInlineStyleRange
@@ -36,6 +37,7 @@ internal fun BookDocumentTextPresentation.toSelectableAnnotatedString(
     searchMarks: List<BookDocumentSearchMark> = emptyList(),
     searchMatchColor: Color = Color.Unspecified,
     currentSearchMatchColor: Color = Color.Unspecified,
+    wordSpaceLetterSpacing: TextUnit = TextUnit.Unspecified,
 ): AnnotatedString = AnnotatedString.Builder(text).apply {
     if (length > 0) {
         addStringAnnotation(BOOK_DOCUMENT_SELECTION_TOKEN_TAG, token, 0, length)
@@ -44,6 +46,12 @@ internal fun BookDocumentTextPresentation.toSelectableAnnotatedString(
         val start = this@toSelectableAnnotatedString.start(range.start)
         val end = this@toSelectableAnnotatedString.end(range.endExclusive)
         if (end > start) addStyle(range.style.toComposeSpanStyle(baseFontSize, fonts, authored), start, end)
+    }
+    if (wordSpaceLetterSpacing.isSpecified) {
+        val wordSpace = documentSpanStyle(letterSpacing = wordSpaceLetterSpacing)
+        text.forEachIndexed { index, char ->
+            if (char in WORD_SEPARATORS) addStyle(wordSpace, index, index + 1)
+        }
     }
     links.forEachIndexed { index, link ->
         val start = this@toSelectableAnnotatedString.start(link.start)
@@ -112,3 +120,6 @@ private fun BookDocumentInlineStyle.toComposeSpanStyle(
 }
 
 private const val SMALL_TEXT_SCALE = 0.8f
+
+// The characters CSS word spacing widens
+private const val WORD_SEPARATORS = " \u00A0"
