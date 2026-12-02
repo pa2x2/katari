@@ -27,7 +27,7 @@ import app.katari.book.api.document.BookDocumentInlineStyleRange
 import app.katari.book.api.document.BookDocumentLink
 import app.katari.book.api.document.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.hyphenation.LAYOUT_SHOWS_SOFT_HYPHENS
-import app.katari.entry.interactions.book.document.reader.hyphenation.softHyphenMarks
+import app.katari.entry.interactions.book.document.reader.hyphenation.hyphenMarks
 import app.katari.entry.interactions.book.document.reader.input.secondaryClicks
 import app.katari.entry.interactions.book.document.reader.links.BookDocumentLinkMenu
 import app.katari.entry.interactions.book.document.reader.links.webLinkAt
@@ -45,7 +45,8 @@ import app.katari.presentation.kit.theme.KatariTheme
  * Compose text leaf that keeps document semantics available to the chapter selection owner. [standIn] marks text that
  * replaces missing content, such as an unsupported element's notice, and draws it in the page's stand-in colour.
  * [canonicalStart] is where [text] starts within [block]'s canonical text, which places search marks on it; null for
- * text the document doesn't contain, such as a list marker or a notice.
+ * text the document doesn't contain, such as a list marker or a notice. [endsInsideWord] says the paragraph goes on
+ * elsewhere from inside the word [text] ends with, so its last line ends with a hyphen.
  */
 @Composable
 internal fun BookDocumentSelectableText(
@@ -62,6 +63,7 @@ internal fun BookDocumentSelectableText(
     standIn: Boolean = false,
     canonicalStart: Int? = null,
     continuesParagraph: Boolean = false,
+    endsInsideWord: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val fonts = rememberBookDocumentFonts(block.style.fontFamily, inlineStyles)
@@ -189,7 +191,7 @@ internal fun BookDocumentSelectableText(
 
     // Read only as the right button goes down and while drawing, so laying the text out again recomposes nothing
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    val hyphenMeasurer = if (LAYOUT_SHOWS_SOFT_HYPHENS) null else rememberTextMeasurer()
+    val hyphenMeasurer = if (LAYOUT_SHOWS_SOFT_HYPHENS && !endsInsideWord) null else rememberTextMeasurer()
     var textOrigin by remember { mutableStateOf(Offset.Zero) }
     var linkMenu by remember { mutableStateOf<Pair<String, Offset>?>(null) }
     val hasWebLinks = links.any { it.target is BookDocumentLinkTarget.External }
@@ -213,7 +215,7 @@ internal fun BookDocumentSelectableText(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(quoteModifier)
-                .then(hyphenMeasurer?.let { Modifier.softHyphenMarks(it) { textLayout } } ?: Modifier)
+                .then(hyphenMeasurer?.let { Modifier.hyphenMarks(it, endsInsideWord) { textLayout } } ?: Modifier)
                 .then(
                     if (hasWebLinks) {
                         Modifier

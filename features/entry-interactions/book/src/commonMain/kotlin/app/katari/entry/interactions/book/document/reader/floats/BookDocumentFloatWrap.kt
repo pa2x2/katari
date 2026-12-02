@@ -67,6 +67,7 @@ internal fun BookDocumentFloatWrap(
         identity: String,
         partSpacing: BookDocumentBlockSpacing,
         continuesParagraph: Boolean,
+        continuedAfter: Boolean,
     ) = BookDocumentBlockRenderer(
         block = block,
         owningContent = owningContent,
@@ -77,6 +78,7 @@ internal fun BookDocumentFloatWrap(
         spacing = partSpacing,
         selectionIdentity = identity,
         continuesParagraph = continuesParagraph,
+        continuedAfter = continuedAfter,
     )
 
     SubcomposeLayout(modifier) { constraints ->
@@ -131,11 +133,18 @@ internal fun BookDocumentFloatWrap(
                     spacing.copy(bottomEm = 0f)
                 },
                 continuesParagraph = false,
+                continuedAfter = below != null,
             )
         }.single().measure(Constraints(minWidth = besideWidth, maxWidth = besideWidth))
         val belowPlaceable = below?.let { block ->
             subcompose("below") {
-                Part(block, "${text.id.value}:below-float", spacing.copy(topEm = 0f), continuesParagraph = true)
+                Part(
+                    block,
+                    "${text.id.value}:below-float",
+                    spacing.copy(topEm = 0f),
+                    continuesParagraph = true,
+                    continuedAfter = false,
+                )
             }.single().measure(Constraints(minWidth = available, maxWidth = available))
         }
         val besideHeight = maxOf(floatPlaceable.height, besidePlaceable.height)

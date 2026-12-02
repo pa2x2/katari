@@ -200,6 +200,7 @@ internal fun BookDocumentViewerBlock(
                 onExternalLinkClick = onExternalLinkClick,
                 spacing = spacing,
                 continuesParagraph = continuesFromPreviousPage,
+                continuedAfter = continuesOnNextPage,
                 modifier = modifier,
             )
         }

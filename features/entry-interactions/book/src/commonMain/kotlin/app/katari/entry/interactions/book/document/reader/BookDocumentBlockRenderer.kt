@@ -18,6 +18,7 @@ import app.katari.book.api.document.BookDocumentBlockContent
 import app.katari.book.api.document.BookDocumentContent
 import app.katari.book.api.document.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.figure.BookDocumentFigureRenderer
+import app.katari.entry.interactions.book.document.reader.hyphenation.breaksWordAt
 import app.katari.entry.interactions.book.document.reader.sidebyside.BookDocumentSideBySideRenderer
 import app.katari.entry.interactions.book.document.reader.table.BookDocumentTableRenderer
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentReaderPalette
@@ -28,7 +29,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Projects and renders one composed semantic block, with [spacing] above and below it, without retaining chapter-wide
- * Android spans. [continuesParagraph] says a text block is the rest of a paragraph begun elsewhere.
+ * Android spans. [continuesParagraph] says a text block is the rest of a paragraph begun elsewhere, and [continuedAfter]
+ * that the paragraph goes on past the block's end, on the next page or below a float.
  */
 @Composable
 internal fun BookDocumentBlockRenderer(
@@ -41,10 +43,12 @@ internal fun BookDocumentBlockRenderer(
     spacing: BookDocumentBlockSpacing,
     selectionIdentity: String = block.id.value,
     continuesParagraph: Boolean = false,
+    continuedAfter: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalBookDocumentReaderPalette.current
-    val textScale = LocalBookDocumentTypography.current.textScale
+    val typography = LocalBookDocumentTypography.current
+    val textScale = typography.textScale
     val blockText = remember(block, owningContent.text) {
         owningContent.text.substring(block.logicalStart, block.logicalEndExclusive)
     }
@@ -63,6 +67,8 @@ internal fun BookDocumentBlockRenderer(
                 onExternalLinkClick = onExternalLinkClick,
                 canonicalStart = 0,
                 continuesParagraph = continuesParagraph,
+                endsInsideWord = continuedAfter && typography.hyphenates(block) &&
+                    breaksWordAt(owningContent.text, block.logicalEndExclusive),
             )
             is BookDocumentBlockContent.ListBlock -> Column(
                 verticalArrangement = Arrangement.spacedBy((4 * textScale).dp),

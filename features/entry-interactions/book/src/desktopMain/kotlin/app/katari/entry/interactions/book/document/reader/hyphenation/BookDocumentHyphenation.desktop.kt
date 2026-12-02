@@ -52,14 +52,6 @@ private object HyphenationPatterns {
         return offsets.toIntArray()
     }
 
-    private fun Char.isWordCharacter(): Boolean = isLetter() || this == SOFT_HYPHEN || when (Character.getType(this)) {
-        Character.NON_SPACING_MARK.toInt(),
-        Character.COMBINING_SPACING_MARK.toInt(),
-        Character.ENCLOSING_MARK.toInt(),
-        -> true
-        else -> false
-    }
-
     private data class PatternFile(val name: String, val leftMin: Int, val rightMin: Int)
 
     private class CachingHyphenator(file: PatternFile) {

@@ -71,7 +71,7 @@ internal fun bookDocumentTextStyle(
 }
 
 /**
- * What follows each space between the words of [block] to give it its word spacing: six-per-em spaces, as many as come
+ * What precedes each space between the words of [block] to give it its word spacing: six-per-em spaces, as many as come
  * nearest to it. Spacing that narrows words together has no such space, so the font's spacing stays.
  */
 internal fun BookDocumentTypography.wordSpace(block: BookDocumentBlock): String =
