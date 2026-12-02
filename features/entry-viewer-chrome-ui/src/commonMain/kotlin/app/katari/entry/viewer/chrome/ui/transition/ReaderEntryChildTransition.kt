@@ -31,6 +31,9 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemCard
 import app.katari.presentation.kit.list.MarkerLine
+import app.katari.presentation.kit.mascot.Pon
+import app.katari.presentation.kit.mascot.PonCut
+import app.katari.presentation.kit.mascot.PonPose
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.surface.CardStyle
@@ -78,7 +81,8 @@ data class ReaderEntryChildTransitionUiModel(
 
 /**
  * Format-neutral boundary content for manga chapters, BOOK children, and episodes. It takes its colours from the
- * surrounding theme, so a reader that themes its pages with ReadingPaletteTheme gets a boundary matching them.
+ * surrounding theme, so a reader that themes its pages with ReadingPaletteTheme gets a boundary matching them. After
+ * the last child, Pon dozes above the note that there is no next one.
  */
 @Composable
 fun ReaderEntryChildTransition(
@@ -109,7 +113,13 @@ fun ReaderEntryChildTransition(
                     MarkerLine(text = model.destinationGroupTitle)
                 }
                 TransitionChild(header = model.bottomLabel, child = child, prominent = true)
-            } ?: NoChildNotification(text = model.fallbackLabel)
+            } ?: run {
+                // Past the last child there is nothing more to read yet: Pon dozes over it
+                if (model.destinationSlot == ReaderEntryChildTransitionDestinationSlot.BOTTOM) {
+                    Pon(PonPose.Asleep, PonCut.SmallBust)
+                }
+                NoChildNotification(text = model.fallbackLabel)
+            }
 
             if (model.destinationSlot == ReaderEntryChildTransitionDestinationSlot.BOTTOM) {
                 DestinationLoadStatus(state = model.destinationLoadState, onRetry = onRetry)
