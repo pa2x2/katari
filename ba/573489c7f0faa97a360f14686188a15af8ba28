@@ -1,0 +1,71 @@
+settings.gradle.kts
+  s_446ba07cf4bbb0::t_ccc57c7c96e26d 260
+tools/screen-map/build.gradle.kts
+  s_446ba07cf4bbb0::t_7f7bffc90dd080 1-29
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/Main.kt
+  s_446ba07cf4bbb0::t_29a7cbabe3ca2c 1-19
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/declaration/Declaration.kt
+  s_446ba07cf4bbb0::t_611d9128484897 1-82
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/declaration/DeclarationIndex.kt
+  s_6cfceb5e0b8772::t_a139de78fc2602 1-139
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/graph/CodeGraph.kt
+  s_74b0f3f6c879e5::t_96636632439859 1-190
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/graph/NameResolver.kt
+  s_74b0f3f6c879e5::t_3422b097cc8ef9 1-225
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/render/ScreenMapMarkdown.kt
+  s_446ba07cf4bbb0::t_0f063499f9147d 1-121
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/source/AppSources.kt
+  s_6cfceb5e0b8772::t_504a334ed1711a 1-71
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/source/Platform.kt
+  s_446ba07cf4bbb0::t_0ea2adc158cb6d 1-6
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/source/SourceFile.kt
+  s_446ba07cf4bbb0::t_63b209c8188804 1-22
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/surface/AppStarts.kt
+  s_74b0f3f6c879e5::t_432b8149f9f923 1-59
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/surface/ClassSurfaceKind.kt
+  s_74b0f3f6c879e5::t_d3ca01804fc80d 1-25
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/surface/KitContainers.kt
+  s_446ba07cf4bbb0::t_c830784d23474b 1-49
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/surface/ScreenMap.kt
+  s_6cfceb5e0b8772::t_f5763d47ed38ee 1-161
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/surface/Surface.kt
+  s_74b0f3f6c879e5::t_ee9ea5efce416f 1-42
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/surface/SurfaceContents.kt
+  s_6cfceb5e0b8772::t_fc10b0bbd53cf6 1-69
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/graph/ContainerSite.kt
+  s_446ba07cf4bbb0::t_f4e8ea290467e0 1-18
+tools/screen-map/src/main/kotlin/app/katari/tools/screenmap/graph/GraphNode.kt
+  s_446ba07cf4bbb0::t_e19f08a64493d9 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ba573489c7f0faa97a360f14686188a15af8ba28",
+  "prompts": {},
+  "sessions": {
+    "s_446ba07cf4bbb0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aac8f038-e21a-429e-86a4-8b10030c01fb",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_6cfceb5e0b8772": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4e42cae3-88ec-423e-bea0-137fd026547f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_74b0f3f6c879e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e9311210-3cfe-45b4-be0d-2562781d0d4e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
