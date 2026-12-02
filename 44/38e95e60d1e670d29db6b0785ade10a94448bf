@@ -1,0 +1,35 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/BackupDestinationScreen.kt
+  s_e13d44eaff6bd7::t_b2740fe2fb38af 4,10-11,20-21,27-30,38-39,52-58,82-97,128-131,137
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/backups/BackupListsPage.kt
+  s_e13d44eaff6bd7::t_51297ad4f8b57f 1-16
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/backups/DestinationBackupsRow.kt
+  s_e13d44eaff6bd7::t_f6d964b2b19d87 1-77
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/backups/DestinationBackupsScreen.kt
+  s_e13d44eaff6bd7::t_300d73cbd90db8 1,49-50,62
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/backups/StoredBackupRow.kt
+  s_e13d44eaff6bd7::t_2e14e89c3d9491 1,5,38-63
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/backups/StoredBackupSet.kt
+  s_e13d44eaff6bd7::t_8f369eb6fad833 1,6,11,16,18-27
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/backups/StoredBackupsViewModel.kt
+  s_e13d44eaff6bd7::t_aafe27987436b1 1,37-38,43
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/restoresource/RestoreSourcesScreen.kt
+  s_e13d44eaff6bd7::t_a55b3645777b4e 25-28,39,48,90-93
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_e13d44eaff6bd7::t_0f2682cf6fed30 1749,1767,1770
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4438e95e60d1e670d29db6b0785ade10a94448bf",
+  "prompts": {},
+  "sessions": {
+    "s_e13d44eaff6bd7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8aff5a9a-ffa7-42bb-9f9e-31326125c475",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
