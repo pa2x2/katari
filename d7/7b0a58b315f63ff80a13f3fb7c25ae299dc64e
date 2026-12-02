@@ -1,0 +1,19 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/AppMigratingScreen.kt
+  s_7e70694c769068::t_043396ee66b7d9 8,14-16,27,39,51-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d77b0a58b315f63ff80a13f3fb7c25ae299dc64e",
+  "prompts": {},
+  "sessions": {
+    "s_7e70694c769068": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2734c6f3-3171-486e-a30c-2c41e7ce481f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
