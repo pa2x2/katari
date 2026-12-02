@@ -18,6 +18,7 @@ import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.control.ChoiceIconPicture
 import app.katari.presentation.kit.list.ChipsRow
 import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.RowGroupScope
 import app.katari.presentation.kit.list.ToggleRow
 import kotlinx.coroutines.launch
@@ -34,13 +35,17 @@ internal fun BookDocumentReaderPagingSettings(
     sharedRows: RowGroupScope.() -> Unit,
 ) {
     val mode by bindings.readingMode.state.collectAsState()
+    val verticalText by bindings.verticalText.collectAsState()
     ViewerSettingTiles(
         title = stringResource(MR.strings.pref_category_reading_mode),
         binding = bindings.readingMode,
         values = BookDocumentReadingMode.entries,
         label = { stringResource(it.stringRes) },
+        // Vertical text turns every paged mode right to left
+        applies = { !verticalText || it == BookDocumentReadingMode.SCROLL || it == BookDocumentReadingMode.PAGED_RTL },
         picture = { ChoiceIconPicture(it.icon) },
     )
+    if (verticalText) RowGroupNote(stringResource(MR.strings.book_document_reader_vertical_turns_right_to_left))
     if (mode.effectiveValue.isHorizontallyPaged) {
         ViewerSettingChipsRow(
             title = stringResource(MR.strings.pref_reader_pages),

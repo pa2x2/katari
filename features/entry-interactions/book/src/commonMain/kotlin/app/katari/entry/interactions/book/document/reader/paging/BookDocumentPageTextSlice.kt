@@ -20,9 +20,7 @@ internal fun BookDocumentBlock.pageTextSlice(sourceText: String, start: Int, end
             if (from < to) link.copy(start = from - start, endExclusive = to - start) else null
         },
         inlineStyles = inlineStyles.mapNotNull { span ->
-            val from = maxOf(start, span.start)
-            val to = minOf(end, span.endExclusive)
-            if (from < to) span.copy(start = from - start, endExclusive = to - start) else null
+            span.clipped(start, end)?.let { it.copy(start = it.start - start, endExclusive = it.endExclusive - start) }
         },
     )
     return copy(

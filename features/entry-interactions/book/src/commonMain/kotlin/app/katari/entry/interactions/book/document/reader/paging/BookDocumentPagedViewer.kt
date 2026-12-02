@@ -24,6 +24,8 @@ import app.katari.entry.interactions.book.document.reader.BookDocumentViewerLoca
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentReaderKeys
 import app.katari.entry.interactions.book.document.reader.input.detectReaderClicks
 import app.katari.entry.interactions.book.document.reader.input.detectRepeatedClicks
+import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
+import app.katari.entry.interactions.book.document.reader.vertical.quarterTurned
 import app.katari.entry.interactions.book.reader.BookReaderProgress
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.viewer.chrome.ui.tap.readerTapRole
@@ -91,13 +93,19 @@ internal fun BookDocumentPagedViewer(
     val modifier = navigation.modifier.pointerInput(pager) {
         detectRepeatedClicks(takesAll = { pager.isScrollInProgress }) { offset -> currentTap(offset, size) }
     }
+    // Compose finds a touch in selectable text by subtracting where the text sits in its selection container, so the two
+    // must not turn against each other: in vertical text the container turns with the text frames and the page turns
+    // back inside it, which leaves the taps and upright pages the screen's way round
+    val verticalText = LocalBookDocumentVerticalText.current != null
     val pageContent: @Composable (Int) -> Unit = { index ->
         val page = pages[index]
         val chapterId = page.ownerChapter.id
         BookDocumentChapterSelectionContainer(
             chapterId = chapterId,
             ownerIdentity = "book-page:${page.key}",
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (verticalText) Modifier.quarterTurned(clockwise = true) else Modifier),
         ) { selection ->
             LaunchedEffect(pager.currentPage) {
                 if (pager.currentPage != index) selection.clearSelection()
@@ -106,11 +114,14 @@ internal fun BookDocumentPagedViewer(
                 BookDocumentPageContent(it, loadStates, onAnchorClick, onExternalLinkClick, onTransitionRetry)
             }
             Box(
-                modifier = Modifier.fillMaxSize().pointerInput(page.key) {
-                    detectReaderClicks { offset ->
-                        if (!selection.consumeSelectionTap()) currentTap(offset, size)
-                    }
-                },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(if (verticalText) Modifier.quarterTurned(clockwise = false) else Modifier)
+                    .pointerInput(page.key) {
+                        detectReaderClicks { offset ->
+                            if (!selection.consumeSelectionTap()) currentTap(offset, size)
+                        }
+                    },
             ) {
                 val sides = page.singlePages
                 val isContent = page.fragments.first().item is BookDocumentViewerItem.Block

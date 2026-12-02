@@ -2,6 +2,7 @@ package app.katari.entry.interactions.book.document.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlin.math.roundToInt
 
 /**
  * Validated presentation hints for a semantic block.
@@ -90,6 +91,28 @@ internal data class BookDocumentInlineStyleRange(
 
     internal fun shifted(offset: Int): BookDocumentInlineStyleRange =
         copy(start = start + offset, endExclusive = endExclusive + offset)
+
+    /**
+     * This range cut to [from] until [to], or null when they don't overlap. A cut [BookDocumentInlineStyle.reading]
+     * keeps the share of its characters that goes with the part of its base that stays, so a base split across lines
+     * or pages shows each part's own share; a part whose share is empty keeps no reading.
+     */
+    fun clipped(from: Int, to: Int): BookDocumentInlineStyleRange? {
+        val clippedStart = maxOf(start, from)
+        val clippedEnd = minOf(endExclusive, to)
+        if (clippedEnd <= clippedStart) return null
+        val reading = style.reading
+        if (reading == null || (clippedStart == start && clippedEnd == endExclusive)) {
+            return copy(start = clippedStart, endExclusive = clippedEnd)
+        }
+        val baseLength = (endExclusive - start).toFloat()
+        val share = reading.substring(
+            (reading.length * (clippedStart - start) / baseLength).roundToInt(),
+            (reading.length * (clippedEnd - start) / baseLength).roundToInt(),
+        ).takeIf(String::isNotBlank)
+        val style = style.copy(reading = share).takeIf(BookDocumentInlineStyle::hasEffect) ?: return null
+        return BookDocumentInlineStyleRange(clippedStart, clippedEnd, style)
+    }
 }
 
 /**
@@ -111,6 +134,10 @@ internal data class BookDocumentInlineStyleRange(
  * @property textTransform optional case change applied when drawing.
  * @property smallCaps whether lowercase letters are drawn as small capitals.
  * @property textShadow optional shadow behind the text.
+ * @property reading optional reading of the range, such as the furigana of a word, shown above it and never part of the
+ *   text (a ruby annotation).
+ * @property emphasisMark optional mark shown above each character of the range, such as the dots Japanese text
+ *   emphasises with (CSS `text-emphasis`).
  * @property languageTag optional declared language for this range.
  * @property direction optional declared direction for this range.
  * @property textContext declared language and direction of this range.
@@ -133,6 +160,8 @@ internal data class BookDocumentInlineStyle(
     val textTransform: BookDocumentTextTransform? = null,
     val smallCaps: Boolean = false,
     val textShadow: BookDocumentShadow? = null,
+    val reading: String? = null,
+    val emphasisMark: String? = null,
     val textContext: BookDocumentTextContext = BookDocumentTextContext(),
 ) {
     val languageTag: String? get() = textContext.languageTag
@@ -155,6 +184,10 @@ internal data class BookDocumentInlineStyle(
             "document inline letter spacing is outside the supported range"
         }
         require(textShadow?.inset != true) { "document inline text shadow cannot be inset" }
+        require(reading == null || reading.isNotBlank()) { "document inline reading must not be blank" }
+        require(emphasisMark == null || emphasisMark.isNotBlank()) {
+            "document inline emphasis mark must not be blank"
+        }
     }
 
     internal fun hasEffect(): Boolean =
@@ -174,6 +207,8 @@ internal data class BookDocumentInlineStyle(
             textTransform != null ||
             smallCaps ||
             textShadow != null ||
+            reading != null ||
+            emphasisMark != null ||
             !textContext.isEmpty
 }
 

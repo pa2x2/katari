@@ -9,11 +9,13 @@ import app.katari.entry.interactions.book.document.model.BookDocumentTextContext
 import app.katari.entry.interactions.book.document.model.BookDocumentTextDirection
 import app.katari.entry.interactions.book.document.model.BookDocumentTextTransform
 import app.katari.entry.interactions.book.document.model.BookDocumentWhiteSpace
+import app.katari.entry.interactions.book.format.declaredWritingMode
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssLength
 import app.katari.entry.interactions.book.format.html.prosechapter.css.DOCUMENT_STYLE_ATTRIBUTE_PREFIX
 import app.katari.entry.interactions.book.format.html.prosechapter.css.isTransparentColor
 import app.katari.entry.interactions.book.format.html.prosechapter.css.parseCssColor
 import app.katari.entry.interactions.book.format.html.prosechapter.css.parseCssLength
+import app.katari.entry.interactions.book.publication.BookWritingMode
 import org.jsoup.nodes.Element
 
 /**
@@ -90,11 +92,12 @@ internal fun Element.documentInlineStyle(): BookDocumentInlineStyle? {
     val textTransform = properties["text-transform"].toTextTransform(null)
     val smallCaps = properties["font-variant"].toSmallCaps() == true
     val textShadow = properties["text-shadow"].toTextShadow()
+    val emphasisMark = properties["text-emphasis-style"].toEmphasisMark()
     if (
         foreground == null && background == null && fontFamily == null && fontScale == null &&
         !bold && !italic && !underline && !strikethrough && !subscript && !superscript && !code && !small &&
         letterSpacing == null && textTransform == null && !smallCaps && textShadow == null &&
-        languageTag == null && direction == null
+        emphasisMark == null && languageTag == null && direction == null
     ) {
         return null
     }
@@ -115,8 +118,31 @@ internal fun Element.documentInlineStyle(): BookDocumentInlineStyle? {
         textTransform = textTransform,
         smallCaps = smallCaps,
         textShadow = textShadow,
+        emphasisMark = emphasisMark,
         textContext = BookDocumentTextContext(languageTag, direction),
     )
+}
+
+/**
+ * The mark a `text-emphasis-style` puts over each character: a quoted string's first character, or a shape filled or
+ * open. A fill alone takes the circle horizontal text defaults to, and a shape alone is filled.
+ */
+private fun String?.toEmphasisMark(): String? {
+    val value = this?.trim() ?: return null
+    if (value.startsWith('"') || value.startsWith('\'')) {
+        return value.trim('"', '\'').takeIf(String::isNotBlank)?.let { it.substring(0, it.offsetByCodePoints(0, 1)) }
+    }
+    val keywords = value.lowercase().split(' ').filter(String::isNotEmpty)
+    if (keywords.isEmpty() || "none" in keywords) return null
+    val open = "open" in keywords
+    return when (keywords.firstOrNull { it != "filled" && it != "open" } ?: "circle") {
+        "dot" -> if (open) "\u25E6" else "\u2022"
+        "circle" -> if (open) "\u25CB" else "\u25CF"
+        "double-circle" -> if (open) "\u25CE" else "\u25C9"
+        "triangle" -> if (open) "\u25B3" else "\u25B2"
+        "sesame" -> if (open) "\uFE46" else "\uFE45"
+        else -> null
+    }
 }
 
 internal fun Element.documentStyleProperties(): Map<String, String> = buildMap {
@@ -126,6 +152,10 @@ internal fun Element.documentStyleProperties(): Map<String, String> = buildMap {
         }
     }
 }
+
+/** How [this] element's `writing-mode` sets its text; null where it declares none or a mode Katari doesn't set. */
+internal fun Element.declaredWritingMode(): BookWritingMode? =
+    declaredWritingMode(attr("${DOCUMENT_STYLE_ATTRIBUTE_PREFIX}writing-mode"))
 
 private fun String?.toAlignment(): BookDocumentAlignment? = when (this?.trim()?.lowercase()) {
     "left", "start" -> BookDocumentAlignment.START

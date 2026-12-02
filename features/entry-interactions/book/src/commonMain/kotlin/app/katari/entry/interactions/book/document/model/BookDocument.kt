@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.book.document.model
 
+import app.katari.entry.interactions.book.publication.BookWritingMode
 import kotlinx.serialization.Serializable
 
 /**
@@ -8,12 +9,14 @@ import kotlinx.serialization.Serializable
  * @property resourceId publication-scoped identity of the represented resource.
  * @property revision optional resource revision used for location reconciliation.
  * @property content canonical text, blocks, anchors, and subordinate resources.
+ * @property writingMode how the resource's own style sets its text; null where it declares nothing.
  */
 @Serializable
 internal data class BookDocument(
     val resourceId: String,
     val revision: String?,
     val content: BookDocumentContent,
+    val writingMode: BookWritingMode? = null,
 ) {
     init {
         require(resourceId.isNotBlank()) { "document resource id must not be blank" }

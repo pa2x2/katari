@@ -71,8 +71,18 @@ internal object CssShorthands {
             "max-inline-size" -> listOf("max-width" to value)
             "min-inline-size" -> listOf("min-width" to value)
             "word-wrap" -> listOf("overflow-wrap" to value)
+            // EPUB 3 and older WebKit only know the prefixed names
+            "-epub-text-emphasis-style", "-webkit-text-emphasis-style" -> listOf("text-emphasis-style" to value)
+            "-epub-writing-mode", "-webkit-writing-mode" -> listOf("writing-mode" to value)
+            "text-emphasis", "-epub-text-emphasis", "-webkit-text-emphasis" -> textEmphasis(components)
             else -> null
         }.orEmpty()
+    }
+
+    // The colour the shorthand may also give is drawn in the text's own colour, so only the style is kept
+    private fun textEmphasis(components: List<String>): List<Pair<String, String>> {
+        val style = components.filter { it in EMPHASIS_STYLES || it.startsWith('"') || it.startsWith('\'') }
+        return listOf("text-emphasis-style" to style.joinToString(" ").ifEmpty { "none" })
     }
 
     private fun boxSides(components: List<String>): List<String>? = when (components.size) {
@@ -201,6 +211,8 @@ internal object CssShorthands {
     private val FLEX_WRAPS = setOf("wrap", "nowrap", "wrap-reverse")
     private val DECORATION_LINES = setOf("none", "underline", "overline", "line-through")
     private val DECORATION_STYLES = setOf("solid", "double", "dotted", "dashed", "wavy")
+    private val EMPHASIS_STYLES =
+        setOf("none", "filled", "open", "dot", "circle", "double-circle", "triangle", "sesame")
     private val FONT_LONGHANDS =
         listOf("font-style", "font-variant", "font-weight", "font-size", "line-height", "font-family")
 
@@ -216,6 +228,7 @@ internal object CssShorthands {
                 "clear", "flex-direction", "flex-wrap", "flex-grow", "flex-shrink", "flex-basis", "order",
                 "justify-content", "justify-items", "align-items", "align-content", "align-self", "row-gap",
                 "column-gap", "grid-template-columns", "grid-column-start", "grid-column-end", "list-style-type",
+                "text-emphasis-style", "writing-mode",
             ),
         )
         SIDES.forEach { side ->

@@ -10,6 +10,7 @@ import kotlinx.serialization.Serializable
  * @property title optional publication title.
  * @property languages publication language tags.
  * @property readingDirection optional logical reading direction.
+ * @property writingMode how the publication declares its text is set; null where it declares nothing.
  * @property readingOrder ordered readable resources.
  * @property navigation recursive publication navigation tree.
  */
@@ -22,6 +23,7 @@ internal data class BookPublication(
     val readingDirection: BookReadingDirection?,
     val readingOrder: List<BookResource>,
     val navigation: List<BookNavigationItem>,
+    val writingMode: BookWritingMode? = null,
 ) {
     init {
         require(id.isNotBlank()) { "publication id must not be blank" }
@@ -71,4 +73,11 @@ internal data class BookNavigationItem(
 internal enum class BookReadingDirection {
     LEFT_TO_RIGHT,
     RIGHT_TO_LEFT,
+}
+
+/** How text is set: in lines running left to right, or in columns running top to bottom, the next one to the left. */
+@Serializable
+internal enum class BookWritingMode {
+    HORIZONTAL,
+    VERTICAL,
 }

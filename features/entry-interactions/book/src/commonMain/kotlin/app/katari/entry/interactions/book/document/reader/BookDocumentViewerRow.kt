@@ -100,7 +100,7 @@ internal fun BookDocumentViewerBlock(
     wrapFloats: Boolean = false,
 ) {
     val styling = LocalBookDocumentAuthoredStyling.current
-    val typography = LocalBookDocumentTypography.current
+    val typography = LocalBookDocumentTypography.current.forChapter(item.section)
     val textScale = typography.textScale
     val blocks = item.section.document.blocks
     val blockIndex = item.section.viewerBlockIndex(item.content.id)
@@ -126,6 +126,7 @@ internal fun BookDocumentViewerBlock(
         }
     val outerSurface = LocalBookDocumentTextBackdrop.current
     CompositionLocalProvider(
+        LocalBookDocumentTypography provides typography,
         LocalBookDocumentSectionKey provides item.section.key,
         LocalBookDocumentResourceLoader provides item.section.resourceLoader,
         LocalBookDocumentSelectionChapterId provides item.section.owner.id,

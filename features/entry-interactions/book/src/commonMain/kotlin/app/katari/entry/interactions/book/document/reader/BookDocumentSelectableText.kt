@@ -33,11 +33,15 @@ import app.katari.entry.interactions.book.document.reader.links.BookDocumentLink
 import app.katari.entry.interactions.book.document.reader.links.webLinkAt
 import app.katari.entry.interactions.book.document.reader.position.BookDocumentViewportText
 import app.katari.entry.interactions.book.document.reader.position.LocalBookDocumentViewportGeometry
+import app.katari.entry.interactions.book.document.reader.readings.hasReadingMarks
+import app.katari.entry.interactions.book.document.reader.readings.readingMarks
 import app.katari.entry.interactions.book.document.reader.search.LocalBookDocumentContentStart
 import app.katari.entry.interactions.book.document.reader.search.LocalBookDocumentSearchMarks
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentAuthoredStyling
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentReaderPalette
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentTextBackdrop
+import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentUprightGlyphs
+import app.katari.entry.interactions.book.document.reader.vertical.uprightGlyphs
 import app.katari.presentation.kit.content.ReadingMetrics
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -80,10 +84,12 @@ internal fun BookDocumentSelectableText(
     val transform = block.style.textTransform
     val wordSpace = typography.wordSpace(block)
     val hyphenates = typography.hyphenates(block)
-    val presentation = remember(visibleText, inlineStyles, transform, wordSpace, hyphenates, block.style.languageTag) {
-        val softHyphens = typography.softHyphens(block, visibleText)
-        bookDocumentTextPresentation(visibleText, inlineStyles, transform, wordSpace, softHyphens)
-    }
+    val readings = typography.readings
+    val presentation =
+        remember(visibleText, inlineStyles, transform, wordSpace, hyphenates, block.style.languageTag, readings) {
+            val softHyphens = typography.softHyphens(block, visibleText)
+            bookDocumentTextPresentation(visibleText, inlineStyles, transform, wordSpace, softHyphens, readings)
+        }
     val styling = LocalBookDocumentAuthoredStyling.current
     val backdrop = LocalBookDocumentTextBackdrop.current
     val density = LocalDensity.current
@@ -142,6 +148,16 @@ internal fun BookDocumentSelectableText(
         }
     }
     val fontSize = bookDocumentFontSize(block, textScale, baseFontSizeSp)
+    val upright = LocalBookDocumentUprightGlyphs.current
+    val textStyle = bookDocumentTextStyle(
+        block,
+        fontSize,
+        fonts,
+        typography,
+        authored.textShadow(block.style.textShadow, textColor, backdrop),
+        continuesParagraph,
+    )
+        .copy(color = textColor)
     val annotatedText = remember(
         presentation,
         fonts,
@@ -155,6 +171,8 @@ internal fun BookDocumentSelectableText(
         authored,
         marks,
         palette,
+        upright,
+        textStyle,
     ) {
         presentation.toSelectableAnnotatedString(
             links = links,
@@ -178,7 +196,9 @@ internal fun BookDocumentSelectableText(
             searchMarks = marks,
             searchMatchColor = palette.searchMatch,
             currentSearchMatchColor = palette.currentSearchMatch,
-        )
+            // Blanked last, over the styles of links too
+            verticalText = upright != null,
+        ).let { upright?.hiding(it, textStyle) ?: it }
     }
     val quoteModifier = if (block.role.kind == BookDocumentBlockKind.QUOTE) {
         val quoteColor = palette.outline
@@ -192,21 +212,14 @@ internal fun BookDocumentSelectableText(
     // Read only as the right button goes down and while drawing, so laying the text out again recomposes nothing
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val hyphenMeasurer = if (LAYOUT_SHOWS_SOFT_HYPHENS && !endsInsideWord) null else rememberTextMeasurer()
+    val markMeasurer = if (hasReadingMarks(inlineStyles, typography.readings)) rememberTextMeasurer() else null
     var textOrigin by remember { mutableStateOf(Offset.Zero) }
     var linkMenu by remember { mutableStateOf<Pair<String, Offset>?>(null) }
     val hasWebLinks = links.any { it.target is BookDocumentLinkTarget.External }
     Box(modifier = modifier) {
         BasicText(
             text = annotatedText,
-            style = bookDocumentTextStyle(
-                block,
-                fontSize,
-                fonts,
-                typography,
-                authored.textShadow(block.style.textShadow, textColor, backdrop),
-                continuesParagraph,
-            )
-                .copy(color = textColor),
+            style = textStyle,
             onTextLayout = { result ->
                 selection?.updateTextLayout(token, result)
                 viewportText?.layout = result
@@ -216,6 +229,14 @@ internal fun BookDocumentSelectableText(
                 .fillMaxWidth()
                 .then(quoteModifier)
                 .then(hyphenMeasurer?.let { Modifier.hyphenMarks(it, endsInsideWord) { textLayout } } ?: Modifier)
+                .then(upright?.let { Modifier.uprightGlyphs(it) { textLayout } } ?: Modifier)
+                .then(
+                    markMeasurer?.let {
+                        Modifier.readingMarks(it, presentation, inlineStyles, typography.readings, upright) {
+                            textLayout
+                        }
+                    } ?: Modifier,
+                )
                 .then(
                     if (hasWebLinks) {
                         Modifier

@@ -10,6 +10,7 @@ import app.katari.entry.interactions.book.content.readBoundedBookResource
 import app.katari.entry.interactions.book.document.model.BookDocument
 import app.katari.entry.interactions.book.document.model.BookDocumentPublicationModel
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
+import app.katari.entry.interactions.book.format.declaredReadingDirection
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseChapterContract
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseLimitExceededException
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssViewport
@@ -109,11 +110,7 @@ internal class HtmlProseChapterPreparer(
                             body,
                             content.languages.normalizedBookContentLanguages().firstOrNull(),
                         ),
-                        readingDirection = if (body.attr("dir").equals("rtl", true)) {
-                            BookReadingDirection.RIGHT_TO_LEFT
-                        } else {
-                            BookReadingDirection.LEFT_TO_RIGHT
-                        },
+                        readingDirection = declaredReadingDirection(body.attr("dir")),
                         language = body.attr("lang").takeIf(String::isNotBlank),
                     )
                 }
@@ -126,6 +123,7 @@ internal class HtmlProseChapterPreparer(
                     .filterNotNull()
                     .normalizedBookContentLanguages(),
                 readingDirection = prepared.readingDirection,
+                writingMode = prepared.document.writingMode,
                 readingOrder = listOf(BookResource(resource.id, HtmlProseChapterContract.FORMAT, resource.title)),
                 // Single-resource chapters are already reachable through their chapter row.
                 // Exposing a single start item would duplicate that row as nested navigation.
@@ -175,6 +173,6 @@ private val RETRYABLE_HTTP_STATUS_CODES = setOf(408, 425, 429, 500, 502, 503, 50
 
 private data class PreparedHtmlProseChapter(
     val document: BookDocument,
-    val readingDirection: BookReadingDirection,
+    val readingDirection: BookReadingDirection?,
     val language: String?,
 )

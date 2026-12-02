@@ -11,6 +11,7 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextDirection
@@ -26,6 +27,8 @@ import androidx.compose.ui.unit.TextUnit
 /**
  * A paragraph of document text. Every value comes from the document or the reader's settings. [hyphenate] breaks words
  * at line ends in the paragraph's language, which justified text needs to avoid wide gaps between words.
+ * [roomAboveLines] puts all of each line's extra height above its text, the first line's too, for marks drawn over the
+ * text such as the readings of Japanese words.
  */
 fun documentTextStyle(
     fontSize: TextUnit,
@@ -42,6 +45,7 @@ fun documentTextStyle(
     smallCaps: Boolean = false,
     shadow: Shadow? = null,
     hyphenate: Boolean = false,
+    roomAboveLines: Boolean = false,
 ): TextStyle = TextStyle(
     color = color,
     fontSize = fontSize,
@@ -58,7 +62,10 @@ fun documentTextStyle(
     textAlign = textAlign,
     hyphens = if (hyphenate) Hyphens.Auto else Hyphens.None,
     lineBreak = if (hyphenate) LineBreak.Paragraph else LineBreak.Unspecified,
+    lineHeightStyle = if (roomAboveLines) ROOM_ABOVE_LINES else null,
 )
+
+private val ROOM_ABOVE_LINES = LineHeightStyle(LineHeightStyle.Alignment.Bottom, LineHeightStyle.Trim.None)
 
 /**
  * A run inside document text that the document styles on its own, such as emphasis or a link. Values left at their

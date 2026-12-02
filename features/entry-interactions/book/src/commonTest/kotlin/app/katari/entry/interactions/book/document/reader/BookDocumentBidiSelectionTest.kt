@@ -28,6 +28,7 @@ internal class BookDocumentBidiSelectionTest {
             blockTransform = null,
             wordSpace = "",
             softHyphens = IntArray(0),
+            readings = false,
         )
         val annotated = presentation.toSelectableAnnotatedString(
             fonts = emptyMap(),

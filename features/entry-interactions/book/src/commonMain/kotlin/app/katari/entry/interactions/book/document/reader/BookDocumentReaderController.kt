@@ -20,6 +20,8 @@ import app.katari.entry.interactions.book.preparation.BookOpeningProgress
 import app.katari.entry.interactions.book.preparation.BookRemoteResourceAuthorization
 import app.katari.entry.interactions.book.processor.BookReaderRequest
 import app.katari.entry.interactions.book.publication.BookFailureReason
+import app.katari.entry.interactions.book.publication.BookReadingDirection
+import app.katari.entry.interactions.book.publication.BookWritingMode
 import app.katari.entry.interactions.book.reader.BookChildWebViewResolver
 import app.katari.entry.interactions.book.reader.BookReaderDependencies
 import app.katari.entry.interactions.book.reader.BookReaderOpenResult
@@ -43,6 +45,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -377,12 +380,19 @@ internal class BookDocumentReaderController(
         }
     }
 
+    // The page direction and writing mode the opened book declares, which the reader follows unless set otherwise
+    private val bookDirection = MutableStateFlow<BookReadingDirection?>(null)
+    private val bookWriting = MutableStateFlow<BookWritingMode?>(null)
+
     private suspend fun installSettingBindings(entryId: Long) {
         if (settingBindings != null) return
         val bindings = BookDocumentReaderSettingBindings.create(
             provider = dependencies.settingsProvider,
             binder = dependencies.viewerSettingBinder,
             entryId = entryId,
+            bookDirection = bookDirection,
+            bookWriting = bookWriting,
+            scope = scope,
         )
         settingBindings = bindings
         scope.launch {
@@ -471,6 +481,8 @@ internal class BookDocumentReaderController(
     }
 
     private suspend fun showAuthorizedInitialSession(session: OpenedBookReaderSession) {
+        bookDirection.value = session.preparedPublication.publication.readingDirection
+        bookWriting.value = session.preparedPublication.publication.writingMode
         val readingOrder = BookChapterReadingOrder(
             dependencies.chapterNavigationResolver.resolveAll(session.entry, session.chapter.id),
         )

@@ -59,3 +59,10 @@ enum class BookDocumentTextAlignment(val stringRes: StringResource) {
     LEFT(MR.strings.book_document_reader_text_alignment_left),
     JUSTIFY(MR.strings.book_document_reader_text_alignment_justify),
 }
+
+/** How text is set: BOOK as the book's own style declares, lines otherwise; VERTICAL in columns, right to left. */
+enum class BookDocumentWriting(val stringRes: StringResource) {
+    BOOK(MR.strings.book_document_reader_typography_book),
+    HORIZONTAL(MR.strings.book_document_reader_writing_horizontal),
+    VERTICAL(MR.strings.book_document_reader_writing_vertical),
+}
