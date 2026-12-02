@@ -1,0 +1,95 @@
+.agents/skills/ui-kit/components.md
+  s_e13d44eaff6bd7::t_9c7017214d5372 58
+app-ui/src/commonMain/kotlin/app/katari/backup/googledrive/page/GoogleDriveBackupPage.kt
+  s_e13d44eaff6bd7::t_eaacde92a9c015 65-71
+app-ui/src/commonMain/kotlin/app/katari/missingextensions/ui/MissingExtensionsSheet.kt
+  s_e13d44eaff6bd7::t_ef6eb632305bef 263-264,274-275
+app-ui/src/commonMain/kotlin/app/katari/profiles/ui/switcher/ProfileSwitcherPopover.kt
+  s_e13d44eaff6bd7::t_5933b4702ba6ec 84
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/backup/SyncServerBackupPage.kt
+  s_e13d44eaff6bd7::t_fca3c0b2030b37 26-32
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/choice/SettingSyncPopover.kt
+  s_e13d44eaff6bd7::t_a21b799e14848a 205,209-211
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/firstsync/FirstSyncScreen.kt
+  s_e13d44eaff6bd7::t_b82faf14d613ec 118
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/page/SyncLinkedRows.kt
+  s_e13d44eaff6bd7::t_b9d47e7ca5b899 337,356
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/page/SyncSetUpRows.kt
+  s_e13d44eaff6bd7::t_333868c5d13431 50,61
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/status/SyncRow.kt
+  s_e13d44eaff6bd7::t_f083433c34ef61 24
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/OtherDeviceUpdateReportContent.kt
+  s_e13d44eaff6bd7::t_f7ca1ba8b50799 74
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/MoreScreen.kt
+  s_e13d44eaff6bd7::t_9e5fb4114910c5 125,140,160,170,182,192
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/onboarding/SyncStep.kt
+  s_e13d44eaff6bd7::t_4cacd463659a62 131,146
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/Preference.kt
+  s_e13d44eaff6bd7::t_e86fb68c9e1caa 39-40
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/PreferenceItem.kt
+  s_e13d44eaff6bd7::t_1720efcb113ec6 200
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/DuplicateDetectionSettingsScreen.kt
+  s_e13d44eaff6bd7::t_3178a72655a1f4 99
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsAdvancedScreen.kt
+  s_e13d44eaff6bd7::t_e0077d592ebb84 95,100,142
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsAnimePlayerScreen.kt
+  s_e13d44eaff6bd7::t_50579721c95ce7 125,165
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsAppearanceScreen.kt
+  s_e13d44eaff6bd7::t_5275fb3ad331a9 173
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsBookDocumentReaderScreen.kt
+  s_e13d44eaff6bd7::t_c09f46c212b9c7 272
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsBrowseScreen.kt
+  s_e13d44eaff6bd7::t_cd95c7d4144a79 60,82,166
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsDataScreen.kt
+  s_e13d44eaff6bd7::t_b6b430ee54027a 162,170
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsGeneralScreen.kt
+  s_e13d44eaff6bd7::t_b8e31b69ee4c99 66
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsLibraryScreen.kt
+  s_e13d44eaff6bd7::t_7d424d4ebc1dbe 96
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsLibraryUpdatesScreen.kt
+  s_e13d44eaff6bd7::t_3fccbbfeff7884 75,188
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsMainScreen.kt
+  s_e13d44eaff6bd7::t_4adf511b28a5c9 146
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsViewerHubScreens.kt
+  s_e13d44eaff6bd7::t_fdec62048a6c5d 119
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/about/AboutScreen.kt
+  s_e13d44eaff6bd7::t_96d51e22981405 85
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/browse/longpress/LongPressActionsOverview.kt
+  s_e13d44eaff6bd7::t_9cf257747db447 107
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/automatic/AutomaticBackupsScreen.kt
+  s_e13d44eaff6bd7::t_6567e253c58220 96
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/BackupDestinationPage.kt
+  s_e13d44eaff6bd7::t_7d1735c2a27bc5 38-40,47,62
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/StorageLocationPage.kt
+  s_e13d44eaff6bd7::t_6eaca31044b7a8 24-30
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/backups/DestinationBackupsRow.kt
+  s_e13d44eaff6bd7::t_4769447b2dcfef 55,62
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/debug/DebugInfoScreen.kt
+  s_e13d44eaff6bd7::t_5e009fbb5527fa 40,45,50
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/textrecognition/presentation/TextRecognitionSettingsPreferences.kt
+  s_e13d44eaff6bd7::t_fb4fc10908e472 29,36,47
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/tts/presentation/TtsSettingsPreferences.kt
+  s_e13d44eaff6bd7::t_b5e8c68c94b9d7 29,35,41
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/widget/TextPreferenceWidget.kt
+  s_e13d44eaff6bd7::t_fe8382d46b0af1 24,41
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/SettingsRow.kt
+  s_e13d44eaff6bd7::t_0f0d6a7d3f3954 28,52-54,96,153,165-171
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerSettingsContent.kt
+  s_e13d44eaff6bd7::t_8061f5fa031157 283,294,337
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d45166b5bac7df7aec8618617f384917ccdd9320",
+  "prompts": {},
+  "sessions": {
+    "s_e13d44eaff6bd7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8aff5a9a-ffa7-42bb-9f9e-31326125c475",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
