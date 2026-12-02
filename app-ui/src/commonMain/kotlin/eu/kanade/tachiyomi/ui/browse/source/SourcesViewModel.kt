@@ -15,6 +15,7 @@ import eu.kanade.domain.source.interactor.SourceListUiMapper
 import eu.kanade.domain.source.interactor.ToggleLanguage
 import eu.kanade.domain.source.interactor.ToggleSource
 import eu.kanade.domain.source.interactor.ToggleSourcePin
+import eu.kanade.domain.source.language.SourceLanguages
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.browse.BrowseContentTypeFilterController
@@ -79,7 +80,7 @@ class SourcesViewModel(
     ) { items, enabledLanguages, disabledSources, contentTypeFilter ->
         SourcesFilterState(
             items = items,
-            enabledLanguages = enabledLanguages,
+            enabledLanguages = SourceLanguages(enabledLanguages).keys,
             disabledSources = disabledSources,
             contentTypeFilter = contentTypeFilter,
         )

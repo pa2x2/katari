@@ -13,6 +13,8 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.domain.extension.interactor.GetExtensionLanguages
 import eu.kanade.domain.extension.interactor.GetExtensionsByType
 import eu.kanade.domain.source.interactor.ToggleLanguage
+import eu.kanade.domain.source.language.SourceLanguages
+import eu.kanade.domain.source.language.sourceLanguageKey
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManagement
 import eu.kanade.tachiyomi.extension.PendingExtensionUpdates
@@ -87,7 +89,7 @@ class ExtensionsViewModel(
     ) { languages, enabledLanguages, contentTypes, stores ->
         ExtensionFilterState(
             languages = languages,
-            enabledLanguages = enabledLanguages,
+            enabledLanguages = SourceLanguages(enabledLanguages).keys,
             contentTypes = contentTypes,
             stores = stores,
         )
@@ -136,7 +138,7 @@ class ExtensionsViewModel(
 
             val languagesWithExtensions = _available
                 .filter(predicate)
-                .groupBy { it.lang }
+                .groupBy { sourceLanguageKey(it.lang) }
                 .toSortedMap(LocaleHelper.comparator)
                 .map { (lang, exts) ->
                     ExtensionUiModel.Header.Text(LocaleHelper.getSourceDisplayName(lang, context)) to

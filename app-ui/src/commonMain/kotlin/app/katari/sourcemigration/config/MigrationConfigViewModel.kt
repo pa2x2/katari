@@ -18,6 +18,7 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
+import eu.kanade.domain.source.language.SourceLanguages
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.util.system.LocaleHelper
@@ -100,7 +101,7 @@ internal class MigrationConfigViewModel(
     }
 
     private fun initSources(requiredEntryTypes: Set<EntryType>) {
-        val languages = sourcePreferences.enabledLanguages.get()
+        val languages = SourceLanguages(sourcePreferences.enabledLanguages.get())
         val pinnedSources = sourcePreferences.pinnedSources.get().mapNotNull { it.toLongOrNull() }
         val includedSources = sourcePreferences.migrationSources.get()
         val disabledSources = sourcePreferences.disabledSources.get()

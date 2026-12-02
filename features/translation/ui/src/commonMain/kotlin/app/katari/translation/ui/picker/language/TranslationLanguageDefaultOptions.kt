@@ -1,6 +1,7 @@
 package app.katari.translation.ui.picker.language
 
 import androidx.compose.runtime.Composable
+import app.katari.language.api.name.displayName
 import app.katari.language.api.tag.LanguageTag
 import app.katari.translation.api.language.TranslationDefaultTarget
 import tachiyomi.i18n.*

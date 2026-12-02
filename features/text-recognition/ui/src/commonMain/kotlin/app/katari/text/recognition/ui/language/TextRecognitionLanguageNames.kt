@@ -1,14 +1,10 @@
 package app.katari.text.recognition.ui.language
 
 import androidx.compose.runtime.Composable
+import app.katari.language.api.name.displayName
 import app.katari.language.api.tag.LanguageTag
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import java.util.Locale
-
-/** The language's name in the app language, for recognition settings and prompts. */
-fun LanguageTag.displayName(locale: Locale = Locale.getDefault()): String =
-    Locale.forLanguageTag(value).getDisplayName(locale).ifBlank { value }
 
 fun Collection<LanguageTag>.displayNames(): String = joinToString { it.displayName() }
 

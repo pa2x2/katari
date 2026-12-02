@@ -8,6 +8,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Add
+import app.katari.language.api.name.displayName
+import app.katari.language.api.name.languageName
+import app.katari.language.api.name.languageNameOrder
 import app.katari.language.api.tag.LanguageTag
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
@@ -21,7 +24,6 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.tts.api.voice.TtsVoice
 import app.katari.tts.api.voice.TtsVoiceId
-import app.katari.tts.ui.settings.displayName
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -34,7 +36,7 @@ fun TtsVoiceOverridesList(
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val sortedOverrides = overrides.entries.sortedBy { it.key.displayName() }
+    val sortedOverrides = overrides.entries.sortedWith(compareBy(languageNameOrder()) { it.key.languageName() })
     // The overrides and the row that adds one share a card.
     val rowCount = sortedOverrides.size + 1
     RowList(

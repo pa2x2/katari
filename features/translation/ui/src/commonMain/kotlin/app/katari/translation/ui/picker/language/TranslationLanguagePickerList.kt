@@ -10,6 +10,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import app.katari.language.api.name.LanguageName
+import app.katari.language.api.name.displayName
+import app.katari.language.api.name.matching
+import app.katari.language.api.name.nativeNameAndTag
 import app.katari.language.api.tag.LanguageTag
 import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.field.SearchField
@@ -44,27 +48,24 @@ data class TranslationLanguageDefaultOption(
 data class TranslationUnpairableLanguages(
     val source: LanguageTag,
     val engineName: String,
-    val options: List<TranslationLanguageOption>,
+    val options: List<LanguageName>,
 )
 
 @Composable
 fun TranslationLanguagePickerList(
-    options: List<TranslationLanguageOption>,
+    options: List<LanguageName>,
     selected: LanguageTag?,
     onSelect: (LanguageTag) -> Unit,
     modifier: Modifier = Modifier,
     defaultOption: TranslationLanguageDefaultOption? = null,
     onSelectDefault: () -> Unit = {},
-    shortcuts: List<TranslationLanguageOption> = emptyList(),
+    shortcuts: List<LanguageName> = emptyList(),
     shortcutsTitle: String = stringResource(MR.strings.translation_recent_languages),
     unpairable: TranslationUnpairableLanguages? = null,
 ) {
     var query by remember { mutableStateOf("") }
-    val normalizedQuery = remember(query) { query.trim().normalizedForSearch() }
-    val filtered = remember(options, normalizedQuery) { options.matching(normalizedQuery) }
-    val filteredUnpairable = remember(unpairable, normalizedQuery) {
-        unpairable?.options.orEmpty().matching(normalizedQuery)
-    }
+    val filtered = remember(options, query) { options.matching(query) }
+    val filteredUnpairable = remember(unpairable, query) { unpairable?.options.orEmpty().matching(query) }
     Column(modifier = modifier) {
         RowListHeader {
             Column {
@@ -88,7 +89,7 @@ fun TranslationLanguagePickerList(
         }
         RowList(contentPadding = PaddingValues(bottom = KatariTheme.spacing.m)) {
             // The default stands apart from the languages it can resolve to.
-            if (defaultOption != null && normalizedQuery.isEmpty()) {
+            if (defaultOption != null && query.isBlank()) {
                 item(key = "default") {
                     RowGroupItem(position = RowGroupPosition.Alone) {
                         LanguageRow(
@@ -104,8 +105,8 @@ fun TranslationLanguagePickerList(
             }
             rowGroupItems(filtered, key = { it.tag.value }) { option ->
                 LanguageRow(
-                    label = option.displayName,
-                    supporting = option.supportingText(),
+                    label = option.name,
+                    supporting = option.nativeNameAndTag(),
                     selected = option.tag == selected,
                     enabled = true,
                     onClick = { onSelect(option.tag) },
@@ -120,12 +121,12 @@ fun TranslationLanguagePickerList(
                 }
                 rowGroupItems(filteredUnpairable, key = { "unpairable:${it.tag.value}" }) { option ->
                     LanguageRow(
-                        label = option.displayName,
+                        label = option.name,
                         supporting = stringResource(
                             MR.strings.translation_language_unpairable_reason,
                             unpairable.engineName,
                             unpairable.source.displayName(),
-                            option.displayName,
+                            option.name,
                         ),
                         selected = false,
                         enabled = false,
@@ -140,15 +141,6 @@ fun TranslationLanguagePickerList(
             }
         }
     }
-}
-
-/**
- * Secondary line pairs the language's native name with its tag, replacing the bare tag line so the
- * language can be recognized both by what it calls itself and by its code.
- */
-private fun TranslationLanguageOption.supportingText(): String {
-    if (nativeName.equals(displayName, ignoreCase = true)) return tag.value
-    return "$nativeName · ${tag.value}"
 }
 
 // The supporting line goes below rather than as the row's subtitle so its direction arrows are drawn as icons.

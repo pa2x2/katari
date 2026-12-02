@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.translate.EntryTranslateRequirement
+import app.katari.language.api.name.languageNames
 import app.katari.model.artifacts.ui.approval.ModelArtifactDownloadApprovalDialog
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.text.recognition.api.preparation.TextRecognitionPreparation
@@ -11,7 +12,6 @@ import app.katari.text.recognition.ui.approval.TextRecognitionPlatformModelsDial
 import app.katari.translation.api.preparation.TranslationPreparation
 import app.katari.translation.ui.picker.language.TranslationLanguagePickerList
 import app.katari.translation.ui.picker.language.translationLanguageOptions
-import app.katari.translation.ui.picker.language.translationLanguageOptionsOf
 import app.katari.translation.ui.presentation.TranslationPickerSheet
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
@@ -62,7 +62,7 @@ internal fun FixDialog(fix: PendingFix, actions: EntryTranslateSetupActions, onD
                 onDismiss = onDone,
             ) {
                 TranslationLanguagePickerList(
-                    options = remember(languages) { translationLanguageOptionsOf(languages) },
+                    options = remember(languages) { languageNames(languages) },
                     selected = null,
                     onSelect = {
                         actions.choosePageLanguage(fix.entry, it)

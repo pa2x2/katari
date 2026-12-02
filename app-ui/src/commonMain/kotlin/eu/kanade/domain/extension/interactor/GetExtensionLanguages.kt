@@ -1,6 +1,8 @@
 package eu.kanade.domain.extension.interactor
 
 import dev.zacsweers.metro.Inject
+import eu.kanade.domain.source.language.SourceLanguages
+import eu.kanade.domain.source.language.sourceLanguageKey
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManagement
 import eu.kanade.tachiyomi.util.system.LocaleHelper
@@ -19,11 +21,11 @@ class GetExtensionLanguages(
         ) { enabledLanguage, availableExtensions ->
             availableExtensions
                 .flatMap { ext ->
-                    ext.sources.map { it.lang }
+                    ext.sources.map { sourceLanguageKey(it.lang) }
                 }
                 .distinct()
                 .sortedWith(
-                    compareBy<String> { it !in enabledLanguage }.then(LocaleHelper.comparator),
+                    compareBy<String> { it !in SourceLanguages(enabledLanguage) }.then(LocaleHelper.comparator),
                 )
         }
     }

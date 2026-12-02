@@ -8,6 +8,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.currentPlatformContext
+import app.katari.language.api.name.languageName
+import app.katari.language.api.name.languageNameOrder
+import app.katari.language.api.tag.LanguageTag
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ChoiceRow
@@ -19,7 +22,6 @@ import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.util.Screen
-import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.i18n.platform.stringResource as platformStringResource
@@ -83,28 +85,25 @@ class AppLanguageScreen : Screen() {
     @Composable
     private fun LanguageRow(language: Language, currentLanguage: String, onSelect: (String) -> Unit) {
         ChoiceRow(
-            title = language.displayName,
+            title = language.name,
             selected = currentLanguage == language.langTag,
             onClick = { onSelect(language.langTag) },
-            subtitle = language.localizedDisplayName,
+            subtitle = language.nativeName,
         )
     }
 
     private fun getLangs(context: PlatformContext): List<Language> = buildList {
-        AppLocaleTags.forEach { langTag ->
-            val displayName = LocaleHelper.getLocalizedDisplayName(langTag)
-            if (displayName.isNotEmpty()) {
-                add(Language(langTag, displayName, LocaleHelper.getDisplayName(langTag)))
-            }
-        }
-
-        sortBy { it.displayName }
-        add(0, Language("", context.platformStringResource(MR.strings.label_default), null))
+        add(Language("", context.platformStringResource(MR.strings.label_default), null))
+        // Picks keep the tag as the app's strings are filed under it ("in"), which parsing would modernise ("id").
+        AppLocaleTags
+            .mapNotNull { langTag -> LanguageTag.parse(langTag)?.let { langTag to it.languageName() } }
+            .sortedWith(compareBy(languageNameOrder()) { (_, name) -> name })
+            .forEach { (langTag, name) -> add(Language(langTag, name.name, name.nativeName)) }
     }
 
     private data class Language(
         val langTag: String,
-        val displayName: String,
-        val localizedDisplayName: String?,
+        val name: String,
+        val nativeName: String?,
     )
 }

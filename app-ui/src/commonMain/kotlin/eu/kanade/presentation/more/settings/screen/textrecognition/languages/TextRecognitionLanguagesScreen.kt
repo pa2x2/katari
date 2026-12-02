@@ -9,12 +9,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
+import app.katari.language.api.name.displayName
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
-import app.katari.text.recognition.ui.language.displayName
 import app.katari.text.recognition.ui.languages.TextRecognitionLanguagesList
 import app.katari.text.recognition.ui.languages.textRecognitionLanguageOverview
 import cafe.adriel.voyager.navigator.LocalNavigator

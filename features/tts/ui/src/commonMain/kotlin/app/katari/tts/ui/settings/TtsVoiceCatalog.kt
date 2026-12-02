@@ -1,20 +1,17 @@
 package app.katari.tts.ui.settings
 
+import app.katari.language.api.name.LanguageName
+import app.katari.language.api.name.languageNames
 import app.katari.language.api.tag.LanguageTag
 import app.katari.tts.api.provider.TtsVoiceProcessing
 import app.katari.tts.api.voice.TtsVoice
 import java.util.Locale
 
-data class TtsLanguageOption(
-    val tag: LanguageTag,
-    val displayName: String,
-)
-
 fun ttsLanguageOptions(
     voices: List<TtsVoice>,
     excludedLanguages: Set<LanguageTag> = emptySet(),
     locale: Locale = Locale.getDefault(),
-): List<TtsLanguageOption> = ttsLanguageOptions(
+): List<LanguageName> = ttsLanguageOptions(
     voices = voices,
     includeVoice = { true },
     excludedLanguages = excludedLanguages,
@@ -26,7 +23,7 @@ fun ttsLanguageOptions(
     allowNetworkVoices: Boolean,
     excludedLanguages: Set<LanguageTag> = emptySet(),
     locale: Locale = Locale.getDefault(),
-): List<TtsLanguageOption> = ttsLanguageOptions(
+): List<LanguageName> = ttsLanguageOptions(
     voices = voices,
     includeVoice = { allowNetworkVoices || it.processing != TtsVoiceProcessing.NetworkRequired },
     excludedLanguages = excludedLanguages,
@@ -38,14 +35,11 @@ private fun ttsLanguageOptions(
     includeVoice: (TtsVoice) -> Boolean,
     excludedLanguages: Set<LanguageTag>,
     locale: Locale,
-): List<TtsLanguageOption> {
-    return voices
-        .filter(includeVoice)
-        .map(TtsVoice::language)
-        .distinct()
-        .filterNot(excludedLanguages::contains)
-        .map { language -> TtsLanguageOption(language, language.displayName(locale)) }
-        .sortedWith(compareBy({ it.displayName.lowercase(locale) }, { it.tag.value }))
+): List<LanguageName> {
+    return languageNames(
+        tags = voices.filter(includeVoice).map(TtsVoice::language) - excludedLanguages,
+        displayLocale = locale,
+    )
 }
 
 fun List<TtsVoice>.compatibleWith(language: LanguageTag): List<TtsVoice> {
@@ -67,8 +61,4 @@ fun List<TtsVoice>.supports(
     allowNetworkVoices: Boolean,
 ): Boolean = compatibleWith(language).any { voice ->
     allowNetworkVoices || voice.processing != TtsVoiceProcessing.NetworkRequired
-}
-
-fun LanguageTag.displayName(locale: Locale = Locale.getDefault()): String {
-    return Locale.forLanguageTag(value).getDisplayName(locale).ifBlank { value }
 }

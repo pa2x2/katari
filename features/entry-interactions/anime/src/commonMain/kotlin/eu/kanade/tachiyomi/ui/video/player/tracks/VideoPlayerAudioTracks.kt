@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.ui.video.player.tracks
 
+import app.katari.language.api.name.displayName
+import app.katari.language.api.tag.LanguageTag
 import app.katari.video.engine.spi.player.VideoPlayer
 import app.katari.video.engine.spi.tracks.AudioTrackSelection
 import app.katari.video.engine.spi.tracks.TrackKind
@@ -7,7 +9,6 @@ import app.katari.video.engine.spi.tracks.VideoTrackGroup
 import app.katari.video.engine.spi.tracks.VideoTracks
 import app.katari.video.engine.spi.tracks.externalAudioTrackOf
 import eu.kanade.tachiyomi.source.entry.VideoAudioTrack
-import java.util.Locale
 
 /**
  * An audio track of the playing stream: one carried inside it, such as a language of an HLS playlist, or one of its
@@ -42,7 +43,7 @@ internal fun VideoTracks.availableAudioTracks(externalAudio: List<VideoAudioTrac
         VideoPlayerAudioTrackOption(
             key = if (duplicate == 0) baseKey else "$baseKey#$duplicate",
             label = track.label?.takeIf { it.isNotBlank() }
-                ?: language?.let { Locale.forLanguageTag(it).displayLanguage.takeIf(String::isNotBlank) },
+                ?: language?.let(LanguageTag::parse)?.displayName(),
             number = index + 1,
             selected = group.selected,
             needsMpv = !group.supported,

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
+import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.catalogue.EntryCatalogueSourceInfo
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.TravelExplore
@@ -134,7 +135,10 @@ internal fun GlobalSearchContent(
                     title = fromSourceId?.let {
                         "▶ ${source.name}".takeIf { source.id == fromSourceId }
                     } ?: source.name,
-                    subtitle = sourceOrigin(LocaleHelper.getLocalizedDisplayName(source.language), source.id),
+                    subtitle = sourceOrigin(
+                        LocaleHelper.getSourceDisplayName(source.language, currentPlatformContext()),
+                        source.id,
+                    ),
                     sourceId = source.id,
                     onClick = { onClickSource(source) },
                     modifier = Modifier.animateItem(),

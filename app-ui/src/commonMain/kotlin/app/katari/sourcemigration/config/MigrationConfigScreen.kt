@@ -40,6 +40,7 @@ import app.katari.sourcemigration.session.model.SourceMigrationGroupSelection
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import eu.kanade.domain.source.language.sourceLanguageKey
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.browse.migration.search.MigrateSearchScreen
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -122,7 +123,7 @@ class MigrationConfigScreen private constructor(
         val (selectedSources, availableSources) = state.sources.partition { it.isSelected }
         val showLanguage by remember(state) {
             derivedStateOf {
-                state.sources.distinctBy { it.source.lang }.size > 1
+                state.sources.distinctBy { sourceLanguageKey(it.source.lang) }.size > 1
             }
         }
 

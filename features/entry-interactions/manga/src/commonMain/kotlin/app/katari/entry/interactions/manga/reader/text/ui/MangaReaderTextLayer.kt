@@ -27,6 +27,7 @@ import app.katari.entry.interactions.manga.reader.text.ui.controls.MangaReaderTe
 import app.katari.entry.interactions.manga.reader.text.ui.controls.MangaReaderTextControlsPlacement
 import app.katari.entry.interactions.manga.reader.text.ui.controls.MangaReaderTextFloatingControls
 import app.katari.entry.interactions.manga.reader.text.ui.controls.MangaReaderTextToolbar
+import app.katari.language.api.name.displayName
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
@@ -36,7 +37,6 @@ import app.katari.presentation.kit.feedback.SnackbarHost
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.text.recognition.ui.approval.TextRecognitionPlatformModelsDialog
-import app.katari.translation.ui.picker.language.displayName
 import app.katari.translation.ui.presentation.CoordinatedTranslationSessionHost
 import app.katari.translation.ui.presentation.TranslationResultSpeechState
 import app.katari.translation.ui.presentation.TranslationResultSpeechTarget

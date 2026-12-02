@@ -8,6 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
+import app.katari.language.api.name.displayName
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
@@ -18,7 +19,6 @@ import app.katari.presentation.kit.theme.TextRole
 import app.katari.translation.api.engine.TranslationEngineState
 import app.katari.translation.ui.picker.engine.TranslationEngineSelectorRow
 import app.katari.translation.ui.picker.language.TranslationLanguagePairSelector
-import app.katari.translation.ui.picker.language.displayName
 import app.katari.translation.ui.picker.language.supportsPair
 import app.katari.translation.ui.presentation.TranslationResultSpeechState
 import app.katari.translation.ui.presentation.TranslationSessionExternalAction
