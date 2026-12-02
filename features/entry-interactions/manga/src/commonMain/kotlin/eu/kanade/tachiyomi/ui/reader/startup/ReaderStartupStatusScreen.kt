@@ -4,10 +4,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.Error
-import app.katari.presentation.kit.feedback.InfoScreen
+import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.feedback.LoadingScreen
-import app.katari.presentation.kit.feedback.PageArt
+import app.katari.presentation.kit.feedback.ProblemAction
+import app.katari.presentation.kit.feedback.ProblemScreen
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import tachiyomi.i18n.*
@@ -30,29 +30,26 @@ private fun ReaderStartupStep.label(): String = when (this) {
     is ReaderStartupStep.AskingSource -> stringResource(MR.strings.reader_startup_asking_source, sourceName)
 }
 
+/**
+ * The reader's chapter couldn't start: a problem screen like the book reader's. Its bar leads back, and Retry is offered
+ * when trying again may help, or Close in its place.
+ */
 @Composable
 internal fun ReaderStartupErrorScreen(
     failure: ReaderStartupState.Failed,
     onRetry: () -> Unit,
     onClose: () -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        container = SurfaceContainer.Background,
-    ) {
-        InfoScreen(
-            art = PageArt.Symbol(MaterialSymbols.Rounded.Error),
-            headingText = stringResource(MR.strings.chapter_error),
-            subtitleText = failure.message,
-            acceptText = if (failure.canRetry) {
-                stringResource(MR.strings.action_retry)
+    ProblemScreen(
+        heading = stringResource(MR.strings.transition_chapter_failed),
+        message = failure.message,
+        navigateUp = onClose,
+        actions = listOf(
+            if (failure.canRetry) {
+                ProblemAction(stringResource(MR.strings.action_retry), onRetry, MaterialSymbols.Rounded.Refresh)
             } else {
-                stringResource(MR.strings.action_close)
+                ProblemAction(stringResource(MR.strings.action_close), onClose)
             },
-            onAcceptClick = if (failure.canRetry) onRetry else onClose,
-            rejectText = stringResource(MR.strings.action_close).takeIf { failure.canRetry },
-            onRejectClick = onClose.takeIf { failure.canRetry },
-            content = {},
-        )
-    }
+        ),
+    )
 }

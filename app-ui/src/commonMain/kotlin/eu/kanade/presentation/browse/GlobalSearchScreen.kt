@@ -21,7 +21,10 @@ import eu.kanade.presentation.browse.components.GlobalSearchItemCardRow
 import eu.kanade.presentation.browse.components.GlobalSearchLoadingResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchToolbar
+import eu.kanade.presentation.browse.components.NOTHING_FOUND_KEY
+import eu.kanade.presentation.browse.components.NothingFoundScreen
 import eu.kanade.presentation.browse.components.catalogShowsTypeBadge
+import eu.kanade.presentation.browse.components.nothingFoundHeader
 import eu.kanade.presentation.browse.components.sourceOrigin
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
@@ -91,6 +94,9 @@ fun GlobalSearchScreen(
                 coverSize = coverSize,
                 typeBadges = typeBadges,
                 items = state.filteredItems,
+                nothingFound = state.nothingFound,
+                onSearchAllSources = { onChangeSearchFilter(SourceFilter.All) }
+                    .takeIf { state.sourceFilter == SourceFilter.PinnedOnly },
                 contentPadding = paddingValues,
                 getItem = getItem,
                 onClickSource = onClickSource,
@@ -116,6 +122,8 @@ private fun EntryTypeChip(type: EntryType, selected: Boolean, onClick: () -> Uni
 @Composable
 internal fun GlobalSearchContent(
     items: Map<EntryCatalogueSourceInfo, GlobalSearchItemResult>,
+    nothingFound: Boolean,
+    onSearchAllSources: (() -> Unit)?,
     contentPadding: PaddingValues,
     getItem: @Composable (GlobalSearchItem) -> State<GlobalSearchItem>,
     onClickSource: (EntryCatalogueSourceInfo) -> Unit,
@@ -125,11 +133,17 @@ internal fun GlobalSearchContent(
     coverSize: CoverSize,
     typeBadges: Boolean,
 ) {
+    val shown = if (nothingFound) items.filterValues { it is GlobalSearchItemResult.Error } else items
+    if (nothingFound && shown.isEmpty()) {
+        NothingFoundScreen(onSearchAllSources, Modifier.padding(contentPadding))
+        return
+    }
     CardFlow(
-        firstItemKey = items.keys.firstOrNull()?.id,
+        firstItemKey = if (nothingFound) NOTHING_FOUND_KEY else shown.keys.firstOrNull()?.id,
         contentPadding = contentPadding + PaddingValues(top = KatariTheme.spacing.s),
     ) {
-        items.forEach { (source, result) ->
+        if (nothingFound) nothingFoundHeader(onSearchAllSources)
+        shown.forEach { (source, result) ->
             item(key = source.id) {
                 GlobalSearchResultItem(
                     title = fromSourceId?.let {

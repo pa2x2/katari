@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.katari.icons.mascot.Asleep
+import app.katari.icons.mascot.Delighted
 import app.katari.icons.mascot.Empty
 import app.katari.icons.mascot.Error
 import app.katari.icons.mascot.Hello
@@ -72,6 +73,9 @@ enum class PonFace(internal val tones: PonFaceTones) {
 
     /** One brow raised: proud of something, such as a year of reading. */
     PleasedWithItself(PonHead.PleasedWithItself),
+
+    /** Beaming: something to celebrate, such as a reading goal met or a year's recap waiting to be opened. */
+    Delighted(PonHead.Delighted),
 }
 
 /**

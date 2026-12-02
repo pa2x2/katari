@@ -97,7 +97,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A banner in a story's colours that opens the story | `StoryBanner` | |
 | A dashboard section, its footer and headline tiles | `DashboardCard`, `DashboardCardFooter`, `DashboardTile` | Tiles go in `DashboardTiles` |
 | The figure a dashboard section or sheet leads with, such as a period's total time | `LeadFigure` | Short `facts` at its end, such as sessions; `detail` under it, such as the change from the period before |
-| Progress toward a daily target on a strip above a dashboard's sections, such as today against the daily goal | `DashboardGoalStrip` | A ring, a title and a line, and a related figure at the end, such as the goal streak |
+| Progress toward a daily target on a strip above a dashboard's sections, such as today against the daily goal | `DashboardGoalStrip` | A ring (Pon delighted once the target is reached), a title and a line, and a related figure at the end, such as the goal streak |
 | Headline tiles side by side: one line where they fit, two to a line otherwise | `DashboardTiles` | Never a hand-built `Row` of weighted tiles |
 | Short tiles of one size in as many columns as fit, such as a year's months on Recaps | `TileGrid` | Each a `DashboardTile`, which takes `onClick` to open what it counts |
 | Figures laid out in columns inside a card | `FigureGrid` | |

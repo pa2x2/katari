@@ -19,6 +19,8 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.rowGroupEdgeInset
+import app.katari.presentation.kit.mascot.Pon
+import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.progress.CircularProgressIndicator
 import app.katari.presentation.kit.theme.ContentTone
@@ -113,8 +115,9 @@ fun DashboardTile(
 
 /**
  * Progress toward a daily target on a strip of its own above a dashboard's sections, such as today's reading time
- * against the daily goal: a ring filled to [progress] (0 to 1), [title] and [supporting] beside it, and at its end a
- * related [figure] above its [figureLabel], such as the goal streak. It keeps a [DashboardCard]'s side margin.
+ * against the daily goal: a ring filled to [progress] (0 to 1), or Pon delighted once the target is reached, [title] and
+ * [supporting] beside it, and at its end a related [figure] above its [figureLabel], such as the goal streak. It keeps a
+ * [DashboardCard]'s side margin.
  */
 @Composable
 fun DashboardGoalStrip(
@@ -137,7 +140,11 @@ fun DashboardGoalStrip(
             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.l),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircularProgressIndicator(progress = { progress.coerceIn(0f, 1f) })
+            if (progress >= 1f) {
+                Pon(PonFace.Delighted)
+            } else {
+                CircularProgressIndicator(progress = { progress.coerceIn(0f, 1f) })
+            }
             Column(Modifier.weight(1f)) {
                 Text(text = title, role = TextRole.SectionTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(text = supporting, role = TextRole.Supporting, maxLines = 2, overflow = TextOverflow.Ellipsis)

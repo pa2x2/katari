@@ -1,6 +1,7 @@
 package eu.kanade.presentation.browse
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
@@ -15,7 +16,10 @@ import eu.kanade.presentation.browse.components.GlobalSearchErrorResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchLoadingResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchToolbar
+import eu.kanade.presentation.browse.components.NOTHING_FOUND_KEY
+import eu.kanade.presentation.browse.components.NothingFoundScreen
 import eu.kanade.presentation.browse.components.catalogShowsTypeBadge
+import eu.kanade.presentation.browse.components.nothingFoundHeader
 import eu.kanade.presentation.browse.components.sourceOrigin
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchItemResult
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchViewModel
@@ -66,6 +70,7 @@ fun MigrateSearchScreen(
             typeBadges = typeBadges,
             fromSourceId = fromSourceId,
             items = state.filteredItems,
+            nothingFound = state.nothingFound,
             contentPadding = paddingValues,
             getEntryState = getEntryState,
             onClickSource = onClickSource,
@@ -78,6 +83,7 @@ fun MigrateSearchScreen(
 @Composable
 internal fun MigrateSearchContent(
     items: Map<EntryCatalogueSourceInfo, SearchItemResult>,
+    nothingFound: Boolean,
     contentPadding: PaddingValues,
     getEntryState: @Composable (Entry) -> State<Entry>,
     onClickSource: (EntryCatalogueSourceInfo) -> Unit,
@@ -87,11 +93,18 @@ internal fun MigrateSearchContent(
     coverSize: CoverSize,
     typeBadges: Boolean,
 ) {
+    // The migration search has no source filter, so there is no wider search to offer
+    val shown = if (nothingFound) items.filterValues { it is SearchItemResult.Error } else items
+    if (nothingFound && shown.isEmpty()) {
+        NothingFoundScreen(onSearchAllSources = null, Modifier.padding(contentPadding))
+        return
+    }
     CardFlow(
-        firstItemKey = items.keys.firstOrNull()?.id,
+        firstItemKey = if (nothingFound) NOTHING_FOUND_KEY else shown.keys.firstOrNull()?.id,
         contentPadding = contentPadding + PaddingValues(top = KatariTheme.spacing.s),
     ) {
-        items.forEach { (source, result) ->
+        if (nothingFound) nothingFoundHeader(onSearchAllSources = null)
+        shown.forEach { (source, result) ->
             item(key = source.id) {
                 GlobalSearchResultItem(
                     title = fromSourceId?.let {
