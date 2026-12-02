@@ -347,8 +347,8 @@ private fun ExtensionFilterSummary(state: ExtensionListState, onClick: () -> Uni
         FilterSummaryPill(
             pluralStringResource(
                 MR.plurals.extension_filter_languages_count,
-                count = state.visibleLanguageCount,
-                state.visibleLanguageCount,
+                count = state.filter.enabledLanguageCount,
+                state.filter.enabledLanguageCount,
             ),
             onClick,
         )

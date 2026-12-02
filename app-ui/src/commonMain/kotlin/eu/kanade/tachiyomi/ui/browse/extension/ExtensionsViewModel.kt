@@ -43,7 +43,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import logcat.LogPriority
-import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.resubscribeOnFailure
 import tachiyomi.core.common.util.system.logcat
@@ -238,9 +237,6 @@ class ExtensionsViewModel(
     fun resetFilters() {
         showAllContentTypes()
         storeFilterController.showAll()
-        preferences.enabledLanguages.getAndSet { enabledLanguages ->
-            enabledLanguages + filter.value.languages
-        }
     }
 
     fun updateAllExtensions() {
