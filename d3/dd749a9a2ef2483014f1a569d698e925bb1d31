@@ -1,0 +1,47 @@
+features/entry-interactions/book/build.gradle.kts
+  s_a131f7f55ef68b::t_2b21899a257faf 15-19
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderController.kt
+  s_a131f7f55ef68b::t_3d9a2707427e88 47,382-384,391-392,481
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentBookReadingMode.kt
+  s_a131f7f55ef68b::t_e458fb7e989805 1-2,4-41
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderSettingBindings.kt
+  s_a131f7f55ef68b::t_8d21bbacdd7a43 21-22,96,101-102,106-110
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/BookDeclaredReadingDirection.kt
+  s_a131f7f55ef68b::t_e9e18e94f3b07e 1-2,4-13
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/epub/packageinfo/EpubPackage.kt
+  s_a131f7f55ef68b::t_32d60453bba825 4,15-16
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/epub/packageinfo/EpubPackageParser.kt
+  s_a131f7f55ef68b::t_1a139e25104d87 3,85
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/epub/preparation/EpubBookPreparer.kt
+  s_a131f7f55ef68b::t_615912a32d5d8b 189
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/format/html/prosechapter/preparation/HtmlProseChapterPreparer.kt
+  s_a131f7f55ef68b::t_f24c7f773ec994 13,113,175
+features/entry-interactions/book/src/commonTest/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentBookReadingModeTest.kt
+  s_74b0f3f6c879e5::t_7646fea7ccd40e 1-2,4-66
+features/entry-interactions/book/src/commonTest/kotlin/app/katari/entry/interactions/book/format/epub/navigation/EpubNavigationFixture.kt
+  s_a131f7f55ef68b::t_845c58e9b964ec 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d3dd749a9a2ef2483014f1a569d698e925bb1d31",
+  "prompts": {},
+  "sessions": {
+    "s_74b0f3f6c879e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e9311210-3cfe-45b4-be0d-2562781d0d4e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_a131f7f55ef68b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d6c5a9ec-8121-4946-8714-ba367a73b3b1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
