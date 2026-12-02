@@ -1,0 +1,43 @@
+app-ui/src/commonMain/kotlin/app/katari/backup/googledrive/page/GoogleDriveBackupPage.kt
+  s_e13d44eaff6bd7::t_dc9d4bdde7c9ad 27,61,64-66,129,135
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/backup/SyncServerBackupPage.kt
+  s_e13d44eaff6bd7::t_41d786430c661d 26
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/page/AccountPage.kt
+  s_e13d44eaff6bd7::t_83e0fa4d685f08 5,12
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/BackupDestinationPage.kt
+  s_e13d44eaff6bd7::t_c4ec7be1e662e1 4-7,10,37-65,67-73,75
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/StorageLocationPage.kt
+  s_e13d44eaff6bd7::t_da0e4a05a72774 24
+app/src/main/java/app/katari/android/link/AndroidLinkOpener.kt
+  s_e13d44eaff6bd7::t_f69404ea642e15 18-21
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_e13d44eaff6bd7::t_5f07db18fb7e8a 1749-1750
+core/platform/src/commonMain/kotlin/app/katari/core/platform/link/LinkOpener.kt
+  s_e13d44eaff6bd7::t_73b6cbb5e581cf 6-9
+features/backup/google-drive/src/commonMain/kotlin/app/katari/backup/googledrive/GoogleDriveDestination.kt
+  s_e13d44eaff6bd7::t_a20515be7a706e 61,154-156
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/destination/BackupDestination.kt
+  s_e13d44eaff6bd7::t_0d603f0532f186 52-57
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/destination/StorageLocationDestination.kt
+  s_e13d44eaff6bd7::t_1e8252b4d75daa 43
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/backup/SyncServerDestination.kt
+  s_e13d44eaff6bd7::t_92fd43f498c90e 13,62
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/server/AccountPage.kt
+  s_e13d44eaff6bd7::t_bfaa581f45086b 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1e1f98322acdaf46e8d7ac9c68a20710f67372d6",
+  "prompts": {},
+  "sessions": {
+    "s_e13d44eaff6bd7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8aff5a9a-ffa7-42bb-9f9e-31326125c475",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
