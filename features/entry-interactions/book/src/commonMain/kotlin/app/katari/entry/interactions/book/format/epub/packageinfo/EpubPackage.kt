@@ -1,5 +1,7 @@
 package app.katari.entry.interactions.book.format.epub.packageinfo
 
+import app.katari.entry.interactions.book.publication.BookReadingDirection
+
 internal data class EpubPackage(
     val packageResource: String,
     val manifest: Map<String, EpubManifestItem>,
@@ -10,5 +12,6 @@ internal data class EpubPackage(
     val uniqueIdentifier: String?,
     val resourceProtectionAlgorithms: Map<String, String>,
     val languages: List<String>,
-    val rightToLeft: Boolean,
+    /** The spine's `page-progression-direction`; null where it declares none. */
+    val pageProgression: BookReadingDirection?,
 )

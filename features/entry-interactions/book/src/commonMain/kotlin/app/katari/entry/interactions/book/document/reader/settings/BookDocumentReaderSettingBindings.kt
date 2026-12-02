@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.book.document.reader.settings
 
+import app.katari.entry.interactions.book.publication.BookReadingDirection
 import app.katari.entry.interactions.book.reader.translation.BookAutomaticTranslationPreferences
 import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
 import app.katari.entry.interactions.reader.settings.BookDocumentLetterSpacing
@@ -17,6 +18,8 @@ import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingBinding
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingId
 import app.katari.entry.viewer.settings.shared.StandardReaderSharedSettingIds
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import tachiyomi.core.common.preference.Preference
 
 internal class BookDocumentReaderSettingBindings private constructor(
@@ -90,14 +93,21 @@ internal class BookDocumentReaderSettingBindings private constructor(
     )
 
     companion object {
+        /** [bookDirection] is the page direction the open book declares; see [BookDocumentBookReadingMode]. */
         suspend fun create(
             provider: BookDocumentReaderSettingsProvider,
             binder: ViewerSettingBinder,
             entryId: Long,
+            bookDirection: StateFlow<BookReadingDirection?>,
+            scope: CoroutineScope,
         ): BookDocumentReaderSettingBindings {
             val entryBinder = binder.initializeEntry(entryId)
             return BookDocumentReaderSettingBindings(
-                readingMode = entryBinder.bind(provider.readingModeSetting),
+                readingMode = BookDocumentBookReadingMode(
+                    entryBinder.bind(provider.readingModeSetting),
+                    bookDirection,
+                    scope,
+                ),
                 pageLayout = entryBinder.bind(provider.pageLayoutSetting),
                 tapZones = entryBinder.bind(provider.tapZonesSetting),
                 tapInversion = entryBinder.bind(provider.tapInversionSetting),

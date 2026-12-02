@@ -186,11 +186,7 @@ internal class EpubBookPreparer(
                 revision = contentDigest,
                 title = null,
                 languages = (packageInfo.languages + content.languages).normalizedBookContentLanguages(),
-                readingDirection = if (packageInfo.rightToLeft) {
-                    BookReadingDirection.RIGHT_TO_LEFT
-                } else {
-                    BookReadingDirection.LEFT_TO_RIGHT
-                },
+                readingDirection = packageInfo.pageProgression,
                 readingOrder = packageInfo.readingOrder.map { item ->
                     BookResource(item.resourceId, item.mediaType, titles[item.resourceId])
                 },

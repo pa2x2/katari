@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.book.format.epub.packageinfo
 
+import app.katari.entry.interactions.book.format.declaredReadingDirection
 import app.katari.entry.interactions.book.format.epub.EpubContract
 import app.katari.entry.interactions.book.format.epub.archive.EpubArchive
 import app.katari.entry.interactions.book.format.epub.archive.normalizeArchivePath
@@ -81,7 +82,7 @@ internal class EpubPackageParser(
                 .map(String::trim)
                 .filter(String::isNotEmpty)
                 .distinct(),
-            rightToLeft = spine.attr("page-progression-direction").equals("rtl", true),
+            pageProgression = declaredReadingDirection(spine.attr("page-progression-direction")),
         )
     }
 
