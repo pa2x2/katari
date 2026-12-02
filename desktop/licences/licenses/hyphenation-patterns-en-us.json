@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-en-us",
+  "name": "Hyphenation patterns for American English",
+  "content": "title: Hyphenation patterns for American English\ncopyright: Copyright (C) 1990, 2004, 2005 Gerard D.C. Kuiken\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n    name: English, American spelling\n    tag: en-us\nversion: 2005-05-30\nauthors:\n  -\n    name: Gerard D.C. Kuiken\nlicence:\n    text: >\n        Copying and distribution of this file, with or without modification,\n        are permitted in any medium without royalty provided the copyright\n        notice and this notice are preserved.\n"
+}

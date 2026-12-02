@@ -14,19 +14,20 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import app.katari.book.api.document.BookDocumentBlock
-import app.katari.book.api.document.BookDocumentBlockContent
-import app.katari.book.api.document.BookDocumentBox
-import app.katari.book.api.document.BookDocumentContent
-import app.katari.book.api.document.BookDocumentGridTrack
-import app.katari.book.api.document.BookDocumentItemAlignment
-import app.katari.book.api.document.BookDocumentLinkTarget
-import app.katari.book.api.document.BookDocumentSideBySideItem
-import app.katari.book.api.document.BookDocumentSideBySideLayout
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentBox
+import app.katari.entry.interactions.book.document.model.BookDocumentContent
+import app.katari.entry.interactions.book.document.model.BookDocumentGridTrack
+import app.katari.entry.interactions.book.document.model.BookDocumentItemAlignment
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentSideBySideItem
+import app.katari.entry.interactions.book.document.model.BookDocumentSideBySideLayout
 import app.katari.entry.interactions.book.document.reader.BOOK_DOCUMENT_BASE_TEXT_SIZE_SP
 import app.katari.entry.interactions.book.document.reader.BookDocumentBlockRenderer
 import app.katari.entry.interactions.book.document.reader.BookDocumentTypography
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentTypography
+import app.katari.entry.interactions.book.document.reader.blockSpacing
 import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxEdges
 import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxIndex
 import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxSlice
@@ -191,6 +192,7 @@ private fun SideBySideItem(
     emDp: Float,
 ) {
     val styling = LocalBookDocumentAuthoredStyling.current
+    val typography = LocalBookDocumentTypography.current
     val body = item.body
     val boxIndex =
         remember(body, itemBox) { BookDocumentBoxIndex(body.blocks.size, body.boxes - setOfNotNull(itemBox)) }
@@ -211,8 +213,8 @@ private fun SideBySideItem(
                     resourceLoader = resourceLoader,
                     onAnchorClick = onAnchorClick,
                     onExternalLinkClick = onExternalLinkClick,
+                    spacing = typography.blockSpacing(nested, body.blocks.getOrNull(index - 1)),
                     selectionIdentity = "$selectionIdentity:$index:${nested.id.value}",
-                    preserveTerminalSpacing = index != body.blocks.lastIndex,
                     modifier = Modifier.bookDocumentBoxes(slices, styling, emDp, itemSurface),
                 )
             }

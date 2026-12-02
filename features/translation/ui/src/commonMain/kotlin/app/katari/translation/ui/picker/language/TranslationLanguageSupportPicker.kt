@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.katari.language.api.name.languageNames
 import app.katari.language.api.tag.LanguageTag
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.content.Text
@@ -52,7 +53,7 @@ fun TranslationLanguageSupportPicker(
                     TranslationUnpairableLanguages(
                         source = source,
                         engineName = engineName ?: state.engine.value,
-                        options = translationLanguageOptions(state.support.unpairableLanguages(role, source)),
+                        options = languageNames(state.support.unpairableLanguages(role, source)),
                     )
                 }
             }

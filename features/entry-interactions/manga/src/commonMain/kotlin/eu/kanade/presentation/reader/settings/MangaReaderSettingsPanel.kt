@@ -64,7 +64,7 @@ internal fun MangaReaderSettingsPanel(
             ReaderSettingsSection.Appearance -> AppearanceSettingsPage(screenModel)
             ReaderSettingsSection.Controls -> ControlsSettingsPage(screenModel)
             ReaderSettingsSection.Screen -> ScreenSettingsPage(screenModel, deviceControls, hasDisplayCutout)
-            ReaderSettingsSection.Translation -> Unit
+            ReaderSettingsSection.Text, ReaderSettingsSection.Translation -> Unit
         }
     }
 }

@@ -1,15 +1,18 @@
 package app.katari.sync.client.kind.entry
 
 import app.cash.sqldelight.async.coroutines.await
+import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.sync.client.apply.LocalWrites
 
 /**
  * Makes [entryId] the merged entry another device's refresh found, with [listedIds] as its source listed them, unless
- * this device has stored chapters or listed titles of its own for it. In the Library it holds each listed title no merge
- * here holds yet, in the source's order after itself, as its refresh would; the next refresh here decides from then on.
- * These places are the source's, which never sync (`sync_local_rows.mergeMemberRow`).
+ * this device has stored chapters or listed titles for it already, from its own refreshes or an earlier record. In the
+ * Library it holds each title listed here that no merge here holds yet, in the source's order after itself, as adding
+ * it to the Library here would; the next refresh here decides from then on. That holds whenever its record arrives
+ * in the Library, so a record of it from outside the Library, which listed its titles and left them out, doesn't keep
+ * them out once it joins. These places are the source's, which never sync (`sync_local_rows.mergeMemberRow`).
  */
 internal suspend fun LocalWrites.applySourceMerge(
     profileId: Long,
@@ -18,13 +21,15 @@ internal suspend fun LocalWrites.applySourceMerge(
     listedIds: List<Long>,
 ) {
     val queries = database.sync_applyQueries
-    if (queries.entryHoldsChildren(entryId).awaitAsOne()) return
-    val listed = listedIds.filter { it != entryId }.distinct()
-    queries.markMergedBySource(entryId)
-    listed.forEachIndexed { index, listedId ->
-        queries.insertSourceListing(profileId, entryId, listedId, index.toLong())
+    if (!queries.entryHoldsChildren(entryId).awaitAsOne()) {
+        queries.markMergedBySource(entryId)
+        listedIds.filter { it != entryId }.distinct().forEachIndexed { index, listedId ->
+            queries.insertSourceListing(profileId, entryId, listedId, index.toLong())
+        }
     }
     if (!favorite) return
+    val listed = database.sync_local_rowsQueries.sourceListing(profileId, entryId).awaitAsList()
+    if (listed.isEmpty()) return
     val rootPlace = mergePlace(profileId, entryId)
     if (rootPlace != null && rootPlace.target_entry_id != entryId) return
     if (rootPlace == null) placeMember(profileId, entryId, entryId, 0)

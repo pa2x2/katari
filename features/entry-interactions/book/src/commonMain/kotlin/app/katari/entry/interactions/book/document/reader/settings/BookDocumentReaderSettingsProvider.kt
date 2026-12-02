@@ -2,13 +2,18 @@ package app.katari.entry.interactions.book.document.reader.settings
 
 import app.katari.entry.interactions.book.reader.translation.BookAutomaticTranslationPreferences
 import app.katari.entry.interactions.reader.preparation.ReaderChapterPreparationPreferences
+import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
+import app.katari.entry.interactions.reader.settings.BookDocumentLetterSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentLineSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentMargins
+import app.katari.entry.interactions.reader.settings.BookDocumentParagraphSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderFont
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
+import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.viewer.settings.ViewerSettingCodecs
@@ -144,6 +149,50 @@ internal class BookDocumentReaderSettingsProvider(
         ),
     )
 
+    override val paragraphSpacingSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, BookDocumentReaderPreferences.PARAGRAPH_SPACING_KEY),
+        scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
+        processorDefault = BookDocumentParagraphSpacing.BOOK,
+        profilePreference = preferences.paragraphSpacing,
+        codec = ViewerSettingCodecs.codec(
+            encode = BookDocumentParagraphSpacing::name,
+            decode = { encoded -> BookDocumentParagraphSpacing.entries.firstOrNull { it.name == encoded } },
+        ),
+    )
+
+    override val firstLineIndentSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, BookDocumentReaderPreferences.FIRST_LINE_INDENT_KEY),
+        scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
+        processorDefault = BookDocumentFirstLineIndent.BOOK,
+        profilePreference = preferences.firstLineIndent,
+        codec = ViewerSettingCodecs.codec(
+            encode = BookDocumentFirstLineIndent::name,
+            decode = { encoded -> BookDocumentFirstLineIndent.entries.firstOrNull { it.name == encoded } },
+        ),
+    )
+
+    override val letterSpacingSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, BookDocumentReaderPreferences.LETTER_SPACING_KEY),
+        scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
+        processorDefault = BookDocumentLetterSpacing.BOOK,
+        profilePreference = preferences.letterSpacing,
+        codec = ViewerSettingCodecs.codec(
+            encode = BookDocumentLetterSpacing::name,
+            decode = { encoded -> BookDocumentLetterSpacing.entries.firstOrNull { it.name == encoded } },
+        ),
+    )
+
+    override val wordSpacingSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, BookDocumentReaderPreferences.WORD_SPACING_KEY),
+        scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
+        processorDefault = BookDocumentWordSpacing.BOOK,
+        profilePreference = preferences.wordSpacing,
+        codec = ViewerSettingCodecs.codec(
+            encode = BookDocumentWordSpacing::name,
+            decode = { encoded -> BookDocumentWordSpacing.entries.firstOrNull { it.name == encoded } },
+        ),
+    )
+
     override val marginsSetting = ViewerSettingDefinition(
         id = ViewerSettingId(id, BookDocumentReaderPreferences.MARGINS_KEY),
         scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
@@ -152,6 +201,33 @@ internal class BookDocumentReaderSettingsProvider(
         codec = ViewerSettingCodecs.codec(
             encode = BookDocumentMargins::name,
             decode = { encoded -> BookDocumentMargins.entries.firstOrNull { it.name == encoded } },
+        ),
+    )
+
+    override val hyphenationSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, BookDocumentReaderPreferences.HYPHENATION_KEY),
+        scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
+        processorDefault = true,
+        profilePreference = preferences.hyphenation,
+        codec = ViewerSettingCodecs.Boolean,
+    )
+
+    override val readingsSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, BookDocumentReaderPreferences.READINGS_KEY),
+        scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
+        processorDefault = true,
+        profilePreference = preferences.readings,
+        codec = ViewerSettingCodecs.Boolean,
+    )
+
+    override val writingSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, BookDocumentReaderPreferences.WRITING_KEY),
+        scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
+        processorDefault = BookDocumentWriting.BOOK,
+        profilePreference = preferences.writing,
+        codec = ViewerSettingCodecs.codec(
+            encode = BookDocumentWriting::name,
+            decode = { encoded -> BookDocumentWriting.entries.firstOrNull { it.name == encoded } },
         ),
     )
 
@@ -267,7 +343,14 @@ internal class BookDocumentReaderSettingsProvider(
         textSizeSetting,
         fontSetting,
         lineSpacingSetting,
+        paragraphSpacingSetting,
+        firstLineIndentSetting,
+        letterSpacingSetting,
+        wordSpacingSetting,
         marginsSetting,
+        hyphenationSetting,
+        readingsSetting,
+        writingSetting,
         textAlignmentSetting,
         keepScreenAliveSetting,
         showStatusBarSetting,

@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.document.reader.paging
 
-import app.katari.book.api.document.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerItem
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -32,9 +32,7 @@ internal fun assembleBookDocumentPages(
             val fragment = BookDocumentPageFragment(item, firstOnPage = true, lastOnPage = true)
             pages += BookDocumentPage(listOf(fragment), scrollable = true)
         } else if (item is BookDocumentViewerItem.Block) {
-            if (item.content.content.changesHeightAfterMeasurement()) {
-                // Expansion, resource loading and table adaptation can change height after measurement.
-                // A dedicated scrollable page keeps the complete rich block and its actions accessible.
+            if (item.takesPageOfItsOwn()) {
                 flush()
                 pages +=
                     BookDocumentPage(
@@ -97,6 +95,13 @@ internal fun assembleBookDocumentPages(
     flush()
     return pages
 }
+
+/**
+ * Whether this block takes a scrollable page of its own. Expansion, resource loading and table adaptation can change
+ * its height after measurement, so a page of its own keeps the whole block and its actions in reach.
+ */
+internal fun BookDocumentViewerItem.Block<*>.takesPageOfItsOwn(): Boolean =
+    content.content.changesHeightAfterMeasurement()
 
 private fun BookDocumentBlockContent.changesHeightAfterMeasurement(): Boolean = when (this) {
     is BookDocumentBlockContent.Disclosure,

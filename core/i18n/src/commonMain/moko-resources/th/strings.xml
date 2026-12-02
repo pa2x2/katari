@@ -149,8 +149,6 @@
     <string name="backup_choice">ต้องการสำรองข้อมูลใดบ้าง?</string>
     <string name="restoring_backup">กำลังคืนค่าการสำรองข้อมูล</string>
     <string name="creating_backup">กำลังสร้างการสำรองข้อมูล</string>
-    <string name="pref_clear_chapter_cache">ล้างแคชตอน</string>
-    <string name="used_cache">ใช้ไปแล้ว: %1$s</string>
     <string name="cache_deleted">ล้างแคชแล้ว %1$d แฟ้มถูกลบ</string>
     <string name="cache_delete_error">เกิดข้อผิดพลาดขณะกำลังล้าง</string>
     <string name="pref_clear_cookies">ล้างคุกกี้</string>
@@ -435,7 +433,6 @@
     <string name="label_default">ค่าเริ่มต้น</string>
     <string name="error_sharing_cover">ผิดพลาดในการแบ่งปันปก</string>
     <string name="action_start_downloading_now">เริ่มดาวน์โหลดเลย</string>
-    <string name="backup_info">ควรเก็บสำเนาของข้อมูลสำรองไว้ที่อื่นด้วยเช่นกัน การสำรองข้อมูลอาจมีข้อมูลที่ละเอียดอ่อนรวมถึงรหัสผ่านที่เก็บไว้ ควรระวังหากแบ่งปันสำเนา</string>
     <string name="pref_verbose_logging_summary">บันทึกบันทึกอย่างละเอียดไปยังบันทึกของระบบ (ลดประสิทธิภาพของแอป)</string>
     <string name="help_translate">แปลเป็นภาษาไทยโดย altqx</string>
     <string name="local_invalid_format">รูปแบบตอนไม่ถูกต้อง</string>
@@ -459,7 +456,6 @@
     <string name="pref_remove_exclude_categories">หมวดหมู่ที่ยกเว้นไว้</string>
     <string name="ext_app_info">ข้อมูลแอพ</string>
     <string name="extension_api_error">เกิดข้อผิดพลาดในการดึงรายการส่วนขยายที่พร้อมใช้งาน</string>
-    <string name="pref_auto_clear_chapter_cache">ล้างแคชตอนในเมื่อเปิดแอพ</string>
     <string name="label_warning">คำเตือน</string>
     <string name="action_display_local_badge">แหล่งที่มาในเครื่อง</string>
     <string name="action_display_language_badge">ภาษา</string>
@@ -599,7 +595,6 @@
     <string name="relative_time_span_never">ไม่เลย</string>
     <string name="pref_flash_page_summ">ลดภาพซ้อนบนจอแสดงผล E-Ink</string>
     <string name="pref_flash_page">แฟลชเมื่อเปลี่ยนหน้า</string>
-    <string name="pref_storage_usage">การใช้พื้นที่เก็บข้อมูล</string>
     <string name="label_data_storage">ข้อมูลและการจัดเก็บข้อมูล</string>
     <string name="action_create">สร้าง</string>
     <string name="action_apply">นำไปใช้</string>
@@ -619,7 +614,6 @@
     <string name="onboarding_storage_selection_required">จำเป็นต้องเลือกโฟลเดอร์</string>
     <string name="onboarding_permission_notifications">สิทธิ์ในการแจ้งเตือน</string>
     <string name="onboarding_permission_install_apps">สิทธิ์ในการติดตั้งแอป</string>
-    <string name="available_disk_space_info">พร้อมใช้งาน: %1$s / ทั้งหมด: %2$s</string>
     <string name="invalid_backup_file_error">ข้อผิดพลาดเต็ม:</string>
     <string name="onboarding_action_skip">ข้าม</string>
     <string name="onboarding_permission_ignore_battery_opts_description">เพื่อหลีกเลี่ยงการหยุดชะงักใน การอัปเดตไลบรารี ดาวน์โหลด และการสำรองข้อมูลที่ใช้เวลานาน</string>

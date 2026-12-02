@@ -1,16 +1,16 @@
 package app.katari.entry.interactions.book.download
 
-import app.katari.book.api.BookContentResource
-import app.katari.book.api.BookContentResourcePage
 import app.katari.book.api.BookResourceAvailability
-import app.katari.book.api.BookResourceCacheState
-import app.katari.book.api.BookResourceCapability
 import app.katari.entry.interactions.book.content.BookByteRange
+import app.katari.entry.interactions.book.content.BookContentResource
+import app.katari.entry.interactions.book.content.BookContentResourcePage
 import app.katari.entry.interactions.book.content.BookContentSession
 import app.katari.entry.interactions.book.content.BookLinkedReference
 import app.katari.entry.interactions.book.content.BookLinkedResourceKind
 import app.katari.entry.interactions.book.content.BookMaterializationKey
 import app.katari.entry.interactions.book.content.BookMaterializationStore
+import app.katari.entry.interactions.book.content.BookResourceCacheState
+import app.katari.entry.interactions.book.content.BookResourceCapability
 import app.katari.entry.interactions.book.content.MaterializedBookResource
 import app.katari.entry.interactions.book.content.OpenedBookResource
 import app.katari.entry.interactions.book.content.classifyBookLinkedReference

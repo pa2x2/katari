@@ -16,6 +16,9 @@ import app.katari.icons.materialsymbols.automirroredrounded.Help
 import app.katari.icons.materialsymbols.rounded.FilterList
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
+import app.katari.presentation.kit.feedback.EmptyReason
+import app.katari.presentation.kit.feedback.EmptyScreen
+import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.ScreenFrame
@@ -71,6 +74,7 @@ fun UpcomingScreenContent(
         modifier = modifier,
         frame = ScreenFrame.ListDetail,
     ) { paddingValues ->
+        val nothing = if (!state.isLoading && state.items.isEmpty()) UpcomingNothing(hasActiveFilters) else null
         if (currentWindowLayout().usesTwoPanes) {
             UpcomingScreenLargeImpl(
                 listState = listState,
@@ -81,6 +85,7 @@ fun UpcomingScreenContent(
                 setSelectedYearMonth = setSelectedYearMonth,
                 onClickDay = { onClickDay(it, 0) },
                 onClickUpcoming = onClickUpcoming,
+                nothing = nothing,
             )
         } else {
             UpcomingScreenSmallImpl(
@@ -92,6 +97,7 @@ fun UpcomingScreenContent(
                 setSelectedYearMonth = setSelectedYearMonth,
                 onClickDay = { onClickDay(it, 1) },
                 onClickUpcoming = onClickUpcoming,
+                nothing = nothing,
             )
         }
     }
@@ -151,6 +157,7 @@ private fun UpcomingScreenSmallImpl(
     setSelectedYearMonth: (YearMonth) -> Unit,
     onClickDay: (LocalDate) -> Unit,
     onClickUpcoming: (entry: Entry) -> Unit,
+    nothing: UpcomingNothing?,
 ) {
     val positions = remember(items) { upcomingDayPositions(items) }
     RowList(
@@ -167,6 +174,7 @@ private fun UpcomingScreenSmallImpl(
             )
         }
         upcomingDays(items = items, positions = positions, onClickUpcoming = onClickUpcoming)
+        nothing?.let { item(key = "upcoming-nothing") { NoResults(message = it.message(), reason = it.reason) } }
     }
 }
 
@@ -180,6 +188,7 @@ private fun UpcomingScreenLargeImpl(
     setSelectedYearMonth: (YearMonth) -> Unit,
     onClickDay: (LocalDate) -> Unit,
     onClickUpcoming: (entry: Entry) -> Unit,
+    nothing: UpcomingNothing?,
 ) {
     val positions = remember(items) { upcomingDayPositions(items) }
     TwoPanes(
@@ -195,8 +204,12 @@ private fun UpcomingScreenLargeImpl(
             }
         },
         end = {
-            RowList(fastScroll = true, state = listState) {
-                upcomingDays(items = items, positions = positions, onClickUpcoming = onClickUpcoming)
+            if (nothing != null) {
+                EmptyScreen(message = nothing.message(), reason = nothing.reason)
+            } else {
+                RowList(fastScroll = true, state = listState) {
+                    upcomingDays(items = items, positions = positions, onClickUpcoming = onClickUpcoming)
+                }
             }
         },
     )
@@ -241,3 +254,11 @@ private fun LazyListScope.upcomingDays(
 
 private fun upcomingDayPositions(items: List<UpcomingUIModel>) =
     RowGroupPosition.ofRuns(items) { it is UpcomingUIModel.Item }
+
+/** Upcoming has nothing to list: nothing in the library is expected, or the filters hide all that is. */
+private class UpcomingNothing(private val filtered: Boolean) {
+    val reason = if (filtered) EmptyReason.NoMatch else EmptyReason.Nothing
+
+    @Composable
+    fun message() = stringResource(if (filtered) MR.strings.no_results_found else MR.strings.upcoming_nothing_expected)
+}

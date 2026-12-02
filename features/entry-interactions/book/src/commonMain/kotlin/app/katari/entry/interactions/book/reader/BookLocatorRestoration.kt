@@ -1,7 +1,7 @@
 package app.katari.entry.interactions.book.reader
 
-import app.katari.book.api.BookLocator
 import app.katari.entry.interactions.book.preparation.PreparedBookPublication
+import app.katari.entry.interactions.book.publication.BookLocator
 import kotlinx.coroutines.CancellationException
 
 /** Restores optional persisted position without making otherwise valid prepared content unavailable. */

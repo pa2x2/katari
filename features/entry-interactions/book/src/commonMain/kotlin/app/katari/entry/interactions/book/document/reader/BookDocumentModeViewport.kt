@@ -9,7 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentReaderKeys
 import app.katari.entry.interactions.book.document.reader.paging.BookDocumentPage
 import app.katari.entry.interactions.book.document.reader.paging.BookDocumentPagedViewer
@@ -20,6 +20,7 @@ import app.katari.entry.interactions.book.document.reader.paging.pairedIntoSprea
 import app.katari.entry.interactions.book.document.reader.paging.withoutResolvedBoundaries
 import app.katari.entry.interactions.book.document.reader.table.BookDocumentTablePreparation
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterTransitionMode
+import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.book.reader.BookReaderProgress
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
@@ -123,6 +124,8 @@ internal fun BookDocumentModeViewport(
                 loadStates::get,
             )
         }
+        val verticalText = LocalBookDocumentVerticalText.current != null
+        val blockInset = LocalBookDocumentTypography.current.blockInset
         val tableSections = pageItems.mapNotNull {
             (it as? BookDocumentViewerItem.Block)?.section
         }.distinctBy { it.key }
@@ -130,7 +133,12 @@ internal fun BookDocumentModeViewport(
             BookDocumentTablePreparation(tableSections, tablesModifier, pageWidth = spread?.pageWidth) {
                 BookDocumentPaginationLayout(
                     pageItems,
-                    Modifier.padding(vertical = KatariTheme.spacing.m),
+                    // Vertical columns run to the page's sides, where lines keep a margin at their ends
+                    if (verticalText) {
+                        Modifier.padding(horizontal = blockInset, vertical = KatariTheme.spacing.m)
+                    } else {
+                        Modifier.padding(vertical = KatariTheme.spacing.m)
+                    },
                     pageWidth = spread?.pageWidth,
                 ) { pages ->
                     // The seek slider counts the book's pages, so its numbers match the ones under them

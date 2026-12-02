@@ -157,8 +157,6 @@
     <string name="backup_choice">Čo chcete zálohovať?</string>
     <string name="restoring_backup">Obnovuje sa záloha</string>
     <string name="creating_backup">Vytvára sa záloha</string>
-    <string name="pref_clear_chapter_cache">Vymazať vyrovnávaciu pamäť kapitol</string>
-    <string name="used_cache">Použité: %1$s</string>
     <string name="cache_deleted">Cache sa vyčistila. %1$d súborov bolo odstráneno</string>
     <string name="cache_delete_error">Počas vymazania sa vyskytla chyba</string>
     <string name="pref_clear_cookies">Vymazať cookies</string>
@@ -349,7 +347,6 @@
     <string name="pref_category_delete_chapters">Odstrániť kapitoly</string>
     <string name="save_chapter_as_cbz">Uložiť ako archív CBZ</string>
     <string name="label_network">Sieť</string>
-    <string name="pref_auto_clear_chapter_cache">Vymazanie vyrovnávacej pamäte kapitoly pri zatvorení aplikácie</string>
     <string name="whats_new">Čo je nové</string>
     <string name="help_translate">Pomôžte s prekladom</string>
     <string name="licenses">Licencia Open Source</string>
@@ -480,7 +477,6 @@
     <string name="pref_show_reading_mode">Zobraziť režim čítania</string>
     <string name="invalid_backup_file_missing_manga">Záloha neobsahuje žiadnu mangu.</string>
     <string name="l_nav">V tvare písmena L</string>
-    <string name="backup_info">Dôrazne sa odporúča automatické zálohovanie. Kópie by ste si mali uchovávať aj na iných miestach.</string>
     <string name="pref_reset_user_agent_string">Obnoviť predvolený reťazec User-Agent</string>
     <string name="action_global_search_query">Globálne vyhľadať \"%1$s\"</string>
     <string name="description_placeholder">Bez popisu</string>

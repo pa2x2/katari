@@ -1,17 +1,17 @@
 package app.katari.entry.interactions.book.document.preparation
 
-import app.katari.book.api.BookLocator
-import app.katari.book.api.BookPublication
-import app.katari.book.api.document.BookDocument
-import app.katari.book.api.document.BookDocumentPublicationModel
-import app.katari.book.api.document.BookDocumentPublicationProgress
-import app.katari.book.api.document.resolvePosition
+import app.katari.entry.interactions.book.document.model.BookDocument
+import app.katari.entry.interactions.book.document.model.BookDocumentPublicationModel
+import app.katari.entry.interactions.book.document.model.BookDocumentPublicationProgress
+import app.katari.entry.interactions.book.document.model.resolvePosition
 import app.katari.entry.interactions.book.preparation.BookPublicationResourceDependencies
 import app.katari.entry.interactions.book.preparation.BookPublicationResourceLoader
 import app.katari.entry.interactions.book.preparation.BookRemoteResourceAuthorization
 import app.katari.entry.interactions.book.preparation.BookRemoteResourceRequest
 import app.katari.entry.interactions.book.preparation.BookResourceRequirement
 import app.katari.entry.interactions.book.preparation.PreparedBookPublication
+import app.katari.entry.interactions.book.publication.BookLocator
+import app.katari.entry.interactions.book.publication.BookPublication
 
 /** Runtime owner for a canonical document model and its protected subordinate-resource access. */
 internal class PreparedBookDocumentPublication(

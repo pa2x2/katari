@@ -10,7 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.presentation.kit.layout.ReadingColumn
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader

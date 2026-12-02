@@ -1,7 +1,7 @@
 package app.katari.entry.interactions.book.processor
 
-import app.katari.book.api.model.BookPublicationModel
-import app.katari.book.api.model.BookPublicationModelDescriptor
+import app.katari.entry.interactions.book.publication.BookPublicationModel
+import app.katari.entry.interactions.book.publication.BookPublicationModelDescriptor
 import app.katari.entry.viewer.settings.shared.ReaderCapabilityId
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingId
 

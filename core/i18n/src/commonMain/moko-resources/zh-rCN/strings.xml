@@ -156,8 +156,6 @@
     <string name="backup_choice">想要备份什么？</string>
     <string name="restoring_backup">正在还原备份</string>
     <string name="creating_backup">正在创建备份</string>
-    <string name="pref_clear_chapter_cache">清除章节缓存</string>
-    <string name="used_cache">已使用：%1$s</string>
     <string name="cache_deleted">已清除缓存，删除了 %1$d 个文件</string>
     <string name="cache_delete_error">清除时发生错误</string>
     <string name="pref_clear_cookies">清除 Cookie</string>
@@ -470,10 +468,8 @@
     <string name="pref_verbose_logging">详细日志记录</string>
     <string name="label_warning">警告</string>
     <string name="action_display_language_badge">语言</string>
-    <string name="backup_info">你应该将备份数据保存到多个地方。备份可能含有敏感数据（例如储存的密码），分享时请留意。</string>
     <string name="update_72hour">每 3 天</string>
     <string name="ext_update_all">全部更新</string>
-    <string name="pref_auto_clear_chapter_cache">启动时清除章节缓存</string>
     <string name="database_clean">无需清理</string>
     <string name="clear_database_source_item_count">数据库中有 %1$d 部作品未添加到书架</string>
     <string name="extension_api_error">获取插件列表失败</string>
@@ -614,7 +610,6 @@
     <string name="pref_flash_page_summ">减轻墨水屏上的残影</string>
     <string name="pref_flash_page">翻页时闪烁</string>
     <string name="label_data_storage">数据与存储</string>
-    <string name="pref_storage_usage">存储占用</string>
     <string name="action_create">创建</string>
     <string name="action_apply">应用</string>
     <string name="no_scanlators_found">没有翻译组</string>
@@ -648,7 +643,6 @@
     <string name="onboarding_storage_folder_info">选择一个文件夹供 %1$s 存放下载章节、备份文件等。 \n \n推荐使用一个专门的文件夹。</string>
     <string name="onboarding_storage_selected_folder">已选文件夹：%s</string>
     <string name="onboarding_storage_selection_required">必须选择一个文件夹</string>
-    <string name="available_disk_space_info">%1$s / %2$s</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">即将更新</string>
     <string name="ext_revoke_trust">撤销已信任的未知插件</string>

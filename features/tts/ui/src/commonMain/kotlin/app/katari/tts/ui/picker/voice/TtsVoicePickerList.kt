@@ -113,8 +113,8 @@ private fun TtsVoicePickerContent(
         buildList {
             groups.forEach { group ->
                 add(TtsVoicePickerRow.Language(group))
-                if (searchQuery.isNotBlank() || group.language in expandedLanguages) {
-                    group.voices.forEach { add(TtsVoicePickerRow.Voice(group.language, it)) }
+                if (searchQuery.isNotBlank() || group.language.tag in expandedLanguages) {
+                    group.voices.forEach { add(TtsVoicePickerRow.Voice(group.language.tag, it)) }
                 }
             }
         }
@@ -140,7 +140,7 @@ private fun TtsVoicePickerContent(
                         subtitle = stringResource(
                             MR.strings.tts_settings_voice_engine_default_summary,
                             engineDefault.voice.name,
-                            engineDefault.languageDisplayName,
+                            engineDefault.language.name,
                             engineDefault.voice.processing.label(),
                         ),
                         selected = selected == TtsDefaultVoiceSelection.EngineDefault,
@@ -160,19 +160,18 @@ private fun TtsVoicePickerContent(
             when (row) {
                 is TtsVoicePickerRow.Language -> {
                     val group = row.group
-                    val expanded = searchQuery.isNotBlank() || group.language in expandedLanguages
+                    val expanded = searchQuery.isNotBlank() || group.language.tag in expandedLanguages
                     TtsVoiceLanguageGroupHeader(
                         language = group.language,
-                        displayName = group.displayName,
                         voiceCount = group.voices.size,
                         expanded = expanded,
                         collapsible = searchQuery.isBlank(),
                         onToggle = {
                             if (searchQuery.isBlank()) {
                                 expandedLanguages = if (expanded) {
-                                    expandedLanguages - group.language
+                                    expandedLanguages - group.language.tag
                                 } else {
-                                    expandedLanguages + group.language
+                                    expandedLanguages + group.language.tag
                                 }
                             }
                         },
@@ -186,7 +185,7 @@ private fun TtsVoicePickerContent(
                         title = voice.name,
                         subtitle = stringResource(
                             MR.strings.tts_settings_voice_summary,
-                            entry.languageDisplayName,
+                            entry.language.name,
                             voice.processing.label(),
                         ),
                         selected = selected == selection,
@@ -219,7 +218,7 @@ private sealed interface TtsVoicePickerRow {
     val contentType: String
 
     data class Language(val group: TtsVoiceLanguageGroup) : TtsVoicePickerRow {
-        override val key = "language-${group.language.value}"
+        override val key = "language-${group.language.tag.value}"
         override val contentType = "language"
     }
 

@@ -1,7 +1,7 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.sanitization
 
-import app.katari.book.api.document.BookDocumentLinkTarget
-import app.katari.book.api.document.toBookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.toBookDocumentLinkTarget
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseChapterContract
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseLimitExceededException
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssViewport
@@ -60,9 +60,20 @@ internal object HtmlProseSanitizer {
                 element.attr("${DOCUMENT_STYLE_ATTRIBUTE_PREFIX}display").trim().equals("none", ignoreCase = true)
         }.forEach(Element::remove)
         preserveDocumentLanguage(document)
+        inheritRootWritingMode(document, css)
         sanitizeElements(document.body(), policy)
         validateShape(document.body())
         return document.body()
+    }
+
+    // Books often set writing-mode on <html>, outside the body the parser reads; the body inherits it as CSS would
+    private fun inheritRootWritingMode(document: Document, css: HtmlProseCss) {
+        val attribute = "${DOCUMENT_STYLE_ATTRIBUTE_PREFIX}writing-mode"
+        val body = document.body()
+        if (body.attr(attribute).isNotBlank()) return
+        val root = document.selectFirst("html") ?: return
+        css.applyTo(root)
+        root.attr(attribute).takeIf(String::isNotBlank)?.let { body.attr(attribute, it) }
     }
 
     private fun preserveDocumentLanguage(document: Document) {
@@ -229,8 +240,8 @@ private val ALLOWED_ELEMENTS = setOf(
     "a", "abbr", "address", "article", "aside", "b", "blockquote", "br", "caption", "cite",
     "code", "dd", "del", "details", "dfn", "div", "dl", "dt", "em", "figcaption", "figure",
     "footer", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "i", "img", "ins", "kbd",
-    "li", "main", "mark", "nav", "ol", "p", "pre", "q", "s", "samp", "section", "small",
-    "span", "strong", "sub", "summary", "sup", "table", "tbody", "td", "tfoot", "th", "thead",
+    "li", "main", "mark", "nav", "ol", "p", "pre", "q", "rb", "rp", "rt", "rtc", "ruby", "s", "samp", "section",
+    "small", "span", "strong", "sub", "summary", "sup", "table", "tbody", "td", "tfoot", "th", "thead",
     "tr", "u", "ul", "var",
 )
 

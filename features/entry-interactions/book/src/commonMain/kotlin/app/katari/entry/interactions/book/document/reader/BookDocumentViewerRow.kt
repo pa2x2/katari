@@ -8,9 +8,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import app.katari.book.api.document.BookDocumentBlockContent
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.box.bookDocumentBoxes
 import app.katari.entry.interactions.book.document.reader.box.textBackdrop
 import app.katari.entry.interactions.book.document.reader.floats.BookDocumentFloatWrap
@@ -35,7 +34,8 @@ internal fun BookDocumentViewerRow(
     onExternalLinkClick: (String) -> Unit,
     onTransitionRetry: (EntryChapter) -> Unit,
     transitionVerticalPadding: Dp = ReadingMetrics.chapterBoundaryGap,
-    preserveTerminalSpacing: Boolean = true,
+    startsPage: Boolean = false,
+    endsPage: Boolean = false,
     continuesFromPreviousPage: Boolean = false,
     continuesOnNextPage: Boolean = false,
     wrapFloats: Boolean = false,
@@ -48,7 +48,8 @@ internal fun BookDocumentViewerRow(
                     item = item,
                     onAnchorClick = onAnchorClick,
                     onExternalLinkClick = onExternalLinkClick,
-                    preserveTerminalSpacing = preserveTerminalSpacing,
+                    startsPage = startsPage,
+                    endsPage = endsPage,
                     continuesFromPreviousPage = continuesFromPreviousPage,
                     continuesOnNextPage = continuesOnNextPage,
                     wrapFloats = wrapFloats,
@@ -59,7 +60,8 @@ internal fun BookDocumentViewerRow(
                         item = item,
                         onAnchorClick = onAnchorClick,
                         onExternalLinkClick = onExternalLinkClick,
-                        preserveTerminalSpacing = preserveTerminalSpacing,
+                        startsPage = startsPage,
+                        endsPage = endsPage,
                         continuesFromPreviousPage = continuesFromPreviousPage,
                         continuesOnNextPage = continuesOnNextPage,
                         wrapFloats = wrapFloats,
@@ -84,19 +86,21 @@ internal fun BookDocumentViewerRow(
 /**
  * [wrapFloats] lets text wrap around a floated block before it. Only the scrolling reader does: a page break would
  * have to fall inside the float's height, and pages measure blocks one at a time, so paged modes stack floats.
+ * [startsPage] and [endsPage] say the block is at a page's top or bottom, where its margin is left out.
  */
 @Composable
 internal fun BookDocumentViewerBlock(
     item: BookDocumentViewerItem.Block<EntryChapter>,
     onAnchorClick: (BookDocumentSection<EntryChapter>, BookDocumentLinkTarget) -> Unit,
     onExternalLinkClick: (String) -> Unit,
-    preserveTerminalSpacing: Boolean = true,
+    startsPage: Boolean = false,
+    endsPage: Boolean = false,
     continuesFromPreviousPage: Boolean = false,
     continuesOnNextPage: Boolean = false,
     wrapFloats: Boolean = false,
 ) {
     val styling = LocalBookDocumentAuthoredStyling.current
-    val typography = LocalBookDocumentTypography.current
+    val typography = LocalBookDocumentTypography.current.forChapter(item.section)
     val textScale = typography.textScale
     val blocks = item.section.document.blocks
     val blockIndex = item.section.viewerBlockIndex(item.content.id)
@@ -122,23 +126,19 @@ internal fun BookDocumentViewerBlock(
         }
     val outerSurface = LocalBookDocumentTextBackdrop.current
     CompositionLocalProvider(
+        LocalBookDocumentTypography provides typography,
         LocalBookDocumentSectionKey provides item.section.key,
         LocalBookDocumentResourceLoader provides item.section.resourceLoader,
         LocalBookDocumentSelectionChapterId provides item.section.owner.id,
         LocalBookDocumentTextBackdrop provides slices.textBackdrop(styling, outerSurface),
     ) {
-        val keepTerminalSpacing = preserveTerminalSpacing && item.content.id != blocks.last().id
-        // The gap after a paragraph that closes a box belongs below that box, not inside its border, and still inside
-        // the boxes around it that go on.
-        val spacingOutsideBox = if (keepTerminalSpacing && slices.any { it.closes }) {
-            bookDocumentTerminalSpacing(
-                item.section.document.document.content.text
-                    .substring(item.content.logicalStart, item.content.logicalEndExclusive),
-                textScale,
-            )
-        } else {
-            0.dp
-        }
+        // A wrapped float is drawn beside this block, so the block before the float is the one above it.
+        val spacing = typography.blockSpacing(
+            block = item.content,
+            previous = blocks.getOrNull(if (wrappedFloat != null) blockIndex - 2 else blockIndex - 1),
+            cutAbove = startsPage || continuesFromPreviousPage,
+            cutBelow = endsPage || continuesOnNextPage,
+        )
         val emDp = BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * textScale
         // A float that does not wrap stacks above the text in its own slot, inside the boxes it shares.
         val stackedFloat = item.content.style.flow.float
@@ -157,7 +157,6 @@ internal fun BookDocumentViewerBlock(
             .fillMaxWidth()
             .padding(start = typography.blockInset, end = typography.blockInset)
             .bookDocumentBoxes(continuingSlices, styling, emDp, outerSurface, shrinkable)
-            .padding(bottom = spacingOutsideBox)
             .bookDocumentBoxes(
                 closingSlices,
                 styling,
@@ -173,8 +172,6 @@ internal fun BookDocumentViewerBlock(
                     Modifier
                 },
             )
-            .padding(vertical = ReadingMetrics.blockGap)
-        val innerTerminalSpacing = keepTerminalSpacing && spacingOutsideBox == 0.dp
         if (wrappedFloat != null) {
             BookDocumentFloatWrap(
                 float = wrappedFloat,
@@ -191,7 +188,7 @@ internal fun BookDocumentViewerBlock(
                 resourceLoader = item.section.resourceLoader,
                 onAnchorClick = { target -> onAnchorClick(item.section, target) },
                 onExternalLinkClick = onExternalLinkClick,
-                preserveTerminalSpacing = innerTerminalSpacing,
+                spacing = spacing,
                 modifier = modifier,
             )
         } else {
@@ -202,7 +199,9 @@ internal fun BookDocumentViewerBlock(
                 resourceLoader = item.section.resourceLoader,
                 onAnchorClick = { target -> onAnchorClick(item.section, target) },
                 onExternalLinkClick = onExternalLinkClick,
-                preserveTerminalSpacing = innerTerminalSpacing,
+                spacing = spacing,
+                continuesParagraph = continuesFromPreviousPage,
+                continuedAfter = continuesOnNextPage,
                 modifier = modifier,
             )
         }

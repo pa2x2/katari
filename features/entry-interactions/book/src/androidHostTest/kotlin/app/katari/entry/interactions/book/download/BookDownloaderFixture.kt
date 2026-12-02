@@ -1,10 +1,6 @@
 package app.katari.entry.interactions.book.download
 
 import app.katari.book.api.BookContentDescriptor
-import app.katari.book.api.BookLocator
-import app.katari.book.api.BookPublication
-import app.katari.book.api.model.BookPublicationModel
-import app.katari.book.api.model.BookPublicationModelDescriptor
 import app.katari.entry.interactions.book.content.BookContentSession
 import app.katari.entry.interactions.book.content.BookContentSessionResourceLoader
 import app.katari.entry.interactions.book.content.BookMaterializationCache
@@ -17,6 +13,10 @@ import app.katari.entry.interactions.book.preparation.BookOpeningProgress
 import app.katari.entry.interactions.book.preparation.BookPreparationResult
 import app.katari.entry.interactions.book.preparation.BookPublicationResourceDependencies
 import app.katari.entry.interactions.book.preparation.PreparedBookPublication
+import app.katari.entry.interactions.book.publication.BookLocator
+import app.katari.entry.interactions.book.publication.BookPublication
+import app.katari.entry.interactions.book.publication.BookPublicationModel
+import app.katari.entry.interactions.book.publication.BookPublicationModelDescriptor
 import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.source.entry.BookResourceCatalog
 import eu.kanade.tachiyomi.source.entry.BookResourceLocation

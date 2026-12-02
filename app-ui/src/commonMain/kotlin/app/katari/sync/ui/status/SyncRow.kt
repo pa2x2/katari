@@ -21,6 +21,7 @@ fun SyncRow(onClick: () -> Unit) {
         subtitleTone = headline?.tone() ?: ContentTone.Inherit,
         showsProgress = true,
         icon = headline?.icon() ?: MaterialSymbols.Rounded.CloudSync,
+        opensPage = true,
         onPreferenceClick = onClick,
     )
 }

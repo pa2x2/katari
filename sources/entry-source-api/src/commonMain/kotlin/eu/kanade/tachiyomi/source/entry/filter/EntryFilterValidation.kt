@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.source.entry.filter
 
+import dev.drewhamilton.poko.Poko
 import eu.kanade.tachiyomi.source.entry.EntryFilter
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
 
@@ -8,7 +9,8 @@ interface EntryFilterValidator {
     fun validateFilter(values: List<EntryFilter<*>> = emptyList()): List<EntryFilterValidationIssue>
 }
 
-data class EntryFilterValidationIssue(
+@Poko
+class EntryFilterValidationIssue(
     val filterIds: Set<String>,
     val code: EntryFilterValidationCode,
     val message: String? = null,

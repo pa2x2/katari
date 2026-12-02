@@ -1,7 +1,7 @@
 package app.katari.entry.interactions.book.document.reader
 
-import app.katari.book.api.document.BookDocumentBlockId
-import app.katari.book.api.document.BookDocumentPosition
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockId
+import app.katari.entry.interactions.book.document.model.BookDocumentPosition
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 

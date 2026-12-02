@@ -37,14 +37,17 @@ class DebugInfoScreen : Screen() {
                     Preference.PreferenceItem.TextPreference(
                         title = "Worker info",
                         visible = diagnostics.listsBackgroundWork,
+                        opensPage = true,
                         onClick = { navigator.push(diagnostics.backgroundWorkScreen()) },
                     ),
                     Preference.PreferenceItem.TextPreference(
                         title = AnimePlayerLauncherScreen.TITLE,
+                        opensPage = true,
                         onClick = { navigator.push(AnimePlayerLauncherScreen()) },
                     ),
                     Preference.PreferenceItem.TextPreference(
                         title = BackupSchemaScreen.TITLE,
+                        opensPage = true,
                         onClick = { navigator.push(BackupSchemaScreen()) },
                     ),
                     getAppInfoGroup(),

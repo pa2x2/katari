@@ -1,14 +1,14 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.parsing
 
-import app.katari.book.api.document.BookDocumentBlockContent
-import app.katari.book.api.document.BookDocumentBlockKind
-import app.katari.book.api.document.BookDocumentBlockRole
-import app.katari.book.api.document.BookDocumentRichText
-import app.katari.book.api.document.BookDocumentStyle
-import app.katari.book.api.document.BookDocumentTableCell
-import app.katari.book.api.document.BookDocumentTableCellScope
-import app.katari.book.api.document.BookDocumentTableRow
-import app.katari.book.api.document.layoutBookDocumentTable
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockRole
+import app.katari.entry.interactions.book.document.model.BookDocumentRichText
+import app.katari.entry.interactions.book.document.model.BookDocumentStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentTableCell
+import app.katari.entry.interactions.book.document.model.BookDocumentTableCellScope
+import app.katari.entry.interactions.book.document.model.BookDocumentTableRow
+import app.katari.entry.interactions.book.document.model.layoutBookDocumentTable
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseChapterContract
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseLimitExceededException
 import org.jsoup.nodes.Element

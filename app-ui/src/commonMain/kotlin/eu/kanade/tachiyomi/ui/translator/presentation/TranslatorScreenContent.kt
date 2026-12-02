@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Settings
+import app.katari.language.api.name.displayName
 import app.katari.language.api.tag.LanguageTag
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.layout.FramedContent
@@ -32,7 +33,6 @@ import app.katari.translation.ui.picker.language.TranslationLanguageDefaultOptio
 import app.katari.translation.ui.picker.language.TranslationLanguagePairSelector
 import app.katari.translation.ui.picker.language.TranslationLanguageRole
 import app.katari.translation.ui.picker.language.TranslationLanguageSupportPicker
-import app.katari.translation.ui.picker.language.displayName
 import app.katari.translation.ui.picker.language.translationDefaultTargetOption
 import app.katari.translation.ui.presentation.TranslationPickerSheet
 import app.katari.translation.ui.presentation.TranslationResultSpeechSide

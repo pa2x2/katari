@@ -9,7 +9,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.text.TextLayoutResult
-import app.katari.book.api.document.BookDocumentPosition
+import app.katari.entry.interactions.book.document.model.BookDocumentPosition
 import app.katari.entry.interactions.book.document.reader.BookDocumentSection
 import app.katari.entry.interactions.book.document.reader.BookDocumentTextPresentation
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerItem

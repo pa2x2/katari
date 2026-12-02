@@ -12,7 +12,11 @@ plugins {
 kotlin {
     android {
         namespace = "app.katari.entry.interactions.book"
-        withHostTest { }
+        // The shared tests also run on the Android host, where the reading modes load their names from i18n's Android
+        // resources.
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
     }
     desktop()
 

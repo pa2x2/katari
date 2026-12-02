@@ -13,9 +13,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.katari.book.api.document.BookDocumentBlock
-import app.katari.book.api.document.BookDocumentBlockContent
-import app.katari.book.api.document.layoutBookDocumentTable
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.layoutBookDocumentTable
 import app.katari.entry.interactions.book.document.reader.BOOK_DOCUMENT_BASE_TEXT_SIZE_SP
 import app.katari.entry.interactions.book.document.reader.BookDocumentSection
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentResourceLoader
@@ -23,6 +23,7 @@ import app.katari.entry.interactions.book.document.reader.LocalBookDocumentTypog
 import app.katari.entry.interactions.book.document.reader.box.boxedContentWidthPx
 import app.katari.entry.interactions.book.document.reader.rememberBookDocumentFonts
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentAuthoredStyling
+import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentUprightGlyphs
 import app.katari.presentation.kit.theme.KatariTheme
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -50,11 +51,13 @@ internal fun <T> BookDocumentTablePreparation(
             section.document.blocks.filter { it.content is BookDocumentBlockContent.Table }.map { section to it }
         }
     }
+    val verticalFrame = LocalBookDocumentUprightGlyphs.current != null
     BoxWithConstraints(modifier) {
-        // Tables are laid out in the reading column: as wide as the window or the spread page, up to the column's width
+        // Tables are laid out in the reading column: as wide as the window or the spread page, up to the column's width.
+        // Inside a vertical frame a table stands upright, so it spans the frame's height, which is the window's width.
         val columnWidth = with(density) {
             val column = typography.columnWidth(density).let { if (pageWidth != null) minOf(it, pageWidth) else it }
-            constraints.maxWidth.coerceAtMost(column.roundToPx())
+            (if (verticalFrame) constraints.maxHeight else constraints.maxWidth).coerceAtMost(column.roundToPx())
         }
         val cache =
             remember(

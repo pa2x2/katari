@@ -7,15 +7,17 @@ import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import app.katari.book.api.document.BookDocumentBlock
-import app.katari.book.api.document.BookDocumentBlockContent
-import app.katari.book.api.document.BookDocumentBlockKind
-import app.katari.book.api.document.BookDocumentContent
-import app.katari.book.api.document.BookDocumentFloat
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
+import app.katari.entry.interactions.book.document.model.BookDocumentContent
+import app.katari.entry.interactions.book.document.model.BookDocumentFloat
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.BOOK_DOCUMENT_BASE_TEXT_SIZE_SP
 import app.katari.entry.interactions.book.document.reader.BookDocumentBlockRenderer
+import app.katari.entry.interactions.book.document.reader.BookDocumentBlockSpacing
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentTypography
+import app.katari.entry.interactions.book.document.reader.blockSpacing
 import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxSlice
 import app.katari.entry.interactions.book.document.reader.box.bookDocumentBoxes
 import app.katari.entry.interactions.book.document.reader.box.textBackdrop
@@ -32,9 +34,9 @@ internal fun BookDocumentBlock.wrapsAroundFloat(): Boolean =
     content is BookDocumentBlockContent.Text && !style.flow.clearsFloats
 
 /**
- * Draws a floated block beside the start of the text block after it. The text is measured at the width left beside
- * the float and split at the first line below it, so the rest runs at full width; the split is a text offset, so
- * both parts keep the block's reading positions.
+ * Draws a floated block beside the start of the text block after it, which keeps [spacing] above and below it. The
+ * text is measured at the width left beside the float and split at the first line below it, so the rest runs at full
+ * width; the split is a text offset, so both parts keep the block's reading positions.
  */
 @Composable
 internal fun BookDocumentFloatWrap(
@@ -46,7 +48,7 @@ internal fun BookDocumentFloatWrap(
     resourceLoader: BookPublicationResourceLoader?,
     onAnchorClick: (BookDocumentLinkTarget) -> Unit,
     onExternalLinkClick: (String) -> Unit,
-    preserveTerminalSpacing: Boolean,
+    spacing: BookDocumentBlockSpacing,
     modifier: Modifier = Modifier,
 ) {
     val spec = checkNotNull(float.style.flow.float)
@@ -60,15 +62,23 @@ internal fun BookDocumentFloatWrap(
     val quoteInset = if (text.role.kind == BookDocumentBlockKind.QUOTE) KatariTheme.spacing.m else 0.dp
 
     @Composable
-    fun Part(block: BookDocumentBlock, identity: String, keepTerminalSpacing: Boolean) = BookDocumentBlockRenderer(
+    fun Part(
+        block: BookDocumentBlock,
+        identity: String,
+        partSpacing: BookDocumentBlockSpacing,
+        continuesParagraph: Boolean,
+        continuedAfter: Boolean,
+    ) = BookDocumentBlockRenderer(
         block = block,
         owningContent = owningContent,
         sectionKey = sectionKey,
         resourceLoader = resourceLoader,
         onAnchorClick = onAnchorClick,
         onExternalLinkClick = onExternalLinkClick,
+        spacing = partSpacing,
         selectionIdentity = identity,
-        preserveTerminalSpacing = keepTerminalSpacing,
+        continuesParagraph = continuesParagraph,
+        continuedAfter = continuedAfter,
     )
 
     SubcomposeLayout(modifier) { constraints ->
@@ -86,6 +96,7 @@ internal fun BookDocumentFloatWrap(
                     resourceLoader = resourceLoader,
                     onAnchorClick = onAnchorClick,
                     onExternalLinkClick = onExternalLinkClick,
+                    spacing = typography.blockSpacing(float, previous = null),
                     modifier = Modifier.bookDocumentBoxes(floatSlices, styling, emDp, surface),
                 )
             }
@@ -99,25 +110,41 @@ internal fun BookDocumentFloatWrap(
             typography = typography,
             width = besideWidth - quoteInset.roundToPx(),
         )
-        val spacingBefore = text.style.spacingBeforeEm * emPx
+        val spacingBefore = spacing.topEm * emPx
         val lines = measured.layout.lineCount
         val besideLines = (0 until lines).count { line ->
             measured.layout.getLineTop(line) + spacingBefore < floatPlaceable.height
         }
         val split = if (besideLines in 1 until lines) measured.sourceLineStart(besideLines) else null
         val (beside, below) = if (split != null && split in 1 until text.logicalLength) {
-            val first = text.pageTextSlice(source, 0, split)
-            val rest = text.pageTextSlice(source, split, text.logicalLength)
-            first.withoutSpacingAfter() to rest.withoutSpacingBefore()
+            text.pageTextSlice(source, 0, split) to text.pageTextSlice(source, split, text.logicalLength)
         } else {
             text to null
         }
         val besidePlaceable = subcompose("beside") {
-            Part(beside, text.id.value, keepTerminalSpacing = below == null && preserveTerminalSpacing)
+            Part(
+                beside,
+                text.id.value,
+                if (below ==
+                    null
+                ) {
+                    spacing
+                } else {
+                    spacing.copy(bottomEm = 0f)
+                },
+                continuesParagraph = false,
+                continuedAfter = below != null,
+            )
         }.single().measure(Constraints(minWidth = besideWidth, maxWidth = besideWidth))
         val belowPlaceable = below?.let { block ->
             subcompose("below") {
-                Part(block, "${text.id.value}:below-float", keepTerminalSpacing = preserveTerminalSpacing)
+                Part(
+                    block,
+                    "${text.id.value}:below-float",
+                    spacing.copy(topEm = 0f),
+                    continuesParagraph = true,
+                    continuedAfter = false,
+                )
             }.single().measure(Constraints(minWidth = available, maxWidth = available))
         }
         val besideHeight = maxOf(floatPlaceable.height, besidePlaceable.height)
@@ -129,10 +156,3 @@ internal fun BookDocumentFloatWrap(
         }
     }
 }
-
-private fun BookDocumentBlock.withoutSpacingAfter() = copy(
-    style = style.copy(flow = style.flow.copy(spacingAfterEm = 0f)),
-)
-
-private fun BookDocumentBlock.withoutSpacingBefore() =
-    copy(style = style.copy(flow = style.flow.copy(spacingBeforeEm = 0f, firstLineIndentEm = 0f)))

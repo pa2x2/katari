@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.document.reader.paging
 
-import app.katari.book.api.document.BookDocumentPosition
+import app.katari.entry.interactions.book.document.model.BookDocumentPosition
 import app.katari.entry.interactions.book.document.reader.BookDocumentChapterEnd
 import app.katari.entry.interactions.book.document.reader.BookDocumentSection
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerItem

@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.format.epub.preparation
 
-import app.katari.book.api.document.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
 import app.katari.entry.interactions.book.document.resource.BookPublicationResourceGatewayFactory
 import app.katari.entry.interactions.book.format.epub.archive.epubArchiveFile

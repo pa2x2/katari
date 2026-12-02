@@ -100,6 +100,7 @@ class UpcomingViewModel(
                     is ProfileScopedStateEvent.Reset -> mutableState.update {
                         it.copy(
                             profileId = event.profileId,
+                            isLoading = true,
                             items = emptyList(),
                             events = emptyMap(),
                             headerIndexes = emptyMap(),
@@ -112,6 +113,7 @@ class UpcomingViewModel(
                         val upcomingItems = entries.toUpcomingUIModels(notChecked)
                         state.copy(
                             profileId = event.profileId,
+                            isLoading = false,
                             items = upcomingItems,
                             events = upcomingItems.toEvents(),
                             headerIndexes = upcomingItems.getHeaderIndexes(),
@@ -248,6 +250,7 @@ class UpcomingViewModel(
             .toLocalDateTime(TimeZone.currentSystemDefault())
             .date
             .yearMonth,
+        val isLoading: Boolean = true,
         val items: List<UpcomingUIModel> = listOf(),
         val events: Map<LocalDate, Int> = mapOf(),
         val headerIndexes: Map<LocalDate, Int> = mapOf(),

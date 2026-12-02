@@ -334,6 +334,7 @@ private fun arrivedRow(arrived: Int, actions: SyncPageActions): Preference.Prefe
             title = title,
             subtitle = pluralStringResource(MR.plurals.sync_arrived_summary, arrived, arrived),
             icon = MaterialSymbols.Rounded.Devices,
+            opensPage = true,
             onPreferenceClick = actions.openArrived,
         )
     }
@@ -352,6 +353,7 @@ private fun whatSyncsRow(
             title = title,
             subtitle = whatSyncsSummary(choices, profilesNotSynced),
             icon = MaterialSymbols.Rounded.CloudSync,
+            opensPage = true,
             onPreferenceClick = actions.openWhatSyncs,
         )
     }

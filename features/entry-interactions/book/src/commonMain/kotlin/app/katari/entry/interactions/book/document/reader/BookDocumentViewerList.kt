@@ -1,11 +1,13 @@
 package app.katari.entry.interactions.book.document.reader
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -14,13 +16,17 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.figure.PrefetchBookDocumentFigureHeaders
 import app.katari.entry.interactions.book.document.reader.input.detectReaderClicks
 import app.katari.entry.interactions.book.document.reader.input.detectRepeatedClicks
 import app.katari.entry.interactions.book.document.reader.table.BookDocumentTablePreparation
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterTransitionMode
 import app.katari.entry.interactions.book.document.reader.transition.isSeamlessWhenNeededBoundary
+import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentUprightGlyphs
+import app.katari.entry.interactions.book.document.reader.vertical.bookDocumentLineLength
+import app.katari.entry.interactions.book.document.reader.vertical.quarterTurned
+import app.katari.entry.interactions.book.document.reader.vertical.standsUprightInVerticalText
 import app.katari.presentation.kit.layout.ReadingColumn
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -38,6 +44,7 @@ internal fun BookDocumentViewerList(
     modifier: Modifier = Modifier,
 ) {
     val currentOnReaderTap by rememberUpdatedState(onReaderTap)
+    val verticalText = LocalBookDocumentUprightGlyphs.current != null
     val sections = remember(items.identity) { items.current + items.next + items.previous }
     val transitionMode = LocalBookDocumentChapterTransitionMode.current
     val preparedChapterIds = remember(items.identity) { sections.map { it.owner.id }.toSet() }
@@ -45,7 +52,7 @@ internal fun BookDocumentViewerList(
     BookDocumentTablePreparation(sections, modifier) {
         ReadingColumn(
             state = state,
-            maxWidth = LocalBookDocumentTypography.current.columnWidth(LocalDensity.current),
+            maxWidth = bookDocumentLineLength(),
             modifier = Modifier
                 .fillMaxSize()
                 .pointerInput(selection) { detectRepeatedClicks { selection.handleReaderTap(currentOnReaderTap) } }
@@ -67,9 +74,7 @@ internal fun BookDocumentViewerList(
                         destination.id in preparedChapterIds,
                         chapterLoadState(destination.id),
                     )
-                if (isSeamless) {
-                    Spacer(modifier = Modifier.fillMaxWidth())
-                } else {
+                val row = @Composable {
                     BookDocumentViewerRow(
                         item = item,
                         transitionDirection = transition?.direction,
@@ -77,8 +82,19 @@ internal fun BookDocumentViewerList(
                         onAnchorClick = onAnchorClick,
                         onExternalLinkClick = onExternalLinkClick,
                         onTransitionRetry = onTransitionRetry,
-                        wrapFloats = true,
+                        // A picture floating beside vertical columns would turn with them
+                        wrapFloats = !verticalText,
                     )
+                }
+                when {
+                    isSeamless -> Spacer(modifier = Modifier.fillMaxWidth())
+                    // Turned back inside the turned list, at most as wide as the screen it fills
+                    verticalText && item.standsUprightInVerticalText() -> Box(
+                        Modifier.quarterTurned(clockwise = false) { state.layoutInfo.viewportSize.height },
+                    ) {
+                        CompositionLocalProvider(LocalBookDocumentUprightGlyphs provides null, content = row)
+                    }
+                    else -> row()
                 }
             }
         }

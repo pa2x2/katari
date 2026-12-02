@@ -336,8 +336,6 @@
     <string name="pref_clear_database">Linisin ang database</string>
     <string name="cache_delete_error">Nagka-error habang nililinis</string>
     <string name="cache_deleted">Nalinisan na ang cache, natanggal ang %1$d na file</string>
-    <string name="used_cache">Nagamit: %1$s</string>
-    <string name="pref_clear_chapter_cache">Linisin ang cache ng kabanata</string>
     <string name="label_data">Data</string>
     <string name="cookies_cleared">Nalinis na ang mga cookie</string>
     <string name="requires_app_restart">Nangangailangang buksan muli ang app para gumana</string>
@@ -470,11 +468,9 @@
     <string name="pref_verbose_logging_summary">I-print ang detalyadong mga log sa system log (nakakabawas sa performance ng app)</string>
     <string name="action_display_language_badge">Wika</string>
     <string name="label_warning">Babala</string>
-    <string name="backup_info">Dapat nagtatabi rin kayo ng mga kopya ng backup sa ibang mga lugar. Ang mga backup ay naglalaman ng sensitibong data tulad ng nakaimbak na password; mag-ingat kung ibahagi ito.</string>
     <string name="update_72hour">Kada 3 araw</string>
     <string name="ext_update_all">I-update lahat</string>
     <string name="clear_database_source_item_count">%1$d na entry sa database na wala sa aklatan</string>
-    <string name="pref_auto_clear_chapter_cache">Linisin ang cache ng kabanata sa paglulunsad ng app</string>
     <string name="database_clean">Walang malilinis</string>
     <string name="extension_api_error">Bigong makuha ng mga available na extension</string>
     <string name="privacy_policy">Patakaran sa Pagkapribado</string>
@@ -618,7 +614,6 @@
     <string name="pref_flash_page_summ">Binabawasan ang ghosting sa mga e-ink na display</string>
     <string name="pref_flash_page">Mag-flash kada pumalit ng pahina</string>
     <string name="relative_time_span_never">Hindi kailanman</string>
-    <string name="pref_storage_usage">Paggamit ng storage</string>
     <string name="action_apply">Ilapat</string>
     <string name="no_scanlators_found">Walang scanlator ang nahanap</string>
     <string name="scanlator">Scanlator</string>
@@ -646,7 +641,6 @@
     <string name="onboarding_permission_install_apps_description">Para mag-install ng mga extension ng source.</string>
     <string name="onboarding_permission_notifications_description">Maabisuhan para sa mga update sa aklatan at higit pa.</string>
     <string name="onboarding_permission_action_grant">Payagan</string>
-    <string name="available_disk_space_info">Na magagamit: %1$s / Kabuuan: %2$s</string>
     <string name="manga_interval_expected_update">Mga bagong kabanata na nahulaang ilalabas sa loob ng %1$s, na tumitingin bawat %2$s.</string>
     <string name="invalid_backup_file_error">Buong error:</string>
     <string name="private_settings">Kasali ang mga sensitibong setting (hal., mga login token)</string>

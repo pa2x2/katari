@@ -1,9 +1,9 @@
 package app.katari.entry.interactions.book.document.reader
 
-import app.katari.book.api.BookLocator
-import app.katari.book.api.BookNavigationItem
 import app.katari.entry.interactions.book.navigation.BookChapterReadingOrder
 import app.katari.entry.interactions.book.preparation.BookOpeningProgress
+import app.katari.entry.interactions.book.publication.BookLocator
+import app.katari.entry.interactions.book.publication.BookNavigationItem
 import app.katari.entry.interactions.reader.navigation.EntryReaderNavigationPresentation
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.viewer.EntryChildWindow

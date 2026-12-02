@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-eo",
+  "name": "Hyphenation patterns for Esperanto",
+  "content": "title: Hyphenation patterns for Esperanto\ncopyright: Copyright (C) 1999 Sergei B. Pokrovsky (Sergio Pokrovskij)\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n    name: Esperanto\n    tag: eo\nversion: 1.0 1999-08-10\nauthors:\n  -\n    name: Sergei B. Pokrovsky\n    contact: pok (at) iis.nsk.su\nlicence:\n    name: LPPL\n    version: 1\n    or_later: true\n    url: https://latex-project.org/lppl/\nchanges:\n    - 1999-07-25  0.0  First try with the hyphenation patterns by Paul Peeraerts\n    - 1999-08-10  1.0  Complete redesign of the patterns by S.B. Pokrovsky\n"
+}

@@ -13,11 +13,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import app.katari.book.api.document.BookDocumentBlock
-import app.katari.book.api.document.BookDocumentBlockContent
-import app.katari.book.api.document.BookDocumentContent
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentContent
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.figure.BookDocumentFigureRenderer
+import app.katari.entry.interactions.book.document.reader.hyphenation.breaksWordAt
 import app.katari.entry.interactions.book.document.reader.sidebyside.BookDocumentSideBySideRenderer
 import app.katari.entry.interactions.book.document.reader.table.BookDocumentTableRenderer
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentReaderPalette
@@ -26,7 +27,11 @@ import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** Projects and renders one composed semantic block without retaining chapter-wide Android spans. */
+/**
+ * Projects and renders one composed semantic block, with [spacing] above and below it, without retaining chapter-wide
+ * Android spans. [continuesParagraph] says a text block is the rest of a paragraph begun elsewhere, and [continuedAfter]
+ * that the paragraph goes on past the block's end, on the next page or below a float.
+ */
 @Composable
 internal fun BookDocumentBlockRenderer(
     block: BookDocumentBlock,
@@ -35,20 +40,20 @@ internal fun BookDocumentBlockRenderer(
     resourceLoader: BookPublicationResourceLoader?,
     onAnchorClick: (BookDocumentLinkTarget) -> Unit,
     onExternalLinkClick: (String) -> Unit,
+    spacing: BookDocumentBlockSpacing,
     selectionIdentity: String = block.id.value,
-    preserveTerminalSpacing: Boolean = true,
+    continuesParagraph: Boolean = false,
+    continuedAfter: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalBookDocumentReaderPalette.current
-    val textScale = LocalBookDocumentTypography.current.textScale
+    val typography = LocalBookDocumentTypography.current
+    val textScale = typography.textScale
     val blockText = remember(block, owningContent.text) {
         owningContent.text.substring(block.logicalStart, block.logicalEndExclusive)
     }
     Column(
-        modifier = modifier.padding(
-            top = (block.style.spacingBeforeEm * BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * textScale).dp,
-            bottom = (block.style.spacingAfterEm * BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * textScale).dp,
-        ),
+        modifier = modifier.padding(top = spacing.top(textScale), bottom = spacing.bottom(textScale)),
     ) {
         when (val content = block.content) {
             is BookDocumentBlockContent.Text -> BookDocumentSelectableText(
@@ -60,8 +65,10 @@ internal fun BookDocumentBlockRenderer(
                 separatorAfter = "\n\n",
                 onAnchorClick = onAnchorClick,
                 onExternalLinkClick = onExternalLinkClick,
-                preserveTerminalSpacing = preserveTerminalSpacing,
                 canonicalStart = 0,
+                continuesParagraph = continuesParagraph,
+                endsInsideWord = continuedAfter && typography.hyphenates(block) &&
+                    breaksWordAt(owningContent.text, block.logicalEndExclusive),
             )
             is BookDocumentBlockContent.ListBlock -> Column(
                 verticalArrangement = Arrangement.spacedBy((4 * textScale).dp),
@@ -115,7 +122,6 @@ internal fun BookDocumentBlockRenderer(
                 resourceLoader = resourceLoader,
                 onAnchorClick = onAnchorClick,
                 onExternalLinkClick = onExternalLinkClick,
-                preserveTerminalSpacing = preserveTerminalSpacing,
             )
             is BookDocumentBlockContent.SideBySide -> BookDocumentSideBySideRenderer(
                 content = content,

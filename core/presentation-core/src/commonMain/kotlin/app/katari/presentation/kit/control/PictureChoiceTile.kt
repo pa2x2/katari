@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,16 +23,20 @@ import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.LocalContentColor
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.presentation.kit.theme.color
 
 /**
  * One choice of a setting shown as a [picture] of it over its [label], in a
  * [app.katari.presentation.kit.list.ChoiceTileGrid]: a screen of covers' display modes drawn as small layouts, a
  * reader's tap-zone layouts or page colours drawn on small pages ([ChoicePage]), a reading mode's icon
  * ([ChoiceIconPicture]). [tag] marks it with a short word under the label, such as "default" on the value a setting
- * falls back to; [onLongClick] offers more for it, such as editing saved colours. The label names it to accessibility
- * services, so the picture is not read out.
+ * falls back to; [onLongClick] offers more for it, such as editing saved colours. [applies] false dims a choice that is
+ * kept but doesn't apply right now, such as a reading mode vertical text turns another way; it can still be picked.
+ * The label names it to accessibility services, so the picture is not read out.
  */
 @Composable
 fun PictureChoiceTile(
@@ -41,6 +46,7 @@ fun PictureChoiceTile(
     modifier: Modifier = Modifier,
     tag: String? = null,
     onLongClick: (() -> Unit)? = null,
+    applies: Boolean = true,
     picture: @Composable () -> Unit,
 ) {
     ChoiceTile(selected = selected, onClick = onClick, modifier = modifier, onLongClick = onLongClick) {
@@ -49,8 +55,11 @@ fun PictureChoiceTile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
         ) {
-            Box(modifier = Modifier.clearAndSetSemantics {}) { picture() }
-            Text(text = label, role = TextRole.Badge, textAlign = TextAlign.Center, maxLines = 2)
+            val content = if (applies) LocalContentColor.current else ContentTone.Disabled.color()
+            CompositionLocalProvider(LocalContentColor provides content) {
+                Box(modifier = Modifier.clearAndSetSemantics {}) { picture() }
+                Text(text = label, role = TextRole.Badge, textAlign = TextAlign.Center, maxLines = 2)
+            }
             tag?.let { Badge(text = it, tone = BadgeTone.Muted) }
         }
     }

@@ -103,11 +103,8 @@
     <string name="backup_choice">Zeren babeskopia nahi duzu?</string>
     <string name="restore_in_progress">Berreskuratzea abian da</string>
     <string name="restoring_backup_error">Ezin izan da babeskopia berreskuratu</string>
-    <string name="backup_info">Babeskopia automatikoak oso gomendagarriak dira. Kopiak beste leku batzuetan ere gorde beharko zenituzke.</string>
     <string name="pref_clear_cookies">Garbitu cookieak</string>
     <string name="label_data">Datuak</string>
-    <string name="pref_clear_chapter_cache">Garbitu kapituluen cachea</string>
-    <string name="pref_auto_clear_chapter_cache">Garbitu kapituluen cachea aplikazioa ixtean</string>
     <string name="database_clean">Datu-basea garbi</string>
     <string name="version">Bertsioa</string>
     <string name="website">Webgunea</string>
@@ -252,7 +249,6 @@
     <string name="pref_dns_over_https">DNS HTTPS bidez (DoH)</string>
     <string name="pref_enable_acra">Bidali hutsegite-txostenak</string>
     <string name="notification_incognito_text">Desgaitu ezkutuko modua</string>
-    <string name="used_cache">Erabilia: %1$s</string>
     <string name="manga_from_library">Liburutegiko manga</string>
     <string name="clipboard_copy_error">Ezin izan da arbelean kopiatu</string>
     <string name="manga_download">Deskargatu</string>

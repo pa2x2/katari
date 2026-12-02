@@ -3,8 +3,8 @@ package app.katari.entry.interactions.book.document.reader.navigation
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import app.katari.book.api.document.BookDocumentPosition
-import app.katari.book.api.document.locatorAt
+import app.katari.entry.interactions.book.document.model.BookDocumentPosition
+import app.katari.entry.interactions.book.document.model.locatorAt
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerLocation
 import tachiyomi.domain.entry.model.EntryChapter
 

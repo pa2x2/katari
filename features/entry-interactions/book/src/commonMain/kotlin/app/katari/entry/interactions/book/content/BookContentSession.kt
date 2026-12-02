@@ -2,9 +2,6 @@ package app.katari.entry.interactions.book.content
 
 import app.katari.book.api.BookCatalogCoverage
 import app.katari.book.api.BookContentDescriptor
-import app.katari.book.api.BookContentResource
-import app.katari.book.api.BookContentResourceGroup
-import app.katari.book.api.BookContentResourcePage
 import java.io.File
 import java.io.InputStream
 

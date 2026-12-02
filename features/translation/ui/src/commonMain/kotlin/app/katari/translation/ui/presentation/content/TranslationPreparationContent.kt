@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.language.api.name.displayName
+import app.katari.language.api.name.languageName
 import app.katari.language.api.tag.LanguageTag
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
@@ -22,8 +24,6 @@ import app.katari.translation.api.preparation.TranslationEngineChoiceReason
 import app.katari.translation.api.preparation.TranslationPreparation
 import app.katari.translation.api.preparation.TranslationTargetChoiceReason
 import app.katari.translation.api.preparation.TranslationUnavailableReason
-import app.katari.translation.ui.picker.language.displayName
-import app.katari.translation.ui.picker.language.translationLanguageOption
 import app.katari.translation.ui.presentation.TranslationSessionExternalAction
 import app.katari.translation.ui.presentation.language.TranslationLanguageSuggestionChips
 import app.katari.translation.ui.session.language.TranslationLanguageSuggestions
@@ -252,7 +252,7 @@ private fun TargetSuggestions(
     SessionMessage(message, compact)
     TranslationLanguageSuggestionChips(
         languages = suggestions.languages,
-        label = { translationLanguageOption(it).nativeName },
+        label = { language -> language.languageName().let { it.nativeName ?: it.name } },
         moreLabel = stringResource(MR.strings.translation_language_more),
         onSelect = onSelectTarget,
         onMore = { onExternalAction(TranslationSessionExternalAction.ChooseTargetLanguage) },

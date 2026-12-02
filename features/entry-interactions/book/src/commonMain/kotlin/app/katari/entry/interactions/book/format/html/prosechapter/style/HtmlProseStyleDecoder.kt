@@ -1,19 +1,21 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.style
 
-import app.katari.book.api.document.BookDocumentAlignment
-import app.katari.book.api.document.BookDocumentFlowStyle
-import app.katari.book.api.document.BookDocumentFontFamily
-import app.katari.book.api.document.BookDocumentInlineStyle
-import app.katari.book.api.document.BookDocumentStyle
-import app.katari.book.api.document.BookDocumentTextContext
-import app.katari.book.api.document.BookDocumentTextDirection
-import app.katari.book.api.document.BookDocumentTextTransform
-import app.katari.book.api.document.BookDocumentWhiteSpace
+import app.katari.entry.interactions.book.document.model.BookDocumentAlignment
+import app.katari.entry.interactions.book.document.model.BookDocumentFlowStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentFontFamily
+import app.katari.entry.interactions.book.document.model.BookDocumentInlineStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentTextContext
+import app.katari.entry.interactions.book.document.model.BookDocumentTextDirection
+import app.katari.entry.interactions.book.document.model.BookDocumentTextTransform
+import app.katari.entry.interactions.book.document.model.BookDocumentWhiteSpace
+import app.katari.entry.interactions.book.format.declaredWritingMode
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssLength
 import app.katari.entry.interactions.book.format.html.prosechapter.css.DOCUMENT_STYLE_ATTRIBUTE_PREFIX
 import app.katari.entry.interactions.book.format.html.prosechapter.css.isTransparentColor
 import app.katari.entry.interactions.book.format.html.prosechapter.css.parseCssColor
 import app.katari.entry.interactions.book.format.html.prosechapter.css.parseCssLength
+import app.katari.entry.interactions.book.publication.BookWritingMode
 import org.jsoup.nodes.Element
 
 /**
@@ -30,13 +32,14 @@ internal fun BookDocumentStyle.resolvedFor(element: Element): BookDocumentStyle 
         fontSizeScale = properties["font-size"].toFontScale() ?: fontSizeScale,
         bold = properties["font-weight"].toBold() ?: bold,
         italic = properties["font-style"].toItalic() ?: italic,
-        letterSpacingEm = properties["letter-spacing"].toLetterSpacingEm() ?: letterSpacingEm,
+        letterSpacingEm = properties["letter-spacing"].toTextSpacingEm() ?: letterSpacingEm,
+        wordSpacingEm = properties["word-spacing"].toTextSpacingEm() ?: wordSpacingEm,
         textTransform = properties["text-transform"].toTextTransform(textTransform),
         smallCaps = properties["font-variant"].toSmallCaps() ?: smallCaps,
         textShadow = properties["text-shadow"]?.toTextShadow() ?: textShadow.takeIf { "text-shadow" !in properties },
         flow = BookDocumentFlowStyle(
-            spacingBeforeEm = properties["margin-top"].toSpacingEm(),
-            spacingAfterEm = properties["margin-bottom"].toSpacingEm(),
+            spacingBeforeEm = properties["margin-top"]?.toSpacingEm() ?: element.browserSpacingEm(),
+            spacingAfterEm = properties["margin-bottom"]?.toSpacingEm() ?: element.browserSpacingEm(),
             lineHeightScale = properties["line-height"].toLineHeightScale() ?: lineHeightScale,
             firstLineIndentEm = parseCssLength(properties["text-indent"])?.toEm()?.coerceIn(-8f, 8f)
                 ?: firstLineIndentEm,
@@ -44,6 +47,22 @@ internal fun BookDocumentStyle.resolvedFor(element: Element): BookDocumentStyle 
             languageTag = element.declaredLanguageTag() ?: languageTag,
         ),
     )
+}
+
+/**
+ * The top and bottom margin a browser gives [this] element when the book sets none, in em of the base text size: a
+ * heading's are in its own em, so they are scaled by a browser's heading sizes.
+ */
+private fun Element.browserSpacingEm(): Float = when (normalName()) {
+    "p", "pre", "ol", "ul", "figure" -> 1f
+    "h1" -> 0.67f * 2f
+    "h2" -> 0.83f * 1.5f
+    "h3" -> 1f * 1.17f
+    "h4" -> 1.33f
+    "h5" -> 1.67f * 0.83f
+    "h6" -> 2.33f * 0.67f
+    "hr" -> 0.5f
+    else -> 0f
 }
 
 /** The style without the spacing around the block, for blocks whose element's margins belong to a box. */
@@ -69,15 +88,16 @@ internal fun Element.documentInlineStyle(): BookDocumentInlineStyle? {
     val small = tag == "small"
     val languageTag = declaredLanguageTag()
     val direction = attr("dir").toTextDirection()
-    val letterSpacing = properties["letter-spacing"].toLetterSpacingEm()
+    val letterSpacing = properties["letter-spacing"].toTextSpacingEm()
     val textTransform = properties["text-transform"].toTextTransform(null)
     val smallCaps = properties["font-variant"].toSmallCaps() == true
     val textShadow = properties["text-shadow"].toTextShadow()
+    val emphasisMark = properties["text-emphasis-style"].toEmphasisMark()
     if (
         foreground == null && background == null && fontFamily == null && fontScale == null &&
         !bold && !italic && !underline && !strikethrough && !subscript && !superscript && !code && !small &&
         letterSpacing == null && textTransform == null && !smallCaps && textShadow == null &&
-        languageTag == null && direction == null
+        emphasisMark == null && languageTag == null && direction == null
     ) {
         return null
     }
@@ -98,8 +118,31 @@ internal fun Element.documentInlineStyle(): BookDocumentInlineStyle? {
         textTransform = textTransform,
         smallCaps = smallCaps,
         textShadow = textShadow,
+        emphasisMark = emphasisMark,
         textContext = BookDocumentTextContext(languageTag, direction),
     )
+}
+
+/**
+ * The mark a `text-emphasis-style` puts over each character: a quoted string's first character, or a shape filled or
+ * open. A fill alone takes the circle horizontal text defaults to, and a shape alone is filled.
+ */
+private fun String?.toEmphasisMark(): String? {
+    val value = this?.trim() ?: return null
+    if (value.startsWith('"') || value.startsWith('\'')) {
+        return value.trim('"', '\'').takeIf(String::isNotBlank)?.let { it.substring(0, it.offsetByCodePoints(0, 1)) }
+    }
+    val keywords = value.lowercase().split(' ').filter(String::isNotEmpty)
+    if (keywords.isEmpty() || "none" in keywords) return null
+    val open = "open" in keywords
+    return when (keywords.firstOrNull { it != "filled" && it != "open" } ?: "circle") {
+        "dot" -> if (open) "\u25E6" else "\u2022"
+        "circle" -> if (open) "\u25CB" else "\u25CF"
+        "double-circle" -> if (open) "\u25CE" else "\u25C9"
+        "triangle" -> if (open) "\u25B3" else "\u25B2"
+        "sesame" -> if (open) "\uFE46" else "\uFE45"
+        else -> null
+    }
 }
 
 internal fun Element.documentStyleProperties(): Map<String, String> = buildMap {
@@ -109,6 +152,10 @@ internal fun Element.documentStyleProperties(): Map<String, String> = buildMap {
         }
     }
 }
+
+/** How [this] element's `writing-mode` sets its text; null where it declares none or a mode Katari doesn't set. */
+internal fun Element.declaredWritingMode(): BookWritingMode? =
+    declaredWritingMode(attr("${DOCUMENT_STYLE_ATTRIBUTE_PREFIX}writing-mode"))
 
 private fun String?.toAlignment(): BookDocumentAlignment? = when (this?.trim()?.lowercase()) {
     "left", "start" -> BookDocumentAlignment.START
@@ -194,12 +241,13 @@ private fun String?.toTextTransform(inherited: BookDocumentTextTransform?): Book
         else -> inherited
     }
 
-private fun String?.toLetterSpacingEm(): Float? {
+/** Letter or word spacing, within what the document model allows. */
+private fun String?.toTextSpacingEm(): Float? {
     if (this?.trim().equals("normal", ignoreCase = true)) return 0f
     return parseCssLength(this)?.toEm()?.coerceIn(-0.5f, 2f)
 }
 
-private fun String?.toSpacingEm(): Float = parseCssLength(this)?.toEm()?.coerceIn(0f, 8f) ?: 0f
+private fun String.toSpacingEm(): Float = parseCssLength(this)?.toEm()?.coerceIn(0f, 8f) ?: 0f
 
 private fun String?.toFontScale(): Float? {
     val value = this?.trim()?.lowercase() ?: return null

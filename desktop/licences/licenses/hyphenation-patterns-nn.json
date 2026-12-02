@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-nn",
+  "name": "Hyphenation patterns for Norwegian, nynorsk",
+  "content": "title: Hyphenation patterns for Norwegian, nynorsk\ncopyright: Copyright (C) 2007 Karl Ove Hufthammer\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n    name: Norwegian Nynorsk, nynorsk\n    tag: nn\nauthors:\n    - name: Karl Ove Hufthammer\n    - name: Rune Kleveland\n    - name: Ole Michael Selberg\nversion: 2007-02-10\nlicence:\n    text: >\n        Copying and distribution of this file, with or without modification,\n        are permitted in any medium without royalty, provided the copyright\n        notice and this notice are preserved.\n"
+}

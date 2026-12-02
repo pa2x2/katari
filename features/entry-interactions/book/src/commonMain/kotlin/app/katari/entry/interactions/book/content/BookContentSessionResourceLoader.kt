@@ -1,8 +1,6 @@
 package app.katari.entry.interactions.book.content
 
-import app.katari.book.api.BookContentResource
 import app.katari.book.api.BookResourceAvailability
-import app.katari.book.api.BookResourceCapability
 import app.katari.entry.interactions.book.preparation.BookPublicationResource
 import app.katari.entry.interactions.book.preparation.BookPublicationResourceLoader
 import kotlinx.coroutines.CancellationException

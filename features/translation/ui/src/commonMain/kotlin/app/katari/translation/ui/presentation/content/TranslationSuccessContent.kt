@@ -13,13 +13,13 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ContentCopy
 import app.katari.icons.materialsymbols.rounded.OpenInFull
 import app.katari.icons.materialsymbols.rounded.Settings
+import app.katari.language.api.name.displayName
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.surface.PaneDivider
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.translation.api.result.TranslationResult
-import app.katari.translation.ui.picker.language.displayName
 import app.katari.translation.ui.presentation.TranslationResultSpeechSide
 import app.katari.translation.ui.presentation.TranslationResultSpeechState
 import app.katari.translation.ui.presentation.TranslationResultSpeechTarget

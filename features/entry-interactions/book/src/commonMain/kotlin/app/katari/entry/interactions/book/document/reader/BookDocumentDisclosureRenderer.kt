@@ -13,9 +13,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import app.katari.book.api.document.BookDocumentBlock
-import app.katari.book.api.document.BookDocumentBlockContent
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxIndex
 import app.katari.entry.interactions.book.document.reader.box.bookDocumentBoxes
 import app.katari.entry.interactions.book.document.reader.box.textBackdrop
@@ -39,10 +39,10 @@ internal fun BookDocumentDisclosureRenderer(
     resourceLoader: BookPublicationResourceLoader?,
     onAnchorClick: (BookDocumentLinkTarget) -> Unit,
     onExternalLinkClick: (String) -> Unit,
-    preserveTerminalSpacing: Boolean,
 ) {
     val palette = LocalBookDocumentReaderPalette.current
-    val textScale = LocalBookDocumentTypography.current.textScale
+    val typography = LocalBookDocumentTypography.current
+    val textScale = typography.textScale
     val selection = LocalBookDocumentChapterSelection.current
     var expanded by remember(content) { mutableStateOf(content.initiallyExpanded) }
     Row(
@@ -87,8 +87,8 @@ internal fun BookDocumentDisclosureRenderer(
                     resourceLoader = resourceLoader,
                     onAnchorClick = onAnchorClick,
                     onExternalLinkClick = onExternalLinkClick,
+                    spacing = typography.blockSpacing(nested, content.body.blocks.getOrNull(index - 1)),
                     selectionIdentity = "$selectionIdentity:body:$index:${nested.id.value}",
-                    preserveTerminalSpacing = index != content.body.blocks.lastIndex || preserveTerminalSpacing,
                     modifier = Modifier
                         .padding(start = (12 * textScale).dp)
                         .bookDocumentBoxes(slices, styling, BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * textScale, surface),

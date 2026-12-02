@@ -4,14 +4,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
+import app.katari.entry.interactions.reader.settings.BookDocumentLetterSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentLineSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentMargins
+import app.katari.entry.interactions.reader.settings.BookDocumentParagraphSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderFont
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderProgressStyle
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
+import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.presetNameRes
@@ -77,9 +82,30 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
         val lineSpacing = remember(provider, binder) {
             binder.bind(provider.lineSpacingSetting).asProfilePreference()
         }
+        val paragraphSpacing = remember(provider, binder) {
+            binder.bind(provider.paragraphSpacingSetting).asProfilePreference()
+        }
+        val firstLineIndent = remember(provider, binder) {
+            binder.bind(provider.firstLineIndentSetting).asProfilePreference()
+        }
+        val letterSpacing = remember(provider, binder) {
+            binder.bind(provider.letterSpacingSetting).asProfilePreference()
+        }
+        val wordSpacing = remember(provider, binder) {
+            binder.bind(provider.wordSpacingSetting).asProfilePreference()
+        }
         val margins = remember(provider, binder) { binder.bind(provider.marginsSetting).asProfilePreference() }
         val textAlignment = remember(provider, binder) {
             binder.bind(provider.textAlignmentSetting).asProfilePreference()
+        }
+        val hyphenation = remember(provider, binder) {
+            binder.bind(provider.hyphenationSetting).asProfilePreference()
+        }
+        val readings = remember(provider, binder) {
+            binder.bind(provider.readingsSetting).asProfilePreference()
+        }
+        val writing = remember(provider, binder) {
+            binder.bind(provider.writingSetting).asProfilePreference()
         }
         val keepScreenAlive = remember(provider, binder) {
             binder.bind(provider.keepScreenAliveSetting).asProfilePreference()
@@ -166,6 +192,11 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                         },
                         title = stringResource(MR.strings.pref_book_document_reader_theme),
                     ),
+                ),
+            ),
+            Preference.PreferenceGroup(
+                title = stringResource(MR.strings.pref_category_text),
+                preferenceItems = listOf(
                     Preference.PreferenceItem.StepperPreference(
                         preference = textSize,
                         valueRange = BookDocumentReaderSettings.TEXT_SIZE_RANGE,
@@ -194,6 +225,26 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                         title = stringResource(MR.strings.pref_book_document_reader_line_spacing),
                     ),
                     Preference.PreferenceItem.ListPreference(
+                        preference = paragraphSpacing,
+                        entries = BookDocumentParagraphSpacing.entries.associateWith { stringResource(it.stringRes) },
+                        title = stringResource(MR.strings.pref_book_document_reader_paragraph_spacing),
+                    ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = firstLineIndent,
+                        entries = BookDocumentFirstLineIndent.entries.associateWith { stringResource(it.stringRes) },
+                        title = stringResource(MR.strings.pref_book_document_reader_first_line_indent),
+                    ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = letterSpacing,
+                        entries = BookDocumentLetterSpacing.entries.associateWith { stringResource(it.stringRes) },
+                        title = stringResource(MR.strings.pref_book_document_reader_letter_spacing),
+                    ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = wordSpacing,
+                        entries = BookDocumentWordSpacing.entries.associateWith { stringResource(it.stringRes) },
+                        title = stringResource(MR.strings.pref_book_document_reader_word_spacing),
+                    ),
+                    Preference.PreferenceItem.ListPreference(
                         preference = margins,
                         entries = BookDocumentMargins.entries.associateWith { stringResource(it.stringRes) },
                         title = stringResource(MR.strings.pref_book_document_reader_margins),
@@ -202,6 +253,21 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                         preference = textAlignment,
                         entries = BookDocumentTextAlignment.entries.associateWith { stringResource(it.stringRes) },
                         title = stringResource(MR.strings.pref_book_document_reader_text_alignment),
+                    ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = writing,
+                        entries = BookDocumentWriting.entries.associateWith { stringResource(it.stringRes) },
+                        title = stringResource(MR.strings.pref_book_document_reader_writing),
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = hyphenation,
+                        title = stringResource(MR.strings.pref_book_document_reader_hyphenation),
+                        subtitle = stringResource(MR.strings.pref_book_document_reader_hyphenation_summary),
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = readings,
+                        title = stringResource(MR.strings.pref_book_document_reader_readings),
+                        subtitle = stringResource(MR.strings.pref_book_document_reader_readings_summary),
                     ),
                 ),
             ),
@@ -269,6 +335,7 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                         } else {
                             pluralStringResource(MR.plurals.book_text_rules_count, textRules.size, textRules.size)
                         },
+                        opensPage = true,
                         onClick = { navigator.push(BookTextRulesScreen()) },
                     ),
                 ),

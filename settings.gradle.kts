@@ -257,6 +257,7 @@ include(
 include(
     ":tools:baseline-profile",
     ":tools:extension-compatibility-harness",
+    ":tools:screen-map",
     ":tools:showcase:capture",
     ":tools:showcase:desktop-capture",
     ":tools:showcase:extension",

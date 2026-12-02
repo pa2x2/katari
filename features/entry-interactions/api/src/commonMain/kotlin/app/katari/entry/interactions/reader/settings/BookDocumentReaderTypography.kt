@@ -22,9 +22,47 @@ enum class BookDocumentMargins(val stringRes: StringResource) {
     WIDE(MR.strings.book_document_reader_margins_wide),
 }
 
+/** The space between paragraphs; with any but BOOK, paragraphs meet with this gap whatever the book sets. */
+enum class BookDocumentParagraphSpacing(val stringRes: StringResource) {
+    BOOK(MR.strings.book_document_reader_typography_book),
+    NONE(MR.strings.book_document_reader_paragraph_spacing_none),
+    SMALL(MR.strings.book_document_reader_paragraph_spacing_small),
+    LARGE(MR.strings.book_document_reader_paragraph_spacing_large),
+}
+
+enum class BookDocumentFirstLineIndent(val stringRes: StringResource) {
+    BOOK(MR.strings.book_document_reader_typography_book),
+    NONE(MR.strings.book_document_reader_first_line_indent_none),
+    SMALL(MR.strings.book_document_reader_first_line_indent_small),
+    LARGE(MR.strings.book_document_reader_first_line_indent_large),
+}
+
+/** NORMAL draws letters as the font sets them, whatever spacing the book adds. */
+enum class BookDocumentLetterSpacing(val stringRes: StringResource) {
+    BOOK(MR.strings.book_document_reader_typography_book),
+    NORMAL(MR.strings.book_document_reader_letter_spacing_normal),
+    WIDE(MR.strings.book_document_reader_letter_spacing_wide),
+    WIDER(MR.strings.book_document_reader_letter_spacing_wider),
+}
+
+/** NORMAL leaves the font's own space between words, whatever spacing the book adds. */
+enum class BookDocumentWordSpacing(val stringRes: StringResource) {
+    BOOK(MR.strings.book_document_reader_typography_book),
+    NORMAL(MR.strings.book_document_reader_word_spacing_normal),
+    WIDE(MR.strings.book_document_reader_word_spacing_wide),
+    WIDER(MR.strings.book_document_reader_word_spacing_wider),
+}
+
 /** LEFT and JUSTIFY apply to paragraphs the book aligns to the start or justifies; centred and end-aligned text stays. */
 enum class BookDocumentTextAlignment(val stringRes: StringResource) {
     BOOK(MR.strings.book_document_reader_typography_book),
     LEFT(MR.strings.book_document_reader_text_alignment_left),
     JUSTIFY(MR.strings.book_document_reader_text_alignment_justify),
+}
+
+/** How text is set: BOOK as the book's own style declares, lines otherwise; VERTICAL in columns, right to left. */
+enum class BookDocumentWriting(val stringRes: StringResource) {
+    BOOK(MR.strings.book_document_reader_typography_book),
+    HORIZONTAL(MR.strings.book_document_reader_writing_horizontal),
+    VERTICAL(MR.strings.book_document_reader_writing_vertical),
 }

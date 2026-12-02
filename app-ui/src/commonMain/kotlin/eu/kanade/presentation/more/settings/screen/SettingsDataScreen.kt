@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -19,30 +20,41 @@ import app.katari.backupconversion.BringOverScreen
 import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.media.EntryMediaCacheClearResult
 import app.katari.entry.interactions.media.EntryMediaCacheId
+import app.katari.entry.interactions.media.EntryMediaCacheSetting
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.Help
 import app.katari.presentation.kit.button.Button
+import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
+import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.files.DocumentAccess
 import app.katari.presentation.kit.files.DocumentPicker
 import app.katari.presentation.kit.files.DocumentPickerRequest
 import app.katari.presentation.kit.files.rememberDocumentPicker
 import app.katari.presentation.kit.list.ControlRow
+import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.TextRole
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.data.CreateBackupScreen
 import eu.kanade.presentation.more.settings.screen.data.LibraryExportColumnsDialog
-import eu.kanade.presentation.more.settings.screen.data.StorageInfo
+import eu.kanade.presentation.more.settings.screen.data.StorageSpaceRow
+import eu.kanade.presentation.more.settings.screen.data.StorageVolume
 import eu.kanade.presentation.more.settings.screen.data.automatic.AutomaticBackupsScreen
-import eu.kanade.presentation.more.settings.screen.data.automatic.backupIntervalEntries
+import eu.kanade.presentation.more.settings.screen.data.automatic.automaticBackupsState
+import eu.kanade.presentation.more.settings.screen.data.automatic.automaticBackupsSummary
+import eu.kanade.presentation.more.settings.screen.data.caches.ClearCachesOnLaunchRow
 import eu.kanade.presentation.more.settings.screen.data.collectPickedStorageDirectory
+import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationsViewModel
 import eu.kanade.presentation.more.settings.screen.data.rememberRestoreBackupLauncher
 import eu.kanade.presentation.more.settings.screen.data.storageLocationDisplayPath
+import eu.kanade.presentation.more.settings.widget.preferenceHighlight
 import eu.kanade.tachiyomi.data.export.LibraryExporter
 import eu.kanade.tachiyomi.data.export.LibraryExporter.ExportOptions
 import kotlinx.coroutines.Dispatchers
@@ -86,12 +98,32 @@ class SettingsDataScreen : SearchableSettings() {
         val storagePreferences = graph.storagePreferences
 
         return listOf(
-            getStorageLocationPref(storagePreferences = storagePreferences),
-            Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.pref_storage_location_info)),
-
+            getStorageGroup(storagePreferences = storagePreferences),
             getBackupAndRestoreGroup(backupPreferences = backupPreferences),
-            getDataGroup(),
+            getCachesGroup(),
             getExportGroup(),
+        )
+    }
+
+    @Composable
+    private fun getStorageGroup(storagePreferences: StoragePreferences): Preference.PreferenceGroup {
+        val volumes = LocalAppUiGraph.current.storageVolumes
+        val storages by produceState(emptyList<StorageVolume>(), volumes) {
+            value = withContext(Dispatchers.IO) { volumes.volumes() }
+        }
+        return Preference.PreferenceGroup(
+            title = stringResource(MR.strings.pref_storage),
+            preferenceItems = buildList {
+                add(getStorageLocationPref(storagePreferences = storagePreferences))
+                storages.forEach { volume ->
+                    add(
+                        Preference.PreferenceItem.CustomPreference(title = volume.name) {
+                            StorageSpaceRow(volumes, volume)
+                        },
+                    )
+                }
+                add(Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.pref_storage_location_info)))
+            },
         )
     }
 
@@ -129,7 +161,7 @@ class SettingsDataScreen : SearchableSettings() {
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.label_backup),
-            preferenceItems = listOf(
+            preferenceItems = listOfNotNull(
                 // Manual actions
                 Preference.PreferenceItem.CustomPreference(
                     title = stringResource(MR.strings.label_backup),
@@ -159,41 +191,37 @@ class SettingsDataScreen : SearchableSettings() {
                         convertedFormats.size,
                         convertedFormats.joinToString { it.appName },
                     ),
+                    opensPage = true,
                     onClick = { navigator.push(BringOverScreen()) },
                 ),
 
-                Preference.PreferenceItem.TextPreference(
-                    title = stringResource(MR.strings.pref_automatic_backups),
-                    subtitle = automaticBackupsSummary(backupPreferences),
-                    visible = backupCreateSchedule.isAutomaticBackupOffered,
-                    onClick = { navigator.push(AutomaticBackupsScreen()) },
-                ),
-                Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.backup_info)),
+                automaticBackupsRow(backupPreferences).takeIf { backupCreateSchedule.isAutomaticBackupOffered },
             ),
         )
     }
 
-    /** How often automatic backups run and where they go, such as "Every 12 hours · to Storage location". */
     @Composable
-    private fun automaticBackupsSummary(backupPreferences: BackupPreferences): String {
-        val graph = LocalAppUiGraph.current
-        val interval by backupPreferences.backupInterval.collectAsState()
-        val picked by backupPreferences.automaticDestinations.collectAsState()
-        val every = backupIntervalEntries()[interval] ?: interval.toString()
-        val names = graph.backupDestinations.all.filter { it.id in picked }.map { stringResource(it.name) }
-        return if (interval == 0 || names.isEmpty()) {
-            every
-        } else {
-            stringResource(
-                MR.strings.automatic_backups_to,
-                every,
-                names.joinToString(", "),
+    private fun automaticBackupsRow(backupPreferences: BackupPreferences): Preference.PreferenceItem.CustomPreference {
+        val navigator = LocalNavigator.currentOrThrow
+        val title = stringResource(MR.strings.pref_automatic_backups)
+        return Preference.PreferenceItem.CustomPreference(title = title) {
+            val interval by backupPreferences.backupInterval.collectAsState()
+            val automaticDestinations by backupPreferences.automaticDestinations.collectAsState()
+            val states by metroViewModel<BackupDestinationsViewModel>().states.collectAsState()
+            val state = automaticBackupsState(interval, states)
+            SettingsRow(
+                title = title,
+                modifier = Modifier.preferenceHighlight(),
+                subtitle = automaticBackupsSummary(interval, automaticDestinations),
+                below = state?.let { { Text(it.text, role = TextRole.Supporting, tone = it.tone) } },
+                opensPage = true,
+                onClick = { navigator.push(AutomaticBackupsScreen()) },
             )
         }
     }
 
     @Composable
-    private fun getDataGroup(): Preference.PreferenceGroup {
+    private fun getCachesGroup(): Preference.PreferenceGroup {
         val context = currentPlatformContext()
         val messages = rememberScreenMessages()
         val scope = rememberCoroutineScope()
@@ -209,60 +237,46 @@ class SettingsDataScreen : SearchableSettings() {
             }
         }
 
+        fun clear(setting: EntryMediaCacheSetting) {
+            scope.launchNonCancellable {
+                when (val result = mediaCacheFeature.clear(setting.id)) {
+                    is EntryMediaCacheClearResult.Cleared -> {
+                        withUIContext {
+                            messages.show(context.stringResource(MR.strings.cache_deleted, result.deletedFiles))
+                            cacheSizeSema++
+                        }
+                    }
+                    is EntryMediaCacheClearResult.Failed -> {
+                        logcat(LogPriority.ERROR, result.error)
+                        withUIContext { messages.show(MR.strings.cache_delete_error) }
+                    }
+                    is EntryMediaCacheClearResult.Inapplicable -> {
+                        withUIContext { messages.show(MR.strings.cache_delete_error) }
+                    }
+                }
+            }
+        }
+
         return Preference.PreferenceGroup(
-            title = stringResource(MR.strings.pref_storage_usage),
-            preferenceItems = buildList {
-                add(
-                    Preference.PreferenceItem.CustomPreference(
-                        title = stringResource(MR.strings.pref_storage_usage),
-                    ) {
-                        ControlRow { StorageInfo() }
+            title = stringResource(MR.strings.pref_caches),
+            visible = mediaCacheSettings.isNotEmpty(),
+            preferenceItems = mediaCacheSettings.map { setting ->
+                val size = cacheSizes[setting.id]
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(setting.name),
+                    subtitle = size?.let { fileSize(it) },
+                    widget = {
+                        Button(
+                            label = stringResource(MR.strings.action_clear),
+                            onClick = { clear(setting) },
+                            style = ButtonStyle.Tonal,
+                            size = ButtonSize.Small,
+                            enabled = size != null && size > 0,
+                        )
                     },
                 )
-
-                mediaCacheSettings.forEach { setting ->
-                    add(
-                        Preference.PreferenceItem.TextPreference(
-                            title = stringResource(setting.clearLabel),
-                            subtitle = stringResource(
-                                MR.strings.used_cache,
-                                cacheSizes[setting.id]?.let {
-                                    fileSize(it)
-                                }.orEmpty(),
-                            ),
-                            onClick = {
-                                scope.launchNonCancellable {
-                                    when (val result = mediaCacheFeature.clear(setting.id)) {
-                                        is EntryMediaCacheClearResult.Cleared -> {
-                                            withUIContext {
-                                                messages.show(
-                                                    context.stringResource(
-                                                        MR.strings.cache_deleted,
-                                                        result.deletedFiles,
-                                                    ),
-                                                )
-                                                cacheSizeSema++
-                                            }
-                                        }
-                                        is EntryMediaCacheClearResult.Failed -> {
-                                            logcat(LogPriority.ERROR, result.error)
-                                            withUIContext { messages.show(MR.strings.cache_delete_error) }
-                                        }
-                                        is EntryMediaCacheClearResult.Inapplicable -> {
-                                            withUIContext { messages.show(MR.strings.cache_delete_error) }
-                                        }
-                                    }
-                                }
-                            },
-                        ),
-                    )
-                    add(
-                        Preference.PreferenceItem.SwitchPreference(
-                            preference = setting.autoClearOnLaunch,
-                            title = stringResource(setting.autoClearLabel),
-                        ),
-                    )
-                }
+            } + Preference.PreferenceItem.CustomPreference(title = stringResource(MR.strings.clear_caches_on_launch)) {
+                ClearCachesOnLaunchRow(mediaCacheSettings)
             },
         )
     }
@@ -323,6 +337,7 @@ class SettingsDataScreen : SearchableSettings() {
             preferenceItems = listOf(
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.library_list),
+                    subtitle = stringResource(MR.strings.library_list_summary),
                     onClick = { showDialog = true },
                 ),
             ),

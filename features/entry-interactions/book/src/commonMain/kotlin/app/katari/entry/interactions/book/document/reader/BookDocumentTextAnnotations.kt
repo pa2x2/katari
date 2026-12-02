@@ -16,10 +16,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import app.katari.book.api.document.BookDocumentInlineStyle
-import app.katari.book.api.document.BookDocumentInlineStyleRange
-import app.katari.book.api.document.BookDocumentLink
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentInlineStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentInlineStyleRange
+import app.katari.entry.interactions.book.document.model.BookDocumentLink
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.links.BOOK_DOCUMENT_LINK_TAG_PREFIX
 import app.katari.entry.interactions.book.document.reader.search.BookDocumentSearchMark
 import app.katari.presentation.kit.content.documentSpanStyle
@@ -36,6 +36,7 @@ internal fun BookDocumentTextPresentation.toSelectableAnnotatedString(
     searchMarks: List<BookDocumentSearchMark> = emptyList(),
     searchMatchColor: Color = Color.Unspecified,
     currentSearchMatchColor: Color = Color.Unspecified,
+    verticalText: Boolean = false,
 ): AnnotatedString = AnnotatedString.Builder(text).apply {
     if (length > 0) {
         addStringAnnotation(BOOK_DOCUMENT_SELECTION_TOKEN_TAG, token, 0, length)
@@ -43,18 +44,24 @@ internal fun BookDocumentTextPresentation.toSelectableAnnotatedString(
     inlineStyles.forEach { range ->
         val start = this@toSelectableAnnotatedString.start(range.start)
         val end = this@toSelectableAnnotatedString.end(range.endExclusive)
-        if (end > start) addStyle(range.style.toComposeSpanStyle(baseFontSize, fonts, authored), start, end)
+        if (end <= start) return@forEach
+        val style = range.style
+        // Readings and emphasis marks are drawn over the text, not styled into it
+        if (style != BookDocumentInlineStyle(reading = style.reading, emphasisMark = style.emphasisMark)) {
+            addStyle(style.toComposeSpanStyle(baseFontSize, fonts, authored), start, end)
+        }
     }
     links.forEachIndexed { index, link ->
         val start = this@toSelectableAnnotatedString.start(link.start)
         val end = this@toSelectableAnnotatedString.end(link.endExclusive)
         if (end <= start) return@forEachIndexed
+        val linkStyle = documentSpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)
+        // Compose lays a link's own styles over every other, which would show the characters vertical text blanks
+        if (verticalText) addStyle(linkStyle, start, end)
         addLink(
             LinkAnnotation.Clickable(
                 tag = "$BOOK_DOCUMENT_LINK_TAG_PREFIX$index",
-                styles = TextLinkStyles(
-                    style = documentSpanStyle(color = linkColor, textDecoration = TextDecoration.Underline),
-                ),
+                styles = if (verticalText) null else TextLinkStyles(style = linkStyle),
                 linkInteractionListener = LinkInteractionListener { onLinkClick(link.target) },
             ),
             start,

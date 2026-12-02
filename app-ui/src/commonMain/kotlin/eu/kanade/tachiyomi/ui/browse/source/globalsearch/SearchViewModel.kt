@@ -10,6 +10,7 @@ import app.katari.entry.interactions.catalogue.EntryCatalogueSearchRequest
 import app.katari.entry.interactions.catalogue.EntryCatalogueSearchResult
 import app.katari.entry.interactions.catalogue.EntryCatalogueSourceInfo
 import eu.kanade.core.preference.asState
+import eu.kanade.domain.source.language.SourceLanguages
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.SourceExtensionPackages
 import eu.kanade.tachiyomi.ui.base.observation.ObservedItemStore
@@ -71,7 +72,7 @@ abstract class SearchViewModel(
         observeItems = getEntry::subscribe,
     )
 
-    private val enabledLanguages = preferences.enabledLanguages.get()
+    private val enabledLanguages = SourceLanguages(preferences.enabledLanguages.get())
     private val disabledSources = preferences.disabledSources.get()
     protected val pinnedSources = preferences.pinnedSources.get()
 
@@ -246,6 +247,11 @@ abstract class SearchViewModel(
         val progress: Int = items.count { it.value !is SearchItemResult.Loading }
         val total: Int = items.size
         val filteredItems = items.filter { (_, result) -> result.isVisible(onlyShowHasResults) }
+
+        /** Every source has answered, at least one without failing, and none found anything. */
+        val nothingFound: Boolean = progress == total &&
+            items.values.any { it is SearchItemResult.Success } &&
+            items.values.none { it is SearchItemResult.Success && !it.isEmpty }
     }
 
     sealed interface Dialog {

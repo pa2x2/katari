@@ -57,6 +57,7 @@ class SettingsBrowseScreen : SearchableSettings() {
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.extensionStores),
                         subtitle = pluralStringResource(MR.plurals.num_repos, reposCount.toInt(), reposCount),
+                        opensPage = true,
                         onClick = {
                             navigator.push(ExtensionStoresScreen())
                         },
@@ -78,6 +79,7 @@ class SettingsBrowseScreen : SearchableSettings() {
                         title = stringResource(MR.strings.pref_duplicate_detection),
                         subtitle = stringResource(MR.strings.pref_duplicate_detection_summary),
                         isProfileSpecific = true,
+                        opensPage = true,
                         onClick = {
                             navigator.push(DuplicateDetectionSettingsScreen())
                         },
@@ -161,6 +163,7 @@ class SettingsBrowseScreen : SearchableSettings() {
                     title = stringResource(platformPresentation.browseLongPressPriorityLabel),
                     subtitle = browseLongPressPrioritySummary(storedPriority),
                     isProfileSpecific = true,
+                    opensPage = true,
                     onClick = onOpenLongPressActions,
                 ),
             ),

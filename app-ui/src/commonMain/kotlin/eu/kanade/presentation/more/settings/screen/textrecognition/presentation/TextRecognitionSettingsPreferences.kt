@@ -26,12 +26,14 @@ internal fun textRecognitionSettingsPreferences(
                 title = stringResource(MR.strings.text_recognition_settings_engine),
                 subtitle = engine,
                 isProfileSpecific = true,
+                opensPage = true,
                 onClick = onChooseEngine,
             ),
             Preference.PreferenceItem.TextPreference(
                 title = stringResource(MR.strings.text_recognition_settings_languages),
                 subtitle = languages,
                 isProfileSpecific = true,
+                opensPage = true,
                 onClick = onChooseLanguages,
             ),
         ),
@@ -42,6 +44,7 @@ internal fun textRecognitionSettingsPreferences(
             Preference.PreferenceItem.TextPreference(
                 title = stringResource(MR.strings.model_artifacts_title),
                 subtitle = storage,
+                opensPage = true,
                 onClick = onOpenModels,
             ),
         ),

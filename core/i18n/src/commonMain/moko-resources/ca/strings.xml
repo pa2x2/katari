@@ -156,8 +156,6 @@
     <string name="backup_choice">De què voleu fer una còpia de seguretat?</string>
     <string name="restoring_backup">S’està restaurant la còpia de seguretat</string>
     <string name="creating_backup">S’està creant la còpia de seguretat</string>
-    <string name="pref_clear_chapter_cache">Buida la memòria cau de capítols</string>
-    <string name="used_cache">Ús: %1$s</string>
     <string name="cache_deleted">S’ha buidat la memòria cau i s’han suprimit %1$d fitxers</string>
     <string name="cache_delete_error">S’ha produït un error en netejar</string>
     <string name="pref_clear_cookies">Esborra les galetes</string>
@@ -471,12 +469,10 @@
     <string name="ext_install_service_notif">S’està instal·lant l’extensió…</string>
     <string name="ext_installer_pref">Instal·lador</string>
     <string name="ext_installer_legacy">Antic</string>
-    <string name="pref_auto_clear_chapter_cache">Buida la memòria cau de capítols en obrir l’aplicació</string>
     <string name="clear_database_source_item_count">Hi ha %1$d elements a la base de dades que no són a la biblioteca</string>
     <string name="cancelled">Cancel·lada</string>
     <string name="extension_api_error">No s’han pogut obtenir les extensions disponibles</string>
     <string name="save_chapter_as_cbz">Desa com a arxiu CBZ</string>
-    <string name="backup_info">També hauríeu de desar còpies de les còpies de seguretat en altres llocs. Les còpies de seguretat poden contenir dades sensibles, incloent-hi les contrasenyes desades; aneu amb compte si les compartiu.</string>
     <string name="database_clean">No hi ha res que calgui buidar</string>
     <string name="pref_verbose_logging_summary">Imprimeix registres detallats al registre del sistema (redueix el rendiment de l’aplicació)</string>
     <string name="publishing_finished">Publicació finalitzada</string>
@@ -617,7 +613,6 @@
     <string name="no_scanlators_found">No s’ha trobat cap scanlator</string>
     <string name="scanlator">Scanlator</string>
     <string name="pref_flash_page">Centelleig en canviar de pàgina</string>
-    <string name="pref_storage_usage">Ús de l’emmagatzematge</string>
     <string name="label_data_storage">Dades i emmagatzematge</string>
     <string name="exclude_scanlators">Exclou scanlators</string>
     <string name="selected">Seleccionat</string>
@@ -642,7 +637,6 @@
     <string name="onboarding_permission_install_apps_description">Per a instal·lar extensions de fonts.</string>
     <string name="onboarding_permission_notifications_description">Rebeu notificacions quan hi hagi actualitzacions de la biblioteca i més.</string>
     <string name="onboarding_permission_action_grant">Permet</string>
-    <string name="available_disk_space_info">Disponible: %1$s / Total: %2$s</string>
     <string name="manga_interval_expected_update">S’ha previst que se’n publicaran nous capítols d’aquí a %1$s, es comprova cada %2$s.</string>
     <string name="invalid_backup_file_error">Error complet:</string>
     <string name="private_settings">Inclou-hi configuració sensible (per exemple, testimonis d’autenticació)</string>

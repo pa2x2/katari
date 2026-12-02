@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-uk",
+  "name": "Hyphenation patterns for Ukrainian",
+  "content": "title: Hyphenation patterns for Ukrainian\ncopyright: Copyright (C) 1998-2001 Maksym Polyakov\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n    name: Ukrainian\n    tag: uk\nversion: 2001/05/10\nauthors:\n  -\n    name: Maksym Polyakov\n    contact: polyama (at) auburn.edu, mpoliak (at) i.com.ua\nlicence:\n    - This file is available under any of the following licences:\n    -\n        name: MIT\n        url: https://opensource.org/licenses/MIT\n    -\n        name: LPPL\n        url: https://latex-project.org/lppl/\n"
+}

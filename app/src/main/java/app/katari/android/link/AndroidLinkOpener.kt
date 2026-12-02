@@ -15,7 +15,10 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
 
-/** A view intent for the link, started from the caller's context; a failure, such as no app for it, shows as a toast. */
+/**
+ * A view intent for the link, started from the caller's context; a failure, such as no app for it, shows as a toast.
+ * Starting it fills in a content link's type from its provider, so a folder's link opens the system's Files app.
+ */
 @Inject
 class AndroidLinkOpener : LinkOpener {
     override fun open(context: PlatformContext, url: String, forceDefaultBrowser: Boolean) {

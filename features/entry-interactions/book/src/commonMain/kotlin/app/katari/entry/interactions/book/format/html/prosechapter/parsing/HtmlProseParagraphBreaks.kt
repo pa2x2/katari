@@ -12,7 +12,7 @@ import java.util.IdentityHashMap
  * stays a line break inside the paragraph.
  */
 internal class HtmlProseParagraphBreaks private constructor(
-    private val breakStarts: Set<Node>,
+    private val breakStarts: Map<Node, Int>,
     private val breakNodes: Set<Node>,
 ) {
     val isEmpty: Boolean
@@ -21,14 +21,17 @@ internal class HtmlProseParagraphBreaks private constructor(
     /** Whether [node] is the first node of a paragraph break. */
     fun startsBreak(node: Node): Boolean = node in breakStarts
 
+    /** The blank lines a browser leaves at the break [node] starts: one fewer than its line breaks. */
+    fun blankLinesAt(node: Node): Int = breakStarts[node]?.minus(1) ?: 0
+
     /** Whether [node] belongs to a paragraph break, so it is not part of either paragraph's text. */
     fun inBreak(node: Node): Boolean = node in breakNodes
 
     companion object {
-        val None = HtmlProseParagraphBreaks(emptySet(), emptySet())
+        val None = HtmlProseParagraphBreaks(emptyMap(), emptySet())
 
         fun of(siblings: List<Node>): HtmlProseParagraphBreaks {
-            val starts = identitySet()
+            val starts = IdentityHashMap<Node, Int>()
             val members = identitySet()
             var index = 0
             while (index < siblings.size) {
@@ -47,7 +50,7 @@ internal class HtmlProseParagraphBreaks private constructor(
                     end++
                 }
                 if (lineBreaks >= 2) {
-                    starts += siblings[index]
+                    starts[siblings[index]] = lineBreaks
                     members += siblings.subList(index, lastLineBreak + 1)
                 }
                 index = lastLineBreak + 1

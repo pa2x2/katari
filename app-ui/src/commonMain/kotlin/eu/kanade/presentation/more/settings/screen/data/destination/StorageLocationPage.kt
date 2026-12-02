@@ -21,7 +21,13 @@ class StorageLocationPage : BackupDestinationPage {
 
     @Composable
     override fun placeItems(place: BackupDestinationPlace?) = listOf(
-        placeItem(MR.strings.backup_place_folder, place, rememberOpenPlace()),
+        placeItem(
+            MR.strings.backup_place_folder,
+            place,
+            MR.strings.backup_open_folder,
+            opensPage = false,
+            onClick = rememberOpenPlace(),
+        ),
     )
 
     @Composable

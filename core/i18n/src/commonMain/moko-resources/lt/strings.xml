@@ -380,7 +380,6 @@
     <string name="spen_previous_page">Ankstesnis puslapis</string>
     <string name="restore_miui_warning">Atsarginės kopijos kūrimas / atkūrimas gali veikti netinkamai, jei \"MIUI Optimization\" yra išjungtas.</string>
     <string name="restoring_backup_canceled">Atšauktas atkūrimas</string>
-    <string name="backup_info">Atsargines kopijas turėtumėte laikyti ir kitose vietose.</string>
     <string name="cookies_cleared">Slapukai išvalyti</string>
     <string name="label_data">Duomenys</string>
     <string name="clear_database_source_item_count">%1$d nebibliotekiniai įrašai duomenų bazėje</string>
@@ -388,8 +387,6 @@
     <string name="label_network">Tinklas</string>
     <string name="backup_choice">Ką norite įtraukti į atsarginę kopiją?</string>
     <string name="clear_database_completed">Ištrinti įrašai</string>
-    <string name="pref_clear_chapter_cache">Išvalyti skyriaus talpyklą</string>
-    <string name="used_cache">Naudota: %1$s</string>
     <string name="empty_screen">Na, tai nepatogu</string>
     <string name="cache_delete_error">Valymo metu įvyko klaida</string>
     <string name="action_display_cover_only_grid">Tik viršelių tinklelis</string>
@@ -418,7 +415,6 @@
     <string name="download_notifier_download_paused">Atsisiuntimas pristabdytas</string>
     <string name="spen_next_page">Kitas puslapis</string>
     <string name="pref_clear_cookies">Išvalyti slapukus</string>
-    <string name="pref_auto_clear_chapter_cache">Išvalyti skyriaus talpyklą uždarius programą</string>
     <string name="pref_clear_database_summary">Ištrinkite įrašų istoriją, kurie nėra išsaugoti jūsų bibliotekoje</string>
     <string name="backup_restore_content_full">Atsarginės failo kopijos duomenys bus atkurti. \n \nNorėdami jais naudotis, po to turėsite įdiegti trūkstamus plėtinius.</string>
     <string name="pref_reset_user_agent_string">Iš naujo nustatyti numatytąją vartotojo agento eilutę</string>

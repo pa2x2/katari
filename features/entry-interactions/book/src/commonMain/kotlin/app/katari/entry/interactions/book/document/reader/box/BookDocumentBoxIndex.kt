@@ -1,8 +1,8 @@
 package app.katari.entry.interactions.book.document.reader.box
 
-import app.katari.book.api.document.BookDocumentBox
-import app.katari.book.api.document.BookDocumentBoxStyle
-import app.katari.book.api.document.BookDocumentContent
+import app.katari.entry.interactions.book.document.model.BookDocumentBox
+import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentContent
 
 /**
  * One block's share of a box. A box spanning several blocks is drawn as one slice per row or page fragment; only the

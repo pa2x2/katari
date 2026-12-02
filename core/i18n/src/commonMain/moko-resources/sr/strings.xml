@@ -149,8 +149,6 @@
     <string name="backup_choice">Шта све желите да буде у резервној копији?</string>
     <string name="restoring_backup">Враћа се на резервну копију</string>
     <string name="creating_backup">Прави се резервна копија</string>
-    <string name="pref_clear_chapter_cache">Испразни кеш меморију поглавља</string>
-    <string name="used_cache">Искоришћено: %1$s</string>
     <string name="cache_deleted">Кеш је испражњен. Уклоњених фајлова: %1$d</string>
     <string name="cache_delete_error">Дошло је до грешке приликом брисања</string>
     <string name="pref_clear_cookies">Избриши колачиће</string>
@@ -340,7 +338,6 @@
     <string name="ext_installer_pref">Инсталер</string>
     <string name="pref_category_auto_download">Аутоматско преузимање</string>
     <string name="restore_miui_warning">Резервна копија/враћање можда неће радити исправно ако није омогућена MIUI оптимизација.</string>
-    <string name="backup_info">Чувајте резервне копије и на другим местима.</string>
     <string name="pref_dns_over_https">DNS преко HTTPS-а (DoH)</string>
     <string name="pref_tablet_ui_mode">Изглед за таблет</string>
     <string name="requires_app_restart">Захтева поновно покретање апликације</string>
@@ -468,7 +465,6 @@
     <string name="ext_update_all">Ажурирај све</string>
     <string name="clear_database_source_item_count">Број наслова у бази података које нису у колекцији: %1$d</string>
     <string name="extension_api_error">Преузимање листе додатака није успело</string>
-    <string name="pref_auto_clear_chapter_cache">Испразни кеш меморију поглавља током покретања апликације</string>
     <string name="database_clean">Нема ништа за чишћење</string>
     <string name="privacy_policy">Политика приватности</string>
     <string name="cancelled">Отказано</string>
@@ -602,7 +598,6 @@
     <string name="exclude_scanlators">Не укључуј аматерске преводиоце</string>
     <string name="manga_interval_expected_update">Предвиђа се да ће нова поглавља изаћи за %1$s, проверава се сваких %2$s.</string>
     <string name="manga_interval_expected_update_soon">Ускоро</string>
-    <string name="available_disk_space_info">Доступно: %1$s / Укупно: %2$s</string>
     <string name="private_settings">Укључи и осетљива подешавања (нпр. токени за пријаву)</string>
     <string name="onboarding_storage_action_select">Изабери путању</string>
     <string name="onboarding_action_finish">Започни</string>
@@ -636,7 +631,6 @@
     <string name="notification_updating_progress">Ажурирање библиотеке... (%s)</string>
     <string name="pref_webtoon_disable_zoom_out">Онемогући умањивање</string>
     <string name="action_create">Створи</string>
-    <string name="pref_storage_usage">Коришћење складишта</string>
     <string name="file_null_uri_error">Ни једна датотека није одабрана</string>
     <string name="action_apply">Примени</string>
     <string name="action_add_anyway">Dodati svejedno</string>

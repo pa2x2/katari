@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.browse.extension
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.core.platform.PlatformContext
+import app.katari.domain.extension.model.ExtensionStore
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
 import app.katari.entry.interactions.source.EntrySourceHomeFeature
 import app.katari.entry.interactions.source.EntrySourceHomeResolution
@@ -13,6 +14,8 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.domain.extension.interactor.GetExtensionLanguages
 import eu.kanade.domain.extension.interactor.GetExtensionsByType
 import eu.kanade.domain.source.interactor.ToggleLanguage
+import eu.kanade.domain.source.language.SourceLanguages
+import eu.kanade.domain.source.language.sourceLanguageKey
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManagement
 import eu.kanade.tachiyomi.extension.PendingExtensionUpdates
@@ -41,7 +44,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import logcat.LogPriority
-import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.resubscribeOnFailure
 import tachiyomi.core.common.util.system.logcat
@@ -87,7 +89,7 @@ class ExtensionsViewModel(
     ) { languages, enabledLanguages, contentTypes, stores ->
         ExtensionFilterState(
             languages = languages,
-            enabledLanguages = enabledLanguages,
+            enabledLanguages = SourceLanguages(enabledLanguages).keys,
             contentTypes = contentTypes,
             stores = stores,
         )
@@ -136,7 +138,7 @@ class ExtensionsViewModel(
 
             val languagesWithExtensions = _available
                 .filter(predicate)
-                .groupBy { it.lang }
+                .groupBy { sourceLanguageKey(it.lang) }
                 .toSortedMap(LocaleHelper.comparator)
                 .map { (lang, exts) ->
                     ExtensionUiModel.Header.Text(LocaleHelper.getSourceDisplayName(lang, context)) to
@@ -225,20 +227,25 @@ class ExtensionsViewModel(
         contentTypeFilterController.showAll()
     }
 
-    fun toggleStore(storeUrl: String) {
-        storeFilterController.toggle(storeUrl)
+    fun toggleStore(store: ExtensionStore) {
+        storeFilterController.toggle(filter.value.stores, store)
     }
 
     fun toggleLanguage(language: String) {
         toggleLanguage.await(language)
     }
 
+    fun clearLanguages() {
+        toggleLanguage.turnOff(filter.value.languages)
+    }
+
+    fun showAllStores() {
+        storeFilterController.showAll()
+    }
+
     fun resetFilters() {
         showAllContentTypes()
-        storeFilterController.showAll()
-        preferences.enabledLanguages.getAndSet { enabledLanguages ->
-            enabledLanguages + filter.value.languages
-        }
+        showAllStores()
     }
 
     fun updateAllExtensions() {

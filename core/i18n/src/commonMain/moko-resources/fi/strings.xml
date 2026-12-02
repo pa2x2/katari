@@ -180,8 +180,6 @@
     <string name="backup_choice">Mitä haluat varmuuskopioida?</string>
     <string name="restoring_backup">Palautetaan varmuuskopiota</string>
     <string name="creating_backup">Luodaan varmuuskopiota</string>
-    <string name="pref_clear_chapter_cache">Tyhjennä lukujen välimuisti</string>
-    <string name="used_cache">Käytössä: %1$s</string>
     <string name="cache_deleted">Välimuisti tyhjennetty. %1$d tiedostoa poistettu</string>
     <string name="cache_delete_error">Virhe tapahtui välimuistia tyhjentäessä</string>
     <string name="pref_clear_cookies">Tyhjennä keksit</string>
@@ -513,7 +511,6 @@
     <string name="error_saving_cover">Virhe tallentaessa kansikuvaa</string>
     <string name="remove_manga">Olet poistamassa \"%s\" kirjastostasi</string>
     <string name="pref_verbose_logging_summary">Kirjoittaa yksityiskohtaiset lokit järjestelmälokiin (heikentää sovelluksen suorituskykyä)</string>
-    <string name="backup_info">Varmuuskopioita kannattaa säilyttää myös muissa paikoissa.</string>
     <string name="cant_open_last_read_chapter">Viimeksi luettua lukua ei voitu avata</string>
     <string name="selected">Valitut</string>
     <string name="scanlator">Skanlaattori</string>

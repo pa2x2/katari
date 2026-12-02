@@ -42,8 +42,9 @@ class ExampleShows : EntryHttpSource(), DeferredStreamSource {
     override suspend fun resolveStream(chapter: SEntryChapter, stream: VideoStream): VideoStream {
         val embed = fetch("$baseUrl/embed/\${stream.key}")
         val playlist = embed.selectFirst("video source")!!.absUrl("src")
-        return stream.copy(
+        return VideoStream(
             request = VideoRequest(playlist, headers = mapOf("Referer" to "$baseUrl/")),
+            label = stream.label,
             type = VideoStreamType.HLS,
         )
     }
@@ -102,7 +103,7 @@ VideoStream(
     <p>For an <code>ANIME</code> title, <code>getMedia</code> returns <code>EntryMedia.Playback(descriptor)</code>:</p>
     <Snippet lang="kotlin" code={playback} />
     <Members>
-      <Member signature="data class PlaybackDescriptor">
+      <Member signature="class PlaybackDescriptor">
         What <code>EntryMedia.Playback</code> holds.
         <Members label="Fields">
           <Member signature="selection: PlaybackSelection = PlaybackSelection()">The choices the streams were found for.</Member>
@@ -116,10 +117,10 @@ VideoStream(
           <Member signature="streams: List<VideoStream> = emptyList()">The streams for the selection.</Member>
         </Members>
       </Member>
-      <Member signature="data class PlaybackSelection(dubKey: String? = null, serverKey: String? = null, streamKey: String? = null, sourceQualityKey: String? = null)">
+      <Member signature="class PlaybackSelection(dubKey: String? = null, serverKey: String? = null, streamKey: String? = null, sourceQualityKey: String? = null)">
         Each a key you gave, or null for none chosen.
       </Member>
-      <Member signature="data class VideoPlaybackOption(key: String, label: String, description: String? = null)">
+      <Member signature="class VideoPlaybackOption(key: String, label: String, description: String? = null)">
         <code>label</code> is shown in the player, and <code>description</code> under it.
       </Member>
     </Members>
@@ -164,7 +165,7 @@ VideoStream(
 
   <Task id="streams" title="Streams">
     <Members>
-      <Member signature="data class VideoStream">
+      <Member signature="class VideoStream">
         One stream to play.
         <Members label="Fields">
           <Member signature="request: VideoRequest?">
@@ -188,7 +189,7 @@ VideoStream(
         <code>HLS</code>, <code>DASH</code>, <code>PROGRESSIVE</code> for a single file, or <code>UNKNOWN</code>.
         <code>PROGRESSIVE</code> is played as MP4.
       </Member>
-      <Member signature="data class VideoRequest(url: String, headers: Map<String, String> = emptyMap())">
+      <Member signature="class VideoRequest(url: String, headers: Map<String, String> = emptyMap())">
         <code>url</code> is the full address, and <code>headers</code> are sent with every request for the stream.
       </Member>
     </Members>
@@ -229,8 +230,9 @@ VideoStream(
         short-lived links don't expire before they're used.
       </li>
       <li>
-        Return the stream with its <code>request</code> filled in. It can add subtitles, audio tracks or markers that only the resolved
-        stream has.
+        Return a new <code>VideoStream</code> with the <code>request</code> filled in, and the label and anything else of the listed stream
+        it should keep. Katari keeps the stream's <code>key</code> itself. The new stream can add subtitles, audio tracks or markers that
+        only the resolved stream has.
       </li>
       <li>Throw when the stream can't be played, and Katari moves on to the next.</li>
     </ul>
@@ -240,7 +242,7 @@ VideoStream(
     <p>Subtitles inside the stream show up on their own. Separate subtitle files go in the stream's <code>subtitles</code>:</p>
     <Snippet lang="kotlin" code={subtitles} />
     <Members>
-      <Member signature="data class VideoSubtitle">
+      <Member signature="class VideoSubtitle">
         One subtitle file.
         <Members label="Fields">
           <Member signature="request: VideoRequest">The file. One with a blank address is left out.</Member>
@@ -269,7 +271,7 @@ VideoStream(
     </p>
     <Snippet lang="kotlin" code={audio} />
     <Members>
-      <Member signature="data class VideoAudioTrack">
+      <Member signature="class VideoAudioTrack">
         One audio file or stream.
         <Members label="Fields">
           <Member signature="request: VideoRequest">Where the audio is.</Member>
@@ -291,7 +293,7 @@ VideoStream(
     </p>
     <Snippet lang="kotlin" code={markers} />
     <Members>
-      <Member signature="data class PlaybackMarker(startMs: Long, endMs: Long, kind: PlaybackMarkerKind, label: String? = null)">
+      <Member signature="class PlaybackMarker(startMs: Long, endMs: Long, kind: PlaybackMarkerKind, label: String? = null)">
         <code>label</code> names a <code>CHAPTER</code>.
       </Member>
     </Members>

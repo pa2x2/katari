@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalUriHandler
 import app.katari.backup.googledrive.GoogleDriveDestination
 import app.katari.backup.googledrive.account.GoogleDriveState
 import app.katari.backup.googledrive.setup.GoogleDriveSetupScreen
@@ -25,6 +24,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationPage
+import eu.kanade.presentation.more.settings.screen.data.destination.OpenPlaceButton
 import eu.kanade.presentation.more.settings.screen.data.destination.placeItem
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.tachiyomi.data.backup.destination.BackupDestinationPlace
@@ -58,10 +58,18 @@ class GoogleDriveBackupPage : BackupDestinationPage {
         return when (val drive = state) {
             is GoogleDriveState.SignedIn -> listOf(
                 accountItem(drive.account, onSignOut = model::signOut),
-                folderItem(drive, onRename = model::rename),
+                folderItem(drive, link = (place as? BackupDestinationPlace.Ready)?.link, onRename = model::rename),
             )
             is GoogleDriveState.AccessRemoved -> listOf(accessRemovedItem(drive.account, openSetup))
-            GoogleDriveState.SignedOut, null -> listOf(placeItem(MR.strings.google_drive_account, place, openSetup))
+            GoogleDriveState.SignedOut, null -> listOf(
+                placeItem(
+                    MR.strings.google_drive_account,
+                    place,
+                    MR.strings.google_drive_open_in_drive,
+                    opensPage = true,
+                    onClick = openSetup,
+                ),
+            )
         }
     }
 
@@ -124,23 +132,13 @@ private fun accessRemovedItem(account: String, openSetup: () -> Unit) =
 
 /** Where backups go, which renames the Katari folder on a press and opens this device's folder in Drive (D011, D013). */
 @Composable
-private fun folderItem(drive: GoogleDriveState.SignedIn, onRename: (String) -> Unit) =
+private fun folderItem(drive: GoogleDriveState.SignedIn, link: String?, onRename: (String) -> Unit) =
     Preference.PreferenceItem.CustomPreference(title = stringResource(MR.strings.backup_place_folder)) {
         var renaming by rememberSaveable { mutableStateOf(false) }
-        val uriHandler = LocalUriHandler.current
         TextPreferenceWidget(
             title = stringResource(MR.strings.backup_place_folder),
             subtitle = stringResource(MR.strings.google_drive_path, drive.folderName, drive.deviceFolderName),
-            widget = drive.deviceFolderId.takeIf { it.isNotEmpty() }?.let { id ->
-                {
-                    Button(
-                        label = stringResource(MR.strings.google_drive_open_in_drive),
-                        onClick = { uriHandler.openUri("https://drive.google.com/drive/folders/$id") },
-                        style = ButtonStyle.Tonal,
-                        size = ButtonSize.Small,
-                    )
-                }
-            },
+            widget = link?.let { { OpenPlaceButton(MR.strings.google_drive_open_in_drive, it) } },
             onPreferenceClick = { renaming = true },
         )
         if (renaming) {

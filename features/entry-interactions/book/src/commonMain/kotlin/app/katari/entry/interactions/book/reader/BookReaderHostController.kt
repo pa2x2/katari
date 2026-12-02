@@ -4,12 +4,12 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import app.katari.book.api.BookFailure
-import app.katari.book.api.BookFailureReason
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.book.preparation.BookOpeningProgress
 import app.katari.entry.interactions.book.processor.BookReaderProcessor
 import app.katari.entry.interactions.book.processor.BookReaderRequest
+import app.katari.entry.interactions.book.publication.BookFailure
+import app.katari.entry.interactions.book.publication.BookFailureReason
 import app.katari.entry.interactions.book.reader.failure.BookReaderChapterHeading
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import eu.kanade.tachiyomi.source.entry.EntryType

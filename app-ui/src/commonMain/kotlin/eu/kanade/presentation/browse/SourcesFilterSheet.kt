@@ -110,6 +110,7 @@ private fun SourcesFilterHeader(
 ) {
     ToggleRow(
         title = LocaleHelper.getSourceDisplayName(language, currentPlatformContext()),
+        subtitle = LocaleHelper.getSourceLanguageName(language)?.nativeName,
         checked = enabled,
         onCheckedChange = { onClickItem(language) },
         modifier = modifier,

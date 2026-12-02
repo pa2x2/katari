@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.sanitization
 
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import org.jsoup.nodes.Element
 
 /** Recognizes explicit note semantics and the paired note/backlink IDs used in Gutenberg and Pandoc HTML. */

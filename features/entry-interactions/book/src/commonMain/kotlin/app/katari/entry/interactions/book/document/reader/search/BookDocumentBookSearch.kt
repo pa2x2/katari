@@ -1,7 +1,7 @@
 package app.katari.entry.interactions.book.document.reader.search
 
-import app.katari.book.api.document.BookDocument
-import app.katari.book.api.document.locatorAt
+import app.katari.entry.interactions.book.document.model.BookDocument
+import app.katari.entry.interactions.book.document.model.locatorAt
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
 import app.katari.entry.interactions.book.document.reader.navigation.BookDocumentNavigationTarget
 import app.katari.entry.interactions.book.reader.OpenedBookReaderSession

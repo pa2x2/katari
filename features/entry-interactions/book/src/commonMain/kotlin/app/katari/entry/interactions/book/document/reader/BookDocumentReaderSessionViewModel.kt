@@ -2,8 +2,8 @@ package app.katari.entry.interactions.book.document.reader
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import app.katari.book.api.BookLocator
 import app.katari.entry.interactions.book.document.reader.navigation.BookDocumentJumpHistory
+import app.katari.entry.interactions.book.publication.BookLocator
 import app.katari.entry.interactions.book.reader.OpenedBookReaderSession
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReport

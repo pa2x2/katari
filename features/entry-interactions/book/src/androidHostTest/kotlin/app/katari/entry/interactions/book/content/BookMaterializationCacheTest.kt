@@ -1,7 +1,6 @@
 package app.katari.entry.interactions.book.content
 
 import android.app.Application
-import app.katari.book.api.BookContentResource
 import io.mockk.mockk
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred

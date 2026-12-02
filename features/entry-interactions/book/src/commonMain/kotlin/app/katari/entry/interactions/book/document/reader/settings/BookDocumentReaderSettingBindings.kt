@@ -1,18 +1,30 @@
 package app.katari.entry.interactions.book.document.reader.settings
 
+import app.katari.entry.interactions.book.publication.BookReadingDirection
+import app.katari.entry.interactions.book.publication.BookWritingMode
 import app.katari.entry.interactions.book.reader.translation.BookAutomaticTranslationPreferences
+import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
+import app.katari.entry.interactions.reader.settings.BookDocumentLetterSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentLineSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentMargins
+import app.katari.entry.interactions.reader.settings.BookDocumentParagraphSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderFont
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
+import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingBinding
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingId
 import app.katari.entry.viewer.settings.shared.StandardReaderSharedSettingIds
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import tachiyomi.core.common.preference.Preference
 
 internal class BookDocumentReaderSettingBindings private constructor(
@@ -29,7 +41,16 @@ internal class BookDocumentReaderSettingBindings private constructor(
     val textSize: ViewerSettingBinding<Int>,
     val font: ViewerSettingBinding<BookDocumentReaderFont>,
     val lineSpacing: ViewerSettingBinding<BookDocumentLineSpacing>,
+    val paragraphSpacing: ViewerSettingBinding<BookDocumentParagraphSpacing>,
+    val firstLineIndent: ViewerSettingBinding<BookDocumentFirstLineIndent>,
+    val letterSpacing: ViewerSettingBinding<BookDocumentLetterSpacing>,
+    val wordSpacing: ViewerSettingBinding<BookDocumentWordSpacing>,
     val margins: ViewerSettingBinding<BookDocumentMargins>,
+    val hyphenation: ViewerSettingBinding<Boolean>,
+    val readings: ViewerSettingBinding<Boolean>,
+    val writing: ViewerSettingBinding<BookDocumentWriting>,
+    /** Whether the open book's text is set in vertical columns, from [writing] and what the book declares. */
+    val verticalText: StateFlow<Boolean>,
     val textAlignment: ViewerSettingBinding<BookDocumentTextAlignment>,
     val keepScreenAlive: ViewerSettingBinding<Boolean>,
     val showStatusBar: ViewerSettingBinding<Boolean>,
@@ -61,7 +82,14 @@ internal class BookDocumentReaderSettingBindings private constructor(
         textSize,
         font,
         lineSpacing,
+        paragraphSpacing,
+        firstLineIndent,
+        letterSpacing,
+        wordSpacing,
         margins,
+        hyphenation,
+        readings,
+        writing,
         textAlignment,
         keepScreenAlive,
         showStatusBar,
@@ -74,14 +102,34 @@ internal class BookDocumentReaderSettingBindings private constructor(
     )
 
     companion object {
+        /**
+         * [bookDirection] and [bookWriting] are the page direction and writing mode the open book declares; see
+         * [BookDocumentBookReadingMode] and [verticalText].
+         */
         suspend fun create(
             provider: BookDocumentReaderSettingsProvider,
             binder: ViewerSettingBinder,
             entryId: Long,
+            bookDirection: StateFlow<BookReadingDirection?>,
+            bookWriting: StateFlow<BookWritingMode?>,
+            scope: CoroutineScope,
         ): BookDocumentReaderSettingBindings {
             val entryBinder = binder.initializeEntry(entryId)
+            val writing = entryBinder.bind(provider.writingSetting)
+            val verticalText = combine(writing.state, bookWriting) { setting, book ->
+                setting.effectiveValue.setsVertically(book)
+            }.stateIn(
+                scope,
+                SharingStarted.Eagerly,
+                writing.state.value.effectiveValue.setsVertically(bookWriting.value),
+            )
             return BookDocumentReaderSettingBindings(
-                readingMode = entryBinder.bind(provider.readingModeSetting),
+                readingMode = BookDocumentBookReadingMode(
+                    entryBinder.bind(provider.readingModeSetting),
+                    bookDirection,
+                    verticalText,
+                    scope,
+                ),
                 pageLayout = entryBinder.bind(provider.pageLayoutSetting),
                 tapZones = entryBinder.bind(provider.tapZonesSetting),
                 tapInversion = entryBinder.bind(provider.tapInversionSetting),
@@ -94,7 +142,15 @@ internal class BookDocumentReaderSettingBindings private constructor(
                 textSize = entryBinder.bind(provider.textSizeSetting),
                 font = entryBinder.bind(provider.fontSetting),
                 lineSpacing = entryBinder.bind(provider.lineSpacingSetting),
+                paragraphSpacing = entryBinder.bind(provider.paragraphSpacingSetting),
+                firstLineIndent = entryBinder.bind(provider.firstLineIndentSetting),
+                letterSpacing = entryBinder.bind(provider.letterSpacingSetting),
+                wordSpacing = entryBinder.bind(provider.wordSpacingSetting),
                 margins = entryBinder.bind(provider.marginsSetting),
+                hyphenation = entryBinder.bind(provider.hyphenationSetting),
+                readings = entryBinder.bind(provider.readingsSetting),
+                writing = writing,
+                verticalText = verticalText,
                 textAlignment = entryBinder.bind(provider.textAlignmentSetting),
                 keepScreenAlive = entryBinder.bind(provider.keepScreenAliveSetting),
                 showStatusBar = entryBinder.bind(provider.showStatusBarSetting),

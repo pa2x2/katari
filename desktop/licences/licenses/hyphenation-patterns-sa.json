@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-sa",
+  "name": "Hyphenation patterns for Sanskrit and Prakrit, Latin transliteration,",
+  "content": "title: Hyphenation patterns for Sanskrit and Prakrit, Latin transliteration,\n    and Devanāgari, Bengali, Gujarati, Kannada, Malayalam, and Telugu scripts\ncopyright: Copyright (C) 2006-2011 Yves Codet\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n    name: Sanskrit\n    tag: sa\nversion: 0.6\nauthors:\n  -\n    name: Yves Codet\n    contact: ycodet (at) club-internet.fr\nlicence:\n    text: You may freely use, copy, modify and/or distribute this file.\n"
+}

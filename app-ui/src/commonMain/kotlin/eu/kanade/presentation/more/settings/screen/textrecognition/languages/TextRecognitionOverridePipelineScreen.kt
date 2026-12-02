@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import app.katari.language.api.name.displayName
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.ui.approval.ModelArtifactDownloadApprovalDialog
@@ -20,7 +21,6 @@ import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.BottomActionBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipelineSelection
-import app.katari.text.recognition.ui.language.displayName
 import app.katari.text.recognition.ui.picker.pipeline.TextRecognitionPipelinePickerList
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow

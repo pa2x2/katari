@@ -19,6 +19,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.interactions.book.document.reader.BookDocumentReaderState
+import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.viewer.chrome.ui.bars.ReaderFloatingControlRow
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageNavigatorType
@@ -83,7 +84,8 @@ internal fun BookDocumentSeekControls(
         onNavigate(snapshot.targetAt(value))
     }
     val value = draft ?: seekState.pendingValue ?: snapshot.value
-    val rtl = mode == BookDocumentReadingMode.PAGED_RTL
+    // Vertical text reads right to left whether it turns pages or scrolls its columns sideways
+    val rtl = mode == BookDocumentReadingMode.PAGED_RTL || LocalBookDocumentVerticalText.current != null
     val navigator = @Composable { modifier: Modifier, framed: Boolean ->
         ReaderPositionNavigator(
             type = if (rtl) ReaderPageNavigatorType.HORIZONTAL_RTL else ReaderPageNavigatorType.HORIZONTAL_LTR,

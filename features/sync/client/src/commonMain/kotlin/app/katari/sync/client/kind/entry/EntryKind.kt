@@ -195,7 +195,8 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
      * one replaced stays out of the library, and its changes carry over to the replacement instead, until the person
      * brings it back ([EntryPayload.returned]). An entry moved to another profile has no row of its own any more, as
      * after moving it here, so its record makes none until it moves back. Local-source entries never sync. A merged
-     * entry's listed titles go inside it where this device hasn't refreshed it yet ([applySourceMerge]).
+     * entry takes the titles its source listed from the record where this device hasn't refreshed it yet, and holds them
+     * once in the Library ([applySourceMerge]).
      */
     override suspend fun apply(writes: LocalWrites, key: String, payload: EntryPayload): ApplyOutcome {
         if (payload.source.idScheme == SourceIdScheme.LOCAL.key) return ApplyOutcome.Applied(null)

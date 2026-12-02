@@ -110,7 +110,6 @@
     <string name="backup_choice">哪些項目需要備份？</string>
     <string name="restoring_backup">正在還原</string>
     <string name="creating_backup">正在建立備份</string>
-    <string name="pref_clear_chapter_cache">清除章節快取</string>
     <string name="pref_clear_cookies">清除 Cookie</string>
     <string name="pref_clear_database">清除資料庫</string>
     <string name="version">版本</string>
@@ -165,7 +164,6 @@
     <string name="zoom_start_right">右邊</string>
     <string name="zoom_start_center">中間</string>
     <string name="pref_restore_backup_summ">由備份檔還原書櫃內容</string>
-    <string name="used_cache">已使用：%1$s</string>
     <string name="cache_deleted">已清除快取，刪除了 %1$d 個檔案</string>
     <string name="cache_delete_error">清除時發生錯誤</string>
     <string name="cookies_cleared">已清除 Cookie</string>
@@ -461,11 +459,9 @@
     <string name="action_display_language_badge">語言</string>
     <string name="label_warning">警告</string>
     <string name="pref_verbose_logging">錄製詳細記錄</string>
-    <string name="backup_info">你應該在多處儲存備份副本，備份檔可能含有敏感資料 (包括任何已儲存的密碼)，分享時請留意</string>
     <string name="pref_verbose_logging_summary">傾印詳細記錄至系統日誌 (將降低應用程式效能)</string>
     <string name="update_72hour">每 3 天</string>
     <string name="ext_update_all">全部更新</string>
-    <string name="pref_auto_clear_chapter_cache">啟動應用程式時清除章節快取</string>
     <string name="clear_database_source_item_count">資料庫中有 %1$d 部作品未加入書櫃</string>
     <string name="database_clean">無須清理</string>
     <string name="extension_api_error">無法取得可用的擴充套件</string>
@@ -600,7 +596,6 @@
     <string name="pref_flash_page_summ">減少電子紙顯示器上的殘影</string>
     <string name="pref_flash_page">翻頁時閃爍畫面</string>
     <string name="label_data_storage">資料與儲存空間</string>
-    <string name="pref_storage_usage">儲存空間使用情形</string>
     <string name="action_apply">套用</string>
     <string name="no_scanlators_found">沒有掃譯者</string>
     <string name="scanlator">掃譯者</string>
@@ -628,7 +623,6 @@
     <string name="onboarding_permission_install_apps_description">用以安裝來源擴充套件</string>
     <string name="onboarding_permission_notifications_description">用以傳送書櫃更新等通知</string>
     <string name="onboarding_permission_action_grant">授予</string>
-    <string name="available_disk_space_info">可用：%1$s / 總計：%2$s</string>
     <string name="private_settings">包含敏感設定 (如：登入權杖)</string>
     <string name="manga_interval_expected_update">預計 %1$s後更新，每 %2$s檢查一次</string>
     <string name="invalid_backup_file_error">完整錯誤訊息：</string>

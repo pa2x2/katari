@@ -298,27 +298,27 @@ fun registerEntrySdkAbiCheck(
     excludedElements = emptyList(),
 )
 
-val verifyEntrySourceApiAbi40 = registerEntrySdkAbiCheck(
-    taskName = "verifyEntrySourceApiAbi40",
-    baseline = "entry-source-api-sdk-4.0.0",
-    baselineLabel = "Entry SDK 4.0.0 entry-source-api",
-    expectedSha256Value = "f628ee7b88a6ab6efe377cafb72811fd069617a8ef4a5580f7b7aa669fb152b6",
+val verifyEntrySourceApiAbi50 = registerEntrySdkAbiCheck(
+    taskName = "verifyEntrySourceApiAbi50",
+    baseline = "entry-source-api-sdk-5.0.0",
+    baselineLabel = "Entry SDK 5.0.0 entry-source-api",
+    expectedSha256Value = "1259efdaf6e1d15a244940ea9163f5df64048ffde19f6edaf0742c04e2a73261",
     includedElements = listOf("eu.kanade.tachiyomi.source.entry.*"),
 )
-val verifyBookApiAbi40 = registerEntrySdkAbiCheck(
-    taskName = "verifyBookApiAbi40",
-    baseline = "book-api-sdk-4.0.0",
-    baselineLabel = "Entry SDK 4.0.0 book-api",
-    expectedSha256Value = "50b16e30ba233bb06e3adb51e719367098fa70a2cc4a9007017aeff4b896bee2",
+val verifyBookApiAbi50 = registerEntrySdkAbiCheck(
+    taskName = "verifyBookApiAbi50",
+    baseline = "book-api-sdk-5.0.0",
+    baselineLabel = "Entry SDK 5.0.0 book-api",
+    expectedSha256Value = "8cfdde46b26d4527991ec0154658dc8c72495e0b683d46f189b9cdec914b9437",
     includedElements = listOf("app.katari.book.api.*"),
 )
 // Only the part extensions use: the rest of core-common is the app's own code, which the SDK publishes because
 // entry-source-api depends on the module.
-val verifyCoreCommonAbi40 = registerEntrySdkAbiCheck(
-    taskName = "verifyCoreCommonAbi40",
-    baseline = "core-common-sdk-4.0.0",
-    baselineLabel = "Entry SDK 4.0.0 core-common",
-    expectedSha256Value = "e79a4ebce2500e2bc169e7593396f2c21971b5c6e0409869640590e055b50802",
+val verifyCoreCommonAbi50 = registerEntrySdkAbiCheck(
+    taskName = "verifyCoreCommonAbi50",
+    baseline = "core-common-sdk-5.0.0",
+    baselineLabel = "Entry SDK 5.0.0 core-common",
+    expectedSha256Value = "1b92614a78560b28ceefb9efd841fc8f2dcd04f5316ed25e99dff62dea436c32",
     includedElements = listOf(
         "eu.kanade.tachiyomi.network.*",
         "eu.kanade.tachiyomi.util.*",
@@ -328,8 +328,8 @@ val verifyCoreCommonAbi40 = registerEntrySdkAbiCheck(
 
 tasks.register("verifyEntrySdkAbi") {
     group = "verification"
-    description = "Checks runtime ABI compatibility with Katari extensions built against Entry SDK 4.0"
-    dependsOn(verifyEntrySourceApiAbi40, verifyBookApiAbi40, verifyCoreCommonAbi40)
+    description = "Checks runtime ABI compatibility with Katari extensions built against Entry SDK 5.0"
+    dependsOn(verifyEntrySourceApiAbi50, verifyBookApiAbi50, verifyCoreCommonAbi50)
 }
 
 tasks.register("verifyLegacySourceAbi") {

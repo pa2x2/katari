@@ -2,9 +2,9 @@ package app.katari.entry.interactions.book.document.reader
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import app.katari.book.api.document.BookDocumentBlock
-import app.katari.book.api.document.BookDocumentLinkTarget
-import app.katari.book.api.document.BookDocumentRichText
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentRichText
 
 @Composable
 internal fun BookDocumentRichTextRenderer(

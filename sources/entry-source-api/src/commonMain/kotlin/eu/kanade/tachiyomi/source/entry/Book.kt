@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.source.entry
 
 import app.katari.book.api.BookCatalogCoverage
 import app.katari.book.api.BookResourceAvailability
+import dev.drewhamilton.poko.Poko
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -13,7 +14,8 @@ import kotlinx.serialization.Serializable
  * @property coverage whether this snapshot is complete, partial, or expected to grow.
  */
 @Serializable
-data class BookResourceCatalog(
+@Poko
+class BookResourceCatalog(
     val resources: List<BookSourceResource> = emptyList(),
     val revision: String? = null,
     val coverage: BookCatalogCoverage = BookCatalogCoverage.UNKNOWN,
@@ -47,7 +49,8 @@ data class BookResourceCatalog(
  * @property location optional location from which Katari can resolve the resource.
  */
 @Serializable
-data class BookSourceResource(
+@Poko
+class BookSourceResource(
     val id: String,
     val title: String? = null,
     val order: Long? = null,
@@ -77,7 +80,8 @@ data class BookSourceResource(
  * @property children nested groups.
  */
 @Serializable
-data class BookResourceHierarchyNode(
+@Poko
+class BookResourceHierarchyNode(
     val id: String,
     val title: String? = null,
     val resourceIds: List<String> = emptyList(),
@@ -103,7 +107,8 @@ data class BookResourceHierarchyNode(
  *   another origin keeps only Accept, Accept-Language, User-Agent and the Referer's origin.
  */
 @Serializable
-data class BookLinkedResources(
+@Poko
+class BookLinkedResources(
     val baseUrl: String? = null,
     val headers: Map<String, String> = emptyMap(),
 ) {
@@ -126,7 +131,8 @@ sealed interface BookResourceLocation {
      */
     @Serializable
     @SerialName("source_child")
-    data class SourceChild(
+    @Poko
+    class SourceChild(
         val resourceId: String,
         val sourceChildKey: String,
     ) : BookResourceLocation {
@@ -144,7 +150,8 @@ sealed interface BookResourceLocation {
      */
     @Serializable
     @SerialName("remote_request")
-    data class RemoteRequest(
+    @Poko
+    class RemoteRequest(
         val url: String,
         val headers: Map<String, String> = emptyMap(),
     ) : BookResourceLocation {
@@ -166,7 +173,8 @@ sealed interface BookResourceLocation {
      */
     @Serializable
     @SerialName("inline_text")
-    data class InlineText(
+    @Poko
+    class InlineText(
         val text: String,
         val mediaType: String? = null,
     ) : BookResourceLocation {
@@ -215,7 +223,8 @@ sealed interface BookResourceLocation {
      */
     @Serializable
     @SerialName("local_uri")
-    data class LocalUri(val uri: String) : BookResourceLocation {
+    @Poko
+    class LocalUri(val uri: String) : BookResourceLocation {
         init {
             require(uri.startsWith("content://")) { "local URI must use a content scheme" }
         }
@@ -228,7 +237,8 @@ sealed interface BookResourceLocation {
      */
     @Serializable
     @SerialName("app_reference")
-    data class AppReference(val id: String) : BookResourceLocation {
+    @Poko
+    class AppReference(val id: String) : BookResourceLocation {
         init {
             require(id.isNotBlank()) { "app reference id must not be blank" }
         }

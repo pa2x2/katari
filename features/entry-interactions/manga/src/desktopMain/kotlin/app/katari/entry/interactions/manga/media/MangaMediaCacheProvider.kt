@@ -10,8 +10,8 @@ internal class MangaMediaCacheProvider(cache: MangaPageImageCache) : EntryMediaC
 
 private class MangaPageImageCacheArtifact(private val cache: MangaPageImageCache) : EntryMediaCacheArtifact {
     override val id get() = cache.id
-    override val clearLabel get() = cache.clearLabel
-    override val autoClearLabel get() = cache.autoClearLabel
+    override val name get() = cache.name
+    override val shortName get() = cache.shortName
     override val autoClearPreference get() = cache.autoClearPreference
     override val sizeBytes get() = cache.sizeBytes
 

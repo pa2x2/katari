@@ -1,31 +1,39 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.parsing
 
-import app.katari.book.api.document.BookDocument
-import app.katari.book.api.document.BookDocumentBlock
-import app.katari.book.api.document.BookDocumentBlockContent
-import app.katari.book.api.document.BookDocumentBlockId
-import app.katari.book.api.document.BookDocumentBlockRole
-import app.katari.book.api.document.BookDocumentBox
-import app.katari.book.api.document.BookDocumentBoxStyle
-import app.katari.book.api.document.BookDocumentContent
-import app.katari.book.api.document.BookDocumentFontFamily
-import app.katari.book.api.document.BookDocumentPosition
-import app.katari.book.api.document.BookDocumentStyle
+import app.katari.entry.interactions.book.document.model.BookDocument
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockId
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockRole
+import app.katari.entry.interactions.book.document.model.BookDocumentBox
+import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentContent
+import app.katari.entry.interactions.book.document.model.BookDocumentFlowStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentFontFamily
+import app.katari.entry.interactions.book.document.model.BookDocumentPosition
+import app.katari.entry.interactions.book.document.model.BookDocumentStyle
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseChapterContract
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseLimitExceededException
+import app.katari.entry.interactions.book.format.html.prosechapter.style.declaredWritingMode
 import org.jsoup.nodes.Element
 import java.security.MessageDigest
 
 internal class HtmlProseDocumentParser {
-    fun parse(resourceId: String, revision: String?, body: Element): BookDocument {
+    /**
+     * [language] is the publication's language, if it declares one, for text that declares none of its own: text is
+     * laid out by its language, which decides where words may be hyphenated and which forms of shared characters are
+     * drawn.
+     */
+    fun parse(resourceId: String, revision: String?, body: Element, language: String? = null): BookDocument {
         val context = HtmlProseParsingContext()
         val parsed = mutableListOf<HtmlProseParsedBlock>()
-        HtmlProseBlockParser(context).collectChildren(body, BookDocumentStyle(), false, parsed)
+        val publicationStyle = BookDocumentStyle(flow = BookDocumentFlowStyle(languageTag = language))
+        HtmlProseBlockParser(context).collectChildren(body, publicationStyle, false, parsed)
         val content = assembleContent(parsed)
         if (content.text.length > HtmlProseChapterContract.MAX_CANONICAL_UTF16) {
             throw HtmlProseLimitExceededException("Canonical chapter text exceeds its UTF-16 limit")
         }
-        return BookDocument(resourceId, revision, content)
+        return BookDocument(resourceId, revision, content, writingMode = body.declaredWritingMode())
     }
 }
 

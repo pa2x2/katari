@@ -8,6 +8,7 @@ import app.katari.sync.ui.arrival.change.KeyChange
 import app.katari.sync.ui.arrival.change.named.namedSetting
 import app.katari.sync.ui.arrival.change.setChanges
 import app.katari.ui.di.LocalAppUiGraph
+import eu.kanade.domain.source.language.SourceLanguages
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import kotlinx.serialization.json.Json
@@ -27,7 +28,8 @@ private val sourcesMenu = listOf(
             _,
         ->
         val context = currentPlatformContext()
-        setChanges(name, value.before, value.after, { language ->
+        // A language stored under another spelling of itself has not changed.
+        setChanges(name, SourceLanguages(value.before).keys, SourceLanguages(value.after).keys, { language ->
             LocaleHelper.getSourceDisplayName(language, context)
         })
     },

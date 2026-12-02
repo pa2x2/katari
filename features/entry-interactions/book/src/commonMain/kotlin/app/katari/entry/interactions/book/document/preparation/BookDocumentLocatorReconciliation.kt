@@ -1,9 +1,9 @@
 package app.katari.entry.interactions.book.document.preparation
 
-import app.katari.book.api.BookLocator
-import app.katari.book.api.document.BookDocument
-import app.katari.book.api.document.locatorAt
-import app.katari.book.api.document.resolvePosition
+import app.katari.entry.interactions.book.document.model.BookDocument
+import app.katari.entry.interactions.book.document.model.locatorAt
+import app.katari.entry.interactions.book.document.model.resolvePosition
+import app.katari.entry.interactions.book.publication.BookLocator
 
 /** Migrated block IDs belong to the source document; only content evidence can identify a new document. */
 internal fun reconcileDocumentLocator(documents: List<BookDocument>, locator: BookLocator): BookLocator? {

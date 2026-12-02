@@ -1,6 +1,7 @@
 package eu.kanade.domain.source.interactor
 
 import dev.zacsweers.metro.Inject
+import eu.kanade.domain.source.language.SourceLanguages
 import eu.kanade.domain.source.service.SourcePreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -25,8 +26,9 @@ class GetEnabledSources(
             preferences.lastUsedSource.changes(),
             repository.getSources(),
         ) { pinnedSourceIds, enabledLanguages, disabledSources, lastUsedSource, sources ->
+            val languages = SourceLanguages(enabledLanguages)
             sources
-                .filter { it.lang in enabledLanguages || it.id == LOCAL_SOURCE_ID }
+                .filter { it.lang in languages || it.id == LOCAL_SOURCE_ID }
                 .filterNot { it.id.toString() in disabledSources }
                 .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
                 .flatMap {

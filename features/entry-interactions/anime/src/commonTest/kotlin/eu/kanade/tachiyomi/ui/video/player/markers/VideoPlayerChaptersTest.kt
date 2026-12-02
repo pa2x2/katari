@@ -41,7 +41,11 @@ class VideoPlayerChaptersTest {
         val partB = PlaybackMarker(700_000, 1_270_000, PlaybackMarkerKind.CHAPTER, label = "Part B")
         // Credits marked to the second, ending a moment before the video does.
         val chapters =
-            videoPlayerChapters(listOf(intro, partB, credits.copy(endMs = 1_418_500)), emptyList(), DURATION_MS)
+            videoPlayerChapters(
+                listOf(intro, partB, PlaybackMarker(credits.startMs, 1_418_500, credits.kind)),
+                emptyList(),
+                DURATION_MS,
+            )
 
         chapters.map { it.startMs to it.name } shouldBe listOf(
             0L to Numbered(1),

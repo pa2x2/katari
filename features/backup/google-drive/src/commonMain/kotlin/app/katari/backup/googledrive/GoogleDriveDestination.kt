@@ -58,6 +58,7 @@ class GoogleDriveDestination(
             )
             is GoogleDriveState.SignedIn -> BackupDestinationPlace.Ready(
                 "${state.folderName} › ${state.deviceFolderName}",
+                link = state.deviceFolderId.takeIf { it.isNotEmpty() }?.let { "$FOLDER_PAGE$it" },
             )
         }
     }
@@ -150,5 +151,8 @@ class GoogleDriveDestination(
 
     companion object {
         const val ID: String = "google-drive"
+
+        // Drive's web page of a folder, by the folder's ID
+        private const val FOLDER_PAGE = "https://drive.google.com/drive/folders/"
     }
 }

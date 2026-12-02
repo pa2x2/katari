@@ -1,11 +1,11 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.style
 
-import app.katari.book.api.document.BookDocumentBorder
-import app.katari.book.api.document.BookDocumentBorderStyle
-import app.katari.book.api.document.BookDocumentBoxBorders
-import app.katari.book.api.document.BookDocumentBoxStyle
-import app.katari.book.api.document.BookDocumentCorners
-import app.katari.book.api.document.BookDocumentInsets
+import app.katari.entry.interactions.book.document.model.BookDocumentBorder
+import app.katari.entry.interactions.book.document.model.BookDocumentBorderStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentBoxBorders
+import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentCorners
+import app.katari.entry.interactions.book.document.model.BookDocumentInsets
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssLength
 import app.katari.entry.interactions.book.format.html.prosechapter.css.cssComponents
 import app.katari.entry.interactions.book.format.html.prosechapter.css.isTransparentColor

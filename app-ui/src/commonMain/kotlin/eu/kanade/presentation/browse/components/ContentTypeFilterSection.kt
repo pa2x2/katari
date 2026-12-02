@@ -1,7 +1,6 @@
 package eu.kanade.presentation.browse.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,33 +25,25 @@ fun ContentTypeFilterSection(
     onToggleUnspecified: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier) {
-        FilterSectionHeading(
-            title = stringResource(MR.strings.browse_filter_content_types),
-            summary = stringResource(MR.strings.browse_filter_content_types_summary),
-        )
-        FlowRow(
-            modifier = Modifier.padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.s),
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-        ) {
+    FilterChipSection(
+        title = stringResource(MR.strings.browse_filter_content_types),
+        summary = stringResource(MR.strings.browse_filter_content_types_summary),
+        showsAll = !filter.isActive,
+        onShowAll = onShowAll,
+        modifier = modifier,
+    ) {
+        EntryType.entries.forEach { entryType ->
             FilterChip(
-                label = stringResource(MR.strings.all),
-                selected = !filter.isActive,
-                onClick = onShowAll,
-            )
-            EntryType.entries.forEach { entryType ->
-                FilterChip(
-                    label = stringResource(entryType.entryTypePresentation().displayNameLabel),
-                    selected = entryType in filter.entryTypes,
-                    onClick = { onToggleContentType(entryType) },
-                )
-            }
-            FilterChip(
-                label = stringResource(MR.strings.browse_filter_not_specified),
-                selected = filter.includeUnspecified,
-                onClick = onToggleUnspecified,
+                label = stringResource(entryType.entryTypePresentation().displayNameLabel),
+                selected = entryType in filter.entryTypes,
+                onClick = { onToggleContentType(entryType) },
             )
         }
+        FilterChip(
+            label = stringResource(MR.strings.browse_filter_not_specified),
+            selected = filter.includeUnspecified,
+            onClick = onToggleUnspecified,
+        )
     }
 }
 

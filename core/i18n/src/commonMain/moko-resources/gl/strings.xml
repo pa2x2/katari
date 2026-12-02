@@ -257,12 +257,9 @@
     <string name="restore_duration">%1$02d min, %2$02d seg</string>
     <string name="backup_choice">De que queres facer unha copia de seguridade?</string>
     <string name="empty_backup_error">Ningún elemento na biblioteca co que facer a copia de seguridade</string>
-    <string name="backup_info">Deberías gardar duplicados das copias de seguridade fora do teu dispositivo.</string>
     <string name="pref_clear_cookies">Limpar cookies</string>
     <string name="pref_user_agent_string">Nome do axente de usuario (\"user agent\") por defecto</string>
     <string name="error_user_agent_string_blank">O axente de usuario non pode estar vacío</string>
-    <string name="used_cache">Usado: %1$s</string>
-    <string name="pref_auto_clear_chapter_cache">Borrar a caché dos capítulos ao pechar a aplicación</string>
     <string name="pref_enable_acra">Enviar informes de erros</string>
     <string name="tabs_header">Lapelas</string>
     <string name="no_more_results">Non hai máis resultados</string>
@@ -432,7 +429,6 @@
     <string name="restore_in_progress">Xa se está facendo a restauración</string>
     <string name="pref_clear_database_summary">Borrar o historial dos elementos que non estean gardados na túa biblioteca</string>
     <string name="cookies_cleared">Cookies borradas</string>
-    <string name="pref_clear_chapter_cache">Borrar a caché dos capítulos</string>
     <string name="cache_deleted">Borrouse a caché. Elimináronse %1$d ficheiros</string>
     <string name="pref_invalidate_download_cache_summary">Forzar á aplicación a comprobar de novo os capítulos descargados</string>
     <string name="pref_reset_viewer_flags">Restablecer os axustes do lector en cada serie</string>
@@ -620,11 +616,9 @@
     <string name="action_create">Crear</string>
     <string name="invalid_backup_file_error">Erro completo:</string>
     <string name="create_backup_file_error">Non se puido crear unha copia de seguridade</string>
-    <string name="pref_storage_usage">Almacenamento usado</string>
     <string name="download_cache_invalidated">Invalidouse o índice de descargas</string>
     <string name="has_results">Ten resultados</string>
     <string name="action_add_anyway">Engadir de todos modos</string>
-    <string name="available_disk_space_info">Dispoñible: %1$s / Total: %2$s</string>
     <string name="syncing_library">Sincronizando a biblioteca</string>
     <string name="relative_time_span_never">Nunca</string>
     <string name="label_upcoming">Proximamente</string>

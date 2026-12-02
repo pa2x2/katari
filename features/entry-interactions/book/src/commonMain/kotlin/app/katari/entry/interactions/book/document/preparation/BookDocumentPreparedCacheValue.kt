@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.document.preparation
 
-import app.katari.book.api.document.BookDocumentPublicationModel
+import app.katari.entry.interactions.book.document.model.BookDocumentPublicationModel
 import kotlinx.serialization.Serializable
 
 @Serializable

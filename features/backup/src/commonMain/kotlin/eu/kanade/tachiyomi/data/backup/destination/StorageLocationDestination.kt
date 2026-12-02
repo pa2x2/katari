@@ -40,7 +40,7 @@ class StorageLocationDestination(
         .onStart { emit(Unit) }
         .map {
             storageManager.getAutomaticBackupsDirectory()
-                ?.let { BackupDestinationPlace.Ready(it.displayablePath) }
+                ?.let { BackupDestinationPlace.Ready(it.displayablePath, link = it.uri) }
                 ?: BackupDestinationPlace.NeedsSetup(MR.strings.no_location_set)
         }
         .flowOn(Dispatchers.IO)

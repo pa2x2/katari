@@ -20,7 +20,7 @@ class VideoPlayerMarkerSkipTest {
         autoSkip.claim(skipOfferAt(90_000, DURATION_MS, markers, hasNextEpisode = true)!!) shouldBe false
 
         listOf(PlaybackMarkerKind.MIXED_INTRO, PlaybackMarkerKind.MIXED_OUTRO).forEach { kind ->
-            val carriesStory = listOf(intro.copy(kind = kind))
+            val carriesStory = listOf(PlaybackMarker(intro.startMs, intro.endMs, kind))
             autoSkip.claim(skipOfferAt(61_000, DURATION_MS, carriesStory, hasNextEpisode = true)!!) shouldBe false
         }
     }
@@ -28,14 +28,14 @@ class VideoPlayerMarkerSkipTest {
     @Test
     fun `credits running to the end offer the next episode, and never skip past the end`() {
         // Credits marked to the second, ending 600 ms after the video does.
-        val toTheEnd = credits.copy(endMs = DURATION_MS + 600)
+        val toTheEnd = PlaybackMarker(credits.startMs, DURATION_MS + 600, credits.kind)
         skipOfferAt(1_300_000, DURATION_MS, listOf(toTheEnd), hasNextEpisode = true)!!.goesToNextEpisode shouldBe true
         skipOfferAt(1_300_000, DURATION_MS, listOf(toTheEnd), hasNextEpisode = false)!!.targetMs shouldBe DURATION_MS
 
         val beforePreview = skipOfferAt(1_300_000, DURATION_MS, listOf(credits, preview), hasNextEpisode = true)!!
         beforePreview.goesToNextEpisode shouldBe true
 
-        val midEpisode = credits.copy(startMs = 600_000, endMs = 690_000)
+        val midEpisode = PlaybackMarker(600_000, 690_000, credits.kind)
         skipOfferAt(610_000, DURATION_MS, listOf(midEpisode), hasNextEpisode = true)!!.goesToNextEpisode shouldBe false
     }
 

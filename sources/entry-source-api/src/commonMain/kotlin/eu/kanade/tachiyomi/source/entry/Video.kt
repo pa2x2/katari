@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.source.entry
 
+import dev.drewhamilton.poko.Poko
 import kotlinx.serialization.Serializable
 
 /**
@@ -10,7 +11,8 @@ import kotlinx.serialization.Serializable
  * @property description optional user-visible explanation.
  */
 @Serializable
-data class VideoPlaybackOption(
+@Poko
+class VideoPlaybackOption(
     val key: String,
     val label: String,
     val description: String? = null,
@@ -23,7 +25,8 @@ data class VideoPlaybackOption(
  * @property headers request headers required by the media host.
  */
 @Serializable
-data class VideoRequest(
+@Poko
+class VideoRequest(
     val url: String,
     val headers: Map<String, String> = emptyMap(),
 )
@@ -50,7 +53,8 @@ data class VideoRequest(
  * them.
  */
 @Serializable
-data class VideoStream(
+@Poko
+class VideoStream(
     val request: VideoRequest?,
     val label: String = "",
     val type: VideoStreamType = VideoStreamType.UNKNOWN,
@@ -85,7 +89,8 @@ enum class VideoStreamType {
  * @property isForced whether the provider marks this as a forced-subtitle track.
  */
 @Serializable
-data class VideoSubtitle(
+@Poko
+class VideoSubtitle(
     val request: VideoRequest,
     val label: String,
     val language: String? = null,
@@ -107,7 +112,8 @@ data class VideoSubtitle(
  * @property isDefault whether the provider marks this track as default.
  */
 @Serializable
-data class VideoAudioTrack(
+@Poko
+class VideoAudioTrack(
     val request: VideoRequest,
     val label: String,
     val language: String? = null,

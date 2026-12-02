@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.download
 
-import app.katari.book.api.BookContentResource
+import app.katari.entry.interactions.book.content.BookContentResource
 import app.katari.entry.interactions.book.content.fileSuffix
 import eu.kanade.tachiyomi.util.lang.Hash
 import kotlinx.serialization.json.Json

@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.source.entry
 
+import dev.drewhamilton.poko.Poko
+
 /**
  * Entries related to another in one way, such as its sequels or what readers also liked.
  *
@@ -7,7 +9,8 @@ package eu.kanade.tachiyomi.source.entry
  * doesn't split its related entries up, in which case it returns this group alone and the host lists it plainly.
  * @property entries the group's entries in display order.
  */
-data class RelatedEntryGroup(
+@Poko
+class RelatedEntryGroup(
     val title: String?,
     val entries: List<SEntry>,
 )

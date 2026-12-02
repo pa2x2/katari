@@ -1,8 +1,8 @@
 package app.katari.entry.interactions.book.document.reader
 
 import androidx.compose.runtime.Stable
-import app.katari.book.api.document.BookDocumentPosition
-import app.katari.book.api.document.BookDocumentPublicationProgress
+import app.katari.entry.interactions.book.document.model.BookDocumentPosition
+import app.katari.entry.interactions.book.document.model.BookDocumentPublicationProgress
 import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxIndex
 import app.katari.entry.interactions.book.document.reader.transition.toViewerItem
 import app.katari.entry.interactions.book.document.render.PreparedBookDocument
@@ -50,7 +50,15 @@ internal data class BookDocumentSection<T>(
         BookDocumentBoxIndex(document.document.content)
     }
 
-    fun viewerBlockIndex(blockId: app.katari.book.api.document.BookDocumentBlockId): Int =
+    val hasReadings: Boolean by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        document.blocks.any { block -> block.inlineStyles.any { it.style.reading != null } }
+    }
+
+    val hasEmphasisMarks: Boolean by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        document.blocks.any { block -> block.inlineStyles.any { it.style.emphasisMark != null } }
+    }
+
+    fun viewerBlockIndex(blockId: app.katari.entry.interactions.book.document.model.BookDocumentBlockId): Int =
         viewerBlockIndices[blockId.value] ?: -1
 
     fun viewerBlockIndex(key: Any): Int {
@@ -59,7 +67,7 @@ internal data class BookDocumentSection<T>(
         return viewerBlockIndices[stableKey.removePrefix(viewerBlockKeyPrefix)] ?: -1
     }
 
-    fun viewerBlockKey(blockId: app.katari.book.api.document.BookDocumentBlockId): String =
+    fun viewerBlockKey(blockId: app.katari.entry.interactions.book.document.model.BookDocumentBlockId): String =
         viewerBlockKeyPrefix + blockId.value
 
     fun totalProgression(progression: Float): Float = publicationProgress
@@ -97,7 +105,7 @@ internal sealed interface BookDocumentViewerItem<T> {
 
     data class Block<T>(
         val section: BookDocumentSection<T>,
-        val content: app.katari.book.api.document.BookDocumentBlock,
+        val content: app.katari.entry.interactions.book.document.model.BookDocumentBlock,
     ) : BookDocumentViewerItem<T> {
         override val key = section.viewerBlockKey(content.id)
     }

@@ -4,12 +4,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import app.katari.language.api.name.displayName
+import app.katari.language.api.name.languageNames
 import app.katari.language.api.tag.LanguageTag
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.translation.ui.picker.language.TranslationLanguageDefaultOption
 import app.katari.translation.ui.picker.language.TranslationLanguagePickerList
-import app.katari.translation.ui.picker.language.displayName
-import app.katari.translation.ui.picker.language.translationLanguageOptionsOf
 import app.katari.translation.ui.picker.language.translationRecentLanguageOptions
 import app.katari.translation.ui.presentation.TranslationPickerSheet
 import tachiyomi.i18n.*
@@ -32,7 +32,7 @@ internal fun MangaReaderTextLanguageSheet(
     onFollowSource: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val options = remember(languages) { translationLanguageOptionsOf(languages) }
+    val options = remember(languages) { languageNames(languages) }
     val recents = remember(recentLanguages, options) { translationRecentLanguageOptions(recentLanguages, options) }
     TranslationPickerSheet(
         title = stringResource(

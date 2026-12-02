@@ -1,12 +1,12 @@
 package app.katari.entry.interactions.book.preparation
 
 import app.katari.book.api.BookContentDescriptor
-import app.katari.book.api.BookFailure
-import app.katari.book.api.BookLocator
-import app.katari.book.api.BookPublication
-import app.katari.book.api.model.BookPublicationModel
-import app.katari.book.api.model.BookPublicationModelDescriptor
 import app.katari.entry.interactions.book.content.BookContentSession
+import app.katari.entry.interactions.book.publication.BookFailure
+import app.katari.entry.interactions.book.publication.BookLocator
+import app.katari.entry.interactions.book.publication.BookPublication
+import app.katari.entry.interactions.book.publication.BookPublicationModel
+import app.katari.entry.interactions.book.publication.BookPublicationModelDescriptor
 
 /** Converts source-facing BOOK resources into one prepared publication model. */
 internal interface BookContentPreparer {

@@ -1,12 +1,5 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.preparation
 
-import app.katari.book.api.BookFailure
-import app.katari.book.api.BookFailureReason
-import app.katari.book.api.BookPublication
-import app.katari.book.api.BookReadingDirection
-import app.katari.book.api.BookResource
-import app.katari.book.api.document.BookDocument
-import app.katari.book.api.document.BookDocumentPublicationModel
 import app.katari.entry.interactions.book.content.BookContentSession
 import app.katari.entry.interactions.book.content.BookContentSessionResourceLoader
 import app.katari.entry.interactions.book.content.BookLinkedResourceKind
@@ -14,7 +7,10 @@ import app.katari.entry.interactions.book.content.isReadableBookResource
 import app.katari.entry.interactions.book.content.normalizedBookContentLanguages
 import app.katari.entry.interactions.book.content.normalizedBookMediaType
 import app.katari.entry.interactions.book.content.readBoundedBookResource
+import app.katari.entry.interactions.book.document.model.BookDocument
+import app.katari.entry.interactions.book.document.model.BookDocumentPublicationModel
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
+import app.katari.entry.interactions.book.format.declaredReadingDirection
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseChapterContract
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseLimitExceededException
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssViewport
@@ -25,6 +21,11 @@ import app.katari.entry.interactions.book.format.html.prosechapter.sanitization.
 import app.katari.entry.interactions.book.preparation.BookContentPreparer
 import app.katari.entry.interactions.book.preparation.BookOpeningProgress
 import app.katari.entry.interactions.book.preparation.BookPreparationResult
+import app.katari.entry.interactions.book.publication.BookFailure
+import app.katari.entry.interactions.book.publication.BookFailureReason
+import app.katari.entry.interactions.book.publication.BookPublication
+import app.katari.entry.interactions.book.publication.BookReadingDirection
+import app.katari.entry.interactions.book.publication.BookResource
 import eu.kanade.tachiyomi.network.HttpException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -107,12 +108,9 @@ internal class HtmlProseChapterPreparer(
                             resourceId,
                             resource.revision ?: content.revision,
                             body,
+                            content.languages.normalizedBookContentLanguages().firstOrNull(),
                         ),
-                        readingDirection = if (body.attr("dir").equals("rtl", true)) {
-                            BookReadingDirection.RIGHT_TO_LEFT
-                        } else {
-                            BookReadingDirection.LEFT_TO_RIGHT
-                        },
+                        readingDirection = declaredReadingDirection(body.attr("dir")),
                         language = body.attr("lang").takeIf(String::isNotBlank),
                     )
                 }
@@ -125,6 +123,7 @@ internal class HtmlProseChapterPreparer(
                     .filterNotNull()
                     .normalizedBookContentLanguages(),
                 readingDirection = prepared.readingDirection,
+                writingMode = prepared.document.writingMode,
                 readingOrder = listOf(BookResource(resource.id, HtmlProseChapterContract.FORMAT, resource.title)),
                 // Single-resource chapters are already reachable through their chapter row.
                 // Exposing a single start item would duplicate that row as nested navigation.
@@ -174,6 +173,6 @@ private val RETRYABLE_HTTP_STATUS_CODES = setOf(408, 425, 429, 500, 502, 503, 50
 
 private data class PreparedHtmlProseChapter(
     val document: BookDocument,
-    val readingDirection: BookReadingDirection,
+    val readingDirection: BookReadingDirection?,
     val language: String?,
 )

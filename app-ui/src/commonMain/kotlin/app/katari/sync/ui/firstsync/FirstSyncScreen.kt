@@ -115,6 +115,7 @@ class FirstSyncScreen : Screen() {
                                     .mapNotNull { byId[it.profileId]?.name },
                             ),
                             icon = MaterialSymbols.Rounded.CloudSync,
+                            opensPage = true,
                             onClick = { navigator.push(WhatSyncsScreen()) },
                         )
                     }

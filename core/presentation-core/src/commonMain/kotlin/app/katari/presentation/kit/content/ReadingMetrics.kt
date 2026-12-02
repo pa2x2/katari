@@ -28,9 +28,6 @@ object ReadingMetrics {
     fun columnWidth(fontSize: TextUnit, inset: Dp, density: Density): Dp =
         with(density) { (fontSize * LINE_LENGTH_EM).toDp() } + inset * 2
 
-    /** Space above and below every block of text on the page. */
-    val blockGap: Dp = 6.dp
-
     /** Width of the rule beside a quotation. */
     val quoteRuleWidth: Dp = 3.dp
 

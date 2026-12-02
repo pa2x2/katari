@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import app.katari.book.api.document.BookDocumentShadow
+import app.katari.entry.interactions.book.document.model.BookDocumentShadow
 import app.katari.entry.interactions.book.document.reader.theme.BookDocumentAuthoredStyling
 
 /**

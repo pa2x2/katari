@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.processor
 
-import app.katari.book.api.model.BookPublicationModelDescriptor
+import app.katari.entry.interactions.book.publication.BookPublicationModelDescriptor
 
 internal class BookReaderProcessorSelectionCoordinator(
     private val registry: BookReaderProcessorRegistry,

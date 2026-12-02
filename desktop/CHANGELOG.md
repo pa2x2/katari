@@ -1,5 +1,51 @@
 # Desktop Changelog
 
+## [1.7.0] - 2026-12-02
+
+> Before updating: Katari stops loading extensions built with SDK 4.x, so check that their stores offer SDK 5.0 builds first.
+
+### Added
+
+- **Book reader:** Books written in vertical columns, such as Japanese novels, read that way, and *Writing* turns any book's text vertical or horizontal.
+- **Book reader:** Readings such as furigana show in small text above the words, and *Show readings* hides them.
+- **Book reader:** Emphasis dots show above the words a book marks with them.
+- **Book reader:** *Paragraph spacing* and *First-line indent* can replace the book's own.
+- **Book reader:** *Letter spacing* and *Word spacing* can widen the text.
+- **Book reader:** Long words break at the end of a line with a hyphen, by the rules of the book's language, and *Hyphenation* turns this off.
+- **Backups:** A destination's page lists the backups it keeps with their size, and each can be restored, saved as a file or deleted.
+- **Backups:** The *Storage location* page has *Open folder*, and the *Sync server* page has *Open on the web*.
+
+### Changed
+
+- **Browse:** Extensions built with SDK 4.x need an update, since Katari loads only those built with SDK 5.0.
+- **Browse:** The languages you pick in *Filter extensions* no longer count as a filter, and *Reset* leaves them alone.
+- **Book reader:** Text settings have a *Text* tab of their own.
+- **Book reader:** A book that turns its pages right to left opens turning that way in the sideways paged modes.
+- **Book reader:** Paragraphs keep the spacing the book gives them, without the gap the reader added around each one.
+
+### Improved
+
+- **Updates:** *Upcoming* says when nothing new is expected from your library, instead of staying blank.
+- **Browse:** *Filter extensions* lists *Your languages* above *Other languages*, and a language you tick stays in place until you reopen the filter.
+- **Browse:** *Clear* unticks all of *Your languages* at once.
+- **Browse:** *Filter extensions* picks stores with chips and leaves them out when you have one store.
+- **Browse:** *Reset* sits beside *Done* in the filter sheets instead of in the ⋮ menu.
+- **Global search:** A search that finds nothing in any source says so, instead of showing a blank page.
+- **Backups:** The *Automatic backups* row shows each destination's state, such as a failed try.
+- **Settings:** *Data and storage* opens with *Storage*, which names each disk and shows how much of it is free.
+- **Settings:** Each cache in *Data and storage* has its own row with its size and a *Clear* button.
+- **Settings:** Rows that open a page of their own end in an arrow.
+- **App:** Language lists name each language in the app's language with its own name under it, in alphabetical order.
+- **App:** Searching a language list finds a language by either of its names.
+
+### Fixed
+
+- **Browse:** A language that stores spell in different ways, such as Traditional Chinese, shows as one row.
+- **Browse:** Turning a filter on no longer leaves its summary row scrolled out of view above the list.
+- **Sync:** A show whose source splits it into seasons takes its seasons in when it joins the Library from another device, instead of standing beside them.
+- **Appearance:** Cards and fields on a sheet stand out from it in the light *Default* theme.
+- **App:** A search field on a sheet no longer blends into the sheet.
+
 ## [1.6.1] - 2026-12-01
 
 ### Changed
@@ -651,7 +697,8 @@
 - Cloudflare checks and extension logins open in a built-in web view.
 - The AppImage checks for new desktop releases and updates itself.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.6.1...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.7.0...HEAD
+[1.7.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.7.0
 [1.6.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.6.1
 [1.6.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.6.0
 [1.5.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.5.0

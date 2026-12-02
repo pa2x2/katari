@@ -10,11 +10,13 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import app.katari.book.api.document.BookDocumentAlignment
-import app.katari.book.api.document.BookDocumentBlock
-import app.katari.book.api.document.BookDocumentBlockKind
-import app.katari.book.api.document.BookDocumentTextDirection
+import app.katari.entry.interactions.book.document.model.BookDocumentAlignment
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
+import app.katari.entry.interactions.book.document.model.BookDocumentTextDirection
+import app.katari.entry.interactions.book.document.reader.hyphenation.softHyphenOffsets
 import app.katari.presentation.kit.content.documentTextStyle
+import kotlin.math.roundToInt
 
 /** Shared typography for selectable text and table geometry measurement. */
 internal fun bookDocumentFontSize(block: BookDocumentBlock, textScale: Float, baseFontSizeSp: Float): TextUnit {
@@ -29,33 +31,55 @@ internal fun bookDocumentFontSize(block: BookDocumentBlock, textScale: Float, ba
     return (baseFontSizeSp * textScale * block.style.fontSizeScale * headingScale).sp
 }
 
+/** [continuesParagraph] says [block] goes on from another page or from beside a float, so its first line is not indented. */
 internal fun bookDocumentTextStyle(
     block: BookDocumentBlock,
     fontSize: TextUnit,
     fonts: Map<String, FontFamily>,
     typography: BookDocumentTypography,
     shadow: Shadow? = null,
-): TextStyle = documentTextStyle(
-    fontSize = fontSize,
-    lineHeight = fontSize * typography.lineHeightScale(block),
-    firstLineIndent = fontSize * block.style.firstLineIndentEm,
-    bold = block.style.bold || block.role.kind == BookDocumentBlockKind.HEADING,
-    fontFamily = typography.fontFamily(block) ?: block.style.fontFamily.toComposeFontFamily(fonts),
-    textAlign = when (typography.alignment(block)) {
-        BookDocumentAlignment.CENTER -> TextAlign.Center
-        BookDocumentAlignment.END -> TextAlign.End
-        BookDocumentAlignment.JUSTIFY -> TextAlign.Justify
-        BookDocumentAlignment.START, null -> TextAlign.Start
-    },
-    textDirection = when (block.style.direction) {
-        BookDocumentTextDirection.LEFT_TO_RIGHT -> TextDirection.Ltr
-        BookDocumentTextDirection.RIGHT_TO_LEFT -> TextDirection.Rtl
-        null -> TextDirection.Content
-    },
-    localeList = block.style.languageTag?.let { language -> LocaleList(Locale(language)) },
-    italic = block.style.italic,
-    letterSpacing = block.style.letterSpacingEm.takeIf { it != 0f }?.em ?: TextUnit.Unspecified,
-    smallCaps = block.style.smallCaps,
-    shadow = shadow,
-    hyphenate = typography.alignment(block) == BookDocumentAlignment.JUSTIFY,
-)
+    continuesParagraph: Boolean = false,
+): TextStyle {
+    val letterSpacingEm = typography.letterSpacingEm(block)
+    val alignment = typography.alignment(block).takeUnless {
+        it == BookDocumentAlignment.JUSTIFY && letterSpacingEm != 0f && !JUSTIFIED_TEXT_KEEPS_LETTER_SPACING
+    }
+    return documentTextStyle(
+        fontSize = fontSize,
+        lineHeight = fontSize * typography.lineHeightScale(block),
+        firstLineIndent = if (continuesParagraph) 0.sp else fontSize * typography.firstLineIndentEm(block),
+        bold = block.style.bold || block.role.kind == BookDocumentBlockKind.HEADING,
+        fontFamily = typography.fontFamily(block) ?: block.style.fontFamily.toComposeFontFamily(fonts),
+        textAlign = when (alignment) {
+            BookDocumentAlignment.CENTER -> TextAlign.Center
+            BookDocumentAlignment.END -> TextAlign.End
+            BookDocumentAlignment.JUSTIFY -> TextAlign.Justify
+            BookDocumentAlignment.START, null -> TextAlign.Start
+        },
+        textDirection = when (block.style.direction) {
+            BookDocumentTextDirection.LEFT_TO_RIGHT -> TextDirection.Ltr
+            BookDocumentTextDirection.RIGHT_TO_LEFT -> TextDirection.Rtl
+            null -> TextDirection.Content
+        },
+        localeList = block.style.languageTag?.let { language -> LocaleList(Locale(language)) },
+        italic = block.style.italic,
+        letterSpacing = letterSpacingEm.takeIf { it != 0f }?.em ?: TextUnit.Unspecified,
+        smallCaps = block.style.smallCaps,
+        shadow = shadow,
+        hyphenate = typography.hyphenates(block),
+        roomAboveLines = typography.markRoom,
+    )
+}
+
+/**
+ * What precedes each space between the words of [block] to give it its word spacing: six-per-em spaces, as many as come
+ * nearest to it. Spacing that narrows words together has no such space, so the font's spacing stays.
+ */
+internal fun BookDocumentTypography.wordSpace(block: BookDocumentBlock): String =
+    SIX_PER_EM_SPACE.repeat((wordSpacingEm(block) * 6).roundToInt().coerceAtLeast(0))
+
+/** Where words of [text], [block]'s, get soft hyphens for the layout to break them at; see [softHyphenOffsets]. */
+internal fun BookDocumentTypography.softHyphens(block: BookDocumentBlock, text: String): IntArray =
+    if (hyphenates(block)) softHyphenOffsets(text, block.style.languageTag) else IntArray(0)
+
+internal const val SIX_PER_EM_SPACE = "\u2006"

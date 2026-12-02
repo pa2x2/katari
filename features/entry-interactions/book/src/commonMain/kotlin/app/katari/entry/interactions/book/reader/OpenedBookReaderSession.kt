@@ -1,9 +1,9 @@
 package app.katari.entry.interactions.book.reader
 
-import app.katari.book.api.BookLocator
-import app.katari.book.api.document.isSameDocumentLocation
 import app.katari.entry.interactions.book.content.BookContentSession
+import app.katari.entry.interactions.book.document.model.isSameDocumentLocation
 import app.katari.entry.interactions.book.preparation.PreparedBookPublication
+import app.katari.entry.interactions.book.publication.BookLocator
 import app.katari.entry.interactions.book.state.BookProgressIdentity
 import app.katari.entry.interactions.book.state.BookProgressLocatorCodec
 import app.katari.entry.interactions.media.EntryMediaSessionProcessor

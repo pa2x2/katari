@@ -1,7 +1,7 @@
 package app.katari.entry.interactions.book.reader.failure
 
 import androidx.compose.runtime.Composable
-import app.katari.book.api.BookFailureReason
+import app.katari.entry.interactions.book.publication.BookFailureReason
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Public
 import app.katari.icons.materialsymbols.rounded.Refresh

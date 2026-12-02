@@ -18,8 +18,10 @@ data class EntryMediaCacheAutoClearPreference(
 @PlatformFacility
 interface EntryMediaCacheArtifact {
     val id: EntryMediaCacheId
-    val clearLabel: StringResource
-    val autoClearLabel: StringResource
+    val name: StringResource
+
+    /** The cache's name in one short word, such as Pages, for a control that lists every cache side by side. */
+    val shortName: StringResource
     val autoClearPreference: EntryMediaCacheAutoClearPreference
 
     /** Measured on disk, so read it off the main thread. */

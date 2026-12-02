@@ -4,6 +4,7 @@ import app.katari.video.engine.spi.player.VideoPlayerError
 import eu.kanade.tachiyomi.source.entry.PlaybackDescriptor
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
 import eu.kanade.tachiyomi.source.entry.VideoPlaybackOption
+import eu.kanade.tachiyomi.source.media.copy
 import eu.kanade.tachiyomi.ui.video.player.ResolveVideoStream
 import eu.kanade.tachiyomi.ui.video.player.engine.EngineFailureOutcome
 import eu.kanade.tachiyomi.ui.video.player.engine.EngineProblem

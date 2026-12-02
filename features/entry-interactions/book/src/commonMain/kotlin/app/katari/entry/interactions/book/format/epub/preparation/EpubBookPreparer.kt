@@ -1,19 +1,13 @@
 package app.katari.entry.interactions.book.format.epub.preparation
 
-import app.katari.book.api.BookFailure
-import app.katari.book.api.BookFailureReason
-import app.katari.book.api.BookNavigationItem
-import app.katari.book.api.BookPublication
-import app.katari.book.api.BookReadingDirection
-import app.katari.book.api.BookResource
 import app.katari.book.api.BookResourceAvailability
-import app.katari.book.api.BookResourceCacheState
-import app.katari.book.api.BookResourceCapability
-import app.katari.book.api.document.BookDocumentBlockContent
-import app.katari.book.api.document.BookDocumentPublicationModel
 import app.katari.entry.interactions.book.content.BookContentSession
+import app.katari.entry.interactions.book.content.BookResourceCacheState
+import app.katari.entry.interactions.book.content.BookResourceCapability
 import app.katari.entry.interactions.book.content.normalizedBookContentLanguages
 import app.katari.entry.interactions.book.content.normalizedBookMediaType
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentPublicationModel
 import app.katari.entry.interactions.book.document.preparation.BookDocumentCachedRemoteResource
 import app.katari.entry.interactions.book.document.preparation.BookDocumentCachedResource
 import app.katari.entry.interactions.book.document.preparation.BookDocumentPreparedCache
@@ -35,6 +29,13 @@ import app.katari.entry.interactions.book.preparation.BookPreparationResult
 import app.katari.entry.interactions.book.preparation.BookPublicationResource
 import app.katari.entry.interactions.book.preparation.BookRemoteResourceReference
 import app.katari.entry.interactions.book.preparation.BookRemoteResourceType
+import app.katari.entry.interactions.book.publication.BookFailure
+import app.katari.entry.interactions.book.publication.BookFailureReason
+import app.katari.entry.interactions.book.publication.BookNavigationItem
+import app.katari.entry.interactions.book.publication.BookPublication
+import app.katari.entry.interactions.book.publication.BookReadingDirection
+import app.katari.entry.interactions.book.publication.BookResource
+import app.katari.entry.interactions.book.publication.BookWritingMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -186,17 +187,15 @@ internal class EpubBookPreparer(
                 revision = contentDigest,
                 title = null,
                 languages = (packageInfo.languages + content.languages).normalizedBookContentLanguages(),
-                readingDirection = if (packageInfo.rightToLeft) {
-                    BookReadingDirection.RIGHT_TO_LEFT
-                } else {
-                    BookReadingDirection.LEFT_TO_RIGHT
-                },
+                readingDirection = packageInfo.pageProgression,
                 readingOrder = packageInfo.readingOrder.map { item ->
                     BookResource(item.resourceId, item.mediaType, titles[item.resourceId])
                 },
                 navigation = withContext(Dispatchers.Default) {
                     EpubNavigationParser(archive).parse(packageInfo)
                 }.withDocumentTitles(titles),
+                writingMode = packageInfo.primaryWritingMode
+                    ?: preparedDocuments.mostDeclaredWritingMode(readingOrderIds),
             )
             val packagedResourceLoader = EpubArchiveResourceLoader(
                 archive,
@@ -278,3 +277,11 @@ private fun File.sha256(): String {
         (byte.toInt() and 0xFF).toString(16).padStart(2, '0')
     }
 }
+
+// Without the package's word for it, a book is set the way most of its readable pages are styled
+private fun List<EpubPreparedDocument>.mostDeclaredWritingMode(readingOrderIds: Set<String>): BookWritingMode? =
+    filter { it.hasReadableContent && it.document.resourceId in readingOrderIds }
+        .groupingBy { it.document.writingMode }
+        .eachCount()
+        .maxByOrNull { it.value }
+        ?.key

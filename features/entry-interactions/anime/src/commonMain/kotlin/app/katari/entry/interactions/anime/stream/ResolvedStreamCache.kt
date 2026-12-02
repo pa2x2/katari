@@ -2,6 +2,7 @@ package app.katari.entry.interactions.anime.stream
 
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
 import eu.kanade.tachiyomi.source.entry.VideoStream
+import eu.kanade.tachiyomi.source.media.copy
 
 /**
  * Streams resolved while one player stays open, so going back to a stream, dub or episode doesn't ask the source again.

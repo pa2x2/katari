@@ -1,0 +1,23 @@
+title: Hyphenation patterns for Turkish
+copyright: Copyright (C) 1987 Pierre A. MacKay, 2008, 2011 TUG
+notice: This file is part of the hyph-utf8 package.
+    See http://www.hyphenation.org/tex for more information.
+language:
+    name: Turkish
+    tag: tr
+authors:
+    -
+        name: Pierre A. MacKay
+    -
+        name: H. Turgut Uyar
+        contact: uyar (at) itu.edu.tr
+    -
+        name: S. Ekin Kocabas
+        contact: kocabas (at) stanford.edu
+    -
+        name: Mojca Miklavec
+licence:
+    name: LPPL
+    version: 1
+    or_later: true
+    url: https://latex-project.org/lppl/lppl-1-0.html

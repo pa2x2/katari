@@ -5,11 +5,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import app.katari.language.api.name.languageNames
 import app.katari.language.api.tag.LanguageTag
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.translation.ui.picker.language.TranslationLanguagePickerList
-import app.katari.translation.ui.picker.language.translationLanguageOptionsOf
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -23,7 +23,7 @@ internal fun TextRecognitionLanguagePickerContent(
     onSelect: (LanguageTag) -> Unit,
     onBack: () -> Unit,
 ) {
-    val options = remember(languages) { translationLanguageOptionsOf(languages) }
+    val options = remember(languages) { languageNames(languages) }
     val suggestedOptions = remember(suggested, options) {
         suggested.mapNotNull { language -> options.firstOrNull { it.tag == language } }
     }

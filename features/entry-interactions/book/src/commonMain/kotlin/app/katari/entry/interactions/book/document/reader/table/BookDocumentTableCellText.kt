@@ -6,14 +6,16 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import app.katari.book.api.document.BookDocumentBlock
-import app.katari.book.api.document.BookDocumentTableCell
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentTableCell
 import app.katari.entry.interactions.book.document.reader.BOOK_DOCUMENT_BASE_TEXT_SIZE_SP
 import app.katari.entry.interactions.book.document.reader.BookDocumentTypography
 import app.katari.entry.interactions.book.document.reader.bookDocumentFontSize
 import app.katari.entry.interactions.book.document.reader.bookDocumentTextPresentation
 import app.katari.entry.interactions.book.document.reader.bookDocumentTextStyle
+import app.katari.entry.interactions.book.document.reader.softHyphens
 import app.katari.entry.interactions.book.document.reader.toSelectableAnnotatedString
+import app.katari.entry.interactions.book.document.reader.wordSpace
 
 internal data class BookDocumentTableCellText(
     val text: AnnotatedString,
@@ -31,6 +33,8 @@ internal fun bookDocumentTableTexts(
     cells.map { cell ->
         val cellBlock = block.forTableCell(cell)
         val fontSize = bookDocumentFontSize(cellBlock, textScale, BOOK_DOCUMENT_BASE_TEXT_SIZE_SP)
+        // Table cells keep the book's own layout and whole words, which their column widths are measured for.
+        val typography = BookDocumentTypography(textScale = textScale, hyphenation = false)
         val text = cell.content.text.trimEnd('\n')
         val terminalBreaks = cell.content.text.length - text.length
         BookDocumentTableCellText(
@@ -38,6 +42,10 @@ internal fun bookDocumentTableTexts(
                 text,
                 cell.content.inlineStyles,
                 cellBlock.style.textTransform,
+                typography.wordSpace(cellBlock),
+                typography.softHyphens(cellBlock, text),
+                // Table cells draw no marks over their text
+                readings = false,
             ).toSelectableAnnotatedString(
                 fonts = fonts,
                 links = emptyList(),
@@ -47,8 +55,7 @@ internal fun bookDocumentTableTexts(
                 linkColor = Color.Unspecified,
                 onLinkClick = {},
             ),
-            // Table cells keep the book's own layout, which their column widths were measured for.
-            style = bookDocumentTextStyle(cellBlock, fontSize, fonts, BookDocumentTypography(textScale = textScale)),
+            style = bookDocumentTextStyle(cellBlock, fontSize, fonts, typography),
             bottomSpacing = with(density) {
                 ((terminalBreaks - 1).coerceAtLeast(0) * 20 * textScale).dp.roundToPx()
             },

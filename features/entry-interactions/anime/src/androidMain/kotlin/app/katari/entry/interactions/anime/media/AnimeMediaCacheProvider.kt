@@ -19,8 +19,8 @@ private class AnimePlaybackCacheArtifact(
     private val delegate by lazy(cache)
 
     override val id = EntryMediaCacheId("anime.playback")
-    override val clearLabel = MR.strings.pref_clear_anime_playback_cache
-    override val autoClearLabel = MR.strings.pref_auto_clear_anime_playback_cache
+    override val name = MR.strings.playback_cache
+    override val shortName = MR.strings.playback_cache_short
     override val autoClearPreference = EntryMediaCacheAutoClearPreference(
         key = "auto_clear_anime_playback_cache",
         seedFromKeyWhenAbsent = "auto_clear_chapter_cache",

@@ -2,14 +2,14 @@ package app.katari.entry.interactions.book.format.epub.preparation
 
 import app.katari.book.api.BookCatalogCoverage
 import app.katari.book.api.BookContentDescriptor
-import app.katari.book.api.BookContentResource
-import app.katari.book.api.BookContentResourceGroup
-import app.katari.book.api.BookContentResourcePage
 import app.katari.book.api.BookResourceAvailability
-import app.katari.book.api.BookResourceCapability
 import app.katari.entry.interactions.book.content.BookByteRange
+import app.katari.entry.interactions.book.content.BookContentResource
+import app.katari.entry.interactions.book.content.BookContentResourceGroup
+import app.katari.entry.interactions.book.content.BookContentResourcePage
 import app.katari.entry.interactions.book.content.BookContentSession
 import app.katari.entry.interactions.book.content.BookLinkedResourceKind
+import app.katari.entry.interactions.book.content.BookResourceCapability
 import app.katari.entry.interactions.book.content.MaterializedBookResource
 import app.katari.entry.interactions.book.content.OpenedBookResource
 import app.katari.entry.interactions.book.format.epub.EpubContract

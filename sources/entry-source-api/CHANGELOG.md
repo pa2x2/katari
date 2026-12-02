@@ -1,5 +1,22 @@
 # SDK Changelog
 
+## [5.0.0] - 2026-12-02
+
+> From SDK 4.x, [Upgrade to SDK 5.0](https://pa2x2.github.io/katari/developers/upgrade/5.0/) walks through the changes.
+
+### Added
+
+- `OkHttpClient.withoutSourceHandling()`, in `eu.kanade.tachiyomi.network`, returns a copy of the client without the interceptors, cookie jar and cache it carries for sources. The copy keeps the client's DNS settings and trusted certificates.
+- `Flow.debounceAfterFirst(timeout)`, in `tachiyomi.core.common.util.lang`, passes the first value straight through and debounces the values after it.
+
+### Changed
+
+- The SDK's value classes in `entry-source-api` and `book-api` are no longer data classes, so later SDK releases can add properties without breaking extensions built before them. They still compare by their properties and print them, but have no `copy` and no `component1()` and so on. Build a new value with the constructor, passing every property you want to keep, and read properties by name. This covers every former data class, among them `VideoStream`, `PlaybackDescriptor`, `PlaybackSelection`, `EntryMedia.Book`, `EntryFilter.Sort.Selection`, `EntryPageResult` and `BookSourceResource`.
+
+### Removed
+
+- The book reader's own model left `book-api`: the `app.katari.book.api.document` and `app.katari.book.api.model` packages, and `BookPublication`, `BookResource`, `BookNavigationItem`, `BookReadingDirection`, `BookLocator`, `BookTextContext`, `BookFailure`, `BookFailureReason`, `BookContentResource`, `BookContentResourceGroup`, `BookContentResourcePage`, `BookResourceCapability` and `BookResourceCacheState`. No SDK call took or returned them. A book source still hands Katari HTML or EPUB, and `BookContentDescriptor`, `BookResourceAvailability` and `BookCatalogCoverage` stay in `app.katari.book.api`.
+
 ## [4.1.0] - 2026-11-10
 
 ### ✨ Added
@@ -111,6 +128,7 @@
 - Included BOOK content descriptors, resource catalogs, availability and access metadata, and resource locations for source chapters, HTTP requests, inline content, local content URIs, and app-owned references.
 - Included shared BOOK publication and document models for structured text, styles, images, tables, links, table-of-contents navigation, and reading positions.
 
+[5.0.0]: https://github.com/pa2x2/katari/tree/sdk-5.0.0
 [4.1.0]: https://github.com/pa2x2/katari/tree/sdk-4.1.0
 [4.0.0]: https://github.com/pa2x2/katari/tree/sdk-4.0.0
 [3.0.0]: https://github.com/pa2x2/katari/tree/sdk-3.0.0

@@ -128,8 +128,6 @@
     <string name="backup_choice">Do que você deseja fazer backup?</string>
     <string name="restoring_backup">Restaurando backup</string>
     <string name="creating_backup">Criando backup</string>
-    <string name="pref_clear_chapter_cache">Limpar o cache de capítulos</string>
-    <string name="used_cache">Utilizado: %1$s</string>
     <string name="cache_deleted">Cache limpo. %1$d arquivos excluídos</string>
     <string name="cache_delete_error">Ocorreu um erro ao limpar</string>
     <string name="pref_clear_cookies">Limpar os cookies</string>
@@ -470,10 +468,8 @@
     <string name="pref_verbose_logging">Registro de eventos detalhado</string>
     <string name="action_display_language_badge">Idioma</string>
     <string name="label_warning">Aviso</string>
-    <string name="backup_info">Você deve manter cópias em outros locais também. Backups podem ter informações sensíveis incluindo senhas salvas; tenha cuidado se compartilhar.</string>
     <string name="update_72hour">A cada 3 dias</string>
     <string name="ext_update_all">Atualizar tudo</string>
-    <string name="pref_auto_clear_chapter_cache">Limpar o cache de capítulos ao abrir o aplicativo</string>
     <string name="clear_database_source_item_count">%1$d itens que não estão na biblioteca no banco de dados</string>
     <string name="database_clean">Nada a ser limpo</string>
     <string name="extension_api_error">Erro ao obter as extensões disponíveis</string>
@@ -623,7 +619,6 @@
     <string name="pref_flash_page_summ">Reduz o efeito fantasma em telas e-ink</string>
     <string name="pref_flash_page">Flash ao mudar de página</string>
     <string name="relative_time_span_never">Nunca</string>
-    <string name="pref_storage_usage">Uso de armazenamento</string>
     <string name="action_apply">Aplicar</string>
     <string name="no_scanlators_found">Nenhum scanlator encontrado</string>
     <string name="scanlator">Scanlator</string>
@@ -651,7 +646,6 @@
     <string name="onboarding_permission_install_apps_description">Para instalar extensões de fontes.</string>
     <string name="onboarding_permission_notifications_description">Seja notificado para atualizações da biblioteca e mais.</string>
     <string name="onboarding_permission_action_grant">Conceder</string>
-    <string name="available_disk_space_info">Disponível: %1$s / Total: %2$s</string>
     <string name="private_settings">Incluir configurações sensíveis (tokens de login, por exemplo)</string>
     <string name="manga_interval_expected_update">Novos capítulos com previsão de serem lançados em torno de %1$s, verificando em torno de cada %2$s.</string>
     <string name="manga_interval_custom_amount">Frequência de atualização personalizada:</string>

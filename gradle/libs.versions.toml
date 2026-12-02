@@ -83,6 +83,7 @@ okhttp = "5.5.1"
 okio = "3.18.2"
 onnxruntime = "1.31.0-2" # Both libraries built and published by tools/onnxruntime/upgrade.sh
 photoView = "2.3.0"
+poko = "0.23.2"
 posthog-android = "4.1.0"
 posthog-androidGradlePlugin = "1.8.1"
 posthog-kmp = "1.1.0"
@@ -308,6 +309,7 @@ kotlin-samWithReceiver = { id = "org.jetbrains.kotlin.plugin.sam.with.receiver",
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin-gradle" }
 metro = { id = "dev.zacsweers.metro", version.ref = "metro" }
 moko-resources = { id = "dev.icerock.mobile.multiplatform-resources", version.ref = "moko-resources" }
+poko = { id = "dev.drewhamilton.poko", version.ref = "poko" }
 posthog-android = { id = "com.posthog.android", version.ref = "posthog-androidGradlePlugin" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }

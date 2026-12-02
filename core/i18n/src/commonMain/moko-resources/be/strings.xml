@@ -442,15 +442,9 @@
     <string name="restoring_backup">Аднаўленне з рэзервоўкі</string>
     <string name="restoring_backup_error">Памылка аднаўлення з рэзервоўкі</string>
     <string name="restoring_backup_canceled">Аднаўленне адменена</string>
-    <string name="backup_info">Варта захоўваць копіі рэзервовак таксама і ў іншых месцах. Рэзервоўкі могуць утрымліваць канфідэнцыйныя даныя, у тым ліку захаваныя паролі; будзьце асцярожныя, калі дзеліцеся імі.</string>
     <string name="label_data">Даныя</string>
-    <string name="pref_storage_usage">Выкарыстанне сховішча</string>
-    <string name="available_disk_space_info">Даступна: %1$s / Усяго: %2$s</string>
-    <string name="pref_clear_chapter_cache">Ачысціць кэш раздзелаў</string>
-    <string name="used_cache">Выкарыстана %1$s</string>
     <string name="cache_deleted">Кэш ачышчаны, выдалена файлаў: %1$d</string>
     <string name="cache_delete_error">Адбылася памылка падчас ачысткі</string>
-    <string name="pref_auto_clear_chapter_cache">Ачышчаць кэш раздзелаў пры запуску праграмы</string>
     <string name="export">Экспартаваць</string>
     <string name="library_list">Спіс бібліятэкі</string>
     <string name="library_exported">Бібліятэка экспартавана</string>

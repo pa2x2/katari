@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.source.entry
 
+import dev.drewhamilton.poko.Poko
 import kotlinx.serialization.Serializable
 
 /**
@@ -19,7 +20,8 @@ import kotlinx.serialization.Serializable
  * @param streams Playable streams of the selected combination; the player picks the best match.
  */
 @Serializable
-data class PlaybackDescriptor(
+@Poko
+class PlaybackDescriptor(
     val selection: PlaybackSelection = PlaybackSelection(),
     val dubs: List<VideoPlaybackOption> = emptyList(),
     val servers: List<VideoPlaybackOption> = emptyList(),

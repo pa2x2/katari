@@ -1,8 +1,8 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.parsing
 
-import app.katari.book.api.document.BookDocumentBlockKind
-import app.katari.book.api.document.BookDocumentBlockRole
-import app.katari.book.api.document.BookDocumentStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockRole
+import app.katari.entry.interactions.book.document.model.BookDocumentStyle
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 
@@ -23,6 +23,8 @@ internal fun HtmlProseBlockParser.addTextAndImageBlocks(
     if (images.isEmpty() && paragraphBreaks.isEmpty) {
         return addTextBlock(element.childNodes(), element, role, style, inheritedFragments, destination)
     }
+    val start = destination.size
+    val blankLinesBelow = mutableMapOf<Int, Int>()
     val emittedImages = mutableSetOf<Element>()
     val inlineNodes = mutableListOf<Node>()
     var assignedElementFragments = false
@@ -53,7 +55,10 @@ internal fun HtmlProseBlockParser.addTextAndImageBlocks(
         inlineNodes.clear()
     }
     element.childNodes().forEach { node ->
-        if (paragraphBreaks.startsBreak(node)) flushText()
+        if (paragraphBreaks.startsBreak(node)) {
+            flushText()
+            if (destination.size > start) blankLinesBelow[destination.lastIndex] = paragraphBreaks.blankLinesAt(node)
+        }
         if (paragraphBreaks.inBreak(node)) return@forEach
         val isolatedImages = (node as? Element)?.let { child ->
             when {
@@ -82,5 +87,6 @@ internal fun HtmlProseBlockParser.addTextAndImageBlocks(
         added = addFigureBlock(image, style, ownedFragments(), destination) || added
         assignedElementFragments = true
     }
+    destination.spaceSplitElement(start, style, blankLinesBelow)
     return added
 }

@@ -20,8 +20,8 @@ private class BookMaterializationCacheArtifact(
     private val delegate by lazy(cache)
 
     override val id = EntryMediaCacheId("book.materialized-resources")
-    override val clearLabel = MR.strings.pref_clear_book_cache
-    override val autoClearLabel = MR.strings.pref_auto_clear_book_cache
+    override val name = MR.strings.book_cache
+    override val shortName = MR.strings.book_cache_short
     override val autoClearPreference = EntryMediaCacheAutoClearPreference("auto_clear_book_materialization_cache")
     override val sizeBytes: Long get() = delegate.sizeBytes
     override fun clear(): Int = delegate.clear()

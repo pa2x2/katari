@@ -26,9 +26,10 @@ class InstallableListingsTest {
             availableExtension(name = "Entry 2.7", libVersionName = "2.7.0"),
             availableExtension(name = "Entry 3.0", libVersionName = "3.0.0"),
             availableExtension(name = "Entry 4.0", libVersionName = "4.0.0"),
-            availableExtension(name = "Entry 4.0 patch", libVersionName = "4.0.1"),
             availableExtension(name = "Entry 4.1", libVersionName = "4.1.0"),
-            availableExtension(name = "Future Entry 4.2", libVersionName = "4.2.0"),
+            availableExtension(name = "Entry 5.0", libVersionName = "5.0.0"),
+            availableExtension(name = "Entry 5.0 patch", libVersionName = "5.0.1"),
+            availableExtension(name = "Future Entry 5.1", libVersionName = "5.1.0"),
             availableExtension(name = "Aniyomi 14", libVersionName = "14", sourceIdScheme = SourceIdScheme.ANIYOMI),
             availableExtension(
                 name = "Future Aniyomi 18",
@@ -42,9 +43,8 @@ class InstallableListingsTest {
             .map { it.name } shouldContainExactly listOf(
             "Legacy 1.6",
             "Legacy 1.6 patch",
-            "Entry 4.0",
-            "Entry 4.0 patch",
-            "Entry 4.1",
+            "Entry 5.0",
+            "Entry 5.0 patch",
             "Aniyomi 14",
         )
     }

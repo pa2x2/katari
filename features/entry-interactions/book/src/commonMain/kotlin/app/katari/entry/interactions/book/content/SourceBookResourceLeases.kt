@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.book.content
 
-import app.katari.book.api.BookContentResource
 import java.io.File
 import java.io.InputStream
 

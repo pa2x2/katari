@@ -20,6 +20,7 @@ internal fun navigationPackage(legacy: Boolean): EpubPackage {
         uniqueIdentifier = null,
         resourceProtectionAlgorithms = emptyMap(),
         languages = emptyList(),
-        rightToLeft = false,
+        pageProgression = null,
+        primaryWritingMode = null,
     )
 }

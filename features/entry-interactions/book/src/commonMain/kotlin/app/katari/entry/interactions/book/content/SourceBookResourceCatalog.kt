@@ -1,14 +1,11 @@
 package app.katari.entry.interactions.book.content
 
-import app.katari.book.api.BookContentResource
-import app.katari.book.api.BookContentResourceGroup
 import app.katari.book.api.BookResourceAvailability
-import app.katari.book.api.BookResourceCacheState
-import app.katari.book.api.BookResourceCapability
 import eu.kanade.tachiyomi.source.entry.BookResourceHierarchyNode
 import eu.kanade.tachiyomi.source.entry.BookResourceLocation
 import eu.kanade.tachiyomi.source.entry.BookSourceResource
 import eu.kanade.tachiyomi.source.entry.EntryMedia
+import eu.kanade.tachiyomi.source.media.copy
 
 internal data class ResourceRecord(
     val id: String,

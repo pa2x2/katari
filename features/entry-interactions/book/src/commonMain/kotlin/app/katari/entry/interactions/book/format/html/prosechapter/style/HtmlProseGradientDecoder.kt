@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.style
 
-import app.katari.book.api.document.BookDocumentGradient
+import app.katari.entry.interactions.book.document.model.BookDocumentGradient
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssLength
 import app.katari.entry.interactions.book.format.html.prosechapter.css.cssComponents
 import app.katari.entry.interactions.book.format.html.prosechapter.css.parseCssColor

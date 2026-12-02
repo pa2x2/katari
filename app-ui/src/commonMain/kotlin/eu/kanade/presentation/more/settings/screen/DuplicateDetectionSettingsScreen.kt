@@ -96,6 +96,7 @@ class DuplicateDetectionSettingsScreen : SearchableSettings() {
                         ),
                         visible = extendedEnabled,
                         isProfileSpecific = true,
+                        opensPage = true,
                         onClick = {
                             navigator.push(DuplicateTitleExclusionsScreen())
                         },

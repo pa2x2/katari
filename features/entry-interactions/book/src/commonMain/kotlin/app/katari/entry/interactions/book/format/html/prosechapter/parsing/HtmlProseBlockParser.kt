@@ -1,9 +1,9 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.parsing
 
-import app.katari.book.api.document.BookDocumentBlockKind
-import app.katari.book.api.document.BookDocumentBlockRole
-import app.katari.book.api.document.BookDocumentStyle
-import app.katari.book.api.document.BookDocumentWhiteSpace
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockRole
+import app.katari.entry.interactions.book.document.model.BookDocumentStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentWhiteSpace
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseChapterContract
 import app.katari.entry.interactions.book.format.html.prosechapter.style.clearsFloats
 import app.katari.entry.interactions.book.format.html.prosechapter.style.documentBoxStyle
@@ -63,7 +63,14 @@ internal class HtmlProseBlockParser(
         children.forEach { node ->
             if (node in excludedChildren) return@forEach
             when {
-                paragraphBreaks.startsBreak(node) -> flushInline()
+                paragraphBreaks.startsBreak(node) -> {
+                    val size = destination.size
+                    flushInline()
+                    if (destination.size > size) {
+                        destination[destination.lastIndex] =
+                            destination.last().withBlankLinesBelow(paragraphBreaks.blankLinesAt(node))
+                    }
+                }
                 paragraphBreaks.inBreak(node) -> Unit
                 node is TextNode -> inline.add(node)
                 node is Element && !node.isBlockElement() -> inline.add(node)

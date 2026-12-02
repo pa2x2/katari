@@ -22,11 +22,3 @@ internal fun Extension.supportedEntryTypesForDisplay(catalogue: EntryCatalogueFe
 
     return advertisedTypes.takeIf { it.isNotEmpty() }
 }
-
-internal fun Extension.languagesForDisplay(): Set<String> {
-    return when (this) {
-        is Extension.Loaded -> setOf(this.lang)
-        is Extension.Available -> sources.mapTo(linkedSetOf()) { it.lang }
-        is Extension.NotLoaded -> setOfNotNull(this.lang)
-    }
-}

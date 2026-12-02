@@ -10,11 +10,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.katari.core.platform.currentPlatformContext
+import app.katari.language.api.name.displayName
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.translation.api.host.TranslationHostActionResult
 import app.katari.translation.api.host.TranslationSetupDestination
 import app.katari.translation.api.request.TranslationTargetLanguageSelection
-import app.katari.translation.ui.picker.language.displayName
 import app.katari.translation.ui.presentation.TranslationSessionExternalAction
 import app.katari.ui.di.AppUiGraph
 import app.katari.ui.di.LocalAppUiGraph
