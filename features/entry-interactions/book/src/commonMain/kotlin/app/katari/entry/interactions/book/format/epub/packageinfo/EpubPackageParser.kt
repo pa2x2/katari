@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.book.format.epub.packageinfo
 
 import app.katari.entry.interactions.book.format.declaredReadingDirection
+import app.katari.entry.interactions.book.format.declaredWritingMode
 import app.katari.entry.interactions.book.format.epub.EpubContract
 import app.katari.entry.interactions.book.format.epub.archive.EpubArchive
 import app.katari.entry.interactions.book.format.epub.archive.normalizeArchivePath
@@ -83,6 +84,13 @@ internal class EpubPackageParser(
                 .filter(String::isNotEmpty)
                 .distinct(),
             pageProgression = declaredReadingDirection(spine.attr("page-progression-direction")),
+            primaryWritingMode = packageDocument.getAllElements()
+                .firstOrNull {
+                    it.hasEpubXmlName("meta", EPUB_PACKAGE_NAMESPACE) &&
+                        it.attr("name") == "primary-writing-mode"
+                }
+                ?.attr("content")
+                ?.let(::declaredWritingMode),
         )
     }
 

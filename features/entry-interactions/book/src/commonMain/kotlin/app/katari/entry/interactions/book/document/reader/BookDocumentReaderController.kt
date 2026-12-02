@@ -21,6 +21,7 @@ import app.katari.entry.interactions.book.preparation.BookRemoteResourceAuthoriz
 import app.katari.entry.interactions.book.processor.BookReaderRequest
 import app.katari.entry.interactions.book.publication.BookFailureReason
 import app.katari.entry.interactions.book.publication.BookReadingDirection
+import app.katari.entry.interactions.book.publication.BookWritingMode
 import app.katari.entry.interactions.book.reader.BookChildWebViewResolver
 import app.katari.entry.interactions.book.reader.BookReaderDependencies
 import app.katari.entry.interactions.book.reader.BookReaderOpenResult
@@ -379,8 +380,9 @@ internal class BookDocumentReaderController(
         }
     }
 
-    // The page direction the opened book declares, which the reading mode follows unless the title has its own
+    // The page direction and writing mode the opened book declares, which the reader follows unless set otherwise
     private val bookDirection = MutableStateFlow<BookReadingDirection?>(null)
+    private val bookWriting = MutableStateFlow<BookWritingMode?>(null)
 
     private suspend fun installSettingBindings(entryId: Long) {
         if (settingBindings != null) return
@@ -389,6 +391,7 @@ internal class BookDocumentReaderController(
             binder = dependencies.viewerSettingBinder,
             entryId = entryId,
             bookDirection = bookDirection,
+            bookWriting = bookWriting,
             scope = scope,
         )
         settingBindings = bindings
@@ -479,6 +482,7 @@ internal class BookDocumentReaderController(
 
     private suspend fun showAuthorizedInitialSession(session: OpenedBookReaderSession) {
         bookDirection.value = session.preparedPublication.publication.readingDirection
+        bookWriting.value = session.preparedPublication.publication.writingMode
         val readingOrder = BookChapterReadingOrder(
             dependencies.chapterNavigationResolver.resolveAll(session.entry, session.chapter.id),
         )

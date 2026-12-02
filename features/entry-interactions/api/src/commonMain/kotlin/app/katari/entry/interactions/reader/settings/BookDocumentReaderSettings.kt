@@ -32,6 +32,7 @@ interface BookDocumentReaderSettings : ViewerSettingsProvider {
     val marginsSetting: ViewerSettingDefinition<BookDocumentMargins>
     val hyphenationSetting: ViewerSettingDefinition<Boolean>
     val readingsSetting: ViewerSettingDefinition<Boolean>
+    val writingSetting: ViewerSettingDefinition<BookDocumentWriting>
     val textAlignmentSetting: ViewerSettingDefinition<BookDocumentTextAlignment>
     val fontSetting: ViewerSettingDefinition<BookDocumentReaderFont>
     val keepScreenAliveSetting: ViewerSettingDefinition<Boolean>

@@ -11,6 +11,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
 import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
+import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
@@ -70,6 +71,7 @@ internal class BookDocumentReaderPreferences(
     val margins: Preference<BookDocumentMargins> = preferenceStore.getEnum(MARGINS_KEY, BookDocumentMargins.BOOK)
     val hyphenation: Preference<Boolean> = preferenceStore.getBoolean(HYPHENATION_KEY, true)
     val readings: Preference<Boolean> = preferenceStore.getBoolean(READINGS_KEY, true)
+    val writing: Preference<BookDocumentWriting> = preferenceStore.getEnum(WRITING_KEY, BookDocumentWriting.BOOK)
     val textAlignment: Preference<BookDocumentTextAlignment> =
         preferenceStore.getEnum(TEXT_ALIGNMENT_KEY, BookDocumentTextAlignment.BOOK)
     val keepScreenAlive: Preference<Boolean> = preferenceStore.getBoolean(
@@ -115,6 +117,7 @@ internal class BookDocumentReaderPreferences(
         const val MARGINS_KEY = "book_document_reader_margins"
         const val HYPHENATION_KEY = "book_document_reader_hyphenation"
         const val READINGS_KEY = "book_document_reader_readings"
+        const val WRITING_KEY = "book_document_reader_writing"
         const val TEXT_ALIGNMENT_KEY = "book_document_reader_text_alignment"
         const val KEEP_SCREEN_ALIVE_KEY = "book_document_reader_keep_screen_alive"
         const val SHOW_STATUS_BAR_KEY = "book_document_reader_show_status_bar"

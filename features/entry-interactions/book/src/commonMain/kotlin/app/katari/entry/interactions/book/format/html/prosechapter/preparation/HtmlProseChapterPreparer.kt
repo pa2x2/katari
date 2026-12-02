@@ -123,6 +123,7 @@ internal class HtmlProseChapterPreparer(
                     .filterNotNull()
                     .normalizedBookContentLanguages(),
                 readingDirection = prepared.readingDirection,
+                writingMode = prepared.document.writingMode,
                 readingOrder = listOf(BookResource(resource.id, HtmlProseChapterContract.FORMAT, resource.title)),
                 // Single-resource chapters are already reachable through their chapter row.
                 // Exposing a single start item would duplicate that row as nested navigation.

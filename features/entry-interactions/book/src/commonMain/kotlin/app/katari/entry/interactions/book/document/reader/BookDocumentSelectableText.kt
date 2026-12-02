@@ -40,6 +40,8 @@ import app.katari.entry.interactions.book.document.reader.search.LocalBookDocume
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentAuthoredStyling
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentReaderPalette
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentTextBackdrop
+import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentUprightGlyphs
+import app.katari.entry.interactions.book.document.reader.vertical.uprightGlyphs
 import app.katari.presentation.kit.content.ReadingMetrics
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -146,6 +148,16 @@ internal fun BookDocumentSelectableText(
         }
     }
     val fontSize = bookDocumentFontSize(block, textScale, baseFontSizeSp)
+    val upright = LocalBookDocumentUprightGlyphs.current
+    val textStyle = bookDocumentTextStyle(
+        block,
+        fontSize,
+        fonts,
+        typography,
+        authored.textShadow(block.style.textShadow, textColor, backdrop),
+        continuesParagraph,
+    )
+        .copy(color = textColor)
     val annotatedText = remember(
         presentation,
         fonts,
@@ -159,6 +171,8 @@ internal fun BookDocumentSelectableText(
         authored,
         marks,
         palette,
+        upright,
+        textStyle,
     ) {
         presentation.toSelectableAnnotatedString(
             links = links,
@@ -182,7 +196,9 @@ internal fun BookDocumentSelectableText(
             searchMarks = marks,
             searchMatchColor = palette.searchMatch,
             currentSearchMatchColor = palette.currentSearchMatch,
-        )
+            // Blanked last, over the styles of links too
+            verticalText = upright != null,
+        ).let { upright?.hiding(it, textStyle) ?: it }
     }
     val quoteModifier = if (block.role.kind == BookDocumentBlockKind.QUOTE) {
         val quoteColor = palette.outline
@@ -203,15 +219,7 @@ internal fun BookDocumentSelectableText(
     Box(modifier = modifier) {
         BasicText(
             text = annotatedText,
-            style = bookDocumentTextStyle(
-                block,
-                fontSize,
-                fonts,
-                typography,
-                authored.textShadow(block.style.textShadow, textColor, backdrop),
-                continuesParagraph,
-            )
-                .copy(color = textColor),
+            style = textStyle,
             onTextLayout = { result ->
                 selection?.updateTextLayout(token, result)
                 viewportText?.layout = result
@@ -221,9 +229,12 @@ internal fun BookDocumentSelectableText(
                 .fillMaxWidth()
                 .then(quoteModifier)
                 .then(hyphenMeasurer?.let { Modifier.hyphenMarks(it, endsInsideWord) { textLayout } } ?: Modifier)
+                .then(upright?.let { Modifier.uprightGlyphs(it) { textLayout } } ?: Modifier)
                 .then(
                     markMeasurer?.let {
-                        Modifier.readingMarks(it, presentation, inlineStyles, typography.readings) { textLayout }
+                        Modifier.readingMarks(it, presentation, inlineStyles, typography.readings, upright) {
+                            textLayout
+                        }
                     } ?: Modifier,
                 )
                 .then(

@@ -31,6 +31,9 @@ import app.katari.entry.interactions.book.document.reader.input.BookDocumentRead
 import app.katari.entry.interactions.book.document.reader.input.bookDocumentKeyCommands
 import app.katari.entry.interactions.book.document.reader.position.BookDocumentViewportGeometry
 import app.katari.entry.interactions.book.document.reader.position.LocalBookDocumentViewportGeometry
+import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentUprightGlyphs
+import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
+import app.katari.entry.interactions.book.document.reader.vertical.quarterTurned
 import app.katari.entry.interactions.viewer.EntryChildWindow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -396,10 +399,17 @@ internal fun BookDocumentEndlessViewer(
         if (!chromeVisible) focus.requestFocus()
     }
 
-    CompositionLocalProvider(LocalBookDocumentViewportGeometry provides viewportGeometry) {
+    val verticalGlyphs = LocalBookDocumentVerticalText.current
+    CompositionLocalProvider(
+        LocalBookDocumentViewportGeometry provides viewportGeometry,
+        LocalBookDocumentUprightGlyphs provides verticalGlyphs,
+    ) {
         BookDocumentChapterSelectionContainer(
             chapterId = currentChapterId,
             modifier = modifier
+                // Vertical text scrolls as a list turned clockwise, so its columns run right to left; the viewport
+                // is placed inside the turn, where the list's own lines run
+                .then(if (verticalGlyphs != null) Modifier.quarterTurned(clockwise = true) else Modifier)
                 .onPlaced { viewportGeometry.viewport = it }
                 .focusRequester(focus)
                 .bookDocumentKeyCommands(keys, enabled = !chromeVisible)

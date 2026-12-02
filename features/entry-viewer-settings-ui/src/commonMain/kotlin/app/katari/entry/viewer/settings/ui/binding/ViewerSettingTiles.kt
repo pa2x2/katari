@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
  * the open entry's own value; the value without one is tagged "default", as its chip would be. [onSelect] makes the
  * pick where more than the setting follows it, such as the comic reader rebuilding its viewer for a reading mode.
  * [onLongClick] gives what a long press on a value does, or null where it does nothing, such as editing saved colours.
+ * [applies] says whether a value applies right now; one that doesn't is dimmed but can still be picked.
  */
 @Composable
 fun <T> ViewerSettingTiles(
@@ -26,6 +27,7 @@ fun <T> ViewerSettingTiles(
     label: @Composable (T) -> String,
     onSelect: suspend (T) -> Unit = { binding.updateEntry(it) },
     onLongClick: (T) -> (() -> Unit)? = { null },
+    applies: (T) -> Boolean = { true },
     picture: @Composable (T) -> Unit,
 ) {
     val state by binding.state.collectAsState()
@@ -39,6 +41,7 @@ fun <T> ViewerSettingTiles(
                 onClick = { scope.launch { onSelect(value) } },
                 tag = state.defaultTag(value),
                 onLongClick = onLongClick(value),
+                applies = applies(value),
                 picture = { picture(value) },
             )
         }

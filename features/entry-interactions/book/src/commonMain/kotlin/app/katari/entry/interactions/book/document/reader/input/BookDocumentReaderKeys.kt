@@ -21,8 +21,7 @@ import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
  */
 @Stable
 internal class BookDocumentReaderKeys {
-    /** Whether the reader scrolls rather than turns pages, which gives some commands other keys or none. */
-    var scrolling by mutableStateOf(false)
+    var movement by mutableStateOf(BookDocumentMovement.PAGES)
         internal set
 
     private var viewer: ((BookDocumentKeyCommand) -> Unit)? = null
@@ -55,6 +54,19 @@ internal class BookDocumentReaderKeys {
     }
 }
 
+/** How the reader moves through a chapter, which gives some of its commands other keys or none. */
+internal enum class BookDocumentMovement {
+    PAGES,
+    SCROLLING,
+
+    /** Scrolling the chapter sideways, right to left, as the columns of vertical text run. */
+    SCROLLING_SIDEWAYS,
+    ;
+
+    val scrolls: Boolean
+        get() = this != PAGES
+}
+
 /**
  * Hands the keys a focused viewer gets to [keys] while [enabled], with [extraCommand] for keys only it has, such as the
  * volume keys turning pages. A command runs as its key is let go, and the key is kept from the controls around it.
@@ -69,7 +81,7 @@ internal fun Modifier.bookDocumentKeyCommands(
     if (LocalKeyboardShortcuts.current != null) return this
     return onPreviewKeyEvent { event ->
         if (!enabled) return@onPreviewKeyEvent false
-        val command = bookDocumentKeyCommand(event, keys.scrolling) ?: extraCommand(event)
+        val command = bookDocumentKeyCommand(event, keys.movement) ?: extraCommand(event)
             ?: return@onPreviewKeyEvent false
         if (event.type == KeyEventType.KeyUp) keys.run(command)
         true

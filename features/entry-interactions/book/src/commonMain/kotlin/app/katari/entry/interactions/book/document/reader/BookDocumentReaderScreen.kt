@@ -37,6 +37,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.entry.interactions.book.document.reader.font.BookDocumentReaderFonts
 import app.katari.entry.interactions.book.document.reader.handoff.BookProgressOffer
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentKeyCommand
+import app.katari.entry.interactions.book.document.reader.input.BookDocumentMovement
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentReaderKeys
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentTextSizePill
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentTextSizeZoom
@@ -66,6 +67,8 @@ import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumen
 import app.katari.entry.interactions.book.document.reader.theme.bookDocumentReaderPalette
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterGroupTitles
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterTransitionMode
+import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
+import app.katari.entry.interactions.book.document.reader.vertical.rememberBookDocumentUprightGlyphs
 import app.katari.entry.interactions.book.reader.BookReaderDependencies
 import app.katari.entry.interactions.book.reader.BookReaderProgress
 import app.katari.entry.interactions.book.reader.BookReaderScaffold
@@ -161,6 +164,8 @@ internal fun BookDocumentReaderScreen(
     val wordSpacingSetting by settingBindings.wordSpacing.state.collectAsState()
     val hyphenationSetting by settingBindings.hyphenation.state.collectAsState()
     val readingsSetting by settingBindings.readings.state.collectAsState()
+    val verticalText by settingBindings.verticalText.collectAsState()
+    val uprightGlyphs = rememberBookDocumentUprightGlyphs()
     val marginsSetting by settingBindings.margins.state.collectAsState()
     val textAlignmentSetting by settingBindings.textAlignment.state.collectAsState()
     val showTextSelectionMenuSetting by settingBindings.showTextSelectionMenu.state.collectAsState()
@@ -192,8 +197,12 @@ internal fun BookDocumentReaderScreen(
     val textSizeZoom = remember(settingBindings.textSize, scope) {
         BookDocumentTextSizeZoom(settingBindings.textSize, scope)
     }
-    val scrolling = readingModeSetting.effectiveValue == BookDocumentReadingMode.SCROLL
-    SideEffect { keys.scrolling = scrolling }
+    val movement = when {
+        readingModeSetting.effectiveValue != BookDocumentReadingMode.SCROLL -> BookDocumentMovement.PAGES
+        verticalText -> BookDocumentMovement.SCROLLING_SIDEWAYS
+        else -> BookDocumentMovement.SCROLLING
+    }
+    SideEffect { keys.movement = movement }
     keys.ScreenCommands { command ->
         when (command) {
             // Section by section, as the position bar's buttons step
@@ -314,6 +323,7 @@ internal fun BookDocumentReaderScreen(
         LocalBookDocumentChapterTransitionMode provides chapterTransitionModeSetting.effectiveValue,
         LocalBookDocumentChapterGroupTitles provides state.chapterGroupTitles,
         LocalBookDocumentSearchMarks provides search.marks,
+        LocalBookDocumentVerticalText provides uprightGlyphs.takeIf { verticalText },
     ) {
         ReadingPaletteTheme(
             palette = readerPalette.takeUnless { themeSetting.effectiveValue == BookDocumentReaderTheme.App },
@@ -554,7 +564,7 @@ internal fun BookDocumentReaderScreen(
                             )
                             ReaderSettingsSection.Screen -> BookDocumentReaderScreenPage(
                                 bindings = settingBindings,
-                                progressStyleAvailable = scrolling,
+                                progressStyleAvailable = movement.scrolls,
                                 deviceControls = dependencies.deviceControls,
                             )
                             ReaderSettingsSection.Translation -> Unit

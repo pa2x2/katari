@@ -60,9 +60,20 @@ internal object HtmlProseSanitizer {
                 element.attr("${DOCUMENT_STYLE_ATTRIBUTE_PREFIX}display").trim().equals("none", ignoreCase = true)
         }.forEach(Element::remove)
         preserveDocumentLanguage(document)
+        inheritRootWritingMode(document, css)
         sanitizeElements(document.body(), policy)
         validateShape(document.body())
         return document.body()
+    }
+
+    // Books often set writing-mode on <html>, outside the body the parser reads; the body inherits it as CSS would
+    private fun inheritRootWritingMode(document: Document, css: HtmlProseCss) {
+        val attribute = "${DOCUMENT_STYLE_ATTRIBUTE_PREFIX}writing-mode"
+        val body = document.body()
+        if (body.attr(attribute).isNotBlank()) return
+        val root = document.selectFirst("html") ?: return
+        css.applyTo(root)
+        root.attr(attribute).takeIf(String::isNotBlank)?.let { body.attr(attribute, it) }
     }
 
     private fun preserveDocumentLanguage(document: Document) {

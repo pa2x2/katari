@@ -16,6 +16,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
 import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
+import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.presetNameRes
@@ -102,6 +103,9 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
         }
         val readings = remember(provider, binder) {
             binder.bind(provider.readingsSetting).asProfilePreference()
+        }
+        val writing = remember(provider, binder) {
+            binder.bind(provider.writingSetting).asProfilePreference()
         }
         val keepScreenAlive = remember(provider, binder) {
             binder.bind(provider.keepScreenAliveSetting).asProfilePreference()
@@ -249,6 +253,11 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                         preference = textAlignment,
                         entries = BookDocumentTextAlignment.entries.associateWith { stringResource(it.stringRes) },
                         title = stringResource(MR.strings.pref_book_document_reader_text_alignment),
+                    ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = writing,
+                        entries = BookDocumentWriting.entries.associateWith { stringResource(it.stringRes) },
+                        title = stringResource(MR.strings.pref_book_document_reader_writing),
                     ),
                     Preference.PreferenceItem.SwitchPreference(
                         preference = hyphenation,

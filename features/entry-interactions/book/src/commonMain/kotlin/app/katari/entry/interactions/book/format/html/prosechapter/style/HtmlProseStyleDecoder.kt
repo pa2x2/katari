@@ -9,11 +9,13 @@ import app.katari.entry.interactions.book.document.model.BookDocumentTextContext
 import app.katari.entry.interactions.book.document.model.BookDocumentTextDirection
 import app.katari.entry.interactions.book.document.model.BookDocumentTextTransform
 import app.katari.entry.interactions.book.document.model.BookDocumentWhiteSpace
+import app.katari.entry.interactions.book.format.declaredWritingMode
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssLength
 import app.katari.entry.interactions.book.format.html.prosechapter.css.DOCUMENT_STYLE_ATTRIBUTE_PREFIX
 import app.katari.entry.interactions.book.format.html.prosechapter.css.isTransparentColor
 import app.katari.entry.interactions.book.format.html.prosechapter.css.parseCssColor
 import app.katari.entry.interactions.book.format.html.prosechapter.css.parseCssLength
+import app.katari.entry.interactions.book.publication.BookWritingMode
 import org.jsoup.nodes.Element
 
 /**
@@ -150,6 +152,10 @@ internal fun Element.documentStyleProperties(): Map<String, String> = buildMap {
         }
     }
 }
+
+/** How [this] element's `writing-mode` sets its text; null where it declares none or a mode Katari doesn't set. */
+internal fun Element.declaredWritingMode(): BookWritingMode? =
+    declaredWritingMode(attr("${DOCUMENT_STYLE_ATTRIBUTE_PREFIX}writing-mode"))
 
 private fun String?.toAlignment(): BookDocumentAlignment? = when (this?.trim()?.lowercase()) {
     "left", "start" -> BookDocumentAlignment.START

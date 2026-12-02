@@ -35,6 +35,7 @@ import app.katari.entry.interactions.book.publication.BookNavigationItem
 import app.katari.entry.interactions.book.publication.BookPublication
 import app.katari.entry.interactions.book.publication.BookReadingDirection
 import app.katari.entry.interactions.book.publication.BookResource
+import app.katari.entry.interactions.book.publication.BookWritingMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -193,6 +194,8 @@ internal class EpubBookPreparer(
                 navigation = withContext(Dispatchers.Default) {
                     EpubNavigationParser(archive).parse(packageInfo)
                 }.withDocumentTitles(titles),
+                writingMode = packageInfo.primaryWritingMode
+                    ?: preparedDocuments.mostDeclaredWritingMode(readingOrderIds),
             )
             val packagedResourceLoader = EpubArchiveResourceLoader(
                 archive,
@@ -274,3 +277,11 @@ private fun File.sha256(): String {
         (byte.toInt() and 0xFF).toString(16).padStart(2, '0')
     }
 }
+
+// Without the package's word for it, a book is set the way most of its readable pages are styled
+private fun List<EpubPreparedDocument>.mostDeclaredWritingMode(readingOrderIds: Set<String>): BookWritingMode? =
+    filter { it.hasReadableContent && it.document.resourceId in readingOrderIds }
+        .groupingBy { it.document.writingMode }
+        .eachCount()
+        .maxByOrNull { it.value }
+        ?.key

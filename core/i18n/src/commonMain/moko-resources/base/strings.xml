@@ -930,6 +930,10 @@
     <string name="book_document_reader_word_spacing_wider">Wider</string>
     <string name="pref_book_document_reader_hyphenation">Hyphenation</string>
     <string name="pref_book_document_reader_hyphenation_summary">Break long words at the end of a line</string>
+    <string name="pref_book_document_reader_writing">Writing</string>
+    <string name="book_document_reader_writing_horizontal">Horizontal</string>
+    <string name="book_document_reader_writing_vertical">Vertical</string>
+    <string name="book_document_reader_vertical_turns_right_to_left">Vertical text turns its pages right to left.</string>
     <string name="pref_book_document_reader_readings">Show readings</string>
     <string name="pref_book_document_reader_readings_summary">Small text above words that gives how they are read, such as furigana over kanji</string>
     <string name="pref_book_document_reader_keep_screen_alive">Keep screen alive</string>

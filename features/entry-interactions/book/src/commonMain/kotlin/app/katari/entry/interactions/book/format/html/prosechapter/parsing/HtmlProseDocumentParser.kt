@@ -14,6 +14,7 @@ import app.katari.entry.interactions.book.document.model.BookDocumentPosition
 import app.katari.entry.interactions.book.document.model.BookDocumentStyle
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseChapterContract
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseLimitExceededException
+import app.katari.entry.interactions.book.format.html.prosechapter.style.declaredWritingMode
 import org.jsoup.nodes.Element
 import java.security.MessageDigest
 
@@ -32,7 +33,7 @@ internal class HtmlProseDocumentParser {
         if (content.text.length > HtmlProseChapterContract.MAX_CANONICAL_UTF16) {
             throw HtmlProseLimitExceededException("Canonical chapter text exceeds its UTF-16 limit")
         }
-        return BookDocument(resourceId, revision, content)
+        return BookDocument(resourceId, revision, content, writingMode = body.declaredWritingMode())
     }
 }
 

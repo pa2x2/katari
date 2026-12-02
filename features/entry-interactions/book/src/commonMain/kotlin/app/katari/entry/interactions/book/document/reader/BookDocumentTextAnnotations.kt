@@ -36,6 +36,7 @@ internal fun BookDocumentTextPresentation.toSelectableAnnotatedString(
     searchMarks: List<BookDocumentSearchMark> = emptyList(),
     searchMatchColor: Color = Color.Unspecified,
     currentSearchMatchColor: Color = Color.Unspecified,
+    verticalText: Boolean = false,
 ): AnnotatedString = AnnotatedString.Builder(text).apply {
     if (length > 0) {
         addStringAnnotation(BOOK_DOCUMENT_SELECTION_TOKEN_TAG, token, 0, length)
@@ -54,12 +55,13 @@ internal fun BookDocumentTextPresentation.toSelectableAnnotatedString(
         val start = this@toSelectableAnnotatedString.start(link.start)
         val end = this@toSelectableAnnotatedString.end(link.endExclusive)
         if (end <= start) return@forEachIndexed
+        val linkStyle = documentSpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)
+        // Compose lays a link's own styles over every other, which would show the characters vertical text blanks
+        if (verticalText) addStyle(linkStyle, start, end)
         addLink(
             LinkAnnotation.Clickable(
                 tag = "$BOOK_DOCUMENT_LINK_TAG_PREFIX$index",
-                styles = TextLinkStyles(
-                    style = documentSpanStyle(color = linkColor, textDecoration = TextDecoration.Underline),
-                ),
+                styles = if (verticalText) null else TextLinkStyles(style = linkStyle),
                 linkInteractionListener = LinkInteractionListener { onLinkClick(link.target) },
             ),
             start,

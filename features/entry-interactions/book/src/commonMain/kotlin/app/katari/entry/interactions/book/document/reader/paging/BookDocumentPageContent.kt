@@ -21,8 +21,15 @@ import app.katari.entry.interactions.book.document.reader.BookDocumentSection
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerItem
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerRow
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentTypography
+import app.katari.entry.interactions.book.document.reader.vertical.BookDocumentTextFrame
+import app.katari.entry.interactions.book.document.reader.vertical.bookDocumentLineLength
+import app.katari.entry.interactions.book.document.reader.vertical.standsUprightInVerticalText
 import tachiyomi.domain.entry.model.EntryChapter
 
+/**
+ * [page] filling its place. In vertical text a page of text turns into columns ([BookDocumentTextFrame]), while one a
+ * picture, a table or a chapter transition takes stays upright.
+ */
 @Composable
 internal fun BookDocumentPageContent(
     page: BookDocumentPage,
@@ -32,8 +39,26 @@ internal fun BookDocumentPageContent(
     onTransitionRetry: (EntryChapter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (page.fragments.none { it.item.standsUprightInVerticalText() }) {
+        BookDocumentTextFrame(modifier.fillMaxSize()) {
+            BookDocumentPageColumn(page, loadStates, onAnchorClick, onExternalLinkClick, onTransitionRetry)
+        }
+    } else {
+        BookDocumentPageColumn(page, loadStates, onAnchorClick, onExternalLinkClick, onTransitionRetry, modifier)
+    }
+}
+
+@Composable
+private fun BookDocumentPageColumn(
+    page: BookDocumentPage,
+    loadStates: Map<Long, BookDocumentChapterLoadState>,
+    onAnchorClick: (BookDocumentSection<EntryChapter>, BookDocumentLinkTarget) -> Unit,
+    onExternalLinkClick: (String) -> Unit,
+    onTransitionRetry: (EntryChapter) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val isTransition = page.fragments.singleOrNull()?.item is BookDocumentViewerItem.Transition
-    val columnWidth = LocalBookDocumentTypography.current.columnWidth(LocalDensity.current)
+    val columnWidth = bookDocumentLineLength()
     BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier.widthIn(max = columnWidth).fillMaxWidth()

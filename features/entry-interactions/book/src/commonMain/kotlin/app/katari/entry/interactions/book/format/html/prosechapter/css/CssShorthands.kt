@@ -73,6 +73,7 @@ internal object CssShorthands {
             "word-wrap" -> listOf("overflow-wrap" to value)
             // EPUB 3 and older WebKit only know the prefixed names
             "-epub-text-emphasis-style", "-webkit-text-emphasis-style" -> listOf("text-emphasis-style" to value)
+            "-epub-writing-mode", "-webkit-writing-mode" -> listOf("writing-mode" to value)
             "text-emphasis", "-epub-text-emphasis", "-webkit-text-emphasis" -> textEmphasis(components)
             else -> null
         }.orEmpty()
@@ -227,7 +228,7 @@ internal object CssShorthands {
                 "clear", "flex-direction", "flex-wrap", "flex-grow", "flex-shrink", "flex-basis", "order",
                 "justify-content", "justify-items", "align-items", "align-content", "align-self", "row-gap",
                 "column-gap", "grid-template-columns", "grid-column-start", "grid-column-end", "list-style-type",
-                "text-emphasis-style",
+                "text-emphasis-style", "writing-mode",
             ),
         )
         SIDES.forEach { side ->

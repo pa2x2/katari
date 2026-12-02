@@ -19,6 +19,11 @@ import androidx.compose.ui.unit.isSpecified
 import app.katari.entry.interactions.book.document.model.BookDocumentInlineStyleRange
 import app.katari.entry.interactions.book.document.reader.BOOK_DOCUMENT_MARK_SCALE
 import app.katari.entry.interactions.book.document.reader.BookDocumentTextPresentation
+import app.katari.entry.interactions.book.document.reader.vertical.BookDocumentUprightGlyphs
+import app.katari.entry.interactions.book.document.reader.vertical.EM_BOX_BOTTOM
+import app.katari.entry.interactions.book.document.reader.vertical.EM_BOX_TOP
+import app.katari.entry.interactions.book.document.reader.vertical.blanksUpright
+import app.katari.entry.interactions.book.document.reader.vertical.drawUpright
 
 /**
  * Draws over the text [layout] gives the readings (ruby) and emphasis marks [styles] carry, at half the size of the
@@ -32,12 +37,16 @@ internal fun Modifier.readingMarks(
     presentation: BookDocumentTextPresentation,
     styles: List<BookDocumentInlineStyleRange>,
     readings: Boolean,
+    upright: BookDocumentUprightGlyphs?,
     layout: () -> TextLayoutResult?,
 ): Modifier = drawWithCache {
-    val marks = layout()?.readingMarks(measurer, presentation, styles, readings).orEmpty()
+    val marks = layout()?.readingMarks(measurer, presentation, styles, readings, upright).orEmpty()
+    // In vertical text a reading's kana stand upright in the column beside their base, as the text's own do
+    val glyphs = upright?.let { marks.flatMap { (topLeft, mark) -> it.placed(mark, topLeft) } }.orEmpty()
     onDrawWithContent {
         drawContent()
         marks.forEach { (topLeft, mark) -> drawText(mark, topLeft = topLeft) }
+        drawUpright(glyphs)
     }
 }
 
@@ -50,6 +59,7 @@ private fun TextLayoutResult.readingMarks(
     presentation: BookDocumentTextPresentation,
     styles: List<BookDocumentInlineStyleRange>,
     readings: Boolean,
+    upright: BookDocumentUprightGlyphs?,
 ): List<Pair<Offset, TextLayoutResult>> = buildList {
     val length = layoutInput.text.length
     styles.forEach { range ->
@@ -65,13 +75,13 @@ private fun TextLayoutResult.readingMarks(
                 val base = baseBounds(presentation, lineStart, lineEnd) ?: continue
                 val share = range.clipped(presentation.source(lineStart), presentation.source(lineEnd))
                     ?.style?.reading ?: continue
-                add(markOver(measurer, share, base, line, lineStart))
+                add(markOver(measurer, share, base, line, lineStart, upright))
             }
         } else if (emphasis != null) {
             for (offset in start until end) {
                 val character = layoutInput.text[offset]
                 if (offset in presentation.insertedOffsets || !character.takesEmphasis()) continue
-                add(markOver(measurer, emphasis, getBoundingBox(offset), getLineForOffset(offset), offset))
+                add(markOver(measurer, emphasis, getBoundingBox(offset), getLineForOffset(offset), offset, upright))
             }
         }
     }
@@ -96,11 +106,11 @@ private fun TextLayoutResult.markOver(
     base: Rect,
     line: Int,
     offset: Int,
+    upright: BookDocumentUprightGlyphs?,
 ): Pair<Offset, TextLayoutResult> {
     val text = layoutInput.text
-    val own = text.subSequence(offset, offset + 1).spanStyles.fold(null as SpanStyle?) { merged, span ->
-        merged?.merge(span.item) ?: span.item
-    }
+    val own = text.subSequence(offset, offset + 1).spanStyles.filterNot { it.blanksUpright() }
+        .fold(null as SpanStyle?) { merged, span -> merged?.merge(span.item) ?: span.item }
     val baseSize = own?.fontSize?.takeIf(TextUnit::isSpecified) ?: layoutInput.style.fontSize
     val style = (own?.let(layoutInput.style::merge) ?: layoutInput.style).copy(
         fontSize = baseSize * BOOK_DOCUMENT_MARK_SCALE,
@@ -112,14 +122,17 @@ private fun TextLayoutResult.markOver(
         background = Color.Unspecified,
         baselineShift = null,
     )
-    fun measure(letterSpacing: TextUnit) = measurer.measure(
-        text = AnnotatedString(mark),
-        style = style.copy(letterSpacing = letterSpacing),
-        softWrap = false,
-        density = layoutInput.density,
-        layoutDirection = layoutInput.layoutDirection,
-        fontFamilyResolver = layoutInput.fontFamilyResolver,
-    )
+    fun measure(letterSpacing: TextUnit): TextLayoutResult {
+        val spaced = style.copy(letterSpacing = letterSpacing)
+        return measurer.measure(
+            text = AnnotatedString(mark).let { upright?.hiding(it, spaced) ?: it },
+            style = spaced,
+            softWrap = false,
+            density = layoutInput.density,
+            layoutDirection = layoutInput.layoutDirection,
+            fontFamilyResolver = layoutInput.fontFamilyResolver,
+        )
+    }
     var laidOut = measure(TextUnit.Unspecified)
     val spare = base.width - laidOut.size.width
     val characters = mark.codePointCount(0, mark.length)
@@ -128,8 +141,7 @@ private fun TextLayoutResult.markOver(
         laidOut = measure((spare / characters / markSizePx).em)
     }
     val baseSizePx = with(layoutInput.density) { baseSize.toPx() }
-    // The mark sits just above the em box of the text under it, whose top is about 0.88 em above the baseline in
-    // CJK fonts, and its own em box goes about 0.12 em below its baseline
+    // The mark sits just above the em box of the text under it, and its own em box reaches below its baseline
     val bottom = getLineBaseline(line) - baseSizePx * (EM_BOX_TOP + MARK_GAP)
     val markBaseline = bottom - baseSizePx * BOOK_DOCUMENT_MARK_SCALE * EM_BOX_BOTTOM
     val left = base.center.x - laidOut.size.width / 2f
@@ -149,6 +161,4 @@ private fun Char.takesEmphasis(): Boolean = !isWhitespace() && when (category) {
     else -> true
 }
 
-private const val EM_BOX_TOP = 0.88f
-private const val EM_BOX_BOTTOM = 0.12f
 private const val MARK_GAP = 0.04f

@@ -139,7 +139,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A scrolling row of connected toggle buttons, such as content types | `ConnectedToggleRow` | |
 | A few connected options inline with other controls | `ConnectedToggleGroup` | |
 | One choice of a setting shown as a picture of it | `ChoiceTile` | Bare tile; `PictureChoiceTile` when the choice is a picture over its name |
-| One choice shown as a picture over its name, such as a tap-zone layout or reading mode | `PictureChoiceTile` | `tag` marks it, such as "default" |
+| One choice shown as a picture over its name, such as a tap-zone layout or reading mode | `PictureChoiceTile` | `tag` marks it, such as "default"; `applies` false dims a kept choice that doesn't apply now, such as a reading mode vertical text turns |
 | The picture of a `PictureChoiceTile` | `ChoicePage`, `ChoiceIconPicture`, `TapZonePicture`, `PageBackgroundPicture`, `ReadingPalettePicture` | `ChoicePage` is a small page to draw a choice on; the others draw a reading mode's icon, a tap-zone layout, a reader background, reading colours |
 | The choices of one setting shown as pictures of them, such as display modes | `ChoiceTileGrid` | Each a `ChoiceTile`; as many to a line as fit, lines balanced, all the same width and a line's the same height |
 | Bare toggles, outside rows | `Switch`, `Checkbox`, `TriStateCheckbox`, `RadioButton` | Settings use the toggle and choice rows instead |

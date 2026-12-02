@@ -13,6 +13,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
 import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
+import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.viewer.settings.ViewerSettingCodecs
@@ -219,6 +220,17 @@ internal class BookDocumentReaderSettingsProvider(
         codec = ViewerSettingCodecs.Boolean,
     )
 
+    override val writingSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, BookDocumentReaderPreferences.WRITING_KEY),
+        scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
+        processorDefault = BookDocumentWriting.BOOK,
+        profilePreference = preferences.writing,
+        codec = ViewerSettingCodecs.codec(
+            encode = BookDocumentWriting::name,
+            decode = { encoded -> BookDocumentWriting.entries.firstOrNull { it.name == encoded } },
+        ),
+    )
+
     override val textAlignmentSetting = ViewerSettingDefinition(
         id = ViewerSettingId(id, BookDocumentReaderPreferences.TEXT_ALIGNMENT_KEY),
         scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
@@ -338,6 +350,7 @@ internal class BookDocumentReaderSettingsProvider(
         marginsSetting,
         hyphenationSetting,
         readingsSetting,
+        writingSetting,
         textAlignmentSetting,
         keepScreenAliveSetting,
         showStatusBarSetting,

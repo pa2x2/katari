@@ -31,8 +31,8 @@ internal fun BookReaderKeys(controller: BookDocumentReaderController, fullScreen
     val keys = controller.keys
     BookDocumentKeyCommand.entries.forEach { command ->
         // Every command is declared, those without keys in this reading mode off, so the list keeps their order
-        val chords = command.chords(keys.scrolling)
-        KeyboardShortcutHandler(shortcut(command, keys.scrolling, chords), enabled && chords.isNotEmpty()) {
+        val chords = command.chords(keys.movement)
+        KeyboardShortcutHandler(shortcut(command, keys.movement.scrolls, chords), enabled && chords.isNotEmpty()) {
             keys.run(command)
         }
     }

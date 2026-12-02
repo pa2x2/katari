@@ -5,6 +5,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import app.katari.entry.interactions.book.document.reader.font.BookDocumentReaderFonts
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
+import app.katari.entry.interactions.reader.settings.BookDocumentWriting
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
 import app.katari.entry.viewer.settings.ui.device.ViewerDeviceControls
 import app.katari.presentation.kit.list.RowGroup
@@ -28,6 +30,12 @@ internal fun BookDocumentReaderTextPage(
         row { BookDocumentReaderFontSettings(bindings.font, fonts) }
     }
     BookDocumentReaderTypographySettings(bindings)
+    ViewerSettingChipsRow(
+        title = stringResource(MR.strings.pref_book_document_reader_writing),
+        binding = bindings.writing,
+        values = BookDocumentWriting.entries,
+        label = { stringResource(it.stringRes) },
+    )
     RowGroup {
         row {
             ViewerSettingToggleRow(

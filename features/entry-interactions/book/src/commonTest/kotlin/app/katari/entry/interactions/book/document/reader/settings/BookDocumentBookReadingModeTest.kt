@@ -20,8 +20,12 @@ class BookDocumentBookReadingModeTest {
     @Test
     fun `a title in a right-to-left book keeps the left-to-right mode the profile uses`() = runTest {
         val profile = ProfileReadingMode(BookDocumentReadingMode.PAGED_LTR)
-        val mode =
-            BookDocumentBookReadingMode(profile, MutableStateFlow(BookReadingDirection.RIGHT_TO_LEFT), backgroundScope)
+        val mode = BookDocumentBookReadingMode(
+            profile,
+            MutableStateFlow(BookReadingDirection.RIGHT_TO_LEFT),
+            MutableStateFlow(false),
+            backgroundScope,
+        )
 
         assertEquals(BookDocumentReadingMode.PAGED_RTL, mode.state.value.effectiveValue)
         assertEquals(BookDocumentReadingMode.PAGED_RTL, mode.state.value.profileDefault)

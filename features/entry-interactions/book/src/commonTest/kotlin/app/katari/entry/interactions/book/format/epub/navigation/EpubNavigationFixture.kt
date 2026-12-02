@@ -21,5 +21,6 @@ internal fun navigationPackage(legacy: Boolean): EpubPackage {
         resourceProtectionAlgorithms = emptyMap(),
         languages = emptyList(),
         pageProgression = null,
+        primaryWritingMode = null,
     )
 }
