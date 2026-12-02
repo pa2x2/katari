@@ -1,0 +1,90 @@
+---
+import GuidePage from "../../../guide/GuidePage.astro";
+import Snippet from "../../../guide/Snippet.astro";
+import Task from "../../../guide/Task.astro";
+import { sitePath } from "../../../site/links.ts";
+
+// This page moves extensions from one release to the next, so it names both versions itself rather than following the
+// newest SDK as the other extension pages do.
+
+const build = `
+  defaultConfig {
+-     versionCode = 14
+-     versionName = "4.1.3"
++     versionCode = 15
++     versionName = "5.0.0"
+  }
+
+  dependencies {
+-     compileOnly("com.github.pa2x2.katari:entry-source-api:sdk-4.1.0")
++     compileOnly("com.github.pa2x2.katari:entry-source-api:sdk-5.0.0")
+  }
+`;
+
+const copy = `
+- return stream.copy(
+-     request = VideoRequest(playlist),
+-     type = VideoStreamType.HLS,
+- )
++ return VideoStream(
++     request = VideoRequest(playlist),
++     label = stream.label,
++     type = VideoStreamType.HLS,
++ )
+`;
+
+const destructuring = `
+- val (index, ascending) = filter.state ?: return
++ val selection = filter.state ?: return
++ val index = selection.index
++ val ascending = selection.ascending
+`;
+---
+
+<GuidePage
+  manual="developers"
+  slug="upgrade/5.0"
+  lead="SDK 5.0 took copy away from its classes and the book reader's own classes out of the SDK, so later SDK releases can add properties without breaking the extensions built before them. Katari no longer loads extensions built with SDK 4.x. Every extension needs a rebuild, and one that copies the SDK's values needs a code change."
+>
+  <Task id="build" title="Build against 5.0">
+    <p>
+      Move the SDK to <code>sdk-5.0.0</code> and start the release count over at <code>5.0.0</code>, as
+      <a href={sitePath("developers/project/#versions")}>Version numbers</a> describes.
+    </p>
+    <Snippet file="build.gradle.kts" lang="kotlin" code={build} diff />
+    <p>
+      In your store's index, set the extension's <code>extensionLib</code> to <code>"5.0"</code> along with its new version, as
+      <a href={sitePath("developers/store/#index")}>The index</a> describes.
+    </p>
+  </Task>
+
+  <Task id="compile-errors" title="Fix what no longer compiles">
+    <h3>No <code>copy</code> on the SDK's classes</h3>
+    <p>
+      The SDK's value classes, such as <code>VideoStream</code>, <code>PlaybackSelection</code>, <code>EntryMedia.Book</code>,
+      <code>BookSourceResource</code> and <code>EntryFilter.Sort.Selection</code>, are no longer data classes. They still compare by
+      their properties and print them, but have no <code>copy</code>. Build a new one with the constructor instead, and pass every
+      property you want to keep: one you leave out takes its default. More in
+      <a href={sitePath("developers/video/#deferred")}>Links found later</a>.
+    </p>
+    <Snippet lang="kotlin" code={copy} diff />
+
+    <h3>No destructuring</h3>
+    <p>They have no <code>component1()</code> and so on either, so read the properties by name.</p>
+    <Snippet lang="kotlin" code={destructuring} diff />
+
+    <h3>The book reader's classes left the SDK</h3>
+    <p>
+      The packages <code>app.katari.book.api.document</code> and <code>app.katari.book.api.model</code> are gone, and so are
+      <code>BookLocator</code>, <code>BookPublication</code>, <code>BookFailure</code>, <code>BookContentResource</code> and the classes
+      that went with them. They were Katari's own book reader model, and no SDK call takes or returns them. A book source still hands
+      Katari HTML or EPUB, and <code>BookContentDescriptor</code>, <code>BookResourceAvailability</code> and
+      <code>BookCatalogCoverage</code> stay in <code>app.katari.book.api</code>. More in
+      <a href={sitePath("developers/media/#books")}>Books</a>.
+    </p>
+  </Task>
+
+  <p>
+    The <a href={sitePath("developers/sdk-changelog/#5.0.0")}>SDK changelog</a> lists every change in 5.0.
+  </p>
+</GuidePage>
