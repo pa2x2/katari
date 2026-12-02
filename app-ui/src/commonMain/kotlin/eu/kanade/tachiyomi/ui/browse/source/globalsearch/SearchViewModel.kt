@@ -10,6 +10,7 @@ import app.katari.entry.interactions.catalogue.EntryCatalogueSearchRequest
 import app.katari.entry.interactions.catalogue.EntryCatalogueSearchResult
 import app.katari.entry.interactions.catalogue.EntryCatalogueSourceInfo
 import eu.kanade.core.preference.asState
+import eu.kanade.domain.source.language.SourceLanguages
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.SourceExtensionPackages
 import eu.kanade.tachiyomi.ui.base.observation.ObservedItemStore
@@ -71,7 +72,7 @@ abstract class SearchViewModel(
         observeItems = getEntry::subscribe,
     )
 
-    private val enabledLanguages = preferences.enabledLanguages.get()
+    private val enabledLanguages = SourceLanguages(preferences.enabledLanguages.get())
     private val disabledSources = preferences.disabledSources.get()
     protected val pinnedSources = preferences.pinnedSources.get()
 

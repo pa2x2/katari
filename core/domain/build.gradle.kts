@@ -25,6 +25,7 @@ kotlin {
                 implementation(projects.sources.entrySourceApi)
                 implementation(projects.sources.sourceApi)
                 implementation(projects.core.common)
+                implementation(projects.features.language.api)
 
                 implementation(libs.kotlinx.coroutines.core)
                 implementation(libs.bundles.serialization)

@@ -3,6 +3,7 @@ package eu.kanade.domain.extension.interactor
 import app.katari.domain.extension.model.ExtensionStore
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.extension.model.Extensions
+import eu.kanade.domain.source.language.SourceLanguages
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManagement
 import eu.kanade.tachiyomi.extension.model.Extension
@@ -25,6 +26,7 @@ class GetExtensionsByType(
             extensions.available,
         ) { enabledLanguages, enabledContentWarnings, _loaded, _notLoaded, _available ->
             val byName = compareBy<Extension, String>(String.CASE_INSENSITIVE_ORDER) { it.name }
+            val languages = SourceLanguages(enabledLanguages)
 
             val (loadedUpdates, loaded) = _loaded.partition { it.hasUpdate }
             val (notLoadedUpdates, notLoaded) = _notLoaded.partition { it.hasUpdate }
@@ -44,7 +46,7 @@ class GetExtensionsByType(
                 }
                 // A row per source, each still installing its extension by the package name it installs as
                 .flatMap { ext ->
-                    ext.sources.filter { it.lang in enabledLanguages }
+                    ext.sources.filter { it.lang in languages }
                         .map {
                             ext.copy(
                                 name = it.name,

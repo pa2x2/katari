@@ -6,6 +6,7 @@ import app.katari.language.api.name.languageName
 import app.katari.language.api.name.languageNameOrder
 import app.katari.language.api.tag.LanguageTag
 import eu.kanade.domain.source.interactor.SourceListState
+import eu.kanade.domain.source.language.sourceLanguageKey
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 import java.util.Locale
@@ -43,15 +44,10 @@ object LocaleHelper {
     }
 
     /** The language [lang] stands for; null for "all" and the other keys that are no language. */
-    fun getSourceLanguageName(lang: String): LanguageName? {
-        val tag = when (lang) {
-            // These parse as language codes ("all" is Allar), but in a source list they never mean one.
-            "all", "other", SourceListState.PINNED_KEY, SourceListState.LAST_USED_KEY -> return null
-            "zh-CN" -> "zh-Hans"
-            "zh-TW" -> "zh-Hant"
-            else -> lang
-        }
-        return LanguageTag.parse(tag)?.languageName()
+    fun getSourceLanguageName(lang: String): LanguageName? = when (lang) {
+        // These parse as language codes ("all" is Allar), but in a source list they never mean one.
+        "all", "other", SourceListState.PINNED_KEY, SourceListState.LAST_USED_KEY -> null
+        else -> LanguageTag.parse(sourceLanguageKey(lang))?.languageName()
     }
 
     fun getShortDisplayName(lang: String?, uppercase: Boolean = false): String {

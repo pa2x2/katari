@@ -18,6 +18,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.core.preference.asState
+import eu.kanade.domain.source.language.SourceLanguages
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.SourceExtensionPackages
 import eu.kanade.tachiyomi.source.entry.EntryType
@@ -89,7 +90,7 @@ class GlobalSearchViewModel(
         getEntry.subscribe(entryIds).map { entries -> entries.map(::GlobalSearchItem) }
     }
 
-    private val enabledLanguages = preferences.enabledLanguages.get()
+    private val enabledLanguages = SourceLanguages(preferences.enabledLanguages.get())
     private val disabledSources = preferences.disabledSources.get()
     private val pinnedSources = preferences.pinnedSources.get()
 

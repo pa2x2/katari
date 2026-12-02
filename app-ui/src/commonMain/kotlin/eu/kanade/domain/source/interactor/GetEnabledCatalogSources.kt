@@ -1,5 +1,6 @@
 package eu.kanade.domain.source.interactor
 
+import eu.kanade.domain.source.language.SourceLanguages
 import eu.kanade.domain.source.service.ProfileSourcePreferences
 import eu.kanade.domain.source.service.SourcePreferences
 import kotlinx.coroutines.flow.Flow
@@ -33,9 +34,10 @@ class GetEnabledCatalogSources(
             preferences.lastUsedSource.changes(),
             repository.getSources(),
         ) { pinnedSourceIds, enabledLanguages, disabledSources, lastUsedSource, sources ->
+            val languages = SourceLanguages(enabledLanguages)
             sources
                 .filter { it.catalogue != null }
-                .filter { it.lang in enabledLanguages || it.id == LOCAL_SOURCE_ID }
+                .filter { it.lang in languages || it.id == LOCAL_SOURCE_ID }
                 .filterNot { it.id.toString() in disabledSources }
                 .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
                 .flatMap { source ->
