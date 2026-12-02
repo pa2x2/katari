@@ -1,0 +1,15 @@
+title: Hyphenation patterns for Dutch
+copyright: Copyright (C) 1996 Piet Tutelaers
+notice: This file is part of the hyph-utf8 package.
+    See http://www.hyphenation.org/tex for more information.
+language:
+    name: Dutch
+    tag: nl
+version: 1.1 (November 1996)
+licence:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+authors:
+    -
+        name: Piet Tutelaers
+        contact: P.T.H.Tutelaers (at) tue.nl

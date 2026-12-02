@@ -1,0 +1,13 @@
+title: Hyphenation patterns for Belarusian
+copyright: Copyright (C) 2016 Maksim Salau
+notice: This file is part of the hyph-utf8 package.
+    See http://www.hyphenation.org/tex for more information.
+source: https://github.com/hyphenation/hyph-be
+language:
+    name: Belarusian
+    tag: be
+version: 1.01 (October 2016)
+authors:
+  -
+    name: Maksim Salau
+    contact: maksim.salau (at) gmail.com

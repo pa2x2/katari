@@ -20,11 +20,14 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.rememberTextMeasurer
 import app.katari.book.api.document.BookDocumentBlock
 import app.katari.book.api.document.BookDocumentBlockKind
 import app.katari.book.api.document.BookDocumentInlineStyleRange
 import app.katari.book.api.document.BookDocumentLink
 import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.reader.hyphenation.LAYOUT_SHOWS_SOFT_HYPHENS
+import app.katari.entry.interactions.book.document.reader.hyphenation.softHyphenMarks
 import app.katari.entry.interactions.book.document.reader.input.secondaryClicks
 import app.katari.entry.interactions.book.document.reader.links.BookDocumentLinkMenu
 import app.katari.entry.interactions.book.document.reader.links.webLinkAt
@@ -74,8 +77,10 @@ internal fun BookDocumentSelectableText(
     val visibleText = text.dropLast(terminalLineBreaks)
     val transform = block.style.textTransform
     val wordSpace = typography.wordSpace(block)
-    val presentation = remember(visibleText, inlineStyles, transform, wordSpace) {
-        bookDocumentTextPresentation(visibleText, inlineStyles, transform, wordSpace)
+    val hyphenates = typography.hyphenates(block)
+    val presentation = remember(visibleText, inlineStyles, transform, wordSpace, hyphenates, block.style.languageTag) {
+        val softHyphens = typography.softHyphens(block, visibleText)
+        bookDocumentTextPresentation(visibleText, inlineStyles, transform, wordSpace, softHyphens)
     }
     val styling = LocalBookDocumentAuthoredStyling.current
     val backdrop = LocalBookDocumentTextBackdrop.current
@@ -182,8 +187,9 @@ internal fun BookDocumentSelectableText(
         Modifier
     }
 
-    // Read only as the right button goes down, so laying the text out again recomposes nothing
+    // Read only as the right button goes down and while drawing, so laying the text out again recomposes nothing
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val hyphenMeasurer = if (LAYOUT_SHOWS_SOFT_HYPHENS) null else rememberTextMeasurer()
     var textOrigin by remember { mutableStateOf(Offset.Zero) }
     var linkMenu by remember { mutableStateOf<Pair<String, Offset>?>(null) }
     val hasWebLinks = links.any { it.target is BookDocumentLinkTarget.External }
@@ -207,6 +213,7 @@ internal fun BookDocumentSelectableText(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(quoteModifier)
+                .then(hyphenMeasurer?.let { Modifier.softHyphenMarks(it) { textLayout } } ?: Modifier)
                 .then(
                     if (hasWebLinks) {
                         Modifier

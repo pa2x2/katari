@@ -1,0 +1,8 @@
+title: Hyphenation patterns for Ancient Greek
+copyright: Copyright (C) 2008-2016 Dimitrios Filippou
+notice: This file is part of the hyph-utf8 package.
+    See http://www.hyphenation.org/tex for more information.
+language:
+   name: Ancient Greek
+   tag: grc
+version: 2016-05-12

@@ -22,7 +22,13 @@ internal class BookDocumentBidiSelectionTest {
         )
         val block = document.blocks.single()
         val text = document.content.text.trimEnd('\n')
-        val presentation = bookDocumentTextPresentation(text, block.inlineStyles, blockTransform = null, wordSpace = "")
+        val presentation = bookDocumentTextPresentation(
+            text,
+            block.inlineStyles,
+            blockTransform = null,
+            wordSpace = "",
+            softHyphens = IntArray(0),
+        )
         val annotated = presentation.toSelectableAnnotatedString(
             fonts = emptyMap(),
             links = block.links,

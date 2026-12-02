@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-nb",
+  "name": "Hyphenation patterns for Norwegian, bokmål",
+  "content": "title: Hyphenation patterns for Norwegian, bokmål\ncopyright: Copyright (C) 2004–2005 Rune Kleveland, Ole Michael Selberg, 2007 Karl Ove Hufthammer\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n    name: Norwegian Bokmål, bokmål, norsk bokmål\n    tag: nb\nauthors:\n    - name: Rune Kleveland\n    - name: Ole Michael Selberg\n    - name: Karl Ove HuftHammer\nversion: 2007-02-10\nlicence:\n    text: >\n        Copying and distribution of this file, with or without modification,\n        are permitted in any medium without royalty, provided the copyright\n        notice and this notice are preserved.\n"
+}

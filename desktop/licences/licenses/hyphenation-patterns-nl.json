@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-nl",
+  "name": "Hyphenation patterns for Dutch",
+  "content": "title: Hyphenation patterns for Dutch\ncopyright: Copyright (C) 1996 Piet Tutelaers\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n    name: Dutch\n    tag: nl\nversion: 1.1 (November 1996)\nlicence:\n    name: MIT\n    url: https://opensource.org/licenses/MIT\nauthors:\n    -\n        name: Piet Tutelaers\n        contact: P.T.H.Tutelaers (at) tue.nl\n"
+}

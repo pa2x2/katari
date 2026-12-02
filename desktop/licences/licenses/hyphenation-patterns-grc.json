@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-grc",
+  "name": "Hyphenation patterns for Ancient Greek",
+  "content": "title: Hyphenation patterns for Ancient Greek\ncopyright: Copyright (C) 2008-2016 Dimitrios Filippou\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n   name: Ancient Greek\n   tag: grc\nversion: 2016-05-12\n"
+}

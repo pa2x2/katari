@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-ka",
+  "name": "Hyphenation patterns for Georgian",
+  "content": "title: Hyphenation patterns for Georgian\ncopyright: Copyright (C) 2013 Levan Shoshiashvili\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nsource: http://tex.tsu.ge\nlanguage:\n    name: Georgian\n    tag: ka\nversion: 0.3 (April 2013)\nauthors:\n  -\n    name: Levan Shoshiashvili\n    contact: shoshia (at) hotmail.com\nlicence:\n    name: MIT\n    url: https://opensource.org/licenses/MIT\n"
+}

@@ -14,6 +14,7 @@ import app.katari.book.api.document.BookDocumentAlignment
 import app.katari.book.api.document.BookDocumentBlock
 import app.katari.book.api.document.BookDocumentBlockKind
 import app.katari.book.api.document.BookDocumentTextDirection
+import app.katari.entry.interactions.book.document.reader.hyphenation.softHyphenOffsets
 import app.katari.presentation.kit.content.documentTextStyle
 import kotlin.math.roundToInt
 
@@ -75,5 +76,9 @@ internal fun bookDocumentTextStyle(
  */
 internal fun BookDocumentTypography.wordSpace(block: BookDocumentBlock): String =
     SIX_PER_EM_SPACE.repeat((wordSpacingEm(block) * 6).roundToInt().coerceAtLeast(0))
+
+/** Where words of [text], [block]'s, get soft hyphens for the layout to break them at; see [softHyphenOffsets]. */
+internal fun BookDocumentTypography.softHyphens(block: BookDocumentBlock, text: String): IntArray =
+    if (hyphenates(block)) softHyphenOffsets(text, block.style.languageTag) else IntArray(0)
 
 private const val SIX_PER_EM_SPACE = "\u2006"

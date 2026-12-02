@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-gl",
+  "name": "Hyphenation patterns for Galician",
+  "content": "title: Hyphenation patterns for Galician\ncopyright: Copyright (C) 2006, 2007, 2008, 2010 Javier A. Múgica\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n    name: Galician\n    tag: gl\n"
+}

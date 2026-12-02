@@ -3,9 +3,10 @@ package app.katari.entry.interactions.book.document.reader
 import app.katari.book.api.document.BookDocumentInlineStyleRange
 import app.katari.book.api.document.BookDocumentTextDirection
 import app.katari.book.api.document.BookDocumentTextTransform
+import app.katari.entry.interactions.book.document.reader.hyphenation.SOFT_HYPHEN
 
 /**
- * Display-only bidi isolates, word spacing and case transforms, with source offsets retained for links, styles and
+ * Display-only bidi isolates, word spacing, soft hyphens and case transforms, with source offsets retained for links, styles and
  * clean selection text. Case transforms map one character to one, so they move no offset.
  */
 internal class BookDocumentTextPresentation(
@@ -21,23 +22,26 @@ internal class BookDocumentTextPresentation(
 /**
  * [wordSpace] goes with every space between words, widening it: text layout has no word spacing of its own, and a style
  * that widens the spaces alone would split the text into a style run per word, which Android neither hyphenates nor
- * justifies right. A line hangs these spaces past its end, as it does the space they come before.
+ * justifies right. A line hangs these spaces past its end, as it does the space they come before. A soft hyphen goes
+ * before each of [softHyphens], offsets in [source] where a word may break.
  */
 internal fun bookDocumentTextPresentation(
     source: String,
     styles: List<BookDocumentInlineStyleRange>,
     blockTransform: BookDocumentTextTransform?,
     wordSpace: String,
+    softHyphens: IntArray,
 ): BookDocumentTextPresentation {
     val text = source.transformedCase(styles, blockTransform)
     val directions = styles.withIndex().filter { it.value.style.direction != null }
     val spacesWords = wordSpace.isNotEmpty() && WORD_SEPARATOR in text
-    if (directions.isEmpty() && !spacesWords) return BookDocumentTextPresentation(text)
+    if (directions.isEmpty() && !spacesWords && softHyphens.isEmpty()) return BookDocumentTextPresentation(text)
     val starts = IntArray(text.length + 1)
     val ends = IntArray(text.length + 1)
     val inserted = linkedSetOf<Int>()
     val display = StringBuilder()
     var active = emptyList<IndexedValue<BookDocumentInlineStyleRange>>()
+    var nextSoftHyphen = 0
     val boundaries = directions.flatMapTo(mutableSetOf(0, text.length)) {
         listOf(it.value.start.coerceIn(0, text.length), it.value.endExclusive.coerceIn(0, text.length))
     }
@@ -76,6 +80,9 @@ internal fun bookDocumentTextPresentation(
         }
         // Before the space, which a line may end after: after it, the next line would start with it.
         if (spacesWords && text.getOrNull(offset) == WORD_SEPARATOR) wordSpace.forEach(::insert)
+        while (nextSoftHyphen < softHyphens.size && softHyphens[nextSoftHyphen] <= offset) {
+            if (softHyphens[nextSoftHyphen++] == offset) insert(SOFT_HYPHEN)
+        }
         starts[offset] = display.length
         if (offset < text.length) display.append(text[offset])
     }

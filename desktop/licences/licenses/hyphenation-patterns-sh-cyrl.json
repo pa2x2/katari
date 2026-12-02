@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-sh-cyrl",
+  "name": "Hyphenation patterns for Serbo-Croatian, Cyrillic script",
+  "content": "title: Hyphenation patterns for Serbo-Croatian, Cyrillic script\ncopyright: Copyright (C) 1990, 2008 Dejan Muhamedagić\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n    name: Serbocroatian, Cyrillic script\n    tag: sh-cyrl\nversion: 2.02 Jun 22, 2008\nauthors:\n  -\n    name: Dejan Muhamedagić\n    contact: dejan (at) hello-penguin.com\nlicence:\n    name: LPPL\n    version: 1\n    or_later: true\n    url: https://latex-project.org/lppl/\n"
+}

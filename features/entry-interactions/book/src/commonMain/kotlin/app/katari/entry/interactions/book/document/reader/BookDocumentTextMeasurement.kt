@@ -34,13 +34,14 @@ internal fun TextMeasurer.measureBookDocumentText(
     continuesParagraph: Boolean = false,
 ): BookDocumentMeasuredText {
     // The drawn text leaves out the paragraph's terminal line breaks
-    val presentation =
-        bookDocumentTextPresentation(
-            blockText.trimEnd('\n'),
-            block.inlineStyles,
-            block.style.textTransform,
-            typography.wordSpace(block),
-        )
+    val visibleText = blockText.trimEnd('\n')
+    val presentation = bookDocumentTextPresentation(
+        visibleText,
+        block.inlineStyles,
+        block.style.textTransform,
+        typography.wordSpace(block),
+        typography.softHyphens(block, visibleText),
+    )
     val fontSize = bookDocumentFontSize(block, typography.textScale, BOOK_DOCUMENT_BASE_TEXT_SIZE_SP)
     val annotated = presentation.toSelectableAnnotatedString(
         fonts,

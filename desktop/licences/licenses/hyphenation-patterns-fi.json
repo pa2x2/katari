@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-fi",
+  "name": "Hyphenation patterns for Finnish",
+  "content": "title: Hyphenation patterns for Finnish\ncopyright: Copyright (C) 1986, 1988, 1989 Kauko Saarinen\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n    name: Finnish\n    tag: fi\nversion: 2.2\nauthors:\n  -\n    name: Kauko Saarinen\n    affiliation: Computing Centre, University of Jyväskylä, Finland\nlicence:\n    - text: Patterns may be freely distributed\n"
+}

@@ -13,6 +13,7 @@ import app.katari.entry.interactions.book.document.reader.BookDocumentTypography
 import app.katari.entry.interactions.book.document.reader.bookDocumentFontSize
 import app.katari.entry.interactions.book.document.reader.bookDocumentTextPresentation
 import app.katari.entry.interactions.book.document.reader.bookDocumentTextStyle
+import app.katari.entry.interactions.book.document.reader.softHyphens
 import app.katari.entry.interactions.book.document.reader.toSelectableAnnotatedString
 import app.katari.entry.interactions.book.document.reader.wordSpace
 
@@ -42,6 +43,7 @@ internal fun bookDocumentTableTexts(
                 cell.content.inlineStyles,
                 cellBlock.style.textTransform,
                 typography.wordSpace(cellBlock),
+                typography.softHyphens(cellBlock, text),
             ).toSelectableAnnotatedString(
                 fonts = fonts,
                 links = emptyList(),
