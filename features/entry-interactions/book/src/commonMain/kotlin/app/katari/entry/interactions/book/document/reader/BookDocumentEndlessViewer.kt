@@ -1,8 +1,10 @@
 package app.katari.entry.interactions.book.document.reader
 
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -408,8 +410,18 @@ internal fun BookDocumentEndlessViewer(
             chapterId = currentChapterId,
             modifier = modifier
                 // Vertical text scrolls as a list turned clockwise, so its columns run right to left; the viewport
-                // is placed inside the turn, where the list's own lines run
-                .then(if (verticalGlyphs != null) Modifier.quarterTurned(clockwise = true) else Modifier)
+                // is placed inside the turn, where the list's own lines run. Compose turns a touch's position with the
+                // list but not a wheel's or touchpad's scroll, which the list reads on its own axis, the screen's up
+                // and down, so the screen's sideways scroll drives it from outside the turn.
+                .then(
+                    if (verticalGlyphs != null) {
+                        Modifier
+                            .scrollable(listState, Orientation.Horizontal, reverseDirection = true)
+                            .quarterTurned(clockwise = true)
+                    } else {
+                        Modifier
+                    },
+                )
                 .onPlaced { viewportGeometry.viewport = it }
                 .focusRequester(focus)
                 .bookDocumentKeyCommands(keys, enabled = !chromeVisible)
