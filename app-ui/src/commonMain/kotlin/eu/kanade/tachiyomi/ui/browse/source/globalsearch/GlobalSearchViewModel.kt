@@ -293,9 +293,13 @@ class GlobalSearchViewModel(
         val total: Int = items.size
 
         // Items keep every result a source found, so widening to every type shows them without asking again.
-        val filteredItems = items
-            .mapValues { (_, result) -> result.ofType(shownType) }
-            .filter { (_, result) -> result.isVisible(onlyShowHasResults) }
+        private val shownResults = items.mapValues { (_, result) -> result.ofType(shownType) }
+        val filteredItems = shownResults.filter { (_, result) -> result.isVisible(onlyShowHasResults) }
+
+        /** Every source has answered, at least one without failing, and none found anything of the shown type. */
+        val nothingFound: Boolean = progress == total &&
+            shownResults.values.any { it is GlobalSearchItemResult.Success } &&
+            shownResults.values.none { it is GlobalSearchItemResult.Success && !it.isEmpty }
         val pinnedFilterHasNoSources: Boolean = sourceFilter == SourceFilter.PinnedOnly && !hasPinnedSources
     }
 }

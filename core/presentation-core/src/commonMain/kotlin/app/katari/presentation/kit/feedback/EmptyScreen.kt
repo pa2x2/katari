@@ -97,21 +97,7 @@ fun EmptyScreen(
             textAlign = TextAlign.Center,
         )
 
-        if (!actions.isNullOrEmpty()) {
-            Row(
-                modifier = Modifier.padding(top = KatariTheme.spacing.xl),
-                horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-            ) {
-                actions.fastForEach {
-                    StackedActionButton(
-                        modifier = Modifier.weight(1f),
-                        label = stringResource(it.stringRes),
-                        icon = it.icon,
-                        onClick = it.onClick,
-                    )
-                }
-            }
-        }
+        EmptyActions(actions, Modifier.padding(top = KatariTheme.spacing.xl))
 
         content()
     }
@@ -119,13 +105,15 @@ fun EmptyScreen(
 
 /**
  * Says that a list, picker or sheet section has nothing to show, such as a search with no matches, with Pon's bust
- * showing the [reason].
+ * showing the [reason], and optional [actions] under the message, such as asking more sources above sources that
+ * failed in global search.
  */
 @Composable
 fun NoResults(
     modifier: Modifier = Modifier,
     message: String = stringResource(MR.strings.no_results_found),
     reason: EmptyReason = EmptyReason.NoMatch,
+    actions: List<EmptyScreenAction>? = null,
 ) {
     Column(
         modifier = modifier
@@ -137,5 +125,21 @@ fun NoResults(
     ) {
         Pon(reason.pose, PonCut.SmallBust)
         Text(message, role = TextRole.Body, tone = ContentTone.Secondary, textAlign = TextAlign.Center)
+        EmptyActions(actions, Modifier.padding(top = KatariTheme.spacing.m))
+    }
+}
+
+@Composable
+private fun EmptyActions(actions: List<EmptyScreenAction>?, modifier: Modifier) {
+    if (actions.isNullOrEmpty()) return
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+        actions.fastForEach {
+            StackedActionButton(
+                modifier = Modifier.weight(1f),
+                label = stringResource(it.stringRes),
+                icon = it.icon,
+                onClick = it.onClick,
+            )
+        }
     }
 }

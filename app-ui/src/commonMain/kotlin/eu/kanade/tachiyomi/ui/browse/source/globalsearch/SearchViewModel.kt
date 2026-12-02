@@ -247,6 +247,11 @@ abstract class SearchViewModel(
         val progress: Int = items.count { it.value !is SearchItemResult.Loading }
         val total: Int = items.size
         val filteredItems = items.filter { (_, result) -> result.isVisible(onlyShowHasResults) }
+
+        /** Every source has answered, at least one without failing, and none found anything. */
+        val nothingFound: Boolean = progress == total &&
+            items.values.any { it is SearchItemResult.Success } &&
+            items.values.none { it is SearchItemResult.Success && !it.isEmpty }
     }
 
     sealed interface Dialog {
