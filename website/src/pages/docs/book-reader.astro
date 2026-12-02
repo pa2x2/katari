@@ -53,8 +53,8 @@ import { sitePath } from "../../site/links.ts";
 
   <Task
     id="appearance"
-    title="Change how the text looks"
-    shot={{ image: plannedCapture("book-appearance.png"), alt: "The Appearance tab with themes and fonts", caption: "Appearance" }}
+    title="Change how the page looks"
+    shot={{ image: plannedCapture("book-appearance.png"), alt: "The Appearance tab with the themes", caption: "Appearance" }}
   >
     <p>Open the menus, tap <strong>Settings</strong> and go to the <strong>Appearance</strong> tab.</p>
     <ul>
@@ -62,17 +62,33 @@ import { sitePath } from "../../site/links.ts";
         <strong>Theme</strong>: <strong>App theme</strong>, <strong>Paper</strong>, <strong>Dusk</strong> or <strong>Black</strong>.
         <strong>New colours…</strong> saves your own background and text colours; press and hold a saved one to edit or delete it.
       </li>
+      <li><strong>Publisher styles</strong> turns the book's own colours, boxes and borders on or off.</li>
+    </ul>
+  </Task>
+
+  <Task id="text" title="Change how the text looks">
+    <p>The <strong>Text</strong> tab, next to Appearance, sets the text itself.</p>
+    <ul>
       <li><strong>Text size</strong>, from 80% to 200%.</li>
       <li>
         <strong>Font</strong>: <strong>Serif</strong>, <strong>Sans serif</strong>, <strong>Monospace</strong>, or a TTF or OTF file
         you add with <strong>Import font</strong>.
       </li>
       <li><strong>Line spacing</strong>, <strong>Margins</strong> and <strong>Text alignment</strong>.</li>
+      <li>
+        <strong>Paragraph spacing</strong> and <strong>First-line indent</strong>: <strong>None</strong>, <strong>Small</strong> or
+        <strong>Large</strong>, to set paragraphs apart with a gap, an indent or both.
+      </li>
+      <li><strong>Letter spacing</strong> and <strong>Word spacing</strong>: <strong>Normal</strong>, <strong>Wide</strong> or <strong>Wider</strong>.</li>
+      <li>
+        <strong>Hyphenation</strong> breaks long words at the end of a line with a hyphen, where the book's language allows it. It starts
+        on.
+      </li>
     </ul>
     <p>
-      Each of these also offers <strong>Book</strong>, which keeps what the book itself asks for, and that is where they all start. A
-      setting you change applies to the body text, so headings keep the book's look. <strong>Publisher styles</strong> turns the book's own
-      colours, boxes and borders on or off.
+      All but Text size and Hyphenation also offer <strong>Book</strong>, which keeps what the book itself asks for, and that is where
+      they start. A
+      setting you change applies to the body text, so headings keep the book's look.
     </p>
   </Task>
 

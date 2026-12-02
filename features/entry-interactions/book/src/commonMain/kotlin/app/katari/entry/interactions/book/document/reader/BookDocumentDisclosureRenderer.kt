@@ -39,10 +39,10 @@ internal fun BookDocumentDisclosureRenderer(
     resourceLoader: BookPublicationResourceLoader?,
     onAnchorClick: (BookDocumentLinkTarget) -> Unit,
     onExternalLinkClick: (String) -> Unit,
-    preserveTerminalSpacing: Boolean,
 ) {
     val palette = LocalBookDocumentReaderPalette.current
-    val textScale = LocalBookDocumentTypography.current.textScale
+    val typography = LocalBookDocumentTypography.current
+    val textScale = typography.textScale
     val selection = LocalBookDocumentChapterSelection.current
     var expanded by remember(content) { mutableStateOf(content.initiallyExpanded) }
     Row(
@@ -87,8 +87,8 @@ internal fun BookDocumentDisclosureRenderer(
                     resourceLoader = resourceLoader,
                     onAnchorClick = onAnchorClick,
                     onExternalLinkClick = onExternalLinkClick,
+                    spacing = typography.blockSpacing(nested, content.body.blocks.getOrNull(index - 1)),
                     selectionIdentity = "$selectionIdentity:body:$index:${nested.id.value}",
-                    preserveTerminalSpacing = index != content.body.blocks.lastIndex || preserveTerminalSpacing,
                     modifier = Modifier
                         .padding(start = (12 * textScale).dp)
                         .bookDocumentBoxes(slices, styling, BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * textScale, surface),

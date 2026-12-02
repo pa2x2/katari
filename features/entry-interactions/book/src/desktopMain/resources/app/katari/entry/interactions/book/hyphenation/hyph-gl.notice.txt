@@ -1,0 +1,7 @@
+title: Hyphenation patterns for Galician
+copyright: Copyright (C) 2006, 2007, 2008, 2010 Javier A. Múgica
+notice: This file is part of the hyph-utf8 package.
+    See http://www.hyphenation.org/tex for more information.
+language:
+    name: Galician
+    tag: gl

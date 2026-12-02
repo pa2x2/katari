@@ -8,6 +8,7 @@ import app.katari.book.api.document.BookDocumentBlockRole
 import app.katari.book.api.document.BookDocumentBox
 import app.katari.book.api.document.BookDocumentBoxStyle
 import app.katari.book.api.document.BookDocumentContent
+import app.katari.book.api.document.BookDocumentFlowStyle
 import app.katari.book.api.document.BookDocumentFontFamily
 import app.katari.book.api.document.BookDocumentPosition
 import app.katari.book.api.document.BookDocumentStyle
@@ -17,10 +18,16 @@ import org.jsoup.nodes.Element
 import java.security.MessageDigest
 
 internal class HtmlProseDocumentParser {
-    fun parse(resourceId: String, revision: String?, body: Element): BookDocument {
+    /**
+     * [language] is the publication's language, if it declares one, for text that declares none of its own: text is
+     * laid out by its language, which decides where words may be hyphenated and which forms of shared characters are
+     * drawn.
+     */
+    fun parse(resourceId: String, revision: String?, body: Element, language: String? = null): BookDocument {
         val context = HtmlProseParsingContext()
         val parsed = mutableListOf<HtmlProseParsedBlock>()
-        HtmlProseBlockParser(context).collectChildren(body, BookDocumentStyle(), false, parsed)
+        val publicationStyle = BookDocumentStyle(flow = BookDocumentFlowStyle(languageTag = language))
+        HtmlProseBlockParser(context).collectChildren(body, publicationStyle, false, parsed)
         val content = assembleContent(parsed)
         if (content.text.length > HtmlProseChapterContract.MAX_CANONICAL_UTF16) {
             throw HtmlProseLimitExceededException("Canonical chapter text exceeds its UTF-16 limit")

@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-el-monoton",
+  "name": "Hyphenation patterns for Modern Greek, monotonic",
+  "content": "title: Hyphenation patterns for Modern Greek, monotonic\ncopyright: Copyright (C) 2008-2011 Dimitrios Filippou\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n    name: Modern Greek, monotonic spelling\n    tag: el-monoton\nversion: 5.0\nauthors:\n  -\n    name: Dimitrios Filippou\n    contact: dimitrios.ap.filippou (at) gmail.com\nlicence:\n    - This file is available under any of the following licences:\n    -\n        name: LPPL\n        url: https://latex-project.org/lppl/\n    -\n        name: MIT\n        url: https://opensource.org/licenses/MIT\n"
+}

@@ -58,6 +58,7 @@ import app.katari.entry.interactions.book.document.reader.settings.BookDocumentR
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderPagingSettings
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderScreenPage
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderSettingBindings
+import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderTextPage
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReadingModeShortcut
 import app.katari.entry.interactions.book.document.reader.theme.BookDocumentAuthoredStyling
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentAuthoredStyling
@@ -154,6 +155,11 @@ internal fun BookDocumentReaderScreen(
     val textSizeSetting by settingBindings.textSize.state.collectAsState()
     val fontSetting by settingBindings.font.state.collectAsState()
     val lineSpacingSetting by settingBindings.lineSpacing.state.collectAsState()
+    val paragraphSpacingSetting by settingBindings.paragraphSpacing.state.collectAsState()
+    val firstLineIndentSetting by settingBindings.firstLineIndent.state.collectAsState()
+    val letterSpacingSetting by settingBindings.letterSpacing.state.collectAsState()
+    val wordSpacingSetting by settingBindings.wordSpacing.state.collectAsState()
+    val hyphenationSetting by settingBindings.hyphenation.state.collectAsState()
     val marginsSetting by settingBindings.margins.state.collectAsState()
     val textAlignmentSetting by settingBindings.textAlignment.state.collectAsState()
     val showTextSelectionMenuSetting by settingBindings.showTextSelectionMenu.state.collectAsState()
@@ -292,8 +298,13 @@ internal fun BookDocumentReaderScreen(
         LocalBookDocumentTypography provides BookDocumentTypography(
             textScale = textSizeSetting.effectiveValue / 100f,
             lineSpacing = lineSpacingSetting.effectiveValue,
+            paragraphSpacing = paragraphSpacingSetting.effectiveValue,
+            firstLineIndent = firstLineIndentSetting.effectiveValue,
+            letterSpacing = letterSpacingSetting.effectiveValue,
+            wordSpacing = wordSpacingSetting.effectiveValue,
             margins = marginsSetting.effectiveValue,
             alignment = textAlignmentSetting.effectiveValue,
+            hyphenation = hyphenationSetting.effectiveValue,
             font = fonts.family(fontSetting.effectiveValue),
         ),
         LocalBookDocumentReaderPalette provides readerPalette,
@@ -533,7 +544,8 @@ internal fun BookDocumentReaderScreen(
                                 settingBindings,
                                 sharedRows,
                             )
-                            ReaderSettingsSection.Appearance -> BookDocumentReaderAppearancePage(settingBindings, fonts)
+                            ReaderSettingsSection.Appearance -> BookDocumentReaderAppearancePage(settingBindings)
+                            ReaderSettingsSection.Text -> BookDocumentReaderTextPage(settingBindings, fonts)
                             ReaderSettingsSection.Controls -> BookDocumentReaderControlsPage(
                                 bindings = settingBindings,
                                 deviceControls = dependencies.deviceControls,
@@ -609,6 +621,7 @@ internal fun BookDocumentReaderScreen(
 private val BookSettingsSections = setOf(
     ReaderSettingsSection.Reading,
     ReaderSettingsSection.Appearance,
+    ReaderSettingsSection.Text,
     ReaderSettingsSection.Controls,
     ReaderSettingsSection.Screen,
 )

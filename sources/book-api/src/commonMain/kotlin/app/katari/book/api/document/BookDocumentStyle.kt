@@ -23,6 +23,7 @@ import kotlinx.serialization.Serializable
  * @property bold whether the complete block is semantically bold.
  * @property italic whether the complete block is italic.
  * @property letterSpacingEm extra space between letters in em units.
+ * @property wordSpacingEm extra space between words in em units.
  * @property textTransform optional case change applied when drawing.
  * @property smallCaps whether lowercase letters are drawn as small capitals.
  * @property textShadow optional shadow behind the text.
@@ -38,6 +39,7 @@ data class BookDocumentStyle(
     val bold: Boolean = false,
     val italic: Boolean = false,
     val letterSpacingEm: Float = 0f,
+    val wordSpacingEm: Float = 0f,
     val textTransform: BookDocumentTextTransform? = null,
     val smallCaps: Boolean = false,
     val textShadow: BookDocumentShadow? = null,
@@ -59,6 +61,9 @@ data class BookDocumentStyle(
         }
         require(letterSpacingEm in MIN_LETTER_SPACING_EM..MAX_LETTER_SPACING_EM) {
             "document letter spacing is outside the supported range"
+        }
+        require(wordSpacingEm in MIN_WORD_SPACING_EM..MAX_WORD_SPACING_EM) {
+            "document word spacing is outside the supported range"
         }
         require(textShadow?.inset != true) { "document text shadow cannot be inset" }
     }
@@ -278,5 +283,7 @@ sealed interface BookDocumentFontFamily {
 private const val MAX_ARGB = 0xFFFF_FFFFL
 private const val MIN_LETTER_SPACING_EM = -0.5f
 private const val MAX_LETTER_SPACING_EM = 2f
+private const val MIN_WORD_SPACING_EM = -0.5f
+private const val MAX_WORD_SPACING_EM = 2f
 private const val MIN_FONT_SCALE = 0.75f
 private const val MAX_FONT_SCALE = 1.5f

@@ -21,6 +21,9 @@ internal class BookDocumentTextPresentationTest {
         val presentation = bookDocumentTextPresentation(
             document.content.text.trimEnd('\n'),
             document.blocks.single().inlineStyles,
+            blockTransform = null,
+            wordSpace = "",
+            softHyphens = IntArray(0),
         )
         val bidi = Bidi(presentation.text, Bidi.DIRECTION_LEFT_TO_RIGHT)
         assertEquals(1, bidi.getLevelAt(presentation.text.indexOf("(123)")) % 2)

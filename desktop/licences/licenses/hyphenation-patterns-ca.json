@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-ca",
+  "name": "Hyphenation patterns for Catalan",
+  "content": "title: Hyphenation patterns for Catalan\ncopyright: Copyright (C) December 1991-January 1995, July 2003 Gonçal Badenes\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n    name: Catalan\n    tag: ca\nversion: 1.11 15 July 2003 15:08:12 CET\nauthors:\n  -\n    name: Gonçal Badenes\n    contact: g.badenes (at) ieee.org\n  -\n    name: Francina Turon\nlicence:\n    name: LPPL\n    version: 1\n    or_later: true\n    url: https://latex-project.org/lppl/\n"
+}

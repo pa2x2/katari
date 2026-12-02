@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-sv",
+  "name": "Hyphenation patterns for Swedish",
+  "content": "title: Hyphenation patterns for Swedish\ncopyright: Copyright (C) 1994 Jan Michael Rynning\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n    name: Swedish\n    tag: sv\nversion: 1994-03-03\nauthors:\n  -\n    name: Jan Michael Rynning\n    contact: jmr (at) incolumitas.se\nlicence:\n    name: LPPL\n    version: 1.2\n    or_later: true\n"
+}

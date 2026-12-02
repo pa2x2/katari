@@ -1,0 +1,17 @@
+title: Hyphenation patterns for Serbo-Croatian, Latin script
+copyright: Copyright (C) 1990, 2008 Dejan Muhamedagić
+notice: This file is part of the hyph-utf8 package.
+    See http://www.hyphenation.org/tex for more information.
+language:
+    name: Serbocroatian, Latin script
+    tag: sh-latn
+version: 2.02 22 June 2008
+authors:
+  -
+    name: Dejan Muhamedagić
+    contact: dejan (at) hello-penguin.com
+licence:
+    name: LPPL
+    version: 1
+    or_later: true
+    url: https://latex-project.org/lppl/

@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-is",
+  "name": "Hyphenation patterns for Icelandic",
+  "content": "title: Hyphenation patterns for Icelandic\ncopyright: Copyright (C) 1988, 2004 Jörgen Pind\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n    name: Icelandic\n    tag: is\nauthors:\n  -\n    name: Jörgen Pind\n    affiliation: Institute of Lexicography, Univ. of Iceland\n    contact: jorgen (at) lexis.hi.is\nlicence:\n    name: LPPL\n    version: 1.2\n    or_later: true\n    url: http://www.latex-project.org/lppl.txt\n"
+}

@@ -107,6 +107,7 @@ internal class HtmlProseChapterPreparer(
                             resourceId,
                             resource.revision ?: content.revision,
                             body,
+                            content.languages.normalizedBookContentLanguages().firstOrNull(),
                         ),
                         readingDirection = if (body.attr("dir").equals("rtl", true)) {
                             BookReadingDirection.RIGHT_TO_LEFT

@@ -8,6 +8,7 @@ import app.katari.book.api.document.BookDocumentBlockKind
 import app.katari.book.api.document.BookDocumentBlockRole
 import app.katari.book.api.document.BookDocumentContent
 import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.content.normalizedBookContentLanguages
 import app.katari.entry.interactions.book.format.epub.EpubContract
 import app.katari.entry.interactions.book.format.epub.archive.EpubArchive
 import app.katari.entry.interactions.book.format.epub.archive.EpubArchiveReference
@@ -80,7 +81,12 @@ internal class EpubDocumentPreparer {
             ),
         )
         val document = try {
-            HtmlProseDocumentParser().parse(item.resourceId, revision, body)
+            HtmlProseDocumentParser().parse(
+                item.resourceId,
+                revision,
+                body,
+                packageInfo.languages.normalizedBookContentLanguages().firstOrNull(),
+            )
         } catch (error: IllegalArgumentException) {
             if (error.message?.contains("no readable document blocks") != true) throw error
             unsupported(item.resourceId, revision)

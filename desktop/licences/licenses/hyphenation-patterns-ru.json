@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-ru",
+  "name": "Hyphenation patterns for Russian",
+  "content": "title: Hyphenation patterns for Russian\ncopyright: Copyright (C) 1999-2003 Alexander I. Lebedev\nnotice:\n    This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nlanguage:\n    name: Russian\n    tag: ru\nversion: 2003/03/10\nauthors:\n    -\n        name: Alexander I. Lebedev\n        contact: swan (at) scon155.phys.msu.su\nlicence:\n    name: LPPL\n    version: 1.2\n    or_later: true\n    url: https://latex-project.org/lppl/\n"
+}

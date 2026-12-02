@@ -19,7 +19,7 @@ import kotlin.test.assertEquals
 
 class BookDocumentPageTextSliceTest {
     @Test
-    fun continued_paragraph_keeps_link_style_and_language_ranges_without_repeating_the_indent() {
+    fun continued_paragraph_keeps_link_style_and_language_ranges() {
         val text = "before linked words after"
         val link = BookDocumentLink(7, 19, BookDocumentLinkTarget.Anchor("note"))
         val emphasis = BookDocumentInlineStyleRange(7, 19, BookDocumentInlineStyle(bold = true))
@@ -49,6 +49,6 @@ class BookDocumentPageTextSliceTest {
         assertEquals(listOf(emphasis.copy(start = 0, endExclusive = 9)), continued.inlineStyles)
         assertEquals(15, continued.logicalStart)
         assertEquals(block.id, continued.id)
-        assertEquals(block.style.flow.copy(firstLineIndentEm = 0f, spacingBeforeEm = 0f), continued.style.flow)
+        assertEquals(block.style, continued.style)
     }
 }

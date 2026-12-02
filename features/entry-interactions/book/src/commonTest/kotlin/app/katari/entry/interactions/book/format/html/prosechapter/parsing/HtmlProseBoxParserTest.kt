@@ -16,7 +16,7 @@ class HtmlProseBoxParserTest {
             HtmlProseSanitizer.sanitize(
                 """
                 <style>
-                .window { background: #102030; border: 2px solid #ff751a; margin: 1em 0; padding: 8px; }
+                .window { background: #102030; border: 2px solid #ff751a; margin: 3em 0; padding: 8px; }
                 .stats { border-left: 3px double red; }
                 </style>
                 <p>Before</p>
@@ -34,7 +34,7 @@ class HtmlProseBoxParserTest {
         assertEquals(listOf(1..3, 2..3), document.content.boxes.map { it.firstBlockIndex..it.lastBlockIndex })
         val (window, stats) = document.content.boxes.map { it.style }
         assertEquals(0xFF102030L, window.backgroundArgb)
-        assertEquals(BookDocumentInsets(top = 1f, bottom = 1f), window.marginEm)
+        assertEquals(BookDocumentInsets(top = 3f, bottom = 3f), window.marginEm)
         assertEquals(BookDocumentInsets(0.5f, 0.5f, 0.5f, 0.5f), window.paddingEm)
         assertEquals(BookDocumentBorderStyle.DOUBLE, stats.borders.left?.style)
         assertEquals(null, stats.borders.top)
@@ -48,6 +48,7 @@ class HtmlProseBoxParserTest {
             ),
             document.blocks.map { it.role.kind },
         )
-        assertEquals(listOf(0f, 0f, 0f, 0f, 2f), document.blocks.map { it.style.spacingBeforeEm })
+        // Paragraphs keep a browser's 1em, not the box's margins
+        assertEquals(listOf(1f, 1f, 1f, 1f, 2f), document.blocks.map { it.style.spacingBeforeEm })
     }
 }

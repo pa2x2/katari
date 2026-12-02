@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-sk",
+  "name": "Hyphenation patterns for Slovak",
+  "content": "title: Hyphenation patterns for Slovak\ncopyright: Copyright (C) 1992 Jana Chlebíková\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nversion: 2.0 1992-04-24\nlanguage:\n    name: Slovak\n    tag: sk\nauthors:\n  -\n    name: Jana Chlebíková\n    affiliation: Department of Informatics Education, Comenius University, 842 15 Bratislava, Slovakia \n    contact: chlebikj (at) dcs.fmph.uniba.sk\nlicence:\n    name: MIT\n    url: http://www.opensource.org/licenses/MIT\n"
+}

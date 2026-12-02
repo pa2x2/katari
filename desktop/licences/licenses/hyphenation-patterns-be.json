@@ -1,0 +1,5 @@
+{
+  "hash": "hyphenation-patterns-be",
+  "name": "Hyphenation patterns for Belarusian",
+  "content": "title: Hyphenation patterns for Belarusian\ncopyright: Copyright (C) 2016 Maksim Salau\nnotice: This file is part of the hyph-utf8 package.\n    See http://www.hyphenation.org/tex for more information.\nsource: https://github.com/hyphenation/hyph-be\nlanguage:\n    name: Belarusian\n    tag: be\nversion: 1.01 (October 2016)\nauthors:\n  -\n    name: Maksim Salau\n    contact: maksim.salau (at) gmail.com\n"
+}

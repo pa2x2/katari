@@ -31,7 +31,7 @@ class BookScenes {
         chooseTheme("App theme")
     }
 
-    /** The settings' Appearance tab, with the themes and fonts, over the page. */
+    /** The settings' Appearance tab, with the themes, over the page. */
     @Test
     fun appearance() {
         openBook()
