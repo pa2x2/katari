@@ -47,6 +47,7 @@ internal fun setUpPreferences(
                 title = stringResource(MR.strings.sync_what_syncs_title),
                 subtitle = stringResource(MR.strings.sync_what_syncs),
                 icon = MaterialSymbols.Rounded.CheckCircle,
+                opensPage = true,
                 onPreferenceClick = actions.openWhatSyncs,
             )
         },
@@ -57,6 +58,7 @@ internal fun setUpPreferences(
                 title = stringResource(MR.strings.sync_what_stays_title),
                 subtitle = stringResource(MR.strings.sync_what_stays),
                 icon = platformPresentation.thisDeviceIcon,
+                opensPage = true,
                 onPreferenceClick = actions.openWhatSyncs,
             )
         },

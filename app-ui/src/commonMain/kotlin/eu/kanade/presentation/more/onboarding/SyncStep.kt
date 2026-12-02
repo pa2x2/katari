@@ -128,6 +128,7 @@ internal class SyncStep(statusState: SyncStatusState, private val linksAnotherDe
                         title = stringResource(linkCodeEntryLabel),
                         subtitle = stringResource(MR.strings.onboarding_sync_code_summary),
                         icon = linkCodeEntryIcon,
+                        opensPage = true,
                         onClick = { navigator.push(linkCodeEntryScreen()) },
                     )
                 }
@@ -142,6 +143,7 @@ internal class SyncStep(statusState: SyncStatusState, private val linksAnotherDe
                             },
                         ),
                         icon = MaterialSymbols.Rounded.Dns,
+                        opensPage = true,
                         onClick = { navigator.push(SyncSignInScreen()) },
                     )
                 }

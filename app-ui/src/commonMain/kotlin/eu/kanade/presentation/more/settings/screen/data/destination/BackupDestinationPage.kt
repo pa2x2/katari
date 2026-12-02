@@ -35,14 +35,16 @@ interface BackupDestinationPage {
 }
 
 /**
- * A row titled [title] saying where [place] is, or why it isn't set up, which opens [onClick]. Where the place has a
- * link, a button labelled [openLabel] opens it outside Katari.
+ * A row titled [title] saying where [place] is, or why it isn't set up, which opens [onClick]: a page of its own where
+ * [opensPage], such as the Sync page, or otherwise something such as a folder picker. Where the place has a link, a
+ * button labelled [openLabel] opens it outside Katari.
  */
 @Composable
 fun placeItem(
     title: StringResource,
     place: BackupDestinationPlace?,
     openLabel: StringResource,
+    opensPage: Boolean,
     onClick: () -> Unit,
 ): Preference.PreferenceItem<*, *> {
     val titleText = stringResource(title)
@@ -57,6 +59,7 @@ fun placeItem(
             title = titleText,
             subtitle = subtitle,
             widget = link?.let { { OpenPlaceButton(openLabel, it) } },
+            opensPage = opensPage,
             onPreferenceClick = onClick,
         )
     }

@@ -197,6 +197,7 @@ internal fun PreferenceItem(
                     icon = item.icon,
                     isProfileSpecific = showProfileChip,
                     widget = item.widget,
+                    opensPage = item.opensPage,
                     onPreferenceClick = item.onClick,
                 )
             }

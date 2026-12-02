@@ -269,6 +269,7 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                         } else {
                             pluralStringResource(MR.plurals.book_text_rules_count, textRules.size, textRules.size)
                         },
+                        opensPage = true,
                         onClick = { navigator.push(BookTextRulesScreen()) },
                     ),
                 ),

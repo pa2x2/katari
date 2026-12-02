@@ -63,6 +63,7 @@ class SettingsGeneralScreen : SearchableSettings() {
             preferenceItems = listOf(
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_app_language),
+                    opensPage = true,
                     onClick = { navigator.push(AppLanguageScreen()) },
                 ),
                 Preference.PreferenceItem.ListPreference(

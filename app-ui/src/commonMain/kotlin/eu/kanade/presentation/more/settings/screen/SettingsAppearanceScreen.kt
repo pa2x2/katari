@@ -170,6 +170,7 @@ class SettingsAppearanceScreen : SearchableSettings() {
                     title = homeScreenTabsTitle,
                     subtitle = homeTabsSubtitle,
                     isProfileSpecific = true,
+                    opensPage = true,
                     onClick = { navigator.push(HomeNavigationEditorScreen()) },
                 ),
             ),

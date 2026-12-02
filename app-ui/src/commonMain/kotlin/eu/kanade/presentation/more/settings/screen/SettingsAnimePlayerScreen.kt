@@ -122,6 +122,7 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
             Preference.PreferenceItem.TextPreference(
                 title = stringResource(MR.strings.pref_anime_intro_and_credits),
                 subtitle = animeIntroTimesSummary(introTimes),
+                opensPage = true,
                 onClick = { navigator.push(SettingsAnimeIntroTimesScreen()) },
             ),
             Preference.PreferenceItem.SwitchPreference(
@@ -161,6 +162,7 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.pref_anime_default_subtitle_look),
                         subtitle = stringResource(MR.strings.pref_anime_default_subtitle_look_summary),
+                        opensPage = true,
                         onClick = { navigator.push(DefaultSubtitleLookScreen()) },
                     ),
                     Preference.PreferenceItem.TextPreference(

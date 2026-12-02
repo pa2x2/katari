@@ -202,10 +202,13 @@ private fun PageLink(state: SettingSyncState, open: (Screen) -> Unit) {
     if (area != null) {
         SettingsRow(
             title = stringResource(MR.strings.sync_setting_area_choices, area.title()),
+            opensPage = true,
             onClick = { open(SettingsAreaSyncScreen(area)) },
         )
     } else {
-        SettingsRow(title = stringResource(MR.strings.sync_choices_title), onClick = { open(WhatSyncsScreen()) })
+        SettingsRow(title = stringResource(MR.strings.sync_choices_title), onClick = {
+            open(WhatSyncsScreen())
+        }, opensPage = true)
     }
 }
 

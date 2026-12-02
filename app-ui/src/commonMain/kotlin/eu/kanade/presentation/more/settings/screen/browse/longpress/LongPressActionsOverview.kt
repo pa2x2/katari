@@ -104,6 +104,7 @@ internal fun LongPressActionsOverview(
                     title =
                     sourceById[overriddenSourceId]?.name ?: sourceManager.getDisplayInfo(overriddenSourceId).name,
                     subtitle = browseLongPressPrioritySummary(overrides.getValue(overriddenSourceId)),
+                    opensPage = true,
                     onClick = { onOpenOverride(overriddenSourceId) },
                 )
             }

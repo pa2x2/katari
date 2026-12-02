@@ -280,6 +280,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                             SettingsRow(
                                 title = stringResource(MR.strings.anime_intro_times),
                                 subtitle = introTimesSummary(introTimes),
+                                opensPage = true,
                                 onClick = { page = VideoPlayerSettingsPage.IntroTimes },
                             )
                         }
@@ -290,6 +291,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                                 title = stringResource(MR.strings.anime_chapters),
                                 subtitle = chapters.map { it.name.text() }.joinToString(" · "),
                                 subtitleMaxLines = 2,
+                                opensPage = true,
                                 onClick = { page = VideoPlayerSettingsPage.Chapters },
                             )
                         }
@@ -332,6 +334,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                                 subtitle = videoSourceRows(sourceOptions, sourceOptions.current)
                                     .playingSummary(sourceOptions.current)
                                     .ifEmpty { null },
+                                opensPage = true,
                                 onClick = { page = VideoPlayerSettingsPage.Source },
                             )
                         }

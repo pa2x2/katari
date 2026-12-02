@@ -122,6 +122,7 @@ fun MoreScreen(
                             }
                         },
                         icon = MaterialSymbols.Rounded.Download,
+                        opensPage = true,
                         onPreferenceClick = onClickDownloadQueue,
                     )
                 }
@@ -136,6 +137,7 @@ fun MoreScreen(
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.categories),
                         icon = MaterialSymbols.AutoMirroredRounded.Label,
+                        opensPage = true,
                         onPreferenceClick = onClickCategories,
                     )
                 }
@@ -155,6 +157,7 @@ fun MoreScreen(
                         } else {
                             null
                         },
+                        opensPage = true,
                         onPreferenceClick = onClickStats,
                     )
                 }
@@ -164,6 +167,7 @@ fun MoreScreen(
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.label_data_storage),
                         icon = MaterialSymbols.Rounded.Storage,
+                        opensPage = true,
                         onPreferenceClick = onClickDataAndStorage,
                     )
                 }
@@ -175,6 +179,7 @@ fun MoreScreen(
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.label_settings),
                         icon = MaterialSymbols.Rounded.Settings,
+                        opensPage = true,
                         onPreferenceClick = onClickSettings,
                     )
                 }
@@ -184,6 +189,7 @@ fun MoreScreen(
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.pref_category_about),
                         icon = MaterialSymbols.Rounded.Info,
+                        opensPage = true,
                         onPreferenceClick = onClickAbout,
                     )
                 }

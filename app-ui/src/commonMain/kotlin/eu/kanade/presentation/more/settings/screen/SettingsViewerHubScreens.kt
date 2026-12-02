@@ -116,6 +116,7 @@ private fun viewerProviderPreferences(category: ViewerSettingsCategory): List<Pr
                 title = stringResource(screen.getTitleRes()),
                 subtitle = destination.description ?: destination.origin,
                 isProfileSpecific = true,
+                opensPage = true,
                 onClick = { navigator.push(screen.newScreen()) },
             )
         }

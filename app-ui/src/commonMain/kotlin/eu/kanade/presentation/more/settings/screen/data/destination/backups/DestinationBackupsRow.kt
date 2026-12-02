@@ -52,12 +52,14 @@ fun DestinationBackupsRow(
             title = title,
             subtitle = loadedSummary(load),
             icon = icon,
+            opensPage = true,
             onClick = onOpen,
         )
         else -> SettingsRow(
             title = title,
             subtitle = stringResource(MR.strings.loading),
             icon = icon,
+            opensPage = true,
             onClick = onOpen,
         )
     }

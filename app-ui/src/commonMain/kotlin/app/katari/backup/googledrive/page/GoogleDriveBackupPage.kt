@@ -62,7 +62,13 @@ class GoogleDriveBackupPage : BackupDestinationPage {
             )
             is GoogleDriveState.AccessRemoved -> listOf(accessRemovedItem(drive.account, openSetup))
             GoogleDriveState.SignedOut, null -> listOf(
-                placeItem(MR.strings.google_drive_account, place, MR.strings.google_drive_open_in_drive, openSetup),
+                placeItem(
+                    MR.strings.google_drive_account,
+                    place,
+                    MR.strings.google_drive_open_in_drive,
+                    opensPage = true,
+                    onClick = openSetup,
+                ),
             )
         }
     }

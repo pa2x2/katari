@@ -81,6 +81,7 @@ internal fun ProfileSwitcherPopover(
                     SettingsRow(
                         title = stringResource(MR.strings.profiles_manage_title),
                         icon = MaterialSymbols.Rounded.Settings,
+                        opensPage = true,
                         onClick = onManageProfiles,
                     )
                 }

@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.offset
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
 import app.katari.presentation.kit.content.Icon
@@ -48,7 +49,9 @@ import kotlin.math.roundToInt
 
 /**
  * The base of every row: optional [icon] or [leading] control, a title with an optional subtitle, and an optional
- * [trailing] control or controls. Navigation rows are this row with [onClick]; they never show a chevron.
+ * [trailing] control or controls. A row that opens a page of its own with [onClick], such as one of Settings' sections or
+ * a backup destination's backups, sets [opensPage]: an arrow after its controls says so. A row that acts where it is, or
+ * opens a dialog, a picker or something outside the app, takes none.
  *
  * [subtitleTone] marks a subtitle that reports a state by its colour role, such as a warning. [iconAlert] marks the
  * icon instead, for a row that tells of a problem while its subtitle explains it calmly. [subtitleState] follows the
@@ -90,6 +93,7 @@ fun SettingsRow(
     below: (@Composable () -> Unit)? = null,
     nested: Boolean = false,
     expanded: Boolean? = null,
+    opensPage: Boolean = false,
     belowUnderTrailing: Boolean = false,
 ) {
     val mark = rememberRowSettingMark(setting, title, LocalRowDensity.current.titleRole, titleSuffix)
@@ -146,7 +150,7 @@ fun SettingsRow(
                 }
             },
             trailing = {
-                if (trailing != null || expanded != null || mark.reset != null) {
+                if (trailing != null || expanded != null || opensPage || mark.reset != null) {
                     RowTrailing {
                         mark.reset?.invoke()
                         trailing?.invoke()
@@ -157,6 +161,13 @@ fun SettingsRow(
                                 } else {
                                     MaterialSymbols.Rounded.KeyboardArrowDown
                                 },
+                                contentDescription = null,
+                                tone = ContentTone.Secondary,
+                            )
+                        }
+                        if (opensPage) {
+                            Icon(
+                                imageVector = MaterialSymbols.AutoMirroredRounded.KeyboardArrowRight,
                                 contentDescription = null,
                                 tone = ContentTone.Secondary,
                             )

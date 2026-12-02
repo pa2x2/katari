@@ -191,6 +191,7 @@ class SettingsDataScreen : SearchableSettings() {
                         convertedFormats.size,
                         convertedFormats.joinToString { it.appName },
                     ),
+                    opensPage = true,
                     onClick = { navigator.push(BringOverScreen()) },
                 ),
 
@@ -213,6 +214,7 @@ class SettingsDataScreen : SearchableSettings() {
                 modifier = Modifier.preferenceHighlight(),
                 subtitle = automaticBackupsSummary(interval, automaticDestinations),
                 below = state?.let { { Text(it.text, role = TextRole.Supporting, tone = it.tone) } },
+                opensPage = true,
                 onClick = { navigator.push(AutomaticBackupsScreen()) },
             )
         }

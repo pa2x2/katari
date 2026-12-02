@@ -26,16 +26,19 @@ internal fun ttsSettingsPreferences(
             Preference.PreferenceItem.TextPreference(
                 title = stringResource(MR.strings.tts_settings_engine),
                 subtitle = engine,
+                opensPage = true,
                 onClick = onChooseEngine,
             ),
             Preference.PreferenceItem.TextPreference(
                 title = stringResource(MR.strings.tts_settings_default_voice),
                 subtitle = defaultVoice,
+                opensPage = true,
                 onClick = onChooseDefaultVoice,
             ),
             Preference.PreferenceItem.TextPreference(
                 title = stringResource(MR.strings.tts_settings_language_overrides),
                 subtitle = voiceOverrides,
+                opensPage = true,
                 onClick = onChooseVoiceOverrides,
             ),
             pitch?.let {
