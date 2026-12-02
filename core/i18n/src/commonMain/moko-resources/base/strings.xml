@@ -1240,6 +1240,7 @@
     <string name="library_update_report_checked_entries">Checked</string>
     <string name="library_update_report_this_device">On this device</string>
     <string name="library_update_report_this_device_update">Last update here</string>
+    <string name="upcoming_nothing_expected">Nothing new is expected from your library</string>
     <string name="upcoming_not_checked">Won\'t be checked · %s</string>
     <string name="library_update_reason_never">Set to never check</string>
     <string name="library_update_reason_category_off">Category switched off</string>
