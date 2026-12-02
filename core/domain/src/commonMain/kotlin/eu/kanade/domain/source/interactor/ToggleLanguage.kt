@@ -18,4 +18,12 @@ class ToggleLanguage(
             if (stored.isEmpty()) enabled + key else enabled - stored
         }
     }
+
+    /** Turns off each of [languages], with every spelling of them that was stored. */
+    fun turnOff(languages: Collection<String>) {
+        val keys = languages.mapTo(HashSet(), ::sourceLanguageKey)
+        preferences.enabledLanguages.getAndSet { enabled ->
+            enabled.filterNotTo(HashSet()) { sourceLanguageKey(it) in keys }
+        }
+    }
 }

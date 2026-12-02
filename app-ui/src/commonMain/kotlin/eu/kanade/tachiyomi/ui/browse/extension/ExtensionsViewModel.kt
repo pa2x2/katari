@@ -234,6 +234,10 @@ class ExtensionsViewModel(
         toggleLanguage.await(language)
     }
 
+    fun clearLanguages() {
+        toggleLanguage.turnOff(filter.value.languages)
+    }
+
     fun resetFilters() {
         showAllContentTypes()
         storeFilterController.showAll()

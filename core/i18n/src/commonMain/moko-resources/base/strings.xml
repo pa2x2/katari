@@ -1464,6 +1464,8 @@
     <string name="extension_filter_stores_summary">Show extensions from selected stores.</string>
     <string name="extension_filter_languages">Languages</string>
     <string name="extension_filter_find_language">Find a language</string>
+    <string name="extension_filter_your_languages">Your languages</string>
+    <string name="extension_filter_other_languages">Other languages</string>
     <string name="extension_filter_languages_summary">Limits available extensions. Installed extensions remain visible.</string>
     <string name="source_filter_title">Filter sources</string>
     <string name="ext_installer_shizuku_stopped">Shizuku is not running</string>
