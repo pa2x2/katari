@@ -12,9 +12,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
+import app.katari.domain.extension.model.ExtensionStore
 import app.katari.language.api.name.matches
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.field.SearchField
 import app.katari.presentation.kit.layout.RowListScope
 import app.katari.presentation.kit.list.RowGroupHeader
@@ -26,6 +28,7 @@ import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.ui.choice.MenuSyncMark
 import eu.kanade.presentation.browse.components.BrowseFilterSheet
 import eu.kanade.presentation.browse.components.ContentTypeFilterSection
+import eu.kanade.presentation.browse.components.FilterChipSection
 import eu.kanade.presentation.browse.components.FilterSectionHeading
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionFilterState
@@ -41,7 +44,8 @@ fun ExtensionFilterSheet(
     onShowAllContentTypes: () -> Unit,
     onToggleContentType: (EntryType) -> Unit,
     onToggleUnspecifiedContentType: () -> Unit,
-    onToggleStore: (String) -> Unit,
+    onShowAllStores: () -> Unit,
+    onToggleStore: (ExtensionStore) -> Unit,
     onToggleLanguage: (String) -> Unit,
     onClearLanguages: () -> Unit,
 ) {
@@ -94,24 +98,22 @@ fun ExtensionFilterSheet(
                     )
                 }
 
-                if (state.stores.stores.isNotEmpty()) {
-                    item(key = "stores-heading") {
-                        FilterSectionHeading(
+                if (state.stores.isPickable) {
+                    item(key = "stores") {
+                        FilterChipSection(
                             title = stringResource(MR.strings.extensionStores),
                             summary = stringResource(MR.strings.extension_filter_stores_summary),
-                        )
-                    }
-
-                    rowGroupItems(
-                        items = state.stores.stores,
-                        key = { it.indexUrl },
-                    ) { store ->
-                        ToggleRow(
-                            title = store.name,
-                            subtitle = store.indexUrl,
-                            checked = state.stores.isEnabled(store),
-                            onCheckedChange = { onToggleStore(store.indexUrl) },
-                        )
+                            showsAll = !state.stores.isActive,
+                            onShowAll = onShowAllStores,
+                        ) {
+                            state.stores.stores.forEach { store ->
+                                FilterChip(
+                                    label = store.name,
+                                    selected = state.stores.isActive && state.stores.isEnabled(store),
+                                    onClick = { onToggleStore(store) },
+                                )
+                            }
+                        }
                     }
                 }
             },

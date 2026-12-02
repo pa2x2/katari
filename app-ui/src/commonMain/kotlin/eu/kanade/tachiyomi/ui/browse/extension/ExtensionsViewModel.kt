@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.browse.extension
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.core.platform.PlatformContext
+import app.katari.domain.extension.model.ExtensionStore
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
 import app.katari.entry.interactions.source.EntrySourceHomeFeature
 import app.katari.entry.interactions.source.EntrySourceHomeResolution
@@ -226,8 +227,8 @@ class ExtensionsViewModel(
         contentTypeFilterController.showAll()
     }
 
-    fun toggleStore(storeUrl: String) {
-        storeFilterController.toggle(storeUrl)
+    fun toggleStore(store: ExtensionStore) {
+        storeFilterController.toggle(filter.value.stores, store)
     }
 
     fun toggleLanguage(language: String) {
@@ -238,9 +239,13 @@ class ExtensionsViewModel(
         toggleLanguage.turnOff(filter.value.languages)
     }
 
+    fun showAllStores() {
+        storeFilterController.showAll()
+    }
+
     fun resetFilters() {
         showAllContentTypes()
-        storeFilterController.showAll()
+        showAllStores()
     }
 
     fun updateAllExtensions() {

@@ -158,6 +158,7 @@ fun extensionsTab(
                     onShowAllContentTypes = extensionsViewModel::showAllContentTypes,
                     onToggleContentType = extensionsViewModel::toggleContentType,
                     onToggleUnspecifiedContentType = extensionsViewModel::toggleUnspecifiedContentType,
+                    onShowAllStores = extensionsViewModel::showAllStores,
                     onToggleStore = extensionsViewModel::toggleStore,
                     onToggleLanguage = extensionsViewModel::toggleLanguage,
                     onClearLanguages = extensionsViewModel::clearLanguages,

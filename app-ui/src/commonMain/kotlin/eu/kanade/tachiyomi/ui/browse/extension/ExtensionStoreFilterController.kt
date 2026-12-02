@@ -1,12 +1,12 @@
 package eu.kanade.tachiyomi.ui.browse.extension
 
 import app.katari.domain.extension.interactor.GetExtensionStores
+import app.katari.domain.extension.model.ExtensionStore
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.source.service.SourcePreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import tachiyomi.core.common.preference.getAndSet
 
 @Inject
 class ExtensionStoreFilterController(
@@ -25,13 +25,7 @@ class ExtensionStoreFilterController(
         preferences.disabledExtensionStores.set(emptySet())
     }
 
-    fun toggle(storeUrl: String) {
-        preferences.disabledExtensionStores.getAndSet { disabledStoreUrls ->
-            if (storeUrl in disabledStoreUrls) {
-                disabledStoreUrls - storeUrl
-            } else {
-                disabledStoreUrls + storeUrl
-            }
-        }
+    fun toggle(filter: ExtensionStoreFilter, store: ExtensionStore) {
+        preferences.disabledExtensionStores.set(filter.disabledAfterToggling(store))
     }
 }
