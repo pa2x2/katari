@@ -1,0 +1,39 @@
+features/entry-interactions/book/src/androidMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentJustification.android.kt
+  s_74b0f3f6c879e5::t_de776b3ea724ef 1-6
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentJustification.kt
+  s_74b0f3f6c879e5::t_c14a56d02b19dd 1-8
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentSelectableText.kt
+  s_74b0f3f6c879e5::t_0600a143ffe0d0 76-78,116
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentSelectionProjection.kt
+  s_74b0f3f6c879e5::t_53c9ce1d80bc17 16,21,23,138
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentTextMeasurement.kt
+  s_74b0f3f6c879e5::t_be0bb35dfdb91b 38-43
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentTextPresentation.kt
+  s_74b0f3f6c879e5::t_02bf181ff7b042 8-9,21-25,29-30,34-35,77-78,85-87
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentTextStyle.kt
+  s_74b0f3f6c879e5::t_470b0e66033b8a 18,41-70,73-74,76-79
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/table/BookDocumentTableCellText.kt
+  s_74b0f3f6c879e5::t_4504cf438f76bd 17,44
+features/entry-interactions/book/src/commonTest/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentBidiSelectionTest.kt
+  s_74b0f3f6c879e5::t_3311efa313ae6d 25,47
+features/entry-interactions/book/src/commonTest/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentTextPresentationTest.kt
+  s_74b0f3f6c879e5::t_c495cb4caec6ae 24-25
+features/entry-interactions/book/src/desktopMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentJustification.desktop.kt
+  s_74b0f3f6c879e5::t_1daff4c0cf360d 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "81656e52026dfee5355553a7140a6f0f7d81eb96",
+  "prompts": {},
+  "sessions": {
+    "s_74b0f3f6c879e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e9311210-3cfe-45b4-be0d-2562781d0d4e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
