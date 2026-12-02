@@ -1459,14 +1459,14 @@
     <string name="extension_filter_title">Filter extensions</string>
     <string name="browse_filter_content_types">Content types</string>
     <string name="browse_filter_all_content_types">All content types</string>
-    <string name="browse_filter_content_types_summary">Match any selected type. “Not specified” keeps sources without metadata discoverable.</string>
+    <string name="browse_filter_content_types_summary">Any chosen type matches. “Not specified” covers sources that don’t say what they offer.</string>
     <string name="browse_filter_not_specified">Not specified</string>
     <string name="extension_filter_stores_summary">Show extensions from selected stores.</string>
     <string name="extension_filter_languages">Languages</string>
     <string name="extension_filter_find_language">Find a language</string>
     <string name="extension_filter_your_languages">Your languages</string>
     <string name="extension_filter_other_languages">Other languages</string>
-    <string name="extension_filter_languages_summary">Limits available extensions. Installed extensions remain visible.</string>
+    <string name="extension_filter_languages_summary">The languages you read. Sources and global search use them too. Installed extensions always show.</string>
     <string name="source_filter_title">Filter sources</string>
     <string name="ext_installer_shizuku_stopped">Shizuku is not running</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Install and start Shizuku to use Shizuku as extension installer.</string>
