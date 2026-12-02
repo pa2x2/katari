@@ -30,6 +30,7 @@ interface BookDocumentReaderSettings : ViewerSettingsProvider {
     val letterSpacingSetting: ViewerSettingDefinition<BookDocumentLetterSpacing>
     val wordSpacingSetting: ViewerSettingDefinition<BookDocumentWordSpacing>
     val marginsSetting: ViewerSettingDefinition<BookDocumentMargins>
+    val hyphenationSetting: ViewerSettingDefinition<Boolean>
     val textAlignmentSetting: ViewerSettingDefinition<BookDocumentTextAlignment>
     val fontSetting: ViewerSettingDefinition<BookDocumentReaderFont>
     val keepScreenAliveSetting: ViewerSettingDefinition<Boolean>

@@ -203,6 +203,14 @@ internal class BookDocumentReaderSettingsProvider(
         ),
     )
 
+    override val hyphenationSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, BookDocumentReaderPreferences.HYPHENATION_KEY),
+        scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
+        processorDefault = true,
+        profilePreference = preferences.hyphenation,
+        codec = ViewerSettingCodecs.Boolean,
+    )
+
     override val textAlignmentSetting = ViewerSettingDefinition(
         id = ViewerSettingId(id, BookDocumentReaderPreferences.TEXT_ALIGNMENT_KEY),
         scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
@@ -320,6 +328,7 @@ internal class BookDocumentReaderSettingsProvider(
         letterSpacingSetting,
         wordSpacingSetting,
         marginsSetting,
+        hyphenationSetting,
         textAlignmentSetting,
         keepScreenAliveSetting,
         showStatusBarSetting,

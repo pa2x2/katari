@@ -32,8 +32,8 @@ internal fun bookDocumentTableTexts(
     cells.map { cell ->
         val cellBlock = block.forTableCell(cell)
         val fontSize = bookDocumentFontSize(cellBlock, textScale, BOOK_DOCUMENT_BASE_TEXT_SIZE_SP)
-        // Table cells keep the book's own layout, which their column widths were measured for.
-        val typography = BookDocumentTypography(textScale = textScale)
+        // Table cells keep the book's own layout and whole words, which their column widths are measured for.
+        val typography = BookDocumentTypography(textScale = textScale, hyphenation = false)
         val text = cell.content.text.trimEnd('\n')
         val terminalBreaks = cell.content.text.length - text.length
         BookDocumentTableCellText(

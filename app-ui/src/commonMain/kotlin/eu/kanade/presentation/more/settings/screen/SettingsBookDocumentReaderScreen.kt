@@ -97,6 +97,9 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
         val textAlignment = remember(provider, binder) {
             binder.bind(provider.textAlignmentSetting).asProfilePreference()
         }
+        val hyphenation = remember(provider, binder) {
+            binder.bind(provider.hyphenationSetting).asProfilePreference()
+        }
         val keepScreenAlive = remember(provider, binder) {
             binder.bind(provider.keepScreenAliveSetting).asProfilePreference()
         }
@@ -243,6 +246,11 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                         preference = textAlignment,
                         entries = BookDocumentTextAlignment.entries.associateWith { stringResource(it.stringRes) },
                         title = stringResource(MR.strings.pref_book_document_reader_text_alignment),
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = hyphenation,
+                        title = stringResource(MR.strings.pref_book_document_reader_hyphenation),
+                        subtitle = stringResource(MR.strings.pref_book_document_reader_hyphenation_summary),
                     ),
                 ),
             ),

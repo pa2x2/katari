@@ -28,6 +28,15 @@ internal fun BookDocumentReaderTextPage(
         row { BookDocumentReaderFontSettings(bindings.font, fonts) }
     }
     BookDocumentReaderTypographySettings(bindings)
+    RowGroup {
+        row {
+            ViewerSettingToggleRow(
+                title = stringResource(MR.strings.pref_book_document_reader_hyphenation),
+                binding = bindings.hyphenation,
+                subtitle = stringResource(MR.strings.pref_book_document_reader_hyphenation_summary),
+            )
+        }
+    }
 }
 
 /**

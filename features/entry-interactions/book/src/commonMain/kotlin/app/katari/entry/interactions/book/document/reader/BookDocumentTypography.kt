@@ -35,6 +35,7 @@ internal data class BookDocumentTypography(
     val wordSpacing: BookDocumentWordSpacing = BookDocumentWordSpacing.BOOK,
     val margins: BookDocumentMargins = BookDocumentMargins.BOOK,
     val alignment: BookDocumentTextAlignment = BookDocumentTextAlignment.BOOK,
+    val hyphenation: Boolean = true,
     /** The face the reader draws body text in; null keeps the book's faces. */
     val font: FontFamily? = null,
 ) {
@@ -125,6 +126,10 @@ internal data class BookDocumentTypography(
             BookDocumentWordSpacing.WIDER -> 0.32f
         }
     }
+
+    /** Whether long words of [block] break across lines with a hyphen; headings and code keep their words whole. */
+    fun hyphenates(block: BookDocumentBlock): Boolean =
+        hyphenation && block.role.kind != BookDocumentBlockKind.HEADING && !block.isMonospaced()
 
     private fun BookDocumentBlock.isMonospaced(): Boolean = role.kind == BookDocumentBlockKind.PREFORMATTED ||
         style.fontFamily == BookDocumentFontFamily.Generic(BookDocumentFontFamily.GenericFamily.MONOSPACE)

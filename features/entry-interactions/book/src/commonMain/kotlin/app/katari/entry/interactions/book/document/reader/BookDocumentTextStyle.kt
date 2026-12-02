@@ -59,7 +59,7 @@ internal fun bookDocumentTextStyle(
     letterSpacing = typography.letterSpacingEm(block).takeIf { it != 0f }?.em ?: TextUnit.Unspecified,
     smallCaps = block.style.smallCaps,
     shadow = shadow,
-    hyphenate = typography.alignment(block) == BookDocumentAlignment.JUSTIFY,
+    hyphenate = typography.hyphenates(block),
 )
 
 /**
