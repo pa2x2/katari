@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.style
 
-import app.katari.book.api.document.BookDocumentShadow
+import app.katari.entry.interactions.book.document.model.BookDocumentShadow
 import app.katari.entry.interactions.book.format.html.prosechapter.css.cssComponents
 import app.katari.entry.interactions.book.format.html.prosechapter.css.isTransparentColor
 import app.katari.entry.interactions.book.format.html.prosechapter.css.parseCssColor

@@ -25,7 +25,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.sp
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentKeyCommand
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentReaderKeys
 import app.katari.entry.interactions.book.document.reader.input.bookDocumentKeyCommands
@@ -146,7 +146,7 @@ internal fun BookDocumentEndlessViewer(
 
     suspend fun scrollToSectionPosition(
         section: BookDocumentSection<EntryChapter>,
-        position: app.katari.book.api.document.BookDocumentPosition = section.initialPosition,
+        position: app.katari.entry.interactions.book.document.model.BookDocumentPosition = section.initialPosition,
     ) {
         val index = items.indexOfPosition(section.key, position)
         if (index < 0) return

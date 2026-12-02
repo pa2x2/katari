@@ -1,11 +1,11 @@
 package app.katari.entry.interactions.book.reader
 
-import app.katari.book.api.BookLocator
-import app.katari.book.api.BookTextContext
-import app.katari.book.api.document.locatorAt
-import app.katari.book.api.document.resolvePosition
+import app.katari.entry.interactions.book.document.model.locatorAt
+import app.katari.entry.interactions.book.document.model.resolvePosition
 import app.katari.entry.interactions.book.document.preparation.preparedDocumentPublication
 import app.katari.entry.interactions.book.migration.BOOK_PENDING_MIGRATION_CONTENT_KEY
+import app.katari.entry.interactions.book.publication.BookLocator
+import app.katari.entry.interactions.book.publication.BookTextContext
 import app.katari.entry.interactions.book.state.BookProgressIdentity
 import app.katari.entry.interactions.book.state.BookProgressLocatorCodec
 import io.mockk.coEvery

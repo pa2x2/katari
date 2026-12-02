@@ -1,14 +1,14 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.style
 
-import app.katari.book.api.document.BookDocumentAlignment
-import app.katari.book.api.document.BookDocumentFlowStyle
-import app.katari.book.api.document.BookDocumentFontFamily
-import app.katari.book.api.document.BookDocumentInlineStyle
-import app.katari.book.api.document.BookDocumentStyle
-import app.katari.book.api.document.BookDocumentTextContext
-import app.katari.book.api.document.BookDocumentTextDirection
-import app.katari.book.api.document.BookDocumentTextTransform
-import app.katari.book.api.document.BookDocumentWhiteSpace
+import app.katari.entry.interactions.book.document.model.BookDocumentAlignment
+import app.katari.entry.interactions.book.document.model.BookDocumentFlowStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentFontFamily
+import app.katari.entry.interactions.book.document.model.BookDocumentInlineStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentTextContext
+import app.katari.entry.interactions.book.document.model.BookDocumentTextDirection
+import app.katari.entry.interactions.book.document.model.BookDocumentTextTransform
+import app.katari.entry.interactions.book.document.model.BookDocumentWhiteSpace
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssLength
 import app.katari.entry.interactions.book.format.html.prosechapter.css.DOCUMENT_STYLE_ATTRIBUTE_PREFIX
 import app.katari.entry.interactions.book.format.html.prosechapter.css.isTransparentColor

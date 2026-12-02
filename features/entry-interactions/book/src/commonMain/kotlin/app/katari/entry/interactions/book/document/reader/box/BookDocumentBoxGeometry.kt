@@ -3,8 +3,8 @@ package app.katari.entry.interactions.book.document.reader.box
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.katari.book.api.document.BookDocumentBorder
-import app.katari.book.api.document.BookDocumentBoxStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentBorder
+import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
 import kotlin.math.roundToInt
 
 /*

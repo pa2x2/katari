@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.parsing
 
-import app.katari.book.api.document.BookDocumentStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentStyle
 
 /**
  * Spaces the blocks one element was split into since [start], such as a paragraph broken by blank lines or by a

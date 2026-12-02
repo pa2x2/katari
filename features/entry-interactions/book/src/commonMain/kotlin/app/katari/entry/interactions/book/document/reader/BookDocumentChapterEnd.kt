@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.document.reader
 
-import app.katari.book.api.document.BookDocumentBlockId
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockId
 import app.katari.entry.interactions.viewer.EntryChildWindow
 import tachiyomi.domain.entry.model.EntryChapter
 

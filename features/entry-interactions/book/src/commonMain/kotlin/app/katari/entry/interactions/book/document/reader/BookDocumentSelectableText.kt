@@ -21,11 +21,11 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.rememberTextMeasurer
-import app.katari.book.api.document.BookDocumentBlock
-import app.katari.book.api.document.BookDocumentBlockKind
-import app.katari.book.api.document.BookDocumentInlineStyleRange
-import app.katari.book.api.document.BookDocumentLink
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
+import app.katari.entry.interactions.book.document.model.BookDocumentInlineStyleRange
+import app.katari.entry.interactions.book.document.model.BookDocumentLink
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.hyphenation.LAYOUT_SHOWS_SOFT_HYPHENS
 import app.katari.entry.interactions.book.document.reader.hyphenation.hyphenMarks
 import app.katari.entry.interactions.book.document.reader.input.secondaryClicks

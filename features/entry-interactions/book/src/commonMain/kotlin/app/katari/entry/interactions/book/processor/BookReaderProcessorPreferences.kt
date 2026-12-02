@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.processor
 
-import app.katari.book.api.model.BookPublicationModelDescriptor
+import app.katari.entry.interactions.book.publication.BookPublicationModelDescriptor
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.ProfilePreferenceKeyPattern

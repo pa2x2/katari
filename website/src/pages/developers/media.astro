@@ -124,7 +124,7 @@ override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelecti
     <p>A comic chapter is a list of images in reading order. Give each page its image's address when the chapter's page already has it:</p>
     <Snippet lang="kotlin" code={pages} />
     <Members>
-      <Member signature="data class EntryImagePage">
+      <Member signature="class EntryImagePage">
         One page of the chapter.
         <Members label="Fields">
           <Member signature="index: Int">The page's position, from 0, unique within the chapter.</Member>
@@ -274,7 +274,7 @@ override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelecti
       the fields in the snippets above.
     </p>
     <Members>
-      <Member signature="data class Book : EntryMedia">
+      <Member signature="class Book : EntryMedia">
         A publication, from <code>getMedia</code>.
         <Members label="Fields">
           <Member signature="descriptor: BookContentDescriptor">The format, as above.</Member>
@@ -329,16 +329,16 @@ override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelecti
     </p>
     <p>A resource's <code>location</code> is one of these <code>BookResourceLocation</code>s:</p>
     <Members>
-      <Member signature="data class InlineText(text: String, mediaType: String? = null) : BookResourceLocation">
+      <Member signature="class InlineText(text: String, mediaType: String? = null) : BookResourceLocation">
         In the text itself, up to 4 Mi characters. An HTML chapter may hold at most 4 MiB as UTF-8.
       </Member>
       <Member signature="class InlineBytes(bytes: ByteArray, mediaType: String? = null) : BookResourceLocation">
         In the bytes themselves, up to 12 MiB, such as a picture the source took out of a chapter it assembled.
       </Member>
-      <Member signature="data class RemoteRequest(url: String, headers: Map<String, String> = emptyMap()) : BookResourceLocation">
+      <Member signature="class RemoteRequest(url: String, headers: Map<String, String> = emptyMap()) : BookResourceLocation">
         At an <code>http</code> or <code>https</code> address, fetched with those headers.
       </Member>
-      <Member signature="data class SourceChild(resourceId: String, sourceChildKey: String) : BookResourceLocation">
+      <Member signature="class SourceChild(resourceId: String, sourceChildKey: String) : BookResourceLocation">
         From the source, later: Katari calls <code>getMedia</code> with a chapter whose <code>url</code> and <code>name</code> are
         <code>sourceChildKey</code>, and takes the resource with the same ID from what it returns. Use it to list a whole novel's
         chapters without fetching each one.

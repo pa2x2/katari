@@ -1,9 +1,6 @@
 package app.katari.entry.interactions.book.reader
 
 import app.katari.book.api.BookContentDescriptor
-import app.katari.book.api.BookFailure
-import app.katari.book.api.BookFailureReason
-import app.katari.book.api.model.BookPublicationModelDescriptor
 import app.katari.entry.interactions.book.preparation.BookContentPreparerRegistry
 import app.katari.entry.interactions.book.preparation.BookContentPreparerSelection
 import app.katari.entry.interactions.book.preparation.BookOpeningProgress
@@ -11,6 +8,9 @@ import app.katari.entry.interactions.book.processor.BookReaderProcessor
 import app.katari.entry.interactions.book.processor.BookReaderProcessorSelection
 import app.katari.entry.interactions.book.processor.BookReaderProcessorSelectionCoordinator
 import app.katari.entry.interactions.book.processor.BookReaderRequest
+import app.katari.entry.interactions.book.publication.BookFailure
+import app.katari.entry.interactions.book.publication.BookFailureReason
+import app.katari.entry.interactions.book.publication.BookPublicationModelDescriptor
 
 internal class BookReaderHostResolver(
     private val sessionFactory: BookReaderSessionFactory,

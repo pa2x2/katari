@@ -1,9 +1,9 @@
 package app.katari.entry.interactions.book.format.epub.navigation
 
-import app.katari.book.api.BookLocator
-import app.katari.book.api.BookNavigationItem
 import app.katari.entry.interactions.book.format.epub.archive.EpubArchive
 import app.katari.entry.interactions.book.format.epub.packageinfo.EpubPackage
+import app.katari.entry.interactions.book.publication.BookLocator
+import app.katari.entry.interactions.book.publication.BookNavigationItem
 
 internal class EpubNavigationParser(
     private val archive: EpubArchive,

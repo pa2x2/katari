@@ -1,7 +1,7 @@
 package app.katari.entry.interactions.book.document.reader.sidebyside
 
-import app.katari.book.api.document.BookDocumentGridTrack
-import app.katari.book.api.document.BookDocumentJustification
+import app.katari.entry.interactions.book.document.model.BookDocumentGridTrack
+import app.katari.entry.interactions.book.document.model.BookDocumentJustification
 import kotlin.math.roundToInt
 
 /*

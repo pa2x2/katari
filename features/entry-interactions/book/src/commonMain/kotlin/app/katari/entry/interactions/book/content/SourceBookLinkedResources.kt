@@ -1,9 +1,6 @@
 package app.katari.entry.interactions.book.content
 
-import app.katari.book.api.BookContentResource
 import app.katari.book.api.BookResourceAvailability
-import app.katari.book.api.BookResourceCacheState
-import app.katari.book.api.BookResourceCapability
 import eu.kanade.tachiyomi.source.entry.BookLinkedResources
 import eu.kanade.tachiyomi.source.entry.BookResourceLocation
 import okhttp3.HttpUrl

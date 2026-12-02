@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.document.reader.handoff
 
-import app.katari.book.api.BookLocator
+import app.katari.entry.interactions.book.publication.BookLocator
 import app.katari.entry.interactions.book.state.BookProgressLocatorCodec
 import app.katari.entry.interactions.media.handoff.EntryProgressOffer
 import app.katari.entry.interactions.media.handoff.ReadingPlace

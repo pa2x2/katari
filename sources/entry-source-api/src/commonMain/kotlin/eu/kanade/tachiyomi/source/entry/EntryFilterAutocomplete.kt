@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.source.entry
 
+import dev.drewhamilton.poko.Poko
+
 /**
  * Host request policy for an [EntryFilter.Autocomplete] filter.
  *
@@ -8,7 +10,8 @@ package eu.kanade.tachiyomi.source.entry
  * @property requestOnFocus whether focusing the field may request suggestions before the user edits it.
  * @property maximumResults maximum number of source results the host presents.
  */
-data class EntryFilterAutocompleteOptions(
+@Poko
+class EntryFilterAutocompleteOptions(
     val debounceMillis: Long = DEFAULT_DEBOUNCE_MILLIS,
     val minimumQueryLength: Int = DEFAULT_MINIMUM_QUERY_LENGTH,
     val requestOnFocus: Boolean = false,
@@ -42,7 +45,8 @@ data class EntryFilterAutocompleteOptions(
  * @property selectionStart first selection endpoint.
  * @property selectionEnd second selection endpoint.
  */
-data class EntryFilterTextInput(
+@Poko
+class EntryFilterTextInput(
     val text: String,
     val selectionStart: Int,
     val selectionEnd: Int,
@@ -60,7 +64,8 @@ data class EntryFilterTextInput(
  * @property label user-visible result label.
  * @property value source-defined value available to [EntryFilter.Autocomplete.applySuggestion].
  */
-data class EntryFilterSuggestion(
+@Poko
+class EntryFilterSuggestion(
     val id: String,
     val label: String,
     val value: String = id,
@@ -80,7 +85,8 @@ data class EntryFilterSuggestion(
  * @property selectionStart first resulting selection endpoint.
  * @property selectionEnd second resulting selection endpoint.
  */
-data class EntryFilterTextEdit(
+@Poko
+class EntryFilterTextEdit(
     val text: String,
     val selectionStart: Int,
     val selectionEnd: Int = selectionStart,

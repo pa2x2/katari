@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.source.entry
 
+import dev.drewhamilton.poko.Poko
+
 /**
  * Mutable search-filter state presented by a catalogue source.
  *
@@ -201,7 +203,8 @@ sealed class EntryFilter<T>(val name: String, var state: T) {
          * @property index index into [Sort.values].
          * @property ascending whether the selected ordering is ascending.
          */
-        data class Selection(val index: Int, val ascending: Boolean)
+        @Poko
+        class Selection(val index: Int, val ascending: Boolean)
     }
 
     /** Compares filter name and current state. */

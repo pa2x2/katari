@@ -1,8 +1,8 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.parsing
 
-import app.katari.book.api.document.BookDocumentBlockKind
-import app.katari.book.api.document.BookDocumentBorderStyle
-import app.katari.book.api.document.BookDocumentInsets
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
+import app.katari.entry.interactions.book.document.model.BookDocumentBorderStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentInsets
 import app.katari.entry.interactions.book.format.html.prosechapter.sanitization.HtmlProseSanitizer
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals

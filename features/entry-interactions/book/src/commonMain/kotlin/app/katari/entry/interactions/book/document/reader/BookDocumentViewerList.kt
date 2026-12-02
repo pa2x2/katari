@@ -14,7 +14,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.figure.PrefetchBookDocumentFigureHeaders
 import app.katari.entry.interactions.book.document.reader.input.detectReaderClicks
 import app.katari.entry.interactions.book.document.reader.input.detectRepeatedClicks

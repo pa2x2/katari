@@ -1,7 +1,7 @@
 package app.katari.entry.interactions.book.state
 
-import app.katari.book.api.BookLocator
-import app.katari.book.api.BookTextContext
+import app.katari.entry.interactions.book.publication.BookLocator
+import app.katari.entry.interactions.book.publication.BookTextContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.jupiter.api.Test

@@ -1,8 +1,8 @@
 package app.katari.entry.interactions.book.document.reader.navigation
 
-import app.katari.book.api.BookLocator
-import app.katari.book.api.document.locatorAt
+import app.katari.entry.interactions.book.document.model.locatorAt
 import app.katari.entry.interactions.book.document.preparation.preparedDocumentPublication
+import app.katari.entry.interactions.book.publication.BookLocator
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

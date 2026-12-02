@@ -1,15 +1,15 @@
 package app.katari.entry.interactions.book.document.reader
 
-import app.katari.book.api.document.BookDocument
-import app.katari.book.api.document.BookDocumentBlock
-import app.katari.book.api.document.BookDocumentBlockContent
-import app.katari.book.api.document.BookDocumentBlockId
-import app.katari.book.api.document.BookDocumentBlockKind
-import app.katari.book.api.document.BookDocumentBlockRole
-import app.katari.book.api.document.BookDocumentContent
-import app.katari.book.api.document.BookDocumentPosition
-import app.katari.book.api.document.BookDocumentRichText
-import app.katari.book.api.document.BookDocumentTextRange
+import app.katari.entry.interactions.book.document.model.BookDocument
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockId
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockRole
+import app.katari.entry.interactions.book.document.model.BookDocumentContent
+import app.katari.entry.interactions.book.document.model.BookDocumentPosition
+import app.katari.entry.interactions.book.document.model.BookDocumentRichText
+import app.katari.entry.interactions.book.document.model.BookDocumentTextRange
 import app.katari.entry.interactions.book.document.render.PreparedBookDocument
 import tachiyomi.domain.entry.model.EntryChapter
 internal abstract class BookDocumentViewerFixture {

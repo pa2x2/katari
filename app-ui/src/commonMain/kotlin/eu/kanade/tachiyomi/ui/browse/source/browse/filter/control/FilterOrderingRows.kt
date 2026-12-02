@@ -32,6 +32,7 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.tachiyomi.source.entry.EntryFilter
+import eu.kanade.tachiyomi.source.filter.copy
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 

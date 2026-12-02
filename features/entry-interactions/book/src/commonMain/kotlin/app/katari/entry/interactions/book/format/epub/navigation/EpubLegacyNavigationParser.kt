@@ -1,12 +1,12 @@
 package app.katari.entry.interactions.book.format.epub.navigation
 
-import app.katari.book.api.BookNavigationItem
 import app.katari.entry.interactions.book.format.epub.EpubContract
 import app.katari.entry.interactions.book.format.epub.archive.EpubArchive
 import app.katari.entry.interactions.book.format.epub.packageinfo.EpubManifestItem
 import app.katari.entry.interactions.book.format.epub.xml.EPUB_NCX_NAMESPACE
 import app.katari.entry.interactions.book.format.epub.xml.hasEpubXmlName
 import app.katari.entry.interactions.book.format.epub.xml.parseEpubXml
+import app.katari.entry.interactions.book.publication.BookNavigationItem
 import org.jsoup.nodes.Element
 
 internal class EpubLegacyNavigationParser(private val archive: EpubArchive) {

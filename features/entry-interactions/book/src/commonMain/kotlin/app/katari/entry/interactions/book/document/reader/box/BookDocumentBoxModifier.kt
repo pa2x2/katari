@@ -7,10 +7,10 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
-import app.katari.book.api.document.BookDocumentBorder
-import app.katari.book.api.document.BookDocumentBorderStyle
-import app.katari.book.api.document.BookDocumentBoxStyle
-import app.katari.book.api.document.BookDocumentGradient
+import app.katari.entry.interactions.book.document.model.BookDocumentBorder
+import app.katari.entry.interactions.book.document.model.BookDocumentBorderStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentGradient
 import app.katari.entry.interactions.book.document.reader.theme.BookDocumentAuthoredStyling
 import app.katari.presentation.kit.content.DocumentBorder
 import app.katari.presentation.kit.content.DocumentBorderStyle

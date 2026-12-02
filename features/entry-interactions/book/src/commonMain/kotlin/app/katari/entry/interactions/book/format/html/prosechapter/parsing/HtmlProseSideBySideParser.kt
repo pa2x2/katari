@@ -1,12 +1,12 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.parsing
 
-import app.katari.book.api.document.BookDocumentBlockContent
-import app.katari.book.api.document.BookDocumentBlockKind
-import app.katari.book.api.document.BookDocumentBlockRole
-import app.katari.book.api.document.BookDocumentItemSizing
-import app.katari.book.api.document.BookDocumentSideBySideItem
-import app.katari.book.api.document.BookDocumentSideBySideLayout
-import app.katari.book.api.document.BookDocumentStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockRole
+import app.katari.entry.interactions.book.document.model.BookDocumentItemSizing
+import app.katari.entry.interactions.book.document.model.BookDocumentSideBySideItem
+import app.katari.entry.interactions.book.document.model.BookDocumentSideBySideLayout
+import app.katari.entry.interactions.book.document.model.BookDocumentStyle
 import app.katari.entry.interactions.book.format.html.prosechapter.style.itemSizing
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.TextNode

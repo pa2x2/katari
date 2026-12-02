@@ -1,7 +1,5 @@
 package app.katari.entry.interactions.book.content
 
-import app.katari.book.api.BookContentResource
-import app.katari.book.api.BookResourceCacheState
 import app.katari.core.platform.storage.AppPrivateDirectories
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

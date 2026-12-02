@@ -1,7 +1,10 @@
 package eu.kanade.tachiyomi.source.entry.filter
 
+import dev.drewhamilton.poko.Poko
+
 /** A calendar date whose omitted components remain omitted in persistence and provider requests. */
-data class EntryPartialDate(val year: Int, val month: Int? = null, val day: Int? = null) {
+@Poko
+class EntryPartialDate(val year: Int, val month: Int? = null, val day: Int? = null) {
     init {
         require(year in 1..9999) { "Year must be between 1 and 9999" }
         require(month == null || month in 1..12) { "Month must be between 1 and 12" }

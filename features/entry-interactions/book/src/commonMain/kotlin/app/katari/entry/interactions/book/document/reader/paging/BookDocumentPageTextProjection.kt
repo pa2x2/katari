@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.document.reader.paging
 
-import app.katari.book.api.document.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerItem
 
 /** Drops source blank lines at the physical page edges only. */

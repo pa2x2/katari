@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.download
 
-import app.katari.book.api.BookContentResource
+import app.katari.entry.interactions.book.content.BookContentResource
 import app.katari.entry.interactions.book.content.MaterializedBookResource
 import app.katari.entry.interactions.book.document.resource.HostBookDocumentResourceDecoding
 import kotlinx.coroutines.test.runTest

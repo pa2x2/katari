@@ -1,7 +1,7 @@
 package app.katari.entry.interactions.book.document.reader.table
 
 import androidx.compose.ui.unit.IntRect
-import app.katari.book.api.document.BookDocumentTableLayout
+import app.katari.entry.interactions.book.document.model.BookDocumentTableLayout
 import kotlin.math.ceil
 
 internal data class BookDocumentTableGeometry(

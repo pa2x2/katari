@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.source.entry
 
+import dev.drewhamilton.poko.Poko
+
 /**
  * Optional capability for sources that expose static preview images for an entry.
  *
@@ -23,7 +25,8 @@ interface EntryPreviewSource : UnifiedSource {
  * @property title optional user-visible preview label.
  * @property url optional canonical page associated with the preview.
  */
-data class EntryPreviewImage(
+@Poko
+class EntryPreviewImage(
     val index: Int,
     val imageUrl: String,
     val title: String? = null,

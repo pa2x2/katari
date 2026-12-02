@@ -16,10 +16,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import app.katari.book.api.document.BookDocumentInlineStyle
-import app.katari.book.api.document.BookDocumentInlineStyleRange
-import app.katari.book.api.document.BookDocumentLink
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentInlineStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentInlineStyleRange
+import app.katari.entry.interactions.book.document.model.BookDocumentLink
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.links.BOOK_DOCUMENT_LINK_TAG_PREFIX
 import app.katari.entry.interactions.book.document.reader.search.BookDocumentSearchMark
 import app.katari.presentation.kit.content.documentSpanStyle
