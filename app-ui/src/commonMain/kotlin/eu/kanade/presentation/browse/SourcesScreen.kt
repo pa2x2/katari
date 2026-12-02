@@ -110,9 +110,14 @@ private fun SourceList(
                 contentPadding = contentPadding + PaddingValues(top = KatariTheme.spacing.s),
                 wrapGroups = true,
             ) {
-                if (contentTypeFilter.isActive) {
-                    item(key = "source-content-type-filter-summary") {
-                        ContentTypeFilterSummary(filter = contentTypeFilter, onClick = onOpenFilter)
+                // The summary's slot stays first in the list even while no filter is on: a row inserted above the first
+                // one would leave the list anchored on the row below it, scrolled past the summary
+                item(key = "source-content-type-filter-summary") {
+                    if (contentTypeFilter.isActive) {
+                        ContentTypeFilterSummary(
+                            filter = contentTypeFilter,
+                            onClick = onOpenFilter,
+                        )
                     }
                 }
 
