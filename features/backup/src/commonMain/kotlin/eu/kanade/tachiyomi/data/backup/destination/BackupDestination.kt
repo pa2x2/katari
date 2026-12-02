@@ -49,8 +49,12 @@ interface BackupDestination {
 }
 
 sealed interface BackupDestinationPlace {
-    /** [description] says where, such as a folder's path or a server's address. */
-    data class Ready(val description: String) : BackupDestinationPlace
+    /**
+     * [description] says where, such as a folder's path or a server's address. [link] opens the place outside Katari,
+     * where the person can see its backups as they are kept: the folder in the system's file manager, or the server's or
+     * Drive's web page; null where there is none.
+     */
+    data class Ready(val description: String, val link: String? = null) : BackupDestinationPlace
 
     /**
      * [isProblem] for a set-up that stopped working, such as a sign-in the service no longer takes, which the person

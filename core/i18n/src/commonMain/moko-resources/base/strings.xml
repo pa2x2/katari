@@ -1748,6 +1748,8 @@
     <string name="backup_destination_failed">Backup to %1$s failed</string>
     <string name="backup_destination_waiting">Backups to %1$s are waiting</string>
     <string name="backup_place_server">Server</string>
+    <string name="backup_open_folder">Open folder</string>
+    <string name="backup_open_on_web">Open on the web</string>
     <string name="backup_kind_automatic">Automatic</string>
     <string name="backup_kind_manual">Manual</string>
     <string name="restore_choose_file">Choose a file…</string>

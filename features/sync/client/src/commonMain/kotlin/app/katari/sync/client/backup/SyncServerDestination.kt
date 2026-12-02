@@ -10,6 +10,7 @@ import app.katari.sync.client.run.SyncRuns
 import app.katari.sync.client.server.SyncFailure
 import app.katari.sync.client.server.SyncServerClient
 import app.katari.sync.client.server.SyncServerClients
+import app.katari.sync.client.server.accountPage
 import app.katari.sync.client.server.shownAddress
 import app.katari.sync.protocol.backup.AccountBackup
 import app.katari.sync.protocol.backup.BackupKind
@@ -58,7 +59,7 @@ class SyncServerDestination(
     override fun place(): Flow<BackupDestinationPlace> = connection.states().map { state ->
         val server = state.server
         if (state.isLinked && server != null) {
-            BackupDestinationPlace.Ready(server.shownAddress)
+            BackupDestinationPlace.Ready(server.shownAddress, link = server.accountPage.toString())
         } else {
             BackupDestinationPlace.NeedsSetup(MR.strings.backup_destination_not_set_up)
         }
