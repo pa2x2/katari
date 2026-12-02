@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.source.entry
 
 import app.katari.book.api.BookContentDescriptor
+import dev.drewhamilton.poko.Poko
 
 /**
  * Sealed media payload returned by [UnifiedSource.getMedia].
@@ -14,7 +15,8 @@ sealed interface EntryMedia {
      *
      * @property pages ordered image descriptors consumed by the reader.
      */
-    data class ImagePages(val pages: List<EntryImagePage>) : EntryMedia
+    @Poko
+    class ImagePages(val pages: List<EntryImagePage>) : EntryMedia
 
     /**
      * Playback media for anime. The descriptor contains the resolved selection
@@ -22,7 +24,8 @@ sealed interface EntryMedia {
      *
      * @property descriptor resolved playback options and streams.
      */
-    data class Playback(val descriptor: PlaybackDescriptor) : EntryMedia
+    @Poko
+    class Playback(val descriptor: PlaybackDescriptor) : EntryMedia
 
     /**
      * Readable book content. The payload describes source-owned resources and
@@ -41,7 +44,8 @@ sealed interface EntryMedia {
      * resolve like the chapter's own; downloads keep it with the chapter. At most [MAX_STYLE_SHEET_LENGTH]
      * characters in total.
      */
-    data class Book(
+    @Poko
+    class Book(
         val descriptor: BookContentDescriptor,
         val publicationKeyOverride: String? = null,
         val publicationRevision: String? = null,

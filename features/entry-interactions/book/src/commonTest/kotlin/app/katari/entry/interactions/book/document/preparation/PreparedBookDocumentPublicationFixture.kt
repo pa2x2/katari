@@ -1,11 +1,11 @@
 package app.katari.entry.interactions.book.document.preparation
 
-import app.katari.book.api.BookPublication
-import app.katari.book.api.BookReadingDirection
-import app.katari.book.api.BookResource
-import app.katari.book.api.document.BookDocumentPublicationModel
+import app.katari.entry.interactions.book.document.model.BookDocumentPublicationModel
 import app.katari.entry.interactions.book.format.html.prosechapter.parsing.HtmlProseDocumentParser
 import app.katari.entry.interactions.book.format.html.prosechapter.sanitization.HtmlProseSanitizer
+import app.katari.entry.interactions.book.publication.BookPublication
+import app.katari.entry.interactions.book.publication.BookReadingDirection
+import app.katari.entry.interactions.book.publication.BookResource
 import io.mockk.mockk
 
 internal fun preparedDocumentPublication(vararg content: Pair<String, String>): PreparedBookDocumentPublication {

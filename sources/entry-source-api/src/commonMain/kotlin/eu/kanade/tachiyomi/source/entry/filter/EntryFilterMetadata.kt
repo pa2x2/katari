@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.source.entry.filter
 
+import dev.drewhamilton.poko.Poko
+
 /** Optional capabilities: existing extension filters need not implement this interface. */
 interface EntryFilterMetadataProvider {
     val filterMetadata: EntryFilterMetadata
@@ -11,7 +13,8 @@ interface EntryFilterMetadataProvider {
  * [optionIds] follow the current display order; their values must remain stable when that order changes.
  * [legacyOptionIds] explicitly describes indexes written before option identity was available.
  */
-data class EntryFilterMetadata(
+@Poko
+class EntryFilterMetadata(
     val id: String? = null,
     val description: String? = null,
     val role: EntryFilterRole = EntryFilterRole.CONSTRAINT,

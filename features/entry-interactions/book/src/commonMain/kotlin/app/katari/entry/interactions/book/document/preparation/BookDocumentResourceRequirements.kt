@@ -1,9 +1,9 @@
 package app.katari.entry.interactions.book.document.preparation
 
-import app.katari.book.api.document.BookDocument
-import app.katari.book.api.document.BookDocumentBlock
-import app.katari.book.api.document.BookDocumentBlockContent
-import app.katari.book.api.document.BookDocumentFontFamily
+import app.katari.entry.interactions.book.document.model.BookDocument
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentFontFamily
 import app.katari.entry.interactions.book.document.resource.PROSE_FONT_RESOURCE_REQUIREMENT
 import app.katari.entry.interactions.book.document.resource.PROSE_IMAGE_RESOURCE_REQUIREMENT
 import app.katari.entry.interactions.book.preparation.BookResourceRequirement

@@ -2,7 +2,7 @@ package app.katari.entry.interactions.book.download
 
 import app.katari.book.api.BookCatalogCoverage
 import app.katari.book.api.BookContentDescriptor
-import app.katari.book.api.BookContentResourceGroup
+import app.katari.entry.interactions.book.content.BookContentResourceGroup
 import app.katari.entry.interactions.book.state.BookProgressIdentity
 import kotlinx.serialization.Serializable
 

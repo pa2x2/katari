@@ -1,15 +1,15 @@
 package app.katari.entry.interactions.book.document.reader
 
-import app.katari.book.api.BookLocator
-import app.katari.book.api.document.BookDocumentLinkTarget
-import app.katari.book.api.document.locatorAt
 import app.katari.core.platform.PlatformContext
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.locatorAt
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
 import app.katari.entry.interactions.book.document.reader.navigation.BookDocumentNavigationTarget
 import app.katari.entry.interactions.book.document.reader.navigation.resolveNavigationDestination
 import app.katari.entry.interactions.book.document.render.toPreparedBookDocument
 import app.katari.entry.interactions.book.preparation.BookOpeningProgress
 import app.katari.entry.interactions.book.processor.BookReaderRequest
+import app.katari.entry.interactions.book.publication.BookLocator
 import app.katari.entry.interactions.book.reader.BookReaderOpenResult
 import app.katari.entry.interactions.book.reader.BookReaderSessionFactory
 import app.katari.entry.interactions.book.reader.OpenedBookReaderSession
@@ -427,7 +427,7 @@ internal class BookDocumentChapterCoordinator(
 
     private fun requestNavigation(
         section: BookDocumentSection<EntryChapter>,
-        position: app.katari.book.api.document.BookDocumentPosition = section.initialPosition,
+        position: app.katari.entry.interactions.book.document.model.BookDocumentPosition = section.initialPosition,
         alignToPassage: Boolean = false,
         returnToOrigin: Boolean = false,
         centerLine: Boolean = false,

@@ -1,8 +1,8 @@
 package app.katari.entry.interactions.book.document.reader
 
-import app.katari.book.api.document.BookDocumentInlineStyleRange
-import app.katari.book.api.document.BookDocumentTextDirection
-import app.katari.book.api.document.BookDocumentTextTransform
+import app.katari.entry.interactions.book.document.model.BookDocumentInlineStyleRange
+import app.katari.entry.interactions.book.document.model.BookDocumentTextDirection
+import app.katari.entry.interactions.book.document.model.BookDocumentTextTransform
 import app.katari.entry.interactions.book.document.reader.hyphenation.SOFT_HYPHEN
 
 /**

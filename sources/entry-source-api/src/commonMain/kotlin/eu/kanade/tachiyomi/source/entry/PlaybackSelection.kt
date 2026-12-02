@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.source.entry
 
+import dev.drewhamilton.poko.Poko
 import kotlinx.serialization.Serializable
 
 /**
@@ -18,7 +19,8 @@ import kotlinx.serialization.Serializable
  * @property sourceQualityKey requested source-quality option key.
  */
 @Serializable
-data class PlaybackSelection(
+@Poko
+class PlaybackSelection(
     val dubKey: String? = null,
     val serverKey: String? = null,
     val streamKey: String? = null,

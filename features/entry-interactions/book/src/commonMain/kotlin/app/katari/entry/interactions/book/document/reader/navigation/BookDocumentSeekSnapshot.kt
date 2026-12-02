@@ -1,7 +1,7 @@
 package app.katari.entry.interactions.book.document.reader.navigation
 
-import app.katari.book.api.document.BookDocumentPosition
-import app.katari.book.api.document.locatorAt
+import app.katari.entry.interactions.book.document.model.BookDocumentPosition
+import app.katari.entry.interactions.book.document.model.locatorAt
 import app.katari.entry.interactions.book.document.reader.BookDocumentSection
 import app.katari.entry.interactions.book.document.reader.paging.BookDocumentPage
 import tachiyomi.domain.entry.model.EntryChapter

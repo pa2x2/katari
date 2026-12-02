@@ -1,11 +1,11 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.parsing
 
-import app.katari.book.api.document.BookDocumentInlineStyleRange
-import app.katari.book.api.document.BookDocumentLink
-import app.katari.book.api.document.BookDocumentLinkTarget
-import app.katari.book.api.document.BookDocumentRichText
-import app.katari.book.api.document.BookDocumentTextRange
-import app.katari.book.api.document.toBookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentInlineStyleRange
+import app.katari.entry.interactions.book.document.model.BookDocumentLink
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentRichText
+import app.katari.entry.interactions.book.document.model.BookDocumentTextRange
+import app.katari.entry.interactions.book.document.model.toBookDocumentLinkTarget
 import app.katari.entry.interactions.book.format.html.prosechapter.sanitization.BOOK_RESOURCE_FRAGMENT_ATTRIBUTE
 import app.katari.entry.interactions.book.format.html.prosechapter.sanitization.BOOK_RESOURCE_ID_ATTRIBUTE
 import app.katari.entry.interactions.book.format.html.prosechapter.sanitization.BOOK_RESOURCE_REFERENCE_ATTRIBUTE

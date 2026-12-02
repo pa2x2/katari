@@ -6,6 +6,7 @@ plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.spotless)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.poko)
     id("maven-publish")
 }
 
@@ -33,14 +34,6 @@ kotlin {
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     dependencies {
         api(libs.kotlinx.serialization.json)
-    }
-
-    sourceSets {
-        commonTest {
-            dependencies {
-                implementation(kotlin("test"))
-            }
-        }
     }
 }
 

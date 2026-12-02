@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.animesource.model.HttpServer
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import eu.kanade.tachiyomi.source.entry.VideoRequest
 import eu.kanade.tachiyomi.source.entry.VideoStream
+import eu.kanade.tachiyomi.source.media.copy
 
 /**
  * The loopback server an extension runs for streams its own code produces. It writes [HttpServer.PLACEHOLDER_URL] into

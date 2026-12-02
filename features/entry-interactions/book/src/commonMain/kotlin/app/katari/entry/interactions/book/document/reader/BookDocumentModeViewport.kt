@@ -9,7 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentReaderKeys
 import app.katari.entry.interactions.book.document.reader.paging.BookDocumentPage
 import app.katari.entry.interactions.book.document.reader.paging.BookDocumentPagedViewer

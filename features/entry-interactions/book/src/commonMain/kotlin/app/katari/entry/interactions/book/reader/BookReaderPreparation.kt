@@ -1,9 +1,9 @@
 package app.katari.entry.interactions.book.reader
 
 import app.katari.book.api.BookContentDescriptor
-import app.katari.book.api.BookFailure
 import app.katari.entry.interactions.book.download.VerifiedBookDownloadPackage
 import app.katari.entry.interactions.book.processor.BookReaderRequest
+import app.katari.entry.interactions.book.publication.BookFailure
 import app.katari.entry.interactions.book.state.BookProgressIdentity
 import app.katari.entry.interactions.book.state.progressIdentity
 import eu.kanade.tachiyomi.source.entry.EntryMedia

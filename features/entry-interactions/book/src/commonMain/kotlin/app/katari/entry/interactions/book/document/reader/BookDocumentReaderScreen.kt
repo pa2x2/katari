@@ -140,7 +140,7 @@ internal fun BookDocumentReaderScreen(
     onAnchorMissing: (String) -> Unit,
     onInternalLinkClick: (
         BookDocumentSection<EntryChapter>,
-        app.katari.book.api.document.BookDocumentLinkTarget,
+        app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget,
     ) -> Unit,
     onExternalLinkClick: (String) -> Unit,
     onAuxiliaryDismiss: () -> Unit,

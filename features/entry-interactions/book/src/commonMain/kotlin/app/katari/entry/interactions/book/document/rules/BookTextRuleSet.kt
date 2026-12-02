@@ -1,8 +1,8 @@
 package app.katari.entry.interactions.book.document.rules
 
-import app.katari.book.api.document.BookDocument
-import app.katari.book.api.document.BookDocumentTextEdit
-import app.katari.book.api.document.withTextBlockEdits
+import app.katari.entry.interactions.book.document.model.BookDocument
+import app.katari.entry.interactions.book.document.model.BookDocumentTextEdit
+import app.katari.entry.interactions.book.document.model.withTextBlockEdits
 import app.katari.entry.interactions.reader.settings.BookTextRule
 
 /**

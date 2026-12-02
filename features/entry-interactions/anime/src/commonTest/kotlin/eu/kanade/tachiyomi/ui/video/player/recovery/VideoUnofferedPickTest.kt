@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.video.player.recovery
 
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
+import eu.kanade.tachiyomi.source.media.copy
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 

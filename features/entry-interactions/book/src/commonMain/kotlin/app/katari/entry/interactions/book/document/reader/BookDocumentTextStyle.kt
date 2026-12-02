@@ -10,10 +10,10 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import app.katari.book.api.document.BookDocumentAlignment
-import app.katari.book.api.document.BookDocumentBlock
-import app.katari.book.api.document.BookDocumentBlockKind
-import app.katari.book.api.document.BookDocumentTextDirection
+import app.katari.entry.interactions.book.document.model.BookDocumentAlignment
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
+import app.katari.entry.interactions.book.document.model.BookDocumentTextDirection
 import app.katari.entry.interactions.book.document.reader.hyphenation.softHyphenOffsets
 import app.katari.presentation.kit.content.documentTextStyle
 import kotlin.math.roundToInt

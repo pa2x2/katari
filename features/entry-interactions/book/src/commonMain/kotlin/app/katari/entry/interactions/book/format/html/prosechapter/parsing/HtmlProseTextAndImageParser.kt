@@ -1,8 +1,8 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.parsing
 
-import app.katari.book.api.document.BookDocumentBlockKind
-import app.katari.book.api.document.BookDocumentBlockRole
-import app.katari.book.api.document.BookDocumentStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockRole
+import app.katari.entry.interactions.book.document.model.BookDocumentStyle
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 

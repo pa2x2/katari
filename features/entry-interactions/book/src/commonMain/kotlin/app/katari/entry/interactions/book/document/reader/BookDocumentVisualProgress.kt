@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.document.reader
 
-import app.katari.book.api.document.BookDocumentPosition
+import app.katari.entry.interactions.book.document.model.BookDocumentPosition
 import kotlin.math.roundToInt
 
 /** Maps the active document section onto its visual scroll range without changing its resume locator. */

@@ -1,7 +1,10 @@
 package eu.kanade.tachiyomi.source.entry
 
+import dev.drewhamilton.poko.Poko
+
 /** Host paging policy for an [EntryFilter.PagedGroup]. */
-data class EntryFilterPagingOptions(
+@Poko
+class EntryFilterPagingOptions(
     val pageSize: Int = DEFAULT_PAGE_SIZE,
     val search: EntryFilterPagingSearchOptions? = EntryFilterPagingSearchOptions(),
 ) {
@@ -18,7 +21,8 @@ data class EntryFilterPagingOptions(
 }
 
 /** Source-specific scheduling policy for provider-backed paged-group search. */
-data class EntryFilterPagingSearchOptions(
+@Poko
+class EntryFilterPagingSearchOptions(
     val debounceMillis: Long = DEFAULT_DEBOUNCE_MILLIS,
     val minimumQueryLength: Int = DEFAULT_MINIMUM_QUERY_LENGTH,
 ) {
@@ -61,7 +65,8 @@ enum class EntryFilterPageLoadReason {
  * the same collection view and must not be persisted. [continuationToken] identifies a boundary before or after the
  * requested page according to [direction].
  */
-data class EntryFilterPageRequest(
+@Poko
+class EntryFilterPageRequest(
     val scope: EntryFilterPageScope,
     val query: String?,
     val continuationToken: String?,
@@ -102,13 +107,15 @@ data class EntryFilterPageRequest(
 }
 
 /** Request for optional source-defined navigation through one collection view. */
-data class EntryFilterNavigationRequest(
+@Poko
+class EntryFilterNavigationRequest(
     val scope: EntryFilterPageScope,
     val query: String?,
 )
 
 /** One source-defined destination within an ordered paged collection. */
-data class EntryFilterNavigationTarget(
+@Poko
+class EntryFilterNavigationTarget(
     val id: String,
     val label: String,
     val anchor: String,
@@ -121,7 +128,8 @@ data class EntryFilterNavigationTarget(
 }
 
 /** Optional navigation metadata for an ordered paged collection. */
-data class EntryFilterNavigation(
+@Poko
+class EntryFilterNavigation(
     val targets: List<EntryFilterNavigationTarget> = emptyList(),
 ) {
     init {
@@ -137,7 +145,8 @@ data class EntryFilterNavigation(
  * [navigationTargetId] optionally associates the item with one of the IDs returned by
  * [EntryFilter.PagedGroup.getNavigation]. The host uses it only to reflect the current navigation destination.
  */
-data class EntryFilterPageItem(
+@Poko
+class EntryFilterPageItem(
     val id: String,
     val label: String,
     val value: String = id,
@@ -158,7 +167,8 @@ data class EntryFilterPageItem(
  * An anchored initial page should provide [previousContinuationToken] when items exist before it so the host can
  * preserve access to the complete collection after a jump.
  */
-data class EntryFilterPage(
+@Poko
+class EntryFilterPage(
     val items: List<EntryFilterPageItem>,
     val nextContinuationToken: String? = null,
     val previousContinuationToken: String? = null,

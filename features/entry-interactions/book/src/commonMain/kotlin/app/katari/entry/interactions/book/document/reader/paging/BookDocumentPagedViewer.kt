@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntSize
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.BookDocumentChapterEnd
 import app.katari.entry.interactions.book.document.reader.BookDocumentChapterLoadState
 import app.katari.entry.interactions.book.document.reader.BookDocumentChapterSelectionContainer

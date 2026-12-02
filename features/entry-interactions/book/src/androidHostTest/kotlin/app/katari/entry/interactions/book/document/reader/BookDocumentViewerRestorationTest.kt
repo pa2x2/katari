@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.document.reader
 
-import app.katari.book.api.document.BookDocumentPosition
+import app.katari.entry.interactions.book.document.model.BookDocumentPosition
 import app.katari.entry.interactions.viewer.EntryChildWindow
 import org.junit.Test
 import org.junit.runner.RunWith

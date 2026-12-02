@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.source.entry
 
 import androidx.compose.runtime.Stable
+import dev.drewhamilton.poko.Poko
 
 /**
  * Current ordered search filters for a source.
@@ -8,7 +9,8 @@ import androidx.compose.runtime.Stable
  * @property list filters in display order.
  */
 @Stable
-data class EntryFilterList(val list: List<EntryFilter<*>>) : List<EntryFilter<*>> by list {
+@Poko
+class EntryFilterList(val list: List<EntryFilter<*>>) : List<EntryFilter<*>> by list {
     constructor(vararg fs: EntryFilter<*>) : this(if (fs.isNotEmpty()) fs.asList() else emptyList())
 
     /**

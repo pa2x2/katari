@@ -1,7 +1,7 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.sanitization
 
-import app.katari.book.api.document.BookDocumentLinkTarget
-import app.katari.book.api.document.toBookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.toBookDocumentLinkTarget
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseChapterContract
 import app.katari.entry.interactions.book.format.html.prosechapter.HtmlProseLimitExceededException
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssViewport

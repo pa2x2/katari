@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.download
 
-import app.katari.book.api.document.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
 import app.katari.entry.interactions.book.document.resource.PROSE_IMAGE_RESOURCE_REQUIREMENT
 import app.katari.entry.interactions.book.format.html.prosechapter.preparation.HtmlProseChapterPreparer

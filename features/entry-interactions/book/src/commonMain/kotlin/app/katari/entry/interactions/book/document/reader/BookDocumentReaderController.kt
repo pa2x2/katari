@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import app.katari.book.api.BookFailureReason
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
 import app.katari.entry.interactions.book.document.reader.font.BookDocumentReaderFonts
 import app.katari.entry.interactions.book.document.reader.handoff.BookProgressOffer
@@ -20,6 +19,7 @@ import app.katari.entry.interactions.book.navigation.BookChapterReadingOrder
 import app.katari.entry.interactions.book.preparation.BookOpeningProgress
 import app.katari.entry.interactions.book.preparation.BookRemoteResourceAuthorization
 import app.katari.entry.interactions.book.processor.BookReaderRequest
+import app.katari.entry.interactions.book.publication.BookFailureReason
 import app.katari.entry.interactions.book.reader.BookChildWebViewResolver
 import app.katari.entry.interactions.book.reader.BookReaderDependencies
 import app.katari.entry.interactions.book.reader.BookReaderOpenResult

@@ -1,19 +1,13 @@
 package app.katari.entry.interactions.book.format.epub.preparation
 
-import app.katari.book.api.BookFailure
-import app.katari.book.api.BookFailureReason
-import app.katari.book.api.BookNavigationItem
-import app.katari.book.api.BookPublication
-import app.katari.book.api.BookReadingDirection
-import app.katari.book.api.BookResource
 import app.katari.book.api.BookResourceAvailability
-import app.katari.book.api.BookResourceCacheState
-import app.katari.book.api.BookResourceCapability
-import app.katari.book.api.document.BookDocumentBlockContent
-import app.katari.book.api.document.BookDocumentPublicationModel
 import app.katari.entry.interactions.book.content.BookContentSession
+import app.katari.entry.interactions.book.content.BookResourceCacheState
+import app.katari.entry.interactions.book.content.BookResourceCapability
 import app.katari.entry.interactions.book.content.normalizedBookContentLanguages
 import app.katari.entry.interactions.book.content.normalizedBookMediaType
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentPublicationModel
 import app.katari.entry.interactions.book.document.preparation.BookDocumentCachedRemoteResource
 import app.katari.entry.interactions.book.document.preparation.BookDocumentCachedResource
 import app.katari.entry.interactions.book.document.preparation.BookDocumentPreparedCache
@@ -35,6 +29,12 @@ import app.katari.entry.interactions.book.preparation.BookPreparationResult
 import app.katari.entry.interactions.book.preparation.BookPublicationResource
 import app.katari.entry.interactions.book.preparation.BookRemoteResourceReference
 import app.katari.entry.interactions.book.preparation.BookRemoteResourceType
+import app.katari.entry.interactions.book.publication.BookFailure
+import app.katari.entry.interactions.book.publication.BookFailureReason
+import app.katari.entry.interactions.book.publication.BookNavigationItem
+import app.katari.entry.interactions.book.publication.BookPublication
+import app.katari.entry.interactions.book.publication.BookReadingDirection
+import app.katari.entry.interactions.book.publication.BookResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

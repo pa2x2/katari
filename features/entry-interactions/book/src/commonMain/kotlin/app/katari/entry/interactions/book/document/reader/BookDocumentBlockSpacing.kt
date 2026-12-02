@@ -3,7 +3,7 @@ package app.katari.entry.interactions.book.document.reader
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.katari.book.api.document.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
 
 /** The space kept above and below a block, in em of the reader's base text size. */
 @Immutable

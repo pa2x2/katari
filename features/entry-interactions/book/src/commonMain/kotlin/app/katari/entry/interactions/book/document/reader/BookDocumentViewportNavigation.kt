@@ -4,8 +4,8 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
-import app.katari.book.api.document.BookDocumentBlockContent
-import app.katari.book.api.document.BookDocumentPosition
+import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
+import app.katari.entry.interactions.book.document.model.BookDocumentPosition
 import app.katari.entry.interactions.book.document.reader.position.BookDocumentViewportGeometry
 import app.katari.entry.interactions.book.document.render.PreparedBookDocument
 import kotlinx.coroutines.flow.filterNotNull

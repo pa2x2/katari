@@ -1,7 +1,5 @@
 package app.katari.entry.interactions.book.reader
 
-import app.katari.book.api.BookFailure
-import app.katari.book.api.BookFailureReason
 import app.katari.entry.interactions.book.content.AppBookExternalResourceResolver
 import app.katari.entry.interactions.book.content.BookContentSession
 import app.katari.entry.interactions.book.content.BookMaterializationStore
@@ -18,6 +16,8 @@ import app.katari.entry.interactions.book.preparation.BookPreparationResult
 import app.katari.entry.interactions.book.preparation.PreparedBookPublication
 import app.katari.entry.interactions.book.processor.BookReaderProcessorRegistry
 import app.katari.entry.interactions.book.processor.BookReaderRequest
+import app.katari.entry.interactions.book.publication.BookFailure
+import app.katari.entry.interactions.book.publication.BookFailureReason
 import app.katari.entry.interactions.book.state.BookProgressIdentity
 import app.katari.entry.interactions.book.state.BookProgressLocatorCodec
 import app.katari.entry.interactions.book.state.hasPartialBookProgress

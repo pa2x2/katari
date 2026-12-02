@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.document.reader
 
-import app.katari.book.api.document.resolvePosition
+import app.katari.entry.interactions.book.document.model.resolvePosition
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
 import app.katari.entry.interactions.book.document.render.toPreparedBookDocument
 import app.katari.entry.interactions.book.reader.OpenedBookReaderSession
@@ -8,7 +8,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 
 /** Resolves one opened generic BOOK session into the semantic document viewer boundary. */
 internal fun OpenedBookReaderSession.toDocumentSections(
-    retainedLocator: app.katari.book.api.BookLocator?,
+    retainedLocator: app.katari.entry.interactions.book.publication.BookLocator?,
 ): BookDocumentPublicationSections<EntryChapter>? {
     val publication = preparedPublication as? PreparedBookDocumentPublication ?: return null
     val candidateLocator = retainedLocator?.takeIf(publication::validate)

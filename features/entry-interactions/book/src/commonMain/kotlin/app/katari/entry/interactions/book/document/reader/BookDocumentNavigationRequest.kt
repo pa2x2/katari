@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.document.reader
 
-import app.katari.book.api.document.BookDocumentPosition
+import app.katari.entry.interactions.book.document.model.BookDocumentPosition
 
 /**
  * One explicit reader navigation that must supersede viewport-anchor preservation. [centerLine] brings the target's

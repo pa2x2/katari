@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.source.entry
 
+import dev.drewhamilton.poko.Poko
 import kotlinx.serialization.Serializable
 
 /**
@@ -11,7 +12,8 @@ import kotlinx.serialization.Serializable
  * @property label optional user-visible name, used for [PlaybackMarkerKind.CHAPTER].
  */
 @Serializable
-data class PlaybackMarker(
+@Poko
+class PlaybackMarker(
     val startMs: Long,
     val endMs: Long,
     val kind: PlaybackMarkerKind,

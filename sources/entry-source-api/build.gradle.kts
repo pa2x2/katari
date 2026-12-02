@@ -8,6 +8,7 @@ plugins {
     alias(katari.plugins.spotless)
 
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.poko)
     id("maven-publish")
 }
 

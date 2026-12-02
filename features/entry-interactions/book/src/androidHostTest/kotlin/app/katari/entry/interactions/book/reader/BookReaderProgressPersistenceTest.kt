@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.reader
 
-import app.katari.book.api.BookLocator
+import app.katari.entry.interactions.book.publication.BookLocator
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals

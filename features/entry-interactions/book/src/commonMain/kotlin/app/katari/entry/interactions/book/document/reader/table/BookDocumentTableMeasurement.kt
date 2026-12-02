@@ -7,8 +7,8 @@ import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.unit.Dp
-import app.katari.book.api.document.BookDocumentBlock
-import app.katari.book.api.document.BookDocumentTableLayout
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
+import app.katari.entry.interactions.book.document.model.BookDocumentTableLayout
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentTypography
 import app.katari.entry.interactions.book.document.reader.rememberBookDocumentFonts
 import app.katari.presentation.kit.theme.KatariTheme

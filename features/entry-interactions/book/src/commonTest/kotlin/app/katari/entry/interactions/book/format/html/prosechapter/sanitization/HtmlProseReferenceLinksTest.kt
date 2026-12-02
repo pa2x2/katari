@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.sanitization
 
-import app.katari.book.api.document.BookDocumentLinkTarget
+import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.format.html.prosechapter.parsing.HtmlProseDocumentParser
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals

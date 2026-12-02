@@ -1,10 +1,10 @@
 package app.katari.entry.interactions.book.document.reader.navigation
 
-import app.katari.book.api.BookLocator
-import app.katari.book.api.document.BookDocument
-import app.katari.book.api.document.BookDocumentPosition
-import app.katari.book.api.document.resolvePosition
+import app.katari.entry.interactions.book.document.model.BookDocument
+import app.katari.entry.interactions.book.document.model.BookDocumentPosition
+import app.katari.entry.interactions.book.document.model.resolvePosition
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
+import app.katari.entry.interactions.book.publication.BookLocator
 
 internal data class BookDocumentNavigationDestination(
     val document: BookDocument,

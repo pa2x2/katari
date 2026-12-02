@@ -13,6 +13,7 @@ import app.katari.video.engine.spi.VideoPlayerRole
 import app.katari.video.engine.spi.player.VideoPlayer
 import app.katari.video.engine.spi.player.VideoPlayerEvent
 import app.katari.video.engine.spi.player.VideoPlayerState
+import eu.kanade.tachiyomi.source.media.copy
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSeekPreviewState
 import eu.kanade.tachiyomi.ui.video.player.playback.coerceToPlaybackDuration

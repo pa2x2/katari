@@ -1,13 +1,13 @@
 package app.katari.entry.interactions.book.format.html.prosechapter.style
 
-import app.katari.book.api.document.BookDocumentBoxStyle
-import app.katari.book.api.document.BookDocumentFloat
-import app.katari.book.api.document.BookDocumentGridTrack
-import app.katari.book.api.document.BookDocumentInsets
-import app.katari.book.api.document.BookDocumentItemAlignment
-import app.katari.book.api.document.BookDocumentItemSizing
-import app.katari.book.api.document.BookDocumentJustification
-import app.katari.book.api.document.BookDocumentSideBySideLayout
+import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentFloat
+import app.katari.entry.interactions.book.document.model.BookDocumentGridTrack
+import app.katari.entry.interactions.book.document.model.BookDocumentInsets
+import app.katari.entry.interactions.book.document.model.BookDocumentItemAlignment
+import app.katari.entry.interactions.book.document.model.BookDocumentItemSizing
+import app.katari.entry.interactions.book.document.model.BookDocumentJustification
+import app.katari.entry.interactions.book.document.model.BookDocumentSideBySideLayout
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssLength
 import app.katari.entry.interactions.book.format.html.prosechapter.css.cssComponents
 import app.katari.entry.interactions.book.format.html.prosechapter.css.parseCssLength
