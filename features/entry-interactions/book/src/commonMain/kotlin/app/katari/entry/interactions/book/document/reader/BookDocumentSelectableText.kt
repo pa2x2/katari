@@ -73,8 +73,9 @@ internal fun BookDocumentSelectableText(
     val terminalLineBreaks = text.length - text.trimEnd('\n').length
     val visibleText = text.dropLast(terminalLineBreaks)
     val transform = block.style.textTransform
-    val presentation = remember(visibleText, inlineStyles, transform) {
-        bookDocumentTextPresentation(visibleText, inlineStyles, transform)
+    val wordSpace = typography.wordSpace(block)
+    val presentation = remember(visibleText, inlineStyles, transform, wordSpace) {
+        bookDocumentTextPresentation(visibleText, inlineStyles, transform, wordSpace)
     }
     val styling = LocalBookDocumentAuthoredStyling.current
     val backdrop = LocalBookDocumentTextBackdrop.current
@@ -112,7 +113,7 @@ internal fun BookDocumentSelectableText(
             token = token,
             chapterId = chapterId,
             fullText = presentation.text,
-            insertedBidiOffsets = presentation.insertedOffsets,
+            insertedOffsets = presentation.insertedOffsets,
             leadingText = leadingSelectionText,
             separatorAfter = separatorAfter,
             languageTag = languageTag,
@@ -134,7 +135,6 @@ internal fun BookDocumentSelectableText(
         }
     }
     val fontSize = bookDocumentFontSize(block, textScale, baseFontSizeSp)
-    val wordSpaceLetterSpacing = typography.wordSpaceLetterSpacing(block)
     val annotatedText = remember(
         presentation,
         fonts,
@@ -148,7 +148,6 @@ internal fun BookDocumentSelectableText(
         authored,
         marks,
         palette,
-        wordSpaceLetterSpacing,
     ) {
         presentation.toSelectableAnnotatedString(
             links = links,
@@ -172,7 +171,6 @@ internal fun BookDocumentSelectableText(
             searchMarks = marks,
             searchMatchColor = palette.searchMatch,
             currentSearchMatchColor = palette.currentSearchMatch,
-            wordSpaceLetterSpacing = wordSpaceLetterSpacing,
         )
     }
     val quoteModifier = if (block.role.kind == BookDocumentBlockKind.QUOTE) {

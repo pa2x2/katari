@@ -13,14 +13,14 @@ internal data class BookDocumentSelectableLeaf(
     val fullText: String,
     val leadingText: String = "",
     val separatorAfter: String,
-    val insertedBidiOffsets: Set<Int> = emptySet(),
+    val insertedOffsets: Set<Int> = emptySet(),
     /** Language the document declares for this text, such as an HTML `lang` attribute. */
     val languageTag: String? = null,
 ) {
     fun sourceText(start: Int = 0, end: Int = fullText.length): String =
-        fullText.substring(start, end).filterIndexed { index, _ -> start + index !in insertedBidiOffsets }
+        fullText.substring(start, end).filterIndexed { index, _ -> start + index !in insertedOffsets }
 
-    fun sourceOffset(displayOffset: Int): Int = displayOffset - insertedBidiOffsets.count { it < displayOffset }
+    fun sourceOffset(displayOffset: Int): Int = displayOffset - insertedOffsets.count { it < displayOffset }
 }
 
 internal data class BookDocumentSelectionLayout(
@@ -135,7 +135,7 @@ private data class ResolvedBookDocumentSelectionFragment(
     val endExclusive: Int,
 ) {
     fun selectedText(): String = fragment.text.filterIndexed { index, _ ->
-        start + index !in fragment.metadata.insertedBidiOffsets
+        start + index !in fragment.metadata.insertedOffsets
     }
 
     fun languageContextText(): String {

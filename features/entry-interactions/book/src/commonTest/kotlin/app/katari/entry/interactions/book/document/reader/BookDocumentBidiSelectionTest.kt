@@ -22,7 +22,7 @@ internal class BookDocumentBidiSelectionTest {
         )
         val block = document.blocks.single()
         val text = document.content.text.trimEnd('\n')
-        val presentation = bookDocumentTextPresentation(text, block.inlineStyles)
+        val presentation = bookDocumentTextPresentation(text, block.inlineStyles, blockTransform = null, wordSpace = "")
         val annotated = presentation.toSelectableAnnotatedString(
             fonts = emptyMap(),
             links = block.links,
@@ -44,7 +44,7 @@ internal class BookDocumentBidiSelectionTest {
                     chapterId = 1,
                     fullText = presentation.text,
                     separatorAfter = "",
-                    insertedBidiOffsets = presentation.insertedOffsets,
+                    insertedOffsets = presentation.insertedOffsets,
                 ),
             ),
             emptyMap(),

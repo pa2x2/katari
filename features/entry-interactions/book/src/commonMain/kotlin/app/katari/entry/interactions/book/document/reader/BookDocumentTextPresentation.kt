@@ -5,8 +5,8 @@ import app.katari.book.api.document.BookDocumentTextDirection
 import app.katari.book.api.document.BookDocumentTextTransform
 
 /**
- * Display-only bidi isolates and case transforms, with source offsets retained for links, styles and clean selection
- * text. Case transforms map one character to one, so they move no offset.
+ * Display-only bidi isolates, word spacing and case transforms, with source offsets retained for links, styles and
+ * clean selection text. Case transforms map one character to one, so they move no offset.
  */
 internal class BookDocumentTextPresentation(
     val text: String,
@@ -18,14 +18,21 @@ internal class BookDocumentTextPresentation(
     fun end(offset: Int): Int = ends?.get(offset.coerceIn(ends.indices)) ?: offset.coerceIn(0, text.length)
 }
 
+/**
+ * [wordSpace] goes with every space between words, widening it: text layout has no word spacing of its own, and a style
+ * that widens the spaces alone would split the text into a style run per word, which Android neither hyphenates nor
+ * justifies right. A line hangs these spaces past its end, as it does the space they come before.
+ */
 internal fun bookDocumentTextPresentation(
     source: String,
     styles: List<BookDocumentInlineStyleRange>,
-    blockTransform: BookDocumentTextTransform? = null,
+    blockTransform: BookDocumentTextTransform?,
+    wordSpace: String,
 ): BookDocumentTextPresentation {
     val text = source.transformedCase(styles, blockTransform)
     val directions = styles.withIndex().filter { it.value.style.direction != null }
-    if (directions.isEmpty()) return BookDocumentTextPresentation(text)
+    val spacesWords = wordSpace.isNotEmpty() && WORD_SEPARATOR in text
+    if (directions.isEmpty() && !spacesWords) return BookDocumentTextPresentation(text)
     val starts = IntArray(text.length + 1)
     val ends = IntArray(text.length + 1)
     val inserted = linkedSetOf<Int>()
@@ -67,11 +74,16 @@ internal fun bookDocumentTextPresentation(
             }
             active = next
         }
+        // Before the space, which a line may end after: after it, the next line would start with it.
+        if (spacesWords && text.getOrNull(offset) == WORD_SEPARATOR) wordSpace.forEach(::insert)
         starts[offset] = display.length
         if (offset < text.length) display.append(text[offset])
     }
     return BookDocumentTextPresentation(display.toString(), inserted, starts, ends)
 }
+
+// The space CSS word spacing widens; a no-break space is left alone, since the spaces added to it could end a line.
+private const val WORD_SEPARATOR = ' '
 
 // The innermost range with a transform wins over the block's; "none" can't be told apart from no transform here, so
 // a range can't switch off its block's transform.

@@ -15,6 +15,7 @@ import app.katari.book.api.document.BookDocumentBlock
 import app.katari.book.api.document.BookDocumentBlockKind
 import app.katari.book.api.document.BookDocumentTextDirection
 import app.katari.presentation.kit.content.documentTextStyle
+import kotlin.math.roundToInt
 
 /** Shared typography for selectable text and table geometry measurement. */
 internal fun bookDocumentFontSize(block: BookDocumentBlock, textScale: Float, baseFontSizeSp: Float): TextUnit {
@@ -37,36 +38,42 @@ internal fun bookDocumentTextStyle(
     typography: BookDocumentTypography,
     shadow: Shadow? = null,
     continuesParagraph: Boolean = false,
-): TextStyle = documentTextStyle(
-    fontSize = fontSize,
-    lineHeight = fontSize * typography.lineHeightScale(block),
-    firstLineIndent = if (continuesParagraph) 0.sp else fontSize * typography.firstLineIndentEm(block),
-    bold = block.style.bold || block.role.kind == BookDocumentBlockKind.HEADING,
-    fontFamily = typography.fontFamily(block) ?: block.style.fontFamily.toComposeFontFamily(fonts),
-    textAlign = when (typography.alignment(block)) {
-        BookDocumentAlignment.CENTER -> TextAlign.Center
-        BookDocumentAlignment.END -> TextAlign.End
-        BookDocumentAlignment.JUSTIFY -> TextAlign.Justify
-        BookDocumentAlignment.START, null -> TextAlign.Start
-    },
-    textDirection = when (block.style.direction) {
-        BookDocumentTextDirection.LEFT_TO_RIGHT -> TextDirection.Ltr
-        BookDocumentTextDirection.RIGHT_TO_LEFT -> TextDirection.Rtl
-        null -> TextDirection.Content
-    },
-    localeList = block.style.languageTag?.let { language -> LocaleList(Locale(language)) },
-    italic = block.style.italic,
-    letterSpacing = typography.letterSpacingEm(block).takeIf { it != 0f }?.em ?: TextUnit.Unspecified,
-    smallCaps = block.style.smallCaps,
-    shadow = shadow,
-    hyphenate = typography.hyphenates(block),
-)
+): TextStyle {
+    val letterSpacingEm = typography.letterSpacingEm(block)
+    val alignment = typography.alignment(block).takeUnless {
+        it == BookDocumentAlignment.JUSTIFY && letterSpacingEm != 0f && !JUSTIFIED_TEXT_KEEPS_LETTER_SPACING
+    }
+    return documentTextStyle(
+        fontSize = fontSize,
+        lineHeight = fontSize * typography.lineHeightScale(block),
+        firstLineIndent = if (continuesParagraph) 0.sp else fontSize * typography.firstLineIndentEm(block),
+        bold = block.style.bold || block.role.kind == BookDocumentBlockKind.HEADING,
+        fontFamily = typography.fontFamily(block) ?: block.style.fontFamily.toComposeFontFamily(fonts),
+        textAlign = when (alignment) {
+            BookDocumentAlignment.CENTER -> TextAlign.Center
+            BookDocumentAlignment.END -> TextAlign.End
+            BookDocumentAlignment.JUSTIFY -> TextAlign.Justify
+            BookDocumentAlignment.START, null -> TextAlign.Start
+        },
+        textDirection = when (block.style.direction) {
+            BookDocumentTextDirection.LEFT_TO_RIGHT -> TextDirection.Ltr
+            BookDocumentTextDirection.RIGHT_TO_LEFT -> TextDirection.Rtl
+            null -> TextDirection.Content
+        },
+        localeList = block.style.languageTag?.let { language -> LocaleList(Locale(language)) },
+        italic = block.style.italic,
+        letterSpacing = letterSpacingEm.takeIf { it != 0f }?.em ?: TextUnit.Unspecified,
+        smallCaps = block.style.smallCaps,
+        shadow = shadow,
+        hyphenate = typography.hyphenates(block),
+    )
+}
 
 /**
- * The letter spacing the spaces between words of [block] are drawn with, which widens them by its word spacing: text
- * layout has no word spacing of its own. Unspecified when the words keep the font's spacing.
+ * What follows each space between the words of [block] to give it its word spacing: six-per-em spaces, as many as come
+ * nearest to it. Spacing that narrows words together has no such space, so the font's spacing stays.
  */
-internal fun BookDocumentTypography.wordSpaceLetterSpacing(block: BookDocumentBlock): TextUnit {
-    val word = wordSpacingEm(block)
-    return if (word == 0f) TextUnit.Unspecified else (letterSpacingEm(block) + word).em
-}
+internal fun BookDocumentTypography.wordSpace(block: BookDocumentBlock): String =
+    SIX_PER_EM_SPACE.repeat((wordSpacingEm(block) * 6).roundToInt().coerceAtLeast(0))
+
+private const val SIX_PER_EM_SPACE = "\u2006"
