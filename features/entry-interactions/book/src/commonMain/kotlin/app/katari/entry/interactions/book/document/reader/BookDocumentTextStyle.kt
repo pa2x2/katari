@@ -29,16 +29,18 @@ internal fun bookDocumentFontSize(block: BookDocumentBlock, textScale: Float, ba
     return (baseFontSizeSp * textScale * block.style.fontSizeScale * headingScale).sp
 }
 
+/** [continuesParagraph] says [block] goes on from another page or from beside a float, so its first line is not indented. */
 internal fun bookDocumentTextStyle(
     block: BookDocumentBlock,
     fontSize: TextUnit,
     fonts: Map<String, FontFamily>,
     typography: BookDocumentTypography,
     shadow: Shadow? = null,
+    continuesParagraph: Boolean = false,
 ): TextStyle = documentTextStyle(
     fontSize = fontSize,
     lineHeight = fontSize * typography.lineHeightScale(block),
-    firstLineIndent = fontSize * block.style.firstLineIndentEm,
+    firstLineIndent = if (continuesParagraph) 0.sp else fontSize * typography.firstLineIndentEm(block),
     bold = block.style.bold || block.role.kind == BookDocumentBlockKind.HEADING,
     fontFamily = typography.fontFamily(block) ?: block.style.fontFamily.toComposeFontFamily(fonts),
     textAlign = when (typography.alignment(block)) {

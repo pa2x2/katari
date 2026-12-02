@@ -54,11 +54,11 @@ import app.katari.entry.interactions.book.document.reader.search.BookDocumentCha
 import app.katari.entry.interactions.book.document.reader.search.BookDocumentSearchMatch
 import app.katari.entry.interactions.book.document.reader.search.LocalBookDocumentSearchMarks
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderAppearancePage
-import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderTextPage
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderControlsPage
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderPagingSettings
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderScreenPage
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderSettingBindings
+import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderTextPage
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReadingModeShortcut
 import app.katari.entry.interactions.book.document.reader.theme.BookDocumentAuthoredStyling
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentAuthoredStyling
@@ -155,6 +155,8 @@ internal fun BookDocumentReaderScreen(
     val textSizeSetting by settingBindings.textSize.state.collectAsState()
     val fontSetting by settingBindings.font.state.collectAsState()
     val lineSpacingSetting by settingBindings.lineSpacing.state.collectAsState()
+    val paragraphSpacingSetting by settingBindings.paragraphSpacing.state.collectAsState()
+    val firstLineIndentSetting by settingBindings.firstLineIndent.state.collectAsState()
     val marginsSetting by settingBindings.margins.state.collectAsState()
     val textAlignmentSetting by settingBindings.textAlignment.state.collectAsState()
     val showTextSelectionMenuSetting by settingBindings.showTextSelectionMenu.state.collectAsState()
@@ -293,6 +295,8 @@ internal fun BookDocumentReaderScreen(
         LocalBookDocumentTypography provides BookDocumentTypography(
             textScale = textSizeSetting.effectiveValue / 100f,
             lineSpacing = lineSpacingSetting.effectiveValue,
+            paragraphSpacing = paragraphSpacingSetting.effectiveValue,
+            firstLineIndent = firstLineIndentSetting.effectiveValue,
             margins = marginsSetting.effectiveValue,
             alignment = textAlignmentSetting.effectiveValue,
             font = fonts.family(fontSetting.effectiveValue),

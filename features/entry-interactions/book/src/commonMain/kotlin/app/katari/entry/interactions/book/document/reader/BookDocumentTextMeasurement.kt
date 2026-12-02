@@ -31,6 +31,7 @@ internal fun TextMeasurer.measureBookDocumentText(
     fonts: Map<String, FontFamily>,
     typography: BookDocumentTypography,
     width: Int,
+    continuesParagraph: Boolean = false,
 ): BookDocumentMeasuredText {
     // The drawn text leaves out the paragraph's terminal line breaks
     val presentation =
@@ -47,7 +48,7 @@ internal fun TextMeasurer.measureBookDocumentText(
     )
     val layout = measure(
         text = annotated,
-        style = bookDocumentTextStyle(block, fontSize, fonts, typography),
+        style = bookDocumentTextStyle(block, fontSize, fonts, typography, continuesParagraph = continuesParagraph),
         constraints = Constraints(maxWidth = width.coerceAtLeast(0)),
     )
     return BookDocumentMeasuredText(layout, presentation)

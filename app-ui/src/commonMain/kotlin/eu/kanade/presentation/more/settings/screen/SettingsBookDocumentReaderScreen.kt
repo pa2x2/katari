@@ -4,8 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
 import app.katari.entry.interactions.reader.settings.BookDocumentLineSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentMargins
+import app.katari.entry.interactions.reader.settings.BookDocumentParagraphSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderFont
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderProgressStyle
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
@@ -76,6 +78,12 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
         }
         val lineSpacing = remember(provider, binder) {
             binder.bind(provider.lineSpacingSetting).asProfilePreference()
+        }
+        val paragraphSpacing = remember(provider, binder) {
+            binder.bind(provider.paragraphSpacingSetting).asProfilePreference()
+        }
+        val firstLineIndent = remember(provider, binder) {
+            binder.bind(provider.firstLineIndentSetting).asProfilePreference()
         }
         val margins = remember(provider, binder) { binder.bind(provider.marginsSetting).asProfilePreference() }
         val textAlignment = remember(provider, binder) {
@@ -197,6 +205,16 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                         preference = lineSpacing,
                         entries = BookDocumentLineSpacing.entries.associateWith { stringResource(it.stringRes) },
                         title = stringResource(MR.strings.pref_book_document_reader_line_spacing),
+                    ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = paragraphSpacing,
+                        entries = BookDocumentParagraphSpacing.entries.associateWith { stringResource(it.stringRes) },
+                        title = stringResource(MR.strings.pref_book_document_reader_paragraph_spacing),
+                    ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = firstLineIndent,
+                        entries = BookDocumentFirstLineIndent.entries.associateWith { stringResource(it.stringRes) },
+                        title = stringResource(MR.strings.pref_book_document_reader_first_line_indent),
                     ),
                     Preference.PreferenceItem.ListPreference(
                         preference = margins,

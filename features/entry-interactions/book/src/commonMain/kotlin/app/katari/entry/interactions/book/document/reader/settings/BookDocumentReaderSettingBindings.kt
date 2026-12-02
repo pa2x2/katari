@@ -1,8 +1,10 @@
 package app.katari.entry.interactions.book.document.reader.settings
 
 import app.katari.entry.interactions.book.reader.translation.BookAutomaticTranslationPreferences
+import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
 import app.katari.entry.interactions.reader.settings.BookDocumentLineSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentMargins
+import app.katari.entry.interactions.reader.settings.BookDocumentParagraphSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderFont
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
@@ -29,6 +31,8 @@ internal class BookDocumentReaderSettingBindings private constructor(
     val textSize: ViewerSettingBinding<Int>,
     val font: ViewerSettingBinding<BookDocumentReaderFont>,
     val lineSpacing: ViewerSettingBinding<BookDocumentLineSpacing>,
+    val paragraphSpacing: ViewerSettingBinding<BookDocumentParagraphSpacing>,
+    val firstLineIndent: ViewerSettingBinding<BookDocumentFirstLineIndent>,
     val margins: ViewerSettingBinding<BookDocumentMargins>,
     val textAlignment: ViewerSettingBinding<BookDocumentTextAlignment>,
     val keepScreenAlive: ViewerSettingBinding<Boolean>,
@@ -61,6 +65,8 @@ internal class BookDocumentReaderSettingBindings private constructor(
         textSize,
         font,
         lineSpacing,
+        paragraphSpacing,
+        firstLineIndent,
         margins,
         textAlignment,
         keepScreenAlive,
@@ -94,6 +100,8 @@ internal class BookDocumentReaderSettingBindings private constructor(
                 textSize = entryBinder.bind(provider.textSizeSetting),
                 font = entryBinder.bind(provider.fontSetting),
                 lineSpacing = entryBinder.bind(provider.lineSpacingSetting),
+                paragraphSpacing = entryBinder.bind(provider.paragraphSpacingSetting),
+                firstLineIndent = entryBinder.bind(provider.firstLineIndentSetting),
                 margins = entryBinder.bind(provider.marginsSetting),
                 textAlignment = entryBinder.bind(provider.textAlignmentSetting),
                 keepScreenAlive = entryBinder.bind(provider.keepScreenAliveSetting),

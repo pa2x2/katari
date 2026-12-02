@@ -1,7 +1,9 @@
 package app.katari.entry.interactions.book.document.reader.settings
 
+import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
 import app.katari.entry.interactions.reader.settings.BookDocumentLineSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentMargins
+import app.katari.entry.interactions.reader.settings.BookDocumentParagraphSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderFont
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
@@ -55,6 +57,10 @@ internal class BookDocumentReaderPreferences(
     )
     val lineSpacing: Preference<BookDocumentLineSpacing> =
         preferenceStore.getEnum(LINE_SPACING_KEY, BookDocumentLineSpacing.BOOK)
+    val paragraphSpacing: Preference<BookDocumentParagraphSpacing> =
+        preferenceStore.getEnum(PARAGRAPH_SPACING_KEY, BookDocumentParagraphSpacing.BOOK)
+    val firstLineIndent: Preference<BookDocumentFirstLineIndent> =
+        preferenceStore.getEnum(FIRST_LINE_INDENT_KEY, BookDocumentFirstLineIndent.BOOK)
     val margins: Preference<BookDocumentMargins> = preferenceStore.getEnum(MARGINS_KEY, BookDocumentMargins.BOOK)
     val textAlignment: Preference<BookDocumentTextAlignment> =
         preferenceStore.getEnum(TEXT_ALIGNMENT_KEY, BookDocumentTextAlignment.BOOK)
@@ -94,6 +100,8 @@ internal class BookDocumentReaderPreferences(
         const val TEXT_SIZE_PERCENT_KEY = "book_document_reader_text_size_percent"
         const val FONT_KEY = "book_document_reader_font"
         const val LINE_SPACING_KEY = "book_document_reader_line_spacing"
+        const val PARAGRAPH_SPACING_KEY = "book_document_reader_paragraph_spacing"
+        const val FIRST_LINE_INDENT_KEY = "book_document_reader_first_line_indent"
         const val MARGINS_KEY = "book_document_reader_margins"
         const val TEXT_ALIGNMENT_KEY = "book_document_reader_text_alignment"
         const val KEEP_SCREEN_ALIVE_KEY = "book_document_reader_keep_screen_alive"

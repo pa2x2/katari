@@ -28,7 +28,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Projects and renders one composed semantic block, with [spacing] above and below it, without retaining chapter-wide
- * Android spans.
+ * Android spans. [continuesParagraph] says a text block is the rest of a paragraph begun elsewhere.
  */
 @Composable
 internal fun BookDocumentBlockRenderer(
@@ -40,6 +40,7 @@ internal fun BookDocumentBlockRenderer(
     onExternalLinkClick: (String) -> Unit,
     spacing: BookDocumentBlockSpacing,
     selectionIdentity: String = block.id.value,
+    continuesParagraph: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalBookDocumentReaderPalette.current
@@ -61,6 +62,7 @@ internal fun BookDocumentBlockRenderer(
                 onAnchorClick = onAnchorClick,
                 onExternalLinkClick = onExternalLinkClick,
                 canonicalStart = 0,
+                continuesParagraph = continuesParagraph,
             )
             is BookDocumentBlockContent.ListBlock -> Column(
                 verticalArrangement = Arrangement.spacedBy((4 * textScale).dp),

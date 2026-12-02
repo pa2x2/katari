@@ -10,8 +10,10 @@ import app.katari.book.api.document.BookDocumentAlignment
 import app.katari.book.api.document.BookDocumentBlock
 import app.katari.book.api.document.BookDocumentBlockKind
 import app.katari.book.api.document.BookDocumentFontFamily
+import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
 import app.katari.entry.interactions.reader.settings.BookDocumentLineSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentMargins
+import app.katari.entry.interactions.reader.settings.BookDocumentParagraphSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
 import app.katari.presentation.kit.content.ReadingMargin
 import app.katari.presentation.kit.content.ReadingMetrics
@@ -25,6 +27,8 @@ import app.katari.presentation.kit.content.ReadingMetrics
 internal data class BookDocumentTypography(
     val textScale: Float = 1f,
     val lineSpacing: BookDocumentLineSpacing = BookDocumentLineSpacing.BOOK,
+    val paragraphSpacing: BookDocumentParagraphSpacing = BookDocumentParagraphSpacing.BOOK,
+    val firstLineIndent: BookDocumentFirstLineIndent = BookDocumentFirstLineIndent.BOOK,
     val margins: BookDocumentMargins = BookDocumentMargins.BOOK,
     val alignment: BookDocumentTextAlignment = BookDocumentTextAlignment.BOOK,
     /** The face the reader draws body text in; null keeps the book's faces. */
@@ -55,10 +59,41 @@ internal data class BookDocumentTypography(
     }
 
     /** The space [block] keeps above it, in em of the base text size. */
-    fun spacingBeforeEm(block: BookDocumentBlock): Float = block.style.spacingBeforeEm
+    fun spacingBeforeEm(block: BookDocumentBlock): Float = paragraphSpacingEm(block) ?: block.style.spacingBeforeEm
 
     /** The space [block] keeps below it, in em of the base text size. */
-    fun spacingAfterEm(block: BookDocumentBlock): Float = block.style.spacingAfterEm
+    fun spacingAfterEm(block: BookDocumentBlock): Float = paragraphSpacingEm(block) ?: block.style.spacingAfterEm
+
+    // Above and below alike, since neighbouring margins overlap into one gap of this size
+    private fun paragraphSpacingEm(block: BookDocumentBlock): Float? = when {
+        block.role.kind != BookDocumentBlockKind.PARAGRAPH -> null
+        else -> when (paragraphSpacing) {
+            BookDocumentParagraphSpacing.BOOK -> null
+            BookDocumentParagraphSpacing.NONE -> 0f
+            BookDocumentParagraphSpacing.SMALL -> 0.5f
+            BookDocumentParagraphSpacing.LARGE -> 1.25f
+        }
+    }
+
+    /**
+     * How far the first line of [block] is indented, in em of its own text size. Centred and end-aligned paragraphs,
+     * such as scene breaks and signatures, keep the book's, which an indent would push off their place.
+     */
+    fun firstLineIndentEm(block: BookDocumentBlock): Float {
+        val aligned = alignment(block)
+        if (block.role.kind != BookDocumentBlockKind.PARAGRAPH ||
+            aligned == BookDocumentAlignment.CENTER ||
+            aligned == BookDocumentAlignment.END
+        ) {
+            return block.style.firstLineIndentEm
+        }
+        return when (firstLineIndent) {
+            BookDocumentFirstLineIndent.BOOK -> block.style.firstLineIndentEm
+            BookDocumentFirstLineIndent.NONE -> 0f
+            BookDocumentFirstLineIndent.SMALL -> 1f
+            BookDocumentFirstLineIndent.LARGE -> 2f
+        }
+    }
 
     /** The reader's face for [block], or null where the book's stays: headings and monospaced text such as code. */
     fun fontFamily(block: BookDocumentBlock): FontFamily? = font?.takeIf {

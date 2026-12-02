@@ -199,6 +199,7 @@ internal fun BookDocumentViewerBlock(
                 onAnchorClick = { target -> onAnchorClick(item.section, target) },
                 onExternalLinkClick = onExternalLinkClick,
                 spacing = spacing,
+                continuesParagraph = continuesFromPreviousPage,
                 modifier = modifier,
             )
         }

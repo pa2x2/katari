@@ -58,6 +58,7 @@ internal fun BookDocumentSelectableText(
     baseFontSizeSp: Float = BOOK_DOCUMENT_BASE_TEXT_SIZE_SP,
     standIn: Boolean = false,
     canonicalStart: Int? = null,
+    continuesParagraph: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val fonts = rememberBookDocumentFonts(block.style.fontFamily, inlineStyles)
@@ -194,6 +195,7 @@ internal fun BookDocumentSelectableText(
                 fonts,
                 typography,
                 authored.textShadow(block.style.textShadow, textColor, backdrop),
+                continuesParagraph,
             )
                 .copy(color = textColor),
             onTextLayout = { result ->

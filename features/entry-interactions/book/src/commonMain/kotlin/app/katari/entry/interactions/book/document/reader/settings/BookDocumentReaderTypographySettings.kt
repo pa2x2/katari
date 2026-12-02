@@ -4,8 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
 import app.katari.entry.interactions.reader.settings.BookDocumentLineSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentMargins
+import app.katari.entry.interactions.reader.settings.BookDocumentParagraphSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
 import app.katari.presentation.kit.chip.FilterChip
@@ -21,6 +23,18 @@ internal fun BookDocumentReaderTypographySettings(bindings: BookDocumentReaderSe
         title = stringResource(MR.strings.pref_book_document_reader_line_spacing),
         binding = bindings.lineSpacing,
         values = BookDocumentLineSpacing.entries,
+        label = { stringResource(it.stringRes) },
+    )
+    ViewerSettingChipsRow(
+        title = stringResource(MR.strings.pref_book_document_reader_paragraph_spacing),
+        binding = bindings.paragraphSpacing,
+        values = BookDocumentParagraphSpacing.entries,
+        label = { stringResource(it.stringRes) },
+    )
+    ViewerSettingChipsRow(
+        title = stringResource(MR.strings.pref_book_document_reader_first_line_indent),
+        binding = bindings.firstLineIndent,
+        values = BookDocumentFirstLineIndent.entries,
         label = { stringResource(it.stringRes) },
     )
     ViewerSettingChipsRow(

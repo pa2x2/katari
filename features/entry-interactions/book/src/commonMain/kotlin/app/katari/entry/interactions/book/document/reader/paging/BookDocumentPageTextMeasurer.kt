@@ -79,7 +79,14 @@ internal class BookDocumentPageTextMeasurer(
                 boxedContentWidthPx(slices, rowWidth, emDp)
             }
             val width = (boxedWidth - quotePadding).coerceAtLeast(0)
-            val measured = textMeasurer.measureBookDocumentText(block, text, fonts, typography, width)
+            val measured = textMeasurer.measureBookDocumentText(
+                block,
+                text,
+                fonts,
+                typography,
+                width,
+                continuesParagraph = fragment.start > 0,
+            )
             val layout = measured.layout
             val spacing = typography.blockSpacing(
                 block = item.content,

@@ -2,8 +2,10 @@ package app.katari.entry.interactions.book.document.reader.settings
 
 import app.katari.entry.interactions.book.reader.translation.BookAutomaticTranslationPreferences
 import app.katari.entry.interactions.reader.preparation.ReaderChapterPreparationPreferences
+import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
 import app.katari.entry.interactions.reader.settings.BookDocumentLineSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentMargins
+import app.katari.entry.interactions.reader.settings.BookDocumentParagraphSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderFont
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
@@ -144,6 +146,28 @@ internal class BookDocumentReaderSettingsProvider(
         ),
     )
 
+    override val paragraphSpacingSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, BookDocumentReaderPreferences.PARAGRAPH_SPACING_KEY),
+        scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
+        processorDefault = BookDocumentParagraphSpacing.BOOK,
+        profilePreference = preferences.paragraphSpacing,
+        codec = ViewerSettingCodecs.codec(
+            encode = BookDocumentParagraphSpacing::name,
+            decode = { encoded -> BookDocumentParagraphSpacing.entries.firstOrNull { it.name == encoded } },
+        ),
+    )
+
+    override val firstLineIndentSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, BookDocumentReaderPreferences.FIRST_LINE_INDENT_KEY),
+        scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
+        processorDefault = BookDocumentFirstLineIndent.BOOK,
+        profilePreference = preferences.firstLineIndent,
+        codec = ViewerSettingCodecs.codec(
+            encode = BookDocumentFirstLineIndent::name,
+            decode = { encoded -> BookDocumentFirstLineIndent.entries.firstOrNull { it.name == encoded } },
+        ),
+    )
+
     override val marginsSetting = ViewerSettingDefinition(
         id = ViewerSettingId(id, BookDocumentReaderPreferences.MARGINS_KEY),
         scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
@@ -267,6 +291,8 @@ internal class BookDocumentReaderSettingsProvider(
         textSizeSetting,
         fontSetting,
         lineSpacingSetting,
+        paragraphSpacingSetting,
+        firstLineIndentSetting,
         marginsSetting,
         textAlignmentSetting,
         keepScreenAliveSetting,

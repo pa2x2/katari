@@ -25,6 +25,8 @@ interface BookDocumentReaderSettings : ViewerSettingsProvider {
     val textRules: Preference<List<BookTextRule>>
     val textSizeSetting: ViewerSettingDefinition<Int>
     val lineSpacingSetting: ViewerSettingDefinition<BookDocumentLineSpacing>
+    val paragraphSpacingSetting: ViewerSettingDefinition<BookDocumentParagraphSpacing>
+    val firstLineIndentSetting: ViewerSettingDefinition<BookDocumentFirstLineIndent>
     val marginsSetting: ViewerSettingDefinition<BookDocumentMargins>
     val textAlignmentSetting: ViewerSettingDefinition<BookDocumentTextAlignment>
     val fontSetting: ViewerSettingDefinition<BookDocumentReaderFont>

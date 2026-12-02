@@ -22,6 +22,21 @@ enum class BookDocumentMargins(val stringRes: StringResource) {
     WIDE(MR.strings.book_document_reader_margins_wide),
 }
 
+/** The space between paragraphs; with any but BOOK, paragraphs meet with this gap whatever the book sets. */
+enum class BookDocumentParagraphSpacing(val stringRes: StringResource) {
+    BOOK(MR.strings.book_document_reader_typography_book),
+    NONE(MR.strings.book_document_reader_paragraph_spacing_none),
+    SMALL(MR.strings.book_document_reader_paragraph_spacing_small),
+    LARGE(MR.strings.book_document_reader_paragraph_spacing_large),
+}
+
+enum class BookDocumentFirstLineIndent(val stringRes: StringResource) {
+    BOOK(MR.strings.book_document_reader_typography_book),
+    NONE(MR.strings.book_document_reader_first_line_indent_none),
+    SMALL(MR.strings.book_document_reader_first_line_indent_small),
+    LARGE(MR.strings.book_document_reader_first_line_indent_large),
+}
+
 /** LEFT and JUSTIFY apply to paragraphs the book aligns to the start or justifies; centred and end-aligned text stays. */
 enum class BookDocumentTextAlignment(val stringRes: StringResource) {
     BOOK(MR.strings.book_document_reader_typography_book),
