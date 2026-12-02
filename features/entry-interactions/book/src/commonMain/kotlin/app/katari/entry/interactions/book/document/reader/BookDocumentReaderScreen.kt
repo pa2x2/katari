@@ -54,6 +54,7 @@ import app.katari.entry.interactions.book.document.reader.search.BookDocumentCha
 import app.katari.entry.interactions.book.document.reader.search.BookDocumentSearchMatch
 import app.katari.entry.interactions.book.document.reader.search.LocalBookDocumentSearchMarks
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderAppearancePage
+import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderTextPage
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderControlsPage
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderPagingSettings
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderScreenPage
@@ -533,7 +534,8 @@ internal fun BookDocumentReaderScreen(
                                 settingBindings,
                                 sharedRows,
                             )
-                            ReaderSettingsSection.Appearance -> BookDocumentReaderAppearancePage(settingBindings, fonts)
+                            ReaderSettingsSection.Appearance -> BookDocumentReaderAppearancePage(settingBindings)
+                            ReaderSettingsSection.Text -> BookDocumentReaderTextPage(settingBindings, fonts)
                             ReaderSettingsSection.Controls -> BookDocumentReaderControlsPage(
                                 bindings = settingBindings,
                                 deviceControls = dependencies.deviceControls,
@@ -609,6 +611,7 @@ internal fun BookDocumentReaderScreen(
 private val BookSettingsSections = setOf(
     ReaderSettingsSection.Reading,
     ReaderSettingsSection.Appearance,
+    ReaderSettingsSection.Text,
     ReaderSettingsSection.Controls,
     ReaderSettingsSection.Screen,
 )

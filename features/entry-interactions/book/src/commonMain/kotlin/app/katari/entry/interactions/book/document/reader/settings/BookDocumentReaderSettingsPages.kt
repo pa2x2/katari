@@ -8,18 +8,21 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
 import app.katari.entry.viewer.settings.ui.device.ViewerDeviceControls
 import app.katari.presentation.kit.list.RowGroup
-import app.katari.presentation.kit.list.RowGroupGap
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** The book reader's Appearance tab: its colours, text and how the text is set on the page. */
+/** The book reader's Appearance tab: the page's colours and the book's own styles. */
 @Composable
-internal fun BookDocumentReaderAppearancePage(
+internal fun BookDocumentReaderAppearancePage(bindings: BookDocumentReaderSettingBindings) {
+    BookDocumentReaderThemeSettings(bindings)
+}
+
+/** The book reader's Text tab: the text's size and face, and how it is set on the page. */
+@Composable
+internal fun BookDocumentReaderTextPage(
     bindings: BookDocumentReaderSettingBindings,
     fonts: BookDocumentReaderFonts,
 ) {
-    BookDocumentReaderThemeSettings(bindings)
-    RowGroupGap()
     RowGroup {
         row { BookDocumentReaderTextSizeSettings(bindings.textSize) }
         row { BookDocumentReaderFontSettings(bindings.font, fonts) }

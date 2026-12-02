@@ -166,6 +166,11 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                         },
                         title = stringResource(MR.strings.pref_book_document_reader_theme),
                     ),
+                ),
+            ),
+            Preference.PreferenceGroup(
+                title = stringResource(MR.strings.pref_category_text),
+                preferenceItems = listOf(
                     Preference.PreferenceItem.StepperPreference(
                         preference = textSize,
                         valueRange = BookDocumentReaderSettings.TEXT_SIZE_RANGE,

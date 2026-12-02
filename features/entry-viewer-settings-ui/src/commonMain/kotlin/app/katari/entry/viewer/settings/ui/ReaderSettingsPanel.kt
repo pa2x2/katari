@@ -130,6 +130,7 @@ private val ReaderSettingsSection.title
     get() = when (this) {
         ReaderSettingsSection.Reading -> MR.strings.viewer_settings_reading
         ReaderSettingsSection.Appearance -> MR.strings.viewer_settings_appearance
+        ReaderSettingsSection.Text -> MR.strings.viewer_settings_text
         ReaderSettingsSection.Translation -> MR.strings.viewer_settings_translation
         ReaderSettingsSection.Controls -> MR.strings.viewer_settings_controls
         ReaderSettingsSection.Screen -> MR.strings.viewer_settings_screen
