@@ -32,7 +32,7 @@ internal abstract class Installer(private val service: Service) {
 
     // Guarded by itself: a failed install continues the queue from the install scope, not only main
     private val queue = Collections.synchronizedList(mutableListOf<Entry>())
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    protected val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     // Copying an apk into the system installer blocks, and the queue advances from the main thread
     protected val installScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -69,6 +69,16 @@ internal abstract class Installer(private val service: Service) {
     @CallSuper
     open fun processEntry(entry: Entry) {
         extensionManager.setInstalling(entry.downloadId)
+    }
+
+    /** Shows again the system's prompt that the active entry waits on. */
+    open fun showPrompt() {}
+
+    /** Reports that the active entry waits on the system's prompt, which the user may leave without answering. */
+    protected fun awaitConfirmation() {
+        waitingInstall.load()?.let {
+            extensionManager.updateInstallStep(it.downloadId, InstallStep.AwaitingConfirmation)
+        }
     }
 
     /**
@@ -131,7 +141,14 @@ internal abstract class Installer(private val service: Service) {
                 InstallStep.Error("The installer stopped before it got to this one"),
             )
         }
-        waitingInstall.store(null)
+        // An install the system still holds, such as one waiting on the user, finishes without the queue, and the
+        // extension's arrival clears this error
+        waitingInstall.exchange(null)?.let {
+            extensionManager.updateInstallStep(
+                it.downloadId,
+                InstallStep.Error("The installer stopped before this one finished"),
+            )
+        }
     }
 
     protected fun getActiveEntry(): Entry? = waitingInstall.load()
@@ -175,6 +192,11 @@ internal abstract class Installer(private val service: Service) {
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             cancelRequests.collect { cancelQueue(it) }
         }
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            promptRequests.collect { downloadId ->
+                if (waitingInstall.load()?.downloadId == downloadId) showPrompt()
+            }
+        }
     }
 
     companion object {
@@ -190,6 +212,16 @@ internal abstract class Installer(private val service: Service) {
          */
         fun cancelInstallQueue(downloadId: Long) {
             cancelRequests.tryEmit(downloadId)
+        }
+
+        private val promptRequests = MutableSharedFlow<Long>(
+            extraBufferCapacity = 1,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST,
+        )
+
+        /** Shows again the system's prompt that the install of [downloadId] waits on, if it's the active one. */
+        fun showPrompt(downloadId: Long) {
+            promptRequests.tryEmit(downloadId)
         }
     }
 }

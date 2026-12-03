@@ -29,6 +29,7 @@ internal fun ExtensionItemActions(
     installStep: InstallStep,
     modifier: Modifier = Modifier,
     onClickItemCancel: (Extension) -> Unit = {},
+    onClickItemShowPrompt: (Extension) -> Unit = {},
     onClickItemError: (InstallStep.Error) -> Unit = {},
     onClickItemAction: (Extension) -> Unit = {},
     onClickItemSecondaryAction: (Extension) -> Unit = {},
@@ -47,6 +48,9 @@ internal fun ExtensionItemActions(
         SourceEntryTypeIndicators(extension.supportedEntryTypesForDisplay(catalogue))
         when {
             !isIdle -> {
+                if (installStep == InstallStep.AwaitingConfirmation) {
+                    InstallPromptButton(onClick = { onClickItemShowPrompt(extension) })
+                }
                 IconButton(
                     icon = MaterialSymbols.Rounded.Close,
                     contentDescription = stringResource(MR.strings.action_cancel),

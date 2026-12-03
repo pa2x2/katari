@@ -12,11 +12,18 @@ import android.content.pm.PackageInstaller
 import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentSanitizer
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.lifecycle.eventFlow
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller.UserActionBehavior
 import eu.kanade.tachiyomi.util.lang.use
+import eu.kanade.tachiyomi.util.system.canStartActivities
 import eu.kanade.tachiyomi.util.system.getParcelableExtraCompat
 import eu.kanade.tachiyomi.util.system.getUriSize
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -58,16 +65,9 @@ internal class PackageInstallerInstaller(
                         return
                     }
                     userAction.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    try {
-                        service.startActivity(userAction)
-                    } catch (e: ActivityNotFoundException) {
-                        // Some devices have the system installer's confirmation screen disabled or removed
-                        logcat(LogPriority.WARN, e) { "Nothing can confirm the install" }
-                        activeSession?.let { (_, sessionId) ->
-                            runCatching { packageInstaller.abandonSession(sessionId) }
-                        }
-                        continueQueue(InstallStep.Error("Nothing on this device can confirm the install"))
-                    }
+                    confirmation = userAction
+                    awaitConfirmation()
+                    if (canStartActivities()) showConfirmation(userAction)
                 }
                 PackageInstaller.STATUS_FAILURE_ABORTED -> {
                     continueQueue(InstallStep.Idle)
@@ -91,12 +91,22 @@ internal class PackageInstallerInstaller(
     @Volatile
     private var cancelledEntry: Entry? = null
 
+    // Kept to show again when asked; Android blocks a background app's activities, so one sent while Katari is away
+    // isn't shown until it's back
+    @Volatile
+    private var confirmation: Intent? = null
+
+    @Volatile
+    private var confirmationShown = false
+
     // Always ready
     override var ready = true
 
     override fun processEntry(entry: Entry) {
         super.processEntry(entry)
         activeSession = null
+        confirmation = null
+        confirmationShown = false
         installScope.launch {
             var sessionId: Int? = null
             try {
@@ -144,6 +154,37 @@ internal class PackageInstallerInstaller(
         }
     }
 
+    private fun showConfirmation(intent: Intent) {
+        confirmationShown = true
+        try {
+            service.startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            // Some devices have the system installer's confirmation screen disabled or removed
+            logcat(LogPriority.WARN, e) { "Nothing can confirm the install" }
+            activeSession?.let { (_, sessionId) ->
+                runCatching { packageInstaller.abandonSession(sessionId) }
+            }
+            continueQueue(InstallStep.Error("Nothing on this device can confirm the install"))
+        }
+    }
+
+    // Shows a confirmation screen held while Katari was away. Some Android builds close one without a status broadcast,
+    // so a session gone by the time Katari is back has ended
+    private fun onForeground() {
+        val (entry, sessionId) = activeSession ?: return
+        if (getActiveEntry() != entry) return
+        val held = confirmation
+        if (!confirmationShown && held != null) {
+            showConfirmation(held)
+        } else if (confirmationShown && packageInstaller.getSessionInfo(sessionId) == null) {
+            continueQueue(InstallStep.Idle)
+        }
+    }
+
+    override fun showPrompt() {
+        confirmation?.let(::showConfirmation)
+    }
+
     // The active entry ends through its own install, which a cancel cuts short by abandoning the session
     override fun cancelEntry(entry: Entry): Boolean {
         if (getActiveEntry() != entry) return true
@@ -171,6 +212,10 @@ internal class PackageInstallerInstaller(
             IntentFilter(INSTALL_ACTION),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
+        ProcessLifecycleOwner.get().lifecycle.eventFlow
+            .filter { it == Lifecycle.Event.ON_START }
+            .onEach { onForeground() }
+            .launchIn(scope)
     }
 }
 

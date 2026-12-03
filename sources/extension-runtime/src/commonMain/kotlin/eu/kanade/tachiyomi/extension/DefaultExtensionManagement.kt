@@ -60,6 +60,10 @@ class DefaultExtensionManagement(
         extensionManager.cancelInstallUpdateExtension(extension)
     }
 
+    override fun showInstallPrompt(extension: Extension) {
+        extensionManager.showInstallPrompt(extension)
+    }
+
     override fun uninstall(extension: Extension.Installed) {
         // Uninstalled on purpose, so the Library doesn't suggest installing it again for entries left from it
         globalPreferences.suggestedMissingExtensions.getAndSet { it + extension.pkgName }

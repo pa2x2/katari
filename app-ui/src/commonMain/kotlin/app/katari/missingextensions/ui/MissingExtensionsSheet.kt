@@ -30,13 +30,10 @@ import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetActions
 import app.katari.presentation.kit.sheet.SheetHeader
-import app.katari.presentation.kit.theme.ContentTone
 import app.katari.ui.di.LocalAppUiGraph
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.components.ExtensionItemIcon
 import eu.kanade.presentation.browse.components.ExtensionTrustDialog
-import eu.kanade.presentation.browse.components.ExtensionWarningPill
-import eu.kanade.presentation.browse.components.label
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -76,13 +73,18 @@ fun MissingExtensionsSheet(onDismissRequest: () -> Unit, onOpenStores: () -> Uni
                 if (ready.isNotEmpty()) {
                     item(key = "ready") { RowGroupHeader(stringResource(MR.strings.missing_extensions_ready)) }
                     rowGroupItems(ready, key = { it.extension.key }) { row ->
-                        InstallableRow(row, current, onTickedChange = { model.setTicked(row.extension.key, it) })
+                        InstallableRow(
+                            row,
+                            current,
+                            onTickedChange = { model.setTicked(row.extension.key, it) },
+                            onShowPrompt = { row.extension.listing?.let(model::showInstallPrompt) },
+                        )
                     }
                 }
                 if (installed.isNotEmpty()) {
                     item(key = "installed") { RowGroupHeader(stringResource(MR.strings.ext_installed)) }
                     rowGroupItems(installed, key = { it.extension.key }) { row ->
-                        InstallableRow(row, current, onTickedChange = {})
+                        InstallableRow(row, current, onTickedChange = {}, onShowPrompt = {})
                     }
                 }
                 if (current.otherInstalls.isNotEmpty()) {
@@ -90,7 +92,11 @@ fun MissingExtensionsSheet(onDismissRequest: () -> Unit, onOpenStores: () -> Uni
                         RowGroupHeader(stringResource(MR.strings.other_device_extensions_installs))
                     }
                     rowGroupItems(current.otherInstalls, key = { "other-install-${it.extension.pkgName}" }) { row ->
-                        OtherInstallRow(row, onTickedChange = { model.setTicked(row.extension.pkgName, it) })
+                        OtherInstallRow(
+                            row,
+                            onTickedChange = { model.setTicked(row.extension.pkgName, it) },
+                            onShowPrompt = { row.extension.listing?.let(model::showInstallPrompt) },
+                        )
                     }
                     if (current.otherInstalls.any { !it.ticked && !it.installed }) {
                         item(key = "other-installs-decline") {
@@ -217,6 +223,7 @@ private fun InstallableRow(
     row: MissingExtensionsSheetViewModel.InstallRow,
     state: MissingExtensionsSheetViewModel.State,
     onTickedChange: (Boolean) -> Unit,
+    onShowPrompt: () -> Unit,
 ) {
     val listing = row.extension.listing ?: return
     val step = row.step
@@ -233,17 +240,7 @@ private fun InstallableRow(
         subtitle = subtitle,
         enabled = !row.installed && step?.isCompleted() != false,
         avatar = { ExtensionItemIcon(listing, step ?: InstallStep.Idle) },
-        trailing = {
-            when {
-                step is InstallStep.Error -> ExtensionWarningPill(
-                    stringResource(MR.strings.ext_install_error),
-                    ContentTone.Error,
-                )
-                else -> listing.contentWarning.label?.takeIf { it.onRows }?.let {
-                    ExtensionWarningPill(stringResource(it.title), it.tone)
-                }
-            }
-        },
+        trailing = { InstallRowTrailing(listing, step, onShowPrompt) },
     )
 }
 

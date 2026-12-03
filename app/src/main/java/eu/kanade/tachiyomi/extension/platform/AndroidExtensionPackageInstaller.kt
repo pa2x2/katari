@@ -135,6 +135,10 @@ class AndroidExtensionPackageInstaller(
         Installer.cancelInstallQueue(downloadId)
     }
 
+    override fun showPrompt(downloadId: Long) {
+        Installer.showPrompt(downloadId)
+    }
+
     override fun isInstalledShared(packageName: String): Boolean = context.isPackageInstalled(packageName)
 
     override fun uninstallShared(packageName: String) {
