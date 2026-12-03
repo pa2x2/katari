@@ -1,0 +1,20 @@
+CHANGELOG.md
+  h_c1c6febaef16c3 3-48,1592-1593
+desktop/CHANGELOG.md
+  h_c1c6febaef16c3 3-48,700-701
+sources/entry-source-api/CHANGELOG.md
+  h_c1c6febaef16c3 3-19,131
+website/src/pages/docs/book-reader.astro
+  h_c1c6febaef16c3 83-86,91-94,97-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "389978629bea19b1601fe32e627622c68df11ad0",
+  "prompts": {},
+  "humans": {
+    "h_c1c6febaef16c3": {
+      "author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
