@@ -1,0 +1,63 @@
+app-ui/src/commonMain/kotlin/app/katari/missingextensions/ui/InstallRowTrailing.kt
+  s_78f8886ef5d322::t_8e644f0f8b1b5a 1-29
+app-ui/src/commonMain/kotlin/app/katari/missingextensions/ui/InstallStepText.kt
+  s_78f8886ef5d322::t_3735d0f6a2e08e 15
+app-ui/src/commonMain/kotlin/app/katari/missingextensions/ui/MissingExtensionsSheet.kt
+  s_78f8886ef5d322::t_5e790fee70e0ec 76-81,87,95-99,226,243
+app-ui/src/commonMain/kotlin/app/katari/missingextensions/ui/MissingExtensionsSheetViewModel.kt
+  s_78f8886ef5d322::t_5bef52d3b78ab2 18,112-115
+app-ui/src/commonMain/kotlin/app/katari/missingextensions/ui/OtherDeviceExtensionRows.kt
+  s_78f8886ef5d322::t_08d633afc3a037 16,32
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/ExtensionsScreen.kt
+  s_78f8886ef5d322::t_22b648df68ab2b 57,101,125,252
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/ExtensionItem.kt
+  s_78f8886ef5d322::t_c71d32264f507a 43,65,129,161-163
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/ExtensionItemActions.kt
+  s_78f8886ef5d322::t_da4bc1e82c662b 32,51-53
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/InstallPromptButton.kt
+  s_78f8886ef5d322::t_8954902d2529e8 1-24
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/extension/ExtensionsTab.kt
+  s_78f8886ef5d322::t_e3aa7b927bc4b5 105
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/extension/ExtensionsViewModel.kt
+  s_78f8886ef5d322::t_03e91ae2fcdba3 302-305
+app/src/main/java/eu/kanade/tachiyomi/extension/installer/Installer.kt
+  s_78f8886ef5d322::t_d971cd580ebe01 74-83,195-199,216-225
+app/src/main/java/eu/kanade/tachiyomi/extension/installer/PackageInstallerInstaller.kt
+  s_78f8886ef5d322::t_bbb7a007c1f34f 68-70,94-95,97,108,157,160,171-172,176-177,184-187
+app/src/main/java/eu/kanade/tachiyomi/extension/platform/AndroidExtensionPackageInstaller.kt
+  s_78f8886ef5d322::t_1bf1dac85a66c8 138-141
+core/domain/src/commonMain/kotlin/eu/kanade/tachiyomi/extension/ExtensionManagement.kt
+  s_78f8886ef5d322::t_0128be6afe8fb5 68-70
+core/domain/src/commonMain/kotlin/eu/kanade/tachiyomi/extension/model/InstallStep.kt
+  s_78f8886ef5d322::t_057dbdc4578511 9-11
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_78f8886ef5d322::t_9d6d668b6911cb 1356-1357
+core/icons/material-symbols/src/commonMain/valkyrieResources/rounded/open_in_new.svg
+  s_78f8886ef5d322::t_a7f20897395460 1-6
+sources/extension-runtime/jvm-host/src/main/kotlin/app/katari/extension/runtime/jvm/install/DesktopExtensionPackageInstaller.kt
+  s_78f8886ef5d322::t_6d30b91b2b1776 98-100
+sources/extension-runtime/src/commonMain/kotlin/eu/kanade/tachiyomi/extension/DefaultExtensionManagement.kt
+  s_78f8886ef5d322::t_e122ac47b7e8a5 63-66
+sources/extension-runtime/src/commonMain/kotlin/eu/kanade/tachiyomi/extension/ExtensionManager.kt
+  s_78f8886ef5d322::t_4a3274d133d189 475-478
+sources/extension-runtime/src/commonMain/kotlin/eu/kanade/tachiyomi/extension/platform/ExtensionPackageInstaller.kt
+  s_78f8886ef5d322::t_bdc69a656bed7a 30-32
+sources/extension-runtime/src/commonMain/kotlin/eu/kanade/tachiyomi/extension/util/ExtensionInstaller.kt
+  s_78f8886ef5d322::t_ec3dd527d06a61 83,188,191-196
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "71d0fbf5ebef542288bfebace17da8db4ccf328e",
+  "prompts": {},
+  "sessions": {
+    "s_78f8886ef5d322": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b38e9610-7b9f-4c45-a114-b36e85e8b93f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
