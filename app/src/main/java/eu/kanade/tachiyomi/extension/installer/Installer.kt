@@ -32,7 +32,7 @@ internal abstract class Installer(private val service: Service) {
 
     // Guarded by itself: a failed install continues the queue from the install scope, not only main
     private val queue = Collections.synchronizedList(mutableListOf<Entry>())
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    protected val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     // Copying an apk into the system installer blocks, and the queue advances from the main thread
     protected val installScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
