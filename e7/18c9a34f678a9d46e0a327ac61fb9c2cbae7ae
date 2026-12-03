@@ -1,0 +1,21 @@
+desktop/src/main/kotlin/app/katari/desktop/application/classdata/ArchiveBuild.kt
+  s_88a695048811f0::t_6901c997b3657f 65-67
+desktop/src/main/kotlin/app/katari/desktop/application/classdata/ClassDataArchive.kt
+  s_88a695048811f0::t_9ee5c68cc05173 22-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e718c9a34f678a9d46e0a327ac61fb9c2cbae7ae",
+  "prompts": {},
+  "sessions": {
+    "s_88a695048811f0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b74d134e-b01d-4ab4-bb8f-404646d65072",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
