@@ -1,0 +1,23 @@
+desktop/build.gradle.kts
+  s_88a695048811f0::t_14770b1295f11a 131-132
+desktop/src/main/kotlin/app/katari/desktop/appearance/LocaleFormatData.kt
+  s_88a695048811f0::t_d37a9da81dbecf 1-19
+desktop/src/main/kotlin/app/katari/desktop/di/LanguageBindings.kt
+  s_88a695048811f0::t_42888872f5c3d1 4,6,13,32-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7d2471e4284ca2a6d5f38957d51cc94488f062ad",
+  "prompts": {},
+  "sessions": {
+    "s_88a695048811f0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b74d134e-b01d-4ab4-bb8f-404646d65072",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
