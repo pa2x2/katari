@@ -1,0 +1,23 @@
+website/package-lock.json
+  s_d57891c066d2c5::t_6378ef57806139 9,280-289,2072-2089,4258-4275,4458-4463
+website/package.json
+  s_d57891c066d2c5::t_7dd9315f781f20 15
+website/astro.config.mjs
+  s_d57891c066d2c5::t_e13e7c5da44406 2,5-8,11-12,15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "901f8d823087e1a58f99c2bd591aee0198254436",
+  "prompts": {},
+  "sessions": {
+    "s_d57891c066d2c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "caeaf362-4511-4050-8d3d-e8f417cdca74",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
