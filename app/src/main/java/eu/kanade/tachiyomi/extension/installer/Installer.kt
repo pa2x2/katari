@@ -71,6 +71,16 @@ internal abstract class Installer(private val service: Service) {
         extensionManager.setInstalling(entry.downloadId)
     }
 
+    /** Shows again the system's prompt that the active entry waits on. */
+    open fun showPrompt() {}
+
+    /** Reports that the active entry waits on the system's prompt, which the user may leave without answering. */
+    protected fun awaitConfirmation() {
+        waitingInstall.load()?.let {
+            extensionManager.updateInstallStep(it.downloadId, InstallStep.AwaitingConfirmation)
+        }
+    }
+
     /**
      * Called before queue continues. Override this to handle when the removed entry is
      * currently being processed.
@@ -182,6 +192,11 @@ internal abstract class Installer(private val service: Service) {
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             cancelRequests.collect { cancelQueue(it) }
         }
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            promptRequests.collect { downloadId ->
+                if (waitingInstall.load()?.downloadId == downloadId) showPrompt()
+            }
+        }
     }
 
     companion object {
@@ -197,6 +212,16 @@ internal abstract class Installer(private val service: Service) {
          */
         fun cancelInstallQueue(downloadId: Long) {
             cancelRequests.tryEmit(downloadId)
+        }
+
+        private val promptRequests = MutableSharedFlow<Long>(
+            extraBufferCapacity = 1,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST,
+        )
+
+        /** Shows again the system's prompt that the install of [downloadId] waits on, if it's the active one. */
+        fun showPrompt(downloadId: Long) {
+            promptRequests.tryEmit(downloadId)
         }
     }
 }

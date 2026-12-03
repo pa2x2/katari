@@ -15,6 +15,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.tachiyomi.extension.ExtensionManagement
+import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -106,6 +107,10 @@ class MissingExtensionsSheetViewModel(
             current.installable.filter { it.canStart }.mapNotNull { it.extension.listing } +
                 current.otherInstalls.filter { it.canStart }.mapNotNull { it.extension.listing },
         )
+    }
+
+    fun showInstallPrompt(listing: Extension.Available) {
+        extensions.showInstallPrompt(listing)
     }
 
     fun trust(extension: MissingExtension) {

@@ -299,6 +299,10 @@ class ExtensionsViewModel(
         extensions.cancelInstall(extension)
     }
 
+    fun showInstallPrompt(extension: Extension) {
+        extensions.showInstallPrompt(extension)
+    }
+
     private suspend fun Flow<InstallStep>.collectToInstallUpdate(extension: Extension) =
         this
             .firstOrNull { it.isCompleted() }

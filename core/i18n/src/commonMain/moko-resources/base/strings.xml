@@ -1353,6 +1353,8 @@
     <string name="ext_pending">Pending</string>
     <string name="ext_downloading">Downloading</string>
     <string name="ext_installing">Installing</string>
+    <string name="ext_awaiting_confirmation">Waiting for you to confirm</string>
+    <string name="ext_show_install_prompt">Show install prompt</string>
     <string name="ext_converting">Converting</string>
     <string name="ext_requires_user_action">Needs user action</string>
     <string name="ext_installed">Installed</string>

@@ -65,7 +65,9 @@ internal class PackageInstallerInstaller(
                         return
                     }
                     userAction.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    if (canStartActivities()) showConfirmation(userAction) else heldConfirmation = userAction
+                    confirmation = userAction
+                    awaitConfirmation()
+                    if (canStartActivities()) showConfirmation(userAction)
                 }
                 PackageInstaller.STATUS_FAILURE_ABORTED -> {
                     continueQueue(InstallStep.Idle)
@@ -89,9 +91,10 @@ internal class PackageInstallerInstaller(
     @Volatile
     private var cancelledEntry: Entry? = null
 
-    // Android blocks a background app's activities, so a confirmation screen sent while Katari is away waits for it
+    // Kept to show again when asked; Android blocks a background app's activities, so one sent while Katari is away
+    // isn't shown until it's back
     @Volatile
-    private var heldConfirmation: Intent? = null
+    private var confirmation: Intent? = null
 
     @Volatile
     private var confirmationShown = false
@@ -102,7 +105,7 @@ internal class PackageInstallerInstaller(
     override fun processEntry(entry: Entry) {
         super.processEntry(entry)
         activeSession = null
-        heldConfirmation = null
+        confirmation = null
         confirmationShown = false
         installScope.launch {
             var sessionId: Int? = null
@@ -151,10 +154,10 @@ internal class PackageInstallerInstaller(
         }
     }
 
-    private fun showConfirmation(confirmation: Intent) {
+    private fun showConfirmation(intent: Intent) {
         confirmationShown = true
         try {
-            service.startActivity(confirmation)
+            service.startActivity(intent)
         } catch (e: ActivityNotFoundException) {
             // Some devices have the system installer's confirmation screen disabled or removed
             logcat(LogPriority.WARN, e) { "Nothing can confirm the install" }
@@ -165,18 +168,21 @@ internal class PackageInstallerInstaller(
         }
     }
 
-    // Some Android builds close the confirmation screen without a status broadcast, so a session gone by the time Katari
-    // is back has ended
+    // Shows a confirmation screen held while Katari was away. Some Android builds close one without a status broadcast,
+    // so a session gone by the time Katari is back has ended
     private fun onForeground() {
         val (entry, sessionId) = activeSession ?: return
         if (getActiveEntry() != entry) return
-        val held = heldConfirmation
-        if (held != null) {
-            heldConfirmation = null
+        val held = confirmation
+        if (!confirmationShown && held != null) {
             showConfirmation(held)
         } else if (confirmationShown && packageInstaller.getSessionInfo(sessionId) == null) {
             continueQueue(InstallStep.Idle)
         }
+    }
+
+    override fun showPrompt() {
+        confirmation?.let(::showConfirmation)
     }
 
     // The active entry ends through its own install, which a cancel cuts short by abandoning the session

@@ -80,7 +80,7 @@ class ExtensionInstaller internal constructor(
         userActionBehavior: UserActionBehavior = UserActionBehavior.LaunchPrompt,
         installRoute: InstallRoute = InstallRoute.Configured,
     ): Flow<InstallStep> {
-        val downloadId = extension.pkgName.hashCode().toLong()
+        val downloadId = downloadId(extension.pkgName)
         cancelInstall(extension.pkgName)
 
         val step = MutableStateFlow<InstallStep>(InstallStep.Pending)
@@ -185,8 +185,14 @@ class ExtensionInstaller internal constructor(
      */
     internal fun cancelInstall(pkgName: String) {
         activeJobs.remove(pkgName)?.cancel()
-        packageInstaller.cancel(pkgName.hashCode().toLong())
+        packageInstaller.cancel(downloadId(pkgName))
     }
+
+    internal fun showInstallPrompt(pkgName: String) {
+        packageInstaller.showPrompt(downloadId(pkgName))
+    }
+
+    private fun downloadId(pkgName: String): Long = pkgName.hashCode().toLong()
 
     /**
      * Uninstalls the extension by the given package name: the platform asks the user about one installed for every
