@@ -131,7 +131,14 @@ internal abstract class Installer(private val service: Service) {
                 InstallStep.Error("The installer stopped before it got to this one"),
             )
         }
-        waitingInstall.store(null)
+        // An install the system still holds, such as one waiting on the user, finishes without the queue, and the
+        // extension's arrival clears this error
+        waitingInstall.exchange(null)?.let {
+            extensionManager.updateInstallStep(
+                it.downloadId,
+                InstallStep.Error("The installer stopped before this one finished"),
+            )
+        }
     }
 
     protected fun getActiveEntry(): Entry? = waitingInstall.load()
