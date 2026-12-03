@@ -13,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.style.TextOverflow
 import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.content.LogoSize
 import app.katari.presentation.kit.content.Text
@@ -41,6 +40,7 @@ internal fun ExtensionItem(
     onClickItem: (Extension) -> Unit,
     onLongClickItem: (Extension) -> Unit,
     onClickItemCancel: (Extension) -> Unit,
+    onClickItemShowPrompt: (Extension) -> Unit,
     onClickItemError: (InstallStep.Error) -> Unit,
     onClickItemAction: (Extension) -> Unit,
     onClickItemSecondaryAction: (Extension) -> Unit,
@@ -62,6 +62,7 @@ internal fun ExtensionItem(
                 extension = extension,
                 installStep = installStep,
                 onClickItemCancel = onClickItemCancel,
+                onClickItemShowPrompt = onClickItemShowPrompt,
                 onClickItemError = onClickItemError,
                 onClickItemAction = onClickItemAction,
                 onClickItemSecondaryAction = onClickItemSecondaryAction,
@@ -125,6 +126,7 @@ private fun ExtensionItemDetails(
                     InstallStep.Pending -> MR.strings.ext_pending
                     InstallStep.Downloading -> MR.strings.ext_downloading
                     InstallStep.Installing -> MR.strings.ext_installing
+                    InstallStep.AwaitingConfirmation -> MR.strings.ext_awaiting_confirmation
                     InstallStep.Converting -> MR.strings.ext_converting
                     else -> error("Must not show non-install process text")
                 }
@@ -151,21 +153,14 @@ private fun ExtensionItemDetails(
         (MR.strings.ext_not_signed to ContentTone.Secondary).takeIf { extension.isFile },
         extension.contentWarning.label?.takeIf { it.onRows }?.let { it.title to it.tone },
     )
-    // Won't look good but it's not like we can ellipsize overflowing content
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        details.forEachIndexed { index, text ->
-            if (index > 0) Text(text = "•", role = TextRole.Supporting)
-            Text(
-                text = text,
-                role = TextRole.Supporting,
-                tone = ContentTone.Secondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        // One text, so details too long for the line wrap between words instead of leaving a dot at a line's end
+        if (details.isNotEmpty()) {
+            Text(text = details.joinToString(" • "), role = TextRole.Supporting, tone = ContentTone.Secondary)
         }
         warnings.forEach { (label, tone) -> ExtensionWarningPill(stringResource(label), tone) }
     }

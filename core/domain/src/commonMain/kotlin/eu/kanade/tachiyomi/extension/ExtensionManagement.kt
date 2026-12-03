@@ -65,6 +65,9 @@ interface ExtensionManagement {
 
     fun cancelInstall(extension: Extension)
 
+    /** Shows again the system's prompt that an install of [extension] waits on ([InstallStep.AwaitingConfirmation]). */
+    fun showInstallPrompt(extension: Extension)
+
     fun uninstall(extension: Extension.Installed)
 
     /** Trusts an extension not loaded for being [Extension.NotLoaded.Reason.Untrusted], which then loads. */

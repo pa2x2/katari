@@ -13,10 +13,9 @@ import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentSanitizer
 import androidx.core.net.toUri
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ProcessLifecycleOwner
 import app.katari.appupdate.AppUpdateError
 import app.katari.appupdate.AppUpdateException
+import eu.kanade.tachiyomi.util.system.canStartActivities
 import eu.kanade.tachiyomi.util.system.getParcelableExtraCompat
 import kotlinx.coroutines.CompletableDeferred
 import tachiyomi.core.common.util.lang.withIOContext
@@ -146,7 +145,7 @@ internal class AppUpdateInstaller(
                         confirmation == null -> settle(
                             AppUpdateException(AppUpdateError.InstallFailed("Android sent no confirmation screen.")),
                         )
-                        isInForeground() -> {
+                        canStartActivities() -> {
                             pending = install.copy(confirmationShown = true)
                             context.startActivity(confirmation)
                         }
@@ -194,9 +193,6 @@ internal class AppUpdateInstaller(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
         return PendingIntent.getBroadcast(context, sessionId, intent, flags)
     }
-
-    private fun isInForeground(): Boolean =
-        ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
 
     private data class PendingInstall(
         val sessionId: Int,

@@ -27,6 +27,9 @@ interface ExtensionPackageInstaller {
     /** Takes the install of [downloadId] out of the platform installer's queue, if it's waiting there. */
     fun cancel(downloadId: Long)
 
+    /** Shows again the system's prompt that the install of [downloadId] waits on in [InstallStep.AwaitingConfirmation]. */
+    fun showPrompt(downloadId: Long)
+
     /** Whether [packageName] is installed for every app, so uninstalling it goes through [uninstallShared]. */
     fun isInstalledShared(packageName: String): Boolean
 

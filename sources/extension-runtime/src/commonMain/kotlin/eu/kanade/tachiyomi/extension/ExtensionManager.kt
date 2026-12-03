@@ -472,6 +472,10 @@ class ExtensionManager(
         installer.cancelInstall(extension.pkgName)
     }
 
+    fun showInstallPrompt(extension: Extension) {
+        installer.showInstallPrompt(extension.pkgName)
+    }
+
     /**
      * Sets to "installing" status of an extension installation.
      *

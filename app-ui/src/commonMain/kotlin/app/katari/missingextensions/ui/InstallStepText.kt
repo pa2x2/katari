@@ -12,6 +12,7 @@ internal fun installStepText(installed: Boolean, step: InstallStep?): String? = 
     step == InstallStep.Pending -> stringResource(MR.strings.ext_pending)
     step == InstallStep.Downloading -> stringResource(MR.strings.ext_downloading)
     step == InstallStep.Installing -> stringResource(MR.strings.ext_installing)
+    step == InstallStep.AwaitingConfirmation -> stringResource(MR.strings.ext_awaiting_confirmation)
     step == InstallStep.Converting -> stringResource(MR.strings.ext_converting)
     step == InstallStep.RequiresUserAction -> stringResource(MR.strings.ext_requires_user_action)
     else -> null

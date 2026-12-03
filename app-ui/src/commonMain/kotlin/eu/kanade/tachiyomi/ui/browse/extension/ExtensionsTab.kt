@@ -102,6 +102,7 @@ fun extensionsTab(
                     }
                 },
                 onClickItemCancel = extensionsViewModel::cancelInstallUpdateExtension,
+                onShowInstallPrompt = extensionsViewModel::showInstallPrompt,
                 onClickUpdateAll = extensionsViewModel::updateAllExtensions,
                 onOpenWebView = { extension ->
                     extension.sources.getOrNull(0)?.let {

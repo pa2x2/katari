@@ -95,6 +95,9 @@ class DesktopExtensionPackageInstaller(
     // Each install finishes inside install(), so none waits in a queue
     override fun cancel(downloadId: Long) = Unit
 
+    // No install here waits on a system prompt
+    override fun showPrompt(downloadId: Long) = Unit
+
     override fun isInstalledShared(packageName: String): Boolean = false
 
     override fun uninstallShared(packageName: String) = error("Desktop installs no extension for every app")

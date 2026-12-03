@@ -63,6 +63,12 @@ internal class ExtensionInstallService : Service() {
         return START_NOT_STICKY
     }
 
+    // A short service gets about three minutes, while an install waits on the user's confirmation for as long as they
+    // leave it, so the queue ends here; a short service still running a few seconds after this is an ANR
+    override fun onTimeout(startId: Int) {
+        stopSelf()
+    }
+
     override fun onDestroy() {
         installer?.onDestroy()
         installer = null

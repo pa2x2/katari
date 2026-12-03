@@ -6,6 +6,9 @@ sealed interface InstallStep {
     data object Downloading : InstallStep
     data object Installing : InstallStep
 
+    /** The system's own prompt asks the user to confirm the install, which they may have left without answering. */
+    data object AwaitingConfirmation : InstallStep
+
     /** Its code is being converted to run on a platform that can't run an apk's directly. */
     data object Converting : InstallStep
     data object Installed : InstallStep
