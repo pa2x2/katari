@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.10.1] - 2026-12-03
+
+### Improved
+
+- **Browse:** An extension whose install waits on Android's prompt says *Waiting for you to confirm*, with a button that brings the prompt back.
+
+### Fixed
+
+- **Browse:** Katari no longer stops responding when Android's prompt to install an extension is left unanswered for a few minutes.
+- **Browse:** An extension install started just before you leave Katari shows Android's prompt when you come back, instead of waiting without one.
+
 ## [3.10.0] - 2026-12-02
 
 > Before updating: Katari stops loading extensions built with SDK 4.x, so check that their stores offer SDK 5.0 builds first.
@@ -1589,7 +1600,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.10.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.10.1...HEAD
+[3.10.1]: https://github.com/pa2x2/katari/releases/tag/v3.10.1
 [3.10.0]: https://github.com/pa2x2/katari/releases/tag/v3.10.0
 [3.9.1]: https://github.com/pa2x2/katari/releases/tag/v3.9.1
 [3.9.0]: https://github.com/pa2x2/katari/releases/tag/v3.9.0
