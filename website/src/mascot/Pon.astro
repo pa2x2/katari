@@ -129,7 +129,7 @@ const Dark = props.cut === "head" ? undefined : drawing(`${props.cut}/${props.po
     }
 
     .pon :global(.pon-z2) {
-      animation: pon-z 4.8s linear -2.4s infinite;
+      animation: pon-z 4.8s linear -3.84s infinite;
     }
 
     .pon :global(.pon-question) {
@@ -246,23 +246,25 @@ const Dark = props.cut === "head" ? undefined : drawing(`${props.cut}/${props.po
     }
   }
 
-  /* Each z fades in, rises steadily and fades out, gone before it starts again lower down; the two run half a breath
-     apart. */
+  /* Each z fades in, rises steadily and fades out, then stays away until the next breath. The small, lower z goes
+     first, so the pair always comes in and leaves from the bottom up: two z's whose lives overlapped by halves read as
+     one z hopping down between them. The big z comes a fifth of the breath after the small one. */
   @keyframes pon-z {
     0% {
-      transform: translate(-2px, 3px);
+      transform: translate(-2.2px, 4.5px);
       opacity: 0;
     }
-    30% {
-      transform: translate(-0.8px, 0.9px);
+    12% {
+      transform: translate(-1.446px, 2.957px);
       opacity: 1;
     }
-    70% {
-      transform: translate(0.8px, -1.9px);
+    55% {
+      transform: translate(1.257px, -2.571px);
       opacity: 1;
     }
+    70%,
     100% {
-      transform: translate(2px, -4px);
+      transform: translate(2.2px, -4.5px);
       opacity: 0;
     }
   }

@@ -26,8 +26,9 @@ internal val PonMotions: Map<String, PonMotion> = mapOf(
         frame(0.5f, scaleX = 0.62f, scaleY = 0.62f),
         frame(1f, scaleX = 1.12f, scaleY = 1.12f),
     ),
+    // The big z sets off a fifth of the breath after the small one, four fifths into its own
     "pon-z1" to riseAndFade(offsetMillis = 0),
-    "pon-z2" to riseAndFade(offsetMillis = 2400),
+    "pon-z2" to riseAndFade(offsetMillis = 3840),
     // Rocks on its dot and bobs
     "pon-question" to PonMotion(
         3000,
@@ -155,13 +156,16 @@ private fun frame(
     easing: Easing = EaseInOut,
 ) = PonFrame(at, PonPlacement(rotation, scaleX, scaleY, x, y, alpha), easing)
 
-// Each z fades in, rises steadily and fades out, gone before it starts again lower down; the two run half a breath apart
+// Each z fades in, rises steadily and fades out, then stays away until the next breath. The small, lower z goes first,
+// so the pair always comes in and leaves from the bottom up: two z's whose lives overlapped by halves read as one z
+// hopping down between them.
 private fun riseAndFade(offsetMillis: Int) = PonMotion(
     4800,
-    frame(0f, x = -2f, y = 3f, alpha = 0f, easing = LinearEasing),
-    frame(0.3f, x = -0.8f, y = 0.9f, easing = LinearEasing),
-    frame(0.7f, x = 0.8f, y = -1.9f, easing = LinearEasing),
-    frame(1f, x = 2f, y = -4f, alpha = 0f),
+    frame(0f, x = -2.2f, y = 4.5f, alpha = 0f, easing = LinearEasing),
+    frame(0.12f, x = -1.446f, y = 2.957f, easing = LinearEasing),
+    frame(0.55f, x = 1.257f, y = -2.571f, easing = LinearEasing),
+    frame(0.7f, x = 2.2f, y = -4.5f, alpha = 0f),
+    frame(1f, x = 2.2f, y = -4.5f, alpha = 0f),
     offsetMillis = offsetMillis,
 )
 
