@@ -23,6 +23,7 @@ internal class IntroTimesEpisodeReader(
             episode = chapter,
             entryEpisodes = chapterRepository.getChaptersByEntryIdAwait(entry.id),
             groupTitles = groupRepository.getByEntryId(entry.id).associate { it.key to it.title },
+            show = entryRepository.getSourceMergeRoot(entry.id, entry.profileId),
         )
     }
 }

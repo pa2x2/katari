@@ -13,6 +13,12 @@ interface EntryRepository {
 
     suspend fun getEntryById(id: Long, profileId: Long): Entry?
 
+    /**
+     * The merged entry whose source lists [entryId] as one of its titles, such as the show listing its season, which
+     * then names the title for its place there ("Season 1"); null when no source lists it.
+     */
+    suspend fun getSourceMergeRoot(entryId: Long, profileId: Long): Entry?
+
     suspend fun getEntriesByIds(entryIds: List<Long>): List<Entry> {
         return entryIds.distinct().sorted().mapNotNull { getEntryById(it) }
     }

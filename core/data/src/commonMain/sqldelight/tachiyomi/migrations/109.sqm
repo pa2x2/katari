@@ -1,0 +1,9 @@
+-- Seasons a show's source lists were searched for by their own name there ("Season 1") and are now searched for by the
+-- show's, so what those searches found, or kept as found nowhere for a week, goes. The user's own picks stay.
+DELETE FROM intro_times_matches
+WHERE picked_by_user = 0
+AND entry_id IN (SELECT entry_id FROM source_merge_listings);
+
+DELETE FROM theintrodb_matches
+WHERE picked_by_user = 0
+AND entry_id IN (SELECT entry_id FROM source_merge_listings);
