@@ -1,0 +1,19 @@
+website/src/site/Page.astro
+  s_d57891c066d2c5::t_10aea6f941ad01 39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "723e6d13f85b71b35167de8a55df8589641f073c",
+  "prompts": {},
+  "sessions": {
+    "s_d57891c066d2c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "caeaf362-4511-4050-8d3d-e8f417cdca74",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
