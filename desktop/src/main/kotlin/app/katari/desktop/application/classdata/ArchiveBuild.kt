@@ -62,6 +62,9 @@ internal object ArchiveBuild {
             "-Xshare:dump",
             "-XX:SharedClassListFile=$classList",
             "-XX:SharedArchiveFile=$archive",
+            // Archives the classes linked to each other as well, which a run would otherwise do on the window thread
+            // as a screen first uses them: a good part of the stutter of a screen's first opening
+            "-XX:+AOTClassLinking",
             "-cp",
             System.getProperty("java.class.path"),
         )

@@ -128,6 +128,8 @@ dependencies {
     implementation(libs.injekt)
     // The window manager calls AWT has none for, such as handing a later launch's startup id to the window
     implementation(libs.jna)
+    // The plural rules the app's strings are counted by, loaded as the app starts (LocaleFormatData)
+    implementation(libs.icu4j)
     implementation(libs.xmlutil.core)
     implementation(libs.xmlutil.serialization)
     // The native libraries the app's modules call, built for the system the app is packaged for, x86_64 Linux:
