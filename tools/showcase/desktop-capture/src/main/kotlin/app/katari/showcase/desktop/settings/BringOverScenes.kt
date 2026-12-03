@@ -6,7 +6,7 @@ import app.katari.showcase.desktop.chooseProfile
 import app.katari.showcase.desktop.driver.Desktop
 import app.katari.showcase.desktop.driver.FileDialog
 import app.katari.showcase.desktop.driver.Selector
-import app.katari.showcase.desktop.openTab
+import app.katari.showcase.desktop.openSettings
 
 /**
  * The docs' walkthrough of bringing a Mihon backup over (the `mihonBackup` argument), in the window: the file and the
@@ -16,10 +16,7 @@ import app.katari.showcase.desktop.openTab
 internal class BringOverScenes : DesktopScene {
     override fun run(scene: SceneContext) {
         chooseProfile("Personal")
-        openTab("More")
-        Desktop.click(Selector.text("Settings"))
-        Desktop.scrollDownTo(Selector.text("Appearance"), DATA_AND_STORAGE)
-        Desktop.click(DATA_AND_STORAGE)
+        openSettings("Data and storage")
         Desktop.click(Selector.text("Bring over from another app"))
         Desktop.click(Selector.text("Choose backup file"))
         FileDialog.choose(scene.argument("mihonBackup"))
@@ -45,7 +42,6 @@ internal class BringOverScenes : DesktopScene {
     }
 
     private companion object {
-        val DATA_AND_STORAGE = Selector.text("Data and storage")
         val APP_SETTINGS = Selector.text("App settings")
     }
 }
