@@ -55,6 +55,12 @@ class EntryRepositoryImpl(
         }
     }
 
+    override suspend fun getSourceMergeRoot(entryId: Long, profileId: Long): Entry? {
+        return handler.awaitOneOrNull {
+            source_merge_listingsQueries.getRootByEntry(profileId, entryId, EntryMapper::mapEntry)
+        }
+    }
+
     override suspend fun getEntriesByIds(entryIds: List<Long>): List<Entry> {
         val sortedEntryIds = entryIds.distinct().sorted()
         if (sortedEntryIds.isEmpty()) return emptyList()

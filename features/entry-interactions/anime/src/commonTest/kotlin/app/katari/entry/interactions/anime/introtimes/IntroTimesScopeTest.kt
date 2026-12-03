@@ -45,6 +45,23 @@ class IntroTimesScopeTest {
     }
 
     @Test
+    fun `a season its show's source names only by its number is searched for as that season of the show`() {
+        // A source that lists House as a merged entry of eight titles named "Season 1" to "Season 8".
+        val show = Entry.create().copy(id = 1, title = "House", mergedBySource = true)
+        val third = Entry.create().copy(id = 7, title = "Season 3")
+        val episodes = (1..24).map { episode(it.toDouble(), group = null) }
+
+        val scope = introTimesEpisode(third, episodes.first(), episodes, emptyMap(), show).scope
+        scope.title shouldBe "House"
+        scope.listedSeason shouldBe 3
+
+        val specials = third.copy(title = "Specials")
+        val special = introTimesEpisode(specials, episodes.first(), episodes, emptyMap(), show).scope
+        special.title shouldBe "Specials"
+        special.listedSeason shouldBe null
+    }
+
+    @Test
     fun `the day a source put a finished season up isn't taken for when it aired`() {
         // AnimePahe's Attack on Titan Season 3 Part 2, which aired in 2019: all ten dated 2020-12-13, seconds apart.
         val entry = Entry.create().copy(id = 7, title = "Attack on Titan Season 3 Part 2")
@@ -63,7 +80,7 @@ class IntroTimesScopeTest {
         scope.firstAired shouldBe null
     }
 
-    private fun episode(number: Double, group: String) =
+    private fun episode(number: Double, group: String?) =
         EntryChapter.create().copy(id = (number * 10).toLong(), entryId = 7, chapterNumber = number, groupKey = group)
 
     private fun named(id: Long, name: String, number: Double) =

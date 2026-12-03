@@ -29,6 +29,20 @@ DELETE FROM source_merge_listings
 WHERE profile_id = :profileId
 AND root_entry_id = :rootEntryId;
 
+-- A title two merged entries list belongs first to the one whose merge holds it.
+getRootByEntry:
+SELECT Root.*
+FROM source_merge_listings Listing
+JOIN entries Root ON Root._id = Listing.root_entry_id
+LEFT JOIN merged_entries Held
+    ON Held.profile_id = Listing.profile_id
+    AND Held.target_entry_id = Listing.root_entry_id
+    AND Held.entry_id = Listing.entry_id
+WHERE Listing.profile_id = :profileId
+AND Listing.entry_id = :entryId
+ORDER BY Held.entry_id IS NULL
+LIMIT 1;
+
 isListed:
 SELECT EXISTS (
     SELECT 1
