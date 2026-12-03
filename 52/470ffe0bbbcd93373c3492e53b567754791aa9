@@ -1,0 +1,31 @@
+core/data/src/commonMain/kotlin/tachiyomi/data/entry/EntryRepositoryImpl.kt
+  s_b40dd04604038a::t_5fa4505a786816 58-63
+core/data/src/commonMain/sqldelight/tachiyomi/data/source_merge_listings.sq
+  s_b40dd04604038a::t_6202df22c2c95f 32-45
+core/data/src/commonMain/sqldelight/tachiyomi/migrations/109.sqm
+  s_b40dd04604038a::t_e1b40a42f6ae67 1-9
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/repository/EntryRepository.kt
+  s_b40dd04604038a::t_b31d89822cb00c 16-21
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/IntroTimesEpisodeReader.kt
+  s_b40dd04604038a::t_8e37771478ab6e 26
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/IntroTimesScope.kt
+  s_b40dd04604038a::t_3848e7349124bd 14-15,19-20,54,61,68-69,83,85
+features/entry-interactions/anime/src/commonTest/kotlin/app/katari/entry/interactions/anime/introtimes/IntroTimesScopeTest.kt
+  s_b40dd04604038a::t_386cdf7983a490 47-63,83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "52470ffe0bbbcd93373c3492e53b567754791aa9",
+  "prompts": {},
+  "sessions": {
+    "s_b40dd04604038a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b01756cb-1ba9-4ea8-99e7-b6b1d1dabca9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
