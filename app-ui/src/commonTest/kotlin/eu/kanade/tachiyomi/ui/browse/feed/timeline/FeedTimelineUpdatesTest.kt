@@ -40,6 +40,42 @@ class FeedTimelineUpdatesTest {
     }
 
     @Test
+    fun `new items another device found are not viewed on one that has none of them yet`() {
+        val synced = SourceFeedTimeline.fromItems(
+            items = refs(100, 101),
+            nextPageKey = null,
+            newItems = SourceFeedNewItems(firstSeen = ref(100)),
+        )
+
+        synced.withNewItemsViewed().newItems shouldBe SourceFeedNewItems(firstSeen = ref(100))
+    }
+
+    @Test
+    fun `a line carried into a refresh never sits above the items it brought`() {
+        // Another device saw item 50 moved up the listing; this one had passed it further down, or never listed it.
+        val synced = SourceFeedTimeline.fromItems(
+            items = refs(100, 101),
+            nextPageKey = null,
+            newItems = SourceFeedNewItems(firstSeen = ref(50)),
+        )
+
+        val catchingUp = synced.withRefreshPage(refs(1, 2), nextPageKey = 2L)
+        catchingUp.timeline.withLineSettledAt(ref(100)).newItems shouldBe SourceFeedNewItems(firstSeen = ref(50))
+        val caughtUp = catchingUp.timeline.withGapPage(catchingUp.gap!!, refs(3, 100), nextPageKey = 3L).timeline
+        caughtUp.withLineSettledAt(ref(100)).newItems shouldBe SourceFeedNewItems(firstSeen = ref(100))
+
+        val listedAbove = synced.withRefreshPage(refs(50, 1, 100), nextPageKey = 2L).timeline
+        listedAbove.withLineSettledAt(ref(100)).newItems shouldBe SourceFeedNewItems(firstSeen = ref(100))
+
+        val ownBatch = SourceFeedTimeline.fromItems(
+            items = refs(2, 100),
+            nextPageKey = null,
+            newItems = SourceFeedNewItems(firstSeen = ref(100)),
+        ).withRefreshPage(refs(1, 2), nextPageKey = 2L).timeline
+        ownBatch.withLineSettledAt(ref(2)).newItems shouldBe SourceFeedNewItems(firstSeen = ref(100))
+    }
+
+    @Test
     fun `dropping items keeps the gap and the new-items boundary between the remaining ones`() {
         val timeline = SourceFeedTimeline.fromItems(
             items = refs(1, 2, 3, 4),

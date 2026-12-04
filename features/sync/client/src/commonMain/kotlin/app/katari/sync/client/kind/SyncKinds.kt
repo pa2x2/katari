@@ -19,6 +19,7 @@ import app.katari.sync.client.kind.entrychoice.TranslationLanguagesKind
 import app.katari.sync.client.kind.entrychoice.ViewerSettingKind
 import app.katari.sync.client.kind.extension.ExtensionRepositoryKind
 import app.katari.sync.client.kind.extension.InstalledExtensionKind
+import app.katari.sync.client.kind.feed.FeedStateKind
 import app.katari.sync.client.kind.font.ImportedFontKind
 import app.katari.sync.client.kind.history.HistoryKind
 import app.katari.sync.client.kind.libraryupdate.LibraryUpdateKind
@@ -75,6 +76,7 @@ object SyncKinds {
         ChosenProfileSettingKind,
         ChosenSharedSettingKind,
         SourceSettingKind,
+        FeedStateKind,
         MigrationQuestionKind,
         NotesQuestionKind,
         ProfileDeletionQuestionKind,

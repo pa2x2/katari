@@ -38,11 +38,12 @@ internal fun SourceFeedTimeline.withRefreshPage(pageRefs: List<FeedItemRef>, nex
     if (newRefs.isEmpty()) return TimelineUpdate(this, addedCount = 0, gap = null)
 
     val gap = if (overlapIndex < 0 && nextPageKey != null) SourceFeedGap(newRefs.last(), nextPageKey) else null
+    val items = newRefs + existing
     val updated = copy(
-        items = newRefs + existing,
+        items = items,
         legacyMangaIds = emptyList(),
         gaps = listOfNotNull(gap) + gaps,
-        newItems = newItems.afterArrivalAbove(existing.first()),
+        newItems = newItems.afterArrivalAbove(existing.first(), items),
     )
     return TimelineUpdate(updated, addedCount = newRefs.size, gap = gap)
 }
@@ -84,9 +85,32 @@ internal fun SourceFeedTimeline.withoutGap(gap: SourceFeedGap): SourceFeedTimeli
     return copy(gaps = gaps - gap)
 }
 
+/**
+ * The reader reached the newest item, which the next new items then start above. Only when that shows them some of the
+ * new items: a line synced from another device can sit on this one's newest item, with the items above it not loaded
+ * here yet, and marking those viewed would move the line past them on the device that has them.
+ */
 internal fun SourceFeedTimeline.withNewItemsViewed(): SourceFeedTimeline {
     val newItems = newItems?.takeUnless { it.viewed } ?: return this
-    return copy(newItems = newItems.copy(viewed = true))
+    val items = resolvedItems()
+    if (items.indexOf(newItems.firstSeen) <= 0) return this
+    return copy(newItems = newItems.copy(viewed = true, seenThrough = items.first()))
+}
+
+/**
+ * The line, still unviewed from before a refresh, once that refresh brought items above [previousTop] and caught up with
+ * it. A line above [previousTop] would show those new items as seen, so it moves down to [previousTop]. That happens
+ * with a line from another device: a listing that moves an item up when it changes, as a latest-updates one does, can
+ * put the line's item at a different place here, or among this refresh's items, or nowhere here. Never up: where this
+ * device can't tell, items count as new rather than seen. While a gap above [previousTop] is left, the line waits.
+ */
+internal fun SourceFeedTimeline.withLineSettledAt(previousTop: FeedItemRef): SourceFeedTimeline {
+    val line = newItems?.takeUnless { it.viewed } ?: return this
+    val items = resolvedItems()
+    val topIndex = items.indexOf(previousTop)
+    if (topIndex < 0 || gaps.any { items.indexOf(it.after) in 0..<topIndex }) return this
+    if (items.indexOf(line.firstSeen) >= topIndex) return this
+    return copy(newItems = line.copy(firstSeen = previousTop))
 }
 
 /**
@@ -111,6 +135,16 @@ internal fun SourceFeedTimeline.retainingItems(kept: List<FeedItemRef>): SourceF
     return copy(items = kept, legacyMangaIds = emptyList(), gaps = gaps, newItems = newItems)
 }
 
-private fun SourceFeedNewItems?.afterArrivalAbove(previousTop: FeedItemRef): SourceFeedNewItems {
-    return if (this == null || viewed) SourceFeedNewItems(firstSeen = previousTop) else this
+/**
+ * The line once items arrived above [previousTop], [items] holding them all. A batch the reader has viewed gives way
+ * to a new one, starting at the newest item they reached on any device, when that is among [items]: another device may
+ * have shown the reader more, or less, than this one had loaded.
+ */
+private fun SourceFeedNewItems?.afterArrivalAbove(
+    previousTop: FeedItemRef,
+    items: List<FeedItemRef>,
+): SourceFeedNewItems {
+    if (this != null && !viewed) return this
+    val seenThrough = this?.seenThrough?.takeIf { it in items }
+    return SourceFeedNewItems(firstSeen = seenThrough ?: previousTop)
 }

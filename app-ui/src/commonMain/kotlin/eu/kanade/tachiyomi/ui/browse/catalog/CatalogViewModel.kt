@@ -329,9 +329,11 @@ class CatalogViewModel(
         if (!current.canSaveFilterDraft) return
         val preset = presetHelper.customPreset(current.draftPresetId) ?: return
         val saved = current.toSavedPresetState(current.defaultFilters)
-        presetHelper.savePreset(
-            preset.copy(filters = saved.filters, listingMode = saved.listingMode, query = saved.query),
-        )
+        viewModelScope.launchIO {
+            presetHelper.savePreset(
+                preset.copy(filters = saved.filters, listingMode = saved.listingMode, query = saved.query),
+            )
+        }
         state.update { it.copy(repairNeedsSave = false) }
     }
 
@@ -770,7 +772,7 @@ class CatalogViewModel(
         if (!feedsEnabled) return
         if (!presetHelper.canDeletePreset(presetId)) return
 
-        presetHelper.removePreset(presetId)
+        viewModelScope.launchIO { presetHelper.removePreset(presetId) }
         state.update {
             if (it.appliedCustomPresetId == presetId) {
                 it.copy(appliedCustomPresetId = null)
@@ -822,12 +824,14 @@ class CatalogViewModel(
             }
             Dialog.SavePreset.Mode.EditMetadata -> {
                 val preset = presetHelper.customPreset(dialog.presetId) ?: return
-                presetHelper.savePreset(
-                    preset.copy(
-                        name = trimmed,
-                        chronological = chronological,
-                    ),
-                )
+                viewModelScope.launchIO {
+                    presetHelper.savePreset(
+                        preset.copy(
+                            name = trimmed,
+                            chronological = chronological,
+                        ),
+                    )
+                }
                 setDialog(null)
             }
             Dialog.SavePreset.Mode.UpdateFromCurrentState -> {

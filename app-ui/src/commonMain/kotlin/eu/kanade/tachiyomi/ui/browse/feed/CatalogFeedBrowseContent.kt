@@ -118,6 +118,19 @@ fun CatalogFeedBrowseContent(
         restoredDisplayMode = modeKey
     }
 
+    // A position another device moved to, after the restore above has placed the feed.
+    LaunchedEffect(displayMode, rows, state.positionRequest, restoredDisplayMode) {
+        val request = state.positionRequest ?: return@LaunchedEffect
+        if (restoredDisplayMode != displayMode.serialize()) return@LaunchedEffect
+        val index = rows.indexOfFirst { it is FeedRow.Item && it.ref == request.item }
+        if (index < 0) return@LaunchedEffect
+        when (displayMode) {
+            LibraryDisplayMode.List -> listState.scrollToItem(index)
+            else -> gridState.scrollToItem(index)
+        }
+        viewModel.positionShown(request)
+    }
+
     LaunchedEffect(displayMode, rows) {
         val firstVisible = when (displayMode) {
             LibraryDisplayMode.List -> snapshotFlow {
@@ -173,7 +186,7 @@ fun CatalogFeedBrowseContent(
             }
     }
 
-    if (!state.hasLoaded && state.isRefreshing && state.itemRefs.isEmpty()) {
+    if (!state.stateLoaded || (!state.hasLoaded && state.isRefreshing && state.itemRefs.isEmpty())) {
         LoadingScreen(Modifier.padding(contentPadding))
         return
     }
@@ -368,7 +381,14 @@ fun CatalogFeedBrowseContent(
                 }
             }
         }
-        if (backToTop.isRevealed && isPastFirstScreen) {
+        // The note takes the button's place: moving to the top would only fight the move the note announces.
+        if (state.catchingUp) {
+            FeedCatchingUpNote(
+                modifier = Modifier
+                    .padding(bottom = contentPadding.calculateBottomPadding() + KatariTheme.spacing.l)
+                    .align(androidx.compose.ui.Alignment.BottomCenter),
+            )
+        } else if (backToTop.isRevealed && isPastFirstScreen) {
             FeedBackToTopButton(
                 onClick = {
                     backToTop.hide()

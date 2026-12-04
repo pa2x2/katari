@@ -23,4 +23,5 @@ val migrations: List<Migration>
         CoverLayoutMigration(),
         LibraryRandomOrdersMigration(),
         YearRecapOpenedMigration(),
+        FeedStatesMigration(),
     )

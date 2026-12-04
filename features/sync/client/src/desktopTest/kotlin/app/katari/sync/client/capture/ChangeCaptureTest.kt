@@ -3,6 +3,8 @@ package app.katari.sync.client.capture
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.katari.sync.client.SyncTestDevice
 import app.katari.sync.client.kind.SyncKinds
+import eu.kanade.domain.source.model.FeedItemRef
+import eu.kanade.tachiyomi.source.entry.EntryType
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
@@ -16,6 +18,7 @@ import tachiyomi.data.entry.EntryRepositoryImpl
 import tachiyomi.data.entry.SubtitleTimingRepositoryImpl
 import tachiyomi.data.history.HistoryRepositoryImpl
 import tachiyomi.data.library.update.LibraryUpdateReportRepositoryImpl
+import tachiyomi.data.source.feed.FeedStateRepositoryImpl
 import tachiyomi.data.statistics.recap.StatisticsRecapRepositoryImpl
 import tachiyomi.domain.category.model.NewCategory
 import tachiyomi.domain.entry.model.EntryChapter
@@ -141,6 +144,18 @@ class ChangeCaptureTest {
             expect("the next year recap opened", "statistics.year-recap-opened") {
                 recaps.setOpenedYearRecap(1, "2026")
             }
+            val feedStates = FeedStateRepositoryImpl(device.handler)
+            val browsed = FeedItemRef(4, EntryType.ANIME)
+            expect("feed position", "feed.state") {
+                feedStates.savePosition(1, "feed", browsed, index = 4, scrollOffset = 0)
+            }
+            // The offset depends on each screen, and every scroll within one item changes it; items loading above the
+            // item move its index without the reader going anywhere
+            expect("feed scrolled within the same item, with items loaded above it") {
+                feedStates.savePosition(1, "feed", browsed, index = 9, scrollOffset = 120)
+            }
+            expect("feed picked", "feed.state") { feedStates.select(1, "feed", at = 500) }
+            expect("feed removed", "feed.state") { feedStates.remove(1, "feed") }
             expect("library update started and finished", "library.update", "library.update") {
                 val reports = LibraryUpdateReportRepositoryImpl(device.handler, device.defaultProfile)
                 reports.startRun(1, startedAt = 100, trigger = LibraryUpdateTrigger.AUTOMATIC, librarySize = 2)

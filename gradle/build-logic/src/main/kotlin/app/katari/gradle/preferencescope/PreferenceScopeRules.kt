@@ -101,6 +101,8 @@ internal val PREFERENCE_SCOPE_EXEMPT_FILES = mapOf(
         "reads synced values of the translation runtime's languages, by the keys of its preferences",
     "app-ui/src/commonMain/kotlin/app/katari/upgrade/migrations/TrackerDataCleanupMigration.kt" to
         "deletes the keys trackers kept, which nothing owns since Katari dropped trackers",
+    "app-ui/src/commonMain/kotlin/app/katari/upgrade/migrations/FeedStatesMigration.kt" to
+        "moves the feed places earlier versions kept in each device's own state, whose keys nothing owns now",
     "features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/media/" +
         "DefaultEntryMediaCacheFeature.kt" to
         "reads the keys each cache declares through EntryMediaCacheAutoClearPreference",

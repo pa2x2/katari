@@ -1,0 +1,98 @@
+package eu.kanade.tachiyomi.ui.browse.feed
+
+import eu.kanade.domain.source.feed.FeedItemKey
+import eu.kanade.domain.source.feed.SourceFeedState
+import eu.kanade.domain.source.model.FeedItemRef
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+
+/**
+ * Follows the position another device moves a feed to. The feed's stored position changes for two reasons: this
+ * device saved where the reader is, or sync wrote where they went on another device. The second is reached
+ * ([reach]) and shown ([moveTo]) once the person has left the feeds alone ([FeedUse.awaitIdle]), or at once when the
+ * feed opens on it. Until the reader then uses the feeds, the feed's own moves (its restore, items loading above) are
+ * not theirs and aren't saved, so they don't send the other device back.
+ */
+internal class FeedPositionElsewhere(
+    private val scope: CoroutineScope,
+    private val use: FeedUse,
+    /**
+     * Loads the feed until its timeline holds the item, looking as deep as the index the moving device gave it; null if
+     * it didn't.
+     */
+    private val reach: suspend (FeedItemKey, Int?) -> FeedItemRef?,
+    private val moveTo: (FeedItemRef) -> Unit,
+) {
+    // The items this device saved as the position lately: a saved position read back after a newer one was saved is
+    // still its own.
+    private val saved = ArrayDeque<FeedItemRef?>()
+
+    // The item the stored position names, as last read; the same one read again as it resolves is no news.
+    @Volatile
+    private var storedKey: FeedItemKey? = null
+
+    // When another device last moved the position, or the feed last moved there ([FeedUse.now]).
+    @Volatile
+    private var movedAt: Long? = null
+    private var following: Job? = null
+
+    /**
+     * The feed opened with [stored] and [loaded] in its timeline; true when it goes to a position the timeline doesn't
+     * hold yet, which it then loads instead of what it loads when opened.
+     */
+    fun opened(stored: SourceFeedState, loaded: List<FeedItemRef>): Boolean {
+        val position = stored.position
+        storedKey = position?.key
+        if (position == null || position.ref in loaded) return false
+        // Opening the feed is no use of it: it goes straight to where the person was on another device.
+        follow(position.key, stored.positionIndex, waitForIdle = false)
+        return true
+    }
+
+    /** The feed's state as sync or this device last wrote it. */
+    fun stored(state: SourceFeedState) {
+        val position = state.position
+        if (position?.key == storedKey) return
+        storedKey = position?.key
+        // Cleared, as for a preset that now lists something else: the reader stays where they are.
+        if (position == null) return
+        if (position.ref != null && synchronized(saved) { position.ref in saved }) return
+        follow(position.key, state.positionIndex, waitForIdle = true)
+    }
+
+    /**
+     * Whether the feed showing a new first item is the reader's move, which is then saved ([saving]): any move once
+     * they used the feeds after another device moved them. Their move gives a position still on its way no room.
+     */
+    fun readerMoved(): Boolean {
+        val moved = movedAt
+        if (moved != null && !use.usedSince(moved)) return false
+        movedAt = null
+        following?.cancel()
+        return true
+    }
+
+    /** This device saves [item] as the position. */
+    fun saving(item: FeedItemRef?) {
+        synchronized(saved) {
+            saved.addLast(item)
+            if (saved.size > SAVED_KEPT) saved.removeFirst()
+        }
+    }
+
+    private fun follow(key: FeedItemKey, index: Int?, waitForIdle: Boolean) {
+        movedAt = use.now()
+        following?.cancel()
+        following = scope.launch {
+            if (waitForIdle) use.awaitIdle()
+            val item = reach(key, index) ?: return@launch
+            movedAt = use.now()
+            moveTo(item)
+        }
+    }
+
+    private companion object {
+        const val SAVED_KEPT = 16
+    }
+}
