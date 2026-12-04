@@ -1,0 +1,53 @@
+app-ui/src/commonMain/kotlin/app/katari/upgrade/migrations/FeedStatesMigration.kt
+  s_4aa5a8af71bc22::t_93a7d2a6e01a89 36-39
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedPositionElsewhere.kt
+  s_4aa5a8af71bc22::t_e7e7ab430fbeb2 4,20-24,41-42,44-45,49,53-55,61,84,89
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedViewModel.kt
+  s_4aa5a8af71bc22::t_7ecdc32439ac69 71,94,110-112,457,472-474,476,485,487-489,491-495,500-506,551-555
+app-ui/src/commonTest/kotlin/eu/kanade/tachiyomi/ui/browse/feed/ChronologicalFeedViewModelTest.kt
+  s_4aa5a8af71bc22::t_05f82007e897c0 50
+app-ui/src/commonTest/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedPositionElsewhereTest.kt
+  s_4aa5a8af71bc22::t_c74f02ad581f68 40,55,69-86,88-89,91-95
+app/src/test/java/eu/kanade/domain/source/service/BrowseFeedServiceTest.kt
+  s_4aa5a8af71bc22::t_2bbbfc9d3fd581 44,47
+core/data/src/commonMain/kotlin/tachiyomi/data/source/feed/FeedStateRepositoryImpl.kt
+  s_4aa5a8af71bc22::t_8a7a452db34e9c 47-53,55,86,105,123,139,153
+core/data/src/commonMain/sqldelight/app/katari/sync/data/sync_apply.sq
+  s_4aa5a8af71bc22::t_6871a2902a0b30 378-379,382-383,392
+core/data/src/commonMain/sqldelight/app/katari/sync/data/sync_local_rows.sq
+  s_4aa5a8af71bc22::t_c6b7947327da8b 123-124
+core/data/src/commonMain/sqldelight/tachiyomi/data/feed_states.sq
+  s_4aa5a8af71bc22::t_d97c3217e0be92 13-15,64,70,76,80,116,127-128
+core/data/src/commonMain/sqldelight/tachiyomi/migrations/110.sqm
+  s_4aa5a8af71bc22::t_3dda08a83efb84 8
+core/domain/src/commonMain/kotlin/eu/kanade/domain/source/feed/FeedStateRepository.kt
+  s_4aa5a8af71bc22::t_09078e258f0951 17-18
+core/domain/src/commonMain/kotlin/eu/kanade/domain/source/feed/SourceFeedState.kt
+  s_4aa5a8af71bc22::t_7da3bb54a1b713 19-23
+core/domain/src/commonMain/kotlin/eu/kanade/domain/source/service/BrowseFeedService.kt
+  s_4aa5a8af71bc22::t_2a6be662e1ce44 203-208
+core/test-fixtures/src/commonMain/kotlin/eu/kanade/domain/source/feed/FakeFeedStateRepository.kt
+  s_4aa5a8af71bc22::t_0e57dd5824082d 34-43,74-75
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/feed/FeedStateKind.kt
+  s_4aa5a8af71bc22::t_661f486c3613ff 26-27,79-83,112-114
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/feed/FeedStatePayload.kt
+  s_4aa5a8af71bc22::t_877f33f5101195 13,19-28
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/capture/ChangeCaptureTest.kt
+  s_4aa5a8af71bc22::t_d1e31052acd827 149-156
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f570d7f9c11ab2f4c6f2ec55f979335a51c7bd8e",
+  "prompts": {},
+  "sessions": {
+    "s_4aa5a8af71bc22": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "56105c83-5471-4c48-b725-68e2ec19e7c1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
