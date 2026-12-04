@@ -30,6 +30,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.layout.RowListScope
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.CheckRow
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.InfoRow
@@ -110,28 +111,28 @@ fun MergeEditorSheet(
 
     Sheet(
         onDismissRequest = onDismissRequest,
+        frame = ScreenFrame.Wide,
         modifier = modifier,
         enableImplicitDismiss = !edit.edited,
         onBlockedDismiss = { askingToDiscard = true },
     ) {
         Column {
             SheetHeader(title = title, actions = { GuideButton(page = "merged-entries/") })
+            // Above the list and the summary both, so the two start level beside each other
+            RowGroupNote(
+                stringResource(
+                    when (edit.kind) {
+                        MergeKind.PARTS -> MR.strings.merge_editor_summary
+                        MergeKind.VERSIONS -> MR.strings.merge_editor_summary_versions
+                    },
+                ),
+            )
             SheetSummaryList(
                 modifier = Modifier.weight(1f, fill = false),
                 state = listState,
                 summary = { mergedEntryCard(edit, onEditChange) },
                 preview = { chapterListPreview(edit) },
                 list = {
-                    item(key = "order-note") {
-                        RowGroupNote(
-                            stringResource(
-                                when (edit.kind) {
-                                    MergeKind.PARTS -> MR.strings.merge_editor_summary
-                                    MergeKind.VERSIONS -> MR.strings.merge_editor_summary_versions
-                                },
-                            ),
-                        )
-                    }
                     edit.titles.forEachIndexed { index, mergeTitle ->
                         item(key = mergeTitle.id) {
                             val range = edit.movableRange(mergeTitle.id)

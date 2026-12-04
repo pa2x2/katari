@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.entry.related
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -23,6 +22,7 @@ import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemContent
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.refresh.RefreshButton
 import app.katari.presentation.kit.sheet.Sheet
@@ -56,8 +56,8 @@ fun RelatedEntriesDialog(
     val showsTypeBadge = catalogShowsTypeBadge(source?.supportedEntryTypes(), viewModel.typeBadges)
 
     // A sheet capped below the window's height; the grid fills it, so loading and empty states keep its size.
-    Sheet(onDismissRequest = onDismissRequest, capHeight = true) {
-        Column(modifier = Modifier.fillMaxHeight()) {
+    Sheet(onDismissRequest = onDismissRequest, frame = ScreenFrame.Covers, capHeight = true) {
+        Column {
             // Loading, error and empty states offer their own retry in the body.
             val results = (state as? RelatedEntriesViewModel.State.Success)?.takeIf { it.groups.isNotEmpty() }
             SheetHeader(
@@ -77,10 +77,12 @@ fun RelatedEntriesDialog(
                     }
                 },
             )
+            // Loading and problems hold the sheet's height; results take only what they need, so a few covers don't sit
+            // in an empty panel
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f, fill = false),
             ) {
                 when (val currentState = state) {
                     RelatedEntriesViewModel.State.Idle,
@@ -131,7 +133,6 @@ fun RelatedEntriesDialog(
                                 refreshing = currentState.isRefreshing,
                                 enabled = !currentState.isRefreshing,
                                 onRefresh = viewModel::refresh,
-                                modifier = Modifier.fillMaxSize(),
                             ) {
                                 if (currentState.isGrouped) {
                                     RelatedEntryShelves(

@@ -21,6 +21,7 @@ import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.CheckRow
 import app.katari.presentation.kit.list.RowGroupAction
 import app.katari.presentation.kit.list.RowGroupHeader
@@ -56,7 +57,7 @@ fun MissingExtensionsSheet(onDismissRequest: () -> Unit, onOpenStores: () -> Uni
     val permissionMissing = systemPackages.isInstallPermissionMissing()
     var trustingKey by rememberSaveable { mutableStateOf<String?>(null) }
 
-    Sheet(onDismissRequest = onDismissRequest, capHeight = true) {
+    Sheet(onDismissRequest = onDismissRequest, frame = ScreenFrame.Wide, capHeight = true) {
         Column(modifier = Modifier.fillMaxWidth()) {
             SheetHeader(title = stringResource(MR.strings.missing_extensions_sheet_title))
             val current = state ?: return@Column

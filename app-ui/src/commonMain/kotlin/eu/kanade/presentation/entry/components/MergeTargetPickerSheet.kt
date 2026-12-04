@@ -14,6 +14,7 @@ import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.field.SearchField
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupNote
@@ -47,7 +48,7 @@ fun MergeTargetPickerSheet(
     modifier: Modifier = Modifier,
 ) {
     val presentation = entryType.entryTypePresentation()
-    Sheet(onDismissRequest = onDismissRequest, modifier = modifier, capHeight = true) {
+    Sheet(onDismissRequest = onDismissRequest, frame = ScreenFrame.Wide, modifier = modifier, capHeight = true) {
         Column(modifier = Modifier.fillMaxWidth()) {
             SheetHeader(title = title, subtitle = subtitle)
             SearchField(

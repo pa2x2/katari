@@ -54,7 +54,8 @@ fun CoverGrid(
             Grid(columns, state, padding, fastScroll, verticalArrangement, horizontalArrangement, gridContent)
         }
         if (sizing != null) {
-            Box(contentAlignment = Alignment.BottomCenter, modifier = Modifier.fillMaxSize()) {
+            // Over the grid as tall as it is, so a grid of a few covers still takes only their height
+            Box(contentAlignment = Alignment.BottomCenter, modifier = Modifier.matchParentSize()) {
                 CoverSizePill(
                     sizing = sizing,
                     modifier = Modifier.padding(bottom = padding.calculateBottomPadding() + KatariTheme.spacing.l),

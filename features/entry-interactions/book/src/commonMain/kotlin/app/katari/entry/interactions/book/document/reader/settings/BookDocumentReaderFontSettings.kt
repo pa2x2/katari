@@ -18,6 +18,7 @@ import app.katari.entry.viewer.settings.ViewerSettingBinding
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.presentation.kit.button.IconButton
+import app.katari.presentation.kit.dialog.ChoiceDialog
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.feedback.rememberScreenMessages
@@ -75,37 +76,37 @@ private fun BookDocumentReaderFontDialog(
             if (font == null) messages.show(importFailed) else choose(font)
         }
     }
-    Dialog(
-        onDismissRequest = onDismiss,
+    val choices = BookDocumentReaderFont.system + imported
+    val names = choices.associateWith { it.name() }
+    ChoiceDialog(
         title = stringResource(MR.strings.pref_book_document_reader_font),
+        options = choices,
+        optionLabel = { names.getValue(it) },
+        onDismissRequest = onDismiss,
         confirm = DialogAction(stringResource(MR.strings.action_close), onDismiss),
         neutral = DialogAction(
             label = stringResource(MR.strings.book_document_reader_font_import),
             onClick = { importPicker.launch() },
         ),
-    ) {
-        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-            (BookDocumentReaderFont.system + imported).forEach { font ->
-                FontChoiceRow(
-                    title = font.name(),
-                    font = fonts.family(font),
-                    selected = setting.effectiveValue == font,
-                    onClick = { choose(font) },
-                    trailing = (font as? BookDocumentReaderFont.Imported)?.let { importedFont ->
-                        {
-                            IconButton(
-                                icon = MaterialSymbols.Rounded.Delete,
-                                contentDescription = stringResource(
-                                    MR.strings.book_document_reader_font_delete,
-                                    importedFont.displayName,
-                                ),
-                                onClick = { scope.launch { fonts.delete(importedFont, binding) } },
-                            )
-                        }
-                    },
-                )
-            }
-        }
+    ) { font ->
+        FontChoiceRow(
+            title = names.getValue(font),
+            font = fonts.family(font),
+            selected = setting.effectiveValue == font,
+            onClick = { choose(font) },
+            trailing = (font as? BookDocumentReaderFont.Imported)?.let { importedFont ->
+                {
+                    IconButton(
+                        icon = MaterialSymbols.Rounded.Delete,
+                        contentDescription = stringResource(
+                            MR.strings.book_document_reader_font_delete,
+                            importedFont.displayName,
+                        ),
+                        onClick = { scope.launch { fonts.delete(importedFont, binding) } },
+                    )
+                }
+            },
+        )
     }
 }
 
