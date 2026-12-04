@@ -85,10 +85,16 @@ internal fun SourceFeedTimeline.withoutGap(gap: SourceFeedGap): SourceFeedTimeli
     return copy(gaps = gaps - gap)
 }
 
-/** The reader reached the newest item, which the next new items then start above. */
+/**
+ * The reader reached the newest item, which the next new items then start above. Only when that shows them some of the
+ * new items: a line synced from another device can sit on this one's newest item, with the items above it not loaded
+ * here yet, and marking those viewed would move the line past them on the device that has them.
+ */
 internal fun SourceFeedTimeline.withNewItemsViewed(): SourceFeedTimeline {
     val newItems = newItems?.takeUnless { it.viewed } ?: return this
-    return copy(newItems = newItems.copy(viewed = true, seenThrough = resolvedItems().firstOrNull()))
+    val items = resolvedItems()
+    if (items.indexOf(newItems.firstSeen) <= 0) return this
+    return copy(newItems = newItems.copy(viewed = true, seenThrough = items.first()))
 }
 
 /**

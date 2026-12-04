@@ -40,6 +40,17 @@ class FeedTimelineUpdatesTest {
     }
 
     @Test
+    fun `new items another device found are not viewed on one that has none of them yet`() {
+        val synced = SourceFeedTimeline.fromItems(
+            items = refs(100, 101),
+            nextPageKey = null,
+            newItems = SourceFeedNewItems(firstSeen = ref(100)),
+        )
+
+        synced.withNewItemsViewed().newItems shouldBe SourceFeedNewItems(firstSeen = ref(100))
+    }
+
+    @Test
     fun `dropping items keeps the gap and the new-items boundary between the remaining ones`() {
         val timeline = SourceFeedTimeline.fromItems(
             items = refs(1, 2, 3, 4),
