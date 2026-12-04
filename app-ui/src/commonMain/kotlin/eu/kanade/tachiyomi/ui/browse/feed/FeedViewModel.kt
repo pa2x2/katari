@@ -68,7 +68,7 @@ class FeedViewModel<T : Any>(
     private val positionElsewhere = FeedPositionElsewhere(
         scope = viewModelScope + workerDispatcher,
         use = use,
-        reach = { key -> loadLock.withLock { loadUntilReached(key) } },
+        reach = { key, index -> loadLock.withLock { loadUntilReached(key, index) } },
         moveTo = ::moveTo,
     )
 
@@ -91,7 +91,7 @@ class FeedViewModel<T : Any>(
                     stateLoaded = true,
                 )
             }
-            val followsElsewhere = positionElsewhere.opened(stored.position, timeline.resolvedItems())
+            val followsElsewhere = positionElsewhere.opened(stored, timeline.resolvedItems())
 
             launch {
                 browseFeedService.timeline(feedId).collectLatest { saved ->
@@ -107,7 +107,9 @@ class FeedViewModel<T : Any>(
             }
             launch {
                 positionWrites.filterNotNull().collect { anchor ->
-                    browseFeedService.savePosition(feedId, anchor.resolvedItem(), anchor.scrollOffset)
+                    val item = anchor.resolvedItem()
+                    val index = state.value.itemRefs.indexOf(item).takeIf { it >= 0 }
+                    browseFeedService.savePosition(feedId, item, index, anchor.scrollOffset)
                 }
             }
 
@@ -452,7 +454,7 @@ class FeedViewModel<T : Any>(
             state.update { it.copy(newItems = stored.newItems) }
             lastPersistedTimeline = lastPersistedTimeline?.copy(newItems = stored.newItems)
         }
-        positionElsewhere.stored(stored.position)
+        positionElsewhere.stored(stored)
     }
 
     private fun moveTo(item: FeedItemRef) {
@@ -467,9 +469,11 @@ class FeedViewModel<T : Any>(
 
     /**
      * The item [key] once the timeline holds it: as it is, after a refresh of a chronological feed, which catches up
-     * with the items already here, or after more of the feed's pages, at most [REACH_PAGE_LIMIT]. Null if none did.
+     * with the items already here, or after more of the feed's pages. Those go on [REACH_PAGES_PAST] pages past
+     * [index], how many items the device that moved there had above it, before the item counts as gone from the
+     * listing. Null if none did, or a page failed to load.
      */
-    private suspend fun loadUntilReached(key: FeedItemKey): FeedItemRef? {
+    private suspend fun loadUntilReached(key: FeedItemKey, index: Int?): FeedItemRef? {
         suspend fun reached(): FeedItemRef? {
             val position = browseFeedService.feedStateSnapshot(feedId).position?.takeIf { it.key == key }
             return position?.ref?.takeIf { it in state.value.itemRefs }
@@ -478,14 +482,26 @@ class FeedViewModel<T : Any>(
         reached()?.let { return it }
         if (chronological || state.value.itemRefs.isEmpty()) {
             refreshInternal()
-            reached()?.let { return it }
+            reached()?.let { return withPageBelow(it) }
         }
-        repeat(REACH_PAGE_LIMIT) {
-            if (state.value.nextPageKey == null) return null
+        var pagesPast = 0
+        while (pagesPast < REACH_PAGES_PAST && state.value.nextPageKey != null) {
+            val loadedBefore = state.value.itemRefs.size
             appendInternal()
-            reached()?.let { return it }
+            reached()?.let { return withPageBelow(it) }
+            if (state.value.appendError != null) return null
+            val loaded = state.value.itemRefs.size
+            // A page that brings nothing new counts too, so a listing that repeats itself can't keep it loading.
+            if (loaded == loadedBefore || loaded > (index ?: 0)) pagesPast++
         }
         return null
+    }
+
+    // The item came with the last page loaded, so the list ends right below it and can't scroll it to the top of the
+    // screen: the next page fills the screen under it.
+    private suspend fun withPageBelow(item: FeedItemRef): FeedItemRef {
+        if (state.value.nextPageKey != null) appendInternal()
+        return item
     }
 
     @Immutable
@@ -532,8 +548,11 @@ class FeedViewModel<T : Any>(
         /** Pages one refresh or one tap on a gap loads before it leaves the rest as a gap. */
         const val CATCH_UP_PAGE_LIMIT = 10
 
-        /** Pages loaded past a refresh to reach a position another device moved to. */
-        const val REACH_PAGE_LIMIT = 10
+        /**
+         * Pages loaded past the depth another device moved to before its item counts as gone from the listing, which
+         * changes order as days pass (a popular listing) or as new items arrive.
+         */
+        const val REACH_PAGES_PAST = 3
 
         private const val PAGE_SIZE = 25
         private const val MAX_APPEND_PAGE_SCANS = 10

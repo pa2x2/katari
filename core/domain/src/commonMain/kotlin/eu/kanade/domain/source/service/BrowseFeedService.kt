@@ -200,9 +200,12 @@ class BrowseFeedService(
         return feedStates.get(profileId(), feedId, sourceId)
     }
 
-    /** Saves [item], the item at the top of the screen, and how far past the top it is scrolled. */
-    suspend fun savePosition(feedId: String, item: FeedItemRef?, scrollOffset: Int) {
-        feedStates.savePosition(profileId(), feedId, item, scrollOffset)
+    /**
+     * Saves [item], the item at the top of the screen, with [index], how many items the feed holds above it, and how
+     * far past the top it is scrolled.
+     */
+    suspend fun savePosition(feedId: String, item: FeedItemRef?, index: Int?, scrollOffset: Int) {
+        feedStates.savePosition(profileId(), feedId, item, index, scrollOffset)
     }
 
     private fun sourceOf(feedId: String): Long? = preferences.savedFeeds.get().firstOrNull { it.id == feedId }?.sourceId

@@ -375,12 +375,12 @@ ON CONFLICT(profile_id) DO UPDATE SET edition = excluded.edition;
 
 upsertFeedState:
 INSERT INTO feed_states(
-    profile_id, feed_id, position_url, position_type, new_from_url, new_from_type, new_viewed, seen_through_url,
-    seen_through_type, selected_at
+    profile_id, feed_id, position_url, position_type, position_index, new_from_url, new_from_type, new_viewed,
+    seen_through_url, seen_through_type, selected_at
 )
 VALUES (
-    :profileId, :feedId, :positionUrl, :positionType, :newFromUrl, :newFromType, :newViewed, :seenThroughUrl,
-    :seenThroughType, :selectedAt
+    :profileId, :feedId, :positionUrl, :positionType, :positionIndex, :newFromUrl, :newFromType, :newViewed,
+    :seenThroughUrl, :seenThroughType, :selectedAt
 )
 ON CONFLICT(profile_id, feed_id) DO UPDATE SET
     position_offset = CASE
@@ -389,6 +389,7 @@ ON CONFLICT(profile_id, feed_id) DO UPDATE SET
     END,
     position_url = excluded.position_url,
     position_type = excluded.position_type,
+    position_index = excluded.position_index,
     new_from_url = excluded.new_from_url,
     new_from_type = excluded.new_from_type,
     new_viewed = excluded.new_viewed,

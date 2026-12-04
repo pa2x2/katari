@@ -31,8 +31,16 @@ class FakeFeedStateRepository : FeedStateRepository {
         }.distinctUntilChanged()
     }
 
-    override suspend fun savePosition(profileId: Long, feedId: String, item: FeedItemRef?, scrollOffset: Int) {
-        edit(profileId, feedId) { it.copy(position = item?.stored(), scrollOffset = scrollOffset) }
+    override suspend fun savePosition(
+        profileId: Long,
+        feedId: String,
+        item: FeedItemRef?,
+        index: Int?,
+        scrollOffset: Int,
+    ) {
+        edit(profileId, feedId) {
+            it.copy(position = item?.stored(), positionIndex = index, scrollOffset = scrollOffset)
+        }
     }
 
     override suspend fun saveNewItems(profileId: Long, feedId: String, newItems: SourceFeedNewItems?) {
@@ -63,8 +71,8 @@ class FakeFeedStateRepository : FeedStateRepository {
         states.update { it + ((profileId to feedId) to state) }
     }
 
-    fun moveElsewhere(profileId: Long, feedId: String, item: FeedItemRef) {
-        edit(profileId, feedId) { it.copy(position = item.stored(), scrollOffset = 0) }
+    fun moveElsewhere(profileId: Long, feedId: String, item: FeedItemRef, index: Int?) {
+        edit(profileId, feedId) { it.copy(position = item.stored(), positionIndex = index, scrollOffset = 0) }
     }
 
     private fun edit(profileId: Long, feedId: String, change: (SourceFeedState) -> SourceFeedState) {

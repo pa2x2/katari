@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.ui.browse.feed
 
 import eu.kanade.domain.source.feed.FeedItemKey
-import eu.kanade.domain.source.feed.FeedStateItem
+import eu.kanade.domain.source.feed.SourceFeedState
 import eu.kanade.domain.source.model.FeedItemRef
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -17,8 +17,11 @@ import kotlinx.coroutines.launch
 internal class FeedPositionElsewhere(
     private val scope: CoroutineScope,
     private val use: FeedUse,
-    /** Loads the feed until its timeline holds the item; null if it didn't. */
-    private val reach: suspend (FeedItemKey) -> FeedItemRef?,
+    /**
+     * Loads the feed until its timeline holds the item, looking as deep as the index the moving device gave it; null if
+     * it didn't.
+     */
+    private val reach: suspend (FeedItemKey, Int?) -> FeedItemRef?,
     private val moveTo: (FeedItemRef) -> Unit,
 ) {
     // The items this device saved as the position lately: a saved position read back after a newer one was saved is
@@ -35,25 +38,27 @@ internal class FeedPositionElsewhere(
     private var following: Job? = null
 
     /**
-     * The feed opened with [position] stored and [loaded] in its timeline; true when it goes to a position the
-     * timeline doesn't hold yet, which it then loads instead of what it loads when opened.
+     * The feed opened with [stored] and [loaded] in its timeline; true when it goes to a position the timeline doesn't
+     * hold yet, which it then loads instead of what it loads when opened.
      */
-    fun opened(position: FeedStateItem?, loaded: List<FeedItemRef>): Boolean {
+    fun opened(stored: SourceFeedState, loaded: List<FeedItemRef>): Boolean {
+        val position = stored.position
         storedKey = position?.key
         if (position == null || position.ref in loaded) return false
         // Opening the feed is no use of it: it goes straight to where the person was on another device.
-        follow(position.key, waitForIdle = false)
+        follow(position.key, stored.positionIndex, waitForIdle = false)
         return true
     }
 
-    /** The stored position as sync or this device last wrote it. */
-    fun stored(position: FeedStateItem?) {
+    /** The feed's state as sync or this device last wrote it. */
+    fun stored(state: SourceFeedState) {
+        val position = state.position
         if (position?.key == storedKey) return
         storedKey = position?.key
         // Cleared, as for a preset that now lists something else: the reader stays where they are.
         if (position == null) return
         if (position.ref != null && synchronized(saved) { position.ref in saved }) return
-        follow(position.key, waitForIdle = true)
+        follow(position.key, state.positionIndex, waitForIdle = true)
     }
 
     /**
@@ -76,12 +81,12 @@ internal class FeedPositionElsewhere(
         }
     }
 
-    private fun follow(key: FeedItemKey, waitForIdle: Boolean) {
+    private fun follow(key: FeedItemKey, index: Int?, waitForIdle: Boolean) {
         movedAt = use.now()
         following?.cancel()
         following = scope.launch {
             if (waitForIdle) use.awaitIdle()
-            val item = reach(key) ?: return@launch
+            val item = reach(key, index) ?: return@launch
             movedAt = use.now()
             moveTo(item)
         }

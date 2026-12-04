@@ -16,6 +16,11 @@ data class FeedStateItem(val key: FeedItemKey, val ref: FeedItemRef?)
  */
 data class SourceFeedState(
     val position: FeedStateItem? = null,
+    /**
+     * How many items the feed held above [position] on the device that moved there, null when that isn't known: how
+     * deep into the feed this device looks for it.
+     */
+    val positionIndex: Int? = null,
     val scrollOffset: Int = 0,
     val newFrom: FeedStateItem? = null,
     val newViewed: Boolean = false,

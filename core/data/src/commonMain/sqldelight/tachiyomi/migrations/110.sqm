@@ -5,6 +5,7 @@ CREATE TABLE feed_states(
     feed_id TEXT NOT NULL,
     position_url TEXT,
     position_type TEXT,
+    position_index INTEGER,
     position_offset INTEGER NOT NULL DEFAULT 0,
     new_from_url TEXT,
     new_from_type TEXT,

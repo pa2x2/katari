@@ -37,7 +37,7 @@ class FeedPositionElsewhereTest {
             try {
                 runCurrent()
                 use.used()
-                feedStates.moveElsewhere(TEST_PROFILE_ID, TEST_FEED_ID, refs[3])
+                feedStates.moveElsewhere(TEST_PROFILE_ID, TEST_FEED_ID, refs[3], index = 3)
                 advanceTimeBy(FeedUse.IDLE_MILLIS / 2)
                 viewModel.state.value.positionRequest shouldBe null
 
@@ -52,7 +52,7 @@ class FeedPositionElsewhereTest {
                 browseFeedService.feedStateSnapshot(TEST_FEED_ID).position?.ref shouldBe refs[3]
 
                 use.used()
-                feedStates.moveElsewhere(TEST_PROFILE_ID, TEST_FEED_ID, refs[4])
+                feedStates.moveElsewhere(TEST_PROFILE_ID, TEST_FEED_ID, refs[4], index = 4)
                 runCurrent()
                 use.used()
                 viewModel.saveAnchor(refs[1], scrollOffset = 8)
@@ -66,31 +66,32 @@ class FeedPositionElsewhereTest {
         }
 
     @Test
-    fun `opening a feed at an item from elsewhere loads pages until the timeline holds it`() = feedTest { viewModels ->
-        val feedStates = FakeFeedStateRepository()
-        val browseFeedService = feedService(SourcePreferences(FakePreferenceStore(), testJson), feedStates)
-        feedStates.moveElsewhere(TEST_PROFILE_ID, TEST_FEED_ID, FeedItemRef(8L, EntryType.MANGA))
-        val pagingSource = RecordingPagingSource(
-            pages = (0L..5L).associate { key ->
-                (if (key == 0L) null else key) to
-                    pageResult((key * 3 + 1..key * 3 + 3).map(::manga), nextKey = key + 1)
-            },
-        )
-        val viewModel = viewModels.fakeFeedViewModel(
-            feedId = TEST_FEED_ID,
-            browseFeedService = browseFeedService,
-            workerDispatcher = Dispatchers.Main,
-            itemsById = (1L..18L).associateWith(::manga),
-            pagingSourceFactory = { pagingSource },
-        )
+    fun `opening a feed deep in it from elsewhere loads pages until it holds the item, and the page below it`() =
+        feedTest { viewModels ->
+            val feedStates = FakeFeedStateRepository()
+            val browseFeedService = feedService(SourcePreferences(FakePreferenceStore(), testJson), feedStates)
+            feedStates.moveElsewhere(TEST_PROFILE_ID, TEST_FEED_ID, FeedItemRef(40L, EntryType.MANGA), index = 39)
+            val pagingSource = RecordingPagingSource(
+                pages = (0L..15L).associate { key ->
+                    (if (key == 0L) null else key) to
+                        pageResult((key * 3 + 1..key * 3 + 3).map(::manga), nextKey = key + 1)
+                },
+            )
+            val viewModel = viewModels.fakeFeedViewModel(
+                feedId = TEST_FEED_ID,
+                browseFeedService = browseFeedService,
+                workerDispatcher = Dispatchers.Main,
+                itemsById = (1L..48L).associateWith(::manga),
+                pagingSourceFactory = { pagingSource },
+            )
 
-        try {
-            advanceUntilIdle()
+            try {
+                advanceUntilIdle()
 
-            viewModel.state.value.positionRequest?.item shouldBe FeedItemRef(8L, EntryType.MANGA)
-            pagingSource.loadKeys shouldBe listOf(null, 1L, 2L)
-        } finally {
-            viewModels.clear()
+                viewModel.state.value.positionRequest?.item shouldBe FeedItemRef(40L, EntryType.MANGA)
+                pagingSource.loadKeys shouldBe listOf(null) + (1L..14L)
+            } finally {
+                viewModels.clear()
+            }
         }
-    }
 }

@@ -23,7 +23,8 @@ import app.katari.sync.client.setting.scope.PreferenceScopes
 
 /**
  * Feed states, keyed by profile uuid and feed ID. Local ref: `[feed_states.profile_id, feed_states.feed_id]`. Removing
- * a feed deletes the record. The scroll offset within the position's item is each device's own and isn't captured.
+ * a feed deletes the record. The scroll offset within the position's item is each device's own and isn't captured, and
+ * the position's index goes with its item: items loading above it don't move the reader anywhere.
  *
  * Items are named by URL and type within the feed's source rather than as entry records: a feed shows many entries
  * outside the library, which never need to sync, and a device finds the item once it loads the feed.
@@ -75,7 +76,11 @@ object FeedStateKind : SyncedKind<FeedStatePayload>("feed.state", 1, FeedStatePa
             FeedStatePayload(
                 profileUuid = profileUuid,
                 feedId = row.feed_id,
-                position = stamps.field(3, item(row.position_url, row.position_type), previous?.position),
+                position = stamps.field(
+                    3,
+                    item(row.position_url, row.position_type)?.let { FeedPosition(it, row.position_index?.toInt()) },
+                    previous?.position,
+                ),
                 newItems = stamps.field(
                     4,
                     item(row.new_from_url, row.new_from_type)?.let { newFrom ->
@@ -104,8 +109,9 @@ object FeedStateKind : SyncedKind<FeedStatePayload>("feed.state", 1, FeedStatePa
         writes.database.sync_applyQueries.upsertFeedState(
             profileId = profileId,
             feedId = payload.feedId,
-            positionUrl = payload.position.value?.url,
-            positionType = payload.position.value?.type,
+            positionUrl = payload.position.value?.item?.url,
+            positionType = payload.position.value?.item?.type,
+            positionIndex = payload.position.value?.index?.toLong(),
             newFromUrl = newItems?.newFrom?.url,
             newFromType = newItems?.newFrom?.type,
             newViewed = newItems?.viewed ?: false,

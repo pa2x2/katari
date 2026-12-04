@@ -41,10 +41,10 @@ class BrowseFeedServiceTest {
         )
         val untouchedPosition = FeedItemRef(5L, EntryType.MANGA)
         service.saveTimeline(updatedFeed.id, updatedTimeline)
-        service.savePosition(updatedFeed.id, updatedPosition, scrollOffset = 48)
+        service.savePosition(updatedFeed.id, updatedPosition, index = 0, scrollOffset = 48)
         service.selectFeed(updatedFeed.id)
         service.saveTimeline(untouchedFeed.id, untouchedTimeline)
-        service.savePosition(untouchedFeed.id, untouchedPosition, scrollOffset = 12)
+        service.savePosition(untouchedFeed.id, untouchedPosition, index = 0, scrollOffset = 12)
         val preset = SourceFeedPreset(
             id = "preset",
             sourceId = 1L,

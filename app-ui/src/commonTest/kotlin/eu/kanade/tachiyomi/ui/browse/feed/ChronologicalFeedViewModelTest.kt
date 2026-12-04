@@ -47,7 +47,7 @@ class ChronologicalFeedViewModelTest {
                 nextPageKey = 2L,
             ),
         )
-        browseFeedService.savePosition(FEED_ID, FeedItemRef(2L, EntryType.ANIME), scrollOffset = 24)
+        browseFeedService.savePosition(FEED_ID, FeedItemRef(2L, EntryType.ANIME), index = 1, scrollOffset = 24)
 
         val viewModel = viewModels.fakeFeedViewModel(
             feedId = FEED_ID,

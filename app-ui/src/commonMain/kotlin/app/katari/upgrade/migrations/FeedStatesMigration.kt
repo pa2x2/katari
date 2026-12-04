@@ -33,7 +33,10 @@ class FeedStatesMigration : Migration {
                 val anchor = store.getString(key, "")
                 if (feedId in feedIds) {
                     runCatching { json.decodeFromString<SourceFeedAnchor>(anchor.get()) }.getOrNull()?.let {
-                        repository.savePosition(profileId, feedId, it.resolvedItem(), it.scrollOffset)
+                        val item = it.resolvedItem()
+                        val loaded = runCatching { preferences.feedTimeline(feedId).get().resolvedItems() }.getOrNull()
+                        val index = loaded?.indexOf(item)?.takeIf { index -> index >= 0 }
+                        repository.savePosition(profileId, feedId, item, index, it.scrollOffset)
                     }
                 }
                 anchor.delete()

@@ -146,9 +146,14 @@ class ChangeCaptureTest {
             }
             val feedStates = FeedStateRepositoryImpl(device.handler)
             val browsed = FeedItemRef(4, EntryType.ANIME)
-            expect("feed position", "feed.state") { feedStates.savePosition(1, "feed", browsed, scrollOffset = 0) }
-            // The offset depends on each screen, and every scroll within one item changes it
-            expect("feed scrolled within the same item") { feedStates.savePosition(1, "feed", browsed, 120) }
+            expect("feed position", "feed.state") {
+                feedStates.savePosition(1, "feed", browsed, index = 4, scrollOffset = 0)
+            }
+            // The offset depends on each screen, and every scroll within one item changes it; items loading above the
+            // item move its index without the reader going anywhere
+            expect("feed scrolled within the same item, with items loaded above it") {
+                feedStates.savePosition(1, "feed", browsed, index = 9, scrollOffset = 120)
+            }
             expect("feed picked", "feed.state") { feedStates.select(1, "feed", at = 500) }
             expect("feed removed", "feed.state") { feedStates.remove(1, "feed") }
             expect("library update started and finished", "library.update", "library.update") {

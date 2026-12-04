@@ -14,7 +14,8 @@ interface FeedStateRepository {
     /** When each feed that was ever picked was last picked, by feed ID. */
     fun subscribeSelections(profileId: Long): Flow<Map<String, Long>>
 
-    suspend fun savePosition(profileId: Long, feedId: String, item: FeedItemRef?, scrollOffset: Int)
+    /** Saves [item], the item at the top of the screen, with [index], how many items the feed holds above it. */
+    suspend fun savePosition(profileId: Long, feedId: String, item: FeedItemRef?, index: Int?, scrollOffset: Int)
 
     suspend fun saveNewItems(profileId: Long, feedId: String, newItems: SourceFeedNewItems?)
 

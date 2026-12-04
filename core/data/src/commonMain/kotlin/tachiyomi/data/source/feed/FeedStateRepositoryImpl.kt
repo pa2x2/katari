@@ -44,9 +44,15 @@ class FeedStateRepositoryImpl(
             .distinctUntilChanged()
     }
 
-    override suspend fun savePosition(profileId: Long, feedId: String, item: FeedItemRef?, scrollOffset: Int) {
+    override suspend fun savePosition(
+        profileId: Long,
+        feedId: String,
+        item: FeedItemRef?,
+        index: Int?,
+        scrollOffset: Int,
+    ) {
         handler.await {
-            feed_statesQueries.savePosition(profileId, feedId, item?.id, scrollOffset.toLong())
+            feed_statesQueries.savePosition(profileId, feedId, item?.id, index?.toLong(), scrollOffset.toLong())
         }
     }
 
@@ -77,6 +83,7 @@ class FeedStateRepositoryImpl(
             stored?.let {
                 SourceFeedState(
                     position = item(it.position_url, it.position_type, null),
+                    positionIndex = it.position_index?.toInt(),
                     scrollOffset = it.position_offset.toInt(),
                     newFrom = item(it.new_from_url, it.new_from_type, null),
                     newViewed = it.new_viewed,
@@ -95,6 +102,7 @@ class FeedStateRepositoryImpl(
                     feed_id = feedId,
                     position_url = state.position?.key?.url,
                     position_type = state.position?.key?.type?.stored(),
+                    position_index = state.positionIndex?.toLong(),
                     position_offset = state.scrollOffset.toLong(),
                     new_from_url = state.newFrom?.key?.url,
                     new_from_type = state.newFrom?.key?.type?.stored(),
@@ -112,6 +120,7 @@ class FeedStateRepositoryImpl(
         String,
         String?,
         String?,
+        Long?,
         Long,
         String?,
         String?,
@@ -127,6 +136,7 @@ class FeedStateRepositoryImpl(
             _,
             positionUrl,
             positionType,
+            positionIndex,
             positionOffset,
             newFromUrl,
             newFromType,
@@ -140,6 +150,7 @@ class FeedStateRepositoryImpl(
         ->
         SourceFeedState(
             position = item(positionUrl, positionType, positionEntryId),
+            positionIndex = positionIndex?.toInt(),
             scrollOffset = positionOffset.toInt(),
             newFrom = item(newFromUrl, newFromType, newFromEntryId),
             newViewed = newViewed,

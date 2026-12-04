@@ -10,6 +10,9 @@ CREATE TABLE feed_states(
     -- The item at the top of the screen
     position_url TEXT,
     position_type TEXT,
+    -- How many items the feed held above the position on the device that put it there: how deep into the feed
+    -- another device looks for it. Null when that isn't known.
+    position_index INTEGER,
     -- Pixels the position item is scrolled past the top; it depends on the screen, so it never syncs
     position_offset INTEGER NOT NULL DEFAULT 0,
     -- The newest item seen before the latest new items arrived, where the feed draws its "seen before" line
@@ -58,20 +61,23 @@ WHERE profile_id = :profileId AND selected_at IS NOT NULL;
 
 -- Each write leaves a row that already holds its values alone, so nothing is synced as an edit when nothing changed.
 savePosition:
-INSERT INTO feed_states(profile_id, feed_id, position_url, position_type, position_offset)
+INSERT INTO feed_states(profile_id, feed_id, position_url, position_type, position_index, position_offset)
 VALUES (
     :profileId,
     :feedId,
     (SELECT url FROM entries WHERE _id = :entryId),
     (SELECT type FROM entries WHERE _id = :entryId),
+    :positionIndex,
     :scrollOffset
 )
 ON CONFLICT(profile_id, feed_id) DO UPDATE SET
     position_url = excluded.position_url,
     position_type = excluded.position_type,
+    position_index = excluded.position_index,
     position_offset = excluded.position_offset
 WHERE position_url IS NOT excluded.position_url
     OR position_type IS NOT excluded.position_type
+    OR position_index IS NOT excluded.position_index
     OR position_offset != excluded.position_offset;
 
 saveNewItems:
@@ -107,7 +113,7 @@ ON CONFLICT(profile_id, feed_id) DO UPDATE SET selected_at = excluded.selected_a
 -- The feed lists something else now, so where the person was in it means nothing; which feed was picked stays.
 clearPlace:
 UPDATE feed_states
-SET position_url = NULL, position_type = NULL, position_offset = 0, new_from_url = NULL, new_from_type = NULL,
+SET position_url = NULL, position_type = NULL, position_index = NULL, position_offset = 0, new_from_url = NULL, new_from_type = NULL,
     new_viewed = 0, seen_through_url = NULL, seen_through_type = NULL
 WHERE profile_id = :profileId AND feed_id = :feedId
 AND (position_url IS NOT NULL OR new_from_url IS NOT NULL OR seen_through_url IS NOT NULL);
@@ -118,7 +124,7 @@ WHERE profile_id = :profileId AND feed_id = :feedId;
 
 restore:
 INSERT OR REPLACE INTO feed_states(
-    profile_id, feed_id, position_url, position_type, position_offset, new_from_url, new_from_type, new_viewed,
-    seen_through_url, seen_through_type, selected_at
+    profile_id, feed_id, position_url, position_type, position_index, position_offset, new_from_url, new_from_type,
+    new_viewed, seen_through_url, seen_through_type, selected_at
 )
 VALUES ?;
