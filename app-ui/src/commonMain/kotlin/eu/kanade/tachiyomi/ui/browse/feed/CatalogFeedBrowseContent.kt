@@ -381,7 +381,14 @@ fun CatalogFeedBrowseContent(
                 }
             }
         }
-        if (backToTop.isRevealed && isPastFirstScreen) {
+        // The note takes the button's place: moving to the top would only fight the move the note announces.
+        if (state.catchingUp) {
+            FeedCatchingUpNote(
+                modifier = Modifier
+                    .padding(bottom = contentPadding.calculateBottomPadding() + KatariTheme.spacing.l)
+                    .align(androidx.compose.ui.Alignment.BottomCenter),
+            )
+        } else if (backToTop.isRevealed && isPastFirstScreen) {
             FeedBackToTopButton(
                 onClick = {
                     backToTop.hide()

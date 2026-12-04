@@ -1,9 +1,12 @@
 package eu.kanade.tachiyomi.ui.browse.feed
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -182,32 +185,43 @@ internal fun EntryImmersiveFeedContent(
             firstVisibleItem = { isItem -> pagerState.currentPage.takeIf(isItem)?.let { it to 0 } },
             requestScrollToItem = { index, _ -> pagerState.requestScrollToPage(index) },
         )
-        if (firstSeenPage != null && pagerState.currentPage == firstSeenPage) {
-            Pill(
-                text = stringResource(MR.strings.browse_feed_seen_before),
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(top = statusBarTop + KatariTheme.spacing.l, start = KatariTheme.spacing.l),
-            )
-        }
-        FeedNewItemsIndicator(
-            state = timelineState,
-            viewModel = timelineModel,
-            rowCount = pages.size,
-            viewportKey = pagerState,
-            viewport = {
-                FeedViewport(
-                    canScrollBackward = pagerState.canScrollBackward,
-                    isScrollInProgress = pagerState.isScrollInProgress,
-                    lastScrolledBackward = pagerState.lastScrolledBackward,
-                    totalItemsCount = pagerState.pageCount,
-                )
-            },
-            onScrollToNewest = { coroutineScope.launch { pagerState.scrollToPage(0) } },
+        // The catching-up note is wider than the pills, so it gets a row of its own below them
+        Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
+                .fillMaxWidth()
                 .padding(top = statusBarTop + KatariTheme.spacing.l),
-        )
+            verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                if (firstSeenPage != null && pagerState.currentPage == firstSeenPage) {
+                    Pill(
+                        text = stringResource(MR.strings.browse_feed_seen_before),
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(start = KatariTheme.spacing.l),
+                    )
+                }
+                FeedNewItemsIndicator(
+                    state = timelineState,
+                    viewModel = timelineModel,
+                    rowCount = pages.size,
+                    viewportKey = pagerState,
+                    viewport = {
+                        FeedViewport(
+                            canScrollBackward = pagerState.canScrollBackward,
+                            isScrollInProgress = pagerState.isScrollInProgress,
+                            lastScrolledBackward = pagerState.lastScrolledBackward,
+                            totalItemsCount = pagerState.pageCount,
+                        )
+                    },
+                    onScrollToNewest = { coroutineScope.launch { pagerState.scrollToPage(0) } },
+                    modifier = Modifier.align(Alignment.Center),
+                )
+            }
+            if (timelineState.catchingUp) FeedCatchingUpNote()
+        }
     }
 }
 

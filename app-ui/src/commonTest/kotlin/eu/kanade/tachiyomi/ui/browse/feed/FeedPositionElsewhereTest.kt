@@ -94,4 +94,42 @@ class FeedPositionElsewhereTest {
                 viewModels.clear()
             }
         }
+
+    @Test
+    fun `a position further up than one refresh reaches is found by filling the gap the refresh left`() =
+        feedTest { viewModels ->
+            val feedStates = FakeFeedStateRepository()
+            val browseFeedService = feedService(SourcePreferences(FakePreferenceStore(), testJson), feedStates)
+            val oldRef = FeedItemRef(10_000L, EntryType.MANGA)
+            browseFeedService.saveTimeline(
+                TEST_FEED_ID,
+                SourceFeedTimeline.fromItems(listOf(oldRef), nextPageKey = 99L),
+            )
+            // The other device refreshed through every new item and scrolled up to item 15.
+            feedStates.moveElsewhere(TEST_PROFILE_ID, TEST_FEED_ID, FeedItemRef(15L, EntryType.MANGA), index = 14)
+            // Page n holds new item n + 1, more than one refresh loads before it leaves the rest as a gap.
+            val pagingSource = RecordingPagingSource(
+                pages = (0L..40L).associate { key ->
+                    (if (key == 0L) null else key) to pageResult(listOf(manga(key + 1)), nextKey = key + 1)
+                },
+            )
+            val viewModel = viewModels.fakeFeedViewModel(
+                feedId = TEST_FEED_ID,
+                browseFeedService = browseFeedService,
+                workerDispatcher = Dispatchers.Main,
+                itemsById = (1L..41L).associateWith(::manga) + (oldRef.id to manga(oldRef.id)),
+                pagingSourceFactory = { pagingSource },
+            )
+
+            try {
+                advanceUntilIdle()
+
+                viewModel.state.value.positionRequest?.item shouldBe FeedItemRef(15L, EntryType.MANGA)
+                // Up through the gap, and never down below the items already here
+                pagingSource.loadKeys shouldBe listOf(null) + (1L..19L)
+                viewModel.state.value.itemRefs.last() shouldBe oldRef
+            } finally {
+                viewModels.clear()
+            }
+        }
 }

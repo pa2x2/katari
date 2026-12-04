@@ -469,9 +469,9 @@ class FeedViewModel<T : Any>(
 
     /**
      * The item [key] once the timeline holds it: as it is, after a refresh of a chronological feed, which catches up
-     * with the items already here, or after more of the feed's pages. Those go on [REACH_PAGES_PAST] pages past
-     * [index], how many items the device that moved there had above it, before the item counts as gone from the
-     * listing. Null if none did, or a page failed to load.
+     * with the items already here, after filling the gaps such a refresh leaves, or after more of the feed's pages.
+     * Those go on [REACH_PAGES_PAST] pages past [index], how many items the device that moved there had above it,
+     * before the item counts as gone from the listing. Null if none did, or a page failed to load.
      */
     private suspend fun loadUntilReached(key: FeedItemKey, index: Int?): FeedItemRef? {
         suspend fun reached(): FeedItemRef? {
@@ -480,21 +480,36 @@ class FeedViewModel<T : Any>(
         }
 
         reached()?.let { return it }
-        if (chronological || state.value.itemRefs.isEmpty()) {
-            refreshInternal()
-            reached()?.let { return withPageBelow(it) }
+        state.update { it.copy(catchingUp = true) }
+        try {
+            val wasEmpty = state.value.itemRefs.isEmpty()
+            if (chronological || wasEmpty) {
+                refreshInternal()
+                // New items arrive above the ones already here, which stay below the place
+                reached()?.let { return if (wasEmpty) withPageBelow(it) else it }
+            }
+            // A refresh that found more new items than it loads leaves a gap above the older ones, and the other device
+            // may have gone up into it. A gap ends where it meets items already here, so filling it stops by itself.
+            while (true) {
+                val gap = state.value.gaps.firstOrNull() ?: break
+                loadGapInternal(gap, pagesLoaded = 0, pagingSource = null, addsAboveReader = true)
+                reached()?.let { return it }
+                if (state.value.gapError != null || state.value.gaps.firstOrNull() == gap) return null
+            }
+            var pagesPast = 0
+            while (pagesPast < REACH_PAGES_PAST && state.value.nextPageKey != null) {
+                val loadedBefore = state.value.itemRefs.size
+                appendInternal()
+                reached()?.let { return withPageBelow(it) }
+                if (state.value.appendError != null) return null
+                val loaded = state.value.itemRefs.size
+                // A page that brings nothing new counts too, so a listing that repeats itself can't keep it loading.
+                if (loaded == loadedBefore || loaded > (index ?: 0)) pagesPast++
+            }
+            return null
+        } finally {
+            state.update { it.copy(catchingUp = false) }
         }
-        var pagesPast = 0
-        while (pagesPast < REACH_PAGES_PAST && state.value.nextPageKey != null) {
-            val loadedBefore = state.value.itemRefs.size
-            appendInternal()
-            reached()?.let { return withPageBelow(it) }
-            if (state.value.appendError != null) return null
-            val loaded = state.value.itemRefs.size
-            // A page that brings nothing new counts too, so a listing that repeats itself can't keep it loading.
-            if (loaded == loadedBefore || loaded > (index ?: 0)) pagesPast++
-        }
-        return null
     }
 
     // The item came with the last page loaded, so the list ends right below it and can't scroll it to the top of the
@@ -525,6 +540,8 @@ class FeedViewModel<T : Any>(
         val stateLoaded: Boolean = false,
         /** An item the feed should move to, the position another device moved to; see [positionShown]. */
         val positionRequest: PositionRequest? = null,
+        /** Pages are loading toward a position another device moved to, which this device hasn't loaded yet. */
+        val catchingUp: Boolean = false,
     )
 
     /** A move to [item]; [id] tells two moves to the same item apart. */
