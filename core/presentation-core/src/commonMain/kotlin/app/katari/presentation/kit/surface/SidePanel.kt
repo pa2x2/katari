@@ -8,11 +8,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.list.LocalRowGroupContainer
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.window.currentWindowLayout
+import app.katari.presentation.kit.window.surfaceWidths
 
 /**
  * A card docked to the side of the screen over video or pages, such as a player's episode list. It keeps the look of
- * [FloatingPanel]; its width stays wide enough for list rows on a phone without spreading across a tablet. Placement,
- * height and the shade behind it belong to the caller. Row group cards on it take a lighter fill, as on a sheet.
+ * [FloatingPanel]; its width grows with the window's class, from wide enough for list rows on a phone to more room for
+ * its tabs and rows in a desktop window, while the viewer keeps most of the window. Placement, height and the shade
+ * behind it belong to the caller. Row group cards on it take a lighter fill, as on a sheet.
  */
 @Composable
 fun SidePanel(
@@ -32,7 +35,8 @@ internal fun SidePanel(
     fitting: Dp?,
     content: @Composable () -> Unit,
 ) {
-    val maxWidth = fitting?.coerceIn(SidePanelMaxWidth, SidePanelWidestFit) ?: SidePanelMaxWidth
+    val width = currentWindowLayout().surfaceWidths.sidePanel
+    val maxWidth = fitting?.coerceIn(width, SidePanelWidestFit) ?: width
     androidx.compose.material3.Surface(
         modifier = modifier.widthIn(min = SidePanelMinWidth, max = maxWidth),
         shape = KatariTheme.shapes.extraLarge,
@@ -45,8 +49,6 @@ internal fun SidePanel(
 }
 
 private val SidePanelMinWidth = 280.dp
-
-private val SidePanelMaxWidth = 340.dp
 
 // Leaves a phone held sideways more than half its width for what the panel is over
 private val SidePanelWidestFit = 480.dp

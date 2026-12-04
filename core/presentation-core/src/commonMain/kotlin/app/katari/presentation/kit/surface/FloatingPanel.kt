@@ -9,6 +9,8 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import app.katari.presentation.kit.layout.ApartFromScreen
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.window.currentWindowLayout
+import app.katari.presentation.kit.window.surfaceWidths
 
 /**
  * A card floating over the screen where [positionProvider] places it, such as a translation beside selected text.
@@ -25,7 +27,7 @@ fun FloatingPanel(
     Popup(popupPositionProvider = positionProvider, properties = floatingPanelProperties) {
         androidx.compose.material3.Surface(
             modifier = Modifier
-                .widthIn(max = FloatingPanelMaxWidth)
+                .widthIn(max = currentWindowLayout().surfaceWidths.floatingPanel)
                 .then(modifier),
             shape = KatariTheme.shapes.extraLarge,
             color = KatariTheme.colors.surfaceContainerHigh,
@@ -36,8 +38,6 @@ fun FloatingPanel(
         }
     }
 }
-
-private val FloatingPanelMaxWidth = 360.dp
 
 private val FloatingPanelShadow = 8.dp
 

@@ -75,9 +75,10 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.FoldHalf
 import app.katari.presentation.kit.window.LocalLastPress
-import app.katari.presentation.kit.window.WindowWidth
+import app.katari.presentation.kit.window.SideSheetSize
 import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.presentation.kit.window.rememberFoldHalf
+import app.katari.presentation.kit.window.surfaceWidths
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
@@ -87,7 +88,7 @@ import kotlin.math.roundToInt
 
 /**
  * The app's sheet. In a compact window it slides up from the bottom and is dismissed by dragging it down, its content
- * capped at [SheetMaxWidth]; from a medium window on it is a full-height panel at the side of the window it was opened
+ * capped in width; from a medium window on it is a full-height panel at the side of the window it was opened
  * from (see [sheetEdge]), beside the dock on the dock's side, dismissed by dragging it back. While a vertical fold is
  * half-open it stays within one half (see [rememberFoldHalf]). In a large window the side sheet is wide enough for two
  * columns of rows, and its content fills it: row groups and the lists of [RowList] wrap their rows into both, a
@@ -158,7 +159,9 @@ internal fun Sheet(
         )
     }
     val dockRoom = dockRoomBeside(edge)
-    val twoColumns = edge != SheetEdge.Bottom && half == null && window.width >= WindowWidth.Large
+    val widths = window.surfaceWidths
+    // Kept to one column within one half of a fold
+    val sideSize = if (half == null) widths.sideSheet else SideSheetSize.OneColumn
     val messages = rememberScreenMessagesFor(remember { SnackbarHostState() })
     val messagesHost = claimScreenMessages(messages)
     val dim = when {
@@ -180,7 +183,8 @@ internal fun Sheet(
                 edge = edge,
                 half = half,
                 dockRoom = dockRoom,
-                sideWidth = if (twoColumns) TwoColumnSheetWidth else SideSheetWidth,
+                sideWidth = sideSize.width,
+                bottomMaxWidth = widths.bottomSheet,
                 snackbarHostState = snackbarHostState,
                 messagesHost = messagesHost,
                 enableImplicitDismiss = enableImplicitDismiss,
@@ -203,7 +207,7 @@ internal fun Sheet(
                             LocalRowGroupContainer provides SurfaceContainer.Highest,
                             LocalScreenMessages provides messages,
                             LocalSheetForm provides if (edge == SheetEdge.Bottom) SheetForm.Bottom else SheetForm.Side,
-                            LocalSheetColumns provides if (twoColumns) 2 else 1,
+                            LocalSheetColumns provides if (edge == SheetEdge.Bottom) 1 else sideSize.columns,
                         ) {
                             KeyboardShortcutLayer {
                                 ProvideRowDensity(RowDensity.Compact, content)
@@ -278,6 +282,7 @@ private fun SheetLayout(
     half: FoldHalf?,
     dockRoom: Dp,
     sideWidth: Dp,
+    bottomMaxWidth: Dp,
     snackbarHostState: SnackbarHostState?,
     messagesHost: SnackbarHostState?,
     enableImplicitDismiss: Boolean,
@@ -337,7 +342,7 @@ private fun SheetLayout(
             },
         ) {
             val formModifier = when (edge) {
-                SheetEdge.Bottom -> Modifier.widthIn(max = SheetMaxWidth)
+                SheetEdge.Bottom -> Modifier.widthIn(max = bottomMaxWidth)
                 SheetEdge.Left, SheetEdge.Right ->
                     Modifier
                         .fillMaxHeight()
@@ -497,13 +502,6 @@ private val sheetAnimationSpec = tween<Float>(durationMillis = 350)
 private const val SHEET_OPEN = 0
 private const val SHEET_HIDDEN = 1
 private const val SHEET_HALFWAY = 2
-
-val SheetMaxWidth = 460.dp
-
-private val SideSheetWidth = 400.dp
-
-// Two columns of rows, each nearly as wide as a one-column sheet's
-private val TwoColumnSheetWidth = 760.dp
 
 /** How far a sheet must be dragged down before letting go dismisses it. */
 private val SheetDismissThreshold = 56.dp

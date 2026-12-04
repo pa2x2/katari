@@ -33,6 +33,7 @@ import app.katari.presentation.kit.shortcut.KeyboardShortcutLayer
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.currentWindowLayout
+import app.katari.presentation.kit.window.surfaceWidths
 
 /**
  * Where the button that opens a [Popover] sits, so the popover opens beside it. The button marks itself with
@@ -104,7 +105,7 @@ fun Popover(
     ) {
         androidx.compose.material3.Surface(
             modifier = modifier
-                .width(PopoverWidth)
+                .width(window.surfaceWidths.popover)
                 .heightIn(max = maxHeight),
             shape = KatariTheme.shapes.extraLarge,
             color = KatariTheme.colors.surfaceContainerHigh,
@@ -197,7 +198,5 @@ private const val TOP_FRACTION = 5
 
 // About the side dock's width: a button this close to a side edge opens its popover beside it
 private val PopoverSideZone = 120.dp
-
-private val PopoverWidth = 360.dp
 
 private val PopoverShadow = 8.dp
