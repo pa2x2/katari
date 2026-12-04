@@ -20,6 +20,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.paging.PagingSource
 import app.katari.entry.interactions.catalogue.EntryCatalogueFilterNavigationResult
 import app.katari.entry.interactions.catalogue.EntryCatalogueFilterSuggestionsResult
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.sheet.Sheet
 import eu.kanade.domain.source.model.FilterRestoreIssue
 import eu.kanade.tachiyomi.source.entry.EntryFilter
@@ -140,6 +141,8 @@ fun SourceFilterDialog(
 
     Sheet(
         onDismissRequest = dismissOrLeavePagedGroup,
+
+        frame = ScreenFrame.Wide,
         enableImplicitDismiss = dateEditor.editing == null && route is SourceFilterRoute.Root,
         capHeight = true,
     ) {

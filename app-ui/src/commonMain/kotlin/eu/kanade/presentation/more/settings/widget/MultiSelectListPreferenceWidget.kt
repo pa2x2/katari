@@ -1,6 +1,5 @@
 package eu.kanade.presentation.more.settings.widget
 
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,10 +7,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.graphics.vector.ImageVector
-import app.katari.presentation.kit.dialog.Dialog
+import app.katari.presentation.kit.dialog.ChoiceDialog
 import app.katari.presentation.kit.dialog.DialogAction
-import app.katari.presentation.kit.dialog.DialogScrollEdges
-import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.CheckRow
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -44,9 +41,11 @@ fun <T> MultiSelectListPreferenceWidget(
                 .filter { values.contains(it) }
                 .toMutableStateList()
         }
-        Dialog(
-            onDismissRequest = { isDialogShown = false },
+        ChoiceDialog(
             title = title,
+            options = entries.entries.toList(),
+            optionLabel = { it.value },
+            onDismissRequest = { isDialogShown = false },
             confirm = DialogAction(
                 label = stringResource(MR.strings.action_save),
                 onClick = {
@@ -55,27 +54,18 @@ fun <T> MultiSelectListPreferenceWidget(
                 },
             ),
             dismiss = DialogAction(stringResource(MR.strings.action_cancel), onClick = { isDialogShown = false }),
-        ) {
-            val state = rememberLazyListState()
-            DialogScrollEdges(state) {
-                RowList(state = state) {
-                    entries.forEach { current ->
-                        item {
-                            CheckRow(
-                                title = current.value,
-                                checked = selected.contains(current.key),
-                                onCheckedChange = {
-                                    if (it) {
-                                        selected.add(current.key)
-                                    } else {
-                                        selected.remove(current.key)
-                                    }
-                                },
-                            )
-                        }
+        ) { current ->
+            CheckRow(
+                title = current.value,
+                checked = selected.contains(current.key),
+                onCheckedChange = {
+                    if (it) {
+                        selected.add(current.key)
+                    } else {
+                        selected.remove(current.key)
                     }
-                }
-            }
+                },
+            )
         }
     }
 }

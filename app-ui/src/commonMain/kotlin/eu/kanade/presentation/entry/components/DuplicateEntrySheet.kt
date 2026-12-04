@@ -2,13 +2,13 @@ package eu.kanade.presentation.entry.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -28,10 +28,10 @@ import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.content.TonedText
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.layout.RowList
-import app.katari.presentation.kit.list.CoverRow
-import app.katari.presentation.kit.list.RowGroupItem
+import app.katari.presentation.kit.layout.ScreenFrame
+import app.katari.presentation.kit.list.CoverChoiceDetail
 import app.katari.presentation.kit.list.RowGroupNote
-import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.coverChoiceItems
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetActions
 import app.katari.presentation.kit.sheet.SheetHeader
@@ -78,6 +78,7 @@ fun DuplicateEntrySheet(
     Sheet(
         modifier = modifier,
         onDismissRequest = onDismissRequest,
+        frame = ScreenFrame.Wide,
         capHeight = true,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -90,33 +91,33 @@ fun DuplicateEntrySheet(
                     .fillMaxWidth()
                     .weight(1f, fill = false),
             ) {
-                itemsIndexed(
+                coverChoiceItems(
                     items = duplicates,
-                    key = { _, duplicate -> duplicate.entry.id },
-                ) { index, duplicate ->
-                    RowGroupItem(position = RowGroupPosition.of(index, duplicates.size)) {
-                        DuplicateEntryRow(
-                            duplicate = duplicate,
-                            sourceInfo = sourceManager.getDisplayInfo(duplicate.entry.source),
-                            showScore = extendedEnabled,
-                            onOpenEntry = {
+                    key = { it.entry.id },
+                    detail = CoverChoiceDetail.Full,
+                    cover = { DuplicateEntryCover(it.entry) },
+                ) { duplicate ->
+                    DuplicateEntryLines(
+                        duplicate = duplicate,
+                        sourceInfo = sourceManager.getDisplayInfo(duplicate.entry.source),
+                        showScore = extendedEnabled,
+                        onOpenEntry = {
+                            onDismissRequest()
+                            onOpenEntry(duplicate.entry)
+                        },
+                        onMerge = {
+                            onDismissRequest()
+                            onMerge(duplicate.entry)
+                        },
+                        onMigrate = if (migration.supportsDuplicateMigration(duplicate.entry)) {
+                            {
                                 onDismissRequest()
-                                onOpenEntry(duplicate.entry)
-                            },
-                            onMerge = {
-                                onDismissRequest()
-                                onMerge(duplicate.entry)
-                            },
-                            onMigrate = if (migration.supportsDuplicateMigration(duplicate.entry)) {
-                                {
-                                    onDismissRequest()
-                                    onMigrate(duplicate.entry)
-                                }
-                            } else {
-                                null
-                            },
-                        )
-                    }
+                                onMigrate(duplicate.entry)
+                            }
+                        } else {
+                            null
+                        },
+                    )
                 }
             }
 
@@ -135,8 +136,20 @@ fun DuplicateEntrySheet(
 }
 
 @Composable
+private fun DuplicateEntryCover(entry: Entry) {
+    EntryCover.Book(
+        data = ImageRequest.Builder(LocalPlatformContext.current)
+            .data(entry)
+            .crossfade(true)
+            .build(),
+        modifier = Modifier.fillMaxSize(),
+        frame = CoverFrame.Thumbnail,
+    )
+}
+
+@Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun DuplicateEntryRow(
+private fun ColumnScope.DuplicateEntryLines(
     duplicate: DuplicateEntryCandidate,
     sourceInfo: SourceDisplayInfo,
     showScore: Boolean,
@@ -145,90 +158,77 @@ private fun DuplicateEntryRow(
     onMigrate: (() -> Unit)?,
 ) {
     val entry = duplicate.entry
-    CoverRow(
-        cover = {
-            EntryCover.Book(
-                data = ImageRequest.Builder(LocalPlatformContext.current)
-                    .data(entry)
-                    .crossfade(true)
-                    .build(),
-                modifier = Modifier.fillMaxSize(),
-                frame = CoverFrame.Thumbnail,
-            )
-        },
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = entry.displayTitle,
-                modifier = Modifier.weight(1f, fill = false),
-                role = TextRole.ItemTitle,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (duplicate.isStrongMatch) {
-                Badge(text = stringResource(MR.strings.possible_duplicates_strong_match), tone = BadgeTone.Error)
-            }
-        }
-        TonedText(
-            spans = listOfNotNull(
-                if (sourceInfo.isMissing) {
-                    TonedSpan(
-                        stringResource(MR.strings.source_not_installed, sourceInfo.sourceNotInstalledName()),
-                        ContentTone.Error,
-                    )
-                } else {
-                    TonedSpan(sourceInfo.name)
-                },
-                TonedSpan(entry.status.presentation().label),
-                TonedSpan(duplicate.count.countLabel(entry.type)),
-                entry.author?.takeIf { it.isNotBlank() }?.let(::TonedSpan),
-            ),
-            role = TextRole.Supporting,
-            separator = " · ",
+        Text(
+            text = entry.displayTitle,
+            modifier = Modifier.weight(1f, fill = false),
+            role = TextRole.ItemTitle,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        if (showScore) {
-            FlowRow(
-                modifier = Modifier.padding(top = KatariTheme.spacing.xs),
-                horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-                verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-            ) {
-                Badge(
-                    text = stringResource(MR.strings.possible_duplicates_score, duplicate.scorePercent),
-                    tone = BadgeTone.Tertiary,
+        if (duplicate.isStrongMatch) {
+            Badge(text = stringResource(MR.strings.possible_duplicates_strong_match), tone = BadgeTone.Error)
+        }
+    }
+    TonedText(
+        spans = listOfNotNull(
+            if (sourceInfo.isMissing) {
+                TonedSpan(
+                    stringResource(MR.strings.source_not_installed, sourceInfo.sourceNotInstalledName()),
+                    ContentTone.Error,
                 )
-                duplicate.reasons.forEach { reason ->
-                    Badge(text = reason.label(entry.type), tone = BadgeTone.Muted)
-                }
+            } else {
+                TonedSpan(sourceInfo.name)
+            },
+            TonedSpan(entry.status.presentation().label),
+            TonedSpan(duplicate.count.countLabel(entry.type)),
+            entry.author?.takeIf { it.isNotBlank() }?.let(::TonedSpan),
+        ),
+        role = TextRole.Supporting,
+        separator = " · ",
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
+    if (showScore) {
+        FlowRow(
+            modifier = Modifier.padding(top = KatariTheme.spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+        ) {
+            Badge(
+                text = stringResource(MR.strings.possible_duplicates_score, duplicate.scorePercent),
+                tone = BadgeTone.Tertiary,
+            )
+            duplicate.reasons.forEach { reason ->
+                Badge(text = reason.label(entry.type), tone = BadgeTone.Muted)
             }
         }
-        Row(
-            modifier = Modifier.padding(top = KatariTheme.spacing.s),
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-        ) {
+    }
+    Row(
+        modifier = Modifier.padding(top = KatariTheme.spacing.s),
+        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+    ) {
+        Button(
+            label = stringResource(MR.strings.action_open),
+            onClick = onOpenEntry,
+            style = ButtonStyle.Tonal,
+            size = ButtonSize.Small,
+        )
+        Button(
+            label = stringResource(MR.strings.action_merge),
+            onClick = onMerge,
+            style = ButtonStyle.Tonal,
+            size = ButtonSize.Small,
+        )
+        if (onMigrate != null) {
             Button(
-                label = stringResource(MR.strings.action_open),
-                onClick = onOpenEntry,
-                style = ButtonStyle.Tonal,
+                label = stringResource(MR.strings.action_migrate),
+                onClick = onMigrate,
                 size = ButtonSize.Small,
             )
-            Button(
-                label = stringResource(MR.strings.action_merge),
-                onClick = onMerge,
-                style = ButtonStyle.Tonal,
-                size = ButtonSize.Small,
-            )
-            if (onMigrate != null) {
-                Button(
-                    label = stringResource(MR.strings.action_migrate),
-                    onClick = onMigrate,
-                    size = ButtonSize.Small,
-                )
-            }
         }
     }
 }

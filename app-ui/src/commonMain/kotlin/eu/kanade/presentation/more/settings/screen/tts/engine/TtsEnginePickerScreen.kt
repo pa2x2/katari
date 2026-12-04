@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.feedback.rememberScreenMessages
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.tts.ui.picker.engine.TtsEnginePickerList
@@ -34,6 +35,7 @@ internal class TtsEnginePickerScreen : Screen() {
 
         RefreshTtsSettingsOnResume(model)
         Scaffold(
+            frame = ScreenFrame.ListDetail,
             topBar = {
                 AppBar(
                     title = stringResource(MR.strings.tts_settings_choose_engine),

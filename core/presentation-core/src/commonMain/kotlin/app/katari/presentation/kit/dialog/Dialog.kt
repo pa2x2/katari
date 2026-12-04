@@ -65,11 +65,11 @@ class DialogAction(
  * The app's dialog: an optional [icon], a title, [content], and its actions (see [DialogActions]). Every dialog is
  * the window's width less a margin on each side, up to Material's maximum, whatever its content; while a vertical
  * fold is half-open, it is centred in one half and sized to it instead (see [rememberFoldHalf]). Use [ConfirmDialog]
- * when the content is a single message. Rows in [content] drop their side inset and row groups their card, since the
- * dialog already insets and frames its content; choice rows fill while selected instead. [titleAction] sits at the
+ * when the content is a single message, and [ChoiceDialog] when it is a list of options. Rows in [content] drop their
+ * side inset and row groups their card, since the dialog already insets and frames its content; choice rows fill while
+ * selected instead. [titleAction] sits at the
  * title's end, such as a button that opens the guide. With an [icon] the title is centred under it.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Dialog(
     onDismissRequest: () -> Unit,
@@ -83,9 +83,39 @@ fun Dialog(
     properties: DialogProperties = DialogProperties(),
     content: (@Composable () -> Unit)? = null,
 ) {
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        title = title,
+        confirm = confirm,
+        maxWidth = currentWindowLayout().surfaceWidths.dialog,
+        modifier = modifier,
+        dismiss = dismiss,
+        neutral = neutral,
+        icon = icon,
+        titleAction = titleAction,
+        properties = properties,
+        content = content,
+    )
+}
+
+/** A [Dialog] at most [maxWidth] wide, such as a [ChoiceDialog] widened to a panel for its options. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun Dialog(
+    onDismissRequest: () -> Unit,
+    title: String?,
+    confirm: DialogAction?,
+    maxWidth: Dp,
+    modifier: Modifier = Modifier,
+    dismiss: DialogAction? = null,
+    neutral: DialogAction? = null,
+    icon: ImageVector? = null,
+    titleAction: (@Composable () -> Unit)? = null,
+    properties: DialogProperties = DialogProperties(),
+    content: (@Composable () -> Unit)? = null,
+) {
     val half = rememberFoldHalf()
     val window = currentWindowLayout()
-    val maxWidth = window.surfaceWidths.dialog
     val panel: @Composable () -> Unit = {
         ApartFromScreen {
             KeyboardShortcutLayer {

@@ -1,6 +1,7 @@
 package app.katari.sourcemigration.review.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -32,39 +33,54 @@ internal fun SourceMigrationEntryListItem(
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
     CoverRow(
-        cover = {
-            EntryCover.Book(
-                data = thumbnailUrl,
-                modifier = Modifier.fillMaxSize(),
-                frame = CoverFrame.Thumbnail,
-            )
-        },
+        cover = { SourceMigrationEntryCover(thumbnailUrl) },
         modifier = modifier,
         onClick = onClick?.takeIf { enabled },
         trailing = trailingContent,
     ) {
-        Text(
-            text = title,
-            role = TextRole.ItemTitle,
-            tone = if (dimmed) ContentTone.Secondary else ContentTone.Inherit,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (supportingText != null || supportingTrailing != null) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = supportingText.orEmpty(),
-                    modifier = Modifier.weight(1f),
-                    role = TextRole.Body,
-                    tone = ContentTone.Secondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                supportingTrailing?.invoke()
-            }
+        SourceMigrationEntryLines(title, dimmed, supportingText, supportingTrailing)
+    }
+}
+
+/** A migration entry's cover, filling the slot it is given. */
+@Composable
+internal fun SourceMigrationEntryCover(thumbnailUrl: String?) {
+    EntryCover.Book(
+        data = thumbnailUrl,
+        modifier = Modifier.fillMaxSize(),
+        frame = CoverFrame.Thumbnail,
+    )
+}
+
+/** A migration entry's title over its [supportingText], beside or under its cover. */
+@Composable
+internal fun ColumnScope.SourceMigrationEntryLines(
+    title: String,
+    dimmed: Boolean = false,
+    supportingText: String? = null,
+    supportingTrailing: (@Composable () -> Unit)? = null,
+) {
+    Text(
+        text = title,
+        role = TextRole.ItemTitle,
+        tone = if (dimmed) ContentTone.Secondary else ContentTone.Inherit,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
+    if (supportingText != null || supportingTrailing != null) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = supportingText.orEmpty(),
+                modifier = Modifier.weight(1f),
+                role = TextRole.Body,
+                tone = ContentTone.Secondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            supportingTrailing?.invoke()
         }
     }
 }

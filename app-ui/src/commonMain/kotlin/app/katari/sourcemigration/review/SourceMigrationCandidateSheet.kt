@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -23,17 +22,18 @@ import app.katari.presentation.kit.content.BadgeGroup
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.RowList
-import app.katari.presentation.kit.list.RowGroupItem
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.RowGroupNote
-import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.coverChoiceItems
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.sourcemigration.review.components.SourceMigrationEntryCover
 import app.katari.sourcemigration.review.components.SourceMigrationEntryDetailsButton
-import app.katari.sourcemigration.review.components.SourceMigrationEntryListItem
+import app.katari.sourcemigration.review.components.SourceMigrationEntryLines
 import app.katari.sourcemigration.review.components.sourceMigrationMatchKindLabel
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
 import app.katari.sourcemigration.session.model.SourceMigrationSessionItem
@@ -72,7 +72,7 @@ internal fun Screen.SourceMigrationCandidateSheet(
         }
     }
 
-    Sheet(onDismissRequest = onDismissRequest) {
+    Sheet(onDismissRequest = onDismissRequest, frame = ScreenFrame.Wide) {
         Column(modifier = Modifier.fillMaxWidth()) {
             SheetHeader(title = stringResource(MR.strings.sourceMigrationReview_chooseReplacement))
             when {
@@ -88,22 +88,33 @@ internal fun Screen.SourceMigrationCandidateSheet(
                 }
                 state.candidates.isNotEmpty() -> {
                     RowList(modifier = Modifier.weight(1f, fill = false)) {
-                        itemsIndexed(
+                        coverChoiceItems(
                             items = state.candidates,
-                            key = { _, candidate ->
-                                "${candidate.candidate.targetSourceId}:${candidate.candidate.targetUrl}"
+                            key = { "${it.candidate.targetSourceId}:${it.candidate.targetUrl}" },
+                            selected = { it.isChosenFor(item) },
+                            onClick = if (state.isWorking) {
+                                null
+                            } else {
+                                { viewModel.select(it.candidate) }
                             },
-                        ) { index, candidate ->
-                            RowGroupItem(position = RowGroupPosition.of(index, state.candidates.size)) {
-                                SourceMigrationCandidateRow(
-                                    item = candidate,
-                                    selected = candidate.candidate.targetSourceId == item.targetSourceId &&
-                                        candidate.candidate.targetUrl == item.targetUrl,
+                            cover = { SourceMigrationEntryCover(it.candidate.targetThumbnailUrl) },
+                            trailing = { candidate ->
+                                CandidateTrailing(
+                                    selected = candidate.isChosenFor(item),
                                     enabled = !state.isWorking,
-                                    onClick = { viewModel.select(candidate.candidate) },
                                     onDetailsClick = { viewModel.openDetails(candidate.candidate) },
                                 )
-                            }
+                            },
+                        ) { candidate ->
+                            SourceMigrationEntryLines(
+                                title = candidate.candidate.targetTitle,
+                                supportingText = candidate.sourceName,
+                                supportingTrailing = {
+                                    BadgeGroup {
+                                        Badge(text = sourceMigrationMatchKindLabel(candidate.candidate.matchKind))
+                                    }
+                                },
+                            )
                         }
                     }
                 }
@@ -140,39 +151,19 @@ internal fun Screen.SourceMigrationCandidateSheet(
     }
 }
 
+private fun SourceMigrationCandidateItem.isChosenFor(item: SourceMigrationSessionItem): Boolean =
+    candidate.targetSourceId == item.targetSourceId && candidate.targetUrl == item.targetUrl
+
 @Composable
-private fun SourceMigrationCandidateRow(
-    item: SourceMigrationCandidateItem,
-    selected: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    onDetailsClick: () -> Unit,
-) {
-    SourceMigrationEntryListItem(
-        title = item.candidate.targetTitle,
-        thumbnailUrl = item.candidate.targetThumbnailUrl,
-        onClick = onClick,
-        enabled = enabled,
-        supportingText = item.sourceName,
-        supportingTrailing = {
-            BadgeGroup {
-                Badge(text = sourceMigrationMatchKindLabel(item.candidate.matchKind))
-            }
-        },
-        trailingContent = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (selected) {
-                    Icon(
-                        imageVector = MaterialSymbols.Rounded.Check,
-                        contentDescription = stringResource(MR.strings.selected),
-                        tone = ContentTone.Primary,
-                    )
-                }
-                SourceMigrationEntryDetailsButton(
-                    onClick = onDetailsClick,
-                    enabled = enabled,
-                )
-            }
-        },
-    )
+private fun CandidateTrailing(selected: Boolean, enabled: Boolean, onDetailsClick: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (selected) {
+            Icon(
+                imageVector = MaterialSymbols.Rounded.Check,
+                contentDescription = stringResource(MR.strings.selected),
+                tone = ContentTone.Primary,
+            )
+        }
+        SourceMigrationEntryDetailsButton(onClick = onDetailsClick, enabled = enabled)
+    }
 }

@@ -30,6 +30,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.layout.RowListScope
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.CheckRow
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.InfoRow
@@ -110,6 +111,8 @@ fun MergeEditorSheet(
 
     Sheet(
         onDismissRequest = onDismissRequest,
+
+        frame = ScreenFrame.Wide,
         modifier = modifier,
         enableImplicitDismiss = !edit.edited,
         onBlockedDismiss = { askingToDiscard = true },

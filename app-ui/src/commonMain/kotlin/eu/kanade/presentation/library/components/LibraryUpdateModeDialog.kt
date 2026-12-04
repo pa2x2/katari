@@ -1,8 +1,7 @@
 package eu.kanade.presentation.library.components
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import app.katari.presentation.kit.dialog.Dialog
+import app.katari.presentation.kit.dialog.ChoiceDialog
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.list.ChoiceRow
 import tachiyomi.domain.library.update.model.EntryUpdateMode
@@ -18,29 +17,29 @@ fun LibraryUpdateModeDialog(
     onDismissRequest: () -> Unit,
     onModeSelected: (EntryUpdateMode) -> Unit,
 ) {
-    Dialog(
-        onDismissRequest = onDismissRequest,
+    val labels = EntryUpdateMode.entries.associateWith { mode ->
+        stringResource(
+            when (mode) {
+                EntryUpdateMode.FOLLOW_RULES -> MR.strings.entry_updates_mode_follow
+                EntryUpdateMode.ALWAYS -> MR.strings.entry_updates_mode_always
+                EntryUpdateMode.NEVER -> MR.strings.entry_updates_mode_never
+            },
+        )
+    }
+    ChoiceDialog(
         title = pluralStringResource(MR.plurals.library_update_mode_title, entryCount, entryCount),
-        confirm = null,
+        options = EntryUpdateMode.entries,
+        optionLabel = { labels.getValue(it) },
+        onDismissRequest = onDismissRequest,
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),
-    ) {
-        Column {
-            EntryUpdateMode.entries.forEach { mode ->
-                ChoiceRow(
-                    title = stringResource(
-                        when (mode) {
-                            EntryUpdateMode.FOLLOW_RULES -> MR.strings.entry_updates_mode_follow
-                            EntryUpdateMode.ALWAYS -> MR.strings.entry_updates_mode_always
-                            EntryUpdateMode.NEVER -> MR.strings.entry_updates_mode_never
-                        },
-                    ),
-                    selected = mode == currentMode,
-                    onClick = {
-                        onModeSelected(mode)
-                        onDismissRequest()
-                    },
-                )
-            }
-        }
+    ) { mode ->
+        ChoiceRow(
+            title = labels.getValue(mode),
+            selected = mode == currentMode,
+            onClick = {
+                onModeSelected(mode)
+                onDismissRequest()
+            },
+        )
     }
 }

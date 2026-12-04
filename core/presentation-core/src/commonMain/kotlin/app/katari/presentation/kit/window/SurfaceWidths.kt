@@ -13,7 +13,10 @@ import androidx.compose.ui.unit.dp
 internal class SurfaceWidths(
     /** A side panel over a viewer, such as the player's settings: wider from an expanded window on. */
     val sidePanel: Dp,
-    val sideSheet: SideSheetSize,
+    /** A side sheet's width, in a medium window, where sheets open at the side. */
+    val sideSheet: Dp,
+    /** The widest a sheet opened as a panel gets, from an expanded window on; its frame may keep it narrower. */
+    val panel: Dp,
     /** A bottom sheet's cap, in a window narrow enough to open sheets from the bottom. */
     val bottomSheet: Dp,
     /** A dialog's cap; a narrower window keeps a margin on each side instead. */
@@ -22,17 +25,6 @@ internal class SurfaceWidths(
     /** A floating panel's cap, so short content, such as a translation, doesn't stretch across a tablet. */
     val floatingPanel: Dp,
 )
-
-/** A side sheet's width and the columns of rows it holds at that width. */
-@Immutable
-internal class SideSheetSize(val width: Dp, val columns: Int) {
-    companion object {
-        val OneColumn = SideSheetSize(400.dp, 1)
-
-        // Two columns of rows, each nearly as wide as a one-column sheet's
-        val TwoColumns = SideSheetSize(760.dp, 2)
-    }
-}
 
 /** The widths of floating surfaces in this window. */
 internal val WindowLayout.surfaceWidths: SurfaceWidths
@@ -45,7 +37,8 @@ internal val WindowLayout.surfaceWidths: SurfaceWidths
             width == WindowWidth.Large -> 420.dp
             else -> 460.dp
         },
-        sideSheet = if (width >= WindowWidth.Large) SideSheetSize.TwoColumns else SideSheetSize.OneColumn,
+        sideSheet = 400.dp,
+        panel = 1280.dp,
         bottomSheet = 460.dp,
         // Material's maximum: wider, a message runs to one long line
         dialog = 560.dp,

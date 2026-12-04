@@ -23,6 +23,7 @@ import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemContent
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.refresh.RefreshButton
 import app.katari.presentation.kit.sheet.Sheet
@@ -56,7 +57,7 @@ fun RelatedEntriesDialog(
     val showsTypeBadge = catalogShowsTypeBadge(source?.supportedEntryTypes(), viewModel.typeBadges)
 
     // A sheet capped below the window's height; the grid fills it, so loading and empty states keep its size.
-    Sheet(onDismissRequest = onDismissRequest, capHeight = true) {
+    Sheet(onDismissRequest = onDismissRequest, frame = ScreenFrame.Covers, capHeight = true) {
         Column(modifier = Modifier.fillMaxHeight()) {
             // Loading, error and empty states offer their own retry in the body.
             val results = (state as? RelatedEntriesViewModel.State.Success)?.takeIf { it.groups.isNotEmpty() }

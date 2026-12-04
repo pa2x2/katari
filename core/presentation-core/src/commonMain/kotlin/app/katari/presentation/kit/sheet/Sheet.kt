@@ -64,6 +64,7 @@ import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.feedback.claimScreenMessages
 import app.katari.presentation.kit.feedback.rememberScreenMessagesFor
 import app.katari.presentation.kit.layout.ApartFromScreen
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.LocalRowGroupContainer
 import app.katari.presentation.kit.list.ProvideRowDensity
 import app.katari.presentation.kit.list.RowDensity
@@ -75,7 +76,7 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.FoldHalf
 import app.katari.presentation.kit.window.LocalLastPress
-import app.katari.presentation.kit.window.SideSheetSize
+import app.katari.presentation.kit.window.WindowWidth
 import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.presentation.kit.window.rememberFoldHalf
 import app.katari.presentation.kit.window.surfaceWidths
@@ -88,13 +89,15 @@ import kotlin.math.roundToInt
 
 /**
  * The app's sheet. In a compact window it slides up from the bottom and is dismissed by dragging it down, its content
- * capped in width; from a medium window on it is a full-height panel at the side of the window it was opened
- * from (see [sheetEdge]), beside the dock on the dock's side, dismissed by dragging it back. While a vertical fold is
- * half-open it stays within one half (see [rememberFoldHalf]). In a large window the side sheet is wide enough for two
- * columns of rows, and its content fills it: row groups and the lists of [RowList] wrap their rows into both, a
- * [SheetSplitList] sets its two parts side by side, and text, cards and tiles take the whole width.
+ * capped in width; in a medium window it is a full-height panel at the side of the window it was opened from (see
+ * [sheetEdge]), beside the dock on the dock's side, dismissed by dragging it back. From an expanded window on it opens as
+ * a panel in the middle of the room beside the dock, as tall as its content, and [frame] says how wide that panel may
+ * grow for what the sheet holds, as a screen's frame does: `Rows` (the default) keeps one column of rows, while `Wide`,
+ * `Covers` and `ListDetail` give it up to the panel's widest, where row groups and the lists of [RowList] wrap their
+ * rows into as many columns as fit, a [SheetSplitList] sets its two parts side by side, and cards, covers and panes
+ * take the width. While a vertical fold is half-open it stays within one half (see [rememberFoldHalf]).
  * Its content is laid out at compact row density.
- * A side sheet's title row ([SheetHeader], a [TabbedSheet]'s tabs) ends with a close button.
+ * A side sheet's or panel's title row ([SheetHeader], a [TabbedSheet]'s tabs) ends with a close button.
  * [enableImplicitDismiss] false keeps it open on drags, outside taps and back, and leaves out the close button, such as
  * while a form has edits. [onBlockedDismiss] then runs on an outside tap, back and the close button, which it keeps, such
  * as to ask whether to discard the edits.
@@ -107,6 +110,7 @@ import kotlin.math.roundToInt
 fun Sheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    frame: ScreenFrame = ScreenFrame.Rows,
     enableImplicitDismiss: Boolean = true,
     onBlockedDismiss: (() -> Unit)? = null,
     capHeight: Boolean = false,
@@ -117,6 +121,7 @@ fun Sheet(
     Sheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
+        frame = frame,
         enableImplicitDismiss = enableImplicitDismiss,
         onBlockedDismiss = onBlockedDismiss,
         capHeight = capHeight,
@@ -130,12 +135,13 @@ fun Sheet(
 /**
  * A [Sheet] that, with [opensHalfway], opens from the bottom at half the window's height when its content is taller,
  * so what it changes stays in view above it; dragging it or scrolling its content up shows the rest. A side sheet
- * opens in full.
+ * or panel opens in full.
  */
 @Composable
 internal fun Sheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier,
+    frame: ScreenFrame,
     enableImplicitDismiss: Boolean,
     capHeight: Boolean,
     backdrop: SheetBackdrop,
@@ -158,17 +164,34 @@ internal fun Sheet(
             pressX = lastPress?.openingPositionInWindow?.let { with(density) { it.x.toDp() } },
         )
     }
+    val panel = window.width >= WindowWidth.Expanded
     val dockRoom = dockRoomBeside(edge)
+    val dockStart = LocalDockOnScreen.current.start
     val widths = window.surfaceWidths
-    // Kept to one column within one half of a fold
-    val sideSize = if (half == null) widths.sideSheet else SideSheetSize.OneColumn
     val messages = rememberScreenMessagesFor(remember { SnackbarHostState() })
     val messagesHost = claimScreenMessages(messages)
     val dim = when {
         backdrop == SheetBackdrop.Clear -> DialogDim.None
         // A bottom sheet covers most of what it acts on, so its dim hides little
-        backdrop == SheetBackdrop.Light && edge != SheetEdge.Bottom -> DialogDim.Light
+        backdrop == SheetBackdrop.Light && (panel || edge != SheetEdge.Bottom) -> DialogDim.Light
         else -> DialogDim.Full
+    }
+    val sheetContent: @Composable (form: SheetForm, columns: Int) -> Unit = { form, columns ->
+        // The sheet is a window over the floating dock and the screen, so a Scaffold or list in it has nothing to clear
+        ApartFromScreen {
+            ApartFromDialog {
+                CompositionLocalProvider(
+                    LocalRowGroupContainer provides SurfaceContainer.Highest,
+                    LocalScreenMessages provides messages,
+                    LocalSheetForm provides form,
+                    LocalSheetColumns provides columns,
+                ) {
+                    KeyboardShortcutLayer {
+                        ProvideRowDensity(RowDensity.Compact, content)
+                    }
+                }
+            }
+        }
     }
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -178,42 +201,42 @@ internal fun Sheet(
         properties = kitDialogProperties(fitsSystemWindows = false, dim = dim),
     ) {
         DialogWindowDim(dim)
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            SheetLayout(
-                edge = edge,
+        if (panel) {
+            SheetPanelLayout(
                 half = half,
-                dockRoom = dockRoom,
-                sideWidth = sideSize.width,
-                bottomMaxWidth = widths.bottomSheet,
+                dockStart = dockStart,
+                width = frame.panelWidth(widths.panel),
+                frame = frame,
                 snackbarHostState = snackbarHostState,
                 messagesHost = messagesHost,
                 enableImplicitDismiss = enableImplicitDismiss,
                 onBlockedDismiss = onBlockedDismiss,
-                opensHalfway = opensHalfway && edge == SheetEdge.Bottom,
                 onDismissRequest = onDismissRequest,
-                modifier = if (capHeight && edge == SheetEdge.Bottom) {
-                    modifier.heightIn(
-                        max = maxHeight * SHEET_CAPPED_HEIGHT_FRACTION,
-                    )
-                } else {
-                    modifier
-                },
-            ) {
-                // The sheet is a window over the floating dock and the screen, so a Scaffold or list in it has nothing
-                // to clear
-                ApartFromScreen {
-                    ApartFromDialog {
-                        CompositionLocalProvider(
-                            LocalRowGroupContainer provides SurfaceContainer.Highest,
-                            LocalScreenMessages provides messages,
-                            LocalSheetForm provides if (edge == SheetEdge.Bottom) SheetForm.Bottom else SheetForm.Side,
-                            LocalSheetColumns provides if (edge == SheetEdge.Bottom) 1 else sideSize.columns,
-                        ) {
-                            KeyboardShortcutLayer {
-                                ProvideRowDensity(RowDensity.Compact, content)
-                            }
-                        }
-                    }
+                modifier = modifier,
+            ) { columns ->
+                sheetContent(SheetForm.Panel, columns)
+            }
+        } else {
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                SheetLayout(
+                    edge = edge,
+                    half = half,
+                    dockRoom = dockRoom,
+                    sideWidth = widths.sideSheet,
+                    bottomMaxWidth = widths.bottomSheet,
+                    snackbarHostState = snackbarHostState,
+                    messagesHost = messagesHost,
+                    enableImplicitDismiss = enableImplicitDismiss,
+                    onBlockedDismiss = onBlockedDismiss,
+                    opensHalfway = opensHalfway && edge == SheetEdge.Bottom,
+                    onDismissRequest = onDismissRequest,
+                    modifier = if (capHeight && edge == SheetEdge.Bottom) {
+                        modifier.heightIn(max = maxHeight * SHEET_CAPPED_HEIGHT_FRACTION)
+                    } else {
+                        modifier
+                    },
+                ) {
+                    sheetContent(if (edge == SheetEdge.Bottom) SheetForm.Bottom else SheetForm.Side, 1)
                 }
             }
         }
@@ -236,14 +259,14 @@ enum class SheetBackdrop {
 }
 
 /**
- * How many columns of rows the sheet around the content holds: 2 in a large window's side sheet, where row groups wrap
- * their rows into both; 1 elsewhere, and inside anything that keeps its rows to one column, such as a part of a
- * [SheetSplitList] or a dialog opened from the sheet.
+ * How many columns of rows the sheet around the content holds: as many as fit in a panel whose frame lays rows out in
+ * columns, where row groups wrap their rows into them; 1 elsewhere, and inside anything that keeps its rows to one
+ * column, such as a part of a [SheetSplitList] or a dialog opened from the sheet.
  */
 internal val LocalSheetColumns = staticCompositionLocalOf { 1 }
 
 /** The form an open sheet's content is shown in, for the parts that differ, such as a side sheet's close button. */
-internal enum class SheetForm { Bottom, Side, Popover }
+internal enum class SheetForm { Bottom, Side, Panel, Popover }
 
 /** The form of the sheet or [Popover] around the content, or null outside one. */
 internal val LocalSheetForm = staticCompositionLocalOf<SheetForm?> { null }
@@ -435,7 +458,7 @@ private fun SheetLayout(
 }
 
 /** Confines a window-wide surface to [half] of a half-open fold, or lets it fill the window. */
-private fun Modifier.inHalf(half: FoldHalf?): Modifier = if (half == null) {
+internal fun Modifier.inHalf(half: FoldHalf?): Modifier = if (half == null) {
     fillMaxSize()
 } else {
     fillMaxHeight()

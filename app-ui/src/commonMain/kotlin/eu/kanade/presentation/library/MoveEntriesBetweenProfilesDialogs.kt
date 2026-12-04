@@ -16,6 +16,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Lock
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.dialog.ChoiceDialog
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.list.ChoiceRow
@@ -32,30 +33,27 @@ fun MoveEntriesProfileDialog(
     onDismissRequest: () -> Unit,
     onProfileSelected: (Profile) -> Unit,
 ) {
-    Dialog(
-        onDismissRequest = onDismissRequest,
+    ChoiceDialog(
         title = stringResource(MR.strings.move_entries_select_profile),
-        confirm = null,
+        options = profiles,
+        optionLabel = { it.name },
+        onDismissRequest = onDismissRequest,
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),
-    ) {
-        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-            profiles.forEach { profile ->
-                SettingsRow(
-                    title = profile.name,
-                    trailing = if (profile.requiresAuth) {
-                        {
-                            Icon(
-                                MaterialSymbols.Rounded.Lock,
-                                contentDescription = stringResource(MR.strings.profiles_locked),
-                            )
-                        }
-                    } else {
-                        null
-                    },
-                    onClick = { onProfileSelected(profile) },
-                )
-            }
-        }
+    ) { profile ->
+        SettingsRow(
+            title = profile.name,
+            trailing = if (profile.requiresAuth) {
+                {
+                    Icon(
+                        MaterialSymbols.Rounded.Lock,
+                        contentDescription = stringResource(MR.strings.profiles_locked),
+                    )
+                }
+            } else {
+                null
+            },
+            onClick = { onProfileSelected(profile) },
+        )
     }
 }
 
@@ -66,29 +64,26 @@ fun MoveEntriesCategoryDialog(
     onCategorySelected: (Long?) -> Unit,
 ) {
     var selectedCategoryId by remember { mutableLongStateOf(Category.UNCATEGORIZED_ID) }
-    Dialog(
-        onDismissRequest = onDismissRequest,
+    val uncategorized = stringResource(MR.strings.move_entries_uncategorized)
+    // Null stands for leaving the entries uncategorized
+    val options: List<Category?> = listOf(null) + categories
+    ChoiceDialog(
         title = stringResource(MR.strings.move_entries_select_category),
+        options = options,
+        optionLabel = { it?.name ?: uncategorized },
+        onDismissRequest = onDismissRequest,
         confirm = DialogAction(
             label = stringResource(MR.strings.move_entries_confirm),
             onClick = { onCategorySelected(selectedCategoryId.takeUnless { it == Category.UNCATEGORIZED_ID }) },
         ),
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),
-    ) {
-        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-            ChoiceRow(
-                title = stringResource(MR.strings.move_entries_uncategorized),
-                selected = selectedCategoryId == Category.UNCATEGORIZED_ID,
-                onClick = { selectedCategoryId = Category.UNCATEGORIZED_ID },
-            )
-            categories.forEach { category ->
-                ChoiceRow(
-                    title = category.name,
-                    selected = selectedCategoryId == category.id,
-                    onClick = { selectedCategoryId = category.id },
-                )
-            }
-        }
+    ) { category ->
+        val id = category?.id ?: Category.UNCATEGORIZED_ID
+        ChoiceRow(
+            title = category?.name ?: uncategorized,
+            selected = selectedCategoryId == id,
+            onClick = { selectedCategoryId = id },
+        )
     }
 }
 

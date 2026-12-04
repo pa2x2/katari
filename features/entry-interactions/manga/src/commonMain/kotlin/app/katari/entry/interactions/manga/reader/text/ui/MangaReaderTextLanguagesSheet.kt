@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextState
 import app.katari.language.api.name.displayName
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupNote
@@ -28,7 +29,7 @@ internal fun MangaReaderTextLanguagesSheet(
     onTranslateDownloadsChange: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    Sheet(onDismissRequest = onDismiss) {
+    Sheet(onDismissRequest = onDismiss, frame = ScreenFrame.Wide) {
         Column {
             SheetHeader(stringResource(MR.strings.reader_text_languages))
             RowGroup {

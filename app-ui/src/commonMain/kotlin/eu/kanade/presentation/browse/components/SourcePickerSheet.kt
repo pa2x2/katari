@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.field.SearchField
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
@@ -34,7 +35,7 @@ fun SourcePickerSheet(
         sources.filter { query.isBlank() || it.visualName.contains(query, ignoreCase = true) }
     }
 
-    Sheet(onDismissRequest = onDismissRequest, capHeight = true) {
+    Sheet(onDismissRequest = onDismissRequest, frame = ScreenFrame.Wide, capHeight = true) {
         Column(modifier = Modifier.fillMaxWidth()) {
             SheetHeader(title = title)
             SearchField(

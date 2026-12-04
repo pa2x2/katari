@@ -7,6 +7,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.text.recognition.ui.picker.engine.TextRecognitionEnginePickerList
@@ -29,6 +30,8 @@ internal class TextRecognitionEnginePickerScreen : Screen() {
         val state by model.state.collectAsState()
 
         Scaffold(
+
+            frame = ScreenFrame.ListDetail,
             topBar = {
                 AppBar(
                     title = stringResource(MR.strings.text_recognition_settings_choose_engine),

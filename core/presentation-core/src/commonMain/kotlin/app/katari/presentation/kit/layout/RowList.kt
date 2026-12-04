@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -38,6 +39,9 @@ import tachiyomi.presentation.core.util.drawVerticalScrollbar
  * [fastScroll] makes that a draggable thumb for long lists, starting [fastScrollTopPadding] down, which a list whose
  * first row runs under a transparent app bar sets to the bar's height. In a window worked with a mouse, every list
  * shows a scrollbar from [fastScrollTopPadding] down instead.
+ *
+ * [currentRow] is a row of the row group the list starts with that it scrolls to the middle of the view when it opens,
+ * such as the chapter being read in a table of contents; where the group's rows wrap into lines, that row's line.
  */
 @Composable
 fun RowList(
@@ -48,6 +52,7 @@ fun RowList(
     fastScrollTopPadding: Dp = contentPadding.calculateTopPadding(),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     wrapGroups: Boolean = false,
+    currentRow: Int? = null,
     content: RowListScope.() -> Unit,
 ) {
     val direction = LocalLayoutDirection.current
@@ -61,6 +66,10 @@ fun RowList(
             sheetColumns = sheetColumns,
         )
         val padding = if (groupColumns > 1) framedPadding else framedPadding.inRowColumn(maxWidth, direction)
+        val rowsWidth = maxWidth - padding.calculateStartPadding(direction) - padding.calculateEndPadding(direction)
+        if (currentRow != null) {
+            LaunchedEffect(currentRow, groupColumns) { state.scrollToItemInMiddle(currentRow / groupColumns) }
+        }
         val columnInset = PaddingValues(
             start = padding.calculateStartPadding(direction),
             end = padding.calculateEndPadding(direction),
@@ -73,7 +82,7 @@ fun RowList(
                     contentPadding = padding,
                     verticalArrangement = verticalArrangement,
                 ) {
-                    RowListScopeImpl(this, columnInset, groupColumns).content()
+                    RowListScopeImpl(this, columnInset, groupColumns, rowsWidth).content()
                 }
             }
         }
@@ -152,10 +161,12 @@ interface RowListScope : LazyListScope {
     }
 }
 
-private class RowListScopeImpl(
+internal class RowListScopeImpl(
     scope: LazyListScope,
     override val columnInset: PaddingValues,
     override val groupColumns: Int,
+    // The width between the list's sides that its rows or cards share
+    val rowsWidth: Dp,
 ) : RowListScope, LazyListScope by scope
 
 /** [this] padding widened at the end so the content between the sides is at most [RowListMaxWidth] across [width]. */
@@ -174,4 +185,4 @@ internal fun PaddingValues.inRowColumn(width: Dp, direction: LayoutDirection): P
 val RowListMaxWidth = 640.dp
 
 // About a phone's width: rows are laid out for it, so a column of wrapped rows is never narrower
-private val WrappedRowMinWidth = 400.dp
+internal val WrappedRowMinWidth = 400.dp

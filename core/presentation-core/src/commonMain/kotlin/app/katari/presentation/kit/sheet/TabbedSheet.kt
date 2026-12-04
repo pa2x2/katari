@@ -3,6 +3,7 @@ package app.katari.presentation.kit.sheet
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -30,6 +31,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.util.fastForEachIndexed
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.menu.OverflowMenu
 import app.katari.presentation.kit.navigation.Tab
 import app.katari.presentation.kit.navigation.TabRow
@@ -41,7 +43,8 @@ import kotlin.reflect.KClass
 
 /**
  * A sheet of settings split into [tabs], each titled by [tabTitle], such as a library's filter, sort and display
- * options. Each page scrolls on its own; the sheet keeps the height of the tallest page it has shown, so nothing moves
+ * options. Where it opens as a panel wide enough for every page side by side, the pages are columns under their titles
+ * instead of tabs. Each page scrolls on its own; the sheet keeps the height of the tallest page it has shown, so nothing moves
  * under the finger when a page gets shorter. It opens at the tab of its kind, the enum [tabs] are, shown last while the
  * app runs. [menu] fills an overflow menu beside the tabs and receives a callback that closes it.
  */
@@ -76,22 +79,32 @@ internal fun <T : Enum<T>> TabbedSheet(
     Sheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
+        // Room for the pages side by side
+        frame = ScreenFrame.Wide,
         capHeight = true,
         backdrop = backdrop,
         snackbarHostState = snackbarHostState,
     ) {
-        Column {
-            TabPages(
-                tabTitles = tabs.map { tabTitle(it) },
-                pagerState = pagerState,
-                fill = false,
-                buttonsFollow = menu != null || LocalSheetClose.current != null,
-                rowEnd = {
-                    menu?.let { OverflowMenu(content = it) }
-                    SheetCloseButton()
-                },
-            ) { page ->
-                content(tabs[page])
+        val rowEnd: @Composable RowScope.() -> Unit = {
+            menu?.let { OverflowMenu(content = it) }
+            SheetCloseButton()
+        }
+        val tabTitles = tabs.map { tabTitle(it) }
+        BoxWithConstraints {
+            if (LocalSheetForm.current == SheetForm.Panel && tabsFitAsColumns(tabs.size, maxWidth)) {
+                TabColumns(tabTitles = tabTitles, rowEnd = rowEnd) { page -> content(tabs[page]) }
+            } else {
+                Column {
+                    TabPages(
+                        tabTitles = tabTitles,
+                        pagerState = pagerState,
+                        fill = false,
+                        buttonsFollow = menu != null || LocalSheetClose.current != null,
+                        rowEnd = rowEnd,
+                    ) { page ->
+                        content(tabs[page])
+                    }
+                }
             }
         }
     }
