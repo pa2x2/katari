@@ -1,0 +1,96 @@
+package eu.kanade.tachiyomi.ui.browse.feed
+
+import eu.kanade.domain.source.feed.FakeFeedStateRepository
+import eu.kanade.domain.source.model.FeedItemRef
+import eu.kanade.domain.source.model.SourceFeedTimeline
+import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.tachiyomi.source.entry.EntryType
+import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
+import org.junit.jupiter.api.Test
+import tachiyomi.core.common.preference.FakePreferenceStore
+
+/** A feed following the position another device moved it to. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class FeedPositionElsewhereTest {
+
+    @Test
+    fun `a position from elsewhere waits while the feeds are in use, and the reader's own scroll replaces it`() =
+        feedTest { viewModels ->
+            val feedStates = FakeFeedStateRepository()
+            val browseFeedService = feedService(SourcePreferences(FakePreferenceStore(), testJson), feedStates)
+            val refs = (1L..5L).map { FeedItemRef(it, EntryType.MANGA) }
+            browseFeedService.saveTimeline(TEST_FEED_ID, SourceFeedTimeline.fromItems(refs, nextPageKey = null))
+            val use = FeedUse(now = { testScheduler.currentTime })
+            val viewModel = viewModels.fakeFeedViewModel(
+                feedId = TEST_FEED_ID,
+                browseFeedService = browseFeedService,
+                workerDispatcher = Dispatchers.Main,
+                itemsById = (1L..5L).associateWith(::manga),
+                use = use,
+            )
+
+            try {
+                runCurrent()
+                use.used()
+                feedStates.moveElsewhere(TEST_PROFILE_ID, TEST_FEED_ID, refs[3])
+                advanceTimeBy(FeedUse.IDLE_MILLIS / 2)
+                viewModel.state.value.positionRequest shouldBe null
+
+                advanceTimeBy(FeedUse.IDLE_MILLIS / 2 + 1)
+                viewModel.state.value.positionRequest?.item shouldBe refs[3]
+                viewModel.positionShown(viewModel.state.value.positionRequest!!)
+
+                // The feed moving by itself after that, as items load above, is no move of the reader's: it doesn't
+                // send the other device back.
+                viewModel.saveAnchor(refs[2], scrollOffset = 0)
+                advanceUntilIdle()
+                browseFeedService.feedStateSnapshot(TEST_FEED_ID).position?.ref shouldBe refs[3]
+
+                use.used()
+                feedStates.moveElsewhere(TEST_PROFILE_ID, TEST_FEED_ID, refs[4])
+                runCurrent()
+                use.used()
+                viewModel.saveAnchor(refs[1], scrollOffset = 8)
+                advanceUntilIdle()
+
+                viewModel.state.value.positionRequest shouldBe null
+                browseFeedService.feedStateSnapshot(TEST_FEED_ID).position?.ref shouldBe refs[1]
+            } finally {
+                viewModels.clear()
+            }
+        }
+
+    @Test
+    fun `opening a feed at an item from elsewhere loads pages until the timeline holds it`() = feedTest { viewModels ->
+        val feedStates = FakeFeedStateRepository()
+        val browseFeedService = feedService(SourcePreferences(FakePreferenceStore(), testJson), feedStates)
+        feedStates.moveElsewhere(TEST_PROFILE_ID, TEST_FEED_ID, FeedItemRef(8L, EntryType.MANGA))
+        val pagingSource = RecordingPagingSource(
+            pages = (0L..5L).associate { key ->
+                (if (key == 0L) null else key) to
+                    pageResult((key * 3 + 1..key * 3 + 3).map(::manga), nextKey = key + 1)
+            },
+        )
+        val viewModel = viewModels.fakeFeedViewModel(
+            feedId = TEST_FEED_ID,
+            browseFeedService = browseFeedService,
+            workerDispatcher = Dispatchers.Main,
+            itemsById = (1L..18L).associateWith(::manga),
+            pagingSourceFactory = { pagingSource },
+        )
+
+        try {
+            advanceUntilIdle()
+
+            viewModel.state.value.positionRequest?.item shouldBe FeedItemRef(8L, EntryType.MANGA)
+            pagingSource.loadKeys shouldBe listOf(null, 1L, 2L)
+        } finally {
+            viewModels.clear()
+        }
+    }
+}

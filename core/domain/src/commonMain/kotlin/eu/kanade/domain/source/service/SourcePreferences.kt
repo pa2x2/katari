@@ -3,7 +3,6 @@ package eu.kanade.domain.source.service
 import app.katari.domain.extension.model.ContentWarning
 import eu.kanade.domain.source.interactor.SetMigrateSorting
 import eu.kanade.domain.source.model.SourceFeed
-import eu.kanade.domain.source.model.SourceFeedAnchor
 import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.domain.source.model.SourceFeedTimeline
 import eu.kanade.domain.source.model.SourceLayout
@@ -57,16 +56,12 @@ class SourcePreferences(
         val FEED_TIMELINE_KEY_FAMILY = ProfilePreferenceKeyPattern.Prefix(
             Preference.appStateKey("source_feed_timeline_"),
         )
-        val FEED_ANCHOR_KEY_FAMILY = ProfilePreferenceKeyPattern.Prefix(
-            Preference.appStateKey("source_feed_anchor_"),
-        )
 
         val profileKeyPatterns = setOf(
             SOURCE_DISPLAY_MODE_KEY_FAMILY,
             SOURCE_COVER_SIZE_KEY_FAMILY,
             LEGACY_SOURCE_DISPLAY_MODE_KEY_FAMILY,
             FEED_TIMELINE_KEY_FAMILY,
-            FEED_ANCHOR_KEY_FAMILY,
         )
 
         fun migrationRemoveDownloads(preferenceStore: PreferenceStore): Preference<Boolean> =
@@ -262,31 +257,12 @@ class SourcePreferences(
         deserializer = { json.decodeFromString<List<SourceFeed>>(it) },
     )
 
-    val selectedFeedId: Preference<String> = preferenceStore.getString(
-        Preference.appStateKey("selected_source_feed_id"),
-        "",
-    )
-
-    val selectedVideoFeedId: Preference<String> = preferenceStore.getString(
-        Preference.appStateKey("selected_video_source_feed_id"),
-        "",
-    )
-
     fun feedTimeline(feedId: String): Preference<SourceFeedTimeline> {
         return preferenceStore.getObjectFromString(
             key = FEED_TIMELINE_KEY_FAMILY.key(feedId),
             defaultValue = SourceFeedTimeline(),
             serializer = { json.encodeToString(it) },
             deserializer = { json.decodeFromString<SourceFeedTimeline>(it) },
-        )
-    }
-
-    fun feedAnchor(feedId: String): Preference<SourceFeedAnchor> {
-        return preferenceStore.getObjectFromString(
-            key = FEED_ANCHOR_KEY_FAMILY.key(feedId),
-            defaultValue = SourceFeedAnchor(),
-            serializer = { json.encodeToString(it) },
-            deserializer = { json.decodeFromString<SourceFeedAnchor>(it) },
         )
     }
 }

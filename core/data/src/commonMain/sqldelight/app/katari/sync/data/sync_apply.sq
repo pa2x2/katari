@@ -371,6 +371,35 @@ INSERT INTO year_recaps_opened(profile_id, edition)
 VALUES (:profileId, :edition)
 ON CONFLICT(profile_id) DO UPDATE SET edition = excluded.edition;
 
+-- Feeds. The scroll offset is this device's own; it starts over at the top of an item another device moved to.
+
+upsertFeedState:
+INSERT INTO feed_states(
+    profile_id, feed_id, position_url, position_type, new_from_url, new_from_type, new_viewed, seen_through_url,
+    seen_through_type, selected_at
+)
+VALUES (
+    :profileId, :feedId, :positionUrl, :positionType, :newFromUrl, :newFromType, :newViewed, :seenThroughUrl,
+    :seenThroughType, :selectedAt
+)
+ON CONFLICT(profile_id, feed_id) DO UPDATE SET
+    position_offset = CASE
+        WHEN position_url IS excluded.position_url AND position_type IS excluded.position_type THEN position_offset
+        ELSE 0
+    END,
+    position_url = excluded.position_url,
+    position_type = excluded.position_type,
+    new_from_url = excluded.new_from_url,
+    new_from_type = excluded.new_from_type,
+    new_viewed = excluded.new_viewed,
+    seen_through_url = excluded.seen_through_url,
+    seen_through_type = excluded.seen_through_type,
+    selected_at = excluded.selected_at;
+
+deleteFeedState:
+DELETE FROM feed_states
+WHERE profile_id = :profileId AND feed_id = :feedId;
+
 -- Categories
 
 categoryExists:

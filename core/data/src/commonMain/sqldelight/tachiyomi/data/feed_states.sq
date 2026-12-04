@@ -1,0 +1,124 @@
+import kotlin.Boolean;
+
+-- Where the person is in each of a profile's feeds, which sync carries to their other devices. Items are named by
+-- their URL and type in the feed's source, as entries store them, so a device that hasn't loaded an item yet still
+-- holds it. The loaded items themselves are each device's own (the feed's timeline preference).
+CREATE TABLE feed_states(
+    profile_id INTEGER NOT NULL,
+    -- SourceFeed.id, the same on every device since the saved feeds sync
+    feed_id TEXT NOT NULL,
+    -- The item at the top of the screen
+    position_url TEXT,
+    position_type TEXT,
+    -- Pixels the position item is scrolled past the top; it depends on the screen, so it never syncs
+    position_offset INTEGER NOT NULL DEFAULT 0,
+    -- The newest item seen before the latest new items arrived, where the feed draws its "seen before" line
+    new_from_url TEXT,
+    new_from_type TEXT,
+    -- Whether the person has scrolled up through the latest new items since
+    new_viewed INTEGER AS Boolean NOT NULL DEFAULT 0,
+    -- The newest item the person had reached when they did, where the next new items start
+    seen_through_url TEXT,
+    seen_through_type TEXT,
+    -- Epoch milliseconds the feed was last picked; the feed of a content mode picked last is the one shown
+    selected_at INTEGER,
+    PRIMARY KEY(profile_id, feed_id),
+    FOREIGN KEY(profile_id) REFERENCES profiles(_id) ON DELETE CASCADE
+);
+
+-- The state with the local IDs of its items, null for an item no entry of the feed's source stores here yet.
+getState:
+SELECT
+    feed_states.*,
+    position_entry._id AS position_entry_id,
+    new_from_entry._id AS new_from_entry_id,
+    seen_through_entry._id AS seen_through_entry_id
+FROM feed_states
+LEFT JOIN entries AS position_entry
+    ON position_entry.profile_id = feed_states.profile_id AND position_entry.source = :sourceId
+    AND position_entry.url = feed_states.position_url AND position_entry.type = feed_states.position_type
+LEFT JOIN entries AS new_from_entry
+    ON new_from_entry.profile_id = feed_states.profile_id AND new_from_entry.source = :sourceId
+    AND new_from_entry.url = feed_states.new_from_url AND new_from_entry.type = feed_states.new_from_type
+LEFT JOIN entries AS seen_through_entry
+    ON seen_through_entry.profile_id = feed_states.profile_id AND seen_through_entry.source = :sourceId
+    AND seen_through_entry.url = feed_states.seen_through_url
+    AND seen_through_entry.type = feed_states.seen_through_type
+WHERE feed_states.profile_id = :profileId AND feed_states.feed_id = :feedId;
+
+getStoredState:
+SELECT *
+FROM feed_states
+WHERE profile_id = :profileId AND feed_id = :feedId;
+
+getSelections:
+SELECT feed_id, selected_at
+FROM feed_states
+WHERE profile_id = :profileId AND selected_at IS NOT NULL;
+
+-- Each write leaves a row that already holds its values alone, so nothing is synced as an edit when nothing changed.
+savePosition:
+INSERT INTO feed_states(profile_id, feed_id, position_url, position_type, position_offset)
+VALUES (
+    :profileId,
+    :feedId,
+    (SELECT url FROM entries WHERE _id = :entryId),
+    (SELECT type FROM entries WHERE _id = :entryId),
+    :scrollOffset
+)
+ON CONFLICT(profile_id, feed_id) DO UPDATE SET
+    position_url = excluded.position_url,
+    position_type = excluded.position_type,
+    position_offset = excluded.position_offset
+WHERE position_url IS NOT excluded.position_url
+    OR position_type IS NOT excluded.position_type
+    OR position_offset != excluded.position_offset;
+
+saveNewItems:
+INSERT INTO feed_states(
+    profile_id, feed_id, new_from_url, new_from_type, new_viewed, seen_through_url, seen_through_type
+)
+VALUES (
+    :profileId,
+    :feedId,
+    (SELECT url FROM entries WHERE _id = :newFromEntryId),
+    (SELECT type FROM entries WHERE _id = :newFromEntryId),
+    :viewed,
+    (SELECT url FROM entries WHERE _id = :seenThroughEntryId),
+    (SELECT type FROM entries WHERE _id = :seenThroughEntryId)
+)
+ON CONFLICT(profile_id, feed_id) DO UPDATE SET
+    new_from_url = excluded.new_from_url,
+    new_from_type = excluded.new_from_type,
+    new_viewed = excluded.new_viewed,
+    seen_through_url = excluded.seen_through_url,
+    seen_through_type = excluded.seen_through_type
+WHERE new_from_url IS NOT excluded.new_from_url
+    OR new_from_type IS NOT excluded.new_from_type
+    OR new_viewed != excluded.new_viewed
+    OR seen_through_url IS NOT excluded.seen_through_url
+    OR seen_through_type IS NOT excluded.seen_through_type;
+
+select:
+INSERT INTO feed_states(profile_id, feed_id, selected_at)
+VALUES (:profileId, :feedId, :selectedAt)
+ON CONFLICT(profile_id, feed_id) DO UPDATE SET selected_at = excluded.selected_at;
+
+-- The feed lists something else now, so where the person was in it means nothing; which feed was picked stays.
+clearPlace:
+UPDATE feed_states
+SET position_url = NULL, position_type = NULL, position_offset = 0, new_from_url = NULL, new_from_type = NULL,
+    new_viewed = 0, seen_through_url = NULL, seen_through_type = NULL
+WHERE profile_id = :profileId AND feed_id = :feedId
+AND (position_url IS NOT NULL OR new_from_url IS NOT NULL OR seen_through_url IS NOT NULL);
+
+delete:
+DELETE FROM feed_states
+WHERE profile_id = :profileId AND feed_id = :feedId;
+
+restore:
+INSERT OR REPLACE INTO feed_states(
+    profile_id, feed_id, position_url, position_type, position_offset, new_from_url, new_from_type, new_viewed,
+    seen_through_url, seen_through_type, selected_at
+)
+VALUES ?;

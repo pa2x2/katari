@@ -25,7 +25,7 @@ class CatalogPresetHelper(
             ?.supportsLatest == true
 
     fun feedPresets(): List<SourceFeedPreset> {
-        val custom = browseFeedService.stateSnapshot().presets
+        val custom = browseFeedService.presetsSnapshot()
             .filter { it.sourceId == sourceId }
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
 
@@ -50,7 +50,7 @@ class CatalogPresetHelper(
 
     fun customPreset(presetId: String?): SourceFeedPreset? {
         val targetPresetId = presetId ?: return null
-        return browseFeedService.stateSnapshot().presets.firstOrNull {
+        return browseFeedService.presetsSnapshot().firstOrNull {
             it.id == targetPresetId && it.sourceId == sourceId
         }
     }
@@ -61,17 +61,17 @@ class CatalogPresetHelper(
 
     fun hasPresetName(name: String, excludingPresetId: String? = null): Boolean {
         val trimmed = name.trim()
-        return browseFeedService.stateSnapshot().presets.any {
+        return browseFeedService.presetsSnapshot().any {
             it.sourceId == sourceId &&
                 it.id != excludingPresetId && it.name.equals(trimmed, ignoreCase = true)
         }
     }
 
-    fun savePreset(preset: SourceFeedPreset) {
+    suspend fun savePreset(preset: SourceFeedPreset) {
         browseFeedService.savePreset(preset)
     }
 
-    fun removePreset(presetId: String) {
+    suspend fun removePreset(presetId: String) {
         browseFeedService.removePreset(presetId)
     }
 }

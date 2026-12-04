@@ -36,7 +36,7 @@ class ChronologicalFeedViewModelTest {
         val preferences = SourcePreferences(FakePreferenceStore(), testJson)
         preferences.hideInLibraryItems.set(true)
 
-        val browseFeedService = BrowseFeedService(preferences)
+        val browseFeedService = feedService(preferences)
         browseFeedService.saveTimeline(
             feedId = FEED_ID,
             timeline = SourceFeedTimeline.fromItems(
@@ -47,10 +47,7 @@ class ChronologicalFeedViewModelTest {
                 nextPageKey = 2L,
             ),
         )
-        browseFeedService.saveAnchor(
-            feedId = FEED_ID,
-            anchor = SourceFeedAnchor.fromItem(FeedItemRef(2L, EntryType.ANIME), scrollOffset = 24),
-        )
+        browseFeedService.savePosition(FEED_ID, FeedItemRef(2L, EntryType.ANIME), scrollOffset = 24)
 
         val viewModel = viewModels.fakeFeedViewModel(
             feedId = FEED_ID,
@@ -76,10 +73,8 @@ class ChronologicalFeedViewModelTest {
                 listOf(FeedItemRef(2L, EntryType.ANIME)),
                 nextPageKey = 2L,
             )
-            browseFeedService.anchorSnapshot(FEED_ID) shouldBe SourceFeedAnchor.fromItem(
-                FeedItemRef(2L, EntryType.ANIME),
-                scrollOffset = 24,
-            )
+            browseFeedService.feedStateSnapshot(FEED_ID).position?.ref shouldBe FeedItemRef(2L, EntryType.ANIME)
+            browseFeedService.feedStateSnapshot(FEED_ID).scrollOffset shouldBe 24
         } finally {
             viewModels.clear()
         }
@@ -89,7 +84,7 @@ class ChronologicalFeedViewModelTest {
     fun `a catch-up that never reaches the saved items stops at the page limit and resumes from the gap`() =
         feedTest { viewModels ->
             val preferences = SourcePreferences(FakePreferenceStore(), testJson)
-            val browseFeedService = BrowseFeedService(preferences)
+            val browseFeedService = feedService(preferences)
             val oldRef = FeedItemRef(10_000L, EntryType.MANGA)
             browseFeedService.saveTimeline(FEED_ID, SourceFeedTimeline.fromItems(listOf(oldRef), nextPageKey = 99L))
             // An endless listing: page n holds item n and always has a next page.
@@ -132,7 +127,7 @@ class ChronologicalFeedViewModelTest {
     @Test
     fun `an empty page during a catch-up ends it instead of failing`() = feedTest { viewModels ->
         val preferences = SourcePreferences(FakePreferenceStore(), testJson)
-        val browseFeedService = BrowseFeedService(preferences)
+        val browseFeedService = feedService(preferences)
         val oldRef = FeedItemRef(100L, EntryType.MANGA)
         browseFeedService.saveTimeline(FEED_ID, SourceFeedTimeline.fromItems(listOf(oldRef), nextPageKey = 99L))
         // Page 2 is missing, which the fake source reports like a catalogue's empty page.
@@ -167,7 +162,7 @@ class ChronologicalFeedViewModelTest {
     @Test
     fun `a failed catch-up page keeps what loaded and retries from where it failed`() = feedTest { viewModels ->
         val preferences = SourcePreferences(FakePreferenceStore(), testJson)
-        val browseFeedService = BrowseFeedService(preferences)
+        val browseFeedService = feedService(preferences)
         val oldRefs = listOf(FeedItemRef(100L, EntryType.MANGA), FeedItemRef(101L, EntryType.MANGA))
         browseFeedService.saveTimeline(FEED_ID, SourceFeedTimeline.fromItems(oldRefs, nextPageKey = 99L))
         var failures = 0
@@ -211,108 +206,6 @@ class ChronologicalFeedViewModelTest {
     }
 
     companion object {
-        private const val FEED_ID = "feed"
-
-        private val testJson = Json {
-            ignoreUnknownKeys = true
-            explicitNulls = false
-        }
+        private const val FEED_ID = TEST_FEED_ID
     }
-}
-
-@OptIn(ExperimentalCoroutinesApi::class)
-private fun feedTest(testBody: suspend TestScope.(ViewModelStore) -> Unit) = runTest {
-    val dispatcher = StandardTestDispatcher(testScheduler)
-    Dispatchers.setMain(dispatcher)
-    try {
-        testBody(ViewModelStore())
-    } finally {
-        Dispatchers.resetMain()
-    }
-}
-
-private data class FakeItem(
-    val id: Long,
-    val type: EntryType,
-    val favorite: Boolean,
-)
-
-private fun ViewModelStore.fakeFeedViewModel(
-    feedId: String,
-    browseFeedService: BrowseFeedService,
-    workerDispatcher: CoroutineDispatcher,
-    itemsById: Map<Long, FakeItem> = emptyMap(),
-    pagingSourceFactory: () -> RecordingPagingSource<FakeItem> = { RecordingPagingSource(emptyMap()) },
-) = createViewModel {
-    FeedViewModel(
-        feedId = feedId,
-        initialFilterSnapshot = emptyList(),
-        chronological = true,
-        browseFeedService = browseFeedService,
-        hideInLibraryItems = true,
-        source = FakeFeedItemSource(itemsById, pagingSourceFactory),
-        workerDispatcher = workerDispatcher,
-    )
-}
-
-private class FakeFeedItemSource(
-    private val itemsById: Map<Long, FakeItem>,
-    private val pagingSourceFactory: () -> RecordingPagingSource<FakeItem>,
-) : FeedItemSource<FakeItem> {
-
-    override suspend fun observeItems(refs: List<FeedItemRef>): Flow<List<FakeItem>> {
-        return flowOf(refs.mapNotNull { itemsById[it.id] })
-    }
-
-    override suspend fun resolveFilters(): EntryFilterList = EntryFilterList()
-
-    override fun createPagingSource(filters: EntryFilterList): PagingSource<Long, FakeItem> {
-        return pagingSourceFactory()
-    }
-
-    override fun itemRef(item: FakeItem): FeedItemRef {
-        return FeedItemRef(item.id, item.type)
-    }
-
-    override fun isItemInLibrary(item: FakeItem): Boolean = item.favorite
-
-    override suspend fun filterNonLibraryRefs(refs: List<FeedItemRef>): List<FeedItemRef> {
-        return refs.filter { ref ->
-            val item = itemsById[ref.id] ?: return@filter false
-            !item.favorite
-        }
-    }
-
-    override fun isEndOfListing(error: Throwable): Boolean = error is NoResultsException
-}
-
-private class RecordingPagingSource<T : Any>(
-    private val pages: Map<Long?, PagingSource.LoadResult.Page<Long, T>>,
-    private val beforeLoad: suspend (Long?) -> Unit = {},
-) : PagingSource<Long, T>() {
-
-    val loadKeys = mutableListOf<Long?>()
-
-    override suspend fun load(params: LoadParams<Long>): LoadResult<Long, T> {
-        loadKeys += params.key
-        beforeLoad(params.key)
-        return pages[params.key]
-            ?: LoadResult.Error(NoResultsException())
-    }
-
-    override fun getRefreshKey(state: PagingState<Long, T>): Long? = null
-}
-
-private class NoResultsException : Exception()
-
-private class RateLimitedException : Exception()
-
-private fun manga(id: Long) = FakeItem(id = id, type = EntryType.MANGA, favorite = false)
-
-private fun <T : Any> pageResult(data: List<T>, nextKey: Long?): PagingSource.LoadResult.Page<Long, T> {
-    return PagingSource.LoadResult.Page(
-        data = data,
-        prevKey = null,
-        nextKey = nextKey,
-    )
 }

@@ -5,6 +5,7 @@ import app.katari.domain.extension.repository.ExtensionStoreRepository
 import app.katari.entry.viewer.settings.ViewerSettingOverrideRepository
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
+import eu.kanade.domain.source.feed.FeedStateRepository
 import tachiyomi.data.category.CategoryRepositoryImpl
 import tachiyomi.data.entry.ChapterGroupExpansionRepositoryImpl
 import tachiyomi.data.entry.DownloadPreferencesRepositoryImpl
@@ -29,6 +30,7 @@ import tachiyomi.data.library.update.LibraryUpdateReportRepositoryImpl
 import tachiyomi.data.library.update.LibraryUpdateRulesRepositoryImpl
 import tachiyomi.data.source.SourceRepositoryImpl
 import tachiyomi.data.source.StubSourceRepositoryImpl
+import tachiyomi.data.source.feed.FeedStateRepositoryImpl
 import tachiyomi.data.source.identity.SourceIdentityRepositoryImpl
 import tachiyomi.data.statistics.StatisticsRepositoryImpl
 import tachiyomi.data.statistics.entry.EntryActivityRepositoryImpl
@@ -136,6 +138,9 @@ interface RepositoryBindings {
 
     @Binds
     val StatisticsRecapRepositoryImpl.statisticsRecapRepository: StatisticsRecapRepository
+
+    @Binds
+    val FeedStateRepositoryImpl.feedStateRepository: FeedStateRepository
 
     @Binds
     val EntryActivityRepositoryImpl.entryActivityRepository: EntryActivityRepository

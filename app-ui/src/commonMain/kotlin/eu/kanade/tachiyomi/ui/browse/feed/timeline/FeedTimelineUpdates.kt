@@ -38,11 +38,12 @@ internal fun SourceFeedTimeline.withRefreshPage(pageRefs: List<FeedItemRef>, nex
     if (newRefs.isEmpty()) return TimelineUpdate(this, addedCount = 0, gap = null)
 
     val gap = if (overlapIndex < 0 && nextPageKey != null) SourceFeedGap(newRefs.last(), nextPageKey) else null
+    val items = newRefs + existing
     val updated = copy(
-        items = newRefs + existing,
+        items = items,
         legacyMangaIds = emptyList(),
         gaps = listOfNotNull(gap) + gaps,
-        newItems = newItems.afterArrivalAbove(existing.first()),
+        newItems = newItems.afterArrivalAbove(existing.first(), items),
     )
     return TimelineUpdate(updated, addedCount = newRefs.size, gap = gap)
 }
@@ -84,9 +85,10 @@ internal fun SourceFeedTimeline.withoutGap(gap: SourceFeedGap): SourceFeedTimeli
     return copy(gaps = gaps - gap)
 }
 
+/** The reader reached the newest item, which the next new items then start above. */
 internal fun SourceFeedTimeline.withNewItemsViewed(): SourceFeedTimeline {
     val newItems = newItems?.takeUnless { it.viewed } ?: return this
-    return copy(newItems = newItems.copy(viewed = true))
+    return copy(newItems = newItems.copy(viewed = true, seenThrough = resolvedItems().firstOrNull()))
 }
 
 /**
@@ -111,6 +113,16 @@ internal fun SourceFeedTimeline.retainingItems(kept: List<FeedItemRef>): SourceF
     return copy(items = kept, legacyMangaIds = emptyList(), gaps = gaps, newItems = newItems)
 }
 
-private fun SourceFeedNewItems?.afterArrivalAbove(previousTop: FeedItemRef): SourceFeedNewItems {
-    return if (this == null || viewed) SourceFeedNewItems(firstSeen = previousTop) else this
+/**
+ * The line once items arrived above [previousTop], [items] holding them all. A batch the reader has viewed gives way
+ * to a new one, starting at the newest item they reached on any device, when that is among [items]: another device may
+ * have shown the reader more, or less, than this one had loaded.
+ */
+private fun SourceFeedNewItems?.afterArrivalAbove(
+    previousTop: FeedItemRef,
+    items: List<FeedItemRef>,
+): SourceFeedNewItems {
+    if (this != null && !viewed) return this
+    val seenThrough = this?.seenThrough?.takeIf { it in items }
+    return SourceFeedNewItems(firstSeen = seenThrough ?: previousTop)
 }

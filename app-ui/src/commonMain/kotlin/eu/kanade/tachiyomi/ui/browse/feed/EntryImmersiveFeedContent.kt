@@ -78,7 +78,9 @@ internal fun EntryImmersiveFeedContent(
         if (result == SnackbarResult.ActionPerformed) timelineModel.refresh()
     }
 
-    if (!timelineState.hasLoaded && timelineState.isRefreshing && timelineState.itemRefs.isEmpty()) {
+    if (!timelineState.stateLoaded ||
+        (!timelineState.hasLoaded && timelineState.isRefreshing && timelineState.itemRefs.isEmpty())
+    ) {
         LoadingScreen(modifier)
         return
     }
@@ -165,6 +167,15 @@ internal fun EntryImmersiveFeedContent(
         modifier = modifier,
     ) { pagerState ->
         val statusBarTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
+        // A position another device moved to
+        val positionRequest = timelineState.positionRequest
+        LaunchedEffect(pagerState, positionRequest, pages) {
+            val request = positionRequest ?: return@LaunchedEffect
+            val page = pages.indexOfFirst { it is FeedRow.Item && it.ref == request.item }
+            if (page < 0) return@LaunchedEffect
+            pagerState.scrollToPage(page)
+            timelineModel.positionShown(request)
+        }
         KeepFeedPositionAcrossPrepends(
             rows = pages,
             viewportKey = pagerState,

@@ -301,6 +301,7 @@ private fun Screen.FeedsTabContent(
                                 listingQuery = activePreset.toListing().requestQuery,
                                 initialFilterSnapshot = activePreset.filters,
                             ),
+                            use = viewModel.use,
                         )
                     }
                 val timelineState by timelineModel.state.collectAsState()
@@ -323,9 +324,11 @@ private fun Screen.FeedsTabContent(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .reportsFeedUse(viewModel.use),
                 ) {
                     if (feedViewMode == FeedViewMode.Immersive) {
+                        HoldsFeedUse(viewModel.use)
                         FullWindowContent(Modifier.fillMaxSize()) {
                             EntryImmersiveFeedContent(
                                 timelineModel = timelineModel,

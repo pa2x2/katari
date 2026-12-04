@@ -17,6 +17,8 @@ kotlin {
         commonMain {
             dependencies {
                 api(projects.core.common)
+                api(projects.core.domain)
+                implementation(projects.sources.entrySourceApi)
                 implementation(libs.kotlinx.coroutines.core)
             }
         }
