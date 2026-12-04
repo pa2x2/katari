@@ -109,7 +109,8 @@ internal fun AddFeedSheet(
                                 is AddFeedRow.Language -> SourceSectionHeader(row.language)
                                 is AddFeedRow.SourceRow -> RowGroupItem(
                                     position = checkNotNull(positions[index]),
-                                    selected = detailBeside && row.source == chosenSource,
+                                    // A source listed twice, such as last used and pinned, is chosen in both places
+                                    selected = detailBeside && row.source.id == chosenSource?.id,
                                 ) {
                                     val sourceKey = row.source.key()
                                     AddFeedSourceRow(

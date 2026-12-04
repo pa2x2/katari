@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.entry.related
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -58,7 +57,7 @@ fun RelatedEntriesDialog(
 
     // A sheet capped below the window's height; the grid fills it, so loading and empty states keep its size.
     Sheet(onDismissRequest = onDismissRequest, frame = ScreenFrame.Covers, capHeight = true) {
-        Column(modifier = Modifier.fillMaxHeight()) {
+        Column {
             // Loading, error and empty states offer their own retry in the body.
             val results = (state as? RelatedEntriesViewModel.State.Success)?.takeIf { it.groups.isNotEmpty() }
             SheetHeader(
@@ -78,10 +77,12 @@ fun RelatedEntriesDialog(
                     }
                 },
             )
+            // Loading and problems hold the sheet's height; results take only what they need, so a few covers don't sit
+            // in an empty panel
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f, fill = false),
             ) {
                 when (val currentState = state) {
                     RelatedEntriesViewModel.State.Idle,
@@ -132,7 +133,6 @@ fun RelatedEntriesDialog(
                                 refreshing = currentState.isRefreshing,
                                 enabled = !currentState.isRefreshing,
                                 onRefresh = viewModel::refresh,
-                                modifier = Modifier.fillMaxSize(),
                             ) {
                                 if (currentState.isGrouped) {
                                     RelatedEntryShelves(

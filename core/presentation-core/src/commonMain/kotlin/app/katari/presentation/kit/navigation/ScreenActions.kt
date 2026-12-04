@@ -57,7 +57,7 @@ internal fun ActionButtons(actions: List<ScreenAction>, modifier: Modifier = Mod
         modifier = modifier,
     ) { measurables, constraints ->
         val buttons = shareOrStack(measurables, constraints.maxWidth, gap.roundToPx())
-        layout(constraints.maxWidth, buttons.height) { buttons.place(this, 0) }
+        layout(constraints.maxWidth, buttons.height) { buttons.place(this, 0, 0) }
     }
 }
 

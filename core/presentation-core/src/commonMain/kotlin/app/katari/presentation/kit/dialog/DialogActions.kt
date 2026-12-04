@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.shareOrStack
@@ -24,6 +26,22 @@ fun DialogActions(
     dismiss: DialogAction? = null,
     neutral: DialogAction? = null,
 ) {
+    DialogActions(confirm, modifier, dismiss, neutral, columns = 1, columnGap = 0.dp)
+}
+
+/**
+ * [DialogActions] under content laid out in [columns] equal columns [columnGap] apart, such as a sheet opened as a wide
+ * panel: the pair takes the last column's width at the end, so it lines up with what that column holds.
+ */
+@Composable
+internal fun DialogActions(
+    confirm: DialogAction?,
+    modifier: Modifier,
+    dismiss: DialogAction?,
+    neutral: DialogAction?,
+    columns: Int,
+    columnGap: Dp,
+) {
     val spacing = KatariTheme.spacing.s
     Layout(
         content = {
@@ -35,9 +53,10 @@ fun DialogActions(
     ) { measurables, constraints ->
         val gap = spacing.roundToPx()
         val width = constraints.maxWidth
+        val pairWidth = (width - columnGap.roundToPx() * (columns - 1)) / columns
         if (neutral == null) {
-            val pair = shareOrStack(measurables, width, gap)
-            return@Layout layout(width, pair.height) { pair.place(this, 0) }
+            val pair = shareOrStack(measurables, pairWidth, gap)
+            return@Layout layout(width, pair.height) { pair.place(this, width - pairWidth, 0) }
         }
         val neutralButton = measurables.first()
         val ends = measurables.drop(1)
@@ -56,11 +75,11 @@ fun DialogActions(
             }
         } else {
             val neutralPlaceable = neutralButton.measure(constraints.copy(minWidth = 0, minHeight = 0))
-            val pair = shareOrStack(ends, width, gap)
+            val pair = shareOrStack(ends, pairWidth, gap)
             val endsTop = if (ends.isEmpty()) 0 else neutralPlaceable.height + gap
             layout(width, endsTop + pair.height) {
                 neutralPlaceable.place(0, 0)
-                pair.place(this, endsTop)
+                pair.place(this, width - pairWidth, endsTop)
             }
         }
     }

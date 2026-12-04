@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.translation.api.engine.KnownTranslationEngine
@@ -24,7 +23,6 @@ internal fun TranslationEnginePickerContent(
     onBack: () -> Unit,
 ) {
     Scaffold(
-        frame = ScreenFrame.ListDetail,
         topBar = {
             AppBar(
                 title = stringResource(MR.strings.translation_settings_engine),

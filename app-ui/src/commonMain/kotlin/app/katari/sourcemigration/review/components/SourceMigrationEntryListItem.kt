@@ -2,6 +2,8 @@ package app.katari.sourcemigration.review.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -54,6 +56,7 @@ internal fun SourceMigrationEntryCover(thumbnailUrl: String?) {
 
 /** A migration entry's title over its [supportingText], beside or under its cover. */
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 internal fun ColumnScope.SourceMigrationEntryLines(
     title: String,
     dimmed: Boolean = false,
@@ -68,18 +71,21 @@ internal fun ColumnScope.SourceMigrationEntryLines(
         overflow = TextOverflow.Ellipsis,
     )
     if (supportingText != null || supportingTrailing != null) {
-        Row(
+        // Wraps rather than squeezing the source name, as on a narrow card
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = supportingText.orEmpty(),
-                modifier = Modifier.weight(1f),
-                role = TextRole.Body,
-                tone = ContentTone.Secondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (supportingText != null) {
+                Text(
+                    text = supportingText,
+                    role = TextRole.Body,
+                    tone = ContentTone.Secondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             supportingTrailing?.invoke()
         }
     }

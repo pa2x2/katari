@@ -86,10 +86,12 @@ private fun DetailsBody(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val spacing = KatariTheme.spacing
+    // As much room under the details as over them; a panel keeps part of it itself
+    val bottom = if (LocalSheetForm.current == SheetForm.Panel) spacing.xl - PanelBottomMargin else spacing.xl
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = spacing.xl),
+            .padding(bottom = bottom),
         verticalArrangement = Arrangement.spacedBy(spacing.l),
     ) {
         Column(

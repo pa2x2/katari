@@ -1,6 +1,5 @@
 package app.katari.presentation.kit.sheet
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -17,6 +16,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.dialog.DialogScrollEdges
+import app.katari.presentation.kit.list.rowGroupTextInset
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 
@@ -33,22 +34,24 @@ internal fun TabColumns(
 ) {
     val spacing = KatariTheme.spacing
     Box {
-        Row(horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
+        Row {
             tabTitles.fastForEachIndexed { page, title ->
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState())
-                        .padding(top = spacing.l, bottom = spacing.m),
-                ) {
+                val scroll = rememberScrollState()
+                Column(modifier = Modifier.weight(1f).padding(top = spacing.l)) {
+                    // Lined up with the group headings under it, and kept in place while the page scrolls
                     Text(
                         text = title,
                         role = TextRole.SectionTitle,
-                        modifier = Modifier.padding(horizontal = spacing.rowInset, vertical = spacing.s),
+                        modifier = Modifier.padding(horizontal = rowGroupTextInset(), vertical = spacing.s),
                     )
-                    // A column is narrower than a row column, so its rows never wrap
-                    CompositionLocalProvider(LocalSheetColumns provides 1) {
-                        content(page)
+                    // A page cut off by the panel's height has a line where it continues, as its rows may end on a gap
+                    DialogScrollEdges(state = scroll, modifier = Modifier.weight(1f, fill = false)) {
+                        Column(modifier = Modifier.verticalScroll(scroll)) {
+                            // A column is narrower than a row column, so its rows never wrap
+                            CompositionLocalProvider(LocalSheetColumns provides 1) {
+                                content(page)
+                            }
+                        }
                     }
                 }
             }

@@ -20,8 +20,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.dialog.DialogScrollEdges
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 import app.katari.presentation.kit.sheet.LocalSheetColumns
+import app.katari.presentation.kit.sheet.LocalSheetForm
+import app.katari.presentation.kit.sheet.SheetForm
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.surface.currentSurfaceContainer
 import tachiyomi.presentation.core.components.VerticalFastScroller
@@ -86,28 +89,38 @@ fun RowList(
                 }
             }
         }
+        // A panel's list ends at the panel's edge, often on the gap between two cards, so the edge that has more past
+        // it gets a line, as a dialog's does
+        val panelEdges = LocalSheetForm.current == SheetForm.Panel
+        val edges = @Composable { framed: @Composable () -> Unit ->
+            if (panelEdges) DialogScrollEdges(state = state, content = framed) else framed()
+        }
         if (LocalWindowHasMouse.current) {
-            ScrollbarFrame(
-                state = state,
-                contentPadding = PaddingValues(
-                    top = fastScrollTopPadding,
-                    bottom = framedPadding.calculateBottomPadding(),
-                    end = end,
-                ),
-            ) {
-                list(Modifier)
+            edges {
+                ScrollbarFrame(
+                    state = state,
+                    contentPadding = PaddingValues(
+                        top = fastScrollTopPadding,
+                        bottom = framedPadding.calculateBottomPadding(),
+                        end = end,
+                    ),
+                ) {
+                    list(Modifier)
+                }
             }
         } else if (fastScroll) {
-            VerticalFastScroller(
-                listState = state,
-                topContentPadding = fastScrollTopPadding,
-                endContentPadding = end,
-            ) {
-                list(Modifier)
+            edges {
+                VerticalFastScroller(
+                    listState = state,
+                    topContentPadding = fastScrollTopPadding,
+                    endContentPadding = end,
+                ) {
+                    list(Modifier)
+                }
             }
         } else {
             val endPx = with(LocalDensity.current) { end.toPx() }
-            list(Modifier.drawVerticalScrollbar(state = state, positionOffsetPx = endPx))
+            edges { list(Modifier.drawVerticalScrollbar(state = state, positionOffsetPx = endPx)) }
         }
     }
 }

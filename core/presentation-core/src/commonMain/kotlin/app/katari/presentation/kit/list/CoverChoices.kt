@@ -4,13 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -18,6 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.layout.RowListScope
@@ -65,39 +64,73 @@ fun <T> RowListScope.coverChoiceItems(
         CoverChoiceDetail.Brief -> BriefCardMinWidth
         CoverChoiceDetail.Full -> FullCardMinWidth
     }
-    val perLine = ((rowsWidth + CardGap) / (minWidth + CardGap)).toInt().coerceAtLeast(1)
+    // Full cards stand as far apart as a panel's halves, their cards' side margins between them, so two to a line split
+    // the panel as its other two-part sheets do and the sheet's buttons line up under the last one
+    val gap = when (detail) {
+        CoverChoiceDetail.Brief -> CardGap
+        CoverChoiceDetail.Full -> KatariTheme.spacing.m * 2
+    }
+    val perLine = ((rowsWidth + gap) / (minWidth + gap)).toInt().coerceAtLeast(1)
     val cardLines = items.chunked(perLine)
     itemsIndexed(
         items = cardLines,
         key = key?.let { { _, line -> it(line.first()) } },
     ) { index, line ->
-        Row(
+        CardLine(
+            count = line.size,
+            perLine = perLine,
+            gap = gap,
             modifier = Modifier
                 .animateItem()
-                .height(IntrinsicSize.Max)
                 .padding(horizontal = rowGroupEdgeInset())
-                .padding(bottom = if (index < cardLines.lastIndex) CardGap else 0.dp),
-            horizontalArrangement = Arrangement.spacedBy(CardGap),
-        ) {
-            line.forEachIndexed { column, item ->
-                key(key?.invoke(item) ?: column) {
-                    Card(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        container = LocalRowGroupContainer.current,
-                        highlighted = selected(item),
-                        onClick = onClick?.let { { it(item) } },
-                    ) {
-                        when (detail) {
-                            CoverChoiceDetail.Brief -> BriefCard(item, cover, trailing, lines)
-                            CoverChoiceDetail.Full -> FullCard(item, cover, trailing, lines)
-                        }
+                .padding(bottom = if (index < cardLines.lastIndex) gap else 0.dp),
+        ) { column, measuring ->
+            val item = line[column]
+            // The pass that only measures leaves the cover out: its slot keeps its size without loading the image
+            val itemCover: @Composable (T) -> Unit = if (measuring) { _ -> } else cover
+            key(key?.invoke(item) ?: column) {
+                Card(
+                    container = LocalRowGroupContainer.current,
+                    highlighted = selected(item),
+                    onClick = onClick?.let { { it(item) } },
+                ) {
+                    when (detail) {
+                        CoverChoiceDetail.Brief -> BriefCard(item, itemCover, trailing, lines)
+                        CoverChoiceDetail.Full -> FullCard(item, itemCover, trailing, lines)
                     }
                 }
             }
-            repeat(perLine - line.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 }
+
+/**
+ * [count] cards side by side, [gap] apart, each a [perLine]th of the line, all as tall as the tallest. The cards are measured first
+ * at their own height (`measuring`), then drawn at that line's height, so content that wraps, such as a source name and
+ * its badge, is never cut off the way an intrinsic estimate can cut it.
+ */
+@Composable
+private fun CardLine(
+    count: Int,
+    perLine: Int,
+    gap: Dp,
+    modifier: Modifier,
+    card: @Composable (column: Int, measuring: Boolean) -> Unit,
+) {
+    SubcomposeLayout(modifier) { constraints ->
+        val gapPx = gap.roundToPx()
+        val width = (constraints.maxWidth - gapPx * (perLine - 1)) / perLine
+        val height = subcompose(CardLineSlot.Measure) { repeat(count) { card(it, true) } }
+            .maxOfOrNull { it.measure(Constraints(minWidth = width, maxWidth = width)).height } ?: 0
+        val cards = subcompose(CardLineSlot.Draw) { repeat(count) { card(it, false) } }
+            .map { it.measure(Constraints.fixed(width, height)) }
+        layout(constraints.maxWidth, height) {
+            cards.forEachIndexed { column, placeable -> placeable.placeRelative(column * (width + gapPx), 0) }
+        }
+    }
+}
+
+private enum class CardLineSlot { Measure, Draw }
 
 @Composable
 private fun <T> ColumnScope.BriefCard(
@@ -107,13 +140,11 @@ private fun <T> ColumnScope.BriefCard(
     lines: @Composable ColumnScope.(T) -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxWidth().aspectRatio(COVER_ASPECT)) { cover(item) }
-    Column(
-        modifier = Modifier
-            .weight(1f)
-            .padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.s),
-    ) {
+    Column(modifier = Modifier.padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.s)) {
         lines(item)
     }
+    // Takes what a taller card on the line adds, so every card's action sits at its bottom
+    Spacer(Modifier.weight(1f))
     if (trailing != null) {
         Box(
             modifier = Modifier.fillMaxWidth().padding(end = KatariTheme.spacing.xs, bottom = KatariTheme.spacing.xs),

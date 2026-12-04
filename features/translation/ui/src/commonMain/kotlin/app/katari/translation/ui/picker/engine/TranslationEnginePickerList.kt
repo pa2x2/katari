@@ -12,8 +12,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
-import app.katari.presentation.kit.layout.ListWithDetails
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.sheet.ListWithDetails
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.engine.TranslationEngineState

@@ -21,12 +21,14 @@ import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeGroup
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.coverChoiceItems
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.sheet.Sheet
+import app.katari.presentation.kit.sheet.SheetActions
 import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -125,28 +127,21 @@ internal fun Screen.SourceMigrationCandidateSheet(
                     tone = ContentTone.Error,
                 )
             }
-            Column(
-                modifier = Modifier.padding(KatariTheme.spacing.m),
-                verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-            ) {
-                if (item.selectedTargetEntryId != null) {
-                    Button(
-                        label = stringResource(MR.strings.sourceMigrationReview_clearReplacement),
-                        onClick = viewModel::clearSelection,
-                        modifier = Modifier.fillMaxWidth(),
-                        style = ButtonStyle.Text,
-                        enabled = !state.isWorking,
-                    )
-                }
-                Button(
+            SheetActions(
+                confirm = DialogAction(
                     label = stringResource(MR.strings.sourceMigrationReview_searchAgain),
                     onClick = viewModel::searchAgain,
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = MaterialSymbols.Rounded.Search,
                     enabled = !state.isWorking,
                     loading = state.isWorking,
-                )
-            }
+                ),
+                neutral = item.selectedTargetEntryId?.let {
+                    DialogAction(
+                        label = stringResource(MR.strings.sourceMigrationReview_clearReplacement),
+                        onClick = viewModel::clearSelection,
+                        enabled = !state.isWorking,
+                    )
+                },
+            )
         }
     }
 }

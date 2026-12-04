@@ -64,8 +64,8 @@ fun SheetListDetail(
 
 /**
  * A sheet's list beside a summary of what it makes, such as a merge's titles in order beside the merged entry they make
- * and its chapter list. In a sheet with two columns of rows [list] takes the wider share at the start and [summary] sits beside it, followed by
- * [preview], which shows the result in more detail; in a one-column sheet [summary] leads [list] in one list and
+ * and its chapter list. In a sheet with two columns of rows [list] sits at the start and [summary] beside it, followed
+ * by [preview], which shows the result in more detail; in a one-column sheet [summary] leads [list] in one list and
  * [preview] is left out. [state] is the state of the list holding [list].
  */
 @Composable
@@ -85,14 +85,11 @@ fun SheetSummaryList(
     }
     CompositionLocalProvider(LocalSheetColumns provides 1) {
         Row(modifier = modifier, verticalAlignment = Alignment.Top) {
-            // The list is what the sheet is worked in, so it takes the larger share; its rows carry controls
-            RowList(modifier = Modifier.weight(LIST_SHARE), state = state, content = list)
-            RowList(modifier = Modifier.weight(1f - LIST_SHARE)) {
+            RowList(modifier = Modifier.weight(1f), state = state, content = list)
+            RowList(modifier = Modifier.weight(1f)) {
                 summary()
                 preview()
             }
         }
     }
 }
-
-private const val LIST_SHARE = 0.6f

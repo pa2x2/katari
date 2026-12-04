@@ -1,9 +1,7 @@
 package eu.kanade.tachiyomi.ui.browse.source.browse
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -12,6 +10,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.content.TonedText
+import app.katari.presentation.kit.list.ChipsRow
 import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -54,10 +53,7 @@ internal fun SourceFilterRootHeader(
             status = status,
             modifier = Modifier.padding(start = spacing.rowInset, end = spacing.rowInset, bottom = spacing.xs),
         )
-        Row(
-            modifier = Modifier.padding(horizontal = spacing.rowInset),
-            horizontalArrangement = Arrangement.spacedBy(spacing.s),
-        ) {
+        ChipsRow(title = null) {
             FilterChip(
                 label = stringResource(MR.strings.filter_view_all),
                 selected = !changedOnly,

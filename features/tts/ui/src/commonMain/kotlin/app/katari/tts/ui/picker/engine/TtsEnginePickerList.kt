@@ -10,8 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import app.katari.presentation.kit.layout.ListWithDetails
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.sheet.ListWithDetails
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.tts.api.engine.TtsEngineId
 import app.katari.tts.api.engine.TtsEngineInspection

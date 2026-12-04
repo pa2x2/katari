@@ -116,7 +116,10 @@ internal fun SheetPanelLayout(
                 content = {
                     DialogBackHandler(enabled = closeRequest != null && !closing, onBack = { closeRequest?.invoke() })
                     CompositionLocalProvider(LocalSheetClose provides closeRequest) {
-                        content(panelColumns(frame, panelWidth))
+                        // Content that scrolls stops short of the rounded bottom corners, which would clip its cards
+                        Box(Modifier.padding(bottom = PanelBottomMargin), propagateMinConstraints = true) {
+                            content(panelColumns(frame, panelWidth))
+                        }
                     }
                 },
             )
@@ -132,6 +135,9 @@ internal fun SheetPanelLayout(
 // Room kept around a panel, so the screen it opened over shows on every side
 private val PanelSideMargin = 48.dp
 private val PanelEndMargin = 32.dp
+
+/** The room a panel keeps under its content, as wide as a card's side margin; content adds to it only what it needs. */
+internal val PanelBottomMargin: Dp get() = KatariTheme.spacing.m
 
 // The rows' side insets inside a panel, which its columns share
 private val PanelContentSides = 48.dp
