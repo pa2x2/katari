@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.ui.base.observation.ObservedItemStore
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.TimelineUpdate
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.retainingItems
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.withGapPage
+import eu.kanade.tachiyomi.ui.browse.feed.timeline.withLineSettledAt
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.withNewItemsViewed
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.withRefreshPage
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.withoutGap
@@ -206,6 +207,8 @@ class FeedViewModel<T : Any>(
         }
 
         val pageRefs = acceptVisibleItems(page.data)
+        val previousTop = state.value.itemRefs.firstOrNull()
+        val lineCarried = state.value.newItems?.viewed == false
         val result = editTimeline({ it.withRefreshPage(pageRefs, page.nextKey) }) { refreshed, added ->
             refreshed.copy(
                 isRefreshing = false,
@@ -215,6 +218,9 @@ class FeedViewModel<T : Any>(
         }
 
         result.gap?.let { loadGapInternal(it, pagesLoaded = 1, pagingSource = pagingSource, addsAboveReader = true) }
+        if (previousTop != null && lineCarried && result.addedCount > 0) {
+            editTimeline({ TimelineUpdate(it.withLineSettledAt(previousTop), addedCount = 0, gap = null) })
+        }
     }
 
     /**

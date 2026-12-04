@@ -98,6 +98,22 @@ internal fun SourceFeedTimeline.withNewItemsViewed(): SourceFeedTimeline {
 }
 
 /**
+ * The line, still unviewed from before a refresh, once that refresh brought items above [previousTop] and caught up with
+ * it. A line above [previousTop] would show those new items as seen, so it moves down to [previousTop]. That happens
+ * with a line from another device: a listing that moves an item up when it changes, as a latest-updates one does, can
+ * put the line's item at a different place here, or among this refresh's items, or nowhere here. Never up: where this
+ * device can't tell, items count as new rather than seen. While a gap above [previousTop] is left, the line waits.
+ */
+internal fun SourceFeedTimeline.withLineSettledAt(previousTop: FeedItemRef): SourceFeedTimeline {
+    val line = newItems?.takeUnless { it.viewed } ?: return this
+    val items = resolvedItems()
+    val topIndex = items.indexOf(previousTop)
+    if (topIndex < 0 || gaps.any { items.indexOf(it.after) in 0..<topIndex }) return this
+    if (items.indexOf(line.firstSeen) >= topIndex) return this
+    return copy(newItems = line.copy(firstSeen = previousTop))
+}
+
+/**
  * The timeline with only [kept] of its items, in their order. A gap whose item is dropped moves up to the nearest
  * remaining item above it, and the new-items boundary moves down to the nearest remaining item below it.
  */
