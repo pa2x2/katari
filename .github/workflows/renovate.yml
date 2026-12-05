@@ -1,0 +1,59 @@
+name: Renovate
+
+# Renovate runs on the runner rather than in its container image, so the commands in .github/renovate.json5's
+# postUpgradeTasks have the Java, Android SDK and Node the build itself uses. It acts as a GitHub App, whose pull
+# requests start the checks a pull request opened with this workflow's own token would not.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  # A box ticked on the Dependency Dashboard takes effect without waiting for the next scheduled run.
+  issues:
+    types: [edited]
+  workflow_dispatch:
+
+concurrency:
+  group: renovate
+
+permissions:
+  contents: read
+
+jobs:
+  renovate:
+    name: Renovate
+    # Renovate's own edits to the dashboard would otherwise start a run after each run.
+    if: github.event_name != 'issues' || (github.event.issue.title == 'Dependency Dashboard' && github.event.sender.type != 'Bot')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Gradle
+        uses: ./.github/actions/setup-gradle
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Install Renovate
+        run: npm ci --ignore-scripts --prefix .github/renovate
+
+      - name: Create app token
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.RENOVATE_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_PRIVATE_KEY }}
+
+      - name: Run Renovate
+        env:
+          RENOVATE_TOKEN: ${{ steps.token.outputs.token }}
+          RENOVATE_CONFIG_FILE: .github/renovate/config.js
+          LOG_LEVEL: info
+        run: .github/renovate/node_modules/.bin/renovate
