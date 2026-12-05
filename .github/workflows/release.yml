@@ -113,7 +113,7 @@ jobs:
 
       # The PostHog Gradle plugin uploads the R8 mapping with it, so PostHog can deobfuscate the release's crash reports
       - name: Install the PostHog CLI
-        run: npm install --global @posthog/cli@0.19.0
+        run: npm install --global @posthog/cli@0.20.2
 
       # The project token is passed here alone, so only a release sends to PostHog
       - name: Build
@@ -242,7 +242,7 @@ jobs:
             katari-foss
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ needs.get_tag.outputs.tag }}
           name: ${{ needs.get_tag.outputs.tag }}
@@ -331,7 +331,7 @@ jobs:
           name: desktop-appimage
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ needs.get_tag.outputs.desktop_tag }}
           name: ${{ needs.get_tag.outputs.desktop_tag }}
@@ -398,7 +398,7 @@ jobs:
           } > "$RUNNER_TEMP/notes.md"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ env.TAG }}
           name: ${{ env.TAG }}
