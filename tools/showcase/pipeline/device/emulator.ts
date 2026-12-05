@@ -11,7 +11,7 @@ import { run } from "../run-command.ts";
 import { attachedSerials, Device } from "./adb.ts";
 
 const AVD = "Katari_Showcase";
-const SYSTEM_IMAGE = "system-images;android-36.1;google_apis;x86_64";
+const SYSTEM_IMAGE = "system-images;android-37.0;google_apis;x86_64";
 const DEVICE_PROFILE = "pixel_9a";
 export const SHOWCASE_SERIAL = "emulator-5554";
 const BOOT_TIMEOUT_MS = 3 * 60_000;
