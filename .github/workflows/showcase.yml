@@ -258,7 +258,7 @@ jobs:
       matrix: ${{ fromJSON(needs.content.outputs.matrix) }}
     env:
       # Matches tools/showcase/pipeline/device/emulator.ts.
-      SYSTEM_IMAGE: system-images;android-36.1;google_apis;x86_64
+      SYSTEM_IMAGE: system-images;android-37.0;google_apis;x86_64
 
     steps:
       - name: Check the builds the group needs
