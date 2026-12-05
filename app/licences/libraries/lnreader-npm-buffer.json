@@ -1,6 +1,6 @@
 {
   "uniqueId": "npm:buffer",
-  "artifactVersion": "5.7.1",
+  "artifactVersion": "6.0.3",
   "name": "buffer",
   "description": "Node.js Buffer API, for the browser",
   "website": "https://github.com/feross/buffer",
