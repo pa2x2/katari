@@ -4,6 +4,7 @@ import app.katari.core.common.CustomPreferences
 import app.katari.core.common.GlobalCustomPreferences
 import app.katari.core.image.progressive.ProgressiveImagePreferences
 import app.katari.core.metro.BasePreferenceStore
+import app.katari.core.platform.network.WebEngine
 import app.katari.entry.interactions.translate.EntryTranslatePreferences
 import app.katari.notification.NotificationPreferences
 import app.katari.profiles.core.ProfileStore
@@ -286,8 +287,12 @@ object AppPreferenceBindings {
     fun networkPreferences(
         @BasePreferenceStore store: PreferenceStore,
         build: AppBuild,
-    ): NetworkPreferences =
-        NetworkPreferences(preferenceStore = store, verboseLoggingDefault = build.type == AppBuildType.Debug)
+        webEngine: WebEngine,
+    ): NetworkPreferences = NetworkPreferences(
+        preferenceStore = store,
+        verboseLoggingDefault = build.type == AppBuildType.Debug,
+        chromeMajorVersion = webEngine.chromeMajorVersion,
+    )
 
     @Provides
     @SingleIn(AppScope::class)

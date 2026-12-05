@@ -10,7 +10,7 @@ import kotlin.io.path.exists
 
 sealed interface JcefPresence {
     /** [version] names JCEF and its Chromium, as "JCEF 150.0.14 (Chromium 150.0.7871.129)". */
-    data class Present(val version: String) : JcefPresence
+    data class Present(val version: String, val chromiumMajorVersion: Int) : JcefPresence
 
     /** The Java runtime carries no JCEF, as every runtime but the JetBrains Runtime with JCEF. */
     data object Absent : JcefPresence
@@ -31,7 +31,7 @@ internal object JcefPresenceCheck {
             logcat(LogPriority.WARN) { "The Java runtime has JCEF but not its native files $missing" }
             return JcefPresence.Absent
         }
-        return JcefModuleVersion.read()?.let(JcefPresence::Present) ?: JcefPresence.Absent
+        return JcefModuleVersion.read() ?: JcefPresence.Absent
     }
 }
 
@@ -48,7 +48,7 @@ private val NATIVE_FILES = listOf(
 
 /** The version JCEF's module records, read only once the module is known to be there. */
 private object JcefModuleVersion {
-    fun read(): String? {
+    fun read(): JcefPresence.Present? {
         val details = try {
             JCefAppConfig.getVersionDetails()
         } catch (e: JCefVersionDetails.VersionUnavailableException) {
@@ -57,7 +57,10 @@ private object JcefModuleVersion {
         }
         val cef = details.cefVersion
         val chromium = details.chromiumVersion
-        return "JCEF ${cef.major}.${cef.api}.${cef.patch} " +
-            "(Chromium ${chromium.major}.${chromium.minor}.${chromium.build}.${chromium.patch})"
+        return JcefPresence.Present(
+            version = "JCEF ${cef.major}.${cef.api}.${cef.patch} " +
+                "(Chromium ${chromium.major}.${chromium.minor}.${chromium.build}.${chromium.patch})",
+            chromiumMajorVersion = chromium.major,
+        )
     }
 }

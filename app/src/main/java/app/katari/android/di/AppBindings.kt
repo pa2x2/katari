@@ -6,6 +6,7 @@ import app.cash.sqldelight.db.SqlDriver
 import app.katari.android.localnetwork.localNetworkAccessDeniedMessage
 import app.katari.android.logging.LogcatLogDestinations
 import app.katari.android.network.AndroidNetworkConnectivity
+import app.katari.android.network.AndroidWebEngine
 import app.katari.android.network.LocalizedWebViewInterceptorMessages
 import app.katari.android.power.AndroidPowerSource
 import app.katari.android.storage.AndroidStorageFolderProvider
@@ -26,6 +27,7 @@ import app.katari.core.archive.ArchiveOpener
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.metro.AutomaticCheck
 import app.katari.core.platform.network.NetworkConnectivity
+import app.katari.core.platform.network.WebEngine
 import app.katari.core.platform.power.PowerSource
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.data.database.DatabaseRepositoryImpl
@@ -99,6 +101,9 @@ interface AppBindings {
 
     @Binds
     val AndroidNetworkConnectivity.networkConnectivity: NetworkConnectivity
+
+    @Binds
+    val AndroidWebEngine.webEngine: WebEngine
 
     @Binds
     val AndroidPowerSource.powerSource: PowerSource

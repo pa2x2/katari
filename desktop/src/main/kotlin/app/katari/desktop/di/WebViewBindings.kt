@@ -6,6 +6,7 @@ import app.katari.core.common.web.ExtensionPages
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.clipboard.TextClipboard
 import app.katari.core.platform.link.LinkOpener
+import app.katari.core.platform.network.WebEngine
 import app.katari.desktop.webview.DesktopJcefHost
 import app.katari.desktop.webview.WindowWebViewDestination
 import app.katari.profiles.core.ProfileStore
@@ -19,6 +20,7 @@ import app.katari.webview.jcef.page.challenge.ChromiumChallengePage
 import app.katari.webview.jcef.page.extension.ChromiumExtensionPages
 import app.katari.webview.jcef.runtime.JbrJcefRuntime
 import app.katari.webview.jcef.runtime.JcefRuntime
+import app.katari.webview.jcef.runtime.JcefWebEngine
 import app.katari.webview.jcef.surface.ChromiumBrowserView
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -54,6 +56,10 @@ interface WebViewBindings {
         @Provides
         @SingleIn(AppScope::class)
         fun siteOrigins(): SiteOrigins = SiteOrigins()
+
+        @Provides
+        @SingleIn(AppScope::class)
+        fun webEngine(): WebEngine = JcefWebEngine()
 
         @Provides
         @SingleIn(AppScope::class)
