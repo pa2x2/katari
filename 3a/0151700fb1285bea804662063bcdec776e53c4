@@ -1,0 +1,21 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/about/AboutScreen.kt
+  s_a0d3e9289afc7c::t_633c333556c4f4 13-14,115-119
+core/common/src/commonMain/kotlin/tachiyomi/core/common/Constants.kt
+  s_a0d3e9289afc7c::t_abfe397df51d46 5,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3a0151700fb1285bea804662063bcdec776e53c4",
+  "prompts": {},
+  "sessions": {
+    "s_a0d3e9289afc7c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9450592b-041d-496f-82cd-a02a27b14c6b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
