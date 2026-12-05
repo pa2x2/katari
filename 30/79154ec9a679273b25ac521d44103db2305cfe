@@ -1,0 +1,19 @@
+gradle/build-logic/src/main/kotlin/app/katari/gradle/extensionabi/ExtensionAbiComparison.kt
+  s_ea0600fd4b45a8::t_266cf90d42cfbc 68-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3079154ec9a679273b25ac521d44103db2305cfe",
+  "prompts": {},
+  "sessions": {
+    "s_ea0600fd4b45a8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "71223050-8a09-48ba-85a8-7fd59554fe45",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
