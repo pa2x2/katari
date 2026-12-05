@@ -40,10 +40,12 @@ class PageUserAgent(
     /** Sets the user agent on the page and on every target it starts from now on. */
     suspend fun apply() {
         session.onEvent { method, parameters -> onEvent(path = emptyList(), method, parameters) }
-        session.call("Emulation.setUserAgentOverride", userAgentOverride(userAgent, engineVersion))
-            ?: logcat(LogPriority.WARN) { "The page's user agent wasn't set" }
-        session.call("Target.setAutoAttach", AUTO_ATTACH)
-            ?: logcat(LogPriority.WARN) { "The page's frames won't get its user agent" }
+        if (session.call("Emulation.setUserAgentOverride", userAgentOverride(userAgent, engineVersion)) == null) {
+            logcat(LogPriority.WARN) { "The page's user agent wasn't set" }
+        }
+        if (session.call("Target.setAutoAttach", AUTO_ATTACH) == null) {
+            logcat(LogPriority.WARN) { "The page's frames won't get its user agent" }
+        }
     }
 
     /** Sets [userAgent] on the page and on the targets it starts from now on; those it started keep the one before. */

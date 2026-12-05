@@ -9,7 +9,7 @@ import app.katari.desktop.storage.DesktopDirectories
  */
 suspend fun startHeadlessExtensionHost(directories: DesktopDirectories): ExtensionHostGraph {
     val graph = createDesktopGraph(directories)
-    graph.profileManager.loadStartupSnapshot()
+    val _ = graph.profileManager.loadStartupSnapshot()
     graph.startExtensionHost()
     return graph
 }

@@ -19,6 +19,7 @@ internal data class BookDownloadFixture(
 ) {
     val packageKey = BookDownloadPackageKey(entry.source, entry.url, child.url)
 
+    @IgnorableReturnValue
     fun complete(
         content: String,
         entry: Entry = this.entry,

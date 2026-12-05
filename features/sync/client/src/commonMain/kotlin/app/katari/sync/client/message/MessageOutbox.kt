@@ -49,7 +49,7 @@ class MessageOutbox(private val handler: DatabaseHandler) {
             }
             if (batch.isEmpty()) return
             batch.forEach { row ->
-                client.sendMessage(
+                val _ = client.sendMessage(
                     SendMessageRequest(
                         to = row.target_device_id?.let(::DeviceId),
                         body = MessageBody(row.kind, row.kind_version.toInt(), row.payload),

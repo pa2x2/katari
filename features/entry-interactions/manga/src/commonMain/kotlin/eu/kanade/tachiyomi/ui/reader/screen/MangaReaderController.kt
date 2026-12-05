@@ -308,7 +308,7 @@ internal class MangaReaderController(
     }
 
     fun loadChapter(chapterId: Long) {
-        scope.launch { viewModel.loadNavigationChapter(chapterId) }
+        scope.launch { val _ = viewModel.loadNavigationChapter(chapterId) }
     }
 
     fun toggleCropBorders() {

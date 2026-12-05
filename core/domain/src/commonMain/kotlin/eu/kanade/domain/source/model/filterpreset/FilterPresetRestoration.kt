@@ -16,6 +16,7 @@ class FilterPresetRepairException(val issues: List<FilterRestoreIssue>) :
     IllegalArgumentException("This preset needs repair: " + issues.joinToString { it.saved.name })
 
 /** Execution callers cannot silently run a partly restored preset. Editors use [restoreSnapshot] for repair. */
+@IgnorableReturnValue
 fun EntryFilterList.applySnapshot(snapshot: List<FilterStateNode>): EntryFilterList {
     val result = restoreSnapshot(snapshot)
     if (!result.isCompatible) throw FilterPresetRepairException(result.issues)

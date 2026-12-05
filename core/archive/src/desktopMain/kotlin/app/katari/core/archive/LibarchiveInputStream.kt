@@ -53,7 +53,7 @@ internal class LibarchiveInputStream(private val library: Libarchive, path: Path
             isClosed = true
         }
 
-        library.readFree(archive)
+        val _ = library.readFree(archive)
         buffer.close()
     }
 

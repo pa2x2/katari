@@ -114,7 +114,7 @@ internal object Chromium {
         // JCEF counts Chromium as ended once it has asked the server to end, which ends its helpers and frees the
         // profile a moment later
         processes.forEach { process ->
-            runCatching { process.onExit().get(deadline.remaining(), TimeUnit.MILLISECONDS) }
+            val _ = runCatching { process.onExit().get(deadline.remaining(), TimeUnit.MILLISECONDS) }
         }
         return CefApp.getState() == CefApp.CefAppState.TERMINATED && processes.none { it.isAlive }
     }

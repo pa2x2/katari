@@ -53,7 +53,9 @@ internal class EntryMergeSourceListingBackupParticipant(
     override suspend fun finalizeRestore(event: EntryBackupRestoreFinalizingEvent) {
         val pending = event.session.stateOrNull(SESSION_STATE_KEY) ?: return
         val restored = pending.listings.remove(event.profileId to event.type).orEmpty()
-        if (pending.listings.isEmpty()) event.session.remove(SESSION_STATE_KEY)
+        if (pending.listings.isEmpty()) {
+            val _ = event.session.remove(SESSION_STATE_KEY)
+        }
         if (restored.isEmpty()) return
         listings().restore(event.profileId, restored).forEach { root ->
             event.issues.add(

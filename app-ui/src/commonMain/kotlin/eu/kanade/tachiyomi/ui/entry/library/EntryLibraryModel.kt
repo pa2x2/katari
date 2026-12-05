@@ -287,7 +287,7 @@ class EntryLibraryModel(
             )
             if (result == SnackbarResult.ActionPerformed) {
                 scope.launchNonCancellable {
-                    downloadEntries.forEach { entry -> downloadMaintenance.removeEntryDownloads(entry) }
+                    downloadEntries.forEach { entry -> val _ = downloadMaintenance.removeEntryDownloads(entry) }
                 }
             }
         }

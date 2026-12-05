@@ -27,7 +27,7 @@ class SyncBackgroundRun(
      */
     suspend fun periodic(): WorkOutcome {
         if (!preferences.syncInBackground.get() || !work.allowsBackgroundSync()) return WorkOutcome.Done
-        runs.runAndWait(SyncRequest())
+        val _ = runs.runAndWait(SyncRequest())
         return WorkOutcome.Done
     }
 

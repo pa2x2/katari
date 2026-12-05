@@ -128,6 +128,7 @@ internal class SourceManagerEntryCatalogueProviderHost(
         )
     }
 
+    @IgnorableReturnValue
     private fun catalogueProvider(sourceId: Long): UnifiedSource {
         val source = sourceManager.get(sourceId)
             ?: throw EntryCatalogueUnavailableException(sourceId, EntryCatalogueUnavailableReason.SOURCE_MISSING)

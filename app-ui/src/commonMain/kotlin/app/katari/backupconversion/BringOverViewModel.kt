@@ -83,7 +83,7 @@ internal class BringOverViewModel(
                     // Identifying tells a Katari backup from its first field, so the file is read whole, as restoring
                     // it would, before the tool says it restores as it is
                     BackupIdentity.Katari -> {
-                        validator.validate(uri, onProgress)
+                        val _ = validator.validate(uri, onProgress)
                         Finding.Katari
                     }
                     is BackupIdentity.Unsupported -> Finding.Unsupported(identity.contents)
@@ -235,7 +235,7 @@ internal class BringOverViewModel(
     suspend fun save(to: DocumentUri): String? {
         val converted = (state.value.conversion as? Conversion.Done)?.backup ?: return null
         return try {
-            converter.save(converted, to)
+            val _ = converter.save(converted, to)
             null
         } catch (e: CancellationException) {
             throw e

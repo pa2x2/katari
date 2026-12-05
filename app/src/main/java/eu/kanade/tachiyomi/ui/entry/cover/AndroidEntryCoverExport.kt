@@ -28,7 +28,7 @@ class AndroidEntryCoverExport(private val imageSaver: ImageSaver) : EntryCoverEx
     override val savesToPickedDocument: Boolean = false
 
     override suspend fun saveToPictures(context: PlatformContext, data: Any, name: String) {
-        save(context, data, name, Location.Pictures.create())
+        val _ = save(context, data, name, Location.Pictures.create())
     }
 
     override suspend fun saveToDocument(context: PlatformContext, data: Any, document: DocumentUri) {

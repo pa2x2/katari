@@ -132,13 +132,13 @@ class SecretServiceStore : SecretStore {
                 secret,
                 true,
             )
-            awaitPrompt(prompt as String)
+            val _ = awaitPrompt(prompt as String)
         }
 
         fun deleteSecret(connection: ServerConnectionId) {
             unlockedItems(connection).forEach { item ->
                 val (prompt) = bus.call(SERVICE, item, ITEM_INTERFACE, "Delete")
-                awaitPrompt(prompt as String)
+                val _ = awaitPrompt(prompt as String)
             }
         }
 

@@ -18,22 +18,26 @@ private fun EntryType.requireAnime() {
     }
 }
 
+@IgnorableReturnValue
 internal fun EntryDownloadStatus.requireAnime(): EntryDownloadStatus {
     entryType.requireAnime()
     return this
 }
 
+@IgnorableReturnValue
 internal fun EntryDownloadQueueItem.requireAnime(): EntryDownloadQueueItem {
     entryType.requireAnime()
     return this
 }
 
+@IgnorableReturnValue
 internal fun EntryDownloadQueueGroup.requireAnime(): EntryDownloadQueueGroup {
     entryType.requireAnime()
     items.forEach { it.requireAnime() }
     return this
 }
 
+@IgnorableReturnValue
 internal fun List<EntryDownloadQueueItem>.requireAnime(): List<EntryDownloadQueueItem> {
     forEach { it.requireAnime() }
     return this

@@ -33,7 +33,7 @@ internal class PageDevTools(browser: CefBrowser) {
      */
     suspend fun addDocumentScript(source: String): Boolean {
         // Chromium adds such scripts through the Page domain
-        session.call("Page.enable") ?: return false
+        if (session.call("Page.enable") == null) return false
         val added = session.call(
             "Page.addScriptToEvaluateOnNewDocument",
             buildJsonObject { put("source", source) },

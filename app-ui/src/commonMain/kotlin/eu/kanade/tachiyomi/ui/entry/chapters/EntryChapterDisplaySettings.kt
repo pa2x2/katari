@@ -118,14 +118,14 @@ class EntryChapterDisplaySettings(
         val loaded = state.loaded ?: return
         scope.launchNonCancellable {
             val target = members.entry(loaded.mergeTargetId) ?: return@launchNonCancellable
-            setEntryChapterFlags.await(target.id, target.chapterFlags.withChosenMergeKind(kind))
+            val _ = setEntryChapterFlags.await(target.id, target.chapterFlags.withChosenMergeKind(kind))
         }
     }
 
     fun setExcludedScanlators(excludedScanlators: Set<String>) {
         val loaded = state.loaded ?: return
         scope.launchIO {
-            entryScanlatorFilterFeature.setExcludedScanlators(
+            val _ = entryScanlatorFilterFeature.setExcludedScanlators(
                 scope = EntryScanlatorFilterScope(loaded.entry, members.displayedIds()),
                 excludedScanlators = excludedScanlators,
             )
@@ -154,10 +154,10 @@ class EntryChapterDisplaySettings(
     }
 
     private fun setFlags(transform: (Long) -> Long) {
-        state.loaded ?: return
+        if (state.loaded == null) return
         scope.launchNonCancellable {
             members.forEachDisplayed { memberEntry ->
-                setEntryChapterFlags.await(memberEntry.id, transform(memberEntry.chapterFlags))
+                val _ = setEntryChapterFlags.await(memberEntry.id, transform(memberEntry.chapterFlags))
             }
         }
     }

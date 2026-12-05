@@ -57,9 +57,9 @@ class WorkChainLibraryUpdateQueueTest {
     @Test
     fun `a profile's update is queued only once, running or waiting`() = runTest {
         active.activeProfileId = KIDS
-        queue.startNow()
+        val _ = queue.startNow()
         active.activeProfileId = MAIN
-        queue.startNow()
+        val _ = queue.startNow()
 
         queue.startNow() shouldBe LibraryUpdateStart.AlreadyQueued
         queue.startSelection(listOf(1L, 2L)) shouldBe LibraryUpdateStart.AlreadyQueued
@@ -74,9 +74,9 @@ class WorkChainLibraryUpdateQueueTest {
     @Test
     fun `stopping a waiting update clears its profile from the queue`() = runTest {
         active.activeProfileId = MAIN
-        queue.startNow()
+        val _ = queue.startNow()
         active.activeProfileId = KIDS
-        queue.startNow()
+        val _ = queue.startNow()
 
         queue.stop(KIDS)
 

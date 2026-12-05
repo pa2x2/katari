@@ -57,7 +57,7 @@ internal class AnimeConsumptionProcessor(
                     completionUpdatedAt = timestamp,
                 )
             }
-            entryProgressRepository.editAndSyncChild(edit)
+            val _ = entryProgressRepository.editAndSyncChild(edit)
         }
         return chaptersToUpdate
     }

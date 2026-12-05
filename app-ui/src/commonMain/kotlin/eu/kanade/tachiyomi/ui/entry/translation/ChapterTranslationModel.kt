@@ -128,14 +128,14 @@ class ChapterTranslationModel(
 
     override fun choosePageLanguage(entry: Entry, language: LanguageTag) {
         scope.launch {
-            languages.setContentLanguage(entry, language)
+            val _ = languages.setContentLanguage(entry, language)
             refreshSetup()
         }
     }
 
     override fun chooseTargetLanguage(entry: Entry, language: LanguageTag) {
         scope.launch {
-            languages.setTargetLanguage(entry, language)
+            val _ = languages.setTargetLanguage(entry, language)
             setupHost.recordRecentLanguage(language)
             refreshSetup()
         }

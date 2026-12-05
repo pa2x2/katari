@@ -44,7 +44,7 @@ class EntryChapterMarks(
         scope.launchIO {
             chapters.groupBy { it.entryId }.forEach { (memberEntryId, memberChapters) ->
                 val entry = entryRepository.getEntryById(memberEntryId) ?: return@forEach
-                entryConsumptionFeature.setConsumed(entry, memberChapters, read)
+                val _ = entryConsumptionFeature.setConsumed(entry, memberChapters, read)
             }
         }
     }
@@ -53,7 +53,7 @@ class EntryChapterMarks(
         scope.launchIO {
             chapters.groupBy { it.entryId }.forEach { (memberEntryId, memberChapters) ->
                 val entry = entryRepository.getEntryById(memberEntryId) ?: return@forEach
-                entryBookmarkFeature.setBookmarked(entry, memberChapters, bookmarked)
+                val _ = entryBookmarkFeature.setBookmarked(entry, memberChapters, bookmarked)
             }
         }
         selection.setAll(false)

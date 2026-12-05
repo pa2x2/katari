@@ -540,7 +540,7 @@ class LibraryViewModel(
                     ),
                 )
                 if (result is EntryBulkDownloadResolutionResult.Candidates) {
-                    entryDownloadActionFeature.download(entry, result.chapters)
+                    val _ = entryDownloadActionFeature.download(entry, result.chapters)
                 }
             }
         }
@@ -567,7 +567,7 @@ class LibraryViewModel(
             entries.forEach { entry ->
                 val chapters = entryChapterRepository.getChaptersByEntryIdAwait(entry.id)
                 if (chapters.isNotEmpty()) {
-                    entryConsumptionFeature.setConsumed(entry, chapters, read)
+                    val _ = entryConsumptionFeature.setConsumed(entry, chapters, read)
                 }
             }
         }
@@ -621,7 +621,7 @@ class LibraryViewModel(
                 distinctEntries.forEach { entry ->
                     val chapters = entryChapterRepository.getChaptersByEntryIdAwait(entry.id)
                     if (chapters.isNotEmpty()) {
-                        entryDownloadActionFeature.delete(entry, chapters)
+                        val _ = entryDownloadActionFeature.delete(entry, chapters)
                     }
                 }
             }

@@ -825,7 +825,7 @@ internal class NotificationEntryActionHandler(
 
     suspend fun markConsumed(profileId: Long, childIds: LongArray) {
         forEachOwner(profileId, childIds) { entry, chapters ->
-            entryConsumptionFeature.setConsumed(entry, chapters, consumed = true)
+            val _ = entryConsumptionFeature.setConsumed(entry, chapters, consumed = true)
         }
     }
 
@@ -835,7 +835,7 @@ internal class NotificationEntryActionHandler(
 
     suspend fun downloadChildren(profileId: Long, childIds: LongArray) {
         forEachOwner(profileId, childIds) { entry, chapters ->
-            entryDownloadActionFeature.download(entry = entry, chapters = chapters)
+            val _ = entryDownloadActionFeature.download(entry = entry, chapters = chapters)
         }
     }
 

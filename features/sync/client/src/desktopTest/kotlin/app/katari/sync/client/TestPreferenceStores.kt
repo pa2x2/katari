@@ -107,7 +107,7 @@ private class LegacyAwareSourceFileStore(
     override fun names() = files.names()
 
     override fun delete(name: String) {
-        files.delete(name)
+        val _ = files.delete(name)
     }
 
     override fun hasLegacyFile(name: String) = name in legacy.names()
@@ -115,6 +115,6 @@ private class LegacyAwareSourceFileStore(
     override fun openLegacyFile(name: String) = legacy.open(name)
 
     override fun deleteLegacyFile(name: String) {
-        legacy.delete(name)
+        val _ = legacy.delete(name)
     }
 }

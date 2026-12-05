@@ -28,7 +28,7 @@ internal class MangaProgressProcessor(
             val chapter = (state.sourceChildKey ?: state.resourceKey).let { childKey ->
                 entryChapterRepository.getChapterByUrlAndEntryId(childKey, entry.id)
             }
-            entryProgressRepository.mergeAndSyncChild(
+            val _ = entryProgressRepository.mergeAndSyncChild(
                 state.toDomainState(entryId = entry.id, chapterId = chapter?.id),
             )
         }
@@ -46,7 +46,7 @@ internal class MangaProgressProcessor(
 
         resourceMappings.forEach { mapping ->
             val source = sourceStates[mapping.sourceContentKey to mapping.sourceResourceKey] ?: return@forEach
-            entryProgressRepository.mergeAndSyncChild(
+            val _ = entryProgressRepository.mergeAndSyncChild(
                 source.copy(
                     entryId = targetEntry.id,
                     chapterId = mapping.targetChapterId,

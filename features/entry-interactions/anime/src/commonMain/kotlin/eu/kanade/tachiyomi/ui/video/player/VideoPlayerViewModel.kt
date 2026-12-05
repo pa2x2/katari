@@ -769,7 +769,7 @@ internal class VideoPlayerViewModel(
         // On the app's scope, so leaving the player, which ends the view model's, never cuts short the last save
         playbackPersistence = persistenceScope.launch(persistenceDispatcher) {
             persistMutex.withLock {
-                mediaSession.onEvent(
+                val _ = mediaSession.onEvent(
                     EntryMediaSessionEvent.Progressed(
                         visibleEntry = current.entry,
                         child = current.childWindow.current,

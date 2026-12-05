@@ -204,7 +204,7 @@ class MigrationListViewModel(
 
             if (result != null && result.first.thumbnailUrl == null) {
                 try {
-                    migration.refreshTarget(
+                    val _ = migration.refreshTarget(
                         EntryMigrationTargetRefreshIntent(
                             source = entry.entry,
                             target = result.first,

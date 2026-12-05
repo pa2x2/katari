@@ -19,7 +19,7 @@ internal class SoftwareFrames private constructor(
             .string(RenderParams.SW_FORMAT, "bgr0")
             .long(RenderParams.SW_STRIDE, stride.toLong())
             .pointer(RenderParams.SW_POINTER, into)
-        mpv.renderContextRender(renderContext, params.build())
+        val _ = mpv.renderContextRender(renderContext, params.build())
     }
 
     override fun free() = mpv.renderContextFree(renderContext)

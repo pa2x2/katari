@@ -161,7 +161,7 @@ class DefaultSourceManager(
             if (dbSource == stub) return@launch
             sourceRepository.upsertStubSource(stub.id, stub.lang, stub.name)
             if (dbSource != null) {
-                downloadMaintenance.value.renameSource(UnifiedStubSource(dbSource), UnifiedStubSource(stub))
+                val _ = downloadMaintenance.value.renameSource(UnifiedStubSource(dbSource), UnifiedStubSource(stub))
             }
         }
     }

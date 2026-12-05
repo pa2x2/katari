@@ -63,7 +63,7 @@ class SourceMigrationDiscoveryRunner(
             pause(sessionId, current.stage)
             return SourceMigrationDiscoveryRunResult.Paused
         }
-        store.transitionStage(
+        val _ = store.transitionStage(
             sessionId = sessionId,
             expected = SourceMigrationSessionStage.DISCOVERING,
             new = SourceMigrationSessionStage.REVIEW_REQUIRED,
@@ -74,7 +74,7 @@ class SourceMigrationDiscoveryRunner(
     private suspend fun startOrReload(sessionId: SourceMigrationSessionId): SourceMigrationSession? {
         val session = store.get(sessionId) ?: return null
         if (session.stage == SourceMigrationSessionStage.DISCOVERY_QUEUED) {
-            store.transitionStage(
+            val _ = store.transitionStage(
                 sessionId = sessionId,
                 expected = SourceMigrationSessionStage.DISCOVERY_QUEUED,
                 new = SourceMigrationSessionStage.DISCOVERING,
@@ -86,13 +86,13 @@ class SourceMigrationDiscoveryRunner(
 
     private suspend fun pause(sessionId: SourceMigrationSessionId, currentStage: SourceMigrationSessionStage) {
         if (currentStage == SourceMigrationSessionStage.DISCOVERING) {
-            store.transitionStage(
+            val _ = store.transitionStage(
                 sessionId = sessionId,
                 expected = SourceMigrationSessionStage.DISCOVERING,
                 new = SourceMigrationSessionStage.DISCOVERY_PAUSED,
             )
         } else if (currentStage == SourceMigrationSessionStage.DISCOVERY_QUEUED) {
-            store.transitionStage(
+            val _ = store.transitionStage(
                 sessionId = sessionId,
                 expected = SourceMigrationSessionStage.DISCOVERY_QUEUED,
                 new = SourceMigrationSessionStage.DISCOVERY_PAUSED,

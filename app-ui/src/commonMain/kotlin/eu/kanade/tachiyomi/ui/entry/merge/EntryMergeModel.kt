@@ -158,7 +158,7 @@ class EntryMergeModel(
         val referencesById = editor.entries.associate { it.entry.id to it.reference }
         val ordered = titles.mapNotNull { referencesById[it.id] }
         if (ordered.size != editor.entries.size) return
-        entryMergeFeature.execute(
+        val _ = entryMergeFeature.execute(
             EntryMergeCommitIntent(
                 editReference = editor.editReference,
                 target = referencesById[main.id] ?: return,

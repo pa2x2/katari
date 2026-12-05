@@ -53,7 +53,7 @@ class JbrJcefRuntime(private val host: JcefHost, private val cookies: ChromiumCo
             Runtime.getRuntime().addShutdownHook(Thread(::shutdown, "Chromium shutdown"))
         }
         // Ending the Chromium before takes seconds, which no caller's thread is held for
-        thread(name = "Chromium start", isDaemon = true) { begin(next, previous = current) }
+        val _ = thread(name = "Chromium start", isDaemon = true) { begin(next, previous = current) }
         next.started
     }
 
@@ -116,7 +116,7 @@ class JbrJcefRuntime(private val host: JcefHost, private val cookies: ChromiumCo
             startup
         } ?: return
         // Shutting Chromium down while it initialises leaves its threads racing, so a start under way ends first
-        runCatching { current.started.get(START_TIMEOUT.inWholeSeconds, TimeUnit.SECONDS) }
+        val _ = runCatching { current.started.get(START_TIMEOUT.inWholeSeconds, TimeUnit.SECONDS) }
         cookies.detach()
         val clock = TimeSource.Monotonic.markNow()
         if (Chromium.shutDown(SHUTDOWN_TIMEOUT)) {

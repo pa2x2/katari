@@ -104,7 +104,7 @@ private class TransactionElement(
     private val referenceCount = AtomicInt(0)
 
     fun acquire() {
-        referenceCount.incrementAndFetch()
+        val _ = referenceCount.incrementAndFetch()
     }
 
     fun release() {

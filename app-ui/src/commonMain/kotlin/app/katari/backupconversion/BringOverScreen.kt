@@ -131,7 +131,7 @@ class BringOverScreen(private val file: DocumentUri? = null) : Screen(), Restore
                         ScreenAction(stringResource(MR.strings.backup_conversion_choose_file), chooseFile),
                     )
                     state.finding == Finding.Katari -> listOf(
-                        ScreenAction(stringResource(MR.strings.action_restore), { restore(file.uri) }),
+                        ScreenAction(stringResource(MR.strings.action_restore), { val _ = restore(file.uri) }),
                     )
                     conversion is Conversion.Done -> {
                         // Nothing came over: there is nothing to restore or keep (D107)
@@ -149,7 +149,7 @@ class BringOverScreen(private val file: DocumentUri? = null) : Screen(), Restore
                             ),
                             ScreenAction(
                                 label = stringResource(MR.strings.action_restore),
-                                onClick = { restore(conversion.backup.uri) },
+                                onClick = { val _ = restore(conversion.backup.uri) },
                                 enabled = anything,
                             ),
                         )

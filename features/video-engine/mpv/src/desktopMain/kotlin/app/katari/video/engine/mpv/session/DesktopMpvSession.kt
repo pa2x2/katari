@@ -94,7 +94,7 @@ internal class DesktopMpvSession(private val host: MpvSessionHost) : MpvSession 
         val client = JnaMpvClient(mpv, handle)
         setDesktopOptions(client)
         host.configure(client)
-        mpv.requestLogMessages(handle, LOG_LEVEL)
+        val _ = mpv.requestLogMessages(handle, LOG_LEVEL)
         val initialized = mpv.initialize(handle)
         if (initialized < 0) {
             logcat(LogPriority.ERROR) { "mpv didn't start: ${mpv.errorString(initialized)}" }

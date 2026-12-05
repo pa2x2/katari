@@ -76,7 +76,7 @@ class SourcePreferenceFiles(
     fun watchWrites(listener: (SourceSettingWrite) -> Unit): AutoCloseable {
         writeObservers += listener
         fileStore.names().mapNotNull(::sourcePreferenceFileOwner).forEach { (profileId, sourceId) ->
-            open(profileId, sourceId)
+            val _ = open(profileId, sourceId)
         }
         openedFiles.forEach { (name, owner) -> watch(name, file(owner.first, owner.second)) }
         return AutoCloseable {

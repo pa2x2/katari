@@ -457,6 +457,7 @@ internal class BookDocumentChapterCoordinator(
         )
     }
 
+    @IgnorableReturnValue
     private fun activateChapter(
         chapterId: Long,
         completeForwardCrossing: Boolean,

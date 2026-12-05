@@ -41,7 +41,7 @@ interface ExtensionHostGraph : ExtensionInjektGraph {
 fun ExtensionHostGraph.startExtensionHost() {
     ExtensionUncaughtErrors.install()
     prepareExtensionHost()
-    extensionManager
+    val _ = extensionManager
 }
 
 /**

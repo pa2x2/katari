@@ -60,7 +60,7 @@ class EntryMigrationFeatureTest {
         ).shouldBeInstanceOf<EntryMigrationExecutionResult.Applied>()
 
         result.outcome.followUp shouldBe EntryMigrationFollowUp.INCOMPLETE
-        coVerify(exactly = 0) { sourceRefresh.refresh(any()) }
+        coVerify(exactly = 0) { val _ = sourceRefresh.refresh(any()) }
         host.transitions shouldBe emptyList()
     }
 
@@ -222,7 +222,7 @@ private class RecordingMigrationHost(
             participateMergeReplacement: (suspend () -> EntryMergeMigrationReplacementResult)?,
         ): EntryMigrationHostTransitionResult {
             transitions += transition
-            participateMergeReplacement?.invoke()
+            val _ = participateMergeReplacement?.invoke()
             return EntryMigrationHostTransitionResult.Applied(replayed = false, hasPendingConsequences = false)
         }
     }

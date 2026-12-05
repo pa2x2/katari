@@ -39,6 +39,6 @@ internal class EntryTranslationLanguagesBackupParticipant(
             ENTRY_TRANSLATION_LANGUAGES_BACKUP_SCHEMA_VERSION,
             EntryTranslationLanguagesSnapshot.serializer(),
         ) ?: return
-        feature().restore(event.entry, snapshot)
+        val _ = feature().restore(event.entry, snapshot)
     }
 }

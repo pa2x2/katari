@@ -17,6 +17,6 @@ import kotlinx.coroutines.flow.drop
 class DeviceListFollowing(private val changes: DeviceListChanges, private val account: SyncAccount) {
     /** Follows the announcements until cancelled; a listing that fails waits for the next one. */
     suspend fun follow() {
-        changes.heard.drop(1).collectLatest { account.devices() }
+        changes.heard.drop(1).collectLatest { val _ = account.devices() }
     }
 }

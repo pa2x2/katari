@@ -35,6 +35,6 @@ internal class EntryPlaybackPreferencesBackupParticipant(
             ENTRY_PLAYBACK_PREFERENCES_BACKUP_SCHEMA_VERSION,
             EntryPlaybackPreferencesSnapshot.serializer(),
         ) ?: return
-        feature().restore(event.entry, state)
+        val _ = feature().restore(event.entry, state)
     }
 }

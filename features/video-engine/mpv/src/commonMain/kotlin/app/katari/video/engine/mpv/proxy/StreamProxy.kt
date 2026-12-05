@@ -127,9 +127,9 @@ internal class StreamProxy(
 
     override fun close() {
         closed = true
-        runCatching { server.close() }
+        val _ = runCatching { server.close() }
         upstreamCalls.close()
-        sockets.forEach { runCatching { it.close() } }
+        sockets.forEach { val _ = runCatching { it.close() } }
         executor.shutdownNow()
     }
 
@@ -159,7 +159,7 @@ internal class StreamProxy(
                     if (!closed) relayLog.connectionBroke(output.lastBody, e)
                 } finally {
                     sockets -= socket
-                    runCatching { socket.close() }
+                    val _ = runCatching { socket.close() }
                 }
             }
         }
@@ -218,7 +218,7 @@ internal class StreamProxy(
     } catch (_: IOException) {
         false
     } finally {
-        runCatching { socket.soTimeout = 0 }
+        val _ = runCatching { socket.soTimeout = 0 }
     }
 
     /** Returns whether the connection can take another request. */

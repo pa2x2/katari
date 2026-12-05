@@ -62,7 +62,7 @@ internal class MangaConsumptionProcessor(
                     completionUpdatedAt = timestamp,
                 )
             }
-            entryProgressRepository.editAndSyncChild(edit)
+            val _ = entryProgressRepository.editAndSyncChild(edit)
         }
 
         return chaptersToUpdate
@@ -70,6 +70,6 @@ internal class MangaConsumptionProcessor(
 
     override suspend fun setBookmarked(entry: Entry, chapters: List<EntryChapter>, bookmarked: Boolean) {
         entry.requireManga()
-        entryChapterRepository.updateAll(chapters.map { it.copy(bookmark = bookmarked) })
+        val _ = entryChapterRepository.updateAll(chapters.map { it.copy(bookmark = bookmarked) })
     }
 }

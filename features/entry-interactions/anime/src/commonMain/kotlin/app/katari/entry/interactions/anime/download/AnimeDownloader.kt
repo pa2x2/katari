@@ -204,7 +204,7 @@ internal class AnimeDownloader(
             staging.finish()
             writeManifest(download, stream, videoFileName, subtitleFiles, audioFiles, staging)
 
-            provider.publishEpisodePackage(animeDir, staging.directory, episodeDirName).getOrThrow()
+            val _ = provider.publishEpisodePackage(animeDir, staging.directory, episodeDirName).getOrThrow()
             cache.addEpisode(episodeDirName, animeDir, download.anime)
             download.progress = 100
             download.status = AnimeDownload.State.DOWNLOADED

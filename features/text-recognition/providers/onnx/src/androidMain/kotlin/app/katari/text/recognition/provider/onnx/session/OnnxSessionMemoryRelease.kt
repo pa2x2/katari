@@ -14,7 +14,7 @@ internal class OnnxSessionMemoryRelease(
 ) : ComponentCallbacks2 {
     override fun onTrimMemory(level: Int) {
         if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
-            thread(name = "onnx-session-release") { sessions.releaseAll() }
+            val _ = thread(name = "onnx-session-release") { sessions.releaseAll() }
         }
     }
 

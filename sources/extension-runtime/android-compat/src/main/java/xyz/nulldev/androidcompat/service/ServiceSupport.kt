@@ -29,7 +29,7 @@ class ServiceSupport {
         runningServices[name] = service
 
         // Setup service
-        thread {
+        val _ = thread {
             callOnCreate(service)
             // TODO Handle more complex cases
             service.onStartCommand(intent, 0, 0)
@@ -50,7 +50,7 @@ class ServiceSupport {
         if (service == null) {
             Log.w(TAG, "An attempt was made to stop a service that is not running: $name")
         } else {
-            thread {
+            val _ = thread {
                 service.onDestroy()
             }
         }

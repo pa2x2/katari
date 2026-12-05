@@ -142,7 +142,7 @@ object ActivitySegmentKind : SyncedKind<ActivitySegmentPayload>(
         maxOf(local, incoming, compareBy<ActivitySegmentPayload>({ it.endedAt }, { it.duration }, { it.startedAt }))
 
     override suspend fun apply(writes: LocalWrites, key: String, payload: ActivitySegmentPayload): ApplyOutcome {
-        writes.activitySession(payload.sessionId).idOr { return it }
+        val _ = writes.activitySession(payload.sessionId).idOr { return it }
         val chapterId = payload.chapterKey?.let {
             writes.chapterId(writes.database.chapterFollowingMove(it)).idOr { outcome -> return outcome }
         }

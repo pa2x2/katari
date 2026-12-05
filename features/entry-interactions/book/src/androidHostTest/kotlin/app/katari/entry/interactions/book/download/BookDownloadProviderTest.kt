@@ -26,7 +26,7 @@ class BookDownloadProviderTest {
             files = UniFileStorageFileResolver(RuntimeEnvironment.getApplication()),
             cacheFile = fixture.root.resolve("book-index"),
         )
-        BookDownloadCache(fixture.provider, backgroundScope, store).refresh()
+        val _ = BookDownloadCache(fixture.provider, backgroundScope, store).refresh()
         completed.resources.getValue("chapter").openOutputStream().use {
             it.write("tampered chapter".encodeToByteArray())
         }
@@ -59,7 +59,7 @@ class BookDownloadProviderTest {
 
         cache.ensureInitialized()
 
-        verify(exactly = 1) { provider.rebuildPackages() }
+        verify(exactly = 1) { val _ = provider.rebuildPackages() }
         assertEquals(1, cache.getTotalDownloadCount())
     }
 

@@ -143,7 +143,7 @@ private class MutableEntryProfileMovePreparation(
     private val atomicUnits = mutableListOf<Set<Pair<Long, Long>>>()
 
     init {
-        selected.forEach(::accept)
+        selected.forEach { val _ = accept(it) }
     }
 
     fun addAtomicUnit(entries: List<Entry>) {

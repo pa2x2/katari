@@ -37,7 +37,7 @@ internal class BookDocumentPreparedCache(
                 ?.value
                 ?.also { file.setLastModified(System.currentTimeMillis()) }
         }.getOrElse {
-            runCatching { file.delete() }
+            val _ = runCatching { file.delete() }
             null
         }
     }
@@ -76,7 +76,7 @@ internal class BookDocumentPreparedCache(
         } catch (_: SecurityException) {
             false
         } finally {
-            runCatching { part.delete() }
+            val _ = runCatching { part.delete() }
         }
     }
 

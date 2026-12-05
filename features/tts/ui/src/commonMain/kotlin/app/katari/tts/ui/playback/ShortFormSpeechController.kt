@@ -153,7 +153,7 @@ class ShortFormSpeechController<Owner : Any>(
         activeGeneration: Long,
     ) {
         if (!isCurrent(activeGeneration)) {
-            withContext(NonCancellable) { activeSession.stop() }
+            withContext(NonCancellable) { val _ = activeSession.stop() }
             return
         }
         session = activeSession
@@ -184,7 +184,7 @@ class ShortFormSpeechController<Owner : Any>(
         mutableState.value = ShortFormSpeechState()
         if (activeSession != null) {
             scope.launch(start = CoroutineStart.UNDISPATCHED) {
-                withContext(NonCancellable) { activeSession.stop() }
+                withContext(NonCancellable) { val _ = activeSession.stop() }
             }
         }
     }
@@ -208,6 +208,7 @@ class ShortFormSpeechController<Owner : Any>(
         return true
     }
 
+    @IgnorableReturnValue
     private fun fail(activeGeneration: Long, failure: ShortFormSpeechFailure): Boolean {
         if (isCurrent(activeGeneration)) {
             job = null

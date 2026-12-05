@@ -69,7 +69,7 @@ internal class BookDownloadProvider(
         manifest: BookDownloadManifest,
     ): Result<VerifiedBookDownloadPackage> = runCatching {
         require(staging.packageKey == manifest.packageKey) { "BOOK staging identity does not match its manifest" }
-        verifyResources(staging.directory.listWithDetails(), manifest)
+        val _ = verifyResources(staging.directory.listWithDetails(), manifest)
         check(staging.directory.findFile(MANIFEST_FILE_NAME) == null) { "BOOK staging manifest already exists" }
         val manifestFile = staging.directory.createFile(MANIFEST_FILE_NAME)
             ?: throw IOException("Unable to create BOOK download manifest")

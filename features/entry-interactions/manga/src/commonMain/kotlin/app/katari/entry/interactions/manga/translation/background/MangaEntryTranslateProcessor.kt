@@ -73,7 +73,7 @@ internal class MangaEntryTranslateProcessor(
         } ?: return EntryTranslateResult.Failed(EntryTranslateFailure.DownloadMissing)
         return when (outcome) {
             is MangaChapterTranslationOutcome.Translated -> {
-                store().write(chapter, entry, source, outcome.translation)
+                val _ = store().write(chapter, entry, source, outcome.translation)
                 EntryTranslateResult.Translated
             }
             MangaChapterTranslationOutcome.SetupRequired ->

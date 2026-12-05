@@ -56,7 +56,7 @@ internal object X11ScrollMotions {
         val xInput = xInput ?: return null
         val listener = ScrollListener.open(xlib, xInput, window, onTouchpads) ?: return null
         if (pointerOver) read += window
-        thread(name = "X11 scroll motions", isDaemon = true) {
+        val _ = thread(name = "X11 scroll motions", isDaemon = true) {
             try {
                 listener.read(onMotion)
             } catch (e: RuntimeException) {

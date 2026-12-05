@@ -71,7 +71,7 @@ class DesktopExtensionPackageInstaller(
         }
 
         onStep(InstallStep.Converting)
-        jars.jarOf(extension)
+        val _ = jars.jarOf(extension)
 
         val target = DesktopExtensionPackages.privateApk(files, extension.packageName)
         val staged = File(target.parentFile, "${target.name}.part")

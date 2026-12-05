@@ -18,7 +18,7 @@ class AndroidDeviceDiagnostics(private val crashLogUtilFactory: CrashLogUtil.Fac
     override val savesLogsToPickedDocument: Boolean = false
 
     override suspend fun dumpLogs(context: PlatformContext, exception: Throwable?) {
-        crashLogUtilFactory.create(context).dumpLogs(exception)
+        val _ = crashLogUtilFactory.create(context).dumpLogs(exception)
     }
 
     override suspend fun dumpLogsToDocument(document: DocumentUri, exception: Throwable?) {

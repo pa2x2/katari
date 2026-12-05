@@ -97,7 +97,7 @@ class RestoreBackupScreen(
         val deviceProfiles by model.deviceProfiles.collectAsState()
         var confirmRollBack by rememberSaveable { mutableStateOf(false) }
         var choosingProfile by rememberSaveable { mutableStateOf(false) }
-        val restore = {
+        val restore: () -> Unit = {
             scope.launch {
                 if (profileUnlock.unlock(context, state.lockedSelectedProfileNames)) {
                     model.startRestore()

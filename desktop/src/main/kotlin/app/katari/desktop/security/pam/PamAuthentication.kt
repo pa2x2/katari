@@ -25,7 +25,7 @@ internal fun authenticateWithPam(
     val started = pam.start(service, user, PamConversationStruct(function), handle)
     if (started != PAM_SUCCESS) return SignInOutcome.Failed
     val status = pam.authenticate(handle.value, 0)
-    pam.end(handle.value, status)
+    val _ = pam.end(handle.value, status)
     // PAM copies the conversation struct but calls the function until it ends; JNA frees a callback's native stub
     // once its object is collected
     Reference.reachabilityFence(function)

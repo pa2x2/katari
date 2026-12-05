@@ -69,7 +69,7 @@ class EntryChapterSourceSyncTest {
             val renamed = chapters.getChapterById(3)!!.copy(url = "/b2")
             val added = EntryChapter.create().copy(entryId = 1, url = "/c", name = "C")
 
-            runCatching {
+            val _ = runCatching {
                 chapters.applySourceSync(listOf(2L), listOf(renamed), listOf(added), listOf(3L), afterUpdates = {
                     progress.rekey(1, 3, "", "/b", "", "/b2")
                     error("Sync failed")

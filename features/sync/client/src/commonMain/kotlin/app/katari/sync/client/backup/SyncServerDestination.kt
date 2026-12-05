@@ -76,7 +76,7 @@ class SyncServerDestination(
 
     override suspend fun save(backup: OutgoingBackup, keep: Int) {
         val kind = if (backup.details.isManual) BackupKind.MANUAL else BackupKind.AUTOMATIC
-        withServer { client, _ ->
+        val _ = withServer { client, _ ->
             client.uploadBackup(backup.file, kind, backup.details.createdAt, backup.details.profiles, keep)
                 ?: throw IllegalStateException("The backup is larger than the sync server takes")
         }
@@ -92,7 +92,7 @@ class SyncServerDestination(
     }
 
     override suspend fun delete(backup: StoredBackup) {
-        withServer { client, _ -> client.deleteBackup(backup.id.toLong()) }
+        val _ = withServer { client, _ -> client.deleteBackup(backup.id.toLong()) }
     }
 
     /**

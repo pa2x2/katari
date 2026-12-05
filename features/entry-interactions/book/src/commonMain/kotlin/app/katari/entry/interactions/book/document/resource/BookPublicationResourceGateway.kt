@@ -120,7 +120,7 @@ internal class BookPublicationResourceGateway(
     }
 
     private fun snapshot(reference: BookRemoteResourceReference, resource: BookPublicationResource) {
-        runCatching {
+        val _ = runCatching {
             val base = snapshotDirectory.resolve(reference.snapshotKey())
             File(base.path + ".bin").writeBytes(resource.bytes)
             File(base.path + ".type").writeText(requireNotNull(resource.mediaType))

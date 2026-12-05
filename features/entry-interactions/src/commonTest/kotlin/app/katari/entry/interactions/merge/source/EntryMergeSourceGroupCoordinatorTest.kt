@@ -31,7 +31,7 @@ class EntryMergeSourceGroupCoordinatorTest {
                 sourceListings = mapOf(BOX_SET to listOf(FILM, SEASON), SHOW to listOf(SEASON)),
             )
 
-            EntryMergeSourceGroupCoordinator(host) { error("Members already have download titles") }
+            val _ = EntryMergeSourceGroupCoordinator(host) { error("Members already have download titles") }
                 .sync(boxSet, listOf(film, season))
 
             val groups = host.transitions.filterIsInstance<EntryMergeHostTransition.SyncSourceGroup>().single().groups
@@ -68,7 +68,7 @@ class EntryMergeSourceGroupCoordinatorTest {
             sourceListings = mapOf(SHOW to listOf(SEASON, LATER_SEASON)),
         )
 
-        EntryMergeSourceGroupCoordinator(host) { error("Members already have download titles") }
+        val _ = EntryMergeSourceGroupCoordinator(host) { error("Members already have download titles") }
             .sync(show, listOf(season))
 
         val transition = host.transitions.filterIsInstance<EntryMergeHostTransition.SyncSourceGroup>().single()

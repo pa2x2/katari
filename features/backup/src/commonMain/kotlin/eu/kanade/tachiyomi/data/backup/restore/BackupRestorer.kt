@@ -112,7 +112,7 @@ class BackupRestorer(
         // Invalidate download cache to ensure UI reflects any restored downloads
         if (options.libraryEntries) {
             try {
-                downloadMaintenance.invalidateCaches()
+                val _ = downloadMaintenance.invalidateCaches()
             } catch (e: Exception) {
                 logcat(LogPriority.ERROR, e) { "Failed to invalidate download cache after restore" }
             }
@@ -401,6 +401,7 @@ class BackupRestorer(
         reportProgress(context.stringResource(MR.strings.categories), progress)
     }
 
+    @IgnorableReturnValue
     private fun CoroutineScope.restoreEntries(
         entryRestore: EntryRestoreCoordinator,
         destinationProfileId: Long,
@@ -430,6 +431,7 @@ class BackupRestorer(
         }
     }
 
+    @IgnorableReturnValue
     private fun CoroutineScope.restoreAppPreferences(
         profileId: Long,
         includeShared: Boolean,
@@ -451,6 +453,7 @@ class BackupRestorer(
         reportProgress(context.stringResource(MR.strings.app_settings), progress)
     }
 
+    @IgnorableReturnValue
     private fun CoroutineScope.restoreSourcePreferences(
         profileId: Long,
         preferences: List<BackupSourcePreferences>,
@@ -478,7 +481,7 @@ class BackupRestorer(
                             errors.add(Date() to "Error Adding Repo: ${it.name} : ${e.message}")
                         }
 
-                        restoreProgress.incrementAndFetch()
+                        val _ = restoreProgress.incrementAndFetch()
                     }
                 }
                 reportProgress(context.stringResource(MR.strings.extensionStores), restoreProgress.load())

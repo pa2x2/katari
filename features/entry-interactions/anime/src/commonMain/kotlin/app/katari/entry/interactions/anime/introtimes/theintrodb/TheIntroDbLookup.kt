@@ -124,7 +124,9 @@ internal class TheIntroDbLookup(
         val fromWikidata = async { answer { wikidata.search(query) } }
         val fromTvMaze = async { answer { tvMaze.search(query) } }
         val answered = listOf(fromWikidata.await(), fromTvMaze.await())
-        if (answered.all { it.isFailure }) answered.first().getOrThrow()
+        if (answered.all { it.isFailure }) {
+            val _ = answered.first().getOrThrow()
+        }
         val found = mutableListOf<TheIntroDbCandidate>()
         answered.mapNotNull { it.getOrNull() }.flatten().forEach { candidate ->
             val same = found.indexOfFirst(candidate::isSameAs)

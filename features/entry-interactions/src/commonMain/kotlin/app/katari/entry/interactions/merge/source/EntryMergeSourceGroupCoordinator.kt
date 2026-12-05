@@ -106,7 +106,7 @@ internal class EntryMergeSourceGroupCoordinator(
         if (result is EntryMergeSourceGroupResult.Applied) {
             unnamed.forEach { member ->
                 val previous = stored[member.id] ?: member
-                metadataLifecycle().changed(
+                val _ = metadataLifecycle().changed(
                     previous,
                     previous.copy(title = member.title, downloadTitle = downloadTitles.getValue(member.id)),
                 )

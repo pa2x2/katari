@@ -120,7 +120,7 @@ class AndroidExtensionPackageInstaller(
         val target = AndroidExtensionPackages.privateApk(files, extension.packageName)
         val staged = File(target.parentFile, "${target.name}.part")
         try {
-            file.copyAndSetReadOnlyTo(staged, overwrite = true)
+            val _ = file.copyAndSetReadOnlyTo(staged, overwrite = true)
             if (!staged.renameTo(target)) throw IOException("Unable to replace ${target.name}")
         } finally {
             staged.delete()

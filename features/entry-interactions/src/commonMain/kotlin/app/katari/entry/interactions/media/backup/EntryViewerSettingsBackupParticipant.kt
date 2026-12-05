@@ -48,7 +48,7 @@ internal class EntryViewerSettingsBackupParticipant(
             ENTRY_VIEWER_SETTINGS_BACKUP_SCHEMA_VERSION,
             EntryViewerSettingsBackupState.serializer(),
         ) ?: return
-        feature().restore(
+        val _ = feature().restore(
             event.entry,
             state.overrides.map { value ->
                 ViewerSettingOverride(

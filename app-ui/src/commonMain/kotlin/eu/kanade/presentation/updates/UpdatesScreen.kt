@@ -83,7 +83,7 @@ fun <T> UpdatesScreen(
             Column {
                 UpdatesAppBar(
                     onCalendarClicked = onCalendarClicked,
-                    onUpdateLibrary = onUpdateLibrary?.let { update -> { scope.launch { update() } } },
+                    onUpdateLibrary = onUpdateLibrary?.let { update -> { scope.launch { val _ = update() } } },
                     onFilterClicked = onFilterClicked,
                     hasFilters = hasActiveFilters,
                     syncAction = syncAction,

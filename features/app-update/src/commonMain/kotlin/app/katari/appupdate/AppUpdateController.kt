@@ -136,7 +136,7 @@ class AppUpdateController(
     }
 
     private fun startCheck(mode: CheckMode) {
-        scope.launch { check(mode) }
+        scope.launch { val _ = check(mode) }
     }
 
     /** Returns false when the check failed; one that had no need to run, or that a newer check replaced, didn't. */

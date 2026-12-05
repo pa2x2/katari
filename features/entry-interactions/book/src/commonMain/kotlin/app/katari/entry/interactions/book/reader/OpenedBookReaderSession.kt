@@ -64,7 +64,7 @@ internal class OpenedBookReaderSession(
             completed = shouldBeCompleted,
             completionUpdatedAt = if (shouldBeCompleted) timestamp else 0L,
         )
-        mediaSession.onEvent(
+        val _ = mediaSession.onEvent(
             EntryMediaSessionEvent.Progressed(
                 visibleEntry = entry,
                 child = chapter,
@@ -80,7 +80,7 @@ internal class OpenedBookReaderSession(
         activitySession: EntryMediaSessionActivitySession = defaultActivitySession,
     ) {
         if (sessionReadDuration <= 0L) return
-        mediaSession.onEvent(
+        val _ = mediaSession.onEvent(
             EntryMediaSessionEvent.ActivityRecorded(
                 visibleEntry = entry,
                 child = chapter,

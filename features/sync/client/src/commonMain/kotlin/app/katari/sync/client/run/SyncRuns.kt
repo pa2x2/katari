@@ -76,7 +76,7 @@ class SyncRuns(private val pass: SyncPass, private val steps: SyncSteps) {
     val ends: SharedFlow<SyncOutcome> = endings.asSharedFlow()
 
     fun request(request: SyncRequest = SyncRequest()) {
-        enqueue(request)
+        val _ = enqueue(request)
     }
 
     /** Requests a run and waits for the run that carries it, returning how it ended. */

@@ -7,6 +7,7 @@ import app.katari.entry.interactions.book.document.model.BookDocumentStyle
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 
+@IgnorableReturnValue
 internal fun HtmlProseBlockParser.addTextBlock(
     nodes: List<Node>,
     element: Element,

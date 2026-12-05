@@ -164,7 +164,7 @@ internal class QuickJsScriptRuntime private constructor(
         bindings.apply(spec.bindings)
         mutex.withLock {
             evaluateScript(hostScript)
-            evaluate("__scriptWrapAsync(${JsonArray(bindings.asyncNames.map(::JsonPrimitive))}); ''")
+            val _ = evaluate("__scriptWrapAsync(${JsonArray(bindings.asyncNames.map(::JsonPrimitive))}); ''")
             webScripts.forEach { evaluateScript(it) }
             spec.scripts.forEach { evaluateScript(it) }
         }

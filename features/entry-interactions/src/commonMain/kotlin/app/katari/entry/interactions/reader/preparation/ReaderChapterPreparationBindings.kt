@@ -64,5 +64,5 @@ object ReaderChapterPreparationBindings {
     @Provides
     @IntoSet
     fun settingsProviderWarmup(provider: () -> ReaderChapterPreparationSettingsProvider): StartupWarmup =
-        StartupWarmup { provider() }
+        StartupWarmup { val _ = provider() }
 }

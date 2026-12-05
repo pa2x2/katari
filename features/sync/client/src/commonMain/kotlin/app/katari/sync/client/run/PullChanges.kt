@@ -72,7 +72,7 @@ class PullChanges(
             }
             // Before applying, so the records name their devices as soon as they show
             devices.learn(page.records, device, client)
-            handOff.watching(client, device, page.records) { incoming.apply(page) }
+            val _ = handOff.watching(client, device, page.records) { val _ = incoming.apply(page) }
             applied = page.nextCursor
             onPage(page.nextCursor, page.server.sequence)
             if (!page.hasMore) return@coroutineScope

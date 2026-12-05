@@ -19,7 +19,9 @@ class SyncedReadsDeleteDownloads(
     override suspend fun onReadElsewhere(reads: List<ChaptersReadElsewhere>) {
         reads.forEach { read ->
             val entry = entries.getEntryById(read.entryId) ?: return@forEach
-            downloads.onEvent(EntryDownloadLifecycleEvent.ConsumedElsewhere(entry, read.readIds, read.markedIds))
+            val _ = downloads.onEvent(
+                EntryDownloadLifecycleEvent.ConsumedElsewhere(entry, read.readIds, read.markedIds),
+            )
         }
     }
 }

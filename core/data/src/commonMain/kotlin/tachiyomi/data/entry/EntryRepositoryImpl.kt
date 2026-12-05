@@ -498,7 +498,7 @@ class EntryRepositoryImpl(
 
     override suspend fun updateFromSource(entry: Entry): Boolean {
         return try {
-            insertOrUpdate(entry)
+            val _ = insertOrUpdate(entry)
             true
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)

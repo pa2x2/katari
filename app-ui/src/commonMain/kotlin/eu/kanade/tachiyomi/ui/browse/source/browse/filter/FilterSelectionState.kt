@@ -74,5 +74,5 @@ internal fun resetFilterToDefault(target: EntryFilter<*>, filters: EntryFilterLi
         }
         return false
     }
-    reset(filters, defaults)
+    val _ = reset(filters, defaults)
 }

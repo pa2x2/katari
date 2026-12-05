@@ -112,7 +112,7 @@ class DeviceDirectory(private val handler: DatabaseHandler) {
      * as they come, by a device that joined the account after this one too.
      */
     suspend fun learn(records: List<SequencedRecord>, thisDevice: DeviceId, client: SyncServerClient) {
-        records.map { it.record.device }.distinct().filter { it != thisDevice }.forEach { nameOf(it, client) }
+        records.map { it.record.device }.distinct().filter { it != thisDevice }.forEach { val _ = nameOf(it, client) }
     }
 
     suspend fun forget() {

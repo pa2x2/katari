@@ -85,11 +85,11 @@ class DefaultTextRecognitionFeatureTest {
         recognizer.runs shouldBe recognizerRuns
 
         recognizer.processingRevision = 2
-        feature.recognizeReady(TextRecognitionRequest(strip, JAPANESE))
+        val _ = feature.recognizeReady(TextRecognitionRequest(strip, JAPANESE))
         recognizer.runs shouldBe recognizerRuns * 2
 
         detector.processingRevision = 2
-        feature.recognizeReady(TextRecognitionRequest(strip, JAPANESE))
+        val _ = feature.recognizeReady(TextRecognitionRequest(strip, JAPANESE))
         detector.runs shouldBe detectorRuns * 2
     }
 

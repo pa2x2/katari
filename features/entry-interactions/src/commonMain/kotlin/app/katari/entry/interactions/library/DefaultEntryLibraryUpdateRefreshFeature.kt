@@ -39,7 +39,7 @@ internal class DefaultEntryLibraryUpdateRefreshFeature(
             is EntrySourceRefreshResult.Refreshed -> {
                 val newChildren = result.insertedChildren.sortedByDescending { it.sourceOrder }
                 if (newChildren.isNotEmpty()) {
-                    automaticDownloadBatch.enqueue(request.entry, newChildren)
+                    val _ = automaticDownloadBatch.enqueue(request.entry, newChildren)
                 }
                 EntryLibraryUpdateRefreshResult.Updated(newChildren, result.joinedEntryIds)
             }

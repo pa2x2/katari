@@ -62,7 +62,7 @@ internal class AudioOutputWatch(private val onOutputLost: () -> Unit) {
             release()
             return
         }
-        pulse.threadedMainloopStart(mainloop)
+        val _ = pulse.threadedMainloopStart(mainloop)
     }
 
     fun release() {

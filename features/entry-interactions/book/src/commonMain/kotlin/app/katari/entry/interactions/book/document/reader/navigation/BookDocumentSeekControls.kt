@@ -124,7 +124,7 @@ internal fun BookDocumentSeekControls(
             },
         )
     }
-    val overlays = @Composable {
+    val overlays: @Composable () -> Unit = {
         if (jumpHistory.returnTarget != null) {
             ReaderReturnPositionBar(onReturn = onReturn, onDismiss = jumpHistory::dismiss)
         }

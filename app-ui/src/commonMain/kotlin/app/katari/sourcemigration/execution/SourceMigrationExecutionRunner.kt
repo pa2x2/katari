@@ -57,7 +57,7 @@ class SourceMigrationExecutionRunner(
             pause(sessionId, current.stage)
             return SourceMigrationExecutionRunResult.Paused
         }
-        store.transitionStage(
+        val _ = store.transitionStage(
             sessionId = sessionId,
             expected = SourceMigrationSessionStage.EXECUTING,
             new = SourceMigrationSessionStage.COMPLETED,
@@ -74,7 +74,7 @@ class SourceMigrationExecutionRunner(
     private suspend fun startOrReload(sessionId: SourceMigrationSessionId): SourceMigrationSession? {
         val session = store.get(sessionId) ?: return null
         if (session.stage == SourceMigrationSessionStage.EXECUTION_QUEUED) {
-            store.transitionStage(
+            val _ = store.transitionStage(
                 sessionId = sessionId,
                 expected = SourceMigrationSessionStage.EXECUTION_QUEUED,
                 new = SourceMigrationSessionStage.EXECUTING,
@@ -86,9 +86,9 @@ class SourceMigrationExecutionRunner(
 
     private suspend fun pause(sessionId: SourceMigrationSessionId, currentStage: SourceMigrationSessionStage) {
         if (currentStage == SourceMigrationSessionStage.EXECUTING) {
-            store.transitionStage(sessionId, currentStage, SourceMigrationSessionStage.EXECUTION_PAUSED)
+            val _ = store.transitionStage(sessionId, currentStage, SourceMigrationSessionStage.EXECUTION_PAUSED)
         } else if (currentStage == SourceMigrationSessionStage.EXECUTION_QUEUED) {
-            store.transitionStage(sessionId, currentStage, SourceMigrationSessionStage.EXECUTION_PAUSED)
+            val _ = store.transitionStage(sessionId, currentStage, SourceMigrationSessionStage.EXECUTION_PAUSED)
         }
     }
 

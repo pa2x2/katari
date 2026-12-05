@@ -90,7 +90,7 @@ class BackupStreamTest {
             // An entry that isn't a BackupEntry
             byteArrayOf(0xDA.toByte(), 0x0C, 0x02, 0x0F, 0x00),
         ).forEach { input ->
-            assertThrows<MalformedBackupException> { readBackup(input).decodedEntries }
+            assertThrows<MalformedBackupException> { val _ = readBackup(input).decodedEntries }
         }
     }
 

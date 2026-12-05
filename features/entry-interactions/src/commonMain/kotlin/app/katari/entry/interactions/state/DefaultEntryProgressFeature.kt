@@ -151,7 +151,7 @@ internal class DefaultEntryProgressFeature(
                     completed = true,
                     completionUpdatedAt = completionTimestamp,
                 )
-                repository.editAndSyncChild(state)
+                val _ = repository.editAndSyncChild(state)
             }
     }
 }

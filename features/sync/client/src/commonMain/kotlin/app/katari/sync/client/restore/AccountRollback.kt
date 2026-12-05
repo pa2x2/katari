@@ -16,7 +16,9 @@ class AccountRollback(private val handler: DatabaseHandler) {
     /** Empties [profileIds] and runs [restore]; without sync only runs it, as there is no account to roll back. */
     suspend fun <T> rollBack(profileIds: Set<Long>, restore: suspend () -> T): T {
         val state = handler.await { sync_stateQueries.get().awaitAsOne() }
-        if (state.enabled && profileIds.isNotEmpty()) empty(profileIds)
+        if (state.enabled && profileIds.isNotEmpty()) {
+            val _ = empty(profileIds)
+        }
         return restore()
     }
 

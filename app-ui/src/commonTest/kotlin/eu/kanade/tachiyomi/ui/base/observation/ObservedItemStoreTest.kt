@@ -46,7 +46,7 @@ class ObservedItemStoreTest {
         }
         states[48].value!!.favorite shouldBe false
 
-        store.seed(entry(101))
+        val _ = store.seed(entry(101))
         advanceTimeBy(51)
         runCurrent()
 

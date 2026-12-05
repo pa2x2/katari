@@ -168,7 +168,7 @@ class CloudflareChallengeSolverTest {
             userAgents += userAgent
             val generation = opened.incrementAndGet()
             val closed = CountDownLatch(1)
-            thread {
+            val _ = thread {
                 val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
                 while (generation == 1 && site.challenged.get() < firstSolveAwaits && System.nanoTime() < deadline) {
                     if (closed.await(10, TimeUnit.MILLISECONDS)) return@thread
@@ -206,7 +206,7 @@ class CloudflareChallengeSolverTest {
         ): ChallengePage.Session {
             val clearance = "page-${opened.incrementAndGet()}"
             val closed = CountDownLatch(1)
-            thread {
+            val _ = thread {
                 cookieJar.saveFromResponse(
                     url,
                     listOf(Cookie.Builder().name("cf_clearance").value(clearance).hostOnlyDomain(host).build()),

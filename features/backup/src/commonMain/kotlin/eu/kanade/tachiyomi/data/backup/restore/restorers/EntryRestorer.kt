@@ -122,7 +122,7 @@ class EntryRestorer(
 
     private suspend fun restoreExistingEntry(profileId: Long, entry: Entry, dbEntry: Entry): Entry {
         val merged = entry.restoredOnto(dbEntry)
-        entryRepository.update(merged, profileId)
+        val _ = entryRepository.update(merged, profileId)
         return merged
     }
 
@@ -167,7 +167,7 @@ class EntryRestorer(
                 ?.let { updated.copy(nextUpdate = it) }
                 ?: updated
         }
-        entryRepository.update(withInterval, profileId)
+        val _ = entryRepository.update(withInterval, profileId)
     }
 
     private suspend fun restoreCategories(

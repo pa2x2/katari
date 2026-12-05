@@ -59,7 +59,7 @@ class TranslationQueueViewModel(
         download = { items ->
             viewModelScope.launch {
                 items.groupBy { it.entry }.forEach { (entry, group) ->
-                    downloadAction.download(entry, group.map { it.chapter }, startNow = false)
+                    val _ = downloadAction.download(entry, group.map { it.chapter }, startNow = false)
                 }
             }
         },

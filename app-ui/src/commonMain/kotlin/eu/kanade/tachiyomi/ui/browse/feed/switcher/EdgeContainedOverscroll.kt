@@ -51,7 +51,11 @@ internal class EdgeContainedOverscroll(
             withheldVelocity = Velocity.Zero
             performFling(available) - withheldVelocity
         }
-        overscroll?.applyToFling(velocity, flingWithinPager) ?: flingWithinPager(velocity)
+        if (overscroll != null) {
+            overscroll.applyToFling(velocity, flingWithinPager)
+        } else {
+            val _ = flingWithinPager(velocity)
+        }
     }
 
     override val isInProgress: Boolean

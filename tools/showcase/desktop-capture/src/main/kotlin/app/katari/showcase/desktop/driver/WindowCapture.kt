@@ -26,7 +26,7 @@ internal class WindowCapture(private val captures: File, private val failures: F
 
     /** Waits as [capture] does, for a click that must land on what [window] shows once it is done loading. */
     fun awaitStill(window: Window = Desktop.mainWindow()) {
-        stillScreenshot(window) ?: throw SceneFailure("The window never held still")
+        if (stillScreenshot(window) == null) throw SceneFailure("The window never held still")
     }
 
     private fun stillScreenshot(window: Window): BufferedImage? {

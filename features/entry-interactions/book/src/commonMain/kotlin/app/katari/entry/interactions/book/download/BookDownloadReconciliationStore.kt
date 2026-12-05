@@ -44,7 +44,7 @@ internal class BookDownloadReconciliationStore(
         )
         val bytes = ProtoBuf.encodeToByteArray(snapshot)
         if (bytes.size > MAX_SNAPSHOT_BYTES) return
-        runCatching { BookDownloadAtomicFile(file).write(bytes) }
+        val _ = runCatching { BookDownloadAtomicFile(file).write(bytes) }
     }
 
     private companion object {

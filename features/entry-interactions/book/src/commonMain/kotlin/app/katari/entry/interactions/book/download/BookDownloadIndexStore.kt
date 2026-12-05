@@ -64,13 +64,14 @@ internal class BookDownloadIndexStore private constructor(
             downloadsRootUri = downloadsRootUri,
             packages = packages.sortedWith(PACKAGE_ORDER),
         )
-        runCatching {
+        try {
             writeSnapshot(snapshot)
             journal.clear()
             reconciliationMarker.delete()
-        }.onFailure {
+        } catch (e: Throwable) {
             markRequiresReconciliation()
-        }.getOrThrow()
+            throw e
+        }
     }
 
     @Synchronized
@@ -105,7 +106,7 @@ internal class BookDownloadIndexStore private constructor(
     fun shouldCompact(): Boolean = journal.shouldCompact()
 
     private fun markRequiresReconciliation() {
-        runCatching {
+        val _ = runCatching {
             reconciliationMarker.parentFile?.mkdirs()
             reconciliationMarker.writeBytes(byteArrayOf(1))
         }

@@ -160,5 +160,5 @@ object MangaDownloadBindings {
     @Provides
     @IntoSet
     internal fun downloadManagerWarmup(downloadManager: () -> DownloadManager): StartupWarmup =
-        StartupWarmup { downloadManager() }
+        StartupWarmup { val _ = downloadManager() }
 }

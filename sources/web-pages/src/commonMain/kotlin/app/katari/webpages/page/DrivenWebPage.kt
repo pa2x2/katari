@@ -145,7 +145,7 @@ internal class DrivenWebPage private constructor(
     }
 
     override suspend fun scrollToEnd() {
-        run(SCROLL_TO_END)
+        val _ = run(SCROLL_TO_END)
     }
 
     override suspend fun awaitSelector(selector: String, timeout: Duration) {
@@ -197,12 +197,12 @@ internal class DrivenWebPage private constructor(
     private suspend fun run(script: String): String = whileOpen { host.evaluate(script) }
 
     private suspend fun finger(moves: suspend () -> Unit) {
-        run(WATCH_LIFT)
+        val _ = run(WATCH_LIFT)
         // A call cancelled between the press and the lift would leave a finger on the page for the next call to find
         whileOpen { withContext(NonCancellable) { moves() } }
         // The finger reaches the page apart from the scripts asked of it, so one run next could come before the lift
         // and find nothing moved yet. A lift that loads another document is never seen, nor is one waited for long.
-        shows(LIFT_TIMEOUT) { run(LIFT_SEEN) == "true" }
+        val _ = shows(LIFT_TIMEOUT) { run(LIFT_SEEN) == "true" }
     }
 
     /** The [count] numbers a script found for [selector], or the failure of the reason it put after them. */

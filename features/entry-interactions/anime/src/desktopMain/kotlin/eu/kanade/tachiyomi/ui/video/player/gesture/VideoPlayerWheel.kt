@@ -78,7 +78,9 @@ internal fun Modifier.videoPlayerWheel(
                             target.commitPictureFraming(target.pictureFraming)
                         }
                     }
-                    touchpad != null -> swipes.onStep(touchpad)
+                    touchpad != null -> {
+                        val _ = swipes.onStep(touchpad)
+                    }
                     wheelDelta != 0f -> {
                         val type = sideGestureFor(shiftHeld)
                         if (type != wheelType) {

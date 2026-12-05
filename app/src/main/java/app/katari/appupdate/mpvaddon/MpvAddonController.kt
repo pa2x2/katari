@@ -132,7 +132,7 @@ internal class MpvAddonController(
 
     override fun lookUp() {
         if (state.value.status.isBusy) return
-        job = scope.launch { reportingFailure { find() } }
+        job = scope.launch { reportingFailure { val _ = find() } }
     }
 
     override fun install() {
@@ -264,12 +264,12 @@ internal class MpvAddonController(
             return
         }
         waitingApk = null
-        installVerified(apk)
+        val _ = installVerified(apk)
     }
 
     private suspend fun onInstalled() {
         downloader.clear()
-        addon.read()
+        val _ = addon.read()
         mutableState.update { it.copy(status = MpvAddonInstallStatus.Installed) }
         mutablePrompt.update {
             it.copy(update = null, sheetOpen = false, restartOpen = addon.isLoaded)

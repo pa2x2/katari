@@ -24,7 +24,7 @@ internal class WholeFileTransfer(
         progressTracker: VideoDownloadProgressTracker? = null,
     ) {
         if (!isLocalFile(request.url)) {
-            client.fetchInto(request, openOutput, progressTracker)
+            val _ = client.fetchInto(request, openOutput, progressTracker)
             return
         }
         runInterruptible(Dispatchers.IO) {

@@ -218,7 +218,7 @@ internal class PageClient(private val page: ChromiumPage) {
 
     private fun openPopup(url: String, isUserGesture: Boolean) = onMainThread {
         // A popup the screen refuses never opened its browser, so it needs no closing
-        page.events.onNewWindow(page.popup(url, opener = null), isUserGesture)
+        val _ = page.events.onNewWindow(page.popup(url, opener = null), isUserGesture)
     }
 
     private fun showDialog(dialog: BrowserJsDialog) {

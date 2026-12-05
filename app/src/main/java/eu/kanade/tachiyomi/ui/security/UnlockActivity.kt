@@ -23,7 +23,7 @@ class UnlockActivity : BaseActivity() {
         val lockedName = profileManager.activeProfile.value?.name
             ?.takeIf { profileManager.visibleProfiles.value.size > 1 }
             ?: stringResource(MR.strings.app_name)
-        launchAuthentication(
+        val _ = launchAuthentication(
             BiometricAuthentication.promptInfo(
                 title = stringResource(MR.strings.unlock_app_title, lockedName),
                 confirmationRequired = false,

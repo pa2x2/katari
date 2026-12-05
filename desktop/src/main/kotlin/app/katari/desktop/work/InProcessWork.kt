@@ -67,6 +67,7 @@ class InProcessWork(
     fun currentWorks(name: String): List<InProcessWorkInfo> = infos.value.filter { it.name == name }
 
     /** Adds [request] as work named [name], or keeps the work already named so, as [policy] says; returns its id. */
+    @IgnorableReturnValue
     fun enqueue(name: String, policy: ExistingWorkPolicy, request: InProcessWorkRequest): String = synchronized(lock) {
         // Waiting work goes first, so cancelling the running one doesn't start the next one to cancel.
         val existing = queued.filter { it.name == name }.sortedBy { it.job != null }

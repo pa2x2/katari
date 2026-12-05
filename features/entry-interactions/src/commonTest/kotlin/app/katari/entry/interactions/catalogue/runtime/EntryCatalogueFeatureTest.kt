@@ -50,10 +50,10 @@ class EntryCatalogueFeatureTest {
         feature.filterSuggestions(7L, filter, input) shouldBe
             EntryCatalogueFilterSuggestionsResult.Failed(failure)
         assertThrows<CancellationException> {
-            feature.filterSuggestions(7L, filter, input)
+            val _ = feature.filterSuggestions(7L, filter, input)
         }
         assertThrows<CancellationException> {
-            feature.search(EntryCatalogueSearchRequest(7L, "query"))
+            val _ = feature.search(EntryCatalogueSearchRequest(7L, "query"))
         }
     }
 

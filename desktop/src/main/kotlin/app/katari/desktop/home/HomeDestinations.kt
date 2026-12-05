@@ -64,8 +64,10 @@ class HomeDestinations(
         when {
             profile == null -> logcat(LogPriority.INFO) { "Not opening $destination: its profile isn't shown" }
             context == null -> logcat(LogPriority.INFO) { "Not opening $destination: no window to switch profiles in" }
-            else -> switchToProfile(context, profileManager, profileUnlock, switchEffects, profile) {
-                waiting = Waiting(profileId, destination)
+            else -> {
+                val _ = switchToProfile(context, profileManager, profileUnlock, switchEffects, profile) {
+                    waiting = Waiting(profileId, destination)
+                }
             }
         }
     }

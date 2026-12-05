@@ -87,7 +87,7 @@ internal class PageInput {
             // A key typed into the page's field, such as Ctrl+F, stays the field's as it does in the app's own fields
             val typing = event.focus_on_editable_field
             SwingUtilities.invokeLater {
-                shortcuts?.onKeyDown(key.key, key.ctrl, key.alt, key.shift, key.meta, typing = typing)
+                val _ = shortcuts?.onKeyDown(key.key, key.ctrl, key.alt, key.shift, key.meta, typing = typing)
             }
             return true
         }

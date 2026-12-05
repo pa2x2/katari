@@ -555,7 +555,7 @@ internal class ReaderViewModel(
                         message = "Requested chapter of id $chapterId not found in chapter list",
                         canRetry = false,
                     )
-                loadChapter(activeLoader, requestedChapter, onStep = ::showStartupStep)
+                val _ = loadChapter(activeLoader, requestedChapter, onStep = ::showStartupStep)
                 mutableState.update { it.copy(startupState = ReaderStartupState.Ready) }
             } catch (e: Throwable) {
                 if (e is CancellationException) {
@@ -632,7 +632,7 @@ internal class ReaderViewModel(
             recordTimeRead(readingClock.lap())
 
             try {
-                loadChapter(loader, chapter)
+                val _ = loadChapter(loader, chapter)
             } catch (e: Throwable) {
                 if (e is CancellationException) {
                     throw e
@@ -888,7 +888,7 @@ internal class ReaderViewModel(
             chapterToDownload = null
         }
         val pageCount = readerChapter.pages?.size ?: return
-        mediaSession.onEvent(
+        val _ = mediaSession.onEvent(
             EntryMediaSessionEvent.Progressed(
                 visibleEntry = visibleEntry,
                 child = entryChapter,
@@ -1037,7 +1037,7 @@ internal class ReaderViewModel(
         current.chapter.bookmark = bookmarked
 
         viewModelScope.launchNonCancellable {
-            bookmarkFeature.setBookmarked(owner, listOf(entryChapter), bookmarked)
+            val _ = bookmarkFeature.setBookmarked(owner, listOf(entryChapter), bookmarked)
         }
 
         mutableState.update {
@@ -1335,14 +1335,14 @@ internal class ReaderViewModel(
 
     private suspend fun setPageAsCover(manga: Entry, inputStream: InputStream) {
         if (manga.source == LocalSource.ID) {
-            localCoverManager.update(manga.url, inputStream)
-            updateCoverLastModified(manga.id)
+            val _ = localCoverManager.update(manga.url, inputStream)
+            val _ = updateCoverLastModified(manga.id)
             return
         }
 
         if (manga.favorite) {
             customCoverWriter.write(manga.id, inputStream)
-            updateCoverLastModified(manga.id)
+            val _ = updateCoverLastModified(manga.id)
         }
     }
 

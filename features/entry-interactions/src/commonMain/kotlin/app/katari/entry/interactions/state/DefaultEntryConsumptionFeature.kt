@@ -44,7 +44,7 @@ internal class DefaultEntryConsumptionFeature(
         if (consumed) {
             chapters.noteMarkedRead(changed.map(EntryChapter::id))
             history.recordManualCompletions(entry, changed)
-            downloadLifecycle.onEvent(EntryDownloadLifecycleEvent.MarkedConsumed(entry, changed))
+            val _ = downloadLifecycle.onEvent(EntryDownloadLifecycleEvent.MarkedConsumed(entry, changed))
         }
         return EntryConsumptionResult.Changed(changed)
     }

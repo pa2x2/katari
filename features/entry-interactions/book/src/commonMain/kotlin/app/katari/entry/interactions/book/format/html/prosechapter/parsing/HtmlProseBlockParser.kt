@@ -99,6 +99,7 @@ internal class HtmlProseBlockParser(
         }
     }
 
+    @IgnorableReturnValue
     private fun addBlockElement(
         element: Element,
         inheritedStyle: BookDocumentStyle,

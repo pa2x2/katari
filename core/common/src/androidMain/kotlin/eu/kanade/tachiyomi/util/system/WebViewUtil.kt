@@ -125,7 +125,6 @@ fun Headers.toWebViewHeaders(): Map<String, String> = webViewSafeHeaders()
 
 fun Map<String, String>.toWebViewHeaders(): Map<String, String> = webViewSafeHeaders()
 
-
 private fun WebView.getWebViewMajorVersion(): Int {
     val uaRegexMatch = """.*Chrome/(\d+)\..*""".toRegex().matchEntire(getDefaultUserAgentString())
     return if (uaRegexMatch != null && uaRegexMatch.groupValues.size > 1) {

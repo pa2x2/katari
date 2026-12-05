@@ -403,7 +403,7 @@ class MainActivity : BaseActivity() {
         if (homeLaunch.isCompleted) {
             newIntentHandling?.cancel()
             newIntentHandling = lifecycleScope.launch {
-                profilePendingIntent.consume()?.let { handleIntentAction(it, navigator, isLaunch = false) }
+                profilePendingIntent.consume()?.let { val _ = handleIntentAction(it, navigator, isLaunch = false) }
             }
         }
     }
@@ -647,9 +647,9 @@ class MainActivity : BaseActivity() {
         if (isLaunch) {
             val launchIntent = profilePendingIntent.consume() ?: intent
             navigator.popUntilRoot()
-            handleIntentAction(launchIntent, navigator, isLaunch = true)
+            val _ = handleIntentAction(launchIntent, navigator, isLaunch = true)
         } else {
-            profilePendingIntent.consume()?.let { handleIntentAction(it, navigator, isLaunch = false) }
+            profilePendingIntent.consume()?.let { val _ = handleIntentAction(it, navigator, isLaunch = false) }
         }
     }
 

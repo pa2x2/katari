@@ -61,7 +61,7 @@ internal class WindowBrightness(
     fun restore() {
         val keptLevel = preferences.brightnessLevel.get()
         if (preferences.rememberBrightness.get() && keptLevel in levels) {
-            adjust(keptLevel)
+            val _ = adjust(keptLevel)
         } else {
             sync()
         }

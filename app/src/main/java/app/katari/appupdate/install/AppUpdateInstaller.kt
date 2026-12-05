@@ -80,7 +80,7 @@ internal class AppUpdateInstaller(
         // package's session may be in flight.
         packageInstaller.mySessions
             .filter { it.appPackageName == packageName }
-            .forEach { runCatching { packageInstaller.abandonSession(it.sessionId) } }
+            .forEach { val _ = runCatching { packageInstaller.abandonSession(it.sessionId) } }
 
         withIOContext { commit(file, outcome) }
         return outcome.await()

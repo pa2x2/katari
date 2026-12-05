@@ -33,11 +33,11 @@ class FilterAutocompleteControllerTest {
         }
 
         controller.updateFocus(true)
-        controller.updateInput(EntryFilterTextInput("a", 1, 1))
+        val _ = controller.updateInput(EntryFilterTextInput("a", 1, 1))
         runCurrent()
         controller.state shouldBe FilterAutocompleteUiState.Loading
 
-        controller.updateInput(EntryFilterTextInput("ab", 2, 2))
+        val _ = controller.updateInput(EntryFilterTextInput("ab", 2, 2))
         runCurrent()
 
         firstRequestCancelled shouldBe true

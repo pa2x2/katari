@@ -17,6 +17,7 @@ class TouchpadSwipesTest {
         onEnd = { seen += "end" },
     )
 
+    @IgnorableReturnValue
     private fun step(
         swipe: Int,
         stage: TouchpadScrollStage,

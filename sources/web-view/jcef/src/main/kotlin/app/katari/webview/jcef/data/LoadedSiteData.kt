@@ -48,9 +48,9 @@ internal object LoadedSiteData {
             withTimeout(BROWSER_TIMEOUT) { created.await() }
             val session = JcefDevToolsSession(browser)
             try {
-                session.call("Network.clearBrowserCache")
+                val _ = session.call("Network.clearBrowserCache")
                 origins.forEach { origin ->
-                    session.call(
+                    val _ = session.call(
                         "Storage.clearDataForOrigin",
                         buildJsonObject {
                             put("origin", origin)

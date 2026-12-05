@@ -25,7 +25,7 @@ object SyncLinks {
             if (pair.isEmpty()) continue
             val name = percentDecode(pair.substringBefore('=')) ?: return null
             val value = percentDecode(pair.substringAfter('=', missingDelimiterValue = "")) ?: return null
-            parameters.getOrPut(name) { value }
+            if (name !in parameters) parameters[name] = value
         }
         return parameters
     }

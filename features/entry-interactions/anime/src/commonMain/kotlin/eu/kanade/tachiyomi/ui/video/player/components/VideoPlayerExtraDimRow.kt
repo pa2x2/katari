@@ -21,6 +21,6 @@ internal fun VideoPlayerExtraDimRow(brightness: VideoPlayerBrightness) {
         valueText = percentFormat.format(depth / ExtraDim.LEVELS.toFloat()),
         // Fifty levels would crowd the track with tick marks; each still lands on a whole level
         steps = 0,
-        onValueChange = { brightness.adjust(-it) },
+        onValueChange = { val _ = brightness.adjust(-it) },
     )
 }

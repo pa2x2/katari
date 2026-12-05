@@ -119,7 +119,7 @@ internal class ActivityPictureInPicture(
     }
 
     override fun enterFromControls() {
-        enterIfAvailable()
+        val _ = enterIfAvailable()
     }
 
     /** Keeps the system from taking the player into picture-in-picture while it opens another screen. */
@@ -200,7 +200,9 @@ internal class ActivityPictureInPicture(
         if (!supportsPictureInPicture) return
 
         val key = paramsKey(snapshot)
-        if (key != sentParams) sendParams(key)
+        if (key != sentParams) {
+            val _ = sendParams(key)
+        }
     }
 
     private fun paramsKey(snapshot: VideoPlayerPlaybackSnapshot): ParamsKey {

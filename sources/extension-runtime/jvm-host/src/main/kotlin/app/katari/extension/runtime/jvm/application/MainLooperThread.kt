@@ -20,7 +20,7 @@ object MainLooperThread : Executor {
         synchronized(this) {
             check(handler == null) { "The main looper is already running" }
             val prepared = CountDownLatch(1)
-            thread(name = "Android main looper", isDaemon = true) {
+            val _ = thread(name = "Android main looper", isDaemon = true) {
                 Looper.prepareEnvironmentMainLooper()
                 prepared.countDown()
                 Looper.loop()

@@ -25,7 +25,7 @@ internal class RecordExchange {
     }
 
     suspend fun deliver(device: SyncTestDevice, records: List<SequencedRecord>) {
-        device.incoming.apply(PullPage(records, nextCursor = sequence, server = server))
+        val _ = device.incoming.apply(PullPage(records, nextCursor = sequence, server = server))
     }
 
     /**

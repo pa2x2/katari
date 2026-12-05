@@ -130,8 +130,7 @@ class SettingsAdvancedScreen : SearchableSettings() {
                     title = stringResource(MR.strings.pref_invalidate_download_cache),
                     subtitle = stringResource(MR.strings.pref_invalidate_download_cache_summary),
                     onClick = {
-                        graph.entryDownloadMaintenanceFeature
-                            .invalidateCaches()
+                        val _ = graph.entryDownloadMaintenanceFeature.invalidateCaches()
                         messages.show(MR.strings.download_cache_invalidated)
                     },
                 ),
@@ -161,7 +160,7 @@ class SettingsAdvancedScreen : SearchableSettings() {
                     visible = mergeStatus.pendingCount > 0,
                     onClick = {
                         scope.launch {
-                            mergeStatusFeature.retryPending()
+                            val _ = mergeStatusFeature.retryPending()
                         }
                     },
                 ),
@@ -262,7 +261,7 @@ class SettingsAdvancedScreen : SearchableSettings() {
             preferenceItems = listOf(
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_refresh_library_covers),
-                    onClick = { scope.launch { metadataUpdateRunner.startNow() } },
+                    onClick = { scope.launch { val _ = metadataUpdateRunner.startNow() } },
                 ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_reset_viewer_flags),
@@ -311,6 +310,7 @@ class SettingsAdvancedScreen : SearchableSettings() {
         val graph = LocalAppUiGraph.current
         val displayProfile = graph.readerBasePreferences.displayProfile
         val displayProfileUri by displayProfile.collectAsState()
+        val messages = rememberScreenMessages()
         val chooseDisplayProfile = rememberDocumentPicker(
             // ICC profiles have no media type of their own
             DocumentPickerRequest.OpenDocument(listOf("*/*"), keepAccess = DocumentAccess.Read),
@@ -333,7 +333,7 @@ class SettingsAdvancedScreen : SearchableSettings() {
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_display_profile),
                     subtitle = displayProfileUri,
-                    onClick = { chooseDisplayProfile.launch() },
+                    onClick = { if (!chooseDisplayProfile.launch()) messages.show(MR.strings.file_picker_error) },
                 ),
             ),
         )

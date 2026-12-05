@@ -91,7 +91,7 @@ fun rememberReportingLibraryUpdateStarter(
         requestedAt = awaitedRequestedAt,
         snackbarHostState = snackbarHostState,
         onShown = { awaitedRequestedAt = null },
-        onCheckSkipped = { scope.launch { starter.start(currentStartSkippedOfLatest) } },
+        onCheckSkipped = { scope.launch { val _ = starter.start(currentStartSkippedOfLatest) } },
     )
     return starter
 }

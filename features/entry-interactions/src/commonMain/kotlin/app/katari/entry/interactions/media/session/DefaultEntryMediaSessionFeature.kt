@@ -53,7 +53,7 @@ internal class DefaultEntryMediaSessionFeature(
         recorded: EntryProgressRecordingResult?,
     ) {
         event.fraction?.let { fraction ->
-            downloads().onEvent(
+            val _ = downloads().onEvent(
                 EntryDownloadLifecycleEvent.Progressed(
                     visibleEntry = event.visibleEntry,
                     child = event.child,
@@ -63,7 +63,7 @@ internal class DefaultEntryMediaSessionFeature(
             )
         }
         if (recorded?.completedNow == true) {
-            downloads().onEvent(
+            val _ = downloads().onEvent(
                 EntryDownloadLifecycleEvent.Completed(
                     visibleEntry = event.visibleEntry,
                     child = event.child,

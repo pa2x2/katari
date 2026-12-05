@@ -50,7 +50,7 @@ internal class LinuxRunningInstance private constructor(
                 logcat(LogPriority.ERROR, e) { "The instance socket stopped taking launches" }
                 return
             }
-            thread(isDaemon = true, name = "Instance request") { answer(connection) }
+            val _ = thread(isDaemon = true, name = "Instance request") { answer(connection) }
         }
     }
 
@@ -86,7 +86,7 @@ internal class LinuxRunningInstance private constructor(
             }
             return LinuxRunningInstance(lock, socket, server).also { instance ->
                 if (server != null) {
-                    thread(isDaemon = true, name = "Instance socket") { instance.acceptRequests(server) }
+                    val _ = thread(isDaemon = true, name = "Instance socket") { instance.acceptRequests(server) }
                 }
             }
         }

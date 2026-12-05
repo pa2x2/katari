@@ -33,22 +33,22 @@ class DefaultEntryTranslateSetupHost(
         modelStore.observe(descriptor)
 
     override suspend fun installPlatformModels(component: TextRecognitionComponentId, language: LanguageTag) {
-        recognitionHost.installPlatformModels(component, language)
+        val _ = recognitionHost.installPlatformModels(component, language)
     }
 
     override suspend fun acknowledgeDisclosure(engine: TranslationEngineId, disclosure: TranslationProviderDisclosure) {
-        translationHost.acknowledgeProviderDisclosure(engine, disclosure)
+        val _ = translationHost.acknowledgeProviderDisclosure(engine, disclosure)
     }
 
     override suspend fun downloadTranslationModels(
         engine: TranslationEngineId,
         models: List<TranslationModelDescriptor>,
     ) {
-        translationHost.downloadModels(engine, models)
+        val _ = translationHost.downloadModels(engine, models)
     }
 
     override suspend fun openTranslationSetup(engine: TranslationEngineId) {
-        translationHost.openSetup(engine)
+        val _ = translationHost.openSetup(engine)
     }
 
     override fun openPipelineChoice(context: PlatformContext, language: LanguageTag) =

@@ -29,14 +29,16 @@ internal class EncodedSetting(
 
 /** Encodes the preference [key] holding [stored] in [profileId]'s stores, or in the shared store when it's null. */
 internal suspend fun LocalReads.encodeSetting(key: String, stored: Any?, profileId: Long?): EncodedSetting {
-    val keySources = sourcesOf(sourceKeysIn { transform -> SourceKeyedPreferences.mapKey(key, transform) })
+    val keySources = sourcesOf(sourceKeysIn { transform -> val _ = SourceKeyedPreferences.mapKey(key, transform) })
     val encodedKey = SourceKeyedPreferences.mapKey(key) { keySources.indexOf(it) }
 
-    val valueSources = sourcesOf(sourceKeysIn { transform -> SourceKeyedPreferences.mapValue(key, stored, transform) })
+    val valueSources = sourcesOf(
+        sourceKeysIn { transform -> val _ = SourceKeyedPreferences.mapValue(key, stored, transform) },
+    )
     val withSources = SourceKeyedPreferences.mapValue(key, stored) { valueSources.indexOf(it) }
 
     val localIds =
-        buildList { LocalIdPreferences.map(key, withSources) { target, id -> id.also { add(target to id) } } }
+        buildList { val _ = LocalIdPreferences.map(key, withSources) { target, id -> id.also { add(target to id) } } }
     val records = localIds.distinct().associateWith { (target, id) -> recordOf(target, id, profileId) }
     val recordKeys = records.values.mapNotNull { it?.first }.distinct().sorted()
     val encoded = LocalIdPreferences.map(key, withSources) { target, id ->

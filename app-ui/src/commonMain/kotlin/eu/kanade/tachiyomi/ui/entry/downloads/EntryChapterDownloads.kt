@@ -238,7 +238,9 @@ class EntryChapterDownloads(
             ChapterDownloadAction.START -> {
                 start(items, false)
                 if (items.any { it.downloadState == EntryDownloadState.ERROR }) {
-                    entryDownloadActionFeature.retry(items.map { EntryDownloadActionRequest.forEntry(it.entry) })
+                    val _ = entryDownloadActionFeature.retry(
+                        items.map { EntryDownloadActionRequest.forEntry(it.entry) },
+                    )
                 }
             }
             ChapterDownloadAction.START_NOW -> {
@@ -296,7 +298,7 @@ class EntryChapterDownloads(
                 chapters.groupBy { it.entryId }
                     .forEach { (memberEntryId, memberChapters) ->
                         val entry = entryRepository.getEntryById(memberEntryId) ?: return@forEach
-                        entryDownloadActionFeature.delete(entry, memberChapters)
+                        val _ = entryDownloadActionFeature.delete(entry, memberChapters)
                     }
             } catch (e: Throwable) {
                 logcat(LogPriority.ERROR, e)
@@ -316,9 +318,9 @@ class EntryChapterDownloads(
             val entry = loaded.entry
             val chapters = items.map { it.chapter }
             if (optionSelection != null) {
-                entryDownloadOptionsFeature.download(entry, chapters, optionSelection, startNow)
+                val _ = entryDownloadOptionsFeature.download(entry, chapters, optionSelection, startNow)
             } else {
-                entryDownloadActionFeature.download(entry, chapters, startNow)
+                val _ = entryDownloadActionFeature.download(entry, chapters, startNow)
             }
 
             if (!isFavorited && !loaded.hasPromptedToAddBefore) {

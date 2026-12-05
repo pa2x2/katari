@@ -85,6 +85,7 @@ class EntrySourceRefresh(
         launch(manualFetch = manualFetch, fetchInfo = true, fetchChapters = true)
     }
 
+    @IgnorableReturnValue
     fun launch(manualFetch: Boolean, fetchInfo: Boolean, fetchChapters: Boolean): Job {
         job?.cancel()
         return scope.launchIO {
@@ -135,7 +136,7 @@ class EntrySourceRefresh(
         fetchDetails: Boolean,
         fetchChapters: Boolean,
     ) {
-        state.loaded ?: return
+        if (state.loaded == null) return
         val failures = mutableListOf<MemberFailure>()
         try {
             // Refreshing a merged entry can bring in members, which are refreshed in the same pass

@@ -42,15 +42,17 @@ internal class ChallengeListener(url: HttpUrl, private val events: ChallengePage
 
     /** Puts the listener in place for the documents to come, through the page's DevTools [session]. */
     suspend fun listen(session: DevToolsSession) {
-        session.call("Page.enable")
-            ?: logcat(LogPriority.WARN) { "The challenge page's listener won't run" }
-        session.call(
+        if (session.call("Page.enable") == null) {
+            logcat(LogPriority.WARN) { "The challenge page's listener won't run" }
+        }
+        val added = session.call(
             "Page.addScriptToEvaluateOnNewDocument",
             buildJsonObject {
                 put("source", listenerScript())
                 put("worldName", WORLD)
             },
-        ) ?: logcat(LogPriority.WARN) { "The challenge page's listener wasn't added" }
+        )
+        if (added == null) logcat(LogPriority.WARN) { "The challenge page's listener wasn't added" }
     }
 
     private val console = object : CefDisplayHandlerAdapter() {

@@ -54,7 +54,7 @@ class BackupDecoder(
      * null, one at a time.
      */
     internal fun decodeEntries(uri: DocumentUri, profileIndex: Int?): Flow<BackupEntry> = flow {
-        read(documents.read(uri)) { reader ->
+        val _ = read(documents.read(uri)) { reader ->
             reader.read(include = { it == profileIndex }) { entry -> emit(entry.decode()) }
         }
     }

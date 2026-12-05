@@ -12,18 +12,21 @@ import com.sun.jna.ptr.IntByReference
  * The part of the system's Xlib (`Xlib.h`) that the app calls itself, for what AWT has no call for: telling the window
  * manager about the app's windows, and reading the touchpad pinches ([X11TouchpadPinches]) and the scrolling
  * ([X11ScrollMotions]) over them. Each function is the C one without its `X` prefix: [openDisplay] is `XOpenDisplay`.
- * An X window or atom is a C `unsigned long`.
+ * An X window or atom is a C `unsigned long`. Xlib's requests return nothing a caller can act on, so their results
+ * may go unused.
  */
 internal interface Xlib : Library {
     /** A connection of its own to the display [name] names, or to `DISPLAY`'s for null; null when there is none. */
     fun openDisplay(name: String?): Pointer?
 
+    @IgnorableReturnValue
     fun closeDisplay(display: Pointer): Int
 
     fun defaultRootWindow(display: Pointer): NativeLong
 
     fun internAtom(display: Pointer, name: String, onlyIfExists: Boolean): NativeLong
 
+    @IgnorableReturnValue
     fun changeProperty(
         display: Pointer,
         window: NativeLong,
@@ -35,6 +38,7 @@ internal interface Xlib : Library {
         elements: Int,
     ): Int
 
+    @IgnorableReturnValue
     fun sendEvent(
         display: Pointer,
         window: NativeLong,
@@ -43,6 +47,7 @@ internal interface Xlib : Library {
         event: XClientMessageEvent,
     ): Int
 
+    @IgnorableReturnValue
     fun flush(display: Pointer): Int
 
     /** Whether the display has the extension [name]; its major opcode goes into [opcode]. */
@@ -66,9 +71,11 @@ internal interface Xlib : Library {
         background: NativeLong,
     ): NativeLong
 
+    @IgnorableReturnValue
     fun destroyWindow(display: Pointer, window: NativeLong): Int
 
     /** Waits for the next event and copies it into [event], memory of [XEVENT_SIZE] bytes. */
+    @IgnorableReturnValue
     fun nextEvent(display: Pointer, event: Pointer): Int
 
     /** Fills the [cookie] of an extension's event with the event's data, which [freeEventData] lets go of. */
@@ -77,6 +84,7 @@ internal interface Xlib : Library {
     fun freeEventData(display: Pointer, cookie: XGenericEventCookie)
 
     /** Lets go of [data], memory that a call of Xlib or of an extension's library handed out. */
+    @IgnorableReturnValue
     fun free(data: Pointer): Int
 }
 

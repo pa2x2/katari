@@ -79,7 +79,9 @@ internal fun File.validateBookDocumentResource(
             targetHeightPx = VALIDATION_IMAGE_DIMENSION,
             decoding = decoding,
         ).release()
-        BookResourceContentKind.FONT -> decoding.fontFamily(readBytes().let { unpackWebFont(it) ?: it })
+        BookResourceContentKind.FONT -> {
+            val _ = decoding.fontFamily(readBytes().let { unpackWebFont(it) ?: it })
+        }
     }
 }
 

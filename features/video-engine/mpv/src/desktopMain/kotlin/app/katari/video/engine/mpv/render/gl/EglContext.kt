@@ -14,8 +14,8 @@ import tachiyomi.core.common.util.system.logcat
 internal class EglContext private constructor(private val display: Pointer, private val context: Pointer) {
     fun destroy() {
         val egl = Egl.INSTANCE
-        egl.eglMakeCurrent(display, null, null, null)
-        egl.eglDestroyContext(display, context)
+        val _ = egl.eglMakeCurrent(display, null, null, null)
+        val _ = egl.eglDestroyContext(display, context)
         // The display stays initialised: EGL shares it with every other user of the platform in the process.
     }
 
@@ -50,7 +50,7 @@ internal class EglContext private constructor(private val display: Pointer, priv
                 return null
             }
             if (!egl.eglMakeCurrent(display, null, null, context)) {
-                egl.eglDestroyContext(display, context)
+                val _ = egl.eglDestroyContext(display, context)
                 return null
             }
             return EglContext(display, context)

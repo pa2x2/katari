@@ -368,7 +368,7 @@ fun CatalogFeedBrowseContent(
                     else -> gridState.animateScrollToItem(0)
                 }
             }
-            scope.launch { expandAppBar() }
+            scope.launch { val _ = expandAppBar() }
         }
 
         // Within the first screen of rows the top is one flick away, so the button would only add noise there.

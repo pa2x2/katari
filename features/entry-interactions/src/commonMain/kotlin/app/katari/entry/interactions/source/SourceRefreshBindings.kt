@@ -58,7 +58,7 @@ object SourceRefreshBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun metadataChangeNotifier(metadataLifecycle: EntryMetadataLifecycleFeature): EntryMetadataChangeNotifier =
-        EntryMetadataChangeNotifier(metadataLifecycle::changed)
+        EntryMetadataChangeNotifier { previous, current -> val _ = metadataLifecycle.changed(previous, current) }
 
     @Provides
     fun libraryTitleUpdatePolicy(profileStore: ProfileStore): EntryLibraryTitleUpdatePolicy =

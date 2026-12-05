@@ -30,8 +30,9 @@ object ExtensionUiModel {
             get() = when (extension) {
                 is Extension.NotLoaded -> "extension-not-loaded-${extension.pkgName}"
                 is Extension.Loaded -> "extension-loaded-${extension.pkgName}"
-                is Extension.Available -> "extension-available-${extension.store.indexUrl}-${extension.pkgName}-" +
-                    extension.sources.joinToString("-") { it.id.toString() }
+                is Extension.Available ->
+                    "extension-available-${extension.store.indexUrl}-${extension.pkgName}-" +
+                        extension.sources.joinToString("-") { it.id.toString() }
             }
     }
 }

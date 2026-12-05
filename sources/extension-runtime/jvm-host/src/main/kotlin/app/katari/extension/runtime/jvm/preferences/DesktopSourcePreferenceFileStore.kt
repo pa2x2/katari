@@ -18,7 +18,7 @@ class DesktopSourcePreferenceFileStore(private val files: SharedPreferencesDirec
     override fun names(): Sequence<String> = files.names()
 
     override fun delete(name: String) {
-        files.delete(name)
+        val _ = files.delete(name)
     }
 
     override fun hasLegacyFile(name: String): Boolean = false

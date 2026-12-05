@@ -49,14 +49,14 @@ fun EntryCoverViewer(entryId: Long, onDismissRequest: () -> Unit) {
             onSaveClick = { page ->
                 if (sm.savesToPickedDocument) {
                     pageToSave = page
-                    saveDocument.launch(sm.documentName(page))
+                    if (!saveDocument.launch(sm.documentName(page))) sm.showPickerFailed(context)
                 } else {
                     sm.saveImage(context, page)
                 }
             },
             onEditClick = { action: EditCoverAction ->
                 when (action) {
-                    EditCoverAction.EDIT -> getContent.launch()
+                    EditCoverAction.EDIT -> if (!getContent.launch()) sm.showPickerFailed(context)
                     EditCoverAction.DELETE -> sm.deleteCustomCover(context)
                     EditCoverAction.ADD_TO_LIBRARY -> sm.showAddToLibraryFirst(context)
                 }

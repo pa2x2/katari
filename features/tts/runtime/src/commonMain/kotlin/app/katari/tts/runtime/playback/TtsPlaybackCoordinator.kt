@@ -97,7 +97,7 @@ internal class TtsPlaybackCoordinator(
     private fun onAudioFocusLost() {
         scope.launch {
             mutex.withLock {
-                current?.stopInternal(TtsStopReason.AudioFocusLost)
+                val _ = current?.stopInternal(TtsStopReason.AudioFocusLost)
                 current = null
                 audioFocus.abandon()
             }

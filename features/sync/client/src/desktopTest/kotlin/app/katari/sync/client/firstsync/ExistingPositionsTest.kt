@@ -35,7 +35,7 @@ class ExistingPositionsTest {
                         a.sync() shouldBe SyncOutcome.SYNCED
 
                         b.join(server, account)
-                        b.sync()
+                        val _ = b.sync()
                         val proposal = b.account.firstSyncProposal()
                             .shouldBeInstanceOf<AccountCall.Done<List<ProfilePairing>>>().value
                         b.account.answerFirstSync(
