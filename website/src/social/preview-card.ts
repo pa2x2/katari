@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
-import display from "@fontsource/dela-gothic-one/files/dela-gothic-one-latin-400-normal.woff?inline";
+import display from "@fontsource/murecho/files/murecho-latin-800-normal.woff?inline";
 import { offeredPlatforms } from "../download/desktop-release.ts";
 import pon from "../../../assets/mascot/head/hello.svg?raw";
 import logo from "../site/katari.svg?raw";
@@ -96,7 +96,7 @@ export async function renderPreviewCard(): Promise<Uint8Array> {
       height: HEIGHT,
       background: FIELD,
       color: INK,
-      fontFamily: "Dela Gothic One",
+      fontFamily: "Murecho",
       position: "relative",
       overflow: "hidden",
     },
@@ -108,8 +108,8 @@ export async function renderPreviewCard(): Promise<Uint8Array> {
           // The head's viewBox is 164 by 152.
           element("img", { width: 108, height: 100, marginLeft: 18 }, undefined, { src: svgSource(pon) }),
         ]),
-        element("div", { fontSize: 46, lineHeight: 1.12 }, "Every kind of story."),
-        element("div", { fontSize: 46, lineHeight: 1.12 }, "One library."),
+        element("div", { fontSize: 54, lineHeight: 1.1 }, "Every kind of story."),
+        element("div", { fontSize: 54, lineHeight: 1.1 }, "One library."),
         element("div", { fontSize: 20, marginTop: 30, color: "#d8895f" }, `Comics, books, and video for ${platforms}`),
       ]),
       ...shots(),
@@ -118,7 +118,7 @@ export async function renderPreviewCard(): Promise<Uint8Array> {
   const svg = await satori(card as unknown as Parameters<typeof satori>[0], {
     width: WIDTH,
     height: HEIGHT,
-    fonts: [{ name: "Dela Gothic One", data: Buffer.from(display.split(",")[1]!, "base64"), weight: 400, style: "normal" }],
+    fonts: [{ name: "Murecho", data: Buffer.from(display.split(",")[1]!, "base64"), weight: 800, style: "normal" }],
   });
   return new Uint8Array(new Resvg(svg).render().asPng());
 }

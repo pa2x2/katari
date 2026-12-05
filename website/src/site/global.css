@@ -42,10 +42,9 @@
   --device: #05080f;
   --device-edge: #2a3550;
   --on-device: #f4f1e8;
-  --display: "Dela Gothic One", sans-serif;
+  /* Murecho, a Japanese gothic: headings in its heaviest weight, Japanese words in a lighter one of the same family. */
+  --display: "Murecho", sans-serif;
   --body: "Literata Variable", Georgia, serif;
-  /* Japanese words are set in a mincho; the display face is kept for Latin headings. */
-  --ja: "Shippori Mincho", serif;
   --mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --body-weight: 400;
   /* The recap band's indigo, the icon's field; on the dark page, which is that same indigo, a shade deeper. */
@@ -103,7 +102,8 @@ h1,
 h2,
 h3 {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   line-height: 1.1;
 }
 
