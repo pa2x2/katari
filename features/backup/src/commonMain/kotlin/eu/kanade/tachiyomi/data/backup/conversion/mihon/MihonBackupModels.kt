@@ -175,7 +175,8 @@ internal class MihonTracking(
 /**
  * An extension repo or store; both messages sit at field 106. Mihon 0.19 and earlier write a repo, `{1 baseUrl, 2 name,
  * 3 shortName, 4 website, 5 signingKeyFingerprint}`; Mihon 0.20 and later and TachiyomiSY a store, `{1 indexUrl,
- * 2 name, 3 badgeLabel, 4 contactWebsite, 5 signingKey, 6 contactDiscord, 7 isLegacy, 8 extensionListUrl}`.
+ * 2 name, 3 badgeLabel, 4 contactWebsite, 5 signingKey, 6 contactDiscord, 7 isLegacy, 8 extensionListUrl}`, which
+ * Mihon after 0.21.3 follows with `9 iconUrl`.
  */
 @Serializable
 internal class MihonExtensionSource(
@@ -187,4 +188,5 @@ internal class MihonExtensionSource(
     @ProtoNumber(6) val contactDiscord: String? = null,
     @ProtoNumber(7) val isLegacy: Boolean? = null,
     @ProtoNumber(8) val extensionListUrl: String? = null,
+    @ProtoNumber(9) val iconUrl: String? = null,
 )

@@ -52,7 +52,7 @@ internal class BookDownloadCache(
     init {
         if (indexStore != null) scope.launch { ensureInitialized() }
         storageChanges
-            .onEach { reconcile(reportInitialization = true) }
+            .onEach { val _ = reconcile(reportInitialization = true) }
             .launchIn(scope)
     }
 
@@ -69,13 +69,13 @@ internal class BookDownloadCache(
                     indexStore?.read(provider.downloadsRootUri())
                 }
                 if (restored != null) {
-                    replaceState(restored.packages, emptyMap())
+                    val _ = replaceState(restored.packages, emptyMap())
                     initialized = true
                     initialSnapshotReady.complete(Unit)
                     // Lookups are already answered from the restored index, so catching up with the filesystem is
                     // not announced as checking downloads
                     if (restored.requiresReconciliation) {
-                        discoverFilesystemLocked()
+                        val _ = discoverFilesystemLocked()
                     }
                 } else if (indexStore?.lastReadRequiresVerification == true) {
                     verifyFilesystemLocked(reportInitialization = true)
@@ -314,7 +314,7 @@ internal class BookDownloadCache(
         verified: VerifiedBookDownloadPackage?,
     ) {
         val packageKey = indexed.manifest.packageKey
-        removeStateLocked(packageKey)
+        val _ = removeStateLocked(packageKey)
         packages[packageKey] = indexed
         verified?.let { verifiedPackages[packageKey] = it }
         packageKeysByChild.getOrPut(

@@ -798,7 +798,7 @@ class EntryViewModel(
     fun updateDisplayName(displayName: String) {
         val entry = successState?.entry ?: return
         viewModelScope.launchIO {
-            entryRepository.updateDisplayName(entry.id, displayName.toStoredDisplayName(entry.title))
+            val _ = entryRepository.updateDisplayName(entry.id, displayName.toStoredDisplayName(entry.title))
             dismissDialog()
         }
     }

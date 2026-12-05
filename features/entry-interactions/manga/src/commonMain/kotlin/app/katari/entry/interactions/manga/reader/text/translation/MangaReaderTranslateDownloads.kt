@@ -50,7 +50,7 @@ internal class MangaReaderTranslateDownloads(
     fun setEnabled(enabled: Boolean) {
         val entry = series.value ?: return
         scope.launch {
-            languages.setTranslateDownloads(entry, enabled)
+            val _ = languages.setTranslateDownloads(entry, enabled)
             offered.value = if (enabled) {
                 translate.untranslatedDownloads(entry).takeIf { it.isNotEmpty() }?.let { Offer(entry, it) }
             } else {

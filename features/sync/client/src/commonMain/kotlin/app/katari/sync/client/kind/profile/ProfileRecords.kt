@@ -72,7 +72,7 @@ internal suspend fun restoreDeletedProfile(writes: LocalWrites, uuid: String) {
         is RecordState.Deleted -> state.tombstone.last.takeIf { it.isNotEmpty() } ?: return
         is RecordState.Live -> state.bytes
     }
-    ProfileKind.apply(writes, key, ProfileKind.decode(last))
+    val _ = ProfileKind.apply(writes, key, ProfileKind.decode(last))
     writes.database.sync_recordsQueries.setLocalRef(localRef = ProfileKind.ref(uuid).json, recordKey = key)
     profileRecords(writes.database, uuid).forEach { writes.reapply(it.key) }
 }

@@ -97,8 +97,10 @@ class LibraryUpdateReportScreen(private val thisDevice: Boolean = false) : Scree
                             onSetPaused = viewModel::setEntryPaused,
                             onPauseSource = viewModel::pauseSource,
                             onResumeSource = viewModel::resumeSource,
-                            onRetry = { entries -> scope.launch { updateStarter.start { viewModel.retry(entries) } } },
-                            onCheckSkipped = { scope.launch { updateStarter.start(viewModel::checkSkipped) } },
+                            onRetry = { entries ->
+                                scope.launch { val _ = updateStarter.start { viewModel.retry(entries) } }
+                            },
+                            onCheckSkipped = { scope.launch { val _ = updateStarter.start(viewModel::checkSkipped) } },
                             onStopUpdate = viewModel::stopUpdate,
                             onOpenChapter = { entry, chapter ->
                                 scope.launch {

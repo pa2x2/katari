@@ -78,7 +78,7 @@ open class LnReaderSource internal constructor(setup: LnReaderSourceSetup) :
 
     /** The plugin's image headers, its User-Agent among them, which its site's covers may need. */
     final override val headers: Headers = Headers.Builder().apply {
-        description.imageHeaders.forEach { (name, value) -> runCatching { add(name, value) } }
+        description.imageHeaders.forEach { (name, value) -> val _ = runCatching { add(name, value) } }
     }.build()
 
     private val urls = LnReaderUrls(site, calls, description.resolvesUrls)

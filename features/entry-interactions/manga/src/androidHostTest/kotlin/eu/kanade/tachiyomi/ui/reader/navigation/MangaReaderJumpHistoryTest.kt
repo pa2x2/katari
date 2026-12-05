@@ -26,7 +26,7 @@ class MangaReaderJumpHistoryTest {
         history.rememberSuccessfulJump {
             history.observe(chapterId = 13, pageIndex = 0)
             true
-        }
+        } shouldBe true
         history.returnTarget shouldBe Position(12, 5)
     }
 }

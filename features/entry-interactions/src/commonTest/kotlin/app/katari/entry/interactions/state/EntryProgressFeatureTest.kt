@@ -50,7 +50,7 @@ class EntryProgressFeatureTest {
         }
         val feature = featureFor(DefaultEntryInteractions(), repository)
 
-        feature.recordMediaProgress(
+        val _ = feature.recordMediaProgress(
             EntryMediaSessionEvent.Progressed(
                 visibleEntry = source,
                 child = child,

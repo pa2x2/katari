@@ -30,7 +30,7 @@ class BookDocumentPreparedCacheTest {
             documentTitles = mapOf("chapter" to "Chapter"),
         )
 
-        cache.write(key, value)
+        val _ = cache.write(key, value)
 
         assertEquals(value, cache.read(key))
         assertNull(cache.read(key.copy(revision = "different-digest")))

@@ -223,7 +223,7 @@ private fun LazyListScope.upcomingDays(
 ) {
     itemsIndexed(
         items = items,
-        key = { _, item -> "upcoming-${item.hashCode()}" },
+        key = { _, item -> item.key },
         contentType = { _, item ->
             when (item) {
                 is UpcomingUIModel.Header -> "header"

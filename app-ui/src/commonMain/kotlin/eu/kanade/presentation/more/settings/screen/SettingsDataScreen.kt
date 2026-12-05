@@ -326,7 +326,7 @@ class SettingsDataScreen : SearchableSettings() {
                 options = exportOptions,
                 onConfirm = { options ->
                     exportOptions = options
-                    saveFileLauncher.launch("katari_library.csv")
+                    if (!saveFileLauncher.launch("katari_library.csv")) messages.show(MR.strings.file_picker_error)
                 },
                 onDismissRequest = { showDialog = false },
             )

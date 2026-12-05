@@ -117,7 +117,7 @@ internal object CssStyleSheetParser {
         }
 
         fun skipBlock() {
-            blockContent()
+            val _ = blockContent()
         }
 
         fun closeBlock() {

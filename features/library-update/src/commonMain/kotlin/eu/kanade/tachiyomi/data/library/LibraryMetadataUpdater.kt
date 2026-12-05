@@ -162,7 +162,7 @@ class LibraryMetadataUpdater(
         ensureActive()
 
         updatingEntries.remove(entry)
-        completed.fetchAndIncrement()
+        val _ = completed.fetchAndIncrement()
         notifications.showMetadataProgress(profileId, updatingEntries, completed.load(), total)
     }
 }

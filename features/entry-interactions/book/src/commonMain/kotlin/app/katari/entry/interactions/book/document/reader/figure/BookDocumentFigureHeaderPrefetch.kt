@@ -21,7 +21,7 @@ internal fun PrefetchBookDocumentFigureHeaders(sections: List<BookDocumentSectio
             section.document.document.resourceRequirements()
                 .filterValues { it.contentKind == BookResourceContentKind.DOCUMENT_IMAGE }
                 .keys
-                .forEach { resourceId -> BookDocumentImageHeaders.read(loader, resourceId, decoding) }
+                .forEach { resourceId -> val _ = BookDocumentImageHeaders.read(loader, resourceId, decoding) }
         }
     }
 }

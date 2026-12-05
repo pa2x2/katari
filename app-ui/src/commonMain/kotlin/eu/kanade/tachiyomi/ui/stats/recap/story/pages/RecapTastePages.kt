@@ -43,7 +43,7 @@ internal fun StatisticsRecapIndex.genresPage(): StatisticsRecapPage.Genres? {
     shownTitles.forEach { title ->
         genres(title.entryId).map { it.trim() }.filter { it.isNotEmpty() }.distinctBy(::genreKey).forEach { genre ->
             val key = genreKey(genre)
-            names.getOrPut(key) { genre.replaceFirstChar { it.titlecase() } }
+            if (key !in names) names[key] = genre.replaceFirstChar { it.titlecase() }
             durations[key] = (durations[key] ?: 0L) + title.durationMillis
         }
     }

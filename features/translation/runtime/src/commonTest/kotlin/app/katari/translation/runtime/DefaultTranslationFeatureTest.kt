@@ -79,7 +79,7 @@ class DefaultTranslationFeatureTest {
             resultCache = TranslationResultCache({ cacheDirectory }, 1_000_000),
         )
         repeat(2) {
-            failingFeature.translate(
+            val _ = failingFeature.translate(
                 (failingFeature.prepare(explicitRequest(text = "Goodbye")) as TranslationPreparation.Ready).translation,
             )
         }

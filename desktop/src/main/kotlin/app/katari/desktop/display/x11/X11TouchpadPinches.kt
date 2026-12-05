@@ -36,7 +36,7 @@ internal object X11TouchpadPinches {
                 close()
                 return@callbackFlow
             }
-            thread(name = "X11 touchpad pinches", isDaemon = true) { listener.read { trySend(it) } }
+            val _ = thread(name = "X11 touchpad pinches", isDaemon = true) { listener.read { trySend(it) } }
             awaitClose(listener::stop)
         }
             // Pinches come at the touchpad's pace; none is dropped, so every start meets its end

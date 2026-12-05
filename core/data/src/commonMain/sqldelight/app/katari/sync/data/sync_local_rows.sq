@@ -264,7 +264,8 @@ WHERE operation_id = :operationId
 ORDER BY position;
 
 extensionRepositoryRow:
-SELECT index_url, name, badge_label, signing_key, contact_website, contact_discord, format, extension_list_url
+SELECT index_url, name, badge_label, signing_key, contact_website, contact_discord, format, extension_list_url,
+    icon_url
 FROM extension_store
 WHERE index_url = :indexUrl;
 

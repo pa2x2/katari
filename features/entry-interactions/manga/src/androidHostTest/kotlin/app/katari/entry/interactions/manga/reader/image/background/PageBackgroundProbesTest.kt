@@ -18,8 +18,8 @@ class PageBackgroundProbesTest {
                     pixel(pattern, x, y, width, height, random)
                 }
 
-                choosePageBackground(page, besidePage = false)
-                choosePageBackground(page, besidePage = true)
+                val _ = choosePageBackground(page, besidePage = false)
+                val _ = choosePageBackground(page, besidePage = true)
 
                 outside.shouldBeEmpty()
             }

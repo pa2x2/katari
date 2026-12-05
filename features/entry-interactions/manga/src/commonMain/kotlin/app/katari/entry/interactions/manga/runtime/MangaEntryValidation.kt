@@ -18,22 +18,26 @@ private fun EntryType.requireManga() {
     }
 }
 
+@IgnorableReturnValue
 internal fun EntryDownloadStatus.requireManga(): EntryDownloadStatus {
     entryType.requireManga()
     return this
 }
 
+@IgnorableReturnValue
 internal fun EntryDownloadQueueItem.requireManga(): EntryDownloadQueueItem {
     entryType.requireManga()
     return this
 }
 
+@IgnorableReturnValue
 internal fun EntryDownloadQueueGroup.requireManga(): EntryDownloadQueueGroup {
     entryType.requireManga()
     items.forEach { it.requireManga() }
     return this
 }
 
+@IgnorableReturnValue
 internal fun List<EntryDownloadQueueItem>.requireManga(): List<EntryDownloadQueueItem> {
     forEach { it.requireManga() }
     return this

@@ -116,7 +116,7 @@ internal class ApplySession(
         val record = ProtoBuf.decodeFromByteArray(SequencedRecord.serializer(), held.record)
         val stored = database.sync_recordsQueries.getByKey(held.record_key).awaitAsOneOrNull()
         if (stored != null && stored.based_on >= record.sequence) {
-            reapply(held.record_key, held)
+            val _ = reapply(held.record_key, held)
         } else {
             receive(record)
         }
@@ -199,7 +199,7 @@ internal class ApplySession(
     }
 
     override suspend fun reapply(key: String) {
-        reapply(key, database.sync_pendingQueries.get(key).awaitAsOneOrNull())
+        val _ = reapply(key, database.sync_pendingQueries.get(key).awaitAsOneOrNull())
     }
 
     /** Writes the record [key] as this device stores it again, once what it waited for is here. */

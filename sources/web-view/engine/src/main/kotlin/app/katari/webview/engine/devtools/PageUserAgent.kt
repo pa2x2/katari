@@ -26,7 +26,12 @@ import java.util.concurrent.atomic.AtomicInteger
  * watched for targets of its own in turn. JCEF's DevTools calls name no session, so the calls to a target go wrapped in
  * `Target.sendMessageToTarget` for each target on the way to it, and its events come back wrapped the same way.
  */
-class PageUserAgent(private val session: DevToolsSession, userAgent: String) {
+class PageUserAgent(
+    private val session: DevToolsSession,
+    userAgent: String,
+    /** The full version of the Chromium the page runs on; null where it isn't known. */
+    private val engineVersion: String?,
+) {
     private val messageIds = AtomicInteger()
 
     @Volatile
@@ -35,17 +40,19 @@ class PageUserAgent(private val session: DevToolsSession, userAgent: String) {
     /** Sets the user agent on the page and on every target it starts from now on. */
     suspend fun apply() {
         session.onEvent { method, parameters -> onEvent(path = emptyList(), method, parameters) }
-        session.call("Emulation.setUserAgentOverride", userAgentOverride(userAgent))
-            ?: logcat(LogPriority.WARN) { "The page's user agent wasn't set" }
-        session.call("Target.setAutoAttach", AUTO_ATTACH)
-            ?: logcat(LogPriority.WARN) { "The page's frames won't get its user agent" }
+        if (session.call("Emulation.setUserAgentOverride", userAgentOverride(userAgent, engineVersion)) == null) {
+            logcat(LogPriority.WARN) { "The page's user agent wasn't set" }
+        }
+        if (session.call("Target.setAutoAttach", AUTO_ATTACH) == null) {
+            logcat(LogPriority.WARN) { "The page's frames won't get its user agent" }
+        }
     }
 
     /** Sets [userAgent] on the page and on the targets it starts from now on; those it started keep the one before. */
     fun update(userAgent: String) {
         if (userAgent == this.userAgent) return
         this.userAgent = userAgent
-        session.send("Emulation.setUserAgentOverride", userAgentOverride(userAgent))
+        session.send("Emulation.setUserAgentOverride", userAgentOverride(userAgent, engineVersion))
     }
 
     // A target's path is the sessions on the way to it from the page
@@ -57,7 +64,7 @@ class PageUserAgent(private val session: DevToolsSession, userAgent: String) {
                 val target = path + sessionId
                 // Workers have no Emulation domain
                 val override = if (type == "page" || type == "iframe") "Emulation" else "Network"
-                sendTo(target, "$override.setUserAgentOverride", userAgentOverride(userAgent))
+                sendTo(target, "$override.setUserAgentOverride", userAgentOverride(userAgent, engineVersion))
                 sendTo(target, "Target.setAutoAttach", AUTO_ATTACH)
                 if (parameters["waitingForDebugger"]?.jsonPrimitive?.boolean == true) {
                     sendTo(target, "Runtime.runIfWaitingForDebugger", JsonObject(emptyMap()))

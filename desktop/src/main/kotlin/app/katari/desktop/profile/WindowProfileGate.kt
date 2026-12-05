@@ -103,7 +103,9 @@ fun WindowProfileGate(startup: ProfileStartupSnapshot, lock: ActiveProfileLock, 
                         when {
                             !lock.requiresUnlock(profile.id) -> scope.launch { open(profile) }
                             // Without a sign-in to check, the unlock tells why the profile stays shut
-                            !canAuthenticate -> scope.launch { profileUnlock.unlock(context, listOf(profile.name)) }
+                            !canAuthenticate -> scope.launch {
+                                val _ = profileUnlock.unlock(context, listOf(profile.name))
+                            }
                             else -> unlocking = profile
                         }
                     },

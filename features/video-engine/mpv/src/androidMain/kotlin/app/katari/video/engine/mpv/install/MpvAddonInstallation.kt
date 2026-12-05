@@ -1,6 +1,6 @@
 package app.katari.video.engine.mpv.install
 
-import android.content.Intent
+import android.content.Context
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -19,8 +19,8 @@ interface MpvAddonInstallation {
     /** Stops a download; an install Android has started can't be stopped. */
     fun cancel()
 
-    /** Android's "Install unknown apps" switch for Katari, for [MpvAddonInstallStatus.NeedsPermission]. */
-    fun installPermissionIntent(): Intent
+    /** Opens Android's "Install unknown apps" switch for Katari, for [MpvAddonInstallStatus.NeedsPermission]. */
+    fun openInstallPermission(context: Context)
 }
 
 data class MpvAddonInstallState(

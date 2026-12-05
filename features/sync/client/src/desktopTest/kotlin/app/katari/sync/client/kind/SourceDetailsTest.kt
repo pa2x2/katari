@@ -112,7 +112,12 @@ class SourceDetailsTest {
                             """,
                             """UPDATE chapters SET memo = CAST('{"hash":"9f3c"}' AS BLOB)""",
                         )
-                        chapters.applySourceSync(emptyList(), emptyList(), emptyList(), listedIds = listOf(chapterId))
+                        val _ = chapters.applySourceSync(
+                            emptyList(),
+                            emptyList(),
+                            emptyList(),
+                            listedIds = listOf(chapterId),
+                        )
                     }
 
                     refresh()

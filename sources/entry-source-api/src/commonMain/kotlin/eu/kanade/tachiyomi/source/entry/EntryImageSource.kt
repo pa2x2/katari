@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.source.entry
 
+import app.katari.core.common.network.awaitSuccessForCaller
 import eu.kanade.tachiyomi.network.ProgressListener
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.network.newCachelessCallWithProgress
 import okhttp3.Headers
 import okhttp3.OkHttpClient
@@ -38,7 +38,7 @@ interface EntryImageSource : ArtworkSource {
         val listener = progress ?: object : ProgressListener {
             override fun update(bytesRead: Long, contentLength: Long, done: Boolean) = Unit
         }
-        return client.newCachelessCallWithProgress(request, listener).awaitSuccess()
+        return client.newCachelessCallWithProgress(request, listener).awaitSuccessForCaller()
     }
 }
 
@@ -60,6 +60,6 @@ interface ResumableEntryImageSource : EntryImageSource {
         val listener = progress ?: object : ProgressListener {
             override fun update(bytesRead: Long, contentLength: Long, done: Boolean) = Unit
         }
-        return client.newCachelessCallWithProgress(request, listener, existingSize).awaitSuccess()
+        return client.newCachelessCallWithProgress(request, listener, existingSize).awaitSuccessForCaller()
     }
 }

@@ -13,6 +13,7 @@ import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentSanitizer
 import androidx.core.net.toUri
+import app.katari.android.launch.startActivityOrToast
 import app.katari.appupdate.AppUpdateError
 import app.katari.appupdate.AppUpdateException
 import eu.kanade.tachiyomi.util.system.canStartActivities
@@ -60,9 +61,12 @@ internal class AppUpdateInstaller(
 
     fun canInstall(): Boolean = context.packageManager.canRequestPackageInstalls()
 
-    /** The system page that allows installs from Katari ("Install unknown apps"). */
-    fun installPermissionIntent(): Intent =
-        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
+    /** Opens the system page that allows installs from Katari ("Install unknown apps"). */
+    fun openInstallPermission(context: Context) {
+        context.startActivityOrToast(
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri()),
+        )
+    }
 
     suspend fun install(file: File): InstallOutcome {
         val outcome = CompletableDeferred<InstallOutcome>()
@@ -76,7 +80,7 @@ internal class AppUpdateInstaller(
         // package's session may be in flight.
         packageInstaller.mySessions
             .filter { it.appPackageName == packageName }
-            .forEach { runCatching { packageInstaller.abandonSession(it.sessionId) } }
+            .forEach { val _ = runCatching { packageInstaller.abandonSession(it.sessionId) } }
 
         withIOContext { commit(file, outcome) }
         return outcome.await()

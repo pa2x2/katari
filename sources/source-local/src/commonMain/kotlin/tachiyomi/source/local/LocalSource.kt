@@ -316,7 +316,7 @@ class LocalSource(
                                 epub.fillMetadata(entry, this)
                             }
                         } else {
-                            getComicInfoForChapter(chapterFile) { stream ->
+                            val _ = getComicInfoForChapter(chapterFile) { stream ->
                                 setChapterDetailsFromComicInfoFile(stream, this)
                             }
                         }

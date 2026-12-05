@@ -1,6 +1,6 @@
 package app.katari.appupdate.mpvaddon
 
-import android.content.Intent
+import android.content.Context
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.eventFlow
@@ -132,7 +132,7 @@ internal class MpvAddonController(
 
     override fun lookUp() {
         if (state.value.status.isBusy) return
-        job = scope.launch { reportingFailure { find() } }
+        job = scope.launch { reportingFailure { val _ = find() } }
     }
 
     override fun install() {
@@ -160,7 +160,7 @@ internal class MpvAddonController(
         if (state.value.status is MpvAddonInstallStatus.Downloading) job?.cancel()
     }
 
-    override fun installPermissionIntent(): Intent = installer.installPermissionIntent()
+    override fun openInstallPermission(context: Context) = installer.openInstallPermission(context)
 
     fun openSheet() {
         if (prompt.value.update != null) mutablePrompt.update { it.copy(sheetOpen = true) }
@@ -264,12 +264,12 @@ internal class MpvAddonController(
             return
         }
         waitingApk = null
-        installVerified(apk)
+        val _ = installVerified(apk)
     }
 
     private suspend fun onInstalled() {
         downloader.clear()
-        addon.read()
+        val _ = addon.read()
         mutableState.update { it.copy(status = MpvAddonInstallStatus.Installed) }
         mutablePrompt.update {
             it.copy(update = null, sheetOpen = false, restartOpen = addon.isLoaded)

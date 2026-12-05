@@ -38,7 +38,7 @@ class EntryMergeMigrationReplacementGroupsTest {
             sourceListings = mapOf(ROOT to listOf(SEASON_2, SEASON_3)),
         )
 
-        EntryMergeMigrationCoordinator(host)
+        val _ = EntryMergeMigrationCoordinator(host)
             .participateInReplacementTransaction(EntryMergeMigrationReplacementIntent(root, replacement))
 
         val transition = host.transitions.single() as EntryMergeHostTransition.ReplaceForMigration

@@ -6,7 +6,8 @@ CREATE TABLE extension_store(
     contact_website TEXT NOT NULL,
     contact_discord TEXT,
     format TEXT NOT NULL,
-    extension_list_url TEXT
+    extension_list_url TEXT,
+    icon_url TEXT
 );
 
 contains:
@@ -15,7 +16,7 @@ SELECT EXISTS(SELECT 0 FROM extension_store WHERE index_url = :indexUrl);
 getAll:
 SELECT
     index_url, name, badge_label, signing_key,
-    contact_website, contact_discord, format, extension_list_url
+    contact_website, contact_discord, format, extension_list_url, icon_url
 FROM extension_store;
 
 getCount:
@@ -25,11 +26,11 @@ FROM extension_store;
 upsert:
 INSERT INTO extension_store(
     index_url, name, badge_label, signing_key, contact_website, contact_discord, format,
-    extension_list_url
+    extension_list_url, icon_url
 )
 VALUES (
     :indexUrl, :name, :badgeLabel, :signingKey, :contactWebsite, :contactDiscord, :format,
-    :extensionListUrl
+    :extensionListUrl, :iconUrl
 )
 ON CONFLICT(index_url) DO UPDATE SET
     name = excluded.name,
@@ -38,7 +39,8 @@ ON CONFLICT(index_url) DO UPDATE SET
     contact_website = excluded.contact_website,
     contact_discord = excluded.contact_discord,
     format = excluded.format,
-    extension_list_url = excluded.extension_list_url;
+    extension_list_url = excluded.extension_list_url,
+    icon_url = excluded.icon_url;
 
 delete:
 DELETE FROM extension_store

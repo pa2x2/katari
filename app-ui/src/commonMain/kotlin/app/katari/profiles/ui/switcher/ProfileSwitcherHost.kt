@@ -60,7 +60,7 @@ fun ProfileSwitcherHost(
                     showSheet = false
                 } else {
                     scope.launch {
-                        switchToProfile(
+                        val _ = switchToProfile(
                             context = context,
                             profileManager = profileManager,
                             profileUnlock = graph.profileUnlock,

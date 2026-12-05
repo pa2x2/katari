@@ -34,9 +34,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # The action can't leave out a manifest, so it only reports and the next step decides. Renovate's
+      # own install never ships, and Dependabot already dismisses its alerts.
       - name: Dependency Review
+        id: dependency-review
         if: github.event_name == 'pull_request'
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          warn-only: true
+
+      - name: Fail on vulnerable app dependencies
+        if: github.event_name == 'pull_request'
+        env:
+          VULNERABLE_CHANGES: ${{ steps.dependency-review.outputs.vulnerable-changes }}
+        run: |
+          shipped=$(jq '[.[] | select(.manifest != ".github/renovate/package-lock.json")]' <<< "${VULNERABLE_CHANGES:-[]}")
+          if [ "$(jq length <<< "$shipped")" -gt 0 ]; then
+            jq -r '.[] | .manifest as $m | .name as $n | .version as $v | .vulnerabilities[] | "::error file=\($m)::\($n)@\($v): \(.advisory_summary) (\(.severity), \(.advisory_url))"' <<< "$shipped"
+            exit 1
+          fi
 
       - name: Set up Gradle
         uses: ./.github/actions/setup-gradle

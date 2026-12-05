@@ -284,7 +284,7 @@ internal class DownloadManager(
 
             // Delete manga directory if empty
             if (mangaDir?.listFiles()?.isEmpty() == true) {
-                deleteManga(entry, source, removeQueued = false)
+                val _ = deleteManga(entry, source, removeQueued = false)
             }
         }
     }

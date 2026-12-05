@@ -244,7 +244,7 @@ class FeedsViewModel(
         val browseFeedService = browseFeedService.forProfile(currentState.profileId ?: return)
         currentState.feeds
             .filterNot(currentState::isFeedValid)
-            .forEach { browseFeedService.removeFeed(it.id) }
+            .forEach { val _ = browseFeedService.removeFeed(it.id) }
     }
 
     private fun profileBrowseFeedService(): BrowseFeedService {

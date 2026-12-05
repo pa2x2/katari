@@ -42,7 +42,7 @@ internal class SpeechDispatcherConnection private constructor(
         private set
 
     private fun startReading() {
-        thread(isDaemon = true, name = "speech-dispatcher-reader") { read() }
+        val _ = thread(isDaemon = true, name = "speech-dispatcher-reader") { read() }
     }
 
     suspend fun command(command: String): SsipReply = commandMutex.withLock { send(command + SSIP_LINE_END) }

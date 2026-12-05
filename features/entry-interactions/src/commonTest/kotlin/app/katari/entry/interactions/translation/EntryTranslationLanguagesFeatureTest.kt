@@ -14,9 +14,9 @@ class EntryTranslationLanguagesFeatureTest {
     @Test
     fun `backup restore replaces the entry's languages and drops tags that no longer parse`() = runTest {
         val feature = featureFor(InMemoryEntryTranslationLanguagesRepository())
-        feature.setContentLanguage(target, JAPANESE)
+        val _ = feature.setContentLanguage(target, JAPANESE)
 
-        feature.restore(
+        val _ = feature.restore(
             target,
             EntryTranslationLanguagesSnapshot(contentLanguage = "und", targetLanguage = "es", updatedAt = 3L),
         )

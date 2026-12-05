@@ -4,8 +4,7 @@ import coil3.ComponentRegistry
 import eu.kanade.tachiyomi.data.coil.ReaderPageFetcher
 import eu.kanade.tachiyomi.data.coil.TachiyomiImageDecoder
 
-fun addMangaReaderImageComponents(builder: ComponentRegistry.Builder): ComponentRegistry.Builder {
+fun addMangaReaderImageComponents(builder: ComponentRegistry.Builder) {
     builder.add(TachiyomiImageDecoder.Factory())
     builder.add(ReaderPageFetcher.Factory())
-    return builder
 }

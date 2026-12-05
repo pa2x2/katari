@@ -46,6 +46,7 @@ internal object Desktop {
         window.validate()
     }
 
+    @IgnorableReturnValue
     fun find(selector: Selector, timeoutMs: Long = TIMEOUT_MS): Node =
         awaitValue(selector.toString(), timeoutMs) { allNodes().firstOrNull(selector::matches) }
 

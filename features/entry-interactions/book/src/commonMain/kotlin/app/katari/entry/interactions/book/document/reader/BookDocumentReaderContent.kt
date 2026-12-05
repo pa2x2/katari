@@ -35,7 +35,7 @@ internal fun BookDocumentReaderContent(
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = controller.handlesBack,
-        onBackCompleted = { controller.handleBack() },
+        onBackCompleted = { val _ = controller.handleBack() },
     )
     when (val surface = controller.surfaceState) {
         BookDocumentReaderSurfaceState.Loading -> BookReaderLoadingScreen(controller.openingProgress)

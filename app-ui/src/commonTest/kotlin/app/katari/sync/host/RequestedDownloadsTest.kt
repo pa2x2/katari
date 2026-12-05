@@ -66,8 +66,8 @@ class RequestedDownloadsTest {
 
         performer.perform(request) shouldBe DownloadRequestResult.DONE
 
-        coVerify(exactly = 1) { refresh.refresh(any()) }
-        coVerify { downloads.download(entry, listOf(chapter(1, "/c/1"), chapter(2, "/c/2")), false) }
+        coVerify(exactly = 1) { val _ = refresh.refresh(any()) }
+        coVerify { val _ = downloads.download(entry, listOf(chapter(1, "/c/1"), chapter(2, "/c/2")), false) }
         failures shouldBe emptyList()
     }
 
@@ -78,7 +78,7 @@ class RequestedDownloadsTest {
 
         performer.perform(request) shouldBe DownloadRequestResult.DONE
 
-        coVerify { downloads.download(entry, listOf(chapter(1, "/c/1")), false) }
+        coVerify { val _ = downloads.download(entry, listOf(chapter(1, "/c/1")), false) }
         failures shouldBe listOf(failure(listOf("Chapter 2"), DownloadRequestFailure.Reason.CHAPTERS_GONE))
     }
 
@@ -88,7 +88,7 @@ class RequestedDownloadsTest {
 
         performer.perform(request) shouldBe DownloadRequestResult.DONE
 
-        coVerify(exactly = 0) { downloads.download(any(), any(), any()) }
+        coVerify(exactly = 0) { val _ = downloads.download(any(), any(), any()) }
         failures shouldBe
             listOf(failure(listOf("Chapter 1", "Chapter 2"), DownloadRequestFailure.Reason.SOURCE_MISSING))
     }
@@ -100,7 +100,7 @@ class RequestedDownloadsTest {
 
         performer.perform(request) shouldBe DownloadRequestResult.TRY_LATER
 
-        coVerify(exactly = 0) { downloads.download(any(), any(), any()) }
+        coVerify(exactly = 0) { val _ = downloads.download(any(), any(), any()) }
         verify(exactly = 0) { notifications.showDownloadRequestFailed(any()) }
     }
 

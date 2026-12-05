@@ -41,7 +41,7 @@ internal class MangaTextTranslationController(
      */
     fun choosePageLanguage(language: LanguageTag?) {
         dismiss()
-        hostCoordinator.languages.selectSource(language)
+        val _ = hostCoordinator.languages.selectSource(language)
     }
 
     /** The name of the engine page translations use: the one chosen in this session, else the profile's. */

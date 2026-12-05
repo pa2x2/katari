@@ -218,7 +218,7 @@ class BackupNotifier(
     }
 
     override fun onRestoreProgress(content: String, progress: Int, maxAmount: Int, sync: Boolean) {
-        showRestoreProgress(content, progress, maxAmount, sync)
+        val _ = showRestoreProgress(content, progress, maxAmount, sync)
     }
 
     fun showRestoreError(error: String?) {

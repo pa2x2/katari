@@ -190,9 +190,9 @@ internal class AnimeDownloadProvider(
             return files[fileName]?.takeIf { it.length != 0L }
                 ?: throw IOException("Downloaded anime artifact $fileName is missing or empty")
         }
-        requireReferencedArtifact(manifest.video.fileName)
-        manifest.subtitles.forEach { requireReferencedArtifact(it.fileName) }
-        manifest.audioTracks.forEach { requireReferencedArtifact(it.fileName) }
+        val _ = requireReferencedArtifact(manifest.video.fileName)
+        manifest.subtitles.forEach { val _ = requireReferencedArtifact(it.fileName) }
+        manifest.audioTracks.forEach { val _ = requireReferencedArtifact(it.fileName) }
         val referencedNames = buildSet {
             add(manifest.video.fileName)
             manifest.subtitles.mapTo(this) { it.fileName }

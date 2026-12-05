@@ -11,10 +11,13 @@ internal class RenderParams {
     private val entries = mutableListOf<Pair<Int, Pointer?>>()
     private val values = mutableListOf<Memory>()
 
+    @IgnorableReturnValue
     fun string(type: Int, value: String): RenderParams = add(type, nativeString(value))
 
+    @IgnorableReturnValue
     fun int(type: Int, value: Int): RenderParams = add(type, Memory(Int.SIZE_BYTES.toLong()).apply { setInt(0, value) })
 
+    @IgnorableReturnValue
     fun ints(type: Int, vararg value: Int): RenderParams = add(
         type,
         Memory(Int.SIZE_BYTES.toLong() * value.size).apply {
@@ -22,12 +25,15 @@ internal class RenderParams {
         },
     )
 
+    @IgnorableReturnValue
     fun long(type: Int, value: Long): RenderParams =
         add(type, Memory(Long.SIZE_BYTES.toLong()).apply { setLong(0, value) })
 
+    @IgnorableReturnValue
     fun memory(type: Int, value: Memory): RenderParams = add(type, value)
 
     /** A value that isn't the array's own, such as the frame's pixels. */
+    @IgnorableReturnValue
     fun pointer(type: Int, value: Pointer): RenderParams {
         entries += type to value
         return this

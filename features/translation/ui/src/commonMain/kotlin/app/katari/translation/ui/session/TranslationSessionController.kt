@@ -379,6 +379,7 @@ class TranslationSessionController(
         }
     }
 
+    @IgnorableReturnValue
     private fun nextGeneration(): Long {
         generation += 1
         return generation

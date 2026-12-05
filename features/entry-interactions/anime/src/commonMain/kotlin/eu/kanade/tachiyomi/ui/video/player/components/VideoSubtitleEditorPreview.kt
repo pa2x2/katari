@@ -147,7 +147,7 @@ internal fun VideoSubtitleEditorPreview(
                 val from = stack ?: drawn ?: return@KeyboardShortcutHandler
                 val step = if (far) FAR_KEY_STEP else KEY_STEP
                 val to = from.translate(dx * step * latestLayout.areaWidth, dy * step * latestLayout.areaHeight)
-                moveTo(from, to, latestAppearance, KEY_SNAP_PX)
+                val _ = moveTo(from, to, latestAppearance, KEY_SNAP_PX)
                 moved = true
             }
         }

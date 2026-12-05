@@ -89,7 +89,8 @@ class EntryCoverViewModel(
     private fun save(context: PlatformContext, page: EntryCoverPage, write: suspend (data: Any, name: String) -> Unit) {
         viewModelScope.launch {
             try {
-                imageOf(page)?.let { write(it.data, it.name) }
+                val image = checkNotNull(imageOf(page)) { "No $page to save" }
+                write(image.data, image.name)
                 snackbarHostState.showSnackbar(
                     context.stringResource(
                         when (page) {
@@ -117,7 +118,7 @@ class EntryCoverViewModel(
     fun shareImage(context: PlatformContext, page: EntryCoverPage) {
         viewModelScope.launch {
             try {
-                val image = imageOf(page) ?: return@launch
+                val image = checkNotNull(imageOf(page)) { "No $page to share" }
                 coverExport.share(context, image.data, image.name)
             } catch (e: Throwable) {
                 logcat(LogPriority.ERROR, e)
@@ -157,10 +158,10 @@ class EntryCoverViewModel(
                 try {
                     if (entry.source == LOCAL_SOURCE_ID) {
                         coverDocuments.replaceLocalCover(entry, it)
-                        updateEntry.awaitUpdateCoverLastModified(entry.id)
+                        val _ = updateEntry.awaitUpdateCoverLastModified(entry.id)
                     } else if (entry.favorite) {
                         coverCache.setCustomCoverToCache(entry, it)
-                        updateEntry.awaitUpdateCoverLastModified(entry.id)
+                        val _ = updateEntry.awaitUpdateCoverLastModified(entry.id)
                     }
                     notifyCoverUpdated(context)
                 } catch (e: Exception) {
@@ -174,7 +175,7 @@ class EntryCoverViewModel(
         viewModelScope.launchIO {
             try {
                 coverCache.deleteCustomCover(entryId)
-                entryRepository.update(
+                val _ = entryRepository.update(
                     entryRepository.getEntryById(entryId)!!
                         .copy(coverLastModified = Instant.now().toEpochMilli()),
                 )
@@ -189,6 +190,15 @@ class EntryCoverViewModel(
         viewModelScope.launch {
             snackbarHostState.showSnackbar(
                 context.stringResource(MR.strings.notification_first_add_to_library),
+                withDismissAction = true,
+            )
+        }
+    }
+
+    fun showPickerFailed(context: PlatformContext) {
+        viewModelScope.launch {
+            snackbarHostState.showSnackbar(
+                context.stringResource(MR.strings.file_picker_error),
                 withDismissAction = true,
             )
         }

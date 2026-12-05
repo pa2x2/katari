@@ -68,7 +68,7 @@ class Disconnection(
         }
         if (server != null && token != null) {
             try {
-                clients.of(server, token).revoke(device)
+                val _ = clients.of(server, token).revoke(device)
             } catch (e: SyncFailure.Refused) {
                 if (e.reason.passes) {
                     logcat(LogPriority.INFO, e) { "The sync server can't remove this device's registration now" }

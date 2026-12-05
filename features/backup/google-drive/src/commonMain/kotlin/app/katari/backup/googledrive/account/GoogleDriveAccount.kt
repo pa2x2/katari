@@ -90,7 +90,7 @@ class GoogleDriveAccount(
         preferences.accessRemoved.set(false)
         preferences.account.set(account)
         try {
-            folders()
+            val _ = folders()
         } catch (e: IOException) {
             // The first backup makes them instead
         } catch (e: DriveFailure.Busy) {
@@ -120,7 +120,9 @@ class GoogleDriveAccount(
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return
         val id = preferences.folderId.get()
-        if (id.isNotEmpty()) api.rename(id, trimmed)
+        if (id.isNotEmpty()) {
+            val _ = api.rename(id, trimmed)
+        }
         preferences.folderName.set(trimmed)
     }
 

@@ -83,7 +83,7 @@ internal class PageWindows(private val page: ChromiumPage, private val opener: O
 
     // Chromium runs the scripts in the order they were sent
     private fun deliver(script: String) {
-        page.scope.launch { page.evaluateJavascript(script) }
+        page.scope.launch { val _ = page.evaluateJavascript(script) }
     }
 
     /** The page that opened a popup, and the id its script knows the popup by. */

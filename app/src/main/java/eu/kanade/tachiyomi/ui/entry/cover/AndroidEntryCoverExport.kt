@@ -15,10 +15,11 @@ import eu.kanade.tachiyomi.util.system.toShareIntent
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.domain.storage.DocumentUri
+import java.io.IOException
 
 /**
  * Saves into the device's pictures through [ImageSaver], and shares a copy written to the cache's shared image folder
- * through the system share sheet. An image that doesn't decode to a bitmap, such as an animated cover, is skipped.
+ * through the system share sheet.
  */
 @Inject
 class AndroidEntryCoverExport(private val imageSaver: ImageSaver) : EntryCoverExport {
@@ -27,7 +28,7 @@ class AndroidEntryCoverExport(private val imageSaver: ImageSaver) : EntryCoverEx
     override val savesToPickedDocument: Boolean = false
 
     override suspend fun saveToPictures(context: PlatformContext, data: Any, name: String) {
-        save(context, data, name, Location.Pictures.create())
+        val _ = save(context, data, name, Location.Pictures.create())
     }
 
     override suspend fun saveToDocument(context: PlatformContext, data: Any, document: DocumentUri) {
@@ -35,14 +36,13 @@ class AndroidEntryCoverExport(private val imageSaver: ImageSaver) : EntryCoverEx
     }
 
     override suspend fun share(context: PlatformContext, data: Any, name: String) {
-        val uri = save(context, data, name, Location.Cache) ?: return
+        val uri = save(context, data, name, Location.Cache)
         withUIContext {
             context.startActivity(uri.toShareIntent(context))
         }
     }
 
-    /** @return the uri of the saved file, or null when the image doesn't decode to a bitmap. */
-    private suspend fun save(context: PlatformContext, data: Any, name: String, location: Location): Uri? {
+    private suspend fun save(context: PlatformContext, data: Any, name: String, location: Location): Uri {
         val req = ImageRequest.Builder(context)
             .data(data)
             .size(Size.ORIGINAL)
@@ -52,7 +52,7 @@ class AndroidEntryCoverExport(private val imageSaver: ImageSaver) : EntryCoverEx
             val result = context.imageLoader.execute(req).image?.asDrawable(context.resources)
 
             // TODO: Handle animated cover
-            val bitmap = result?.getBitmapOrNull() ?: return@withIOContext null
+            val bitmap = result?.getBitmapOrNull() ?: throw IOException("The image didn't load as a bitmap")
             imageSaver.save(
                 Image.Cover(
                     bitmap = bitmap,

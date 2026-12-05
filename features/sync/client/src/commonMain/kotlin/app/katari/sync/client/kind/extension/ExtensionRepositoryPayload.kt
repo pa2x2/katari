@@ -24,4 +24,5 @@ data class ExtensionRepositoryPayload(
      * sync wasn't recording, or by a version 1 app, which carried no time.
      */
     @ProtoNumber(9) val added: Stamped<Boolean> = Stamped(true, Stamped.UNKNOWN_EDIT),
+    @ProtoNumber(10) val iconUrl: String? = null,
 )

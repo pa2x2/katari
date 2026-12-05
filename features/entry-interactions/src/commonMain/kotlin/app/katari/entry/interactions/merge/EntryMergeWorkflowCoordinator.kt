@@ -320,8 +320,12 @@ internal class EntryMergeWorkflowCoordinator(
             ?.let { host.profile(it.profileId).entries(listOf(it.entryId)).singleOrNull() }
         when {
             root == null -> Unit
-            intent.claimedEntryIds.isEmpty() -> sourceGroups.addedToLibrary(root)
-            else -> sourceGroups.claim(root, intent.claimedEntryIds)
+            intent.claimedEntryIds.isEmpty() -> {
+                val _ = sourceGroups.addedToLibrary(root)
+            }
+            else -> {
+                val _ = sourceGroups.claim(root, intent.claimedEntryIds)
+            }
         }
         return result
     }

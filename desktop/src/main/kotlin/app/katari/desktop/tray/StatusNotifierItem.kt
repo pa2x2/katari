@@ -170,7 +170,9 @@ internal class StatusNotifierItem(
             signal.iface != WATCHER_INTERFACE -> Unit
             signal.member == "StatusNotifierHostRegistered" -> host.value = true
             // Another tray may still run
-            signal.member == "StatusNotifierHostUnregistered" -> readHost(bus)
+            signal.member == "StatusNotifierHostUnregistered" -> {
+                val _ = readHost(bus)
+            }
         }
     }
 

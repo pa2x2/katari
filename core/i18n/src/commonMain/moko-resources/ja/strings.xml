@@ -15,7 +15,6 @@
     <string name="action_filter">フィルター</string>
     <string name="action_filter_bookmarked">ブックマーク済み</string>
     <string name="action_filter_unread">未読</string>
-    <string name="action_filter_empty">フィルタを削除</string>
     <string name="action_sort_alpha">アルファベット順</string>
     <string name="action_sort_total">総章数</string>
     <string name="action_sort_last_read">最後に読んだ順</string>
@@ -52,7 +51,6 @@
     <string name="action_share">共有</string>
     <string name="action_save">保存</string>
     <string name="action_reset">リセット</string>
-    <string name="action_open_log">ログを開く</string>
     <string name="action_restore">復元</string>
     <string name="loading">読み込み中…</string>
     <string name="app_not_available">アプリが利用できません</string>
@@ -123,15 +121,12 @@
     <string name="second_to_last">最後に読んだ章から 2 つ前の章</string>
     <string name="pref_download_new">新しい章をダウンロード</string>
     <string name="pref_create_backup">バックアップを作成</string>
-    <string name="pref_create_backup_summ">現在のライブラリを復元するために使用できます</string>
     <string name="pref_restore_backup">バックアップを復元</string>
-    <string name="pref_restore_backup_summ">バックアップファイルからライブラリを復元する</string>
     <string name="backup_created">バックアップが作成されました</string>
     <string name="cache_delete_error">消去中にエラーが発生しました</string>
     <string name="pref_clear_database">データベースをクリア</string>
     <string name="pref_clear_database_summary">ライブラリにない項目の履歴を削除</string>
     <string name="version">バージョン</string>
-    <string name="pref_enable_acra">クラッシュレポートを送信する</string>
     <string name="username">ユーザー名</string>
     <string name="password">パスワード</string>
     <string name="action_add">追加</string>
@@ -154,17 +149,14 @@
     <string name="fourth_to_last">最後に読んだ章から 4 つ前の章</string>
     <string name="fifth_to_last">最後に読んだ章から 5 つ前の章</string>
     <string name="restore_completed">復元が完了しました</string>
-    <string name="backup_choice">何をバックアップしたいですか？</string>
     <string name="restoring_backup">バックアップを復元中</string>
     <string name="creating_backup">バックアップを作成中</string>
     <string name="cache_deleted">キャッシュがクリアされ、%1$d 個のファイルが削除されました</string>
     <string name="pref_clear_cookies">Cookie を削除</string>
     <string name="cookies_cleared">Cookie を削除しました</string>
     <string name="clear_database_completed">エントリーを削除しました</string>
-    <string name="pref_acra_summary">バグの修正などに役立ちます。個人情報を送信しません</string>
     <string name="unknown_error">不明なエラー</string>
     <string name="updating_category">カテゴリーを更新中</string>
-    <string name="no_more_results">これ以上の結果はありません</string>
     <string name="action_global_search_hint">グローバル検索…</string>
     <string name="latest">最近の更新</string>
     <string name="browse">ブラウズ</string>
@@ -172,8 +164,6 @@
     <string name="unknown">不明</string>
     <string name="licensed">ライセンス済み</string>
     <string name="remove_from_library">ライブラリから削除</string>
-    <string name="manga_added_library">ライブラリに追加しました</string>
-    <string name="manga_removed_library">ライブラリから削除しました</string>
     <string name="delete_downloads_for_manga">ダウンロードした章を削除してもよろしいですか？</string>
     <string name="copied_to_clipboard">次をクリップボードにコピーしました: \n%1$s</string>
     <string name="display_mode_chapter">第 %1$s 章</string>
@@ -190,7 +180,6 @@
     <string name="completed">完結済み</string>
     <string name="title">タイトル</string>
     <string name="error_category_exists">この名前が既に存在しています！</string>
-    <string name="snack_categories_deleted">カテゴリーが削除されました</string>
     <string name="dialog_with_checkbox_remove_description">この章の読書日時を削除してもよろしいですか？</string>
     <string name="dialog_with_checkbox_reset">この項目の章をすべてリセット</string>
     <string name="snack_add_to_library">ライブラリに追加しますか？</string>
@@ -205,10 +194,8 @@
     <string name="migration_dialog_what_to_include">移行するデータを選択</string>
     <string name="migrate">移行</string>
     <string name="copy">コピー</string>
-    <string name="download_queue_error">章のダウンロードに失敗しました。「ダウンロード」にて再試行してください</string>
     <string name="notification_cover_update_failed">表紙を更新できませんでした</string>
     <string name="notification_first_add_to_library">まずは項目をライブラリに追加してください</string>
-    <string name="file_select_cover">表紙画像を選択</string>
     <string name="information_no_downloads">ダウンロードがありません</string>
     <string name="information_no_recent">最近の更新はありません</string>
     <string name="information_no_recent_manga">最近は何も読んでいません</string>
@@ -276,7 +263,6 @@
     <string name="backup_in_progress">既にバックアップ中です</string>
     <string name="restore_duration">%1$02d 分 %2$02d 秒</string>
     <string name="backup_restore_missing_sources">ソースがありません:</string>
-    <string name="invalid_backup_file_missing_manga">バックアップにはライブラリの項目が含まれません。</string>
     <string name="invalid_backup_file">無効なバックアップファイル：</string>
     <string name="pref_webtoon_side_padding">余白</string>
     <string name="pref_category_reading">読書中</string>
@@ -333,7 +319,6 @@
     <string name="tapping_inverted_vertical">縦</string>
     <string name="tapping_inverted_horizontal">水平</string>
     <string name="tapping_inverted_none">なし</string>
-    <string name="unknown_status">不明なステータス</string>
     <string name="unknown_author">作者不明</string>
     <string name="requires_app_restart">変更を適用するには再起動してください</string>
     <string name="label_network">ネットワーク</string>
@@ -440,7 +425,6 @@
     <string name="pref_highest">最高</string>
     <string name="pref_inverted_colors">反転配色</string>
     <string name="relative_time_today">今日</string>
-    <string name="help_translate">翻訳に協力</string>
     <string name="getting_started_guide">入門ガイド</string>
     <string name="pref_tablet_ui_mode">タブレット UI</string>
     <string name="pref_remove_exclude_categories">除外対象カテゴリー</string>
@@ -489,14 +473,12 @@
     <string name="action_sort_unread_count">未読の章数</string>
     <string name="pref_reset_viewer_flags">シリーズごとのリーダー設定をリセット</string>
     <string name="pref_reset_viewer_flags_summary">すべてのシリーズの読書モードと画面の向きをリセットします</string>
-    <string name="download_notifier_split_page_path_not_found">ページ %d のファイルパスが見つかりませんでした</string>
     <string name="pref_reset_viewer_flags_success">すべてのリーダー設定がリセットされました</string>
     <string name="pref_reset_viewer_flags_error">リーダー設定をリセットできませんでした</string>
     <string name="empty_screen">えっと、こりゃまずいですね</string>
     <string name="ext_info_version">バージョン</string>
     <string name="ext_info_language">言語</string>
     <string name="network_not_metered">非従量制課金接続でのみ</string>
-    <string name="cant_open_last_read_chapter">最後に読んだ章を開けませんでした</string>
     <string name="custom_cover">カスタム表紙</string>
     <string name="not_installed">未インストール</string>
     <string name="pref_app_language">アプリ言語</string>
@@ -511,7 +493,6 @@
     <string name="appwidget_updates_description">最近更新されたライブラリの項目を見る</string>
     <string name="appwidget_unavailable_locked">アプリロックが有効になっている場合、ウィジェットは利用できません</string>
     <string name="update_already_running">アップデートはすでに進行中です</string>
-    <string name="error_user_agent_string_blank">ユーザーエージェント文字列は空白にすることはできません</string>
     <string name="theme_tidalwave">津波</string>
     <string name="download_ahead">事前ダウンロード</string>
     <string name="auto_download_while_reading">読書中に自動でダウンロード</string>
@@ -535,7 +516,6 @@
     <string name="action_open_random_manga">おまかせ閲覧</string>
     <string name="information_no_entries_found">このカテゴリーには該当する項目が見つかりませんでした</string>
     <string name="download_notifier_cache_renewal">ダウンロード内容を検査しています</string>
-    <string name="fdroid_warning">F-Droid で提供されているビルドは公式にはサポートされていません。 \nタップして詳細をご覧ください。</string>
     <string name="action_display_show_continue_reading_button">続きを読むボタン</string>
     <string name="pref_invalidate_download_cache">ダウンロードのインデックスを再作成する</string>
     <string name="pref_invalidate_download_cache_summary">ダウンロードした章の再スキャンを強制</string>
@@ -568,13 +548,8 @@
     <string name="pref_page_rotate">画面に合わせるように幅広いページを回転</string>
     <string name="pref_page_rotate_invert">回転した幅広いページの向きを反転</string>
     <string name="pref_debug_info">デバッグ情報</string>
-    <string name="action_set_interval">間隔を設定</string>
     <string name="action_filter_interval_custom">カスタマイズした更新頻度</string>
-    <string name="action_sort_next_updated">次の更新予定</string>
-    <string name="intervals_header">間隔</string>
     <string name="has_results">結果あり</string>
-    <string name="manga_display_interval_title">毎に評価</string>
-    <string name="manga_display_modified_interval_title">ごとに更新するように設定する</string>
     <string name="delete_downloaded">ダウンロードを削除</string>
     <string name="action_ok">OK</string>
     <string name="syncing_library">ライブラリを同期しています</string>
@@ -610,7 +585,6 @@
     <string name="onboarding_storage_action_select">フォルダーを選択してください</string>
     <string name="pref_onboarding_guide">初回設定ガイド</string>
     <string name="onboarding_action_finish">はじめる</string>
-    <string name="onboarding_storage_selection_required">フォルダーを選択する必要があります</string>
     <string name="onboarding_action_skip">スキップ</string>
     <string name="onboarding_action_next">次へ</string>
     <string name="no_location_set">保存場所が設定されていません</string>

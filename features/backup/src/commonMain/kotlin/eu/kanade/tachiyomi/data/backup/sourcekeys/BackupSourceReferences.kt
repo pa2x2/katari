@@ -26,7 +26,7 @@ internal fun Backup.referencedSourceKeys(): Set<Long> {
 
 internal fun BackupEntry.sourceKeys(): List<Long> = listOfNotNull(source, mergeTargetSource)
 
-private fun BackupPreference.sourceKeys(): List<Long> = buildList { mapSourceKeys { key -> key.also(::add) } }
+private fun BackupPreference.sourceKeys(): List<Long> = buildList { val _ = mapSourceKeys { key -> key.also(::add) } }
 
 /**
  * [BackupEntry.mergeTargetSource] keeps the backup's key: a backup without merge feature state has it turned into one,

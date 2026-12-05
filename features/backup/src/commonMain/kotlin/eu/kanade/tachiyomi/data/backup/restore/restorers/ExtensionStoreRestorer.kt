@@ -23,6 +23,7 @@ class ExtensionStoreRestorer(
             contactDiscord = store.contact.discord,
             format = store.format.key,
             extensionListUrl = store.extensionListUrl,
+            iconUrl = store.iconUrl,
         )
     }
 }

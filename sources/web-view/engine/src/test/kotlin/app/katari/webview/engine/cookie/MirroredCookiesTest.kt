@@ -40,7 +40,7 @@ class MirroredCookiesTest {
             Cookie.parse(site, "pref=c; Domain=example.org; Path=/; Max-Age=3600")!!,
         )
         store.save(cookies)
-        cookies.forEach { mirrored.storeChanged(CookieChange.Stored(it), chromium) }
+        cookies.forEach { val _ = mirrored.storeChanged(CookieChange.Stored(it), chromium) }
 
         mirrored.read(runBlocking { chromium.read() }, store)
 
@@ -67,7 +67,7 @@ class MirroredCookiesTest {
         val theme = Cookie.parse(site, "theme=dark; Max-Age=3600")!!
         val refused = Cookie.parse(site, "__Host-id=7; Path=/")!!
         store.save(listOf(login, theme, refused))
-        listOf(login, theme, refused).forEach { mirrored.storeChanged(CookieChange.Stored(it), chromium) }
+        listOf(login, theme, refused).forEach { val _ = mirrored.storeChanged(CookieChange.Stored(it), chromium) }
         mirrored.read(runBlocking { chromium.read() }, store)
 
         // The page logs out and changes the theme, while a response changes the theme too, not yet passed on
@@ -76,7 +76,7 @@ class MirroredCookiesTest {
         val newerTheme = Cookie.parse(site, "theme=sepia; Max-Age=3600")!!
         store.save(listOf(newerTheme))
         mirrored.read(runBlocking { chromium.read() }, store)
-        mirrored.storeChanged(CookieChange.Stored(newerTheme), chromium)
+        val _ = mirrored.storeChanged(CookieChange.Stored(newerTheme), chromium)
 
         store.all() shouldContainExactlyInAnyOrder listOf(newerTheme, refused)
         chromium.held.map { it.name to it.value } shouldBe listOf("theme" to "sepia")
@@ -93,11 +93,11 @@ class MirroredCookiesTest {
         val siteWide = Cookie.parse(page, "cf_clearance=site; Domain=example.org; Path=/; Max-Age=3600")!!
         val hostOnly = Cookie.parse(page, "cf_clearance=host; Path=/; Max-Age=3600")!!
         store.save(listOf(siteWide, hostOnly))
-        listOf(siteWide, hostOnly).forEach { mirrored.storeChanged(CookieChange.Stored(it), chromium) }
+        listOf(siteWide, hostOnly).forEach { val _ = mirrored.storeChanged(CookieChange.Stored(it), chromium) }
         mirrored.read(runBlocking { chromium.read() }, store)
 
         store.replaceIfUnchanged(hostOnly, null)
-        mirrored.storeChanged(CookieChange.Removed(hostOnly), chromium)
+        val _ = mirrored.storeChanged(CookieChange.Removed(hostOnly), chromium)
         mirrored.read(runBlocking { chromium.read() }, store)
 
         chromium.held.map { it.domain to it.value } shouldBe listOf(".example.org" to "site")

@@ -101,7 +101,9 @@ class LiveUpdates(
         val announced = AtomicReference<ServerIdentity?>(null)
         val messages = Channel<ChangesAvailable>(Channel.CONFLATED)
         val receiving = launch {
-            for (changes in messages) withClient(latest) { inbox.announced(changes, it) }
+            for (changes in messages) {
+                val _ = withClient(latest) { inbox.announced(changes, it) }
+            }
         }
         val polling = launch {
             state.collectLatest { if (it == LiveUpdatesState.NOT_WORKING) pollMessages(latest) }

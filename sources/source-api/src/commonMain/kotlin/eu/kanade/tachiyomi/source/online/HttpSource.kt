@@ -1,9 +1,9 @@
 package eu.kanade.tachiyomi.source.online
 
+import app.katari.core.common.network.awaitSuccessForCaller
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.asObservableSuccess
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.network.newCachelessCallWithProgress
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -401,7 +401,7 @@ abstract class HttpSource : CatalogueSource {
 
     suspend fun getImage(page: Page, existingSize: Long = 0L): Response {
         return client.newCachelessCallWithProgress(imageRequest(page), page, existingSize)
-            .awaitSuccess()
+            .awaitSuccessForCaller()
     }
 
     /**

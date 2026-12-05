@@ -48,7 +48,7 @@ internal class BookConsumptionProcessor(
             "Failed to update BOOK consumption state"
         }
         progressStates.filter { it.chapterId in chapterIdsToUpdate }.forEach { current ->
-            entryProgressRepository.editAndSyncChild(
+            val _ = entryProgressRepository.editAndSyncChild(
                 current.copy(
                     locator = if (consumed) {
                         current.locator

@@ -66,7 +66,7 @@ class StatisticsEpochTest {
 
                     b.sql(*showRows("/show"), startedAt(NOVEMBER))
                     b.join(server, account)
-                    b.sync()
+                    val _ = b.sync()
                     val proposal = b.account.firstSyncProposal()
                         .shouldBeInstanceOf<AccountCall.Done<List<ProfilePairing>>>().value
                     b.account.answerFirstSync(

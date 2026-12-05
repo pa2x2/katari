@@ -47,7 +47,9 @@ internal object UnknownFields {
 
     private fun Buffer.copyValue(wireType: Int, number: Long, into: Buffer) {
         when (wireType) {
-            WIRE_VARINT -> copyVarint(into)
+            WIRE_VARINT -> {
+                val _ = copyVarint(into)
+            }
             WIRE_FIXED64 -> into.write(this, 8)
             WIRE_LENGTH_DELIMITED -> into.write(this, copyVarint(into))
             WIRE_START_GROUP -> while (true) {

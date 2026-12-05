@@ -21,8 +21,8 @@ internal class PageDevTools(browser: CefBrowser) {
      * Sends [userAgent] with every request the page and each of its frames make, other sites' frames among them, and
      * tells it to their scripts ([PageUserAgent]).
      */
-    suspend fun setUserAgent(userAgent: String) {
-        PageUserAgent(session, userAgent).apply()
+    suspend fun setUserAgent(userAgent: String, engineVersion: String?) {
+        PageUserAgent(session, userAgent, engineVersion).apply()
     }
 
     suspend fun evaluate(script: String): String? = session.evaluate(script)
@@ -33,7 +33,7 @@ internal class PageDevTools(browser: CefBrowser) {
      */
     suspend fun addDocumentScript(source: String): Boolean {
         // Chromium adds such scripts through the Page domain
-        session.call("Page.enable") ?: return false
+        if (session.call("Page.enable") == null) return false
         val added = session.call(
             "Page.addScriptToEvaluateOnNewDocument",
             buildJsonObject { put("source", source) },

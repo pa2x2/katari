@@ -12,7 +12,7 @@ internal fun cacheExtensionApk(source: File, cacheDir: File, packageName: String
     val target = File(cacheDir, "$filePrefix${source.length()}-${source.lastModified()}.apk")
 
     if (!target.isFile || target.length() != source.length()) {
-        source.copyAndSetReadOnlyTo(target, overwrite = true)
+        val _ = source.copyAndSetReadOnlyTo(target, overwrite = true)
         cacheDir.listFiles()
             ?.filter { it.isFile && it != target && it.name.startsWith(filePrefix) }
             ?.forEach(File::delete)

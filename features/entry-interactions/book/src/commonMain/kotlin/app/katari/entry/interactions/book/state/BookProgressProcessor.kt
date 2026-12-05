@@ -39,7 +39,7 @@ internal class BookProgressProcessor(
             val chapterId = state.sourceChildKey
                 ?.let(chaptersByProgressKey::get)
                 ?.id
-            entryProgressRepository.mergeAndSyncChild(state.toDomainState(entry.id, chapterId))
+            val _ = entryProgressRepository.mergeAndSyncChild(state.toDomainState(entry.id, chapterId))
         }
     }
 
@@ -55,7 +55,7 @@ internal class BookProgressProcessor(
 
         resourceMappings.forEach { mapping ->
             val source = sourceStates[mapping.sourceContentKey to mapping.sourceResourceKey] ?: return@forEach
-            entryProgressRepository.mergeAndSyncChild(
+            val _ = entryProgressRepository.mergeAndSyncChild(
                 source.copy(
                     entryId = targetEntry.id,
                     chapterId = mapping.targetChapterId,

@@ -40,7 +40,7 @@ internal class EntryNotesViewModel(
     init {
         viewModelScope.launchNonCancellable {
             for (notes in pendingNotes) {
-                entryRepository.updateNotes(entry.id, entry.profileId, notes)
+                val _ = entryRepository.updateNotes(entry.id, entry.profileId, notes)
             }
         }
     }

@@ -154,7 +154,7 @@ class UpdatesViewModel(
         download = { chapters ->
             viewModelScope.launch {
                 chapters.groupBy { it.entry }.forEach { (entry, group) ->
-                    entryDownloadActionFeature.download(entry, group.map { it.chapter }, startNow = false)
+                    val _ = entryDownloadActionFeature.download(entry, group.map { it.chapter }, startNow = false)
                 }
             }
         },
@@ -469,7 +469,7 @@ class UpdatesViewModel(
                 ChapterDownloadAction.START -> {
                     downloadChapters(chapterItems)
                     if (chapterItems.any { it.downloadStateProvider() == EntryDownloadState.ERROR }) {
-                        entryDownloadActionFeature.retry(
+                        val _ = entryDownloadActionFeature.retry(
                             chapterItems.map { item ->
                                 val update = item.update as UpdateItem.EntryUpdate
                                 downloadActionRequest(update.entryType, update.sourceId)
@@ -538,7 +538,7 @@ class UpdatesViewModel(
         viewModelScope.launchNonCancellable {
             updates.entryChapterSelections()
                 .forEach { (entry, chapters) ->
-                    entryConsumptionFeature.setConsumed(entry, chapters, consumed)
+                    val _ = entryConsumptionFeature.setConsumed(entry, chapters, consumed)
                 }
         }
         toggleAllSelection(false)
@@ -552,7 +552,7 @@ class UpdatesViewModel(
         viewModelScope.launchNonCancellable {
             updates.entryChapterSelections()
                 .forEach { (entry, chapters) ->
-                    entryBookmarkFeature.setBookmarked(entry, chapters, bookmark)
+                    val _ = entryBookmarkFeature.setBookmarked(entry, chapters, bookmark)
                 }
         }
         toggleAllSelection(false)
@@ -584,7 +584,7 @@ class UpdatesViewModel(
                 val entryId = updates.first().update.entryId
                 val entry = getEntry.await(entryId) ?: continue
                 val chapters = updates.mapNotNull { entryChapterRepository.getChapterById(it.update.chapterId) }
-                entryDownloadActionFeature.download(
+                val _ = entryDownloadActionFeature.download(
                     entry = entry,
                     chapters = chapters,
                     startNow = startNow,
@@ -607,7 +607,7 @@ class UpdatesViewModel(
                 .forEach { (entryId, updates) ->
                     val entry = getEntry.await(entryId) ?: return@forEach
                     val chapters = updates.mapNotNull { entryChapterRepository.getChapterById(it.update.chapterId) }
-                    entryDownloadActionFeature.delete(
+                    val _ = entryDownloadActionFeature.delete(
                         entry = entry,
                         chapters = chapters,
                     )

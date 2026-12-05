@@ -210,6 +210,7 @@ class BrowseFeedService(
 
     private fun sourceOf(feedId: String): Long? = preferences.savedFeeds.get().firstOrNull { it.id == feedId }?.sourceId
 
+    @IgnorableReturnValue
     private suspend fun forget(feedId: String): SourceFeedState? {
         preferences.feedTimeline(feedId).delete()
         return feedStates.remove(profileId(), feedId)

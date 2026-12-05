@@ -35,7 +35,7 @@ internal object ForgottenPages {
         val activity = Activity()
         pages[page] = activity
         cleaner.register(view, Forgotten(page))
-        checks
+        val _ = checks
         return activity
     }
 

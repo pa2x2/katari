@@ -63,6 +63,7 @@ class DownloadRequestInbox(
     }
 
     /** Carries out the requests waiting whose entry is here now, apart from whoever asked. */
+    @IgnorableReturnValue
     fun lookAgain(): Job = scope.launch { working.withLock { carryOut() } }
 
     /** Waits until the looks started so far are done, such as before the database closes. */

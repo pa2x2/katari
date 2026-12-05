@@ -61,7 +61,9 @@ class RequestedDownloads(
             }
             found = listed(entry, request.chapters)
         }
-        if (found.isNotEmpty()) downloads.download(entry, found)
+        if (found.isNotEmpty()) {
+            val _ = downloads.download(entry, found)
+        }
         val foundUrls = found.mapTo(mutableSetOf()) { it.url }
         val gone = request.chapters.filter { it.url !in foundUrls }
         if (gone.isNotEmpty()) tell(entry, request, gone, DownloadRequestFailure.Reason.CHAPTERS_GONE)

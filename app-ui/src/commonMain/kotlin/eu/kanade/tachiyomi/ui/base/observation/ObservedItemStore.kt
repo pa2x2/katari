@@ -64,7 +64,7 @@ class ObservedItemStore<K : Any, T : Any>(
     }
 
     fun seedAll(items: Iterable<T>) {
-        items.forEach(::seed)
+        items.forEach { val _ = seed(it) }
     }
 
     private fun register(key: K): MutableStateFlow<T?> {

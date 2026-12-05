@@ -79,7 +79,7 @@ class GoogleDriveDestination(
             DriveProperties.PROFILES to details.profiles.toString(),
             DriveProperties.MANUAL to details.isManual.toString(),
         )
-        api.upload(backup.file, fileNames.newFileName(), deviceFolder, properties)
+        val _ = api.upload(backup.file, fileNames.newFileName(), deviceFolder, properties)
         // Only once the new one is in, so a failed backup never costs an old one
         api.list(backupsQuery(installation))
             .sortedByDescending { it.madeAt() }

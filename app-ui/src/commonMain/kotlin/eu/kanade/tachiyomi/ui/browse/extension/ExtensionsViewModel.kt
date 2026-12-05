@@ -141,7 +141,7 @@ class ExtensionsViewModel(
                 .groupBy { sourceLanguageKey(it.lang) }
                 .toSortedMap(LocaleHelper.comparator)
                 .map { (lang, exts) ->
-                    ExtensionUiModel.Header.Text(LocaleHelper.getSourceDisplayName(lang, context)) to
+                    ExtensionUiModel.Header.Text(lang, LocaleHelper.getSourceDisplayName(lang, context)) to
                         exts.map(extensionMapper(downloads))
                 }
             if (languagesWithExtensions.isNotEmpty()) {
@@ -279,19 +279,19 @@ class ExtensionsViewModel(
 
     private fun install(extension: Extension.Available) {
         viewModelScope.launchIO {
-            extensions.install(extension).collectToInstallUpdate(extension)
+            val _ = extensions.install(extension).collectToInstallUpdate(extension)
         }
     }
 
     fun updateExtension(extension: Extension.Installed) {
         viewModelScope.launchIO {
-            extensions.update(extension).collectToInstallUpdate(extension)
+            val _ = extensions.update(extension).collectToInstallUpdate(extension)
         }
     }
 
     fun reinstallExtension(extension: Extension.Installed) {
         viewModelScope.launchIO {
-            extensions.reinstall(extension).collectToInstallUpdate(extension)
+            val _ = extensions.reinstall(extension).collectToInstallUpdate(extension)
         }
     }
 

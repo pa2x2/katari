@@ -77,7 +77,7 @@ class OutboxDrain(
         rows.forEach { row ->
             val stamp = stamper.stamp(row.changed_at, row.seen_physical, row.seen_counter.toInt())
             val kind = SyncKinds.named(row.kind) ?: return@forEach
-            drain.touch(kind, LocalRef(row.local_ref), row.record_key, row.fields, stamp)
+            val _ = drain.touch(kind, LocalRef(row.local_ref), row.record_key, row.fields, stamp)
         }
         drain.addUnsyncedParents()
         drain.store()

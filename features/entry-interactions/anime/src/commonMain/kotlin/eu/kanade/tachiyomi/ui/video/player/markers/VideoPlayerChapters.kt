@@ -88,7 +88,7 @@ internal fun videoPlayerChapters(
         .distinct()
         .sorted()
     val parts = mutableListOf<Part>()
-    cuts.zipWithNext { startMs, endMs ->
+    for ((startMs, endMs) in cuts.zipWithNext()) {
         val owner = spans
             .filter { it.startMs <= startMs && it.endMs >= endMs }
             .maxWithOrNull(compareBy<Span>({ it.priority }, { it.startMs }))

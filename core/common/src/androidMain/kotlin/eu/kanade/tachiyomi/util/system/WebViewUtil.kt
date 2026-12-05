@@ -9,6 +9,7 @@ import android.webkit.WebView
 import androidx.webkit.UserAgentMetadata
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
+import app.katari.core.common.web.chromeClientHints
 import app.katari.core.common.web.webViewSafeHeaders
 import kotlinx.coroutines.suspendCancellableCoroutine
 import logcat.LogPriority
@@ -84,7 +85,7 @@ fun WebView.setDefaultSettings() {
         displayZoomControls = false
     }
 
-    CookieManager.getInstance().acceptThirdPartyCookies(this)
+    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
 }
 
 /**
@@ -97,23 +98,14 @@ fun WebView.setUserAgent(userAgent: String) {
 
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) return
 
-    val versionMatch = CHROME_VERSION_REGEX.find(userAgent) ?: return
-    val majorVersion = versionMatch.groupValues[1]
-    val fullVersion = majorVersion + versionMatch.groupValues[2].ifEmpty { ".0.0.0" }
-
     try {
         val metadata = WebSettingsCompat.getUserAgentMetadata(settings)
-        val brandVersionList = metadata.brandVersionList.map { brandVersion ->
-            val brand = when (brandVersion.brand) {
-                WEBVIEW_BRAND -> CHROME_BRAND
-                CHROMIUM_BRAND -> CHROMIUM_BRAND
-                else -> return@map brandVersion
-            }
-
+        val hints = chromeClientHints(userAgent, engineVersion = metadata.fullVersion) ?: return
+        val brandVersionList = hints.brands.map { brand ->
             UserAgentMetadata.BrandVersion.Builder()
-                .setBrand(brand)
-                .setMajorVersion(majorVersion)
-                .setFullVersion(fullVersion)
+                .setBrand(brand.brand)
+                .setMajorVersion(brand.majorVersion)
+                .setFullVersion(brand.fullVersion)
                 .build()
         }
 
@@ -121,7 +113,7 @@ fun WebView.setUserAgent(userAgent: String) {
             settings,
             UserAgentMetadata.Builder(metadata)
                 .setBrandVersionList(brandVersionList)
-                .setFullVersion(fullVersion)
+                .setFullVersion(hints.fullVersion)
                 .build(),
         )
     } catch (e: Exception) {
@@ -132,11 +124,6 @@ fun WebView.setUserAgent(userAgent: String) {
 fun Headers.toWebViewHeaders(): Map<String, String> = webViewSafeHeaders()
 
 fun Map<String, String>.toWebViewHeaders(): Map<String, String> = webViewSafeHeaders()
-
-private const val WEBVIEW_BRAND = "Android WebView"
-private const val CHROMIUM_BRAND = "Chromium"
-private const val CHROME_BRAND = "Google Chrome"
-private val CHROME_VERSION_REGEX = """Chrome/(\d+)(\.[\d.]+)?""".toRegex()
 
 private fun WebView.getWebViewMajorVersion(): Int {
     val uaRegexMatch = """.*Chrome/(\d+)\..*""".toRegex().matchEntire(getDefaultUserAgentString())

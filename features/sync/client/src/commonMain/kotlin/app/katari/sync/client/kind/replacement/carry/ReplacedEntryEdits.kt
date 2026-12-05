@@ -67,7 +67,7 @@ internal class ReplacedEntryEdits(private val writes: LocalWrites) {
      */
     suspend fun carryAll(from: String) {
         val carry = carryFor(from) ?: return
-        writes.database.fillRecordGroups()
+        val _ = writes.database.fillRecordGroups()
         CarriedChapterState(carry).chapterMarks()
         CARRIED.forEach { kind ->
             writes.database.sync_recordsQueries.liveOfKindInGroup(RecordGroups.entry(from), kind.name).awaitAsList()

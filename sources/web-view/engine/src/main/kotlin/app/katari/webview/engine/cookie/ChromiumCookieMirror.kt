@@ -124,14 +124,14 @@ class ChromiumCookieMirror(private val store: DesktopCookieStore) {
         chromium = null
         manager.removeAll()
         // Until the removal is applied, before Chromium writes its profile and ends, and then the read's own marker
-        manager.read()
+        val _ = manager.read()
         manager.removeAll()
     }
 
     private suspend fun seed(manager: ChromiumCookieManager) {
         chromium = manager
         manager.removeAll()
-        store.all().forEach { cookie -> mirrored.storeChanged(CookieChange.Stored(cookie), manager) }
+        store.all().forEach { cookie -> val _ = mirrored.storeChanged(CookieChange.Stored(cookie), manager) }
         read()
     }
 

@@ -49,6 +49,7 @@ object ExtensionRepositoryKind : SyncedKind<ExtensionRepositoryPayload>(
                 contactDiscord = row.contact_discord,
                 format = row.format,
                 extensionListUrl = row.extension_list_url,
+                iconUrl = row.icon_url,
                 added = stamps.field(ADDED, true, previous?.added),
             )
         }
@@ -76,6 +77,7 @@ object ExtensionRepositoryKind : SyncedKind<ExtensionRepositoryPayload>(
             contactDiscord = payload.contactDiscord,
             format = payload.format,
             extensionListUrl = payload.extensionListUrl,
+            iconUrl = payload.iconUrl,
         )
         return ApplyOutcome.Applied(LocalRef.of(payload.indexUrl))
     }

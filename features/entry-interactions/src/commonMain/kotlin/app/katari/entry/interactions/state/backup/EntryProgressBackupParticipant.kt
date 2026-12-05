@@ -38,6 +38,6 @@ internal class EntryProgressBackupParticipant(
             ENTRY_PROGRESS_BACKUP_SCHEMA_VERSION,
             EntryProgressSnapshot.serializer(),
         ) ?: return
-        feature().restore(event.entry, state)
+        val _ = feature().restore(event.entry, state)
     }
 }

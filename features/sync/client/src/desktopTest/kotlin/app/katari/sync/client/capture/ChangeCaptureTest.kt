@@ -62,8 +62,8 @@ class ChangeCaptureTest {
             val subtitleTimings = SubtitleTimingRepositoryImpl(device.handler)
             val db = device.database
 
-            entries.updateNotes(1, 1, "Written before sync")
-            chapters.update(chapters.getChapterById(10)!!.copy(read = true))
+            val _ = entries.updateNotes(1, 1, "Written before sync")
+            val _ = chapters.update(chapters.getChapterById(10)!!.copy(read = true))
             categories.insert(NewCategory("Before sync", 0))
             device.outboxKinds().shouldBeEmpty()
 
@@ -85,12 +85,12 @@ class ChangeCaptureTest {
                     id = 2,
                 )
             }
-            expect("entry notes", "entry") { entries.updateNotes(1, 1, "Notes") }
+            expect("entry notes", "entry") { val _ = entries.updateNotes(1, 1, "Notes") }
             expect("chapter unread", "chapter") {
-                chapters.update(chapters.getChapterById(10)!!.copy(read = false))
+                val _ = chapters.update(chapters.getChapterById(10)!!.copy(read = false))
             }
             expect("local-source chapter read", "chapter") {
-                chapters.update(chapters.getChapterById(11)!!.copy(read = true))
+                val _ = chapters.update(chapters.getChapterById(11)!!.copy(read = true))
             }
             expect("progress", "progress") {
                 progress.upsert(
@@ -155,7 +155,7 @@ class ChangeCaptureTest {
                 feedStates.savePosition(1, "feed", browsed, index = 9, scrollOffset = 120)
             }
             expect("feed picked", "feed.state") { feedStates.select(1, "feed", at = 500) }
-            expect("feed removed", "feed.state") { feedStates.remove(1, "feed") }
+            expect("feed removed", "feed.state") { val _ = feedStates.remove(1, "feed") }
             expect("library update started and finished", "library.update", "library.update") {
                 val reports = LibraryUpdateReportRepositoryImpl(device.handler, device.defaultProfile)
                 reports.startRun(1, startedAt = 100, trigger = LibraryUpdateTrigger.AUTOMATIC, librarySize = 2)
@@ -212,6 +212,7 @@ class ChangeCaptureTest {
                     contactDiscord = null,
                     format = "tachiyomi",
                     extensionListUrl = null,
+                    iconUrl = null,
                 )
             }
             expect("install and uninstall an extension", "extension.installed", "extension.installed") {
@@ -229,7 +230,7 @@ class ChangeCaptureTest {
                 device.sql("UPDATE entries SET favorite = 1, date_added = 2000 WHERE _id = 4")
             }
             expect("source refresh listing the back catalogue", "chapter") {
-                entries.updateFromSourceSync(
+                val _ = entries.updateFromSourceSync(
                     entries.getEntryById(1, 1)!!.copy(title = "Show (TV)", description = "Refreshed"),
                     profileId = 1,
                     updateTitle = true,
@@ -237,7 +238,7 @@ class ChangeCaptureTest {
                 val episode = chapters.getChapterById(10)!!
                 // The source no longer lists the recaps, whose history goes with them, and whose time joins one
                 // segment without a chapter
-                chapters.applySourceSync(
+                val _ = chapters.applySourceSync(
                     removedIds = listOf(12, 13),
                     updated = listOf(episode.copy(name = "Episode 1: Pilot")),
                     inserted = listOf(
@@ -249,7 +250,7 @@ class ChangeCaptureTest {
                 )
             }
             expect("source refresh finding a new release", "chapter") {
-                chapters.applySourceSync(
+                val _ = chapters.applySourceSync(
                     removedIds = emptyList(),
                     updated = emptyList(),
                     inserted = listOf(
@@ -260,7 +261,7 @@ class ChangeCaptureTest {
                     afterInserts = {},
                 )
             }
-            expect("clear history", "history", "statistics.epoch") { history.deleteAllHistory() }
+            expect("clear history", "history", "statistics.epoch") { val _ = history.deleteAllHistory() }
             // Rows that go with their entry, such as clearing the database of entries outside the library
             expect("entry removed as cache") { db.entriesQueries.deleteById(profileId = 1, entryId = 1) }
 

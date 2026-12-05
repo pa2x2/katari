@@ -19,11 +19,11 @@ class DetachedEntryFiltersTest {
         val draft = EntryFilterList(source).detachedCopy()
         val applied = draft.detachedCopy()
         (draft.single() as EntryFilter.Select<*>).state = 1
-        applied.withSourceFilterValues { values ->
+        val _ = applied.withSourceFilterValues { values ->
             (values.single() is ProviderChoice) shouldBe true
             (values.single() as ProviderChoice).state shouldBe 0
         }
-        draft.withSourceFilterValues { (it.single() as ProviderChoice).state shouldBe 1 }
+        val _ = draft.withSourceFilterValues { (it.single() as ProviderChoice).state shouldBe 1 }
         source.state shouldBe 0
     }
 

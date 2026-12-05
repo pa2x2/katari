@@ -140,7 +140,7 @@ interface EntryRepository {
         entryIds.distinct().forEach { entryId ->
             val entry = getEntryById(entryId, profileId) ?: return@forEach
             if (entry.favorite && entry.libraryPinned != libraryPinned) {
-                update(entry.copy(libraryPinned = libraryPinned), profileId)
+                val _ = update(entry.copy(libraryPinned = libraryPinned), profileId)
             }
         }
     }

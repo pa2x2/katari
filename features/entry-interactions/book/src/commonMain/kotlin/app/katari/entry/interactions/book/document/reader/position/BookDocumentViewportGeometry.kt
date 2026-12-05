@@ -97,7 +97,7 @@ internal class BookDocumentViewportText(
     fun topIn(viewport: LayoutCoordinates): Float? {
         // A scroll changes the transform without replacing LayoutCoordinates. Observe completed
         // placement so a restore cannot publish geometry from the frame before scrollToItem.
-        placementRevision
+        val _ = placementRevision
         val coordinates = coordinates?.takeIf { it.isAttached } ?: return null
         return viewport.localPositionOf(coordinates, Offset.Zero).y
     }

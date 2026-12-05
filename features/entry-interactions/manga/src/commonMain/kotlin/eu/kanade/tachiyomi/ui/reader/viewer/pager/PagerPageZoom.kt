@@ -114,6 +114,7 @@ internal class PagerPageZoom {
     }
 
     /** Moves the page by [delta] as far as its edges allow; returns how far it moved. */
+    @IgnorableReturnValue
     fun panBy(delta: Offset): Offset {
         val before = offset
         offset = clamped(offset + delta, scale)

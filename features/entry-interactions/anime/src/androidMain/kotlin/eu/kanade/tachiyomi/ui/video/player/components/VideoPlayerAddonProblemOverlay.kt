@@ -107,7 +107,7 @@ internal fun VideoPlayerAddonProblemOverlay(
             sourceChoice?.let { SourceChoiceButton(it) }
             Button(
                 label = stringResource(MR.strings.app_update_allow_installs),
-                onClick = { context.startActivity(installation.installPermissionIntent()) },
+                onClick = { installation.openInstallPermission(context) },
             )
         }
         // Installed waits for the package event that makes the add-on available.

@@ -24,7 +24,7 @@ fun rememberAppMigrating(): Boolean {
     val databaseRepository = remember { graph.databaseRepository }
     var appMigrating by remember { mutableStateOf(Migrator.isRunning) }
     LaunchedEffect(Unit) {
-        Migrator.awaitAndRelease()
+        val _ = Migrator.awaitAndRelease()
         appMigrating = false
     }
     // Uncaught on purpose: a failed database migration otherwise leaves the migrating screen up for good, while the

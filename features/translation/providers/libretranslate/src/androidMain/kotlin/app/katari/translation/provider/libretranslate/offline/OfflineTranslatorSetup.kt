@@ -54,7 +54,7 @@ internal class OfflineTranslatorSetup(
         models: Set<TranslationModelId>,
         allowMeteredNetwork: Boolean,
     ): TranslationModelOperationResult {
-        application.open()
+        val _ = application.open()
         return TranslationModelOperationResult.Failed(
             "Offline Translator manages language models in its own settings",
         )

@@ -159,7 +159,7 @@ internal class BookDocumentReaderController(
         onSessionActivated = { session ->
             selectionCoordinator?.updateCapabilities(session.readerCapabilities)
             childWebViewResolver.resolve(session)
-            promptForRemoteResources(session) {}
+            val _ = promptForRemoteResources(session) {}
         },
     )
     val bookSearch = BookDocumentBookSearch(
@@ -321,7 +321,7 @@ internal class BookDocumentReaderController(
             },
         )
         scope.launchNonCancellable {
-            dependencies.bookmarkFeature.setBookmarked(owner, listOf(chapter), !wasBookmarked)
+            val _ = dependencies.bookmarkFeature.setBookmarked(owner, listOf(chapter), !wasBookmarked)
         }
     }
 

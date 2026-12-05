@@ -39,9 +39,9 @@ object AppProcessStart {
     fun scheduleWarmups(executor: Executor, graph: () -> AppProcessGraph) {
         executor.execute {
             val startGraph = graph()
-            startGraph.networkHelper
-            startGraph.sourceManager
-            startGraph.database
+            val _ = startGraph.networkHelper
+            val _ = startGraph.sourceManager
+            val _ = startGraph.database
             startGraph.startupWarmups.forEach(StartupWarmup::warmUp)
         }
     }
@@ -58,7 +58,7 @@ object AppProcessStart {
     /** Run as the graph is built, before anything else reads from it, since anything may copy or back up a profile. */
     @HostEntryPoint
     fun registerProfilePreferenceOwners(graph: AppProcessGraph) {
-        graph.profilePreferenceOwners
+        val _ = graph.profilePreferenceOwners
     }
 
     /** Sends the log to the platform's [AppProcessGraph.logDestinations]; once a process, however often it's called. */
@@ -106,7 +106,7 @@ object AppProcessStart {
     @HostEntryPoint
     fun startSync(graph: AppProcessGraph) {
         Migrator.scope.launch {
-            Migrator.await()
+            val _ = Migrator.await()
             graph.syncCapture.resume()
             graph.restoreStamping.finishInterrupted()
             graph.syncTriggers.start()

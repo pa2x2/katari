@@ -151,7 +151,7 @@ fun VerticalFastScroller(
                     estimateConfidence.value = -1f
                     listState.scrollToItem(index = 0, scrollOffset = 0)
                     scrolled.tryEmit(Unit)
-                    expandAppBar()
+                    val _ = expandAppBar()
                     return@LaunchedEffect
                 }
                 val scrollRemainingSections = (1f - thumbProportion) * maxRemainingSections
@@ -370,7 +370,9 @@ fun VerticalGridFastScroller(
 
                 state.scrollToItem(index = columnCount * rowNumber, scrollOffset = rowOffset.roundToInt())
                 scrolled.tryEmit(Unit)
-                if (rowNumber == 0 && rowOffset.roundToInt() <= 0) expandAppBar()
+                if (rowNumber == 0 && rowOffset.roundToInt() <= 0) {
+                    val _ = expandAppBar()
+                }
             }
 
             // When grid scrolled

@@ -44,7 +44,7 @@ class EntryMergeBackupFeatureTest {
             val existing = EntryMergeMembershipSnapshot(9, targetEntryId = 1, orderedEntryIds = listOf(1, 2, 3, 4))
             val host = RecordingEntryMergeHost(entries, listOf(existing))
 
-            EntryMergeBackupCoordinator(host).restore(
+            val _ = EntryMergeBackupCoordinator(host).restore(
                 destinationProfileId = 9,
                 groups = listOf(
                     EntryMergeBackupGroup(

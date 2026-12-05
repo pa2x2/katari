@@ -65,7 +65,7 @@ class DeepLinkViewModel(
     suspend fun getChapter(chapterId: Long): EntryChapter? = chapterRepository.getChapterById(chapterId)
 
     fun open(context: Context, entry: Entry, chapter: EntryChapter) {
-        entryOpenFeature.open(context, entry, chapter)
+        val _ = entryOpenFeature.open(context, entry, chapter)
     }
 
     sealed interface State {

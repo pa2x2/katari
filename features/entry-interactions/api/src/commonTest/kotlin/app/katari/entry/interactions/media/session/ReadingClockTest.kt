@@ -10,7 +10,7 @@ class ReadingClockTest {
     fun `a chapter change while the reader is behind another window neither records nor starts time`() {
         val clock = ReadingClock(counted = {})
         clock.start()
-        clock.stop()
+        val _ = clock.stop()
         Thread.sleep(5)
 
         clock.lap() shouldBe Duration.ZERO

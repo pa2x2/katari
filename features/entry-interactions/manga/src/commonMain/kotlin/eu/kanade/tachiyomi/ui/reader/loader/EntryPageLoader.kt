@@ -123,7 +123,7 @@ internal class EntryPageLoader(
         try {
             awaitCancellation()
         } finally {
-            updateWantedPages { requests.remove(request) }
+            val _ = updateWantedPages { requests.remove(request) }
         }
     }
 

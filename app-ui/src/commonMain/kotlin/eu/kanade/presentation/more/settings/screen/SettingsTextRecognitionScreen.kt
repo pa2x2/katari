@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.files.DocumentPickerRequest
 import app.katari.presentation.kit.files.rememberDocumentPicker
 import app.katari.ui.di.AppUiGraph
@@ -40,6 +41,7 @@ class SettingsTextRecognitionScreen : SearchableSettings() {
         val model = rememberTextRecognitionSettingsViewModel()
         val state by model.state.collectAsState()
         val storedModels by model.storedModels.collectAsState()
+        val messages = rememberScreenMessages()
         val pickImage = rememberDocumentPicker(DocumentPickerRequest.PickImage) { pick ->
             pick?.let { model.tryImage(it.uri) }
         }
@@ -54,7 +56,7 @@ class SettingsTextRecognitionScreen : SearchableSettings() {
             onOpenModels = { navigator.push(ModelArtifactStorageScreen()) },
             onChoosePlaygroundLanguage = { navigator.push(TextRecognitionPlaygroundLanguageScreen()) },
             onChooseImage = {
-                pickImage.launch()
+                if (!pickImage.launch()) messages.show(MR.strings.file_picker_error)
             },
             onApprovePlaygroundModels = model.controller::approvePlaygroundModels,
             onApprovePlaygroundPlatformModels = model.controller::approvePlaygroundPlatformModels,

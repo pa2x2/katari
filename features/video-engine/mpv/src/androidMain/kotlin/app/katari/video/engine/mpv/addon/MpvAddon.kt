@@ -59,7 +59,7 @@ class MpvAddon(private val context: Application) {
 
     /** Reads the package again, for callers that may have missed an event, such as a screen coming back. */
     fun refresh() {
-        scope.launch { read() }
+        scope.launch { val _ = read() }
     }
 
     /** The current state, read now. */

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import app.katari.android.launch.startActivityOrToast
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.tachiyomi.extension.installer.Installer
@@ -119,7 +120,7 @@ class AndroidExtensionPackageInstaller(
         val target = AndroidExtensionPackages.privateApk(files, extension.packageName)
         val staged = File(target.parentFile, "${target.name}.part")
         try {
-            file.copyAndSetReadOnlyTo(staged, overwrite = true)
+            val _ = file.copyAndSetReadOnlyTo(staged, overwrite = true)
             if (!staged.renameTo(target)) throw IOException("Unable to replace ${target.name}")
         } finally {
             staged.delete()
@@ -145,7 +146,7 @@ class AndroidExtensionPackageInstaller(
         @Suppress("DEPRECATION")
         val intent = Intent(Intent.ACTION_UNINSTALL_PACKAGE, "package:$packageName".toUri())
             .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(intent)
+        context.startActivityOrToast(intent)
     }
 
     override fun deletePrivate(packageName: String) {

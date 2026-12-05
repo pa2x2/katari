@@ -72,7 +72,7 @@ internal class FreedesktopNotifications(
 
     private fun send(command: Command) {
         commands.put(command)
-        worker.value
+        val _ = worker.value
         server?.wakeUp()
     }
 

@@ -48,7 +48,7 @@ class ChapterListPartsSyncTest {
         val store = Store(storedChapters(numbers = 1..100))
         val source = PartsSource(newest = sourceChapters(103 downTo 91), rest = ChapterListRest.More("page-2"))
 
-        store.sync(source)(entry(), fetchDetails = false)
+        val _ = store.sync(source)(entry(), fetchDetails = false)
 
         store.chapterNumbersInOrder() shouldBe (103 downTo 1).toList()
         store.chapter(90).sourceOrder shouldBe storedChapters(numbers = 1..100).single { it.url == "/90" }.sourceOrder
@@ -79,8 +79,8 @@ class ChapterListPartsSyncTest {
         )
         val libraryEntry = entry().copy(favorite = true, dateAdded = 500L)
 
-        store.sync(source, now = 1_000L)(libraryEntry, fetchDetails = false)
-        store.syncOlder(source)(libraryEntry)
+        val _ = store.sync(source, now = 1_000L)(libraryEntry, fetchDetails = false)
+        val _ = store.syncOlder(source)(libraryEntry)
 
         store.entryUpdates.last().dateAdded shouldBe 500L
         store.chapters.all { it.dateFetch <= 500L } shouldBe true
@@ -99,7 +99,7 @@ class ChapterListPartsSyncTest {
             ),
         )
 
-        store.sync(source)(entry(), fetchDetails = false)
+        val _ = store.sync(source)(entry(), fetchDetails = false)
         val second = store.syncOlder(source)(entry())
         val third = store.syncOlder(source)(entry())
 
@@ -122,7 +122,7 @@ class ChapterListPartsSyncTest {
                 "page-3" to ChapterListPart(sourceChapters(10 downTo 1), ChapterListRest.Complete),
             ),
         )
-        store.sync(source)(entry(), fetchDetails = false)
+        val _ = store.sync(source)(entry(), fetchDetails = false)
 
         val finish = FinishChapterListWalk(store.syncOlder(source))
         listOf(launch { finish(entry()) }, launch { finish(entry()) }).joinAll()
@@ -147,12 +147,12 @@ class ChapterListPartsSyncTest {
             ),
             gates = mapOf("page-3" to pageThree),
         )
-        store.sync(source)(entry(), fetchDetails = false)
-        store.syncOlder(source)(entry())
+        val _ = store.sync(source)(entry(), fetchDetails = false)
+        val _ = store.syncOlder(source)(entry())
 
-        val lastPart = launch { store.syncOlder(source)(entry()) }
+        val lastPart = launch { val _ = store.syncOlder(source)(entry()) }
         runCurrent()
-        val refresh = launch { store.sync(source)(entry(), fetchDetails = false) }
+        val refresh = launch { val _ = store.sync(source)(entry(), fetchDetails = false) }
         runCurrent()
         pageThree.complete(Unit)
         joinAll(lastPart, refresh)
@@ -188,9 +188,9 @@ class ChapterListPartsSyncTest {
             ),
         )
 
-        store.sync(source)(entry(), fetchDetails = false)
-        store.syncOlder(source)(entry())
-        store.syncOlder(source)(entry())
+        val _ = store.sync(source)(entry(), fetchDetails = false)
+        val _ = store.syncOlder(source)(entry())
+        val _ = store.syncOlder(source)(entry())
 
         val groups = store.groups.getByEntryId(1L).sortedBy(EntryChapterGroup::position)
         groups.map { it.key } shouldBe listOf("v1", "v2", "v3")

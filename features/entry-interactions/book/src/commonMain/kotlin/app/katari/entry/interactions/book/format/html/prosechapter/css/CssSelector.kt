@@ -174,8 +174,10 @@ private class SelectorReader(private val text: String) {
 
     fun peek(): Char = text[position]
 
+    @IgnorableReturnValue
     fun next(): Char = text[position++]
 
+    @IgnorableReturnValue
     fun skipSpace(): Boolean {
         val start = position
         while (!atEnd && text[position].isWhitespace()) position++

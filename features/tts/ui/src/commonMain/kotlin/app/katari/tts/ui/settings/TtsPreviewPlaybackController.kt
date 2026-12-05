@@ -61,7 +61,7 @@ internal class TtsPreviewPlaybackController(
         updateState(TtsPreviewState.Idle)
         if (activeSession != null) {
             scope.launch(start = CoroutineStart.UNDISPATCHED) {
-                withContext(NonCancellable) { activeSession.stop() }
+                withContext(NonCancellable) { val _ = activeSession.stop() }
             }
         }
     }
@@ -114,7 +114,7 @@ internal class TtsPreviewPlaybackController(
 
     private suspend fun observe(activeSession: TtsPlaybackSession, activeGeneration: Long) {
         if (activeGeneration != generation || closed) {
-            withContext(NonCancellable) { activeSession.stop() }
+            withContext(NonCancellable) { val _ = activeSession.stop() }
             return
         }
         session = activeSession

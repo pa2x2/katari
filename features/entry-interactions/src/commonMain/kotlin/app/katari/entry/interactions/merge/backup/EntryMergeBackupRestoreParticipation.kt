@@ -48,7 +48,9 @@ internal class EntryMergeBackupRestoreParticipation(
         val pending = event.session.stateOrNull(SESSION_STATE_KEY) ?: return
         val key = PendingKey(event.profileId, event.type)
         val groups = pending.groups.remove(key)?.values.orEmpty()
-        if (pending.groups.isEmpty()) event.session.remove(SESSION_STATE_KEY)
+        if (pending.groups.isEmpty()) {
+            val _ = event.session.remove(SESSION_STATE_KEY)
+        }
         if (groups.isEmpty()) return
         val result = feature.restore(
             destinationProfileId = event.profileId,

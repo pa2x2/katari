@@ -241,7 +241,7 @@ class SyncPass(
      * disabled.
      */
     private suspend fun checkKeepsBackups(client: SyncServerClient, state: SyncConnectionState): SyncOutcome {
-        client.devices()
+        val _ = client.devices()
         if (state.stopped == SyncStop.ACCOUNT_DISABLED) connection.stop(null)
         return SyncOutcome.IDLE
     }

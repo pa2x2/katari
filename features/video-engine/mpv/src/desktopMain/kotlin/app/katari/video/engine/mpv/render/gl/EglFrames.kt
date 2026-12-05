@@ -38,7 +38,7 @@ internal class EglFrames private constructor(
 
     override fun render(into: Pointer, stride: Int, width: Int, height: Int) {
         val params = params?.takeIf { width == this.width && height == this.height } ?: resize(width, height) ?: return
-        mpv.renderContextRender(renderContext, params)
+        val _ = mpv.renderContextRender(renderContext, params)
         gl.readPixels(framebuffer, width, height, into, stride)
     }
 
@@ -46,7 +46,9 @@ internal class EglFrames private constructor(
         mpv.renderContextFree(renderContext)
         deleteTarget()
         context.destroy()
-        if (renderNode >= 0) LinuxCLibrary.INSTANCE.close(renderNode)
+        if (renderNode >= 0) {
+            val _ = LinuxCLibrary.INSTANCE.close(renderNode)
+        }
     }
 
     private fun resize(width: Int, height: Int): Memory? {
@@ -96,7 +98,9 @@ internal class EglFrames private constructor(
             if (status < 0) {
                 logcat(LogPriority.ERROR) { "mpv's OpenGL renderer didn't start: ${mpv.errorString(status)}" }
                 context.destroy()
-                if (renderNode >= 0) LinuxCLibrary.INSTANCE.close(renderNode)
+                if (renderNode >= 0) {
+                    val _ = LinuxCLibrary.INSTANCE.close(renderNode)
+                }
                 return null
             }
             return EglFrames(mpv, result.value, context, gl, renderNode, params)

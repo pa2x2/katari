@@ -13,7 +13,7 @@ import tachiyomi.i18n.*
 internal fun AniyomiSettings.convertTheme() {
     val theme = (peek(THEME_KEY) as? StringPreferenceValue)?.value ?: return
     val name = ANIYOMI_THEMES[theme] ?: return
-    take(THEME_KEY)
+    val _ = take(THEME_KEY)
     leaveBehind(Item(THEME_LABEL.nameIn(app), Note(MR.strings.backup_conversion_aniyomi_theme, listOf(name))))
 }
 

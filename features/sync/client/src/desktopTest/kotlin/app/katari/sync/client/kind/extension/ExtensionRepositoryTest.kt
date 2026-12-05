@@ -58,6 +58,7 @@ class ExtensionRepositoryTest {
             contactDiscord = null,
             format = "tachiyomi",
             extensionListUrl = null,
+            iconUrl = null,
         )
     }
 

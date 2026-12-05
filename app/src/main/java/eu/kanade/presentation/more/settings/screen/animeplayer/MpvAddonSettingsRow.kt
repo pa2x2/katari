@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import app.katari.android.launch.startActivityOrToast
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.presentation.kit.button.Button
@@ -76,7 +77,7 @@ internal fun MpvAddonSettingsRow(
                     is RowAction.Uninstall -> IconButton(
                         icon = MaterialSymbols.Rounded.Delete,
                         contentDescription = stringResource(MR.strings.action_uninstall),
-                        onClick = { context.startActivity(uninstallIntent()) },
+                        onClick = { context.startActivityOrToast(uninstallIntent()) },
                     )
                 }
             }
@@ -138,7 +139,7 @@ private fun mpvAddonRow(
             stringResource(MR.strings.app_update_waiting_permission),
             RowAction.Labelled(
                 stringResource(MR.strings.app_update_allow_installs),
-                { context.startActivity(installation.installPermissionIntent()) },
+                { installation.openInstallPermission(context) },
             ),
         )
         MpvAddonInstallStatus.Installing -> return RowContent(stringResource(MR.strings.app_update_installing), null)

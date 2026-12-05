@@ -96,7 +96,7 @@ class HistoryTimeReadTest {
                         // As restored from a backup of the same library, read a little further since
                         b.sql(*showRows("/show", read = 1), history(minutes = 60))
                         b.join(server, account)
-                        b.sync()
+                        val _ = b.sync()
                         val proposal = b.account.firstSyncProposal()
                             .shouldBeInstanceOf<AccountCall.Done<List<ProfilePairing>>>().value
                         b.account.answerFirstSync(

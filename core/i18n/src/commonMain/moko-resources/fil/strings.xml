@@ -4,7 +4,6 @@
     <string name="action_webview_forward">Sumulong</string>
     <string name="action_webview_back">Bumalik</string>
     <string name="action_restore">I-restore</string>
-    <string name="action_open_log">Buksan ang log</string>
     <string name="action_undo">I-undo</string>
     <string name="action_reset">I-reset</string>
     <string name="action_save">I-save</string>
@@ -62,7 +61,6 @@
     <string name="action_sort_last_read">Huling binasa</string>
     <string name="action_sort_total">Dami ng kabanata</string>
     <string name="action_sort_alpha">Pa-alpabeto</string>
-    <string name="action_filter_empty">Tanggalin ang pansala</string>
     <string name="action_filter_unread">Hindi Nabasa</string>
     <string name="action_filter_bookmarked">Na-bookmark</string>
     <string name="action_filter">Salain</string>
@@ -208,12 +206,9 @@
     <string name="secure_screen_summary">Tinatago ng seguridad sa screen ang laman ng app habang nagpapalit ng app at hinaharangan din nito ang mga screenshot</string>
     <string name="secure_screen">Bantayan ang screen</string>
     <string name="backup_restore_missing_sources">Nawawalang mga source:</string>
-    <string name="invalid_backup_file_missing_manga">Hindi naglalaman ang backup ng kahit anong mga entry sa aklatan.</string>
     <string name="invalid_backup_file">Di-wastong backup file:</string>
     <string name="backup_created">Nai-backup na</string>
-    <string name="pref_restore_backup_summ">I-restore ang aklatan mula sa backup file</string>
     <string name="pref_restore_backup">I-restore ang backup</string>
-    <string name="pref_create_backup_summ">Magagamit para ma-restore ang kasalukuyang aklatan</string>
     <string name="pref_create_backup">Gumawa ng backup</string>
     <string name="pref_download_new">I-download ang mga bagong kabanata</string>
     <string name="fifth_to_last">Panlima sa huling kabanata</string>
@@ -236,14 +231,12 @@
     <string name="information_webview_outdated">Paki-update ang WebView app para sa mas mahusay na pagkakatugma</string>
     <string name="information_webview_required">Kinakailangan ng app ang WebView upang gumana ito</string>
     <string name="information_cloudflare_bypass_failure">Bigong ma-bypass ang Cloudflare</string>
-    <string name="file_select_cover">Piliin ang larawan na pabalat</string>
     <string name="notification_first_add_to_library">Maaaring ilagay ang entry sa iyong library bago ito gawin</string>
     <string name="notification_cover_update_failed">Bigong ma-update ang pabalat</string>
     <string name="notification_chapters_multiple">Mga kabanata %1$s</string>
     <string name="notification_chapters_single_and_more">Kabanata %1$s at karagdagang %2$d iba pa</string>
     <string name="notification_chapters_single">Kabanata %1$s</string>
     <string name="download_insufficient_space">Di ma-download ang mga kabanata dahil sa mababang espasyo sa storage</string>
-    <string name="download_queue_error">Di ma-download ang mga kabanata. Subukan mo uli ito sa mga download na seksyon</string>
     <string name="copy">Kopyahin</string>
     <string name="migrate">Ilipat</string>
     <string name="migration_selection_prompt">Pumili ng paglilipatang source</string>
@@ -272,7 +265,6 @@
     <string name="picture_saved">Na-save na ang larawan</string>
     <string name="dialog_with_checkbox_reset">I-reset ang lahat ng kabanata sa entry na ito</string>
     <string name="dialog_with_checkbox_remove_description">Tatanggalin nito ang petsa ng pagbasa sa kabanatang ito. Sigurado ka ba?</string>
-    <string name="snack_categories_deleted">Binura na ang mga kategorya</string>
     <string name="error_category_exists">Mayroong kapangalan ang kategoryang ito!</string>
     <string name="title">Pamagat</string>
     <string name="paused">Naka-pause</string>
@@ -295,13 +287,10 @@
     <string name="delete_downloads_for_manga">Burahin ang mga na-download na kabanata?</string>
     <string name="manga_info_expand">Palawakin</string>
     <string name="manga_info_collapse">Bawasan</string>
-    <string name="manga_removed_library">Tinanggal sa Aklatan</string>
-    <string name="manga_added_library">Dinagdag sa Aklatan</string>
     <string name="remove_from_library">Tanggalin sa Aklatan</string>
     <string name="in_library">Nasa Aklatan</string>
     <string name="add_to_library">Idagdag sa Aklatan</string>
     <string name="licensed">Lisensiyado</string>
-    <string name="unknown_status">Di alam ang estado</string>
     <string name="unknown_author">Di alam ang may-akda</string>
     <string name="unknown">Di alam</string>
     <string name="ongoing">Patuloy</string>
@@ -315,7 +304,6 @@
     <string name="other_source">Iba pa</string>
     <string name="local_source">Lokal na source</string>
     <string name="no_results_found">Walang nakitang resulta</string>
-    <string name="no_more_results">Wala na\'ng resulta</string>
     <string name="tabs_header">Mga Tab</string>
     <string name="updating_category">Ina-update ang kategorya</string>
     <string name="unknown_error">Di matukoy na error</string>
@@ -323,8 +311,6 @@
     <string name="username">Username (pangalan)</string>
     <string name="downloaded_only_summary">Isasala ang lahat ng mga entry sa iyong akalatan</string>
     <string name="label_downloaded_only">Mga na-download lang</string>
-    <string name="pref_acra_summary">Nakatutulong sa pag-ayos sa mga bug. Walang sensitibong data ang ipapadala</string>
-    <string name="pref_enable_acra">Ipadala ang mga ulat ng pag-crash</string>
     <string name="check_for_updates">Maghanap ng update</string>
     <string name="licenses">Mga lisensiyang open-source</string>
     <string name="whats_new">Anong bago</string>
@@ -348,7 +334,6 @@
     <string name="restoring_backup">Rine-restore ang backup</string>
     <string name="creating_backup_error">Bigong ma-backup</string>
     <string name="creating_backup">Bina-backup</string>
-    <string name="backup_choice">Anong iba-backup mo?</string>
     <string name="backup_in_progress">Bina-backup na</string>
     <string name="restore_duration">%1$02d (na) min, %2$02d seg</string>
     <string name="no_pinned_sources">Wala kang naka-pin na source</string>
@@ -455,7 +440,6 @@
     <string name="label_default">Default</string>
     <string name="getting_started_guide">Gabay sa Pagsisimula</string>
     <string name="pref_tablet_ui_mode">Pang-tablet na UI</string>
-    <string name="help_translate">Tumulong sa pagsalin</string>
     <string name="pref_remove_exclude_categories">Mga na-ibukod na mga kategorya</string>
     <string name="ext_app_info">Tungkol sa app</string>
     <string name="ext_installer_shizuku_unavailable_dialog">I-Install at buksan ang Shizuku para magamit ito bilang taga-install ng extension.</string>
@@ -495,7 +479,6 @@
     <string name="source_empty_screen">Walang nakitang source</string>
     <string name="action_sort_last_manga_update">Huling pag-update</string>
     <string name="action_sort_unread_count">Dami ng di pa nabasa</string>
-    <string name="download_notifier_split_page_path_not_found">Di makita ang file path ng pahina %d</string>
     <string name="empty_screen">Paano ba \'to</string>
     <string name="pref_reset_viewer_flags_error">Di ma-reset ang pagsasaayos sa reader</string>
     <string name="pref_reset_viewer_flags_success">Na-reset na ang lahat ng setting sa reader</string>
@@ -514,7 +497,6 @@
     <string name="ext_not_loaded_details">Bakit hindi ito na-load</string>
     <string name="information_webview_crashed">Huminto sa paggana ang WebView at isinarado ang pahina</string>
     <string name="network_not_metered">Sa di-nakametrong network lang</string>
-    <string name="cant_open_last_read_chapter">Di mabuksan ang huling nabasang kabanata</string>
     <string name="custom_cover">Custom na pabalat</string>
     <string name="not_installed">Di naka-install</string>
     <string name="pref_app_language">Wika ng app</string>
@@ -529,7 +511,6 @@
     <string name="appwidget_updates_description">Tingnan ang mga kamakailang nai-update na entry sa iyong aklatan</string>
     <string name="appwidget_unavailable_locked">Di available ang widget kapag nakabukas ang lock</string>
     <string name="update_already_running">May ina-update sa ngayon</string>
-    <string name="error_user_agent_string_blank">Hindi dapat blangko ang user agent string</string>
     <string name="theme_tidalwave">Daluyong</string>
     <string name="download_ahead">I-download agad</string>
     <string name="auto_download_while_reading">Awtomatikong mag-download habang nagbabasa</string>
@@ -553,7 +534,6 @@
     <string name="download_notifier_cache_renewal">Tinitignan ang mga download</string>
     <string name="information_no_entries_found">Walang mga entry ang nahanap sa kategoryang ito</string>
     <string name="action_open_random_manga">Buksan ang random na entry</string>
-    <string name="fdroid_warning">Ang mga build mula sa F-Droid ay hindi opisyal na sinusuportahan. \nI-tap para matuto pa.</string>
     <string name="action_display_show_continue_reading_button">Magpatuloy na bumasa na button</string>
     <string name="pref_invalidate_download_cache">Muling i-index ang mga download</string>
     <string name="pref_invalidate_download_cache_summary">Pilitin ang app na tingnan kung may naka-download na kabanata</string>
@@ -586,12 +566,7 @@
     <string name="pref_page_rotate_invert">I-flip ang oryentasyon ng mga pinaikot na malalawak na pahina</string>
     <string name="overlay_header">Nakapatong (Overlay)</string>
     <string name="pref_debug_info">Impormasyon sa pag-debug</string>
-    <string name="action_set_interval">Itakda ang pagitan</string>
     <string name="action_filter_interval_custom">Ma-customize na dalas ng pag-update</string>
-    <string name="action_sort_next_updated">Susunod na inaasahang update</string>
-    <string name="manga_display_interval_title">Tantyahin bawat</string>
-    <string name="manga_display_modified_interval_title">Itakdang i-update bawat</string>
-    <string name="intervals_header">Mga pagitan</string>
     <string name="has_results">May mga resulta</string>
     <string name="delete_downloaded">Burahin ang na-download</string>
     <string name="action_ok">OK</string>
@@ -628,7 +603,6 @@
     <string name="onboarding_storage_action_select">Pumili ng folder</string>
     <string name="pref_onboarding_guide">Gabay sa onboarding</string>
     <string name="onboarding_action_finish">Magsimula</string>
-    <string name="onboarding_storage_selection_required">Dapat pumili ng isang folder</string>
     <string name="onboarding_action_skip">Laktawan</string>
     <string name="onboarding_action_next">Susunod</string>
     <string name="no_location_set">Walang nakatakdang lokasyon ng storage</string>

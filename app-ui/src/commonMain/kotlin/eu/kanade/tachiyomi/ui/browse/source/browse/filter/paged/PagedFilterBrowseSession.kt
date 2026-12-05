@@ -120,7 +120,7 @@ class PagedFilterBrowseSession internal constructor(
     private fun trimPagerFlows() {
         while (pagerFlows.size > MAXIMUM_RETAINED_PAGERS) {
             pagerFlows.entries.iterator().run {
-                next()
+                val _ = next()
                 remove()
             }
         }

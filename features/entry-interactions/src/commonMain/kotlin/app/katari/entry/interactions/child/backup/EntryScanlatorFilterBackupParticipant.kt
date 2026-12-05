@@ -37,6 +37,6 @@ internal class EntryScanlatorFilterBackupParticipant(
             ENTRY_SCANLATOR_FILTER_BACKUP_SCHEMA_VERSION,
             EntryScanlatorFilterBackupState.serializer(),
         ) ?: return
-        feature().restore(event.profileId, event.entry, state.excludedScanlators)
+        val _ = feature().restore(event.profileId, event.entry, state.excludedScanlators)
     }
 }

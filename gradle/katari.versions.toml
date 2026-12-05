@@ -4,7 +4,7 @@
 android-sdk-min = "29"
 android-sdk-compile = "37.2"
 android-sdk-target = "37"
-android-ndk = "29.0.14206865"
+android-ndk = "30.0.16248370"
 java = "17"
 # The JetBrains Runtime with JCEF (the jbr_jcef archives of https://github.com/JetBrains/JetBrainsRuntime/releases) that
 # :desktop:run and the extension harness run on, with the SHA-512 sum JetBrains publishes beside each archive. Its JCEF
@@ -22,9 +22,9 @@ jbr-sdk-linux-x64-sha512 = "873acb2d2f2dc80cf34e7105a8684dd0ba31de274aa0a794461c
 # temurin<feature version>-binaries releases on GitHub, with the SHA-256 sums Adoptium publishes beside each archive.
 # The image's base in features/sync/server/Dockerfile must carry this version, which the build workflow's image check
 # holds it to. Used in [/gradle/build-logic/src/main/kotlin/app/katari/gradle/syncserver/SyncServerRuntime.kt].
-sync-server-runtime = "25.0.5+8"
-sync-server-runtime-linux-x64-sha256 = "6fac98f0c8202efc3135a9e9e42aa61963ec42d1c5cbb40caf231e7b14a24ef6"
-sync-server-runtime-linux-aarch64-sha256 = "963931723891302ebb2687178532c3d793d71e2577cd058061c7efb396140a86"
+sync-server-runtime = "25.0.5.1+2"
+sync-server-runtime-linux-x64-sha256 = "2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf"
+sync-server-runtime-linux-aarch64-sha256 = "c6161dcfb365024fbfbcda265343d562d6f821c78dd8e7aeaeaf294893f6ff8b"
 # appimagetool (https://github.com/AppImage/appimagetool/releases) packs the desktop app into an AppImage, which starts
 # through the AppImage type 2 runtime (https://github.com/AppImage/type2-runtime/releases), pinned here so packing
 # downloads nothing unpinned. The sums are GitHub's SHA-256 digests of their x86_64 release files, the one architecture

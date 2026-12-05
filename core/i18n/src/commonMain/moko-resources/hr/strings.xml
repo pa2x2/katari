@@ -71,7 +71,6 @@
     <string name="label_more">Više</string>
     <string name="name">Ime</string>
     <string name="action_restore">Obnovi</string>
-    <string name="action_open_log">Otvori zapisnik</string>
     <string name="action_undo">Poništi</string>
     <string name="action_reset">Obnovi</string>
     <string name="action_save">Spremi</string>
@@ -122,7 +121,6 @@
     <string name="action_sort_last_read">Zadnje čitano</string>
     <string name="action_sort_total">Ukupan broj poglavlja</string>
     <string name="action_sort_alpha">Abecednim redom</string>
-    <string name="action_filter_empty">Ukloni filtar</string>
     <string name="action_filter_unread">Nepročitano</string>
     <string name="action_filter_bookmarked">Zabilježeno</string>
     <string name="action_filter">Filtar</string>
@@ -133,9 +131,7 @@
     <string name="restore_duration">%1$02d min, %2$02d s</string>
     <string name="restore_completed">Obnavljanje je završeno</string>
     <string name="backup_created">Sigurnosna kopija je stvorena</string>
-    <string name="pref_restore_backup_summ">Obnovi biblioteku iz sigurnosne kopije</string>
     <string name="pref_restore_backup">Obnovi sigurnosnu kopiju</string>
-    <string name="pref_create_backup_summ">Može se koristiti za obnavljanje trenutačne biblioteke</string>
     <string name="pref_create_backup">Stvori sigurnosnu kopiju</string>
     <string name="pref_download_new">Preuzmi nova poglavlja</string>
     <string name="fifth_to_last">Peto prije zadnjeg pročitanog poglavlja</string>
@@ -199,13 +195,11 @@
     <string name="pref_reader_navigation">Navigacija</string>
     <string name="pref_skip_filtered_chapters">Preskoči filtrirana poglavlja</string>
     <string name="pref_skip_read_chapters">Preskoči pročitana poglavlja</string>
-    <string name="file_select_cover">Odaberi sliku naslovnice</string>
     <string name="notification_first_add_to_library">Prije toga, dodajte stavku u biblioteku</string>
     <string name="notification_cover_update_failed">Neuspjelo aktualiziranje naslovnice</string>
     <string name="notification_chapters_multiple">Poglavlja %1$s</string>
     <string name="notification_chapters_single_and_more">Poglavlje %1$s i još %2$d</string>
     <string name="notification_chapters_single">Poglavlje %1$s</string>
-    <string name="download_queue_error">Neuspjelo preuzimanje poglavlja. Pokušaj ponovo u odjeljku preuzimanja</string>
     <string name="copy">Kopiraj</string>
     <string name="migrate">Premjesti</string>
     <string name="migration_selection_prompt">Odaberi izvor iz kojeg se migrira</string>
@@ -232,7 +226,6 @@
     <string name="picture_saved">Slika spremljena</string>
     <string name="dialog_with_checkbox_reset">Obnovi sva poglavlja za ovaj unos</string>
     <string name="dialog_with_checkbox_remove_description">Ovo će ukloniti datum čitanja ovog poglavlja. Je li to stvarno želiš?</string>
-    <string name="snack_categories_deleted">Izbrisane kategorije</string>
     <string name="error_category_exists">Kategorija s ovim imenom već postoji!</string>
     <string name="title">Naslov</string>
     <string name="paused">Zaustavljeno</string>
@@ -254,8 +247,6 @@
     <string name="delete_downloads_for_manga">Izbrisati preuzeta poglavlja?</string>
     <string name="manga_info_collapse">Manje</string>
     <string name="manga_info_expand">Više</string>
-    <string name="manga_removed_library">Uklonjeno iz biblioteke</string>
-    <string name="manga_added_library">Dodano u biblioteku</string>
     <string name="remove_from_library">Ukloni iz biblioteke</string>
     <string name="in_library">U biblioteci</string>
     <string name="add_to_library">Dodaj u biblioteku</string>
@@ -271,15 +262,12 @@
     <string name="other_source">Drugi</string>
     <string name="local_source">Lokalni izvor</string>
     <string name="no_results_found">Nema rezultata</string>
-    <string name="no_more_results">Nema daljnjih rezultata</string>
     <string name="updating_category">Ažuriranje kategorije</string>
     <string name="unknown_error">Nepoznata greška</string>
     <string name="password">Lozinka</string>
     <string name="username">Korisničko ime</string>
     <string name="downloaded_only_summary">Filtrira sve unose u biblioteci</string>
     <string name="label_downloaded_only">Samo preuzeto</string>
-    <string name="pref_acra_summary">Pomaže pri ispravljanju grešaka. Ne šalju se nikoji privatni podaci</string>
-    <string name="pref_enable_acra">Pošalji izvještaj o prekidu rad aplikacije</string>
     <string name="check_for_updates">Traži nove verzije</string>
     <string name="licenses">Licence otvorenog koda</string>
     <string name="version">Verzija</string>
@@ -297,7 +285,6 @@
     <string name="restore_in_progress">Obnavljanje je već u tijeku</string>
     <string name="creating_backup_error">Sigurnosna kopija neuspjela</string>
     <string name="creating_backup">Stvaranje sigurnosne kopije</string>
-    <string name="backup_choice">Što želiš spremiti kao sigurnosnu kopiju?</string>
     <string name="backup_in_progress">Spremanje sigurnosne kopije je već u tijeku</string>
     <string name="information_cloudflare_bypass_failure">Neuspjelo zaobilaženje Cloudflare-a</string>
     <string name="information_webview_required">Za funkcioniranje aplikacije je potreban WebView</string>
@@ -313,7 +300,6 @@
     <string name="sort_by_upload_date">Po datumu prijenosa</string>
     <string name="label_data">Podaci</string>
     <string name="backup_restore_missing_sources">Nedostaju izvori:</string>
-    <string name="invalid_backup_file_missing_manga">Sigurnosna kopija ne sadrži unose u biblioteci.</string>
     <string name="invalid_backup_file">Neispravna datoteka sigurnosne kopije:</string>
     <string name="pref_library_update_refresh_metadata_summary">Provjeri nove naslovnice i pojedinosti prilikom aktualiziranja biblioteke</string>
     <string name="pref_library_update_refresh_metadata">Automatski osvježi metapodatke</string>
@@ -335,7 +321,6 @@
     <string name="tapping_inverted_vertical">Okomito</string>
     <string name="tapping_inverted_horizontal">Vodoravno</string>
     <string name="tapping_inverted_none">Ništa</string>
-    <string name="unknown_status">Nepoznato stanje</string>
     <string name="unknown_author">Nepoznat autor</string>
     <string name="whats_new">Što je novo</string>
     <string name="download_insufficient_space">Neuspjelo preuzimanje poglavlja zbog nedovoljne memorije</string>
@@ -439,7 +424,6 @@
     <string name="confirm_lock_change">Ovjeri za potvrditi promjenu</string>
     <string name="label_default">Standardno</string>
     <string name="restore_miui_warning">Spremanje sigurnosne kopije i obnavljanje možda neće ispravno raditi, ako MIUI optimizacija nije aktivirana.</string>
-    <string name="help_translate">Pomogni prevoditi</string>
     <string name="action_sort_count">Ukupan broj unosa</string>
     <string name="action_display_language_badge">Jezik</string>
     <string name="label_warning">Upozorenje</string>
@@ -514,10 +498,8 @@
     <string name="error_user_agent_string_invalid">Nevažeći niz korisničkog agenta</string>
     <string name="pref_invalidate_download_cache_summary">Prisili aplikaciju da ponovno provjeri preuzeta poglavlja</string>
     <string name="pref_user_agent_string">Standardni niz korisničkog agenta</string>
-    <string name="error_user_agent_string_blank">Niz korisničkog agenta ne može biti prazan</string>
     <string name="pref_invalidate_download_cache">Ponovo indeksiraj preuzimanja</string>
     <string name="pref_reset_viewer_flags">Obnovi postavke čitača serija</string>
-    <string name="cant_open_last_read_chapter">Nije moguće otvoriti zadnje čitano poglavlje</string>
     <string name="custom_cover">Prilagođena naslovnica</string>
     <string name="description_placeholder">Nema opisa</string>
     <string name="label_titles_section">Unosi</string>
@@ -548,14 +530,12 @@
     <string name="crash_screen_title">Ups!</string>
     <string name="not_installed">Nije instalirano</string>
     <string name="updates_last_update_info_just_now">Upravo sada</string>
-    <string name="fdroid_warning">F-Droid verzije nisu službeno podržane. \nDodirnite da biste saznali više.</string>
     <string name="download_notifier_cache_renewal">Provjeravanje preuzimanja</string>
     <string name="update_check_open">Otvori na GitHubu</string>
     <string name="appwidget_updates_description">Pogledaj nedavno aktualizirane unose u biblioteci</string>
     <string name="remove_manga">Uklonit ćeš „%s” iz svoje biblioteke</string>
     <string name="appwidget_unavailable_locked">Widget nije dostupan kada je zaključavanje aplikacije aktivirano</string>
     <string name="information_no_entries_found">Nije pronađen nijedan unos u ovoj kategoriji</string>
-    <string name="download_notifier_split_page_path_not_found">Nije moguće pronaći putanju datoteke stranice %d</string>
     <string name="action_not_now">Ne sada</string>
     <string name="pref_library_update_show_tab_badge">Prikaži broj nepročitanih na ikoni aktualiziranja</string>
     <string name="information_no_manga_category">Kategorija je prazna</string>
@@ -568,13 +548,8 @@
     <string name="pref_page_rotate">Prilagodi prikaz širokih stranica okretanjem</string>
     <string name="pref_page_rotate_invert">Preokreni položaj širokih stranica</string>
     <string name="pref_debug_info">Informacije o otklanjanju grešaka</string>
-    <string name="action_set_interval">Postavi interval</string>
     <string name="action_filter_interval_custom">Prilagođeni interval aktualiziranja</string>
-    <string name="manga_display_interval_title">Procijeni svakih</string>
-    <string name="action_sort_next_updated">Sljedeće očekivano aktualiziranje</string>
-    <string name="manga_display_modified_interval_title">Postavi aktualiziranje svakih</string>
     <string name="action_ok">U redu</string>
-    <string name="intervals_header">Intervali</string>
     <string name="delete_downloaded">Izbriši preuzete</string>
     <string name="has_results">Ima rezultate</string>
     <string name="syncing_library">Sinkroniziranje biblioteke</string>
@@ -609,7 +584,6 @@
     <string name="action_bar_up_description">Navigiraj prema gore</string>
     <string name="onboarding_storage_action_select">Odaberi mapu</string>
     <string name="onboarding_action_finish">Započni</string>
-    <string name="onboarding_storage_selection_required">Moraš odabrati jednu mapu</string>
     <string name="onboarding_permission_notifications">Dozvola za obavijesti</string>
     <string name="onboarding_permission_install_apps">Dozvola za instaliranje aplikacija</string>
     <string name="onboarding_action_skip">Preskoči</string>

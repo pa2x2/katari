@@ -60,7 +60,7 @@ class RenamedChapterRecordTest {
 
                 val titled = chapters.getChapterById(2)!!.copy(name = "Chapter 1 - The Start", scanlator = null)
                 val read = chapters.getChapterById(4)!!.copy(read = true, chapterNumber = 3.0)
-                chapters.applySourceSync(
+                val _ = chapters.applySourceSync(
                     removedIds = emptyList(),
                     updated = listOf(titled, read),
                     inserted = emptyList(),

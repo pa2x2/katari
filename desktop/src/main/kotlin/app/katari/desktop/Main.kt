@@ -115,7 +115,7 @@ private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launc
     graph.profileRelock.start()
     // The warmups build the source manager, which needs the extension host. On a thread of their own, as the window
     // thread would hold back the window and every frame after it until they are done
-    AppProcessStart.scheduleWarmups({ warmups -> thread(name = "Startup warmups") { warmups.run() } }) { graph }
+    AppProcessStart.scheduleWarmups({ warmups -> val _ = thread(name = "Startup warmups") { warmups.run() } }) { graph }
     graph.classDataArchive.start()
     graph.downloadedChromiumRemoval.start()
     graph.appTray.start()

@@ -10,6 +10,10 @@ interface JcefRuntime {
     /** Whether the Java runtime carries JCEF right now, known without loading Chromium. */
     val presence: JcefPresence
 
+    /** Its Chromium's version, as "150.0.7871.129"; null without JCEF. */
+    val chromiumVersion: String?
+        get() = (presence as? JcefPresence.Present)?.chromiumVersion
+
     /** Whether Chromium is starting or running in this process. */
     val isRunning: Boolean
 

@@ -165,5 +165,5 @@ object AnimeDownloadBindings {
     @Provides
     @IntoSet
     internal fun downloadManagerWarmup(downloadManager: () -> AnimeDownloadManager): StartupWarmup =
-        StartupWarmup { downloadManager() }
+        StartupWarmup { val _ = downloadManager() }
 }

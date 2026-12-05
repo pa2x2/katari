@@ -328,11 +328,12 @@ class SyncEntryWithSource(
             )
         }
         if (entryAfterChapterSync != entryAfterMetadataSync) {
-            entryRepository.updateForSync(
+            val updated = entryRepository.updateForSync(
                 entry = entryAfterChapterSync,
                 explicitProfileId = explicitProfileId,
                 updateTitle = false,
-            ) ?: error("Failed to update entry ${entry.id}")
+            )
+            if (updated == null) error("Failed to update entry ${entry.id}")
         }
 
         return SyncResult(

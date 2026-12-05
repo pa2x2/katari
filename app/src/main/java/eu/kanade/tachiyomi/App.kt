@@ -104,9 +104,9 @@ class App :
 
         // The graph and the code after it read the default preferences straight away. Loading them takes a disk
         // read, so start it on another thread while the graph is set up; the first read then waits less or not at all
-        thread(name = "PreferencesPreload") { PreferenceManager.getDefaultSharedPreferences(this) }
+        val _ = thread(name = "PreferencesPreload") { PreferenceManager.getDefaultSharedPreferences(this) }
         // The first use of Dispatchers.Main finds its factory with a ServiceLoader, which reads the APK
-        thread(name = "MainDispatcherPreload") { Dispatchers.Main }
+        val _ = thread(name = "MainDispatcherPreload") { Dispatchers.Main }
 
         // Asynchronously init expensive components for a faster cold start
         AppProcessStart.scheduleWarmups(ContextCompat.getMainExecutor(this)) { graph }

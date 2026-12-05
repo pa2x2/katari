@@ -46,8 +46,9 @@ internal class DbusConnection private constructor(private val channel: SocketCha
     /**
      * Calls [member] of [iface] on [path] at [destination] with [arguments] of [signature], and returns the values of
      * the answer. Throws [DbusException] when the service answers with an error, and [IOException] when the bus
-     * doesn't answer within [timeout].
+     * doesn't answer within [timeout]. A method called for its effect answers with nothing a caller needs.
      */
+    @IgnorableReturnValue
     fun call(
         destination: String,
         path: String,
@@ -200,7 +201,7 @@ internal class DbusConnection private constructor(private val channel: SocketCha
 
     private fun readFully(buffer: ByteBuffer, deadline: TimeSource.Monotonic.ValueTimeMark): ByteArray {
         while (buffer.hasRemaining()) {
-            read(buffer)
+            val _ = read(buffer)
             if (!buffer.hasRemaining()) break
             val remaining = -deadline.elapsedNow()
             if (!remaining.isPositive()) throw DbusTimeoutException()

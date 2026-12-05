@@ -9,7 +9,6 @@
     <string name="action_filter">필터</string>
     <string name="action_filter_bookmarked">북마크함</string>
     <string name="action_filter_unread">읽지 않음</string>
-    <string name="action_filter_empty">필터 제거</string>
     <string name="action_sort_alpha">가나다순</string>
     <string name="action_sort_last_read">마지막으로 읽은 날짜순</string>
     <string name="action_search">검색</string>
@@ -52,7 +51,6 @@
     <string name="action_save">저장</string>
     <string name="action_reset">초기화</string>
     <string name="action_undo">실행 취소</string>
-    <string name="action_open_log">로그 열기</string>
     <string name="action_restore">복원</string>
     <string name="loading">불러오는 중…</string>
     <string name="app_not_available">앱 이용 불가</string>
@@ -141,7 +139,6 @@
     <string name="pref_download_new">새로운 화 다운로드</string>
     <string name="pref_create_backup">백업 생성</string>
     <string name="pref_restore_backup">백업 복원</string>
-    <string name="pref_restore_backup_summ">백업 파일에서 서재 복원</string>
     <string name="backup_created">백업 생성됨</string>
     <string name="restore_completed">복원 완료</string>
     <string name="restoring_backup">백업 복원중</string>
@@ -153,20 +150,15 @@
     <string name="pref_clear_database">데이터베이스 삭제</string>
     <string name="pref_clear_database_summary">서재에 추가되지 않은 항목의 기록을 삭제합니다</string>
     <string name="version">버전</string>
-    <string name="pref_enable_acra">오류 보고서 전송</string>
-    <string name="pref_acra_summary">버그를 수정하는데 도움이 됩니다. 개인 정보는 전송되지 않습니다</string>
     <string name="username">사용자명</string>
     <string name="password">비밀번호</string>
     <string name="unknown_error">알 수 없는 오류</string>
     <string name="updating_category">카테고리 업데이트중</string>
-    <string name="no_more_results">더이상 결과 없음</string>
     <string name="action_global_search_hint">전체 검색…</string>
     <string name="latest">최신</string>
     <string name="ongoing">연재 중</string>
     <string name="unknown">알 수 없음</string>
     <string name="remove_from_library">서재에서 제거</string>
-    <string name="manga_added_library">서재에 추가되었습니다</string>
-    <string name="manga_removed_library">서재에서 제거되었습니다</string>
     <string name="delete_downloads_for_manga">다운로드된 회차를 삭제하시겠습니까?</string>
     <string name="source_not_installed">소스 미설치: %1$s</string>
     <string name="display_mode_chapter">%1$s화</string>
@@ -180,7 +172,6 @@
     <string name="download_unread">읽지 않은 회차</string>
     <string name="confirm_delete_chapters">선택된 회차를 삭제하시겠습니까?</string>
     <string name="title">제목</string>
-    <string name="snack_categories_deleted">카테고리 삭제됨</string>
     <string name="dialog_with_checkbox_remove_description">이 회차의 읽은 기록을 삭제합니다. 계속하시겠습니까?</string>
     <string name="dialog_with_checkbox_reset">모든 회차 기록 초기화</string>
     <string name="snack_add_to_library">서재에 추가합니까?</string>
@@ -201,7 +192,6 @@
     <string name="transition_pages_loading">페이지 로딩중…</string>
     <string name="transition_pages_error">페이지 로딩 실패: %1$s</string>
     <string name="notification_cover_update_failed">표지 업데이트 실패</string>
-    <string name="file_select_cover">표지 이미지 선택</string>
     <string name="information_no_downloads">다운로드 없음</string>
     <string name="information_no_recent">최근 업데이트 없음</string>
     <string name="information_no_recent_manga">최근 읽은 기록 없음</string>
@@ -211,7 +201,6 @@
     <string name="download_notifier_download_paused">다운로드 일시중지됨</string>
     <string name="action_display_download_badge">다운로드한 챕터</string>
     <string name="default_category_summary">항상 물어보기</string>
-    <string name="pref_create_backup_summ">현재 서재를 나중에 복구하는 데 사용 가능</string>
     <string name="pref_reader_navigation">네비게이션</string>
     <string name="pref_page_transitions">페이지 전환 효과 표시</string>
     <string name="pref_reader_theme">배경 색상</string>
@@ -228,7 +217,6 @@
     <string name="third_to_last">끝에서 세번째 회차</string>
     <string name="fourth_to_last">끝에서 네번째 회차</string>
     <string name="fifth_to_last">끝에서 다섯번째 회차</string>
-    <string name="backup_choice">어떤 항목들을 백업하겠습니까?</string>
     <string name="clear_database_completed">항목 삭제됨</string>
     <string name="local_source">로컬 저장소</string>
     <string name="other_source">기타</string>
@@ -241,7 +229,6 @@
     <string name="migration_dialog_what_to_include">포함할 데이터를 선택하세요</string>
     <string name="migrate">데이터 이전</string>
     <string name="copy">복사</string>
-    <string name="download_queue_error">다운로드 실패. 다운로드 메뉴에서 다시 시도할 수 있습니다</string>
     <string name="notification_first_add_to_library">이 행동을 하기 전 서재에 항목을 추가해주세요</string>
     <string name="information_empty_library">서재가 비어있습니다</string>
     <string name="download_notifier_no_network">네트워크 연결 사용 불가능</string>
@@ -327,7 +314,6 @@
     <string name="edge_nav">양쪽 가장자리</string>
     <string name="action_view_chapters">챕터 목록 보기</string>
     <string name="label_warning">경고</string>
-    <string name="help_translate">번역에 참여하기</string>
     <string name="rotation_type">회전 설정</string>
     <string name="pref_library_update_refresh_metadata">메타데이터 자동 갱신</string>
     <string name="pref_category_for_this_series">현재 만화에만 적용</string>
@@ -390,7 +376,6 @@
     <string name="categorized_display_settings">카테고리 별 정렬 설정</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Shizuku를 확장 앱 인스톨러로 사용하려면 Shizuku를 먼저 설치해 주세요.</string>
     <string name="ext_update_all">전부 업데이트</string>
-    <string name="invalid_backup_file_missing_manga">백업에 항목이 포함되어 있지 않습니다.</string>
     <string name="pref_dump_crash_logs_summary">개발자와 공유할 수 있는 오류 로그 파일을 생성합니다</string>
     <string name="privacy_policy">개인정보 보호 정책</string>
     <string name="share_page_info">%1$s: %2$s, %3$d페이지</string>
@@ -405,7 +390,6 @@
     <string name="local_source_help_guide">로컬 저장소 사용법</string>
     <string name="no_pinned_sources">핀 설정된 소스가 없습니다</string>
     <string name="local_invalid_format">잘못된 챕터형식</string>
-    <string name="unknown_status">알 수 없는 상태</string>
     <string name="on_hiatus">휴재 중</string>
     <string name="manga_info_expand">상세정보 표시</string>
     <string name="manga_info_collapse">상세정보 숨김</string>
@@ -516,7 +500,6 @@
     <string name="delete_category">카테고리 삭제</string>
     <string name="internal_error">내부 오류: 더 자세한 정보를 보고 싶으면 충돌 로그를 확인하세요</string>
     <string name="description_placeholder">요약 없음</string>
-    <string name="download_notifier_split_page_path_not_found">페이지 %d의 파일 경로를 찾을 수 없습니다</string>
     <string name="empty_screen">와...이거 좀 어색하네</string>
     <string name="custom_cover">맞춤 표지</string>
     <string name="action_remove_everything">모두 제거</string>
@@ -525,12 +508,10 @@
     <string name="pref_reset_user_agent_string">기본 사용자 에이전트 문자열 초기화</string>
     <string name="pref_reset_viewer_flags_error">뷰어 설정을 초기화 할 수 없습니다</string>
     <string name="pref_reset_viewer_flags">시리즈마다 뷰어 설정 초기화</string>
-    <string name="cant_open_last_read_chapter">마지막 회차를 열 수 없습니다</string>
     <string name="appwidget_updates_description">최근에 업데이트된 항목 보기</string>
     <string name="appwidget_unavailable_locked">앱 잠금 사용 중에는 위젯을 이용할 수 없습니다</string>
     <string name="theme_tidalwave">파도</string>
     <string name="update_already_running">업데이트가 이미 실행 중입니다</string>
-    <string name="error_user_agent_string_blank">사용자 에이전트 문자열은 비워 둘 수 없습니다</string>
     <string name="download_ahead">미리 다운로드</string>
     <string name="multi_lang">다언어</string>
     <string name="remove_manga">서재에서 \"%s\"을(를) 제거하려고 합니다</string>
@@ -553,7 +534,6 @@
     <string name="download_notifier_cache_renewal">다운로드 확인</string>
     <string name="action_open_random_manga">무작위 항목 열기</string>
     <string name="information_no_entries_found">이 카테고리에 항목이 없습니다</string>
-    <string name="fdroid_warning">F-Droid 빌드는 공식적으로 지원되지 않습니다. \n자세히 알아보려면 탭하세요.</string>
     <string name="action_display_show_continue_reading_button">계속 읽기 버튼</string>
     <string name="pref_invalidate_download_cache">다운로드 인덱스 다시 설정</string>
     <string name="pref_invalidate_download_cache_summary">앱이 다운로드한 회차를 다시 확인하도록 강제</string>
@@ -586,22 +566,17 @@
     <string name="pref_page_rotate">화면에 맞게 넓은 페이지 회전</string>
     <string name="pref_page_rotate_invert">회전된 넓은 페이지의 회전 방향</string>
     <string name="pref_debug_info">디버그 정보</string>
-    <string name="action_set_interval">간격 설정</string>
     <string name="action_filter_interval_custom">사용자 설정 업데이트 빈도</string>
-    <string name="intervals_header">간격</string>
     <string name="delete_downloaded">다운로드 삭제</string>
     <string name="has_results">결과가 있는 것만 보기</string>
     <string name="action_ok">OK</string>
     <string name="download_cache_invalidated">다운로드 인덱스 재생성</string>
-    <string name="action_sort_next_updated">다음 업데이트 예정</string>
     <string name="unlock_app_title">%s를 잠금해제</string>
-    <string name="manga_display_modified_interval_title">항상 업데이트 하도록 설정</string>
     <string name="syncing_library">서재를 동기화합니다</string>
     <string name="create_backup_file_error">백업 파일을 생성할 수 없습니다</string>
     <string name="library_sync_complete">서재가 동기화되었습니다</string>
     <string name="action_move_to_bottom_all_for_series">이 시리즈를 맨 아래로 이동</string>
     <string name="exception_offline">인터넷에 연결되지 않음</string>
-    <string name="manga_display_interval_title">항상 평가하기</string>
     <string name="exception_http">HTTP %d, WebView의 웹 사이트를 확인해 주세요</string>
     <string name="exception_unknown_host">%s에 연결할 수 없습니다</string>
     <string name="notification_updating_progress">서재 업데이트 중...(%s)</string>
@@ -641,7 +616,6 @@
     <string name="action_menu_overflow_description">기타 옵션</string>
     <string name="action_bar_up_description">위로 이동</string>
     <string name="pref_onboarding_guide">초보자 가이드</string>
-    <string name="onboarding_storage_selection_required">폴더를 선택해야 합니다</string>
     <string name="no_location_set">저장공간 위치를 설정하지 않았습니다</string>
     <string name="pref_relative_format">상대적인 타임스탬프</string>
     <string name="pref_relative_format_summary">\"%2$s\" 대신 \"%1$s\"를 사용</string>

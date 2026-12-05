@@ -17,7 +17,7 @@ class SetEntryDefaultChapterFlags(
         val flags = libraryPreferences.defaultChapterFlags()
         entryIds.forEach { entryId ->
             val mergeKind = entryRepository.getEntryById(entryId)?.chosenMergeKind
-            entryRepository.setChapterFlags(entryId, flags.withChosenMergeKind(mergeKind))
+            val _ = entryRepository.setChapterFlags(entryId, flags.withChosenMergeKind(mergeKind))
         }
     }
 

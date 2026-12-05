@@ -188,7 +188,7 @@ data object LibraryTab : Tab {
             },
             onCheckForUpdatesClicked = {
                 val entryIds = viewModel.takeSelectionForUpdate()
-                scope.launch { updateStarter.start { updateQueue.startSelection(entryIds) } }
+                scope.launch { val _ = updateStarter.start { updateQueue.startSelection(entryIds) } }
                 Unit
             }.takeIf { updateQueue.isOffered },
             onUpdateModeClicked = viewModel::openUpdateModeDialog,
@@ -219,11 +219,11 @@ data object LibraryTab : Tab {
                     onClickFilter = viewModel::showSettingsDialog,
                     displayAction = displayAction,
                     onClickRefresh = {
-                        scope.launch { onClickRefresh(state) }
+                        scope.launch { val _ = onClickRefresh(state) }
                         Unit
                     }.takeIf { updateQueue.isOffered },
                     onClickGlobalUpdate = {
-                        scope.launch { onClickGlobalUpdate() }
+                        scope.launch { val _ = onClickGlobalUpdate() }
                         Unit
                     }.takeIf { updateQueue.isOffered },
                     onClickOpenRandomEntry = {

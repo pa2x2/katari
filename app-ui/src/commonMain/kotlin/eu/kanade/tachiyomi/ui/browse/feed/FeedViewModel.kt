@@ -420,6 +420,7 @@ class FeedViewModel<T : Any>(
      * Applies [edit] to the current timeline and [andState] to the resulting state in one atomic update, then saves
      * the timeline. Both run again if the state changed in between, so they must not have side effects.
      */
+    @IgnorableReturnValue
     private suspend fun editTimeline(
         edit: (SourceFeedTimeline) -> TimelineUpdate,
         andState: (State, TimelineUpdate) -> State = { edited, _ -> edited },

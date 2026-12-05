@@ -43,11 +43,11 @@ class DefaultEntryMediaSessionFeatureTest {
             settledListeners = { emptySet() },
         )
 
-        feature.onEvent(event)
+        val _ = feature.onEvent(event)
 
-        coVerify(exactly = 0) { progress.recordMediaProgress(any()) }
+        coVerify(exactly = 0) { val _ = progress.recordMediaProgress(any()) }
         coVerify(exactly = 0) { history.record(any(), any()) }
-        coVerify { downloads.onEvent(any<EntryDownloadLifecycleEvent.Progressed>()) }
+        coVerify { val _ = downloads.onEvent(any<EntryDownloadLifecycleEvent.Progressed>()) }
     }
 
     private fun progressedEvent(): EntryMediaSessionEvent.Progressed {

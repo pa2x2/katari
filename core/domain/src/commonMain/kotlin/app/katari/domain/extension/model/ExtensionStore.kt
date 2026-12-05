@@ -9,6 +9,8 @@ data class ExtensionStore(
     val contact: Contact,
     val format: ExtensionStoreFormat,
     val extensionListUrl: String? = null,
+    /** Shown beside its name; null where its index gives none. */
+    val iconUrl: String? = null,
 ) {
     data class Contact(
         val website: String,

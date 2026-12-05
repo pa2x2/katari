@@ -66,7 +66,7 @@ internal class ExtensionPageDisplay :
     /** The showing dialog's page is [widthPx] by [heightPx] at [scale] pixels per CSS pixel. */
     fun layout(widthPx: Int, heightPx: Int, scale: Double) {
         val shown = frame ?: return
-        shown.resize(widthPx, heightPx, scale) ?: return
+        if (shown.resize(widthPx, heightPx, scale) == null) return
         val browser = browser ?: return
         // The screen the page knows of is the dialog's, which it hadn't been while hidden
         browser.notifyScreenInfoChanged()

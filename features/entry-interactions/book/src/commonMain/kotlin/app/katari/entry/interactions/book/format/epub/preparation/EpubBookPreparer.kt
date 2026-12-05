@@ -153,7 +153,7 @@ internal class EpubBookPreparer(
             }.also { generated ->
                 if (preparedCache != null) onProgress(BookOpeningProgress.Saving)
                 withContext(Dispatchers.IO) {
-                    preparedCache?.write(
+                    val _ = preparedCache?.write(
                         cacheKey,
                         BookDocumentPreparedCacheValue(
                             model = BookDocumentPublicationModel(generated.map(EpubPreparedDocument::document)),

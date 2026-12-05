@@ -32,9 +32,9 @@ class LegacyFilterRequestTest {
         val applied = draft.detachedCopy()
         (draft.single() as EntryFilter.Select<*>).state = 0
         options = arrayOf("Any", "Comedy", "Action")
-        binding.captureFilters(adapter::getFilterList)
+        val _ = binding.captureFilters(adapter::getFilterList)
         for (page in 1..2) {
-            applied.withSourceFilterValues { adapter.getSearchContent(page, "", it) }
+            val _ = applied.withSourceFilterValues { adapter.getSearchContent(page, "", it) }
         }
         source.searchCount shouldBe 2
     }
@@ -53,7 +53,7 @@ class LegacyFilterRequestTest {
         val captured = adapter.getFilterList().detachedCopy()
         populated = true
         for (filters in listOf(captured, EntryFilterList())) {
-            filters.withSourceFilterValues { adapter.getSearchContent(1, "cats", it) }
+            val _ = filters.withSourceFilterValues { adapter.getSearchContent(1, "cats", it) }
         }
         source.searchCount shouldBe 2
     }
@@ -74,7 +74,7 @@ class LegacyFilterRequestTest {
         val draft = adapter.getFilterList().detachedCopy()
         ((draft[1] as EntryFilter.Group<*>).state.single() as EntryFilter.TriState).state =
             EntryFilter.TriState.STATE_EXCLUDE
-        draft.withSourceFilterValues { adapter.getSearchContent(1, "", it) }
+        val _ = draft.withSourceFilterValues { adapter.getSearchContent(1, "", it) }
         source.searchCount shouldBe 1
         genres.state.single().isIgnored() shouldBe true
     }

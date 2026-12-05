@@ -15,7 +15,9 @@ import com.sun.jna.Native
  */
 internal fun useCNumberFormat(operatingSystem: DesktopOperatingSystem) {
     when (operatingSystem) {
-        DesktopOperatingSystem.LINUX -> LinuxLocale.INSTANCE.setlocale(LINUX_LC_NUMERIC, "C")
+        DesktopOperatingSystem.LINUX -> {
+            val _ = LinuxLocale.INSTANCE.setlocale(LINUX_LC_NUMERIC, "C")
+        }
     }
 }
 

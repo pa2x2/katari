@@ -85,7 +85,7 @@ class FileUploads(
         queued.map { FileReference(fileCategoryOf(it.category), it.sha256, it.size) }
             .chunked(CLAIM_CHUNK)
             .forEach { chunk ->
-                ensure(client, chunk) { count ->
+                val _ = ensure(client, chunk) { count ->
                     settled += count
                     progress(settled, queued.size.toLong())
                 }

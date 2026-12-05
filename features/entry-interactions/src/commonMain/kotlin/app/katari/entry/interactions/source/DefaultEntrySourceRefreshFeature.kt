@@ -54,13 +54,13 @@ internal class DefaultEntrySourceRefreshFeature(
                 ?.let { listed -> syncMergedEntries(request.entry, listed) }
                 .orEmpty()
             // The source no longer lists these, so their queued downloads could only fail
-            sync.removedChapterIds.forEach { downloadRuntime().cancelQueued(request.entry.type, it) }
+            sync.removedChapterIds.forEach { val _ = downloadRuntime().cancelQueued(request.entry.type, it) }
             val result = sync.toRefreshResult(joinedEntryIds)
             if (request.fetchChildren && request.recordsUpdateCheck) {
                 updateReport.recordRefreshed(request.entry.id, System.currentTimeMillis(), result.insertedChildren.size)
             }
             if (request.manual && result.insertedChildren.isNotEmpty()) {
-                automaticDownloads().downloadAfterEntryRefresh(request.entry, result.insertedChildren)
+                val _ = automaticDownloads().downloadAfterEntryRefresh(request.entry, result.insertedChildren)
             }
             result
         } catch (error: CancellationException) {

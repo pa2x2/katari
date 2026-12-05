@@ -138,7 +138,7 @@ private fun HistoryScreenContent(
         ) {
             itemsIndexed(
                 items = history,
-                key = { _, item -> "history-${item.hashCode()}" },
+                key = { _, item -> item.key },
                 contentType = { _, item ->
                     when (item) {
                         is HistoryUiModel.Header -> "header"
@@ -187,8 +187,15 @@ private fun HistoryScreenContent(
 }
 
 sealed class HistoryUiModel {
-    data class Header(val date: LocalDate) : HistoryUiModel()
-    data class Item(val item: HistoryUiItem) : HistoryUiModel()
+    abstract val key: String
+
+    data class Header(val date: LocalDate) : HistoryUiModel() {
+        override val key: String get() = "history-header-$date"
+    }
+
+    data class Item(val item: HistoryUiItem) : HistoryUiModel() {
+        override val key: String get() = "history-${item.historyItem.history.id}"
+    }
 }
 
 @PreviewLightDark

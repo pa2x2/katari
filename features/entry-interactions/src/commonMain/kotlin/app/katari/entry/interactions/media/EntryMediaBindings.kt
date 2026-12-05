@@ -81,7 +81,7 @@ object EntryMediaBindings {
     @Provides
     @IntoSet
     fun viewerSettingsWarmup(feature: () -> EntryViewerSettingsFeature): StartupWarmup =
-        StartupWarmup { feature() }
+        StartupWarmup { val _ = feature() }
 
     @Provides
     @IntoSet

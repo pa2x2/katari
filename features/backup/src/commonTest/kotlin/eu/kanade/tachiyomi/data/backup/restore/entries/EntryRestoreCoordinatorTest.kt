@@ -27,7 +27,7 @@ class EntryRestoreCoordinatorTest {
             },
         )
 
-        coordinator.restoreEntries(
+        val _ = coordinator.restoreEntries(
             destinationProfileId = 7L,
             backupEntries = entries("before", "broken", "after"),
             backupCategories = emptyList(),

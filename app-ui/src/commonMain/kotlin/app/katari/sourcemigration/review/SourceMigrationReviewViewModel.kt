@@ -99,7 +99,7 @@ internal class SourceMigrationReviewViewModel(
         if (state.value.actionInProgress) return
         state.update { it.copy(actionInProgress = true) }
         viewModelScope.launchIO {
-            workScheduler.startExecution(sessionId)
+            val _ = workScheduler.startExecution(sessionId)
             state.update { it.copy(actionInProgress = false) }
         }
     }
@@ -109,11 +109,11 @@ internal class SourceMigrationReviewViewModel(
     }
 
     fun startDiscovery() {
-        viewModelScope.launchIO { workScheduler.startDiscovery(sessionId) }
+        viewModelScope.launchIO { val _ = workScheduler.startDiscovery(sessionId) }
     }
 
     fun resumeDiscovery() {
-        viewModelScope.launchIO { workScheduler.startDiscovery(sessionId) }
+        viewModelScope.launchIO { val _ = workScheduler.startDiscovery(sessionId) }
     }
 
     fun discardPreparation() {
@@ -136,7 +136,7 @@ internal class SourceMigrationReviewViewModel(
         if (state.value.actionInProgress || state.value.unresolvedCount == 0) return
         state.update { it.copy(actionInProgress = true) }
         viewModelScope.launchIO {
-            workScheduler.restartUnresolvedDiscovery(
+            val _ = workScheduler.restartUnresolvedDiscovery(
                 sessionId = sessionId,
                 depth = SourceMigrationDiscoveryDepth.BROAD,
             )
@@ -149,7 +149,7 @@ internal class SourceMigrationReviewViewModel(
     }
 
     fun resumeExecution() {
-        viewModelScope.launchIO { workScheduler.startExecution(sessionId) }
+        viewModelScope.launchIO { val _ = workScheduler.startExecution(sessionId) }
     }
 
     private fun SourceMigrationSession.toReviewGroups(): List<SourceMigrationReviewGroup> {

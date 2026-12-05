@@ -15,7 +15,6 @@
     <string name="action_filter">Tapis</string>
     <string name="action_filter_bookmarked">Ditanda</string>
     <string name="action_filter_unread">Belum dibaca</string>
-    <string name="action_filter_empty">Kosongkan tapisan</string>
     <string name="action_sort_alpha">Abjad</string>
     <string name="action_sort_total">Jumlah bab</string>
     <string name="action_sort_last_read">Bacaan terakhir</string>
@@ -54,7 +53,6 @@
     <string name="action_save">Simpan</string>
     <string name="action_reset">Set semula</string>
     <string name="action_undo">Batal</string>
-    <string name="action_open_log">Buka log</string>
     <string name="action_restore">Kembalikan ke asal</string>
     <string name="loading">Muat…</string>
     <string name="app_not_available">Aplikasi tidak tersedia</string>
@@ -121,12 +119,9 @@
     <string name="fifth_to_last">Bab kelima terakhir dibaca</string>
     <string name="pref_download_new">Muat turun bab baharu</string>
     <string name="pref_create_backup">Buat sandaran</string>
-    <string name="pref_create_backup_summ">Boleh digunakan untuk memulihkan pustaka semasa</string>
     <string name="pref_restore_backup">Pulihkan sandaran</string>
-    <string name="pref_restore_backup_summ">Pulihkan pustaka daripada fail sandaran</string>
     <string name="backup_created">Sandaran dicipta</string>
     <string name="restore_completed">Pemulihan selesai</string>
-    <string name="backup_choice">Apakah yang ingin anda sandarkan?</string>
     <string name="restoring_backup">Pemulihan sandaran sedang dijalankan</string>
     <string name="creating_backup">Dalam proses membuat sandaran</string>
     <string name="cache_deleted">Cache dihapuskan, %1$d fail dipadam</string>
@@ -137,13 +132,10 @@
     <string name="pref_clear_database_summary">Hapus sejarah entri yang tidak disimpan di dalam pustaka</string>
     <string name="clear_database_completed">Entri dihapuskan</string>
     <string name="version">Versi</string>
-    <string name="pref_enable_acra">Hantar laporan kerosakan</string>
-    <string name="pref_acra_summary">Bantu membaiki aplikasi. Tiada data sensitif dihantar</string>
     <string name="username">Nama pengguna</string>
     <string name="password">Kata laluan</string>
     <string name="unknown_error">Ralat tidak diketahui</string>
     <string name="updating_category">mengemaskinikan kategori</string>
-    <string name="no_more_results">Tiada lagi hasil</string>
     <string name="local_source">Sumber lokal</string>
     <string name="other_source">Lain</string>
     <string name="action_global_search_hint">Carian keseluruhan…</string>
@@ -168,7 +160,6 @@
     <string name="completed">Selesai</string>
     <string name="title">Tajuk</string>
     <string name="error_category_exists">Kategori dengan nama ini sudah wujud!</string>
-    <string name="snack_categories_deleted">Kategori dipadam</string>
     <string name="dialog_with_checkbox_remove_description">Tarikh bacaan bab ini akan dipadam. Adakah anda pasti?</string>
     <string name="dialog_with_checkbox_reset">Set semula semua bab bagi entri ini</string>
     <string name="snack_add_to_library">Tambah ke pustaka?</string>
@@ -181,10 +172,8 @@
     <string name="no_next_chapter">Bab seterusnya tidak dijumpai</string>
     <string name="decode_image_error">Imej tidak dapat dimuatkan</string>
     <string name="confirm_set_image_as_cover">Guna imej ini sebagai muka hadapan?</string>
-    <string name="download_queue_error">Tidak dapat memuat turun bab. Anda boleh mencuba semula di bahagian muat turun</string>
     <string name="notification_cover_update_failed">Gagal untuk kemas kini muka hadapan</string>
     <string name="notification_first_add_to_library">Sila tambahkan entri ke pustaka sebelum melakukan ini</string>
-    <string name="file_select_cover">Pilih imej muka hadapan</string>
     <string name="information_no_downloads">Tiada muat turun</string>
     <string name="information_no_recent">Tiada kemas kini terkini</string>
     <string name="information_no_recent_manga">Tiada bacaan setakat ini</string>
@@ -215,8 +204,6 @@
     <string name="double_tap_anim_speed_0">Tiada animasi</string>
     <string name="double_tap_anim_speed_normal">Biasa</string>
     <string name="double_tap_anim_speed_fast">Laju</string>
-    <string name="manga_added_library">Ditambah ke pustaka</string>
-    <string name="manga_removed_library">Dibuang dari pustaka</string>
     <string name="copied_to_clipboard">Disalin ke papan keratan: \n%1$s</string>
     <string name="source_not_installed">Sumber tidak dipasang: %1$s</string>
     <string name="transition_finished">Selesai:</string>
@@ -313,7 +300,6 @@
     <string name="sort_by_upload_date">Mengikut tarikh muat naik</string>
     <string name="label_data">Data</string>
     <string name="backup_restore_missing_sources">Tiada sumber:</string>
-    <string name="invalid_backup_file_missing_manga">Sandaran tidak mengandungi apa-apa entri pustaka.</string>
     <string name="invalid_backup_file">Fail sandaran tidak sah:</string>
     <string name="pref_library_update_refresh_metadata_summary">Semak muka hadapan dan butiran baharu semasa mengemaskini pustaka</string>
     <string name="pref_library_update_refresh_metadata">Segar semula metadata secara automatik</string>
@@ -335,7 +321,6 @@
     <string name="tapping_inverted_vertical">Mod atas bawah</string>
     <string name="tapping_inverted_horizontal">Mod kanan kiri</string>
     <string name="tapping_inverted_none">Tidak aktif</string>
-    <string name="unknown_status">Status tidak diketahui</string>
     <string name="unknown_author">Pengarang tidak diketahui</string>
     <string name="whats_new">Apa yang terbaharu</string>
     <string name="action_sort_date_added">Tarikh ditambah</string>
@@ -448,7 +433,6 @@
     <string name="getting_started_guide">Panduan penggunaan</string>
     <string name="pref_tablet_ui_mode">UI tablet</string>
     <string name="pref_remove_exclude_categories">Kategori dikecualikan</string>
-    <string name="help_translate">Bantu menterjemah</string>
     <string name="ext_app_info">Maklumat aplikasi</string>
     <string name="ext_installer_legacy">Legasi</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Pasang dan mulakan Shizuku untuk guna Shizuku sebagai pemasang sambungan.</string>
@@ -487,7 +471,6 @@
     <string name="source_empty_screen">Tiada sumber ditemui</string>
     <string name="action_sort_unread_count">Bilangan belum dibaca</string>
     <string name="action_sort_last_manga_update">Semakan kemas kini terakhir</string>
-    <string name="download_notifier_split_page_path_not_found">Lokasi fail muka surat %d tidak ditemui</string>
     <string name="pref_reset_viewer_flags_summary">Menetapkan semula mod bacaan dan orientasi semua siri</string>
     <string name="pref_reset_viewer_flags_success">Tetapan pembaca diset semula</string>
     <string name="pref_reset_viewer_flags">Set semula tetapan pembaca setiap siri</string>
@@ -496,7 +479,6 @@
     <string name="ext_info_version">Versi</string>
     <string name="ext_info_language">Bahasa</string>
     <string name="network_not_metered">Hanya pada rangkaian tidak bermeter</string>
-    <string name="cant_open_last_read_chapter">Tidak dapat membuka bab yang terakhir dibaca</string>
     <string name="custom_cover">Muka hadapan tersuai</string>
     <string name="not_installed">Tidak dipasang</string>
     <string name="pref_app_language">Bahasa aplikasi</string>
@@ -511,7 +493,6 @@
     <string name="appwidget_unavailable_locked">Widget tidak tersedia apabila kekunci aplikasi digunakan</string>
     <string name="appwidget_updates_description">Lihat kemas kini terkini entri pustaka anda</string>
     <string name="update_already_running">Kemas kini sedang berjalan</string>
-    <string name="error_user_agent_string_blank">Untaian agen pengguna tidak boleh kosong</string>
     <string name="auto_download_while_reading">Muat turun automatik semasa membaca</string>
     <string name="theme_tidalwave">Tidal Wave</string>
     <string name="download_ahead">Muat turun maju</string>
@@ -535,7 +516,6 @@
     <string name="action_open_random_manga">Buka entri rawak</string>
     <string name="information_no_entries_found">Tiada entri dijumpai di kategori ini</string>
     <string name="download_notifier_cache_renewal">Menyemak muat turun</string>
-    <string name="fdroid_warning">Binaan F-Droid tidak disokong secara rasmi. \nKetik untuk mengetahui lebih lanjut.</string>
     <string name="action_display_show_continue_reading_button">Butang sambung membaca</string>
     <string name="pref_invalidate_download_cache">Indeks semula muat turun</string>
     <string name="pref_invalidate_download_cache_summary">Paksa apl untuk menyemak semula bab dimuat turun</string>
@@ -568,12 +548,7 @@
     <string name="pref_page_rotate_invert">Terbalikkan orientasi muka surat lebar yang diputarkan</string>
     <string name="pref_page_rotate">Putar muka surat lebar agar muat</string>
     <string name="pref_debug_info">Maklumat nyahpepijat</string>
-    <string name="action_set_interval">Tetapkan jarak masa</string>
     <string name="action_filter_interval_custom">Kekerapan kemaskini tersuai</string>
-    <string name="action_sort_next_updated">Kemas kini seterusnya dijangka</string>
-    <string name="manga_display_modified_interval_title">Tetapkan untuk kemas kini setiap</string>
-    <string name="intervals_header">Jarak masa</string>
-    <string name="manga_display_interval_title">Anggaran setiap</string>
     <string name="action_ok">OK</string>
     <string name="delete_downloaded">Padam dimuat turun</string>
     <string name="has_results">Mempunyai hasil</string>
@@ -598,7 +573,6 @@
     <string name="onboarding_action_skip">Langkau</string>
     <string name="onboarding_storage_folder_info">Pilih folder dimana %1$s akan menyimpan bab yang dimuat turun, sandaran, dan banyak lagi. \n \nFolder khas amat digalakkan.</string>
     <string name="onboarding_storage_selected_folder">Folder yang dipilih: %s</string>
-    <string name="onboarding_storage_selection_required">Folder mestilah dipilih</string>
     <string name="pref_relative_format">Cap masa relatif</string>
     <string name="pref_relative_format_summary">\"%1$s bukannya %2$s\"</string>
     <string name="invalid_backup_file_error">Ralat penuh:</string>

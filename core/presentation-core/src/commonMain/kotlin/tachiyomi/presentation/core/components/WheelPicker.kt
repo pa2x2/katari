@@ -47,7 +47,7 @@ import app.katari.presentation.kit.shortcut.typingFocus
 import app.katari.presentation.kit.theme.KatariTheme
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
 import tachiyomi.presentation.core.util.clickableNoIndication
@@ -125,7 +125,7 @@ private fun <T> WheelPicker(
 
     LaunchedEffect(lazyListState, onSelectionChanged) {
         snapshotFlow { lazyListState.firstVisibleItemScrollOffset }
-            .map { calculateSnappedItemIndex(lazyListState) }
+            .mapNotNull { calculateSnappedItemIndex(lazyListState) }
             .distinctUntilChanged()
             .collectLatest {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -245,10 +245,10 @@ private fun calculateAnimatedAlpha(
     }
 }
 
-private fun calculateSnappedItemIndex(lazyListState: LazyListState): Int {
+private fun calculateSnappedItemIndex(lazyListState: LazyListState): Int? {
     return lazyListState.layoutInfo.visibleItemsInfo
-        .maxBy { calculateAnimatedAlpha(lazyListState, it.index) }
-        .index
+        .maxByOrNull { calculateAnimatedAlpha(lazyListState, it.index) }
+        ?.index
 }
 
 object WheelPickerDefaults {

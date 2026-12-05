@@ -73,6 +73,7 @@ internal class DbusNotificationServer private constructor(private val bus: DbusC
 
     override fun close() = bus.close()
 
+    @IgnorableReturnValue
     private fun call(member: String, signature: String = "", vararg arguments: Any?): List<Any?> = try {
         bus.call(SERVICE, PATH, SERVICE, member, signature, *arguments, timeout = CALL_TIMEOUT)
     } catch (e: DbusException) {

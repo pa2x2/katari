@@ -53,7 +53,7 @@ class SourceMigrationStages(
         if (stage == SourceMigrationSessionStage.DISCOVERY_QUEUED ||
             stage == SourceMigrationSessionStage.DISCOVERING
         ) {
-            store.transitionStage(sessionId, stage, SourceMigrationSessionStage.DISCOVERY_PAUSED)
+            val _ = store.transitionStage(sessionId, stage, SourceMigrationSessionStage.DISCOVERY_PAUSED)
         }
         work.stopDiscovery(sessionId)
     }
@@ -133,7 +133,7 @@ class SourceMigrationStages(
         if (stage == SourceMigrationSessionStage.EXECUTION_QUEUED ||
             stage == SourceMigrationSessionStage.EXECUTING
         ) {
-            store.transitionStage(sessionId, stage, SourceMigrationSessionStage.EXECUTION_PAUSED)
+            val _ = store.transitionStage(sessionId, stage, SourceMigrationSessionStage.EXECUTION_PAUSED)
         }
         work.stopExecution(sessionId)
     }

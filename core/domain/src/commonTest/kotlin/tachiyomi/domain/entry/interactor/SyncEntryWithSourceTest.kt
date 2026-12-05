@@ -52,7 +52,7 @@ class SyncEntryWithSourceTest {
         val error = runCatching { sync(entry, fetchDetails = false) }.exceptionOrNull()
 
         (error is NoChaptersException) shouldBe true
-        coVerify(exactly = 0) { repository.applySourceSync(any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { val _ = repository.applySourceSync(any(), any(), any(), any(), any(), any()) }
     }
 
     @Test
@@ -76,7 +76,7 @@ class SyncEntryWithSourceTest {
             )
         }
 
-        sync(
+        val _ = sync(
             source = source,
             repository = repository,
             progressRepository = progressRepository,
@@ -115,7 +115,7 @@ class SyncEntryWithSourceTest {
         val inserts = slot<List<EntryChapter>>()
         val repository = chapterRepository(existing, removed = removed, updated = updates, inserted = inserts)
 
-        sync(source, repository = repository)(entry(), fetchDetails = false)
+        val _ = sync(source, repository = repository)(entry(), fetchDetails = false)
 
         removed.captured shouldBe emptyList()
         inserts.captured shouldBe emptyList()
@@ -146,7 +146,7 @@ class SyncEntryWithSourceTest {
         val inserts = slot<List<EntryChapter>>()
         val repository = chapterRepository(existing, updated = updates, inserted = inserts)
 
-        sync(source, repository = repository)(entry(), fetchDetails = false)
+        val _ = sync(source, repository = repository)(entry(), fetchDetails = false)
 
         updates.captured.single { it.id == 3L }.run {
             url shouldBe "/episode-3"
@@ -232,7 +232,7 @@ class SyncEntryWithSourceTest {
         coEvery { entryRepository.update(capture(updatedEntries), any()) } returns true
         val season = entry().copy(favorite = true, dateAdded = 900L)
 
-        sync(
+        val _ = sync(
             source = TestSource(chapters = listOf(sourceChapter())),
             repository = chapterRepository,
             entryRepository = entryRepository,
@@ -268,7 +268,7 @@ class SyncEntryWithSourceTest {
         val updatedEntries = mutableListOf<Entry>()
         coEvery { entryRepository.update(capture(updatedEntries)) } returns true
 
-        sync(DetailsWithoutArtSource(), repository = repository, entryRepository = entryRepository)(
+        val _ = sync(DetailsWithoutArtSource(), repository = repository, entryRepository = entryRepository)(
             entry().copy(backgroundUrl = "/art.jpg"),
             fetchDetails = true,
         )
@@ -277,7 +277,7 @@ class SyncEntryWithSourceTest {
             description shouldBe "Updated"
             backgroundUrl shouldBe "/art.jpg"
         }
-        coVerify(exactly = 0) { repository.applySourceSync(any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { val _ = repository.applySourceSync(any(), any(), any(), any(), any(), any()) }
     }
 
     @Test
@@ -297,7 +297,7 @@ class SyncEntryWithSourceTest {
                     firstArg<Entry>().copy(title = storedTitle)
                 }
             }
-            sync(SeriesTitledDetailsSource(), entryRepository = repository)(
+            val _ = sync(SeriesTitledDetailsSource(), entryRepository = repository)(
                 entry().copy(title = snapshotTitle),
                 fetchChapters = false,
             )
@@ -319,7 +319,7 @@ class SyncEntryWithSourceTest {
         )
         val updates = slot<List<EntryChapter>>()
 
-        sync(source, repository = chapterRepository(existing, updated = updates), groupRepository = groups)(
+        val _ = sync(source, repository = chapterRepository(existing, updated = updates), groupRepository = groups)(
             entry(),
             fetchDetails = false,
         )

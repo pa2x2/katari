@@ -141,8 +141,11 @@ internal class ExtensionBrowser(
 
     override fun addStartScript(script: String) {
         call {
-            devTools.call("Page.addScriptToEvaluateOnNewDocument", buildJsonObject { put("source", script) })
-                ?: logcat(LogPriority.WARN) { "An extension page's start script wasn't added" }
+            val added = devTools.call(
+                "Page.addScriptToEvaluateOnNewDocument",
+                buildJsonObject { put("source", script) },
+            )
+            if (added == null) logcat(LogPriority.WARN) { "An extension page's start script wasn't added" }
         }
     }
 
@@ -234,11 +237,19 @@ internal class ExtensionBrowser(
         try {
             browser.createImmediately()
             val session = JcefDevToolsSession(created.await()).also { devTools = it }
-            val page = OpenPage(browser, session, PageUserAgent(session, settings.userAgent), pageScope)
+            val page =
+                OpenPage(
+                    browser,
+                    session,
+                    PageUserAgent(session, settings.userAgent, runtime.chromiumVersion),
+                    pageScope,
+                )
             withTimeoutOrNull(SETUP_TIMEOUT) {
                 page.userAgent.apply()
                 // The bridges' scripts are added through the Page domain
-                session.call("Page.enable") ?: logcat(LogPriority.WARN) { "An extension page's bridges won't run" }
+                if (session.call("Page.enable") == null) {
+                    logcat(LogPriority.WARN) { "An extension page's bridges won't run" }
+                }
                 page.applySettings()
             } ?: logcat(LogPriority.WARN) { "An extension page wasn't set up in time" }
             pageScope.launch {

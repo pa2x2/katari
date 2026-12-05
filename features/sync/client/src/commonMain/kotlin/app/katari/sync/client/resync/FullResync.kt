@@ -103,7 +103,7 @@ class FullResync(
 
     private suspend fun settle(stage: SyncStage, next: SyncStage, pulledDeletions: Boolean) {
         if (stage == SyncStage.RESYNC_WITHOUT_DELETIONS) deleteWhatWasDeletedElsewhere()
-        writing.write { session ->
+        val _ = writing.write { session ->
             sync_pendingQueries.releaseUnpulledUnstored()
             sync_recordsQueries.pushUnseen(withDeletions = pulledDeletions)
             session.holdBackOffChanges()

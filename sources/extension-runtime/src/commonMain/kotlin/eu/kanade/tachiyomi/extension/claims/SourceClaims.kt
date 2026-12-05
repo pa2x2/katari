@@ -20,7 +20,7 @@ class SourceClaims(
     suspend fun resolve(extensions: Collection<Extension.Loaded>): ClaimResolution {
         val registered = identities.findAll()
         val missing = identitiesToRegister(extensions, registered)
-        missing.forEach { identities.register(it) }
+        missing.forEach { val _ = identities.register(it) }
         val resolution = resolveClaims(extensions, if (missing.isEmpty()) registered else identities.findAll())
         resolution.newProviders.forEach { (key, provider) -> identities.recordProvider(key, provider) }
         return resolution

@@ -25,6 +25,7 @@ internal interface XInput : Library {
      */
     fun queryVersion(display: Pointer, major: IntByReference, minor: IntByReference): Int
 
+    @IgnorableReturnValue
     fun selectEvents(display: Pointer, window: NativeLong, masks: XIEventMask, count: Int): Int
 
     /**

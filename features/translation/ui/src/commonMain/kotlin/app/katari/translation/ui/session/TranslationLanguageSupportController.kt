@@ -92,6 +92,7 @@ class TranslationLanguageSupportController(
         mutableState.value = TranslationLanguageSupportState.Idle
     }
 
+    @IgnorableReturnValue
     private fun nextGeneration(): Long {
         generation += 1
         return generation

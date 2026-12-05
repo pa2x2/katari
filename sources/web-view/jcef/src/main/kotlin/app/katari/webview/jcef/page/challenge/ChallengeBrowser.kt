@@ -75,7 +75,7 @@ internal class ChallengeBrowser(
             browser.createImmediately()
             val session = JcefDevToolsSession(created.await()).also { devTools = it }
             withTimeoutOrNull(SETUP_TIMEOUT) {
-                PageUserAgent(session, userAgent).apply()
+                PageUserAgent(session, userAgent, runtime.chromiumVersion).apply()
                 listener.listen(session)
             } ?: logcat(LogPriority.WARN) { "The challenge page wasn't set up in time" }
             browser.loadURL(url.toString())

@@ -18,6 +18,7 @@ class BackupExtensionStore(
     @ProtoNumber(8) var extensionListUrl: String?,
     // Absent in backups from before formats, whose isLegacy says it
     @ProtoNumber(9) var format: String? = null,
+    @ProtoNumber(10) var iconUrl: String? = null,
 )
 
 val backupExtensionStoreMapper = { store: ExtensionStore ->
@@ -31,6 +32,7 @@ val backupExtensionStoreMapper = { store: ExtensionStore ->
         isLegacy = store.format == ExtensionStoreFormat.LEGACY,
         extensionListUrl = store.extensionListUrl,
         format = store.format.key,
+        iconUrl = store.iconUrl,
     )
 }
 
@@ -46,4 +48,5 @@ fun BackupExtensionStore.toExtensionStore() = ExtensionStore(
         else -> ExtensionStoreFormat.LEGACY
     },
     extensionListUrl = extensionListUrl,
+    iconUrl = iconUrl,
 )

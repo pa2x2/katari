@@ -13,7 +13,7 @@ import java.util.Locale
 internal object LocaleFormatData {
     fun load() {
         val locale = Locale.getDefault()
-        bestDateTimePattern(locale, "yMMMd")
+        val _ = bestDateTimePattern(locale, "yMMMd")
         PluralRules.forLocale(ULocale.forLocale(locale))
     }
 }

@@ -18,7 +18,7 @@ internal class EntryMetadataLifecycleCoordinator(
         val failures = mutableListOf<EntryLifecycleConsequenceFailure>()
         if (previous.downloadFolderTitle != current.downloadFolderTitle) {
             failures.attempt("entry.download.maintenance.metadata-change") {
-                downloads().renameEntry(previous, current.downloadFolderTitle)
+                val _ = downloads().renameEntry(previous, current.downloadFolderTitle)
             }
         }
         return EntryMetadataChangeResult.Applied(failures)

@@ -268,7 +268,7 @@ class SyncAccount(
             previous.accountName == registered.accountName
         if (old == registered.device || !sameAccount) return
         try {
-            client.revoke(old)
+            val _ = client.revoke(old)
         } catch (e: SyncFailure) {
             logcat(LogPriority.INFO, e) { "Couldn't remove this device's earlier registration" }
         }

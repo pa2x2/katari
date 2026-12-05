@@ -15,6 +15,7 @@ import org.jsoup.nodes.TextNode
  * Turns a flex row or grid into one side-by-side block whose items keep their own blocks, as CSS makes every child
  * element an item. A container left with fewer than two readable items stacks its blocks in normal flow instead.
  */
+@IgnorableReturnValue
 internal fun HtmlProseBlockParser.addSideBySideBlock(
     element: Element,
     layout: BookDocumentSideBySideLayout,

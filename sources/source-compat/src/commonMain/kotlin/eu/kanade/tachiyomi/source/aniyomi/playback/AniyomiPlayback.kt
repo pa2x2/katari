@@ -62,7 +62,7 @@ internal class AniyomiPlayback(private val source: AnimeSource) : AutoCloseable 
 
     suspend fun resolve(episode: SEntryChapter, stream: VideoStream): VideoStream {
         val video = cached(episode)?.video(stream.key)
-            ?: cachedOrListed(episode).also { it.open(null, EAGER_SERVERS_DEADLINE_MS) }.video(stream.key)
+            ?: cachedOrListed(episode).also { val _ = it.open(null, EAGER_SERVERS_DEADLINE_MS) }.video(stream.key)
             ?: throw IOException("Stream '${stream.key}' is no longer listed")
         return withLink(video).toVideoStream(stream.key, sourceHeaders).onLoopbackServer()
     }

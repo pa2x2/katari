@@ -321,7 +321,7 @@ internal class BookDownloadManager(
     }
 
     fun invalidateCache() {
-        scope.launch { cache.refresh(reportInitialization = true) }
+        scope.launch { val _ = cache.refresh(reportInitialization = true) }
     }
 
     fun renameSource(oldSource: UnifiedSource, newSource: UnifiedSource) {

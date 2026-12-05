@@ -52,6 +52,7 @@ internal class SourceExercise(
         )
     }
 
+    @IgnorableReturnValue
     private suspend fun <T> call(
         source: UnifiedSource,
         call: SourceCall,

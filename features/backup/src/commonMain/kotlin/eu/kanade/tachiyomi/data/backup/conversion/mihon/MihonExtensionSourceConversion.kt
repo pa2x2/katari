@@ -7,7 +7,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupExtensionStore
  * [MihonExtensionSource], so telling them apart takes their content (research/04: field 106 holds either).
  */
 internal val MihonExtensionSource.isStore: Boolean
-    get() = isLegacy != null || contactDiscord != null || extensionListUrl != null ||
+    get() = isLegacy != null || contactDiscord != null || extensionListUrl != null || iconUrl != null ||
         url.substringAfterLast('/').contains('.')
 
 /** The store as Katari backs it up; null for a repo, which points at an index stores no longer serve. */
@@ -22,5 +22,6 @@ internal fun MihonExtensionSource.toBackupExtensionStore(): BackupExtensionStore
         contactDiscord = contactDiscord,
         isLegacy = isLegacy,
         extensionListUrl = extensionListUrl,
+        iconUrl = iconUrl,
     )
 }

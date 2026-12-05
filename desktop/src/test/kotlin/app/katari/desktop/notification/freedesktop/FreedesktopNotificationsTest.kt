@@ -112,7 +112,7 @@ class FreedesktopNotificationsTest {
             close()
         }
         server.restart()
-        server.notify(serverNotification("Another app's"), replacesId = 0)
+        val _ = server.notify(serverNotification("Another app's"), replacesId = 0)
 
         notifications(server, Listener()).apply {
             show("updates", DesktopNotification(kind = AppNotificationKind.COMMON, title = "3 updates"))

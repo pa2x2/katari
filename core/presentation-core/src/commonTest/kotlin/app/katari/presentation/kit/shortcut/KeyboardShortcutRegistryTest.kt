@@ -9,9 +9,11 @@ class KeyboardShortcutRegistryTest {
     fun `a key runs the newest declaration it reaches, never one under an overlay or one a text field keeps`() {
         val registry = KeyboardShortcutRegistry()
         val ran = mutableListOf<String>()
-        fun declare(name: String, shortcut: KeyboardShortcut) =
-            ShortcutRegistration(registry.rootLayer, shortcut, enabled = true, action = { ran += name })
-                .also(registry::register)
+        fun declare(name: String, shortcut: KeyboardShortcut) {
+            registry.register(
+                ShortcutRegistration(registry.rootLayer, shortcut, enabled = true, action = { ran += name }),
+            )
+        }
 
         declare("leaving screen", refresh)
         declare("shown screen", refresh)
@@ -57,14 +59,14 @@ class KeyboardShortcutRegistryTest {
         ran shouldBe listOf("hold", "let go")
 
         ran.clear()
-        registry.trigger(KeyPress(Key.Spacebar), canHold = true)
-        registry.release(Key.Spacebar)
+        val _ = registry.trigger(KeyPress(Key.Spacebar), canHold = true)
+        val _ = registry.release(Key.Spacebar)
         ran shouldBe listOf("toggle")
 
         // A hold whose key comes up where the window can't see it still ends
         ran.clear()
-        registry.trigger(KeyPress(Key.Spacebar), canHold = true)
-        registry.trigger(KeyPress(Key.Spacebar), canHold = true)
+        val _ = registry.trigger(KeyPress(Key.Spacebar), canHold = true)
+        val _ = registry.trigger(KeyPress(Key.Spacebar), canHold = true)
         registry.unregister(playPause)
         registry.release(Key.Spacebar) shouldBe false
         ran shouldBe listOf("hold", "let go")
