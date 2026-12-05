@@ -543,6 +543,15 @@ class NotificationReceiver : BroadcastReceiver() {
             )
         }
 
+        /** The entry whose chapter or episode [intent] opens through the app; null for any other intent. */
+        internal fun routedChildEntryId(intent: Intent): Long? = intent
+            .takeIf {
+                it.action == ACTION_ROUTE_PROFILE_NOTIFICATION &&
+                    it.getStringExtra(EXTRA_ROUTED_ACTION) == ACTION_OPEN_CHILD
+            }
+            ?.getLongExtra(EXTRA_VISIBLE_ENTRY_ID, -1L)
+            ?.takeIf { it > -1L }
+
         internal fun dispatchProfileNotificationIntent(context: Context, intent: Intent): Boolean {
             if (intent.action != ACTION_ROUTE_PROFILE_NOTIFICATION) return false
             val receiverAction = intent.getStringExtra(EXTRA_ROUTED_ACTION) ?: return false

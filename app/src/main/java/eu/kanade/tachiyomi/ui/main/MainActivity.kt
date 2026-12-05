@@ -403,7 +403,7 @@ class MainActivity : BaseActivity() {
         if (homeLaunch.isCompleted) {
             newIntentHandling?.cancel()
             newIntentHandling = lifecycleScope.launch {
-                profilePendingIntent.consume()?.let { handleIntentAction(it, navigator) }
+                profilePendingIntent.consume()?.let { handleIntentAction(it, navigator, isLaunch = false) }
             }
         }
     }
@@ -450,7 +450,7 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    private suspend fun handleIntentAction(intent: Intent, navigator: Navigator): Boolean {
+    private suspend fun handleIntentAction(intent: Intent, navigator: Navigator, isLaunch: Boolean): Boolean {
         if (intent.action == SourceMigrationNotifier.ACTION_OPEN_SOURCE_MIGRATION_SESSION) {
             val sessionId = intent.getStringExtra(SourceMigrationNotifier.EXTRA_SOURCE_MIGRATION_SESSION_ID)
                 ?.takeIf(String::isNotBlank)
@@ -473,7 +473,16 @@ class MainActivity : BaseActivity() {
                 intent.getIntExtra("groupId", 0),
             )
         }
-        if (NotificationReceiver.dispatchProfileNotificationIntent(this, intent)) return true
+        if (NotificationReceiver.dispatchProfileNotificationIntent(this, intent)) {
+            // An app started only to open a notification's chapter would leave its viewer for the Library; it leaves
+            // for the chapter's entry instead. An app already open keeps the screen the viewer opened over.
+            if (isLaunch) {
+                NotificationReceiver.routedChildEntryId(intent)?.let { entryId ->
+                    lifecycleScope.launch { HomeScreen.openTab(HomeScreen.Tab.Library(entryIdToOpen = entryId)) }
+                }
+            }
+            return true
+        }
 
         val tabToOpen = when (intent.action) {
             Constants.SHORTCUT_LIBRARY,
@@ -638,9 +647,9 @@ class MainActivity : BaseActivity() {
         if (isLaunch) {
             val launchIntent = profilePendingIntent.consume() ?: intent
             navigator.popUntilRoot()
-            handleIntentAction(launchIntent, navigator)
+            handleIntentAction(launchIntent, navigator, isLaunch = true)
         } else {
-            profilePendingIntent.consume()?.let { handleIntentAction(it, navigator) }
+            profilePendingIntent.consume()?.let { handleIntentAction(it, navigator, isLaunch = false) }
         }
     }
 
