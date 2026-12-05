@@ -1,0 +1,45 @@
+.github/renovate.json5
+  s_0e677156bdbc7a::t_27aa15988e1e9b 1-390,408
+  s_0e677156bdbc7a::t_43ddcaf364e83c 391-407
+  s_0e677156bdbc7a::t_4840c2c5614d32 409-425
+.github/renovate/config.js
+  s_0e677156bdbc7a::t_17d0e773d46b68 1-25
+.github/renovate/pin-checksums.sh
+  s_0e677156bdbc7a::t_c86c0f4f685ec3 1-62
+.github/renovate/package.json
+  s_0e677156bdbc7a::t_c8ad6660c1f067 1-7
+.github/renovate/package-lock.json
+  s_0e677156bdbc7a::t_b3dcac5d8a4cec 1-8062
+gradle/libs.versions.toml
+  s_0e677156bdbc7a::t_7c367a38db09fa 103
+.github/renovate/release-checksums.py
+  s_0e677156bdbc7a::t_dc87aad297c382 1-42
+.github/renovate/follow-pom.py
+  s_61bdc7fb827428::t_da85c33b3eff95 1-37
+.github/workflows/renovate.yml
+  s_0e677156bdbc7a::t_3d830c091cc3fe 1-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "97ed719c56a114d35ecfc9adf46f467268d9a56f",
+  "prompts": {},
+  "sessions": {
+    "s_0e677156bdbc7a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bb56c9f0-8193-4c75-83f3-7f92c16a45ad",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_61bdc7fb827428": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "57a81fba-a78a-47aa-8460-8f1a4813c878",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
