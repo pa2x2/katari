@@ -1,0 +1,21 @@
+app/src/main/java/eu/kanade/tachiyomi/data/notification/NotificationReceiver.kt
+  s_61bdc7fb827428::t_e440de6de8a964 546-554
+app/src/main/java/eu/kanade/tachiyomi/ui/main/MainActivity.kt
+  s_61bdc7fb827428::t_10f155fd8dba2a 406,453,476-485,650,652
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0350536f186dc049497c74d00a4569113e05d68f",
+  "prompts": {},
+  "sessions": {
+    "s_61bdc7fb827428": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "57a81fba-a78a-47aa-8460-8f1a4813c878",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
