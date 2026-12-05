@@ -1,6 +1,6 @@
 {
   "uniqueId": "npm:dayjs",
-  "artifactVersion": "1.11.21",
+  "artifactVersion": "1.11.23",
   "name": "dayjs",
   "description": "2KB immutable date time library alternative to Moment.js with the same modern API ",
   "website": "https://day.js.org",
