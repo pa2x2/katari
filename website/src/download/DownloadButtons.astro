@@ -1,5 +1,5 @@
 ---
-import { leavesSite, RELEASES, sitePath } from "../site/links.ts";
+import { leavesSite, RELEASES } from "../site/links.ts";
 import { latestRelease } from "./latest-release.ts";
 import { megabytes, releaseDate } from "./release-format.ts";
 
@@ -27,7 +27,7 @@ const target = release ? {} : leavesSite();
   </div>
   <p>
     {release && <>{release.tag} · {releaseDate(release.publishedAt)} · {megabytes(release.standard)} · </>}Android 10 or newer.
-    Katari FOSS leaves out Google services.{explained && <>{" "}<a href={sitePath("download/")}>Which one?</a></>}
+    Katari FOSS leaves out Google services.{explained && <>{" "}<a href="/download/">Which one?</a></>}
   </p>
 </div>
 

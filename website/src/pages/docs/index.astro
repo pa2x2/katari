@@ -4,7 +4,7 @@ import { entryPath } from "../../guide/contents.ts";
 import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Pon from "../../mascot/Pon.astro";
 import Page from "../../site/Page.astro";
-import { leavesSite, REPOSITORY, sitePath } from "../../site/links.ts";
+import { leavesSite, REPOSITORY } from "../../site/links.ts";
 
 // Where most visitors are headed: the start, a fix, or the other manual. Pon's face in the corner matches the mood of each.
 const shortcuts = [
@@ -14,9 +14,9 @@ const shortcuts = [
     tone: "start",
     face: "hello",
     links: [
-      { label: "Download", href: sitePath("download/") },
-      { label: "Install and updates", href: sitePath("docs/install/") },
-      { label: "First steps", href: sitePath("docs/first-steps/") },
+      { label: "Download", href: "/download/" },
+      { label: "Install and updates", href: "/docs/install/" },
+      { label: "First steps", href: "/docs/first-steps/" },
     ],
   },
   {
@@ -25,7 +25,7 @@ const shortcuts = [
     tone: "help",
     face: "worried",
     links: [
-      { label: "Troubleshooting", href: sitePath("docs/troubleshooting/") },
+      { label: "Troubleshooting", href: "/docs/troubleshooting/" },
       { label: "Report a problem", href: `${REPOSITORY}/issues`, external: true },
     ],
   },
@@ -34,7 +34,7 @@ const shortcuts = [
     text: "Set up a project, write a source, publish a store.",
     tone: "developers",
     face: "looking-hard",
-    links: [{ label: "Developers →", href: sitePath("developers/") }],
+    links: [{ label: "Developers →", href: "/developers/" }],
   },
 ] as const;
 ---
@@ -76,7 +76,7 @@ const shortcuts = [
           <ul>
             {group.pages.map((page) => (
               <li>
-                <a href={sitePath(entryPath(docs, page))}>
+                <a href={`/${entryPath(docs, page)}`}>
                   <span class="icon">
                     <page.icon aria-hidden="true" />
                   </span>

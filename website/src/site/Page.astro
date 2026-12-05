@@ -4,7 +4,6 @@ import "@fontsource/shippori-mincho/700.css";
 import "./global.css";
 import Footer from "./Footer.astro";
 import Header from "./Header.astro";
-import { sitePath } from "./links.ts";
 import ThemeScript from "./theme/ThemeScript.astro";
 import type { SiteSection } from "./site-section.ts";
 
@@ -32,12 +31,12 @@ const { title, description, section } = Astro.props;
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
-    <meta property="og:image" content={new URL(sitePath("social-preview.png"), Astro.site)} />
+    <meta property="og:image" content={new URL("/social-preview.png", Astro.site)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href={sitePath("katari.svg")} type="image/svg+xml" />
-    <link rel="apple-touch-icon" href={sitePath("apple-touch-icon.png")} />
+    <link rel="icon" href="/katari.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <slot name="head" />
   </head>
   <body>

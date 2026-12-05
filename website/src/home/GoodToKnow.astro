@@ -3,7 +3,7 @@
  * What Katari is and what it leaves to the visitor, said once on the home page: where content comes from, what stays on
  * the device and what is sent. Each fact links the page that explains it.
  */
-import { leavesSite, REPOSITORY, sitePath } from "../site/links.ts";
+import { leavesSite, REPOSITORY } from "../site/links.ts";
 
 interface Fact {
   title: string;
@@ -15,12 +15,12 @@ const facts: Fact[] = [
   {
     title: "Content comes from extensions",
     text: "Katari hosts nothing. You add extension stores, and it loads Katari, Mihon, Aniyomi and LNReader extensions.",
-    link: { label: "Extension compatibility", href: sitePath("docs/extension-compatibility/") },
+    link: { label: "Extension compatibility", href: "/docs/extension-compatibility/" },
   },
   {
     title: "No account",
     text: "Your library, progress, history and settings stay on your device. Katari has no server of its own.",
-    link: { label: "Privacy policy", href: sitePath("privacy/") },
+    link: { label: "Privacy policy", href: "/privacy/" },
   },
   {
     title: "Open source",
@@ -30,17 +30,17 @@ const facts: Fact[] = [
   {
     title: "You choose what Katari sends",
     text: "Crash logs can be turned off, and analytics stay off until you turn them on. Katari FOSS sends nothing.",
-    link: { label: "Privacy policy", href: sitePath("privacy/") },
+    link: { label: "Privacy policy", href: "/privacy/" },
   },
   {
     title: "Sync on your own server",
     text: "Sync is optional and runs through a server you host yourself, in Docker.",
-    link: { label: "Running a sync server", href: sitePath("docs/sync-server/") },
+    link: { label: "Running a sync server", href: "/docs/sync-server/" },
   },
   {
     title: "Translation on your device",
     text: "With an on-device engine, nothing you translate leaves your device.",
-    link: { label: "Translation", href: sitePath("docs/translation/") },
+    link: { label: "Translation", href: "/docs/translation/" },
   },
 ];
 ---

@@ -5,7 +5,6 @@ import Path from "../../guide/Path.astro";
 import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Task from "../../guide/Task.astro";
 import { plannedCapture } from "../../media/planned-captures.ts";
-import { sitePath } from "../../site/links.ts";
 ---
 
 <GuidePage
@@ -57,7 +56,7 @@ import { sitePath } from "../../site/links.ts";
     </p>
     <p>
       Sync needs a server. One person runs it, and everyone with an account on it can sync;
-      <a href={sitePath("docs/sync-server/")}>Running a sync server</a> explains how.
+      <a href="/docs/sync-server/">Running a sync server</a> explains how.
     </p>
   </Task>
 
@@ -139,7 +138,7 @@ import { sitePath } from "../../site/links.ts";
     <p>
       Every device that joins the account, by signing in, an invite or a code, asks what to <strong>Use this server for</strong>.
       <strong>Sync and back up</strong> syncs it. <strong>Only back up</strong> syncs nothing and downloads nothing: the server becomes one
-      of this device's <a href={sitePath("docs/backups-and-storage/#automatic")}>places for automatic backups</a>, and your other devices
+      of this device's <a href="/docs/backups-and-storage/#automatic">places for automatic backups</a>, and your other devices
       list it as <strong>Backups only</strong>.
     </p>
     <p>
@@ -219,7 +218,7 @@ import { sitePath } from "../../site/links.ts";
   <Task id="restore" title="Restore a backup while syncing">
     <p>
       Restoring a backup on a device that syncs asks <strong>How far the restore reaches</strong> (see
-      <a href={sitePath("docs/backups-and-storage/")}>Backups and storage</a>):
+      <a href="/docs/backups-and-storage/">Backups and storage</a>):
     </p>
     <ul>
       <li>
@@ -273,7 +272,7 @@ import { sitePath } from "../../site/links.ts";
           <td><strong>Live updates aren't working</strong></td>
           <td>
             Changes from other devices come when you open Katari and every few minutes, not as they happen. Whoever runs the server lets
-            WebSockets through its proxy, as <a href={sitePath("docs/sync-server/#https")}>HTTPS behind a reverse proxy</a> describes.
+            WebSockets through its proxy, as <a href="/docs/sync-server/#https">HTTPS behind a reverse proxy</a> describes.
           </td>
         </tr>
         <tr>
@@ -287,7 +286,7 @@ import { sitePath } from "../../site/links.ts";
           <td>The server <strong>needs a server update</strong></td>
           <td>
             This version of Katari needs a newer server. Whoever runs it follows
-            <a href={sitePath("docs/sync-server/#update")}>Update the server</a>; syncing resumes by itself once it's done, or at once
+            <a href="/docs/sync-server/#update">Update the server</a>; syncing resumes by itself once it's done, or at once
             with <strong>Check again</strong>.
           </td>
         </tr>

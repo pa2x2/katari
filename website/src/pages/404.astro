@@ -1,7 +1,6 @@
 ---
 import Pon from "../mascot/Pon.astro";
 import Page from "../site/Page.astro";
-import { sitePath } from "../site/links.ts";
 ---
 
 <Page title="Page not found · Katari" description="This page of the Katari site doesn't exist.">
@@ -14,8 +13,8 @@ import { sitePath } from "../site/links.ts";
       <h1>Lost the thread</h1>
       <p>There is no page at this address. It may have moved, or the link has a typo.</p>
       <div class="actions">
-        <a class="button" href={sitePath()}>Back to Katari</a>
-        <a class="button quiet" href={sitePath("docs/")}>Open the docs</a>
+        <a class="button" href="/">Back to Katari</a>
+        <a class="button quiet" href="/docs/">Open the docs</a>
       </div>
     </div>
   </main>

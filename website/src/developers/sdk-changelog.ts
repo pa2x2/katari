@@ -1,7 +1,7 @@
 import changelog from "../../../sources/entry-source-api/CHANGELOG.md?raw";
 import { inlineMarkdown } from "../changelog/inline-markdown.ts";
 import { type Release, releases } from "../changelog/release-notes.ts";
-import { pathOnSite, sitePath } from "../site/links.ts";
+import { pathOnSite } from "../site/links.ts";
 import { guidePaths } from "../guide/contents.ts";
 
 /** Every SDK release in sources/entry-source-api/CHANGELOG.md, newest first. */
@@ -20,6 +20,6 @@ export function sdkChangelogHtml(line: string): string {
     if (!guidePaths.some((guide) => guide.path === page)) {
       throw new Error(`sources/entry-source-api/CHANGELOG.md links to ${url}, which is no page of the guide`);
     }
-    return `href="${sitePath(path)}"`;
+    return `href="/${path}"`;
   });
 }

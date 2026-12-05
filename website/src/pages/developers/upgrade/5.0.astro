@@ -2,7 +2,6 @@
 import GuidePage from "../../../guide/GuidePage.astro";
 import Snippet from "../../../guide/Snippet.astro";
 import Task from "../../../guide/Task.astro";
-import { sitePath } from "../../../site/links.ts";
 
 // This page moves extensions from one release to the next, so it names both versions itself rather than following the
 // newest SDK as the other extension pages do.
@@ -49,12 +48,12 @@ const destructuring = `
   <Task id="build" title="Build against 5.0">
     <p>
       Move the SDK to <code>sdk-5.0.0</code> and start the release count over at <code>5.0.0</code>, as
-      <a href={sitePath("developers/project/#versions")}>Version numbers</a> describes.
+      <a href="/developers/project/#versions">Version numbers</a> describes.
     </p>
     <Snippet file="build.gradle.kts" lang="kotlin" code={build} diff />
     <p>
       In your store's index, set the extension's <code>extensionLib</code> to <code>"5.0"</code> along with its new version, as
-      <a href={sitePath("developers/store/#index")}>The index</a> describes.
+      <a href="/developers/store/#index">The index</a> describes.
     </p>
   </Task>
 
@@ -65,7 +64,7 @@ const destructuring = `
       <code>BookSourceResource</code> and <code>EntryFilter.Sort.Selection</code>, are no longer data classes. They still compare by
       their properties and print them, but have no <code>copy</code>. Build a new one with the constructor instead, and pass every
       property you want to keep: one you leave out takes its default. More in
-      <a href={sitePath("developers/video/#deferred")}>Links found later</a>.
+      <a href="/developers/video/#deferred">Links found later</a>.
     </p>
     <Snippet lang="kotlin" code={copy} diff />
 
@@ -80,11 +79,11 @@ const destructuring = `
       that went with them. They were Katari's own book reader model, and no SDK call takes or returns them. A book source still hands
       Katari HTML or EPUB, and <code>BookContentDescriptor</code>, <code>BookResourceAvailability</code> and
       <code>BookCatalogCoverage</code> stay in <code>app.katari.book.api</code>. More in
-      <a href={sitePath("developers/media/#books")}>Books</a>.
+      <a href="/developers/media/#books">Books</a>.
     </p>
   </Task>
 
   <p>
-    The <a href={sitePath("developers/sdk-changelog/#5.0.0")}>SDK changelog</a> lists every change in 5.0.
+    The <a href="/developers/sdk-changelog/#5.0.0">SDK changelog</a> lists every change in 5.0.
   </p>
 </GuidePage>

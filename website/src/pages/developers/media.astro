@@ -5,7 +5,6 @@ import Member from "../../developers/reference/Member.astro";
 import Members from "../../developers/reference/Members.astro";
 import Snippet from "../../guide/Snippet.astro";
 import Task from "../../guide/Task.astro";
-import { sitePath } from "../../site/links.ts";
 
 const pages = `
 override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelection): EntryMedia {
@@ -110,7 +109,7 @@ override suspend fun getMedia(chapter: SEntryChapter, selection: PlaybackSelecti
       </thead>
       <tbody>
         <tr><td><code>MANGA</code></td> <td><code>EntryMedia.ImagePages(pages)</code></td></tr>
-        <tr><td><code>ANIME</code></td> <td><code>EntryMedia.Playback(descriptor)</code>, as <a href={sitePath("developers/video/")}>Video</a> describes</td></tr>
+        <tr><td><code>ANIME</code></td> <td><code>EntryMedia.Playback(descriptor)</code>, as <a href="/developers/video/">Video</a> describes</td></tr>
         <tr><td><code>BOOK</code></td> <td><code>EntryMedia.Book(descriptor, …)</code></td></tr>
       </tbody>
     </table>

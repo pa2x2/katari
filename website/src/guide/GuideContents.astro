@@ -1,5 +1,4 @@
 ---
-import { sitePath } from "../site/links.ts";
 import { entryPath, type GuideEntry, type Manual } from "./contents.ts";
 
 interface Props {
@@ -28,7 +27,7 @@ const { manual, current } = Astro.props;
             <ul>
               {group.pages.map((page) => (
                 <li>
-                  <a href={sitePath(entryPath(manual, page))} aria-current={page === current ? "page" : undefined}>
+                  <a href={`/${entryPath(manual, page)}`} aria-current={page === current ? "page" : undefined}>
                     {page.title}
                   </a>
                 </li>
@@ -44,7 +43,7 @@ const { manual, current } = Astro.props;
           <ul class="boxed" aria-label={group.title}>
             {group.pages.map((page) => (
               <li>
-                <a href={sitePath(entryPath(manual, page))} aria-current={page === current ? "page" : undefined}>
+                <a href={`/${entryPath(manual, page)}`} aria-current={page === current ? "page" : undefined}>
                   <page.icon aria-hidden="true" />
                   {page.title}
                 </a>
@@ -57,7 +56,7 @@ const { manual, current } = Astro.props;
       {
         manual.links.map((link) => (
           <li>
-            <a href={sitePath(link.path)}>{link.label} →</a>
+            <a href={`/${link.path}`}>{link.label} →</a>
           </li>
         ))
       }

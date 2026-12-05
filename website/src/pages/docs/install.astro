@@ -3,12 +3,11 @@ import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
 import PlatformAnswers from "../../guide/PlatformAnswers.astro";
 import Question from "../../guide/Question.astro";
-import { sitePath } from "../../site/links.ts";
 ---
 
 <GuidePage manual="docs" slug="install" lead="Which file to get, how to start it, how updates work, and what Katari sends.">
   <Question id="which-file" question="Which file should I download?" open>
-    <p>Every file is on the <a href={sitePath("download/")}>download page</a>.</p>
+    <p>Every file is on the <a href="/download/">download page</a>.</p>
     <PlatformAnswers>
       <p slot="android">
         Katari runs on phones and tablets with Android 10 or newer. Most people want <strong>Katari</strong>. The same app
@@ -58,21 +57,21 @@ import { sitePath } from "../../site/links.ts";
     </ul>
     <p>
       Where an XDG variable such as <code>XDG_DATA_HOME</code> is set, its folder is used instead. Downloads and
-      backups go to the <a href={sitePath("docs/backups-and-storage/#storage-folder")}>storage folder</a> you pick.
+      backups go to the <a href="/docs/backups-and-storage/#storage-folder">storage folder</a> you pick.
     </p>
   </Question>
 
   <Question id="mpv-addon" question="What is the mpv add-on?" platform="Android">
     <p>
       An optional app that lets Katari play video in mpv, for formats and styled subtitles the built-in player can't handle. See
-      <a href={sitePath("docs/video/#mpv-addon")}>Watching video</a>.
+      <a href="/docs/video/#mpv-addon">Watching video</a>.
     </p>
   </Question>
 
   <Question id="from-mihon" question="Can I bring my library over from another app?">
     <p>
       Yes, with a backup from Mihon, Aniyomi, LNReader or an app built on them.
-      <a href={sitePath("docs/coming-from-another-app/")}>Coming from another app</a> walks through it, and how to keep your downloads.
+      <a href="/docs/coming-from-another-app/">Coming from another app</a> walks through it, and how to keep your downloads.
     </p>
   </Question>
 
@@ -80,7 +79,7 @@ import { sitePath } from "../../site/links.ts";
     <p>
       Katari comes with no content and has no affiliation with any provider. Content comes from extensions you
       choose. Add an extension store under Browse › Extensions, then install the extensions you want from it.
-      <a href={sitePath("docs/first-steps/")}>First steps</a> walks through it.
+      <a href="/docs/first-steps/">First steps</a> walks through it.
     </p>
   </Question>
 
@@ -88,7 +87,7 @@ import { sitePath } from "../../site/links.ts";
     <p>
       Katari can send crash logs and usage data. Its setup shows both as switches, and you can change them any time in
       <Path>Settings › Security and privacy</Path>. Crash logs are on until you turn them off, and usage data is off until
-      you turn it on. The <a href={sitePath("privacy/")}>privacy policy</a> lists what they contain and everything else
+      you turn it on. The <a href="/privacy/">privacy policy</a> lists what they contain and everything else
       Katari sends. Katari FOSS for Android sends neither.
     </p>
   </Question>

@@ -5,7 +5,6 @@ import Member from "../../developers/reference/Member.astro";
 import Members from "../../developers/reference/Members.astro";
 import Snippet from "../../guide/Snippet.astro";
 import Task from "../../guide/Task.astro";
-import { sitePath } from "../../site/links.ts";
 
 const playback = `
 @Serializable
@@ -315,7 +314,7 @@ VideoStream(
 
   <Task id="mpv" title="mpv">
     <p>
-      Users who install the <a href={sitePath("docs/video/#mpv-addon")}>mpv add-on</a> can play video in mpv. Options a stream needs
+      Users who install the <a href="/docs/video/#mpv-addon">mpv add-on</a> can play video in mpv. Options a stream needs
       from mpv go in <code>mpvOptions</code>, without the leading dashes:
     </p>
     <Snippet lang="kotlin" code={mpv} />

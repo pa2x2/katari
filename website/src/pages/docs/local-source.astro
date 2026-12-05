@@ -3,7 +3,6 @@ import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
 import Task from "../../guide/Task.astro";
-import { sitePath } from "../../site/links.ts";
 ---
 
 <GuidePage manual="docs" slug="local-source" lead="Read comics from your own files alongside everything else in your library.">
@@ -16,7 +15,7 @@ import { sitePath } from "../../site/links.ts";
 
   <Task id="folder" title="Lay out the folder">
     <p>
-      Put each series in a folder of its own inside <code>local/</code> in the <a href={sitePath("docs/backups-and-storage/#storage-folder")}>storage
+      Put each series in a folder of its own inside <code>local/</code> in the <a href="/docs/backups-and-storage/#storage-folder">storage
       folder</a>, one folder or archive per chapter:
     </p>
     <pre><code>{`local/

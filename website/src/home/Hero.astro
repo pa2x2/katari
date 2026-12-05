@@ -7,7 +7,6 @@ import Callout from "../guide/Callout.astro";
 import Pon from "../mascot/Pon.astro";
 import { plannedCapture } from "../media/planned-captures.ts";
 import Shot from "../media/Shot.astro";
-import { sitePath } from "../site/links.ts";
 
 const platforms = await offeredPlatforms();
 ---
@@ -24,7 +23,7 @@ const platforms = await offeredPlatforms();
       </p>
       <div class="act">
         <div class="get" data-download-buttons data-names-platform={platforms.length > 1 ? "" : undefined}>
-          <a class="button" href={sitePath("download/")}>
+          <a class="button" href="/download/">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14" /></svg>
             <span class="label">Download</span>
           </a>
