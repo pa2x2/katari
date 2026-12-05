@@ -1,0 +1,101 @@
+website/package-lock.json
+  s_fa6d4c7098dca4::t_f10b5ca25987e7 11-12,635,637-638,644,646-656
+website/package.json
+  s_fa6d4c7098dca4::t_c88a7194cdf4d4 17-18
+website/src/download/DownloadButtons.astro
+  s_fa6d4c7098dca4::t_3a494da80c0342 29
+website/src/guide/Callout.astro
+  s_fa6d4c7098dca4::t_c94a03fcb4b74d 24
+website/src/guide/GuideContents.astro
+  s_fa6d4c7098dca4::t_807a8b93215095 59,89,128,139,176
+website/src/guide/GuidePage.astro
+  s_fa6d4c7098dca4::t_7cfeab3f919d7c 248,267,281
+website/src/guide/PageSections.astro
+  s_fa6d4c7098dca4::t_6183c366ab1f97 86,128
+website/src/guide/PlatformAnswers.astro
+  s_fa6d4c7098dca4::t_765c9de49e5706 34,41
+website/src/guide/PlatformLabel.astro
+  s_fa6d4c7098dca4::t_9c1fa5ca58884a 21,24
+website/src/guide/Question.astro
+  s_fa6d4c7098dca4::t_f05d7b0ed5485d 49,63
+website/src/guide/Snippet.astro
+  s_fa6d4c7098dca4::t_d90cfc47457fca 69,103
+website/src/guide/StoryboardScreen.astro
+  s_fa6d4c7098dca4::t_1910a044637e94 80
+website/src/guide/Task.astro
+  s_fa6d4c7098dca4::t_7ad8082710ab5d 58
+website/src/guide/guide.css
+  s_fa6d4c7098dca4::t_0d30eb8517cc22 73,92,130,187
+website/src/home/Band.astro
+  s_fa6d4c7098dca4::t_430134012fc0b6 14,34,36,39-47,50-51,70-71,77,90-93
+website/src/home/Chapter.astro
+  s_fa6d4c7098dca4::t_b0706cd96b327e 20-23,40,43-49,54-63,67,70,73-75,79,89-94,106-109,112-114,116,118-120,124
+website/src/home/ChapterBar.astro
+  s_fa6d4c7098dca4::t_d81794cb3478af 14,52-53,87-88,90,101-103
+website/src/home/ChapterTiles.astro
+  s_fa6d4c7098dca4::t_033f05e00e9fd8 2-6,11,13-19,30-31,35-36,41-42,45-46,50,52-55,58-60,63-68,71-76,79,81-82,85-87,90-91,95
+website/src/home/DocsLinks.astro
+  s_fa6d4c7098dca4::t_4aff401651cc9d 20
+website/src/home/Feature.astro
+  s_fa6d4c7098dca4::t_eac3325e8eb345 49,64-65,72,76-78,83
+website/src/home/FeatureCard.astro
+  s_fa6d4c7098dca4::t_be0168526ce885 46-47,49,63
+website/src/home/GoodToKnow.astro
+  s_fa6d4c7098dca4::t_b7c39eaf16147d 58,75-76,85,89,96-97,102-103,113
+website/src/home/Hero.astro
+  s_fa6d4c7098dca4::t_301dd9ce728a7b 2-7,18-20,22-23,25-33,36-47,49-54,82,85-89,92-96,99-104,107-112,115-116,119-123,126-129,136-138,151,155-161,164-168,171-173,176-183,185,188-190,193-196,199-202,206-208,211-215,218-232,236-259,262-282
+website/src/home/Highlights.astro
+  s_fa6d4c7098dca4::t_430971e084768b 30-32
+website/src/home/LatestVersions.astro
+  s_fa6d4c7098dca4::t_d81166ec0740b1 3-4,48-52,54-55,62,64-65,68,72,74,77-78,81-82,87-88,91-94
+website/src/home/ShotStack.astro
+  s_fa6d4c7098dca4::t_fe6b1c725c2bd9 27,66-67,85,137-139,156-157,178
+website/src/home/chapters.ts
+  s_fa6d4c7098dca4::t_1dce2eceec6e13 61
+website/src/mascot/Pon.astro
+  s_fa6d4c7098dca4::t_d45c73215fda59 176
+website/src/media/BeforeAfter.astro
+  s_fa6d4c7098dca4::t_288b6e641091ac 24,42,44,105-107,119,121-122,144,147,149
+website/src/media/Clip.astro
+  s_fa6d4c7098dca4::t_26d02da6728504 20,24
+website/src/media/PlatformSwitch.astro
+  s_fa6d4c7098dca4::t_f9ed4e22c53bc2 46,50,66-67
+website/src/media/Shot.astro
+  s_fa6d4c7098dca4::t_3175e64a813777 28,71,82-85,88-89,97,133
+website/src/media/Viewer.astro
+  s_fa6d4c7098dca4::t_c4bbfcf2ebbb4e 114
+website/src/pages/docs/index.astro
+  s_fa6d4c7098dca4::t_d0bc70098c604d 37,51,59,97-99,105,108-109,113-114,119-121,126,128,132-135,137-139,144-154,159-173,177,179,185,195,202-203,207-208,213-221,225,227-234
+website/src/pages/download.astro
+  s_fa6d4c7098dca4::t_32262821716714 37,101,115,131,146,207-209,213-214,219,222-223,230,254
+website/src/pages/index.astro
+  s_fa6d4c7098dca4::t_2f99bdd807816c 27-29
+website/src/search/SiteSearch.astro
+  s_fa6d4c7098dca4::t_ba91b7c06fb657 276,309-310,338,390,409
+website/src/site/Footer.astro
+  s_fa6d4c7098dca4::t_3e6c94eafb418b 69,105-107,113
+website/src/site/Header.astro
+  s_fa6d4c7098dca4::t_e7ff07b4552e04 113-114,132,142,162-163
+website/src/site/Page.astro
+  s_fa6d4c7098dca4::t_8f341f9b65f664 2-4,28-29
+website/src/site/global.css
+  s_fa6d4c7098dca4::t_065cbb9e36299f 9-11,13-38,42-45,53-54,78-80,83,89-90,92,95,99,104-151
+website/src/social/preview-card.ts
+  s_fa6d4c7098dca4::t_fd5ca31d7b0335 9,23-26,43-44,49,59-60,64,68,97-99,104,111-113,121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "47360d60eb897ecf2c98ad4bb8b4d743f383cc59",
+  "prompts": {},
+  "sessions": {
+    "s_fa6d4c7098dca4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60f3af16-ccaf-46c7-a9ba-edf2c9f2894c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
