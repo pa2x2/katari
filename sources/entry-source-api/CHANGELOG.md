@@ -2,7 +2,7 @@
 
 ## [5.0.0] - 2026-12-02
 
-> From SDK 4.x, [Upgrade to SDK 5.0](https://pa2x2.github.io/katari/developers/upgrade/5.0/) walks through the changes.
+> From SDK 4.x, [Upgrade to SDK 5.0](https://katari.kvit.cc/developers/upgrade/5.0/) walks through the changes.
 
 ### Added
 
@@ -31,7 +31,7 @@
 
 ## [4.0.0] - 2026-11-08
 
-> From SDK 3.0, [Upgrade to SDK 4.0](https://pa2x2.github.io/katari/developers/upgrade/4.0/) walks through the changes.
+> From SDK 3.0, [Upgrade to SDK 4.0](https://katari.kvit.cc/developers/upgrade/4.0/) walks through the changes.
 
 ### 🔄 Changed
 
@@ -45,7 +45,7 @@
 
 ## [3.0.0] - 2026-10-26
 
-> From SDK 2.x, [Upgrade to SDK 3.0](https://pa2x2.github.io/katari/developers/upgrade/3.0/) walks through the changes.
+> From SDK 2.x, [Upgrade to SDK 3.0](https://katari.kvit.cc/developers/upgrade/3.0/) walks through the changes.
 
 ### ✨ Added
 

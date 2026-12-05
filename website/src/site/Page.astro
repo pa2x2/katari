@@ -36,9 +36,9 @@ const { title, description, section } = Astro.props;
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="google-site-verification" content="MA3YI_QP4bsj7BQjg1yKNYTu4IZpvdd7UfKPQ3ufDXc" />
     <link rel="icon" href={sitePath("katari.svg")} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={sitePath("apple-touch-icon.png")} />
+    <slot name="head" />
   </head>
   <body>
     <Header section={section} />

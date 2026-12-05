@@ -8,6 +8,14 @@ import Hero from "../home/Hero.astro";
 import LatestVersions from "../home/LatestVersions.astro";
 import Viewer from "../media/Viewer.astro";
 import Page from "../site/Page.astro";
+import { sitePath } from "../site/links.ts";
+
+const website = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Katari",
+  url: new URL(sitePath(), Astro.site).href,
+};
 ---
 
 <Page
@@ -15,6 +23,7 @@ import Page from "../site/Page.astro";
   title="Katari · Every kind of story. One library."
   description="An app for reading comics and books and watching video in one library, with on-device translation and reading statistics."
 >
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(website)} />
   <main data-pagefind-body data-pagefind-filter="section:Home">
     <Hero />
     <LatestVersions />

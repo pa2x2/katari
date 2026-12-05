@@ -14,7 +14,7 @@ interface Props {
 const { section } = Astro.props;
 ---
 
-<div class="site-search" data-bundle={sitePath("pagefind/")} data-base={sitePath()} data-section={section}>
+<div class="site-search" data-bundle={sitePath("pagefind/")} data-section={section}>
   <button class="expand" type="button" aria-expanded="false" aria-controls="site-search-field">
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
     <span class="visually-hidden">Search</span>
@@ -64,7 +64,6 @@ const { section } = Astro.props;
     filters?: Record<string, string>;
   }
   interface Pagefind {
-    options(options: Record<string, unknown>): Promise<void>;
     search(query: string, options?: SearchOptions): Promise<{ results: Result[] }>;
     debouncedSearch(query: string, options?: SearchOptions): Promise<{ results: Result[] } | null>;
   }
@@ -91,12 +90,7 @@ const { section } = Astro.props;
 
   // The index is only fetched once someone starts searching, so pages load without it.
   const load = () =>
-    (loading ??= (async () => {
-      const pagefind: Pagefind = await import(/* @vite-ignore */ `${root.dataset.bundle}pagefind.js`);
-      // The index holds addresses relative to the site's root, which GitHub Pages serves under a base path.
-      await pagefind.options({ baseUrl: root.dataset.base });
-      return pagefind;
-    })());
+    (loading ??= import(/* @vite-ignore */ `${root.dataset.bundle}pagefind.js`) as Promise<Pagefind>);
 
   const setExpanded = (expanded: boolean) => {
     root.classList.toggle("expanded", expanded);

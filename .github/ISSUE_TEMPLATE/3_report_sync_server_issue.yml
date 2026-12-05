@@ -96,7 +96,7 @@ body:
           required: true
         - label: I have written a short, informative title.
           required: true
-        - label: I have gone through [Running a sync server](https://pa2x2.github.io/katari/docs/sync-server/) and [updated the server](https://pa2x2.github.io/katari/docs/sync-server/#update) and Katari to their latest releases.
+        - label: I have gone through [Running a sync server](https://katari.kvit.cc/docs/sync-server/) and [updated the server](https://katari.kvit.cc/docs/sync-server/#update) and Katari to their latest releases.
           required: true
         - label: I have provided specific version numbers and all other information requested by this form.
           required: true
