@@ -1,6 +1,6 @@
 {
   "uniqueId": "npm:protobufjs",
-  "artifactVersion": "8.7.1",
+  "artifactVersion": "8.8.1",
   "name": "protobufjs",
   "description": "Protocol Buffers for JavaScript & TypeScript.",
   "website": "protobufjs/protobuf.js",

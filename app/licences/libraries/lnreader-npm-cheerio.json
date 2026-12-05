@@ -1,8 +1,8 @@
 {
   "uniqueId": "npm:cheerio",
-  "artifactVersion": "1.0.0-rc.12",
+  "artifactVersion": "1.2.0",
   "name": "cheerio",
-  "description": "Tiny, fast, and elegant implementation of core jQuery designed specifically for the server",
+  "description": "The fast, flexible & elegant library for parsing and manipulating HTML and XML.",
   "website": "https://cheerio.js.org/",
   "licenses": [
     "lnreader-npm-cheerio"
