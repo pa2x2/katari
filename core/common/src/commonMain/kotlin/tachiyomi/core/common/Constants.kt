@@ -2,10 +2,11 @@ package tachiyomi.core.common
 
 object Constants {
     const val URL_REPOSITORY = "https://github.com/pa2x2/katari"
+    const val URL_WEBSITE = "https://katari.kvit.cc/"
 
     // The website's docs. Their addresses and section anchors must keep working once published, because released
     // versions of the app keep opening them: a page that moves leaves a redirect behind, as /guide/ did.
-    const val URL_DOCS = "https://katari.kvit.cc/docs/"
+    const val URL_DOCS = "${URL_WEBSITE}docs/"
     const val URL_HELP = URL_DOCS
     const val URL_HELP_TROUBLESHOOTING = "${URL_DOCS}troubleshooting/"
     const val URL_HELP_UPCOMING = "${URL_DOCS}library-updates/#upcoming"

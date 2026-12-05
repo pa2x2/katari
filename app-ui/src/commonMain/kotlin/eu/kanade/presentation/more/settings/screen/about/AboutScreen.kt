@@ -1,7 +1,6 @@
 package eu.kanade.presentation.more.settings.screen.about
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -10,6 +9,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import app.katari.core.platform.currentPlatformContext
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.Public
 import app.katari.icons.simpleicons.Github
 import app.katari.icons.simpleicons.SimpleIcons
 import app.katari.presentation.kit.layout.RowList
@@ -21,7 +22,6 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import eu.kanade.presentation.more.LogoHeader
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
@@ -91,12 +91,7 @@ class AboutScreen : Screen() {
                 contentPadding = contentPadding,
             ) {
                 item {
-                    LogoHeader(
-                        iconPadding = PaddingValues(
-                            top = KatariTheme.spacing.xxl + KatariTheme.spacing.xl,
-                            bottom = KatariTheme.spacing.m,
-                        ),
-                    )
+                    LogoHeader()
                 }
 
                 rowGroupItems(versionRows) { it() }
@@ -110,6 +105,11 @@ class AboutScreen : Screen() {
                             .padding(vertical = KatariTheme.spacing.s),
                         horizontalArrangement = Arrangement.Center,
                     ) {
+                        LinkIcon(
+                            label = stringResource(MR.strings.website),
+                            icon = MaterialSymbols.Rounded.Public,
+                            url = Constants.URL_WEBSITE,
+                        )
                         LinkIcon(
                             label = "Katari",
                             icon = SimpleIcons.Github,

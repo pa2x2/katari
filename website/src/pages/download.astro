@@ -34,7 +34,7 @@ const abiHints: Record<string, string> = {
 
     <div class="apps">
       <section id="android" aria-labelledby="android-title">
-        <div class="picture">
+        <div class="picture tone">
           <Shot image={library} alt="A library holding comics, books, and films in Katari for Android" sizes="6rem" />
         </div>
         <h2 id="android-title">Android</h2>
@@ -98,7 +98,7 @@ const abiHints: Record<string, string> = {
             addon ? (
               addon.apks.map((apk) => (
                 <a class="button quiet" href={apk.url}>
-                  {apk.abi} · {megabytes(apk)}
+                  {apk.abi} ({megabytes(apk)})
                 </a>
               ))
             ) : (
@@ -112,7 +112,7 @@ const abiHints: Record<string, string> = {
       {
         desktop && (
           <section id="linux" aria-labelledby="linux-title">
-            <div class="picture">
+            <div class="picture tone">
               <Shot
                 image={plannedCapture("sync-desktop.png")}
                 alt="The same library in Katari for Linux"
@@ -128,7 +128,7 @@ const abiHints: Record<string, string> = {
                 Download Katari
               </a>
               <p class="meta">
-                {desktop.version} · {releaseDate(desktop.publishedAt)} · {megabytes(desktop.appImage)} · AppImage for x86_64.
+                {desktop.version} from {releaseDate(desktop.publishedAt)}. {megabytes(desktop.appImage)}, AppImage for x86_64.
               </p>
             </div>
             <p>
@@ -143,7 +143,7 @@ const abiHints: Record<string, string> = {
             <h2 id="sync-server-title">Sync server</h2>
             <p class="meta">Keeps your library, progress and settings the same on all your devices. You run it yourself, in Docker.</p>
             <Snippet lang="shell" code={SYNC_SERVER_RUN} />
-            <p class="meta">{server.version} · {releaseDate(server.publishedAt)} · Docker image for x86_64 and arm64.</p>
+            <p class="meta">{server.version} from {releaseDate(server.publishedAt)}. Docker image for x86_64 and arm64.</p>
             <p>
               <a href="/docs/sync-server/">Running a sync server</a> explains setting it up, HTTPS, adding people and updating.{" "}
               <a href={server.page} {...leavesSite()}>What's new in {server.version}</a>
@@ -204,33 +204,30 @@ const abiHints: Record<string, string> = {
   }
 
   h1 {
-    margin: 0 0 0.75rem;
-    font-size: clamp(2.4rem, 6vw, 3.6rem);
+    margin: 0 0 0.9rem;
+    color: var(--text-strong);
+    font-size: clamp(2.4rem, 5.5vw, 3.75rem);
   }
 
   .lead {
-    margin: 0 0 2rem;
-    color: var(--text-muted);
-    font-size: 1.15rem;
+    margin: 0 0 2.5rem;
+    font-size: 1.2rem;
   }
 
   section {
     padding: 1.5rem 1.75rem 1.75rem;
-    border: 1px solid var(--border);
-    border-radius: 1rem;
+    border: var(--frame) solid var(--line);
   }
 
-  /* Each app shows itself in a band across the top of its card. The bands match, so the cards' headings line up side by
-     side, and the phone and the window are about the same height. */
+  /* Each app shows itself in a screentone band across the top of its panel. The bands match, so the panels' headings
+     line up side by side, and the phone and the window are about the same height. */
   .picture {
     display: flex;
     align-items: center;
     justify-content: center;
     height: 15rem;
     margin: -1.5rem -1.75rem 1.5rem;
-    border-bottom: 1px solid var(--border);
-    border-radius: 1rem 1rem 0 0;
-    background: var(--surface);
+    border-bottom: var(--frame) solid var(--line);
   }
 
   #android .picture {
@@ -243,7 +240,7 @@ const abiHints: Record<string, string> = {
 
   h2 {
     margin: 0 0 0.25rem;
-    font-size: 2rem;
+    font-size: 1.6rem;
   }
 
   .meta {
@@ -254,8 +251,8 @@ const abiHints: Record<string, string> = {
   h3 {
     margin: 2rem 0 0.5rem;
     padding-top: 1.5rem;
-    border-top: 1px solid var(--rule);
-    font-size: 1.35rem;
+    border-top: 2px solid var(--line);
+    font-size: 1.15rem;
   }
 
   p {

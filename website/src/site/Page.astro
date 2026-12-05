@@ -1,6 +1,8 @@
 ---
-import "@fontsource-variable/inter";
-import "@fontsource/shippori-mincho/700.css";
+import "@fontsource/murecho/latin-800.css";
+import "@fontsource/murecho/500.css";
+import "@fontsource-variable/literata/opsz.css";
+import "@fontsource-variable/literata/opsz-italic.css";
 import "./global.css";
 import Footer from "./Footer.astro";
 import Header from "./Header.astro";
@@ -23,8 +25,8 @@ const { title, description, section } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <ThemeScript />
-    <meta name="theme-color" content="#f8f3e9" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#181513" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#18253f" media="(prefers-color-scheme: dark)" />
     <meta name="description" content={description} />
     <title>{title}</title>
     <meta property="og:title" content={title} />
@@ -43,20 +45,5 @@ const { title, description, section } = Astro.props;
     <Header section={section} />
     <slot />
     <Footer />
-    <script>
-      const marked = document.querySelectorAll("[data-reveal]");
-      document.documentElement.classList.add("reveal-ready");
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            entry.target.classList.add("revealed");
-            observer.unobserve(entry.target);
-          }
-        },
-        { rootMargin: "0px 0px -5% 0px" },
-      );
-      for (const element of marked) observer.observe(element);
-    </script>
   </body>
 </html>

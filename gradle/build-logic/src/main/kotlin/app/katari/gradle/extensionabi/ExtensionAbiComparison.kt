@@ -65,7 +65,18 @@ abstract class ExtensionAbiComparison : WorkAction<ExtensionAbiComparison.Parame
             )
         }
 
-        val comparator = JarArchiveComparator(comparatorOptions)
+        // japicmp looks up classes outside the compared jars through the context class loader: Gradle's loader for this
+        // work item, which reads jars through the JVM-wide jar cache and closes what it read once its item ends, while
+        // the checks running beside it still read the same jars ("Stream closed"). The platform loader reads only the
+        // JDK, from the runtime image.
+        val thread = Thread.currentThread()
+        val workerClassLoader = thread.contextClassLoader
+        thread.contextClassLoader = ClassLoader.getPlatformClassLoader()
+        val comparator = try {
+            JarArchiveComparator(comparatorOptions)
+        } finally {
+            thread.contextClassLoader = workerClassLoader
+        }
         val classes = comparator.compare(options.oldArchives, options.newArchives)
         acceptUnlinkableChanges(classes)
         val surface = classes.flatMap(::runtimeSurfaceOf)

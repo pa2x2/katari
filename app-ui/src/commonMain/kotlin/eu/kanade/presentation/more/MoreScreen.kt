@@ -1,6 +1,5 @@
 package eu.kanade.presentation.more
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -23,6 +22,8 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.mascot.PonOnRows
+import app.katari.presentation.kit.mascot.PonPose
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.profiles.ui.switcher.ActiveProfileCard
@@ -57,18 +58,16 @@ fun MoreScreen(
     Scaffold { contentPadding ->
         RowList(contentPadding = contentPadding) {
             item {
-                LogoHeader(
-                    iconPadding = PaddingValues(top = KatariTheme.spacing.xxl, bottom = KatariTheme.spacing.m),
-                    below = {
-                        ActiveProfileCard(
-                            modifier = Modifier.padding(
-                                start = KatariTheme.spacing.m,
-                                end = KatariTheme.spacing.m,
-                                bottom = KatariTheme.spacing.m,
-                            ),
-                        )
-                    },
+                ActiveProfileCard(
+                    modifier = Modifier.padding(
+                        start = KatariTheme.spacing.m,
+                        top = KatariTheme.spacing.m,
+                        end = KatariTheme.spacing.m,
+                    ),
                 )
+            }
+            item {
+                PonOnRows(PonPose.Hello, modifier = Modifier.padding(top = KatariTheme.spacing.m))
             }
 
             item {
