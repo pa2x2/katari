@@ -10,6 +10,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import app.katari.core.platform.currentPlatformContext
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.Public
 import app.katari.icons.simpleicons.Github
 import app.katari.icons.simpleicons.SimpleIcons
 import app.katari.presentation.kit.layout.RowList
@@ -110,6 +112,11 @@ class AboutScreen : Screen() {
                             .padding(vertical = KatariTheme.spacing.s),
                         horizontalArrangement = Arrangement.Center,
                     ) {
+                        LinkIcon(
+                            label = stringResource(MR.strings.website),
+                            icon = MaterialSymbols.Rounded.Public,
+                            url = Constants.URL_WEBSITE,
+                        )
                         LinkIcon(
                             label = "Katari",
                             icon = SimpleIcons.Github,
