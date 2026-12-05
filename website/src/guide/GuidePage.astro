@@ -218,7 +218,7 @@ const sections = Astro.locals.guideSections;
   /* A title longer than any word now still wraps on the smallest phones instead of widening the page. */
   h1 {
     margin: 0 0 0.75rem;
-    font-size: clamp(2.4rem, 6vw, 3.4rem);
+    font-size: clamp(2.1rem, 5vw, 3rem);
     hyphens: auto;
     overflow-wrap: break-word;
   }
@@ -245,7 +245,7 @@ const sections = Astro.locals.guideSections;
   .related h2 {
     margin: 2rem 0 0.75rem;
     color: var(--text-strong);
-    font-family: var(--sans);
+    font-family: var(--body);
     font-size: 1rem;
     font-weight: 600;
   }
@@ -264,7 +264,7 @@ const sections = Astro.locals.guideSections;
     height: 100%;
     padding: 0.8rem 1rem;
     border: 1px solid var(--border);
-    border-radius: 0.5rem;
+    border-radius: 0;
     color: var(--text-muted);
     font-size: 0.9rem;
     text-decoration: none;
@@ -278,7 +278,8 @@ const sections = Astro.locals.guideSections;
     display: block;
     margin-bottom: 0.2rem;
     color: var(--text-strong);
-    font-family: var(--serif);
+    font-family: var(--display);
+    font-weight: 800;
     font-size: 1.15rem;
   }
 

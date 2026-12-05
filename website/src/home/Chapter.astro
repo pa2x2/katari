@@ -17,15 +17,10 @@ let beside = 0;
 ---
 
 <section id={chapter.id} class="chapter" aria-labelledby={`${chapter.id}-title`}>
-  <header style={`--tint-from: ${chapter.tint[0]}; --tint-to: ${chapter.tint[1]}`}>
-    <div class="inner">
-      <span class="numeral" lang="ja" aria-hidden="true" data-pagefind-ignore>{chapter.numeral}</span>
-      <div>
-        <h2 id={`${chapter.id}-title`}>{chapter.title}</h2>
-        <p>{chapter.intro}</p>
-      </div>
-      <span class="word" lang="ja" aria-hidden="true" data-pagefind-ignore>{chapter.word}</span>
-    </div>
+  <header>
+    <h2 id={`${chapter.id}-title`}>{chapter.title}</h2>
+    <span class="word" lang="ja" aria-hidden="true" data-pagefind-ignore>{chapter.word}</span>
+    <p>{chapter.intro}</p>
   </header>
   {full.map((feature) => (feature.band ? <Band feature={{ ...feature, band: feature.band }} /> : <Feature feature={feature} flip={beside++ % 2 === 1} />))}
   {
@@ -42,68 +37,46 @@ let beside = 0;
 </section>
 
 <style>
-  /* A title page: the chapter's own tint across the window. It is dark in either theme, as the recap band is, so its
-     text and seal take the dark theme's colours. */
+  /* A chapter opens like a title page: its name large on a heavy ink rule, the Japanese word small beside it. */
   header {
-    color-scheme: dark;
-    margin-top: 4rem;
-    background: linear-gradient(160deg, var(--tint-from), var(--tint-to) 70%);
-    color: var(--text-strong);
-  }
-
-  .inner {
     display: flex;
-    align-items: center;
-    gap: 2.25rem;
-    max-width: var(--page-width);
-    min-height: 18rem;
-    margin: 0 auto;
-    padding: 3rem calc(var(--gutter) + 3rem);
-  }
-
-  /* A seal, so the numeral reads as a character rather than as a stroke. */
-  .numeral {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 7rem;
-    height: 7rem;
-    border-radius: 0.6rem;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-family: var(--serif);
-    font-size: 4rem;
-    font-weight: 700;
-    line-height: 1;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1.25rem;
+    width: calc(min(100%, var(--page-width)) - 2 * var(--gutter));
+    margin: 7rem auto 0;
+    padding-top: 1.4rem;
+    border-top: 6px solid var(--line);
   }
 
   h2 {
     margin: 0;
-    font-size: clamp(2.2rem, 5vw, 3.75rem);
-  }
-
-  p {
-    margin: 0.5rem 0 0;
-    color: var(--text);
-    font-size: 1.25rem;
+    color: var(--text-strong);
+    font-size: clamp(2.6rem, 5.5vw, 4.5rem);
+    line-height: 0.95;
   }
 
   .word {
-    margin-left: auto;
-    color: var(--accent);
-    font-family: var(--serif);
-    font-size: 2rem;
-    font-weight: 700;
-    letter-spacing: 0.3em;
-    writing-mode: vertical-rl;
+    color: var(--text-muted);
+    font-family: var(--display);
+    font-size: 1.4rem;
+    font-weight: 500;
   }
 
-  /* Two cards to a row; one alone, or any in a narrow window, takes the row. Each slot is a container, so a card lays
-     itself out by the room it has. */
+  p {
+    flex-basis: 100%;
+    margin: 0.5rem 0 0;
+    color: var(--text);
+    font-size: 1.3rem;
+  }
+
+  /* The smaller features share a strip, two to a row and split by an ink rule rather than boxed one by one; one
+     alone, or any in a narrow window, takes the row. Each slot is a container, so a feature lays itself out by the
+     room it has. */
   .cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
+    row-gap: 2rem;
     max-width: var(--page-width);
     margin: 0 auto;
     padding: 3rem var(--gutter) 1rem;
@@ -113,6 +86,12 @@ let beside = 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     container-type: inline-size;
+    padding-right: 2rem;
+  }
+
+  .slot:nth-child(2n) {
+    padding: 0 0 0 2rem;
+    border-left: 2px solid var(--line);
   }
 
   .slot:only-child {
@@ -123,32 +102,26 @@ let beside = 0;
     .cards {
       grid-template-columns: minmax(0, 1fr);
     }
+
+    .slot,
+    .slot:nth-child(2n) {
+      padding: 0;
+      border-left: 0;
+    }
+
+    .slot + .slot {
+      padding-top: 2rem;
+      border-top: 2px solid var(--line);
+    }
   }
 
   @media (max-width: 44rem) {
     header {
-      margin-top: 3rem;
-    }
-
-    .inner {
-      gap: 1.25rem;
-      min-height: 11rem;
-      padding: 2rem var(--gutter);
-    }
-
-    .numeral {
-      width: 4rem;
-      height: 4rem;
-      font-size: 2.3rem;
+      margin-top: 4.5rem;
     }
 
     p {
-      font-size: 1.05rem;
-    }
-
-    /* Upright beside the title it would squeeze the title onto three lines. */
-    .word {
-      display: none;
+      font-size: 1.1rem;
     }
   }
 </style>

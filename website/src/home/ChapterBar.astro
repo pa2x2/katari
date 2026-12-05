@@ -11,12 +11,7 @@ import { chapters } from "./chapters.ts";
     {
       chapters.map((chapter) => (
         <li>
-          <a href={`#${chapter.id}`}>
-            <span class="numeral" lang="ja" aria-hidden="true">
-              {chapter.numeral}
-            </span>
-            {chapter.title}
-          </a>
+          <a href={`#${chapter.id}`}>{chapter.title}</a>
         </li>
       ))
     }
@@ -54,8 +49,8 @@ import { chapters } from "./chapters.ts";
     z-index: 9;
     height: var(--chapter-bar-height);
     margin-bottom: calc(-1 * var(--chapter-bar-height));
-    border-bottom: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    border-bottom: 2px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
     backdrop-filter: blur(8px);
     visibility: hidden;
     opacity: 0;
@@ -89,9 +84,10 @@ import { chapters } from "./chapters.ts";
 
   a {
     display: block;
-    padding: 0.3rem 0.9rem;
-    border-radius: 999px;
+    padding: 0.2rem 0.8rem;
+    border: 2px solid transparent;
     color: var(--text-muted);
+    font-weight: 600;
     font-size: 0.95rem;
     text-decoration: none;
     white-space: nowrap;
@@ -102,16 +98,9 @@ import { chapters } from "./chapters.ts";
   }
 
   a[aria-current] {
-    background: var(--surface);
-    box-shadow: inset 0 0 0 1px var(--border);
-    color: var(--text-strong);
-  }
-
-  .numeral {
-    margin-right: 0.4rem;
-    color: var(--accent);
-    font-family: var(--serif);
-    font-weight: 700;
+    border-color: var(--line);
+    background: var(--text-strong);
+    color: var(--bg);
   }
 </style>
 

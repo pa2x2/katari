@@ -46,9 +46,9 @@ const { id, question, open = false, platform } = Astro.props;
     justify-content: space-between;
     gap: 1rem;
     padding: 1.2rem 0;
-    font-family: var(--serif);
+    font-family: var(--display);
     font-size: 1.35rem;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
     list-style: none;
   }
@@ -60,7 +60,7 @@ const { id, question, open = false, platform } = Astro.props;
   summary::after {
     content: "+";
     color: var(--text-muted);
-    font-family: var(--sans);
+    font-family: var(--body);
   }
 
   details[open] summary::after {

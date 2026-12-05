@@ -1,16 +1,17 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const STYLESHEET = "/@fontsource/shippori-mincho/700.css";
+const STYLESHEET = "/@fontsource/murecho/500.css";
 // Each face with the comment Fontsource names it by.
 const FACE = /(?:\/\*[^*]*\*\/\s*)?@font-face\s*\{[^}]*\}/g;
-// Japanese slices are numbered, such as shippori-mincho-113-700-normal.woff2; the Latin faces are named.
+// Japanese slices are numbered, such as murecho-113-500-normal.woff2; the Latin faces are named.
 const SLICE = /-\d+-\d+-normal\.woff2/;
 
 /**
- * Shippori Mincho's stylesheet declares about 120 numbered slices of Japanese besides its Latin faces: 147 KB of CSS
- * that every page loads before it can draw, for the handful of Japanese characters the site sets in the font. This keeps
- * the Latin faces and only the slices holding a character that the site's sources use and the Latin faces don't cover.
+ * Murecho's stylesheet for the weight the site sets Japanese in declares about 120 numbered slices of Japanese besides
+ * its Latin faces: about 100 KB of CSS that every page loads before it can draw, for the handful of Japanese characters
+ * the site sets in the font. This keeps the Latin faces and only the slices holding a character that the site's sources
+ * use and the Latin faces don't cover.
  * Some slices list Latin characters too, but the Latin faces are declared after them, so the browser takes those from
  * the Latin faces anyway.
  */
