@@ -84,7 +84,7 @@ fun WebView.setDefaultSettings() {
         displayZoomControls = false
     }
 
-    CookieManager.getInstance().acceptThirdPartyCookies(this)
+    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
 }
 
 /**
