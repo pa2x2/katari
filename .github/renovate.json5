@@ -12,8 +12,6 @@
   baseBranchPatterns: ['upcoming'],
   useBaseBranchConfig: 'merge',
   timezone: 'Etc/UTC',
-  // Security updates and the ones ticked on the Dependency Dashboard don't wait for it.
-  schedule: ['* 0-5 * * 1'],
   minimumReleaseAge: '3 days',
   // Google Maven and JitPack don't say when most versions came out; without this, the age above would hold their
   // updates back forever.
@@ -131,6 +129,16 @@
     },
     {
       customType: 'regex',
+      managerFilePatterns: ['/^tools/libmpv/workspace\\.sh$/'],
+      matchStrings: ['FORK_VERSION=(?<currentValue>\\S+)'],
+      depNameTemplate: 'libmpv-android sources',
+      packageNameTemplate: 'pa2x2/mpv-android',
+      datasourceTemplate: 'github-releases',
+      extractVersionTemplate: '^libmpv-(?<version>.+)$',
+      versioningTemplate: 'regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})-(?<build>\\d+)$',
+    },
+    {
+      customType: 'regex',
       managerFilePatterns: ['/^tools/[^/]+/workspace\\.sh$/'],
       matchStrings: ['"(?<depName>[A-Za-z][\\w-]*) (?<currentValue>\\d[^\\s]*) https://\\S+ [0-9a-f]{64}"'],
       datasourceTemplate: 'github-tags',
@@ -236,23 +244,34 @@
     },
     {
       // Downloaded from the forks' GitHub releases, which no Maven repository lists.
-      matchPackageNames: ['io.github.pa2x2:image-decoder-*'],
+      matchDepNames: ['io.github.pa2x2:image-decoder-*'],
       overrideDatasource: 'github-releases',
       overridePackageName: 'pa2x2/image-decoder',
       registryUrls: ['https://github.com'],
       extractVersion: '^image-decoder-(?<version>.+)$',
     },
     {
-      matchPackageNames: ['io.github.pa2x2:quickjs-kt-*'],
+      matchDepNames: ['io.github.pa2x2:quickjs-kt-*'],
       overrideDatasource: 'github-releases',
       overridePackageName: 'pa2x2/quickjs-kt',
       registryUrls: ['https://github.com'],
       extractVersion: '^quickjs-kt-(?<version>.+)$',
     },
     {
-      matchPackageNames: ['io.github.pa2x2:*'],
+      matchDepNames: ['app.katari.libmpv:libmpv-android'],
+      overrideDatasource: 'github-releases',
+      overridePackageName: 'pa2x2/mpv-android',
+      registryUrls: ['https://github.com'],
+      extractVersion: '^libmpv-(?<version>.+)$',
+      versioning: 'regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})-(?<build>\\d+)$',
+    },
+    {
+      matchDepNames: ['io.github.pa2x2:*'],
       groupName: 'pa2x2 forks',
+    },
+    {
       // gradle/verification-metadata.xml pins these by the sums each release publishes.
+      matchDepNames: ['io.github.pa2x2:*', 'app.katari.libmpv:libmpv-android'],
       postUpgradeTasks: {
         commands: ['python3 .github/renovate/release-checksums.py {{{depName}}} {{{newVersion}}}'],
         executionMode: 'update',
@@ -280,10 +299,9 @@
       enabled: false,
     },
     {
-      // Built by tools/ from the sources tracked below, or, for libmpv, moved only through the mpv-fork-upgrade skill.
-      // unifile is tracked by its commit instead.
+      // Built by tools/ from the sources tracked below. unifile is tracked by its commit instead.
       matchManagers: ['gradle'],
-      matchPackageNames: ['app.katari.*', 'com.github.mihon:unifile'],
+      matchPackageNames: ['app.katari.*', '!app.katari.libmpv:libmpv-android', 'com.github.mihon:unifile'],
       enabled: false,
     },
     {
@@ -347,8 +365,15 @@
       groupName: 'libarchive build',
     },
     {
+      // Both apps run the mpv of one pa2x2/mpv-android release: the Android app its AAR, the desktop app a jar built
+      // from its sources, so the two move together, waiting like the desktop build's other inputs.
       matchFileNames: ['tools/libmpv/**'],
-      groupName: 'libmpv desktop build',
+      groupName: 'libmpv',
+    },
+    {
+      matchDepNames: ['app.katari.libmpv:libmpv-android'],
+      dependencyDashboardApproval: true,
+      groupName: 'libmpv',
     },
     {
       matchFileNames: ['tools/onnxruntime/**'],

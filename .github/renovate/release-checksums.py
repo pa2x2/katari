@@ -1,8 +1,7 @@
-"""Moves a library's component in gradle/verification-metadata.xml to a new release, with the sums the release
-publishes: the releases of the pa2x2 forks, which publish io.github.<owner>:<name>-<platform> from
-github.com/<owner>/<name> under the tag <name>-<version>, with <name>-<version>-SHA256SUMS.txt.
+"""Moves a library's component in gradle/verification-metadata.xml to a new GitHub release, with the SHA-256 sums the
+release publishes.
 
-    release-checksums.py io.github.<owner>:<name>-<platform> <version>
+    release-checksums.py <group>:<module> <version>
 """
 
 import re
@@ -10,13 +9,22 @@ import sys
 import urllib.request
 from pathlib import Path
 
-if len(sys.argv) != 3:
+# The releases settings.gradle.kts downloads each library from: the repository, the release's tag and its sums file.
+RELEASES = {
+    "io.github.pa2x2:image-decoder-android": ("pa2x2/image-decoder", "image-decoder-{}", "image-decoder-{}"),
+    "io.github.pa2x2:image-decoder-jvm": ("pa2x2/image-decoder", "image-decoder-{}", "image-decoder-{}"),
+    "io.github.pa2x2:quickjs-kt-android": ("pa2x2/quickjs-kt", "quickjs-kt-{}", "quickjs-kt-{}"),
+    "io.github.pa2x2:quickjs-kt-jvm": ("pa2x2/quickjs-kt", "quickjs-kt-{}", "quickjs-kt-{}"),
+    "app.katari.libmpv:libmpv-android": ("pa2x2/mpv-android", "libmpv-{}", "libmpv-android-{}"),
+}
+
+if len(sys.argv) != 3 or sys.argv[1] not in RELEASES:
     sys.exit(__doc__)
 (group, module), version = sys.argv[1].split(":"), sys.argv[2]
-repository = f"{group.removeprefix('io.github.')}/{module.rsplit('-', 1)[0]}"
-release = f"{repository.split('/')[1]}-{version}"
-sums_file = f"{release}-SHA256SUMS.txt"
-with urllib.request.urlopen(f"https://github.com/{repository}/releases/download/{release}/{sums_file}") as response:
+repository, tag, sums_name = RELEASES[sys.argv[1]]
+sums_file = f"{sums_name.format(version)}-SHA256SUMS.txt"
+url = f"https://github.com/{repository}/releases/download/{tag.format(version)}/{sums_file}"
+with urllib.request.urlopen(url) as response:
     sums = {name: digest for digest, name in (line.split() for line in response.read().decode().splitlines() if line)}
 
 path = Path("gradle/verification-metadata.xml")

@@ -15,7 +15,7 @@ module.exports = {
     '^\\./gradlew --console=plain wrapper --gradle-version \\d[\\w.-]*$',
     '^\\./gradlew --console=plain :desktop:updateChromiumLicences :sources:web-view:jcef:updateJcefApi$',
     '^bash \\.github/renovate/pin-checksums\\.sh [a-z-]+$',
-    '^python3 \\.github/renovate/release-checksums\\.py io\\.github\\.pa2x2:[\\w.-]+ [\\w.-]+$',
+    '^python3 \\.github/renovate/release-checksums\\.py [\\w.-]+:[\\w.-]+ [\\w.-]+$',
     '^python3 \\.github/renovate/follow-pom\\.py [\\w-]+ [\\w.-]+:[\\w.-]+:[\\w.-]+ [\\w.-]+(:[\\w.-]+)?$',
   ],
   customEnvVariables: {
