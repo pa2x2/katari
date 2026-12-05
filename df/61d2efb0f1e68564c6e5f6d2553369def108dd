@@ -1,0 +1,105 @@
+website/src/developers/sdk-changelog.ts
+  s_d57891c066d2c5::t_fdaa6d6cb4591e 4,23
+website/src/download/DownloadButtons.astro
+  s_d57891c066d2c5::t_8f909686eefde2 2,30
+website/src/guide/GuideContents.astro
+  s_d57891c066d2c5::t_874fce5a158742 30,46,59
+website/src/guide/GuidePage.astro
+  s_d57891c066d2c5::t_e37e73657d2f8f 3,62
+website/src/home/DocsLinks.astro
+  s_d57891c066d2c5::t_3edc741b8fe49b 22
+website/src/home/GoodToKnow.astro
+  s_d57891c066d2c5::t_e560882c7385fd 6,18,23,33,38,43
+website/src/home/Hero.astro
+  s_d57891c066d2c5::t_c330072a77323f 26
+website/src/mascot/Pon.astro
+  s_d57891c066d2c5::t_651c358ae99657 40
+website/src/pages/404.astro
+  s_d57891c066d2c5::t_4a8d14019bd071 16-17
+website/src/pages/developers/capabilities.astro
+  s_d57891c066d2c5::t_728161dd39fe7f 117,124,140,212,313
+website/src/pages/developers/filters.astro
+  s_d57891c066d2c5::t_9e0a57ea74fb8f 466
+website/src/pages/developers/index.astro
+  s_d57891c066d2c5::t_f86f3cb3bb5d11 11,38,49,64,68,92,161,170
+website/src/pages/developers/media.astro
+  s_d57891c066d2c5::t_eed135def464ab 112
+website/src/pages/developers/project.astro
+  s_d57891c066d2c5::t_add337c5e83fb7 148,150,218,250
+website/src/pages/developers/source.astro
+  s_d57891c066d2c5::t_84f4a75bd55007 211,308,505,530,548,622
+website/src/pages/developers/store.astro
+  s_d57891c066d2c5::t_48d076f2a64504 162
+website/src/pages/developers/upgrade/3.0.astro
+  s_d57891c066d2c5::t_2c7f751705e5c2 106,113,118,127,134,142,150,167,175,204,210-211,219,226,231
+website/src/pages/developers/upgrade/4.0.astro
+  s_d57891c066d2c5::t_88b465ec379439 46,51,59,72
+website/src/pages/developers/upgrade/5.0.astro
+  s_d57891c066d2c5::t_e860556d0511a8 51,56,67,82,87
+website/src/pages/developers/video.astro
+  s_d57891c066d2c5::t_23bb377d22f245 317
+website/src/pages/docs/backups-and-storage.astro
+  s_d57891c066d2c5::t_67f1f6135357ba 67,114,160,167
+website/src/pages/docs/book-reader.astro
+  s_d57891c066d2c5::t_4400b366fe5e11 20,136
+website/src/pages/docs/comic-reader.astro
+  s_d57891c066d2c5::t_681e73abd9113f 137
+website/src/pages/docs/coming-from-another-app.astro
+  s_d57891c066d2c5::t_c8442fbed47e5b 68,99,101,107
+website/src/pages/docs/extension-compatibility.astro
+  s_d57891c066d2c5::t_997731dc736468 17,58
+website/src/pages/docs/extension-stores.astro
+  s_d57891c066d2c5::t_75f6adee60ca18 20-21
+website/src/pages/docs/first-steps.astro
+  s_d57891c066d2c5::t_b994af37fed256 13,36
+website/src/pages/docs/index.astro
+  s_d57891c066d2c5::t_071ec79db4ff39 7,17-19,28,37,79
+website/src/pages/docs/install.astro
+  s_d57891c066d2c5::t_35af47c70f48a8 10,60,67,74,82,90
+website/src/pages/docs/local-source.astro
+  s_d57891c066d2c5::t_60ee99240096f8 18
+website/src/pages/docs/sync-server.astro
+  s_d57891c066d2c5::t_947e2693e4033e 10,127
+website/src/pages/docs/sync.astro
+  s_d57891c066d2c5::t_f142ddfe051138 59,141,221,275,289
+website/src/pages/docs/troubleshooting.astro
+  s_d57891c066d2c5::t_546862c6930a4d 9,69,88,113,122-123,132,138
+website/src/pages/docs/video.astro
+  s_d57891c066d2c5::t_cc82f88cbc0964 8,160
+website/src/pages/download.astro
+  s_d57891c066d2c5::t_3caa8a7e8f02c9 13,94,148
+website/src/pages/index.astro
+  s_d57891c066d2c5::t_9dc00c4ef949a7 16
+website/src/pages/privacy.astro
+  s_d57891c066d2c5::t_cbf1e91b7072c0 4,86,125
+website/src/pages/robots.txt.ts
+  s_d57891c066d2c5::t_9e533f9dade255 4
+website/src/site/Footer.astro
+  s_d57891c066d2c5::t_e34471d30d5cb8 3,12,18-22,34,55
+website/src/site/Header.astro
+  s_d57891c066d2c5::t_4a0bf6cf0aef01 4,15-17,24-25,52
+website/src/site/Page.astro
+  s_d57891c066d2c5::t_72c3ac075519e5 34,38-39
+website/src/site/links.ts
+  s_d57891c066d2c5::t_115178efc78731 14
+website/src/site/moved/MovedPage.astro
+  s_d57891c066d2c5::t_2d9d2ef258ea84 10
+website/src/search/SiteSearch.astro
+  s_d57891c066d2c5::t_7671dedad38835 16,70-71,94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "df61d2efb0f1e68564c6e5f6d2553369def108dd",
+  "prompts": {},
+  "sessions": {
+    "s_d57891c066d2c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "caeaf362-4511-4050-8d3d-e8f417cdca74",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
