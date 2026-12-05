@@ -394,7 +394,7 @@ jobs:
             echo
             echo "> [!TIP]"
             echo ">"
-            echo "> The image is \`$image:$VERSION\`. [Running a sync server](https://pa2x2.github.io/katari/docs/sync-server/#update) explains how to update."
+            echo "> The image is \`$image:$VERSION\`. [Running a sync server](https://katari.kvit.cc/docs/sync-server/#update) explains how to update."
           } > "$RUNNER_TEMP/notes.md"
 
       - name: Create GitHub Release

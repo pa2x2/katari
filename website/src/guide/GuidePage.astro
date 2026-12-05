@@ -1,6 +1,6 @@
 ---
 import Viewer from "../media/Viewer.astro";
-import { leavesSite, REPOSITORY, sitePath } from "../site/links.ts";
+import { leavesSite, REPOSITORY } from "../site/links.ts";
 import Page from "../site/Page.astro";
 import { guideEntry, type ManualId, relatedPages } from "./contents.ts";
 import GuideContents from "./GuideContents.astro";
@@ -59,7 +59,7 @@ const sections = Astro.locals.guideSections;
             {
               related.map((page) => (
                 <li>
-                  <a href={sitePath(page.path)}>
+                  <a href={`/${page.path}`}>
                     <strong>{page.entry.title}</strong>
                     {page.entry.summary}
                   </a>

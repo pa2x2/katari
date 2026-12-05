@@ -4,7 +4,6 @@ import Callout from "../../guide/Callout.astro";
 import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
 import Task from "../../guide/Task.astro";
-import { sitePath } from "../../site/links.ts";
 ---
 
 <GuidePage manual="docs" slug="extension-stores" lead="Titles come from sources, sources come in extensions, and extension stores list the extensions you can install.">
@@ -18,8 +17,8 @@ import { sitePath } from "../../site/links.ts";
     </ol>
     <p>
       Stores made for Mihon, Aniyomi or LNReader are added the same way.
-      <a href={sitePath("docs/extension-compatibility/")}>Extension compatibility</a> lists which of their extensions Katari loads, and
-      what changes for <a href={sitePath("docs/extension-compatibility/#not-signed")}>stores that don't sign their extensions</a>.
+      <a href="/docs/extension-compatibility/">Extension compatibility</a> lists which of their extensions Katari loads, and
+      what changes for <a href="/docs/extension-compatibility/#not-signed">stores that don't sign their extensions</a>.
     </p>
     <Callout label="Choose stores you trust">
       <p>Katari has no affiliation with any store or source. A malicious extension can read stored logins and run any code it likes, so add only stores you trust.</p>

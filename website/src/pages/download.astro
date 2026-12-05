@@ -10,7 +10,7 @@ import Snippet from "../guide/Snippet.astro";
 import { plannedCapture } from "../media/planned-captures.ts";
 import Shot from "../media/Shot.astro";
 import Page from "../site/Page.astro";
-import { leavesSite, RELEASES, sitePath } from "../site/links.ts";
+import { leavesSite, RELEASES } from "../site/links.ts";
 
 const release = await latestRelease();
 const addon = await mpvAddon();
@@ -91,7 +91,7 @@ const abiHints: Record<string, string> = {
         <h3 id="mpv-addon">mpv add-on</h3>
         <p>
           Optional. It lets Katari play formats and styled subtitles the built-in player can't. Katari can also install it for you and keeps
-          it up to date, as <a href={sitePath("docs/video/#mpv-addon")}>Watching video</a> explains.
+          it up to date, as <a href="/docs/video/#mpv-addon">Watching video</a> explains.
         </p>
         <p class="files">
           {
@@ -145,7 +145,7 @@ const abiHints: Record<string, string> = {
             <Snippet lang="shell" code={SYNC_SERVER_RUN} />
             <p class="meta">{server.version} · {releaseDate(server.publishedAt)} · Docker image for x86_64 and arm64.</p>
             <p>
-              <a href={sitePath("docs/sync-server/")}>Running a sync server</a> explains setting it up, HTTPS, adding people and updating.{" "}
+              <a href="/docs/sync-server/">Running a sync server</a> explains setting it up, HTTPS, adding people and updating.{" "}
               <a href={server.page} {...leavesSite()}>What's new in {server.version}</a>
             </p>
           </section>

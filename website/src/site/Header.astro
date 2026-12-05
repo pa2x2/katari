@@ -1,7 +1,7 @@
 ---
 import { manual } from "../guide/contents.ts";
 import SiteSearch from "../search/SiteSearch.astro";
-import { leavesSite, REPOSITORY, sitePath } from "./links.ts";
+import { leavesSite, REPOSITORY } from "./links.ts";
 import type { SiteSection } from "./site-section.ts";
 import ThemeSwitch from "./theme/ThemeSwitch.astro";
 
@@ -12,17 +12,17 @@ interface Props {
 const { section } = Astro.props;
 
 const links: { label: string; href: string; section?: SiteSection; external?: boolean }[] = [
-  { label: "Features", href: sitePath("#features"), section: "home" },
-  { label: "Docs", href: sitePath("docs/"), section: "docs" },
-  { label: "Developers", href: sitePath("developers/"), section: "developers" },
+  { label: "Features", href: "/#features", section: "home" },
+  { label: "Docs", href: "/docs/", section: "docs" },
+  { label: "Developers", href: "/developers/", section: "developers" },
   { label: "GitHub", href: REPOSITORY, external: true },
 ];
 ---
 
 <header class="header">
   <div class="inner">
-    <a class="brand" href={sitePath()}>
-      <img class="logo" src={sitePath("katari.svg")} alt="Katari" width="32" height="32" />
+    <a class="brand" href="/">
+      <img class="logo" src="/katari.svg" alt="Katari" width="32" height="32" />
       <span class="name" aria-hidden="true">Katari</span>
     </a>
     <nav aria-label="Site">
@@ -49,7 +49,7 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
     </nav>
     <SiteSearch section={section === "home" ? "Home" : section && manual(section).name} />
     <div class="theme-in-header"><ThemeSwitch /></div>
-    <a class="button download" href={sitePath("download/")}>Download</a>
+    <a class="button download" href="/download/">Download</a>
   </div>
 </header>
 

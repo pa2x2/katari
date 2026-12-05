@@ -1,7 +1,7 @@
 ---
 import Path from "../guide/Path.astro";
 import Page from "../site/Page.astro";
-import { leavesSite, REPOSITORY, sitePath } from "../site/links.ts";
+import { leavesSite, REPOSITORY } from "../site/links.ts";
 ---
 
 <Page title="Privacy policy · Katari" description="What Katari sends, where it goes, and how to turn it off.">
@@ -83,7 +83,7 @@ import { leavesSite, REPOSITORY, sitePath } from "../site/links.ts";
       </li>
       <li>
         <strong>Sync</strong> sends your library, progress, history and settings only to the
-        <a href={sitePath("docs/sync-server/")}>sync server</a> you run yourself.
+        <a href="/docs/sync-server/">sync server</a> you run yourself.
       </li>
       <li>
         <strong>Google Drive backups</strong> send your backups to your own Google Drive once you set them up.
@@ -122,7 +122,7 @@ import { leavesSite, REPOSITORY, sitePath } from "../site/links.ts";
 
     <h2 id="google-drive">Google Drive</h2>
     <p>
-      Katari connects to Google only after you choose <a href={sitePath("docs/backups-and-storage/#google-drive")}>Google Drive</a> as a
+      Katari connects to Google only after you choose <a href="/docs/backups-and-storage/#google-drive">Google Drive</a> as a
       place for backups and sign in on Google's own page. It never sees your Google password.
     </p>
     <ul>
