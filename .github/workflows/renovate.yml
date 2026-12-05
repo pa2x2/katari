@@ -42,7 +42,11 @@ jobs:
           node-version: 24
 
       - name: Install Renovate
-        run: npm ci --ignore-scripts --prefix .github/renovate
+        # No install scripts run but re2's, which fetches or builds the native RE2 that Renovate matches its regexes
+        # with; without it Renovate falls back to JavaScript's backtracking RegExp.
+        run: |
+          npm ci --ignore-scripts --prefix .github/renovate
+          npm rebuild re2 --prefix .github/renovate
 
       - name: Create app token
         id: token
