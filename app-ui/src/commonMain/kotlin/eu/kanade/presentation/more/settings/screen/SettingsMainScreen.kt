@@ -135,7 +135,6 @@ internal fun SettingsMainList(twoPane: Boolean) {
                 groups.forEachIndexed { groupIndex, group ->
                     rowGroupItems(
                         items = group,
-                        key = { item -> item.hashCode() },
                         selected = { item -> item == selectedItem },
                     ) { item ->
                         TextPreferenceWidget(

@@ -124,10 +124,7 @@ private fun SearchResult(
                     state = listState,
                     contentPadding = contentPadding,
                 ) {
-                    rowGroupItems(
-                        items = it,
-                        key = { i -> i.hashCode() },
-                    ) { item ->
+                    rowGroupItems(items = it) { item ->
                         SettingsRow(
                             title = item.title,
                             subtitle = item.breadcrumbs,

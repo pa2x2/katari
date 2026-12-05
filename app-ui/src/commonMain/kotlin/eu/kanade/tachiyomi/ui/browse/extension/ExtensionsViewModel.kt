@@ -141,7 +141,7 @@ class ExtensionsViewModel(
                 .groupBy { sourceLanguageKey(it.lang) }
                 .toSortedMap(LocaleHelper.comparator)
                 .map { (lang, exts) ->
-                    ExtensionUiModel.Header.Text(LocaleHelper.getSourceDisplayName(lang, context)) to
+                    ExtensionUiModel.Header.Text(lang, LocaleHelper.getSourceDisplayName(lang, context)) to
                         exts.map(extensionMapper(downloads))
                 }
             if (languagesWithExtensions.isNotEmpty()) {
