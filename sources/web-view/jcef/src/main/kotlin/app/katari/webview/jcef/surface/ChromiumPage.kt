@@ -197,7 +197,7 @@ internal class ChromiumPage(
     suspend fun onCreated(browser: CefBrowser) {
         if (browser !== this.browser) return
         val devTools = PageDevTools(browser).also { devTools = it }
-        withTimeoutOrNull(SETUP_TIMEOUT) { devTools.setUserAgent(userAgent) }
+        withTimeoutOrNull(SETUP_TIMEOUT) { devTools.setUserAgent(userAgent, runtime.chromiumVersion) }
             ?: logcat(LogPriority.WARN) { "The page's user agent wasn't set in time" }
         if (withTimeoutOrNull(SETUP_TIMEOUT) { devTools.addDocumentScript(windows.documentScript) } != true) {
             logcat(LogPriority.WARN) { "The page's link to its popups and opener wasn't added" }

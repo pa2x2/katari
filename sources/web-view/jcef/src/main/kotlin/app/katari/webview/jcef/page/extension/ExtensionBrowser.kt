@@ -234,7 +234,7 @@ internal class ExtensionBrowser(
         try {
             browser.createImmediately()
             val session = JcefDevToolsSession(created.await()).also { devTools = it }
-            val page = OpenPage(browser, session, PageUserAgent(session, settings.userAgent), pageScope)
+            val page = OpenPage(browser, session, PageUserAgent(session, settings.userAgent, runtime.chromiumVersion), pageScope)
             withTimeoutOrNull(SETUP_TIMEOUT) {
                 page.userAgent.apply()
                 // The bridges' scripts are added through the Page domain

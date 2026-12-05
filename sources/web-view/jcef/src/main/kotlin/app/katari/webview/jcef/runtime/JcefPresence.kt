@@ -9,8 +9,11 @@ import kotlin.io.path.Path
 import kotlin.io.path.exists
 
 sealed interface JcefPresence {
-    /** [version] names JCEF and its Chromium, as "JCEF 150.0.14 (Chromium 150.0.7871.129)". */
-    data class Present(val version: String, val chromiumMajorVersion: Int) : JcefPresence
+    /**
+     * [version] names JCEF and its Chromium, as "JCEF 150.0.14 (Chromium 150.0.7871.129)"; [chromiumVersion] is the
+     * Chromium's alone, as "150.0.7871.129".
+     */
+    data class Present(val version: String, val chromiumVersion: String) : JcefPresence
 
     /** The Java runtime carries no JCEF, as every runtime but the JetBrains Runtime with JCEF. */
     data object Absent : JcefPresence
@@ -57,10 +60,10 @@ private object JcefModuleVersion {
         }
         val cef = details.cefVersion
         val chromium = details.chromiumVersion
+        val chromiumVersion = "${chromium.major}.${chromium.minor}.${chromium.build}.${chromium.patch}"
         return JcefPresence.Present(
-            version = "JCEF ${cef.major}.${cef.api}.${cef.patch} " +
-                "(Chromium ${chromium.major}.${chromium.minor}.${chromium.build}.${chromium.patch})",
-            chromiumMajorVersion = chromium.major,
+            version = "JCEF ${cef.major}.${cef.api}.${cef.patch} (Chromium $chromiumVersion)",
+            chromiumVersion = chromiumVersion,
         )
     }
 }
