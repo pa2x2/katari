@@ -11,7 +11,6 @@
     <string name="action_filter">Филтрирай</string>
     <string name="action_filter_bookmarked">Отбелязани</string>
     <string name="action_filter_unread">Непрочетени</string>
-    <string name="action_filter_empty">Премахни филтрирането</string>
     <string name="action_sort_alpha">Азбучен ред</string>
     <string name="action_sort_last_read">Последно четене</string>
     <string name="action_search">Търсене</string>
@@ -114,13 +113,10 @@
     <string name="pref_clear_database_summary">Изтрий историята на манги, които не са запазени в библиотеката</string>
     <string name="clear_database_completed">Базата данни изчистена</string>
     <string name="version">Версия</string>
-    <string name="pref_enable_acra">Изпращай данни за сривове</string>
-    <string name="pref_acra_summary">Помага за оправянето на бъгове. Няма да се изпращат лични данни</string>
     <string name="username">Потребителско име</string>
     <string name="password">Парола</string>
     <string name="unknown_error">Неизвестна грешка</string>
     <string name="updating_category">Обновяване на категорията</string>
-    <string name="no_more_results">Няма повече резултати</string>
     <string name="ongoing">Излизаща</string>
     <string name="unknown">Неизвестно</string>
     <string name="licensed">Лицензирана</string>
@@ -139,7 +135,6 @@
     <string name="title">Заглавие</string>
     <string name="chapters">Глави</string>
     <string name="error_category_exists">Категория със същото име вече съществува!</string>
-    <string name="snack_categories_deleted">Категориите бяха изтрити</string>
     <string name="dialog_with_checkbox_remove_description">Това ще премахне датата на прочитане на главата. Сигурни ли сте?</string>
     <string name="dialog_with_checkbox_reset">Изчисти всички дати за тази манга</string>
     <string name="snack_add_to_library">Добавяне на мангата към библиотеката?</string>
@@ -151,10 +146,8 @@
     <string name="no_next_chapter">Не беше намерена следваща глава</string>
     <string name="decode_image_error">Неуспешно декодиране на изображението</string>
     <string name="confirm_set_image_as_cover">Желаете ли да използвате това изображение за корица?</string>
-    <string name="download_queue_error">Не можахме да изтеглим главите. Може да опитате пак в секцията на изтеглянията</string>
     <string name="notification_cover_update_failed">Грешка при обновяването на корицата</string>
     <string name="notification_first_add_to_library">Моля, добавете мангата в библиотеката си, преди да направите това</string>
-    <string name="file_select_cover">Изберете корица</string>
     <string name="information_no_downloads">Нямате изтегляния</string>
     <string name="information_no_recent">Нямате нови глави</string>
     <string name="information_no_recent_manga">Не сте чели нищо наскоро</string>
@@ -167,7 +160,6 @@
     <string name="manga">Манга</string>
     <string name="history">История</string>
     <string name="action_sort_total">Общ брой глави</string>
-    <string name="action_open_log">Отвори лога</string>
     <string name="action_restore">Възстанови</string>
     <string name="app_not_available">Приложението не е достъпно</string>
     <string name="update_weekly">Ежеседмично</string>
@@ -176,12 +168,9 @@
     <string name="pref_crop_borders">Изрязвай границите</string>
     <string name="pref_read_with_volume_keys_inverted">Обърнати бутони за звука</string>
     <string name="pref_create_backup">Създай резервно копие</string>
-    <string name="pref_create_backup_summ">Може да се използва за възстановяване на текущата библиотека</string>
     <string name="pref_restore_backup">Възстанови резервно копие</string>
-    <string name="pref_restore_backup_summ">Възстанови библиотеката от резервно копие</string>
     <string name="backup_created">Резервно копие създадено</string>
     <string name="restore_completed">Възстановяването завършено</string>
-    <string name="backup_choice">Какво искате да запазите?</string>
     <string name="restoring_backup">Възстановяване на копие</string>
     <string name="creating_backup">Създаване на резервно копие</string>
     <string name="local_source">Локални</string>
@@ -212,8 +201,6 @@
     <string name="double_tap_anim_speed_0">Без анимация</string>
     <string name="double_tap_anim_speed_normal">Нормална</string>
     <string name="double_tap_anim_speed_fast">Бързо</string>
-    <string name="manga_added_library">Добавена към библиотеката</string>
-    <string name="manga_removed_library">Премахната от библиотеката</string>
     <string name="copied_to_clipboard">Копирано към клипборда: \n%1$s</string>
     <string name="migration_dialog_what_to_include">Изберете кои данни ще мигрирате</string>
     <string name="migrate">Мигрирай</string>
@@ -319,7 +306,6 @@
     <string name="requires_app_restart">Изисква рестартиране, за да влезе в сила</string>
     <string name="label_network">Мрежа</string>
     <string name="backup_restore_missing_sources">Липсващи източници:</string>
-    <string name="invalid_backup_file_missing_manga">Резервното копие не съдържа манга.</string>
     <string name="invalid_backup_file">Невалиден резервен файл</string>
     <string name="pref_show_reading_mode_summary">Накратко показване на текущия режим при отваряне на четеца</string>
     <string name="pref_show_reading_mode">Покажи режим на четене</string>
@@ -339,7 +325,6 @@
     <string name="channel_complete">Готово</string>
     <string name="channel_progress">Прогрес</string>
     <string name="download_insufficient_space">Главите не можаха да бъдат изтеглени поради недостатъчно място</string>
-    <string name="unknown_status">Неизвестен статус</string>
     <string name="unknown_author">Неизвестен автор</string>
     <string name="no_pinned_sources">Нямате отметнати източници</string>
     <string name="action_global_search_query">Търси „%1$s“ глобално</string>
@@ -427,7 +412,6 @@
     <string name="pref_category_auto_download">Автоматично изтегляне</string>
     <string name="pref_download_new_categories_details">Манга в изключени категории няма да бъде изтеглена, дори да се намира във включени категории.</string>
     <string name="pref_verbose_logging">Описателно записване</string>
-    <string name="help_translate">Помогни с превода</string>
     <string name="manga_from_library">Манга от библиотеката</string>
     <string name="downloaded_chapters">Изтеглени глави</string>
     <string name="clipboard_copy_error">Не можа да се копира върху клипборда</string>
@@ -483,20 +467,17 @@
     <string name="are_you_sure">Сигурни ли сте?</string>
     <string name="popular">Популярни</string>
     <string name="updates_last_update_info">Последно обновяване на библиотеката: %s</string>
-    <string name="cant_open_last_read_chapter">Не може да се отвори последната прочетена глава</string>
     <string name="source_empty_screen">Не беше намерен източник</string>
     <string name="crash_screen_restart_application">Рестартирай приложението</string>
     <string name="appwidget_unavailable_locked">Приставката не е достъпна, когато е активирано заключване на приложението</string>
     <string name="update_check_open">Отвори в GitHub</string>
     <string name="pref_reset_viewer_flags">Нулирай отделните настройки на четеца</string>
     <string name="pref_user_agent_string">User agent string по подразбиране</string>
-    <string name="error_user_agent_string_blank">User agent string-ът не може да бъде празен</string>
     <string name="pref_reset_user_agent_string">Нулирай user agent string-a по подразбиране</string>
     <string name="pref_landscape_zoom">Увеличи пейзажно изображение</string>
     <string name="download_ahead">Предстоящо изтегляне</string>
     <string name="download_ahead_info">Работи само със заглавия в библиотеката и ако текущата и следващата глава са вече изтеглени</string>
     <string name="appwidget_updates_description">Виж наскоро обновената манга</string>
-    <string name="download_notifier_split_page_path_not_found">Не можа да бъде намерен файловият път на страница %d</string>
     <string name="action_sort_last_manga_update">Последно обновяване</string>
     <string name="pref_clear_webview_data">Изчисти данните на WebView</string>
     <string name="empty_screen">Това е неудобно</string>
@@ -532,7 +513,6 @@
     <string name="selected">Избрано</string>
     <string name="action_display_show_continue_reading_button">Продължи да четеш</string>
     <string name="action_copy_link">Копирай връзка</string>
-    <string name="action_sort_next_updated">Следващо очаквано обновление</string>
     <string name="onboarding_storage_action_select">Избери папка</string>
     <string name="onboarding_storage_help_info">Обновяваш от по-стара версия и не си сигурен какво да избереш? Объръни се към ръководството за съхранение за повече информация.</string>
     <string name="theme_nord">Норд</string>
@@ -540,12 +520,10 @@
     <string name="pref_relative_format_summary">\"%1$s\" вместо \"%2$s\"</string>
     <string name="pref_flash_style_white">Бяло</string>
     <string name="pref_flash_style_white_black">Бяло и черно</string>
-    <string name="manga_display_modified_interval_title">Задай обновление на всеки</string>
     <string name="label_local">Локален</string>
     <string name="action_sort_random">Случайно</string>
     <string name="onboarding_action_finish">Започни</string>
     <string name="onboarding_action_skip">Пропусни</string>
-    <string name="onboarding_storage_selection_required">Трябва да бъде избрана папка</string>
     <string name="onboarding_storage_help_action">Ръководство за съхранение</string>
     <string name="onboarding_permission_install_apps_description">Да инсталира разширения за източници.</string>
     <string name="onboarding_permission_notifications">Разрешение за известия</string>
@@ -564,9 +542,7 @@
     <string name="notification_updating_progress">Обновяване на библиотеката... (%s)</string>
     <string name="day_short">%dд</string>
     <string name="pref_download_new_unread_chapters_only">Пропусни изтегляне на дублиращи се прочетени глави</string>
-    <string name="intervals_header">Интервали</string>
     <string name="relative_time_span_never">Никога</string>
-    <string name="action_set_interval">Задай интервал</string>
     <string name="action_open_random_manga">Отвори случайна манга</string>
     <string name="action_update_category">Обнови категория</string>
     <string name="information_no_entries_found">Няма намерени манги в тази категория</string>

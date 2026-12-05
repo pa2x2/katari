@@ -38,7 +38,6 @@
     <string name="action_settings">ဆက်တင်များ</string>
     <string name="action_menu">မီနူး</string>
     <string name="action_filter">စစ်ထုတ်မှု</string>
-    <string name="action_set_interval">အချိန်ကြားကို သတ်မှတ်ပါ။</string>
     <string name="action_filter_bookmarked">မှတ်သားထားသည်။</string>
     <string name="action_sort_last_read">နောက်ဆုံး ဖတ်ခဲ့သည်အားဖြင့် စီပါ</string>
     <string name="action_sort_last_manga_update">နောက်ဆုံး အပ်ဒိတ်အားဖြင့် စီပါ</string>
@@ -59,12 +58,10 @@
     <string name="pref_category_advanced">မြင့်မားသော</string>
     <string name="pref_category_about">အကြောင်း</string>
     <string name="theme_dark">အမှောင်</string>
-    <string name="action_filter_empty">စစ်ထုတ်မှု ဖယ်သည်။</string>
     <string name="action_filter_unread">မဖတ်ရသေးသော</string>
     <string name="action_filter_interval_custom">စိတ်ကြိုက် အပ်ဒိတ် အကြိမ်ရေ</string>
     <string name="action_sort_alpha">အက္ခရာစဉ်အားဖြင့် စီပါ</string>
     <string name="action_sort_count">စာအုပ်စင်တွင်ရှိသော အရေအတွက်စုစုပေါင်း</string>
-    <string name="action_sort_next_updated">နောက်တစ်ခု အပ်ဒိတ်မည်အားဖြင့် စီပါ</string>
     <string name="action_sort_latest_chapter">နောက်ဆုံး အပိုင်းအားဖြင့် စီပါ</string>
     <string name="action_sort_total">အပိုင်းစုစုပေါင်း</string>
     <string name="action_sort_unread_count">မဖတ်ရသေးသော အရေအတွက်အားဖြင့် စီပါ</string>
@@ -145,7 +142,6 @@
     <string name="action_close">ပိတ်မည်</string>
     <string name="action_webview_forward">ရှေ့သို့</string>
     <string name="action_webview_refresh">Refresh</string>
-    <string name="action_open_log">မှတ်တမ်းဖွင့်မည်</string>
     <string name="action_restore">ပြန်ထားမည်</string>
     <string name="action_webview_back">နောက်သို့</string>
     <string name="action_start_downloading_now">ခုပဲ ဒေါင်းလုဒ်လုပ်မည်</string>
@@ -162,7 +158,6 @@
     <string name="onboarding_storage_action_select">ဖိုင် ရွေးချယ်ပါ</string>
     <string name="onboarding_permission_install_apps">အက်ပလီကေးရှင်းများတပ်ဆင်ခွင့်</string>
     <string name="onboarding_permission_install_apps_description">အက်ပလီကေးရှင်းတပ်ဆင်ရန်ခွင့်ပြုပါ</string>
-    <string name="onboarding_storage_selection_required">ဖိုင်တစ်ခုကို ရွေးချယ်ရပါမည်</string>
     <string name="onboarding_permission_notifications">သတိပေးချက်များခွင့်ပြုမည်</string>
     <string name="onboarding_storage_help_info">ဗားရှင်းဟောင်းမှ တင်မြှင့်မှု ပြုလုပ်နေပြီး ရွေးချယ်ရန် သေချာမသိပါက သိုလှောင်မှုလမ်းညွှန်ကို ဖတ်ပါ။</string>
     <string name="onboarding_permission_notifications_description">စာအုပ်စင် အပ်ဒေ့များနှင့် အခြားသော အကြောင်းအရာများအတွက် အကြောင်းကြားမှုများ ရယူပါ။</string>

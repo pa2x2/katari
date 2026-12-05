@@ -23,7 +23,6 @@
     <string name="action_menu">सूचिः</string>
     <string name="action_filter">शोधकम्</string>
     <string name="action_filter_bookmarked">पुटचिह्नं कृतानि</string>
-    <string name="action_filter_empty">शोधकं निष्करोतु</string>
     <string name="action_sort_alpha">वर्णक्रमानुसारिणि</string>
     <string name="action_sort_count">समस्ताः माङ्गाः</string>
     <string name="action_sort_latest_chapter">नूतनः अध्यायः</string>
@@ -118,7 +117,6 @@
     <string name="theme_tealturquoise">टील्-शैली</string>
     <string name="theme_yinyang">यिन् याङ्ग् च</string>
     <string name="pref_dark_theme_pure_black">सम्पूर्णकृष्णवर्णीया असितदशा</string>
-    <string name="action_open_log">वृत्तम् उद्घाटयतु</string>
     <string name="action_webview_back">प्रतिगच्छतु</string>
     <string name="action_webview_forward">अग्रे गच्छतु</string>
     <string name="pref_category_general">सामान्यः</string>
@@ -283,7 +281,6 @@
     <string name="pref_category_auto_download">स्वचालितम् अवारोपणम्</string>
     <string name="pref_download_new">नूतनान् अध्यायान् अवतारयतु</string>
     <string name="pref_create_backup">प्रतिलेखनं निर्मातु</string>
-    <string name="pref_create_backup_summ">एतत् उपयुज्य वर्तमानग्रन्थालयं समादातुं शक्यते</string>
     <string name="pref_restore_backup">प्रतिलेखनं समाददातु</string>
     <string name="backup_in_progress">प्रतिलेखनं पूर्वमेव प्रगतौ अस्ति</string>
     <string name="restore_duration">%1$02d निमेषाः %2$02d क्षणाः च</string>
@@ -294,12 +291,9 @@
     <string name="restoring_backup_canceled">प्रतिसंस्कारः अलोप्यत</string>
     <string name="restore_completed">प्रतिसंस्कारं समापितम्</string>
     <string name="restore_miui_warning">यदि MIUI वृद्धिकरणम् अशक्तं कृतं तर्हि प्रतिलेखनम्/प्रतिसंस्कारः क्रियां युक्तं न कुर्यात्।</string>
-    <string name="pref_restore_backup_summ">प्रतिलेखनसञ्चिकायाः ग्रन्थालयं समाददातु</string>
     <string name="backup_created">प्रतिलेखनं निर्मितम्</string>
     <string name="invalid_backup_file">अनाप्ता प्रतिलेखनसञ्चिका</string>
-    <string name="invalid_backup_file_missing_manga">प्रतिलेखने काऽपि माङ्गा नास्ति।</string>
     <string name="backup_restore_missing_sources">मूलानि विहीनानि -</string>
-    <string name="backup_choice">त्वं कानि प्रतिलेखितुम् इच्छसि</string>
     <string name="creating_backup">प्रतिलेखनं निर्माति</string>
     <string name="label_network">जालम्</string>
     <string name="pinned_sources">अग्रिमस्थकृतानि</string>
@@ -341,7 +335,6 @@
     <string name="chapter_not_found">अध्यायः न लभ्यः</string>
     <string name="on_hiatus">भग्नम्</string>
     <string name="add_to_library">ग्रन्थालये योजयतु</string>
-    <string name="manga_added_library">ग्रन्थालये योजितम्</string>
     <string name="display_mode_chapter">अध्यायः %1$s</string>
     <string name="chapter_downloading_progress">अवारोपयति (%1$d/%2$d)</string>
     <string name="sort_by_source">मूलेन</string>
@@ -353,10 +346,8 @@
     <string name="label_background_activity">पृष्ठभूमिकार्यक्रमम्</string>
     <string name="whats_new">नूतनं किम्</string>
     <string name="pref_tablet_ui_mode">टाबलेट् यू॰ऐ</string>
-    <string name="help_translate">अनुवादसाहाय्यं करोतु</string>
     <string name="remove_from_library">ग्रन्थालयात् निष्करोतु</string>
     <string name="publishing_finished">प्रकाशनं समाप्तम्</string>
-    <string name="manga_removed_library">ग्रन्थालयात् निष्कृतम्</string>
     <string name="in_library">ग्रन्थालये</string>
     <string name="show_title">मूलशीर्षकम्</string>
     <string name="show_chapter_number">अध्यायसङ्ख्या</string>
@@ -382,14 +373,11 @@
     <string name="last_used_source">गतोपयुक्तम्</string>
     <string name="local_filter_order_by">क्रमेण</string>
     <string name="unknown_author">अज्ञातलेखकः</string>
-    <string name="unknown_status">अज्ञातस्थितिः</string>
     <string name="chapter_settings">अध्यायसमायोजनानि</string>
     <string name="notification_incognito_text">प्रच्छन्ननामदशां अशक्तं करोतु</string>
     <string name="manga_from_library">ग्रन्थालयात् माङ्गा</string>
-    <string name="no_more_results">न इतोऽपि फलितानि</string>
     <string name="no_results_found">फलितानि न लभ्यानि</string>
     <string name="local_invalid_format">अध्यायसंरूपम् अनाप्तम्</string>
-    <string name="snack_categories_deleted">वर्गाः नाशिताः</string>
     <string name="picture_saved">चित्रं रक्षितम्</string>
     <string name="custom_filter">स्वकृतशोधकम्</string>
     <string name="cover_updated">मुखचित्रं नवीकृतम्</string>
@@ -409,13 +397,11 @@
     <string name="action_display_cover_only_grid">केवलं मुखचित्रेण इष्टिकाविन्यासः</string>
     <string name="privacy_policy">गुप्ततानीतिः</string>
     <string name="licenses">अपावृतप्रभावकानि अनुज्ञापत्राणि</string>
-    <string name="pref_enable_acra">ध्वंसावेदनानि प्रेषयतु</string>
     <string name="delete_downloads_for_manga">अवारोपिताध्यायान् नाशयानि किम्</string>
     <string name="set_chapter_settings_as_default">प्राथमिकमिव स्थापयतु</string>
     <string name="no_chapters_error">काः अपि अध्यायाः न लभ्याः</string>
     <string name="set_as_cover">मुखचित्रम् इव स्थापयतु</string>
     <string name="pref_category_for_this_series">अस्यै धारावाहिकायै</string>
-    <string name="file_select_cover">मुखचित्रम् चिनोतु</string>
     <string name="pref_navigate_pan">पुटान्तरे प्लवतु</string>
     <string name="pref_landscape_zoom">अनुप्रस्थचित्रं सर्पकं करोतु</string>
     <string name="pref_refresh_library_covers">ग्रन्थालयमाङ्गामुखचित्राणि नवीकरोतु</string>
@@ -461,7 +447,6 @@
     <string name="confirm_delete_chapters">त्वं निश्चितरूपेण सङ्गृहीतान् अध्यायान् नाशयितुम् इच्छसि किम् ?</string>
     <string name="pref_dump_crash_logs_summary">व्युत्पादकेभ्यः प्रसारयितुं दोषदत्तम् एकस्यां सञ्चिकायां रक्षति</string>
     <string name="confirm_set_chapter_settings">इमानि समायोजनानि प्राथमिकानि इव रक्षितुं त्वं निश्चितं किम्</string>
-    <string name="pref_acra_summary">स्खलितानां परिहरणे साहाय्यं करिष्यति। संवेदनशीलदत्तांशाः न प्रेषिष्यते॥</string>
     <string name="dialog_with_checkbox_remove_description">अस्य अध्यायस्य पठिततिथिम् एतत् निष्करोति। त्वं निश्चितं किम्</string>
     <string name="cache_delete_error">काष्वस्तु मार्जयति सति एकः दोषः भूतः</string>
     <string name="cache_deleted">काष्वस्तु मार्जितम्। %1$d-सञ्चिकाः नाशिताः भूताः</string>
@@ -470,14 +455,12 @@
     <string name="notification_first_add_to_library">एतत् करणात् पूर्वं कृपया तव ग्रन्थालयाय माङ्गाः योजयतु</string>
     <string name="information_empty_category_dialog">तव वर्गाः एव न सन्ति।</string>
     <string name="dialog_with_checkbox_reset">अस्यै माङ्गायै सर्वान् अध्यायान् पुनःस्थापयति</string>
-    <string name="download_queue_error">अध्यायानाम् अवारोपणं न अशक्नोत्। त्वया अवारोपितानि नाम्नः विभागे पुनः यतितुं शक्यते</string>
     <string name="migration_selection_prompt">यस्मात् स्थानान्तरगमनं करणीयं तत् चिनोतु</string>
     <string name="action_move_to_top_all_for_series">धारावाहिकम् अग्रस्थानं चालयतु</string>
     <string name="rotation_reverse_portrait">विपरीतं लम्बदर्शनम्</string>
     <string name="label_local">स्थानीयम्</string>
     <string name="label_stats">साङ्ख्यिकी</string>
     <string name="label_started">आरब्धम्</string>
-    <string name="action_set_interval">अवधिं स्थापयतु</string>
     <string name="delete_downloaded">अवारोपितं नाशयतु</string>
     <string name="label_downloaded">अवारोपितम्</string>
 </resources>

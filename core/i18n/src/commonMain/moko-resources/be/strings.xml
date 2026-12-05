@@ -61,7 +61,6 @@
     <string name="action_sort_last_read">Апошняе прачытанае</string>
     <string name="action_sort_total">Усяго раздзелаў</string>
     <string name="action_sort_alpha">Па алфавіту</string>
-    <string name="action_filter_empty">Зняць фільтр</string>
     <string name="action_filter_unread">Непрачытана</string>
     <string name="action_filter_bookmarked">У закладках</string>
     <string name="action_filter">Фільтр</string>
@@ -151,7 +150,6 @@
     <string name="action_webview_forward">Наперад</string>
     <string name="action_webview_back">Назад</string>
     <string name="action_restore">Аднавіць</string>
-    <string name="action_open_log">Адкрыць журнал</string>
     <string name="action_undo">Адмяніць</string>
     <string name="action_reset">Скінуць</string>
     <string name="action_save">Захаваць</string>
@@ -307,12 +305,10 @@
     <string name="label_data_storage">Даныя і сховішча</string>
     <string name="label_stats">Статыстыка</string>
     <string name="label_local">Лакальна</string>
-    <string name="action_set_interval">Задаць інтэрвал</string>
     <string name="action_filter_interval_custom">Наладжваемая частата абнаўлення</string>
     <string name="label_upcoming">Каляндар</string>
     <string name="scanlator">Сканлейтар</string>
     <string name="label_downloaded">Спампована</string>
-    <string name="action_sort_next_updated">Наступнае чаканае абнаўленне</string>
     <string name="action_sort_random">Выпадкова</string>
     <string name="action_search_hint">Шукаць…</string>
     <string name="action_update_category">Абнавіць катэгорыю</string>
@@ -336,7 +332,6 @@
     <string name="onboarding_storage_folder_info">Абярыце тэчку, дзе %1$s будзе захоўваць спампаваныя раздзелы, рэзервовыя копіі ды іншае.\n\nРэкамендуецца абраць асобную тэчку.</string>
     <string name="onboarding_storage_selected_folder">Выбраная тэчка: %s</string>
     <string name="onboarding_storage_action_select">Абраць тэчку</string>
-    <string name="onboarding_storage_selection_required">Неабходна абраць тэчку</string>
     <string name="onboarding_storage_help_info">Абнаўляецеся са старой версіі і не ведаеце, што выбраць? Звярніцеся да дапаможніка па сховішчы для дадатковых зведак.</string>
     <string name="onboarding_storage_help_action">Дапаможнік па сховішчы</string>
     <string name="onboarding_permission_install_apps">Дазвол на ўсталёўку праграм</string>
@@ -413,14 +408,11 @@
     <string name="pref_storage_location">Месца сховішча</string>
     <string name="pref_storage_location_info">Для аўтаматычных рэзервовак, спампоўвання раздзелаў і лакальных крыніц.</string>
     <string name="pref_create_backup">Зарэзерваваць</string>
-    <string name="pref_create_backup_summ">можна выкарыстаць каб аднавіць бягучую бібліятэку</string>
     <string name="pref_restore_backup">Аднавіць з рэзервоўкі</string>
-    <string name="pref_restore_backup_summ">Аднавіць бібліятэку з файла рэзервоўкі</string>
     <string name="action_create">Стварыць</string>
     <string name="backup_created">Рэзервоўка створана</string>
     <string name="invalid_backup_file">Няправільны файл рэзервоўкі:</string>
     <string name="invalid_backup_file_error">Поўная памылка:</string>
-    <string name="invalid_backup_file_missing_manga">Рэзервоўка не ўтрымлівае твораў.</string>
     <string name="invalid_backup_file_json">JSON-фармат рэзервовак не падтрымліваецца</string>
     <string name="invalid_backup_file_unknown">Файл рэзервоўкі пашкоджаны</string>
     <string name="backup_restore_missing_sources">Адсутныя крыніцы:</string>
@@ -428,7 +420,6 @@
     <string name="restore_completed">Аднаўленне завершана</string>
     <string name="restore_duration">%1$02d хв %2$02d сек</string>
     <string name="backup_in_progress">Рэзерваванне ўжо выконваецца</string>
-    <string name="backup_choice">Што вы хочаце зарэзерваваць?</string>
     <string name="app_settings">Налады праграмы</string>
     <string name="source_settings">Налады крыніцы</string>
     <string name="private_settings">Уключаць прыватныя налады (напр., токены ўваходу)</string>
@@ -454,7 +445,6 @@
     <string name="pref_clear_cookies">Ачысціць кукі</string>
     <string name="pref_dns_over_https">DNS праз HTTPS (DoH)</string>
     <string name="pref_user_agent_string">Прадвызначаны user agent</string>
-    <string name="error_user_agent_string_blank">User agent не можа быць пустым</string>
     <string name="error_user_agent_string_invalid">Недапушчальны user agent</string>
     <string name="pref_reset_user_agent_string">Аднавіць user agent па змаўчанні</string>
     <string name="requires_app_restart">Патрабуецца перазапуск праграмы, каб змены ўступілі ў сілу</string>
@@ -488,13 +478,9 @@
     <string name="website">Сайт</string>
     <string name="version">Версія</string>
     <string name="whats_new">Што новага</string>
-    <string name="help_translate">Дапамагчы з перакладам</string>
     <string name="licenses">Ліцэнзіі адкрытага кода</string>
     <string name="privacy_policy">Палітыка прыватнасці</string>
     <string name="check_for_updates">Праверыць абнаўленні</string>
-    <string name="pref_enable_acra">Адпраўляць справаздачы пра збоі</string>
-    <string name="pref_acra_summary">Дапамагае выпраўляць памылкі. Ніякія асабістыя даныя не будуць адпраўлены</string>
-    <string name="fdroid_warning">Зборкі F-Droid афіцыйна не падтрымліваюцца.\nНацісніце, каб даведацца больш.</string>
     <string name="label_downloaded_only">Толькі спампаваныя</string>
     <string name="pref_incognito_mode">Рэжым інкогніта</string>
     <string name="pref_incognito_mode_summary">Прыпыняе гісторыю чытання</string>
@@ -507,10 +493,8 @@
     <string name="updating_category">Абнаўленне катэгорыі</string>
     <string name="manga_from_library">З бібліятэкі</string>
     <string name="downloaded_chapters">Спампаваныя раздзелы</string>
-    <string name="intervals_header">Інтэрвалы</string>
     <string name="overlay_header">Накладанне</string>
     <string name="tabs_header">Укладкі</string>
-    <string name="no_more_results">Больш няма вынікаў</string>
     <string name="no_results_found">Нічога не знойдзена</string>
     <string name="local_source">Лакальная крыніца</string>
     <string name="other_source">Іншае</string>
@@ -533,7 +517,6 @@
     <string name="unknown_author">Невядомы аўтар</string>
     <string name="author">Аўтар</string>
     <string name="artist">Мастак</string>
-    <string name="unknown_status">Невядомы статус</string>
     <string name="licensed">Ліцэнзавана</string>
     <string name="publishing_finished">Публікацыя завершана</string>
     <string name="cancelled">Адменена</string>
@@ -544,8 +527,6 @@
     <string name="unknown_title">Невядомая назва</string>
     <string name="possible_duplicates_title">Магчымыя дублікаты</string>
     <string name="possible_duplicates_summary">У вашай бібліятэцы ёсць творы з падобнай назвай.\n\nАбярыце твор для пераносу або проста дадайце яго.</string>
-    <string name="manga_added_library">Дададзена ў бібліятэку</string>
-    <string name="manga_removed_library">Прыбрана з бібліятэкі</string>
     <string name="manga_info_expand">Больш</string>
     <string name="manga_info_collapse">Менш</string>
     <string name="delete_downloads_for_manga">Выдаліць спампаваныя раздзелы?</string>
@@ -556,8 +537,6 @@
     <string name="snack_add_to_library">Дадаць у бібліятэку?</string>
     <string name="description_placeholder">Няма апісання</string>
     <string name="display_mode_chapter">Раздзел %1$s</string>
-    <string name="manga_display_interval_title">Ацэньваць кожныя</string>
-    <string name="manga_display_modified_interval_title">Абнаўляць кожныя</string>
     <string name="manga_interval_expected_update">Выхад новых раздзелаў прагназуецца прыкладна праз %1$s, праверка кожныя %2$s.</string>
     <string name="manga_interval_expected_update_null">Гэты твор альбо завершаны, альбо дата яго выхаду невядомая.</string>
     <string name="manga_interval_expected_update_soon">Хутка</string>
@@ -594,7 +573,6 @@
     <string name="source_unsupported">Крыніца не падтрымліваецца</string>
     <string name="error_no_match">Супадзенняў не знойдзена</string>
     <string name="error_category_exists">Катэгoрыя з такой назвай ужо існуе!</string>
-    <string name="snack_categories_deleted">Катэгорыі выдалены</string>
     <string name="dialog_with_checkbox_remove_description">Гэта прыбярэ дату прачытання раздзела. Вы ўпэўнены?</string>
     <string name="dialog_with_checkbox_reset">Скінуць усе раздзелы для гэтага твора</string>
     <string name="picture_saved">Выява захавана</string>
@@ -621,7 +599,6 @@
     <string name="loader_not_implemented_error">Крыніца не знойдзена</string>
     <string name="updating_library">Абнаўленне бібліятэкі</string>
     <string name="update_already_running">Абнаўленне ўжо запушчана</string>
-    <string name="cant_open_last_read_chapter">Не ўдалося адкрыць апошні прачытаны раздзел</string>
     <string name="updates_last_update_info">Апошняе абноўленне: %s</string>
     <string name="updates_last_update_info_just_now">Толькі што</string>
     <string name="relative_time_span_never">Ніколі</string>
@@ -661,7 +638,6 @@
     <string name="hour_short">%dг</string>
     <string name="minute_short">%dхв</string>
     <string name="seconds_short">%dс</string>
-    <string name="download_queue_error">Не ўдалося спампаваць раздзелы. Паспрабуйце яшчэ раз у раздзеле спамповак</string>
     <string name="download_insufficient_space">Не ўдалося спампаваць праз недахоп месца ў сховішчы</string>
     <string name="notification_updating_progress">Абнаўленне бібліятэкі… (%s)</string>
     <string name="notification_chapters_single">Раздзел %1$s</string>
@@ -669,7 +645,6 @@
     <string name="notification_chapters_multiple">Раздзелы %1$s</string>
     <string name="notification_cover_update_failed">Не ўдалося абнавіць вокладку</string>
     <string name="notification_first_add_to_library">Калі ласка, дадайце твор у бібліятэку перад гэтым дзеяннем</string>
-    <string name="file_select_cover">Абраць вокладку</string>
     <string name="file_picker_error">Праграма для выбару файлаў не знойдзена</string>
     <string name="file_picker_uri_permission_unsupported">Не ўдалося атрымаць пастаянны доступ да тэчкі. Праграма можа паводзіць сябе непрадбачана.</string>
     <string name="file_null_uri_error">Файл не выбраны</string>
@@ -686,7 +661,6 @@
     <string name="download_notifier_unknown_error">Не ўдалося спампаваць раздзел праз непрадбачаную памылку</string>
     <string name="download_notifier_no_network">Няма злучэння з сеткай</string>
     <string name="download_notifier_download_paused">Спампоўванне прыпынена</string>
-    <string name="download_notifier_split_page_path_not_found">Шлях да файлу старонкі %d не знойдзены</string>
     <string name="download_notifier_cache_renewal">Праверка спамповак</string>
     <string name="channel_common">Агульнае</string>
     <string name="channel_progress">Прагрэс</string>

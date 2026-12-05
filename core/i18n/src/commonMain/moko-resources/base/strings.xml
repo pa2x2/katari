@@ -59,14 +59,12 @@
     <string name="action_menu">Menu</string>
     <string name="action_filter">Filter</string>
     <string name="action_filter_count">Filter · %1$d</string>
-    <string name="action_set_interval">Set interval</string>
     <string name="action_filter_bookmarked">Bookmarked</string>
     <string name="action_filter_unread">Unread</string>
     <string name="action_filter_unwatched">Unwatched</string>
     <string name="action_filter_unseen">Unseen</string>
     <string name="action_filter_interval_custom">Customized update frequency</string>
     <!-- reserved for #4048 -->
-    <string name="action_filter_empty">Remove filter</string>
     <string name="action_sort_alpha">Alphabetically</string>
     <string name="action_sort_count">Total entries</string>
     <string name="action_sort_total">Total items</string>
@@ -75,7 +73,6 @@
     <string name="action_sort_last_anime_update">Last update check</string>
     <string name="action_sort_unread_count">Unread count</string>
     <string name="action_sort_unwatched_count">Unwatched count</string>
-    <string name="action_sort_next_updated">Next expected update</string>
     <string name="action_sort_latest_chapter">Latest item</string>
     <string name="action_sort_chapter_fetch_date">Item fetch date</string>
     <string name="action_sort_date_added">Date added</string>
@@ -245,7 +242,6 @@
     <string name="action_undo">Undo</string>
     <string name="action_close">Close</string>
     <string name="action_details">Details</string>
-    <string name="action_open_log">Open log</string>
     <string name="action_restore">Restore</string>
     <string name="action_webview_back">Back</string>
     <string name="action_webview_forward">Forward</string>
@@ -831,7 +827,6 @@
     <string name="onboarding_storage_folder_info">Select a folder where %1$s will store downloads, backups, and more.\n\nA dedicated folder is recommended.</string>
     <string name="onboarding_storage_selected_folder">Selected folder: %s</string>
     <string name="onboarding_storage_action_select">Select a folder</string>
-    <string name="onboarding_storage_selection_required">A folder must be selected</string>
     <string name="onboarding_storage_help_info">Updating from an older version and not sure what to select? Refer to the storage guide for more information.</string>
     <string name="onboarding_storage_help_action">Storage guide</string>
     <string name="app_migrating_title">Finishing the update</string>
@@ -1710,9 +1705,7 @@
     <string name="pref_storage_location">Storage location</string>
     <string name="pref_storage_location_info">Used for automatic backups, downloads, and local source.</string>
     <string name="pref_create_backup">Create backup</string>
-    <string name="pref_create_backup_summ">Can be used to restore current library</string>
     <string name="pref_restore_backup">Restore backup</string>
-    <string name="pref_restore_backup_summ">Restore library from backup file</string>
     <string name="action_create">Create</string>
     <string name="backup_created">Backup created</string>
     <string name="backup_saved_to">Saved to %1$s</string>
@@ -1805,7 +1798,6 @@
     <string name="invalid_backup_file_cant_restore">Can\'t restore %1$s</string>
     <string name="invalid_backup_file_cant_restore_unnamed">Can\'t restore this file</string>
     <string name="invalid_backup_file_empty">This file is empty</string>
-    <string name="invalid_backup_file_missing_manga">Backup does not contain any library entries.</string>
     <string name="invalid_backup_file_json">This is an old JSON backup, which Katari can\'t read. Make a new backup in the app you use now.</string>
     <string name="invalid_backup_file_unknown">The backup file is damaged</string>
     <string name="backup_conversion_title">Bring over from another app</string>
@@ -2231,7 +2223,6 @@
     <string name="restore_into_shared_settings">Downloads, automatic backups and network settings are shared by every profile, so they stay as they are on this device.</string>
     <string name="restore_duration">%1$02d min, %2$02d sec</string>
     <string name="backup_in_progress">Backup is already in progress</string>
-    <string name="backup_choice">What do you want to backup?</string>
     <string name="app_settings">App settings</string>
     <string name="source_settings">Source settings</string>
     <string name="private_settings">Include sensitive settings (e.g., login tokens)</string>
@@ -2274,7 +2265,6 @@
     <string name="pref_clear_cookies">Clear cookies</string>
     <string name="pref_dns_over_https">DNS over HTTPS (DoH)</string>
     <string name="pref_user_agent_string">Default user agent string</string>
-    <string name="error_user_agent_string_blank">User agent string can not be blank</string>
     <string name="error_user_agent_string_invalid">Invalid user agent string</string>
     <string name="local_network_access_denied">Katari can’t reach %1$s on your local network. Allow Nearby devices for Katari in its app permissions.</string>
     <string name="pref_reset_user_agent_string">Reset default user agent string</string>
@@ -2430,18 +2420,14 @@
     <string name="website">Website</string>
     <string name="version">Version</string>
     <string name="whats_new">What\'s new</string>
-    <string name="help_translate">Help translate</string>
     <string name="licenses">Open source licenses</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="check_for_updates">Check for updates</string>
 
     <!-- ACRA -->
-    <string name="pref_enable_acra">Send crash reports</string>
-    <string name="pref_acra_summary">Helps fix any bugs. No sensitive data will be sent</string>
 
 
     <!-- More -->
-    <string name="fdroid_warning">F-Droid builds are not officially supported.\nTap to learn more.</string>
     <string name="label_downloaded_only">Downloaded only</string>
     <string name="pref_incognito_mode">Incognito mode</string>
     <string name="pref_incognito_mode_summary">Pauses reading history</string>
@@ -2827,7 +2813,6 @@
     <string name="manga_from_library">From library</string>
     <string name="downloaded_chapters">Downloaded items</string>
     <string name="remove_downloads_of_every_title">From every title</string>
-    <string name="intervals_header">Intervals</string>
     <!-- For badges/buttons on library covers. -->
     <string name="overlay_header">Cover badges</string>
     <string name="library_cover_actions_header">Cover actions</string>
@@ -2835,7 +2820,6 @@
 
     <!-- Browse source -->
     <!-- missing prompt after Compose rewrite #7901 -->
-    <string name="no_more_results">No more results</string>
     <string name="no_results_found">No results found</string>
     <string name="local_source">Local source</string>
     <string name="other_source">Other</string>
@@ -2935,7 +2919,6 @@
     <string name="author">Author</string>
     <string name="artist">Artist</string>
     <!-- reserved for #6163 -->
-    <string name="unknown_status">Unknown status</string>
     <string name="licensed">Licensed</string>
     <string name="publishing_finished">Publishing finished</string>
     <string name="cancelled">Cancelled</string>
@@ -2960,8 +2943,6 @@
     <string name="possible_duplicates_reason_genre">Genre</string>
     <string name="possible_duplicates_reason_status">Status</string>
     <string name="possible_duplicates_reason_title">Title</string>
-    <string name="manga_added_library">Added to library</string>
-    <string name="manga_removed_library">Removed from library</string>
     <string name="manga_info_expand">More</string>
     <string name="manga_info_collapse">Less</string>
     <string name="delete_downloads_for_manga">Delete downloads?</string>
@@ -3025,8 +3006,6 @@
     <string name="display_mode_chapter_short">Ch. %1$s</string>
     <string name="display_mode_episode_short">Ep. %1$s</string>
     <string name="display_mode_item_short">No. %1$s</string>
-    <string name="manga_display_interval_title">Estimate every</string>
-    <string name="manga_display_modified_interval_title">Set to update every</string>
     <!-- "... around 2 days" -->
     <string name="manga_interval_expected_update">New chapters predicted to be released in around %1$s, checking around every %2$s.</string>
     <string name="manga_interval_expected_update_null">This manga is either completed, or there is no predicted release date.</string>
@@ -3117,7 +3096,6 @@
     <!-- Category activity -->
     <string name="error_category_exists">A category with this name already exists!</string>
     <!-- missing undo feature after Compose rewrite #7454 -->
-    <string name="snack_categories_deleted">Categories deleted</string>
 
     <!-- Dialog option with checkbox view -->
     <string name="dialog_with_checkbox_remove_description">This will remove the saved progress date for this item. Are you sure?</string>
@@ -3178,7 +3156,6 @@
     <string name="library_update_waiting">Waiting for %s\'s update</string>
     <string name="library_update_progress">%1$s · %2$d / %3$d</string>
     <string name="library_update_cancel">Cancel update</string>
-    <string name="cant_open_last_read_chapter">Unable to open last seen item</string>
     <string name="updates_last_update_info">Library last updated: %s</string>
     <string name="updates_last_update_info_just_now">Just now</string>
     <string name="updates_paused_source">%s paused for library updates</string>
@@ -3289,7 +3266,6 @@
     <string name="seconds_short">%ds</string>
 
     <!-- Downloads activity and service -->
-    <string name="download_queue_error">Couldn\'t download items. You can try again in the downloads section</string>
     <string name="download_insufficient_space">Couldn\'t download items due to low storage space</string>
     <string name="download_state_queued">Queued</string>
     <string name="download_state_resolving">Preparing…</string>
@@ -3318,7 +3294,6 @@
     <string name="notification_first_add_to_library">Please add the entry to your library before doing this</string>
 
     <!-- File Picker Titles -->
-    <string name="file_select_cover">Select cover image</string>
     <string name="file_picker_error">No file picker app found</string>
     <string name="no_app_found">No app found to open this</string>
     <string name="file_picker_uri_permission_unsupported">Failed to acquire persistent folder access. The app may behave unexpectedly.</string>
@@ -3446,7 +3421,6 @@
     <string name="download_notifier_book_storage_error">Unable to store the book download</string>
     <string name="download_notifier_book_integrity_error">The downloaded book failed integrity verification</string>
     <string name="download_notifier_book_network_error">Network error while downloading book content</string>
-    <string name="download_notifier_split_page_path_not_found">Couldn\'t find file path of page %d</string>
     <string name="download_notifier_cache_renewal">Checking downloads</string>
 
     <!-- Notification channels -->

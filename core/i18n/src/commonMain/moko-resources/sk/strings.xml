@@ -19,7 +19,6 @@
     <string name="action_filter">Filter</string>
     <string name="action_filter_bookmarked">Uložené</string>
     <string name="action_filter_unread">Neprečítané</string>
-    <string name="action_filter_empty">Zrušiť filter</string>
     <string name="action_sort_alpha">Abecedne</string>
     <string name="action_sort_total">Všetky kapitoly</string>
     <string name="action_sort_last_read">Naposledy čítané</string>
@@ -60,7 +59,6 @@
     <string name="action_save">Uložiť</string>
     <string name="action_reset">Reset</string>
     <string name="action_undo">Krok späť</string>
-    <string name="action_open_log">Otvoriť log</string>
     <string name="action_restore">Obnoviť</string>
     <string name="loading">Načítava sa…</string>
     <string name="app_not_available">Aplikácia nedostupná</string>
@@ -149,12 +147,9 @@
     <string name="fifth_to_last">Piata posledná prečítaná kapitola</string>
     <string name="pref_download_new">Stiahnuť nové kapitoly</string>
     <string name="pref_create_backup">Vytvoriť zálohu</string>
-    <string name="pref_create_backup_summ">Možno použiť na obnovenie aktuálnej knižnice</string>
     <string name="pref_restore_backup">Obnoviť zálohu</string>
-    <string name="pref_restore_backup_summ">Obnoviť knižnicu zo záložného súboru</string>
     <string name="backup_created">Záloha bola vytvorená</string>
     <string name="restore_completed">Obnovenie dokončené</string>
-    <string name="backup_choice">Čo chcete zálohovať?</string>
     <string name="restoring_backup">Obnovuje sa záloha</string>
     <string name="creating_backup">Vytvára sa záloha</string>
     <string name="cache_deleted">Cache sa vyčistila. %1$d súborov bolo odstráneno</string>
@@ -171,13 +166,10 @@
     <string name="obsolete_extension_message">Toto rozšírenie už nie je k dispozícii.</string>
     <string name="clear_database_completed">Záznamy boli odstránené</string>
     <string name="version">Verzia</string>
-    <string name="pref_enable_acra">Odosielať správy o zlyhaní</string>
-    <string name="pref_acra_summary">Pomáha opraviť akékoľvek chyby. Nebudú odoslané žiadne citlivé údaje</string>
     <string name="username">Užívateľské meno</string>
     <string name="password">Heslo</string>
     <string name="unknown_error">Neznáma chyba</string>
     <string name="updating_category">Aktualizuje sa kategória</string>
-    <string name="no_more_results">Žiadne ďalšie výsledky</string>
     <string name="local_source">Lokálny zdroj</string>
     <string name="other_source">Ostatné</string>
     <string name="action_global_search_hint">Globálne vyhľadávanie…</string>
@@ -187,8 +179,6 @@
     <string name="unknown">Neznámy</string>
     <string name="licensed">Licencovaný</string>
     <string name="remove_from_library">Odstrániť z knižnice</string>
-    <string name="manga_added_library">Pridané do knižnice</string>
-    <string name="manga_removed_library">Odstránené z knižnice</string>
     <string name="delete_downloads_for_manga">Odstrániť stiahnuté kapitoly?</string>
     <string name="copied_to_clipboard">Skopírované do schránky: \n%1$s</string>
     <string name="source_not_installed">Zdroj nie je nainštalovaný: %1$s</string>
@@ -206,7 +196,6 @@
     <string name="completed">Dokončený</string>
     <string name="title">Názov</string>
     <string name="error_category_exists">Kategória s týmto názvom už existuje!</string>
-    <string name="snack_categories_deleted">Kategórie boli odstránené</string>
     <string name="dialog_with_checkbox_remove_description">Týmto sa odstráni dátum prečítania tejto kapitoly. Si si istý?</string>
     <string name="dialog_with_checkbox_reset">Resetovať všetky kapitoly mangy</string>
     <string name="snack_add_to_library">Pridať mangu do knižnice?</string>
@@ -229,10 +218,8 @@
     <string name="migration_dialog_what_to_include">Vyberte data, ktoré chcete zahrnúť</string>
     <string name="migrate">Migrovať</string>
     <string name="copy">Kopírovať</string>
-    <string name="download_queue_error">Nepodarilo sa stiahnuť kapitoly. Môžete to skúsiť znova v sekcii na stiahnutie</string>
     <string name="notification_cover_update_failed">Chyba pri aktualizácii obalu</string>
     <string name="notification_first_add_to_library">Predtým, ako to urobíte, pridajte do svojej knižnice mangu</string>
-    <string name="file_select_cover">Vyberte obrázok obalu</string>
     <string name="information_no_downloads">Žiadne sťahovanie</string>
     <string name="information_no_recent">Žiadne nedávne aktualizácie</string>
     <string name="information_no_recent_manga">Nič nedávno čítané</string>
@@ -330,7 +317,6 @@
     <string name="restoring_backup_error">Obnovenie zálohy zlyhalo</string>
     <string name="restoring_backup_canceled">Obnovenie bolo zrušené</string>
     <string name="tabs_header">Karty</string>
-    <string name="error_user_agent_string_blank">Reťazec User-Agent nemôže byť prázdny</string>
     <string name="pref_reset_viewer_flags">Obnovenie nastavení čítačky pre jednotlivé série</string>
     <string name="clear_history_completed">História bola odstránená</string>
     <string name="clear_history_confirmation">Ste si istý? Celá história sa stratí.</string>
@@ -348,7 +334,6 @@
     <string name="save_chapter_as_cbz">Uložiť ako archív CBZ</string>
     <string name="label_network">Sieť</string>
     <string name="whats_new">Čo je nové</string>
-    <string name="help_translate">Pomôžte s prekladom</string>
     <string name="licenses">Licencia Open Source</string>
     <string name="error_sharing_cover">Chyba pri zdieľaní obalu</string>
     <string name="loader_not_implemented_error">Zdroj sa nenašiel</string>
@@ -368,7 +353,6 @@
     <string name="download_ahead">Stiahnuť dopredu</string>
     <string name="auto_download_while_reading">Automatické sťahovanie počas čítania</string>
     <string name="download_ahead_info">Funguje iba na položkách v knižnici a ak je aktuálna kapitola a nasledujúca kapitola už stiahnutá.</string>
-    <string name="unknown_status">Neznámy stav</string>
     <string name="on_hiatus">Prestávka</string>
     <string name="information_empty_category_dialog">Zatiaľ nemáte žiadne kategórie.</string>
     <string name="date">Dátum</string>
@@ -379,7 +363,6 @@
     <string name="local_source_help_guide">Príručka pre lokálne zdroje</string>
     <string name="unknown_author">Neznámy autor</string>
     <string name="clipboard_copy_error">Nepodarilo sa skopírovať do schránky</string>
-    <string name="download_notifier_split_page_path_not_found">Nepodarilo sa nájsť cestu k súboru stránky %d</string>
     <string name="channel_errors">Chyby</string>
     <string name="off">Vyp.</string>
     <string name="download_insufficient_space">Nepodarilo sa stiahnuť kapitoly z dôvodu nedostatku úložného priestoru</string>
@@ -475,7 +458,6 @@
     <string name="internal_error">InternalError: Skontrolujte záznmy pre ďalšie informácie</string>
     <string name="pref_dual_page_invert_summary">Ak umiestnenie rozdelenia na dve strany nezodpovedá smeru čítania</string>
     <string name="pref_show_reading_mode">Zobraziť režim čítania</string>
-    <string name="invalid_backup_file_missing_manga">Záloha neobsahuje žiadnu mangu.</string>
     <string name="l_nav">V tvare písmena L</string>
     <string name="pref_reset_user_agent_string">Obnoviť predvolený reťazec User-Agent</string>
     <string name="action_global_search_query">Globálne vyhľadať \"%1$s\"</string>
@@ -484,7 +466,6 @@
     <string name="also_set_chapter_settings_for_library">Taktiež nastaviť pre všetky mangy v mojej knižnici</string>
     <string name="source_filter_empty_screen">Nenašiel sa žiadny nainštalovaný zdroj</string>
     <string name="pref_navigate_pan">Prejsť na posúvanie</string>
-    <string name="cant_open_last_read_chapter">Nie je možné otvoriť poslednú prečítanú kapitolu</string>
     <string name="downloaded_chapters">Stiahnuté kapitoly</string>
     <string name="migration_help_guide">Príručka k migrácií zdrojov</string>
     <string name="pref_reset_viewer_flags_success">Všetky nastavenia čítačky sa obnovia</string>
@@ -543,7 +524,6 @@
     <string name="remove_private_extension_message">Naozaj chcete odstrániť \"%s\" rozšírenie?</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
     <string name="no_location_set">Nie je nastavené miesto uloženia</string>
-    <string name="onboarding_storage_selection_required">Priečinok musí byť vybraný</string>
     <string name="onboarding_storage_action_select">Vyberte priečinok</string>
     <string name="selected">Vybrané</string>
     <string name="not_selected">Nevybrané</string>
@@ -552,8 +532,6 @@
     <string name="scanlator">Prekladateľ</string>
     <string name="label_data_storage">Dáta a úložisko</string>
     <string name="unlock_app_title">Odomknúť %s</string>
-    <string name="action_set_interval">Nastaviť interval</string>
-    <string name="action_sort_next_updated">Ďalšia očakávaná aktualizácia</string>
     <string name="label_upcoming">Nadchádzajúce</string>
     <string name="action_bar_up_description">Navigovať hore</string>
     <string name="action_filter_interval_custom">Vlastná frekvencia aktualizácie</string>

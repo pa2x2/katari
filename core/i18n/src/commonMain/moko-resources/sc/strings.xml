@@ -18,7 +18,6 @@
     <string name="action_filter">Filtru</string>
     <string name="action_filter_bookmarked">Sinnados</string>
     <string name="action_filter_unread">Non lèghidos</string>
-    <string name="action_filter_empty">Boga su filtru</string>
     <string name="action_sort_alpha">Alfabeticamente</string>
     <string name="action_sort_total">Capìtulos totales</string>
     <string name="action_sort_last_read">Ùrtimos lèghidos</string>
@@ -58,7 +57,6 @@
     <string name="action_save">Sarva</string>
     <string name="action_reset">Torra a impostare</string>
     <string name="action_undo">Iscontza</string>
-    <string name="action_open_log">Aberi su registru</string>
     <string name="action_restore">Riprìstina</string>
     <string name="loading">Carrighende…</string>
     <string name="app_not_available">Aplicatzione non disponìbile</string>
@@ -140,12 +138,9 @@
     <string name="fifth_to_last">Cuintùrtimu capìtulu lèghidu</string>
     <string name="pref_download_new">Iscàrriga sos capìtulos noos</string>
     <string name="pref_create_backup">Crea una còpia de seguresa</string>
-    <string name="pref_create_backup_summ">Podet èssere impreada pro ripristinare sa biblioteca atuale</string>
     <string name="pref_restore_backup">Riprìstina una còpia de seguresa</string>
-    <string name="pref_restore_backup_summ">Riprìstina sa biblioteca dae una còpia de seguresa</string>
     <string name="backup_created">Còpia de seguresa creada</string>
     <string name="restore_completed">Riprìstinu acabadu</string>
-    <string name="backup_choice">De ite cheres fàghere una còpia de seguresa?</string>
     <string name="restoring_backup">Ripristinende sa còpia de seguresa</string>
     <string name="creating_backup">Creende sa còpia de seguresa</string>
     <string name="cache_deleted">Memòria temporànea isbodiada. %1$d documentos sunt istados iscantzellados</string>
@@ -156,13 +151,10 @@
     <string name="pref_clear_database_summary">Iscantzella sa cronologia pro sos elementos chi non sunt sarvados in sa biblioteca tua</string>
     <string name="clear_database_completed">Boghes iscantzelladas</string>
     <string name="version">Versione</string>
-    <string name="pref_enable_acra">Imbia raportos a pitzu de sos arrestos anòmalos</string>
-    <string name="pref_acra_summary">Agiudat a acontzare cale si siat faddina. Perunu datu sensìbile at a èssere imbiadu</string>
     <string name="username">Nùmene impreadore</string>
     <string name="password">Crae de intrada</string>
     <string name="unknown_error">Errore disconnotu</string>
     <string name="updating_category">Agiornende sa categoria</string>
-    <string name="no_more_results">Non bi sunt àteros risultados</string>
     <string name="local_source">Fonte locale</string>
     <string name="other_source">Àteru</string>
     <string name="action_global_search_hint">Chirca globale…</string>
@@ -172,8 +164,6 @@
     <string name="unknown">Disconnotu</string>
     <string name="licensed">Cuntzessu in litzèntzia</string>
     <string name="remove_from_library">Boga dae sa biblioteca</string>
-    <string name="manga_added_library">Annantu a sa biblioteca</string>
-    <string name="manga_removed_library">Bogadu dae sa biblioteca</string>
     <string name="delete_downloads_for_manga">Iscantzellare sos capìtulos iscarrigados?</string>
     <string name="copied_to_clipboard">Copiadu in punta de billete: \n%1$s</string>
     <string name="source_not_installed">Fonte no installada: %1$s</string>
@@ -191,7 +181,6 @@
     <string name="completed">Acabadu</string>
     <string name="title">Tìtulu</string>
     <string name="error_category_exists">Esistit giai una categoria cun custu nùmene!</string>
-    <string name="snack_categories_deleted">Categorias iscantzelladas</string>
     <string name="dialog_with_checkbox_remove_description">Custu at a bogare sa data de leghidura de custu capìtulu. Seguru ses?</string>
     <string name="dialog_with_checkbox_reset">Reseta totu sos capìtulos pro custu elementu</string>
     <string name="snack_add_to_library">Annànghere a sa biblioteca?</string>
@@ -214,10 +203,8 @@
     <string name="migration_dialog_what_to_include">Ischerta sos datos de incluire</string>
     <string name="migrate">Tràmuda</string>
     <string name="copy">Còpia</string>
-    <string name="download_queue_error">Iscarrigamentu de sos capìtulos fallidu. Podes torrare a proare in sa setzione de sos iscarrigamentos</string>
     <string name="notification_cover_update_failed">Agiornamentu de sa cobertedda fallidu</string>
     <string name="notification_first_add_to_library">Pro praghere annanghe s\'elementu a sa biblioteca tua in antis de fàghere custu</string>
-    <string name="file_select_cover">Ischerta s\'immàgine de cobertedda</string>
     <string name="information_no_downloads">Perunu iscarrigamentu</string>
     <string name="information_no_recent">Perunu agiornamentu reghente</string>
     <string name="information_no_recent_manga">Nudda de lèghidu dae pagu</string>
@@ -313,7 +300,6 @@
     <string name="sort_by_upload_date">Pro data de carrigamentu</string>
     <string name="label_data">Datos</string>
     <string name="backup_restore_missing_sources">Fontes chi mancant:</string>
-    <string name="invalid_backup_file_missing_manga">Sa còpia de seguresa non tenet perunu elementu.</string>
     <string name="invalid_backup_file">Documentu de sa còpia de seguresa non vàlidu:</string>
     <string name="pref_library_update_refresh_metadata_summary">Verìfica si b\'est una cobertedda noa o bi sunt detàllios noos cando agiornas sa biblioteca</string>
     <string name="pref_library_update_refresh_metadata">Annoa automaticamente sos metadatos</string>
@@ -335,7 +321,6 @@
     <string name="tapping_inverted_vertical">Verticale</string>
     <string name="tapping_inverted_horizontal">Orizontale</string>
     <string name="tapping_inverted_none">Perunu</string>
-    <string name="unknown_status">Istadu disconnotu</string>
     <string name="unknown_author">Autore disconnotu</string>
     <string name="whats_new">Ite b\'at de nou</string>
     <string name="download_insufficient_space">Iscarrigamentu de sos capìtulos fallidu pro neghe de su pagu ispàtziu lìberu in su discu</string>
@@ -447,7 +432,6 @@
     <string name="pref_category_appearance">Aparèntzia</string>
     <string name="getting_started_guide">Ghia pro incumintzare</string>
     <string name="pref_tablet_ui_mode">Modalidade pro tauleddas</string>
-    <string name="help_translate">Agiuda a bortare</string>
     <string name="pref_remove_exclude_categories">Categorias esclùdidas</string>
     <string name="ext_app_info">Informatziones de s\'aplicatzione</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Installa e avia Shizuku pro l\'impreare comente installadore de estensiones.</string>
@@ -495,8 +479,6 @@
     <string name="pref_reset_viewer_flags_error">No at fatu a resetare sas impostatziones de su leghidore</string>
     <string name="ext_info_language">Limba</string>
     <string name="ext_info_version">Versione</string>
-    <string name="download_notifier_split_page_path_not_found">No at fatu a agatare s\'àndala de su documentu de sa pàgina %d</string>
-    <string name="cant_open_last_read_chapter">No at fatu a abèrrere s\'ùrtimu capìtulu lèghidu</string>
     <string name="custom_cover">Cobertedda personalizada</string>
     <string name="not_installed">No installada</string>
     <string name="pref_app_language">Limba de s\'aplicatzione</string>
@@ -512,7 +494,6 @@
     <string name="appwidget_updates_description">Pòmpia sos elementos de biblioteca tuos agiornados dae pagu</string>
     <string name="update_already_running">B\'est giai un\'agiornamentu in cursu</string>
     <string name="theme_tidalwave">Maremotu</string>
-    <string name="error_user_agent_string_blank">S\'istringa de s\'agente de s\'utente non podet èssere bòida</string>
     <string name="download_ahead">Iscàrriga sos imbenientes</string>
     <string name="auto_download_while_reading">Iscàrriga in automàticu durante sa letura</string>
     <string name="download_ahead_info">Funtzionat petzi si su capìtulu atuale e s\'imbeniente sunt giai iscarrigados.</string>
@@ -535,7 +516,6 @@
     <string name="download_notifier_cache_renewal">Verifichende sos iscarrigamentos</string>
     <string name="action_open_random_manga">Aberi un\'elementu a casu</string>
     <string name="information_no_entries_found">Perunu elementu atzapadu in custa categoria</string>
-    <string name="fdroid_warning">Sas versiones de F-Droid non sunt prus suportadas in manera ufitziale. \nToca pro nde ischire de prus.</string>
     <string name="action_display_show_continue_reading_button">Butone pro sighire a lèghere</string>
     <string name="pref_invalidate_download_cache">Torra a inditzizare sos iscarrigamentos</string>
     <string name="label_downloaded">Iscarrigados</string>
@@ -568,12 +548,7 @@
     <string name="pref_page_rotate">Gira sas pàginas largas pro las adatare</string>
     <string name="pref_page_rotate_invert">Fùrria s\'orientamentu de sas pàginas largas giradas</string>
     <string name="pref_debug_info">Informatziones de depuratzione de còdighe</string>
-    <string name="manga_display_interval_title">Càrcula cada</string>
     <string name="action_filter_interval_custom">Intervallu de recùperu personalizadu</string>
-    <string name="action_sort_next_updated">Agiornamentu imbente prevìdidu</string>
-    <string name="intervals_header">Intervallos</string>
-    <string name="manga_display_modified_interval_title">Imposta s\'agiornamentu pro cada</string>
-    <string name="action_set_interval">Imposta s\'intervallu</string>
     <string name="action_ok">AB</string>
     <string name="delete_downloaded">Iscantzella sos iscarrigados</string>
     <string name="unlock_app_title">Isbloca %s</string>
@@ -635,7 +610,6 @@
     <string name="action_add_anyway">Annanghe su matessi</string>
     <string name="pref_webtoon_disable_zoom_out">Istuda sa ridutzione de ismanniada</string>
     <string name="onboarding_storage_action_select">Seletziona una cartella</string>
-    <string name="onboarding_storage_selection_required">Depes seletzionare una cartella</string>
     <string name="onboarding_permission_install_apps">Permissos pro installare s\'aplicatzione</string>
     <string name="onboarding_permission_install_apps_description">Pro installare estensiones de fontes.</string>
     <string name="onboarding_permission_notifications">Permissu pro sas notìficas</string>

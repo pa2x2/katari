@@ -18,7 +18,6 @@
     <string name="action_filter">Filtrele</string>
     <string name="action_filter_bookmarked">Yer imli</string>
     <string name="action_filter_unread">Okunmamış</string>
-    <string name="action_filter_empty">Filtreyi kaldır</string>
     <string name="action_sort_alpha">Alfabetik</string>
     <string name="action_sort_total">Toplam bölüm</string>
     <string name="action_sort_last_read">Son okunan</string>
@@ -58,7 +57,6 @@
     <string name="action_save">Kaydet</string>
     <string name="action_reset">Sıfırla</string>
     <string name="action_undo">Geri al</string>
-    <string name="action_open_log">Günlüğü aç</string>
     <string name="action_restore">Geri yükle</string>
     <string name="loading">Yükleniyor…</string>
     <string name="app_not_available">Uygulama kullanılamıyor</string>
@@ -140,12 +138,9 @@
     <string name="fifth_to_last">Okunan sondan beşinci bölüm</string>
     <string name="pref_download_new">Yeni bölümleri indir</string>
     <string name="pref_create_backup">Yedek oluştur</string>
-    <string name="pref_create_backup_summ">Şu anki kitaplığı geri yüklemek için kullanılabilir</string>
     <string name="pref_restore_backup">Yedeği geri yükle</string>
-    <string name="pref_restore_backup_summ">Kitaplığı yedek dosyasından geri yükle</string>
     <string name="backup_created">Yedek oluşturuldu</string>
     <string name="restore_completed">Geri yükleme tamamlandı</string>
-    <string name="backup_choice">Neyi yedeklemek istiyorsunuz?</string>
     <string name="restoring_backup">Yedek geri yükleniyor</string>
     <string name="creating_backup">Yedek oluşturuluyor</string>
     <string name="cache_deleted">Önbellek temizlendi, %1$d dosya silindi</string>
@@ -156,13 +151,10 @@
     <string name="pref_clear_database_summary">Kitaplığa kaydedilmeyen girdilerin geçmiş bilgisini sil</string>
     <string name="clear_database_completed">Girdiler silindi</string>
     <string name="version">Sürüm</string>
-    <string name="pref_enable_acra">Çökme günlüklerini gönder</string>
-    <string name="pref_acra_summary">Hataların düzeltilmesine yardımcı olur. Kişisel bilgi gönderilmeyecektir</string>
     <string name="username">Kullanıcı adı</string>
     <string name="password">Parola</string>
     <string name="unknown_error">Bilinmeyen sorun</string>
     <string name="updating_category">Kategori güncelleniyor</string>
-    <string name="no_more_results">Başka sonuç yok</string>
     <string name="local_source">Yerel kaynak</string>
     <string name="other_source">Diğer</string>
     <string name="action_global_search_hint">Genel arama…</string>
@@ -172,8 +164,6 @@
     <string name="unknown">Bilinmeyen</string>
     <string name="licensed">Lisanslı</string>
     <string name="remove_from_library">Kitaplıktan kaldır</string>
-    <string name="manga_added_library">Kitaplığa eklendi</string>
-    <string name="manga_removed_library">Kitaplıktan kaldırıldı</string>
     <string name="delete_downloads_for_manga">İndirilen bölümler silinsin mi?</string>
     <string name="copied_to_clipboard">Panoya kopyalandı: \n%1$s</string>
     <string name="source_not_installed">Kaynak yüklenmedi: %1$s</string>
@@ -191,7 +181,6 @@
     <string name="completed">Tamamlandı</string>
     <string name="title">Başlık</string>
     <string name="error_category_exists">Bu adda bir kategori zaten var!</string>
-    <string name="snack_categories_deleted">Kategoriler silindi</string>
     <string name="dialog_with_checkbox_remove_description">Bu, bu bölümün okunma tarihini kaldıracak. Emin misiniz?</string>
     <string name="dialog_with_checkbox_reset">Bu girdi için tüm bölümleri sıfırla</string>
     <string name="snack_add_to_library">Kitaplığa ekle?</string>
@@ -206,10 +195,8 @@
     <string name="migration_dialog_what_to_include">Dahil edilecek veri seç</string>
     <string name="migrate">Taşı</string>
     <string name="copy">Kopyala</string>
-    <string name="download_queue_error">Bölümler indirilemedi. İndirmeler bölümünden yeniden deneyebilirsiniz</string>
     <string name="notification_cover_update_failed">Kapak güncellenemedi</string>
     <string name="notification_first_add_to_library">Lütfen bunu yapmadan önce girdiyi kitaplığınıza ekleyin</string>
-    <string name="file_select_cover">Kapak görselini seç</string>
     <string name="information_no_downloads">İndirme yok</string>
     <string name="information_no_recent">Yeni güncelleme yok</string>
     <string name="information_no_recent_manga">Yakında okunan yok</string>
@@ -313,7 +300,6 @@
     <string name="sort_by_upload_date">Yükleme tarihine göre</string>
     <string name="label_data">Veri</string>
     <string name="backup_restore_missing_sources">Eksik kaynaklar:</string>
-    <string name="invalid_backup_file_missing_manga">Yedek, bir kitaplık girdisi içermiyor.</string>
     <string name="invalid_backup_file">Geçersiz yedekleme dosyası:</string>
     <string name="pref_library_update_refresh_metadata_summary">Kitaplığı güncellerken yeni kapak ve ayrıntılar için kontrol et</string>
     <string name="pref_library_update_refresh_metadata">Üst veriyi otomatik yenile</string>
@@ -335,7 +321,6 @@
     <string name="tapping_inverted_both">İkisi de</string>
     <string name="tapping_inverted_vertical">Dikey</string>
     <string name="tapping_inverted_horizontal">Yatay</string>
-    <string name="unknown_status">Bilinmeyen durum</string>
     <string name="unknown_author">Bilinmeyen yazar</string>
     <string name="whats_new">Yenilikler</string>
     <string name="download_insufficient_space">Depolama alanı az olduğu için bölümler indirilemedi</string>
@@ -448,7 +433,6 @@
     <string name="getting_started_guide">Başlangıç kılavuzu</string>
     <string name="pref_tablet_ui_mode">Tablet arayüzü</string>
     <string name="pref_remove_exclude_categories">Hariç tutulan kategoriler</string>
-    <string name="help_translate">Çeviriye yardım edin</string>
     <string name="ext_app_info">Uygulama bilgisi</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Uzantı yükleyicisi olarak Shizuku\'yu kullanmak için Shizuku\'yu yükleyin ve başlatın.</string>
     <string name="ext_installer_shizuku_stopped">Shizuku çalışmıyor</string>
@@ -487,7 +471,6 @@
     <string name="source_empty_screen">Kaynak bulunamadı</string>
     <string name="action_sort_last_manga_update">Son güncelleme kontrolü</string>
     <string name="action_sort_unread_count">Okunmamış sayısı</string>
-    <string name="download_notifier_split_page_path_not_found">%d. sayfa için dosya yolu bulunamadı</string>
     <string name="pref_reset_viewer_flags">Her seri için okuyucu ayarlarını sıfırla</string>
     <string name="pref_reset_viewer_flags_summary">Tüm serilerin okuma modunu ve yönünü sıfırlar</string>
     <string name="pref_reset_viewer_flags_success">Tüm okuyucu ayarları sıfırlandı</string>
@@ -496,7 +479,6 @@
     <string name="ext_info_version">Sürüm</string>
     <string name="ext_info_language">Dil</string>
     <string name="network_not_metered">Yalnızca tarifesiz ağda</string>
-    <string name="cant_open_last_read_chapter">Son okunan bölüm açılamıyor</string>
     <string name="custom_cover">Özel kapak</string>
     <string name="not_installed">Yüklü değil</string>
     <string name="pref_app_language">Uygulama dili</string>
@@ -511,7 +493,6 @@
     <string name="appwidget_unavailable_locked">Uygulama kilidi etkinleştirildiğinde widget kullanılamıyor</string>
     <string name="appwidget_updates_description">Son güncellenen kitaplık girdilerinizi görün</string>
     <string name="update_already_running">Bir güncelleme zaten çalışıyor</string>
-    <string name="error_user_agent_string_blank">Kullanıcı aracısı boş olamaz</string>
     <string name="theme_tidalwave">Gelgit Dalgası</string>
     <string name="download_ahead">Önceden indir</string>
     <string name="auto_download_while_reading">Okurken otomatik indir</string>
@@ -535,7 +516,6 @@
     <string name="download_notifier_cache_renewal">İndirilenler kontrol ediliyor</string>
     <string name="action_open_random_manga">Rastgele girdi aç</string>
     <string name="information_no_entries_found">Bu kategoride girdi bulunamadı</string>
-    <string name="fdroid_warning">F-Droid derlemeleri desteklenmemektedir. \nDaha fazla bilgi için dokunun.</string>
     <string name="action_display_show_continue_reading_button">Okumaya devam et butonu</string>
     <string name="pref_invalidate_download_cache">İndirmeleri tekrar kontrol et</string>
     <string name="pref_invalidate_download_cache_summary">Uygulamayı indirilen bölümleri yeniden kontrol etmeye zorla</string>
@@ -568,13 +548,8 @@
     <string name="pref_page_rotate">Geniş sayfaları sığdırmak için döndür</string>
     <string name="pref_page_rotate_invert">Döndürülen geniş sayfaların yönünü ters çevir</string>
     <string name="pref_debug_info">Hata ayıklama bilgisi</string>
-    <string name="action_set_interval">Sıklığı ayarla</string>
     <string name="action_filter_interval_custom">Özel güncelleme sıklığı</string>
-    <string name="intervals_header">Zaman aralıkları</string>
-    <string name="action_sort_next_updated">Sonraki beklenen güncelleme</string>
     <string name="action_ok">TAMAM</string>
-    <string name="manga_display_interval_title">Şu sıklıkla tahmin et:</string>
-    <string name="manga_display_modified_interval_title">Şu sıklıkla güncellemeye ayarla:</string>
     <string name="has_results">Sonuç var</string>
     <string name="delete_downloaded">İndirilenleri sil</string>
     <string name="create_backup_file_error">Yedekleme dosyası oluşturulamadı</string>
@@ -610,7 +585,6 @@
     <string name="onboarding_storage_action_select">Klasör seç</string>
     <string name="pref_onboarding_guide">Başlangıç rehberi</string>
     <string name="onboarding_action_finish">Başlayın</string>
-    <string name="onboarding_storage_selection_required">Bir klasör seçilmelidir</string>
     <string name="onboarding_action_skip">Atla</string>
     <string name="onboarding_action_next">Sonraki</string>
     <string name="no_location_set">Depolama konumu ayarlanmadı</string>

@@ -40,10 +40,8 @@
     <string name="migration_dialog_what_to_include">Valitse sisällytettävä tieto</string>
     <string name="migrate">Vaihda</string>
     <string name="copy">Kopioi</string>
-    <string name="download_queue_error">Lukujen lataaminen epäonnistui. Voit yrittää uudelleen lataukset-osiossa</string>
     <string name="notification_cover_update_failed">Kansikuvan päivitys epäonnistui</string>
     <string name="notification_first_add_to_library">Lisää sarja kirjastoosi ensin</string>
-    <string name="file_select_cover">Valitse kansikuva</string>
     <string name="information_no_downloads">Ei latauksia</string>
     <string name="information_no_recent">Ei viimeisimpiä päivityksiä</string>
     <string name="information_no_recent_manga">Ei mitään luettu viime aikoina</string>
@@ -61,7 +59,6 @@
     <string name="action_filter">Suodatus</string>
     <string name="action_filter_bookmarked">Kirjanmerkityt</string>
     <string name="action_filter_unread">Lukemattomat</string>
-    <string name="action_filter_empty">Poista suodattimet</string>
     <string name="action_sort_alpha">Aakkosjärjestyksessä</string>
     <string name="action_search">Haku</string>
     <string name="action_select_all">Valitse kaikki</string>
@@ -91,7 +88,6 @@
     <string name="action_save">Tallenna</string>
     <string name="action_reset">Nollaa</string>
     <string name="action_undo">Kumoa</string>
-    <string name="action_open_log">Avaa loki</string>
     <string name="action_restore">Palauta</string>
     <string name="loading">Ladataan…</string>
     <string name="app_not_available">Sovellus ei ole saatavilla</string>
@@ -173,11 +169,8 @@
     <string name="fourth_to_last">Neljänneksi viimeinen luku</string>
     <string name="fifth_to_last">Viidenneksi viimeinen luku</string>
     <string name="pref_download_new">Lataa uudet luvut</string>
-    <string name="pref_create_backup_summ">Voidaan käyttää nykyisen kirjaston palauttamiseen</string>
-    <string name="pref_restore_backup_summ">Palauta kirjasto varmuuskopiointi-tiedostosta</string>
     <string name="backup_created">Varmuuskopio luotu</string>
     <string name="restore_completed">Palautus valmis</string>
-    <string name="backup_choice">Mitä haluat varmuuskopioida?</string>
     <string name="restoring_backup">Palautetaan varmuuskopiota</string>
     <string name="creating_backup">Luodaan varmuuskopiota</string>
     <string name="cache_deleted">Välimuisti tyhjennetty. %1$d tiedostoa poistettu</string>
@@ -188,13 +181,10 @@
     <string name="pref_clear_database_summary">Poista mangan historia, jota ei ole tallennettu kirjastoosi</string>
     <string name="clear_database_completed">Tiedot poistettu</string>
     <string name="version">Versio</string>
-    <string name="pref_enable_acra">Lähetä kaatumisilmoituksia</string>
-    <string name="pref_acra_summary">Auttaa korjaamaan bugeja. Arkaluonteista tietoa ei lähetetä</string>
     <string name="username">Käyttäjätunnus</string>
     <string name="password">Salasana</string>
     <string name="unknown_error">Tuntematon virhe</string>
     <string name="updating_category">Päivitetään kategoriaa</string>
-    <string name="no_more_results">Ei enempää tuloksia</string>
     <string name="action_global_search_hint">Globaali haku…</string>
     <string name="delete_downloads_for_manga">Poista ladatut luvut?</string>
     <string name="copied_to_clipboard">Kopioitu leikepöydälle \n%1$s</string>
@@ -212,7 +202,6 @@
     <string name="completed">Päättynyt</string>
     <string name="title">Nimike</string>
     <string name="error_category_exists">Tämän niminen kategoria on jo olemassa!</string>
-    <string name="snack_categories_deleted">Kategoriat poistettu</string>
     <string name="pref_create_backup">Luo varmuuskopio</string>
     <string name="pref_restore_backup">Palauta varmuuskopio</string>
     <string name="local_source">Paikalliset lähteet</string>
@@ -223,8 +212,6 @@
     <string name="unknown">Tuntematon</string>
     <string name="licensed">Lisensoitu</string>
     <string name="remove_from_library">Poista kirjastosta</string>
-    <string name="manga_added_library">Lisätty kirjastoon</string>
-    <string name="manga_removed_library">Poistettu kirjastosta</string>
     <string name="download_unread">Lukemattomat</string>
     <string name="dialog_with_checkbox_remove_description">Tämä poistaa luvun lukupäivän. Haluatko jatkaa?</string>
     <string name="dialog_with_checkbox_reset">Resetoi kaikki luvut tästä sarjasta</string>
@@ -313,7 +300,6 @@
     <string name="sort_by_upload_date">Latauspäivämäärän mukaan</string>
     <string name="label_data">Tiedot</string>
     <string name="backup_restore_missing_sources">Puuttuvat lähteet:</string>
-    <string name="invalid_backup_file_missing_manga">Varmuuskopio ei sisällä mangaa.</string>
     <string name="invalid_backup_file">Virheellinen varmuuskopio:</string>
     <string name="pref_library_update_refresh_metadata_summary">Tarkista uusi kansi ja tiedot päivitettäessä kirjastoa</string>
     <string name="pref_library_update_refresh_metadata">Päivitä metatiedot automaattisesti</string>
@@ -335,7 +321,6 @@
     <string name="tapping_inverted_vertical">Pystysuora</string>
     <string name="tapping_inverted_horizontal">Vaakasuora</string>
     <string name="tapping_inverted_none">Ei mitään</string>
-    <string name="unknown_status">Tuntematon tila</string>
     <string name="unknown_author">Tuntematon tekijä</string>
     <string name="whats_new">Mitä uutta</string>
     <string name="download_insufficient_space">Lukuja ei voitu ladata vähäisen tallennustilan vuoksi</string>
@@ -492,7 +477,6 @@
     <string name="not_installed">Ei asennettu</string>
     <string name="update_check_open">Avaa GitHubissa</string>
     <string name="label_background_activity">Taustatoiminta</string>
-    <string name="help_translate">Auta kääntämisessä</string>
     <string name="pref_clear_webview_data">Tyhjennä WebView-tiedot</string>
     <string name="privacy_policy">Tietosuojakäytäntö</string>
     <string name="clear_database_source_item_count">%1$d sarjaa joita ei olla lisätty kirjastoon tietokanassa</string>
@@ -500,7 +484,6 @@
     <string name="pref_reset_viewer_flags">Poista sarjakohtaiset lukijan asetukset</string>
     <string name="pref_reset_viewer_flags_summary">Poista kaikkien sarjojen lukutila ja lukusuunta</string>
     <string name="cancelled">Peruttu</string>
-    <string name="download_notifier_split_page_path_not_found">Sivun %d tiedostopolkua ei löytynyt</string>
     <string name="pref_reset_viewer_flags_error">Lukijan asetuksia ei voitu poistaa</string>
     <string name="local_filter_order_by">Järjestä</string>
     <string name="manga_cover">Kansikuva</string>
@@ -511,13 +494,11 @@
     <string name="error_saving_cover">Virhe tallentaessa kansikuvaa</string>
     <string name="remove_manga">Olet poistamassa \"%s\" kirjastostasi</string>
     <string name="pref_verbose_logging_summary">Kirjoittaa yksityiskohtaiset lokit järjestelmälokiin (heikentää sovelluksen suorituskykyä)</string>
-    <string name="cant_open_last_read_chapter">Viimeksi luettua lukua ei voitu avata</string>
     <string name="selected">Valitut</string>
     <string name="scanlator">Skanlaattori</string>
     <string name="label_data_storage">Data ja tallennustila</string>
     <string name="label_stats">Tilastotiedot</string>
     <string name="label_downloaded">Ladattu</string>
-    <string name="action_sort_next_updated">Seuraava odotettu päivitys</string>
     <string name="action_update_category">Päivitä kategoria</string>
     <string name="action_display_show_continue_reading_button">Jatka lukemista painike</string>
     <string name="action_apply">Käytä</string>

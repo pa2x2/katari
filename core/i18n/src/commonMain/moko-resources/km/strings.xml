@@ -23,7 +23,6 @@
     <string name="label_default">លំនាំដើម</string>
     <string name="action_filter">តម្រង</string>
     <string name="action_filter_bookmarked">បានចំណាំ</string>
-    <string name="action_filter_empty">ជម្រុះតម្រងចេញ</string>
     <string name="action_sort_count">ចំនួនត្លុកសរុប</string>
     <string name="action_sort_total">ចំនួនភាគសរុប</string>
     <string name="action_sort_chapter_fetch_date">ថ្ងៃខែដែលបានឆែកមើល</string>
@@ -100,7 +99,6 @@
     <string name="action_save">រក្សាទុក</string>
     <string name="action_reset">Reset</string>
     <string name="action_undo">ត្រឡប់វាវិញ</string>
-    <string name="action_open_log">បើកlog</string>
     <string name="action_restore">restore</string>
     <string name="action_webview_back">ត្រឡប់</string>
     <string name="action_start_downloading_now">ចាប់ផ្ដើមទាញយកឥឡូវនេះ</string>
@@ -190,5 +188,4 @@
     <string name="action_sort_unread_count">ចំនួនមិនទាន់អាន</string>
     <string name="action_sort_last_manga_update">ពិនិត្យបច្ចុប្បន្នភាពចុងក្រោយ</string>
     <string name="delete_category">លុបថ្នាក់ក្រម</string>
-    <string name="action_sort_next_updated">ភាគថ្មីរំពឹងទុកនៅ</string>
 </resources>
