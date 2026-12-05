@@ -1,0 +1,19 @@
+.github/workflows/build.yml
+  s_8a6ef07a32e6cb::t_8471f00c823067 37-38,40,43-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5e0c7fdf64ed207540d758e99f0ff378381cb279",
+  "prompts": {},
+  "sessions": {
+    "s_8a6ef07a32e6cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d122ab67-a60c-42f3-b275-94fd3b65a634",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
