@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "@noble/ciphers": "2.2.0",
-    "buffer": "5.7.1",
+    "buffer": "6.0.3",
     "cheerio": "1.0.0-rc.12",
     "dayjs": "1.11.21",
     "htmlparser2": "12.0.0",
