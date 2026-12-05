@@ -4,7 +4,7 @@
 android-sdk-min = "29"
 android-sdk-compile = "37.2"
 android-sdk-target = "37"
-android-ndk = "29.0.14206865"
+android-ndk = "30.0.16248370"
 java = "17"
 # The JetBrains Runtime with JCEF (the jbr_jcef archives of https://github.com/JetBrains/JetBrainsRuntime/releases) that
 # :desktop:run and the extension harness run on, with the SHA-512 sum JetBrains publishes beside each archive. Its JCEF
