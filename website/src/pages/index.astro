@@ -24,8 +24,9 @@ const website = {
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(website)} />
   <main data-pagefind-body data-pagefind-filter="section:Home">
-    <Hero />
-    <LatestVersions />
+    <Hero>
+      <LatestVersions />
+    </Hero>
     <ChapterTiles />
     <div id="features">
       <ChapterBar />

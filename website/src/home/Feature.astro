@@ -46,7 +46,7 @@ const { feature, flip } = Astro.props;
   .feature {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    align-items: center;
+    align-items: start;
     gap: 4rem;
     max-width: var(--page-width);
     margin: 0 auto;
@@ -61,31 +61,26 @@ const { feature, flip } = Astro.props;
     margin: 0 auto 1.5rem;
   }
 
-  /* Both sides take the same cell and only the chosen one shows, so switching moves nothing below. */
-  .sides {
-    display: grid;
-    align-items: center;
-  }
-
+  /* Only the chosen side takes room: the switch sits above the shots, so a side of another height moves only what is
+     below them, never the switch under the pointer, and a short window holds no empty phone-sized room around it. */
   .side {
-    grid-area: 1 / 1;
     min-width: 0;
   }
 
   .platform-shots[data-shows="Android"] .side[data-platform="Linux"],
   .platform-shots[data-shows="Linux"] .side[data-platform="Android"] {
-    visibility: hidden;
+    display: none;
   }
 
   h3 {
-    margin: 0 0 0.8rem;
-    font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+    margin: 0 0 0.9rem;
+    color: var(--text-strong);
+    font-size: clamp(1.8rem, 3.2vw, 2.6rem);
   }
 
   p {
     margin: 0 0 1.4rem;
-    color: var(--text-muted);
-    font-size: 1.15rem;
+    font-size: 1.2rem;
   }
 
   /* Beside the text, a narrow column squeezes three overlapping phones below a readable size, so the text goes on top. */

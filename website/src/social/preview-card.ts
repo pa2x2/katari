@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
-import mincho from "@fontsource/shippori-mincho/files/shippori-mincho-latin-700-normal.woff?inline";
+import display from "@fontsource/dela-gothic-one/files/dela-gothic-one-latin-400-normal.woff?inline";
 import { offeredPlatforms } from "../download/desktop-release.ts";
 import pon from "../../../assets/mascot/head/hello.svg?raw";
 import logo from "../site/katari.svg?raw";
@@ -20,6 +20,10 @@ const capture = (name: string) => `data:image/png;base64,${readFileSync(captureP
 
 const WIDTH = 1200;
 const HEIGHT = 630;
+/** The site's dark theme: the app icon's indigo field as the ground, its cream kana as the ink that frames each shot. */
+const FIELD = "#18253f";
+const INK = "#f4f1e8";
+const INK_WIDTH = 4;
 
 interface Element {
   type: string;
@@ -36,13 +40,13 @@ const element = (type: string, style: Record<string, unknown>, children?: unknow
 const phone = (src: string, width: number, style: Record<string, unknown>) =>
   element(
     "div",
-    { display: "flex", position: "absolute", padding: 8, borderRadius: 30, background: "#05080f", border: "1px solid #2a3550", ...style },
-    element("img", { width, height: (width * 2424) / 1080, borderRadius: 23 }, undefined, { src }),
+    { display: "flex", position: "absolute", background: "#05080f", border: `${INK_WIDTH}px solid ${INK}`, ...style },
+    element("img", { width, height: (width * 2424) / 1080 }, undefined, { src }),
   );
 
 // The window controls Shot.astro draws in a desktop window's title bar.
 const controls = svgSource(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 12" fill="none" stroke="#f4f1e8" stroke-opacity=".7" stroke-width="1.4"><path d="M1 6.5h9M22.5 2.5h7v7h-7zM43 2.5l7 7m0-7-7 7"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 12" fill="none" stroke="#f4f1e8" stroke-width="1.4"><path d="M1 6.5h9M22.5 2.5h7v7h-7zM43 2.5l7 7m0-7-7 7"/></svg>',
 );
 
 const desktopWindow = (src: string, width: number, style: Record<string, unknown>) =>
@@ -52,18 +56,16 @@ const desktopWindow = (src: string, width: number, style: Record<string, unknown
       display: "flex",
       flexDirection: "column",
       position: "absolute",
-      padding: "0 4px 4px",
-      borderRadius: 14,
-      background: "#05080f",
-      border: "1px solid #2a3550",
+      background: FIELD,
+      border: `${INK_WIDTH}px solid ${INK}`,
       ...style,
     },
     [
-      element("div", { display: "flex", position: "relative", alignItems: "center", justifyContent: "center", height: 30, fontSize: 15, color: "rgba(244, 241, 232, 0.7)" }, [
+      element("div", { display: "flex", position: "relative", alignItems: "center", justifyContent: "center", height: 30, borderBottom: `${INK_WIDTH}px solid ${INK}`, fontSize: 15 }, [
         "Katari",
         element("img", { position: "absolute", right: 12, width: 45, height: 10 }, undefined, { src: controls }),
       ]),
-      element("img", { width, height: (width * 10) / 16, borderRadius: "0 0 10px 10px" }, undefined, { src }),
+      element("img", { width, height: (width * 10) / 16 }, undefined, { src }),
     ],
   );
 
@@ -92,23 +94,23 @@ export async function renderPreviewCard(): Promise<Uint8Array> {
       display: "flex",
       width: WIDTH,
       height: HEIGHT,
-      background: "radial-gradient(circle at 80% 20%, #1b2742, #0b111e 60%)",
-      color: "#f4f1e8",
-      fontFamily: "Shippori Mincho",
+      background: FIELD,
+      color: INK,
+      fontFamily: "Dela Gothic One",
       position: "relative",
       overflow: "hidden",
     },
     [
-      element("div", { display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 0 0 80px", width: 620 }, [
+      element("div", { display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 0 0 64px", width: 640 }, [
         element("div", { display: "flex", alignItems: "center", marginBottom: 44, fontSize: 40 }, [
           element("img", { width: 76, height: 76, marginRight: 22 }, undefined, { src: svgSource(logo) }),
           "Katari",
           // The head's viewBox is 164 by 152.
           element("img", { width: 108, height: 100, marginLeft: 18 }, undefined, { src: svgSource(pon) }),
         ]),
-        element("div", { fontSize: 56, lineHeight: 1.12 }, "Every kind of story."),
-        element("div", { fontSize: 56, lineHeight: 1.12, color: "#d8895f" }, "One library."),
-        element("div", { fontSize: 26, marginTop: 30, color: "#a9b1c4" }, `Comics, books, and video for ${platforms}`),
+        element("div", { fontSize: 46, lineHeight: 1.12 }, "Every kind of story."),
+        element("div", { fontSize: 46, lineHeight: 1.12 }, "One library."),
+        element("div", { fontSize: 20, marginTop: 30, color: "#d8895f" }, `Comics, books, and video for ${platforms}`),
       ]),
       ...shots(),
     ],
@@ -116,7 +118,7 @@ export async function renderPreviewCard(): Promise<Uint8Array> {
   const svg = await satori(card as unknown as Parameters<typeof satori>[0], {
     width: WIDTH,
     height: HEIGHT,
-    fonts: [{ name: "Shippori Mincho", data: Buffer.from(mincho.split(",")[1]!, "base64"), weight: 700, style: "normal" }],
+    fonts: [{ name: "Dela Gothic One", data: Buffer.from(display.split(",")[1]!, "base64"), weight: 400, style: "normal" }],
   });
   return new Uint8Array(new Resvg(svg).render().asPng());
 }

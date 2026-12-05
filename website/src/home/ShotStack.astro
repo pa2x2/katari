@@ -24,7 +24,7 @@ const switched = arrangement === "switch" && shots.length > 1;
 const mixed = shots.some(isWide) && !shots.every(isWide);
 ---
 
-<div class:list={["stack", arrangement, { switched, mixed }]} data-zoom-group data-reveal>
+<div class:list={["stack", arrangement, { switched, mixed }]} data-zoom-group>
   <div class="shots">
     {
       shots.map((shot, index) => (
@@ -63,8 +63,8 @@ const mixed = shots.some(isWide) && !shots.every(isWide);
 <style>
   .stack {
     container-type: inline-size;
-    /* A frame's padding around its screen, both sides together, which a shared height has to leave room for. */
-    --frame: 0.9rem;
+    /* A frame's ink on both sides of its screen together, which a shared height has to leave room for. */
+    --frame-edges: calc(2 * var(--frame));
   }
 
   .captions {
@@ -82,7 +82,7 @@ const mixed = shots.some(isWide) && !shots.every(isWide);
     /* Each starts as wide as the shared height needs, and a narrow page shrinks them all in proportion. */
     .row .slot {
       --row-height: 44rem;
-      --shot-width: calc((var(--row-height) - var(--frame)) * var(--aspect) + var(--frame));
+      --shot-width: calc((var(--row-height) - var(--frame-edges)) * var(--aspect) + var(--frame-edges));
       flex: 0 1 var(--shot-width);
       min-width: 0;
     }
@@ -134,10 +134,9 @@ const mixed = shots.some(isWide) && !shots.every(isWide);
     }
 
     .captions button {
-      padding: 0.45rem 1rem;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: transparent;
+      padding: 0.3rem 0.9rem;
+      border: 2px solid var(--text-strong);
+      background: var(--bg);
       color: var(--text-muted);
       font: inherit;
       font-size: 0.95rem;
@@ -154,9 +153,8 @@ const mixed = shots.some(isWide) && !shots.every(isWide);
     }
 
     .captions button[aria-pressed="true"] {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: var(--on-accent);
+      background: var(--text-strong);
+      color: var(--bg);
       font-weight: 600;
     }
   }
@@ -177,7 +175,7 @@ const mixed = shots.some(isWide) && !shots.every(isWide);
     /* Tall enough to read, short enough that a phone fits on screen under the header with its caption. */
     .slot {
       --row-height: min(100svh - 12rem, 157vw);
-      --shot-width: calc((var(--row-height) - var(--frame)) * var(--aspect) + var(--frame));
+      --shot-width: calc((var(--row-height) - var(--frame-edges)) * var(--aspect) + var(--frame-edges));
       flex: none;
       scroll-snap-align: center;
     }

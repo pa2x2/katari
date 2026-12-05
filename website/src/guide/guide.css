@@ -70,7 +70,7 @@
 :where(.guide main) h3 {
   margin: 2rem 0 0.6rem;
   color: var(--text-strong);
-  font-family: var(--sans);
+  font-family: var(--body);
   font-size: 1.1rem;
   font-weight: 650;
   line-height: 1.4;
@@ -89,7 +89,7 @@
   margin: 0 0 1.5rem;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: 0;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.9em;
@@ -127,7 +127,7 @@
    table squeeze its column below the name's width. A piece that wraps keeps its background and padding on both lines. */
 :where(.guide main) :not(pre) > code {
   padding: 0.125em 0.3em;
-  border-radius: 0.25rem;
+  border-radius: 0;
   background: var(--inline-code-bg);
   color: var(--inline-code-text);
   font-size: 0.875em;
@@ -184,7 +184,7 @@
   padding: 0.9rem 1.1rem;
   overflow-x: auto;
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: 0;
   background: var(--code-bg);
   color: var(--text-muted);
   font-size: 0.9375rem;

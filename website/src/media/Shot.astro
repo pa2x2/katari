@@ -25,7 +25,7 @@ const Frame = enlarged ? "button" : "div";
 
 <figure class:list={["shot", device]}>
   <Frame
-    class="frame"
+    class="frame panel-frame"
     {...enlarged ? { type: "button", "data-zoom": enlarged.src, "data-caption": caption ?? alt } : {}}
   >
     {
@@ -68,7 +68,7 @@ const Frame = enlarged ? "button" : "div";
     }
     {enlarged && <span class="visually-hidden" data-pagefind-ignore>Enlarge</span>}
   </Frame>
-  {caption && <figcaption>{caption}</figcaption>}
+  {caption && <figcaption class="caption-box hung">{caption}</figcaption>}
 </figure>
 
 <style>
@@ -79,32 +79,14 @@ const Frame = enlarged ? "button" : "div";
     width: var(--shot-width, 17rem);
   }
 
-  .frame {
-    display: block;
-    width: 100%;
-    padding: 0.45rem;
-    border: 0;
-    border-radius: 1.6rem;
-    background: var(--device);
-    color: var(--on-device);
-    box-shadow:
-      0 0 0 1px var(--device-edge),
-      0 1.5rem 3rem -1rem #000c;
+  /* A window's title bar is inked onto the page's paper, the same frame around the screen below it. */
+  .window .frame {
+    background: var(--bg);
+    color: var(--text-strong);
   }
 
-  .phone-landscape .frame {
-    border-radius: 1.4rem;
-  }
-
-  /* Windows and the browser frame their screen with a bar across the top and a hairline elsewhere, as a desktop draws
-     them; the picture-in-picture window has no decorations at all. */
-  :is(.window, .picture-in-picture, .browser) .frame {
-    padding: 0 0.2rem 0.2rem;
-    border-radius: 0.7rem;
-  }
-
-  .picture-in-picture .frame {
-    padding: 0;
+  .window .title-bar {
+    border-bottom: var(--frame) solid var(--text-strong);
   }
 
   .title-bar,
@@ -112,7 +94,7 @@ const Frame = enlarged ? "button" : "div";
     display: flex;
     align-items: center;
     height: 1.7rem;
-    font-family: var(--sans);
+    font-family: var(--body);
     font-size: 0.72rem;
     font-weight: 600;
     line-height: 1;
@@ -121,7 +103,6 @@ const Frame = enlarged ? "button" : "div";
   .title-bar {
     position: relative;
     justify-content: center;
-    color: color-mix(in srgb, var(--on-device) 70%, transparent);
   }
 
   .title-bar svg {
@@ -149,7 +130,7 @@ const Frame = enlarged ? "button" : "div";
     flex: 1;
     margin-left: 0.5rem;
     padding: 0.2rem 0.6rem;
-    border-radius: 0.4rem;
+    border-radius: 0;
     background: color-mix(in srgb, var(--on-device) 10%, transparent);
     color: color-mix(in srgb, var(--on-device) 70%, transparent);
     font-weight: 500;
@@ -157,37 +138,16 @@ const Frame = enlarged ? "button" : "div";
 
   button.frame {
     cursor: zoom-in;
-    transition: box-shadow 0.2s;
-  }
-
-  button.frame:hover,
-  button.frame:focus-visible {
-    box-shadow:
-      0 0 0 2px var(--accent),
-      0 1.5rem 3rem -1rem #000c;
-  }
-
-  button.frame:focus-visible {
-    outline: none;
   }
 
   .frame :global(img),
   .planned {
     display: block;
     width: 100%;
-    border-radius: 1.2rem;
   }
 
   .frame :global(img) {
     height: auto;
-  }
-
-  :is(.window, .browser) :is(.frame :global(img), .planned) {
-    border-radius: 0 0 0.5rem 0.5rem;
-  }
-
-  .picture-in-picture :is(.frame :global(img), .planned) {
-    border-radius: 0.7rem;
   }
 
   .planned {
@@ -211,13 +171,5 @@ const Frame = enlarged ? "button" : "div";
     color: inherit;
     font-size: 0.72rem;
     overflow-wrap: break-word;
-  }
-
-  figcaption {
-    margin-top: 0.8rem;
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    line-height: 1.4;
-    text-align: center;
   }
 </style>

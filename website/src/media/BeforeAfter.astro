@@ -21,7 +21,7 @@ const height = Math.round(720 / aspectOf(after, "phone"));
 ---
 
 <figure class="shot compare">
-  <div class="frame">
+  <div class="frame panel-frame">
     <div class="stack">
       <img src={afterImage!.src} alt={alt} width="720" height={height} loading="lazy" draggable="false" />
       <img class="before" src={beforeImage!.src} alt="" width="720" height={height} loading="lazy" draggable="false" />
@@ -39,9 +39,9 @@ const height = Math.round(720 / aspectOf(after, "phone"));
     />
   </div>
   <figcaption>
-    <span aria-hidden="true" data-pagefind-ignore>← {beforeLabel}</span>
+    <span class="caption-box" aria-hidden="true" data-pagefind-ignore>← {beforeLabel}</span>
     <span class="visually-hidden">{caption}</span>
-    <span aria-hidden="true" data-pagefind-ignore>{afterLabel} →</span>
+    <span class="caption-box" aria-hidden="true" data-pagefind-ignore>{afterLabel} →</span>
   </figcaption>
 </figure>
 
@@ -79,25 +79,9 @@ const height = Math.round(720 / aspectOf(after, "phone"));
     width: var(--shot-width, 17rem);
   }
 
-  .frame {
-    padding: 0.45rem;
-    border-radius: 1.6rem;
-    background: var(--device);
-    box-shadow:
-      0 0 0 1px var(--device-edge),
-      0 1.5rem 3rem -1rem #000c;
-  }
-
-  .frame:has(input:focus-visible) {
-    box-shadow:
-      0 0 0 2px var(--accent),
-      0 1.5rem 3rem -1rem #000c;
-  }
-
   .stack {
     position: relative;
     overflow: hidden;
-    border-radius: 1.2rem;
     cursor: ew-resize;
     user-select: none;
   }
@@ -118,9 +102,9 @@ const height = Math.round(720 / aspectOf(after, "phone"));
     content: "";
     position: absolute;
     inset: 0 auto 0 var(--split);
-    width: 2px;
-    margin-left: -1px;
-    background: var(--accent);
+    width: var(--frame);
+    margin-left: calc(var(--frame) / -2);
+    background: var(--text-strong);
   }
 
   .handle {
@@ -132,10 +116,10 @@ const height = Math.round(720 / aspectOf(after, "phone"));
     place-items: center;
     width: 2.6rem;
     height: 2.6rem;
+    border: var(--frame) solid var(--text-strong);
     border-radius: 50%;
-    background: var(--accent);
-    color: var(--on-accent);
-    box-shadow: 0 0.3rem 1rem #0009;
+    background: var(--bg);
+    color: var(--text-strong);
     transform: translate(-50%, -50%);
     /* The browser leaves a drag that starts on the handle to the script instead of scrolling. */
     touch-action: none;
@@ -157,12 +141,11 @@ const height = Math.round(720 / aspectOf(after, "phone"));
   }
 
   /* The labels stand at the sides the two pages show on, in place of a caption. */
+  /* The two languages hang from the panel's lower edge, each under its side of the slider. */
   figcaption {
     display: flex;
+    position: relative;
     justify-content: space-between;
-    margin: 0.8rem 0.6rem 0;
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    line-height: 1.4;
+    margin: calc(-1 * var(--frame)) 0.75rem 0;
   }
 </style>

@@ -33,10 +33,6 @@ const { feature } = Astro.props;
     display: flex;
     align-items: center;
     gap: 1.75rem;
-    padding: 1.5rem 1.75rem;
-    border: 1px solid var(--border);
-    border-radius: 1rem;
-    background: var(--surface);
   }
 
   /* Three phones still fit across a phone's own width. */
@@ -47,17 +43,10 @@ const { feature } = Astro.props;
     --shot-width: min(7rem, 27cqi);
   }
 
-  /* At this size a phone's frame is thinner and its corners tighter, and a caption under each would be a column of
-     single words; the viewer shows it instead. */
+  /* At this size a panel's ink is thinner, and a caption under each would be a column of single words; the viewer
+     shows it instead. */
   .shots :global(.frame) {
-    padding: 0.25rem;
-    border-radius: 1rem;
-    box-shadow: 0 0 0 1px var(--device-edge);
-  }
-
-  .shots :global(img),
-  .shots :global(.planned) {
-    border-radius: 0.8rem;
+    border-width: 2px;
   }
 
   .shots :global(figcaption) {
@@ -71,12 +60,12 @@ const { feature } = Astro.props;
 
   h3 {
     margin: 0 0 0.5rem;
+    color: var(--text-strong);
     font-size: 1.6rem;
   }
 
   p {
     margin: 0;
-    color: var(--text-muted);
     font-size: 1.05rem;
   }
 

@@ -1,7 +1,7 @@
 ---
 /**
- * The line under the hero: each product's newest version as a link to its release notes, and which of them came out
- * last. The notes themselves are on GitHub, so a newcomer reaches the features without reading them first.
+ * The lines under the hero: which product's release came out last, and each product's newest version, each a link to
+ * its release notes. The notes themselves are on GitHub, so a newcomer reaches the features without reading them first.
  */
 import { releaseNotes } from "../changelog/release-notes.ts";
 import { desktopRelease } from "../download/desktop-release.ts";
@@ -45,73 +45,28 @@ const newest = versions.reduce((latest, version) => (version.published > latest.
 ---
 
 <section class="versions" aria-label="Latest versions">
-  <ul>
+  <p class="newest">
+    Newest: <strong>{newest.app} {newest.version}</strong>, {releaseDate(newest.published)}.
+    <a href={newest.page} {...leavesSite()}>What's new</a>
+  </p>
+  <p class="all">
     {
-      versions.map((version) => (
-        <li>
-          <a href={version.page} {...leavesSite()}>
-            {version.product} <span class="number">{version.version}</span>
-          </a>
-        </li>
+      versions.map((version, index) => (
+        <>{index > 0 && ", "}<a href={version.page} {...leavesSite()}>{`${version.product} ${version.version}`}</a></>
       ))
     }
-  </ul>
-  <p class="newest">
-    Newest: <strong>{newest.app} {newest.version}</strong> · {releaseDate(newest.published)}
   </p>
-  <a class="notes" href={newest.page} {...leavesSite()}>What's new →</a>
 </section>
 
 <style>
+  /* Beside the personal-project note under the hero, right-aligned to the spread's edge. */
   .versions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem 1.25rem;
-    width: calc(min(100%, var(--page-width)) - 2 * var(--gutter));
-    margin: 1rem auto 0;
+    justify-self: end;
+    text-align: right;
   }
 
-  /* On a phone the versions scroll sideways rather than wrap. */
-  ul {
-    display: flex;
-    gap: 0.4rem;
-    max-width: 100%;
+  p {
     margin: 0;
-    padding: 0;
-    overflow-x: auto;
-    list-style: none;
-    scrollbar-width: none;
-  }
-
-  li {
-    flex: none;
-  }
-
-  li a {
-    display: block;
-    padding: 0.45rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    color: var(--text-muted);
-    font-size: 0.95rem;
-    text-decoration: none;
-  }
-
-  li a:hover {
-    border-color: var(--accent);
-    color: var(--text-strong);
-  }
-
-  .number {
-    opacity: 0.75;
-    font-size: 0.85em;
-  }
-
-  .newest {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 0.95rem;
   }
 
   .newest strong {
@@ -119,20 +74,24 @@ const newest = versions.reduce((latest, version) => (version.published > latest.
     font-weight: 600;
   }
 
-  .notes {
-    margin-left: auto;
+  .newest a {
     font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
   }
 
-  .notes:hover {
-    text-decoration: underline;
+  .all {
+    margin-top: 0.2rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
   }
 
-  @media (max-width: 44rem) {
-    .notes {
-      margin-left: 0;
+  .all a {
+    color: inherit;
+  }
+
+  @media (max-width: 60rem) {
+    .versions {
+      justify-self: start;
+      text-align: left;
     }
   }
 </style>

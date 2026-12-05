@@ -110,9 +110,8 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
     align-items: center;
     gap: 0.6rem;
     color: var(--text-strong);
-    font-family: var(--serif);
-    font-size: 1.2rem;
-    font-weight: 700;
+    font-family: var(--display);
+    font-size: 1.3rem;
     text-decoration: none;
   }
 
@@ -130,6 +129,7 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
 
   ul a {
     color: var(--text-muted);
+    font-weight: 600;
     text-decoration: none;
   }
 
@@ -139,8 +139,7 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
 
   ul a[aria-current] {
     color: var(--text-strong);
-    font-weight: 600;
-    text-decoration: underline 2px var(--accent);
+    text-decoration: underline 3px var(--text-strong);
     text-underline-offset: 0.45em;
   }
 
@@ -160,7 +159,8 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
   }
 
   .download {
-    padding: 0.45rem 1rem;
+    padding: 0.4rem 1rem;
+    box-shadow: 3px 3px 0 var(--text-strong);
   }
 
   /* A page with its own download buttons usually opens on them, so the header's stays hidden until the script has

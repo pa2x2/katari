@@ -17,13 +17,9 @@ const pages = Astro.props.paths.map((path) => {
   How it works:
   {
     pages.map((page, index) => (
-      <>
-        {index > 0 && " · "}
-        <a href={`/${page.path}`}>{page.entry.title}</a>
-      </>
+      <>{index > 0 && ", "}<a href={`/${page.path}`}>{page.entry.title}</a></>
     ))
   }
-  →
 </p>
 
 <style>
@@ -35,10 +31,5 @@ const pages = Astro.props.paths.map((path) => {
 
   a {
     font-weight: 600;
-    text-decoration: none;
-  }
-
-  a:hover {
-    text-decoration: underline;
   }
 </style>
