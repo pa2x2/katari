@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import app.katari.android.launch.startActivityOrToast
 import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.sync.ui.instant.InstantSyncSetup
@@ -46,7 +47,7 @@ class AndroidInstantSyncSetup : InstantSyncSetup {
                 confirmLabel = stringResource(PlatformStrings.sync_instant_hide),
                 dismissLabel = stringResource(PlatformStrings.sync_instant_keep_notification),
                 onConfirm = {
-                    context.startActivity(InstantSyncNotification.channelSettingsIntent(context))
+                    context.startActivityOrToast(InstantSyncNotification.channelSettingsIntent(context))
                     onClose()
                 },
                 onDismissRequest = onClose,

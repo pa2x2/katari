@@ -1,7 +1,6 @@
 package app.katari.appupdate
 
 import android.content.Context
-import android.content.Intent
 import android.os.Build
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -71,7 +70,7 @@ class AndroidAppUpdatePlatform internal constructor(
     ): MpvAddonRelease? = addon?.takeIf { it.first == update.version }?.second
 
     /** The system page that allows installs from Katari ("Install unknown apps"). */
-    internal fun installPermissionIntent(): Intent = installer.installPermissionIntent()
+    internal fun openInstallPermission(context: Context) = installer.openInstallPermission(context)
 
     override fun selectAsset(assets: List<GithubAsset>): GithubAsset? =
         selectReleaseApk(assets, AppUpdateBuild.isFoss, Build.SUPPORTED_ABIS.first())

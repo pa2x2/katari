@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import app.katari.android.launch.startActivityOrToast
 import app.katari.core.platform.PlatformContext
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
@@ -28,7 +29,7 @@ class AndroidExtensionSystemPackages(
     override fun openAppInfo(context: PlatformContext, extension: Extension.Installed) {
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
             data = Uri.fromParts("package", extension.pkgName, null)
-            context.startActivity(this)
+            context.startActivityOrToast(this)
         }
     }
 

@@ -11,6 +11,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
+import app.katari.android.launch.startActivityOrToast
 import eu.kanade.tachiyomi.util.lang.truncateCenter
 import logcat.LogPriority
 import rikka.shizuku.ShizukuProvider
@@ -92,6 +93,6 @@ val Context.isShizukuInstalled: Boolean
 fun Context.launchRequestPackageInstallsPermission() {
     Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
         data = "package:$packageName".toUri()
-        startActivity(this)
+        startActivityOrToast(this)
     }
 }

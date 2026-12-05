@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
+import app.katari.android.launch.launchOrToast
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.util.system.powerManager
 import tachiyomi.i18n.*
@@ -63,7 +64,8 @@ class AndroidOnboardingPermissions : OnboardingPermissions {
                     description = MR.strings.onboarding_permission_install_apps_description,
                     granted = installGranted,
                     request = {
-                        installPermissionRequester.launch(
+                        installPermissionRequester.launchOrToast(
+                            context,
                             Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
                                 data = "package:${context.packageName}".toUri()
                             },
@@ -95,7 +97,7 @@ class AndroidOnboardingPermissions : OnboardingPermissions {
                         val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
                             data = "package:${context.packageName}".toUri()
                         }
-                        batteryPermissionRequester.launch(intent)
+                        batteryPermissionRequester.launchOrToast(context, intent)
                     },
                 ),
             )

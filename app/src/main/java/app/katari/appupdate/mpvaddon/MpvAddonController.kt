@@ -1,6 +1,6 @@
 package app.katari.appupdate.mpvaddon
 
-import android.content.Intent
+import android.content.Context
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.eventFlow
@@ -160,7 +160,7 @@ internal class MpvAddonController(
         if (state.value.status is MpvAddonInstallStatus.Downloading) job?.cancel()
     }
 
-    override fun installPermissionIntent(): Intent = installer.installPermissionIntent()
+    override fun openInstallPermission(context: Context) = installer.openInstallPermission(context)
 
     fun openSheet() {
         if (prompt.value.update != null) mutablePrompt.update { it.copy(sheetOpen = true) }

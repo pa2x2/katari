@@ -59,7 +59,7 @@ private fun AppSheet(
         status = status,
         onUpdate = controller::startUpdate,
         onCancelDownload = controller::cancelDownload,
-        onAllowInstalls = { context.startActivity(platform.installPermissionIntent()) },
+        onAllowInstalls = { platform.openInstallPermission(context) },
         onRestart = controller::restart,
         onSkipVersion = controller::skipVersion,
         onOpenReleasePage = { uriHandler.openUri(update.pageUrl) },
@@ -83,7 +83,7 @@ private fun MpvAddonPrompts(controller: MpvAddonController) {
             status = install.status,
             onUpdate = controller::install,
             onCancelDownload = controller::cancel,
-            onAllowInstalls = { context.startActivity(controller.installPermissionIntent()) },
+            onAllowInstalls = { controller.openInstallPermission(context) },
             onSkipVersion = controller::skipVersion,
             onDismiss = controller::closeSheet,
         )
