@@ -1,0 +1,33 @@
+app-ui/src/commonMain/kotlin/app/katari/ui/di/AppPreferenceBindings.kt
+  s_61bdc7fb827428::t_87987afba7e089 7,290-295
+app/src/main/java/app/katari/android/di/AppBindings.kt
+  s_61bdc7fb827428::t_272a862eb12c0f 9,30,105-107
+app/src/main/java/app/katari/android/network/AndroidWebEngine.kt
+  s_61bdc7fb827428::t_b04a60971b5e0c 1-11
+core/common/src/commonMain/kotlin/eu/kanade/tachiyomi/network/NetworkPreferences.kt
+  s_61bdc7fb827428::t_6c41bc010f9396 6-9,12-13,15-16,26-27,29-33
+core/platform/src/commonMain/kotlin/app/katari/core/platform/network/WebEngine.kt
+  s_61bdc7fb827428::t_2cf8ea46bd367c 1-10
+desktop/src/main/kotlin/app/katari/desktop/di/WebViewBindings.kt
+  s_61bdc7fb827428::t_e625a76921fe9c 9,23,60-63
+sources/web-view/jcef/src/main/kotlin/app/katari/webview/jcef/runtime/JcefPresence.kt
+  s_61bdc7fb827428::t_3d480153aa0aa9 13,34,51,60-64
+sources/web-view/jcef/src/main/kotlin/app/katari/webview/jcef/runtime/JcefWebEngine.kt
+  s_61bdc7fb827428::t_afe226e3bdbe39 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7714ff408d17ad17483989c59bf9025219a09c25",
+  "prompts": {},
+  "sessions": {
+    "s_61bdc7fb827428": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "57a81fba-a78a-47aa-8460-8f1a4813c878",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
