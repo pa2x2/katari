@@ -3,7 +3,10 @@ package eu.kanade.presentation.browse.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.roundedfilled.Dangerous
@@ -31,7 +34,7 @@ import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.model.Source
 
 /**
- * Source and extension icons, each on the kit's logo tile. Icons ship with whatever margin their extension drew around
+ * Source, extension and extension store icons, each on the kit's logo tile. Icons ship with whatever margin their extension drew around
  * them; it is trimmed away first ([ExtensionIconTrim]) so it doesn't show as a second frame inside the tile.
  */
 @Composable
@@ -92,6 +95,30 @@ fun ExtensionIcon(
                 imageVector = MaterialSymbols.RoundedFilled.Dangerous,
                 contentDescription = null,
                 tone = ContentTone.Error,
+            )
+        }
+    }
+}
+
+/** The icon an extension store's index gives, or the first letter of its [name] where the icon doesn't load. */
+@Composable
+fun ExtensionStoreIcon(
+    name: String,
+    iconUrl: String,
+    modifier: Modifier = Modifier,
+    size: LogoSize = LogoSize.Row,
+) {
+    var failed by remember(iconUrl) { mutableStateOf(false) }
+    LogoFrame(size = size, modifier = modifier) {
+        if (failed) {
+            LetterTile(name = name, modifier = Modifier.fillMaxSize())
+        } else {
+            AsyncImage(
+                model = rememberTrimmedIconRequest(iconUrl),
+                contentDescription = null,
+                placeholder = rememberArtworkPlaceholder(),
+                onError = { failed = true },
+                modifier = Modifier.fillMaxSize(),
             )
         }
     }

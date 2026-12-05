@@ -83,6 +83,7 @@ class NetworkIndexLayoutsTest {
         badgeLabel = "Example",
         signingKey = "",
         contact = NetworkExtensionStore.Contact(website = "https://example.invalid", discord = null),
+        iconUrl = null,
         extensionList = NetworkExtensionStore.ExtensionList(
             listOf(
                 NetworkExtensionStore.Extension(

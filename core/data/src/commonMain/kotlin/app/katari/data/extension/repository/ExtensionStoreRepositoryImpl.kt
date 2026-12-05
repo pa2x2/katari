@@ -71,6 +71,7 @@ class ExtensionStoreRepositoryImpl(
             contactDiscord = null,
             format = ExtensionStoreFormat.V2.key,
             extensionListUrl = null,
+            iconUrl = null,
         )
     }
 
@@ -132,6 +133,7 @@ class ExtensionStoreRepositoryImpl(
             contactDiscord = store.contact.discord,
             format = store.format.key,
             extensionListUrl = store.extensionListUrl,
+            iconUrl = store.iconUrl,
         )
     }
 
@@ -183,6 +185,7 @@ class ExtensionStoreRepositoryImpl(
         contactDiscord: String?,
         format: String,
         extensionListUrl: String?,
+        iconUrl: String?,
     ): ExtensionStore = ExtensionStore(
         indexUrl = indexUrl,
         name = name,
@@ -194,5 +197,6 @@ class ExtensionStoreRepositoryImpl(
         ),
         format = ExtensionStoreFormat(format),
         extensionListUrl = extensionListUrl,
+        iconUrl = iconUrl,
     )
 }

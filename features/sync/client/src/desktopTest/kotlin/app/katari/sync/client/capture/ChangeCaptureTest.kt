@@ -212,6 +212,7 @@ class ChangeCaptureTest {
                     contactDiscord = null,
                     format = "tachiyomi",
                     extensionListUrl = null,
+                    iconUrl = null,
                 )
             }
             expect("install and uninstall an extension", "extension.installed", "extension.installed") {

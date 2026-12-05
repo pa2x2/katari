@@ -668,10 +668,11 @@ VALUES (:profileId, :rootEntryId, :entryId, :position);
 
 insertExtensionRepository:
 INSERT OR IGNORE INTO extension_store(
-    index_url, name, badge_label, signing_key, contact_website, contact_discord, format, extension_list_url
+    index_url, name, badge_label, signing_key, contact_website, contact_discord, format, extension_list_url, icon_url
 )
 VALUES (
-    :indexUrl, :name, :badgeLabel, :signingKey, :contactWebsite, :contactDiscord, :format, :extensionListUrl
+    :indexUrl, :name, :badgeLabel, :signingKey, :contactWebsite, :contactDiscord, :format, :extensionListUrl,
+    :iconUrl
 );
 
 deleteExtensionRepository:

@@ -19,6 +19,7 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
+import eu.kanade.presentation.browse.components.ExtensionStoreIcon
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -67,6 +68,7 @@ private fun ExtensionStoreRow(
         title = store.name,
         subtitle = stringResource(MR.strings.ext_not_signed).takeIf { store.signingKey == null },
         icon = MaterialSymbols.AutoMirroredRounded.Label,
+        leading = store.iconUrl?.let { iconUrl -> { ExtensionStoreIcon(name = store.name, iconUrl = iconUrl) } },
         trailing = {
             Row {
                 IconButton(
