@@ -1,0 +1,25 @@
+core/common/src/commonMain/kotlin/app/katari/core/common/network/CallerBoundCall.kt
+  s_61bdc7fb827428::t_2dfd9f490d0ab3 1-19
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/download/Downloader.kt
+  s_61bdc7fb827428::t_a4696f33be1e84 32,34,599-600
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/EntryImageSource.kt
+  s_61bdc7fb827428::t_c8ae0e20f41ace 3,41,63
+sources/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/online/HttpSource.kt
+  s_61bdc7fb827428::t_97958ffad467c2 3,404
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fffb4bb078e08286461dd334532e6f93e5222f80",
+  "prompts": {},
+  "sessions": {
+    "s_61bdc7fb827428": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "57a81fba-a78a-47aa-8460-8f1a4813c878",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
