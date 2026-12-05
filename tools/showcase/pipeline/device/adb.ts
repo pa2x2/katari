@@ -21,7 +21,7 @@ export class Device {
   }
 
   shell(command: string): string {
-    return this.adb("shell", command);
+    return this.adb("shell", "su", "0", command);
   }
 
   push(local: string, remote: string): void {
