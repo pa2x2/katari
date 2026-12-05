@@ -89,7 +89,8 @@ class EntryCoverViewModel(
     private fun save(context: PlatformContext, page: EntryCoverPage, write: suspend (data: Any, name: String) -> Unit) {
         viewModelScope.launch {
             try {
-                imageOf(page)?.let { write(it.data, it.name) }
+                val image = checkNotNull(imageOf(page)) { "No $page to save" }
+                write(image.data, image.name)
                 snackbarHostState.showSnackbar(
                     context.stringResource(
                         when (page) {
@@ -117,7 +118,7 @@ class EntryCoverViewModel(
     fun shareImage(context: PlatformContext, page: EntryCoverPage) {
         viewModelScope.launch {
             try {
-                val image = imageOf(page) ?: return@launch
+                val image = checkNotNull(imageOf(page)) { "No $page to share" }
                 coverExport.share(context, image.data, image.name)
             } catch (e: Throwable) {
                 logcat(LogPriority.ERROR, e)
