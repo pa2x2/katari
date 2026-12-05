@@ -1,0 +1,23 @@
+.github/renovate.json5
+  s_0e677156bdbc7a::t_b90406a9684496 130-139,247,254,261-269,271-272,274,302,304,368-369,371-376
+.github/renovate/config.js
+  s_0e677156bdbc7a::t_b1e5d782591d49 18
+.github/renovate/release-checksums.py
+  s_0e677156bdbc7a::t_f99bb1a3256a0e 1-2,4,12-21,24-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2cca9fd7a4b685a43a493b2afed944045cfdd891",
+  "prompts": {},
+  "sessions": {
+    "s_0e677156bdbc7a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bb56c9f0-8193-4c75-83f3-7f92c16a45ad",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
