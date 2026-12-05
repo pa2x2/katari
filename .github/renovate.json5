@@ -1,0 +1,450 @@
+// Run by .github/workflows/renovate.yml. What only the runner may set, which postUpgradeTasks commands may run and what
+// they see of its environment, is in .github/renovate/config.js.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    ':semanticCommitsDisabled',
+    'helpers:pinGitHubActionDigestsToSemver',
+  ],
+  // Every change is merged into upcoming first; main only ever receives upcoming. The config on upcoming applies, so a
+  // change to this file takes effect without waiting for a release to bring it to main.
+  baseBranchPatterns: ['upcoming'],
+  useBaseBranchConfig: 'merge',
+  timezone: 'Etc/UTC',
+  minimumReleaseAge: '3 days',
+  // Google Maven and JitPack don't say when most versions came out; without this, the age above would hold their
+  // updates back forever.
+  minimumReleaseAgeBehaviour: 'timestamp-optional',
+  // Grouping already keeps the pull requests few, and a limit would hold back whichever groups come last.
+  prHourlyLimit: 0,
+  prConcurrentLimit: 0,
+  osvVulnerabilityAlerts: true,
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['* 0-5 1 * *'],
+  },
+  commitMessagePrefix: 'dependencies:',
+  commitMessageAction: 'update',
+  customDatasources: {
+    // A package of the Android SDK repository: its packageName is a regex over the package's path whose first group is
+    // the version, and only stable (channel-0) packages count. The listing is XML, which Renovate reads only as lines,
+    // so each <remotePackage path="..."> line finds its channel among the lines after it.
+    'android-sdk': {
+      defaultRegistryUrlTemplate: 'https://dl.google.com/android/repository/repository2-3.xml',
+      format: 'plain',
+      transformTemplates: [
+        '{"releases": $distinct($map(releases.version, function($line, $i, $lines) {($match := $match($line, /<remotePackage path="{{{packageName}}}">/); $match and $contains($filter($lines[[$i..($i + 80)]], function($l) { $contains($l, "<channelRef ") })[0], \'"channel-0"\') ? $match[0].groups[0])})).{"version": $}}',
+      ],
+    },
+  },
+  customManagers: [
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^gradle/katari\\.versions\\.toml$/'],
+      matchStrings: ['jbr = "(?<jbrVersion>[^"]+)"\\njbr-build = "b(?<jbrBuild>[^"]+)"'],
+      depNameTemplate: 'JetBrains Runtime',
+      packageNameTemplate: 'JetBrains/JetBrainsRuntime',
+      datasourceTemplate: 'github-releases',
+      currentValueTemplate: '{{{jbrVersion}}}b{{{jbrBuild}}}',
+      extractVersionTemplate: '^jbr-release-(?<version>.+)$',
+      // JetBrains releases several branches side by side, so a newer OpenJDK on an older branch (25.0.5.1b635) is not
+      // newer than the branch pinned (25.0.5.0.3b700), and branch numbers restart with each Java feature version. The
+      // feature version orders releases, then the branch, then its build.
+      versioningTemplate: 'regex:^(?<major>\\d+)[\\d.]*b(?<minor>\\d+)\\.(?<patch>\\d+)$',
+      autoReplaceStringTemplate: 'jbr = "{{{replace "b[\\d.]+$" "" newValue}}}"\njbr-build = "b{{{replace "^[\\d.]+b" "" newValue}}}"',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^gradle/katari\\.versions\\.toml$/'],
+      matchStrings: ['sync-server-runtime = "(?<currentValue>[^"]+)"'],
+      depNameTemplate: 'Temurin JRE',
+      // Adoptium releases each Java feature version from its own repository, so the server stays on the one pinned.
+      packageNameTemplate: 'adoptium/temurin{{{replace "\\..*$" "" currentValue}}}-binaries',
+      datasourceTemplate: 'github-releases',
+      extractVersionTemplate: '^jdk-(?<version>.+)$',
+      versioningTemplate: 'regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:\\.(?<build>\\d+))?\\+(?<revision>\\d+)$',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^gradle/katari\\.versions\\.toml$/'],
+      matchStrings: [
+        'appimagetool = "(?<currentValue>[^"]+)"',
+        'appimage-runtime = "(?<currentValue>\\d+)"',
+      ],
+      matchStringsStrategy: 'any',
+      depNameTemplate: '{{#if (containsString currentValue ".")}}appimagetool{{else}}AppImage runtime{{/if}}',
+      packageNameTemplate: '{{#if (containsString currentValue ".")}}AppImage/appimagetool{{else}}AppImage/type2-runtime{{/if}}',
+      datasourceTemplate: 'github-releases',
+      versioningTemplate: '{{#if (containsString currentValue ".")}}semver{{else}}regex:^(?<major>\\d{8})${{/if}}',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^gradle/katari\\.versions\\.toml$/'],
+      matchStrings: [
+        'android-sdk-(?<depName>compile) = "(?<currentValue>[^"]+)"',
+        'android-sdk-(?<depName>target) = "(?<currentValue>[^"]+)"',
+        'android-(?<depName>ndk) = "(?<currentValue>[^"]+)"',
+      ],
+      depNameTemplate: 'Android {{#if (equals depName "ndk")}}NDK{{else}}SDK {{depName}}{{/if}}',
+      packageNameTemplate: '{{#if (equals depName "ndk")}}ndk;([\\d.]+){{else if (equals depName "target")}}platforms;android-(\\d+)(?:\\.\\d+)?{{else}}platforms;android-([\\d.]+){{/if}}',
+      datasourceTemplate: 'custom.android-sdk',
+      versioningTemplate: 'loose',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: [
+        '/^\\.github/workflows/showcase\\.yml$/',
+        '/^tools/showcase/pipeline/device/emulator\\.ts$/',
+      ],
+      matchStrings: ['system-images;android-(?<currentValue>[\\d.]+);google_apis;x86_64'],
+      depNameTemplate: 'Android emulator system image',
+      packageNameTemplate: 'system-images;android-([\\d.]+);google_apis;x86_64',
+      datasourceTemplate: 'custom.android-sdk',
+      registryUrlTemplate: 'https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-3.xml',
+      versioningTemplate: 'loose',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^gradle/libs\\.versions\\.toml$/'],
+      matchStrings: ['\\nunifile = "(?<currentDigest>[0-9a-f]{40})"'],
+      depNameTemplate: 'mihon/unifile',
+      packageNameTemplate: 'https://github.com/mihon/unifile',
+      datasourceTemplate: 'git-refs',
+      currentValueTemplate: 'main',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^\\.github/workflows/[^/]+\\.yml$/'],
+      matchStrings: ['npm install --global (?<depName>@?[^@\\s]+)@(?<currentValue>[^\\s]+)'],
+      datasourceTemplate: 'npm',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^tools/[^/]+/workspace\\.sh$/'],
+      matchStrings: ['ZIG_VERSION=(?<currentValue>\\S+)'],
+      depNameTemplate: 'zig',
+      packageNameTemplate: 'ziglang/zig',
+      datasourceTemplate: 'github-tags',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^tools/libmpv/workspace\\.sh$/'],
+      matchStrings: ['FORK_VERSION=(?<currentValue>\\S+)'],
+      depNameTemplate: 'libmpv-android sources',
+      packageNameTemplate: 'pa2x2/mpv-android',
+      datasourceTemplate: 'github-releases',
+      extractVersionTemplate: '^libmpv-(?<version>.+)$',
+      versioningTemplate: 'regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})-(?<build>\\d+)$',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^tools/[^/]+/workspace\\.sh$/'],
+      matchStrings: ['"(?<depName>[A-Za-z][\\w-]*) (?<currentValue>\\d[^\\s]*) https://\\S+ [0-9a-f]{64}"'],
+      datasourceTemplate: 'github-tags',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^tools/libmpv/workspace\\.sh$/'],
+      matchStrings: ['"EGL-Registry (?<currentDigest>[0-9a-f]{40}) https://github\\.com/KhronosGroup/EGL-Registry/archive/[0-9a-f]{40}\\.tar\\.gz'],
+      depNameTemplate: 'EGL-Registry',
+      packageNameTemplate: 'https://github.com/KhronosGroup/EGL-Registry',
+      datasourceTemplate: 'git-refs',
+      currentValueTemplate: 'main',
+      autoReplaceStringTemplate: '"EGL-Registry {{{newDigest}}} https://github.com/KhronosGroup/EGL-Registry/archive/{{{newDigest}}}.tar.gz',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^gradle/libs\\.versions\\.toml$/'],
+      matchStrings: ['\\nonnxruntime = "(?<currentValue>\\d+\\.\\d+\\.\\d+)-\\d+"'],
+      depNameTemplate: 'ONNX Runtime',
+      // Microsoft's own Java package, released with every ONNX Runtime version.
+      packageNameTemplate: 'com.microsoft.onnxruntime:onnxruntime',
+      datasourceTemplate: 'maven',
+      // A new ONNX Runtime starts again at its first build of it.
+      autoReplaceStringTemplate: '\nonnxruntime = "{{{newValue}}}-1"',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^tools/onnxruntime/linux/Dockerfile$/'],
+      matchStrings: ['(?<depName>[a-z][\\w-]*)==(?<currentValue>\\d[^\\s\\\\]*)'],
+      datasourceTemplate: 'pypi',
+    },
+  ],
+  packageRules: [
+    {
+      matchFileNames: ['.github/workflows/**', '.github/actions/**'],
+      commitMessagePrefix: 'ci:',
+      groupName: 'CI',
+    },
+    {
+      matchFileNames: ['.github/renovate/**'],
+      commitMessagePrefix: 'ci:',
+      groupName: 'Renovate',
+    },
+    {
+      matchFileNames: ['website/**'],
+      commitMessagePrefix: 'website:',
+      groupName: 'website',
+    },
+    {
+      matchFileNames: ['tools/showcase/**'],
+      commitMessagePrefix: 'showcase:',
+      groupName: 'showcase',
+    },
+    {
+      matchDepNames: ['Android emulator system image'],
+      commitMessagePrefix: 'showcase:',
+      groupName: 'showcase emulator',
+    },
+    {
+      matchFileNames: ['tools/lnreader-bundle/**', 'tools/script-runtime-bundle/**'],
+      commitMessagePrefix: 'extensions:',
+      groupName: 'extension script bundles',
+      // The bundles are committed with their SHA256SUMS, which only a rebuild brings up to date.
+      postUpgradeTasks: {
+        commands: ['npm ci --ignore-scripts', 'npm run build'],
+        workingDirTemplate: '{{{packageFileDir}}}',
+        executionMode: 'update',
+      },
+    },
+    {
+      matchManagers: ['gradle', 'gradle-wrapper'],
+      groupName: 'libraries',
+    },
+    {
+      matchManagers: ['gradle', 'gradle-wrapper'],
+      matchPackageNames: [
+        'gradle',
+        'com.android.*',
+        'org.jetbrains.kotlin:*',
+        'org.jetbrains.kotlin.*',
+        // Metro is a compiler plugin built for specific Kotlin versions, so it moves with Kotlin.
+        'dev.zacsweers.metro*',
+      ],
+      groupName: 'build tooling',
+    },
+    {
+      matchManagers: ['gradle'],
+      matchPackageNames: ['androidx.compose*', 'org.jetbrains.compose*', 'org.jetbrains.androidx.*'],
+      groupName: 'Compose',
+    },
+    {
+      matchManagers: ['gradle-wrapper'],
+      // Renovate only moves distributionUrl; the wrapper task also brings gradlew and the wrapper jar along.
+      postUpgradeTasks: {
+        commands: ['./gradlew --console=plain wrapper --gradle-version {{{newVersion}}}'],
+        executionMode: 'update',
+      },
+    },
+    {
+      // kotlinx-datetime publishes compatibility builds for 0.6 users beside each release.
+      matchPackageNames: ['org.jetbrains.kotlinx:kotlinx-datetime'],
+      allowedVersions: '!/-compat$/',
+    },
+    {
+      // Downloaded from the forks' GitHub releases, which no Maven repository lists.
+      matchDepNames: ['io.github.pa2x2:image-decoder-*'],
+      overrideDatasource: 'github-releases',
+      overridePackageName: 'pa2x2/image-decoder',
+      registryUrls: ['https://github.com'],
+      extractVersion: '^image-decoder-(?<version>.+)$',
+    },
+    {
+      matchDepNames: ['io.github.pa2x2:quickjs-kt-*'],
+      overrideDatasource: 'github-releases',
+      overridePackageName: 'pa2x2/quickjs-kt',
+      registryUrls: ['https://github.com'],
+      extractVersion: '^quickjs-kt-(?<version>.+)$',
+    },
+    {
+      matchDepNames: ['app.katari.libmpv:libmpv-android'],
+      overrideDatasource: 'github-releases',
+      overridePackageName: 'pa2x2/mpv-android',
+      registryUrls: ['https://github.com'],
+      extractVersion: '^libmpv-(?<version>.+)$',
+      versioning: 'regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})-(?<build>\\d+)$',
+    },
+    {
+      matchDepNames: ['io.github.pa2x2:*'],
+      groupName: 'pa2x2 forks',
+    },
+    {
+      // gradle/verification-metadata.xml pins these by the sums each release publishes.
+      matchDepNames: ['io.github.pa2x2:*', 'app.katari.libmpv:libmpv-android'],
+      postUpgradeTasks: {
+        commands: ['python3 .github/renovate/release-checksums.py {{{depName}}} {{{newVersion}}}'],
+        executionMode: 'update',
+      },
+    },
+    {
+      // dex2jar is built against one asm, which the app must then use too.
+      matchPackageNames: ['de.femtopedia.dex2jar:dex-translator'],
+      postUpgradeTasks: {
+        commands: ['python3 .github/renovate/follow-pom.py asm {{{packageName}}}:{{{newVersion}}} org.ow2.asm'],
+        executionMode: 'update',
+      },
+    },
+    {
+      // okhttp-brotli brings one Brotli decoder, which the app keeps as its only one.
+      matchPackageNames: ['com.squareup.okhttp3:okhttp-brotli'],
+      postUpgradeTasks: {
+        commands: ['python3 .github/renovate/follow-pom.py brotli {{{packageName}}}:{{{newVersion}}} org.brotli:dec'],
+        executionMode: 'update',
+      },
+    },
+    {
+      // Moved with what they follow: dex2jar and okhttp-brotli above, the JetBrains Runtime below.
+      matchPackageNames: ['org.ow2.asm:*', 'org.brotli:*', 'org.jetbrains.intellij.deps.jcef:*'],
+      enabled: false,
+    },
+    {
+      // Built by tools/ from the sources tracked below. unifile is tracked by its commit instead.
+      matchManagers: ['gradle'],
+      matchPackageNames: ['app.katari.*', '!app.katari.libmpv:libmpv-android', 'com.github.mihon:unifile'],
+      enabled: false,
+    },
+    {
+      matchDepNames: ['JetBrains Runtime'],
+      groupName: 'JetBrains Runtime',
+      postUpgradeTasks: {
+        commands: [
+          'bash .github/renovate/pin-checksums.sh jbr',
+          // The JCEF API and the licences screen's Chromium follow the runtime; the build checks both.
+          './gradlew --console=plain :desktop:updateChromiumLicences :sources:web-view:jcef:updateJcefApi',
+        ],
+        executionMode: 'update',
+      },
+    },
+    {
+      matchDepNames: ['appimagetool', 'AppImage runtime'],
+      groupName: 'AppImage tools',
+      postUpgradeTasks: {
+        commands: ['bash .github/renovate/pin-checksums.sh {{{replace " " "-" (lowercase depName)}}}'],
+        executionMode: 'update',
+      },
+    },
+    {
+      // The image's Java must be the pinned runtime's, which the build workflow's image check holds it to.
+      matchDepNames: ['Temurin JRE', 'eclipse-temurin'],
+      commitMessagePrefix: 'sync server:',
+      groupName: 'sync server runtime',
+    },
+    {
+      // A new Java feature version for the server is chosen by hand, the pin above with it.
+      matchDepNames: ['eclipse-temurin'],
+      matchUpdateTypes: ['major'],
+      enabled: false,
+    },
+    {
+      matchDepNames: ['Temurin JRE'],
+      postUpgradeTasks: {
+        commands: ['bash .github/renovate/pin-checksums.sh sync-server-runtime'],
+        executionMode: 'update',
+      },
+    },
+    {
+      // A build input of a library Katari downloads from its own GitHub release. Moving one means building the library,
+      // checking the new download against its project's published checksum, and publishing a new release, so these
+      // wait on the Dependency Dashboard and a pull request only starts that work.
+      matchFileNames: ['tools/libarchive/**', 'tools/libmpv/**', 'tools/onnxruntime/**'],
+      dependencyDashboardApproval: true,
+      prBodyNotes: [
+        'This moves a version (and its download URL) that a library build in `tools/` starts from. Before merging, record the new download\'s checksum from its project\'s published checksum, build the library and publish its release as the README beside the script describes.',
+      ],
+    },
+    {
+      matchDepNames: ['ONNX Runtime'],
+      dependencyDashboardApproval: true,
+      prBodyNotes: [
+        'Finish this with `tools/onnxruntime/upgrade.sh` on this branch: it moves `ORT_COMMIT`, builds both libraries and records their checksums. Publish the release before merging.',
+      ],
+    },
+    {
+      matchFileNames: ['tools/libarchive/**'],
+      groupName: 'libarchive build',
+    },
+    {
+      // Both apps run the mpv of one pa2x2/mpv-android release: the Android app its AAR, the desktop app a jar built
+      // from its sources, so the two move together, waiting like the desktop build's other inputs.
+      matchFileNames: ['tools/libmpv/**'],
+      groupName: 'libmpv',
+    },
+    {
+      matchDepNames: ['app.katari.libmpv:libmpv-android'],
+      dependencyDashboardApproval: true,
+      groupName: 'libmpv',
+    },
+    {
+      matchFileNames: ['tools/onnxruntime/**'],
+      matchDepNames: ['!ONNX Runtime'],
+      groupName: 'ONNX Runtime build image',
+    },
+    {
+      matchDepNames: ['libdrm'],
+      overrideDatasource: 'gitlab-tags',
+      overridePackageName: 'mesa/drm',
+      registryUrls: ['https://gitlab.freedesktop.org'],
+      extractVersion: '^libdrm-(?<version>.+)$',
+    },
+    {
+      matchDepNames: ['libdisplay-info'],
+      overrideDatasource: 'gitlab-tags',
+      overridePackageName: 'emersion/libdisplay-info',
+      registryUrls: ['https://gitlab.freedesktop.org'],
+    },
+    {
+      matchDepNames: ['pipewire'],
+      overrideDatasource: 'gitlab-tags',
+      overridePackageName: 'pipewire/pipewire',
+      registryUrls: ['https://gitlab.freedesktop.org'],
+    },
+    {
+      matchDepNames: ['pulseaudio'],
+      overrideDatasource: 'gitlab-tags',
+      overridePackageName: 'pulseaudio/pulseaudio',
+      registryUrls: ['https://gitlab.freedesktop.org'],
+      extractVersion: '^v(?<version>.+)$',
+    },
+    {
+      matchDepNames: ['bzip2'],
+      overrideDatasource: 'gitlab-tags',
+      overridePackageName: 'bzip2/bzip2',
+      extractVersion: '^bzip2-(?<version>.+)$',
+    },
+    {
+      matchDepNames: ['zlib'],
+      overridePackageName: 'madler/zlib',
+      extractVersion: '^v(?<version>.+)$',
+    },
+    {
+      matchDepNames: ['libarchive'],
+      overridePackageName: 'libarchive/libarchive',
+      extractVersion: '^v(?<version>.+)$',
+    },
+    {
+      matchDepNames: ['xz'],
+      overridePackageName: 'tukaani-project/xz',
+      extractVersion: '^v(?<version>.+)$',
+    },
+    {
+      matchDepNames: ['zstd'],
+      overridePackageName: 'facebook/zstd',
+      extractVersion: '^v(?<version>.+)$',
+    },
+    {
+      matchDepNames: ['lz4'],
+      overridePackageName: 'lz4/lz4',
+      extractVersion: '^v(?<version>.+)$',
+    },
+    {
+      matchDepNames: ['libva'],
+      overridePackageName: 'intel/libva',
+    },
+    {
+      matchDepNames: ['alsa-lib'],
+      overridePackageName: 'alsa-project/alsa-lib',
+      extractVersion: '^v(?<version>.+)$',
+    },
+  ],
+}

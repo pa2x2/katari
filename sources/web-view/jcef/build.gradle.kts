@@ -1,7 +1,7 @@
 // The desktop web view: Chromium through the JCEF of the JetBrains Runtime the desktop app runs on. The runtime carries
 // JCEF's classes and Chromium, so the module compiles against JCEF's published API and ships none of it; on another
 // runtime it reports JCEF missing and a page that needs Chromium fails to open.
-import app.katari.gradle.jetbrainsruntime.checkJcefApiMatchesJetBrainsRuntime
+import app.katari.gradle.jetbrainsruntime.jcefApiFollowsJetBrainsRuntime
 
 plugins {
     alias(katari.plugins.kotlin.jvm)
@@ -9,7 +9,7 @@ plugins {
     alias(katari.plugins.spotless)
 }
 
-checkJcefApiMatchesJetBrainsRuntime()
+jcefApiFollowsJetBrainsRuntime()
 
 dependencies {
     compileOnly(libs.jcef)

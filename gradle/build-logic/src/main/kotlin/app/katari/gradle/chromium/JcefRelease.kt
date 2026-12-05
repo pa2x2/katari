@@ -10,12 +10,15 @@ internal class JcefRelease(release: File) {
     /** 150.0.14.1233, of 150.0.14.1233+g9df0879. */
     val jcefVersion: String get() = value(VERSION_KEY).substringBefore('+')
 
-    /** 150.0.14, of 150.0.14-g7c1aa68-chromium-150.0.7871.129-api-1.21-263-b17. */
-    val cefVersion: String get() = value(DETAILED_KEY).substringBefore('-')
+    /** 150.0.14-g7c1aa68-chromium-150.0.7871.129-api-1.21-263-b17. */
+    val detailedVersion: String get() = value(DETAILED_KEY)
 
-    /** 150.0.7871.129, of the same. */
+    /** 150.0.14, of the detailed version. */
+    val cefVersion: String get() = detailedVersion.substringBefore('-')
+
+    /** 150.0.7871.129, of the detailed version. */
     val chromiumVersion: String
-        get() = value(DETAILED_KEY).substringAfter(CHROMIUM_MARK, "").substringBefore('-').ifEmpty {
+        get() = detailedVersion.substringAfter(CHROMIUM_MARK, "").substringBefore('-').ifEmpty {
             throw GradleException("The JetBrains Runtime's $DETAILED_KEY names no Chromium version")
         }
 
