@@ -1,0 +1,19 @@
+website/src/pages/index.astro
+  s_d57891c066d2c5::t_8b48843fad7a69 23-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cb8c6d461533d9365ebc3f6eae889ff151bb7ef6",
+  "prompts": {},
+  "sessions": {
+    "s_d57891c066d2c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "caeaf362-4511-4050-8d3d-e8f417cdca74",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
