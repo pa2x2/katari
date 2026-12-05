@@ -27,7 +27,7 @@ internal fun openComicEpisode() {
         scrollTo(By.text(ENGLISH_EPISODE))
     }
     tap(By.text(ENGLISH_EPISODE))
-    find(By.text("1 / 10"))
+    val _ = find(By.text("1 / 10"))
     // The page loads after the reader shows its counter.
     settle(extraMs = 3_000)
 }

@@ -10,6 +10,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /** The Sync page once the desktop has joined: the account, both devices and the way to link another. */
+@Suppress("RETURN_VALUE_NOT_USED")
 @RunWith(AndroidJUnit4::class)
 class SyncPageScenes {
     @Test

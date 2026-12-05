@@ -23,7 +23,7 @@ class TranslatorScenes {
         openTab(HomeTab.Translator)
         enterText(By.clazz("android.widget.EditText"), RASHOMON_OPENING)
         // Its read-aloud button appears with the translation.
-        find(By.desc("Listen to translation"))
+        val _ = find(By.desc("Listen to translation"))
         capture("translator")
     }
 

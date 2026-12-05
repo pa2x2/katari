@@ -19,6 +19,7 @@ import org.junit.runner.RunWith
  * takes in its library for the desktop to join. Its still is the question every device joining an account asks; the
  * Sync page's shots come once the desktop has joined.
  */
+@Suppress("RETURN_VALUE_NOT_USED")
 @RunWith(AndroidJUnit4::class)
 class SignInScenes {
     @Test

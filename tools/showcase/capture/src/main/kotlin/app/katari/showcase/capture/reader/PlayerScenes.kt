@@ -1,3 +1,5 @@
+@file:Suppress("RETURN_VALUE_NOT_USED_COERCION")
+
 package app.katari.showcase.capture.reader
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -15,6 +17,7 @@ import app.katari.showcase.capture.openProfile
 import org.junit.Test
 import org.junit.runner.RunWith
 
+@Suppress("RETURN_VALUE_NOT_USED")
 @RunWith(AndroidJUnit4::class)
 class PlayerScenes {
     /**

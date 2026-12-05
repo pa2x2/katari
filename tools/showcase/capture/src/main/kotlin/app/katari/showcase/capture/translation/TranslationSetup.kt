@@ -23,6 +23,7 @@ import java.util.regex.Pattern
  * downloads the text recognition models, and accepts the Offline Translator disclosure, which backups leave out. The models come over HTTPS, so
  * this runs while the device clock is still real; the pinned showcase date fails certificate checks.
  */
+@Suppress("RETURN_VALUE_NOT_USED")
 @RunWith(AndroidJUnit4::class)
 class TranslationSetup {
     @Test
