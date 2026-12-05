@@ -211,6 +211,15 @@
     {
       matchManagers: ['gradle', 'gradle-wrapper'],
       groupName: 'libraries',
+      // Renovate's own step would run Gradle to rewrite gradle/verification-metadata.xml as a whole; the
+      // postUpgradeTasks below update only the entries a change moves, and the wrapper's own task updates the wrapper.
+      skipArtifactsUpdate: true,
+    },
+    {
+      // No Gradle build here keeps a dependency lock file, so there is nothing for Gradle lock file maintenance to do.
+      matchManagers: ['gradle'],
+      matchUpdateTypes: ['lockFileMaintenance'],
+      enabled: false,
     },
     {
       matchManagers: ['gradle', 'gradle-wrapper'],
