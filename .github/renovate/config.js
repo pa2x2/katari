@@ -1,0 +1,25 @@
+// The settings Renovate takes only from whoever runs it, here .github/workflows/renovate.yml, and never from the
+// repository's .github/renovate.json5.
+module.exports = {
+  platform: 'github',
+  repositories: [process.env.GITHUB_REPOSITORY],
+  onboarding: false,
+  requireConfig: 'required',
+  // Commits made through the API are signed by GitHub as the app's.
+  platformCommit: 'enabled',
+  // Exactly the postUpgradeTasks commands in .github/renovate.json5. They run code from the packages being updated, so
+  // they see only the basic environment Renovate passes on and the two variables below, never the token.
+  allowedCommands: [
+    '^npm ci --ignore-scripts$',
+    '^npm run build$',
+    '^\\./gradlew --console=plain wrapper --gradle-version \\d[\\w.-]*$',
+    '^\\./gradlew --console=plain :desktop:updateChromiumLicences :sources:web-view:jcef:updateJcefApi$',
+    '^bash \\.github/renovate/pin-checksums\\.sh [a-z-]+$',
+    '^python3 \\.github/renovate/release-checksums\\.py io\\.github\\.pa2x2:[\\w.-]+ [\\w.-]+$',
+    '^python3 \\.github/renovate/follow-pom\\.py [\\w-]+ [\\w.-]+:[\\w.-]+:[\\w.-]+ [\\w.-]+(:[\\w.-]+)?$',
+  ],
+  customEnvVariables: {
+    JAVA_HOME: process.env.JAVA_HOME,
+    ANDROID_HOME: process.env.ANDROID_HOME,
+  },
+};
