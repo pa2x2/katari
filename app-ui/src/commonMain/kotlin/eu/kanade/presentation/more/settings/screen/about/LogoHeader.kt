@@ -1,7 +1,6 @@
-package eu.kanade.presentation.more
+package eu.kanade.presentation.more.settings.screen.about
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,12 +15,9 @@ import app.katari.ui.resources.Res
 import app.katari.ui.resources.ic_katari
 import org.jetbrains.compose.resources.painterResource
 
-/** The app logo heading a screen, with [below] under it and Pon standing on the row group that follows. */
+/** The app logo heading About, with Pon standing on the row group that follows. */
 @Composable
-fun LogoHeader(
-    iconPadding: PaddingValues = PaddingValues(),
-    below: @Composable () -> Unit = {},
-) {
+internal fun LogoHeader() {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -30,10 +26,9 @@ fun LogoHeader(
             painter = painterResource(Res.drawable.ic_katari),
             contentDescription = null,
             modifier = Modifier
-                .padding(iconPadding)
+                .padding(top = KatariTheme.spacing.xxl + KatariTheme.spacing.xl, bottom = KatariTheme.spacing.m)
                 .size(KatariTheme.sizes.artworkLarge),
         )
-        below()
         PonOnRows(PonPose.Hello)
     }
 }
