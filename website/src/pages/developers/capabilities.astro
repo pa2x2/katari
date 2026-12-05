@@ -6,7 +6,6 @@ import Members from "../../developers/reference/Members.astro";
 import Path from "../../guide/Path.astro";
 import Snippet from "../../guide/Snippet.astro";
 import Task from "../../guide/Task.astro";
-import { sitePath } from "../../site/links.ts";
 
 const settings = `
 override fun setupPreferenceScreen(screen: EntryPreferenceScreen) {
@@ -115,14 +114,14 @@ class ExampleShows : EntryHttpSource(), WebPageSource {
       </Member>
       <Member signature="interface MergedEntrySource : UnifiedSource">
         A title made of other titles of the source, such as a show of several seasons. See
-        <a href={sitePath("developers/source/#merged")}>Merged entries</a>.
+        <a href="/developers/source/#merged">Merged entries</a>.
         <Members label="Implement">
           <Member signature="suspend fun getMergedEntries(entry: SEntry): List<SEntry>" />
         </Members>
       </Member>
       <Member signature="interface DeferredStreamSource : UnifiedSource">
         Video links that take extra requests to find, looked up only for the stream about to play. See
-        <a href={sitePath("developers/video/#deferred")}>Links found later</a>.
+        <a href="/developers/video/#deferred">Links found later</a>.
         <Members label="Implement">
           <Member signature="suspend fun resolveStream(chapter: SEntryChapter, stream: VideoStream): VideoStream" />
         </Members>
@@ -138,7 +137,7 @@ class ExampleShows : EntryHttpSource(), WebPageSource {
       </Member>
       <Member signature="interface ChapterListPartsSource : UnifiedSource">
         A long chapter list read in parts, the newest first and the older ones in the background. See
-        <a href={sitePath("developers/source/#chapter-parts")}>Long chapter lists</a>.
+        <a href="/developers/source/#chapter-parts">Long chapter lists</a>.
         <Members label="Implement">
           <Member signature="suspend fun getOlderChapters(entry: SEntry, token: String): ChapterListPart" />
         </Members>
@@ -210,7 +209,7 @@ class ExampleShows : EntryHttpSource(), WebPageSource {
 
   <Task id="settings" title="Settings">
     <p>
-      Settings are AndroidX preferences, and Katari keeps their values for each source and each <a href={sitePath("docs/profiles/")}>profile</a>.
+      Settings are AndroidX preferences, and Katari keeps their values for each source and each <a href="/docs/profiles/">profile</a>.
       Read them with <code>getSourcePreferences()</code>:
     </p>
     <Snippet lang="kotlin" code={settings} />
@@ -311,7 +310,7 @@ class ExampleShows : EntryHttpSource(), WebPageSource {
     <p>
       Katari closes a page after five minutes without a call, when memory runs short, or when its renderer stops, and makes and prepares
       a new one for the next call. It calls <code>prepareWebPage</code> again for a kept page when the user switches
-      <a href={sitePath("docs/profiles/")}>profile</a>, since the source's settings may differ. It keeps two pages per source on Android
+      <a href="/docs/profiles/">profile</a>, since the source's settings may differ. It keeps two pages per source on Android
       and one on Linux, so a second name waits for, or replaces, the source's other page there.
     </p>
     <Callout label="Errors" tone="warning">

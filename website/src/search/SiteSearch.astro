@@ -4,7 +4,6 @@
 // Results drop down under the header's field; narrow headers have no room for the field, so an icon turns the whole
 // header into it.
 import Pon from "../mascot/Pon.astro";
-import { sitePath } from "../site/links.ts";
 
 interface Props {
   /** The part of the site the visitor is reading, as pages label it for search; its results come first. */
@@ -14,7 +13,7 @@ interface Props {
 const { section } = Astro.props;
 ---
 
-<div class="site-search" data-bundle={sitePath("pagefind/")} data-base={sitePath()} data-section={section}>
+<div class="site-search" data-section={section}>
   <button class="expand" type="button" aria-expanded="false" aria-controls="site-search-field">
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
     <span class="visually-hidden">Search</span>
@@ -64,11 +63,12 @@ const { section } = Astro.props;
     filters?: Record<string, string>;
   }
   interface Pagefind {
-    options(options: Record<string, unknown>): Promise<void>;
     search(query: string, options?: SearchOptions): Promise<{ results: Result[] }>;
     debouncedSearch(query: string, options?: SearchOptions): Promise<{ results: Result[] } | null>;
   }
 
+  // Not a literal import: Vite would try to bundle it, and Pagefind writes it only after the Astro build.
+  const pagefindBundle = "/pagefind/pagefind.js";
   const shown = 8;
   const sectionsShown = 3;
 
@@ -91,12 +91,7 @@ const { section } = Astro.props;
 
   // The index is only fetched once someone starts searching, so pages load without it.
   const load = () =>
-    (loading ??= (async () => {
-      const pagefind: Pagefind = await import(/* @vite-ignore */ `${root.dataset.bundle}pagefind.js`);
-      // The index holds addresses relative to the site's root, which GitHub Pages serves under a base path.
-      await pagefind.options({ baseUrl: root.dataset.base });
-      return pagefind;
-    })());
+    (loading ??= import(/* @vite-ignore */ pagefindBundle) as Promise<Pagefind>);
 
   const setExpanded = (expanded: boolean) => {
     root.classList.toggle("expanded", expanded);

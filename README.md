@@ -17,9 +17,9 @@
 
 Comics, books, and video in one app.
 
-[![Download for Android](https://img.shields.io/github/v/release/pa2x2/katari?display_name=tag&sort=semver&filter=v*&label=Android&style=for-the-badge&logo=android&logoColor=white&color=1f6feb)](https://pa2x2.github.io/katari/download/#android)
-[![Download for Linux](https://img.shields.io/github/v/release/pa2x2/katari?display_name=tag&sort=date&filter=desktop-v*&label=Linux&style=for-the-badge&logo=linux&logoColor=white&color=1f6feb)](https://pa2x2.github.io/katari/download/#linux)
-[![Website](https://img.shields.io/badge/Website-pa2x2.github.io%2Fkatari-1f6feb?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMS45OSAyQzYuNDcgMiAyIDYuNDggMiAxMnM0LjQ3IDEwIDkuOTkgMTBDMTcuNTIgMjIgMjIgMTcuNTIgMjIgMTJTMTcuNTIgMiAxMS45OSAyem02LjkzIDZoLTIuOTVhMTUuNjUgMTUuNjUgMCAwIDAtMS4zOC0zLjU2QTguMDMgOC4wMyAwIDAgMSAxOC45MiA4ek0xMiA0LjA0Yy44MyAxLjIgMS40OCAyLjUzIDEuOTEgMy45NmgtMy44MmMuNDMtMS40MyAxLjA4LTIuNzYgMS45MS0zLjk2ek00LjI2IDE0QzQuMSAxMy4zNiA0IDEyLjY5IDQgMTJzLjEtMS4zNi4yNi0yaDMuMzhjLS4wOC42Ni0uMTQgMS4zMi0uMTQgMnMuMDYgMS4zNC4xNCAySDQuMjZ6bS44MiAyaDIuOTVjLjMyIDEuMjUuNzggMi40NSAxLjM4IDMuNTZBNy45OSA3Ljk5IDAgMCAxIDUuMDggMTZ6bTIuOTUtOEg1LjA4YTcuOTkgNy45OSAwIDAgMSA0LjMzLTMuNTZBMTUuNjUgMTUuNjUgMCAwIDAgOC4wMyA4ek0xMiAxOS45NmMtLjgzLTEuMi0xLjQ4LTIuNTMtMS45MS0zLjk2aDMuODJjLS40MyAxLjQzLTEuMDggMi43Ni0xLjkxIDMuOTZ6TTE0LjM0IDE0SDkuNjZjLS4wOS0uNjYtLjE2LTEuMzItLjE2LTJzLjA3LTEuMzUuMTYtMmg0LjY4Yy4wOS42NS4xNiAxLjMyLjE2IDJzLS4wNyAxLjM0LS4xNiAyem0uMjUgNS41NmMuNi0xLjExIDEuMDYtMi4zMSAxLjM4LTMuNTZoMi45NWE4LjAzIDguMDMgMCAwIDEtNC4zMyAzLjU2ek0xNi4zNiAxNGMuMDgtLjY2LjE0LTEuMzIuMTQtMnMtLjA2LTEuMzQtLjE0LTJoMy4zOGMuMTYuNjQuMjYgMS4zMS4yNiAycy0uMSAxLjM2LS4yNiAyaC0zLjM4eiIvPjwvc3ZnPg==)](https://pa2x2.github.io/katari/)
+[![Download for Android](https://img.shields.io/github/v/release/pa2x2/katari?display_name=tag&sort=semver&filter=v*&label=Android&style=for-the-badge&logo=android&logoColor=white&color=1f6feb)](https://katari.kvit.cc/download/#android)
+[![Download for Linux](https://img.shields.io/github/v/release/pa2x2/katari?display_name=tag&sort=date&filter=desktop-v*&label=Linux&style=for-the-badge&logo=linux&logoColor=white&color=1f6feb)](https://katari.kvit.cc/download/#linux)
+[![Website](https://img.shields.io/badge/Website-katari.kvit.cc-1f6feb?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMS45OSAyQzYuNDcgMiAyIDYuNDggMiAxMnM0LjQ3IDEwIDkuOTkgMTBDMTcuNTIgMjIgMjIgMTcuNTIgMjIgMTJTMTcuNTIgMiAxMS45OSAyem02LjkzIDZoLTIuOTVhMTUuNjUgMTUuNjUgMCAwIDAtMS4zOC0zLjU2QTguMDMgOC4wMyAwIDAgMSAxOC45MiA4ek0xMiA0LjA0Yy44MyAxLjIgMS40OCAyLjUzIDEuOTEgMy45NmgtMy44MmMuNDMtMS40MyAxLjA4LTIuNzYgMS45MS0zLjk2ek00LjI2IDE0QzQuMSAxMy4zNiA0IDEyLjY5IDQgMTJzLjEtMS4zNi4yNi0yaDMuMzhjLS4wOC42Ni0uMTQgMS4zMi0uMTQgMnMuMDYgMS4zNC4xNCAySDQuMjZ6bS44MiAyaDIuOTVjLjMyIDEuMjUuNzggMi40NSAxLjM4IDMuNTZBNy45OSA3Ljk5IDAgMCAxIDUuMDggMTZ6bTIuOTUtOEg1LjA4YTcuOTkgNy45OSAwIDAgMSA0LjMzLTMuNTZBMTUuNjUgMTUuNjUgMCAwIDAgOC4wMyA4ek0xMiAxOS45NmMtLjgzLTEuMi0xLjQ4LTIuNTMtMS45MS0zLjk2aDMuODJjLS40MyAxLjQzLTEuMDggMi43Ni0xLjkxIDMuOTZ6TTE0LjM0IDE0SDkuNjZjLS4wOS0uNjYtLjE2LTEuMzItLjE2LTJzLjA3LTEuMzUuMTYtMmg0LjY4Yy4wOS42NS4xNiAxLjMyLjE2IDJzLS4wNyAxLjM0LS4xNiAyem0uMjUgNS41NmMuNi0xLjExIDEuMDYtMi4zMSAxLjM4LTMuNTZoMi45NWE4LjAzIDguMDMgMCAwIDEtNC4zMyAzLjU2ek0xNi4zNiAxNGMuMDgtLjY2LjE0LTEuMzIuMTQtMnMtLjA2LTEuMzQtLjE0LTJoMy4zOGMuMTYuNjQuMjYgMS4zMS4yNiAycy0uMSAxLjM2LS4yNiAyaC0zLjM4eiIvPjwvc3ZnPg==)](https://katari.kvit.cc/)
 
 <img src="https://raw.githubusercontent.com/pa2x2/katari/assets/library.png" alt="A Katari library holding comics, books, and films" width="300" />
 
@@ -49,15 +49,15 @@ Katari doesn't come with any extensions. It loads extensions built with these li
 
 <!-- extension-compatibility:end -->
 
-Extensions built with any other version aren't loaded. [Extension compatibility](https://pa2x2.github.io/katari/docs/extension-compatibility/) says what to do about them.
+Extensions built with any other version aren't loaded. [Extension compatibility](https://katari.kvit.cc/docs/extension-compatibility/) says what to do about them.
 
 ## Sync
 
-Katari can keep your library, reading progress, history and settings the same on all your devices, through a sync server you run yourself. [Sync](https://pa2x2.github.io/katari/docs/sync/) explains how to use it, and [Running a sync server](https://pa2x2.github.io/katari/docs/sync-server/) how to set one up with Docker.
+Katari can keep your library, reading progress, history and settings the same on all your devices, through a sync server you run yourself. [Sync](https://katari.kvit.cc/docs/sync/) explains how to use it, and [Running a sync server](https://katari.kvit.cc/docs/sync-server/) how to set one up with Docker.
 
 ## Privacy
 
-Katari keeps your library on your device. The [privacy policy](https://pa2x2.github.io/katari/privacy/) lists what it sends, where it goes, and how to turn it off.
+Katari keeps your library on your device. The [privacy policy](https://katari.kvit.cc/privacy/) lists what it sends, where it goes, and how to turn it off.
 
 ## Disclaimer
 

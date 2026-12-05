@@ -6,7 +6,7 @@ import PlatformAnswers from "../../guide/PlatformAnswers.astro";
 import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Task from "../../guide/Task.astro";
 import Pon from "../../mascot/Pon.astro";
-import { leavesSite, REPOSITORY, sitePath } from "../../site/links.ts";
+import { leavesSite, REPOSITORY } from "../../site/links.ts";
 ---
 
 <GuidePage manual="docs" slug="troubleshooting" lead="The problems people run into most, and what fixes them.">
@@ -66,7 +66,7 @@ import { leavesSite, REPOSITORY, sitePath } from "../../site/links.ts";
   <Task id="extensions" title="An extension doesn't show up">
     <p>
       Under <Path>Browse › Extensions</Path>, extensions that can't be used are listed under <strong>Not loaded</strong>, labelled with why.
-      <a href={sitePath("docs/extension-compatibility/")}>Extension compatibility</a> explains each label and lists the extension versions
+      <a href="/docs/extension-compatibility/">Extension compatibility</a> explains each label and lists the extension versions
       Katari loads.
     </p>
     <p>
@@ -85,7 +85,7 @@ import { leavesSite, REPOSITORY, sitePath } from "../../site/links.ts";
       <li>If the source or its server refuses, tap <strong>Open in WebView</strong>, pass the site's check, and tap <strong>Retry</strong>.</li>
       <li>If the video still won't play, try another server or quality, or on Android the other player.</li>
       <li>
-        <PlatformLabel platform="Android" lead />If <a href={sitePath("docs/video/#mpv-addon")}>the mpv add-on</a> is missing or out of date, its row under
+        <PlatformLabel platform="Android" lead />If <a href="/docs/video/#mpv-addon">the mpv add-on</a> is missing or out of date, its row under
         <Path>Settings › Players › Anime player</Path> says so and offers the fix.
       </li>
     </ul>
@@ -110,7 +110,7 @@ import { leavesSite, REPOSITORY, sitePath } from "../../site/links.ts";
     <p>
       <strong>Waiting for a non-metered network</strong> means the download was approved for unmetered networks only. Connect to Wi-Fi or
       another unmetered network, or start it again and tick <strong>Allow download on metered networks</strong>. <strong>Not enough storage</strong> needs space freed first. See
-      <a href={sitePath("docs/translation/#text-recognition")}>Translation</a>.
+      <a href="/docs/translation/#text-recognition">Translation</a>.
     </p>
   </Task>
 
@@ -119,8 +119,8 @@ import { leavesSite, REPOSITORY, sitePath } from "../../site/links.ts";
       <li>
         <PlatformLabel platform="Android" lead /><strong>This update is signed with a different key than the installed app</strong>: the
         Katari you have was built by someone else, and Android won't replace it.
-        <a href={sitePath("docs/backups-and-storage/#backup")}>Back up</a>, uninstall it, install Katari from the
-        <a href={sitePath("download/")}>download page</a>, and restore the backup.
+        <a href="/docs/backups-and-storage/#backup">Back up</a>, uninstall it, install Katari from the
+        <a href="/download/">download page</a>, and restore the backup.
       </li>
       <li><strong>GitHub is limiting update checks from this network</strong>: try again later.</li>
       <li>
@@ -129,13 +129,13 @@ import { leavesSite, REPOSITORY, sitePath } from "../../site/links.ts";
       </li>
       <li>
         <PlatformLabel platform="Linux" lead /><strong>Katari can't replace its AppImage at …</strong>: move the AppImage to a folder you
-        can write to, or download the new version from the <a href={sitePath("download/")}>download page</a>.
+        can write to, or download the new version from the <a href="/download/">download page</a>.
       </li>
     </ul>
     <Callout label="Separate apps">
       <p>
         Katari, Katari FOSS and Katari for Linux are separate apps with separate libraries. Installing one doesn't update or replace
-        another; move your library between them with a <a href={sitePath("docs/backups-and-storage/#backup")}>backup</a>.
+        another; move your library between them with a <a href="/docs/backups-and-storage/#backup">backup</a>.
       </p>
     </Callout>
   </Task>

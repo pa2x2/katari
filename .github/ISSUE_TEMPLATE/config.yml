@@ -1,13 +1,13 @@
 blank_issues_enabled: false
 contact_links:
   - name: 📖 Katari docs
-    url: https://pa2x2.github.io/katari/docs/
+    url: https://katari.kvit.cc/docs/
     about: Setup, features, and answers to common questions
   - name: 🛠️ Troubleshooting
-    url: https://pa2x2.github.io/katari/docs/troubleshooting/
+    url: https://katari.kvit.cc/docs/troubleshooting/
     about: Fixes for common problems, including source and extension errors
   - name: 🗄️ Running a sync server
-    url: https://pa2x2.github.io/katari/docs/sync-server/
+    url: https://katari.kvit.cc/docs/sync-server/
     about: Setup, HTTPS, accounts and updates for the sync server
   - name: ⬇️ Katari releases
     url: https://github.com/pa2x2/katari/releases/latest

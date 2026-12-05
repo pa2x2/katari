@@ -1,6 +1,6 @@
 ---
 import Pon from "../mascot/Pon.astro";
-import { leavesSite, RELEASES, REPOSITORY, sitePath } from "./links.ts";
+import { leavesSite, RELEASES, REPOSITORY } from "./links.ts";
 
 const columns = [
   {
@@ -9,17 +9,17 @@ const columns = [
       { label: "Source code", href: REPOSITORY, external: true },
       { label: "Releases", href: RELEASES, external: true },
       { label: "Report a problem", href: `${REPOSITORY}/issues`, external: true },
-      { label: "Meet Pon", href: sitePath("pon/") },
+      { label: "Meet Pon", href: "/pon/" },
     ],
   },
   {
     title: "Website",
     links: [
-      { label: "Download", href: sitePath("download/") },
-      { label: "Docs", href: sitePath("docs/") },
-      { label: "Developers", href: sitePath("developers/") },
-      { label: "Credits", href: sitePath("credits/") },
-      { label: "Privacy policy", href: sitePath("privacy/") },
+      { label: "Download", href: "/download/" },
+      { label: "Docs", href: "/docs/" },
+      { label: "Developers", href: "/developers/" },
+      { label: "Credits", href: "/credits/" },
+      { label: "Privacy policy", href: "/privacy/" },
     ],
   },
 ];
@@ -31,7 +31,7 @@ const columns = [
   </div>
   <div class="inner">
     <div class="brand">
-      <img class="logo" src={sitePath("katari.svg")} alt="" width="40" height="40" />
+      <img class="logo" src="/katari.svg" alt="" width="40" height="40" />
       <p>Every kind of story.<br />One library.</p>
     </div>
     {
@@ -52,7 +52,7 @@ const columns = [
   <div class="legal">
     <p>
       Katari hosts no content and has no affiliation with the content providers it can reach. The screenshots show openly
-      licensed works; see the <a href={sitePath("credits/")}>credits</a>.
+      licensed works; see the <a href="/credits/">credits</a>.
     </p>
     <p>
       Katari is a personal project, built for my own use. Requests for features or changes may go unanswered, and forking

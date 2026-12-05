@@ -3,7 +3,6 @@ import globalSearch from "../../captures/global-search.png";
 import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
 import Task from "../../guide/Task.astro";
-import { sitePath } from "../../site/links.ts";
 ---
 
 <GuidePage manual="docs" slug="first-steps" lead="Katari comes empty. Here is how to go from setup to the first title in your library.">
@@ -11,7 +10,7 @@ import { sitePath } from "../../site/links.ts";
     <p>
       Titles come from sources, and sources come in extensions. Add an extension store under <Path>Browse › Extensions › ⋮ › Extension
       stores</Path>, then install the extensions you want from <Path>Browse › Extensions</Path>.
-      <a href={sitePath("docs/extension-stores/")}>Extension stores</a> walks through both, and what to do when an extension shows as
+      <a href="/docs/extension-stores/">Extension stores</a> walks through both, and what to do when an extension shows as
       <strong>Untrusted</strong>.
     </p>
   </Task>
@@ -34,7 +33,7 @@ import { sitePath } from "../../site/links.ts";
     </ol>
     <p>
       To skip the question, pick a category under <Path>Settings › Library › Default category</Path>. New chapters, episodes and books
-      of everything in your library arrive in the <strong>Updates</strong> tab; <a href={sitePath("docs/library-updates/")}>Library
+      of everything in your library arrive in the <strong>Updates</strong> tab; <a href="/docs/library-updates/">Library
       updates</a> explains when Katari checks.
     </p>
   </Task>

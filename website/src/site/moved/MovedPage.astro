@@ -1,14 +1,13 @@
 ---
 // A page that only sends the visitor to where it moved, keeping the #section the old link pointed at: a meta refresh
 // alone would drop it.
-import { sitePath } from "../links.ts";
 
 interface Props {
   /** The page's current path on the site. */
   target: string;
 }
 
-const target = sitePath(Astro.props.target);
+const target = `/${Astro.props.target}`;
 ---
 
 <!doctype html>
