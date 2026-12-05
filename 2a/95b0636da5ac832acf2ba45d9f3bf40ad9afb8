@@ -1,0 +1,47 @@
+app/src/main/java/app/katari/android/launch/ExternalScreens.kt
+  s_61bdc7fb827428::t_aff0f4c397da94 1-36
+app/src/main/java/app/katari/android/sync/AndroidInstantSyncSetup.kt
+  s_61bdc7fb827428::t_de5f147150c83d 8,50
+app/src/main/java/app/katari/appupdate/AndroidAppUpdatePlatform.kt
+  s_61bdc7fb827428::t_4aaaf3d4b16778 73
+app/src/main/java/app/katari/appupdate/install/AppUpdateInstaller.kt
+  s_61bdc7fb827428::t_b3ba6f596cf997 16,64-69
+app/src/main/java/app/katari/appupdate/mpvaddon/MpvAddonController.kt
+  s_61bdc7fb827428::t_eb9407e1c82ff0 3,163
+app/src/main/java/app/katari/appupdate/ui/AppUpdatePrompt.kt
+  s_61bdc7fb827428::t_5a3ae1b49970e2 62,86
+app/src/main/java/eu/kanade/presentation/more/onboarding/AndroidOnboardingPermissions.kt
+  s_61bdc7fb827428::t_795b66be58cefd 18,67-68,100
+app/src/main/java/eu/kanade/presentation/more/settings/screen/animeplayer/MpvAddonSettingsRow.kt
+  s_61bdc7fb827428::t_396ebc49c35ad7 17,80,142
+app/src/main/java/eu/kanade/presentation/more/settings/screen/notifications/AndroidAppNotifications.kt
+  s_61bdc7fb827428::t_4d4dde06b741af 5,16
+app/src/main/java/eu/kanade/tachiyomi/extension/AndroidExtensionSystemPackages.kt
+  s_61bdc7fb827428::t_19866492231f12 9,32
+app/src/main/java/eu/kanade/tachiyomi/extension/platform/AndroidExtensionPackageInstaller.kt
+  s_61bdc7fb827428::t_50b6928cf586b8 7,149
+app/src/main/java/eu/kanade/tachiyomi/util/system/ContextExtensions.kt
+  s_61bdc7fb827428::t_6d6d36ac213f63 14,96
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_61bdc7fb827428::t_1af41815041b04 3323
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerAddonProblemOverlay.kt
+  s_61bdc7fb827428::t_0a06cf50d0b693 110
+features/video-engine/mpv/src/androidMain/kotlin/app/katari/video/engine/mpv/install/MpvAddonInstallation.kt
+  s_61bdc7fb827428::t_08622935121185 3,22-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2a95b0636da5ac832acf2ba45d9f3bf40ad9afb8",
+  "prompts": {},
+  "sessions": {
+    "s_61bdc7fb827428": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "57a81fba-a78a-47aa-8460-8f1a4813c878",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
