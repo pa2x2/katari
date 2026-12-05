@@ -1,0 +1,19 @@
+.github/renovate.json5
+  s_0e677156bdbc7a::t_713831df9884af 214-222
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2d97c1e348e17b5598fa3f29c5ae60e31637d805",
+  "prompts": {},
+  "sessions": {
+    "s_0e677156bdbc7a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bb56c9f0-8193-4c75-83f3-7f92c16a45ad",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
