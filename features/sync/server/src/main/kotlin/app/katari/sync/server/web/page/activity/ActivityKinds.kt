@@ -46,6 +46,7 @@ private val KINDS: Map<String, Pair<ActivityArea, String>> = mapOf(
     "chapter" to (ActivityArea.Reading to "chapters"),
     "progress" to (ActivityArea.Reading to "reading positions"),
     "history" to (ActivityArea.Reading to "history entries"),
+    "feed.state" to (ActivityArea.Reading to "places in feeds"),
     "activity.session" to (ActivityArea.Statistics to "reading sessions"),
     "activity.segment" to (ActivityArea.Statistics to "session parts"),
     "activity.completion" to (ActivityArea.Statistics to "finished chapters"),

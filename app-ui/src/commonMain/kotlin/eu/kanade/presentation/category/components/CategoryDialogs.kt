@@ -18,6 +18,7 @@ import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.Checkbox
 import app.katari.presentation.kit.control.TriStateCheckbox
+import app.katari.presentation.kit.dialog.ChoiceDialog
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
@@ -176,9 +177,12 @@ fun ChangeCategoryDialog(
         return
     }
     var selection by remember { mutableStateOf(initialSelection) }
-    Dialog(
-        onDismissRequest = onDismissRequest,
+    val names = selection.map { it.value.visualName }
+    ChoiceDialog(
         title = stringResource(MR.strings.action_move_category),
+        options = selection.indices.toList(),
+        optionLabel = { names[it] },
+        onDismissRequest = onDismissRequest,
         confirm = DialogAction(
             label = stringResource(MR.strings.action_save),
             onClick = {
@@ -201,30 +205,21 @@ fun ChangeCategoryDialog(
                 onEditCategories()
             },
         ),
-    ) {
-        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-            selection.forEach { checkbox ->
-                val onChange = {
-                    val index = selection.indexOf(checkbox)
-                    if (index != -1) {
-                        selection = selection.toMutableList().apply { this[index] = checkbox.next() }
-                    }
+    ) { index ->
+        val checkbox = selection[index]
+        SettingsRow(
+            title = names[index],
+            leading = {
+                when (checkbox) {
+                    is CheckboxState.TriState -> TriStateCheckbox(
+                        state = checkbox.asToggleableState(),
+                        onClick = null,
+                    )
+                    is CheckboxState.State -> Checkbox(checked = checkbox.isChecked, onCheckedChange = null)
                 }
-                SettingsRow(
-                    title = checkbox.value.visualName,
-                    leading = {
-                        when (checkbox) {
-                            is CheckboxState.TriState -> TriStateCheckbox(
-                                state = checkbox.asToggleableState(),
-                                onClick = null,
-                            )
-                            is CheckboxState.State -> Checkbox(checked = checkbox.isChecked, onCheckedChange = null)
-                        }
-                    },
-                    role = Role.Checkbox,
-                    onClick = onChange,
-                )
-            }
-        }
+            },
+            role = Role.Checkbox,
+            onClick = { selection = selection.toMutableList().apply { this[index] = checkbox.next() } },
+        )
     }
 }

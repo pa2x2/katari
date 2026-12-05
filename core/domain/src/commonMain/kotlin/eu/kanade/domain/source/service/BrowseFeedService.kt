@@ -1,33 +1,43 @@
 package eu.kanade.domain.source.service
 
+import eu.kanade.domain.source.feed.FeedStateRepository
+import eu.kanade.domain.source.feed.SourceFeedState
+import eu.kanade.domain.source.model.FeedItemRef
+import eu.kanade.domain.source.model.FilterStateNode
 import eu.kanade.domain.source.model.SourceFeed
-import eu.kanade.domain.source.model.SourceFeedAnchor
 import eu.kanade.domain.source.model.SourceFeedContentMode
+import eu.kanade.domain.source.model.SourceFeedNewItems
 import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.domain.source.model.SourceFeedTimeline
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
-private val presetMutationLock = Any()
+private val presetMutationLock = Mutex()
 
+/**
+ * A profile's saved feeds, their presets, and what each feed shows: its loaded items, kept in this device's
+ * preferences, and where the person is in it ([SourceFeedState]), which syncs.
+ */
 class BrowseFeedService(
     private val preferences: SourcePreferences,
+    private val feedStates: FeedStateRepository,
+    /** The profile [preferences] belong to. */
+    private val profileId: () -> Long,
     private val profilePreferences: ProfileSourcePreferences? = null,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) {
 
     fun forProfile(profileId: Long): BrowseFeedService {
         val preferences = profilePreferences?.forProfile(profileId) ?: return this
-        return BrowseFeedService(preferences)
+        return BrowseFeedService(preferences, feedStates, { profileId }, clock = clock)
     }
 
-    fun stateSnapshot(): State {
-        return State(
-            presets = preferences.savedFeedPresets.get(),
-            feeds = preferences.savedFeeds.get(),
-            selectedFeedId = preferences.selectedFeedId.get().takeIf { it.isNotBlank() },
-            selectedVideoFeedId = preferences.selectedVideoFeedId.get().takeIf { it.isNotBlank() },
-        )
-    }
+    fun presetsSnapshot(): List<SourceFeedPreset> = preferences.savedFeedPresets.get()
+
+    fun feedsSnapshot(): List<SourceFeed> = preferences.savedFeeds.get()
 
     fun presets(): Flow<List<SourceFeedPreset>> {
         return preferences.savedFeedPresets.changes()
@@ -37,24 +47,24 @@ class BrowseFeedService(
         return preferences.savedFeeds.changes()
     }
 
+    /** The saved feeds, with the feed of each content mode picked last on any device. */
     fun state(): Flow<State> {
-        return combine(
-            presets(),
-            feeds(),
-            preferences.selectedFeedId.changes(),
-            preferences.selectedVideoFeedId.changes(),
-        ) { presets, feeds, selectedFeedId, selectedVideoFeedId ->
+        return combine(presets(), feeds(), feedStates.subscribeSelections(profileId())) { presets, feeds, selections ->
+            fun selected(mode: SourceFeedContentMode) = feeds
+                .filter { it.contentMode == mode && it.id in selections }
+                .maxByOrNull { selections.getValue(it.id) }
+                ?.id
             State(
                 presets = presets,
                 feeds = feeds,
-                selectedFeedId = selectedFeedId.takeIf { it.isNotBlank() },
-                selectedVideoFeedId = selectedVideoFeedId.takeIf { it.isNotBlank() },
+                selectedFeedId = selected(SourceFeedContentMode.Browse),
+                selectedVideoFeedId = selected(SourceFeedContentMode.Video),
             )
         }
     }
 
-    fun migratePresetFilters(original: SourceFeedPreset, filters: List<eu.kanade.domain.source.model.FilterStateNode>) {
-        synchronized(presetMutationLock) {
+    suspend fun migratePresetFilters(original: SourceFeedPreset, filters: List<FilterStateNode>) {
+        presetMutationLock.withLock {
             if (original.filters == filters) return
             val current = preferences.savedFeedPresets.get()
             if (current.firstOrNull { it.id == original.id } != original) return
@@ -64,8 +74,8 @@ class BrowseFeedService(
         }
     }
 
-    fun savePreset(preset: SourceFeedPreset) {
-        synchronized(presetMutationLock) {
+    suspend fun savePreset(preset: SourceFeedPreset) {
+        presetMutationLock.withLock {
             val existingPresets = preferences.savedFeedPresets.get()
             val previousPreset = existingPresets.firstOrNull { it.id == preset.id }
             preferences.savedFeedPresets.set(
@@ -78,64 +88,37 @@ class BrowseFeedService(
             if (previousPreset != null && previousPreset.feedBehaviorChanged(preset)) {
                 preferences.savedFeeds.get()
                     .filter { it.presetId == preset.id }
-                    .map(SourceFeed::id)
-                    .forEach(::clearTimeline)
+                    .forEach { clearTimeline(it.id) }
             }
         }
     }
 
-    fun removePreset(presetId: String) {
-        synchronized(presetMutationLock) {
+    suspend fun removePreset(presetId: String) {
+        presetMutationLock.withLock {
             preferences.savedFeedPresets.set(
                 preferences.savedFeedPresets.get().filterNot { it.id == presetId },
             )
 
-            val removedFeedIds = preferences.savedFeeds.get()
-                .filter { it.presetId == presetId }
-                .map(SourceFeed::id)
-            val remainingFeeds = preferences.savedFeeds.get().filterNot { it.presetId == presetId }
-            preferences.savedFeeds.set(remainingFeeds)
-            removedFeedIds.forEach(::clearTimeline)
-
-            val selectedFeedId = preferences.selectedFeedId.get()
-            if (selectedFeedId.isNotBlank() && remainingFeeds.none { it.id == selectedFeedId }) {
-                preferences.selectedFeedId.set(
-                    remainingFeeds.firstOrNull {
-                        it.enabled && it.contentMode == SourceFeedContentMode.Browse
-                    }?.id.orEmpty(),
-                )
-            }
-            val selectedVideoFeedId = preferences.selectedVideoFeedId.get()
-            if (selectedVideoFeedId.isNotBlank() && remainingFeeds.none { it.id == selectedVideoFeedId }) {
-                preferences.selectedVideoFeedId.set(
-                    remainingFeeds.firstOrNull {
-                        it.enabled && it.contentMode == SourceFeedContentMode.Video
-                    }?.id.orEmpty(),
-                )
-            }
+            val (removed, remaining) = preferences.savedFeeds.get().partition { it.presetId == presetId }
+            preferences.savedFeeds.set(remaining)
+            removed.forEach { forget(it.id) }
         }
     }
 
-    fun createFeed(feed: SourceFeed) {
+    suspend fun createFeed(feed: SourceFeed) {
         preferences.savedFeeds.set(
             preferences.savedFeeds.get()
                 .filterNot { it.id == feed.id }
                 .plus(feed),
         )
-        if (feed.enabled) {
-            selectedFeedPreference(feed.contentMode).set(feed.id)
-        }
+        if (feed.enabled) selectFeed(feed.id)
     }
 
-    fun updateFeed(feed: SourceFeed) {
+    suspend fun updateFeed(feed: SourceFeed) {
         preferences.savedFeeds.set(
             preferences.savedFeeds.get().map { if (it.id == feed.id) feed else it },
         )
-        if (feed.enabled) {
-            selectedFeedPreference(feed.contentMode).set(feed.id)
-        } else if (selectedFeedPreference(feed.contentMode).get() == feed.id) {
-            selectedFeedPreference(feed.contentMode).set("")
-        }
+        if (feed.enabled) selectFeed(feed.id)
     }
 
     fun renameFeed(feedId: String, title: String?) {
@@ -145,40 +128,26 @@ class BrowseFeedService(
     }
 
     /** Removes the feed and returns what [restoreFeed] needs to put it back, or null if it did not exist. */
-    fun removeFeed(feedId: String): RemovedFeed? {
+    suspend fun removeFeed(feedId: String): RemovedFeed? {
         val feeds = preferences.savedFeeds.get()
         val index = feeds.indexOfFirst { it.id == feedId }
         if (index == -1) return null
         val timeline = preferences.feedTimeline(feedId)
-        val anchor = preferences.feedAnchor(feedId)
-        val selectedFeed = selectedFeedPreference(feeds[index].contentMode)
-        val removed = RemovedFeed(
-            feed = feeds[index],
-            index = index,
-            timeline = timeline.get().takeIf { timeline.isSet() },
-            anchor = anchor.get().takeIf { anchor.isSet() },
-            wasSelected = selectedFeed.get() == feedId,
-        )
+        val removedTimeline = timeline.get().takeIf { timeline.isSet() }
 
         preferences.savedFeeds.set(feeds.filterNot { it.id == feedId })
-        clearTimeline(feedId)
-        if (removed.wasSelected) {
-            selectedFeed.set("")
-        }
-        return removed
+        val state = forget(feedId)
+        return RemovedFeed(feed = feeds[index], index = index, timeline = removedTimeline, state = state)
     }
 
-    fun restoreFeed(removed: RemovedFeed) {
+    suspend fun restoreFeed(removed: RemovedFeed) {
         val feeds = preferences.savedFeeds.get()
         if (feeds.any { it.id == removed.feed.id }) return
         preferences.savedFeeds.set(
             feeds.toMutableList().apply { add(removed.index.coerceAtMost(size), removed.feed) },
         )
-        removed.timeline?.let { saveTimeline(removed.feed.id, it) }
-        removed.anchor?.let { saveAnchor(removed.feed.id, it) }
-        if (removed.wasSelected) {
-            selectedFeedPreference(removed.feed.contentMode).set(removed.feed.id)
-        }
+        removed.timeline?.let { preferences.feedTimeline(removed.feed.id).set(it) }
+        removed.state?.let { feedStates.restore(profileId(), removed.feed.id, it) }
     }
 
     fun reorderFeed(fromIndex: Int, toIndex: Int) {
@@ -192,14 +161,12 @@ class BrowseFeedService(
         preferences.savedFeeds.set(feeds)
     }
 
-    fun selectFeed(feedId: String) {
-        preferences.selectedFeedId.set(feedId)
+    /** Shows [feedId] in its content mode's tab, here and on the person's other devices. */
+    suspend fun selectFeed(feedId: String) {
+        feedStates.select(profileId(), feedId, clock())
     }
 
-    fun selectVideoFeed(feedId: String) {
-        preferences.selectedVideoFeedId.set(feedId)
-    }
-
+    /** The feed's loaded items, this device's own; its "seen before" line is in [feedState]. */
     fun timeline(feedId: String): Flow<SourceFeedTimeline> {
         return preferences.feedTimeline(feedId).changes()
     }
@@ -208,33 +175,51 @@ class BrowseFeedService(
         return preferences.feedTimeline(feedId).get()
     }
 
+    /** Saves the feed's loaded items, leaving out its [SourceFeedTimeline.newItems], which [saveNewItems] keeps. */
     fun saveTimeline(feedId: String, timeline: SourceFeedTimeline) {
-        preferences.feedTimeline(feedId).set(timeline)
+        preferences.feedTimeline(feedId).set(timeline.copy(newItems = null))
     }
 
-    fun clearTimeline(feedId: String) {
+    suspend fun saveNewItems(feedId: String, newItems: SourceFeedNewItems?) {
+        feedStates.saveNewItems(profileId(), feedId, newItems)
+    }
+
+    /** Forgets the feed's items and where the person was in it, as its preset now lists something else. */
+    suspend fun clearTimeline(feedId: String) {
         preferences.feedTimeline(feedId).delete()
-        preferences.feedAnchor(feedId).delete()
+        feedStates.clearPlace(profileId(), feedId)
     }
 
-    fun anchor(feedId: String): Flow<SourceFeedAnchor> {
-        return preferences.feedAnchor(feedId).changes()
+    fun feedState(feedId: String): Flow<SourceFeedState> {
+        val sourceId = sourceOf(feedId) ?: return flowOf(SourceFeedState())
+        return feedStates.subscribe(profileId(), feedId, sourceId)
     }
 
-    fun anchorSnapshot(feedId: String): SourceFeedAnchor {
-        return preferences.feedAnchor(feedId).get()
+    suspend fun feedStateSnapshot(feedId: String): SourceFeedState {
+        val sourceId = sourceOf(feedId) ?: return SourceFeedState()
+        return feedStates.get(profileId(), feedId, sourceId)
     }
 
-    fun saveAnchor(feedId: String, anchor: SourceFeedAnchor) {
-        preferences.feedAnchor(feedId).set(anchor)
+    /**
+     * Saves [item], the item at the top of the screen, with [index], how many items the feed holds above it, and how
+     * far past the top it is scrolled.
+     */
+    suspend fun savePosition(feedId: String, item: FeedItemRef?, index: Int?, scrollOffset: Int) {
+        feedStates.savePosition(profileId(), feedId, item, index, scrollOffset)
+    }
+
+    private fun sourceOf(feedId: String): Long? = preferences.savedFeeds.get().firstOrNull { it.id == feedId }?.sourceId
+
+    private suspend fun forget(feedId: String): SourceFeedState? {
+        preferences.feedTimeline(feedId).delete()
+        return feedStates.remove(profileId(), feedId)
     }
 
     data class RemovedFeed(
         val feed: SourceFeed,
         val index: Int,
         val timeline: SourceFeedTimeline?,
-        val anchor: SourceFeedAnchor?,
-        val wasSelected: Boolean,
+        val state: SourceFeedState?,
     )
 
     data class State(
@@ -243,11 +228,6 @@ class BrowseFeedService(
         val selectedFeedId: String?,
         val selectedVideoFeedId: String? = null,
     )
-
-    private fun selectedFeedPreference(contentMode: SourceFeedContentMode) = when (contentMode) {
-        SourceFeedContentMode.Browse -> preferences.selectedFeedId
-        SourceFeedContentMode.Video -> preferences.selectedVideoFeedId
-    }
 }
 
 private fun SourceFeedPreset.feedBehaviorChanged(other: SourceFeedPreset): Boolean {

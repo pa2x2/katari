@@ -1,5 +1,30 @@
 # Changelog
 
+## [3.11.0] - 2026-12-05
+
+### Added
+
+- **Browse:** A feed opens where you left it on another device, with the same *Seen before* line, when *Saved feeds* syncs.
+- **Browse:** Your other devices show the feed you last picked when *Saved feeds* syncs.
+- **App:** Dialogs with 20 or more choices, such as categories or scanlators, have a field that filters them.
+
+### Changed
+
+- **App:** Sheets open as a panel in the middle of a wide window, as tall as their content, instead of at its side.
+
+### Improved
+
+- **Browse:** *Add feed* lists sources beside the picked source's feeds in wide windows.
+- **Migration:** The titles to migrate to show as cards with large covers in wide windows.
+- **Entry page:** Possible duplicates of a title you add to the library show as cards with large covers in wide windows.
+- **Viewer settings:** The settings panel in the readers and the player is wider in wide windows.
+- **App:** Sheets with tabs, such as the library's settings, show their tabs side by side in wide windows.
+- **App:** A dialog with more choices than fit its height spreads them across columns in wide windows.
+
+### Fixed
+
+- **Video player:** A show whose source lists each season as its own title finds intro times under the show's name, not under names such as "Season 3".
+
 ## [3.10.1] - 2026-12-03
 
 ### Improved
@@ -1600,7 +1625,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.10.1...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.11.0...HEAD
+[3.11.0]: https://github.com/pa2x2/katari/releases/tag/v3.11.0
 [3.10.1]: https://github.com/pa2x2/katari/releases/tag/v3.10.1
 [3.10.0]: https://github.com/pa2x2/katari/releases/tag/v3.10.0
 [3.9.1]: https://github.com/pa2x2/katari/releases/tag/v3.9.1

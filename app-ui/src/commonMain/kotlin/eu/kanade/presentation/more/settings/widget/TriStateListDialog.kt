@@ -1,20 +1,11 @@
 package eu.kanade.presentation.more.settings.widget
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.toMutableStateList
-import androidx.compose.ui.Modifier
-import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.dialog.Dialog
+import app.katari.presentation.kit.dialog.ChoiceDialog
 import app.katari.presentation.kit.dialog.DialogAction
-import app.katari.presentation.kit.dialog.DialogScrollEdges
-import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.TriStateRow
-import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -41,9 +32,13 @@ fun <T> TriStateListDialog(
             }
             .toMutableStateList()
     }
-    Dialog(
-        onDismissRequest = onDismissRequest,
+    val labels = items.map { itemLabel(it) }
+    ChoiceDialog(
         title = title,
+        options = items.indices.toList(),
+        optionLabel = { labels[it] },
+        onDismissRequest = onDismissRequest,
+        text = message,
         confirm = DialogAction(
             label = stringResource(MR.strings.action_save),
             onClick = {
@@ -53,27 +48,11 @@ fun <T> TriStateListDialog(
             },
         ),
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onClick = onDismissRequest),
-    ) {
-        Column {
-            if (message != null) {
-                Text(
-                    text = message,
-                    modifier = Modifier.padding(bottom = KatariTheme.spacing.s),
-                )
-            }
-
-            val listState = rememberLazyListState()
-            DialogScrollEdges(listState) {
-                RowList(state = listState) {
-                    itemsIndexed(items = items) { index, item ->
-                        TriStateRow(
-                            title = itemLabel(item),
-                            state = selected[index],
-                            onStateChange = { selected[index] = it },
-                        )
-                    }
-                }
-            }
-        }
+    ) { index ->
+        TriStateRow(
+            title = labels[index],
+            state = selected[index],
+            onStateChange = { selected[index] = it },
+        )
     }
 }

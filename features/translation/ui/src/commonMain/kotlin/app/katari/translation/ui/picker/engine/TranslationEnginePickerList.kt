@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.sheet.ListWithDetails
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.engine.TranslationEngineState
@@ -38,47 +39,56 @@ fun TranslationEnginePickerList(
         picker.cards.filter { !selectableOnly || it.selectable }
     }
     var detailsEngineId by remember { mutableStateOf<TranslationEngineId?>(null) }
-    val detailsModel = picker.cards.firstOrNull { it.state.engine.id == detailsEngineId }
 
-    RowList(
+    ListWithDetails(
         modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(KatariTheme.spacing.contentInset),
-        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
-    ) {
-        if (
-            showMissingSelectionNotice &&
-            selected != null &&
-            isTranslationEngineSelectionMissing(engines, selected)
-        ) {
-            item(key = "missing-selection") {
-                TranslationMissingEngineCard(selected)
+        list = {
+            RowList(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(KatariTheme.spacing.contentInset),
+                verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
+            ) {
+                if (
+                    showMissingSelectionNotice &&
+                    selected != null &&
+                    isTranslationEngineSelectionMissing(engines, selected)
+                ) {
+                    item(key = "missing-selection") {
+                        TranslationMissingEngineCard(selected)
+                    }
+                }
+                items(visibleCards, key = { it.state.engine.id.value }) { model ->
+                    TranslationEngineCard(
+                        model = model,
+                        onSelect = onSelect,
+                        onOpenSetup = onOpenSetup,
+                        onOpenDetails = { detailsEngineId = model.state.engine.id },
+                        showManagementActions = showManagementActions,
+                    )
+                }
+                if (footerLabel != null && onFooterClick != null) {
+                    item(key = "footer") {
+                        Button(
+                            label = footerLabel,
+                            onClick = onFooterClick,
+                            modifier = Modifier.fillMaxWidth(),
+                            style = ButtonStyle.Text,
+                        )
+                    }
+                }
             }
-        }
-        items(visibleCards, key = { it.state.engine.id.value }) { model ->
-            TranslationEngineCard(
-                model = model,
-                onSelect = onSelect,
-                onOpenSetup = onOpenSetup,
-                onOpenDetails = { detailsEngineId = model.state.engine.id },
-                showManagementActions = showManagementActions,
-            )
-        }
-        if (footerLabel != null && onFooterClick != null) {
-            item(key = "footer") {
-                Button(
-                    label = footerLabel,
-                    onClick = onFooterClick,
-                    modifier = Modifier.fillMaxWidth(),
-                    style = ButtonStyle.Text,
+        },
+        details = { detailsBeside ->
+            val shown = detailsEngineId ?: selected.takeIf { detailsBeside }
+            val model = picker.cards.firstOrNull { it.state.engine.id == shown }
+                ?: visibleCards.firstOrNull()?.takeIf { detailsBeside }
+            model?.let {
+                TranslationEngineDetailsSheet(
+                    model = it,
+                    onDismissRequest = { detailsEngineId = null },
+                    onOpenUrl = onOpenDocumentation,
                 )
             }
-        }
-    }
-    detailsModel?.let { model ->
-        TranslationEngineDetailsSheet(
-            model = model,
-            onDismissRequest = { detailsEngineId = null },
-            onOpenUrl = onOpenDocumentation,
-        )
-    }
+        },
+    )
 }

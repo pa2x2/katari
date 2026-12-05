@@ -124,7 +124,8 @@ fun latestFeedPreset(sourceId: Long): SourceFeedPreset {
 /**
  * A feed's loaded items, newest first. A chronological feed that could not catch up with the items it already had
  * keeps both, with a [SourceFeedGap] between them, and remembers which items arrived since the reader last looked in
- * [newItems].
+ * [newItems]. The items are this device's own; [newItems] is stored and synced with the feed's state instead
+ * ([eu.kanade.domain.source.feed.SourceFeedState]).
  */
 @Serializable
 data class SourceFeedTimeline(
@@ -167,12 +168,15 @@ data class SourceFeedGap(
 
 /**
  * The items above [firstSeen] arrived in refreshes the reader has not caught up with. Once [viewed] (the reader
- * scrolled up to the newest item), the next refresh that brings items starts a new batch above the current top.
+ * scrolled up to the newest item, [seenThrough] then), the next refresh that brings items starts a new batch above
+ * [seenThrough]: the newest item the reader reached on any device, which may be newer than what this one had loaded.
  */
 @Serializable
 data class SourceFeedNewItems(
     val firstSeen: FeedItemRef,
     val viewed: Boolean = false,
+    /** Null where the item reached isn't loaded here, or was viewed before this was kept. */
+    val seenThrough: FeedItemRef? = null,
 )
 
 @Serializable

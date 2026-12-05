@@ -3,6 +3,7 @@ package app.katari.translation.ui.presentation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
 
@@ -13,7 +14,7 @@ fun TranslationPickerSheet(
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Sheet(onDismissRequest = onDismiss, capHeight = true) {
+    Sheet(onDismissRequest = onDismiss, frame = ScreenFrame.Wide, capHeight = true) {
         Column {
             SheetHeader(title)
             content()

@@ -119,6 +119,12 @@ SELECT profile_id, edition
 FROM year_recaps_opened
 WHERE profile_id = :profileId;
 
+feedStateRow:
+SELECT profile_id, feed_id, position_url, position_type, position_index, new_from_url, new_from_type, new_viewed,
+    seen_through_url, seen_through_type, selected_at
+FROM feed_states
+WHERE profile_id = :profileId AND feed_id = :feedId;
+
 categoryRow:
 SELECT _id, profile_id, name, sort, flags
 FROM categories

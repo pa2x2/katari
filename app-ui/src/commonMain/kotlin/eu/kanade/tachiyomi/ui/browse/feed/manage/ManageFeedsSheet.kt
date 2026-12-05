@@ -62,8 +62,8 @@ internal fun ManageFeedsSheet(
     onReorder: (fromFeedId: String, toFeedId: String) -> Unit,
     onToggle: (feedId: String, enabled: Boolean) -> Unit,
     onRename: (SourceFeed) -> Unit,
-    onRemove: (feedId: String) -> BrowseFeedService.RemovedFeed?,
-    onRestore: (BrowseFeedService.RemovedFeed) -> Unit,
+    onRemove: suspend (feedId: String) -> BrowseFeedService.RemovedFeed?,
+    onRestore: suspend (BrowseFeedService.RemovedFeed) -> Unit,
     onAddFeed: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
@@ -80,8 +80,8 @@ internal fun ManageFeedsSheet(
     }
 
     val removeFeed: (String) -> Unit = { feedId ->
-        onRemove(feedId)?.let { removed ->
-            scope.launch {
+        scope.launch {
+            onRemove(feedId)?.let { removed ->
                 snackbarHostState.currentSnackbarData?.dismiss()
                 val result = snackbarHostState.showSnackbar(
                     message = removedMessage,

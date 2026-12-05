@@ -1,5 +1,35 @@
 # Desktop Changelog
 
+## [1.8.0] - 2026-12-05
+
+### Added
+
+- **Browse:** A feed opens where you left it on another device, with the same *Seen before* line, when *Saved feeds* syncs.
+- **Browse:** Your other devices show the feed you last picked when *Saved feeds* syncs.
+- **App:** Dialogs with 20 or more choices, such as categories or scanlators, have a field that filters them.
+
+### Changed
+
+- **App:** Sheets open as a panel in the middle of a wide window, as tall as their content, instead of at its side.
+
+### Improved
+
+- **Browse:** *Add feed* lists sources beside the picked source's feeds in wide windows.
+- **Migration:** The titles to migrate to show as cards with large covers in wide windows.
+- **Entry page:** Possible duplicates of a title you add to the library show as cards with large covers in wide windows.
+- **Viewer settings:** The settings panel in the readers and the player is wider in wide windows.
+- **App:** Sheets with tabs, such as the library's settings, show their tabs side by side in wide windows.
+- **App:** A dialog with more choices than fit its height spreads them across columns in wide windows.
+
+### Performance
+
+- **App:** Screens such as a title's page open without stalling the first time after Katari starts.
+- **App:** Katari starts faster.
+
+### Fixed
+
+- **Video player:** A show whose source lists each season as its own title finds intro times under the show's name, not under names such as "Season 3".
+
 ## [1.7.0] - 2026-12-02
 
 > Before updating: Katari stops loading extensions built with SDK 4.x, so check that their stores offer SDK 5.0 builds first.
@@ -697,7 +727,8 @@
 - Cloudflare checks and extension logins open in a built-in web view.
 - The AppImage checks for new desktop releases and updates itself.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.7.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.8.0...HEAD
+[1.8.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.8.0
 [1.7.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.7.0
 [1.6.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.6.1
 [1.6.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.6.0

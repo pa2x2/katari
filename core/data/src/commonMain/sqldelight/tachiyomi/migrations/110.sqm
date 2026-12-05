@@ -1,0 +1,18 @@
+-- Where the person is in each feed moves from each device's preferences to a synced table (the app upgrade copies it
+-- over).
+CREATE TABLE feed_states(
+    profile_id INTEGER NOT NULL,
+    feed_id TEXT NOT NULL,
+    position_url TEXT,
+    position_type TEXT,
+    position_index INTEGER,
+    position_offset INTEGER NOT NULL DEFAULT 0,
+    new_from_url TEXT,
+    new_from_type TEXT,
+    new_viewed INTEGER NOT NULL DEFAULT 0,
+    seen_through_url TEXT,
+    seen_through_type TEXT,
+    selected_at INTEGER,
+    PRIMARY KEY(profile_id, feed_id),
+    FOREIGN KEY(profile_id) REFERENCES profiles(_id) ON DELETE CASCADE
+);

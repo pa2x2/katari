@@ -4,6 +4,8 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingSource
+import eu.kanade.domain.source.feed.FeedItemKey
+import eu.kanade.domain.source.feed.SourceFeedState
 import eu.kanade.domain.source.model.FeedItemRef
 import eu.kanade.domain.source.model.SourceFeedAnchor
 import eu.kanade.domain.source.model.SourceFeedGap
@@ -17,6 +19,7 @@ import eu.kanade.tachiyomi.ui.base.observation.ObservedItemStore
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.TimelineUpdate
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.retainingItems
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.withGapPage
+import eu.kanade.tachiyomi.ui.browse.feed.timeline.withLineSettledAt
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.withNewItemsViewed
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.withRefreshPage
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.withoutGap
@@ -26,10 +29,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class FeedViewModel<T : Any>(
     private val feedId: String,
@@ -38,23 +43,35 @@ class FeedViewModel<T : Any>(
     private val browseFeedService: BrowseFeedService,
     private val hideInLibraryItems: Boolean,
     private val source: FeedItemSource<T>,
+    /** The tab's use, which holds back positions other devices move to while the person is using the feeds. */
+    private val use: FeedUse,
     private val workerDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
     val state: StateFlow<FeedViewModel.State>
-        field = MutableStateFlow<FeedViewModel.State>(initialState(browseFeedService, feedId))
+        field = MutableStateFlow<FeedViewModel.State>(State())
 
-    private var currentSavedAnchor = browseFeedService.anchorSnapshot(feedId).resolvedAnchor()
-    private var persistedAnchor = currentSavedAnchor
+    @Volatile
+    private var currentSavedAnchor = SourceFeedAnchor()
     private var resolvedFilters: EntryFilterList? = null
 
     // Refreshes, appends and gap loads page the same source and edit the same timeline, so only one runs at a time.
     private val loadLock = Mutex()
-    private val persistLock = Any()
+    private val persistLock = Mutex()
 
     // The last timeline this model saved, so the saved-timeline flow only applies changes made elsewhere.
     @Volatile
     private var lastPersistedTimeline: SourceFeedTimeline? = null
+
+    // Positions are written one at a time, the latest first when the reader scrolls faster than they are written.
+    private val positionWrites = MutableStateFlow<SourceFeedAnchor?>(null)
+
+    private val positionElsewhere = FeedPositionElsewhere(
+        scope = viewModelScope + workerDispatcher,
+        use = use,
+        reach = { key, index -> loadLock.withLock { loadUntilReached(key, index) } },
+        moveTo = ::moveTo,
+    )
 
     private val itemStore = ObservedItemStore(
         scope = viewModelScope + workerDispatcher,
@@ -64,21 +81,49 @@ class FeedViewModel<T : Any>(
 
     init {
         viewModelScope.launch(workerDispatcher) {
-            browseFeedService.timeline(feedId).collectLatest { timeline ->
-                if (timeline == lastPersistedTimeline) return@collectLatest
-                state.update {
-                    it.withTimeline(timeline).copy(hasLoaded = it.hasLoaded || timeline.resolvedItems().isNotEmpty())
+            val stored = browseFeedService.feedStateSnapshot(feedId)
+            val timeline = browseFeedService.timelineSnapshot(feedId).copy(newItems = stored.newItems)
+            currentSavedAnchor = SourceFeedAnchor.fromItem(stored.position?.ref, stored.scrollOffset)
+            lastPersistedTimeline = timeline
+            state.update {
+                it.withTimeline(timeline).copy(
+                    savedAnchor = currentSavedAnchor,
+                    hasLoaded = timeline.resolvedItems().isNotEmpty(),
+                    stateLoaded = true,
+                )
+            }
+            val followsElsewhere = positionElsewhere.opened(stored, timeline.resolvedItems())
+
+            launch {
+                browseFeedService.timeline(feedId).collectLatest { saved ->
+                    if (saved == lastPersistedTimeline?.copy(newItems = null)) return@collectLatest
+                    state.update {
+                        it.withTimeline(saved.copy(newItems = it.newItems))
+                            .copy(hasLoaded = it.hasLoaded || saved.resolvedItems().isNotEmpty())
+                    }
                 }
             }
-        }
-
-        launchLoad {
-            if (hideInLibraryItems) {
-                normalizeTimeline()
+            launch {
+                browseFeedService.feedState(feedId).collect(::onStoredState)
+            }
+            launch {
+                positionWrites.filterNotNull().collect { anchor ->
+                    val item = anchor.resolvedItem()
+                    val index = state.value.itemRefs.indexOf(item).takeIf { it >= 0 }
+                    browseFeedService.savePosition(feedId, item, index, anchor.scrollOffset)
+                }
             }
 
-            if (state.value.itemRefs.isEmpty()) {
-                refreshInternal()
+            if (!followsElsewhere) {
+                launchLoad {
+                    if (hideInLibraryItems) {
+                        normalizeTimeline()
+                    }
+
+                    if (state.value.itemRefs.isEmpty()) {
+                        refreshInternal()
+                    }
+                }
             }
         }
     }
@@ -103,10 +148,12 @@ class FeedViewModel<T : Any>(
 
         currentSavedAnchor = anchor
 
-        if (persistedAnchor != anchor) {
-            persistedAnchor = anchor
-            browseFeedService.saveAnchor(feedId = feedId, anchor = anchor)
-        }
+        if (positionElsewhere.readerMoved()) savePosition(anchor)
+    }
+
+    /** The reader's feed is now at [request]'s item. */
+    fun positionShown(request: PositionRequest) {
+        state.update { if (it.positionRequest == request) it.copy(positionRequest = null) else it }
     }
 
     fun savedAnchorSnapshot(): SourceFeedAnchor {
@@ -122,7 +169,9 @@ class FeedViewModel<T : Any>(
     /** The reader has scrolled up to the newest item; the next refresh that brings items starts a new batch. */
     fun markNewItemsViewed() {
         if (state.value.newItems?.viewed != false) return
-        editTimeline({ TimelineUpdate(it.withNewItemsViewed(), addedCount = 0, gap = null) })
+        viewModelScope.launch(workerDispatcher) {
+            editTimeline({ TimelineUpdate(it.withNewItemsViewed(), addedCount = 0, gap = null) })
+        }
     }
 
     fun itemState(ref: FeedItemRef): StateFlow<T?> {
@@ -158,6 +207,8 @@ class FeedViewModel<T : Any>(
         }
 
         val pageRefs = acceptVisibleItems(page.data)
+        val previousTop = state.value.itemRefs.firstOrNull()
+        val lineCarried = state.value.newItems?.viewed == false
         val result = editTimeline({ it.withRefreshPage(pageRefs, page.nextKey) }) { refreshed, added ->
             refreshed.copy(
                 isRefreshing = false,
@@ -167,6 +218,9 @@ class FeedViewModel<T : Any>(
         }
 
         result.gap?.let { loadGapInternal(it, pagesLoaded = 1, pagingSource = pagingSource, addsAboveReader = true) }
+        if (previousTop != null && lineCarried && result.addedCount > 0) {
+            editTimeline({ TimelineUpdate(it.withLineSettledAt(previousTop), addedCount = 0, gap = null) })
+        }
     }
 
     /**
@@ -321,9 +375,8 @@ class FeedViewModel<T : Any>(
         resolvedFilters?.let { return it }
         val filters = source.resolveFilters()
         filters.requireValidFilters()
-        val savedState = browseFeedService.stateSnapshot()
-        val presetId = savedState.feeds.firstOrNull { it.id == feedId }?.presetId
-        val original = savedState.presets.firstOrNull { it.id == presetId }
+        val presetId = browseFeedService.feedsSnapshot().firstOrNull { it.id == feedId }?.presetId
+        val original = browseFeedService.presetsSnapshot().firstOrNull { it.id == presetId }
         if (original != null && original.filters == initialFilterSnapshot) {
             browseFeedService.migratePresetFilters(original, filters.snapshot())
         }
@@ -358,8 +411,7 @@ class FeedViewModel<T : Any>(
 
         if (normalizedAnchor != anchor) {
             currentSavedAnchor = normalizedAnchor
-            persistedAnchor = normalizedAnchor
-            browseFeedService.saveAnchor(feedId, normalizedAnchor)
+            savePosition(normalizedAnchor)
             state.update { it.copy(savedAnchor = normalizedAnchor) }
         }
     }
@@ -368,7 +420,7 @@ class FeedViewModel<T : Any>(
      * Applies [edit] to the current timeline and [andState] to the resulting state in one atomic update, then saves
      * the timeline. Both run again if the state changed in between, so they must not have side effects.
      */
-    private fun editTimeline(
+    private suspend fun editTimeline(
         edit: (SourceFeedTimeline) -> TimelineUpdate,
         andState: (State, TimelineUpdate) -> State = { edited, _ -> edited },
     ): TimelineUpdate {
@@ -383,13 +435,94 @@ class FeedViewModel<T : Any>(
     }
 
     // Saves whatever is current, under a lock, so a slower save can never overwrite a newer timeline.
-    private fun persistTimeline() {
-        synchronized(persistLock) {
+    private suspend fun persistTimeline() {
+        persistLock.withLock {
             val timeline = state.value.timeline()
-            if (timeline == lastPersistedTimeline) return
+            val previous = lastPersistedTimeline
+            if (timeline == previous) return
             lastPersistedTimeline = timeline
             browseFeedService.saveTimeline(feedId = feedId, timeline = timeline)
+            if (timeline.newItems != previous?.newItems) browseFeedService.saveNewItems(feedId, timeline.newItems)
         }
+    }
+
+    private fun savePosition(anchor: SourceFeedAnchor) {
+        positionElsewhere.saving(anchor.resolvedItem())
+        positionWrites.value = anchor
+    }
+
+    /**
+     * Follows the feed's stored state: the "seen before" line another device moved, or that resolved once its item
+     * loaded here, replaces this device's, and the position goes to [positionElsewhere].
+     */
+    private fun onStoredState(stored: SourceFeedState) {
+        if (stored.newItems != lastPersistedTimeline?.newItems) {
+            state.update { it.copy(newItems = stored.newItems) }
+            lastPersistedTimeline = lastPersistedTimeline?.copy(newItems = stored.newItems)
+        }
+        positionElsewhere.stored(stored)
+    }
+
+    private fun moveTo(item: FeedItemRef) {
+        currentSavedAnchor = SourceFeedAnchor.fromItem(item, scrollOffset = 0)
+        state.update {
+            it.copy(
+                savedAnchor = currentSavedAnchor,
+                positionRequest = PositionRequest(item, (it.positionRequest?.id ?: 0) + 1),
+            )
+        }
+    }
+
+    /**
+     * The item [key] once the timeline holds it: as it is, after a refresh of a chronological feed, which catches up
+     * with the items already here, after filling the gaps such a refresh leaves, or after more of the feed's pages.
+     * Those go on [REACH_PAGES_PAST] pages past [index], how many items the device that moved there had above it,
+     * before the item counts as gone from the listing. Null if none did, or a page failed to load.
+     */
+    private suspend fun loadUntilReached(key: FeedItemKey, index: Int?): FeedItemRef? {
+        suspend fun reached(): FeedItemRef? {
+            val position = browseFeedService.feedStateSnapshot(feedId).position?.takeIf { it.key == key }
+            return position?.ref?.takeIf { it in state.value.itemRefs }
+        }
+
+        reached()?.let { return it }
+        state.update { it.copy(catchingUp = true) }
+        try {
+            val wasEmpty = state.value.itemRefs.isEmpty()
+            if (chronological || wasEmpty) {
+                refreshInternal()
+                // New items arrive above the ones already here, which stay below the place
+                reached()?.let { return if (wasEmpty) withPageBelow(it) else it }
+            }
+            // A refresh that found more new items than it loads leaves a gap above the older ones, and the other device
+            // may have gone up into it. A gap ends where it meets items already here, so filling it stops by itself.
+            while (true) {
+                val gap = state.value.gaps.firstOrNull() ?: break
+                loadGapInternal(gap, pagesLoaded = 0, pagingSource = null, addsAboveReader = true)
+                reached()?.let { return it }
+                if (state.value.gapError != null || state.value.gaps.firstOrNull() == gap) return null
+            }
+            var pagesPast = 0
+            while (pagesPast < REACH_PAGES_PAST && state.value.nextPageKey != null) {
+                val loadedBefore = state.value.itemRefs.size
+                appendInternal()
+                reached()?.let { return withPageBelow(it) }
+                if (state.value.appendError != null) return null
+                val loaded = state.value.itemRefs.size
+                // A page that brings nothing new counts too, so a listing that repeats itself can't keep it loading.
+                if (loaded == loadedBefore || loaded > (index ?: 0)) pagesPast++
+            }
+            return null
+        } finally {
+            state.update { it.copy(catchingUp = false) }
+        }
+    }
+
+    // The item came with the last page loaded, so the list ends right below it and can't scroll it to the top of the
+    // screen: the next page fills the screen under it.
+    private suspend fun withPageBelow(item: FeedItemRef): FeedItemRef {
+        if (state.value.nextPageKey != null) appendInternal()
+        return item
     }
 
     @Immutable
@@ -409,7 +542,17 @@ class FeedViewModel<T : Any>(
         val hasLoaded: Boolean = false,
         /** Why the last refresh failed before it loaded anything. */
         val error: Throwable? = null,
+        /** Whether the feed's stored items and position have been read; nothing is shown before. */
+        val stateLoaded: Boolean = false,
+        /** An item the feed should move to, the position another device moved to; see [positionShown]. */
+        val positionRequest: PositionRequest? = null,
+        /** Pages are loading toward a position another device moved to, which this device hasn't loaded yet. */
+        val catchingUp: Boolean = false,
     )
+
+    /** A move to [item]; [id] tells two moves to the same item apart. */
+    @Immutable
+    data class PositionRequest(val item: FeedItemRef, val id: Int)
 
     /** The gap below [after] is loading; [pagesLoaded] of at most [CATCH_UP_PAGE_LIMIT] pages are in. */
     @Immutable
@@ -428,19 +571,14 @@ class FeedViewModel<T : Any>(
         /** Pages one refresh or one tap on a gap loads before it leaves the rest as a gap. */
         const val CATCH_UP_PAGE_LIMIT = 10
 
+        /**
+         * Pages loaded past the depth another device moved to before its item counts as gone from the listing, which
+         * changes order as days pass (a popular listing) or as new items arrive.
+         */
+        const val REACH_PAGES_PAST = 3
+
         private const val PAGE_SIZE = 25
         private const val MAX_APPEND_PAGE_SCANS = 10
-
-        private fun initialState(
-            browseFeedService: BrowseFeedService,
-            feedId: String,
-        ): State {
-            val timeline = browseFeedService.timelineSnapshot(feedId)
-            return State(
-                savedAnchor = browseFeedService.anchorSnapshot(feedId).resolvedAnchor(),
-                hasLoaded = timeline.resolvedItems().isNotEmpty(),
-            ).withTimeline(timeline)
-        }
     }
 }
 
@@ -455,8 +593,4 @@ private fun FeedViewModel.State.withTimeline(timeline: SourceFeedTimeline): Feed
         gaps = timeline.gaps,
         newItems = timeline.newItems,
     )
-}
-
-private fun SourceFeedAnchor.resolvedAnchor(): SourceFeedAnchor {
-    return SourceFeedAnchor.fromItem(resolvedItem(), scrollOffset)
 }

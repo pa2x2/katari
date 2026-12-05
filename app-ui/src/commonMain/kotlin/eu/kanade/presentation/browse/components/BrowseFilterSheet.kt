@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.dialog.DialogAction
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetActions
 import app.katari.presentation.kit.sheet.SheetBackdrop
@@ -21,7 +22,12 @@ fun BrowseFilterSheet(
     resetEnabled: Boolean = true,
     content: @Composable (Modifier) -> Unit,
 ) {
-    Sheet(onDismissRequest = onDismissRequest, capHeight = true, backdrop = SheetBackdrop.Light) {
+    Sheet(
+        onDismissRequest = onDismissRequest,
+        frame = ScreenFrame.Wide,
+        capHeight = true,
+        backdrop = SheetBackdrop.Light,
+    ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             SheetHeader(title = title)
 

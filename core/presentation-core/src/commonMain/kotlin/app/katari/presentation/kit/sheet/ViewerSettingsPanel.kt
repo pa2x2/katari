@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.Dp
 import app.katari.presentation.kit.dialog.DialogBackHandler
 import app.katari.presentation.kit.feedback.SnackbarHost
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.LocalSettingOverrides
 import app.katari.presentation.kit.list.ProvideRowDensity
 import app.katari.presentation.kit.list.RowDensity
@@ -96,6 +97,8 @@ fun ViewerSettingsPanel(
         Sheet(
             onDismissRequest = onDismissRequest,
             modifier = Modifier,
+            // Only a compact window opens it as a sheet, from the bottom
+            frame = ScreenFrame.Rows,
             enableImplicitDismiss = true,
             capHeight = true,
             backdrop = SheetBackdrop.Clear,

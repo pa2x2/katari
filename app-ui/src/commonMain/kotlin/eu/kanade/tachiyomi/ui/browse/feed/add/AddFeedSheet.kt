@@ -28,13 +28,15 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.InlineIcon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.field.SearchField
-import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
+import app.katari.presentation.kit.sheet.SheetListDetail
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -52,8 +54,9 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Picks a source and one of its presets for a new feed in one sheet: a source row expands in place to list its
- * presets, marking the ones that already have a feed.
+ * Picks a source and one of its presets for a new feed in one sheet, marking the presets that already have a feed. Where
+ * the sheet has room, the chosen source's presets sit beside the sources; otherwise a source row unfolds in place to
+ * list them.
  */
 @Composable
 internal fun AddFeedSheet(
@@ -69,7 +72,7 @@ internal fun AddFeedSheet(
     val sourceGroups = remember(sources, query) { SourceListUiMapper.map(sources, query).groups }
     val feedCounts = remember(feeds) { feeds.groupingBy { it.sourceId }.eachCount() }
 
-    Sheet(onDismissRequest = onDismissRequest) {
+    Sheet(onDismissRequest = onDismissRequest, frame = ScreenFrame.ListDetail) {
         Column {
             SheetHeader(title = stringResource(MR.strings.browse_feed_add))
             SearchField(
@@ -80,58 +83,97 @@ internal fun AddFeedSheet(
                     .fillMaxWidth()
                     .padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.s),
             )
-            val rows = buildList {
-                sourceGroups.forEach { group ->
-                    add(AddFeedRow.Language(group.language))
-                    group.sources.forEach { source ->
-                        val expanded = expandedSourceKey == source.key()
-                        add(AddFeedRow.SourceRow(source, expanded))
-                        if (expanded) {
-                            presetsFor(source).forEach { add(AddFeedRow.Preset(source, it)) }
-                            add(AddFeedRow.Filtered(source))
+            val shownSources = sourceGroups.flatMap { it.sources }
+            // Beside the list, a source is always chosen, so its feeds show before any is pressed
+            val chosenSource = shownSources.firstOrNull { it.key() == expandedSourceKey } ?: shownSources.firstOrNull()
+            SheetListDetail(
+                list = { detailBeside ->
+                    val rows = buildList {
+                        sourceGroups.forEach { group ->
+                            add(AddFeedRow.Language(group.language))
+                            group.sources.forEach { source ->
+                                val expanded = !detailBeside && expandedSourceKey == source.key()
+                                add(AddFeedRow.SourceRow(source, expanded))
+                                if (expanded) {
+                                    presetsFor(source).forEach { add(AddFeedRow.Preset(source, it)) }
+                                    add(AddFeedRow.Filtered(source))
+                                }
+                            }
                         }
                     }
-                }
-            }
-            // Each language is a card of its sources, with an open source's feeds under it in the same card.
-            val positions = RowGroupPosition.ofRuns(rows) { it !is AddFeedRow.Language }
-            RowList {
-                rows.forEachIndexed { index, row ->
-                    item(key = row.key) {
-                        when (row) {
-                            is AddFeedRow.Language -> SourceSectionHeader(row.language)
-                            is AddFeedRow.SourceRow -> RowGroupItem(position = checkNotNull(positions[index])) {
-                                val sourceKey = row.source.key()
-                                AddFeedSourceRow(
-                                    source = row.source,
-                                    feedCount = feedCounts[row.source.id] ?: 0,
-                                    expanded = row.expanded,
-                                    onClick = { expandedSourceKey = if (row.expanded) null else sourceKey },
-                                )
+                    // Each language is a card of its sources, with an open source's feeds under it in the same card.
+                    val positions = RowGroupPosition.ofRuns(rows) { it !is AddFeedRow.Language }
+                    rows.forEachIndexed { index, row ->
+                        item(key = row.key) {
+                            when (row) {
+                                is AddFeedRow.Language -> SourceSectionHeader(row.language)
+                                is AddFeedRow.SourceRow -> RowGroupItem(
+                                    position = checkNotNull(positions[index]),
+                                    // A source listed twice, such as last used and pinned, is chosen in both places
+                                    selected = detailBeside && row.source.id == chosenSource?.id,
+                                ) {
+                                    val sourceKey = row.source.key()
+                                    AddFeedSourceRow(
+                                        source = row.source,
+                                        feedCount = feedCounts[row.source.id] ?: 0,
+                                        expanded = row.expanded.takeUnless { detailBeside },
+                                        onClick = {
+                                            expandedSourceKey = if (row.expanded) null else sourceKey
+                                        },
+                                    )
+                                }
+                                is AddFeedRow.Preset -> RowGroupItem(
+                                    position = checkNotNull(positions[index]),
+                                    continuesAbove = true,
+                                ) {
+                                    AddFeedPresetRow(
+                                        preset = row.preset,
+                                        added = feeds.any {
+                                            it.sourceId == row.source.id && it.presetId == row.preset.id
+                                        },
+                                        nested = true,
+                                        onClick = { onSelectPreset(row.source, row.preset) },
+                                    )
+                                }
+                                is AddFeedRow.Filtered -> RowGroupItem(
+                                    position = checkNotNull(positions[index]),
+                                    continuesAbove = true,
+                                ) {
+                                    FilteredFeedRow(
+                                        sourceName = row.source.name,
+                                        nested = true,
+                                        onClick = { onCreateFilteredFeed(row.source) },
+                                    )
+                                }
                             }
-                            is AddFeedRow.Preset -> RowGroupItem(
-                                position = checkNotNull(positions[index]),
-                                continuesAbove = true,
-                            ) {
+                        }
+                    }
+                },
+                detail = {
+                    if (chosenSource != null) {
+                        item(key = "chosen-${chosenSource.key()}") { RowGroupHeader(text = chosenSource.name) }
+                        rowGroupItems(
+                            items = presetsFor(chosenSource) + null,
+                            key = { it?.id ?: "filtered" },
+                        ) { preset ->
+                            if (preset != null) {
                                 AddFeedPresetRow(
-                                    preset = row.preset,
-                                    added = feeds.any { it.sourceId == row.source.id && it.presetId == row.preset.id },
-                                    onClick = { onSelectPreset(row.source, row.preset) },
+                                    preset = preset,
+                                    added = feeds.any { it.sourceId == chosenSource.id && it.presetId == preset.id },
+                                    nested = false,
+                                    onClick = { onSelectPreset(chosenSource, preset) },
                                 )
-                            }
-                            is AddFeedRow.Filtered -> RowGroupItem(
-                                position = checkNotNull(positions[index]),
-                                continuesAbove = true,
-                            ) {
+                            } else {
                                 FilteredFeedRow(
-                                    sourceName = row.source.name,
-                                    onClick = { onCreateFilteredFeed(row.source) },
+                                    sourceName = chosenSource.name,
+                                    nested = false,
+                                    onClick = { onCreateFilteredFeed(chosenSource) },
                                 )
                             }
                         }
                     }
-                }
-            }
+                },
+            )
         }
     }
 }
@@ -165,10 +207,10 @@ private fun SourceSectionHeader(language: String) {
 private fun AddFeedSourceRow(
     source: Source,
     feedCount: Int,
-    expanded: Boolean,
+    expanded: Boolean?,
     onClick: () -> Unit,
 ) {
-    val arrowRotation by animateFloatAsState(targetValue = if (expanded) 180f else 0f, label = "expand")
+    val arrowRotation by animateFloatAsState(targetValue = if (expanded == true) 180f else 0f, label = "expand")
     BaseSourceItem(
         source = source,
         onClickItem = onClick,
@@ -176,11 +218,13 @@ private fun AddFeedSourceRow(
             if (feedCount > 0) {
                 Badge(text = pluralStringResource(MR.plurals.browse_feed_count, feedCount, feedCount))
             }
-            Icon(
-                imageVector = MaterialSymbols.Rounded.KeyboardArrowDown,
-                contentDescription = null,
-                modifier = Modifier.rotate(arrowRotation),
-            )
+            if (expanded != null) {
+                Icon(
+                    imageVector = MaterialSymbols.Rounded.KeyboardArrowDown,
+                    contentDescription = null,
+                    modifier = Modifier.rotate(arrowRotation),
+                )
+            }
         },
     )
 }
@@ -189,12 +233,13 @@ private fun AddFeedSourceRow(
 private fun AddFeedPresetRow(
     preset: SourceFeedPreset,
     added: Boolean,
+    nested: Boolean,
     onClick: () -> Unit,
 ) {
     SettingsRow(
         title = preset.displayName(),
         leading = { PresetIcon(preset.listingIcon()) },
-        nested = true,
+        nested = nested,
         trailing = if (added) {
             {
                 Row(
@@ -224,6 +269,7 @@ private fun AddFeedPresetRow(
 @Composable
 private fun FilteredFeedRow(
     sourceName: String,
+    nested: Boolean,
     onClick: () -> Unit,
 ) {
     SettingsRow(
@@ -231,7 +277,7 @@ private fun FilteredFeedRow(
         subtitle = stringResource(MR.strings.browse_feed_filtered_summary, sourceName),
         leading = { PresetIcon(MaterialSymbols.Rounded.FilterList) },
         onClick = onClick,
-        nested = true,
+        nested = nested,
     )
 }
 

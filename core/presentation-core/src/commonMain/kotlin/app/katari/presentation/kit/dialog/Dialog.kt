@@ -45,6 +45,7 @@ import app.katari.presentation.kit.theme.LocalContentColor
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.presentation.kit.window.rememberFoldHalf
+import app.katari.presentation.kit.window.surfaceWidths
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -64,11 +65,11 @@ class DialogAction(
  * The app's dialog: an optional [icon], a title, [content], and its actions (see [DialogActions]). Every dialog is
  * the window's width less a margin on each side, up to Material's maximum, whatever its content; while a vertical
  * fold is half-open, it is centred in one half and sized to it instead (see [rememberFoldHalf]). Use [ConfirmDialog]
- * when the content is a single message. Rows in [content] drop their side inset and row groups their card, since the
- * dialog already insets and frames its content; choice rows fill while selected instead. [titleAction] sits at the
+ * when the content is a single message, and [ChoiceDialog] when it is a list of options. Rows in [content] drop their
+ * side inset and row groups their card, since the dialog already insets and frames its content; choice rows fill while
+ * selected instead. [titleAction] sits at the
  * title's end, such as a button that opens the guide. With an [icon] the title is centred under it.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Dialog(
     onDismissRequest: () -> Unit,
@@ -82,7 +83,39 @@ fun Dialog(
     properties: DialogProperties = DialogProperties(),
     content: (@Composable () -> Unit)? = null,
 ) {
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        title = title,
+        confirm = confirm,
+        maxWidth = currentWindowLayout().surfaceWidths.dialog,
+        modifier = modifier,
+        dismiss = dismiss,
+        neutral = neutral,
+        icon = icon,
+        titleAction = titleAction,
+        properties = properties,
+        content = content,
+    )
+}
+
+/** A [Dialog] at most [maxWidth] wide, such as a [ChoiceDialog] widened to a panel for its options. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun Dialog(
+    onDismissRequest: () -> Unit,
+    title: String?,
+    confirm: DialogAction?,
+    maxWidth: Dp,
+    modifier: Modifier = Modifier,
+    dismiss: DialogAction? = null,
+    neutral: DialogAction? = null,
+    icon: ImageVector? = null,
+    titleAction: (@Composable () -> Unit)? = null,
+    properties: DialogProperties = DialogProperties(),
+    content: (@Composable () -> Unit)? = null,
+) {
     val half = rememberFoldHalf()
+    val window = currentWindowLayout()
     val panel: @Composable () -> Unit = {
         ApartFromScreen {
             KeyboardShortcutLayer {
@@ -99,12 +132,11 @@ fun Dialog(
         }
     }
     if (half == null) {
-        val windowWidth = currentWindowLayout().size.width
         BasicAlertDialog(
             onDismissRequest = onDismissRequest,
             // The width is set here rather than as padding inside a full-width window, so a tap in the margin is
             // outside the dialog and dismisses it.
-            modifier = modifier.width(dialogWidth(windowWidth)),
+            modifier = modifier.width(dialogWidth(window.size.width, maxWidth)),
             properties = kitDialogProperties(base = properties),
             content = panel,
         )
@@ -129,7 +161,7 @@ fun Dialog(
                         .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.ime)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Box(modifier = modifier.width(dialogWidth(half.width))) {
+                    Box(modifier = modifier.width(dialogWidth(half.width, maxWidth))) {
                         panel()
                     }
                 }
@@ -194,8 +226,8 @@ private fun DialogPanel(
     }
 }
 
-/** The space less a margin on each side, up to Material's maximum. */
-private fun dialogWidth(available: Dp): Dp = minOf(available - DialogMargin * 2, DialogMaxWidth)
+/** The space less a margin on each side, up to [maxWidth]. */
+private fun dialogWidth(available: Dp, maxWidth: Dp): Dp = minOf(available - DialogMargin * 2, maxWidth)
 
 /** Asks to confirm one action. [destructive] marks an action that deletes or discards something. */
 @Composable
@@ -260,6 +292,3 @@ internal fun ApartFromDialog(content: @Composable () -> Unit) {
 }
 
 private val DialogMargin = 24.dp
-
-// Material's maximum dialog width.
-private val DialogMaxWidth = 560.dp

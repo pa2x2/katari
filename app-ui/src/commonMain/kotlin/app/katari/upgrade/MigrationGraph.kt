@@ -4,6 +4,7 @@ import app.katari.domain.extension.repository.ExtensionStoreRepository
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.profiles.core.ProfileStore
 import eu.kanade.domain.base.InstallationPreferences
+import eu.kanade.domain.source.feed.FeedStateRepository
 import eu.kanade.domain.source.service.GlobalSourcePreferences
 import eu.kanade.tachiyomi.data.backup.destination.BackupDestinations
 import tachiyomi.core.common.preference.PlatformPreferenceFiles
@@ -44,4 +45,5 @@ interface MigrationGraph {
     val preferenceStore: PreferenceStore
     val statisticsRecapSchedule: StatisticsRecapSchedule
     val statisticsRecapRepository: StatisticsRecapRepository
+    val feedStateRepository: FeedStateRepository
 }

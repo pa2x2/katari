@@ -11,10 +11,13 @@ import java.time.ZoneOffset
  * season, since each is usually its own series: by the groups its source puts them in, or by the season their names
  * start with, as in "S3 E21", where a source lists a show's seasons together. Otherwise the whole entry is one.
  *
+ * @property title what the series is searched by: the entry's title, or its show's where the show's source lists the
+ *   entry as one of its seasons and names it only by that season, as in "Season 3".
  * @property groupKey what the season's match is kept under: its group's key, or one made of the season its episodes'
  *   names give; null when the entry is matched whole.
  * @property seasonName the group's title, such as "Season 2", when the source groups the entry's seasons.
- * @property listedSeason the season its source lists the episodes under, by their group or their names.
+ * @property listedSeason the season its source lists the episodes under, by their group, their names or the name its
+ *   show gives the entry.
  * @property year the year its earliest episode came out, when the source dates its episodes.
  * @property episodeCount how many whole-numbered episodes it has, which a matching series has room for.
  * @property firstNumber the number its source gives the first of them, and [lastNumber] the last; null when none has
@@ -48,19 +51,22 @@ internal data class IntroTimesEpisode(
 
 /**
  * [entryEpisodes] are all the episodes of [entry], the episode's own entry rather than a merged title holding it, and
- * [groupTitles] its groups' titles by key.
+ * [groupTitles] its groups' titles by key. [show] is the merged entry whose source lists [entry] among its titles.
  */
 internal fun introTimesEpisode(
     entry: Entry,
     episode: EntryChapter,
     entryEpisodes: List<EntryChapter>,
     groupTitles: Map<String, String>,
+    show: Entry? = null,
 ): IntroTimesEpisode {
     val grouped = entryEpisodes.mapNotNullTo(HashSet()) { it.groupKey }.size > 1
     // Seasons named by the episodes count only where the source doesn't group them and names more than one.
     val named = !grouped && entryEpisodes.mapNotNullTo(HashSet()) { episodeNameSeason(it.name) }.size > 1
     val nameSeason = if (named) episodeNameSeason(episode.name) else null
     val seasonName = episode.groupKey?.takeIf { grouped }?.let(groupTitles::get)
+    // A title its show names otherwise, such as "Specials" or a later series' own name, is searched for by that name.
+    val showSeason = show?.let { seasonNumber(entry.displayTitle) ?: titleSeason(entry.displayTitle)?.season }
     val scoped = when {
         grouped -> entryEpisodes.filter { it.groupKey == episode.groupKey }
         named -> entryEpisodes.filter { episodeNameSeason(it.name) == nameSeason }
@@ -74,9 +80,9 @@ internal fun introTimesEpisode(
         scope = IntroTimesScope(
             entryId = entry.id,
             groupKey = if (grouped) episode.groupKey else nameSeason?.let { "$NAME_SEASON_KEY$it" },
-            title = entry.displayTitle,
+            title = if (show != null && showSeason != null) show.displayTitle else entry.displayTitle,
             seasonName = seasonName,
-            listedSeason = nameSeason ?: seasonNumber(seasonName),
+            listedSeason = nameSeason ?: seasonNumber(seasonName) ?: showSeason,
             year = dates.values.minOrNull()?.year,
             episodeCount = numbered.mapNotNullTo(HashSet()) { it.wholeNumber }.size,
             firstNumber = first?.wholeNumber,

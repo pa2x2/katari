@@ -1,9 +1,12 @@
 package eu.kanade.tachiyomi.ui.browse.feed
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -78,7 +81,9 @@ internal fun EntryImmersiveFeedContent(
         if (result == SnackbarResult.ActionPerformed) timelineModel.refresh()
     }
 
-    if (!timelineState.hasLoaded && timelineState.isRefreshing && timelineState.itemRefs.isEmpty()) {
+    if (!timelineState.stateLoaded ||
+        (!timelineState.hasLoaded && timelineState.isRefreshing && timelineState.itemRefs.isEmpty())
+    ) {
         LoadingScreen(modifier)
         return
     }
@@ -165,38 +170,58 @@ internal fun EntryImmersiveFeedContent(
         modifier = modifier,
     ) { pagerState ->
         val statusBarTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
+        // A position another device moved to
+        val positionRequest = timelineState.positionRequest
+        LaunchedEffect(pagerState, positionRequest, pages) {
+            val request = positionRequest ?: return@LaunchedEffect
+            val page = pages.indexOfFirst { it is FeedRow.Item && it.ref == request.item }
+            if (page < 0) return@LaunchedEffect
+            pagerState.scrollToPage(page)
+            timelineModel.positionShown(request)
+        }
         KeepFeedPositionAcrossPrepends(
             rows = pages,
             viewportKey = pagerState,
             firstVisibleItem = { isItem -> pagerState.currentPage.takeIf(isItem)?.let { it to 0 } },
             requestScrollToItem = { index, _ -> pagerState.requestScrollToPage(index) },
         )
-        if (firstSeenPage != null && pagerState.currentPage == firstSeenPage) {
-            Pill(
-                text = stringResource(MR.strings.browse_feed_seen_before),
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(top = statusBarTop + KatariTheme.spacing.l, start = KatariTheme.spacing.l),
-            )
-        }
-        FeedNewItemsIndicator(
-            state = timelineState,
-            viewModel = timelineModel,
-            rowCount = pages.size,
-            viewportKey = pagerState,
-            viewport = {
-                FeedViewport(
-                    canScrollBackward = pagerState.canScrollBackward,
-                    isScrollInProgress = pagerState.isScrollInProgress,
-                    lastScrolledBackward = pagerState.lastScrolledBackward,
-                    totalItemsCount = pagerState.pageCount,
-                )
-            },
-            onScrollToNewest = { coroutineScope.launch { pagerState.scrollToPage(0) } },
+        // The catching-up note is wider than the pills, so it gets a row of its own below them
+        Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
+                .fillMaxWidth()
                 .padding(top = statusBarTop + KatariTheme.spacing.l),
-        )
+            verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                if (firstSeenPage != null && pagerState.currentPage == firstSeenPage) {
+                    Pill(
+                        text = stringResource(MR.strings.browse_feed_seen_before),
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(start = KatariTheme.spacing.l),
+                    )
+                }
+                FeedNewItemsIndicator(
+                    state = timelineState,
+                    viewModel = timelineModel,
+                    rowCount = pages.size,
+                    viewportKey = pagerState,
+                    viewport = {
+                        FeedViewport(
+                            canScrollBackward = pagerState.canScrollBackward,
+                            isScrollInProgress = pagerState.isScrollInProgress,
+                            lastScrolledBackward = pagerState.lastScrolledBackward,
+                            totalItemsCount = pagerState.pageCount,
+                        )
+                    },
+                    onScrollToNewest = { coroutineScope.launch { pagerState.scrollToPage(0) } },
+                    modifier = Modifier.align(Alignment.Center),
+                )
+            }
+            if (timelineState.catchingUp) FeedCatchingUpNote()
+        }
     }
 }
 

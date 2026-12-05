@@ -5,10 +5,12 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.domain.source.feed.FeedStateRepository
 import eu.kanade.domain.source.interactor.GetEnabledCatalogSources
 import eu.kanade.domain.source.service.BrowseFeedService
 import eu.kanade.domain.source.service.ProfileSourcePreferences
 import eu.kanade.domain.source.service.SourcePreferences
+import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.source.repository.SourceRepository
 
 /** The source services browsing reads that need an explicit constructor call. */
@@ -28,5 +30,12 @@ object BrowseBindings {
     fun browseFeedService(
         preferences: SourcePreferences,
         profilePreferences: ProfileSourcePreferences,
-    ): BrowseFeedService = BrowseFeedService(preferences, profilePreferences)
+        feedStates: FeedStateRepository,
+        activeProfileProvider: ActiveProfileProvider,
+    ): BrowseFeedService = BrowseFeedService(
+        preferences = preferences,
+        feedStates = feedStates,
+        profileId = { activeProfileProvider.activeProfileId },
+        profilePreferences = profilePreferences,
+    )
 }
