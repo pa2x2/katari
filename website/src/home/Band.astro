@@ -31,24 +31,18 @@ const { feature } = Astro.props;
     padding: 5rem 0;
   }
 
-  /* Shaded with screentone between ink rules, the text set on a paper panel of its own. */
-  .tinted {
-    border-block: var(--frame) solid var(--text-strong);
-  }
-
+  /* Shaded with screentone, the text set on a paper panel of its own. */
   .tinted .text {
     padding: 2rem;
-    border: var(--frame) solid var(--text-strong);
+    border: var(--frame) solid var(--line);
     background: var(--bg);
   }
 
   /* The icon's indigo field, so the band reads as a page of the recap. It is dark in either theme, so its text takes
-     the dark theme's colours, which the inherited text colour has already left behind. On the dark page, which is
-     that same indigo, its ink rules are what set it apart. */
+     the dark theme's colours, which the inherited text colour has already left behind. */
   .recap {
     color-scheme: dark;
-    border-block: var(--frame) solid var(--text-strong);
-    background: #18253f;
+    background: var(--recap-field);
     color: var(--text-strong);
   }
 
@@ -69,7 +63,7 @@ const { feature } = Astro.props;
   h3 {
     margin: 0 0 0.9rem;
     color: var(--text-strong);
-    font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
   }
 
   p {

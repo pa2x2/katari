@@ -49,7 +49,7 @@ import { chapters } from "./chapters.ts";
     z-index: 9;
     height: var(--chapter-bar-height);
     margin-bottom: calc(-1 * var(--chapter-bar-height));
-    border-bottom: 2px solid var(--text-strong);
+    border-bottom: 2px solid var(--line);
     background: color-mix(in srgb, var(--bg) 94%, transparent);
     backdrop-filter: blur(8px);
     visibility: hidden;
@@ -98,7 +98,7 @@ import { chapters } from "./chapters.ts";
   }
 
   a[aria-current] {
-    border-color: var(--text-strong);
+    border-color: var(--line);
     background: var(--text-strong);
     color: var(--bg);
   }

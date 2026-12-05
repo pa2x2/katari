@@ -11,7 +11,6 @@ const shortcuts = [
   {
     title: "New to Katari?",
     text: "Get the app, then add your first title.",
-    tone: "start",
     face: "hello",
     links: [
       { label: "Download", href: "/download/" },
@@ -22,7 +21,6 @@ const shortcuts = [
   {
     title: "Something not working?",
     text: "Cloudflare checks, missing extensions, video that won't play.",
-    tone: "help",
     face: "worried",
     links: [
       { label: "Troubleshooting", href: "/docs/troubleshooting/" },
@@ -32,7 +30,6 @@ const shortcuts = [
   {
     title: "Writing an extension?",
     text: "Set up a project, write a source, publish a store.",
-    tone: "developers",
     face: "looking-hard",
     links: [{ label: "Developers", href: "/developers/" }],
   },
@@ -48,7 +45,7 @@ const shortcuts = [
     <nav class="shortcuts" aria-label="Shortcuts">
       {
         shortcuts.map((shortcut) => (
-          <div class:list={[shortcut.tone, { tone: shortcut.tone === "start" }]}>
+          <div>
             <span class="face">
               <Pon cut="head" face={shortcut.face} />
             </span>
@@ -96,7 +93,7 @@ const shortcuts = [
   h1 {
     margin: 0 0 0.9rem;
     color: var(--text-strong);
-    font-size: clamp(2.8rem, 7vw, 5rem);
+    font-size: clamp(2.4rem, 5.5vw, 3.75rem);
   }
 
   .lead {
@@ -105,8 +102,7 @@ const shortcuts = [
     font-size: 1.2rem;
   }
 
-  /* Three panels side by side, Pon's face looking in over each one's top edge. The first, where most newcomers
-     start, is shaded with screentone. */
+  /* Three panels side by side, Pon's face looking in over each one's top edge. */
   .shortcuts {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
@@ -117,8 +113,7 @@ const shortcuts = [
   .shortcuts div {
     position: relative;
     padding: 1.25rem 5.5rem 1.25rem 1.4rem;
-    border: var(--frame) solid var(--text-strong);
-    background-color: var(--bg);
+    border: var(--frame) solid var(--line);
   }
 
   .face {
@@ -129,29 +124,17 @@ const shortcuts = [
   }
 
   .shortcuts strong {
-    display: inline-block;
+    display: block;
     margin-bottom: 0.3rem;
-    padding: 0 0.3rem;
-    background: var(--bg);
     color: var(--text-strong);
     font-family: var(--display);
-    font-size: 1.35rem;
+    font-size: 1.15rem;
     font-weight: 400;
   }
 
   .shortcuts p {
     margin: 0.3rem 0 0;
     font-size: 1rem;
-  }
-
-  .shortcuts .tone p {
-    display: inline;
-    background: var(--bg);
-  }
-
-  .shortcuts .tone .links {
-    display: table;
-    margin-top: 0.5rem;
   }
 
   .shortcuts .links a {
@@ -165,7 +148,7 @@ const shortcuts = [
     gap: 1rem 2rem;
     margin-top: 2.5rem;
     padding-top: 1rem;
-    border-top: 2px solid var(--text-strong);
+    border-top: 2px solid var(--line);
   }
 
   section:first-of-type {
@@ -176,7 +159,7 @@ const shortcuts = [
   h2 {
     margin: 0;
     color: var(--text-strong);
-    font-size: 1.4rem;
+    font-size: 1.2rem;
   }
 
   ul {
@@ -211,7 +194,7 @@ const shortcuts = [
 
   strong {
     font-family: var(--display);
-    font-size: 1.15rem;
+    font-size: 1rem;
     font-weight: 400;
     line-height: 1.3;
   }

@@ -72,13 +72,13 @@
   color: var(--text-strong);
   font-family: var(--body);
   font-size: 1.1rem;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.4;
 }
 
 /* The app's labels stand out by weight alone; a brighter colour too would make every paragraph flicker. */
 :where(.guide main) strong {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 /* Pagefind runs adjacent cells' text together in its excerpts, so pages keep a space between one cell's tags and the next.
@@ -101,7 +101,7 @@
   background: var(--surface);
   color: var(--text-strong);
   font-size: 0.9em;
-  font-weight: 650;
+  font-weight: 600;
   text-align: left;
 }
 
@@ -170,7 +170,7 @@
   }
 
   :where(.guide main) table.terms td:first-child {
-    font-weight: 650;
+    font-weight: 600;
   }
 
   :where(.guide main) table.terms td[data-label]::before {

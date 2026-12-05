@@ -45,52 +45,111 @@ const newest = versions.reduce((latest, version) => (version.published > latest.
 ---
 
 <section class="versions" aria-label="Latest versions">
-  <p class="newest">
-    Newest: <strong>{newest.app} {newest.version}</strong>, {releaseDate(newest.published)}.
-    <a href={newest.page} {...leavesSite()}>What's new</a>
-  </p>
-  <p class="all">
+  <div class="newest">
+    <p>
+      Newest: <strong>{newest.app} {newest.version}</strong>
+      <span class="date">{releaseDate(newest.published)}</span>
+    </p>
+    <a class="button quiet" href={newest.page} {...leavesSite()}>What's new</a>
+  </div>
+  <ul>
     {
-      versions.map((version, index) => (
-        <>{index > 0 && ", "}<a href={version.page} {...leavesSite()}>{`${version.product} ${version.version}`}</a></>
+      versions.map((version) => (
+        <li>
+          <a href={version.page} {...leavesSite()}>
+            {version.product} <span class="number">{version.version}</span>
+          </a>
+        </li>
       ))
     }
-  </p>
+  </ul>
 </section>
 
 <style>
-  /* Beside the personal-project note under the hero, right-aligned to the spread's edge. */
+  /* Beside the personal-project note under the hero, right-aligned to the spread's edge: the release that came out
+     last with a button to its notes, and every product's newest version as a boxed link under it. */
   .versions {
-    justify-self: end;
-    text-align: right;
+    display: grid;
+    justify-items: end;
+    gap: 0.9rem;
+  }
+
+  .newest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem 1.25rem;
   }
 
   p {
     margin: 0;
+    text-align: right;
   }
 
-  .newest strong {
+  strong {
     color: var(--text-strong);
-    font-weight: 600;
+    font-family: var(--display);
+    font-size: 1.15rem;
+    font-weight: 400;
   }
 
-  .newest a {
-    font-weight: 600;
-  }
-
-  .all {
-    margin-top: 0.2rem;
+  .date {
+    display: block;
     color: var(--text-muted);
     font-size: 0.95rem;
   }
 
-  .all a {
-    color: inherit;
+  .button {
+    padding: 0.45rem 1rem;
+    font-size: 0.95rem;
+    box-shadow: 3px 3px 0 var(--line);
+  }
+
+  /* On a phone the versions scroll sideways rather than wrap. */
+  ul {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+
+  li {
+    flex: none;
+  }
+
+  li a {
+    display: block;
+    padding: 0.2rem 0.75rem;
+    border: 2px solid var(--line);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  li a:hover {
+    border-color: var(--accent);
+    color: var(--text-strong);
+  }
+
+  .number {
+    color: var(--text-muted);
+    font-weight: 400;
   }
 
   @media (max-width: 60rem) {
-    .versions {
-      justify-self: start;
+    .versions,
+    .newest {
+      justify-items: start;
+      justify-content: flex-start;
+    }
+
+    p {
       text-align: left;
     }
   }

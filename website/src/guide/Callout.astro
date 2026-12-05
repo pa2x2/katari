@@ -15,33 +15,36 @@ const { label, tone = "note" } = Astro.props;
 </aside>
 
 <style>
+  /* A panel with its label hung as a caption box on the top edge, so it stands apart from the text around it. */
   .callout {
-    display: flex;
-    gap: 0.9rem;
-    margin: 0 0 1.25rem;
-    padding: 0.8rem 1rem;
-    border-left: 3px solid var(--note-line);
-    border-radius: 0;
+    position: relative;
+    margin: 1.6rem 0 1.25rem;
+    padding: 1.15rem 1.1rem 0.9rem;
+    border: 2px solid var(--note-line);
     background: var(--note-bg);
     color: var(--text);
     font-size: 0.95em;
   }
 
   .warning {
-    border-left-color: var(--accent);
+    border-color: var(--accent);
     background: var(--warning-bg);
   }
 
   strong {
-    flex: none;
-    max-width: 8rem;
-    padding-top: 0.15rem;
+    position: absolute;
+    top: -0.85rem;
+    left: 0.8rem;
+    padding: 0 0.5rem;
+    border: 2px solid var(--note-line);
+    background: var(--bg);
     color: var(--note-label);
     font-size: 0.85em;
-    font-weight: 650;
+    line-height: 1.5;
   }
 
   .warning strong {
+    border-color: var(--accent);
     color: var(--accent);
   }
 
@@ -52,12 +55,5 @@ const { label, tone = "note" } = Astro.props;
 
   .callout div :global(p + p) {
     margin-top: 0.6rem;
-  }
-
-  @media (max-width: 30rem) {
-    .callout {
-      flex-direction: column;
-      gap: 0.3rem;
-    }
   }
 </style>

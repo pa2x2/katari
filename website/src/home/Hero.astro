@@ -9,6 +9,7 @@ import bookPaper from "../captures/book-paper.png";
 import player from "../captures/player.png";
 import translationAfter from "../captures/translation-after.png";
 import { offeredPlatforms } from "../download/desktop-release.ts";
+import Callout from "../guide/Callout.astro";
 import Pon from "../mascot/Pon.astro";
 
 const platforms = await offeredPlatforms();
@@ -17,7 +18,7 @@ const platforms = await offeredPlatforms();
 <section class="hero">
   <div class="spread">
     <div class="pitch tone">
-      <h1>Every kind of story. One library.</h1>
+      <h1>Every kind of story.<br />One library.</h1>
       <p class="lead">
         Katari is an app for comics, books, and video. Keep them all in one library, translate comics, and see where your
         reading time goes.
@@ -47,10 +48,14 @@ const platforms = await offeredPlatforms();
     </figure>
   </div>
   <div class="under">
-    <p class="personal">
-      <strong>A personal project.</strong> Katari is built for my own library and my own reading. I share it as it is, and I
-      can't promise features or fixes on request. If it doesn't fit what you need, feel free to fork it.
-    </p>
+    <div class="personal">
+      <Callout label="Personal project">
+        <p>
+          Katari is built for my own library and my own reading. I share it as it is, and I can't promise features or fixes
+          on request. If it doesn't fit what you need, feel free to fork it.
+        </p>
+      </Callout>
+    </div>
     <slot />
   </div>
 </section>
@@ -93,7 +98,7 @@ const platforms = await offeredPlatforms();
   .panel {
     position: relative;
     margin: 0;
-    border: var(--frame) solid var(--text-strong);
+    border: var(--frame) solid var(--line);
   }
 
   /* The pitch's panel is shaded with screentone below a diagonal, the paper left clean behind the words. */
@@ -119,7 +124,7 @@ const platforms = await offeredPlatforms();
   h1 {
     margin: 0 0 1.4rem;
     color: var(--text-strong);
-    font-size: clamp(2.75rem, 5.3vw, 5.25rem);
+    font-size: clamp(2.5rem, 4.6vw, 4.5rem);
     line-height: 1.02;
   }
 
@@ -218,18 +223,14 @@ const platforms = await offeredPlatforms();
   .under {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.24fr);
+    align-items: start;
     gap: 0.9rem 2rem;
-    margin-top: 1.75rem;
+    margin-top: 1.5rem;
     font-size: 1rem;
   }
 
   .personal {
-    max-width: 62ch;
-    margin: 0;
-  }
-
-  .personal strong {
-    color: var(--text-strong);
+    max-width: 44rem;
   }
 
   @media (max-width: 60rem) {
