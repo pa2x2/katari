@@ -32,10 +32,10 @@ SOURCES=(
     "libdrm 2.4.134 https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95"
     "libdisplay-info 0.4.0 https://gitlab.freedesktop.org/-/project/14497/uploads/289d58230e2981b51f23d31faf25bef9/libdisplay-info-0.4.0.tar.xz 43b180baa143e2035654759d84e2b2f5ee77d5fe817c423838c7fe59c0d68459"
     "libva 2.24.1 https://github.com/intel/libva/releases/download/2.24.1/libva-2.24.1.tar.bz2 eec6050b52876f229bd35e9df17cd31a06785e18e6f7990c445b584628483d67"
-    "pipewire 1.6.11 https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.11/pipewire-1.6.11.tar.bz2 0b32fbbece4591376b45dde5a818bfa5b3517e70913a2f7414e33c47c20b07ee"
+    "pipewire 1.6.12 https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.12/pipewire-1.6.12.tar.bz2 0b32fbbece4591376b45dde5a818bfa5b3517e70913a2f7414e33c47c20b07ee"
     "pulseaudio 17.0 https://freedesktop.org/software/pulseaudio/releases/pulseaudio-17.0.tar.xz 053794d6671a3e397d849e478a80b82a63cb9d8ca296bd35b73317bb5ceb87b5"
     "alsa-lib 1.2.16.1 https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.16.1.tar.bz2 f740db7f488255944ffd4428416ee3390a96742856916433df468c281436480e"
-    "EGL-Registry e964211ff5f7c2bcada786954a16d5b813379395 https://github.com/KhronosGroup/EGL-Registry/archive/e964211ff5f7c2bcada786954a16d5b813379395.tar.gz 6e5eb863035ad893062a592d7a405c321b2dbc4a821c6f5c607a29adbfd86163"
+    "EGL-Registry aa39a34729e6d20b0b982e279c351976a5c91075 https://github.com/KhronosGroup/EGL-Registry/archive/aa39a34729e6d20b0b982e279c351976a5c91075.tar.gz 6e5eb863035ad893062a592d7a405c321b2dbc4a821c6f5c607a29adbfd86163"
 )
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

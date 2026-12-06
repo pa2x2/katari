@@ -50,19 +50,19 @@
             <sha256 value="6faf053dced02ad6fbbef74715047250673b6224a7c3e1d85f865a5f32a6c14f" origin="quickjs-kt-1.0.18-fork.1-SHA256SUMS.txt"/>
          </artifact>
       </component>
-      <component group="app.katari.libmpv" name="libmpv-android" version="2026-10-23-3">
-         <artifact name="libmpv-android-2026-10-23-3.aar">
-            <sha256 value="a2e40feb4661ae0004a95985f622d690fb9a236a5bb16495de45c52efab2d914" origin="libmpv-android-2026-10-23-3-SHA256SUMS.txt"/>
+      <component group="app.katari.libmpv" name="libmpv-android" version="2026-11-20-1">
+         <artifact name="libmpv-android-2026-11-20-1.aar">
+            <sha256 value="c6cf986e3d221462c24fb52b633256b744bc06a841e286a45b5a93143b91ae5c" origin="libmpv-android-2026-11-20-1-SHA256SUMS.txt"/>
          </artifact>
       </component>
-      <component group="app.katari.onnxruntime" name="onnxruntime-android" version="1.31.0-2">
-         <artifact name="onnxruntime-android-1.31.0-2.aar">
-            <sha256 value="54ee0e1852ccff2d1dc4c8dfdfdd7e71c76fd57c96714c8c893cecdc4d38323b" origin="build.sh"/>
+      <component group="app.katari.onnxruntime" name="onnxruntime-android" version="1.32.0-1">
+         <artifact name="onnxruntime-android-1.32.0-1.aar">
+            <sha256 value="336974e058bb09b18ec3346043c90a194ac7c0c68d197b50fdf21a5776b47a20" origin="build.sh"/>
          </artifact>
       </component>
-      <component group="app.katari.onnxruntime" name="onnxruntime-linux-x86-64" version="1.31.0-2">
-         <artifact name="onnxruntime-linux-x86-64-1.31.0-2.jar">
-            <sha256 value="fd54508e3dc5125af0f99aa9b368a04ec35ecdbae402021a0a3763f886d938b4" origin="build.sh"/>
+      <component group="app.katari.onnxruntime" name="onnxruntime-linux-x86-64" version="1.32.0-1">
+         <artifact name="onnxruntime-linux-x86-64-1.32.0-1.jar">
+            <sha256 value="d0cd435e9967c1853606e40f91e08aa796b8bb4a3bdcac6372fdaa14819a99bb" origin="build.sh"/>
          </artifact>
       </component>
       <component group="app.katari.libarchive" name="libarchive-linux-x86-64" version="3.8.11-2">
