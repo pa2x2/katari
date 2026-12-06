@@ -13,6 +13,7 @@ const LAYOUT_POLL_MS = 250;
 const LAYOUT_ATTEMPTS = 3;
 const ICONS_TIMEOUT_MS = 60_000;
 const ICONS_RETRY_MS = 1_000;
+const ICONS_RESTART_MS = 10_000;
 
 /** A demo command that sets an icon, and the status bar's description of that icon in the emulator's English. */
 interface IconCommand {
@@ -28,6 +29,10 @@ const ICON_COMMANDS: IconCommand[] = [
 export async function freezeStatusBar(device: Device): Promise<void> {
   await relayOutStatusBar(device);
   device.shell("settings put global sysui_demo_allowed 1");
+  await showIcons(device);
+}
+
+function enterDemoMode(device: Device): void {
   const time = new Date(SHOWCASE_NOW);
   const hhmm = `${String(time.getUTCHours()).padStart(2, "0")}${String(time.getUTCMinutes()).padStart(2, "0")}`;
   const commands = [
@@ -38,7 +43,6 @@ export async function freezeStatusBar(device: Device): Promise<void> {
     "notifications -e visible false",
   ];
   for (const command of commands) sendDemoCommand(device, command);
-  await showIcons(device);
 }
 
 function sendDemoCommand(device: Device, command: string): void {
@@ -52,19 +56,31 @@ function sendDemoCommand(device: Device, command: string): void {
  * ignores a command that comes before it counts demo mode as started, and stops taking in the real battery only once it
  * does, so a real update still on its way brings back the emulator's charger. CI's stills showed both now and then. So
  * each command is sent until the status bar describes the icon it sets.
+ *
+ * System UI builds the demo icons' views as demo mode starts, and on Android 37 a busy one at times lays the Wi-Fi view
+ * out empty, which no later command fills: CI's accessibility tree then held a bare 8-pixel-wide row in its place.
+ * Leaving demo mode drops those views and entering it again builds new ones, so an icon still missing after a while of
+ * resending starts demo mode anew.
  */
 async function showIcons(device: Device): Promise<void> {
   const deadline = Date.now() + ICONS_TIMEOUT_MS;
   let missing = ICON_COMMANDS;
   while (true) {
-    for (const icon of missing) sendDemoCommand(device, icon.command);
-    await sleep(ICONS_RETRY_MS);
-    const trees = windowTrees(device);
-    missing = missing.filter((icon) => !trees.includes(icon.shows));
-    if (missing.length === 0) return;
-    if (Date.now() > deadline) {
-      throw new Error(`The status bar never showed ${missing.map((icon) => icon.shows).join(" or ")}`);
+    enterDemoMode(device);
+    const restart = Date.now() + ICONS_RESTART_MS;
+    while (Date.now() < restart) {
+      for (const icon of missing) sendDemoCommand(device, icon.command);
+      await sleep(ICONS_RETRY_MS);
+      const trees = windowTrees(device);
+      missing = missing.filter((icon) => !trees.includes(icon.shows));
+      if (missing.length === 0) return;
+      if (Date.now() > deadline) {
+        throw new Error(`The status bar never showed ${missing.map((icon) => icon.shows).join(" or ")}`);
+      }
     }
+    sendDemoCommand(device, "exit");
+    // The new views start out as the real icons, so the icons shown before are set again too.
+    missing = ICON_COMMANDS;
   }
 }
 
