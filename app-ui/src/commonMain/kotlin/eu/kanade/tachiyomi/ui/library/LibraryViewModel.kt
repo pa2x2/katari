@@ -186,7 +186,7 @@ class LibraryViewModel(
     val updateState: StateFlow<LibraryUpdateState?> = libraryUpdateQueue.activeProfileState(activeProfileProvider)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
-    /** Random orders due to be drawn again are drawn as the library comes on screen, never while it is there. */
+    /** Random orders are judged as of the moment the library comes on screen; see [LibraryShuffles]. */
     fun onLibraryShown() {
         libraryShownAt.value = Clock.System.now().toEpochMilliseconds()
     }
@@ -305,9 +305,6 @@ class LibraryViewModel(
                 .distinctUntilChanged()
                 .flatMapLatest { profileId ->
                     val scopedLibraryPreferences = LibraryPreferences(profileStore.profileStore(profileId))
-                    // Orders are judged once per showing; a sort, data or setting change while the library is on
-                    // screen waits for the next one.
-                    var reshuffledAt: Long? = null
                     observeGroupedLibraryPages(
                         libraryData = mutableState
                             .map { it.libraryData }
@@ -336,17 +333,14 @@ class LibraryViewModel(
                             )
                         },
                         applySort = { pages, data, sortingMode, randomSort ->
-                            val orders = if (randomSort.shownAt != reshuffledAt) {
-                                reshuffledAt = randomSort.shownAt
-                                libraryShuffles.ordersFor(pages, data, sortingMode, randomSort)
-                                    .also { orders ->
-                                        if (orders != randomSort.orders) {
-                                            scopedLibraryPreferences.randomOrders.set(orders)
-                                        }
+                            // Judged again on every change rather than once per showing: a reader saves the
+                            // title it finished only after the library is back on screen.
+                            val orders = libraryShuffles.ordersFor(pages, data, sortingMode, randomSort)
+                                .also { orders ->
+                                    if (orders != randomSort.orders) {
+                                        scopedLibraryPreferences.randomOrders.set(orders)
                                     }
-                            } else {
-                                randomSort.orders
-                            }
+                                }
                             pages.applySort(
                                 favoritesById = data.favoritesById,
                                 globalSort = sortingMode,
