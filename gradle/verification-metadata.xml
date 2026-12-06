@@ -50,9 +50,9 @@
             <sha256 value="6faf053dced02ad6fbbef74715047250673b6224a7c3e1d85f865a5f32a6c14f" origin="quickjs-kt-1.0.18-fork.1-SHA256SUMS.txt"/>
          </artifact>
       </component>
-      <component group="app.katari.libmpv" name="libmpv-android" version="2026-10-23-3">
-         <artifact name="libmpv-android-2026-10-23-3.aar">
-            <sha256 value="a2e40feb4661ae0004a95985f622d690fb9a236a5bb16495de45c52efab2d914" origin="libmpv-android-2026-10-23-3-SHA256SUMS.txt"/>
+      <component group="app.katari.libmpv" name="libmpv-android" version="2026-11-20-1">
+         <artifact name="libmpv-android-2026-11-20-1.aar">
+            <sha256 value="c6cf986e3d221462c24fb52b633256b744bc06a841e286a45b5a93143b91ae5c" origin="libmpv-android-2026-11-20-1-SHA256SUMS.txt"/>
          </artifact>
       </component>
       <component group="app.katari.onnxruntime" name="onnxruntime-android" version="1.31.0-2">
