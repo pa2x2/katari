@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigationevent.NavigationEventInfo
@@ -26,6 +27,7 @@ import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.video.engine.spi.player.VideoPlayerState
 import app.katari.video.engine.spi.tracks.subtitleChoiceKey
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerContentOverlay
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
@@ -59,6 +61,9 @@ import eu.kanade.tachiyomi.ui.video.player.subtitle.VideoSubtitleAppearance
 import eu.kanade.tachiyomi.ui.video.player.tracks.applyAdaptiveQuality
 import eu.kanade.tachiyomi.ui.video.player.tracks.applyAudioTrack
 import eu.kanade.tachiyomi.ui.video.player.tracks.applySubtitleSelection
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.domain.entry.model.asEntryCover
@@ -322,14 +327,20 @@ internal fun VideoPlayerWatchScreen(
     }
 
     // After the effect above, which starts every new player playing.
-    LaunchedEffect(currentPlayer, visit.pendingPausedStartMs) {
-        val positionMs = visit.pendingPausedStartMs ?: return@LaunchedEffect
-        visit.pendingPausedStartMs = null
-        currentPlayer.setPlayWhenReady(false)
-        currentPlayer.seekTo(positionMs)
-        if (!visit.controlsLocked) {
-            ui.controlsVisible = true
-            ui.controlsHeldAtInteraction = ui.controllerInteractionSequence
+    LaunchedEffect(currentPlayer) {
+        snapshotFlow { visit.pendingPausedStartMs }.filterNotNull().collectLatest { positionMs ->
+            visit.pendingPausedStartMs = null
+            currentPlayer.setPlayWhenReady(false)
+            currentPlayer.seekTo(positionMs)
+            // A paused player is ready once it shows the frame. The controls wait for that, as their coming up is how
+            // the showcase knows its still is ready: Play alone shows from the pause on, loaded or not.
+            currentPlayer.state.first {
+                it.positionMs == positionMs && it.playback == VideoPlayerState.Playback.Ready
+            }
+            if (!visit.controlsLocked) {
+                ui.controlsVisible = true
+                ui.controlsHeldAtInteraction = ui.controllerInteractionSequence
+            }
         }
     }
 
