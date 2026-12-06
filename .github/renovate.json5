@@ -6,6 +6,7 @@
     'config:recommended',
     ':semanticCommitsDisabled',
     'helpers:pinGitHubActionDigestsToSemver',
+    'abandonments:recommended',
   ],
   // Every change is merged into upcoming first; main only ever receives upcoming. The config on upcoming applies, so a
   // change to this file takes effect without waiting for a release to bring it to main.
