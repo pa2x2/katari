@@ -1,6 +1,6 @@
 {
   "uniqueId": "app.katari.libarchive:zstd",
-  "artifactVersion": "1.5.7",
+  "artifactVersion": "1.6.0",
   "name": "zstd",
   "description": "Built into the desktop app's libarchive.",
   "website": "https://facebook.github.io/zstd/",

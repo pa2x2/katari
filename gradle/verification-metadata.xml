@@ -65,9 +65,9 @@
             <sha256 value="d0cd435e9967c1853606e40f91e08aa796b8bb4a3bdcac6372fdaa14819a99bb" origin="build.sh"/>
          </artifact>
       </component>
-      <component group="app.katari.libarchive" name="libarchive-linux-x86-64" version="3.8.11-1">
-         <artifact name="libarchive-linux-x86-64-3.8.11-1.jar">
-            <sha256 value="13ff55d859c4df9256d6c82cf5f6a37520085e3f46f6f9488fa38a05ef55e9d3" origin="build-jar.sh"/>
+      <component group="app.katari.libarchive" name="libarchive-linux-x86-64" version="3.8.11-2">
+         <artifact name="libarchive-linux-x86-64-3.8.11-2.jar">
+            <sha256 value="b681ae42c4d1b497bfdbceb666ecfefcde1b1a6f96906c5b60f9b6d971cf6a15" origin="build-jar.sh"/>
          </artifact>
       </component>
       <component group="app.katari.libmpv" name="libmpv-linux-x86-64" version="2026-11-20-1">
