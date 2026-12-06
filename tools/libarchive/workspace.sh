@@ -2,9 +2,9 @@
 # stage the jar. The jar's version comes from gradle/libs.versions.toml: the libarchive version, with a -<n> suffix for
 # later builds of it (a published jar is never replaced, so a rebuild for another zlib, say, needs new coordinates).
 #
-# Each source is pinned by its SHA-256, so a replaced download cannot change what gets built. To move one, change its
-# version and URL, run the build once to see the new download's checksum fail, check it against the project's
-# published checksum or signature, and record it here.
+# Each source is pinned by its SHA-256, so a replaced download cannot change what gets built. A version moves by changing
+# it and its URL; pin-sources.sh (which upgrade.sh runs) then checks the new download against what its project
+# publishes and records its SHA-256 here.
 
 # The oldest glibc the library may need. The JetBrains Runtime the AppImage ships needs 2.28, so a lower floor gains
 # nothing and a higher one would drop distributions the app runs on today.
@@ -13,8 +13,12 @@ GLIBC_FLOOR=2.28
 ZIG_VERSION=0.17.1
 ZIG_URL=https://ziglang.org/download/$ZIG_VERSION/zig-x86_64-linux-$ZIG_VERSION.tar.xz
 ZIG_SHA256=3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
+# The key Zig signs its downloads with, from https://ziglang.org/download/.
+ZIG_MINISIGN_KEY=RWSGOq2NVecA2UPNdBUZykf1CCb147pkmdtYxgb3Ti+JO/wCYvhbAb/U
 
-# name version url sha256; libarchive first, then the libraries built into it.
+# name version url sha256; libarchive first, then the libraries built into it. A source with a key in signing-keys/
+# (<name>.asc) must come with an OpenPGP signature at its URL plus .asc or .sig; one without, with a SHA-256 its project
+# publishes at its URL plus .sha256 (lz4 signs nothing).
 SOURCES=(
     "libarchive 3.8.11 https://github.com/libarchive/libarchive/releases/download/v3.8.11/libarchive-3.8.11.tar.xz a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2"
     "zlib 1.4 https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.xz 4f11c512053d7bab8d9e9b89bde3575add3e4c50a383b42ef6cb837035fc5a7c"
@@ -28,6 +32,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(git -C "$here" rev-parse --show-toplevel)
 jar_version=$(sed -n 's/^libarchive-desktop = "\([^"]*\)".*/\1/p' "$root/gradle/libs.versions.toml")
 work=${LIBARCHIVE_BUILD_DIR:-$HOME/.cache/katari-libarchive}
+downloads=$work/downloads
 release_tag=libarchive-$jar_version
 # settings.gradle.kts reads the staged jar from here with -PlocalLibarchive=true, in the layout of the release
 # download URL.
@@ -47,13 +52,18 @@ source_field() {
     exit 1
 }
 
-# Downloads $1 to $2 unless it is there, and stops unless it has the SHA-256 $3.
-fetch() {
+# Downloads $1 to $2 unless it is there.
+download() {
     if [ ! -f "$2" ]; then
         mkdir -p "$(dirname "$2")"
         curl -sSfL -o "$2.part" "$1"
         mv "$2.part" "$2"
     fi
+}
+
+# Downloads $1 to $2 unless it is there, and stops unless it has the SHA-256 $3.
+fetch() {
+    download "$1" "$2"
     local actual
     actual=$(sha256sum < "$2" | cut -d' ' -f1)
     if [ "$actual" != "$3" ]; then

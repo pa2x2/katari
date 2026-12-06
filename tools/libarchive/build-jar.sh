@@ -16,15 +16,13 @@
 #
 # Requires curl, CMake, Ninja, Python 3 and binutils; zig is downloaded at the pinned version.
 #
-# After changing what it builds (workspace.sh, or the libarchive-desktop version in gradle/libs.versions.toml, which
-# needs a -<n> suffix for a rebuild of the same libarchive): run this, try the desktop app with -PlocalLibarchive=true,
-# run publish-release.sh, then commit and push.
+# upgrade.sh runs it after giving the jar its version and pinning the sources; run it directly only to rebuild the jar
+# of a version not published yet.
 set -euo pipefail
 
 . "$(dirname "$0")/workspace.sh"
 
 target=x86_64-linux-gnu.$GLIBC_FLOOR
-downloads=$work/downloads
 build=$work/build
 prefix=$build/deps
 toolchain=$build/toolchain
