@@ -53,6 +53,9 @@ export async function bootShowcaseEmulator(): Promise<Device> {
       // the guest's Vulkan driver instead hang now and then in a frame that never finishes, which leaves their window
       // without an accessibility tree. ANGLE over SwiftShader draws both.
       "-gpu", "swangle",
+      // Leaves video to the guest's own software decoders. On Android 37 the emulator's host VP9 decoder fails the
+      // player's video at its first frame: SELinux keeps the codec service from reading the memory the app hands it.
+      "-feature", "-HardwareDecoder",
     ],
     { detached: true, env: AVD_ENV, stdio: ["ignore", output, output] },
   );

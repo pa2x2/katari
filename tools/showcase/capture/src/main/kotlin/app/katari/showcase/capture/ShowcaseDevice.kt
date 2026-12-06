@@ -226,12 +226,21 @@ internal object ShowcaseDevice {
     /** A text field by the label it shows, which Compose lays out inside the field. */
     fun textField(label: String): BySelector = By.clazz("android.widget.EditText").hasDescendant(By.text(label))
 
+    /**
+     * Types [text] into the field [selector] finds once it holds still. A field is redrawn while its screen slides in,
+     * and again while the keyboard it brought up rises and shrinks the screen, which on a busy emulator goes on for over
+     * a second after the field is found.
+     */
     fun enterText(selector: BySelector, text: String) {
-        try {
-            find(selector).text = text
-        } catch (_: StaleObjectException) {
-            // Redrawn between finding and typing into it, as a field on a screen still sliding in is.
-            find(selector).text = text
+        val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
+        while (true) {
+            try {
+                find(selector).text = text
+                return
+            } catch (stale: StaleObjectException) {
+                if (SystemClock.uptimeMillis() > deadline) throw stale
+                settle(extraMs = 0)
+            }
         }
     }
 
