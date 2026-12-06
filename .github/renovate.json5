@@ -158,9 +158,10 @@
       managerFilePatterns: ['/^gradle/libs\\.versions\\.toml$/'],
       matchStrings: ['\\nonnxruntime = "(?<currentValue>\\d+\\.\\d+\\.\\d+)-\\d+"'],
       depNameTemplate: 'ONNX Runtime',
-      // Microsoft's own Java package, released with every ONNX Runtime version.
-      packageNameTemplate: 'com.microsoft.onnxruntime:onnxruntime',
-      datasourceTemplate: 'maven',
+      // Microsoft's NuGet package, released with every ONNX Runtime version: its nuspec names the commit the version
+      // was built from, which tools/onnxruntime/upgrade.sh builds, so every version offered here can be built.
+      packageNameTemplate: 'Microsoft.ML.OnnxRuntime',
+      datasourceTemplate: 'nuget',
       // A new ONNX Runtime starts again at its first build of it.
       autoReplaceStringTemplate: '\nonnxruntime = "{{{newValue}}}-1"',
     },
@@ -363,7 +364,7 @@
       matchDepNames: ['ONNX Runtime'],
       dependencyDashboardApproval: true,
       prBodyNotes: [
-        'Finish this with `tools/onnxruntime/upgrade.sh` on this branch: it moves `ORT_COMMIT`, builds both libraries and records their checksums. Publish the release before merging.',
+        'Finish this with `tools/onnxruntime/upgrade.sh` on this branch: it moves `ORT_COMMIT`, builds both libraries and records their checksums. If the build stops because the source copy lacks the version\'s commit, point `ONNXRUNTIME_SOURCE` at one that has it. Publish the release before merging.',
       ],
     },
     {
