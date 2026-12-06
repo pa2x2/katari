@@ -6,6 +6,7 @@
     'config:recommended',
     ':semanticCommitsDisabled',
     'helpers:pinGitHubActionDigestsToSemver',
+    'abandonments:recommended',
   ],
   // Every change is merged into upcoming first; main only ever receives upcoming. The config on upcoming applies, so a
   // change to this file takes effect without waiting for a release to bring it to main.
@@ -370,7 +371,7 @@
       matchFileNames: ['tools/libarchive/**'],
       groupName: 'libarchive build',
       prBodyNotes: [
-        '**Finish the desktop libarchive build on this branch before merging.** This only moves the version and download URL in `tools/libarchive/workspace.sh`; the SHA-256 next to them is still the old download\'s, and the jar is not rebuilt yet. The header comments of `tools/libarchive/workspace.sh` and `tools/libarchive/build-jar.sh` describe each step.\n\n1. Give the jar new coordinates in `gradle/libs.versions.toml`: set `libarchive-desktop` to the new libarchive version if libarchive itself moved, otherwise to the next `-<n>` rebuild of the current one (a published jar is never replaced).\n2. Run `tools/libarchive/build-jar.sh`. It stops on the new download\'s checksum: check it against the project\'s published checksum or signature, record it in `workspace.sh`, and run the script again. It stages the jar, pins it in `gradle/verification-metadata.xml` and updates `desktop/licences`.\n3. Try the desktop app with `-PlocalLibarchive=true`.\n4. Run `tools/libarchive/publish-release.sh`, then commit and push. Push only once the release exists, as the pinned jar downloads from it.',
+        '**Finish the desktop libarchive build on this branch before merging.** Run `tools/libarchive/upgrade.sh`: it checks each moved download against its project\'s signature or published checksum and pins it in `tools/libarchive/workspace.sh`, gives the jar its next version in `gradle/libs.versions.toml`, and builds and checks it. Then try the desktop app with `-PlocalLibarchive=true`, run `tools/libarchive/publish-release.sh`, and commit and push; push only once the release exists, as the pinned jar downloads from it. A project that changed its signing key needs the new key in `tools/libarchive/signing-keys/` first.',
       ],
     },
     {

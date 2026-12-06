@@ -17,8 +17,9 @@ import kotlin.random.Random
 import kotlin.time.Clock
 
 /**
- * Draws the orders random sorts show, and draws them again when a sort's [Reshuffle] says so. That is judged only at
- * the moment the library is shown, so an order never changes while someone looks at it.
+ * Draws the orders random sorts show, and draws them again when a sort's [Reshuffle] says so. That is judged as of the
+ * moment the library is shown: what happens while it is on screen waits for the next showing, so an order doesn't
+ * change while someone looks at it. A title finished before then still counts when the library learns of it later.
  */
 @Inject
 @SingleIn(AppScope::class)

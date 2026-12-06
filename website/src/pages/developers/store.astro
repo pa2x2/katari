@@ -27,6 +27,7 @@ const index = `
   "badgeLabel": "Example",
   "signingKey": "0ea9de3d5a682608a15b101000c032d5aaae7e12902fc6bf8bb551de1aa00124",
   "contact": { "website": "https://example.org" },
+  "iconUrl": "https://example.org/katari/icon/store.png",
   "extensionList": {
     "extensions": [
       {
@@ -97,6 +98,10 @@ const index = `
         <tr>
           <td><code>contact.website</code>, <code>contact.discord</code></td>
           <td>Where users find out about the store. The website is required, the Discord invite optional.</td>
+        </tr>
+        <tr>
+          <td><code>iconUrl</code></td>
+          <td>Optional. Full address of the store's icon, a square PNG shown beside its name in <strong>Extension stores</strong>. Without one, Katari shows the name's first letter.</td>
         </tr>
         <tr>
           <td><code>extensionList.extensions</code></td>

@@ -1,13 +1,13 @@
 package app.katari.entry.interactions.manga.page
 
 import app.katari.core.platform.storage.AppPrivateDirectories
+import app.katari.entry.interactions.manga.page.cache.CachedMangaPage
 import app.katari.entry.interactions.manga.page.cache.MangaPageCacheEntryLocks
 import app.katari.entry.interactions.manga.page.cache.MangaPageImageStore
 import app.katari.entry.interactions.manga.page.cache.MangaPageListStore
 import app.katari.entry.interactions.manga.page.cache.MangaPageStagingWrite
 import app.katari.entry.interactions.runtime.EntryPageImageCache
 import com.jakewharton.disklrucache.DiskLruCache
-import eu.kanade.tachiyomi.source.model.Page
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
 import okhttp3.Response
@@ -38,10 +38,10 @@ internal class MangaPageStore(
 
     suspend fun getOrPutPageList(
         chapter: Chapter,
-        fetch: suspend () -> List<Page>,
-    ): List<Page> = pageLists.getOrPut(chapter, fetch)
+        fetch: suspend () -> List<CachedMangaPage>,
+    ): List<CachedMangaPage> = pageLists.getOrPut(chapter, fetch)
 
-    fun putPageListToCache(chapter: Chapter, pages: List<Page>) {
+    fun putPageListToCache(chapter: Chapter, pages: List<CachedMangaPage>) {
         pageLists.put(chapter, pages)
     }
 

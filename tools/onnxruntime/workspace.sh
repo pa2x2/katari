@@ -2,10 +2,14 @@
 # results, and the inputs they share. One build makes both libraries, the Android AAR and the desktop app's Linux
 # x86_64 jar, from the same sources and settings, and one release publishes them together. Their version comes from
 # gradle/libs.versions.toml: the ONNX Runtime version, with a -<n> suffix for later builds of it (a published release
-# is never replaced, so a rebuild for changed models needs new coordinates). ORT_COMMIT is the version's tag commit and
-# is checked against the clone, so a moved tag cannot change what gets built. upgrade.sh updates both.
+# is never replaced, so a rebuild for changed models needs new coordinates). ORT_COMMIT is the commit Microsoft built the
+# version from, as its NuGet package names it; upgrade.sh updates both.
 
-ORT_COMMIT=402979ac1bef89dcd55add41eaa7277c407599eb
+ORT_COMMIT=fab30a46491a40f5e4c968b80e8a59acbbb91b53
+# Microsoft deleted github.com/microsoft/onnxruntime in November 2026, so the sources come from a fork that kept its
+# history, Intel's (ONNXRUNTIME_SOURCE names another). Any copy serves: the source is fetched by ORT_COMMIT alone, and a
+# commit id fixes the content of every file under it, so a copy cannot change what gets built.
+ort_source=${ONNXRUNTIME_SOURCE:-https://github.com/intel/onnxruntime.git}
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(git -C "$here" rev-parse --show-toplevel)
@@ -23,18 +27,19 @@ staged_jar=$work/release/$release_tag/onnxruntime-linux-x86-64-$library_version.
 models=$work/models
 stock_probe=$work/probe/stock-$ort_version
 
-# Clones ONNX Runtime at ORT_COMMIT, applies patches/ to it, and sets up the Python its build and tools need. A patch
+# Fetches ONNX Runtime at ORT_COMMIT, applies patches/ to it, and sets up the Python its build and tools need. A patch
 # that no longer applies after an upgrade stops the build: drop it if upstream fixed what it fixes.
 prepare_source() {
     if [ ! -d "$work/onnxruntime" ]; then
-        git clone --depth 1 --branch "v$ort_version" https://github.com/microsoft/onnxruntime.git "$work/onnxruntime"
-    elif [ "$(git -C "$work/onnxruntime" rev-parse HEAD)" != "$ORT_COMMIT" ]; then
-        git -C "$work/onnxruntime" fetch --depth 1 origin tag "v$ort_version"
-        git -C "$work/onnxruntime" checkout --detach "v$ort_version"
+        git init --quiet "$work/onnxruntime"
     fi
-    if [ "$(git -C "$work/onnxruntime" rev-parse HEAD)" != "$ORT_COMMIT" ]; then
-        echo "$work/onnxruntime is not ONNX Runtime $ort_version ($ORT_COMMIT)" >&2
-        exit 1
+    if [ "$(git -C "$work/onnxruntime" rev-parse --verify --quiet HEAD)" != "$ORT_COMMIT" ]; then
+        if ! git -C "$work/onnxruntime" fetch --depth 1 "$ort_source" "$ORT_COMMIT"; then
+            echo "$ort_source has no ONNX Runtime $ort_version ($ORT_COMMIT): set ONNXRUNTIME_SOURCE to a copy that" \
+                "has it" >&2
+            exit 1
+        fi
+        git -C "$work/onnxruntime" checkout --quiet --detach "$ORT_COMMIT"
     fi
     git -C "$work/onnxruntime" checkout -- .
     local patch

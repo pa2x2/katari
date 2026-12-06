@@ -12,8 +12,9 @@ set -euo pipefail
 
 repository=$(git -C "$root" remote get-url origin | sed -E 's#^(git@github\.com:|https://github\.com/)##; s#\.git$##')
 
+# Prints nothing, rather than failing, for a file the metadata does not pin, so the caller can say what is missing.
 pinned() {
-    grep -A2 "<artifact name=\"$(basename "$1")\">" "$root/gradle/verification-metadata.xml" |
+    { grep -A2 "<artifact name=\"$(basename "$1")\">" "$root/gradle/verification-metadata.xml" || true; } |
         sed -n 's/.*<sha256 value="\([0-9a-f]*\)".*/\1/p'
 }
 

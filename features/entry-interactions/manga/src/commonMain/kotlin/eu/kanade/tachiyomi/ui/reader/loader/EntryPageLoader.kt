@@ -4,6 +4,7 @@ import app.katari.entry.interactions.manga.page.MangaPageStore
 import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquirer
 import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquisitionIntent
 import app.katari.entry.interactions.manga.page.acquisition.PreemptedMangaPagePreload
+import app.katari.entry.interactions.manga.page.cache.CachedMangaPage
 import eu.kanade.tachiyomi.data.database.models.toDomainChapter
 import eu.kanade.tachiyomi.source.entry.EntryImagePage
 import eu.kanade.tachiyomi.source.entry.EntryImageSource
@@ -90,7 +91,7 @@ internal class EntryPageLoader(
                     canRetry = false,
                 )
             }
-            media.pages.map { page -> Page(page.index, page.url, page.imageUrl) }
+            media.pages.map { page -> CachedMangaPage(page.index, page.url, page.imageUrl) }
         }
         return pages.mapIndexed { index, page ->
             // Don't trust sources and use our own indexing
@@ -193,7 +194,7 @@ internal class EntryPageLoader(
             appScope.launch {
                 try {
                     // Convert to pages without reader information
-                    val pagesToSave = pages.map { Page(it.index, it.url, it.imageUrl) }
+                    val pagesToSave = pages.map { CachedMangaPage(it.index, it.url, it.imageUrl) }
                     chapterCache.putPageListToCache(chapter.chapter.toDomainChapter()!!, pagesToSave)
                 } catch (e: Throwable) {
                     if (e is CancellationException) {

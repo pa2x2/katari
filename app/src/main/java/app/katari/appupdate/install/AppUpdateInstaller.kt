@@ -128,7 +128,7 @@ internal class AppUpdateInstaller(
                 session.commit(statusIntent(id).intentSender)
             }
         } catch (e: Exception) {
-            sessionId?.let { runCatching { packageInstaller.abandonSession(it) } }
+            val _ = sessionId?.let { runCatching { packageInstaller.abandonSession(it) } }
             synchronized(lock) { if (pending?.result === outcome) pending = null }
             outcome.completeExceptionally(AppUpdateException(AppUpdateError.InstallFailed(e.message)))
         }

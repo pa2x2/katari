@@ -9,6 +9,7 @@ import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadSetting
 import app.katari.entry.interactions.manga.download.model.DownloadState
 import app.katari.entry.interactions.manga.download.model.MangaDownload
+import app.katari.entry.interactions.manga.download.model.MangaDownloadPage
 import app.katari.entry.interactions.runtime.EntryPageImageCache
 import app.katari.platform.presentation.platformPresentation
 import eu.kanade.tachiyomi.network.HttpException
@@ -20,7 +21,6 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.ResumableEntryImageSource
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.source.entry.UnmeteredSource
-import eu.kanade.tachiyomi.source.model.Page
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -503,7 +503,7 @@ internal class Downloader(
                     ?: error("Source ${download.source.name} did not return image pages")
                 // Don't trust index from source
                 val reIndexedPages = chapter.pages.mapIndexed { index, page ->
-                    Page(
+                    MangaDownloadPage(
                         index,
                         page.url,
                         page.imageUrl,
@@ -566,9 +566,8 @@ internal class Downloader(
      * @param download the download of the page.
      * @param tmpDir the temporary directory of the download.
      */
-    private suspend fun getOrDownloadImage(page: Page, download: MangaDownload, tmpDir: StorageFile) {
+    private suspend fun getOrDownloadImage(page: MangaDownloadPage, download: MangaDownload, tmpDir: StorageFile) {
         if (page.imageUrl == null) {
-            page.status = Page.State.LoadPage
             page.imageUrl = download.source.requireEntryImageSource().getImageUrl(page.toEntryImagePage())
         }
 
@@ -591,16 +590,15 @@ internal class Downloader(
                 else -> downloadImage(page, download.source.requireEntryImageSource(), tmpDir, filename)
             }
 
-            // When the page is ready, set progress (just in case) and status
+            // When the page is ready, set progress (just in case) and mark it downloaded
             page.progress = 100
-            page.status = Page.State.Ready
+            page.isDownloaded = true
         } catch (e: Throwable) {
             if (e is CancellationException) throw e
             // A cancelled image call fails its read with an IOException
             currentCoroutineContext().ensureActive()
-            // Mark this page as error and allow to download the remaining
+            // Leave this page undownloaded and go on with the remaining ones
             page.progress = 0
-            page.status = Page.State.Error(e)
             reportError(download = download)
         }
     }
@@ -638,12 +636,11 @@ internal class Downloader(
      * @param filename the filename of the image.
      */
     private suspend fun downloadImage(
-        page: Page,
+        page: MangaDownloadPage,
         source: EntryImageSource,
         tmpDir: StorageFile,
         filename: String,
     ): StorageFile {
-        page.status = Page.State.DownloadImage
         page.progress = 0
         return flow {
             val file = tmpDir.findFile("$filename.tmp")
@@ -722,9 +719,6 @@ internal class Downloader(
     private fun UnifiedSource.requireEntryImageSource(): EntryImageSource =
         this as? EntryImageSource
             ?: error("Source $name does not support direct image downloads")
-
-    private fun Page.toEntryImagePage(): EntryImagePage =
-        EntryImagePage(index, url, imageUrl)
 
     /**
      * Checks if the download was successful.
