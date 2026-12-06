@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.11.1] - 2026-12-06
+
+### Changed
+
+- **More:** The app logo no longer sits above your profile at the top of *More*.
+- **Notifications:** Going back from a chapter or episode opened from a notification shows its title's page instead of the library, when Katari was closed.
+
+### Improved
+
+- **Browse:** Sites see Katari as the Chrome version its WebView runs, with the browser details that version of Chrome sends.
+
+### Fixed
+
+- **Library:** A Random sort set to shuffle again *When I finish a title* draws a new order right after you finish a title in the reader, not the next time the library opens.
+- **Comic reader:** A page whose download stalled loads again as soon as you turn to it, instead of after the download times out.
+- **Browse:** Sites that need third-party cookies work in WebView.
+- **Entry page:** Saving a cover that hasn't loaded, or an animated one, reports a failure instead of saying it was saved.
+- **Entry page:** The *Release estimate* dialog no longer crashes Katari.
+- **App:** Opening a system settings page the device lacks, such as *Install unknown apps* on Android TV, shows a message instead of crashing Katari.
+
 ## [3.11.0] - 2026-12-05
 
 ### Added
@@ -1625,7 +1645,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.11.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.11.1...HEAD
+[3.11.1]: https://github.com/pa2x2/katari/releases/tag/v3.11.1
 [3.11.0]: https://github.com/pa2x2/katari/releases/tag/v3.11.0
 [3.10.1]: https://github.com/pa2x2/katari/releases/tag/v3.10.1
 [3.10.0]: https://github.com/pa2x2/katari/releases/tag/v3.10.0

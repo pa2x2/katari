@@ -1,5 +1,22 @@
 # Desktop Changelog
 
+## [1.8.1] - 2026-12-06
+
+### Changed
+
+- **More:** The app logo no longer sits above your profile at the top of *More*.
+
+### Improved
+
+- **Browse:** Sites see Katari as the Chrome version its built-in browser runs, with the browser details that version of Chrome sends.
+
+### Fixed
+
+- **Library:** A Random sort set to shuffle again *When I finish a title* draws a new order right after you finish a title in the reader, not the next time the library opens.
+- **Comic reader:** A page whose download stalled loads again as soon as you turn to it, instead of after the download times out.
+- **Entry page:** Saving a cover that hasn't loaded reports a failure instead of saying it was saved.
+- **Entry page:** The *Release estimate* dialog no longer crashes Katari.
+
 ## [1.8.0] - 2026-12-05
 
 ### Added
@@ -727,7 +744,8 @@
 - Cloudflare checks and extension logins open in a built-in web view.
 - The AppImage checks for new desktop releases and updates itself.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.8.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.8.1...HEAD
+[1.8.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.8.1
 [1.8.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.8.0
 [1.7.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.7.0
 [1.6.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.6.1
