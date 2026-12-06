@@ -28,7 +28,7 @@ class BackupScenes {
         do {
             val more = options.scroll(Direction.DOWN, 1f, SCROLL_PX_PER_SECOND)
         } while (more)
-        find(By.textStartsWith("Include sensitive settings"))
+        val _ = find(By.textStartsWith("Include sensitive settings"))
         capture("create-backup")
     }
 

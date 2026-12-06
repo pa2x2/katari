@@ -54,5 +54,5 @@ internal fun openStatistics() {
     openTab(HomeTab.More)
     tap(By.text("Statistics"))
     // The range selector shows once the dashboard has loaded.
-    find(By.text("30D"))
+    val _ = find(By.text("30D"))
 }

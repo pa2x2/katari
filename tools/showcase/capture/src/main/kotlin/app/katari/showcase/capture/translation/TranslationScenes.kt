@@ -44,7 +44,7 @@ class TranslationScenes {
         openJapaneseEpisode()
         translatePage()
         tap(By.text("Japanese → English"))
-        find(By.text("Languages for this series"))
+        val _ = find(By.text("Languages for this series"))
         capture("series-languages")
     }
 

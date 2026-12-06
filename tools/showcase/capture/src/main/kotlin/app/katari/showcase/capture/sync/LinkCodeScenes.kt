@@ -23,7 +23,7 @@ class LinkCodeScenes {
         openProfile("Personal")
         openSettings("Sync")
         tap(By.text("Link a device"))
-        find(By.desc("QR code for linking a new device"))
+        val _ = find(By.desc("QR code for linking a new device"))
         awaitPromptly(By.text("Expires in $COUNT_BEFORE."), COUNTDOWN_TIMEOUT_MS)
         awaitPromptly(By.text("Expires in $SHOWN_COUNT."))
         captureNow("sync-link-code")

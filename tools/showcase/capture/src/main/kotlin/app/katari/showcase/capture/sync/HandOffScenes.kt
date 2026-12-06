@@ -21,7 +21,7 @@ class HandOffScenes {
         openProfile("Personal")
         openComicEpisode()
         signalReady()
-        find(By.textStartsWith("Desktop is further"), OFFER_TIMEOUT_MS)
+        val _ = find(By.textStartsWith("Desktop is further"), OFFER_TIMEOUT_MS)
         capture("sync-handoff")
     }
 

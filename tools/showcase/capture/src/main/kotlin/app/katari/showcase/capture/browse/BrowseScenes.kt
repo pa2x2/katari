@@ -1,3 +1,5 @@
+@file:Suppress("RETURN_VALUE_NOT_USED")
+
 package app.katari.showcase.capture.browse
 
 import androidx.test.ext.junit.runners.AndroidJUnit4

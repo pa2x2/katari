@@ -11,7 +11,7 @@ import { run } from "../run-command.ts";
 import { attachedSerials, Device } from "./adb.ts";
 
 const AVD = "Katari_Showcase";
-const SYSTEM_IMAGE = "system-images;android-36.1;google_apis;x86_64";
+const SYSTEM_IMAGE = "system-images;android-37.0;google_apis;x86_64";
 const DEVICE_PROFILE = "pixel_9a";
 export const SHOWCASE_SERIAL = "emulator-5554";
 const BOOT_TIMEOUT_MS = 3 * 60_000;
@@ -53,6 +53,9 @@ export async function bootShowcaseEmulator(): Promise<Device> {
       // the guest's Vulkan driver instead hang now and then in a frame that never finishes, which leaves their window
       // without an accessibility tree. ANGLE over SwiftShader draws both.
       "-gpu", "swangle",
+      // Leaves video to the guest's own software decoders. On Android 37 the emulator's host VP9 decoder fails the
+      // player's video at its first frame: SELinux keeps the codec service from reading the memory the app hands it.
+      "-feature", "-HardwareDecoder",
     ],
     { detached: true, env: AVD_ENV, stdio: ["ignore", output, output] },
   );

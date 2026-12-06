@@ -18,7 +18,7 @@ internal fun openJapaneseEpisode() {
     openEntry("Pepper&Carrot")
     scrollTo(By.text(EPISODE))
     tap(By.text(EPISODE))
-    find(By.textContains("/ 10"))
+    val _ = find(By.textContains("/ 10"))
     settle(extraMs = 3_000)
 }
 
