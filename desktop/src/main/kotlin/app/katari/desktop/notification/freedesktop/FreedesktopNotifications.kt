@@ -173,7 +173,7 @@ internal class FreedesktopNotifications(
     /** Reaches the server, which takes in the recorded notifications it shows. */
     private fun takeInRecorded() {
         try {
-            connected()?.let(::knownCapabilities)
+            val _ = connected()?.let(::knownCapabilities)
         } catch (_: NoNotificationService) {
             serverChanged()
         } catch (e: IOException) {
