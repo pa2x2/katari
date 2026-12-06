@@ -291,7 +291,7 @@ class ChangeCaptureTest {
         }
         // As a notification's action that starts the process writes while the app is still starting
         SyncTestDevice(file).use { restarted ->
-            EntryChapterRepositoryImpl(restarted.handler, restarted.defaultProfile).let { chapters ->
+            val _ = EntryChapterRepositoryImpl(restarted.handler, restarted.defaultProfile).let { chapters ->
                 chapters.update(chapters.getChapterById(10)!!.copy(read = true))
             }
             restarted.outboxKinds() shouldBe listOf("chapter")
