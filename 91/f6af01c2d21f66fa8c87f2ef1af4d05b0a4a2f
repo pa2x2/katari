@@ -1,0 +1,21 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/library/LibraryViewModel.kt
+  s_1ff7315f06f0fd::t_39f18f263cd9ba 189,336-341,343
+core/domain/src/commonMain/kotlin/tachiyomi/domain/library/random/LibraryShuffles.kt
+  s_1ff7315f06f0fd::t_8a26740df147f5 20-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "91f6af01c2d21f66fa8c87f2ef1af4d05b0a4a2f",
+  "prompts": {},
+  "sessions": {
+    "s_1ff7315f06f0fd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "409c860f-2032-4658-9e14-244637023a4c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
