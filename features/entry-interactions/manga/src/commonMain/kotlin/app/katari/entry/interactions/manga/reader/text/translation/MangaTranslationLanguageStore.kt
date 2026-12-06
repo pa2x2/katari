@@ -31,10 +31,10 @@ internal class MangaTranslationLanguageStore(
         }
 
     override suspend fun setSourceLanguage(language: LanguageTag?) {
-        series.value?.let { feature.setContentLanguage(it, language) }
+        val _ = series.value?.let { feature.setContentLanguage(it, language) }
     }
 
     override suspend fun setTargetLanguage(language: LanguageTag?) {
-        series.value?.let { feature.setTargetLanguage(it, language) }
+        val _ = series.value?.let { feature.setTargetLanguage(it, language) }
     }
 }
