@@ -31,10 +31,10 @@ internal class BookTranslationLanguageStore(
         }
 
     override suspend fun setSourceLanguage(language: LanguageTag?) {
-        book.value?.let { feature.setContentLanguage(it, language) }
+        val _ = book.value?.let { feature.setContentLanguage(it, language) }
     }
 
     override suspend fun setTargetLanguage(language: LanguageTag?) {
-        book.value?.let { feature.setTargetLanguage(it, language) }
+        val _ = book.value?.let { feature.setTargetLanguage(it, language) }
     }
 }

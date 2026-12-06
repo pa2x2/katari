@@ -1,7 +1,7 @@
 package app.katari.entry.interactions.manga.page
 
 import app.katari.core.platform.storage.AppPrivateDirectories
-import eu.kanade.tachiyomi.source.model.Page
+import app.katari.entry.interactions.manga.page.cache.CachedMangaPage
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -77,14 +77,14 @@ class MangaPageStoreTest {
                         fetchCount++
                         firstFetchStarted.complete(Unit)
                         allowFirstFetch.await()
-                        listOf(Page(index = 0, url = "/page/0"))
+                        listOf(CachedMangaPage(index = 0, url = "/page/0"))
                     }
                 },
                 async {
                     firstFetchStarted.await()
                     cache.getOrPutPageList(chapter) {
                         fetchCount++
-                        listOf(Page(index = 1, url = "/duplicate"))
+                        listOf(CachedMangaPage(index = 1, url = "/duplicate"))
                     }
                 },
             )

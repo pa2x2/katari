@@ -145,7 +145,7 @@ internal class PackageInstallerInstaller(
                     logcat(LogPriority.ERROR, e) { "Failed to install extension ${entry.downloadId} ${entry.uri}" }
                 }
                 // Already abandoned when the entry was cancelled mid-copy
-                sessionId?.let { runCatching { packageInstaller.abandonSession(it) } }
+                val _ = sessionId?.let { runCatching { packageInstaller.abandonSession(it) } }
                 service.contentResolver.delete(entry.uri, null, null)
                 if (getActiveEntry() == entry) {
                     continueQueue(if (cancelled) InstallStep.Idle else InstallStep.Error.from(e))
@@ -161,7 +161,7 @@ internal class PackageInstallerInstaller(
         } catch (e: ActivityNotFoundException) {
             // Some devices have the system installer's confirmation screen disabled or removed
             logcat(LogPriority.WARN, e) { "Nothing can confirm the install" }
-            activeSession?.let { (_, sessionId) ->
+            val _ = activeSession?.let { (_, sessionId) ->
                 runCatching { packageInstaller.abandonSession(sessionId) }
             }
             continueQueue(InstallStep.Error("Nothing on this device can confirm the install"))

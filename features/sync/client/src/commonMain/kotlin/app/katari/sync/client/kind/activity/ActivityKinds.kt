@@ -220,7 +220,7 @@ object ActivityCompletionKind : SyncedKind<ActivityCompletionPayload>(
         val chapterId = payload.chapterKey?.let {
             writes.chapterId(writes.database.chapterFollowingMove(it)).idOr { outcome -> return outcome }
         }
-        payload.sessionId?.let { writes.activitySession(it).idOr { outcome -> return outcome } }
+        val _ = payload.sessionId?.let { writes.activitySession(it).idOr { outcome -> return outcome } }
         val here = chapterId?.let {
             writes.database.sync_applyQueries
                 .activityCompletionAt(entryId, it, payload.occurredAt, payload.cause)

@@ -2,7 +2,6 @@ package app.katari.entry.interactions.manga.download.model
 
 import app.katari.entry.interactions.download.EntryDownloadMessage
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
-import eu.kanade.tachiyomi.source.model.Page
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -20,8 +19,8 @@ internal data class MangaDownload(
     val chapter: EntryChapter,
 ) {
     @Transient
-    private val pagesFlow = MutableStateFlow<List<Page>?>(null)
-    var pages: List<Page>?
+    private val pagesFlow = MutableStateFlow<List<MangaDownloadPage>?>(null)
+    var pages: List<MangaDownloadPage>?
         get() = pagesFlow.value
         set(pages) {
             pagesFlow.value = pages
@@ -29,10 +28,10 @@ internal data class MangaDownload(
     var failure: EntryDownloadMessage? = null
 
     val totalProgress: Int
-        get() = pages?.sumOf(Page::progress) ?: 0
+        get() = pages?.sumOf(MangaDownloadPage::progress) ?: 0
 
     val downloadedImages: Int
-        get() = pages?.count { it.status == Page.State.Ready } ?: 0
+        get() = pages?.count(MangaDownloadPage::isDownloaded) ?: 0
 
     @Transient
     private val _statusFlow = MutableStateFlow(DownloadState.NOT_DOWNLOADED)
@@ -51,7 +50,7 @@ internal data class MangaDownload(
             if (pages == null) {
                 flowOf(0)
             } else {
-                combine(pages.map(Page::progressFlow)) { it.average().toInt() }
+                combine(pages.map(MangaDownloadPage::progressFlow)) { it.average().toInt() }
             }
         }
         .distinctUntilChanged()
@@ -60,6 +59,6 @@ internal data class MangaDownload(
     val progress: Int
         get() {
             val pages = pages ?: return 0
-            return pages.map(Page::progress).average().toInt()
+            return pages.map(MangaDownloadPage::progress).average().toInt()
         }
 }

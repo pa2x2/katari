@@ -333,7 +333,7 @@ class LocalSource(
 
         // Copy the cover from the first chapter found if not available
         if (entry.thumbnailUrl.isNullOrBlank()) {
-            chapters.lastOrNull()?.let { chapter ->
+            val _ = chapters.lastOrNull()?.let { chapter ->
                 updateCover(chapter, entry)
             }
         }

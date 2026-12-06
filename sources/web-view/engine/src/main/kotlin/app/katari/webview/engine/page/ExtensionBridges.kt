@@ -63,7 +63,7 @@ class ExtensionBridges {
     }
 
     private suspend fun update(session: DevToolsSession) {
-        script?.let { identifier ->
+        val _ = script?.let { identifier ->
             session.call("Page.removeScriptToEvaluateOnNewDocument", buildJsonObject { put("identifier", identifier) })
         }
         script = null

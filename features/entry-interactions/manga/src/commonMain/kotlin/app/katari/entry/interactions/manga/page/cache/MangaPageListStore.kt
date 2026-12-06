@@ -1,7 +1,6 @@
 package app.katari.entry.interactions.manga.page.cache
 
 import com.jakewharton.disklrucache.DiskLruCache
-import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.util.lang.Hash
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
@@ -15,7 +14,7 @@ internal class MangaPageListStore(
     private val json: Json,
     private val entryLocks: MangaPageCacheEntryLocks,
 ) {
-    fun get(chapter: Chapter): List<Page> {
+    fun get(chapter: Chapter): List<CachedMangaPage> {
         val key = Hash.md5(chapter.key())
         return diskCache.get(key).use {
             json.decodeFromString(it.getString(0))
@@ -24,8 +23,8 @@ internal class MangaPageListStore(
 
     suspend fun getOrPut(
         chapter: Chapter,
-        fetch: suspend () -> List<Page>,
-    ): List<Page> {
+        fetch: suspend () -> List<CachedMangaPage>,
+    ): List<CachedMangaPage> {
         return entryLocks.withLock("page-list:${chapter.key()}") {
             val cached = try {
                 get(chapter)
@@ -43,7 +42,7 @@ internal class MangaPageListStore(
         }
     }
 
-    fun put(chapter: Chapter, pages: List<Page>) {
+    fun put(chapter: Chapter, pages: List<CachedMangaPage>) {
         if (pages.isEmpty()) return
         var editor: DiskLruCache.Editor? = null
         try {

@@ -32,7 +32,10 @@ import eu.kanade.domain.ui.model.TabletUiMode
 import tachiyomi.presentation.core.util.collectAsState
 
 @Composable
-fun KatariTheme(
+fun KatariTheme(content: @Composable () -> Unit) = KatariTheme(appTheme = null, amoled = null, content)
+
+@Composable
+internal fun KatariTheme(
     appTheme: AppTheme? = null,
     amoled: Boolean? = null,
     content: @Composable () -> Unit,
@@ -72,10 +75,9 @@ internal fun KatariTheme(dark: Boolean, content: @Composable () -> Unit) {
 
 @Composable
 fun KatariPreviewTheme(
-    appTheme: AppTheme = AppTheme.DEFAULT,
     isAmoled: Boolean = false,
     content: @Composable () -> Unit,
-) = BaseKatariTheme(appTheme, isAmoled, isSystemInDarkTheme(), DefaultTypography, content)
+) = BaseKatariTheme(AppTheme.DEFAULT, isAmoled, isSystemInDarkTheme(), DefaultTypography, content)
 
 private val DefaultTypography = katariTypography(fontFamily = null)
 
