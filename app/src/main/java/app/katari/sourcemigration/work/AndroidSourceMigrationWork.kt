@@ -24,9 +24,10 @@ import kotlinx.coroutines.guava.await
  */
 @Inject
 @SingleIn(AppScope::class)
-class AndroidSourceMigrationWork(private val context: Context) : SourceMigrationWork {
-    private val notifier = SourceMigrationNotifier(context)
-
+class AndroidSourceMigrationWork(
+    private val context: Context,
+    private val notifier: SourceMigrationNotifier,
+) : SourceMigrationWork {
     override fun startDiscovery(sessionId: SourceMigrationSessionId) {
         val request = OneTimeWorkRequestBuilder<SourceMigrationDiscoveryWorker>()
             .setInputData(workDataOf(SourceMigrationDiscoveryWorker.KEY_SESSION_ID to sessionId.value))
@@ -48,7 +49,7 @@ class AndroidSourceMigrationWork(private val context: Context) : SourceMigration
 
     override fun stopDiscovery(sessionId: SourceMigrationSessionId) {
         context.workManager.cancelUniqueWork(discoveryWorkName(sessionId))
-        notifier.cancel(sessionId)
+        notifier.withdraw(sessionId)
     }
 
     override fun startExecution(sessionId: SourceMigrationSessionId) {
@@ -67,12 +68,12 @@ class AndroidSourceMigrationWork(private val context: Context) : SourceMigration
 
     override fun stopExecution(sessionId: SourceMigrationSessionId) {
         context.workManager.cancelUniqueWork(executionWorkName(sessionId))
-        notifier.cancel(sessionId)
+        notifier.withdraw(sessionId)
     }
 
     override suspend fun stopSession(sessionId: SourceMigrationSessionId) {
         context.workManager.cancelAllWorkByTag(sessionTag(sessionId)).result.await()
-        notifier.cancel(sessionId)
+        notifier.withdraw(sessionId)
     }
 
     private companion object {

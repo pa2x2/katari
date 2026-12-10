@@ -42,7 +42,7 @@ import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.surface.isLight
 import app.katari.profiles.core.Profile
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
-import app.katari.sourcemigration.work.SourceMigrationNotifier
+import app.katari.sourcemigration.work.SourceMigrationNavigation
 import app.katari.ui.host.HomeHost
 import app.katari.ui.host.HomeLaunchState
 import cafe.adriel.voyager.navigator.Navigator
@@ -435,8 +435,8 @@ class MainActivity : BaseActivity() {
             appGraph.notificationPoster.answer(intent)
             return true
         }
-        if (intent.action == SourceMigrationNotifier.ACTION_OPEN_SOURCE_MIGRATION_SESSION) {
-            val sessionId = intent.getStringExtra(SourceMigrationNotifier.EXTRA_SOURCE_MIGRATION_SESSION_ID)
+        if (intent.action == SourceMigrationNavigation.ACTION_OPEN_SESSION) {
+            val sessionId = intent.getStringExtra(SourceMigrationNavigation.EXTRA_SESSION_ID)
                 ?.takeIf(String::isNotBlank)
                 ?.let(::SourceMigrationSessionId)
                 ?: return false

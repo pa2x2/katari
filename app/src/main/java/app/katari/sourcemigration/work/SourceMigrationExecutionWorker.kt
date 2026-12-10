@@ -19,7 +19,7 @@ class SourceMigrationExecutionWorker(
     workerParameters: WorkerParameters,
 ) : CoroutineWorker(context, workerParameters) {
     private val runner = context.appGraph.sourceMigrationExecutionRunner
-    private val notifier = SourceMigrationNotifier(context)
+    private val notifier = context.appGraph.sourceMigrationNotifier
 
     override suspend fun doWork(): Result {
         val sessionId = inputData.getString(KEY_SESSION_ID)
@@ -27,7 +27,7 @@ class SourceMigrationExecutionWorker(
             ?: return Result.failure()
         var runningInForeground = false
         suspend fun ensureForegroundWhenScreenIsHidden() {
-            if (!runningInForeground && !SourceMigrationNotificationVisibility.isVisible(sessionId)) {
+            if (!runningInForeground && !context.appGraph.sourceMigrationReviewVisibility.isShown(sessionId)) {
                 setForegroundSafely()
                 runningInForeground = true
             }
@@ -48,7 +48,7 @@ class SourceMigrationExecutionWorker(
                 SourceMigrationExecutionRunResult.Paused,
                 SourceMigrationExecutionRunResult.NoWork,
                 -> {
-                    notifier.cancel(sessionId)
+                    notifier.withdraw(sessionId)
                     Result.success()
                 }
                 SourceMigrationExecutionRunResult.SessionMissing -> Result.failure()
@@ -65,9 +65,9 @@ class SourceMigrationExecutionWorker(
         val sessionId = inputData.getString(KEY_SESSION_ID)
             ?.let(::SourceMigrationSessionId)
             ?: SourceMigrationSessionId(id.toString())
-        return ForegroundInfo(
-            notifier.notificationId(sessionId),
-            notifier.executionProgressNotification(sessionId, 0, 0),
+        return context.appGraph.notificationPoster.foreground(
+            SourceMigrationNotifier.progressKey(sessionId),
+            notifier.executionProgress(sessionId, 0, 0),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
         )
     }

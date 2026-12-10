@@ -7,7 +7,7 @@ import app.katari.android.sync.SyncNavigation
 import app.katari.entry.interactions.source.EntrySourceNavigation
 import app.katari.entry.viewer.settings.navigation.ViewerSettingsNavigation
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
-import app.katari.sourcemigration.work.SourceMigrationNotifier
+import app.katari.sourcemigration.work.SourceMigrationNavigation
 import app.katari.translation.api.host.TranslationSettingsNavigation
 import eu.kanade.tachiyomi.data.backup.BackupNavigation
 import eu.kanade.tachiyomi.ui.library.update.LibraryUpdateSettingsNavigation
@@ -49,8 +49,8 @@ internal fun homeDestinationOf(intent: Intent, profileId: Long): HomeDestination
     SyncNavigation.ACTION_OPEN_SYNC -> HomeDestination.SyncPage
     SyncNavigation.ACTION_OPEN_SYNC_QUESTIONS -> HomeDestination.SyncQuestions
     LibraryUpdateSettingsNavigation.ACTION_OPEN_SETTINGS -> HomeDestination.LibraryUpdateSettings(profileId)
-    SourceMigrationNotifier.ACTION_OPEN_SOURCE_MIGRATION_SESSION ->
-        intent.getStringExtra(SourceMigrationNotifier.EXTRA_SOURCE_MIGRATION_SESSION_ID)
+    SourceMigrationNavigation.ACTION_OPEN_SESSION ->
+        intent.getStringExtra(SourceMigrationNavigation.EXTRA_SESSION_ID)
             ?.takeIf(String::isNotBlank)
             ?.let { HomeDestination.SourceMigrationReview(SourceMigrationSessionId(it)) }
     ViewerSettingsNavigation.ACTION_OPEN_SETTINGS -> HomeDestination.ViewerSettings(
@@ -91,8 +91,8 @@ internal fun homeDestinationIntent(context: Context, destination: HomeDestinatio
             .putExtra(StatisticsRecapNavigation.EXTRA_PERIOD, destination.period)
             .inProfile(destination.profileId)
         is HomeDestination.SourceMigrationReview ->
-            intent.setAction(SourceMigrationNotifier.ACTION_OPEN_SOURCE_MIGRATION_SESSION)
-                .putExtra(SourceMigrationNotifier.EXTRA_SOURCE_MIGRATION_SESSION_ID, destination.sessionId.value)
+            intent.setAction(SourceMigrationNavigation.ACTION_OPEN_SESSION)
+                .putExtra(SourceMigrationNavigation.EXTRA_SESSION_ID, destination.sessionId.value)
         HomeDestination.SyncPage -> intent.setAction(SyncNavigation.ACTION_OPEN_SYNC)
         HomeDestination.SyncQuestions -> intent.setAction(SyncNavigation.ACTION_OPEN_SYNC_QUESTIONS)
         is HomeDestination.BackupDestination -> intent.setAction(BackupNavigation.ACTION_OPEN_DESTINATION)

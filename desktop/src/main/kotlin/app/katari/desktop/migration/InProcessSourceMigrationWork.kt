@@ -9,6 +9,7 @@ import app.katari.sourcemigration.discovery.SourceMigrationDiscoveryRunner
 import app.katari.sourcemigration.execution.SourceMigrationExecutionRunResult
 import app.katari.sourcemigration.execution.SourceMigrationExecutionRunner
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
+import app.katari.sourcemigration.work.SourceMigrationNotifier
 import app.katari.sourcemigration.work.SourceMigrationWork
 import app.katari.sourcemigration.work.SourceMigrationWork.Companion.DISCOVERY_WORK_NAME
 import app.katari.sourcemigration.work.SourceMigrationWork.Companion.EXECUTION_WORK_NAME
@@ -32,7 +33,7 @@ class InProcessSourceMigrationWork(
     private val work: InProcessWork,
     private val discovery: SourceMigrationDiscoveryRunner,
     private val execution: SourceMigrationExecutionRunner,
-    private val notifier: DesktopSourceMigrationNotifier,
+    private val notifier: SourceMigrationNotifier,
 ) : SourceMigrationWork, ResumableWork {
     override val kinds: Set<String> = setOf(DISCOVERY_WORK_NAME, EXECUTION_WORK_NAME)
 

@@ -215,10 +215,6 @@
             android:exported="false" />
 
         <receiver
-            android:name="app.katari.sourcemigration.work.SourceMigrationActionReceiver"
-            android:exported="false" />
-
-        <receiver
             android:name=".data.schedule.ClockChangeScheduleReceiver"
             android:exported="false">
             <intent-filter>

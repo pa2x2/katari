@@ -42,9 +42,7 @@ import app.katari.profiles.core.ProfileStore
 import app.katari.profiles.sourcepreferences.AndroidSourcePreferenceFileStore
 import app.katari.profiles.sourcepreferences.SourcePreferenceFileStore
 import app.katari.profiles.sourcepreferences.SourcePreferenceFiles
-import app.katari.sourcemigration.work.AndroidSourceMigrationReviewVisibility
 import app.katari.sourcemigration.work.AndroidSourceMigrationWork
-import app.katari.sourcemigration.work.SourceMigrationReviewVisibility
 import app.katari.sourcemigration.work.SourceMigrationWork
 import app.katari.ui.automaticcheck.SleepCountingClock
 import app.katari.ui.host.LogDestinations
@@ -115,9 +113,6 @@ interface AppBindings {
 
     @Binds
     val AndroidSourcePreferenceFileStore.sourcePreferenceFileStore: SourcePreferenceFileStore
-
-    @Binds
-    val AndroidSourceMigrationReviewVisibility.sourceMigrationReviewVisibility: SourceMigrationReviewVisibility
 
     @Binds
     val AndroidSourceMigrationWork.sourceMigrationWork: SourceMigrationWork

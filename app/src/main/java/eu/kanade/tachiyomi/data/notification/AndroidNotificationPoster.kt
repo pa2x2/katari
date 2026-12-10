@@ -1,11 +1,12 @@
 package eu.kanade.tachiyomi.data.notification
 
 import android.app.Application
+import android.app.Notification
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.app.NotificationManagerCompat.NotificationWithIdAndTag
+import androidx.work.ForegroundInfo
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.notification.AppNotificationKind
 import app.katari.notification.LibraryUpdatesNotificationKind
@@ -30,8 +31,8 @@ import app.katari.icons.materialsymbols.R as MaterialSymbolsR
 import eu.kanade.tachiyomi.BuildConfig.APPLICATION_ID as ID
 
 /**
- * Posts the app's notifications in the channel of their kind. A key's name is the notification's id and its tag the
- * notification's tag.
+ * Posts the app's notifications in the channel of their kind, each under an id its key decides. A tag goes into the
+ * id rather than Android's tag, as a foreground service's notification has an id only.
  *
  * Opening a destination survives the app's process, as the intent carries it. Running something is answered by this
  * process only, which is what a notification that runs something shows work of: once the process is gone, so is the
@@ -48,7 +49,26 @@ class AndroidNotificationPoster(
 
     override fun post(key: NotificationKey, notification: AppNotification) {
         val id = idOf(key)
-        val built = application.notificationBuilder(notification.kind.id) {
+        application.notify(id, build(id, notification))
+    }
+
+    override fun withdraw(key: NotificationKey) {
+        val id = idOf(key)
+        forget(id)
+        NotificationManagerCompat.from(application).cancel(id)
+    }
+
+    /** What has work of [serviceType] run in the foreground, showing [notification] under [key] while it runs. */
+    fun foreground(key: NotificationKey, notification: AppNotification, serviceType: Int): ForegroundInfo {
+        val id = idOf(key)
+        return ForegroundInfo(id, build(id, notification), serviceType)
+    }
+
+    private fun build(id: Int, notification: AppNotification): Notification {
+        forget(id)
+        notification.onClick?.let { answers[requestCode(id, CLICK)] = it }
+        notification.actions.forEachIndexed { index, action -> answers[requestCode(id, index)] = action.response }
+        return application.notificationBuilder(notification.kind.id) {
             setSmallIcon(iconOf(notification.kind))
             setContentTitle(notification.title)
             notification.body?.let {
@@ -60,20 +80,11 @@ class AndroidNotificationPoster(
             setOnlyAlertOnce(notification.isOngoing)
             setAutoCancel(!notification.isOngoing)
             notification.timeout?.let { setTimeoutAfter(it.inWholeMilliseconds) }
-            notification.onClick?.let { setContentIntent(pendingIntentOf(it, requestCode(key, id, CLICK))) }
+            notification.onClick?.let { setContentIntent(pendingIntentOf(it, requestCode(id, CLICK))) }
             notification.actions.forEachIndexed { index, action ->
-                pendingIntentOf(action.response, requestCode(key, id, index))?.let { addAction(0, action.label, it) }
+                pendingIntentOf(action.response, requestCode(id, index))?.let { addAction(0, action.label, it) }
             }
         }.build()
-        forget(key, id)
-        remember(key, id, notification)
-        application.notify(listOf(NotificationWithIdAndTag(key.tag, id, built)))
-    }
-
-    override fun withdraw(key: NotificationKey) {
-        val id = idOf(key)
-        forget(key, id)
-        NotificationManagerCompat.from(application).cancel(key.tag, id)
     }
 
     /** Runs the answer that [intent], of a notification this poster posted, asks for. */
@@ -110,19 +121,14 @@ class AndroidNotificationPoster(
         }
     }
 
-    private fun remember(key: NotificationKey, id: Int, notification: AppNotification) {
-        notification.onClick?.let { answers[requestCode(key, id, CLICK)] = it }
-        notification.actions.forEachIndexed { index, action -> answers[requestCode(key, id, index)] = action.response }
+    private fun forget(id: Int) {
+        (listOf(CLICK) + (0 until MAX_ACTIONS)).forEach { answers.remove(requestCode(id, it)) }
     }
 
-    private fun forget(key: NotificationKey, id: Int) {
-        val codes = (listOf(CLICK) + (0 until MAX_ACTIONS)).map { requestCode(key, id, it) }
-        codes.forEach(answers::remove)
-    }
+    private fun requestCode(id: Int, answer: Int) = 31 * id + answer
 
-    private fun requestCode(key: NotificationKey, id: Int, answer: Int) = 31 * (31 * id + key.tag.hashCode()) + answer
-
-    private fun idOf(key: NotificationKey) = EARLIER_IDS[key.name] ?: key.name.hashCode()
+    private fun idOf(key: NotificationKey): Int = EARLIER_IDS[key.name]?.invoke(key.tag)
+        ?: (key.tag?.let { "${key.name}-$it" } ?: key.name).hashCode()
 
     private fun iconOf(kind: NotificationKind): Int = when (kind) {
         is LibraryUpdatesNotificationKind -> R.drawable.ic_katari
@@ -160,13 +166,15 @@ class AndroidNotificationPoster(
         // More than Android shows on a notification
         private const val MAX_ACTIONS = 4
 
-        // The ids earlier versions posted these under, so that what one left is replaced rather than shown twice
-        private val EARLIER_IDS = mapOf(
-            "statistics-month-recap" to Notifications.ID_STATISTICS_RECAP,
-            "statistics-year-recap" to Notifications.ID_STATISTICS_YEAR_RECAP,
-            "extension-updates" to Notifications.ID_EXTENSION_UPDATES,
-            "extensions-auto-updated" to Notifications.ID_EXTENSIONS_AUTO_UPDATED,
-            "backup-extensions" to Notifications.ID_RESTORE_EXTENSIONS,
+        // The ids earlier versions posted these under, by tag, so that what one left is replaced rather than shown twice
+        private val EARLIER_IDS = mapOf<String, (String?) -> Int>(
+            "statistics-month-recap" to { Notifications.ID_STATISTICS_RECAP },
+            "statistics-year-recap" to { Notifications.ID_STATISTICS_YEAR_RECAP },
+            "extension-updates" to { Notifications.ID_EXTENSION_UPDATES },
+            "extensions-auto-updated" to { Notifications.ID_EXTENSIONS_AUTO_UPDATED },
+            "backup-extensions" to { Notifications.ID_RESTORE_EXTENSIONS },
+            "source-migration-progress" to { 200_000_000 + (it.hashCode() and 0x07FFFFFF) },
+            "source-migration-result" to { 500_000_000 + (it.hashCode() and 0x07FFFFFF) },
         )
     }
 }
