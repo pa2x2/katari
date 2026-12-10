@@ -3,7 +3,8 @@ package app.katari.sync.client.setting.scope
 /**
  * The video player: `AnimePlayerPreferences` and `AnimePlayerDevicePreferences`. Playback habits sync; picture-in-
  * picture, background playback, orientation, quality and brightness suit the device and its screen, so they stay unless
- * the person syncs them.
+ * the person syncs them. Hardware decoding is turned off for this device's own decoder, and audio timing is set for
+ * its own sound outputs, so they never sync.
  */
 internal val PlayerScopes = PreferenceScopeTable(SettingsArea.PLAYERS) {
     person(
@@ -36,5 +37,7 @@ internal val PlayerScopes = PreferenceScopeTable(SettingsArea.PLAYERS) {
         "anime_player_orientation",
         "anime_player_remember_brightness",
     )
+    device(DeviceBound.HARDWARE, "anime_player_hardware_decoding")
+    devicePrefix(DeviceBound.HARDWARE, "anime_audio_timing_")
     device(DeviceBound.APP, "anime_gesture_guide_shown_seek_swipe")
 }

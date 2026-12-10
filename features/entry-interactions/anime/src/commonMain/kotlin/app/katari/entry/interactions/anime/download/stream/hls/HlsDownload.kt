@@ -14,7 +14,7 @@ import okhttp3.OkHttpClient
  * Downloads an HLS stream into an episode's staging folder: of a multivariant playlist, the variant
  * [chooseHlsVariant] keeps and its renditions; then the playlists, rewritten to name the downloaded files.
  */
-internal class HlsDownload(private val client: OkHttpClient) {
+internal class HlsDownload(private val client: OkHttpClient, private val hardwareDecoding: () -> Boolean) {
     private val transfer = SegmentedTransfer(client)
 
     /**
@@ -30,10 +30,11 @@ internal class HlsDownload(private val client: OkHttpClient) {
     ): String {
         requireRemoteManifest(request)
         progressTracker?.markAsHls()
+        val hardware = hardwareDecoding()
         val plan = planHlsDownload(
             root = client.fetchText(request),
             preferredHeight = preferredHeight,
-            isDecodable = ::isDecodableOnDevice,
+            isDecodable = { isDecodableOnDevice(it, hardware) },
             rootName = rootName,
             rootFileName = "$rootName$PLAYLIST_EXTENSION",
         ) { client.fetchText(VideoRequest(url = it.toString(), headers = request.headers)) }

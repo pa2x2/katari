@@ -17,6 +17,7 @@ import app.katari.entry.interactions.download.EntryDownloadOptionsProcessor
 import app.katari.entry.interactions.download.EntryDownloadProcessor
 import app.katari.entry.interactions.download.EntryDownloadWorkController
 import app.katari.entry.interactions.runtime.EntryTypeKey
+import app.katari.entry.interactions.settings.AnimePlayerDevicePreferences
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -87,6 +88,7 @@ object AnimeDownloadBindings {
         networkHelper: NetworkHelper,
         streamTypeProbe: StreamTypeProbe,
         json: Json,
+        devicePreferences: AnimePlayerDevicePreferences,
     ): AnimeDownloader = AnimeDownloader(
         files = files,
         provider = provider,
@@ -96,6 +98,7 @@ object AnimeDownloadBindings {
         networkHelper = networkHelper,
         streamTypeProbe = streamTypeProbe,
         json = json,
+        hardwareDecoding = devicePreferences.hardwareDecoding::get,
     )
 
     @Provides

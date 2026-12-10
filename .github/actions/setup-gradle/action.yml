@@ -5,6 +5,10 @@ inputs:
   cache-encryption-key:
     description: Key that encrypts the configuration cache stored in the Gradle cache
     required: false
+  cache-read-only:
+    description: Restores the cache without saving it, for a job that runs code no one has reviewed yet
+    required: false
+    default: 'false'
 
 runs:
   using: composite
@@ -21,4 +25,4 @@ runs:
         cache-encryption-key: ${{ inputs.cache-encryption-key }}
         # The action only writes from the default branch, but day-to-day pushes go to upcoming, which would otherwise
         # keep restoring an ever older snapshot from main
-        cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/upcoming' }}
+        cache-read-only: ${{ inputs.cache-read-only == 'true' || (github.ref != 'refs/heads/main' && github.ref != 'refs/heads/upcoming') }}

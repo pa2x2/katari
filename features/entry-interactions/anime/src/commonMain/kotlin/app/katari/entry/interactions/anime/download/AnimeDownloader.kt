@@ -66,11 +66,12 @@ internal class AnimeDownloader(
     private val networkHelper: NetworkHelper,
     private val streamTypeProbe: StreamTypeProbe,
     private val json: Json,
+    hardwareDecoding: () -> Boolean,
 ) {
 
     private val fileTransferClient = createFileTransferClient(networkHelper.client)
-    private val hlsDownload = HlsDownload(fileTransferClient)
-    private val dashDownload = DashDownload(fileTransferClient)
+    private val hlsDownload = HlsDownload(fileTransferClient, hardwareDecoding)
+    private val dashDownload = DashDownload(fileTransferClient, hardwareDecoding)
     private val wholeFileTransfer = WholeFileTransfer(files, fileTransferClient)
 
     // Extensions read logins and API keys from the entry's profile's source preferences, not the active profile's.

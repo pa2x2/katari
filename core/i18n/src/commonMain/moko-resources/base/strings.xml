@@ -2044,7 +2044,6 @@
     <string name="backup_conversion_aniyomi_pref_player_audio_channels">Audio channels</string>
     <string name="backup_conversion_aniyomi_pref_player_audio_boost_cap">Volume boost cap</string>
     <string name="backup_conversion_aniyomi_place_player_sheets_audio_delay_title">Audio delay</string>
-    <string name="backup_conversion_aniyomi_pref_try_hw">Try hardware decoding</string>
     <string name="backup_conversion_aniyomi_place_pref_player_decoder">Decoder</string>
     <string name="backup_conversion_aniyomi_pref_gpu_next_title">Enable gpu-next</string>
     <string name="backup_conversion_aniyomi_pref_debanding_title">Debanding</string>
@@ -2480,18 +2479,18 @@
     <string name="anime_playback_subtitle_recenter">Recenter</string>
     <string name="anime_playback_subtitle_sample">Subtitle preview</string>
     <string name="anime_subtitle_timing">Subtitle timing</string>
-    <!-- A timing in seconds with its sign, such as "+0.4 s": positive shows subtitles later -->
-    <string name="anime_subtitle_timing_seconds">%1$s s</string>
-    <!-- After the seconds typed in the subtitle timing field -->
-    <string name="anime_subtitle_timing_seconds_unit">s</string>
+    <!-- A timing in seconds with its sign, such as "+0.4 s": positive shows subtitles or plays the sound later -->
+    <string name="anime_timing_seconds">%1$s s</string>
+    <!-- After the seconds typed in the subtitle or audio timing field -->
+    <string name="anime_timing_seconds_unit">s</string>
     <!-- Over the video when an episode opens with the subtitle timing saved for it, such as "Subtitle timing +0.4 s" -->
     <string name="anime_subtitle_timing_notice">Subtitle timing %1$s s</string>
-    <string name="anime_subtitle_timing_adjust">Adjust</string>
+    <string name="anime_timing_adjust">Adjust</string>
     <string name="anime_subtitle_timing_earlier">Show subtitles earlier</string>
     <string name="anime_subtitle_timing_later">Show subtitles later</string>
-    <string name="anime_subtitle_timing_type">Enter the timing</string>
+    <string name="anime_timing_type">Enter the timing</string>
     <string name="anime_subtitle_timing_type_hint">Positive shows subtitles later, negative earlier</string>
-    <string name="anime_subtitle_timing_invalid">Enter a number of seconds, such as 1.5 or -0.4</string>
+    <string name="anime_timing_invalid">Enter a number of seconds, such as 1.5 or -0.4</string>
     <!-- Moves the timing so that a subtitle shows when its line is spoken, from two marks the viewer makes -->
     <string name="anime_subtitle_timing_sync">Sync to a line</string>
     <string name="anime_subtitle_timing_sync_start">Mark each as it happens</string>
@@ -2499,6 +2498,16 @@
     <string name="anime_subtitle_timing_sync_after_heard">Now mark when its subtitle shows</string>
     <string name="anime_subtitle_timing_subtitle_shown">Subtitle shown</string>
     <string name="anime_subtitle_timing_line_heard">Line heard</string>
+    <string name="anime_audio_timing">Audio timing</string>
+    <!-- Over the video when a key changes the audio timing, such as "Audio timing +0.2 s" -->
+    <string name="anime_audio_timing_notice">Audio timing %1$s s</string>
+    <!-- Over the video when the sound moves to another output that has its own audio timing, such as "Audio timing +0.2 s for WF-1000XM4" -->
+    <string name="anime_audio_timing_output_notice">Audio timing %1$s s for %2$s</string>
+    <!-- Under Audio timing in the player's settings: the timing, then the sound output it is kept for, such as "+0.2 s · WF-1000XM4" -->
+    <string name="anime_audio_timing_on_output">%1$s · %2$s</string>
+    <string name="anime_audio_timing_earlier">Play the sound earlier</string>
+    <string name="anime_audio_timing_later">Play the sound later</string>
+    <string name="anime_audio_timing_type_hint">Positive plays the sound later, negative earlier</string>
     <string name="anime_playback_subtitle_own_style">This subtitle keeps its own styling, so these settings don\'t change it.</string>
     <string name="anime_playback_subtitle_keep_in_picture">Keep in the picture</string>
     <string name="anime_playback_subtitle_keep_in_picture_summary">Otherwise they move below the picture when there\'s room</string>
@@ -2582,6 +2591,8 @@
     <string name="anime_shortcut_subtitles">Subtitles on or off</string>
     <string name="anime_shortcut_subtitles_earlier">Subtitles earlier</string>
     <string name="anime_shortcut_subtitles_later">Subtitles later</string>
+    <string name="anime_shortcut_audio_earlier">Sound earlier</string>
+    <string name="anime_shortcut_audio_later">Sound later</string>
     <string name="anime_shortcut_skip">Skip intro, recap or credits</string>
     <string name="anime_shortcut_zoom_in">Zoom in</string>
     <string name="anime_shortcut_zoom_out">Zoom out</string>
@@ -2775,6 +2786,9 @@
     <string name="pref_anime_background_playback_summary">The sound goes on with the screen off or after leaving the app</string>
     <string name="pref_anime_gestures">Gestures</string>
     <string name="pref_anime_remember_brightness">Remember brightness</string>
+    <string name="pref_anime_decoding">Decoding</string>
+    <string name="pref_anime_hardware_decoding">Hardware decoding</string>
+    <string name="pref_anime_hardware_decoding_summary">Turn it off if videos show green, black or broken pictures. Decoding in software takes more power.</string>
     <string name="pref_anime_preferred_quality">Preferred quality</string>
     <string name="pref_anime_preferred_quality_summary">%s · used until you pick one for a series</string>
     <string name="anime_quality_highest">Highest</string>

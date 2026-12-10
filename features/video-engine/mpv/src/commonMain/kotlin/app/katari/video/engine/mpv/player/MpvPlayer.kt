@@ -77,6 +77,7 @@ internal class MpvPlayer(
     private val headers: VideoRequestHeaders,
     private val role: VideoPlayerRole,
     private val bandwidthMeter: MpvBandwidthMeter,
+    private val hardwareDecoding: Boolean,
 ) : VideoPlayer {
 
     private val preview = role == VideoPlayerRole.SeekPreview
@@ -334,6 +335,10 @@ internal class MpvPlayer(
 
     override fun setSubtitleDelay(delayMs: Long) {
         session.post { it.setDouble("sub-delay", delayMs / 1000.0) }
+    }
+
+    override fun setAudioDelay(delayMs: Long) {
+        session.post { it.setDouble("audio-delay", delayMs / 1000.0) }
     }
 
     private fun select(request: MpvTrackRequest) {
@@ -665,6 +670,7 @@ internal class MpvPlayer(
 
         override fun configure(client: MpvClient) {
             setWatchedPlayerOptions(client)
+            if (!hardwareDecoding) client.setOption("hwdec", "no")
             when (role) {
                 VideoPlayerRole.SeekPreview -> setSeekPreviewOptions(client)
                 VideoPlayerRole.Feed -> setFeedOptions(client)
@@ -732,6 +738,7 @@ internal class MpvPlayer(
                     onMain { fileChapters = parsed }
                 }
                 "sub-text" -> onMain { onSubtitleText(value) }
+                "hwdec-current" -> appLog.decoding(value)
             }
         }
 

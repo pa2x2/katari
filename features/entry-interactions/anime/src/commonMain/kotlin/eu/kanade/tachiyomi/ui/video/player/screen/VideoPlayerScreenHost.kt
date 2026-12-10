@@ -6,6 +6,7 @@ import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.presentation.kit.window.WindowFullScreen
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerOrientationRequests
+import eu.kanade.tachiyomi.ui.video.player.audio.VideoPlayerAudioTiming
 import eu.kanade.tachiyomi.ui.video.player.brightness.VideoPlayerBrightness
 import eu.kanade.tachiyomi.ui.video.player.engine.VideoPlayerEngines
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerInput
@@ -32,6 +33,7 @@ internal class VideoPlayerScreenHost(
     val pictureInPicture: VideoPlayerPictureInPicture,
     val mediaControls: VideoPlayerMediaControls,
     val volume: VideoPlayerVolume,
+    val audioTiming: VideoPlayerAudioTiming,
     /** The volume button and slider in the controls; null where the device's volume is set outside the player. */
     val volumeControl: VideoPlayerVolumeControl?,
     /** The window's full screen, for the controls' full-screen button; null where windows have none, as on Android. */

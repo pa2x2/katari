@@ -5,6 +5,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import app.katari.video.engine.spi.VideoEngine
 import app.katari.video.engine.spi.VideoPlayerRole
@@ -17,12 +18,13 @@ private const val SEEK_PREVIEW_MAX_HEIGHT = 180
 
 /**
  * The Media3 ExoPlayer engine. Every role loads through [buildExoPlayerMediaSourceFactory] and shares [mediaCache]; the
- * watched player can boost its volume ([BoostedExoPlayer]) and show its subtitles late or early ([SubtitleDelay]).
+ * watched player can boost its volume ([BoostedExoPlayer]) and move its subtitles and sound ([WatchedDelays]).
  */
 internal class ExoPlayerVideoEngine(
     private val context: Application,
     private val networkHelper: NetworkHelper,
     private val mediaCache: ExoPlayerMediaCache,
+    private val hardwareDecoding: () -> Boolean,
 ) : VideoEngine {
     override val name: String = "exoplayer"
 
@@ -30,8 +32,11 @@ internal class ExoPlayerVideoEngine(
     override fun createPlayer(stream: VideoStream, role: VideoPlayerRole): VideoPlayer {
         val mediaSourceFactory = buildExoPlayerMediaSourceFactory(context, networkHelper, mediaCache, stream)
         val builder = ExoPlayer.Builder(context, mediaSourceFactory)
-        val subtitleDelay = if (role is VideoPlayerRole.Watched) SubtitleDelay() else null
-        subtitleDelay?.let { builder.setRenderersFactory(DelayedSubtitleRenderersFactory(context, it)) }
+        val delays = if (role is VideoPlayerRole.Watched) WatchedDelays() else null
+        val renderersFactory = delays?.let { WatchedRenderersFactory(context, it) } ?: DefaultRenderersFactory(context)
+        val decoders = ExoPlayerDecoders(hardware = hardwareDecoding())
+        decoders.applyTo(renderersFactory)
+        builder.setRenderersFactory(renderersFactory)
         if (role is VideoPlayerRole.Watched) {
             builder
                 // The second argument hands audio focus to the player, so calls and other apps' audio pause it.
@@ -63,7 +68,8 @@ internal class ExoPlayerVideoEngine(
         }
         return Media3VideoPlayer(
             player = if (role is VideoPlayerRole.Watched) BoostedExoPlayer(player) else player,
-            subtitleDelay = subtitleDelay,
+            delays = delays,
+            decoders = decoders,
         )
     }
 }

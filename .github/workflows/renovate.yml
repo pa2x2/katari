@@ -20,8 +20,15 @@ permissions:
 jobs:
   renovate:
     name: Renovate
-    # Renovate's own edits to the dashboard would otherwise start a run after each run.
-    if: github.event_name != 'issues' || (github.event.issue.title == 'Dependency Dashboard' && github.event.sender.type != 'Bot')
+    # Only the dashboard the app opened counts: anyone can open and edit an issue under its title, while the app's own
+    # issue can be edited only by the app and collaborators with write access. The app's own edits would otherwise start
+    # a run after each run.
+    if: >-
+      github.event_name != 'issues' || (
+        github.event.issue.user.login == 'katari-renovate[bot]' &&
+        github.event.issue.title == 'Dependency Dashboard' &&
+        github.event.sender.type != 'Bot'
+      )
     runs-on: ubuntu-26.04
     timeout-minutes: 60
 
@@ -37,7 +44,10 @@ jobs:
       - name: Set up Gradle
         uses: ./.github/actions/setup-gradle
         with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          # postUpgradeTasks run the build with updates no one has reviewed yet, so what they leave in the Gradle home
+          # must not reach the cache other jobs, releases among them, restore. Without the encryption key, which
+          # setup-gradle would export to every later step, they can't write the configuration cache either.
+          cache-read-only: true
 
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -58,9 +68,16 @@ jobs:
           client-id: ${{ secrets.RENOVATE_CLIENT_ID }}
           private-key: ${{ secrets.RENOVATE_PRIVATE_KEY }}
 
+      - name: Hand Renovate its token
+        # Through a file .github/renovate/config.js deletes once read: a variable would stay readable in Renovate's
+        # /proc/<pid>/environ, and so to the postUpgradeTasks commands it starts.
+        env:
+          TOKEN: ${{ steps.token.outputs.token }}
+        run: printf '%s' "$TOKEN" > "$RUNNER_TEMP/renovate-token"
+
       - name: Run Renovate
         env:
-          RENOVATE_TOKEN: ${{ steps.token.outputs.token }}
+          RENOVATE_TOKEN_FILE: ${{ runner.temp }}/renovate-token
           RENOVATE_CONFIG_FILE: .github/renovate/config.js
           RENOVATE_X_STATIC_REPO_CONFIG_FILE: .github/renovate.json5
           LOG_LEVEL: info

@@ -9,9 +9,6 @@ import app.katari.video.engine.spi.VideoEngine
 import app.katari.video.engine.spi.VideoPlayerRole
 import app.katari.video.engine.spi.loading.VideoRequestHeaders
 import app.katari.video.engine.spi.player.VideoPlayer
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.entry.VideoStream
 
@@ -21,12 +18,11 @@ import eu.kanade.tachiyomi.source.entry.VideoStream
  * on ExoPlayer, and asking it for them is a programming error. Callers check [MpvAddon.isAvailable] first: a player
  * made without a usable add-on reports an error.
  */
-@Inject
-@SingleIn(AppScope::class)
 class MpvVideoEngine(
     context: Application,
     addon: MpvAddon,
     private val networkHelper: NetworkHelper,
+    private val hardwareDecoding: () -> Boolean,
 ) : VideoEngine {
     override val name: String = "mpv"
 
@@ -42,6 +38,7 @@ class MpvVideoEngine(
             headers = VideoRequestHeaders(stream, networkHelper::defaultUserAgentProvider),
             role = role,
             bandwidthMeter = bandwidthMeter,
+            hardwareDecoding = hardwareDecoding(),
         )
     }
 }

@@ -255,6 +255,10 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         animePlayer + MR.strings.pref_anime_gestures,
         AnimePlayerDevicePreferences.REMEMBER_BRIGHTNESS_KEY to MR.strings.pref_anime_remember_brightness,
     )
+    put(
+        animePlayer + MR.strings.pref_anime_decoding,
+        AnimePlayerDevicePreferences.HARDWARE_DECODING_KEY to MR.strings.pref_anime_hardware_decoding,
+    )
     // Set in the player, by choosing its time
     put(
         listOf(MR.strings.pref_anime_player),

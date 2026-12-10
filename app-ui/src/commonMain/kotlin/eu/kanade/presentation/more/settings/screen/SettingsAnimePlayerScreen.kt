@@ -184,6 +184,17 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
                     ),
                 ),
             ),
+            // The fault it works around is this device's decoder, so every profile shares it and the group has no chip.
+            Preference.PreferenceGroup(
+                title = stringResource(MR.strings.pref_anime_decoding),
+                preferenceItems = listOf(
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = devicePreferences.hardwareDecoding,
+                        title = stringResource(MR.strings.pref_anime_hardware_decoding),
+                        subtitle = stringResource(MR.strings.pref_anime_hardware_decoding_summary),
+                    ),
+                ),
+            ),
             // The add-on is installed once for the device, so its group has no profile chip, which moves the screen's
             // chip from its title onto the playback group.
             Preference.PreferenceGroup(

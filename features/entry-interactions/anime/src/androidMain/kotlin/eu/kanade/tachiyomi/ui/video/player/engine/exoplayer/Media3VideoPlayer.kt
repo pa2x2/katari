@@ -30,15 +30,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 
 /**
  * A Media3 [Player], ExoPlayer's, as a [VideoPlayer]. The state is taken from the player after each of its events and
  * each command, and on a ticker for the position, which Media3 reports to no listener. A player that is a
- * [VolumeBoost] can boost its volume, and one whose text renderers read a [subtitleDelay] can move its subtitles.
+ * [VolumeBoost] can boost its volume, and one whose renderers read [delays] can move its subtitles and sound. A
+ * decoder failing partway through isn't reported while [decoders] has another to go on with.
  */
 internal class Media3VideoPlayer(
     private val player: Player,
-    private val subtitleDelay: SubtitleDelay?,
+    private val delays: WatchedDelays?,
+    private val decoders: ExoPlayerDecoders,
 ) : VideoPlayer {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val listeners = mutableListOf<VideoPlayerListener>()
@@ -72,6 +76,11 @@ internal class Media3VideoPlayer(
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            decoders.passOver(error)?.let { decoder ->
+                logcat(LogPriority.WARN, error) { "ExoPlayer: decoder $decoder failed, going on without it" }
+                player.prepare()
+                return
+            }
             refresh()
             dispatch(VideoPlayerEvent.Failed(errorOf(error)))
         }
@@ -160,7 +169,11 @@ internal class Media3VideoPlayer(
     }
 
     override fun setSubtitleDelay(delayMs: Long) {
-        subtitleDelay?.delayUs = delayMs * 1000L
+        delays?.subtitleUs = delayMs * 1000L
+    }
+
+    override fun setAudioDelay(delayMs: Long) {
+        delays?.audioUs = delayMs * 1000L
     }
 
     override fun setVideoOutput(output: VideoOutput?) {
