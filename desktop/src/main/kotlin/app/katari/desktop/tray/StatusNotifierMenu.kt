@@ -6,7 +6,7 @@ import app.katari.desktop.dbus.Variant
  * The tray icon's menu as `com.canonical.dbusmenu` describes it to the tray: a root (id 0) whose items open the app's
  * window and quit the app, with a separator between them. The menu never changes, so its layout has one revision.
  */
-internal class TrayMenu(openLabel: String, quitLabel: String) {
+internal class StatusNotifierMenu(openLabel: String, quitLabel: String) {
     private val items: List<Item> = listOf(
         Item(OPEN_ID, standard(openLabel), TrayCommand.Open),
         Item(SEPARATOR_ID, mapOf("type" to Variant("s", "separator")), command = null),
@@ -71,15 +71,3 @@ internal class TrayMenu(openLabel: String, quitLabel: String) {
         private fun standard(label: String) = mapOf("label" to Variant("s", label.replace("_", "__")))
     }
 }
-
-/** What the tray asks the app for: through its icon, to open the window, and through its menu, either. */
-internal enum class TrayCommand {
-    Open,
-    Quit,
-}
-
-/**
- * [command] with the token the tray got from the desktop for the click that asked, which lets the window that answers
- * take the focus; null where the tray got none.
- */
-internal data class TrayRequest(val command: TrayCommand, val activationToken: String?)

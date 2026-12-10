@@ -18,22 +18,20 @@ import tachiyomi.i18n.*
 import tachiyomi.i18n.localized.stringResource
 
 /**
- * The app's icon in the desktop's tray ([StatusNotifierItem]), there while [TrayPreferences.keepRunningInTray] is on,
- * from [start] until [close]. Its menu opens the window and quits the app; what it asks for arrives in [requests].
+ * The app's icon in the desktop's tray ([DesktopTray]), there while [TrayPreferences.keepRunningInTray] is on, from
+ * [start] until [close]. Its menu opens the window and quits the app; what it asks for arrives in [requests].
  */
 @SingleIn(AppScope::class)
 @Inject
-class AppTray(private val preferences: TrayPreferences) : AutoCloseable {
+class AppTray internal constructor(private val preferences: TrayPreferences, tray: DesktopTray) : AutoCloseable {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val asked = Channel<TrayRequest>(Channel.UNLIMITED)
 
-    private val item = StatusNotifierItem(
+    private val item = tray.icon(
         id = DesktopAppVariant.current.applicationId,
         title = DesktopAppVariant.current.displayName,
-        menu = TrayMenu(
-            openLabel = stringResource(PlatformStrings.tray_open_app, DesktopAppVariant.current.displayName),
-            quitLabel = stringResource(MR.strings.action_quit),
-        ),
+        openLabel = stringResource(PlatformStrings.tray_open_app, DesktopAppVariant.current.displayName),
+        quitLabel = stringResource(MR.strings.action_quit),
         onRequest = { asked.trySend(it) },
     )
 

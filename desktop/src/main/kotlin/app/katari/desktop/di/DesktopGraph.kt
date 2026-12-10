@@ -52,6 +52,7 @@ import dev.zacsweers.metro.Provides
         PreferenceBindings::class,
         NetworkBindings::class,
         PowerBindings::class,
+        TrayBindings::class,
         ImageBindings::class,
         LinkBindings::class,
         ClipboardBindings::class,
