@@ -35,7 +35,9 @@ internal class ExoPlayerVideoEngine(
         val subtitleDelay = if (role is VideoPlayerRole.Watched) SubtitleDelay() else null
         val renderersFactory = subtitleDelay?.let { DelayedSubtitleRenderersFactory(context, it) }
             ?: DefaultRenderersFactory(context)
-        builder.setRenderersFactory(renderersFactory.decoding(hardware = hardwareDecoding()))
+        val decoders = ExoPlayerDecoders(hardware = hardwareDecoding())
+        decoders.applyTo(renderersFactory)
+        builder.setRenderersFactory(renderersFactory)
         if (role is VideoPlayerRole.Watched) {
             builder
                 // The second argument hands audio focus to the player, so calls and other apps' audio pause it.
@@ -68,6 +70,7 @@ internal class ExoPlayerVideoEngine(
         return Media3VideoPlayer(
             player = if (role is VideoPlayerRole.Watched) BoostedExoPlayer(player) else player,
             subtitleDelay = subtitleDelay,
+            decoders = decoders,
         )
     }
 }
