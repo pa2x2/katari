@@ -30,6 +30,7 @@ import app.katari.icons.mascot.PonHead
 import app.katari.icons.mascot.PonTones
 import app.katari.icons.mascot.Read
 import app.katari.icons.mascot.Search
+import app.katari.presentation.kit.motion.rememberReducedMotion
 import app.katari.presentation.kit.theme.KatariTheme
 import kotlin.math.roundToInt
 

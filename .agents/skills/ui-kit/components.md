@@ -316,6 +316,7 @@ See the `adaptive-layout` skill for which to use at which window size.
 | Zooming with a touchpad pinch | `Modifier.touchpadPinch` | Pinches that start over the element, with the pointer to zoom about; desktop only |
 | A keyboard shortcut while something is shown | `KeyboardShortcutHandler`, `KeyboardShortcutScope` | |
 | The window's layout facts | `currentWindowLayout` | |
+| Whether the system asks for less motion, such as a story that stands still with its entrances finished | `rememberReducedMotion` | Android's Remove animations, the desktop's reduced-motion setting; followed as it changes |
 
 ## App roots and theming
 

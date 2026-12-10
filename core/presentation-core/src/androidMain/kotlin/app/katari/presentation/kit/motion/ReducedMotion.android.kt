@@ -1,4 +1,4 @@
-package app.katari.presentation.kit.mascot
+package app.katari.presentation.kit.motion
 
 import android.content.ContentResolver
 import android.database.ContentObserver
@@ -14,7 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
-internal actual fun rememberReducedMotion(): Boolean {
+actual fun rememberReducedMotion(): Boolean {
     val resolver = LocalContext.current.contentResolver
     var reduced by remember(resolver) { mutableStateOf(resolver.animationsRemoved()) }
     DisposableEffect(resolver) {
