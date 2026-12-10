@@ -4,8 +4,8 @@ import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
 
 /*
- * The book reader's typography choices. Each starts at BOOK, which keeps what the book asks for; any other value
- * replaces it for body text, while headings keep the book's own.
+ * The book reader's typography choices. Each but the text weight starts at BOOK, which keeps what the book asks for;
+ * any other value replaces it for body text, while headings keep the book's own.
  */
 
 enum class BookDocumentLineSpacing(val stringRes: StringResource) {
@@ -58,6 +58,16 @@ enum class BookDocumentTextAlignment(val stringRes: StringResource) {
     BOOK(MR.strings.book_document_reader_typography_book),
     LEFT(MR.strings.book_document_reader_text_alignment_left),
     JUSTIFY(MR.strings.book_document_reader_text_alignment_justify),
+}
+
+/**
+ * How heavy body text is drawn, as a CSS font [weight]; text the book makes bold stays at least bold. A face without
+ * the weight is drawn bolder than its own.
+ */
+enum class BookDocumentTextWeight(val stringRes: StringResource, val weight: Int) {
+    REGULAR(MR.strings.book_document_reader_text_weight_regular, 400),
+    SEMIBOLD(MR.strings.book_document_reader_text_weight_semibold, 600),
+    BOLD(MR.strings.book_document_reader_text_weight_bold, 700),
 }
 
 /** How text is set: BOOK as the book's own style declares, lines otherwise; VERTICAL in columns, right to left. */

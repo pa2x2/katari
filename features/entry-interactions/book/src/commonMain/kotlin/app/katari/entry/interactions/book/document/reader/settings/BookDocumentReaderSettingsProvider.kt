@@ -13,6 +13,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentTextWeight
 import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
@@ -184,6 +185,17 @@ internal class BookDocumentReaderSettingsProvider(
         ),
     )
 
+    override val textWeightSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, BookDocumentReaderPreferences.TEXT_WEIGHT_KEY),
+        scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
+        processorDefault = BookDocumentTextWeight.REGULAR,
+        profilePreference = preferences.textWeight,
+        codec = ViewerSettingCodecs.codec(
+            encode = BookDocumentTextWeight::name,
+            decode = { encoded -> BookDocumentTextWeight.entries.firstOrNull { it.name == encoded } },
+        ),
+    )
+
     override val wordSpacingSetting = ViewerSettingDefinition(
         id = ViewerSettingId(id, BookDocumentReaderPreferences.WORD_SPACING_KEY),
         scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
@@ -352,6 +364,7 @@ internal class BookDocumentReaderSettingsProvider(
         publisherStylesSetting,
         textSizeSetting,
         fontSetting,
+        textWeightSetting,
         lineSpacingSetting,
         paragraphSpacingSetting,
         firstLineIndentSetting,

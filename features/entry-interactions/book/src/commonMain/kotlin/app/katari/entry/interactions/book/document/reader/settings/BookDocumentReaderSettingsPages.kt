@@ -5,6 +5,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import app.katari.entry.interactions.book.document.reader.font.BookDocumentReaderFonts
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
+import app.katari.entry.interactions.reader.settings.BookDocumentTextWeight
 import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
@@ -20,7 +21,7 @@ internal fun BookDocumentReaderAppearancePage(bindings: BookDocumentReaderSettin
     BookDocumentReaderThemeSettings(bindings)
 }
 
-/** The book reader's Text tab: the text's size and face, and how it is set on the page. */
+/** The book reader's Text tab: the text's size, face and weight, and how it is set on the page. */
 @Composable
 internal fun BookDocumentReaderTextPage(
     bindings: BookDocumentReaderSettingBindings,
@@ -30,6 +31,12 @@ internal fun BookDocumentReaderTextPage(
         row { BookDocumentReaderTextSizeSettings(bindings.textSize) }
         row { BookDocumentReaderFontSettings(bindings.font, fonts) }
     }
+    ViewerSettingChipsRow(
+        title = stringResource(MR.strings.pref_book_document_reader_text_weight),
+        binding = bindings.textWeight,
+        values = BookDocumentTextWeight.entries,
+        label = { stringResource(it.stringRes) },
+    )
     BookDocumentReaderTypographySettings(bindings)
     ViewerSettingChipsRow(
         title = stringResource(MR.strings.pref_book_document_reader_writing),

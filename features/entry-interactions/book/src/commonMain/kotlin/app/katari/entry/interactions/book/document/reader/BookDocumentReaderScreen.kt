@@ -167,6 +167,7 @@ internal fun BookDocumentReaderScreen(
     val paragraphSpacingSetting by settingBindings.paragraphSpacing.state.collectAsState()
     val firstLineIndentSetting by settingBindings.firstLineIndent.state.collectAsState()
     val letterSpacingSetting by settingBindings.letterSpacing.state.collectAsState()
+    val textWeightSetting by settingBindings.textWeight.state.collectAsState()
     val wordSpacingSetting by settingBindings.wordSpacing.state.collectAsState()
     val hyphenationSetting by settingBindings.hyphenation.state.collectAsState()
     val readingsSetting by settingBindings.readings.state.collectAsState()
@@ -317,6 +318,7 @@ internal fun BookDocumentReaderScreen(
             paragraphSpacing = paragraphSpacingSetting.effectiveValue,
             firstLineIndent = firstLineIndentSetting.effectiveValue,
             letterSpacing = letterSpacingSetting.effectiveValue,
+            textWeight = textWeightSetting.effectiveValue,
             wordSpacing = wordSpacingSetting.effectiveValue,
             margins = marginsSetting.effectiveValue,
             alignment = textAlignmentSetting.effectiveValue,

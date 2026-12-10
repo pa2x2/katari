@@ -16,6 +16,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentLineSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentMargins
 import app.katari.entry.interactions.reader.settings.BookDocumentParagraphSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentTextWeight
 import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.presentation.kit.content.ReadingMargin
 import app.katari.presentation.kit.content.ReadingMetrics
@@ -32,6 +33,7 @@ internal data class BookDocumentTypography(
     val paragraphSpacing: BookDocumentParagraphSpacing = BookDocumentParagraphSpacing.BOOK,
     val firstLineIndent: BookDocumentFirstLineIndent = BookDocumentFirstLineIndent.BOOK,
     val letterSpacing: BookDocumentLetterSpacing = BookDocumentLetterSpacing.BOOK,
+    val textWeight: BookDocumentTextWeight = BookDocumentTextWeight.REGULAR,
     val wordSpacing: BookDocumentWordSpacing = BookDocumentWordSpacing.BOOK,
     val margins: BookDocumentMargins = BookDocumentMargins.BOOK,
     val alignment: BookDocumentTextAlignment = BookDocumentTextAlignment.BOOK,

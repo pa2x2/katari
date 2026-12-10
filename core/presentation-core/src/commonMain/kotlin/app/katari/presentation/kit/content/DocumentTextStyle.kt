@@ -25,7 +25,8 @@ import androidx.compose.ui.unit.TextUnit
  */
 
 /**
- * A paragraph of document text. Every value comes from the document or the reader's settings. [hyphenate] breaks words
+ * A paragraph of document text. Every value comes from the document or the reader's settings. [weight] is a CSS font
+ * weight, 400 regular and 700 bold; a face without it is drawn bolder than its own. [hyphenate] breaks words
  * at line ends in the paragraph's language, which justified text needs to avoid wide gaps between words.
  * [roomAboveLines] puts all of each line's extra height above its text, the first line's too, for marks drawn over the
  * text such as the readings of Japanese words.
@@ -34,7 +35,7 @@ fun documentTextStyle(
     fontSize: TextUnit,
     lineHeight: TextUnit,
     firstLineIndent: TextUnit,
-    bold: Boolean,
+    weight: Int,
     fontFamily: FontFamily,
     textAlign: TextAlign,
     textDirection: TextDirection,
@@ -57,7 +58,7 @@ fun documentTextStyle(
     textIndent = TextIndent(firstLine = firstLineIndent),
     textDirection = textDirection,
     localeList = localeList,
-    fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+    fontWeight = FontWeight(weight),
     fontFamily = fontFamily,
     textAlign = textAlign,
     hyphens = if (hyphenate) Hyphens.Auto else Hyphens.None,

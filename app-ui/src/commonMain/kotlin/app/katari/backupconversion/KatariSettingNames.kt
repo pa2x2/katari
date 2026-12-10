@@ -280,6 +280,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "book_document_reader_saved_colors" to MR.strings.sync_setting_saved_colors,
         "book_document_reader_text_size_percent" to MR.strings.pref_book_document_reader_text_size,
         "book_document_reader_font" to MR.strings.pref_book_document_reader_font,
+        "book_document_reader_text_weight" to MR.strings.pref_book_document_reader_text_weight,
         "book_document_reader_line_spacing" to MR.strings.pref_book_document_reader_line_spacing,
         "book_document_reader_margins" to MR.strings.pref_book_document_reader_margins,
         "book_document_reader_text_alignment" to MR.strings.pref_book_document_reader_text_alignment,
