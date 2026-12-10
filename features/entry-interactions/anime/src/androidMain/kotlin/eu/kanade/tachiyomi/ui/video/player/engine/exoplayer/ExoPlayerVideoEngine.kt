@@ -18,7 +18,7 @@ private const val SEEK_PREVIEW_MAX_HEIGHT = 180
 
 /**
  * The Media3 ExoPlayer engine. Every role loads through [buildExoPlayerMediaSourceFactory] and shares [mediaCache]; the
- * watched player can boost its volume ([BoostedExoPlayer]) and show its subtitles late or early ([SubtitleDelay]).
+ * watched player can boost its volume ([BoostedExoPlayer]) and move its subtitles and sound ([WatchedDelays]).
  */
 internal class ExoPlayerVideoEngine(
     private val context: Application,
@@ -32,9 +32,8 @@ internal class ExoPlayerVideoEngine(
     override fun createPlayer(stream: VideoStream, role: VideoPlayerRole): VideoPlayer {
         val mediaSourceFactory = buildExoPlayerMediaSourceFactory(context, networkHelper, mediaCache, stream)
         val builder = ExoPlayer.Builder(context, mediaSourceFactory)
-        val subtitleDelay = if (role is VideoPlayerRole.Watched) SubtitleDelay() else null
-        val renderersFactory = subtitleDelay?.let { DelayedSubtitleRenderersFactory(context, it) }
-            ?: DefaultRenderersFactory(context)
+        val delays = if (role is VideoPlayerRole.Watched) WatchedDelays() else null
+        val renderersFactory = delays?.let { WatchedRenderersFactory(context, it) } ?: DefaultRenderersFactory(context)
         val decoders = ExoPlayerDecoders(hardware = hardwareDecoding())
         decoders.applyTo(renderersFactory)
         builder.setRenderersFactory(renderersFactory)
@@ -69,7 +68,7 @@ internal class ExoPlayerVideoEngine(
         }
         return Media3VideoPlayer(
             player = if (role is VideoPlayerRole.Watched) BoostedExoPlayer(player) else player,
-            subtitleDelay = subtitleDelay,
+            delays = delays,
             decoders = decoders,
         )
     }

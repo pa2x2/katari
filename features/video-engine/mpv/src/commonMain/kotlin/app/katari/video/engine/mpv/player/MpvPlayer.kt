@@ -337,6 +337,10 @@ internal class MpvPlayer(
         session.post { it.setDouble("sub-delay", delayMs / 1000.0) }
     }
 
+    override fun setAudioDelay(delayMs: Long) {
+        session.post { it.setDouble("audio-delay", delayMs / 1000.0) }
+    }
+
     private fun select(request: MpvTrackRequest) {
         trackRequest = request
         applyTrackChoices()
