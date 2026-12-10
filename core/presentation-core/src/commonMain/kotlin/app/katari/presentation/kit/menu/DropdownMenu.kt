@@ -166,12 +166,14 @@ fun CheckMenuItem(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    enabled: Boolean = true,
 ) {
     MenuItem(
         label = label,
         onClick = { onCheckedChange(!checked) },
         modifier = modifier,
         icon = icon,
+        enabled = enabled,
         trailing = { Checkbox(checked = checked, onCheckedChange = null) },
         closesMenu = false,
     )

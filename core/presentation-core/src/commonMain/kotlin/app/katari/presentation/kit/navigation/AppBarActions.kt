@@ -111,6 +111,7 @@ fun AppBarActions(actions: List<AppBar.AppBarAction>) {
                             checked = checked,
                             onCheckedChange = { action.onClick() },
                             icon = action.icon,
+                            enabled = action.enabled,
                         )
                     }
                 }
