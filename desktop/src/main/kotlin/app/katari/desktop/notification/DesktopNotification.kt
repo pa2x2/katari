@@ -1,7 +1,7 @@
 package app.katari.desktop.notification
 
-import app.katari.desktop.home.HomeDestination
 import app.katari.notification.NotificationKind
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import kotlin.time.Duration
 
 /**

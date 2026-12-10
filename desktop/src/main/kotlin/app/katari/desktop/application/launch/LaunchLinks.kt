@@ -1,7 +1,7 @@
 package app.katari.desktop.application.launch
 
-import app.katari.desktop.home.HomeDestination
 import app.katari.desktop.home.HomeDestinations
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import eu.kanade.tachiyomi.ui.main.link.AppLink
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat

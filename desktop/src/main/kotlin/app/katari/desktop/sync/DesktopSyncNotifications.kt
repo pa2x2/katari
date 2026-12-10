@@ -1,6 +1,5 @@
 package app.katari.desktop.sync
 
-import app.katari.desktop.home.HomeDestination
 import app.katari.desktop.notification.DesktopNotification
 import app.katari.desktop.notification.DesktopNotifications
 import app.katari.desktop.notification.NotificationResponse
@@ -9,6 +8,7 @@ import app.katari.sync.client.connection.SyncStop
 import app.katari.sync.ui.notice.DownloadRequestFailure
 import app.katari.sync.ui.notice.SyncNotifications
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import okhttp3.HttpUrl
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.localized.pluralStringResource

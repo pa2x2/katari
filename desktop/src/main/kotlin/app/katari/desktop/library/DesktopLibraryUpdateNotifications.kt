@@ -2,7 +2,6 @@ package app.katari.desktop.library
 
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.link.LinkOpener
-import app.katari.desktop.home.HomeDestination
 import app.katari.desktop.notification.DesktopNotification
 import app.katari.desktop.notification.DesktopNotifications
 import app.katari.desktop.notification.NotificationAction
@@ -20,6 +19,7 @@ import eu.kanade.tachiyomi.data.library.label
 import eu.kanade.tachiyomi.data.library.notification.LibraryUpdateNotificationProfile
 import eu.kanade.tachiyomi.data.library.notification.LibraryUpdateNotificationProfiles
 import eu.kanade.tachiyomi.data.library.notification.LibraryUpdateNotifications
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import eu.kanade.tachiyomi.util.lang.chop
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat

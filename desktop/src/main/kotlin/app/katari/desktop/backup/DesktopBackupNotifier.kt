@@ -2,7 +2,6 @@ package app.katari.desktop.backup
 
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.link.LinkOpener
-import app.katari.desktop.home.HomeDestination
 import app.katari.desktop.notification.DesktopNotification
 import app.katari.desktop.notification.DesktopNotifications
 import app.katari.desktop.notification.NotificationAction
@@ -18,6 +17,7 @@ import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.backup.create.BackupCreationProgress
 import eu.kanade.tachiyomi.data.backup.destination.BackupDestination
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreReporter
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import tachiyomi.domain.backup.service.BackupRestoreRunner
 import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.i18n.MR

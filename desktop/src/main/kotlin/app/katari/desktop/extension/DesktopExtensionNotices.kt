@@ -1,6 +1,5 @@
 package app.katari.desktop.extension
 
-import app.katari.desktop.home.HomeDestination
 import app.katari.desktop.notification.DesktopNotification
 import app.katari.desktop.notification.DesktopNotifications
 import app.katari.desktop.notification.NotificationResponse
@@ -10,6 +9,7 @@ import app.katari.presentation.kit.feedback.AppMessages
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.extension.platform.ExtensionNotices
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.extension_api_error
 import tachiyomi.i18n.extension_auto_update_notification_updated

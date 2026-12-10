@@ -1,13 +1,12 @@
-package app.katari.desktop.home
+package eu.kanade.tachiyomi.ui.main.destination
 
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
 import eu.kanade.tachiyomi.ui.main.link.AppLink
 import eu.kanade.tachiyomi.ui.stats.recap.period.StatisticsRecapPeriod
 
 /**
- * A place in the window's home that something outside the window opens, such as a notification or a later launch, as
- * Android's notifications and links open the main activity with an intent. Those of a profile open in it, switching
- * to it first.
+ * A place in the app's home that something outside it opens, such as a notification, a launch or a link handed to the
+ * app. Those of a profile open in it, switching to it first. [openHomeDestination] opens one.
  */
 sealed interface HomeDestination {
     data class Library(val profileId: Long) : HomeDestination

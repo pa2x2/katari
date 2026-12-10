@@ -5,22 +5,13 @@ import app.katari.profiles.core.ProfileManager
 import app.katari.profiles.ui.ProfileUnlock
 import app.katari.profiles.ui.switcher.ProfileSwitchEffects
 import app.katari.profiles.ui.switcher.switchToProfile
-import app.katari.sourcemigration.review.SourceMigrationReviewScreen
 import app.katari.sourcemigration.session.SourceMigrationSessionStore
-import app.katari.sync.ui.question.SyncQuestionsScreen
 import cafe.adriel.voyager.navigator.Navigator
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationScreen
-import eu.kanade.tachiyomi.ui.browse.BrowseTab
-import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
-import eu.kanade.tachiyomi.ui.entry.EntryScreen
-import eu.kanade.tachiyomi.ui.home.HomeScreen
-import eu.kanade.tachiyomi.ui.library.update.report.LibraryUpdateReportScreen
-import eu.kanade.tachiyomi.ui.main.link.openAppLink
-import eu.kanade.tachiyomi.ui.setting.SettingsScreen
-import eu.kanade.tachiyomi.ui.stats.recap.StatisticsRecapScreen
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
+import eu.kanade.tachiyomi.ui.main.destination.openHomeDestination
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 
@@ -78,7 +69,7 @@ class HomeDestinations(
         val destination = waiting ?: return
         waiting = null
         if (destination.profileId == null || destination.profileId == homeProfileId) {
-            navigate(navigator, destination.destination)
+            navigator.openHomeDestination(destination.destination)
         }
     }
 
@@ -89,7 +80,7 @@ class HomeDestinations(
     private suspend fun openInHome(destination: HomeDestination, profileId: Long?) {
         val navigator = openWindow.context?.navigator
         if (navigator != null && homeProfileId == profileManager.activeProfileId) {
-            navigate(navigator, destination)
+            navigator.openHomeDestination(destination)
         } else {
             waiting = Waiting(profileId, destination)
         }
@@ -113,29 +104,6 @@ class HomeDestinations(
         HomeDestination.SyncQuestions,
         is HomeDestination.Link,
         -> DestinationProfile.Any
-    }
-
-    private suspend fun navigate(navigator: Navigator, destination: HomeDestination) {
-        // As on Android, the library opens over whatever shows and the others from the home's root
-        if (destination !is HomeDestination.Library) navigator.popUntilRoot()
-        when (destination) {
-            is HomeDestination.Library -> HomeScreen.openTab(HomeScreen.Tab.Library())
-            is HomeDestination.Updates -> HomeScreen.openTab(HomeScreen.Tab.Updates)
-            is HomeDestination.LibraryUpdateReport -> navigator.push(LibraryUpdateReportScreen())
-            is HomeDestination.LibraryUpdateSettings ->
-                navigator.push(SettingsScreen(SettingsScreen.Destination.LibraryUpdates))
-            is HomeDestination.StatisticsRecap -> navigator.push(StatisticsRecapScreen(destination.period))
-            is HomeDestination.Entry -> navigator.push(EntryScreen(destination.entryId))
-            HomeDestination.DownloadQueue -> navigator.push(DownloadQueueScreen())
-            is HomeDestination.SourceMigrationReview ->
-                navigator.push(SourceMigrationReviewScreen(destination.sessionId))
-            HomeDestination.Extensions -> HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Extensions))
-            is HomeDestination.Link -> navigator.openAppLink(destination.link)
-            HomeDestination.SyncPage -> navigator.push(SettingsScreen(SettingsScreen.Destination.Sync))
-            is HomeDestination.BackupDestination ->
-                navigator.push(SettingsScreen(BackupDestinationScreen(destination.destinationId)))
-            HomeDestination.SyncQuestions -> navigator.push(SyncQuestionsScreen())
-        }
     }
 
     private sealed interface DestinationProfile {

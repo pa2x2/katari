@@ -11,6 +11,7 @@ import app.katari.profiles.core.ProfileStartupSnapshot
 import app.katari.ui.host.HomeHost
 import app.katari.ui.host.HomeLaunchState
 import cafe.adriel.voyager.navigator.Navigator
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 
 /**
  * The window's content: the home behind the window's profile gate, which [profileLock] holds while the open profile is

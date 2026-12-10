@@ -1,12 +1,12 @@
 package app.katari.desktop.statistics
 
 import app.katari.core.platform.PlatformContext
-import app.katari.desktop.home.HomeDestination
 import app.katari.desktop.notification.DesktopNotification
 import app.katari.desktop.notification.DesktopNotifications
 import app.katari.desktop.notification.NotificationResponse
 import app.katari.notification.AppNotificationKind
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import eu.kanade.tachiyomi.ui.stats.recap.delivery.DueStatisticsRecap
 import eu.kanade.tachiyomi.ui.stats.recap.delivery.StatisticsRecapNotifications
 import eu.kanade.tachiyomi.ui.stats.recap.delivery.notificationText

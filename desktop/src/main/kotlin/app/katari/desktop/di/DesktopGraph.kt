@@ -42,6 +42,7 @@ import coil3.ImageLoader
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 
 @DependencyGraph(
     AppScope::class,

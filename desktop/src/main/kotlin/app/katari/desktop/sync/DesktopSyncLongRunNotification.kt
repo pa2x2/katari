@@ -1,6 +1,5 @@
 package app.katari.desktop.sync
 
-import app.katari.desktop.home.HomeDestination
 import app.katari.desktop.notification.DesktopNotification
 import app.katari.desktop.notification.DesktopNotifications
 import app.katari.desktop.notification.NotificationProgress
@@ -10,6 +9,7 @@ import app.katari.notification.AppNotificationKind
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.ui.notice.SyncLongRunNotice
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.localized.stringResource
 import tachiyomi.i18n.sync_long_run_progress

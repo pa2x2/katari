@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import app.katari.desktop.application.instance.InstanceRequest
 import app.katari.desktop.application.launch.LaunchLinks
 import app.katari.desktop.home.HomeDestinations
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import kotlinx.coroutines.flow.Flow
 
 /**
