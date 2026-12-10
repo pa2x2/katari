@@ -16,10 +16,6 @@ import eu.kanade.tachiyomi.util.system.toResult
 import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
-import tachiyomi.domain.backup.model.BackupOptions
-import tachiyomi.domain.backup.model.BackupTarget
-import tachiyomi.domain.backup.service.BackupRestoreRunner
-import tachiyomi.domain.storage.DocumentUri
 
 /** Makes a backup: an automatic one for the destinations automatic backups go to, or one the user started. */
 class BackupCreateJob(private val context: Context, workerParams: WorkerParameters) :
@@ -29,9 +25,6 @@ class BackupCreateJob(private val context: Context, workerParams: WorkerParamete
     private lateinit var notifier: BackupNotifier
 
     @Inject
-    private lateinit var restoreRunner: BackupRestoreRunner
-
-    @Inject
     private lateinit var deliveries: BackupDeliveries
 
     override suspend fun doWork(): Result {
@@ -39,21 +32,14 @@ class BackupCreateJob(private val context: Context, workerParams: WorkerParamete
 
         val isAutoBackup = inputData.getBoolean(IS_AUTO_BACKUP_KEY, true)
 
-        if (isAutoBackup && restoreRunner.isRunning()) return Result.retry()
-
         setForegroundSafely()
 
         return try {
             if (isAutoBackup) {
                 deliveries.backUpAutomatically(notifier::showBackupProgress).toResult()
             } else {
-                val target = inputData.getString(DESTINATION_KEY)?.let(BackupTarget::Destination)
-                    ?: inputData.getString(LOCATION_URI_KEY)?.let { BackupTarget.Document(DocumentUri(it)) }
-                    ?: return Result.failure()
-                val options = inputData.getBooleanArray(OPTIONS_KEY)
-                    ?.let { BackupOptions.fromBooleanArray(it, inputData.getLongArray(PROFILES_KEY)?.toSet()) }
-                    ?: BackupOptions()
-                deliveries.backUpManually(target, options, notifier::showBackupProgress)
+                val input = backupCreateInputOf(inputData) ?: return Result.failure()
+                deliveries.backUpManually(input.target, input.options, notifier::showBackupProgress)
                     ?.let(notifier::showBackupComplete)
                 Result.success()
             }
@@ -77,10 +63,6 @@ class BackupCreateJob(private val context: Context, workerParams: WorkerParamete
     }
 
     companion object {
-        internal const val IS_AUTO_BACKUP_KEY = "is_auto_backup" // Boolean
-        internal const val LOCATION_URI_KEY = "location_uri" // String
-        internal const val DESTINATION_KEY = "destination" // String, a backup destination's id
-        internal const val OPTIONS_KEY = "options" // BooleanArray
-        internal const val PROFILES_KEY = "profiles" // LongArray, absent to include every profile
+        internal const val IS_AUTO_BACKUP_KEY = "is_auto_backup"
     }
 }

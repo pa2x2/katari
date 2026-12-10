@@ -7,6 +7,7 @@ import app.katari.desktop.work.ResumableWork
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.data.backup.create.BackupCreateInput
 import eu.kanade.tachiyomi.data.backup.destination.BackupDeliveries
 import eu.kanade.tachiyomi.data.backup.destination.BackupDelivery
 import kotlinx.coroutines.CancellationException
@@ -21,7 +22,6 @@ import tachiyomi.domain.backup.service.BackupCreateSchedule.Companion.DELIVERY_W
 import tachiyomi.domain.backup.service.BackupCreateSchedule.Companion.MANUAL_WORK_NAME
 import tachiyomi.domain.backup.service.BackupCreateSchedule.Companion.deliveryWorkName
 import tachiyomi.domain.backup.service.BackupPreferences
-import tachiyomi.domain.backup.service.BackupRestoreRunner
 import tachiyomi.domain.work.WorkOutcome
 import tachiyomi.i18n.localized.stringResource
 import kotlin.time.Duration.Companion.hours
@@ -38,8 +38,6 @@ class DesktopBackupCreateSchedule(
     private val work: InProcessWork,
     private val deliveries: BackupDeliveries,
     private val backupPreferences: BackupPreferences,
-    // Restoring sets up the automatic backups again, which this does.
-    private val restoreRunner: Lazy<BackupRestoreRunner>,
     private val notifier: DesktopBackupNotifier,
 ) : BackupCreateSchedule, ResumableWork {
     override val isAutomaticBackupOffered: Boolean = true
@@ -63,7 +61,7 @@ class DesktopBackupCreateSchedule(
         work.enqueue(
             MANUAL_WORK_NAME,
             ExistingWorkPolicy.Keep,
-            InProcessWorkRequest(resumeAs = MANUAL_WORK_NAME, input = BackupCreateInput.encode(target, options)) {
+            InProcessWorkRequest(resumeAs = MANUAL_WORK_NAME, input = BackupCreateInput(target, options).encode()) {
                 backUp(target, options)
                 WorkOutcome.Done
             },
@@ -89,18 +87,15 @@ class DesktopBackupCreateSchedule(
     override suspend fun resume(kind: String, input: Map<String, String>) {
         when (kind) {
             AUTOMATIC_WORK_NAME -> setupTask()
-            MANUAL_WORK_NAME -> BackupCreateInput.decode(input)?.let { (target, options) -> startNow(target, options) }
+            MANUAL_WORK_NAME -> BackupCreateInput.decode(input)?.let { startNow(it.target, it.options) }
             DELIVERY_WORK_NAME -> input[KEY_DESTINATION]?.let { deliver(it, input[KEY_NETWORK].toBoolean()) }
         }
     }
 
-    private suspend fun backUpAutomatically(): WorkOutcome {
-        if (restoreRunner.value.isRunning()) return WorkOutcome.RetryLater
-        return try {
-            deliveries.backUpAutomatically(notifier::showBackupProgress)
-        } finally {
-            notifier.withdrawBackupProgress()
-        }
+    private suspend fun backUpAutomatically(): WorkOutcome = try {
+        deliveries.backUpAutomatically(notifier::showBackupProgress)
+    } finally {
+        notifier.withdrawBackupProgress()
     }
 
     private suspend fun deliverTo(destinationId: String): WorkOutcome {

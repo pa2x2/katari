@@ -17,6 +17,7 @@ import tachiyomi.domain.backup.model.BackupOptions
 import tachiyomi.domain.backup.model.BackupTarget
 import tachiyomi.domain.backup.service.BackupCreateSchedule
 import tachiyomi.domain.backup.service.BackupPreferences
+import tachiyomi.domain.backup.service.BackupRestoreRunner
 import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.domain.work.WorkOutcome
 import java.io.File
@@ -42,6 +43,8 @@ class BackupDeliveries(
     private val profileDatabase: ProfileDatabase,
     // The schedule runs these passes, so it can only be reached once both exist.
     private val schedule: Lazy<BackupCreateSchedule>,
+    // Restoring sets up the automatic backups again, through the schedule.
+    private val restoreRunner: Lazy<BackupRestoreRunner>,
 ) {
     /**
      * The destinations a backup is under way for: from when one is asked for or being made for them until their
@@ -58,8 +61,12 @@ class BackupDeliveries(
         schedule.value.startNow(BackupTarget.Destination(destinationId), options)
     }
 
-    /** One automatic backup, made for the destinations the person picked. */
+    /**
+     * One automatic backup, made for the destinations the person picked; run again later while a restore runs, which
+     * would leave the backup holding a library half restored.
+     */
     suspend fun backUpAutomatically(onProgress: (BackupCreationProgress) -> Unit): WorkOutcome {
+        if (restoreRunner.value.isRunning()) return WorkOutcome.RetryLater
         val picked = preferences.automaticDestinations.get().mapNotNull { destinations[it] }
         val options = automaticOptions()
         if (picked.isEmpty() || options == null) return WorkOutcome.Done

@@ -65,16 +65,9 @@ class AndroidBackupCreateSchedule(
     }
 
     override fun startNow(target: BackupTarget, options: BackupOptions) {
-        val inputData = workDataOf(
-            BackupCreateJob.IS_AUTO_BACKUP_KEY to false,
-            BackupCreateJob.LOCATION_URI_KEY to (target as? BackupTarget.Document)?.uri?.value,
-            BackupCreateJob.DESTINATION_KEY to (target as? BackupTarget.Destination)?.id,
-            BackupCreateJob.OPTIONS_KEY to options.asBooleanArray(),
-            BackupCreateJob.PROFILES_KEY to options.profileIds?.toLongArray(),
-        )
         val request = OneTimeWorkRequestBuilder<BackupCreateJob>()
             .addTag(MANUAL_WORK_NAME)
-            .setInputData(inputData)
+            .setInputData(BackupCreateInput(target, options).toWorkData())
             .build()
         application.workManager.enqueueUniqueWork(MANUAL_WORK_NAME, ExistingWorkPolicy.KEEP, request)
     }
