@@ -1,0 +1,27 @@
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_30d68a6805696b::t_6ec15c30355285 1060
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/ReadingPalette.kt
+  s_30d68a6805696b::t_091881a2c41e61 83-93
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/reader/settings/BookDocumentReaderTheme.kt
+  s_30d68a6805696b::t_5276acd4466a03 30-33,42,71
+features/entry-interactions/book/src/androidMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderSystemBars.kt
+  s_30d68a6805696b::t_3ddecdc8ed8acb 56-58
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/theme/BookDocumentReaderPalette.kt
+  s_30d68a6805696b::t_7d624b5ec655bd 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4ea07b24d65ecbc25cba2a1341ce672e03dfa7fd",
+  "prompts": {},
+  "sessions": {
+    "s_30d68a6805696b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74323b47-bd4a-4131-b7de-15cea48284f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
