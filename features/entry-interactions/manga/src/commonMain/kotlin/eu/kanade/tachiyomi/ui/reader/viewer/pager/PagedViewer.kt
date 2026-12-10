@@ -48,6 +48,8 @@ internal class PagedViewer(
 ) : ReaderViewer {
     private val viewModel get() = controller.viewModel
 
+    internal val eInkRefresh get() = controller.eInkRefresh
+
     val settings = PagerSettings(viewModel.readerSettings, direction)
 
     val tapZones = ReaderTapZones(settings.bindings)
@@ -74,7 +76,7 @@ internal class PagedViewer(
     /** Whether the pager is wider than tall, which Content reports; the automatic background has no gradient then. */
     internal var landscape = false
 
-    /** The scope of Content's composition, which page turns animate in. */
+    /** The scope of Content's composition, which page turns animate in, at once where motion is reduced. */
     internal var composeScope: CoroutineScope? = null
 
     private var chapters: ViewerChapters? = null
@@ -251,6 +253,12 @@ internal class PagedViewer(
         } else {
             scrollTo(currentIndex - 1, animate = settings.pageTransitions)
         }
+    }
+
+    /** Turns [delta] slots on from the one shown, at once, for a swipe on an e-ink screen ([eInkSwipeTurns]). */
+    internal fun turnBySwipe(delta: Int) {
+        val target = currentIndex + delta
+        if (target in items.indices) scrollTo(target, animate = false)
     }
 
     fun toggleMenu() = controller.toggleMenu()

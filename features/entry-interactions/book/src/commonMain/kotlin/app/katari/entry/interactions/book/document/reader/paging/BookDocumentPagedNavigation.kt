@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -29,6 +28,7 @@ import app.katari.entry.interactions.book.document.reader.input.pageWheel
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.presentation.kit.theme.rememberMotionScope
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.EntryChapter
@@ -58,7 +58,7 @@ internal fun rememberBookDocumentPagedNavigation(
         pages.indexOfFirst { it.contains(location.section.key, location.position) }.coerceAtLeast(0)
     } ?: 0
     val pager = rememberPagerState(initialPage = initialIndex) { pages.size }
-    val scope = rememberCoroutineScope()
+    val scope = rememberMotionScope()
     val rtl = mode == BookDocumentReadingMode.PAGED_RTL
     val currentOnLocation by rememberUpdatedState(onLocation)
     val currentOnViewportLocation by rememberUpdatedState(onViewportLocation)

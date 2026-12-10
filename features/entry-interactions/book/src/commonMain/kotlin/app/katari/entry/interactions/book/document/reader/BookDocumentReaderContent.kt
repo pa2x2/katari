@@ -16,6 +16,7 @@ import app.katari.entry.interactions.book.reader.BookReaderDependencies
 import app.katari.entry.interactions.book.reader.BookReaderLoadingScreen
 import app.katari.entry.interactions.book.reader.failure.BookReaderChapterHeading
 import app.katari.entry.interactions.book.reader.failure.BookReaderFailureScreen
+import app.katari.entry.interactions.reader.eink.EInkStillMotion
 import app.katari.entry.interactions.reader.settings.BookTextRuleScope
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import tachiyomi.i18n.*
@@ -23,7 +24,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The book reader [controller] runs, filling the window: loading, the failure that kept the book from opening, or the
- * book with the dialogs it raises. Back closes what is open over the book before it leaves the reader.
+ * book with the dialogs it raises, held still on an e-ink screen. Back closes what is open over the book before it
+ * leaves the reader.
  */
 @Composable
 internal fun BookDocumentReaderContent(
@@ -31,79 +33,83 @@ internal fun BookDocumentReaderContent(
     host: BookDocumentReaderHost,
     dependencies: BookReaderDependencies,
 ) {
-    // Composed before the reader, so the search and failures inside it, which register later, take back first.
-    NavigationBackHandler(
-        state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = controller.handlesBack,
-        onBackCompleted = { val _ = controller.handleBack() },
-    )
-    when (val surface = controller.surfaceState) {
-        BookDocumentReaderSurfaceState.Loading -> BookReaderLoadingScreen(controller.openingProgress)
-        is BookDocumentReaderSurfaceState.Error -> BookDocumentReaderFailure(controller, host, surface)
-        BookDocumentReaderSurfaceState.Ready -> {
-            val state = controller.readerState
-            val settingBindings = controller.settingBindings
-            val fonts = controller.readerFonts
-            if (state != null && settingBindings != null && fonts != null) {
-                val focusManager = LocalFocusManager.current
-                CompositionLocalProvider(
-                    LocalBookDocumentResourceDecoding provides dependencies.resourceDecoding,
-                    LocalBookDocumentPictureExport provides dependencies.imageExport,
-                ) {
-                    val coordinator = controller.chapterCoordinator
-                    BookDocumentReaderScreen(
-                        state = state,
-                        visualChapterProgression = controller.visualChapterProgression,
-                        settingBindings = settingBindings,
-                        fonts = fonts,
-                        bookSearch = controller.bookSearch,
-                        selectionCoordinator = controller.selectionCoordinator,
-                        keys = controller.keys,
-                        eInkRefresh = controller.eInkRefresh,
-                        host = host,
-                        dependencies = dependencies,
-                        onLocation = coordinator::onLocation,
-                        onViewportLocation = controller.jumpHistory::observe,
-                        jumpHistory = controller.jumpHistory,
-                        onReturn = controller::returnToJumpOrigin,
-                        onChapterBoundaryReached = { coordinator.loadChapter(it, activate = false, retry = true) },
-                        onTransitionRetry = { coordinator.loadChapter(it, activate = false, retry = true) },
-                        onChapterEndObservation = coordinator::onChapterEndObservation,
-                        onNavigationSelected = { target ->
-                            focusManager.clearFocus(force = true)
-                            controller.selectNavigationTarget(target)
-                        },
-                        onRevealSearchMatch = { coordinator.revealSearchMatch(it.sectionKey, it.match.start) },
-                        onSearchClosed = { returnTo ->
-                            returnTo?.let { coordinator.selectNavigationTarget(it, rememberOrigin = false) }
-                        },
-                        onChromeToggle = controller::toggleChrome,
-                        onChromeHide = { controller.setChromeVisible(false) },
-                        onUserScrollStarted = {
-                            controller.dismissProgressOffer()
-                            coordinator.onUserScrollStarted()
-                        },
-                        onNavigationVisibilityChange = controller::setNavigationVisible,
-                        onSettingsVisibilityChange = controller::setSettingsVisible,
-                        onChildWebViewAction = controller::launchChildWebViewAction,
-                        onToggleBookmark = controller::toggleCurrentChapterBookmark,
-                        onHideText = controller::requestHideText,
-                        snackbarHostState = controller.snackbarHostState,
-                        progressOffer = controller.progressOffer,
-                        onGoToProgressOffer = controller::goToProgressOffer,
-                        onDismissProgressOffer = controller::dismissProgressOffer,
-                        onAnchorMissing = { controller.showReaderFeedback(MR.strings.book_document_anchor_missing) },
-                        onInternalLinkClick = coordinator::navigateLink,
-                        onExternalLinkClick = controller::confirmExternalLink,
-                        onAuxiliaryDismiss = coordinator::dismissAuxiliarySection,
-                        onChapterSelectionRetry = coordinator::retryChapterSelection,
-                        onChapterSelectionDismiss = coordinator::dismissChapterSelection,
-                    )
+    EInkStillMotion(controller.eInkRefresh) {
+        // Composed before the reader, so the search and failures inside it, which register later, take back first.
+        NavigationBackHandler(
+            state = rememberNavigationEventState(NavigationEventInfo.None),
+            isBackEnabled = controller.handlesBack,
+            onBackCompleted = { val _ = controller.handleBack() },
+        )
+        when (val surface = controller.surfaceState) {
+            BookDocumentReaderSurfaceState.Loading -> BookReaderLoadingScreen(controller.openingProgress)
+            is BookDocumentReaderSurfaceState.Error -> BookDocumentReaderFailure(controller, host, surface)
+            BookDocumentReaderSurfaceState.Ready -> {
+                val state = controller.readerState
+                val settingBindings = controller.settingBindings
+                val fonts = controller.readerFonts
+                if (state != null && settingBindings != null && fonts != null) {
+                    val focusManager = LocalFocusManager.current
+                    CompositionLocalProvider(
+                        LocalBookDocumentResourceDecoding provides dependencies.resourceDecoding,
+                        LocalBookDocumentPictureExport provides dependencies.imageExport,
+                    ) {
+                        val coordinator = controller.chapterCoordinator
+                        BookDocumentReaderScreen(
+                            state = state,
+                            visualChapterProgression = controller.visualChapterProgression,
+                            settingBindings = settingBindings,
+                            fonts = fonts,
+                            bookSearch = controller.bookSearch,
+                            selectionCoordinator = controller.selectionCoordinator,
+                            keys = controller.keys,
+                            eInkRefresh = controller.eInkRefresh,
+                            host = host,
+                            dependencies = dependencies,
+                            onLocation = coordinator::onLocation,
+                            onViewportLocation = controller.jumpHistory::observe,
+                            jumpHistory = controller.jumpHistory,
+                            onReturn = controller::returnToJumpOrigin,
+                            onChapterBoundaryReached = { coordinator.loadChapter(it, activate = false, retry = true) },
+                            onTransitionRetry = { coordinator.loadChapter(it, activate = false, retry = true) },
+                            onChapterEndObservation = coordinator::onChapterEndObservation,
+                            onNavigationSelected = { target ->
+                                focusManager.clearFocus(force = true)
+                                controller.selectNavigationTarget(target)
+                            },
+                            onRevealSearchMatch = { coordinator.revealSearchMatch(it.sectionKey, it.match.start) },
+                            onSearchClosed = { returnTo ->
+                                returnTo?.let { coordinator.selectNavigationTarget(it, rememberOrigin = false) }
+                            },
+                            onChromeToggle = controller::toggleChrome,
+                            onChromeHide = { controller.setChromeVisible(false) },
+                            onUserScrollStarted = {
+                                controller.dismissProgressOffer()
+                                coordinator.onUserScrollStarted()
+                            },
+                            onNavigationVisibilityChange = controller::setNavigationVisible,
+                            onSettingsVisibilityChange = controller::setSettingsVisible,
+                            onChildWebViewAction = controller::launchChildWebViewAction,
+                            onToggleBookmark = controller::toggleCurrentChapterBookmark,
+                            onHideText = controller::requestHideText,
+                            snackbarHostState = controller.snackbarHostState,
+                            progressOffer = controller.progressOffer,
+                            onGoToProgressOffer = controller::goToProgressOffer,
+                            onDismissProgressOffer = controller::dismissProgressOffer,
+                            onAnchorMissing = {
+                                controller.showReaderFeedback(MR.strings.book_document_anchor_missing)
+                            },
+                            onInternalLinkClick = coordinator::navigateLink,
+                            onExternalLinkClick = controller::confirmExternalLink,
+                            onAuxiliaryDismiss = coordinator::dismissAuxiliarySection,
+                            onChapterSelectionRetry = coordinator::retryChapterSelection,
+                            onChapterSelectionDismiss = coordinator::dismissChapterSelection,
+                        )
+                    }
                 }
             }
         }
+        BookDocumentReaderDialogs(controller)
     }
-    BookDocumentReaderDialogs(controller)
 }
 
 @Composable

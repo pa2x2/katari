@@ -32,6 +32,7 @@ import app.katari.entry.interactions.manga.reader.settings.MangaReaderPreference
 import app.katari.entry.interactions.manga.reader.text.ui.MangaReaderTextFeatures
 import app.katari.entry.interactions.reader.eink.EInkPanel
 import app.katari.entry.interactions.reader.eink.EInkRefreshState
+import app.katari.entry.interactions.reader.eink.EInkStillMotion
 import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
 import app.katari.entry.interactions.reader.window.MangaReader
 import app.katari.entry.interactions.reader.window.MangaReaderNavigation
@@ -135,11 +136,13 @@ internal class DesktopMangaReader(
             zoomsAboutPointer = true,
         )
         ViewerFullScreen(fullScreen) {
-            Box(modifier = Modifier.fillMaxSize().then(pointer)) {
-                if (shown != null && settings != null) ReaderPages(shown, settings, tapZonesHeld = guideDue)
-                MangaReaderScreen(controller, host)
-                MangaReaderKeys(controller, fullScreen, enabled = shown != null && state.dialog == null)
-                if (guideDue) MangaReaderInputGuide(preferences)
+            EInkStillMotion(controller.eInkRefresh) {
+                Box(modifier = Modifier.fillMaxSize().then(pointer)) {
+                    if (shown != null && settings != null) ReaderPages(shown, settings, tapZonesHeld = guideDue)
+                    MangaReaderScreen(controller, host)
+                    MangaReaderKeys(controller, fullScreen, enabled = shown != null && state.dialog == null)
+                    if (guideDue) MangaReaderInputGuide(preferences)
+                }
             }
         }
     }

@@ -379,6 +379,7 @@ internal fun BookDocumentReaderScreen(
                         },
                         chromeVisible = state.chromeVisible,
                         keys = keys,
+                        eInkRefresh = eInkRefresh,
                         currentChapter = state.window.current,
                         currentChapterId = state.currentChapterId,
                         window = state.window,

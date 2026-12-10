@@ -326,3 +326,5 @@ Composed once by the app or a host, not by screens.
 | The app's theme | `KatariTheme`, `KatariPreviewTheme` | |
 | A reading surface or story themed from a palette | `ReadingPaletteTheme`, `StoryTheme` | |
 | The window's layout and keyboard shortcuts | `ProvideWindowLayout`, `KeyboardShortcutsHost` | |
+| Content that must not move, such as a reader on an e-ink screen | `StillMotion` | Waits show a still indicator and `KatariTheme.reducedMotion` is true inside, which content that moves on its own follows |
+| A scope for animations code starts, such as a reader's page turns and zooms | `rememberMotionScope` | Like `rememberCoroutineScope`, but its animations end at once where motion is reduced |

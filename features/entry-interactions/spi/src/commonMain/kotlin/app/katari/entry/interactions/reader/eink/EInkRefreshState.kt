@@ -1,9 +1,11 @@
 package app.katari.entry.interactions.reader.eink
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import tachiyomi.presentation.core.util.collectAsState
 
 /**
  * Counts a reader's page turns while the e-ink screen switch is on where [panel] offers it, and asks [EInkRefreshHost]
@@ -18,12 +20,22 @@ class EInkRefreshState(val preferences: ReaderEInkPreferences, val panel: EInkPa
     internal var refreshes by mutableIntStateOf(0)
         private set
 
+    /** Whether the reader shows on an e-ink screen: the switch is on, where the platform offers it. */
+    val screenOn: Boolean get() = panel.offered && preferences.screen.get()
+
     fun onPageTurned() {
-        if (!panel.offered || !preferences.screen.get()) return
+        if (!screenOn) return
         turnsSinceRefresh++
         if (turnsSinceRefresh >= preferences.refreshInterval.get()) {
             turnsSinceRefresh = 0
             refreshes++
         }
     }
+}
+
+/** [EInkRefreshState.screenOn], followed as the switch changes. */
+@Composable
+fun EInkRefreshState.collectScreenOn(): Boolean {
+    val screen by preferences.screen.collectAsState()
+    return panel.offered && screen
 }

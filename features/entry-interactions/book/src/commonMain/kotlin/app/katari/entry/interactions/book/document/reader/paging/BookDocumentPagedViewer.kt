@@ -27,6 +27,9 @@ import app.katari.entry.interactions.book.document.reader.input.detectRepeatedCl
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.book.document.reader.vertical.quarterTurned
 import app.katari.entry.interactions.book.reader.BookReaderProgress
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
+import app.katari.entry.interactions.reader.eink.collectScreenOn
+import app.katari.entry.interactions.reader.eink.eInkSwipeTurns
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.viewer.chrome.ui.tap.readerTapRole
 import app.katari.presentation.kit.gesture.TapZoneRole
@@ -49,6 +52,7 @@ internal fun BookDocumentPagedViewer(
     tapZones: Int,
     tapInversion: Int,
     animatePages: Boolean,
+    eInkRefresh: EInkRefreshState,
     volumeKeys: Boolean,
     invertVolumeKeys: Boolean,
     chromeVisible: Boolean,
@@ -90,9 +94,14 @@ internal fun BookDocumentPagedViewer(
     val currentTap by rememberUpdatedState(tap)
     // The pager, which stays put, takes the mouse's quick clicks and those that come while pages turn: a turning page
     // slides out from under the mouse, so its own tap would never come, and its text would count them as a double click
-    val modifier = navigation.modifier.pointerInput(pager) {
-        detectRepeatedClicks(takesAll = { pager.isScrollInProgress }) { offset -> currentTap(offset, size) }
-    }
+    val modifier = navigation.modifier
+        .pointerInput(pager) {
+            detectRepeatedClicks(takesAll = { pager.isScrollInProgress }) { offset -> currentTap(offset, size) }
+        }
+        // Right to left lays the pager out reversed, where a swipe to the left brings the previous page
+        .eInkSwipeTurns(eInkRefresh, vertical) { move(if (rtl) -it else it) }
+    // On an e-ink screen a swipe turns the page once it ends ([eInkSwipeTurns]) instead of the page following it
+    val followsDrags = !eInkRefresh.collectScreenOn()
     // Compose finds a touch in selectable text by subtracting where the text sits in its selection container, so the two
     // must not turn against each other: in vertical text the container turns with the text frames and the page turns
     // back inside it, which leaves the taps and upright pages the screen's way round
@@ -140,10 +149,16 @@ internal fun BookDocumentPagedViewer(
         }
     }
     if (vertical) {
-        VerticalPager(state = pager, modifier = modifier, key = { pages[it].key }) { pageContent(it) }
+        VerticalPager(state = pager, modifier = modifier, userScrollEnabled = followsDrags, key = { pages[it].key }) {
+            pageContent(it)
+        }
     } else {
-        HorizontalPager(state = pager, modifier = modifier, reverseLayout = rtl, key = {
-            pages[it].key
-        }) { pageContent(it) }
+        HorizontalPager(
+            state = pager,
+            modifier = modifier,
+            userScrollEnabled = followsDrags,
+            reverseLayout = rtl,
+            key = { pages[it].key },
+        ) { pageContent(it) }
     }
 }

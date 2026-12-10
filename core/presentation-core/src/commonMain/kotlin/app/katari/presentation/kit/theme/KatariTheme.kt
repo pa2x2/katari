@@ -136,6 +136,14 @@ object KatariTheme {
         @Composable
         @ReadOnlyComposable
         get() = KatariShapes.current()
+
+    /**
+     * Whether what moves on its own should jump or hold still instead: the system asks for less motion, or the content
+     * is held still ([StillMotion]).
+     */
+    val reducedMotion: Boolean
+        @Composable
+        get() = LocalStillMotion.current || rememberSystemReducedMotion()
 }
 
 private fun getThemeColorScheme(

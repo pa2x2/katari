@@ -2,7 +2,6 @@ package app.katari.entry.viewer.chrome.ui.bars
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateInt
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -27,10 +26,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import app.katari.presentation.kit.window.stableNavigationBars
 
-private val readerBarsSlideAnimationSpec = tween<IntOffset>(200)
-private val readerPersistentContentSlideAnimationSpec = tween<Int>(200)
-private val readerBarsFadeAnimationSpec = tween<Float>(150)
-
 /** Animated reader chrome shared by processor-owned reader implementations. */
 @Composable
 fun ReaderChrome(
@@ -44,13 +39,16 @@ fun ReaderChrome(
     retainBars: Boolean = false,
 ) {
     var bottomBarHeight by remember { mutableIntStateOf(0) }
+    val slide = readerBarsSlideSpec<IntOffset>()
+    val fade = readerBarsFadeSpec<Float>()
+    val contentSlide = readerBarsSlideSpec<Int>()
     val navigationBarHeight = WindowInsets.stableNavigationBars.getBottom(LocalDensity.current)
     val chromeTransition = updateTransition(
         targetState = visible,
         label = "readerChrome",
     )
     val persistentBottomContentOffset by chromeTransition.animateInt(
-        transitionSpec = { readerPersistentContentSlideAnimationSpec },
+        transitionSpec = { contentSlide },
         label = "readerPersistentBottomContentOffset",
     ) { chromeVisible ->
         if (chromeVisible) {
@@ -67,10 +65,8 @@ fun ReaderChrome(
             } else {
                 chromeTransition.AnimatedVisibility(
                     visible = { it },
-                    enter =
-                    slideInVertically(readerBarsSlideAnimationSpec) { -it } + fadeIn(readerBarsFadeAnimationSpec),
-                    exit =
-                    slideOutVertically(readerBarsSlideAnimationSpec) { -it } + fadeOut(readerBarsFadeAnimationSpec),
+                    enter = slideInVertically(slide) { -it } + fadeIn(fade),
+                    exit = slideOutVertically(slide) { -it } + fadeOut(fade),
                     content = { topBar() },
                 )
             }
@@ -92,11 +88,8 @@ fun ReaderChrome(
             } else {
                 chromeTransition.AnimatedVisibility(
                     visible = { it },
-                    enter = slideInVertically(readerBarsSlideAnimationSpec) {
-                        it
-                    } + fadeIn(readerBarsFadeAnimationSpec),
-                    exit =
-                    slideOutVertically(readerBarsSlideAnimationSpec) { it } + fadeOut(readerBarsFadeAnimationSpec),
+                    enter = slideInVertically(slide) { it } + fadeIn(fade),
+                    exit = slideOutVertically(slide) { it } + fadeOut(fade),
                     content = {
                         Box(modifier = Modifier.onSizeChanged { bottomBarHeight = it.height }) {
                             bottomBar()
