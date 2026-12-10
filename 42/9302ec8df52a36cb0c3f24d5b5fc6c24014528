@@ -1,0 +1,29 @@
+desktop/src/main/kotlin/app/katari/desktop/di/DesktopGraph.kt
+  s_fda9fd00a9c347::t_cb71c40d680b9e 55
+desktop/src/main/kotlin/app/katari/desktop/di/TrayBindings.kt
+  s_fda9fd00a9c347::t_bc61c5b0941d37 1-15
+desktop/src/main/kotlin/app/katari/desktop/tray/AppTray.kt
+  s_fda9fd00a9c347::t_093d12c43ffac8 21-22,26,30,33-34
+desktop/src/main/kotlin/app/katari/desktop/tray/DesktopTray.kt
+  s_fda9fd00a9c347::t_c8d5ca06cddd2b 1-45
+desktop/src/main/kotlin/app/katari/desktop/tray/StatusNotifierItem.kt
+  s_fda9fd00a9c347::t_018e9a3bd1855c 29,40-41,43-44,49,52,75,79-80,225
+desktop/src/main/kotlin/app/katari/desktop/tray/StatusNotifierMenu.kt
+  s_fda9fd00a9c347::t_ff0845031f40e2 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "429302ec8df52a36cb0c3f24d5b5fc6c24014528",
+  "prompts": {},
+  "sessions": {
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
