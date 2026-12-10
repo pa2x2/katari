@@ -1,0 +1,31 @@
+.agents/skills/ui-kit/components.md
+  s_fda9fd00a9c347::t_6690a1f9aad74d 319
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/recap/motion/RecapClock.kt
+  s_fda9fd00a9c347::t_0cad94bc543db7 13,15
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/recap/story/RecapStoryPlayer.kt
+  s_fda9fd00a9c347::t_36a2770cf5c793 50,107,109
+core/presentation-core/src/androidMain/kotlin/app/katari/presentation/kit/motion/ReducedMotion.android.kt
+  s_fda9fd00a9c347::t_8024706885cd63 1,17
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/mascot/Pon.kt
+  s_fda9fd00a9c347::t_bbd890225d0e49 33
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/motion/ReducedMotion.kt
+  s_fda9fd00a9c347::t_1f8a46dbf6ced5 1,10
+core/presentation-core/src/desktopMain/kotlin/app/katari/presentation/kit/motion/ReducedMotion.desktop.kt
+  s_fda9fd00a9c347::t_845d584045383b 1,8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4069e4d18b3f5c3eb942a1368d62470be2bda722",
+  "prompts": {},
+  "sessions": {
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
