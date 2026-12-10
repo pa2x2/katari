@@ -331,7 +331,7 @@ private fun RowListScope.added(
         SettingsRow(
             title = wrappingRelease(added.row.release),
             subtitle = listOfNotNull(
-                added.subtitle.label,
+                added.languageName,
                 stringResource(MR.strings.subtitle_search_playing).takeIf { added.subtitle.key == actions.playingKey },
             ).joinToString(" · "),
             trailing = { VideoPlayerRowButton(stringResource(MR.strings.action_remove)) { actions.onRemove(added) } },

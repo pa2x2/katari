@@ -41,7 +41,7 @@ internal class AddedSubtitles(
         fileChanges(),
     ) { rows, _ ->
         sweepOnce()
-        rows.mapNotNull(::track)
+        tracks(rows)
     }
 
     suspend fun current(chapterId: Long): List<AddedSubtitleTrack> = of(chapterId).first()
@@ -71,7 +71,7 @@ internal class AddedSubtitles(
             if (!existed) repository.delete(id)
             throw e
         }
-        return checkNotNull(track(row.copy(id = id)))
+        return current(chapterId).first { it.row.id == id }
     }
 
     suspend fun remove(id: Long) {
@@ -79,18 +79,24 @@ internal class AddedSubtitles(
         files.remove(id)
     }
 
-    private fun track(row: AddedSubtitle): AddedSubtitleTrack? {
-        val file = files.file(row.id) ?: return null
-        return AddedSubtitleTrack(
-            row = row,
-            subtitle = VideoSubtitle(
-                request = VideoRequest(file.toPath().toUri().toString()),
-                label = LanguageTag.parse(row.language)?.displayName() ?: row.language,
-                language = row.language,
-                mimeType = SUBTITLE_MIME_TYPES[row.format],
-                key = addedSubtitleKey(row.service, row.serviceFileId),
-            ),
-        )
+    /** The tracks of [rows] whose files are here, each named by its language, and by its release beside another. */
+    private fun tracks(rows: List<AddedSubtitle>): List<AddedSubtitleTrack> {
+        val present = rows.mapNotNull { row -> files.file(row.id)?.let { row to it } }
+        val inLanguage = present.groupingBy { (row, _) -> row.language }.eachCount()
+        return present.map { (row, file) ->
+            val language = LanguageTag.parse(row.language)?.displayName() ?: row.language
+            AddedSubtitleTrack(
+                row = row,
+                languageName = language,
+                subtitle = VideoSubtitle(
+                    request = VideoRequest(file.toPath().toUri().toString()),
+                    label = if (inLanguage.getValue(row.language) > 1) "$language · ${row.release}" else language,
+                    language = row.language,
+                    mimeType = SUBTITLE_MIME_TYPES[row.format],
+                    key = addedSubtitleKey(row.service, row.serviceFileId),
+                ),
+            )
+        }
     }
 
     private fun fileChanges(): Flow<Unit> = callbackFlow {
@@ -120,5 +126,10 @@ internal class AddedSubtitles(
     }
 }
 
-/** An added subtitle and the track it plays as. */
-internal data class AddedSubtitleTrack(val row: AddedSubtitle, val subtitle: VideoSubtitle)
+/**
+ * An added subtitle and the track it plays as.
+ *
+ * @property languageName its language as the app names it, which its track's label adds the release to beside another
+ * in the language.
+ */
+internal data class AddedSubtitleTrack(val row: AddedSubtitle, val languageName: String, val subtitle: VideoSubtitle)

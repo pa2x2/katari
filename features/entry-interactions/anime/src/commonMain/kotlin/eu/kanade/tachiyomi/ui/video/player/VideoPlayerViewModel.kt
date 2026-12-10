@@ -330,15 +330,20 @@ internal class VideoPlayerViewModel(
         }
     }
 
-    // A removed subtitle that was showing gives way to the one the episode starts with.
+    // An added subtitle showing is followed by its key, as its label changes while another in its language is added.
+    // A removed one gives way to the subtitle the episode starts with.
     private fun showAdded(chapterId: Long, added: List<VideoSubtitle>) {
         val current = mutableState.value as? State.Ready ?: return
         if (current.chapterId != chapterId) return
         val stream = current.playback.currentStream.withAdded(added)
         if (stream.subtitles == current.playback.currentStream.subtitles) return
-        val selection = current.playback.currentSubtitle.takeUnless {
-            it is VideoPlayerSubtitleSelection.External && it.subtitle.isAdded && it.subtitle !in added
-        } ?: VideoPlayerSubtitleSelection.Default
+        val selection = when (val showing = current.playback.currentSubtitle) {
+            is VideoPlayerSubtitleSelection.External if showing.subtitle.isAdded ->
+                added.firstOrNull { it.key == showing.subtitle.key }
+                    ?.let(VideoPlayerSubtitleSelection::External)
+                    ?: VideoPlayerSubtitleSelection.Default
+            else -> showing
+        }
         mutableState.value = current.copy(
             stream = stream,
             playback = current.playback.copy(currentStream = stream, currentSubtitle = selection),
