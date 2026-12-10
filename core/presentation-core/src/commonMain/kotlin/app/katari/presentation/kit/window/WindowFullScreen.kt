@@ -16,6 +16,10 @@ interface WindowFullScreen {
     fun enter()
 
     fun leave()
+
+    fun toggle() {
+        if (isFullScreen) leave() else enter()
+    }
 }
 
 /** Null where a screen can't ask for full screen, as on Android, where screens hide the system bars instead. */

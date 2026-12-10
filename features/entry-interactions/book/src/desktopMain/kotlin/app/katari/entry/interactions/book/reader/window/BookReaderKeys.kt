@@ -6,7 +6,7 @@ import app.katari.entry.interactions.book.document.reader.BookDocumentReaderCont
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentKeyChord
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentKeyCommand
 import app.katari.entry.interactions.book.document.reader.input.chords
-import app.katari.presentation.kit.shortcut.ContextMenuKey
+import app.katari.entry.viewer.chrome.ui.window.ViewerFullScreenShortcut
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.shortcut.KeyboardShortcutHandler
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
@@ -47,16 +47,7 @@ internal fun BookReaderKeys(controller: BookDocumentReaderController, fullScreen
         onTrigger = controller::returnToJumpOrigin,
     )
     if (fullScreen != null) {
-        KeyboardShortcutHandler(
-            shortcut(
-                "reader.fullScreen",
-                stringResource(MR.strings.keyboard_shortcut_full_screen),
-                ShortcutKeys.Chord(Key.F, "F"),
-            ),
-            enabled,
-        ) {
-            if (fullScreen.isFullScreen) fullScreen.leave() else fullScreen.enter()
-        }
+        KeyboardShortcutHandler(ViewerFullScreenShortcut, enabled, onTrigger = fullScreen::toggle)
     }
     val registry = LocalKeyboardShortcuts.current
     KeyboardShortcutHandler(ScreenShortcuts.ShortcutList) { registry?.toggleList() }
@@ -93,7 +84,7 @@ private fun shortcut(
         BookDocumentKeyCommand.PreviousMatch -> stringResource(MR.strings.action_previous_match)
     }
     val keys = chords.map { chord ->
-        ShortcutKeys.Chord(chord.key, keyName(chord), ctrl = chord.ctrl, shift = chord.shift)
+        ShortcutKeys.Chord.of(chord.key, ctrl = chord.ctrl, shift = chord.shift)
     }
     return shortcut(
         "reader.${command.name}",
@@ -101,28 +92,6 @@ private fun shortcut(
         *keys.toTypedArray(),
         whileTyping = chords.isNotEmpty() && chords.all { it.ctrl || it.key == Key.F3 },
     )
-}
-
-@Composable
-private fun keyName(chord: BookDocumentKeyChord): String = when (chord.key) {
-    Key.DirectionRight -> "→"
-    Key.DirectionLeft -> "←"
-    Key.DirectionDown -> "↓"
-    Key.DirectionUp -> "↑"
-    Key.PageDown -> stringResource(MR.strings.key_page_down)
-    Key.PageUp -> stringResource(MR.strings.key_page_up)
-    Key.MoveHome -> stringResource(MR.strings.key_home)
-    Key.MoveEnd -> stringResource(MR.strings.key_end)
-    ContextMenuKey -> stringResource(MR.strings.key_menu)
-    Key.Equals -> if (chord.shift) "+" else "="
-    Key.NumPadAdd -> "+"
-    Key.Minus, Key.NumPadSubtract -> "−"
-    Key.Zero, Key.NumPad0 -> "0"
-    Key.F3 -> "F3"
-    Key.F -> "F"
-    Key.N -> "N"
-    Key.P -> "P"
-    else -> error("No name for ${chord.key}")
 }
 
 private fun shortcut(id: String, label: String, vararg keys: ShortcutKeys, whileTyping: Boolean = false) =

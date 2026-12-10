@@ -21,10 +21,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.shortcut.KeyboardShortcut
+import app.katari.presentation.kit.shortcut.ShortcutGroup
+import app.katari.presentation.kit.shortcut.ShortcutKeys
 import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.surface.OverlayStyle
 import app.katari.presentation.kit.theme.KatariTheme
@@ -83,6 +87,17 @@ fun ViewerFullScreen(
         }
     }
 }
+
+/** F, which switches a viewer's full screen beside the window's F11. */
+val ViewerFullScreenShortcut: KeyboardShortcut
+    @Composable get() = KeyboardShortcut(
+        id = "viewer.fullScreen",
+        label = stringResource(MR.strings.keyboard_shortcut_full_screen),
+        keys = listOf(ShortcutKeys.Chord(Key.F, "F")),
+        group = ShortcutGroup.CurrentScreen,
+        whileTyping = false,
+        beforeFocus = true,
+    )
 
 @Composable
 private fun FullScreenHint() {

@@ -439,7 +439,7 @@ internal fun VideoPlayerWatchScreen(
             seekInDirection(direction, false)
         },
         toggleFullScreen = {
-            host.fullScreen?.let { if (it.isFullScreen) it.leave() else it.enter() }
+            host.fullScreen?.toggle()
             registerControllerInteraction(false)
         },
         openEpisodes = {

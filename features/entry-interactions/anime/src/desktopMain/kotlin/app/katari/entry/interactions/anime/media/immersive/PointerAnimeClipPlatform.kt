@@ -123,9 +123,7 @@ private fun Modifier.clipMouse(target: AnimeClipInputTarget, fullScreen: WindowF
                             if (event.button != PointerButton.Primary) continue
                             if (clicks.completesDoubleClick(change.position)) {
                                 press = ClipPress(change.position, clicks = false)
-                                if (fullScreen != null) {
-                                    if (fullScreen.isFullScreen) fullScreen.leave() else fullScreen.enter()
-                                }
+                                fullScreen?.toggle()
                                 continue
                             }
                             val started = ClipPress(change.position, clicks = true)

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
+import app.katari.entry.viewer.chrome.ui.window.ViewerFullScreenShortcut
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredroundedfilled.ViewList
 import app.katari.icons.materialsymbols.rounded.Fullscreen
@@ -149,7 +150,7 @@ internal fun VideoPlayerTimelineToolbar(
                     modifier = Modifier.mediaControl(),
                     size = IconButtonSize.Large,
                     tone = ContentTone.OnMedia,
-                    shortcut = VideoPlayerShortcuts.FullScreen,
+                    shortcut = ViewerFullScreenShortcut,
                 )
             }
         }
