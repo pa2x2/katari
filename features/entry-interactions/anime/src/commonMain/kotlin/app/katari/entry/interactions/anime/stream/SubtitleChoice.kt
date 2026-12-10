@@ -28,9 +28,13 @@ internal fun subtitlePreferenceKey(subtitle: VideoSubtitle): String {
 internal fun sourceDefaultSubtitle(subtitles: List<VideoSubtitle>): VideoSubtitle? =
     subtitles.firstOrNull(VideoSubtitle::isDefault) ?: subtitles.firstOrNull()
 
-/** The subtitle among [subtitles] that the saved [key] names, null when none does. */
+/**
+ * The subtitle among [subtitles] that the saved [key] names, null when none does. Of several added in the saved
+ * language, the one added last: a second one is added when the first didn't fit.
+ */
 internal fun savedSubtitle(key: String, subtitles: List<VideoSubtitle>): VideoSubtitle? =
-    subtitles.firstOrNull { subtitlePreferenceKey(it) == key || subtitleChoiceKey(it) == key }
+    subtitles.lastOrNull { it.isAdded && subtitlePreferenceKey(it) == key }
+        ?: subtitles.firstOrNull { subtitlePreferenceKey(it) == key || subtitleChoiceKey(it) == key }
 
 /** The subtitle shown for the title's saved [key], null for none; a key no subtitle matches falls back to the default. */
 internal fun automaticSubtitle(key: String?, subtitles: List<VideoSubtitle>): VideoSubtitle? = when (key) {
