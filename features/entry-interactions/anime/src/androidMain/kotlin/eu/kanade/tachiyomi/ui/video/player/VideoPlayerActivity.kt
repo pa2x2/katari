@@ -22,6 +22,7 @@ import app.katari.entry.interactions.anime.R
 import app.katari.entry.interactions.media.session.ViewerScreenNames
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.runtime.EntryInteractionActivityGraph
+import app.katari.entry.interactions.runtime.keepEntryInteractionAwake
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
@@ -49,6 +50,7 @@ import eu.kanade.tachiyomi.ui.video.player.screen.VideoPlayerVisitState
 import eu.kanade.tachiyomi.ui.video.player.surface.TextureSeekPreviewSurface
 import eu.kanade.tachiyomi.ui.video.player.volume.DeviceStreamVolume
 import eu.kanade.tachiyomi.util.system.toast
+import kotlinx.coroutines.flow.flowOf
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
 
@@ -114,7 +116,11 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         windowInsetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         hideSystemUi()
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        keepEntryInteractionAwake(
+            inhibitor = activityGraph.screenIdleInhibitor,
+            reason = stringResource(MR.strings.anime_playback_keeps_screen_awake),
+            wanted = flowOf(true),
+        )
 
         super.onCreate(savedInstanceState)
 
@@ -288,7 +294,6 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
         brightness.reset()
         background.release()
         playback.release(persistState = false)
-        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         super.onDestroy()
     }
 

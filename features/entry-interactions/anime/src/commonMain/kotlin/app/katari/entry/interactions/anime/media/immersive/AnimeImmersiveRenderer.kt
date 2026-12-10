@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.LifecycleStartEffect
+import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.entry.interactions.media.EntryImmersiveActiveSessionEffect
 import app.katari.entry.interactions.media.EntryImmersiveHandle
 import app.katari.entry.interactions.media.EntryImmersiveMediaSwitch
@@ -50,6 +51,7 @@ internal class AnimeImmersiveRenderer(
     private val videoEngineProvider: () -> VideoEngine,
     private val basePreferencesProvider: () -> AnimePlayerBasePreferences,
     private val platform: AnimeClipPlatform,
+    private val screenIdleInhibitor: ScreenIdleInhibitor,
 ) : EntryImmersiveRenderer {
 
     @Composable
@@ -190,6 +192,7 @@ internal class AnimeImmersiveRenderer(
         AnimeImmersivePlayerSurface(
             player = player,
             platform = platform,
+            screenIdleInhibitor = screenIdleInhibitor,
             active = active,
             controlsVisible = controlsVisible,
             controlsBottomInset = controlsBottomInset,

@@ -22,11 +22,13 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.entry.interactions.media.fittedMediaWidth
 import app.katari.entry.viewer.chrome.ui.loading.ReaderMediaLoadOverlay
 import app.katari.entry.viewer.chrome.ui.loading.ReaderMediaLoadState
 import app.katari.entry.viewer.chrome.ui.loading.nextTitleSkip
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
+import app.katari.entry.viewer.chrome.ui.window.KeepScreenAwake
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.roundedfilled.Pause
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
@@ -64,6 +66,7 @@ import kotlin.math.abs
 internal fun AnimeImmersivePlayerSurface(
     player: VideoPlayer,
     platform: AnimeClipPlatform,
+    screenIdleInhibitor: ScreenIdleInhibitor,
     active: Boolean,
     controlsVisible: Boolean,
     controlsBottomInset: Dp,
@@ -213,7 +216,11 @@ internal fun AnimeImmersivePlayerSurface(
     LaunchedEffect(mediaWidth, hasRenderedFirstFrame) {
         latestOnMediaWidthChange(mediaWidth?.takeIf { hasRenderedFirstFrame })
     }
-    platform.KeepAwake(playing = keepAwake)
+    KeepScreenAwake(
+        active = keepAwake,
+        reason = stringResource(MR.strings.anime_playback_keeps_screen_awake),
+        inhibitor = screenIdleInhibitor,
+    )
     if (active) platform.MediaControls(player = player, metadata = metadata, target = inputTarget)
     Box(modifier = modifier.onSizeChanged { size = it }) {
         platform.Picture(

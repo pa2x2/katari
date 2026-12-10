@@ -24,6 +24,7 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(projects.core.i18n)
+                implementation(projects.core.platform)
                 implementation(projects.core.platformPresentation)
                 implementation(projects.core.icons.materialSymbols)
                 implementation(projects.core.presentationCore)
@@ -33,11 +34,6 @@ kotlin {
                 implementation(libs.compose.multiplatform.foundation)
                 implementation(libs.compose.multiplatform.navigationEvent)
                 implementation(libs.coil.compose)
-            }
-        }
-        getByName("desktopMain") {
-            dependencies {
-                implementation(projects.core.platform)
             }
         }
     }

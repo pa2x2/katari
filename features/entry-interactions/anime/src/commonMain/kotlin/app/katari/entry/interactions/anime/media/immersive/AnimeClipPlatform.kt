@@ -8,9 +8,8 @@ import eu.kanade.tachiyomi.ui.video.player.mediacontrols.VideoMetadata
 import tachiyomi.core.common.preference.Preference
 
 /**
- * What a clip in the immersive feed takes from the platform it plays on. Android's are touch gestures, the screen kept
- * on by the window and unmuting when the media volume is raised; desktop's are the mouse and keys, and the screen kept
- * awake through the session while the window is seen.
+ * What a clip in the immersive feed takes from the platform it plays on. Android's are touch gestures and unmuting
+ * when the media volume is raised; desktop's are the mouse and keys.
  */
 @PlatformFacility
 internal interface AnimeClipPlatform {
@@ -33,10 +32,6 @@ internal interface AnimeClipPlatform {
     /** Shows the clip in the system's own media controls, where they reach clips, while this is composed. */
     @Composable
     fun MediaControls(player: VideoPlayer, metadata: VideoMetadata, target: AnimeClipInputTarget)
-
-    /** Keeps the screen awake while [playing], where the clip is seen. */
-    @Composable
-    fun KeepAwake(playing: Boolean)
 
     /** Runs [onUnmute] when the viewer raises the device's volume while the [active] clip is [muted]. */
     @Composable

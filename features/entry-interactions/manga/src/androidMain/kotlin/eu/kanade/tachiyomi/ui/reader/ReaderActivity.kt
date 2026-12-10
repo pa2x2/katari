@@ -50,6 +50,7 @@ import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.reader.settings.activityOrientation
 import app.katari.entry.interactions.runtime.EntryInteractionActivity
 import app.katari.entry.interactions.runtime.EntryInteractionActivityGraph
+import app.katari.entry.interactions.runtime.keepEntryInteractionAwake
 import app.katari.entry.interactions.runtime.rememberEntryInteractionLinkOpening
 import app.katari.entry.interactions.runtime.rememberEntryInteractionTextClipboard
 import app.katari.entry.interactions.source.EntryChildWebViewAction
@@ -501,11 +502,11 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
                 }
                 .launchIn(lifecycleScope)
 
-            settings.keepScreenOn.state
-                .map { it.effectiveValue }
-                .distinctUntilChanged()
-                .onEach(::setKeepScreenOn)
-                .launchIn(lifecycleScope)
+            keepEntryInteractionAwake(
+                inhibitor = metroGraph<EntryInteractionActivityGraph>().screenIdleInhibitor,
+                reason = stringResource(MR.strings.reader_keeps_screen_awake),
+                wanted = settings.keepScreenOn.state.map { it.effectiveValue },
+            )
 
             settings.customBrightness.state
                 .map { it.effectiveValue }
@@ -525,17 +526,6 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
             ) { _, _ -> }
                 .onEach { applySystemBars() }
                 .launchIn(lifecycleScope)
-        }
-
-        /**
-         * Sets the keep screen on mode according to [enabled].
-         */
-        private fun setKeepScreenOn(enabled: Boolean) {
-            if (enabled) {
-                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            } else {
-                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            }
         }
 
         /**

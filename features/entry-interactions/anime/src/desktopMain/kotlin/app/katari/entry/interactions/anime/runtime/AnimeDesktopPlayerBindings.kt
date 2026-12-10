@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.anime.runtime
 
-import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.entry.interactions.anime.media.immersive.AnimeClipPlatform
 import app.katari.entry.interactions.anime.media.immersive.AnimeImmersiveClips
 import app.katari.entry.interactions.anime.media.immersive.AnimeImmersiveProcessor
@@ -54,13 +53,11 @@ object AnimeDesktopPlayerBindings {
 
     @Provides
     internal fun clipPlatform(
-        inhibitor: ScreenIdleInhibitor,
         binder: ViewerSettingBinder,
         preferences: AnimePlayerPreferences,
         devicePreferences: AnimePlayerDevicePreferences,
         mediaControls: AnimePlayerMediaControls,
     ): AnimeClipPlatform = PointerAnimeClipPlatform(
-        inhibitor,
         binder,
         preferences,
         devicePreferences,

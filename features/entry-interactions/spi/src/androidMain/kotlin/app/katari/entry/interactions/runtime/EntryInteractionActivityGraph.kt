@@ -2,6 +2,7 @@ package app.katari.entry.interactions.runtime
 
 import app.katari.core.platform.clipboard.TextClipboard
 import app.katari.core.platform.link.LinkOpener
+import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.core.platform.share.LinkSharing
 import app.katari.entry.interactions.reader.settings.ReaderBasePreferences
 import app.katari.entry.interactions.source.EntryWebViewDestination
@@ -21,5 +22,6 @@ interface EntryInteractionActivityGraph {
     val linkOpener: LinkOpener
     val linkSharing: LinkSharing
     val textClipboard: TextClipboard
+    val screenIdleInhibitor: ScreenIdleInhibitor
     val entryWebViewDestination: EntryWebViewDestination
 }
