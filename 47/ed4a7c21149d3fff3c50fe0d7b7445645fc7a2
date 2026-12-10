@@ -1,0 +1,87 @@
+app-ui/src/commonMain/kotlin/app/katari/sync/host/AppLocalFileStore.kt
+  s_527c83e9f0208f::t_5854347e37b82d 3,14-17,23,28,37,45,54,58
+core/data/src/commonMain/sqldelight/app/katari/sync/data/sync_local_rows.sq
+  s_527c83e9f0208f::t_9eebea44396220 94-99
+core/i18n/src/androidMain/moko-resources/base/plurals.xml
+  s_527c83e9f0208f::t_6debe8dbb07a3d 4-5
+core/i18n/src/androidMain/moko-resources/base/strings.xml
+  s_527c83e9f0208f::t_d54c969ef8bec6 30
+core/i18n/src/commonMain/moko-resources/base/plurals.xml
+  s_527c83e9f0208f::t_21aed34e7a1148 508-509,512-513,516-517
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_527c83e9f0208f::t_88a81b26692bc7 3935-3936,3957,3982,4138
+core/i18n/src/desktopMain/moko-resources/base/plurals.xml
+  s_527c83e9f0208f::t_87a7be40021a1c 4-5
+core/i18n/src/desktopMain/moko-resources/base/strings.xml
+  s_527c83e9f0208f::t_314b1c62ca0418 41
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/file/capture/FileCapture.kt
+  s_527c83e9f0208f::t_ef9a11e0025f03 10,36-39,112-113,170,179-180
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/file/local/FileOwner.kt
+  s_527c83e9f0208f::t_fc50abc4eb1192 8-9,26-30,35,45,56
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/file/local/LocalFileStore.kt
+  s_527c83e9f0208f::t_2686dba87d70de 7
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/file/transfer/FilePlacement.kt
+  s_527c83e9f0208f::t_a26456f5085563 141-142
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/firstsync/ExistingFiles.kt
+  s_527c83e9f0208f::t_a720613831575b 7,18-21,46-50
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/SyncKinds.kt
+  s_527c83e9f0208f::t_67cbea8a44e06c 6,52
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/addedsubtitle/AddedSubtitleKind.kt
+  s_527c83e9f0208f::t_44e3cbfc2ead6e 1-119
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/addedsubtitle/AddedSubtitlePayload.kt
+  s_527c83e9f0208f::t_6b32c923dadf65 1-26
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/part/DataGroup.kt
+  s_527c83e9f0208f::t_957b581bb25a80 11-14
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/TestFileStore.kt
+  s_527c83e9f0208f::t_8b5abdd60572e1 16-17,21-22,51,59-60,67-68,77,80,84-91,93-94
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/capture/ChangeCaptureTest.kt
+  s_527c83e9f0208f::t_81dc84542badc3 15,25,65,120-134
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/kind/addedsubtitle/AddedSubtitleTest.kt
+  s_527c83e9f0208f::t_5dd757ff5ce9e3 1-79
+features/sync/protocol/src/commonMain/kotlin/app/katari/sync/protocol/file/FileReference.kt
+  s_527c83e9f0208f::t_1d29db2a8f2bce 19-22,24,26,29-33
+features/sync/protocol/src/commonMain/kotlin/app/katari/sync/protocol/http/SyncHttp.kt
+  s_527c83e9f0208f::t_497592067be8f9 134
+features/sync/protocol/src/commonMain/kotlin/app/katari/sync/protocol/version/SyncProtocolVersion.kt
+  s_527c83e9f0208f::t_36ce6a76a5e5dc 13-14,20
+features/sync/server/src/main/kotlin/app/katari/sync/server/file/FileContentStore.kt
+  s_527c83e9f0208f::t_b61d8339752e92 77
+features/sync/server/src/main/kotlin/app/katari/sync/server/http/ProtocolVersionCheck.kt
+  s_527c83e9f0208f::t_3302a181c0b72c 11,25,40-46
+features/sync/server/src/main/kotlin/app/katari/sync/server/http/RecordRoutes.kt
+  s_527c83e9f0208f::t_b5f1232d311b3f 18,25,35
+features/sync/server/src/main/kotlin/app/katari/sync/server/record/GroupPull.kt
+  s_527c83e9f0208f::t_7d04327896a389 12,14-15
+features/sync/server/src/main/kotlin/app/katari/sync/server/record/ReadableFiles.kt
+  s_527c83e9f0208f::t_ffb8aff3728785 1-15
+features/sync/server/src/main/kotlin/app/katari/sync/server/record/RecordPull.kt
+  s_527c83e9f0208f::t_6135762da5bd84 39,42-45,67-72,93
+features/sync/server/src/main/kotlin/app/katari/sync/server/record/RecordPush.kt
+  s_527c83e9f0208f::t_7a020b3c17a7a9 38,70,84,92-98
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/StorageCard.kt
+  s_527c83e9f0208f::t_3f9f2bcb019e64 44
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/activity/ActivityKinds.kt
+  s_527c83e9f0208f::t_6f44af6fe4b5e6 64
+features/sync/server/src/main/resources/web/katari.css
+  s_527c83e9f0208f::t_fb2df0cadad271 402
+features/sync/server/src/test/kotlin/app/katari/sync/server/TestServer.kt
+  s_527c83e9f0208f::t_993c00c4337369 16,50,53,55,79,88,92
+features/sync/server/src/test/kotlin/app/katari/sync/server/record/RecordPullTest.kt
+  s_527c83e9f0208f::t_f3765da2967646 3,7,39-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "47ed4a7c21149d3fff3c50fe0d7b7445645fc7a2",
+  "prompts": {},
+  "sessions": {
+    "s_527c83e9f0208f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a90b870a-833a-4d27-9ca2-812888cb9277",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
