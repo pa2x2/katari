@@ -1,0 +1,25 @@
+app/src/main/java/app/katari/appupdate/AndroidAppUpdatePlatform.kt
+  s_fda9fd00a9c347::t_dcb0f2f1bdd9d9 107
+app/src/main/java/app/katari/appupdate/install/UpdateApkVerifier.kt
+  s_fda9fd00a9c347::t_97ef75158f36d7 20-21
+desktop/src/main/kotlin/app/katari/desktop/update/DesktopAppUpdatePlatform.kt
+  s_fda9fd00a9c347::t_beb16dadf155c4 72
+features/app-update/src/commonMain/kotlin/app/katari/appupdate/download/UpdateDownloader.kt
+  s_fda9fd00a9c347::t_7ba42158983cf0 19,32-34,45,62,76-84,115-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "62f3f74ba6b28516839d33f8d71a0538db9fd9f1",
+  "prompts": {},
+  "sessions": {
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
