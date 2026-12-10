@@ -17,10 +17,10 @@ import kotlin.math.roundToInt
  * How much of a whole made of [total] parts is done, as a ring cut into one piece per part, such as a group of
  * chapters' download button. Past eight parts each piece stands for a share of them.
  *
- * Pieces light up clockwise from the top for the [done] parts, and [underway] parts' worth more, so a part in progress
- * fills its own piece. [failed] parts take the last pieces in the error colour. While some but not all parts are done,
- * at least one piece is lit and one isn't, and the same holds for failed parts, so the ring never looks untouched,
- * complete or wholly failed when it isn't. A single part is a whole ring.
+ * Pieces light up clockwise from the top for the [done] parts, and a fraction of a part fills its own piece. [failed]
+ * parts take the last pieces in the error colour. While some but not all parts are done, at least one piece is lit and
+ * one isn't, and the same holds for failed parts, so the ring never looks untouched, complete or wholly failed when it
+ * isn't. A single part is a whole ring.
  *
  * The ring sits where a Material Symbols circle icon draws its ring, so an icon of the same size drawn over it lands
  * inside it.
@@ -28,16 +28,15 @@ import kotlin.math.roundToInt
 @Composable
 fun SegmentedRing(
     total: Int,
-    done: Int,
+    done: Float,
     modifier: Modifier = Modifier,
-    underway: Float = 0f,
     failed: Int = 0,
 ) {
     val colors = KatariTheme.colors
     val color = colors.onSurfaceVariant
     val failedColor = colors.error
     Canvas(modifier = modifier.size(KatariTheme.sizes.icon)) {
-        drawSegments(total, done, underway, failed, color, failedColor)
+        drawSegments(total, done, failed, color, failedColor)
     }
 }
 
@@ -52,26 +51,30 @@ internal fun DrawScope.drawSegmentedRingInside(color: Color) {
  */
 internal class RingPieces(val count: Int, val lit: Float, val failed: Int)
 
-internal fun ringPieces(total: Int, done: Int, underway: Float, failed: Int): RingPieces {
+internal fun ringPieces(total: Int, done: Float, failed: Int): RingPieces {
     val count = minOf(total, MAX_PIECES)
     val scale = count.toFloat() / total
     fun piecesFor(parts: Int) =
         (parts * scale).roundToInt().let { if (parts in 1 until total) it.coerceIn(1, count - 1) else it }
     val failedPieces = piecesFor(failed)
-    val lit = (piecesFor(done) + underway * scale).coerceAtMost((count - failedPieces).toFloat())
+    val whole = done.toInt().coerceIn(0, total)
+    // The part under way fills from where the whole parts' pieces end to where they end with it, so the ring never
+    // steps back when shares of a part round to whole pieces
+    val from = piecesFor(whole)
+    val lit = (from + (piecesFor(minOf(whole + 1, total)) - from) * (done - whole))
+        .coerceAtMost((count - failedPieces).toFloat())
     return RingPieces(count, lit, failedPieces)
 }
 
 private fun DrawScope.drawSegments(
     total: Int,
-    done: Int,
-    underway: Float,
+    done: Float,
     failed: Int,
     color: Color,
     failedColor: Color,
 ) {
     if (total <= 0) return
-    val ring = ringPieces(total, done, underway, failed)
+    val ring = ringPieces(total, done, failed)
     val pieces = ring.count
     val lit = ring.lit
     val failedPieces = ring.failed

@@ -250,7 +250,7 @@ private fun NotDownloadedIndicator(
         } else {
             SegmentedRing(
                 total = downloadedShare.total,
-                done = downloadedShare.downloaded,
+                done = downloadedShare.downloaded.toFloat(),
                 modifier = Modifier.size(IndicatorSize),
             )
             Icon(
@@ -328,15 +328,16 @@ private fun DownloadingIndicator(
         if (downloadedShare == null) {
             ChapterProgressRing(downloadState, downloadProgressProvider())
         } else {
-            val underway by animateFloatAsState(
-                targetValue = downloadProgressProvider() / 100f,
+            // The downloaded chapters and the progress are eased as one sum: when a chapter finishes, its count goes up
+            // as its progress drops out, and easing the progress alone would count the chapter twice until it settled.
+            val done by animateFloatAsState(
+                targetValue = downloadedShare.downloaded + downloadProgressProvider() / 100f,
                 animationSpec = WavyProgressIndicatorDefaults.ProgressAnimationSpec,
-                label = "underway",
+                label = "done",
             )
             SegmentedRing(
                 total = downloadedShare.total,
-                done = downloadedShare.downloaded,
-                underway = underway,
+                done = done,
                 failed = downloadedShare.failed,
                 modifier = Modifier.size(IndicatorSize),
             )
@@ -444,7 +445,7 @@ private fun DownloadedIndicator(
         Canvas(modifier = Modifier.size(IndicatorSize)) {
             drawSegmentedRingInside(fill)
         }
-        SegmentedRing(total = chapters, done = chapters, modifier = Modifier.size(IndicatorSize))
+        SegmentedRing(total = chapters, done = chapters.toFloat(), modifier = Modifier.size(IndicatorSize))
         Icon(
             imageVector = CustomMaterialSymbols.Rounded.DownloadCheck,
             contentDescription = downloadedContentDescription,
@@ -494,7 +495,7 @@ private fun ErrorIndicator(
         } else {
             SegmentedRing(
                 total = downloadedShare.total,
-                done = downloadedShare.downloaded,
+                done = downloadedShare.downloaded.toFloat(),
                 failed = downloadedShare.failed,
                 modifier = Modifier.size(IndicatorSize),
             )
