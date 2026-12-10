@@ -4,7 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonDefaults
@@ -54,7 +54,8 @@ fun Button(
     val interactionSource = remember { MutableInteractionSource() }
     ForkedButton(
         onClick = onClick,
-        modifier = if (size == ButtonSize.Small) modifier.height(SmallButtonHeight) else modifier,
+        // At least the small height rather than exactly it: a large font makes the label taller than that
+        modifier = if (size == ButtonSize.Small) modifier.heightIn(min = SmallButtonHeight) else modifier,
         onLongClick = onLongClick,
         enabled = enabled,
         interactionSource = interactionSource,

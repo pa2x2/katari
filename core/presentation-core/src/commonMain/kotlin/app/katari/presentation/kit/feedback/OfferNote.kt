@@ -1,6 +1,5 @@
 package app.katari.presentation.kit.feedback
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -19,6 +18,7 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.list.TrailingControlsLayout
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
@@ -49,32 +49,36 @@ fun OfferNote(
         shape = KatariTheme.shapes.medium,
         shadow = true,
     ) {
-        // The buttons go under the text: beside it they would squeeze it into a narrow column that breaks names and
-        // numbers apart, such as an episode's title from its page
-        Column(modifier = Modifier.padding(bottom = spacing.xs)) {
-            Row(
-                modifier = Modifier.padding(start = spacing.l, end = spacing.l, top = spacing.m),
-                horizontalArrangement = Arrangement.spacedBy(spacing.m),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+        TrailingControlsLayout(
+            leading = {
                 icon?.let { Icon(it, contentDescription = null, modifier = Modifier.size(KatariTheme.sizes.iconSmall)) }
-                Column(modifier = Modifier.weight(1f)) {
+            },
+            words = {
+                Column {
                     Text(text = heading, role = TextRole.Supporting)
                     Text(text = text, role = TextRole.Body)
                 }
-            }
-            Row(
-                modifier = Modifier.align(Alignment.End).padding(end = spacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Button(label = actionLabel, onClick = onAction, style = ButtonStyle.Text, size = ButtonSize.Small)
-                IconButton(
-                    icon = MaterialSymbols.Rounded.Close,
-                    contentDescription = stringResource(MR.strings.action_close),
-                    onClick = onDismiss,
-                )
-            }
-        }
+            },
+            trailing = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Button(label = actionLabel, onClick = onAction, style = ButtonStyle.Text, size = ButtonSize.Small)
+                    IconButton(
+                        icon = MaterialSymbols.Rounded.Close,
+                        contentDescription = stringResource(MR.strings.action_close),
+                        onClick = onDismiss,
+                    )
+                }
+            },
+            leadingGap = spacing.m,
+            trailingGap = spacing.s,
+            // The buttons sit an inset off the note's edges, and the text a margin further, where it sits beside them
+            // or above them; under it, their touch padding is gap enough
+            textMargin = spacing.m - spacing.xs,
+            stackedGap = KatariTheme.sizes.none,
+            textEndInset = spacing.l - spacing.xs,
+            keepsReadableLine = true,
+            modifier = Modifier.padding(start = spacing.l, end = spacing.xs, top = spacing.xs, bottom = spacing.xs),
+        )
     }
 }
 
