@@ -19,8 +19,8 @@ import kotlin.math.roundToInt
  *
  * Pieces light up clockwise from the top for the [done] parts, and [underway] parts' worth more, so a part in progress
  * fills its own piece. [failed] parts take the last pieces in the error colour. While some but not all parts are done,
- * at least one piece is lit and one stays dim, so the ring never looks untouched or complete when it isn't. A single
- * part is a whole ring.
+ * at least one piece is lit and one isn't, and the same holds for failed parts, so the ring never looks untouched,
+ * complete or wholly failed when it isn't. A single part is a whole ring.
  *
  * The ring sits where a Material Symbols circle icon draws its ring, so an icon of the same size drawn over it lands
  * inside it.
@@ -46,6 +46,22 @@ internal fun DrawScope.drawSegmentedRingInside(color: Color) {
     drawCircle(color = color, radius = size.minDimension * (RING_RADIUS - RING_WIDTH / 2))
 }
 
+/**
+ * How many pieces a [SegmentedRing] has, how many of them are lit (a fraction for a piece partly lit) and how many show
+ * failed parts, which take the last pieces.
+ */
+internal class RingPieces(val count: Int, val lit: Float, val failed: Int)
+
+internal fun ringPieces(total: Int, done: Int, underway: Float, failed: Int): RingPieces {
+    val count = minOf(total, MAX_PIECES)
+    val scale = count.toFloat() / total
+    fun piecesFor(parts: Int) =
+        (parts * scale).roundToInt().let { if (parts in 1 until total) it.coerceIn(1, count - 1) else it }
+    val failedPieces = piecesFor(failed)
+    val lit = (piecesFor(done) + underway * scale).coerceAtMost((count - failedPieces).toFloat())
+    return RingPieces(count, lit, failedPieces)
+}
+
 private fun DrawScope.drawSegments(
     total: Int,
     done: Int,
@@ -55,11 +71,10 @@ private fun DrawScope.drawSegments(
     failedColor: Color,
 ) {
     if (total <= 0) return
-    val pieces = minOf(total, MAX_PIECES)
-    val scale = pieces.toFloat() / total
-    val failedPieces = if (failed > 0) (failed * scale).roundToInt().coerceIn(1, pieces) else 0
-    val donePieces = (done * scale).roundToInt().let { if (done in 1 until total) it.coerceIn(1, pieces - 1) else it }
-    val lit = (donePieces + underway * scale).coerceAtMost((pieces - failedPieces).toFloat())
+    val ring = ringPieces(total, done, underway, failed)
+    val pieces = ring.count
+    val lit = ring.lit
+    val failedPieces = ring.failed
 
     // The ring's centre line and width in the Material Symbols circle icons, which span 960 units
     val radius = size.minDimension * RING_RADIUS
