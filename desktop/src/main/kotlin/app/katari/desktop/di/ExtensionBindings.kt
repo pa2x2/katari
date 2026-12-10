@@ -1,6 +1,5 @@
 package app.katari.desktop.di
 
-import app.katari.desktop.extension.DesktopExtensionNotices
 import app.katari.desktop.extension.NoExtensionSystemPackages
 import app.katari.desktop.storage.DesktopDirectories
 import app.katari.extension.runtime.jvm.DesktopHostedExtensionFamilies
@@ -21,7 +20,6 @@ import eu.kanade.tachiyomi.extension.platform.ExtensionClassLoaders
 import eu.kanade.tachiyomi.extension.platform.ExtensionFiles
 import eu.kanade.tachiyomi.extension.platform.ExtensionHostStart
 import eu.kanade.tachiyomi.extension.platform.ExtensionInstallEvents
-import eu.kanade.tachiyomi.extension.platform.ExtensionNotices
 import eu.kanade.tachiyomi.extension.platform.ExtensionPackageInstaller
 import eu.kanade.tachiyomi.extension.platform.ExtensionPackages
 import eu.kanade.tachiyomi.extension.platform.HostedExtensionFamilies
@@ -32,9 +30,6 @@ import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 interface ExtensionBindings {
     @Binds
     val NoExtensionSystemPackages.extensionSystemPackages: ExtensionSystemPackages
-
-    @Binds
-    val DesktopExtensionNotices.extensionNotices: ExtensionNotices
 
     @Binds
     val DesktopExtensionHostStart.extensionHostStart: ExtensionHostStart

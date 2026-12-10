@@ -164,6 +164,9 @@ class AndroidNotificationPoster(
         private val EARLIER_IDS = mapOf(
             "statistics-month-recap" to Notifications.ID_STATISTICS_RECAP,
             "statistics-year-recap" to Notifications.ID_STATISTICS_YEAR_RECAP,
+            "extension-updates" to Notifications.ID_EXTENSION_UPDATES,
+            "extensions-auto-updated" to Notifications.ID_EXTENSIONS_AUTO_UPDATED,
+            "backup-extensions" to Notifications.ID_RESTORE_EXTENSIONS,
         )
     }
 }
