@@ -1,0 +1,25 @@
+desktop/src/main/kotlin/app/katari/desktop/di/DesktopGraph.kt
+  s_fda9fd00a9c347::t_66a530480a4ba7 57
+desktop/src/main/kotlin/app/katari/desktop/di/SpeechBindings.kt
+  s_fda9fd00a9c347::t_da586b29773faa 1-26
+features/tts/providers/speech-dispatcher/build.gradle.kts
+  s_fda9fd00a9c347::t_0ff1789e26ff68 13-14
+features/tts/providers/speech-dispatcher/src/main/kotlin/app/katari/tts/provider/speechdispatcher/SpeechDispatcherContribution.kt
+  s_fda9fd00a9c347::t_689ed9ff2e319a 12-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cd10f609cbcb3b167f2bea013e5b69e517aaa7fc",
+  "prompts": {},
+  "sessions": {
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
