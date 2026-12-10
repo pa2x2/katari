@@ -21,7 +21,7 @@ import okhttp3.OkHttpClient
  * keeps, file by file, under the names their local manifest gives them, then that manifest, which both engines play
  * offline.
  */
-internal class DashDownload(private val client: OkHttpClient) {
+internal class DashDownload(private val client: OkHttpClient, private val hardwareDecoding: () -> Boolean) {
     private val transfer = SegmentedTransfer(client)
 
     /** Returns the local manifest's file name; [progressTracker] is the video's. */
@@ -36,7 +36,8 @@ internal class DashDownload(private val client: OkHttpClient) {
         val manifest = readDashManifest(remote.text, remote.url)
         if (manifest.isDynamic) throw UndownloadableStreamException(UndownloadableStreamException.Reason.LIVE)
         if (manifest.hasRemoteElements) throw UnsupportedDashManifestException("Manifest with remote elements")
-        val kept = chooseDashRepresentations(manifest, preferredHeight) { isDecodableOnDevice(it.codecs) }
+        val hardware = hardwareDecoding()
+        val kept = chooseDashRepresentations(manifest, preferredHeight) { isDecodableOnDevice(it.codecs, hardware) }
         kept.keys.mapNotNull { it.estimatedBytes }
             .takeIf { it.size == kept.size }
             ?.let { progressTracker?.expectBytes(it.sum()) }

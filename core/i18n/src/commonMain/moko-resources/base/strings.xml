@@ -2044,7 +2044,6 @@
     <string name="backup_conversion_aniyomi_pref_player_audio_channels">Audio channels</string>
     <string name="backup_conversion_aniyomi_pref_player_audio_boost_cap">Volume boost cap</string>
     <string name="backup_conversion_aniyomi_place_player_sheets_audio_delay_title">Audio delay</string>
-    <string name="backup_conversion_aniyomi_pref_try_hw">Try hardware decoding</string>
     <string name="backup_conversion_aniyomi_place_pref_player_decoder">Decoder</string>
     <string name="backup_conversion_aniyomi_pref_gpu_next_title">Enable gpu-next</string>
     <string name="backup_conversion_aniyomi_pref_debanding_title">Debanding</string>
@@ -2775,6 +2774,9 @@
     <string name="pref_anime_background_playback_summary">The sound goes on with the screen off or after leaving the app</string>
     <string name="pref_anime_gestures">Gestures</string>
     <string name="pref_anime_remember_brightness">Remember brightness</string>
+    <string name="pref_anime_decoding">Decoding</string>
+    <string name="pref_anime_hardware_decoding">Hardware decoding</string>
+    <string name="pref_anime_hardware_decoding_summary">Turn it off if videos show green, black or broken pictures. Decoding in software takes more power.</string>
     <string name="pref_anime_preferred_quality">Preferred quality</string>
     <string name="pref_anime_preferred_quality_summary">%s · used until you pick one for a series</string>
     <string name="anime_quality_highest">Highest</string>

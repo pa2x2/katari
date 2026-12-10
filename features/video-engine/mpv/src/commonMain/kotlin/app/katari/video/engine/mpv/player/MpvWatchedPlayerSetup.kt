@@ -59,4 +59,5 @@ private val OBSERVED_PROPERTIES = listOf(
     "track-list" to MpvFormat.String,
     "chapter-list" to MpvFormat.String,
     "sub-text" to MpvFormat.String,
+    "hwdec-current" to MpvFormat.String,
 )

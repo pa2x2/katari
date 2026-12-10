@@ -342,11 +342,6 @@ internal object AniyomiSettingLabels {
             MR.strings.backup_conversion_aniyomi_player_sheets_sub_delay_delay,
             MR.strings.backup_conversion_aniyomi_place_player_sheets_audio_delay_title,
         ),
-        "pref_try_hwdec" to aniyomi(
-            MR.strings.backup_conversion_aniyomi_pref_try_hw,
-            MR.strings.pref_category_player,
-            MR.strings.backup_conversion_aniyomi_place_pref_player_decoder,
-        ),
         "pref_gpu_next" to aniyomi(
             MR.strings.backup_conversion_aniyomi_pref_gpu_next_title,
             MR.strings.pref_category_player,

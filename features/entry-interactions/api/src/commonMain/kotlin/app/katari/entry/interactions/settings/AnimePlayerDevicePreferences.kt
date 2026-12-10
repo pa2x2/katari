@@ -12,6 +12,12 @@ class AnimePlayerDevicePreferences(
     val rememberBrightness: Preference<Boolean> = preferenceStore.getBoolean(REMEMBER_BRIGHTNESS_KEY, true)
 
     /**
+     * Off where this device's hardware decoder shows a wrong picture without failing, which no engine can detect: every
+     * engine then decodes video in software, from the next player made.
+     */
+    val hardwareDecoding: Preference<Boolean> = preferenceStore.getBoolean(HARDWARE_DECODING_KEY, true)
+
+    /**
      * The brightness level the player last closed at, negative for extra dim: up to 100 where the player sets the
      * screen's brightness, as on Android, up to 0 where it only dims the picture, as on desktop. Unset while the player
      * follows the system's brightness and leaves the picture undimmed.
@@ -31,6 +37,7 @@ class AnimePlayerDevicePreferences(
         // Below every level, extra dim's negative ones included
         const val UNSET_BRIGHTNESS_LEVEL = Int.MIN_VALUE
         const val REMEMBER_BRIGHTNESS_KEY = "anime_player_remember_brightness"
+        const val HARDWARE_DECODING_KEY = "anime_player_hardware_decoding"
         private const val BRIGHTNESS_LEVEL_KEY = "anime_player_brightness_level"
         private const val VOLUME_PERCENT_KEY = "anime_player_volume_percent"
     }
