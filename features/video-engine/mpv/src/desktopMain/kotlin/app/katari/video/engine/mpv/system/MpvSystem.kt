@@ -1,6 +1,7 @@
 package app.katari.video.engine.mpv.system
 
 import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.video.engine.mpv.audio.AudioOutputWatch
 import app.katari.video.engine.mpv.client.LibMpv
 import app.katari.video.engine.mpv.render.MemoryFrames
 import app.katari.video.engine.mpv.system.linux.LinuxMpvSystem
@@ -10,6 +11,9 @@ import com.sun.jna.Pointer
 internal interface MpvSystem {
     /** The best of the system's renderers that starts for the mpv instance [handle], or null when none does. */
     fun createFrames(mpv: LibMpv, handle: Pointer): MemoryFrames?
+
+    /** A watch that calls [onOutputLost] when the sound's output device goes away, on a thread of its own. */
+    fun audioOutputWatch(onOutputLost: () -> Unit): AudioOutputWatch
 }
 
 internal val mpvSystem: MpvSystem by lazy {
