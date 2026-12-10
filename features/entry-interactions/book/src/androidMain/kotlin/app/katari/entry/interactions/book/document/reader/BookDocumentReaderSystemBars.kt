@@ -53,7 +53,9 @@ internal class BookDocumentReaderSystemBars(window: Window) {
 /** Null for the app theme, whose own light or dark look decides. */
 private fun bookDocumentReaderThemeHasDarkBackground(theme: BookDocumentReaderTheme): Boolean? = when (theme) {
     BookDocumentReaderTheme.App -> null
-    BookDocumentReaderTheme.Paper -> false
+    BookDocumentReaderTheme.Paper,
+    BookDocumentReaderTheme.Ink,
+    -> false
     BookDocumentReaderTheme.Dusk,
     BookDocumentReaderTheme.Black,
     -> true

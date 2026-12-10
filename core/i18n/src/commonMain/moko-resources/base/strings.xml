@@ -1057,6 +1057,7 @@
     <string name="book_document_reader_theme_paper">Paper</string>
     <string name="book_document_reader_theme_dusk">Dusk</string>
     <string name="book_document_reader_theme_black">Black</string>
+    <string name="book_document_reader_theme_ink">Ink</string>
     <string name="book_document_reader_theme_custom">Custom %1$d</string>
     <string name="book_document_reader_theme_custom_unsaved">Custom</string>
     <string name="book_document_reader_new_colors">New colours…</string>
