@@ -1,0 +1,39 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/immersive/EntryImmersiveFullScreen.kt
+  s_fda9fd00a9c347::t_c596e5ee8c0609 5,20
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/shortcut/ShortcutKeys.kt
+  s_fda9fd00a9c347::t_92f97fafabcd5f 3,11-12,29-38,61-82
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/window/WindowFullScreen.kt
+  s_fda9fd00a9c347::t_e3533ac76d6ddc 19-22
+desktop/src/main/kotlin/app/katari/desktop/window/WindowShortcuts.kt
+  s_fda9fd00a9c347::t_e49bf8e53275ac 50-51
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerTimelineToolbar.kt
+  s_fda9fd00a9c347::t_62ffa6d025ffdd 7,153
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerWatchScreen.kt
+  s_fda9fd00a9c347::t_8f3a5b479724fe 442
+features/entry-interactions/anime/src/desktopMain/kotlin/app/katari/entry/interactions/anime/media/immersive/PointerAnimeClipPlatform.kt
+  s_fda9fd00a9c347::t_759cf094ea63b4 126
+features/entry-interactions/anime/src/desktopMain/kotlin/eu/kanade/tachiyomi/ui/video/player/gesture/VideoPlayerKeys.kt
+  s_fda9fd00a9c347::t_a678e9222dd81d 4,29
+features/entry-interactions/book/src/desktopMain/kotlin/app/katari/entry/interactions/book/reader/window/BookReaderKeys.kt
+  s_fda9fd00a9c347::t_8993fd46e90438 9,50,87
+features/entry-interactions/manga/src/desktopMain/kotlin/eu/kanade/tachiyomi/ui/reader/window/MangaReaderKeys.kt
+  s_fda9fd00a9c347::t_2be8a4626fb980 4,30,53
+features/entry-viewer-chrome-ui/src/commonMain/kotlin/app/katari/entry/viewer/chrome/ui/window/ViewerFullScreen.kt
+  s_fda9fd00a9c347::t_9fc3cc63c19822 24,29-31,91-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "38823c088ff3ef84d7ab4a1ed9ba0acd9146d5ba",
+  "prompts": {},
+  "sessions": {
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
