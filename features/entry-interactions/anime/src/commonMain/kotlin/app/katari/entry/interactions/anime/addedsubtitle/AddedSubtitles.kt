@@ -62,11 +62,13 @@ internal class AddedSubtitles(
             format = subtitleFormat(downloaded.fileName),
             addedAt = System.currentTimeMillis(),
         )
+        // A row sync brought here before its file is the one picked again: it stays, as its file still comes along.
+        val existed = repository.idOf(chapterId, row.service, row.serviceFileId) != null
         val id = repository.add(row)
         try {
             files.write(id, downloaded.content)
         } catch (e: Exception) {
-            repository.delete(id)
+            if (!existed) repository.delete(id)
             throw e
         }
         return checkNotNull(track(row.copy(id = id)))

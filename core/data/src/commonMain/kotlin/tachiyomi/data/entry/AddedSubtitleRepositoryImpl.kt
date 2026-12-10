@@ -23,6 +23,9 @@ class AddedSubtitleRepositoryImpl(
 
     override suspend fun ids(): Set<Long> = handler.awaitList { episode_added_subtitlesQueries.ids() }.toSet()
 
+    override suspend fun idOf(chapterId: Long, service: String, serviceFileId: String): Long? =
+        handler.awaitOneOrNull { episode_added_subtitlesQueries.idOf(chapterId, service, serviceFileId) }
+
     override suspend fun add(subtitle: AddedSubtitle): Long = handler.await(inTransaction = true) {
         episode_added_subtitlesQueries.insert(
             chapterId = subtitle.chapterId,
