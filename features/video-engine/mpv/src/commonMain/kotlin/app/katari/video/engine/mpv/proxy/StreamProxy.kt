@@ -10,10 +10,12 @@ import app.katari.video.engine.mpv.proxy.hls.loadHlsVariantSets
 import app.katari.video.engine.mpv.proxy.hls.parseHlsMasterPlaylist
 import app.katari.video.engine.mpv.proxy.hls.rewriteHlsPlaylist
 import app.katari.video.engine.mpv.quality.MpvBandwidthMeter
+import app.katari.video.engine.mpv.tracks.MpvExternalSubtitle
 import app.katari.video.engine.spi.loading.VideoRequestHeaders
 import app.katari.video.engine.spi.loading.resolvedRequest
 import eu.kanade.tachiyomi.source.entry.VideoStream
 import eu.kanade.tachiyomi.source.entry.VideoStreamType
+import eu.kanade.tachiyomi.source.entry.VideoSubtitle
 import logcat.LogPriority
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -33,6 +35,7 @@ import java.net.SocketTimeoutException
 import java.security.SecureRandom
 import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
@@ -70,7 +73,9 @@ internal class StreamProxy(
     private val onMediaLost: (UpstreamFailure) -> Unit,
 ) : Closeable {
 
-    private val subtitles = stream.subtitles
+    // Grows as subtitles join the playing stream, so an index once given names its subtitle for good. Read on the
+    // proxy's threads.
+    private val subtitles = CopyOnWriteArrayList<VideoSubtitle>()
     private val audioTracks = stream.audioTracks
 
     // What the stream and its audio tracks are, as the host found out before playing: a manifest served as text/plain
@@ -111,9 +116,11 @@ internal class StreamProxy(
     /** What mpv opens for the stream. */
     val streamUrl: String = proxied(stream.resolvedRequest.url, HeaderSet.Stream)
 
-    /** What mpv opens for each external subtitle, in the order of the subtitles given. */
-    val subtitleUrls: List<String> = subtitles.mapIndexed { index, subtitle ->
-        proxied(subtitle.request.url, HeaderSet.Subtitle(index))
+    /** What mpv opens for [subtitle], one of the stream's external subtitles, the same each time it is asked. */
+    @Synchronized
+    fun externalSubtitle(subtitle: VideoSubtitle): MpvExternalSubtitle {
+        val index = subtitles.indexOf(subtitle).takeIf { it >= 0 } ?: subtitles.size.also { subtitles += subtitle }
+        return MpvExternalSubtitle(index, proxied(subtitle.request.url, HeaderSet.Subtitle(index)), subtitle)
     }
 
     /** What mpv opens for each external audio track, in the order of the tracks given. */
@@ -624,9 +631,7 @@ internal class StreamProxy(
 
     private fun requestHeaders(headerSet: HeaderSet): Map<String, String> = when (headerSet) {
         HeaderSet.Stream -> headers.stream
-        is HeaderSet.Subtitle ->
-            headers.stream +
-                subtitles.getOrNull(headerSet.index)?.let { headers.trackExtras(it.request.url) }.orEmpty()
+        is HeaderSet.Subtitle -> headers.stream + subtitles.getOrNull(headerSet.index)?.request?.headers.orEmpty()
         is HeaderSet.Audio ->
             headers.stream +
                 audioTracks.getOrNull(headerSet.index)?.let { headers.trackExtras(it.request.url) }.orEmpty()

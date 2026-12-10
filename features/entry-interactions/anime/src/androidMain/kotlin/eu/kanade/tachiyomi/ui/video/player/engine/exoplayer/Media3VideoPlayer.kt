@@ -20,6 +20,7 @@ import app.katari.video.engine.spi.tracks.AudioTrackSelection
 import app.katari.video.engine.spi.tracks.TextTrackSelection
 import app.katari.video.engine.spi.tracks.VideoTrackSelection
 import app.katari.video.engine.spi.tracks.VideoTracks
+import eu.kanade.tachiyomi.source.entry.VideoSubtitle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -37,12 +38,14 @@ import tachiyomi.core.common.util.system.logcat
  * A Media3 [Player], ExoPlayer's, as a [VideoPlayer]. The state is taken from the player after each of its events and
  * each command, and on a ticker for the position, which Media3 reports to no listener. A player that is a
  * [VolumeBoost] can boost its volume, and one whose text renderers read a [subtitleDelay] can move its subtitles. A
- * decoder failing partway through isn't reported while [decoders] has another to go on with.
+ * decoder failing partway through isn't reported while [decoders] has another to go on with. Media3 takes a stream's
+ * subtitle files only with its media, so [replaceSubtitles] sets the stream again with other ones.
  */
 internal class Media3VideoPlayer(
     private val player: Player,
     private val subtitleDelay: SubtitleDelay?,
     private val decoders: ExoPlayerDecoders,
+    private val replaceSubtitles: (List<VideoSubtitle>) -> Unit,
 ) : VideoPlayer {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val listeners = mutableListOf<VideoPlayerListener>()
@@ -54,6 +57,12 @@ internal class Media3VideoPlayer(
     private var cues: Pair<CueGroup, List<SubtitleCue>>? = null
     private var error: Pair<PlaybackException, VideoPlayerError>? = null
     private var output: VideoOutput? = null
+
+    /**
+     * The stream's length while Media3 loads it again with other subtitles, which leaves its length unknown until then
+     * although the stream is the same; null otherwise.
+     */
+    private var lengthWhileReloaded: Long? = null
 
     private val media3Listener = object : Player.Listener {
         override fun onPositionDiscontinuity(
@@ -168,6 +177,13 @@ internal class Media3VideoPlayer(
         trackSelectionParameters = trackSelectionParameters.with(selection, currentTracks)
     }
 
+    override fun setSubtitles(subtitles: List<VideoSubtitle>) {
+        if (released) return
+        lengthWhileReloaded = mutableState.value.durationMs
+        replaceSubtitles(subtitles)
+        refresh()
+    }
+
     override fun setSubtitleDelay(delayMs: Long) {
         subtitleDelay?.delayUs = delayMs * 1000L
     }
@@ -207,10 +223,12 @@ internal class Media3VideoPlayer(
 
     private fun refresh() {
         if (released) return
+        val durationMs = player.duration.takeUnless { it == C.TIME_UNSET }
+        if (durationMs != null) lengthWhileReloaded = null
         mutableState.value = VideoPlayerState(
             positionMs = player.currentPosition,
             bufferedPositionMs = player.bufferedPosition,
-            durationMs = player.duration.takeUnless { it == C.TIME_UNSET },
+            durationMs = durationMs ?: lengthWhileReloaded,
             playback = when (player.playbackState) {
                 Player.STATE_BUFFERING -> VideoPlayerState.Playback.Buffering
                 Player.STATE_READY -> VideoPlayerState.Playback.Ready

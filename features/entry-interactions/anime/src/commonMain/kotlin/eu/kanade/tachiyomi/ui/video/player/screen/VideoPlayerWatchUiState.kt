@@ -16,9 +16,8 @@ import eu.kanade.tachiyomi.ui.video.player.subtitle.VideoSubtitleAppearance
 import tachiyomi.domain.entry.model.PictureFraming
 
 /**
- * The watch screen's state for one playback: what is open over the video, scrubbing, the latest playback snapshot and
- * gesture feedback. The screen makes a new one whenever the episode, stream or subtitle set changes, which starts
- * every value over.
+ * The watch screen's state for one stream: what is open over the video, scrubbing, the latest playback snapshot and
+ * gesture feedback. The screen makes a new one whenever the episode or stream changes, which starts every value over.
  */
 @Stable
 internal class VideoPlayerWatchUiState(

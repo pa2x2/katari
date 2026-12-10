@@ -28,7 +28,6 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.video.engine.spi.player.VideoPlayerState
-import app.katari.video.engine.spi.tracks.subtitleChoiceKey
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerContentOverlay
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerEndScreen
@@ -96,17 +95,14 @@ internal fun VideoPlayerWatchScreen(
     val resolvedAutoPlayNext by host.settings.autoPlayNext.state.collectAsState()
     val autoPlayNext = resolvedAutoPlayNext.effectiveValue
 
-    val subtitlePayloadKey = remember(current.playback.subtitles) {
-        current.playback.subtitles.joinToString(separator = "||") { subtitleChoiceKey(it) }
-    }
-    val ui = remember(current.chapterId, current.streamUrl, subtitlePayloadKey) {
+    val ui = remember(current.chapterId, current.streamUrl) {
         VideoPlayerWatchUiState(
             subtitleAppearance = current.playback.subtitleAppearance,
             resumePositionMs = current.resumePositionMs,
         )
     }
     var settingsSection by remember { mutableStateOf<VideoPlayerSettingsSection?>(null) }
-    val engine = rememberWatchedPlayerEngine(current, subtitlePayloadKey, host, viewModel)
+    val engine = rememberWatchedPlayerEngine(current, host, viewModel)
     engine.NoticeEffects()
     val nextEpisode = rememberVideoPlayerNextEpisodeState(current.chapterId)
     val temporarySpeedBoost = remember { mutableStateOf(false) }
@@ -179,7 +175,6 @@ internal fun VideoPlayerWatchScreen(
     }
     val currentPlayer = rememberWatchedPlayer(
         current = current,
-        subtitlePayloadKey = subtitlePayloadKey,
         seekStepSeconds = seekStepSeconds,
         host = host,
         viewModel = viewModel,
@@ -287,7 +282,7 @@ internal fun VideoPlayerWatchScreen(
         }
     }
 
-    LaunchedEffect(current.chapterId, current.streamUrl, current.playbackRevision, subtitlePayloadKey) {
+    LaunchedEffect(current.chapterId, current.streamUrl, current.playbackRevision) {
         engine.problem = null
         ui.startupOverlayVisible = true
         ui.settingsVisible = false
@@ -368,9 +363,17 @@ internal fun VideoPlayerWatchScreen(
         currentPlayer.setSpeed(effectivePlaybackSpeed.multiplier)
     }
 
+    // A subtitle added to the playing episode or removed, here or on another device, reaches the player as it plays on.
+    val subtitles = current.stream.subtitles
+    val playerSubtitles = remember(currentPlayer) { mutableStateOf(subtitles) }
+    LaunchedEffect(currentPlayer, subtitles) {
+        if (subtitles == playerSubtitles.value) return@LaunchedEffect
+        playerSubtitles.value = subtitles
+        currentPlayer.setSubtitles(subtitles)
+    }
+
     val seekPreview = rememberVideoPlayerSeekPreviewSession(
         current = current,
-        subtitlePayloadKey = subtitlePayloadKey,
         enabled = seekPreviewEnabled,
         host = host,
     )

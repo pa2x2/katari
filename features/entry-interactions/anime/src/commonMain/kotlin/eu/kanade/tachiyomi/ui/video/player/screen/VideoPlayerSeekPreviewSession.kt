@@ -177,21 +177,20 @@ internal class VideoPlayerSeekPreviewSession(
 @Composable
 internal fun rememberVideoPlayerSeekPreviewSession(
     current: VideoPlayerViewModel.State.Ready,
-    subtitlePayloadKey: String,
     enabled: Boolean,
     host: VideoPlayerScreenHost,
 ): VideoPlayerSeekPreviewSession {
-    val state = remember(current.chapterId, current.streamUrl, subtitlePayloadKey) {
+    val state = remember(current.chapterId, current.streamUrl) {
         mutableStateOf(VideoPlayerSeekPreviewState())
     }
     val aspectRatio = remember(current.chapterId, current.streamUrl, current.playbackRevision, enabled) {
         mutableStateOf<Float?>(null)
     }
-    val failed = remember(current.chapterId, current.streamUrl, subtitlePayloadKey) { mutableStateOf(false) }
-    val lastRequestAt = remember(current.chapterId, current.streamUrl, subtitlePayloadKey) {
+    val failed = remember(current.chapterId, current.streamUrl) { mutableStateOf(false) }
+    val lastRequestAt = remember(current.chapterId, current.streamUrl) {
         mutableStateOf<TimeMark?>(null)
     }
-    val lastPositionMs = remember(current.chapterId, current.streamUrl, subtitlePayloadKey) {
+    val lastPositionMs = remember(current.chapterId, current.streamUrl) {
         mutableStateOf<Long?>(null)
     }
     val player = remember(current.chapterId, current.streamUrl, current.playbackRevision, enabled) {

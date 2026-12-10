@@ -41,6 +41,7 @@ import app.katari.video.engine.spi.tracks.TextTrackSelection
 import app.katari.video.engine.spi.tracks.VideoTrackSelection
 import app.katari.video.engine.spi.tracks.VideoTracks
 import eu.kanade.tachiyomi.source.entry.VideoStream
+import eu.kanade.tachiyomi.source.entry.VideoSubtitle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -333,6 +334,16 @@ internal class MpvPlayer(
 
     override fun selectText(selection: TextTrackSelection) = select(trackRequest.with(selection, tracks))
 
+    override fun setSubtitles(subtitles: List<VideoSubtitle>) {
+        // The seek preview shows no subtitles, so it opens none.
+        if (preview || released) return
+        session.post {
+            val proxy = proxy ?: return@post
+            val opened = subtitles.map(proxy::externalSubtitle)
+            onMain { replaceExternalSubtitles(opened) }
+        }
+    }
+
     override fun setSubtitleDelay(delayMs: Long) {
         session.post { it.setDouble("sub-delay", delayMs / 1000.0) }
     }
@@ -499,10 +510,24 @@ internal class MpvPlayer(
         applyPause()
         if (preview) return
         val subtitles = externalSubtitles
+        session.post { client -> subtitles.forEach(client::addSubtitle) }
+    }
+
+    /**
+     * Has [opened] be the stream's external subtitles. A load adds them once its external audio is in, so mpv is told
+     * of the change only when the current load's are in already.
+     */
+    private fun replaceExternalSubtitles(opened: List<MpvExternalSubtitle>) {
+        val before = externalSubtitles
+        externalSubtitles = opened
+        if (!prepared || !loaded || addingExternalAudio) return
+        val removedTrackIds = before.filterNot(opened::contains).mapNotNull { gone ->
+            mpvTracks.firstOrNull { it.kind == MpvTrackKind.Subtitle && it.externalFilename == gone.url }?.id
+        }
+        val added = opened.filterNot(before::contains)
         session.post { client ->
-            subtitles.forEach { (_, url, subtitle) ->
-                client.command("sub-add", url, "auto", subtitle.label, subtitle.language.orEmpty())
-            }
+            removedTrackIds.forEach { client.command("sub-remove", it.toString()) }
+            added.forEach(client::addSubtitle)
         }
     }
 
@@ -649,9 +674,7 @@ internal class MpvPlayer(
                 return false
             }
             this@MpvPlayer.proxy = proxy
-            val subtitles = stream.subtitles.mapIndexed { index, subtitle ->
-                MpvExternalSubtitle(index, proxy.subtitleUrls[index], subtitle)
-            }
+            val subtitles = stream.subtitles.map(proxy::externalSubtitle)
             val audio = stream.audioTracks.mapIndexed { index, track ->
                 MpvExternalAudio(index, proxy.audioUrls[index], track)
             }
@@ -813,4 +836,8 @@ internal class MpvPlayer(
 
         fun milliseconds(seconds: Double): Long = (seconds * 1000).toLong()
     }
+}
+
+private fun MpvClient.addSubtitle(external: MpvExternalSubtitle) {
+    command("sub-add", external.url, "auto", external.subtitle.label, external.subtitle.language.orEmpty())
 }

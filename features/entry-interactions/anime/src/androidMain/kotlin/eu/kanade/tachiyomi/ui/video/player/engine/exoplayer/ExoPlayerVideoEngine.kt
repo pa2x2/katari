@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
@@ -12,6 +13,7 @@ import app.katari.video.engine.spi.VideoPlayerRole
 import app.katari.video.engine.spi.player.VideoPlayer
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.entry.VideoStream
+import eu.kanade.tachiyomi.source.media.copy
 
 private const val SEEK_PREVIEW_MAX_WIDTH = 320
 private const val SEEK_PREVIEW_MAX_HEIGHT = 180
@@ -71,6 +73,13 @@ internal class ExoPlayerVideoEngine(
             player = if (role is VideoPlayerRole.Watched) BoostedExoPlayer(player) else player,
             subtitleDelay = subtitleDelay,
             decoders = decoders,
+            replaceSubtitles = { subtitles ->
+                val replaced = stream.copy(subtitles = subtitles)
+                val factory = buildExoPlayerMediaSourceFactory(context, networkHelper, mediaCache, replaced)
+                player.setStreamWithExternalAudio(factory, replaced, resetPosition = false)
+                // A player that stopped or failed loads the new media when it is prepared again.
+                if (player.playbackState != Player.STATE_IDLE) player.prepare()
+            },
         )
     }
 }
