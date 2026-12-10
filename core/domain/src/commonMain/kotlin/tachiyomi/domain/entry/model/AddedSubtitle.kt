@@ -7,7 +7,7 @@ package tachiyomi.domain.entry.model
  * @property serviceFileId the service's own id for the subtitle.
  * @property release the name of the release it was made for, as the service lists it.
  * @property language its BCP-47 tag.
- * @property format the file's extension, such as "srt", which players tell its format by.
+ * @property format the file's format by its usual extension, such as "srt", which players are told as its MIME type.
  * @property addedAt when it was added, in epoch milliseconds.
  */
 data class AddedSubtitle(

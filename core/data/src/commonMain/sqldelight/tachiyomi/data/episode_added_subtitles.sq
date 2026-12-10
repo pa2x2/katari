@@ -1,6 +1,6 @@
 -- Subtitles the viewer found online and added to an episode, shown beside the episode's own. The file lives in the
--- app's files, named by the row's id and format; the row hangs off its chapter, so it follows the chapter wherever the
--- chapter goes. A service's subtitle is added to an episode once.
+-- app's files, named by the row's id; the row hangs off its chapter, so it follows the chapter wherever the chapter
+-- goes. A service's subtitle is added to an episode once.
 CREATE TABLE episode_added_subtitles(
     _id INTEGER NOT NULL PRIMARY KEY,
     chapter_id INTEGER NOT NULL,
