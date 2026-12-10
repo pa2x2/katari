@@ -30,9 +30,10 @@ import app.katari.presentation.kit.theme.KatariTheme
  * The row fills its width, with the controls at its end, unless [fillsWidth] is false: then it is as wide as what it
  * holds, as in a pill or panel that wraps its message. [textMargin] keeps the text off the row's top and bottom where
  * it sits beside the controls, as a message beside touch-sized buttons needs once it wraps, and off the top alone where
- * the controls move under it; [stackedGap] then separates them. [textEndInset] keeps the text that far further from the row's end than
- * the controls, which sit closer because their own touch padding stands in for the rest, where nothing follows it:
- * stacked above the controls, or [below] under them.
+ * the controls move under it; [stackedGap] then separates them. [textEndInset] keeps the text that far further from
+ * the row's end than the controls, which sit closer because their own touch padding stands in for the rest, where
+ * nothing follows it: stacked above the controls, or [below] under them. [leadingAtFirstLine] puts [leading] level with
+ * the top of the words' first line rather than centred, as a notice's icon beside a message of several lines.
  */
 @Composable
 internal fun TrailingControlsLayout(
@@ -49,6 +50,7 @@ internal fun TrailingControlsLayout(
     stackedGap: Dp = KatariTheme.spacing.s,
     textMargin: Dp = KatariTheme.sizes.none,
     textEndInset: Dp = KatariTheme.sizes.none,
+    leadingAtFirstLine: Boolean = false,
 ) {
     val readableLineWidth = ReadableLine
     Layout(
@@ -79,6 +81,7 @@ internal fun TrailingControlsLayout(
                     constraints,
                     leadingPlaceables,
                     leadingGapPx,
+                    leadingAtFirstLine,
                     text,
                     trailingPlaceable,
                 )
@@ -105,8 +108,10 @@ internal fun TrailingControlsLayout(
                 val height = (topHeight + stackedGap.roundToPx() + trailingPlaceable.height)
                     .coerceIn(constraints.minHeight, constraints.maxHeight)
                 layout(width, height) {
-                    placeLeading(leadingPlaceables, leadingGapPx, topHeight)
-                    text.place(this, textStart, (topHeight - textHeight) / 2)
+                    val textTop = (topHeight - textHeight) / 2
+                    val leadingTop = text.firstLineTop(textTop, leadingAtFirstLine)
+                    placeLeading(leadingPlaceables, leadingGapPx, topHeight, leadingTop)
+                    text.place(this, textStart, textTop)
                     trailingPlaceable.placeRelative(width - trailingPlaceable.width, height - trailingPlaceable.height)
                 }
             } else {
@@ -125,7 +130,16 @@ internal fun TrailingControlsLayout(
                         blockMargin = 0,
                     )
                     val width = widthFor(textStart + maxOf(words.width + trailingWidth, under.width + endInset))
-                    placeOverBelow(width, constraints, leadingPlaceables, leadingGapPx, words, trailingPlaceable, under)
+                    placeOverBelow(
+                        width,
+                        constraints,
+                        leadingPlaceables,
+                        leadingGapPx,
+                        leadingAtFirstLine,
+                        words,
+                        trailingPlaceable,
+                        under,
+                    )
                 } else {
                     val text = measureText(wordsSlot, belowSlot, loose.copy(maxWidth = textWidth))
                     val width = widthFor(textStart + text.width + trailingWidth)
@@ -134,6 +148,7 @@ internal fun TrailingControlsLayout(
                         constraints,
                         leadingPlaceables,
                         leadingGapPx,
+                        leadingAtFirstLine,
                         text,
                         trailingPlaceable,
                     )
@@ -162,6 +177,9 @@ private class TextBlock(private val lines: List<Placeable>, private val gap: Int
     val width = lines.maxOfOrNull { it.width } ?: 0
     val height = lines.sumOf { it.height } + gap * (lines.size - 1).coerceAtLeast(0) + this.margin * 2
 
+    /** Where the first line starts with the block placed at [y], when [wanted]; null otherwise. */
+    fun firstLineTop(y: Int, wanted: Boolean): Int? = if (wanted) y + margin else null
+
     fun place(scope: Placeable.PlacementScope, x: Int, y: Int) = with(scope) {
         var top = y + margin
         lines.forEach {
@@ -171,10 +189,11 @@ private class TextBlock(private val lines: List<Placeable>, private val gap: Int
     }
 }
 
-private fun Placeable.PlacementScope.placeLeading(leading: List<Placeable>, gap: Int, height: Int) {
+/** Places [leading] at [top], or centred in [height] where that is null. */
+private fun Placeable.PlacementScope.placeLeading(leading: List<Placeable>, gap: Int, height: Int, top: Int?) {
     var x = 0
     leading.forEach {
-        it.placeRelative(x, (height - it.height) / 2)
+        it.placeRelative(x, top ?: ((height - it.height) / 2))
         x += it.width + gap
     }
 }
@@ -184,15 +203,17 @@ private fun MeasureScope.placeInline(
     constraints: Constraints,
     leading: List<Placeable>,
     leadingGap: Int,
+    leadingAtFirstLine: Boolean,
     text: TextBlock,
     trailing: Placeable?,
 ): MeasureResult {
     val height = maxOf(leading.maxOfOrNull { it.height } ?: 0, text.height, trailing?.height ?: 0)
         .coerceIn(constraints.minHeight, constraints.maxHeight)
     return layout(width, height) {
-        placeLeading(leading, leadingGap, height)
+        val textTop = (height - text.height) / 2
+        placeLeading(leading, leadingGap, height, text.firstLineTop(textTop, leadingAtFirstLine))
         val textStart = leading.sumOf { it.width + leadingGap }
-        text.place(this, textStart, (height - text.height) / 2)
+        text.place(this, textStart, textTop)
         trailing?.placeRelative(width - trailing.width, (height - trailing.height) / 2)
     }
 }
@@ -203,6 +224,7 @@ private fun MeasureScope.placeOverBelow(
     constraints: Constraints,
     leading: List<Placeable>,
     leadingGap: Int,
+    leadingAtFirstLine: Boolean,
     words: TextBlock,
     trailing: Placeable?,
     below: TextBlock,
@@ -212,9 +234,10 @@ private fun MeasureScope.placeOverBelow(
         .coerceIn(constraints.minHeight, constraints.maxHeight)
     val top = (height - topHeight - below.height) / 2
     return layout(width, height) {
-        placeLeading(leading, leadingGap, height)
+        val wordsTop = top + (topHeight - words.height) / 2
+        placeLeading(leading, leadingGap, height, words.firstLineTop(wordsTop, leadingAtFirstLine))
         val textStart = leading.sumOf { it.width + leadingGap }
-        words.place(this, textStart, top + (topHeight - words.height) / 2)
+        words.place(this, textStart, wordsTop)
         trailing?.placeRelative(width - trailing.width, top + (topHeight - trailing.height) / 2)
         below.place(this, textStart, top + topHeight)
     }

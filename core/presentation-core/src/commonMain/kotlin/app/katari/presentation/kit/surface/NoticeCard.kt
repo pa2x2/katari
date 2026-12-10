@@ -52,7 +52,7 @@ fun NoticeCard(
         if (actionLabel != null || dismissLabel != null) {
             TrailingControlsLayout(
                 leading = { Icon(icon ?: tone.icon, contentDescription = null) },
-                words = { Text(text = text, modifier = Modifier.padding(vertical = spacing.s), role = TextRole.Body) },
+                words = { Text(text = text, role = TextRole.Body) },
                 trailing = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         dismissLabel?.let {
@@ -65,16 +65,14 @@ fun NoticeCard(
                 },
                 leadingGap = spacing.m,
                 trailingGap = spacing.s,
+                lineGap = spacing.s,
+                textMargin = spacing.s,
                 textEndInset = spacing.l - spacing.xs,
-                // The text's own padding and the buttons' touch padding already part them
-                stackedGap = KatariTheme.sizes.none,
+                // As in a notice without actions, the icon heads the text rather than sitting beside its middle
+                leadingAtFirstLine = true,
                 below = {
                     if (progress != null) {
-                        LinearProgressIndicator(
-                            Modifier.fillMaxWidth().padding(bottom = spacing.s),
-                            progress = progress,
-                            onContainer = true,
-                        )
+                        LinearProgressIndicator(Modifier.fillMaxWidth(), progress = progress, onContainer = true)
                     }
                 },
                 modifier = Modifier
