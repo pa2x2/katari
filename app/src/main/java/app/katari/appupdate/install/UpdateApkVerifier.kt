@@ -7,7 +7,6 @@ import android.os.Build
 import androidx.core.content.pm.PackageInfoCompat
 import app.katari.appupdate.AppUpdateError
 import app.katari.appupdate.AppUpdateException
-import app.katari.appupdate.download.sha256
 import tachiyomi.core.common.util.lang.withIOContext
 import java.io.File
 
@@ -18,15 +17,9 @@ import java.io.File
  */
 internal class UpdateApkVerifier(private val context: Context) {
 
-    /**
-     * Throws [AppUpdateException] unless [file] matches [sha256] (when GitHub has a digest), is [expected], and is
-     * signed with this app's key.
-     */
-    suspend fun verify(file: File, sha256: String?, expected: ExpectedApk) = withIOContext {
+    /** Throws [AppUpdateException] unless [file] is [expected] and is signed with this app's key. */
+    suspend fun verify(file: File, expected: ExpectedApk) = withIOContext {
         if (!file.isFile) throw AppUpdateException(AppUpdateError.Damaged)
-        if (sha256 != null && !file.sha256().equals(sha256, ignoreCase = true)) {
-            throw AppUpdateException(AppUpdateError.Damaged)
-        }
 
         val archive = archiveInfo(file) ?: throw AppUpdateException(AppUpdateError.Damaged)
         if (archive.packageName != expected.packageName ||

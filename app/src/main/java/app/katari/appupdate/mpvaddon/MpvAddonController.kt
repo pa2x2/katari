@@ -194,7 +194,6 @@ internal class MpvAddonController(
         try {
             verifier.verify(
                 apk,
-                release.apk.sha256,
                 ExpectedApk(
                     packageName = MpvAddonPackage.NAME,
                     // Android refuses to install over a higher versionCode.

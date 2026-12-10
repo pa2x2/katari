@@ -8,7 +8,6 @@ import app.katari.appupdate.check.AvailableUpdate
 import app.katari.appupdate.check.GithubAsset
 import app.katari.appupdate.check.ReleaseVersion
 import app.katari.appupdate.download.UpdateDownloader
-import app.katari.appupdate.download.sha256
 import app.katari.desktop.application.AppRestart
 import app.katari.desktop.application.DesktopBuildInfo
 import app.katari.desktop.application.installation.AppInstallation
@@ -70,11 +69,7 @@ class DesktopAppUpdatePlatform(
 
     override suspend fun verify(update: AvailableUpdate) = withIOContext {
         val file = downloaded?.takeIf(File::isFile)
-        val expected = update.asset.sha256
-        if (file == null ||
-            (expected != null && !file.sha256().equals(expected, ignoreCase = true)) ||
-            !installationUpdate().isPackage(file)
-        ) {
+        if (file == null || !installationUpdate().isPackage(file)) {
             downloader.clear()
             throw AppUpdateException(AppUpdateError.Damaged)
         }
