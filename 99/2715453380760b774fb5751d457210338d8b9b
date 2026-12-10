@@ -1,0 +1,137 @@
+core/data/src/commonMain/kotlin/app/katari/data/di/RepositoryBindings.kt
+  s_527c83e9f0208f::t_c7a6d124a689c0 21,51,95
+core/data/src/commonMain/kotlin/tachiyomi/data/entry/MediaMatchRepositoryImpl.kt
+  s_527c83e9f0208f::t_3be84f4ae77f08 7-11,15,17,19-20,23-24,27,30,46,48,52,56
+core/data/src/commonMain/sqldelight/app/katari/sync/data/sync_apply.sq
+  s_527c83e9f0208f::t_07e933feb2e935 565-566,585-586
+core/data/src/commonMain/sqldelight/app/katari/sync/data/sync_local_rows.sq
+  s_527c83e9f0208f::t_0eb7013d8d9ee0 193,195
+core/data/src/commonMain/sqldelight/app/katari/sync/data/sync_rollback.sq
+  s_527c83e9f0208f::t_725e042d801d94 76-77
+core/data/src/commonMain/sqldelight/tachiyomi/data/media_matches.sq
+  s_527c83e9f0208f::t_d7463f86a8c398 3-7,25,30,34
+core/data/src/commonMain/sqldelight/tachiyomi/migrations/112.sqm
+  s_527c83e9f0208f::t_65bf6a3400bd95 1
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/model/MediaMatch.kt
+  s_527c83e9f0208f::t_ff3f0eb9d93fa0 4-6,12,15,21-22,26,32,39
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/repository/MediaMatchRepository.kt
+  s_527c83e9f0208f::t_fe63ab3ceded0f 3,5,7,9,11
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/IntroTimesMatchChoice.kt
+  s_527c83e9f0208f::t_4287373359d6fe 3-4,16,19
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/IntroTimesResult.kt
+  s_527c83e9f0208f::t_1052a2b9078efd 3-5,30
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/aniskip/AniListSeriesRanking.kt
+  s_527c83e9f0208f::t_595744f82d23ba 3-7,13,31,49,66,75
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/aniskip/AniSkipEpisodeNumbering.kt
+  s_527c83e9f0208f::t_82313ea2c6499e 3
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/aniskip/AniSkipLookup.kt
+  s_527c83e9f0208f::t_0ad2d778cac363 5-15,47,101,113,138,152,162
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/aniskip/AniSkipMatchSource.kt
+  s_527c83e9f0208f::t_b69ea0ad07b2b0 8-10,23,27,33
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/introdb/IntroDbTimes.kt
+  s_527c83e9f0208f::t_4a9df130677b1b 4-5,21,31-32,40,44
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/theintrodb/MediaTimesLookup.kt
+  s_527c83e9f0208f::t_2762123449883f 1-114
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/theintrodb/MediaTimesSource.kt
+  s_527c83e9f0208f::t_01df6c90d5400d 3,5,19
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/theintrodb/TheIntroDbMatchSource.kt
+  s_527c83e9f0208f::t_90344dad52f2a6 8-18,20-21,27-31,33,35,37-38,42-43,46,49,52-53,67,69,73,114,116,119,125-126
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/introtimes/theintrodb/TheIntroDbTimes.kt
+  s_527c83e9f0208f::t_22ea20b3e3eeb4 3-4,21,38-39,49,54
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/mediamatch/MediaCandidate.kt
+  s_527c83e9f0208f::t_a069d5ced74bf2 1,3-4,10,21,30,33
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/mediamatch/MediaEpisodePlacement.kt
+  s_527c83e9f0208f::t_b63a526773947f 1,3,6,8,11,19,25,29,37,40,48-49,53,55
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/mediamatch/MediaMatchEpisodeReader.kt
+  s_527c83e9f0208f::t_f4a338ac79ebce 1,13,18,21
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/mediamatch/MediaMatchLookup.kt
+  s_527c83e9f0208f::t_f4b1977af5b852 1,3-6,15-18,23-26,30-31,35,50,57,89,91,101,103-104,107,110,120,127,135,138,149-157
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/mediamatch/MediaMatchScope.kt
+  s_527c83e9f0208f::t_59f1e2c5c9a0b2 1,28,43,46-47,56,62,79-80
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/mediamatch/MediaPlacementGuess.kt
+  s_527c83e9f0208f::t_4cb738c746279f 1,3,16-17,20,25-26,46
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/mediamatch/MediaRanking.kt
+  s_527c83e9f0208f::t_5a8c23fff4a435 1,10-11,13,21
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/mediamatch/TitleMatching.kt
+  s_527c83e9f0208f::t_cbc04fd0ebef6d 1,29,39
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/mediamatch/TitleSeasons.kt
+  s_527c83e9f0208f::t_c01d4973bbfc34 1,46,50
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/mediamatch/TvMazeShows.kt
+  s_527c83e9f0208f::t_92e056b4ee7748 1,3,43,51,95,97
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/mediamatch/WikidataMediaSearch.kt
+  s_527c83e9f0208f::t_fc7affb96eba2c 1,3,34,41,74,86
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/online/OnlineAnswer.kt
+  s_527c83e9f0208f::t_9b8e34e1e001a6 1,20,23,28,35,39,41,47,52
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/runtime/AnimePlayerBindings.kt
+  s_527c83e9f0208f::t_f2cc7a48f84d78 11,14-15,131,133-134,161,163-164
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerViewModel.kt
+  s_527c83e9f0208f::t_a2987f8ef6cd0a 9,13-14,138,140-141,158,160-161,167-169
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerIntroTimesRows.kt
+  s_527c83e9f0208f::t_48480d7fae099c 27,43
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerMatchEpisodePick.kt
+  s_527c83e9f0208f::t_5443ad329a8b88 19,220
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerMatchPage.kt
+  s_527c83e9f0208f::t_5b0312e0421231 10
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerTheIntroDbMatchPage.kt
+  s_527c83e9f0208f::t_ed1e018a9168d9 10,23,34-35,45,66
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/introtimes/VideoPlayerIntroTimes.kt
+  s_527c83e9f0208f::t_3b90dfda70bed4 9,11-13,22,37,39-40,61,63-64,108,112,143,151,155
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/introtimes/VideoPlayerIntroTimesMatch.kt
+  s_527c83e9f0208f::t_c7829725df0512 8,58,83
+features/entry-interactions/anime/src/commonTest/kotlin/app/katari/entry/interactions/anime/introtimes/aniskip/AniListSeriesRankingTest.kt
+  s_527c83e9f0208f::t_21f92adcb81ba7 3-4,73
+features/entry-interactions/anime/src/commonTest/kotlin/app/katari/entry/interactions/anime/introtimes/aniskip/AniSkipEpisodeNumberingTest.kt
+  s_527c83e9f0208f::t_2fcf40e4f0e74e 3
+features/entry-interactions/anime/src/commonTest/kotlin/app/katari/entry/interactions/anime/mediamatch/MediaEpisodePlacementTest.kt
+  s_527c83e9f0208f::t_1a20ed56fad306 1,3,6,8,15,17,20,25-28,36-37
+features/entry-interactions/anime/src/commonTest/kotlin/app/katari/entry/interactions/anime/mediamatch/MediaMatchScopeTest.kt
+  s_527c83e9f0208f::t_558649c5a33487 1,3-5,11,20,27,42,57,62,81
+features/entry-interactions/anime/src/commonTest/kotlin/app/katari/entry/interactions/anime/mediamatch/MediaPlacementGuessTest.kt
+  s_527c83e9f0208f::t_31c090c17f42bc 1,5,8,25,48,58,64
+features/entry-interactions/anime/src/commonTest/kotlin/app/katari/entry/interactions/anime/mediamatch/TitleSeasonsTest.kt
+  s_527c83e9f0208f::t_50e8ba5d886da7 1,6
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/media/EntryMediaBindings.kt
+  s_527c83e9f0208f::t_0a9140a0cd9f6a 7,31,100-102
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/media/backup/EntryMediaMatchesBackupParticipant.kt
+  s_527c83e9f0208f::t_10e8f92591369a 9-12,14-16,19,22-23,25,35-37,46-47,54,58,70,82-84,87
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/SyncKinds.kt
+  s_527c83e9f0208f::t_37859beebe59d8 16,67
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/entrychoice/EntryChoiceKinds.kt
+  s_527c83e9f0208f::t_b80bfd9de0ce2e 405-409,412,418,436-437,439,444,459,463,466,481,485
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/entrychoice/EntryChoicePayloads.kt
+  s_527c83e9f0208f::t_d0b6ed927c9c49 69,71,75,80
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/replacement/carry/CarriedEntryChoices.kt
+  s_527c83e9f0208f::t_d2d952c696501b 12-13,55-56
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/replacement/carry/ReplacedEntryEdits.kt
+  s_527c83e9f0208f::t_03393aad6de337 15,131
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/restore/AccountRollback.kt
+  s_527c83e9f0208f::t_581ba0ff9b0fdc 38
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/capture/ChangeCaptureTest.kt
+  s_d4624ebca59806::t_69d02bbb8119fa 190
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/activity/ActivityKinds.kt
+  s_527c83e9f0208f::t_6cdf32c4c5bb89 61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "992715453380760b774fb5751d457210338d8b9b",
+  "prompts": {},
+  "sessions": {
+    "s_527c83e9f0208f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a90b870a-833a-4d27-9ca2-812888cb9277",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_d4624ebca59806": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "783b8af3-068b-4f7c-ab5e-c982dfbaae7a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
