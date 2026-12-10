@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.ReadingMode
@@ -71,9 +72,10 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                 title = stringResource(platformPresentation.showPageZonesOverlayLabel),
                 subtitle = stringResource(MR.strings.pref_show_navigation_mode_summary),
             ),
-            Preference.PreferenceItem.SwitchPreference(
-                preference = settings.profilePreference(settingBinder, settings.reading.pageTransitions),
-                title = stringResource(MR.strings.pref_page_transitions),
+            Preference.PreferenceItem.ListPreference(
+                preference = settings.profilePreference(settingBinder, settings.reading.pageTurn),
+                entries = PageTurn.entries.associateWith { stringResource(it.titleRes) },
+                title = stringResource(MR.strings.pref_page_turn),
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = settings.profilePreference(settingBinder, settings.reading.loadAheadOnlyOverWifi),

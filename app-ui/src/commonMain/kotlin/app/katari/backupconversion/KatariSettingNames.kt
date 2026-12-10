@@ -1,6 +1,7 @@
 package app.katari.backupconversion
 
 import app.katari.core.common.CustomPreferences
+import app.katari.entry.interactions.reader.settings.LegacyPageTransitionsConversion
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.settings.AnimePlayerDevicePreferences
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
@@ -302,7 +303,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "pref_double_tap_anim_speed" to platformPresentation.doubleTapAnimationSpeedLabel,
         "pref_show_reading_mode" to MR.strings.pref_show_reading_mode,
         "reader_navigation_overlay_on_start" to platformPresentation.showPageZonesOverlayLabel,
-        "pref_enable_transitions_key" to MR.strings.pref_page_transitions,
+        LegacyPageTransitionsConversion.LEGACY_MANGA_KEY to MR.strings.pref_page_turn,
         "pref_reader_load_ahead_only_over_wifi" to platformPresentation.loadAheadOnlyOnUnmeteredLabel,
         // E-Ink screens' flashes
         "pref_reader_flash" to MR.strings.pref_flash_page,

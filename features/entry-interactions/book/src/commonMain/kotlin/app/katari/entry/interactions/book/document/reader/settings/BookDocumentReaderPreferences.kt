@@ -14,6 +14,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
@@ -26,7 +27,7 @@ internal class BookDocumentReaderPreferences(
     val pageLayout = preferenceStore.getEnum(PAGE_LAYOUT_KEY, ReaderPageLayout.AUTOMATIC)
     val tapZones = preferenceStore.getInt(TAP_ZONES_KEY, 0)
     val tapInversion = preferenceStore.getInt(TAP_INVERSION_KEY, 0)
-    val animatePages = preferenceStore.getBoolean(ANIMATE_PAGES_KEY, true)
+    val pageTurn = preferenceStore.getEnum(BookDocumentReaderSettings.PAGE_TURN_PREFERENCE_KEY, PageTurn.SLIDE)
     val volumeKeys = preferenceStore.getBoolean(VOLUME_KEYS_KEY, false)
     val invertVolumeKeys = preferenceStore.getBoolean(INVERT_VOLUME_KEYS_KEY, false)
     val theme: Preference<BookDocumentReaderTheme> = preferenceStore.getObjectFromString(
@@ -99,7 +100,6 @@ internal class BookDocumentReaderPreferences(
         const val CHAPTER_TRANSITION_MODE_KEY = "book_document_reader_chapter_transition"
         const val TAP_ZONES_KEY = "book_document_reader_tap_zones"
         const val TAP_INVERSION_KEY = "book_document_reader_tap_inversion"
-        const val ANIMATE_PAGES_KEY = "book_document_reader_animate_pages"
         const val VOLUME_KEYS_KEY = "book_document_reader_volume_keys"
         const val INVERT_VOLUME_KEYS_KEY = "book_document_reader_invert_volume_keys"
         const val KEY_PREFIX = "book_document_reader_"

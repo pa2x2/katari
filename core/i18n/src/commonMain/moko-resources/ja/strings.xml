@@ -80,7 +80,6 @@
     <string name="ext_untrusted">信用できない</string>
     <string name="ext_uninstall">アンインストール</string>
     <string name="untrusted_extension">信頼できない拡張機能</string>
-    <string name="pref_page_transitions">ページ遷移エフェクトを表示</string>
     <string name="pref_crop_borders">クロップボーダー</string>
     <string name="pref_custom_brightness">カスタムの明るさ</string>
     <string name="pref_custom_color_filter">カスタムカラーフィルター</string>

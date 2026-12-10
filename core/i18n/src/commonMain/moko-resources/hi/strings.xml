@@ -74,7 +74,6 @@
     <string name="charging">चार्ज होते समय</string>
     <string name="default_category">डिफ़ॉल्ट श्रेणी</string>
     <string name="default_category_summary">हमेशा पूछे</string>
-    <string name="pref_page_transitions">चेतन पृष्ठ संक्रमण</string>
     <string name="pref_show_page_number">पृष्ठ संख्या दिखाएं</string>
     <string name="pref_crop_borders">किनारा कांटे</string>
     <string name="pref_custom_brightness">अपनी पसंदीदा ब्राइटनेस</string>

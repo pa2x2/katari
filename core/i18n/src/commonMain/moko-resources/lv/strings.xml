@@ -193,7 +193,6 @@
     <string name="ext_installer_legacy">Mantots</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instalējiet un startējiet Shizuku, lai izmantotu Shizuku kā paplašinājuma instalētāju.</string>
     <string name="pref_dual_page_invert_summary">Ja sadalīto plato lapu izvietojums neatbilst lasīšanas virzienam</string>
-    <string name="pref_page_transitions">Animēt lappušu pārejas</string>
     <string name="pref_show_page_number">Rādīt lappušu numuru</string>
     <string name="pref_show_reading_mode">Rādīt lasīšanas režīmu</string>
     <string name="pref_show_reading_mode_summary">Pēc lasītāja atvēršanas īsi parādīt pašreizējo režīmu</string>

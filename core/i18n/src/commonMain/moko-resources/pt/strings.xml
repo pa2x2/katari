@@ -49,7 +49,6 @@
     <string name="all">Tudo</string>
     <string name="pref_library_update_restriction">Restrições do aparelho para atualizações automáticas</string>
     <string name="charging">Ao carregar</string>
-    <string name="pref_page_transitions">Animar transições de página</string>
     <string name="pref_show_page_number">Mostrar número de página</string>
     <string name="pref_custom_brightness">Brilho personalizado</string>
     <string name="pref_keep_screen_on">Manter o ecrã ligado</string>

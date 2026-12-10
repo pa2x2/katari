@@ -157,7 +157,6 @@
     <string name="pref_show_reading_mode_summary">Trumpai parodyti dabartinį rėžimą, kai skaitiniai yra atidaryti</string>
     <string name="pref_show_reading_mode">Parodyti skaitymo rėžimą</string>
     <string name="pref_show_page_number">Parodyti puslapio numerį</string>
-    <string name="pref_page_transitions">Puslapių perėjimų animacijos</string>
     <string name="pref_cutout_short">Parodyti turinį iškirptoje zonoje</string>
     <string name="pref_dual_page_invert_summary">Jeigu perskirtų puslapių pozicijos nesutampa su skaitymo kryptimi</string>
     <string name="pref_dual_page_invert">Apkeisti perskirtų puslapių padėtį</string>

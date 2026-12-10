@@ -16,6 +16,7 @@ import app.katari.entry.interactions.manga.reader.text.surface.MangaPageTextSurf
 import app.katari.entry.interactions.manga.reader.text.surface.ViewerTextSurfaces
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
@@ -202,7 +203,7 @@ internal class StripViewer(
     private fun scrollByScreen(direction: Int) {
         val distance = direction * viewportHeight * SCREEN_SCROLL_SHARE / zoom.scale
         val scope = composeScope
-        if (settings.pageTransitions && scope != null) {
+        if (settings.pageTurn != PageTurn.OFF && scope != null) {
             scope.launch { listState.animateScrollBy(distance) }
         } else {
             listState.dispatchRawDelta(distance)

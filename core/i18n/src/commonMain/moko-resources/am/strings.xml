@@ -194,7 +194,6 @@
     <string name="pref_show_reading_mode_summary">አንባቢ ሲከፈት የአሁኑን ሁነታ በአጭሩ ያሳዩ</string>
     <string name="pref_show_reading_mode">የንባብ ሁነታን አሳይ</string>
     <string name="pref_show_page_number">የገጽ ቁጥርን አሳይ</string>
-    <string name="pref_page_transitions">የገጽ ሽግግሮች</string>
     <string name="pref_cutout_short">በመቁረጥ አካባቢ ውስጥ ይዘትን አሳይ</string>
     <string name="action_sort_alpha">በፊደል ደርድር</string>
     <string name="information_webview_required">ለታቺዮሚ የድር እይታ ያስፈልጋል</string>

@@ -2,6 +2,7 @@ package app.katari.entry.interactions.manga.reader.settings
 
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.ReadingMode
@@ -25,7 +26,10 @@ internal class MangaReaderPreferences(
     /** Whether the desktop reader's guide to the mouse and keys has been shown and dismissed. */
     val inputGuideShown: Preference<Boolean> = preferenceStore.getBoolean("reader_input_guide_shown", false)
 
-    val pageTransitions: Preference<Boolean> = preferenceStore.getBoolean("pref_enable_transitions_key", true)
+    val pageTurn: Preference<PageTurn> = preferenceStore.getEnum(
+        MangaReaderSettings.PAGE_TURN_PREFERENCE_KEY,
+        PageTurn.SLIDE,
+    )
 
     val loadAheadOnlyOverWifi: Preference<Boolean> = preferenceStore.getBoolean(
         "pref_reader_load_ahead_only_over_wifi",

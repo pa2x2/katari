@@ -62,7 +62,6 @@
     <string name="all">Tất cả</string>
     <string name="pref_library_update_restriction">Hạn chế cập nhật tự động trên thiết bị</string>
     <string name="charging">Khi đang sạc</string>
-    <string name="pref_page_transitions">Hoạt ảnh chuyển trang</string>
     <string name="pref_show_page_number">Hiện số trang</string>
     <string name="pref_custom_brightness">Tùy chỉnh độ sáng</string>
     <string name="pref_custom_color_filter">Bộ lọc màu tùy chỉnh</string>
