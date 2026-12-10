@@ -11,9 +11,7 @@ import eu.kanade.tachiyomi.data.library.AndroidMetadataUpdateRunner
 import eu.kanade.tachiyomi.data.library.notification.LibraryUpdateNotifications
 import eu.kanade.tachiyomi.data.library.notification.LibraryUpdateNotifier
 import eu.kanade.tachiyomi.data.library.queue.LibraryUpdateWorkChain
-import eu.kanade.tachiyomi.data.statistics.AndroidStatisticsRecapNotifications
 import eu.kanade.tachiyomi.data.statistics.AndroidStatisticsRecapSchedule
-import eu.kanade.tachiyomi.ui.stats.recap.delivery.StatisticsRecapNotifications
 import tachiyomi.domain.backup.service.BackupCreateSchedule
 import tachiyomi.domain.backup.service.BackupRestoreRunner
 import tachiyomi.domain.entry.service.ChapterListWalkScheduler
@@ -45,9 +43,6 @@ interface WorkBindings {
 
     @Binds
     val AndroidStatisticsRecapSchedule.statisticsRecapSchedule: StatisticsRecapSchedule
-
-    @Binds
-    val AndroidStatisticsRecapNotifications.statisticsRecapNotifications: StatisticsRecapNotifications
 
     @Binds
     val ChapterListWalkWorkScheduler.chapterListWalkScheduler: ChapterListWalkScheduler

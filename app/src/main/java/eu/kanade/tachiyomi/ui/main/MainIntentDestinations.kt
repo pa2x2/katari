@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.main
 
 import android.app.SearchManager
+import android.content.Context
 import android.content.Intent
 import app.katari.android.sync.SyncNavigation
 import app.katari.entry.interactions.source.EntrySourceNavigation
@@ -67,5 +68,57 @@ internal fun homeDestinationOf(intent: Intent, profileId: Long): HomeDestination
     Intent.ACTION_VIEW -> intent.data?.let { AppLink.of(AndroidUriLinkParts(it)) }?.let(HomeDestination::Link)
     else -> null
 }
+
+/**
+ * The intent that has the main activity open [destination], as [homeDestinationOf] reads it back. Null for a link,
+ * which keeps only what it opens, not its text.
+ */
+internal fun homeDestinationIntent(context: Context, destination: HomeDestination): Intent? {
+    val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+    return when (destination) {
+        is HomeDestination.Library -> intent.setAction(Constants.SHORTCUT_LIBRARY).inProfile(destination.profileId)
+        is HomeDestination.Updates -> intent.setAction(Constants.SHORTCUT_UPDATES).inProfile(destination.profileId)
+        is HomeDestination.History -> intent.setAction(Constants.SHORTCUT_HISTORY).inProfile(destination.profileId)
+        is HomeDestination.LibraryUpdateReport ->
+            intent.setAction(LibraryUpdateReportNavigation.ACTION_OPEN_REPORT).inProfile(destination.profileId)
+        is HomeDestination.LibraryUpdateSettings ->
+            intent.setAction(LibraryUpdateSettingsNavigation.ACTION_OPEN_SETTINGS).inProfile(destination.profileId)
+        is HomeDestination.Entry -> intent.setAction(Constants.SHORTCUT_MANGA)
+            .putExtra(Constants.ENTRY_EXTRA, destination.entryId)
+            .inProfile(destination.profileId)
+        HomeDestination.DownloadQueue -> intent.setAction(Constants.SHORTCUT_DOWNLOADS)
+        is HomeDestination.StatisticsRecap -> intent.setAction(StatisticsRecapNavigation.ACTION_OPEN_RECAP)
+            .putExtra(StatisticsRecapNavigation.EXTRA_PERIOD, destination.period)
+            .inProfile(destination.profileId)
+        is HomeDestination.SourceMigrationReview ->
+            intent.setAction(SourceMigrationNotifier.ACTION_OPEN_SOURCE_MIGRATION_SESSION)
+                .putExtra(SourceMigrationNotifier.EXTRA_SOURCE_MIGRATION_SESSION_ID, destination.sessionId.value)
+        HomeDestination.SyncPage -> intent.setAction(SyncNavigation.ACTION_OPEN_SYNC)
+        HomeDestination.SyncQuestions -> intent.setAction(SyncNavigation.ACTION_OPEN_SYNC_QUESTIONS)
+        is HomeDestination.BackupDestination -> intent.setAction(BackupNavigation.ACTION_OPEN_DESTINATION)
+            .putExtra(BackupNavigation.EXTRA_DESTINATION, destination.destinationId)
+        HomeDestination.Extensions -> intent.setAction(Constants.SHORTCUT_EXTENSIONS)
+        HomeDestination.Sources -> intent.setAction(Constants.SHORTCUT_SOURCES)
+        HomeDestination.Settings -> intent.setAction(Intent.ACTION_APPLICATION_PREFERENCES)
+        is HomeDestination.SourceSettings -> intent.setAction(EntrySourceNavigation.ACTION_OPEN_SOURCE_SETTINGS)
+            .putExtra(EntrySourceNavigation.EXTRA_SOURCE_ID, destination.sourceId)
+        HomeDestination.TranslationSettings -> intent.setAction(TranslationSettingsNavigation.ACTION_OPEN_SETTINGS)
+        is HomeDestination.ViewerSettings -> intent.setAction(ViewerSettingsNavigation.ACTION_OPEN_SETTINGS)
+            .putExtra(ViewerSettingsNavigation.EXTRA_SURFACE_ID, destination.surfaceId)
+            .putExtra(ViewerSettingsNavigation.EXTRA_HIGHLIGHT, destination.highlight)
+        is HomeDestination.Translator -> intent.setAction(Intent.ACTION_SEND)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, destination.text)
+        is HomeDestination.Search -> intent.setAction(
+            Intent.ACTION_SEARCH,
+        ).putExtra(SearchManager.QUERY, destination.query)
+        is HomeDestination.GlobalSearch -> intent.setAction(MainActivity.INTENT_SEARCH)
+            .putExtra(MainActivity.INTENT_SEARCH_QUERY, destination.query)
+            .putExtra(MainActivity.INTENT_SEARCH_FILTER, destination.extensionFilter)
+        is HomeDestination.Link -> null
+    }
+}
+
+private fun Intent.inProfile(profileId: Long): Intent = putExtra(Constants.PROFILE_EXTRA, profileId)
 
 internal const val GOOGLE_SEARCH_ACTION = "com.google.android.gms.actions.SEARCH_ACTION"

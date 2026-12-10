@@ -211,6 +211,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".data.notification.NotificationAnswerReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name="app.katari.sourcemigration.work.SourceMigrationActionReceiver"
             android:exported="false" />
 

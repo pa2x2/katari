@@ -51,6 +51,7 @@ import eu.kanade.presentation.components.DownloadedOnlyBannerTone
 import eu.kanade.presentation.components.IncognitoModeBannerTone
 import eu.kanade.presentation.components.IndexingBannerTone
 import eu.kanade.presentation.util.AssistContentScreen
+import eu.kanade.tachiyomi.data.notification.AndroidNotificationPoster
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegate
@@ -430,6 +431,10 @@ class MainActivity : BaseActivity() {
     }
 
     private suspend fun handleIntentAction(intent: Intent, navigator: Navigator, isLaunch: Boolean): Boolean {
+        if (intent.action == AndroidNotificationPoster.ACTION_ANSWER) {
+            appGraph.notificationPoster.answer(intent)
+            return true
+        }
         if (intent.action == SourceMigrationNotifier.ACTION_OPEN_SOURCE_MIGRATION_SESSION) {
             val sessionId = intent.getStringExtra(SourceMigrationNotifier.EXTRA_SOURCE_MIGRATION_SESSION_ID)
                 ?.takeIf(String::isNotBlank)

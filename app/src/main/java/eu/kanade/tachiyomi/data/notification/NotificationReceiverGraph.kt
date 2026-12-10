@@ -28,4 +28,5 @@ interface NotificationReceiverGraph {
     val backupRestoreRunner: BackupRestoreRunner
     val libraryUpdateQueue: LibraryUpdateQueue
     val metadataUpdateRunner: MetadataUpdateRunner
+    val notificationPoster: AndroidNotificationPoster
 }
