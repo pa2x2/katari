@@ -1,0 +1,33 @@
+app/src/main/java/eu/kanade/tachiyomi/ui/base/delegate/SecureActivityDelegate.kt
+  s_30d68a6805696b::t_84a4ecddd349dc 12,117
+core/common/src/androidMain/kotlin/eu/kanade/tachiyomi/core/security/SecureWindow.kt
+  s_fda9fd00a9c347::t_cd9db409710d20 1
+core/common/src/commonMain/kotlin/eu/kanade/tachiyomi/core/security/SecurityPreferences.kt
+  s_fda9fd00a9c347::t_15b2e31d95d5fd 3-4,23-30
+features/entry-interactions/spi/src/androidMain/kotlin/app/katari/entry/interactions/runtime/EntryInteractionSecureScreen.kt
+  s_fda9fd00a9c347::t_54d95f5ae413e9 7,16-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "093a24bb079d274b0fcacafeb25ca29c2b7ecd96",
+  "prompts": {},
+  "sessions": {
+    "s_30d68a6805696b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74323b47-bd4a-4131-b7de-15cea48284f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
