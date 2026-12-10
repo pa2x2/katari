@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.11.2] - 2026-12-10
+
+### Changed
+
+- **Downloads:** A downloaded chapter's button shows a check inside a ring instead of a filled circle.
+
+### Improved
+
+- **Updates:** A group's download button shows a piece for each chapter in every state, not only when it's partly downloaded.
+- **Translation:** When the translate toolbar runs out of room, its tools fold into ⋮ before the languages are cut short.
+- **App:** Notices in narrow windows and at large font sizes put their buttons under the text instead of squeezing it into a narrow column.
+
+### Fixed
+
+- **Video player:** Intro and credits marks on the timeline no longer take the played part's colour in themes such as *Strawberry Daiquiri* and *Yotsuba*.
+- **Translation:** Translating or selecting text on a comic page no longer crashes Katari when the page's cached copy was cleared while you read.
+
 ## [3.11.1] - 2026-12-06
 
 ### Changed
@@ -1645,7 +1662,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.11.1...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.11.2...HEAD
+[3.11.2]: https://github.com/pa2x2/katari/releases/tag/v3.11.2
 [3.11.1]: https://github.com/pa2x2/katari/releases/tag/v3.11.1
 [3.11.0]: https://github.com/pa2x2/katari/releases/tag/v3.11.0
 [3.10.1]: https://github.com/pa2x2/katari/releases/tag/v3.10.1
