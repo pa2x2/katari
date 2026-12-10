@@ -110,6 +110,9 @@ internal interface VideoPlayerInputTarget {
     /** Turns subtitles off, or back on to the track last turned off, or else the first track. */
     fun toggleSubtitles()
 
+    /** The stream has sound, whose timing can be set. */
+    val hasSound: Boolean
+
     /**
      * Moves the playing subtitle or the sound, as [timing] says, a step later, or earlier, and shows the timing a
      * moment; nothing while what it moves has no timing to set, such as while no subtitle whose timing can be set plays.

@@ -2591,6 +2591,8 @@
     <string name="anime_shortcut_subtitles">Subtitles on or off</string>
     <string name="anime_shortcut_subtitles_earlier">Subtitles earlier</string>
     <string name="anime_shortcut_subtitles_later">Subtitles later</string>
+    <string name="anime_shortcut_audio_earlier">Sound earlier</string>
+    <string name="anime_shortcut_audio_later">Sound later</string>
     <string name="anime_shortcut_skip">Skip intro, recap or credits</string>
     <string name="anime_shortcut_zoom_in">Zoom in</string>
     <string name="anime_shortcut_zoom_out">Zoom out</string>

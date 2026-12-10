@@ -153,6 +153,20 @@ internal object VideoPlayerShortcuts {
             ShortcutKeys.Chord(Key.X, "X"),
         )
 
+    val AudioEarlier: KeyboardShortcut
+        @Composable get() = shortcut(
+            "player.audioEarlier",
+            stringResource(MR.strings.anime_shortcut_audio_earlier),
+            ShortcutKeys.Chord(Key.Z, "Z", shift = true),
+        )
+
+    val AudioLater: KeyboardShortcut
+        @Composable get() = shortcut(
+            "player.audioLater",
+            stringResource(MR.strings.anime_shortcut_audio_later),
+            ShortcutKeys.Chord(Key.X, "X", shift = true),
+        )
+
     /** I, in the main window and in picture-in-picture alike: into the small window and back out of it. */
     val PictureInPicture: KeyboardShortcut
         @Composable get() = shortcut(

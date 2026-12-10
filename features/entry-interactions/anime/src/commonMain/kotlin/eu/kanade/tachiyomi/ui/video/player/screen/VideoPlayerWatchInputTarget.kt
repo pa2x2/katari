@@ -221,6 +221,8 @@ internal class VideoPlayerWatchInputTarget(
         viewModel.selectSubtitle(track?.selection ?: VideoPlayerSubtitleSelection.Default)
     }
 
+    override val hasSound get() = ready.playback.audioTracks.isNotEmpty()
+
     override fun stepTiming(timing: VideoPlayerTiming, later: Boolean) {
         val steps = if (later) 1 else -1
         when (timing) {
