@@ -126,7 +126,8 @@
       matchStrings: ['ZIG_VERSION=(?<currentValue>\\S+)'],
       depNameTemplate: 'zig',
       packageNameTemplate: 'ziglang/zig',
-      datasourceTemplate: 'github-tags',
+      datasourceTemplate: 'forgejo-tags',
+      registryUrlTemplate: 'https://codeberg.org',
     },
     {
       customType: 'regex',
@@ -208,6 +209,11 @@
         workingDirTemplate: '{{{packageFileDir}}}',
         executionMode: 'update',
       },
+    },
+    {
+      matchFileNames: ['tools/lnreader-bundle/**'],
+      matchPackageNames: ['urlencode', 'buffer'],
+      abandonmentThreshold: null,
     },
     {
       matchManagers: ['gradle', 'gradle-wrapper'],
@@ -427,6 +433,8 @@
       overrideDatasource: 'gitlab-tags',
       overridePackageName: 'bzip2/bzip2',
       extractVersion: '^bzip2-(?<version>.+)$',
+      // Still maintained, but years pass between its releases.
+      abandonmentThreshold: null,
     },
     {
       matchDepNames: ['zlib'],
