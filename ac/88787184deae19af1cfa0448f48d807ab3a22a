@@ -1,0 +1,31 @@
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentEndlessViewer.kt
+  s_30d68a6805696b::t_b8491197550b34 38,73,393-402
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentModeViewport.kt
+  s_30d68a6805696b::t_4204f1b98e2fbb 91
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderScreen.kt
+  s_30d68a6805696b::t_255ed4bf71f89a 81,420
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/paging/BookDocumentPagedNavigation.kt
+  s_30d68a6805696b::t_3478b816fa65a9 28,45,143-144
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/paging/BookDocumentPagedViewer.kt
+  s_30d68a6805696b::t_e319f3d4a31ffe 75
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/PagedViewer.kt
+  s_30d68a6805696b::t_9bf176a0bac171 173-174,178-179
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/strip/StripViewer.kt
+  s_30d68a6805696b::t_b955386d41d014 205,207-210,213
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ac88787184deae19af1cfa0448f48d807ab3a22a",
+  "prompts": {},
+  "sessions": {
+    "s_30d68a6805696b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74323b47-bd4a-4131-b7de-15cea48284f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
