@@ -25,8 +25,7 @@ import app.katari.entry.interactions.runtime.EntryInteractionActivity
 import app.katari.entry.interactions.runtime.EntryInteractionActivityGraph
 import app.katari.entry.interactions.runtime.registerEntryInteractionSecureScreen
 import app.katari.entry.interactions.runtime.setEntryInteractionContent
-import app.katari.entry.interactions.source.EntryChildWebViewAction
-import app.katari.entry.interactions.source.launchEntryChildWebViewAction
+import app.katari.entry.interactions.source.entryChildWebViewActions
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
 import app.katari.telemetry.NamedScreen
 import eu.kanade.tachiyomi.util.system.toast
@@ -54,13 +53,14 @@ internal class BookDocumentReaderActivity : EntryInteractionActivity(), NamedScr
         val activityGraph = metroGraph<EntryInteractionActivityGraph>()
         registerEntryInteractionSecureScreen(activityGraph.readerBasePreferences, activityGraph.securityPreferences)
         val dependencies = metroGraph<BookReaderGraph>().bookReaderDependencies
+        val chapterWebViewActions = entryChildWebViewActions()
         val host = BookDocumentReaderHost(
             context = this,
-            webViewActions = EntryChildWebViewAction.entries,
+            webViewActions = chapterWebViewActions.offered,
             showMessage = { message -> toast(message) },
             onClose = ::finish,
             onChildWebViewAction = { action, resolution, title ->
-                launchEntryChildWebViewAction(action, resolution, title)
+                runCatching { chapterWebViewActions.perform(this, action, resolution, title) }
                     .onFailure { error -> logcat(LogPriority.ERROR, error) { "Failed to launch BOOK source action" } }
             },
             onOpenDefaultSettings = { openViewerSettings(BookDocumentReaderSettingsProvider.PROVIDER_ID) },

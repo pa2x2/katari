@@ -54,7 +54,7 @@ import app.katari.entry.interactions.runtime.rememberEntryInteractionLinkOpening
 import app.katari.entry.interactions.runtime.rememberEntryInteractionTextClipboard
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
-import app.katari.entry.interactions.source.launchEntryChildWebViewAction
+import app.katari.entry.interactions.source.entryChildWebViewActions
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
 import app.katari.entry.viewer.chrome.ui.position.ReaderUnderPages
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
@@ -135,6 +135,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     }
 
     private val preferences by lazy { metroGraph<EntryInteractionActivityGraph>().readerBasePreferences }
+    private val chapterWebViewActions by lazy { entryChildWebViewActions() }
 
     internal val uiPreferences by lazy { metroGraph<MangaReaderGraph>().uiPreferences }
 
@@ -245,7 +246,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     private fun screenHost(graph: EntryInteractionActivityGraph) = MangaReaderScreenHost(
         context = this,
         sharedSettingsRegistry = graph.readerSharedSettingsRegistry,
-        webViewActions = EntryChildWebViewAction.entries,
+        webViewActions = chapterWebViewActions.offered,
         deviceControls = metroGraph<MangaReaderGraph>().viewerDeviceControls,
         onNavigateUp = onBackPressedDispatcher::onBackPressed,
         onClose = ::finish,
@@ -401,7 +402,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
         action: EntryChildWebViewAction,
         resolution: EntryChildWebViewResolution.Available,
     ) {
-        launchEntryChildWebViewAction(action, resolution, viewModel.manga?.displayTitle)
+        runCatching { chapterWebViewActions.perform(this, action, resolution, viewModel.manga?.displayTitle) }
             .onFailure { toast(it.message) }
     }
 

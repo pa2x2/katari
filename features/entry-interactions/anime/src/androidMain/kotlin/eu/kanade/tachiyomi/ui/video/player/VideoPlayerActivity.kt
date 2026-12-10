@@ -25,7 +25,7 @@ import app.katari.entry.interactions.runtime.EntryInteractionActivityGraph
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
-import app.katari.entry.interactions.source.launchEntryChildWebViewAction
+import app.katari.entry.interactions.source.entryChildWebViewActions
 import app.katari.entry.interactions.source.openEntry
 import app.katari.entry.interactions.source.openExtensions
 import app.katari.entry.interactions.source.openSourceSettings
@@ -89,6 +89,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
     private val brightness by lazy {
         WindowBrightness(window, contentResolver, dependencies.devicePreferences)
     }
+    private val episodeWebViewActions by lazy { entryChildWebViewActions() }
     private val volume by lazy { DeviceStreamVolume(getSystemService(Context.AUDIO_SERVICE) as AudioManager) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -180,7 +181,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
             orientation = ActivityOrientationRequests(this),
             locksControls = true,
             clipboard = dependencies.textClipboard,
-            webViewActions = EntryChildWebViewAction.entries,
+            webViewActions = episodeWebViewActions.offered,
             onClose = ::finish,
             onHideSystemUi = ::hideSystemUi,
             onOpenDefaultSettings = { openViewerSettings(AnimePlayerPreferences.PROVIDER_ID) },
@@ -307,7 +308,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
         title: String,
     ) {
         pictureInPicture.suppressForNavigation()
-        launchEntryChildWebViewAction(action, resolution, title)
+        runCatching { episodeWebViewActions.perform(this, action, resolution, title) }
             .onFailure {
                 pictureInPicture.onNavigationFailed()
                 toast(it.message)

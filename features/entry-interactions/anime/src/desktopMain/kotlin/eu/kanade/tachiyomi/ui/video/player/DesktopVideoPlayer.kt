@@ -12,6 +12,7 @@ import app.katari.core.platform.clipboard.TextClipboard
 import app.katari.core.platform.currentPlatformContext
 import app.katari.core.platform.link.LinkOpener
 import app.katari.core.platform.power.ScreenIdleInhibitor
+import app.katari.core.platform.share.LinkSharing
 import app.katari.entry.interactions.player.AnimePlayer
 import app.katari.entry.interactions.player.AnimePlayerMediaControls
 import app.katari.entry.interactions.player.AnimePlayerNavigation
@@ -21,7 +22,7 @@ import app.katari.entry.interactions.player.AnimePlayerRequest
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.settings.AnimePlayerDevicePreferences
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
-import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.source.EntryChildWebViewActions
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.presentation.kit.window.LocalWindowFullScreen
 import app.katari.presentation.kit.window.ReportScreenTitle
@@ -68,6 +69,7 @@ internal class DesktopVideoPlayer(
     private val viewerSettingBinder: ViewerSettingBinder,
     private val clipboard: TextClipboard,
     private val linkOpener: LinkOpener,
+    private val linkSharing: LinkSharing,
     private val screenIdleInhibitor: ScreenIdleInhibitor,
     private val pictureInPictureWindow: AnimePlayerPictureInPictureWindow,
     private val systemMediaControls: AnimePlayerMediaControls,
@@ -142,6 +144,15 @@ internal class DesktopVideoPlayer(
         val host = remember(playback, fullScreen) {
             val volume = PlayerOwnVolume(devicePreferences)
             val brightness = PlayerOwnBrightness(devicePreferences)
+            val webViewActions = EntryChildWebViewActions(
+                linkOpener = linkOpener,
+                linkSharing = linkSharing,
+                openWebView = if (navigation.webViewAvailable) {
+                    { url, title, sourceId -> latestNavigation.openWebView(url, title, sourceId) }
+                } else {
+                    null
+                },
+            )
             VideoPlayerScreenHost(
                 engines = VideoPlayerEngines(builtIn = videoEngine, mpvAddon = null),
                 preferences = preferences,
@@ -170,10 +181,7 @@ internal class DesktopVideoPlayer(
                 orientation = null,
                 locksControls = false,
                 clipboard = clipboard,
-                webViewActions = buildList {
-                    if (navigation.webViewAvailable) add(EntryChildWebViewAction.OPEN_IN_WEB_VIEW)
-                    add(EntryChildWebViewAction.OPEN_IN_BROWSER)
-                },
+                webViewActions = webViewActions.offered,
                 onClose = { latestNavigation.close() },
                 onHideSystemUi = {},
                 onOpenDefaultSettings = { latestNavigation.openPlayerSettings() },
@@ -185,12 +193,7 @@ internal class DesktopVideoPlayer(
                     }
                 },
                 onOpenWebView = { action, resolution, title ->
-                    when (action) {
-                        EntryChildWebViewAction.OPEN_IN_WEB_VIEW ->
-                            latestNavigation.openWebView(resolution.url, title, resolution.sourceId)
-                        EntryChildWebViewAction.OPEN_IN_BROWSER -> linkOpener.open(context, resolution.url)
-                        EntryChildWebViewAction.SHARE -> error("The desktop player offers no sharing")
-                    }
+                    webViewActions.perform(context, action, resolution, title)
                 },
             )
         }

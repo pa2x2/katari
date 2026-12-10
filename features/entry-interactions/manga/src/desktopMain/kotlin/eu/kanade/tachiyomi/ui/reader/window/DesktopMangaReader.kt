@@ -28,12 +28,13 @@ import app.katari.core.platform.clipboard.TextClipboard
 import app.katari.core.platform.currentPlatformContext
 import app.katari.core.platform.link.LinkOpener
 import app.katari.core.platform.power.ScreenIdleInhibitor
+import app.katari.core.platform.share.LinkSharing
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderPreferences
 import app.katari.entry.interactions.manga.reader.text.ui.MangaReaderTextFeatures
 import app.katari.entry.interactions.reader.window.MangaReader
 import app.katari.entry.interactions.reader.window.MangaReaderNavigation
 import app.katari.entry.interactions.reader.window.MangaReaderRequest
-import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.source.EntryChildWebViewActions
 import app.katari.entry.viewer.chrome.ui.window.KeepScreenAwake
 import app.katari.entry.viewer.chrome.ui.window.ViewerFullScreen
 import app.katari.entry.viewer.chrome.ui.window.rememberReaderPointer
@@ -67,6 +68,7 @@ internal class DesktopMangaReader(
     private val sharedSettingsRegistry: ReaderSharedSettingsRegistry,
     preferenceStore: PreferenceStore,
     private val linkOpener: LinkOpener,
+    private val linkSharing: LinkSharing,
     private val textClipboard: TextClipboard,
     private val screenIdleInhibitor: ScreenIdleInhibitor,
     private val deviceControls: ViewerDeviceControls,
@@ -136,42 +138,37 @@ internal class DesktopMangaReader(
         context: PlatformContext,
         controller: MangaReaderController,
         navigation: MangaReaderNavigation,
-    ) = MangaReaderScreenHost(
-        context = context,
-        sharedSettingsRegistry = sharedSettingsRegistry,
-        webViewActions = buildList {
-            if (navigation.webViewAvailable) add(EntryChildWebViewAction.OPEN_IN_WEB_VIEW)
-            add(EntryChildWebViewAction.OPEN_IN_BROWSER)
-        },
-        deviceControls = deviceControls,
-        onNavigateUp = navigation::close,
-        onClose = navigation::close,
-        onOpenEntry = { controller.viewModel.manga?.id?.let(navigation::openEntry) },
-        onOpenWebView = { action, resolution ->
-            when (action) {
-                EntryChildWebViewAction.OPEN_IN_WEB_VIEW ->
-                    navigation.openWebView(
-                        resolution.url,
-                        controller.viewModel.manga?.displayTitle,
-                        resolution.sourceId,
-                    )
-                EntryChildWebViewAction.OPEN_IN_BROWSER -> linkOpener.open(context, resolution.url)
-                EntryChildWebViewAction.SHARE -> error("The desktop reader offers no sharing")
-            }
-        },
-        onOpenDefaultSettings = navigation::openReaderSettings,
-        textLayer = { menuVisible, menuBounds ->
-            MangaReaderTextFeatures(
-                controller = controller,
-                menuVisible = menuVisible,
-                menuBounds = menuBounds,
-                onChoosePipeline = navigation::openTextRecognitionPipelineChoice,
-                onOpenTranslationSettings = navigation::openTranslationSettings,
-                openLink = { url -> linkOpener.open(context, url) },
-                clipboard = textClipboard,
-            )
-        },
-    )
+    ): MangaReaderScreenHost {
+        val webViewActions = EntryChildWebViewActions(
+            linkOpener = linkOpener,
+            linkSharing = linkSharing,
+            openWebView = navigation::openWebView.takeIf { navigation.webViewAvailable },
+        )
+        return MangaReaderScreenHost(
+            context = context,
+            sharedSettingsRegistry = sharedSettingsRegistry,
+            webViewActions = webViewActions.offered,
+            deviceControls = deviceControls,
+            onNavigateUp = navigation::close,
+            onClose = navigation::close,
+            onOpenEntry = { controller.viewModel.manga?.id?.let(navigation::openEntry) },
+            onOpenWebView = { action, resolution ->
+                webViewActions.perform(context, action, resolution, controller.viewModel.manga?.displayTitle)
+            },
+            onOpenDefaultSettings = navigation::openReaderSettings,
+            textLayer = { menuVisible, menuBounds ->
+                MangaReaderTextFeatures(
+                    controller = controller,
+                    menuVisible = menuVisible,
+                    menuBounds = menuBounds,
+                    onChoosePipeline = navigation::openTextRecognitionPipelineChoice,
+                    onOpenTranslationSettings = navigation::openTranslationSettings,
+                    openLink = { url -> linkOpener.open(context, url) },
+                    clipboard = textClipboard,
+                )
+            },
+        )
+    }
 }
 
 /**
