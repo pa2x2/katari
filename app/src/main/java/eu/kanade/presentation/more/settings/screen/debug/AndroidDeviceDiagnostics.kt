@@ -1,24 +1,47 @@
 package eu.kanade.presentation.more.settings.screen.debug
 
+import android.content.Context
 import android.os.Build
 import androidx.profileinstaller.ProfileVerifier
 import app.katari.core.platform.PlatformContext
 import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.util.Screen
-import eu.kanade.tachiyomi.util.CrashLogUtil
+import eu.kanade.tachiyomi.network.NetworkPreferences
+import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.DeviceUtil
+import eu.kanade.tachiyomi.util.system.WebViewUtil
+import eu.kanade.tachiyomi.util.system.createFileInCacheDir
+import eu.kanade.tachiyomi.util.system.toShareIntent
+import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.withContext
+import tachiyomi.core.common.util.lang.withNonCancellableContext
+import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.domain.storage.DocumentUri
 
 /** Logcat, the device's build facts, ART's profile verification and WorkManager's work list. */
 @Inject
-class AndroidDeviceDiagnostics(private val crashLogUtilFactory: CrashLogUtil.Factory) : DeviceDiagnostics {
+class AndroidDeviceDiagnostics(
+    private val appDebugInfo: AppDebugInfo,
+    private val networkPreferences: NetworkPreferences,
+) : DeviceDiagnostics {
     override val savesLogsToPickedDocument: Boolean = false
 
     override suspend fun dumpLogs(context: PlatformContext, exception: Throwable?) {
-        val _ = crashLogUtilFactory.create(context).dumpLogs(exception)
+        val _ = withNonCancellableContext {
+            try {
+                val file = context.createFileInCacheDir(LOG_DUMP_NAME)
+                file.writeText(appDebugInfo.logDumpHeader(deviceLines(context), exception))
+
+                val logPriority = if (networkPreferences.verboseLogging.get()) "V" else "E"
+                Runtime.getRuntime().exec("logcat *:$logPriority -d -v year -v zone -f ${file.absolutePath}").waitFor()
+
+                context.startActivity(file.getUriCompat(context).toShareIntent(context, "text/plain"))
+            } catch (_: Throwable) {
+                withUIContext { context.toast("Failed to get logs") }
+            }
+        }
     }
 
     override suspend fun dumpLogsToDocument(document: DocumentUri, exception: Throwable?) {
@@ -27,7 +50,7 @@ class AndroidDeviceDiagnostics(private val crashLogUtilFactory: CrashLogUtil.Fac
 
     override suspend fun debugInfo(context: PlatformContext): String =
         // Loads the WebView package's label through the package manager
-        withContext(Dispatchers.IO) { crashLogUtilFactory.create(context).getDebugInfo() }
+        withContext(Dispatchers.IO) { appDebugInfo.summary(deviceLines(context)) }
 
     override val reportsProfileCompilation: Boolean = true
 
@@ -71,4 +94,13 @@ class AndroidDeviceDiagnostics(private val crashLogUtilFactory: CrashLogUtil.Fac
     override val listsBackgroundWork: Boolean = true
 
     override fun backgroundWorkScreen(): Screen = WorkerInfoScreen()
+
+    private fun deviceLines(context: Context): List<String> = listOf(
+        "Android version: ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT}; build ${Build.DISPLAY})",
+        "Device brand: ${Build.BRAND}",
+        "Device manufacturer: ${Build.MANUFACTURER}",
+        "Device name: ${Build.DEVICE} (${Build.PRODUCT})",
+        "Device model: ${Build.MODEL}",
+        "WebView: ${WebViewUtil.getVersion(context)}",
+    )
 }
