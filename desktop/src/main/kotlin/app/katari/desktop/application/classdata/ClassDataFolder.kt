@@ -55,11 +55,18 @@ internal class ClassDataFolder(private val folder: Path) {
     }
 
     /**
-     * Whether the archive is worth building from [collection]: there is none, or the runs since it was built loaded
-     * enough classes it lacks to repay a build, which keeps a core busy for several seconds.
+     * Whether the archive is worth building from [collection]: there is none, or the runs since it was built recorded
+     * enough it lacks to repay a build, which keeps a core busy for several seconds. That is classes it doesn't hold,
+     * and classes whose resolved entries came after it, as those of the run it was built during come only as that run
+     * ends: without them it holds none of their lambdas, which each run then makes again.
      */
-    fun needsBuild(collection: ClassList): Boolean =
-        !archive.exists() || collection.classCount - read(archived).classCount >= CLASSES_WORTH_A_BUILD
+    fun needsBuild(collection: ClassList): Boolean {
+        if (!archive.exists()) return true
+        val archived = read(archived)
+        val lacking = collection.classCount - archived.classCount +
+            collection.resolvedClassCount - archived.resolvedClassCount
+        return lacking >= CLASSES_WORTH_A_BUILD
+    }
 
     /**
      * Puts the archive just built in [building] in place, as built from [collection]. An app ended in between leaves

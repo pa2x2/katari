@@ -20,6 +20,15 @@ internal class ClassList private constructor(
 ) {
     val classCount: Int = entries.count { !it.startsWith(DIRECTIVE) }
 
+    /**
+     * The classes the list records resolved constant pool entries for, from which a build links their call sites,
+     * their lambdas among them. A run records them only as it ends, so the record of a run still going has none.
+     */
+    val resolvedClassCount: Int = entries
+        .filter { it.startsWith(RESOLVED) }
+        .mapTo(HashSet()) { it.removePrefix(RESOLVED).substringBefore(' ') }
+        .size
+
     operator fun plus(other: ClassList): ClassList = ClassList(entries + other.entries)
 
     fun write(file: Path) {
@@ -52,6 +61,7 @@ internal class ClassList private constructor(
 
         private const val COMMENT = "#"
         private const val DIRECTIVE = "@"
+        private const val RESOLVED = "@cp "
 
         // Where a class of another class loader came from, which only the entries of such classes have
         private const val UNREGISTERED_SOURCE = " source: "
