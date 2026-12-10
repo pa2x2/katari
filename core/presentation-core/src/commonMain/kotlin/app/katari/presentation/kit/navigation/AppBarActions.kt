@@ -112,6 +112,9 @@ fun AppBarActions(actions: List<AppBar.AppBarAction>) {
                             onCheckedChange = { action.onClick() },
                             icon = action.icon,
                             enabled = action.enabled,
+                            // Like the button it stands for, it acts once: a toggle may change which actions there
+                            // are, and the menu, which lists them by how many folded, would show the wrong ones
+                            closesMenu = true,
                         )
                     }
                 }
