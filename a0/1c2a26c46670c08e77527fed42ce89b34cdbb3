@@ -1,0 +1,19 @@
+.github/workflows/release.yml
+  s_026d4c6da62d7c::t_fdd8033ce7d0cd 93-97,121,134-135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a01c2a26c46670c08e77527fed42ce89b34cdbb3",
+  "prompts": {},
+  "sessions": {
+    "s_026d4c6da62d7c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "500306bd-5d9d-4cae-9427-8cbd1c64d479",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
