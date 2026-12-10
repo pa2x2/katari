@@ -1,0 +1,23 @@
+.github/actions/setup-gradle/action.yml
+  s_5b10720ee5ea66::t_93d8fd149eacf2 8-11,28
+.github/renovate/config.js
+  s_5b10720ee5ea66::t_33f7cb5bc4b618 2-7,10,18-19
+.github/workflows/renovate.yml
+  s_5b10720ee5ea66::t_b0b19595eec13a 40-43,64-70,73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "de94fbc25dce72c14a97ebd88388f3e3496bdcb5",
+  "prompts": {},
+  "sessions": {
+    "s_5b10720ee5ea66": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "929b70fe-dc78-4a63-b180-7837ff3e6160",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
