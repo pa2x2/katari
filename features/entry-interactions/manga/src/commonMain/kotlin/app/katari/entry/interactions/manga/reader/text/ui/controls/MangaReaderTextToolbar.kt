@@ -74,9 +74,8 @@ internal fun MangaReaderTextToolbar(
     modifier: Modifier = Modifier,
 ) {
     val message = progressText(progress, observeModels)
-    val blocker = (progress as? MangaReaderTextProgress.Blocked)?.blocker
-    val blockerAction = clearingAction(
-        blocker = blocker,
+    val blockerFix = blockerFix(
+        blocker = (progress as? MangaReaderTextProgress.Blocked)?.blocker,
         onDownloadModels = onDownloadModels,
         onDownloadPlatformModels = onDownloadPlatformModels,
         onChoosePipeline = onChoosePipeline,
@@ -93,17 +92,14 @@ internal fun MangaReaderTextToolbar(
                             LoadingIndicator(modifier = Modifier.size(KatariTheme.sizes.iconSmall))
                         }
                     },
-                    controls = blockerAction?.let { action ->
+                    controls = blockerFix?.action?.let { action ->
                         { Button(label = action.label, onClick = action.onClick, style = ButtonStyle.Text) }
                     },
                 )
             }
             OverlayToolRow(
                 actions = toolActions(
-                    selectArea = blocker !is MangaReaderTextBlocker.ModelsRequired &&
-                        blocker !is MangaReaderTextBlocker.PlatformModelsRequired &&
-                        blocker !is MangaReaderTextBlocker.PipelineChoiceRequired &&
-                        blocker !is MangaReaderTextBlocker.LanguageRequired,
+                    selectArea = blockerFix == null,
                     overlay = overlay,
                     showOriginal = showOriginal,
                     stored = stored,
@@ -138,34 +134,43 @@ internal fun MangaReaderTextToolbar(
     }
 }
 
-/** The button that clears what blocks text features, such as downloading their models, when one does. */
+/**
+ * A blocker the toolbar asks to clear before anything else, such as models to download, with the [action] that clears
+ * it; null [action] while it clears by itself, such as platform models installing.
+ */
+private class BlockerFix(val action: BlockerAction?)
+
 private class BlockerAction(val label: String, val onClick: () -> Unit)
 
+/** How the toolbar has [blocker] cleared; null for no blocker, or one the toolbar offers no way past. */
 @Composable
-private fun clearingAction(
+private fun blockerFix(
     blocker: MangaReaderTextBlocker?,
     onDownloadModels: (List<ModelArtifactDescriptor>) -> Unit,
     onDownloadPlatformModels: (MangaReaderTextBlocker.PlatformModelsRequired) -> Unit,
     onChoosePipeline: (LanguageTag) -> Unit,
     onChooseLanguage: () -> Unit,
-): BlockerAction? = when (blocker) {
+): BlockerFix? = when (blocker) {
     is MangaReaderTextBlocker.ModelsRequired ->
-        BlockerAction(stringResource(MR.strings.action_download)) { onDownloadModels(blocker.models) }
-    is MangaReaderTextBlocker.PlatformModelsRequired -> if (blocker.installing) {
-        null
-    } else {
-        BlockerAction(stringResource(MR.strings.action_download)) { onDownloadPlatformModels(blocker) }
-    }
-    is MangaReaderTextBlocker.PipelineChoiceRequired ->
-        BlockerAction(stringResource(MR.strings.reader_text_choose_pipeline)) { onChoosePipeline(blocker.language) }
+        BlockerFix(BlockerAction(stringResource(MR.strings.action_download)) { onDownloadModels(blocker.models) })
+    is MangaReaderTextBlocker.PlatformModelsRequired -> BlockerFix(
+        if (blocker.installing) {
+            null
+        } else {
+            BlockerAction(stringResource(MR.strings.action_download)) { onDownloadPlatformModels(blocker) }
+        },
+    )
+    is MangaReaderTextBlocker.PipelineChoiceRequired -> BlockerFix(
+        BlockerAction(stringResource(MR.strings.reader_text_choose_pipeline)) { onChoosePipeline(blocker.language) },
+    )
     is MangaReaderTextBlocker.LanguageRequired ->
-        BlockerAction(stringResource(MR.strings.reader_text_choose_language), onChooseLanguage)
-    else -> null
+        BlockerFix(BlockerAction(stringResource(MR.strings.reader_text_choose_language), onChooseLanguage))
+    is MangaReaderTextBlocker.UnsupportedLanguage, is MangaReaderTextBlocker.Unavailable, null -> null
 }
 
 /**
  * The tools of translate mode, in the order they fold into ⋮ from the end when the languages need the room. Selecting
- * an area is offered while nothing blocks text features in a way the toolbar asks to fix first.
+ * an area is offered unless the toolbar asks to clear a blocker first.
  */
 @Composable
 private fun toolActions(
