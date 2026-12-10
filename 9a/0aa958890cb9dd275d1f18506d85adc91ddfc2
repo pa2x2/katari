@@ -1,0 +1,51 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/main/destination/HomeDestination.kt
+  s_fda9fd00a9c347::t_f7332c8a3afca0 1,8-9
+desktop/src/main/kotlin/app/katari/desktop/application/launch/LaunchLinks.kt
+  s_fda9fd00a9c347::t_3887f3d4aeb5a9 4
+desktop/src/main/kotlin/app/katari/desktop/backup/DesktopBackupNotifier.kt
+  s_fda9fd00a9c347::t_d2f816858b5f61 20
+desktop/src/main/kotlin/app/katari/desktop/di/DesktopGraph.kt
+  s_fda9fd00a9c347::t_5b4528f6a550e7 45
+desktop/src/main/kotlin/app/katari/desktop/download/DesktopEntryDownloadNotifications.kt
+  s_fda9fd00a9c347::t_6f99c50369ac13 21
+desktop/src/main/kotlin/app/katari/desktop/extension/DesktopExtensionNotices.kt
+  s_fda9fd00a9c347::t_44c739fbc84be9 12
+desktop/src/main/kotlin/app/katari/desktop/home/HomeDestinations.kt
+  s_fda9fd00a9c347::t_070e59a97a15d3 13-14,72,83
+desktop/src/main/kotlin/app/katari/desktop/home/HomeWindowContent.kt
+  s_fda9fd00a9c347::t_7cc15b2340bd87 14
+desktop/src/main/kotlin/app/katari/desktop/library/DesktopLibraryUpdateNotifications.kt
+  s_fda9fd00a9c347::t_583203ad4d5009 22
+desktop/src/main/kotlin/app/katari/desktop/migration/DesktopSourceMigrationNotifier.kt
+  s_fda9fd00a9c347::t_c790c90d9d5a99 16
+desktop/src/main/kotlin/app/katari/desktop/notification/DesktopNotification.kt
+  s_fda9fd00a9c347::t_1d660825cbc75e 4
+desktop/src/main/kotlin/app/katari/desktop/notification/DesktopNotifications.kt
+  s_fda9fd00a9c347::t_93ebea28e44072 15
+desktop/src/main/kotlin/app/katari/desktop/statistics/DesktopStatisticsRecapNotifications.kt
+  s_fda9fd00a9c347::t_cef48b8434609c 9
+desktop/src/main/kotlin/app/katari/desktop/sync/DesktopSyncLongRunNotification.kt
+  s_fda9fd00a9c347::t_f9127ebdd776e3 12
+desktop/src/main/kotlin/app/katari/desktop/sync/DesktopSyncNotifications.kt
+  s_fda9fd00a9c347::t_6a61865c1117f7 11
+desktop/src/main/kotlin/app/katari/desktop/window/LaterLaunches.kt
+  s_fda9fd00a9c347::t_aa761cca752d9b 8
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/main/destination/HomeDestinationNavigation.kt
+  s_fda9fd00a9c347::t_5855fa940b57c7 1-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9a0aa958890cb9dd275d1f18506d85adc91ddfc2",
+  "prompts": {},
+  "sessions": {
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
