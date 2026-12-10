@@ -1,0 +1,137 @@
+.github/actions/setup-gradle/action.yml
+  s_527c83e9f0208f::t_b2c9b887fd719d 8-11,28
+.github/renovate/config.js
+  s_527c83e9f0208f::t_1d49fc68b6d5c4 2-7,10,18-19
+.github/renovate/package-lock.json
+  s_527c83e9f0208f::t_80d268f49476cd 9,577-579,1549-1551,1554,6589-6591,6625,6707,6710,7368-7370,7725-7727
+.github/renovate/package.json
+  s_527c83e9f0208f::t_7ff194da4da81e 5
+.github/workflows/release.yml
+  s_527c83e9f0208f::t_9a38b7d003d04e 93-97,121,134-135
+.github/workflows/renovate.yml
+  s_527c83e9f0208f::t_6413919b6abb45 23-31,47-50,71-77,80
+app/build.gradle.kts
+  s_527c83e9f0208f::t_2287605f7dde99 67-68
+app/licences/libraries/lnreader-npm-noble-ciphers.json
+  s_527c83e9f0208f::t_a4e7ff398f4273 3
+core/i18n/src/androidMain/moko-resources/base/strings.xml
+  s_34f064c2c8297c::t_4b95e1b7e43f63 80-86
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_527c83e9f0208f::t_23004ddeb96013 2482-2485,2488,2491,2493,2501-2510,2594-2595
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/SearchToolbar.kt
+  s_527c83e9f0208f::t_1cec0b8f345b1f 135-136,140-143,162,169
+desktop/build.gradle.kts
+  s_527c83e9f0208f::t_9f0914405cb90f 23
+features/entry-interactions/anime/src/androidHostTest/kotlin/eu/kanade/tachiyomi/ui/video/player/engine/exoplayer/DelayedAudioSinkTest.kt
+  s_527c83e9f0208f::t_41d5ab1536f044 1-115
+features/entry-interactions/anime/src/androidHostTest/kotlin/eu/kanade/tachiyomi/ui/video/player/engine/exoplayer/DelayedSubtitleRendererTest.kt
+  s_527c83e9f0208f::t_31f14ffbbbee85 38,50,68,71,76
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerActivity.kt
+  s_527c83e9f0208f::t_e2dd64dd718127 35-36,170-174
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/audio/DeviceSoundOutputs.kt
+  s_527c83e9f0208f::t_e03a7f8064db39 1-115
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/engine/exoplayer/DelayedAudioSink.kt
+  s_527c83e9f0208f::t_65a9a8f348a17b 1-142
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/engine/exoplayer/DelayedSubtitleRenderer.kt
+  s_527c83e9f0208f::t_1b1e895844086f 14-19,24,41,77,88-89
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/engine/exoplayer/ExoPlayerVideoEngine.kt
+  s_527c83e9f0208f::t_260832a5d2a405 23,37-38,73
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/engine/exoplayer/Media3VideoPlayer.kt
+  s_527c83e9f0208f::t_cda74081eb6cb0 40,46,188-192
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/engine/exoplayer/WatchedRenderers.kt
+  s_527c83e9f0208f::t_ff510594e4cb5e 1-53
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/audio/SoundOutput.kt
+  s_527c83e9f0208f::t_c03c56983f1330 1-11
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/audio/VideoPlayerAudioTiming.kt
+  s_527c83e9f0208f::t_2bd1881e34d869 1-97
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerSettingsContent.kt
+  s_527c83e9f0208f::t_824c75e8ff8cfb 30,112-114,159,165-166,337
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerSettingsRows.kt
+  s_527c83e9f0208f::t_99b8838dddb987 29,31,147-150,156-183
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerStatusOverlays.kt
+  s_527c83e9f0208f::t_7d0b05f1cb8875 27,156,158-159,168
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerTimingBar.kt
+  s_527c83e9f0208f::t_ec24978607f133 33-35,40-43,46-47,51,66-75,89,98,101,113-114,127,130,135,141,184,186-187
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerTimingDialog.kt
+  s_527c83e9f0208f::t_d19e70c0bacd1b 22-24,29-30,33-34,41,48,52,59-60,63,65
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/gesture/VideoPlayerInputTarget.kt
+  s_527c83e9f0208f::t_d0ce1d816c05b9 4,113-115,117-118,120
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/gesture/VideoPlayerShortcuts.kt
+  s_527c83e9f0208f::t_752578aa40fbe7 156-169
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerScreenHost.kt
+  s_527c83e9f0208f::t_26cb49a09939f0 9,36
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerSettingsLayer.kt
+  s_527c83e9f0208f::t_09ce385619c456 42,61-62,88,103,257-262
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerStatusOverlays.kt
+  s_527c83e9f0208f::t_634d3e442d8e3b 318-320
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerTimingOverlays.kt
+  s_527c83e9f0208f::t_889f52f7087b27 10,12-13,15-16,22-27,30-32,38-39,42,46,49,51,53-68,72-89,93,96-97,102-105,107-115,117
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerWatchInputTarget.kt
+  s_527c83e9f0208f::t_b96e4497280ed3 18-19,224-232
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerWatchScreen.kt
+  s_527c83e9f0208f::t_96c87000f06114 73,359-365
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerWatchUiState.kt
+  s_527c83e9f0208f::t_d1f9ea501b6f2a 16-17,38-39,41-42
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/subtitle/timing/VideoPlayerSubtitleTiming.kt
+  s_527c83e9f0208f::t_fcb0de1f16c4a9 4-6,88
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/timing/TimingSteps.kt
+  s_527c83e9f0208f::t_6ed8f5047f3a86 1,6-7,11-14,17,24,27-28,31,35
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/timing/VideoPlayerTiming.kt
+  s_527c83e9f0208f::t_b92afa618a16ea 1-48
+features/entry-interactions/anime/src/desktopMain/kotlin/eu/kanade/tachiyomi/ui/video/player/DesktopVideoPlayer.kt
+  s_527c83e9f0208f::t_53ea2cda4da09c 31-32,51,160-165
+features/entry-interactions/anime/src/desktopMain/kotlin/eu/kanade/tachiyomi/ui/video/player/gesture/VideoPlayerKeys.kt
+  s_527c83e9f0208f::t_26ef3c10ed704e 9,16-17,33-42
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/settings/AnimePlayerDevicePreferences.kt
+  s_527c83e9f0208f::t_bc216dafa49eec 10,36-44,52
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/PlayerScopes.kt
+  s_34f064c2c8297c::t_ce1d7a5c5d40b6 7,45
+features/sync/server/build.gradle.kts
+  s_527c83e9f0208f::t_3c10ebc7a71a24 15
+features/video-engine/mpv/src/commonMain/kotlin/app/katari/video/engine/mpv/player/MpvPlayer.kt
+  s_527c83e9f0208f::t_ef52bb81bda53f 351-354
+features/video-engine/spi/src/commonMain/kotlin/app/katari/video/engine/spi/player/VideoPlayer.kt
+  s_527c83e9f0208f::t_f886a06f751d99 94-100
+gradle/libs.versions.toml
+  s_527c83e9f0208f::t_f962bfedfb2d2e 41,87-88
+sources/source-compat/src/commonMain/resources/eu/kanade/tachiyomi/source/lnreader/libs/ciphers.js
+  s_527c83e9f0208f::t_d9893c0adb11bd 1
+tools/lnreader-bundle/SHA256SUMS
+  s_527c83e9f0208f::t_985d8ea320dd21 4
+tools/lnreader-bundle/package-lock.json
+  s_527c83e9f0208f::t_ebc0c19558e125 11,467-469
+tools/lnreader-bundle/package.json
+  s_527c83e9f0208f::t_64d1b546d29140 10
+tools/showcase/capture/src/main/kotlin/app/katari/showcase/capture/ShowcaseDevice.kt
+  s_527c83e9f0208f::t_c29df6dd3d36d9 10,248-259
+tools/showcase/capture/src/main/kotlin/app/katari/showcase/capture/browse/BrowseScenes.kt
+  s_527c83e9f0208f::t_bcfc5c90cc9ecc 12,33
+tools/showcase/capture/src/main/kotlin/app/katari/showcase/capture/statistics/RecapScenes.kt
+  s_527c83e9f0208f::t_d16545b9e1df91 53,82-85,87-94,107-108,115
+website/package-lock.json
+  s_527c83e9f0208f::t_b539144d21be1c 1851-1853,1856-1857,1867-1869,1872,1881-1883,1886,1894-1896,1899,1906-1908,1911,1920-1922,1925,1932-1934,3816-3818,3821-3826
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7147513c2574cea85f5f324a5fec0aac75cc125c",
+  "prompts": {},
+  "sessions": {
+    "s_34f064c2c8297c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "26c433d5-3643-491e-80d2-11def32fe10c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_527c83e9f0208f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a90b870a-833a-4d27-9ca2-812888cb9277",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
