@@ -1,0 +1,19 @@
+gradle/build-logic/src/main/kotlin/PluginSpotless.kt
+  s_6ea3b0db80e53d::t_1dc34eb4e46ab2 237
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ecd00eadf1a14cc487e6a2f1f13cc3327413ff9a",
+  "prompts": {},
+  "sessions": {
+    "s_6ea3b0db80e53d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "363860d8-df2e-4629-a7e8-2e98a89684d0",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
