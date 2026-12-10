@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.manga.translation.background
 
-import app.katari.entry.interactions.manga.reader.text.image.DisplayedStillImage
+import app.katari.entry.interactions.manga.reader.image.source.openStillImage
 import app.katari.entry.interactions.manga.reader.text.image.MangaDisplayedPageImage
 import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslation
 import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslationSetup
@@ -25,8 +25,8 @@ import app.katari.translation.api.request.TranslationTargetLanguageSelection
 import app.katari.translation.api.request.TranslationWorkContext
 import app.katari.translation.api.result.TranslationBatchUpdate
 import app.katari.translation.api.result.TranslationFailureReason
+import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
-import okio.ByteString.Companion.toByteString
 import tachiyomi.core.common.util.system.logcat
 
 /**
@@ -92,12 +92,16 @@ internal class MangaChapterTranslator(
         setup: MangaChapterTranslationSetup,
         context: TranslationContext,
     ): PageOutcome {
-        val still = DisplayedStillImage(
-            encoded = page.read().toByteString(),
-            cropBorders = false,
-            rawContent = null,
-        )
-        val image = MangaDisplayedPageImage.open(still) ?: return PageOutcome.Skipped("unsupported image")
+        val bytes = page.read()
+        // The native decoder can throw on a page it can't read, rather than turn it down
+        val image = try {
+            openStillImage(bytes, cropBorders = false, displayProfile = null)
+                ?.use { MangaDisplayedPageImage.share(it, cropBorders = false) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            return PageOutcome.Skipped("unreadable image: $e")
+        } ?: return PageOutcome.Skipped("unsupported image")
         val result = image.use {
             val request = TextRecognitionRequest(
                 image = image,
