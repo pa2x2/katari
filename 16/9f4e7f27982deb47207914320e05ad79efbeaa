@@ -1,0 +1,14 @@
+desktop/build.gradle.kts
+  h_c1c6febaef16c3 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "169f4e7f27982deb47207914320e05ad79efbeaa",
+  "prompts": {},
+  "humans": {
+    "h_c1c6febaef16c3": {
+      "author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
