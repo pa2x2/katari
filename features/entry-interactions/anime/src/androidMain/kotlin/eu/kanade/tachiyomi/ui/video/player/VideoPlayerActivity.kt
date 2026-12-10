@@ -150,6 +150,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
                     engine = dependencies.mpvEngine,
                     addon = dependencies.mpvAddon,
                     installation = dependencies.mpvAddonInstallation,
+                    networkConnectivity = dependencies.networkConnectivity,
                     onOpenSettings = {
                         openViewerSettings(
                             AnimePlayerPreferences.PROVIDER_ID,

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.video.engine.mpv.MpvVideoEngine
 import app.katari.video.engine.mpv.addon.MpvAddon
 import app.katari.video.engine.mpv.install.MpvAddonInstallation
@@ -19,6 +20,7 @@ internal class InstalledMpvAddonEngine(
     override val engine: MpvVideoEngine,
     private val addon: MpvAddon,
     private val installation: MpvAddonInstallation,
+    private val networkConnectivity: NetworkConnectivity,
     private val onOpenSettings: () -> Unit,
 ) : MpvAddonEngine {
     override fun openSettings() = onOpenSettings()
@@ -42,6 +44,7 @@ internal class InstalledMpvAddonEngine(
             problem = problem,
             addon = addon,
             installation = installation,
+            networkConnectivity = networkConnectivity,
             onBack = onBack,
             sourceChoice = sourceChoice,
             heading = heading,
