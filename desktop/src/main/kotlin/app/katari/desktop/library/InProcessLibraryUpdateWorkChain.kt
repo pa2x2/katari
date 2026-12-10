@@ -9,6 +9,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.library.LibraryUpdateInput
+import eu.kanade.tachiyomi.data.library.LibraryUpdateSelectionFile
 import eu.kanade.tachiyomi.data.library.queue.ChainedLibraryUpdate
 import eu.kanade.tachiyomi.data.library.queue.LibraryUpdateWorkChain
 import eu.kanade.tachiyomi.data.library.queue.LibraryUpdateWorkChain.Companion.WORK_NAME
@@ -30,6 +31,7 @@ class InProcessLibraryUpdateWorkChain(
     private val work: InProcessWork,
     // The queue reads this chain, and only a running update needs the queue.
     private val queue: Lazy<WorkChainLibraryUpdateQueue>,
+    private val selectionFile: LibraryUpdateSelectionFile,
 ) : LibraryUpdateWorkChain, ResumableWork {
     private val progress = MutableStateFlow<Map<String, LibraryUpdateProgress>>(emptyMap())
 
@@ -64,7 +66,11 @@ class InProcessLibraryUpdateWorkChain(
     }
 
     override suspend fun remove(update: ChainedLibraryUpdate) {
-        work.cancelById(update.id)
+        val taken = work.currentWorks(WORK_NAME).firstOrNull { it.id == update.id } ?: return
+        work.cancelById(taken.id)
+        // Its run deletes the selection it was handed, and an update taken out before its turn never runs.
+        val profileId = LibraryUpdateInput.profileIdOf(taken.input) ?: return
+        LibraryUpdateInput.decode(taken.input, profileId).selectionName?.let(selectionFile::delete)
     }
 
     override suspend fun resume(kind: String, input: Map<String, String>) {
