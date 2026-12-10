@@ -1,0 +1,51 @@
+app-ui/src/commonMain/kotlin/app/katari/ui/notification/NotificationPoster.kt
+  s_fda9fd00a9c347::t_7434707ca1d7d4 1-20
+desktop/src/main/kotlin/app/katari/desktop/backup/DesktopBackupNotifier.kt
+  s_fda9fd00a9c347::t_e3cb85499f37e1 6-12,62,85,87,103,105,116,118,144,149-151,162,164,173,175,215,217,231,233,254-258
+desktop/src/main/kotlin/app/katari/desktop/di/DesktopGraph.kt
+  s_fda9fd00a9c347::t_eda58f654579f4 90
+desktop/src/main/kotlin/app/katari/desktop/di/NotificationBindings.kt
+  s_fda9fd00a9c347::t_2236247fb01436 1-12
+desktop/src/main/kotlin/app/katari/desktop/download/DesktopEntryDownloadNotifications.kt
+  s_fda9fd00a9c347::t_6d8293e4414196 11-17,45,71,73,99,101,125,127,139,141,172-174
+desktop/src/main/kotlin/app/katari/desktop/extension/DesktopExtensionNotices.kt
+  s_fda9fd00a9c347::t_a875aed7bfeff7 6-9,31,44,59,75,86,94-96
+desktop/src/main/kotlin/app/katari/desktop/library/DesktopLibraryUpdateNotifications.kt
+  s_fda9fd00a9c347::t_984b6eaec2e5e4 11-17,63,103,105,148,150,183,185,204,206,242,244,269-270,272,274
+desktop/src/main/kotlin/app/katari/desktop/migration/DesktopSourceMigrationNotifier.kt
+  s_fda9fd00a9c347::t_e20dd6f61384b2 6-12,40,74,86,110,112,126,129,133-135,137-140
+desktop/src/main/kotlin/app/katari/desktop/notification/DesktopNotifications.kt
+  s_fda9fd00a9c347::t_3ff7617c89a653 12-15,48,63-64,71,73,76-77,80-84,87-90,118
+desktop/src/main/kotlin/app/katari/desktop/notification/SystemNotifications.kt
+  s_fda9fd00a9c347::t_ba9208468d8339 9-10,20,45
+desktop/src/main/kotlin/app/katari/desktop/statistics/DesktopStatisticsRecapNotifications.kt
+  s_fda9fd00a9c347::t_d3ba32ac4d0faa 5-8,18,26,28,40-41
+desktop/src/main/kotlin/app/katari/desktop/sync/DesktopSyncLongRunNotification.kt
+  s_fda9fd00a9c347::t_0328f09725b059 6-11,20,23,25,46
+desktop/src/main/kotlin/app/katari/desktop/sync/DesktopSyncNotifications.kt
+  s_fda9fd00a9c347::t_38d453b068c828 7-10,35,37,39,62,64,77,79,100-102,113-115
+desktop/src/main/kotlin/app/katari/desktop/update/AppUpdateTrayNotification.kt
+  s_fda9fd00a9c347::t_bb9a9a2ea92e83 7-10,31,49,56,64
+desktop/src/test/kotlin/app/katari/desktop/notification/freedesktop/FreedesktopNotificationsTest.kt
+  s_fda9fd00a9c347::t_46adfb79554b85 5-7,32,54,58,86,100,111,118,141,148,152
+app-ui/src/commonMain/kotlin/app/katari/ui/notification/AppNotification.kt
+  s_fda9fd00a9c347::t_976c42f96c1761 1,8-9,12-13,15,33,41,44,47
+desktop/src/main/kotlin/app/katari/desktop/notification/freedesktop/FreedesktopNotifications.kt
+  s_fda9fd00a9c347::t_06608d6b0e49ad 4-5,60,111,259,274,295,332,335
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9f71f718e26982258da64254e30b7d529d510a8e",
+  "prompts": {},
+  "sessions": {
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
