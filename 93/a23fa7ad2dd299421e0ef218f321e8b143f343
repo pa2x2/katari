@@ -1,0 +1,73 @@
+app/src/main/java/app/katari/android/di/AppBindings.kt
+  s_fda9fd00a9c347::t_2a1b41414b1db1 12,33,113-115
+core/platform/src/commonMain/kotlin/app/katari/core/platform/power/ScreenIdleInhibitor.kt
+  s_fda9fd00a9c347::t_f46bca16b94ae8 7-8,13-15
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerActivity.kt
+  s_fda9fd00a9c347::t_3551e2f4ceb20f 25,53,119-123
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/media/immersive/AnimeClipPlatform.kt
+  s_fda9fd00a9c347::t_308abfeb597911 11-12
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/media/immersive/AnimeImmersiveClips.kt
+  s_fda9fd00a9c347::t_3bfc04e905349e 4,42,101
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/media/immersive/AnimeImmersiveRenderer.kt
+  s_fda9fd00a9c347::t_46aed397383482 15,54,195
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/runtime/AnimeImmersiveBindings.kt
+  s_fda9fd00a9c347::t_e144b94afa6f7f 3,34,42
+features/entry-interactions/anime/src/desktopMain/kotlin/app/katari/entry/interactions/anime/media/immersive/PointerAnimeClipPlatform.kt
+  s_fda9fd00a9c347::t_898f771a96e0ea 42-43
+features/entry-interactions/book/src/androidMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderActivity.kt
+  s_fda9fd00a9c347::t_c28c28698e0665 25,35-36,108-112
+features/entry-interactions/manga/src/androidHostTest/kotlin/app/katari/entry/interactions/manga/media/immersive/MangaImmersiveChaptersTest.kt
+  s_fda9fd00a9c347::t_dc92a3947aac06 37
+features/entry-interactions/manga/src/androidMain/kotlin/app/katari/entry/interactions/manga/runtime/MangaEntryInteractionProviderBindings.kt
+  s_fda9fd00a9c347::t_207793ff45efe5 26
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/media/immersive/MangaImmersiveChapters.kt
+  s_fda9fd00a9c347::t_17412d99397e25 4,31,74
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/runtime/MangaMediaBindings.kt
+  s_fda9fd00a9c347::t_d050df377e112c 3,22,41,46
+features/entry-interactions/manga/src/desktopMain/kotlin/app/katari/entry/interactions/manga/runtime/MangaDesktopMediaBindings.kt
+  s_fda9fd00a9c347::t_604c7261629354 24
+features/entry-interactions/spi/src/androidMain/kotlin/app/katari/entry/interactions/runtime/EntryInteractionActivityGraph.kt
+  s_fda9fd00a9c347::t_a0b04f2f9cf9b4 5,25
+features/entry-interactions/spi/src/androidMain/kotlin/app/katari/entry/interactions/runtime/EntryInteractionKeepAwake.kt
+  s_fa01e05938d693::t_4b5f514419d744 1,3-4,6-9,11-29
+features/entry-viewer-chrome-ui/build.gradle.kts
+  s_fda9fd00a9c347::t_3dc4be5fe2c273 27
+features/entry-viewer-chrome-ui/src/androidMain/kotlin/app/katari/entry/viewer/chrome/ui/window/WindowShown.android.kt
+  s_fda9fd00a9c347::t_d8d0be8539bbb9 1,5-7
+features/entry-viewer-chrome-ui/src/commonMain/kotlin/app/katari/entry/viewer/chrome/ui/window/KeepScreenAwake.kt
+  s_fda9fd00a9c347::t_b1da1b78443e9a 16,25,42-45
+features/entry-viewer-chrome-ui/src/desktopMain/kotlin/app/katari/entry/viewer/chrome/ui/window/WindowShown.desktop.kt
+  s_fa01e05938d693::t_94ad6cb3b4eb18 1,4-18,20-45
+app/src/main/java/app/katari/android/power/WindowScreenIdleInhibitor.kt
+  s_fa01e05938d693::t_5d0f31a8d9f3b3 1-63
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/media/immersive/AnimeImmersivePlayerSurface.kt
+  s_fda9fd00a9c347::t_576c317dc69e5a 25,31,69,219-223
+features/entry-interactions/manga/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/reader/ReaderActivity.kt
+  s_fda9fd00a9c347::t_64993fbac8fb39 53,505-509
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/media/immersive/MangaImmersiveRenderer.kt
+  s_fda9fd00a9c347::t_75090adf42f9a2 33,41,68,133-137
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "93a23fa7ad2dd299421e0ef218f321e8b143f343",
+  "prompts": {},
+  "sessions": {
+    "s_fa01e05938d693": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60edf927-4835-4d2c-b5be-250cb2595993",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
