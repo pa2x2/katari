@@ -15,6 +15,8 @@ import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerInputTarget
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekDirection
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSideGestureType
 import eu.kanade.tachiyomi.ui.video.player.subtitleSelectionKey
+import eu.kanade.tachiyomi.ui.video.player.timing.TimingKeyStep
+import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
 import tachiyomi.domain.entry.model.PictureFraming
 
 /**
@@ -219,11 +221,15 @@ internal class VideoPlayerWatchInputTarget(
         viewModel.selectSubtitle(track?.selection ?: VideoPlayerSubtitleSelection.Default)
     }
 
-    override fun stepSubtitleTiming(later: Boolean) {
-        val timing = viewModel.subtitleTiming
-        if (!timing.state.value.adjustable) return
-        timing.step(if (later) 1 else -1)
-        ui.subtitleTimingKeySteps += 1
+    override val hasSound get() = ready.playback.audioTracks.isNotEmpty()
+
+    override fun stepTiming(timing: VideoPlayerTiming, later: Boolean) {
+        val steps = if (later) 1 else -1
+        when (timing) {
+            VideoPlayerTiming.Subtitles -> viewModel.subtitleTiming.takeIf { it.state.value.adjustable }?.step(steps)
+            VideoPlayerTiming.Audio -> host.audioTiming.takeIf { it.state.value.adjustable }?.step(steps)
+        } ?: return
+        ui.timingKeyStep = TimingKeyStep(timing)
     }
 
     override fun skip() = actions.skip()

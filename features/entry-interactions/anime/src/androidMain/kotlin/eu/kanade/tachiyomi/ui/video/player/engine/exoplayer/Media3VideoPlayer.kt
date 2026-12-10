@@ -37,13 +37,13 @@ import tachiyomi.core.common.util.system.logcat
 /**
  * A Media3 [Player], ExoPlayer's, as a [VideoPlayer]. The state is taken from the player after each of its events and
  * each command, and on a ticker for the position, which Media3 reports to no listener. A player that is a
- * [VolumeBoost] can boost its volume, and one whose text renderers read a [subtitleDelay] can move its subtitles. A
+ * [VolumeBoost] can boost its volume, and one whose renderers read [delays] can move its subtitles and sound. A
  * decoder failing partway through isn't reported while [decoders] has another to go on with. Media3 takes a stream's
  * subtitle files only with its media, so [replaceSubtitles] sets the stream again with other ones.
  */
 internal class Media3VideoPlayer(
     private val player: Player,
-    private val subtitleDelay: SubtitleDelay?,
+    private val delays: WatchedDelays?,
     private val decoders: ExoPlayerDecoders,
     private val replaceSubtitles: (List<VideoSubtitle>) -> Unit,
 ) : VideoPlayer {
@@ -185,7 +185,11 @@ internal class Media3VideoPlayer(
     }
 
     override fun setSubtitleDelay(delayMs: Long) {
-        subtitleDelay?.delayUs = delayMs * 1000L
+        delays?.subtitleUs = delayMs * 1000L
+    }
+
+    override fun setAudioDelay(delayMs: Long) {
+        delays?.audioUs = delayMs * 1000L
     }
 
     override fun setVideoOutput(output: VideoOutput?) {

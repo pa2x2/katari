@@ -12,7 +12,7 @@ plugins {
 }
 
 // The server's own version, shown on its web page and released apart from the apps.
-version = "1.2.0"
+version = "1.3.0"
 
 application {
     applicationName = "katari-sync-server"

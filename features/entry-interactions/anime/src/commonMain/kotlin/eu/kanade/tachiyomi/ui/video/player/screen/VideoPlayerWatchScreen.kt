@@ -70,6 +70,7 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.roundToLong
 
 /**
  * The screen while an episode plays: the video and its input, the controls, the end screen, the settings and the
@@ -353,6 +354,13 @@ internal fun VideoPlayerWatchScreen(
     val subtitleDelayMs = subtitleTiming.delayFor(current.chapterId)
     LaunchedEffect(subtitleDelayMs, currentPlayer) {
         currentPlayer.setSubtitleDelay(subtitleDelayMs)
+    }
+
+    val audioDelayMs = host.audioTiming.state.collectAsState().value.delayMs
+    // An audio timing makes up for how late a sound output plays, which doesn't change with the speed, while the
+    // engines delay the sound by the video's own time.
+    LaunchedEffect(audioDelayMs, effectivePlaybackSpeed, currentPlayer) {
+        currentPlayer.setAudioDelay((audioDelayMs * effectivePlaybackSpeed.multiplier).roundToLong())
     }
 
     LaunchedEffect(current.playback.currentAudioTrackKey, currentPlayer) {

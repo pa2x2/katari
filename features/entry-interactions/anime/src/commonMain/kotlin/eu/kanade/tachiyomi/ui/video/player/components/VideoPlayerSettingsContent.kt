@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.source.entry.PlaybackSelection
 import eu.kanade.tachiyomi.ui.video.player.VideoAdaptiveQualityPreference
 import eu.kanade.tachiyomi.ui.video.player.VideoPlaybackUiState
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerSubtitleSelection
+import eu.kanade.tachiyomi.ui.video.player.audio.AudioTimingState
 import eu.kanade.tachiyomi.ui.video.player.brightness.VideoPlayerBrightness
 import eu.kanade.tachiyomi.ui.video.player.defaultSubtitleSelection
 import eu.kanade.tachiyomi.ui.video.player.engine.MpvTrackPick
@@ -108,6 +109,9 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
     /** The playing subtitle's timing, null while no subtitle whose timing can be set plays. */
     subtitleTimingDelayMs: Long?,
     onAdjustSubtitleTiming: () -> Unit,
+    /** The audio timing, null while the sound output it would be kept for isn't known yet. */
+    audioTiming: AudioTimingState?,
+    onAdjustAudioTiming: () -> Unit,
     /** The title's engine choice; null where the platform has one engine, which hides the Player row. */
     engine: VideoPlayerEngineChoice?,
     onSelectEngine: (PlayerEngineOverride?) -> Unit,
@@ -152,12 +156,14 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
     }
     val showSubtitles = playingSubtitleOptions.any { it.selection != VideoPlayerSubtitleSelection.None }
     val showAudioTracks = playback.audioTracks.size > 1
+    val shownAudioTiming = audioTiming?.takeIf { playback.audioTracks.isNotEmpty() }
     // With no engine to switch to, a track the engine marks undecodable has no player that would play it.
     val trackPick = engine?.trackPick ?: MpvTrackPick.Unavailable
     val tabs = buildList {
         add(VideoPlayerSettingsTab.Playback)
         add(VideoPlayerSettingsTab.Picture)
-        if (showSubtitles || showAudioTracks || onFindOnline != null) add(VideoPlayerSettingsTab.SubtitlesAudio)
+        val subtitlesAudio = showSubtitles || showAudioTracks || onFindOnline != null || shownAudioTiming != null
+        if (subtitlesAudio) add(VideoPlayerSettingsTab.SubtitlesAudio)
         if (sourceRows.showsAny || engine != null) add(VideoPlayerSettingsTab.Source)
     }
     var page by remember { mutableStateOf(initialSection?.page) }
@@ -328,6 +334,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                         onSelect = onSelectAudioTrack,
                     )
                 }
+                shownAudioTiming?.let { AudioTimingRow(state = it, onAdjust = onAdjustAudioTiming) }
             }
             VideoPlayerSettingsTab.Source -> {
                 if (sourceRows.showsAny) {

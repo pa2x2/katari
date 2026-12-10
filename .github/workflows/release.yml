@@ -90,6 +90,11 @@ jobs:
     runs-on: ubuntu-26.04
     needs: get_tag
     if: needs.get_tag.outputs.tag != ''
+    permissions:
+      contents: read
+      # hog trades the job's OIDC token for a PostHog token that lives minutes, so GitHub stores no PostHog key. PostHog
+      # trusts this repository's pushes to main for error tracking uploads only (`hog ci setup`).
+      id-token: write
 
     steps:
       - name: Checkout
@@ -113,7 +118,7 @@ jobs:
 
       # The PostHog Gradle plugin uploads the R8 mapping with it, so PostHog can deobfuscate the release's crash reports
       - name: Install the PostHog CLI
-        run: npm install --global @posthog/cli@0.20.2
+        run: npm install --global hog@1.1.1
 
       # The project token is passed here alone, so only a release sends to PostHog
       - name: Build
@@ -126,9 +131,8 @@ jobs:
           storePassword: ${{ secrets.KEY_STORE_PASSWORD }}
           keyAlias: ${{ secrets.ALIAS }}
           keyPassword: ${{ secrets.KEY_PASSWORD }}
-          POSTHOG_CLI_HOST: https://eu.posthog.com
-          POSTHOG_CLI_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
-          POSTHOG_CLI_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
+          HOG_HOST: https://eu.posthog.com
+          HOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
 
       - name: Rename APK
         run: |

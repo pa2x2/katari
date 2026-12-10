@@ -132,12 +132,15 @@ private fun SearchField(
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
-    val searchAndClearFocus: () -> Unit = f@{
-        if (searchQuery.isBlank()) return@f
+    fun searchAndClearFocus(byPhysicalKey: Boolean) {
+        if (searchQuery.isBlank()) return
         onSearch(searchQuery)
         focusManager.clearFocus()
         keyboardController?.hide()
-        focusManager.moveFocus(FocusDirection.Next)
+        // Without a touch, Android hands the focus on to the first item, the back button, which the Enter's key-up or
+        // the next Enter would press, so it moves on to the next one. The keyboard's Search key leaves it cleared: under
+        // a touch the next item is the field itself, and focusing it would open the keyboard again.
+        if (byPhysicalKey) focusManager.moveFocus(FocusDirection.Next)
     }
 
     val state = rememberQueryTextFieldState(searchQuery, onChangeSearchQuery)
@@ -156,14 +159,14 @@ private fun SearchField(
                         true
                     }
                 } else {
-                    Modifier.runOnEnterKeyPressed(action = searchAndClearFocus)
+                    Modifier.runOnEnterKeyPressed { searchAndClearFocus(byPhysicalKey = true) }
                 },
             )
             .showSoftKeyboard(remember { searchQuery.isEmpty() })
             .clearFocusOnSoftKeyboardHide(),
         textStyle = searchFieldTextStyle(),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        onKeyboardAction = { searchAndClearFocus() },
+        onKeyboardAction = { searchAndClearFocus(byPhysicalKey = false) },
         lineLimits = TextFieldLineLimits.SingleLine,
         cursorBrush = SolidColor(KatariTheme.colors.onSurface),
         decorator = { innerTextField ->
