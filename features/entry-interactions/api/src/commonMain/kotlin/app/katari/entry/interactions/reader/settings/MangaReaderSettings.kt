@@ -19,7 +19,6 @@ import tachiyomi.i18n.*
 interface MangaReaderSettings : ViewerSettingsProvider {
     val reading: MangaReaderReadingDefinitions
     val display: MangaReaderDisplayDefinitions
-    val eInk: MangaReaderEInkDefinitions
     val pager: MangaReaderPagerDefinitions
     val webtoon: MangaReaderWebtoonDefinitions
     val navigation: MangaReaderNavigationDefinitions
@@ -29,7 +28,6 @@ interface MangaReaderSettings : ViewerSettingsProvider {
     override val settings: List<ViewerSettingDefinition<*>>
         get() = reading.all +
             display.all +
-            eInk.all +
             pager.all +
             webtoon.all +
             navigation.all +
@@ -37,13 +35,10 @@ interface MangaReaderSettings : ViewerSettingsProvider {
             pageText.all
 
     override val sharedSettingDefinitions: Map<ReaderSharedSettingId, ViewerSettingDefinition<Boolean>>
-        get() = mapOf(StandardReaderSharedSettingIds.NextChapterPreparation to reading.prepareNextChapter)
-
-    enum class FlashColor {
-        BLACK,
-        WHITE,
-        WHITE_BLACK,
-    }
+        get() = mapOf(
+            StandardReaderSharedSettingIds.NextChapterPreparation to reading.prepareNextChapter,
+            StandardReaderSharedSettingIds.EInkScreen to display.eInkScreen,
+        )
 
     enum class TappingInvertMode(
         val titleRes: StringResource,
@@ -69,7 +64,10 @@ interface MangaReaderSettings : ViewerSettingsProvider {
         const val ORIENTATION_KEY = "orientation"
 
         /** Reader capabilities the manga reader session provides to shared settings. */
-        val READER_CAPABILITIES: Set<ReaderCapabilityId> = setOf(StandardReaderCapabilities.NextChapterPreparation)
+        val READER_CAPABILITIES: Set<ReaderCapabilityId> = setOf(
+            StandardReaderCapabilities.NextChapterPreparation,
+            StandardReaderCapabilities.EInkRefresh,
+        )
 
         /** Keys used by app-level profile migrations that predate the settings provider. */
         const val CHAPTER_TRANSITION_PREFERENCE_KEY = "chapter_transition"
@@ -84,8 +82,6 @@ interface MangaReaderSettings : ViewerSettingsProvider {
 
         const val WEBTOON_PADDING_MIN = 0
         const val WEBTOON_PADDING_MAX = 25
-
-        const val MILLI_CONVERSION = 100
 
         val AUTO_SCROLL_SPEED_RANGE = AUTO_SCROLL_LEVEL_MIN..AUTO_SCROLL_LEVEL_MAX
 

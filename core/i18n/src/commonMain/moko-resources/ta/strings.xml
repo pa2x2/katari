@@ -304,12 +304,9 @@
     <string name="pref_page_rotate_invert">சுழற்றப்பட்ட அகலமான பக்கங்களின் புரட்டல் நோக்குநிலை</string>
     <string name="pref_cutout_short">கட்அவுட் பகுதியில் உள்ளடக்கத்தைக் காட்டு</string>
     <string name="pref_page_transitions">பக்க மாற்றங்களை உயிரூட்டவும்</string>
-    <string name="pref_flash_page">பக்க மாற்றத்தில் ஃபிளாச்</string>
-    <string name="pref_flash_page_summ">ஈ-மை காட்சிகளில் பேயைக் குறைக்கிறது</string>
     <string name="pref_flash_duration">ஃபிளாச் காலம்</string>
     <string name="pref_show_navigation_mode_summary">வாசகர் திறக்கப்படும்போது சுருக்கமாகக் காட்டுங்கள்</string>
     <string name="pref_flash_duration_summary">%1$s மிநொ</string>
-    <string name="pref_flash_page_interval">ஒவ்வொரு ஃபிளாச்</string>
     <string name="pref_flash_with">உடன் ஃபிளாச்</string>
     <string name="pref_flash_style_black">கருப்பு</string>
     <string name="pref_flash_style_white">வெள்ளை</string>

@@ -375,11 +375,8 @@
     <string name="ext_revoke_trust">Адклікаць давер да ненадзейных пашырэнняў</string>
     <string name="pref_page_rotate">Паварочваць шырокія старонкі пад памер экрана</string>
     <string name="pref_page_rotate_invert">Адлюстроўваць арыентацыю павернутых шырокіх старонак</string>
-    <string name="pref_flash_page">Мігаць пры змене старонкі</string>
-    <string name="pref_flash_page_summ">Змяншае дваенне выявы на экранах e-ink</string>
     <string name="pref_flash_duration">Час мігацення</string>
     <string name="pref_flash_duration_summary">%1$s мс</string>
-    <string name="pref_flash_page_interval">Мігаць кожную</string>
     <string name="pref_flash_with">Мігаць з</string>
     <string name="pref_flash_style_black">Чорным</string>
     <string name="pref_flash_style_white">Белым</string>

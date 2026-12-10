@@ -17,5 +17,6 @@ internal fun bookDocumentReaderPalette(theme: BookDocumentReaderTheme): ReadingP
     BookDocumentReaderTheme.Paper -> ReadingPalette.Paper
     BookDocumentReaderTheme.Dusk -> ReadingPalette.Dusk
     BookDocumentReaderTheme.Black -> ReadingPalette.Black
+    BookDocumentReaderTheme.Ink -> ReadingPalette.Ink
     is BookDocumentReaderTheme.Custom -> ReadingPalette.custom(theme.background, theme.text)
 }

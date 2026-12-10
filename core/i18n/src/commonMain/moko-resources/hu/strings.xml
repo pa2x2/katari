@@ -544,7 +544,6 @@
     <string name="action_ok">Ok</string>
     <string name="pref_storage_location">Tárolási hely</string>
     <string name="relative_time_span_never">Soha</string>
-    <string name="pref_flash_page_summ">E-ink képernyőkön csökkenti a visszamaradó képet</string>
     <string name="unlock_app_title">%s feloldása</string>
     <string name="pref_storage_location_info">Automatikus biztonsági mentésekhez, fejezetek letöltéséhez, és helyi forráshoz használt.</string>
     <string name="syncing_library">Könyvtár szinkronizálása</string>
@@ -556,7 +555,6 @@
     <string name="not_selected">Nem kiválasztott</string>
     <string name="action_move_to_bottom_all_for_series">Sorozat alulra küldése</string>
     <string name="scanlator">Szkennelő-fordító</string>
-    <string name="pref_flash_page">Villantson fehéren lap változtatáskor</string>
     <string name="exception_offline">Nincs internet kapcsolat</string>
     <string name="notification_updating_progress">Könyvtár frissítése... (%s)</string>
     <string name="label_titles_section">Elemek</string>

@@ -56,7 +56,7 @@ class SettingSyncStateTest {
 
     @Test
     fun `a setting made for this device says why it stays, and syncing's own options show nothing`() {
-        settingSyncState(EINK_FLASH, ChoiceSet()) shouldBe
+        settingSyncState(EINK_SCREEN, ChoiceSet()) shouldBe
             SettingSyncState.DeviceOnly(SettingsArea.READERS, DeviceBound.HARDWARE)
         settingSyncState("sync_in_background", ChoiceSet()) shouldBe null
     }
@@ -67,6 +67,6 @@ class SettingSyncStateTest {
         const val LIBRARY_SORT = "library_sorting_mode"
         const val DAILY_GOAL = "statistics_daily_goal_minutes"
         const val DEFAULT_CATEGORY = "default_category"
-        const val EINK_FLASH = "pref_reader_flash"
+        const val EINK_SCREEN = "reader_eink_screen"
     }
 }

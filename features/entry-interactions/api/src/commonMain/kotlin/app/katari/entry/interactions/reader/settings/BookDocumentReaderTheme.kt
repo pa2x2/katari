@@ -27,6 +27,10 @@ sealed interface BookDocumentReaderTheme {
         override val id = "BLACK"
     }
 
+    data object Ink : BookDocumentReaderTheme {
+        override val id = "INK"
+    }
+
     /** [background] and [text] are opaque ARGB colours. */
     data class Custom(val background: Int, val text: Int) : BookDocumentReaderTheme {
         override val id = "$CUSTOM_PREFIX${background.toHex()}:${text.toHex()}"
@@ -35,7 +39,7 @@ sealed interface BookDocumentReaderTheme {
     companion object {
         private const val CUSTOM_PREFIX = "CUSTOM:"
 
-        val presets: List<BookDocumentReaderTheme> = listOf(App, Paper, Dusk, Black)
+        val presets: List<BookDocumentReaderTheme> = listOf(App, Paper, Dusk, Black, Ink)
 
         fun fromId(id: String): BookDocumentReaderTheme? = presets.firstOrNull { it.id == id }
             ?: id.removePrefix(CUSTOM_PREFIX).takeIf { id.startsWith(CUSTOM_PREFIX) }
@@ -64,6 +68,7 @@ val BookDocumentReaderTheme.presetNameRes: StringResource?
         BookDocumentReaderTheme.Paper -> MR.strings.book_document_reader_theme_paper
         BookDocumentReaderTheme.Dusk -> MR.strings.book_document_reader_theme_dusk
         BookDocumentReaderTheme.Black -> MR.strings.book_document_reader_theme_black
+        BookDocumentReaderTheme.Ink -> MR.strings.book_document_reader_theme_ink
         is BookDocumentReaderTheme.Custom -> null
     }
 

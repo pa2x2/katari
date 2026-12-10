@@ -32,20 +32,6 @@ internal class MangaReaderPreferences(
         true,
     )
 
-    val flashOnPageChange: Preference<Boolean> = preferenceStore.getBoolean("pref_reader_flash", false)
-
-    val flashDurationMillis: Preference<Int> = preferenceStore.getInt(
-        "pref_reader_flash_duration",
-        MangaReaderSettings.MILLI_CONVERSION,
-    )
-
-    val flashPageInterval: Preference<Int> = preferenceStore.getInt("pref_reader_flash_interval", 1)
-
-    val flashColor: Preference<MangaReaderSettings.FlashColor> = preferenceStore.getEnum(
-        "pref_reader_flash_mode",
-        MangaReaderSettings.FlashColor.BLACK,
-    )
-
     val doubleTapAnimSpeed: Preference<Int> = preferenceStore.getInt("pref_double_tap_anim_speed", 500)
 
     val showPageNumber: Preference<Boolean> = preferenceStore.getBoolean("pref_show_page_number_key", true)

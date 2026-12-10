@@ -886,6 +886,10 @@
     <string name="pref_book_document_reader_theme">Theme</string>
     <string name="pref_book_document_reader_text_size">Text size</string>
     <string name="pref_book_document_reader_font">Font</string>
+    <string name="pref_book_document_reader_text_weight">Text weight</string>
+    <string name="book_document_reader_text_weight_regular">Regular</string>
+    <string name="book_document_reader_text_weight_semibold">Semibold</string>
+    <string name="book_document_reader_text_weight_bold">Bold</string>
     <string name="book_document_reader_font_serif">Serif</string>
     <string name="book_document_reader_font_sans_serif">Sans serif</string>
     <string name="book_document_reader_font_monospace">Monospace</string>
@@ -1057,6 +1061,7 @@
     <string name="book_document_reader_theme_paper">Paper</string>
     <string name="book_document_reader_theme_dusk">Dusk</string>
     <string name="book_document_reader_theme_black">Black</string>
+    <string name="book_document_reader_theme_ink">Ink</string>
     <string name="book_document_reader_theme_custom">Custom %1$d</string>
     <string name="book_document_reader_theme_custom_unsaved">Custom</string>
     <string name="book_document_reader_new_colors">New colours…</string>
@@ -1521,11 +1526,11 @@
     <string name="pref_page_rotate_invert">Flip orientation of rotated wide pages</string>
     <string name="pref_cutout_short">Show content in cutout area</string>
     <string name="pref_page_transitions">Animate page transitions</string>
-    <string name="pref_flash_page">Flash on page change</string>
-    <string name="pref_flash_page_summ">Reduces ghosting on e-ink displays</string>
+    <string name="pref_eink_screen">E-ink screen</string>
+    <string name="pref_eink_screen_summary">Pages turn without animation, and the screen refreshes as you read to clear ghosting</string>
+    <string name="pref_eink_refresh_interval">Refresh every</string>
     <string name="pref_flash_duration">Flash duration</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
-    <string name="pref_flash_page_interval">Flash every</string>
     <string name="pref_flash_with">Flash with</string>
     <string name="pref_flash_style_black">Black</string>
     <string name="pref_flash_style_white">White</string>

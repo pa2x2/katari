@@ -22,11 +22,13 @@ import app.katari.entry.viewer.settings.shared.ReaderSharedSettingAction
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingAvailability
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingText
 import app.katari.entry.viewer.settings.shared.ResolvedReaderSharedToggleSetting
+import app.katari.entry.viewer.settings.shared.StandardReaderSharedSettingIds
 import app.katari.ui.di.AppUiGraph
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.more.settings.screen.viewer.eInkRefreshPreferences
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -125,7 +127,15 @@ private fun viewerProviderPreferences(category: ViewerSettingsCategory): List<Pr
     val sharedSettings = remember(graph) {
         graph.readerSharedSettingsRegistry.rootSettings()
     }
-    return sharedSettings.map { setting -> setting.toAppPreference() } + destinations
+    return sharedSettings.flatMap { setting -> listOf(setting.toAppPreference()) + setting.appDetails() } +
+        destinations
+}
+
+/** The rows a shared setting shows under its switch on the Readers page. */
+@Composable
+private fun ResolvedReaderSharedToggleSetting.appDetails(): List<Preference> = when (id) {
+    StandardReaderSharedSettingIds.EInkScreen -> eInkRefreshPreferences()
+    else -> emptyList()
 }
 
 @Composable

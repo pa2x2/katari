@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.book.document.reader.settings
 
 import app.katari.entry.interactions.book.reader.translation.BookAutomaticTranslationPreferences
+import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
 import app.katari.entry.interactions.reader.preparation.ReaderChapterPreparationPreferences
 import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
 import app.katari.entry.interactions.reader.settings.BookDocumentLetterSpacing
@@ -12,6 +13,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentTextWeight
 import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
@@ -27,6 +29,7 @@ internal class BookDocumentReaderSettingsProvider(
     preferences: BookDocumentReaderPreferences,
     chapterPreparationPreferences: ReaderChapterPreparationPreferences,
     automaticTranslationPreferences: BookAutomaticTranslationPreferences,
+    eInkPreferences: ReaderEInkPreferences,
 ) : BookDocumentReaderSettings {
     override val id = BookDocumentReaderSettings.SURFACE_ID
     override val category = ViewerSettingsCategory.READER
@@ -182,6 +185,17 @@ internal class BookDocumentReaderSettingsProvider(
         ),
     )
 
+    override val textWeightSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, BookDocumentReaderPreferences.TEXT_WEIGHT_KEY),
+        scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
+        processorDefault = BookDocumentTextWeight.REGULAR,
+        profilePreference = preferences.textWeight,
+        codec = ViewerSettingCodecs.codec(
+            encode = BookDocumentTextWeight::name,
+            decode = { encoded -> BookDocumentTextWeight.entries.firstOrNull { it.name == encoded } },
+        ),
+    )
+
     override val wordSpacingSetting = ViewerSettingDefinition(
         id = ViewerSettingId(id, BookDocumentReaderPreferences.WORD_SPACING_KEY),
         scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
@@ -330,6 +344,14 @@ internal class BookDocumentReaderSettingsProvider(
         codec = ViewerSettingCodecs.Boolean,
     )
 
+    val eInkScreenSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, StandardReaderSharedSettingIds.EInkScreen.value),
+        scope = ViewerSettingScope.PROFILE_ONLY,
+        processorDefault = eInkPreferences.screen.defaultValue(),
+        profilePreference = eInkPreferences.screen,
+        codec = ViewerSettingCodecs.Boolean,
+    )
+
     override val settings = listOf(
         readingModeSetting,
         pageLayoutSetting,
@@ -342,6 +364,7 @@ internal class BookDocumentReaderSettingsProvider(
         publisherStylesSetting,
         textSizeSetting,
         fontSetting,
+        textWeightSetting,
         lineSpacingSetting,
         paragraphSpacingSetting,
         firstLineIndentSetting,
@@ -362,11 +385,13 @@ internal class BookDocumentReaderSettingsProvider(
         chapterTransitionModeSetting,
         prepareNextChapterSetting,
         automaticTranslationSetting,
+        eInkScreenSetting,
     )
 
     override val sharedSettingDefinitions = mapOf(
         StandardReaderSharedSettingIds.NextChapterPreparation to prepareNextChapterSetting,
         BookAutomaticTranslationPreferences.AUTOMATIC_SELECTION_SETTING_ID to automaticTranslationSetting,
+        StandardReaderSharedSettingIds.EInkScreen to eInkScreenSetting,
     )
 
     companion object {

@@ -583,8 +583,6 @@
     <string name="file_null_uri_error">Файл не выбран</string>
     <string name="label_data_storage">Данные и хранение</string>
     <string name="relative_time_span_never">Никогда</string>
-    <string name="pref_flash_page_summ">Уменьшает артефакты у экранов e-ink</string>
-    <string name="pref_flash_page">Мигать при смене страницы</string>
     <string name="action_create">Создать</string>
     <string name="action_apply">Применить</string>
     <string name="no_scanlators_found">Переводчики не найдены</string>
@@ -635,7 +633,6 @@
     <string name="pref_flash_style_black">Чёрная</string>
     <string name="pref_flash_style_white">Белая</string>
     <string name="pref_flash_style_white_black">Белая и чёрная</string>
-    <string name="pref_flash_page_interval">Вспышка каждую</string>
     <string name="manga_interval_expected_update_null">Эта серия либо завершена, либо дата ее выхода неизвестна.</string>
     <string name="invalid_backup_file_unknown">Файл резервной копии поврежден</string>
     <string name="invalid_backup_file_json">Резервное копирование в формате JSON не поддерживается</string>

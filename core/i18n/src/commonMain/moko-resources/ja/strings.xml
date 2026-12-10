@@ -568,8 +568,6 @@
     <string name="app_settings">アプリ設定</string>
     <string name="file_null_uri_error">選択したファイルがありません</string>
     <string name="relative_time_span_never">なし</string>
-    <string name="pref_flash_page_summ">電子インクディスプレイの焼き付きを軽減します</string>
-    <string name="pref_flash_page">ページめくりの時、画面を点滅させる</string>
     <string name="label_data_storage">データとストレージ</string>
     <string name="action_create">作成</string>
     <string name="action_apply">適用</string>
@@ -616,7 +614,6 @@
     <string name="upcoming_guide">今後のご案内</string>
     <string name="pref_flash_duration">点滅時間</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
-    <string name="pref_flash_page_interval">点滅間隔</string>
     <string name="pref_flash_with">点滅</string>
     <string name="pref_flash_style_black">黒</string>
     <string name="pref_flash_style_white">白</string>

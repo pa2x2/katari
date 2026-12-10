@@ -16,6 +16,7 @@ class MangaReaderDisplayDefinitions(
     val showNavigationOverlayOnStart: ViewerSettingDefinition<Boolean>,
     val showNavigationOverlayNewUser: ViewerSettingDefinition<Boolean>,
     val doubleTapAnimSpeed: ViewerSettingDefinition<Int>,
+    val eInkScreen: ViewerSettingDefinition<Boolean>,
 ) {
     val all: List<ViewerSettingDefinition<*>> = listOf(
         readerTheme,
@@ -28,5 +29,6 @@ class MangaReaderDisplayDefinitions(
         showNavigationOverlayOnStart,
         showNavigationOverlayNewUser,
         doubleTapAnimSpeed,
+        eInkScreen,
     )
 }

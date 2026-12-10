@@ -30,6 +30,10 @@ import app.katari.core.platform.link.LinkOpener
 import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderPreferences
 import app.katari.entry.interactions.manga.reader.text.ui.MangaReaderTextFeatures
+import app.katari.entry.interactions.reader.eink.EInkPanel
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
+import app.katari.entry.interactions.reader.eink.EInkStillMotion
+import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
 import app.katari.entry.interactions.reader.window.MangaReader
 import app.katari.entry.interactions.reader.window.MangaReaderNavigation
 import app.katari.entry.interactions.reader.window.MangaReaderRequest
@@ -70,6 +74,8 @@ internal class DesktopMangaReader(
     private val textClipboard: TextClipboard,
     private val screenIdleInhibitor: ScreenIdleInhibitor,
     private val deviceControls: ViewerDeviceControls,
+    private val eInkPreferences: ReaderEInkPreferences,
+    private val eInkPanel: EInkPanel,
 ) : MangaReader {
     private val preferences = MangaReaderPreferences(preferenceStore)
 
@@ -77,7 +83,14 @@ internal class DesktopMangaReader(
     override fun Content(request: MangaReaderRequest, navigation: MangaReaderNavigation) {
         val viewModel = readerViewModel(request)
         val scope = rememberCoroutineScope()
-        val controller = remember(viewModel) { MangaReaderController(viewModel, scope, overlayOrigin = { 0f to 0f }) }
+        val controller = remember(viewModel) {
+            MangaReaderController(
+                viewModel = viewModel,
+                scope = scope,
+                eInkRefresh = EInkRefreshState(eInkPreferences, eInkPanel),
+                overlayOrigin = { 0f to 0f },
+            )
+        }
         DisposableEffect(controller) {
             onDispose(controller::destroy)
         }
@@ -123,11 +136,13 @@ internal class DesktopMangaReader(
             zoomsAboutPointer = true,
         )
         ViewerFullScreen(fullScreen) {
-            Box(modifier = Modifier.fillMaxSize().then(pointer)) {
-                if (shown != null && settings != null) ReaderPages(shown, settings, tapZonesHeld = guideDue)
-                MangaReaderScreen(controller, host)
-                MangaReaderKeys(controller, fullScreen, enabled = shown != null && state.dialog == null)
-                if (guideDue) MangaReaderInputGuide(preferences)
+            EInkStillMotion(controller.eInkRefresh) {
+                Box(modifier = Modifier.fillMaxSize().then(pointer)) {
+                    if (shown != null && settings != null) ReaderPages(shown, settings, tapZonesHeld = guideDue)
+                    MangaReaderScreen(controller, host)
+                    MangaReaderKeys(controller, fullScreen, enabled = shown != null && state.dialog == null)
+                    if (guideDue) MangaReaderInputGuide(preferences)
+                }
             }
         }
     }

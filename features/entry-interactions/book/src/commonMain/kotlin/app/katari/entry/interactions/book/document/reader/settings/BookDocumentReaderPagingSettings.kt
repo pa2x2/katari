@@ -27,7 +27,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The book reader's Reading tab: the reading mode, pages side by side, how one chapter leads to the next and whether
- * turning pages animates. [sharedRows], the readers' shared settings for the tab, end its last group.
+ * pages turn, and keys scroll, smoothly. [sharedRows], the readers' shared settings for the tab, end its last group.
  */
 @Composable
 internal fun BookDocumentReaderPagingSettings(
@@ -61,9 +61,7 @@ internal fun BookDocumentReaderPagingSettings(
         label = { stringResource(it.titleRes) },
     )
     RowGroup {
-        if (mode.effectiveValue != BookDocumentReadingMode.SCROLL) {
-            row { ViewerSettingToggleRow(stringResource(MR.strings.pref_page_transitions), bindings.animatePages) }
-        }
+        row { ViewerSettingToggleRow(stringResource(MR.strings.pref_page_transitions), bindings.animatePages) }
         sharedRows()
     }
 }

@@ -33,6 +33,7 @@ internal class BookDocumentReaderProcessor : BookReaderProcessor {
             StandardReaderCapabilities.StableTextSelection,
             StandardReaderCapabilities.SelectionAnchoring,
             StandardReaderCapabilities.NextChapterPreparation,
+            StandardReaderCapabilities.EInkRefresh,
         )
     }
 }

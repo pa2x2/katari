@@ -2,8 +2,8 @@ package app.katari.sync.client.setting.scope
 
 /**
  * The book reader: `BookDocumentReaderPreferences`, its remembered processors and remote-resource consents. Text,
- * theme and paging sync; page layout, text size, margins, bars and keys stay with the screen they suit unless the
- * person syncs them.
+ * theme and paging sync; page layout, text size and weight, margins, bars and keys stay with the screen they suit
+ * unless the person syncs them.
  */
 internal val BookReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
     person(
@@ -33,6 +33,7 @@ internal val BookReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
     deviceByDefault(
         "book_document_reader_page_layout",
         "book_document_reader_text_size_percent",
+        "book_document_reader_text_weight",
         "book_document_reader_margins",
         "book_document_reader_volume_keys",
         "book_document_reader_invert_volume_keys",

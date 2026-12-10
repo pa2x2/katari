@@ -47,13 +47,15 @@ internal fun KatariTheme(
     val fontFamily = rememberInterfaceFontFamily()
     val typography = remember(fontFamily) { katariTypography(fontFamily) }
     ProvideWindowLayout(wideLayoutsAllowed = tabletUiMode != TabletUiMode.NEVER) {
-        BaseKatariTheme(
-            appTheme = appTheme ?: userTheme.appTheme,
-            isAmoled = amoled ?: userTheme.isAmoled,
-            isDark = userTheme.isDark,
-            typography = typography,
-            content = content,
-        )
+        CompositionLocalProvider(LocalReducedMotion provides rememberSystemReducedMotion()) {
+            BaseKatariTheme(
+                appTheme = appTheme ?: userTheme.appTheme,
+                isAmoled = amoled ?: userTheme.isAmoled,
+                isDark = userTheme.isDark,
+                typography = typography,
+                content = content,
+            )
+        }
     }
 }
 
@@ -136,6 +138,14 @@ object KatariTheme {
         @Composable
         @ReadOnlyComposable
         get() = KatariShapes.current()
+
+    /**
+     * Whether what moves on its own should jump or hold still instead: the system asks for less motion, or the content
+     * is held still ([StillMotion]).
+     */
+    val reducedMotion: Boolean
+        @Composable
+        get() = LocalReducedMotion.current
 }
 
 private fun getThemeColorScheme(

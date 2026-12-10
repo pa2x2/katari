@@ -16,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -36,7 +35,9 @@ import app.katari.entry.interactions.book.document.reader.position.LocalBookDocu
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentUprightGlyphs
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.book.document.reader.vertical.quarterTurned
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
 import app.katari.entry.interactions.viewer.EntryChildWindow
+import app.katari.presentation.kit.theme.rememberMotionScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
@@ -68,6 +69,8 @@ internal fun BookDocumentEndlessViewer(
     onReaderTap: () -> Unit,
     chromeVisible: Boolean,
     keys: BookDocumentReaderKeys,
+    animatesMoves: Boolean,
+    eInkRefresh: EInkRefreshState,
     initialLocation: BookDocumentViewerLocation<EntryChapter>? = null,
     onViewportLocation: (BookDocumentViewerLocation<EntryChapter>) -> Unit = {},
     modifier: Modifier = Modifier,
@@ -366,11 +369,20 @@ internal fun BookDocumentEndlessViewer(
         }
     }
 
-    val scope = rememberCoroutineScope()
+    val scope = rememberMotionScope()
     val lineHeight = with(LocalDensity.current) {
         (BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * LocalBookDocumentTypography.current.textScale).sp.toPx() * BODY_LINE_SPACING
     }
+    val currentAnimatesMoves by rememberUpdatedState(animatesMoves)
     keys.ViewerMoves { command ->
+        suspend fun moveBy(distance: Float): Float =
+            if (currentAnimatesMoves) listState.animateScrollBy(distance) else listState.scrollBy(distance)
+
+        // Only these whole-screen moves count toward an e-ink refresh, and only when they moved: a drag would refresh
+        // mid-way through reading, and a key pressed at either end changes nothing
+        suspend fun turnBy(distance: Float) {
+            if (moveBy(distance) != 0f) eInkRefresh.onPageTurned()
+        }
         val info = listState.layoutInfo
         val screen = (info.viewportEndOffset - info.viewportStartOffset).toFloat()
         // The section read, as the position bar counts sections
@@ -380,11 +392,15 @@ internal fun BookDocumentEndlessViewer(
         }
         scope.launch {
             when (command) {
-                BookDocumentKeyCommand.ScrollDown -> listState.animateScrollBy(lineHeight * KEY_SCROLL_LINES)
-                BookDocumentKeyCommand.ScrollUp -> listState.animateScrollBy(-lineHeight * KEY_SCROLL_LINES)
+                BookDocumentKeyCommand.ScrollDown -> {
+                    val _ = moveBy(lineHeight * KEY_SCROLL_LINES)
+                }
+                BookDocumentKeyCommand.ScrollUp -> {
+                    val _ = moveBy(-lineHeight * KEY_SCROLL_LINES)
+                }
                 // A screen on, the line that was last is the first, so reading goes on from it
-                BookDocumentKeyCommand.NextPage -> listState.animateScrollBy(screen - lineHeight)
-                BookDocumentKeyCommand.PreviousPage -> listState.animateScrollBy(-(screen - lineHeight))
+                BookDocumentKeyCommand.NextPage -> turnBy(screen - lineHeight)
+                BookDocumentKeyCommand.PreviousPage -> turnBy(-(screen - lineHeight))
                 BookDocumentKeyCommand.ChapterStart -> sectionIndices.firstOrNull()?.let { listState.scrollToItem(it) }
                 BookDocumentKeyCommand.ChapterEnd -> sectionIndices.lastOrNull()?.let { last ->
                     listState.scrollToItem(last)

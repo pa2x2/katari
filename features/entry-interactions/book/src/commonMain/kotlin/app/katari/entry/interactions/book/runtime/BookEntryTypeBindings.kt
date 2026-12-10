@@ -25,6 +25,7 @@ import app.katari.entry.interactions.library.EntryLibraryProgressProvider
 import app.katari.entry.interactions.media.DefaultEntryViewerSettingsProvider
 import app.katari.entry.interactions.media.EntryViewerSettingsProvider
 import app.katari.entry.interactions.navigation.EntryContinueProcessor
+import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
 import app.katari.entry.interactions.reader.preparation.ReaderChapterPreparationPreferences
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderFontLibrary
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
@@ -296,10 +297,12 @@ object BookEntryTypeBindings {
         preferences: BookDocumentReaderPreferences,
         chapterPreparationPreferences: ReaderChapterPreparationPreferences,
         automaticTranslationPreferences: BookAutomaticTranslationPreferences,
+        eInkPreferences: ReaderEInkPreferences,
     ): BookDocumentReaderSettingsProvider = BookDocumentReaderSettingsProvider(
         preferences = preferences,
         chapterPreparationPreferences = chapterPreparationPreferences,
         automaticTranslationPreferences = automaticTranslationPreferences,
+        eInkPreferences = eInkPreferences,
     )
 
     @Provides

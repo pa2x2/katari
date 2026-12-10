@@ -568,11 +568,9 @@
     <string name="notification_updating_progress">Aktualizace knihovny... (%s)</string>
     <string name="action_create">Vytvořit</string>
     <string name="relative_time_span_never">Nikdy</string>
-    <string name="pref_flash_page_summ">Snižuje vytváření artefaktů na e-ink displejích</string>
     <string name="action_apply">Použít</string>
     <string name="no_scanlators_found">Žádní překladatelé nenalezeni</string>
     <string name="scanlator">Překladatel</string>
-    <string name="pref_flash_page">Bliknout při změně stránky</string>
     <string name="label_data_storage">Data a úložiště</string>
     <string name="file_null_uri_error">Nevybrán žádný soubor</string>
     <string name="exclude_scanlators">Vynechat překladatele</string>
@@ -613,7 +611,6 @@
     <string name="manga_interval_expected_update_null">Tato manga je buďto dokončená, nebo nemá přibližné datum vydání.</string>
     <string name="label_upcoming">Nadcházející</string>
     <string name="pref_flash_duration">Délka bliknutí</string>
-    <string name="pref_flash_page_interval">Bliknout každých</string>
     <string name="pref_flash_with">Bliknout</string>
     <string name="pref_flash_style_black">Černou</string>
     <string name="pref_flash_style_white_black">Bílou a Černou</string>
