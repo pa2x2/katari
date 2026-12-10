@@ -5,10 +5,12 @@ import androidx.compose.ui.unit.IntSize
 import app.katari.core.image.PlatformBitmap
 import app.katari.core.image.decode.ImageRegionDecoder
 import app.katari.core.image.decode.detectImageType
+import app.katari.text.recognition.api.image.ImageContentKey
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.withContext
-import okio.ByteString.Companion.toByteString
-import java.security.MessageDigest
 
 /**
  * A reader page's image, ready to draw: [size] is what the viewer lays out, in the image's own pixels. Closed once no
@@ -19,19 +21,25 @@ internal sealed interface PageImage : AutoCloseable {
 
     /**
      * A still image, drawn from regions decoded as they come into view. [size] is the image without its borders when
-     * they are cropped. [fileHash] is the SHA-256 of the page file, in hex. Holds the native decoder until [close] and
-     * until every [share] of it is closed.
+     * they are cropped. Holds the native decoder until [close], until every [share] of it is closed and until every
+     * decode under way returns.
      */
-    class Still internal constructor(private val decoder: ImageRegionDecoder, val fileHash: String) : PageImage {
+    class Still internal constructor(private val decoder: ImageRegionDecoder, bytes: ByteArray) : PageImage {
         override val size = IntSize(decoder.width, decoder.height)
 
-        /** The part of the page file shown, in its own pixels: all of it, or what is left once borders are cropped. */
-        val bounds: IntRect get() = decoder.bounds
+        // Only text features need the file's identity, but the file may leave the page cache before they ask for it,
+        // so it is computed from the bytes the image opened with while the page draws, rather than before it opens
+        private val hashing = CoroutineScope(Dispatchers.Default)
+        private val fileContent = hashing.async { ImageContentKey.sha256(bytes.inputStream()) }
 
-        // The native decoder serves one region at a time and must not be closed during a decode
+        // The decoder is used by the viewer until it closes the image, by each share and by each decode under way. The
+        // last of them frees it, so closing never waits for a decode, which can be a long one for a share.
         private val lock = Any()
         private var closed = false
-        private var holders = 1
+        private var users = 1
+
+        // The native decoder serves one region at a time
+        private val decoding = Any()
 
         val isClosed: Boolean get() = synchronized(lock) { closed }
 
@@ -43,15 +51,15 @@ internal sealed interface PageImage : AutoCloseable {
 
         /**
          * Lets text features read the image as the viewer shows it, through a decoder that stays open until the share
-         * is closed even when the viewer closes the image first; null once the decoder is freed.
+         * is closed even when the viewer closes the image first; null once the viewer has closed it.
          */
         fun share(): Share? = synchronized(lock) {
-            if (holders == 0) return null
-            holders++
+            if (closed) return null
+            users++
             Share()
         }
 
-        /** Waits for a decode in progress, which takes a few milliseconds, then frees the decoder unless shared. */
+        /** Frees the decoder unless a share or a decode under way still uses it. */
         override fun close() = synchronized(lock) {
             if (!closed) {
                 closed = true
@@ -61,18 +69,36 @@ internal sealed interface PageImage : AutoCloseable {
 
         private suspend fun decodeWhile(region: IntRect, sampleSize: Int, open: () -> Boolean): PlatformBitmap? =
             withContext(Dispatchers.Default) {
-                synchronized(lock) { if (open()) decoder.decode(region, sampleSize) else null }
+                val used = synchronized(lock) { open().also { if (it) users++ } }
+                if (!used) return@withContext null
+                try {
+                    synchronized(decoding) { decoder.decode(region, sampleSize) }
+                } finally {
+                    synchronized(lock) { release() }
+                }
             }
 
         private fun release() {
-            holders--
-            if (holders == 0) decoder.close()
+            users--
+            if (users == 0) {
+                hashing.cancel()
+                decoder.close()
+            }
         }
 
+        /**
+         * The image as text features read it. [bounds] is the part of the page file shown, in its own pixels: all of
+         * it, or what is left once borders are cropped.
+         */
         inner class Share : AutoCloseable {
             private var released = false
 
-            val image: Still get() = this@Still
+            val size: IntSize get() = this@Still.size
+
+            val bounds: IntRect get() = decoder.bounds
+
+            /** The page file's SHA-256, waited for while it is still being computed. */
+            suspend fun fileContent(): ImageContentKey = this@Still.fileContent.await()
 
             /** [region] of the image divided by [sampleSize]; null once closed or when the region can't be decoded. */
             suspend fun decode(region: IntRect, sampleSize: Int): PlatformBitmap? =
@@ -120,8 +146,7 @@ internal suspend fun openStillImage(
     cropBorders: Boolean,
     displayProfile: ByteArray?,
 ): PageImage.Still? = withContext(Dispatchers.Default) {
-    val fileHash = MessageDigest.getInstance("SHA-256").digest(bytes).toByteString().hex()
-    ImageRegionDecoder.open(bytes.inputStream(), cropBorders, displayProfile)?.let { PageImage.Still(it, fileHash) }
+    ImageRegionDecoder.open(bytes.inputStream(), cropBorders, displayProfile)?.let { PageImage.Still(it, bytes) }
 }
 
 /** Enough of the file for the decoder to tell its format and whether it is animated. */

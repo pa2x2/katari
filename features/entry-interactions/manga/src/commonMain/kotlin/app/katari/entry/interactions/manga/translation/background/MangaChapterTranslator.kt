@@ -25,6 +25,7 @@ import app.katari.translation.api.request.TranslationTargetLanguageSelection
 import app.katari.translation.api.request.TranslationWorkContext
 import app.katari.translation.api.result.TranslationBatchUpdate
 import app.katari.translation.api.result.TranslationFailureReason
+import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 
@@ -91,9 +92,16 @@ internal class MangaChapterTranslator(
         setup: MangaChapterTranslationSetup,
         context: TranslationContext,
     ): PageOutcome {
-        val image = openStillImage(page.read(), cropBorders = false, displayProfile = null)
-            ?.use { MangaDisplayedPageImage.share(it, cropBorders = false) }
-            ?: return PageOutcome.Skipped("unsupported image")
+        val bytes = page.read()
+        // The native decoder can throw on a page it can't read, rather than turn it down
+        val image = try {
+            openStillImage(bytes, cropBorders = false, displayProfile = null)
+                ?.use { MangaDisplayedPageImage.share(it, cropBorders = false) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            return PageOutcome.Skipped("unreadable image: $e")
+        } ?: return PageOutcome.Skipped("unsupported image")
         val result = image.use {
             val request = TextRecognitionRequest(
                 image = image,
