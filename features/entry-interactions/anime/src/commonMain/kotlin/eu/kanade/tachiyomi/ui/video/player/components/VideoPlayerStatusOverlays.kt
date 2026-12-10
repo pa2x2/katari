@@ -138,14 +138,17 @@ internal fun VideoPlayerNoticePill(
         },
         trailing = if (actionLabel != null || onDismiss != null) {
             {
-                actionLabel?.let { Button(label = it, onClick = onAction, style = ButtonStyle.Text) }
-                secondActionLabel?.let { Button(label = it, onClick = onSecondAction, style = ButtonStyle.Text) }
-                onDismiss?.let {
-                    IconButton(
-                        icon = MaterialSymbols.Rounded.Close,
-                        contentDescription = stringResource(MR.strings.action_close),
-                        onClick = it,
-                    )
+                // One group, so a narrow pill moves the notice's controls under its text together rather than one by one
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    actionLabel?.let { Button(label = it, onClick = onAction, style = ButtonStyle.Text) }
+                    secondActionLabel?.let { Button(label = it, onClick = onSecondAction, style = ButtonStyle.Text) }
+                    onDismiss?.let {
+                        IconButton(
+                            icon = MaterialSymbols.Rounded.Close,
+                            contentDescription = stringResource(MR.strings.action_close),
+                            onClick = it,
+                        )
+                    }
                 }
             }
         } else {
