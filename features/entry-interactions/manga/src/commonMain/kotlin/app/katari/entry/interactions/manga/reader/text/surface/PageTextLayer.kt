@@ -33,7 +33,7 @@ internal fun PageTextLayer(
     modifier: Modifier = Modifier,
 ) {
     val currentOnChanged by rememberUpdatedState(onChanged)
-    val still = remember(image, layout, cropBorders) { ShownStill(image.size, layout, cropBorders) }
+    val still = remember(image, layout, cropBorders) { ShownStill(image, layout, cropBorders) }
     DisposableEffect(surface) {
         onDispose {
             surface.shown = null

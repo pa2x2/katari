@@ -159,6 +159,11 @@ private fun MenuItem(
     )
 }
 
+/**
+ * An item that turns something on and off, with a check at its end. It keeps the menu open, so several can be changed
+ * at once, unless [closesMenu]: an item whose change reshapes the menu it is in, such as an app bar toggle folded into
+ * ⋮ that adds or removes the actions beside it, closes it like a plain item.
+ */
 @Composable
 fun CheckMenuItem(
     label: String,
@@ -166,14 +171,17 @@ fun CheckMenuItem(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    enabled: Boolean = true,
+    closesMenu: Boolean = false,
 ) {
     MenuItem(
         label = label,
         onClick = { onCheckedChange(!checked) },
         modifier = modifier,
         icon = icon,
+        enabled = enabled,
         trailing = { Checkbox(checked = checked, onCheckedChange = null) },
-        closesMenu = false,
+        closesMenu = closesMenu,
     )
 }
 

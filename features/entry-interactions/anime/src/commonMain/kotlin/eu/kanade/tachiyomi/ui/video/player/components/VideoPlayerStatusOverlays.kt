@@ -1,9 +1,7 @@
 package eu.kanade.tachiyomi.ui.video.player.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -21,12 +19,12 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.feedback.MessageRow
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.surface.OverlayStyle
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -136,14 +134,17 @@ internal fun VideoPlayerNoticePill(
         },
         trailing = if (actionLabel != null || onDismiss != null) {
             {
-                actionLabel?.let { Button(label = it, onClick = onAction, style = ButtonStyle.Text) }
-                secondActionLabel?.let { Button(label = it, onClick = onSecondAction, style = ButtonStyle.Text) }
-                onDismiss?.let {
-                    IconButton(
-                        icon = MaterialSymbols.Rounded.Close,
-                        contentDescription = stringResource(MR.strings.action_close),
-                        onClick = it,
-                    )
+                // One group, so a narrow pill moves the notice's controls under its text together rather than one by one
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    actionLabel?.let { Button(label = it, onClick = onAction, style = ButtonStyle.Text) }
+                    secondActionLabel?.let { Button(label = it, onClick = onSecondAction, style = ButtonStyle.Text) }
+                    onDismiss?.let {
+                        IconButton(
+                            icon = MaterialSymbols.Rounded.Close,
+                            contentDescription = stringResource(MR.strings.action_close),
+                            onClick = it,
+                        )
+                    }
                 }
             }
         } else {
@@ -188,7 +189,7 @@ private fun VideoPlayerStatusPill(
     label: String,
     modifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null,
+    trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val spacing = KatariTheme.spacing
     OverlayPill(
@@ -197,19 +198,10 @@ private fun VideoPlayerStatusPill(
             .padding(top = spacing.xl, start = spacing.l, end = spacing.l),
         style = OverlayStyle.Scrim,
     ) {
-        Row(
-            modifier = Modifier.padding(
-                start = spacing.l,
-                end = if (trailing != null) spacing.xs else spacing.l,
-                top = spacing.s,
-                bottom = spacing.s,
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(spacing.m),
-        ) {
-            leading?.invoke()
-            Text(text = label, role = TextRole.Body, modifier = Modifier.weight(1f, fill = false))
-            trailing?.let { Row(verticalAlignment = Alignment.CenterVertically) { it() } }
-        }
+        MessageRow(
+            message = { Text(text = label) },
+            leading = { leading?.invoke() },
+            controls = trailing,
+        )
     }
 }

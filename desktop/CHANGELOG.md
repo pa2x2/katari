@@ -1,5 +1,22 @@
 # Desktop Changelog
 
+## [1.8.2] - 2026-12-10
+
+### Changed
+
+- **Downloads:** A downloaded chapter's button shows a check inside a ring instead of a filled circle.
+
+### Improved
+
+- **Updates:** A group's download button shows a piece for each chapter in every state, not only when it's partly downloaded.
+- **Translation:** When the translate toolbar runs out of room, its tools fold into ⋮ before the languages are cut short.
+- **App:** Notices in narrow windows and at large font sizes put their buttons under the text instead of squeezing it into a narrow column.
+
+### Fixed
+
+- **Video player:** Intro and credits marks on the timeline no longer take the played part's colour in themes such as *Strawberry Daiquiri* and *Yotsuba*.
+- **Translation:** Translating or selecting text on a comic page no longer crashes Katari when the page's cached copy was cleared while you read.
+
 ## [1.8.1] - 2026-12-06
 
 ### Changed
@@ -744,7 +761,8 @@
 - Cloudflare checks and extension logins open in a built-in web view.
 - The AppImage checks for new desktop releases and updates itself.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.8.1...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.8.2...HEAD
+[1.8.2]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.8.2
 [1.8.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.8.1
 [1.8.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.8.0
 [1.7.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.7.0

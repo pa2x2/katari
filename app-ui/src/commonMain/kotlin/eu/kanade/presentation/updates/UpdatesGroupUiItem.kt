@@ -101,9 +101,11 @@ internal fun UpdatesGroupUiItem(
                     downloadStateProvider = { items.groupDownloadState() },
                     downloadProgressProvider = { items.groupDownloadProgress() },
                     downloadedShareProvider = {
+                        val states = items.map { it.downloadStateProvider() }
                         DownloadedShare(
-                            downloaded = items.count { it.downloadStateProvider() == EntryDownloadState.DOWNLOADED },
+                            downloaded = states.count { it == EntryDownloadState.DOWNLOADED },
                             total = items.size,
+                            failed = states.count { it == EntryDownloadState.ERROR },
                         )
                     },
                     onClick = { action ->
@@ -139,19 +141,7 @@ private fun List<UpdatesItem>.groupDownloadState(): EntryDownloadState {
     }
 }
 
-/**
- * How far the group is downloaded, 0–100: downloaded updates count in full and the downloading ones by their own
- * progress, out of every update of the group. Counting the whole group makes the ring end where the partly downloaded
- * pieces start, so downloading one chapter of three fills a third of it rather than all of it. It is kept while the next
- * chapter waits in the queue, as it does while the downloader fetches that chapter's pages.
- */
-private fun List<UpdatesItem>.groupDownloadProgress(): Int {
-    val done = sumOf { item ->
-        when (item.downloadStateProvider()) {
-            EntryDownloadState.DOWNLOADED -> 100
-            EntryDownloadState.DOWNLOADING -> item.downloadProgressProvider()
-            EntryDownloadState.QUEUE, EntryDownloadState.NOT_DOWNLOADED, EntryDownloadState.ERROR -> 0
-        }
-    }
-    return done / size
+/** The progress of the group's chapters being downloaded, 0–100 each, so the one under way fills its own piece. */
+private fun List<UpdatesItem>.groupDownloadProgress(): Int = sumOf { item ->
+    if (item.downloadStateProvider() == EntryDownloadState.DOWNLOADING) item.downloadProgressProvider() else 0
 }
