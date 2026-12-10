@@ -33,7 +33,7 @@ enum class ChapterDownloadAction {
 /**
  * A chapter's or group's download button. Its menu adds translating them when [onTranslateClick] is given, and asking
  * another device of the account to download them ([downloadElsewhere]) on a screen that offers it. A group gives
- * [downloadedShareProvider] so that a partly downloaded one shows how much of it is.
+ * [downloadedShareProvider] so that its ring shows each of its chapters.
  */
 @Composable
 fun EntryChapterDownloadIndicator(
