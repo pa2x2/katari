@@ -54,7 +54,7 @@ fun OfferNote(
                 icon?.let { Icon(it, contentDescription = null, modifier = Modifier.size(KatariTheme.sizes.iconSmall)) }
             },
             words = {
-                Column(modifier = Modifier.padding(vertical = spacing.m)) {
+                Column {
                     Text(text = heading, role = TextRole.Supporting)
                     Text(text = text, role = TextRole.Body)
                 }
@@ -71,8 +71,12 @@ fun OfferNote(
             },
             leadingGap = spacing.m,
             trailingGap = spacing.s,
+            // The buttons sit an inset off the note's edges, and the text a margin further, where it sits beside them
+            // or above them; under it, their touch padding is gap enough
+            textMargin = spacing.m - spacing.xs,
+            stackedGap = KatariTheme.sizes.none,
             textEndInset = spacing.l - spacing.xs,
-            modifier = Modifier.padding(start = spacing.l, end = spacing.xs),
+            modifier = Modifier.padding(start = spacing.l, end = spacing.xs, top = spacing.xs, bottom = spacing.xs),
         )
     }
 }
