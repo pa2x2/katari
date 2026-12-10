@@ -10,7 +10,7 @@ import eu.kanade.tachiyomi.data.backup.destination.BackupDeliveries
 import eu.kanade.tachiyomi.data.backup.destination.BackupDelivery
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.cancelNotification
-import tachiyomi.domain.work.WorkOutcome
+import eu.kanade.tachiyomi.util.system.toResult
 import tachiyomi.i18n.context.stringResource
 
 /** Takes what waits for one backup destination there, as [BackupDeliveries.deliver] does; WorkManager retries it. */
@@ -49,11 +49,7 @@ class BackupDeliveryJob(private val context: Context, workerParams: WorkerParame
             }
             BackupDelivery.Idle, BackupDelivery.Unreachable -> Unit
         }
-        return when (delivery.outcome) {
-            WorkOutcome.Done -> Result.success()
-            WorkOutcome.RetryLater -> Result.retry()
-            WorkOutcome.Failed -> Result.failure()
-        }
+        return delivery.outcome.toResult()
     }
 
     companion object {

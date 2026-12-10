@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.data.backup.destination.BackupDeliveries
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
+import eu.kanade.tachiyomi.util.system.toResult
 import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -19,7 +20,6 @@ import tachiyomi.domain.backup.model.BackupOptions
 import tachiyomi.domain.backup.model.BackupTarget
 import tachiyomi.domain.backup.service.BackupRestoreRunner
 import tachiyomi.domain.storage.DocumentUri
-import tachiyomi.domain.work.WorkOutcome
 
 /** Makes a backup: an automatic one for the destinations automatic backups go to, or one the user started. */
 class BackupCreateJob(private val context: Context, workerParams: WorkerParameters) :
@@ -45,11 +45,7 @@ class BackupCreateJob(private val context: Context, workerParams: WorkerParamete
 
         return try {
             if (isAutoBackup) {
-                when (deliveries.backUpAutomatically(notifier::showBackupProgress)) {
-                    WorkOutcome.Done -> Result.success()
-                    WorkOutcome.RetryLater -> Result.retry()
-                    WorkOutcome.Failed -> Result.failure()
-                }
+                deliveries.backUpAutomatically(notifier::showBackupProgress).toResult()
             } else {
                 val target = inputData.getString(DESTINATION_KEY)?.let(BackupTarget::Destination)
                     ?: inputData.getString(LOCATION_URI_KEY)?.let { BackupTarget.Document(DocumentUri(it)) }

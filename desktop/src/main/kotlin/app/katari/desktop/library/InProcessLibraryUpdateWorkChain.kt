@@ -9,7 +9,6 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.library.LibraryUpdateInput
-import eu.kanade.tachiyomi.data.library.LibraryUpdateRun
 import eu.kanade.tachiyomi.data.library.queue.ChainedLibraryUpdate
 import eu.kanade.tachiyomi.data.library.queue.LibraryUpdateWorkChain
 import eu.kanade.tachiyomi.data.library.queue.LibraryUpdateWorkChain.Companion.WORK_NAME
@@ -18,8 +17,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.withContext
-import tachiyomi.core.common.preference.SourcePreferenceProfile
 import tachiyomi.domain.library.update.model.LibraryUpdateProgress
 import tachiyomi.domain.work.WorkOutcome
 
@@ -31,8 +28,7 @@ import tachiyomi.domain.work.WorkOutcome
 @SingleIn(AppScope::class)
 class InProcessLibraryUpdateWorkChain(
     private val work: InProcessWork,
-    private val runFactory: LibraryUpdateRun.Factory,
-    // The queue reads this chain, and only a running update asks it who comes next.
+    // The queue reads this chain, and only a running update needs the queue.
     private val queue: Lazy<WorkChainLibraryUpdateQueue>,
 ) : LibraryUpdateWorkChain, ResumableWork {
     private val progress = MutableStateFlow<Map<String, LibraryUpdateProgress>>(emptyMap())
@@ -53,11 +49,12 @@ class InProcessLibraryUpdateWorkChain(
             ExistingWorkPolicy.Append,
             InProcessWorkRequest(resumeAs = WORK_NAME, input = input.encode()) { run ->
                 try {
-                    // Extensions read logins and API keys from this profile's source preferences, not the active one's.
-                    withContext(SourcePreferenceProfile.of(input.profileId)) {
-                        runFactory.create(input) { published -> progress.update { it + (run.id to published) } }
-                            .run(nextInQueue = queue.value.nextProfileFlow(run.id), onScoped = {})
-                    }
+                    queue.value.runUpdate(
+                        run.id,
+                        input,
+                        onProgress = { published -> progress.update { it + (run.id to published) } },
+                        onScoped = {},
+                    )
                 } finally {
                     progress.update { it - run.id }
                 }

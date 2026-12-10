@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.guava.await
 import logcat.LogPriority
-import tachiyomi.core.common.preference.SourcePreferenceProfile
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.library.update.model.LibraryUpdateProgress
@@ -94,8 +93,7 @@ class AndroidLibraryUpdateWorkChain(
     ) {
         val input = libraryUpdateInputOf(inputData, tags, activeProfileProvider.activeProfileId)
         coroutineScope {
-            // Extensions read logins and API keys from this profile's source preferences, not the active profile's.
-            val job = async(SourcePreferenceProfile.of(input.profileId), start = CoroutineStart.LAZY) { update(input) }
+            val job = async(start = CoroutineStart.LAZY) { update(input) }
             // Registered before the skip check, so a stop either finds the update running or marks it skipped first.
             running[id] = job
             try {

@@ -12,7 +12,7 @@ import eu.kanade.tachiyomi.data.library.queue.WorkChainLibraryUpdateQueue
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
 
-/** One update of the [AndroidLibraryUpdateWorkChain], which runs its [LibraryUpdateRun] in the foreground. */
+/** One update of the [AndroidLibraryUpdateWorkChain], which runs in the foreground. */
 class LibraryUpdateJob(private val context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
 
@@ -23,9 +23,6 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
     private lateinit var queue: WorkChainLibraryUpdateQueue
 
     @Inject
-    private lateinit var runFactory: LibraryUpdateRun.Factory
-
-    @Inject
     private lateinit var notifier: LibraryUpdateNotifier
 
     init {
@@ -34,8 +31,12 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
 
     override suspend fun doWork(): Result {
         chain.runChained(id, inputData, tags) { input ->
-            runFactory.create(input) { progress -> setProgress(chain.progressData(progress)) }
-                .run(nextInQueue = queue.nextProfileFlow(id.toString()), onScoped = { setForegroundSafely() })
+            queue.runUpdate(
+                id.toString(),
+                input,
+                onProgress = { progress -> setProgress(chain.progressData(progress)) },
+                onScoped = { setForegroundSafely() },
+            )
         }
         // A failure would fail every update queued behind this one in the chain.
         return Result.success()

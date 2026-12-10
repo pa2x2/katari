@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.BackoffPolicy
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ListenableWorker
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -13,6 +14,7 @@ import kotlinx.coroutines.guava.await
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.work.WorkBackoff
+import tachiyomi.domain.work.WorkOutcome
 import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -57,6 +59,12 @@ internal fun WorkInfo.isScheduledBeyondItsPeriod(nowMillis: Long): Boolean {
 }
 
 /** Retries the work after [backoff], the policy its shared runner keeps for every platform. */
+fun WorkOutcome.toResult(): ListenableWorker.Result = when (this) {
+    WorkOutcome.Done -> ListenableWorker.Result.success()
+    WorkOutcome.RetryLater -> ListenableWorker.Result.retry()
+    WorkOutcome.Failed -> ListenableWorker.Result.failure()
+}
+
 fun <B : WorkRequest.Builder<B, *>> B.setBackoffCriteria(backoff: WorkBackoff): B = setBackoffCriteria(
     if (backoff.exponential) BackoffPolicy.EXPONENTIAL else BackoffPolicy.LINEAR,
     backoff.initialDelay.inWholeMilliseconds,

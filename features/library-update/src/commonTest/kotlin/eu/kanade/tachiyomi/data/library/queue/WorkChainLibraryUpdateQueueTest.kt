@@ -31,6 +31,7 @@ class WorkChainLibraryUpdateQueueTest {
     private val queue by lazy {
         WorkChainLibraryUpdateQueue(
             chain = chain,
+            runFactory = mockk(),
             selectionFile = LibraryUpdateSelectionFile(TempDirectories(files)),
             profileDatabase = mockk {
                 coEvery { getProfileById(MAIN) } returns profile(MAIN, "Main")
@@ -63,7 +64,7 @@ class WorkChainLibraryUpdateQueueTest {
 
         queue.startNow() shouldBe LibraryUpdateStart.AlreadyQueued
         queue.startSelection(listOf(1L, 2L)) shouldBe LibraryUpdateStart.AlreadyQueued
-        queue.startAutomatic(KIDS) shouldBe LibraryUpdateStart.AlreadyQueued
+        queue.startAutomatic(KIDS)
 
         chain.currentUpdates().map { it.profileId } shouldBe listOf(KIDS, MAIN)
         files.resolve("library_update_selection").listFiles().orEmpty().toList().shouldBeEmpty()

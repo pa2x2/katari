@@ -9,13 +9,10 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
-import logcat.LogPriority
-import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.library.service.LibraryUpdateQueue
 import tachiyomi.domain.library.service.LibraryUpdateSchedule
 import tachiyomi.domain.library.service.LibraryUpdateSchedule.Companion.workName
-import tachiyomi.domain.library.update.model.LibraryUpdateStart
 import tachiyomi.domain.work.WorkOutcome
 import kotlin.time.Duration.Companion.hours
 
@@ -51,11 +48,7 @@ class InProcessLibraryUpdateSchedule(
                 input = mapOf(KEY_PROFILE to profileId.toString()),
                 requiresNetwork = true,
             ) {
-                if (queue.startAutomatic(profileId) == LibraryUpdateStart.AlreadyQueued) {
-                    logcat(LogPriority.INFO) {
-                        "Skipping automatic library update of profile $profileId, one is already queued"
-                    }
-                }
+                queue.startAutomatic(profileId)
                 WorkOutcome.Done
             },
         )

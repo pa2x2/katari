@@ -11,8 +11,8 @@ import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.notify
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
+import eu.kanade.tachiyomi.util.system.toResult
 import kotlinx.coroutines.flow.first
-import tachiyomi.domain.work.WorkOutcome
 
 /**
  * Runs [SyncBackgroundRun] for WorkManager, as the periodic sync, the hand-off, the retry or the long run its input
@@ -39,11 +39,7 @@ class SyncJob(context: Context, workerParams: WorkerParameters) : CoroutineWorke
             }
             else -> run.periodic()
         }
-        return when (outcome) {
-            WorkOutcome.Done -> Result.success()
-            WorkOutcome.RetryLater -> Result.retry()
-            WorkOutcome.Failed -> Result.failure()
-        }
+        return outcome.toResult()
     }
 
     override suspend fun getForegroundInfo(): ForegroundInfo = ForegroundInfo(
