@@ -82,9 +82,9 @@ class DownloadIndicatorMenuItem(
  * translation mark.
  *
  * A group of chapters gives [downloadedShareProvider], and its ring is a [SegmentedRing] in every state: one piece per
- * chapter, the downloaded ones lit, failed ones in the error colour, and the one downloading filling its own piece. The
- * glyph inside tells what a tap does, as a single chapter's does. A group with some chapters downloaded can delete
- * them from its menu.
+ * chapter, the downloaded ones lit, failed ones in the error colour, and the one downloading filling its own piece and
+ * waving, while a queued group's pieces stay still. The glyph inside tells what a tap does, as a single chapter's does.
+ * A group with some chapters downloaded can delete them from its menu.
  *
  * [downloadProgressProvider] gives 0–100 for the chapter being downloaded, and a single chapter shows a spinner at 0.
  * A group gives the sum over its chapters being downloaded.
@@ -339,6 +339,7 @@ private fun DownloadingIndicator(
                 total = downloadedShare.total,
                 done = done,
                 failed = downloadedShare.failed,
+                wavelength = IndicatorWavelength.takeIf { downloadState == DownloadIndicatorState.DOWNLOADING },
                 modifier = Modifier.size(IndicatorSize),
             )
         }
