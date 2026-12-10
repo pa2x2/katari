@@ -521,12 +521,13 @@ internal class MpvPlayer(
         val before = externalSubtitles
         externalSubtitles = opened
         if (!prepared || !loaded || addingExternalAudio) return
-        val removedTrackIds = before.filterNot(opened::contains).mapNotNull { gone ->
-            mpvTracks.firstOrNull { it.kind == MpvTrackKind.Subtitle && it.externalFilename == gone.url }?.id
-        }
+        val removed = before.filterNot(opened::contains)
         val added = opened.filterNot(before::contains)
         session.post { client ->
-            removedTrackIds.forEach { client.command("sub-remove", it.toString()) }
+            // Read from mpv, not from the tracks it last reported: one added just before may not be reported yet.
+            removed.forEach { gone ->
+                client.externalSubtitleTrackId(gone.url)?.let { client.command("sub-remove", it.toString()) }
+            }
             added.forEach(client::addSubtitle)
         }
     }
@@ -635,6 +636,17 @@ internal class MpvPlayer(
         // error with the position, which progress is saved from, still moving. Stopping also clears the playlist.
         session.post { it.command("stop") }
         pendingEvents += VideoPlayerEvent.Failed(error)
+    }
+
+    /** The id of the subtitle track mpv loaded from [url], null when it has none. On the mpv thread. */
+    private fun MpvClient.externalSubtitleTrackId(url: String): Long? {
+        val count = getLong("track-list/count") ?: 0L
+        return (0 until count).firstNotNullOfOrNull { n ->
+            getLong("track-list/$n/id")?.takeIf {
+                getString("track-list/$n/type") == MpvTrackKind.Subtitle.mpvName &&
+                    getString("track-list/$n/external-filename") == url
+            }
+        }
     }
 
     /** Whether the loaded file has an audio track of its own. On the mpv thread. */
