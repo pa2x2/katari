@@ -419,7 +419,6 @@ internal fun BookDocumentReaderScreen(
                             onDismiss = onChapterSelectionDismiss,
                         )
                     }
-                    EInkRefreshHost(eInkRefresh)
                 },
                 overlay = { progressIndicator ->
                     ReaderChrome(
@@ -504,6 +503,9 @@ internal fun BookDocumentReaderScreen(
                             }
                         },
                     )
+                    // Over the chrome, whose footer shows the progress: the whole panel is flashed, as the device's own
+                    // full refresh redraws the whole window
+                    EInkRefreshHost(eInkRefresh)
                     BookDocumentTextSizePill(textSizeZoom, Modifier.align(Alignment.Center))
                     // Under the controls while they show, which cover where it sits
                     if (progressOffer != null && !state.chromeVisible) {
