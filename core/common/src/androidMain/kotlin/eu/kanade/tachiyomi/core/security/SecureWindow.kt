@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.util.view
+package eu.kanade.tachiyomi.core.security
 
 import android.view.Window
 import android.view.WindowManager
