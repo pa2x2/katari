@@ -17,7 +17,6 @@ import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.extension.ExtensionSystemPackages
-import eu.kanade.tachiyomi.extension.kind.ExtensionKinds
 import eu.kanade.tachiyomi.extension.platform.ExtensionClassLoaders
 import eu.kanade.tachiyomi.extension.platform.ExtensionFiles
 import eu.kanade.tachiyomi.extension.platform.ExtensionHostStart
@@ -76,10 +75,9 @@ interface ExtensionBindings {
         @SingleIn(AppScope::class)
         fun extensionPackageInstaller(
             loader: Lazy<ExtensionLoader>,
-            kinds: ExtensionKinds,
             files: ExtensionFiles,
             installEvents: ExtensionInstallEvents,
             jars: ConvertedJarCache,
-        ): ExtensionPackageInstaller = DesktopExtensionPackageInstaller(loader, kinds, files, installEvents, jars)
+        ): ExtensionPackageInstaller = DesktopExtensionPackageInstaller(loader, files, installEvents, jars)
     }
 }
