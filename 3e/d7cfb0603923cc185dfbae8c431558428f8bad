@@ -1,0 +1,39 @@
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/work/SourceMigrationNotifier.kt
+  s_fda9fd00a9c347::t_94144a6b23d2ea 1,3,20,33-35,39-43,46-55,57-72,79-80,91-96,102-103,106,112-124,129,135,138-139,142,144-145
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/work/SourceMigrationReviewVisibility.kt
+  s_fda9fd00a9c347::t_6b78a67589a4f9 4-6,9-10,12-18,20-32
+app/src/main/java/app/katari/sourcemigration/work/AndroidSourceMigrationWork.kt
+  s_fda9fd00a9c347::t_a90f7bf02aa9fe 27-30,52,71,76
+app/src/main/java/app/katari/sourcemigration/work/SourceMigrationDiscoveryWorker.kt
+  s_fda9fd00a9c347::t_7bdd365e46707b 22,30,51,68-70
+app/src/main/java/app/katari/sourcemigration/work/SourceMigrationExecutionWorker.kt
+  s_fda9fd00a9c347::t_5eda97ae428f2a 22,30,51,68-70
+app/src/main/java/app/katari/sourcemigration/work/SourceMigrationNavigation.kt
+  s_fda9fd00a9c347::t_744b3e70ec25a7 3-5
+app/src/main/java/app/katari/sourcemigration/work/SourceMigrationWorkGraph.kt
+  s_fda9fd00a9c347::t_a8c8612d587eda 8,13-14
+app/src/main/java/eu/kanade/tachiyomi/data/notification/AndroidNotificationPoster.kt
+  s_fda9fd00a9c347::t_f2586953a5c02b 4,9,34-35,52-71,83,85,124-125,128,130-131,169-177
+app/src/main/java/eu/kanade/tachiyomi/ui/main/MainActivity.kt
+  s_fda9fd00a9c347::t_82f382a83c003d 45,438-439
+app/src/main/java/eu/kanade/tachiyomi/ui/main/MainIntentDestinations.kt
+  s_fda9fd00a9c347::t_8d6e7acc9eba8a 10,52-53,94-95
+desktop/src/main/kotlin/app/katari/desktop/migration/InProcessSourceMigrationWork.kt
+  s_fda9fd00a9c347::t_618c335d3d2858 12,36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3ed7cfb0603923cc185dfbae8c431558428f8bad",
+  "prompts": {},
+  "sessions": {
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
