@@ -76,4 +76,11 @@
     <string name="about_dont_kill_my_app">Some manufacturers have additional app restrictions that kill background services. This website has more info on how to fix it.</string>
     <string name="sync_mark_hint">The cloud or phone after a setting\'s name says whether it syncs with your other devices. Tap it to change that.</string>
     <string name="onboarding_other_app_extensions">Extensions installed for every app on this device stay available. Those the other app installed privately need installing again from their stores.</string>
+    <!-- The sound outputs the player keeps an audio timing for, named where the device gives no name of its own -->
+    <string name="anime_sound_output_speaker">Speaker</string>
+    <string name="anime_sound_output_wired">Wired headphones</string>
+    <string name="anime_sound_output_bluetooth">Bluetooth device</string>
+    <string name="anime_sound_output_usb">USB audio</string>
+    <string name="anime_sound_output_hdmi">HDMI</string>
+    <string name="anime_sound_output_other">Other output</string>
 </resources>

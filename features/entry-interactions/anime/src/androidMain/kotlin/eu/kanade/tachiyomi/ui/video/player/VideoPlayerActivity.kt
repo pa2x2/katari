@@ -32,6 +32,8 @@ import app.katari.entry.interactions.source.openSourceSettings
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
 import app.katari.telemetry.NamedScreen
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
+import eu.kanade.tachiyomi.ui.video.player.audio.VideoPlayerAudioTiming
+import eu.kanade.tachiyomi.ui.video.player.audio.deviceSoundOutputs
 import eu.kanade.tachiyomi.ui.video.player.background.VideoPlayerBackgroundPlayback
 import eu.kanade.tachiyomi.ui.video.player.brightness.WindowBrightness
 import eu.kanade.tachiyomi.ui.video.player.engine.InstalledMpvAddonEngine
@@ -165,6 +167,11 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
             pictureInPicture = pictureInPicture,
             mediaControls = background,
             volume = volume,
+            audioTiming = VideoPlayerAudioTiming(
+                scope = lifecycleScope,
+                outputs = deviceSoundOutputs(this, getSystemService(Context.AUDIO_SERVICE) as AudioManager),
+                preferences = dependencies.devicePreferences,
+            ),
             volumeControl = null,
             fullScreen = null,
             brightness = brightness,

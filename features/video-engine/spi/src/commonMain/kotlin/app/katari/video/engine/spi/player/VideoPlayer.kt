@@ -85,6 +85,13 @@ interface VideoPlayer {
     fun setSubtitleDelay(delayMs: Long)
 
     /**
+     * Plays the sound [delayMs] of the video's time later than the picture, or earlier for a negative delay, so at
+     * double speed it is heard half as late. It holds until changed, through seeks and track changes, and the
+     * position the player reports stays the picture's.
+     */
+    fun setAudioDelay(delayMs: Long)
+
+    /**
      * Draws the picture into [output] from now on, and no longer where it drew before; null draws it nowhere, as when
      * only the sound plays on. A player draws into one output at a time, and lets go of it when released.
      */

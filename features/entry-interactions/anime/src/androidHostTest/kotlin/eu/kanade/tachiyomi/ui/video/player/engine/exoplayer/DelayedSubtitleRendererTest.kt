@@ -35,7 +35,7 @@ class DelayedSubtitleRendererTest {
     @Test
     fun `lines the renderer had dropped show when the timing moves later, paused or after a seek`() {
         val shown = mutableListOf<String>()
-        val delay = SubtitleDelay()
+        val delays = WatchedDelays()
         val stream = LoadedLines(lines)
         val renderer = DelayedSubtitleRenderer(
             TextRenderer(
@@ -47,7 +47,7 @@ class DelayedSubtitleRendererTest {
                 },
                 null,
             ),
-            delay,
+            delays,
         )
         renderer.init(0, PlayerId.UNSET, Clock.DEFAULT)
         renderer.enable(
@@ -65,15 +65,15 @@ class DelayedSubtitleRendererTest {
         shown shouldBe listOf("two")
 
         // Paused at 5 s: 2 s later is the first line's time
-        delay.delayUs = 2_000_000
+        delays.subtitleUs = 2_000_000
         renderer.render(5_000_000, 0)
         shown shouldBe listOf("one")
-        delay.delayUs = 0
+        delays.subtitleUs = 0
         renderer.render(5_000_000, 0)
         shown shouldBe listOf("two")
 
         // A seek to 5.5 s reads the stream again from there, which no longer has the first line
-        delay.delayUs = 2_000_000
+        delays.subtitleUs = 2_000_000
         stream.seekTo(5_500_000)
         renderer.resetPosition(5_500_000, true)
         renderer.render(5_500_000, 0)

@@ -32,14 +32,15 @@ import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapter
 import eu.kanade.tachiyomi.ui.video.player.markers.chapterAt
 import eu.kanade.tachiyomi.ui.video.player.markers.skippable
 import eu.kanade.tachiyomi.ui.video.player.subtitleSelectionKey
+import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
 import kotlinx.coroutines.launch
 
 /**
  * The player settings: speed, picture, quality, subtitles, audio, source, the episode's chapters, and the title's skip
  * mode and player engine. Picking a chapter seeks to it through [onSeek] and closes the settings to show it playing.
  * Applying a source or resetting saves the progress first, and a reset leaves an Undo for the notice over the video; the subtitle settings close the settings, pause the video
- * and open the subtitle editor, while adjusting the subtitle timing closes them for the timing bar over the video as it
- * plays. A track only mpv plays moves Auto to mpv when picked. When [introTimes] are looked up online, a row under the
+ * and open the subtitle editor, while adjusting the subtitle or audio timing closes them for the timing bar over the video
+ * as it plays. A track only mpv plays moves Auto to mpv when picked. When [introTimes] are looked up online, a row under the
  * skip choice says where they stand with each service and opens their page, which opens a service's match page.
  */
 @Composable
@@ -63,6 +64,7 @@ internal fun VideoPlayerSettingsLayer(
     // An Undo after Reset saves the progress of the player playing then, which the reset may have replaced
     val latestPlayer by rememberUpdatedState(currentPlayer)
     val subtitleTiming by viewModel.subtitleTiming.state.collectAsState()
+    val audioTiming by host.audioTiming.state.collectAsState()
     // The title's own values the settings mark, and Reset drops with the rest
     val overridable = remember(markerSkipSetting) { listOfNotNull(markerSkipSetting) }
     val showsMarkerSkip = markerSkipSetting != null && (introTimes != null || markers.any { it.skippable })
@@ -170,7 +172,13 @@ internal fun VideoPlayerSettingsLayer(
             onAdjustSubtitleTiming = {
                 actions.endSpeedBoost()
                 ui.settingsVisible = false
-                ui.subtitleTimingVisible = true
+                ui.timingBar = VideoPlayerTiming.Subtitles
+            },
+            audioTiming = audioTiming.takeIf { it.adjustable },
+            onAdjustAudioTiming = {
+                actions.endSpeedBoost()
+                ui.settingsVisible = false
+                ui.timingBar = VideoPlayerTiming.Audio
             },
             engine = VideoPlayerEngineChoice(
                 override = current.playback.engineOverride,

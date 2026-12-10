@@ -13,6 +13,8 @@ import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSideGestureType
 import eu.kanade.tachiyomi.ui.video.player.gesture.nextVideoPlayerSeekFeedbackState
 import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackSnapshot
 import eu.kanade.tachiyomi.ui.video.player.subtitle.VideoSubtitleAppearance
+import eu.kanade.tachiyomi.ui.video.player.timing.TimingKeyStep
+import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
 import tachiyomi.domain.entry.model.PictureFraming
 
 /**
@@ -34,11 +36,11 @@ internal class VideoPlayerWatchUiState(
     var episodesDrawerVisible by mutableStateOf(false)
     var subtitleEditorVisible by mutableStateOf(false)
 
-    /** The subtitle timing bar shows over the video, from Settings' Adjust until ✓ closes it. */
-    var subtitleTimingVisible by mutableStateOf(false)
+    /** The timing whose bar shows over the video, from Settings' Adjust until ✓ closes it; one at a time. */
+    var timingBar by mutableStateOf<VideoPlayerTiming?>(null)
 
-    /** How many times a key has stepped the subtitle timing, each showing the timing a moment. */
-    var subtitleTimingKeySteps by mutableIntStateOf(0)
+    /** The step a key last made to a timing, each showing the timing a moment; null before the first. */
+    var timingKeyStep by mutableStateOf<TimingKeyStep?>(null)
 
     /** Puts back the settings ⋮ › Reset just reset, offered over the video a moment; null when there is none. */
     var settingsResetUndo by mutableStateOf<(suspend () -> Unit)?>(null)

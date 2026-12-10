@@ -23,7 +23,9 @@ import app.katari.presentation.kit.theme.TextRole
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.VideoPlaybackOption
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerSubtitleOption
+import eu.kanade.tachiyomi.ui.video.player.audio.AudioTimingState
 import eu.kanade.tachiyomi.ui.video.player.engine.MpvTrackPick
+import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
 import eu.kanade.tachiyomi.ui.video.player.tracks.VideoPlayerAudioTrackOption
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -129,20 +131,41 @@ internal fun SubtitlePlaybackOptionRow(
             )
         }
         timingDelayMs?.let { delayMs ->
-            SettingsRow(
-                title = stringResource(MR.strings.anime_subtitle_timing),
-                subtitle = subtitleTimingLabel(delayMs),
-                trailing = {
-                    Button(
-                        label = stringResource(MR.strings.anime_subtitle_timing_adjust),
-                        onClick = onAdjustTiming,
-                        style = ButtonStyle.Text,
-                        size = ButtonSize.Small,
-                    )
-                },
+            TimingSettingsRow(
+                timing = VideoPlayerTiming.Subtitles,
+                value = timingLabel(delayMs),
+                onAdjust = onAdjustTiming,
             )
         }
     }
+}
+
+/** The audio timing [state] the player applies now, with the sound output it is kept for where outputs have names. */
+@Composable
+internal fun AudioTimingRow(state: AudioTimingState, onAdjust: () -> Unit) {
+    val delay = timingLabel(state.delayMs)
+    TimingSettingsRow(
+        timing = VideoPlayerTiming.Audio,
+        value = state.output?.name?.let { stringResource(MR.strings.anime_audio_timing_on_output, delay, it) } ?: delay,
+        onAdjust = onAdjust,
+    )
+}
+
+/** A [timing] as it is now, [value], and Adjust, which closes the settings for its timing bar over the video. */
+@Composable
+private fun TimingSettingsRow(timing: VideoPlayerTiming, value: String, onAdjust: () -> Unit) {
+    SettingsRow(
+        title = stringResource(timing.title),
+        subtitle = value,
+        trailing = {
+            Button(
+                label = stringResource(MR.strings.anime_timing_adjust),
+                onClick = onAdjust,
+                style = ButtonStyle.Text,
+                size = ButtonSize.Small,
+            )
+        },
+    )
 }
 
 @Composable
