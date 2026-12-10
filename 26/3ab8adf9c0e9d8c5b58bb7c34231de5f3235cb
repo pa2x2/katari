@@ -1,0 +1,23 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/debug/AppDebugInfo.kt
+  s_fda9fd00a9c347::t_665eac12f66172 45-53,55
+app/src/main/java/eu/kanade/presentation/more/settings/screen/debug/AndroidDeviceDiagnostics.kt
+  s_fda9fd00a9c347::t_c0ec147ec4af9b 3,9-10,12-15,19-20,25-28,32-44,53,97-105
+desktop/src/main/kotlin/app/katari/desktop/debug/DesktopDeviceDiagnostics.kt
+  s_fda9fd00a9c347::t_c2227496fe8a9e 40,43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "263ab8adf9c0e9d8c5b58bb7c34231de5f3235cb",
+  "prompts": {},
+  "sessions": {
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
