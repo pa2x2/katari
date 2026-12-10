@@ -40,7 +40,12 @@ class InProcessStatisticsRecapSchedule(
             work.cancelPeriodic(NAME)
             return
         }
-        work.schedulePeriodic(NAME, 1.days, InProcessWorkRequest(resumeAs = NAME) { deliver() })
+        work.schedulePeriodic(
+            NAME,
+            1.days,
+            InProcessWorkRequest(resumeAs = NAME) { deliver() },
+            firstRunIn = StatisticsRecapSchedule.delayUntilFirstRun(),
+        )
     }
 
     override suspend fun resume(kind: String, input: Map<String, String>) {

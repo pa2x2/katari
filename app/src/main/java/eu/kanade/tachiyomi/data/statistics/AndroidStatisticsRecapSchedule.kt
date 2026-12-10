@@ -10,9 +10,8 @@ import eu.kanade.tachiyomi.util.system.workManager
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.statistics.service.StatisticsPreferences
 import tachiyomi.domain.statistics.service.StatisticsRecapSchedule
-import java.time.Duration
-import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
+import kotlin.time.toJavaDuration
 
 @Inject
 class AndroidStatisticsRecapSchedule(
@@ -27,10 +26,8 @@ class AndroidStatisticsRecapSchedule(
             application.workManager.cancelUniqueWork(TAG)
             return
         }
-        val now = LocalDateTime.now()
-        val nextRun = now.toLocalDate().atTime(RUN_HOUR, 0).let { if (it.isAfter(now)) it else it.plusDays(1L) }
         val request = PeriodicWorkRequestBuilder<StatisticsRecapNotificationJob>(1L, TimeUnit.DAYS)
-            .setInitialDelay(Duration.between(now, nextRun).toMinutes(), TimeUnit.MINUTES)
+            .setInitialDelay(StatisticsRecapSchedule.delayUntilFirstRun().toJavaDuration())
             .addTag(TAG)
             .build()
         application.workManager.enqueueUniquePeriodicWorkFromCurrentClock(
@@ -42,6 +39,5 @@ class AndroidStatisticsRecapSchedule(
 
     private companion object {
         const val TAG = "StatisticsRecapNotification"
-        const val RUN_HOUR = 10
     }
 }

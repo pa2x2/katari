@@ -107,13 +107,19 @@ class InProcessWork(
     }
 
     /**
-     * Runs [request] every [interval] as the schedule [name]. A schedule of that name that already runs keeps its last
-     * run, so only the interval and the work change, and a run in progress goes on.
+     * Runs [request] every [interval] as the schedule [name], the first time [firstRunIn] from now, as WorkManager's
+     * initial delay. A schedule of that name that already runs keeps its last run, so only the interval and the work
+     * change, and a run in progress goes on.
      */
-    fun schedulePeriodic(name: String, interval: Duration, request: InProcessWorkRequest) {
+    fun schedulePeriodic(
+        name: String,
+        interval: Duration,
+        request: InProcessWorkRequest,
+        firstRunIn: Duration = Duration.ZERO,
+    ) {
         synchronized(lock) {
             persisted.putSchedule(name, request.resumeAs, request.input)
-            val config = PeriodicConfig(interval, request)
+            val config = PeriodicConfig(interval, request, firstRunAt = nowMillis() + firstRunIn.inWholeMilliseconds)
             val schedule = schedules[name]
             if (schedule != null) {
                 schedule.config.value = config
@@ -204,7 +210,8 @@ class InProcessWork(
         var cancelled = false
     }
 
-    private class PeriodicConfig(val interval: Duration, val request: InProcessWorkRequest)
+    /** [firstRunAt] is in milliseconds since the epoch. */
+    private class PeriodicConfig(val interval: Duration, val request: InProcessWorkRequest, val firstRunAt: Long)
 
     private inner class PeriodicWork(val name: String, initial: PeriodicConfig) {
         val config = MutableStateFlow(initial)
@@ -217,8 +224,9 @@ class InProcessWork(
                     val now = nowMillis()
                     val lastRun = persisted.lastRunAt(name)
                     val due = when {
-                        // A first schedule runs at once, as WorkManager's do, and so does one the clock went back on
-                        lastRun == null || lastRun > now -> now
+                        lastRun == null -> maxOf(now, current.firstRunAt)
+                        // One the clock went back on runs at once, as WorkManager's do
+                        lastRun > now -> now
                         else -> maxOf(now, lastRun + current.interval.inWholeMilliseconds)
                     }
                     nextRuns.update { it + (name to due) }
