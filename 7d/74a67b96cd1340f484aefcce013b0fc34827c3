@@ -1,0 +1,35 @@
+features/entry-interactions/manga/src/androidHostTest/kotlin/app/katari/entry/interactions/manga/reader/text/session/MangaReaderTextSessionFixtures.kt
+  s_9dd47e1849e54e::t_d5fe29f2cb74f1 57,66-71,74-83
+features/entry-interactions/manga/src/androidHostTest/kotlin/app/katari/entry/interactions/manga/reader/text/session/MangaReaderTextSessionTest.kt
+  s_9dd47e1849e54e::t_a7b626a2f794a6 20,73-85
+features/entry-interactions/manga/src/androidHostTest/kotlin/eu/kanade/tachiyomi/ui/reader/loader/EntryPageLoaderTest.kt
+  s_9dd47e1849e54e::t_7d3f273b5d0edf 1-89
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/interaction/MangaReaderTextInteraction.kt
+  s_9dd47e1849e54e::t_b9cc1d1b77ccc2 103
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/session/MangaReaderTextSession.kt
+  s_9dd47e1849e54e::t_9f5f8bf20f5dfb 3,48,229-239,301,404
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/surface/MangaPageTextSurface.kt
+  s_9dd47e1849e54e::t_29501cff1d4e03 18-21
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/surface/ViewerPageTextSurface.kt
+  s_9dd47e1849e54e::t_6f4feb6ca5aee4 33-34,53-54
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/loader/EntryPageLoader.kt
+  s_9dd47e1849e54e::t_73ba870a6cf641 16,28,30,35,114,129-146,309-319
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/loader/PageLoader.kt
+  s_9dd47e1849e54e::t_5d1ebd460a2e07 5-6,71-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7d74a67b96cd1340f484aefcce013b0fc34827c3",
+  "prompts": {},
+  "sessions": {
+    "s_9dd47e1849e54e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "50dc1084-93c7-4b70-a790-9bc92ba5091f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
