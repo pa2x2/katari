@@ -8,6 +8,8 @@ import com.materialkolor.hct.Hct
 import com.materialkolor.ktx.harmonize
 import com.materialkolor.ktx.toColor
 import com.materialkolor.ktx.toHct
+import kotlin.math.abs
+import kotlin.math.withSign
 
 /**
  * The colour roles UI code may use: the Material roles of the current scheme, plus roles Material has no slot for.
@@ -73,7 +75,10 @@ class KatariColors internal constructor(scheme: ColorScheme, isDark: Boolean, is
     /** Series, tracks, rules and hatching of charts. Series accents keep the order statistics assigns them. */
     val chart: ChartColors
 
-    /** Parts of a video that can be skipped, such as an intro, light enough to read over video in either theme. */
+    /**
+     * Parts of a video that can be skipped, such as an intro, light enough to read over video in either theme. Its hue
+     * stays well away from [primary], which fills the played part of the timeline beside it.
+     */
     val mediaMark: Color
 
     /** Text and icons drawn over video or page images, whatever the theme. */
@@ -145,7 +150,7 @@ class KatariColors internal constructor(scheme: ColorScheme, isDark: Boolean, is
         onWarningContainer = warning.onContainer
         active = ToneSet.of(ACTIVE_SEED.harmonize(primary), isDark).accent
         chart = ChartColors(scheme, CHART_SEEDS.map { seed -> ToneSet.of(seed.harmonize(primary), isDark).accent })
-        mediaMark = ToneSet.of(MEDIA_MARK_SEED.harmonize(primary), isDark = true).accent
+        mediaMark = ToneSet.of(MEDIA_MARK_SEED.harmonize(primary).hueApartFrom(primary), isDark = true).accent
     }
 }
 
@@ -169,7 +174,33 @@ private class ToneSet(val accent: Color, val onAccent: Color, val container: Col
     }
 }
 
+/**
+ * [this] turned around the hue circle, away from [other], until their hues are at least [MIN_HUE_DISTANCE] apart.
+ * Harmonizing pulls a seed toward the primary, so a seed near the primary's hue, such as the mark's pink beside
+ * Strawberry's or Yotsuba's, would otherwise come out as the same colour at the same tone. A grey has no hue to keep
+ * away from.
+ */
+private fun Color.hueApartFrom(other: Color): Color {
+    val hct = toHct()
+    val otherHct = other.toHct()
+    if (otherHct.chroma < MIN_HUED_CHROMA) return this
+    // Signed, in -180..180: which way round the circle this hue lies from the other's, and how far
+    val offset = (hct.hue - otherHct.hue + HALF_TURN).mod(FULL_TURN) - HALF_TURN
+    if (abs(offset) >= MIN_HUE_DISTANCE) return this
+    val hue = (otherHct.hue + MIN_HUE_DISTANCE.withSign(offset)).mod(FULL_TURN)
+    return Hct.from(hue, hct.chroma, hct.tone).toColor()
+}
+
 private const val MIN_ROLE_CHROMA = 36.0
+private const val FULL_TURN = 360.0
+private const val HALF_TURN = 180.0
+
+// Far enough that two light colours read as different hues, such as pink and violet, on a 3 dp line over video.
+private const val MIN_HUE_DISTANCE = 60.0
+
+// Below this a colour reads as grey, as the Monochrome theme's primary does.
+private const val MIN_HUED_CHROMA = 8.0
+
 private const val SCRIM_ALPHA = 0.32f
 private const val PLACEHOLDER_ALPHA = 0.12f
 private const val SELECTION_FILL_ALPHA = 0.2f
@@ -188,7 +219,7 @@ private val SUCCESS_SEED = Color(0xFF4CAF50)
 private val WARNING_SEED = Color(0xFFFFB300)
 private val ACTIVE_SEED = Color(0xFFFFC107)
 
-// Pink: apart from the primary of the played part beside it.
+// Pink, unless the primary of the played part beside it is too close to pink.
 private val MEDIA_MARK_SEED = Color(0xFFD81B60)
 
 // Rose, sky, sage, plum and amber: the hues statistics used before they followed the theme.
