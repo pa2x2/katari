@@ -1,0 +1,21 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/TrailingControlsLayout.kt
+  s_a390a82a36a59d::t_a62c51246a801d 33-36,53,84,111-114,133-142,151,180-182,192-193,196,206,213-214,216,227,237-238,240
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/NoticeCard.kt
+  s_a390a82a36a59d::t_de1a9f6569ea9e 55,68-69,71-72,75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1ab27dfb4e20b8fe70753d082a90bcf5ba3d5a07",
+  "prompts": {},
+  "sessions": {
+    "s_a390a82a36a59d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c6e5f5e-8db4-4727-bdd9-6f694473da6e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
