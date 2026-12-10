@@ -402,17 +402,20 @@ object IntroTimesPickKind : SyncedKind<IntroTimesPickPayload>(
     override fun entryKeyOf(payload: IntroTimesPickPayload) = payload.entryKey
 }
 
-/** Local ref: `[entry_id, group_key]`. Synced like [IntroTimesPickKind]: only the rows the person picked. */
-object TheIntroDbPickKind : SyncedKind<TheIntroDbPickPayload>(
+/**
+ * Local ref: `[entry_id, group_key]`. Synced like [IntroTimesPickKind]: only the rows the person picked. The name is
+ * TheIntroDB's, which the match was made for, so devices running earlier versions keep exchanging it.
+ */
+object MediaMatchPickKind : SyncedKind<MediaMatchPickPayload>(
     "entry.theintrodb-pick",
     1,
-    TheIntroDbPickPayload.serializer(),
+    MediaMatchPickPayload.serializer(),
     Absence.TOMBSTONE,
 ) {
     override val dataGroup = DataGroup.TITLE_CHOICES
 
     override val capture = triggers(
-        "theintrodb_matches",
+        "media_matches",
         listOf("entry_id", "group_key"),
         listOf(
             Field(
@@ -430,15 +433,15 @@ object TheIntroDbPickKind : SyncedKind<TheIntroDbPickPayload>(
         condition = { "$it.picked_by_user = 1" },
     )
 
-    override suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<TheIntroDbPickPayload> {
-        val row = reads.database.sync_local_rowsQueries.theIntroDbPickRow(ref.long(0), ref.text(1)).awaitAsOneOrNull()
+    override suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<MediaMatchPickPayload> {
+        val row = reads.database.sync_local_rowsQueries.mediaMatchPickRow(ref.long(0), ref.text(1)).awaitAsOneOrNull()
         return entryChoice(reads, ref.long(0), row, ref.text(1)) { entryKey, row, previous, stamps ->
-            TheIntroDbPickPayload(
+            MediaMatchPickPayload(
                 entryKey = entryKey,
                 groupKey = row.group_key,
                 match = stamps.field(
                     3,
-                    TheIntroDbPick(
+                    MediaMatchPick(
                         tvdbId = row.tvdb_id,
                         tmdbId = row.tmdb_id,
                         imdbId = row.imdb_id,
@@ -453,14 +456,14 @@ object TheIntroDbPickKind : SyncedKind<TheIntroDbPickPayload>(
         }
     }
 
-    override fun merge(local: TheIntroDbPickPayload, incoming: TheIntroDbPickPayload) = local.copy(
+    override fun merge(local: MediaMatchPickPayload, incoming: MediaMatchPickPayload) = local.copy(
         match = latest(local.match, incoming.match),
     )
 
-    override suspend fun apply(writes: LocalWrites, key: String, payload: TheIntroDbPickPayload): ApplyOutcome {
+    override suspend fun apply(writes: LocalWrites, key: String, payload: MediaMatchPickPayload): ApplyOutcome {
         val entryId = writes.entryId(payload.entryKey).idOr { return it }
         val match = payload.match.value
-        writes.database.sync_applyQueries.upsertTheIntroDbPick(
+        writes.database.sync_applyQueries.upsertMediaMatchPick(
             entryId = entryId,
             groupKey = payload.groupKey,
             tvdbId = match.tvdbId,
@@ -475,11 +478,11 @@ object TheIntroDbPickKind : SyncedKind<TheIntroDbPickPayload>(
     }
 
     override suspend fun applyDeletion(writes: LocalWrites, key: String, ref: LocalRef?): ApplyOutcome {
-        ref?.let { writes.database.sync_applyQueries.deleteTheIntroDbPick(it.long(0), it.text(1)) }
+        ref?.let { writes.database.sync_applyQueries.deleteMediaMatchPick(it.long(0), it.text(1)) }
         return ApplyOutcome.Applied(null)
     }
 
-    override fun entryKeyOf(payload: TheIntroDbPickPayload) = payload.entryKey
+    override fun entryKeyOf(payload: MediaMatchPickPayload) = payload.entryKey
 }
 
 /** Local ref: `[entry_id]`. */

@@ -1,10 +1,4 @@
-package app.katari.entry.interactions.anime.introtimes.theintrodb
-
-import app.katari.entry.interactions.anime.introtimes.IntroTimesScope
-import app.katari.entry.interactions.anime.introtimes.season
-import app.katari.entry.interactions.anime.introtimes.titleWords
-import app.katari.entry.interactions.anime.introtimes.yearDistance
-import app.katari.entry.interactions.anime.introtimes.yearsBefore
+package app.katari.entry.interactions.anime.mediamatch
 
 /**
  * The series or film a scope's episodes most likely are among [candidates], or null when none carries [title]. A
@@ -13,10 +7,10 @@ import app.katari.entry.interactions.anime.introtimes.yearsBefore
  * is the one that started closest before them.
  */
 internal fun bestMedia(
-    candidates: List<TheIntroDbCandidate>,
-    scope: IntroTimesScope,
+    candidates: List<MediaCandidate>,
+    scope: MediaMatchScope,
     title: String = scope.title,
-): TheIntroDbCandidate? {
+): MediaCandidate? {
     val wanted = titleWords(title)
     if (wanted.isEmpty()) return null
     val wantsFilm = scope.episodeCount <= 1
@@ -24,7 +18,7 @@ internal fun bestMedia(
     return candidates.withIndex()
         .filter { (_, candidate) -> candidate.titles.any { titleWords(it) == wanted } }
         .minWithOrNull(
-            compareBy<IndexedValue<TheIntroDbCandidate>>(
+            compareBy<IndexedValue<MediaCandidate>>(
                 { (_, candidate) -> if (candidate.film == wantsFilm) 0 else 1 },
                 { (_, candidate) ->
                     if (laterSeason) yearsBefore(candidate.year, scope) else yearDistance(candidate.year, scope)

@@ -58,7 +58,7 @@ private val KINDS: Map<String, Pair<ActivityArea, String>> = mapOf(
     "entry.download-preferences" to (ActivityArea.TitleSettings to "download preferences"),
     "entry.translation-languages" to (ActivityArea.TitleSettings to "translation languages"),
     "entry.intro-times-pick" to (ActivityArea.TitleSettings to "intro times picks"),
-    "entry.theintrodb-pick" to (ActivityArea.TitleSettings to "TheIntroDB picks"),
+    "entry.theintrodb-pick" to (ActivityArea.TitleSettings to "series and film matches"),
     "entry.playback-preferences" to (ActivityArea.TitleSettings to "playback preferences"),
     "episode.subtitle-timing" to (ActivityArea.TitleSettings to "subtitle timings"),
     "setting.profile" to (ActivityArea.Settings to "profile settings"),

@@ -1,44 +1,56 @@
 package app.katari.entry.interactions.anime.introtimes.theintrodb
 
-import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchChoice
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchPick
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchSeason
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchSource
-import app.katari.entry.interactions.anime.introtimes.answerOrNull
+import app.katari.entry.interactions.anime.mediamatch.AiredEpisode
+import app.katari.entry.interactions.anime.mediamatch.MediaCandidate
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisode
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchLookup
+import app.katari.entry.interactions.anime.mediamatch.airedIndex
+import app.katari.entry.interactions.anime.mediamatch.episodeAsks
+import app.katari.entry.interactions.anime.mediamatch.guessPlacement
+import app.katari.entry.interactions.anime.mediamatch.numbersSeasonsByYear
+import app.katari.entry.interactions.anime.mediamatch.placementAt
+import app.katari.entry.interactions.anime.mediamatch.season
+import app.katari.entry.interactions.anime.online.answerOrNull
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
-import tachiyomi.domain.entry.model.TheIntroDbMedia
-import tachiyomi.domain.entry.model.TheIntroDbPlacement
+import tachiyomi.domain.entry.model.MatchedMedia
+import tachiyomi.domain.entry.model.MediaPlacement
 
 /**
  * The match TheIntroDB and IntroDB share, picked by hand: Wikidata's and TVmaze's series and films, a series opened
  * into the episodes TVmaze lists for it so the playing one can be pointed at, with [source]'s times for it.
  */
-internal class TheIntroDbMatchSource(private val lookup: TheIntroDbLookup, private val source: MediaTimesSource) :
-    IntroTimesMatchSource<TheIntroDbCandidate, TheIntroDbMedia> {
+internal class TheIntroDbMatchSource(
+    private val matches: MediaMatchLookup,
+    private val times: MediaTimesLookup,
+    private val source: MediaTimesSource,
+) : IntroTimesMatchSource<MediaCandidate, MatchedMedia> {
 
-    override suspend fun search(query: String): List<TheIntroDbCandidate> = lookup.search(query)
+    override suspend fun search(query: String): List<MediaCandidate> = matches.search(query)
 
-    override suspend fun openMatch(match: TheIntroDbMedia, episode: IntroTimesEpisode): TheIntroDbMatchChoice? {
+    override suspend fun openMatch(match: MatchedMedia, episode: MediaMatchEpisode): TheIntroDbMatchChoice? {
         if (match.placement == null) return film(match)
-        val aired = lookup.aired(match.tvdbId, match.imdbId) ?: return null
-        return TheIntroDbMatchChoice(lookup, source, match, film = false, aired, episode.number ?: PLAYING_FIRST)
+        val aired = matches.aired(match.tvdbId, match.imdbId) ?: return null
+        return TheIntroDbMatchChoice(times, source, match, film = false, aired, episode.number ?: PLAYING_FIRST)
     }
 
     override suspend fun openCandidate(
-        candidate: TheIntroDbCandidate,
-        episode: IntroTimesEpisode,
+        candidate: MediaCandidate,
+        episode: MediaMatchEpisode,
     ): TheIntroDbMatchChoice? {
         if (candidate.film) return film(candidate.toMedia(null))
-        val aired = lookup.aired(candidate.tvdbId, candidate.imdbId) ?: return null
+        val aired = matches.aired(candidate.tvdbId, candidate.imdbId) ?: return null
         // Where the scope's episodes can't be placed, the series opens with none pointed at.
         val media = candidate.toMedia(guessPlacement(episode.scope, aired))
-        return TheIntroDbMatchChoice(lookup, source, media, film = false, aired, episode.number ?: PLAYING_FIRST)
+        return TheIntroDbMatchChoice(times, source, media, film = false, aired, episode.number ?: PLAYING_FIRST)
     }
 
-    private fun film(media: TheIntroDbMedia) =
-        TheIntroDbMatchChoice(lookup, source, media, film = true, aired = emptyList(), number = PLAYING_FIRST)
+    private fun film(media: MatchedMedia) =
+        TheIntroDbMatchChoice(times, source, media, film = true, aired = emptyList(), number = PLAYING_FIRST)
 
     private companion object {
         // An episode without a number of its own is placed as the scope's first.
@@ -52,13 +64,13 @@ internal class TheIntroDbMatchSource(private val lookup: TheIntroDbLookup, priva
  * episodes numbered through, as TheIntroDB is asked for it. Its times are [source]'s.
  */
 internal class TheIntroDbMatchChoice(
-    private val lookup: TheIntroDbLookup,
+    private val times: MediaTimesLookup,
     private val source: MediaTimesSource,
-    private val media: TheIntroDbMedia,
+    private val media: MatchedMedia,
     override val film: Boolean,
     private val aired: List<AiredEpisode>,
     private val number: Int,
-) : IntroTimesMatchChoice<TheIntroDbMedia> {
+) : IntroTimesMatchChoice<MatchedMedia> {
     private val oneRun = aired.numbersSeasonsByYear
 
     override val title get() = media.title
@@ -99,19 +111,19 @@ internal class TheIntroDbMatchChoice(
     }
 
     override suspend fun times(pick: IntroTimesMatchPick?, lengthMs: Long): List<PlaybackMarker>? {
-        if (film) return lookup.times(media, null, lengthMs, source).answerOrNull()
+        if (film) return times.times(media, null, lengthMs, source).answerOrNull()
         val placement = pick?.let { placement(it, playing = 1) } ?: return emptyList()
-        return lookup.times(media, episodeAsks(placement, 1, aired), lengthMs, source).answerOrNull()
+        return times.times(media, episodeAsks(placement, 1, aired), lengthMs, source).answerOrNull()
     }
 
-    override fun match(pick: IntroTimesMatchPick?): TheIntroDbMedia {
+    override fun match(pick: IntroTimesMatchPick?): MatchedMedia {
         val placement = pick?.takeIf { it != located }?.let { placement(it, number) } ?: return media
         return media.copy(placement = placement)
     }
 
     /** Where a scope starts whose [playing]-th episode is [pick]; null when [pick] isn't an episode of the series. */
-    private fun placement(pick: IntroTimesMatchPick, playing: Int): TheIntroDbPlacement? {
-        if (aired.isEmpty()) return TheIntroDbPlacement(pick.season, pick.episode - (playing - 1))
+    private fun placement(pick: IntroTimesMatchPick, playing: Int): MediaPlacement? {
+        if (aired.isEmpty()) return MediaPlacement(pick.season, pick.episode - (playing - 1))
         val index = when {
             oneRun -> pick.episode - 1
             else -> aired.indexOfFirst { it.season == pick.season && it.number == pick.episode }

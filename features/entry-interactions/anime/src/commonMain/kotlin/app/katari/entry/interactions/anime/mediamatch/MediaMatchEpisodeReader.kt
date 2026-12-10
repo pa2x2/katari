@@ -1,4 +1,4 @@
-package app.katari.entry.interactions.anime.introtimes
+package app.katari.entry.interactions.anime.mediamatch
 
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -10,15 +10,15 @@ import tachiyomi.domain.entry.repository.EntryRepository
 /** Reads the scope an episode's times are matched by, for every service alike. */
 @Inject
 @SingleIn(AppScope::class)
-internal class IntroTimesEpisodeReader(
+internal class MediaMatchEpisodeReader(
     private val entryRepository: EntryRepository,
     private val chapterRepository: EntryChapterRepository,
     private val groupRepository: EntryChapterGroupRepository,
 ) {
-    suspend fun episode(chapterId: Long): IntroTimesEpisode? {
+    suspend fun episode(chapterId: Long): MediaMatchEpisode? {
         val chapter = chapterRepository.getChapterById(chapterId) ?: return null
         val entry = entryRepository.getEntryById(chapter.entryId) ?: return null
-        return introTimesEpisode(
+        return mediaMatchEpisode(
             entry = entry,
             episode = chapter,
             entryEpisodes = chapterRepository.getChaptersByEntryIdAwait(entry.id),

@@ -1,13 +1,13 @@
-package app.katari.entry.interactions.anime.introtimes.theintrodb
+package app.katari.entry.interactions.anime.mediamatch
 
-import tachiyomi.domain.entry.model.TheIntroDbMedia
-import tachiyomi.domain.entry.model.TheIntroDbPlacement
+import tachiyomi.domain.entry.model.MatchedMedia
+import tachiyomi.domain.entry.model.MediaPlacement
 
 /**
  * A series or film found by title that TheIntroDB can be asked about by one of its ids. [titles] are every name it is
  * known by, to match a source's title against; [title] is the one shown.
  */
-internal data class TheIntroDbCandidate(
+internal data class MediaCandidate(
     val tvdbId: Long?,
     val tmdbId: Long?,
     val imdbId: String?,
@@ -18,7 +18,7 @@ internal data class TheIntroDbCandidate(
     val coverUrl: String?,
 ) {
     /** [placement] is null for a film. */
-    fun toMedia(placement: TheIntroDbPlacement?) = TheIntroDbMedia(
+    fun toMedia(placement: MediaPlacement?) = MatchedMedia(
         tvdbId = tvdbId,
         tmdbId = tmdbId,
         imdbId = imdbId,
@@ -27,10 +27,10 @@ internal data class TheIntroDbCandidate(
         placement = placement,
     )
 
-    fun isSameAs(other: TheIntroDbCandidate): Boolean =
+    fun isSameAs(other: MediaCandidate): Boolean =
         film == other.film && sharesId(other.tvdbId, other.tmdbId, other.imdbId)
 
-    fun isSameAs(media: TheIntroDbMedia): Boolean =
+    fun isSameAs(media: MatchedMedia): Boolean =
         film == (media.placement == null) && sharesId(media.tvdbId, media.tmdbId, media.imdbId)
 
     // TMDB numbers series and films apart, so ids are only compared between two of the same kind.

@@ -1,6 +1,6 @@
-package app.katari.entry.interactions.anime.introtimes.theintrodb
+package app.katari.entry.interactions.anime.mediamatch
 
-import app.katari.entry.interactions.anime.introtimes.IntroTimesUserAgent
+import app.katari.entry.interactions.anime.online.OnlineUserAgent
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -31,14 +31,14 @@ import kotlin.time.Duration.Companion.seconds
 @SingleIn(AppScope::class)
 internal class WikidataMediaSearch(
     networkHelper: NetworkHelper,
-    private val userAgent: IntroTimesUserAgent,
+    private val userAgent: OnlineUserAgent,
 ) {
     // Wikimedia asks clients to keep their requests few; a search is two.
     private val client by lazy {
         networkHelper.client.newBuilder().rateLimit(permits = 10, period = 10.seconds).build()
     }
 
-    suspend fun search(query: String): List<TheIntroDbCandidate> {
+    suspend fun search(query: String): List<MediaCandidate> {
         val searchUrl = ENDPOINT.toHttpUrl().newBuilder()
             .addQueryParameter("action", "query")
             .addQueryParameter("list", "search")
@@ -71,7 +71,7 @@ internal class WikidataMediaSearch(
     }
 }
 
-private fun WikidataEntity.toCandidate(): TheIntroDbCandidate? {
+private fun WikidataEntity.toCandidate(): MediaCandidate? {
     val seriesTvdbId = text(TVDB_SERIES)?.toLongOrNull()
     val seriesTmdbId = text(TMDB_TV)?.toLongOrNull()
     val film = seriesTvdbId == null && seriesTmdbId == null
@@ -83,7 +83,7 @@ private fun WikidataEntity.toCandidate(): TheIntroDbCandidate? {
     val shown = listOf(Locale.getDefault().language, ALL_LANGUAGES, ENGLISH).firstNotNullOfOrNull { labels[it]?.value }
         ?: names.firstOrNull()
         ?: return null
-    return TheIntroDbCandidate(
+    return MediaCandidate(
         tvdbId = tvdbId,
         tmdbId = tmdbId,
         imdbId = imdbId,

@@ -1,9 +1,9 @@
-package app.katari.entry.interactions.anime.introtimes
+package app.katari.entry.interactions.anime.mediamatch
 
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
-class IntroTimesSeasonTest {
+class TitleSeasonsTest {
 
     @Test
     fun `a title's season is read from its end, with the part of it, and a number that names the show isn't one`() {

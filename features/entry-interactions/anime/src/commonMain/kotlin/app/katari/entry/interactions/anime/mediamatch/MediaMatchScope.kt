@@ -1,4 +1,4 @@
-package app.katari.entry.interactions.anime.introtimes
+package app.katari.entry.interactions.anime.mediamatch
 
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
@@ -25,7 +25,7 @@ import java.time.ZoneOffset
  * @property firstAired the day its source dates that first episode, and [lastAired] the last, when its dates say when
  *   episodes came out.
  */
-internal data class IntroTimesScope(
+internal data class MediaMatchScope(
     val entryId: Long,
     val groupKey: String?,
     val title: String,
@@ -40,11 +40,11 @@ internal data class IntroTimesScope(
 )
 
 /**
- * [number] is the episode's place in its scope, counted from 1 at [IntroTimesScope.firstNumber], or null when it has
+ * [number] is the episode's place in its scope, counted from 1 at [MediaMatchScope.firstNumber], or null when it has
  * no whole number to count by. [name] is what its source calls it.
  */
-internal data class IntroTimesEpisode(
-    val scope: IntroTimesScope,
+internal data class MediaMatchEpisode(
+    val scope: MediaMatchScope,
     val number: Int?,
     val name: String,
 )
@@ -53,13 +53,13 @@ internal data class IntroTimesEpisode(
  * [entryEpisodes] are all the episodes of [entry], the episode's own entry rather than a merged title holding it, and
  * [groupTitles] its groups' titles by key. [show] is the merged entry whose source lists [entry] among its titles.
  */
-internal fun introTimesEpisode(
+internal fun mediaMatchEpisode(
     entry: Entry,
     episode: EntryChapter,
     entryEpisodes: List<EntryChapter>,
     groupTitles: Map<String, String>,
     show: Entry? = null,
-): IntroTimesEpisode {
+): MediaMatchEpisode {
     val grouped = entryEpisodes.mapNotNullTo(HashSet()) { it.groupKey }.size > 1
     // Seasons named by the episodes count only where the source doesn't group them and names more than one.
     val named = !grouped && entryEpisodes.mapNotNullTo(HashSet()) { episodeNameSeason(it.name) }.size > 1
@@ -76,8 +76,8 @@ internal fun introTimesEpisode(
     val first = numbered.minByOrNull { it.chapterNumber }
     val last = numbered.maxByOrNull { it.chapterNumber }
     val dates = releaseDates(scoped)
-    return IntroTimesEpisode(
-        scope = IntroTimesScope(
+    return MediaMatchEpisode(
+        scope = MediaMatchScope(
             entryId = entry.id,
             groupKey = if (grouped) episode.groupKey else nameSeason?.let { "$NAME_SEASON_KEY$it" },
             title = if (show != null && showSeason != null) show.displayTitle else entry.displayTitle,

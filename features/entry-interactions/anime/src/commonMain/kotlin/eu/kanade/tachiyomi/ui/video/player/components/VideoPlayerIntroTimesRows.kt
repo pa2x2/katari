@@ -24,7 +24,7 @@ import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerServiceTimes
 import eu.kanade.tachiyomi.ui.video.player.introtimes.label
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapterName
 import tachiyomi.domain.entry.model.IntroTimesSeries
-import tachiyomi.domain.entry.model.TheIntroDbMedia
+import tachiyomi.domain.entry.model.MatchedMedia
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -40,7 +40,7 @@ internal fun VideoPlayerIntroTimesRows(
     onRetry: (IntroTimesService) -> Unit,
 ) {
     val describeSeries: @Composable (IntroTimesSeries) -> String = { matchedTo(it.title, it.year) }
-    val describeMedia: @Composable (TheIntroDbMedia) -> String = { matchedTo(it.title, it.year) }
+    val describeMedia: @Composable (MatchedMedia) -> String = { matchedTo(it.title, it.year) }
     RowGroup {
         state.aniSkip?.let { times ->
             row { ServiceRow(IntroTimesService.ANISKIP, times, state, describeSeries, onChange, onRetry) }

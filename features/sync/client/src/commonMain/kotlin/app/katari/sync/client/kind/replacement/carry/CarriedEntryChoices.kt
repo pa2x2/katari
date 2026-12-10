@@ -9,10 +9,10 @@ import app.katari.sync.client.kind.entrychoice.ExcludedScanlatorKind
 import app.katari.sync.client.kind.entrychoice.ExcludedScanlatorPayload
 import app.katari.sync.client.kind.entrychoice.IntroTimesPickKind
 import app.katari.sync.client.kind.entrychoice.IntroTimesPickPayload
+import app.katari.sync.client.kind.entrychoice.MediaMatchPickKind
+import app.katari.sync.client.kind.entrychoice.MediaMatchPickPayload
 import app.katari.sync.client.kind.entrychoice.PlaybackPreferencesKind
 import app.katari.sync.client.kind.entrychoice.PlaybackPreferencesPayload
-import app.katari.sync.client.kind.entrychoice.TheIntroDbPickKind
-import app.katari.sync.client.kind.entrychoice.TheIntroDbPickPayload
 import app.katari.sync.client.kind.entrychoice.TranslationLanguagesKind
 import app.katari.sync.client.kind.entrychoice.TranslationLanguagesPayload
 import app.katari.sync.client.kind.entrychoice.ViewerSettingKind
@@ -52,8 +52,8 @@ internal class CarriedEntryChoices(private val carry: ReplacementCarry) {
                     from.copy(entryKey = carry.to, match = pick(from.match, to?.match))
                 }
             }
-            is TheIntroDbPickPayload -> if (carry.isMove) {
-                carried(TheIntroDbPickKind, from.groupKey) { to ->
+            is MediaMatchPickPayload -> if (carry.isMove) {
+                carried(MediaMatchPickKind, from.groupKey) { to ->
                     from.copy(entryKey = carry.to, match = pick(from.match, to?.match))
                 }
             }

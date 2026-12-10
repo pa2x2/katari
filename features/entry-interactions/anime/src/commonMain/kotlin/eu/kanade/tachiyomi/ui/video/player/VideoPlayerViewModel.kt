@@ -3,14 +3,15 @@ package eu.kanade.tachiyomi.ui.video.player
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisodeReader
 import app.katari.entry.interactions.anime.introtimes.aniskip.AniSkipLookup
 import app.katari.entry.interactions.anime.introtimes.aniskip.AniSkipMatchSource
 import app.katari.entry.interactions.anime.introtimes.introdb.IntroDbTimes
-import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbLookup
+import app.katari.entry.interactions.anime.introtimes.theintrodb.MediaTimesLookup
 import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbMatchSource
 import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbTimes
 import app.katari.entry.interactions.anime.media.session.AnimeMediaSessionProcessor
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisodeReader
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchLookup
 import app.katari.entry.interactions.anime.state.resumePositionMs
 import app.katari.entry.interactions.anime.stream.ResolvedStreamCache
 import app.katari.entry.interactions.anime.stream.streamChoiceKey
@@ -134,9 +135,10 @@ internal class VideoPlayerViewModel(
     private val downloadRuntime: EntryDownloadRuntimeFeature,
     private val libraryPreferences: LibraryPreferences,
     private val playerPreferences: AnimePlayerPreferences,
-    introTimesEpisodes: IntroTimesEpisodeReader,
+    mediaMatchEpisodes: MediaMatchEpisodeReader,
     aniSkipLookup: AniSkipLookup,
-    theIntroDbLookup: TheIntroDbLookup,
+    mediaMatches: MediaMatchLookup,
+    mediaTimes: MediaTimesLookup,
     theIntroDbTimes: TheIntroDbTimes,
     introDbTimes: IntroDbTimes,
     progressOffers: EntryProgressOffers,
@@ -153,16 +155,18 @@ internal class VideoPlayerViewModel(
 
     val introTimes = VideoPlayerIntroTimes(
         viewModelScope,
-        introTimesEpisodes,
+        mediaMatchEpisodes,
         aniSkipLookup,
-        theIntroDbLookup,
+        mediaMatches,
+        mediaTimes,
         theIntroDbTimes,
         introDbTimes,
     )
     val aniSkipMatch = VideoPlayerIntroTimesMatch(viewModelScope, AniSkipMatchSource(aniSkipLookup))
     val theIntroDbMatch =
-        VideoPlayerIntroTimesMatch(viewModelScope, TheIntroDbMatchSource(theIntroDbLookup, theIntroDbTimes))
-    val introDbMatch = VideoPlayerIntroTimesMatch(viewModelScope, TheIntroDbMatchSource(theIntroDbLookup, introDbTimes))
+        VideoPlayerIntroTimesMatch(viewModelScope, TheIntroDbMatchSource(mediaMatches, mediaTimes, theIntroDbTimes))
+    val introDbMatch =
+        VideoPlayerIntroTimesMatch(viewModelScope, TheIntroDbMatchSource(mediaMatches, mediaTimes, introDbTimes))
     val progressOffers = VideoPlayerProgressOffers(
         scope = viewModelScope,
         offers = progressOffers,

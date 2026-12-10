@@ -1,9 +1,6 @@
-package app.katari.entry.interactions.anime.introtimes.theintrodb
+package app.katari.entry.interactions.anime.mediamatch
 
-import app.katari.entry.interactions.anime.introtimes.IntroTimesScope
-import app.katari.entry.interactions.anime.introtimes.season
-import app.katari.entry.interactions.anime.introtimes.titleSeason
-import tachiyomi.domain.entry.model.TheIntroDbPlacement
+import tachiyomi.domain.entry.model.MediaPlacement
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
@@ -16,17 +13,17 @@ import kotlin.math.abs
  * the season was off air before it. In a series whose seasons [aired] numbers by year, the scope is where the
  * source's own number falls counted through them.
  */
-internal fun guessPlacement(scope: IntroTimesScope, aired: List<AiredEpisode>): TheIntroDbPlacement? {
-    airedWhenDated(scope, aired)?.let { return TheIntroDbPlacement(season = it.season, firstEpisode = it.number) }
+internal fun guessPlacement(scope: MediaMatchScope, aired: List<AiredEpisode>): MediaPlacement? {
+    airedWhenDated(scope, aired)?.let { return MediaPlacement(season = it.season, firstEpisode = it.number) }
     // A series TVmaze numbers by year runs all year round, and its sources number its episodes through.
     if (aired.numbersSeasonsByYear) {
-        aired.getOrNull((scope.firstNumber ?: 1) - 1)?.let { return TheIntroDbPlacement(it.season, it.number) }
+        aired.getOrNull((scope.firstNumber ?: 1) - 1)?.let { return MediaPlacement(it.season, it.number) }
     }
     val season = scope.season ?: 1
     val firstNumber = scope.firstNumber ?: 1
     val part = titleSeason(scope.title)?.part?.takeIf { scope.listedSeason == null } ?: 1
-    if (part == 1 || firstNumber > 1) return TheIntroDbPlacement(season = season, firstEpisode = firstNumber)
-    return partStart(aired, season, part)?.let { TheIntroDbPlacement(season = season, firstEpisode = it) }
+    if (part == 1 || firstNumber > 1) return MediaPlacement(season = season, firstEpisode = firstNumber)
+    return partStart(aired, season, part)?.let { MediaPlacement(season = season, firstEpisode = it) }
 }
 
 /**
@@ -46,7 +43,7 @@ internal fun partStart(aired: List<AiredEpisode>, season: Int, part: Int): Int? 
  * one as far on came out too: a source that put a season up at once long after it aired may date its first episode
  * the day another one aired, but not both ends.
  */
-private fun airedWhenDated(scope: IntroTimesScope, aired: List<AiredEpisode>): AiredEpisode? {
+private fun airedWhenDated(scope: MediaMatchScope, aired: List<AiredEpisode>): AiredEpisode? {
     val firstDay = scope.firstAired ?: return null
     val lastDay = scope.lastAired ?: return null
     val length = (scope.lastNumber ?: return null) - (scope.firstNumber ?: return null)

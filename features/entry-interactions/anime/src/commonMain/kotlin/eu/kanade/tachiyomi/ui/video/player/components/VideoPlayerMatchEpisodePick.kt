@@ -13,10 +13,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchPick
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchSeason
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisode
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
@@ -217,7 +217,7 @@ private fun TypedEpisode(
 }
 
 /** What the playing episode is called where it comes from: its season group, when it has one, and its own name. */
-private val IntroTimesEpisode.playingName: String
+private val MediaMatchEpisode.playingName: String
     get() = listOfNotNull(scope.seasonName, name).joinToString(" · ")
 
 @Composable

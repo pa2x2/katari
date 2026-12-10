@@ -187,7 +187,7 @@ class ChangeCaptureTest {
                 db.intro_times_matchesQueries.upsert(1, "", 5, null, "Show", 2020, true, 0, null, null)
             }
             expect("theintrodb pick", "entry.theintrodb-pick") {
-                db.theintrodb_matchesQueries.upsert(1, "", 5, null, null, "Show", 2020, 1, 1, true, 0)
+                db.media_matchesQueries.upsert(1, "", 5, null, null, "Show", 2020, 1, 1, true, 0)
             }
             expect("playback preferences", "entry.playback-preferences") {
                 db.playback_preferencesQueries.upsertInsert(

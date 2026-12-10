@@ -1,7 +1,8 @@
 package app.katari.entry.interactions.anime.introtimes.introdb
 
 import app.katari.entry.interactions.anime.introtimes.theintrodb.MediaTimesSource
-import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbEpisode
+import app.katari.entry.interactions.anime.mediamatch.MediaEpisode
+import app.katari.entry.interactions.anime.mediamatch.season
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -17,7 +18,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import tachiyomi.domain.entry.model.TheIntroDbMedia
+import tachiyomi.domain.entry.model.MatchedMedia
 
 /** Asks IntroDB for the intro, recap and credits times viewers submitted, without an account. */
 @Inject
@@ -27,8 +28,8 @@ internal class IntroDbTimes(private val networkHelper: NetworkHelper) : MediaTim
     override val name = "IntroDB"
 
     override suspend fun fetch(
-        media: TheIntroDbMedia,
-        episode: TheIntroDbEpisode?,
+        media: MatchedMedia,
+        episode: MediaEpisode?,
         lengthMs: Long,
     ): List<PlaybackMarker> {
         // IntroDB knows series and films only by their IMDb id, and episodes only by season and number.
@@ -36,11 +37,11 @@ internal class IntroDbTimes(private val networkHelper: NetworkHelper) : MediaTim
         val url = ENDPOINT.toHttpUrl().newBuilder().apply {
             addQueryParameter("imdb_id", imdbId)
             when (episode) {
-                is TheIntroDbEpisode.InSeason -> {
+                is MediaEpisode.InSeason -> {
                     addQueryParameter("season", episode.season.toString())
                     addQueryParameter("episode", episode.episode.toString())
                 }
-                is TheIntroDbEpisode.Running -> return emptyList()
+                is MediaEpisode.Running -> return emptyList()
                 null -> addQueryParameter("is_movie", "true")
             }
         }.build()

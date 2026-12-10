@@ -1,0 +1,1 @@
+ALTER TABLE theintrodb_matches RENAME TO media_matches;

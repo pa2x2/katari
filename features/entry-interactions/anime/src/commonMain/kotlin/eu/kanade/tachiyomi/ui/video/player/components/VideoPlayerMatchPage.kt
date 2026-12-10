@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.anime.introtimes.IntroTimesService
-import app.katari.entry.interactions.anime.introtimes.seriesTitle
+import app.katari.entry.interactions.anime.mediamatch.seriesTitle
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle

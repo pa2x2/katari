@@ -1,15 +1,16 @@
 package eu.kanade.tachiyomi.ui.video.player.introtimes
 
-import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisode
-import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisodeReader
 import app.katari.entry.interactions.anime.introtimes.IntroTimesResult
 import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.entry.interactions.anime.introtimes.OnlineMarker
 import app.katari.entry.interactions.anime.introtimes.aniskip.AniSkipLookup
 import app.katari.entry.interactions.anime.introtimes.introdb.IntroDbTimes
 import app.katari.entry.interactions.anime.introtimes.mergeIntroTimes
-import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbLookup
+import app.katari.entry.interactions.anime.introtimes.theintrodb.MediaTimesLookup
 import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbTimes
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisode
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisodeReader
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchLookup
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.IntroTimesSeries
-import tachiyomi.domain.entry.model.TheIntroDbMedia
+import tachiyomi.domain.entry.model.MatchedMedia
 
 /** Where one service's lookup for the playing episode stands. */
 internal sealed interface VideoPlayerServiceTimes<out M> {
@@ -33,10 +34,10 @@ internal sealed interface VideoPlayerServiceTimes<out M> {
 internal data class VideoPlayerIntroTimesState(
     val chapterId: Long,
     val lengthMs: Long,
-    val episode: IntroTimesEpisode?,
+    val episode: MediaMatchEpisode?,
     val aniSkip: VideoPlayerServiceTimes<IntroTimesSeries>?,
-    val theIntroDb: VideoPlayerServiceTimes<TheIntroDbMedia>?,
-    val introDb: VideoPlayerServiceTimes<TheIntroDbMedia>?,
+    val theIntroDb: VideoPlayerServiceTimes<MatchedMedia>?,
+    val introDb: VideoPlayerServiceTimes<MatchedMedia>?,
 ) {
     /** The markers the player goes by, each service's times arriving as it answers. */
     val markers: List<OnlineMarker> = mergeIntroTimes(
@@ -57,9 +58,10 @@ private fun VideoPlayerServiceTimes<*>?.found() =
  */
 internal class VideoPlayerIntroTimes(
     private val scope: CoroutineScope,
-    private val episodes: IntroTimesEpisodeReader,
+    private val episodes: MediaMatchEpisodeReader,
     private val aniSkip: AniSkipLookup,
-    private val theIntroDb: TheIntroDbLookup,
+    private val mediaMatches: MediaMatchLookup,
+    private val mediaTimes: MediaTimesLookup,
     private val theIntroDbTimes: TheIntroDbTimes,
     private val introDbTimes: IntroDbTimes,
 ) {
@@ -103,11 +105,11 @@ internal class VideoPlayerIntroTimes(
      * Keeps [media] for the playing episode's scope on TheIntroDB and IntroDB, which share it, or None when null, and
      * asks those turned on again.
      */
-    fun pickTheIntroDbMedia(media: TheIntroDbMedia?) {
+    fun pickTheIntroDbMedia(media: MatchedMedia?) {
         val current = request ?: return
         val episode = mutableState.value?.episode ?: return
         // The pick is kept even when the lookups after it are cancelled by the next episode.
-        val picked = scope.launch { theIntroDb.pick(episode.scope, media) }
+        val picked = scope.launch { mediaMatches.pick(episode.scope, media) }
         current.services.filter { it in MEDIA_SERVICES }.forEach { lookUp(it, current, episode, after = picked) }
     }
 
@@ -138,7 +140,7 @@ internal class VideoPlayerIntroTimes(
     }
 
     /** Asks [service] for the episode's times, once [after] is done when given. */
-    private fun lookUp(service: IntroTimesService, current: Request, episode: IntroTimesEpisode, after: Job? = null) {
+    private fun lookUp(service: IntroTimesService, current: Request, episode: MediaMatchEpisode, after: Job? = null) {
         when (service) {
             IntroTimesService.ANISKIP -> launchLookup(service, current, { copy(aniSkip = it) }) {
                 after?.join()
@@ -146,11 +148,11 @@ internal class VideoPlayerIntroTimes(
             }
             IntroTimesService.THEINTRODB -> launchLookup(service, current, { copy(theIntroDb = it) }) {
                 after?.join()
-                theIntroDb.find(episode, current.lengthMs, theIntroDbTimes)
+                mediaTimes.find(episode, current.lengthMs, theIntroDbTimes)
             }
             IntroTimesService.INTRODB -> launchLookup(service, current, { copy(introDb = it) }) {
                 after?.join()
-                theIntroDb.find(episode, current.lengthMs, introDbTimes)
+                mediaTimes.find(episode, current.lengthMs, introDbTimes)
             }
         }
     }

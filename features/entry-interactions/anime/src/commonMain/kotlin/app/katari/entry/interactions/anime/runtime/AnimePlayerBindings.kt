@@ -6,12 +6,13 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.entry.interactions.anime.download.AnimeDownloadProvider
-import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisodeReader
 import app.katari.entry.interactions.anime.introtimes.aniskip.AniSkipLookup
 import app.katari.entry.interactions.anime.introtimes.introdb.IntroDbTimes
-import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbLookup
+import app.katari.entry.interactions.anime.introtimes.theintrodb.MediaTimesLookup
 import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbTimes
 import app.katari.entry.interactions.anime.media.session.AnimeMediaSessionProcessor
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisodeReader
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchLookup
 import app.katari.entry.interactions.anime.stream.PreferredHeight
 import app.katari.entry.interactions.anime.stream.StreamTypeProbe
 import app.katari.entry.interactions.child.EntryChildListFeature
@@ -127,9 +128,10 @@ object AnimePlayerBindings {
         downloadRuntime: EntryDownloadRuntimeFeature,
         libraryPreferences: LibraryPreferences,
         playerPreferences: AnimePlayerPreferences,
-        introTimesEpisodes: IntroTimesEpisodeReader,
+        mediaMatchEpisodes: MediaMatchEpisodeReader,
         aniSkipLookup: AniSkipLookup,
-        theIntroDbLookup: TheIntroDbLookup,
+        mediaMatches: MediaMatchLookup,
+        mediaTimes: MediaTimesLookup,
         theIntroDbTimes: TheIntroDbTimes,
         introDbTimes: IntroDbTimes,
         progressOffers: EntryProgressOffers,
@@ -156,9 +158,10 @@ object AnimePlayerBindings {
             downloadRuntime = downloadRuntime,
             libraryPreferences = libraryPreferences,
             playerPreferences = playerPreferences,
-            introTimesEpisodes = introTimesEpisodes,
+            mediaMatchEpisodes = mediaMatchEpisodes,
             aniSkipLookup = aniSkipLookup,
-            theIntroDbLookup = theIntroDbLookup,
+            mediaMatches = mediaMatches,
+            mediaTimes = mediaTimes,
             theIntroDbTimes = theIntroDbTimes,
             introDbTimes = introDbTimes,
             progressOffers = progressOffers,

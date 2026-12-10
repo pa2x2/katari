@@ -1,6 +1,6 @@
-package app.katari.entry.interactions.anime.introtimes.theintrodb
+package app.katari.entry.interactions.anime.mediamatch
 
-import app.katari.entry.interactions.anime.introtimes.IntroTimesUserAgent
+import app.katari.entry.interactions.anime.online.OnlineUserAgent
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -40,7 +40,7 @@ internal data class AiredEpisode(
 @SingleIn(AppScope::class)
 internal class TvMazeShows(
     networkHelper: NetworkHelper,
-    private val userAgent: IntroTimesUserAgent,
+    private val userAgent: OnlineUserAgent,
 ) {
     // TVmaze answers 20 requests every 10 seconds and 429 above that.
     private val client by lazy {
@@ -48,7 +48,7 @@ internal class TvMazeShows(
     }
 
     /** Series by [query] that TheIntroDB can be asked about, which takes a TVDB or IMDb id. */
-    suspend fun search(query: String): List<TheIntroDbCandidate> {
+    suspend fun search(query: String): List<MediaCandidate> {
         val url = "$ENDPOINT/search/shows".toHttpUrl().newBuilder().addQueryParameter("q", query).build()
         return json.decodeFromString<List<TvMazeSearchHit>>(get(url) ?: return emptyList()).mapNotNull {
             it.show.toCandidate()
@@ -92,9 +92,9 @@ internal class TvMazeShows(
     }
 }
 
-private fun TvMazeShow.toCandidate(): TheIntroDbCandidate? {
+private fun TvMazeShow.toCandidate(): MediaCandidate? {
     if (externals.thetvdb == null && externals.imdb == null) return null
-    return TheIntroDbCandidate(
+    return MediaCandidate(
         tvdbId = externals.thetvdb,
         tmdbId = null,
         imdbId = externals.imdb,

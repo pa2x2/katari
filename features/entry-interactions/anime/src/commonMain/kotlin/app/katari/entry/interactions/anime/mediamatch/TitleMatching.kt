@@ -1,4 +1,4 @@
-package app.katari.entry.interactions.anime.introtimes
+package app.katari.entry.interactions.anime.mediamatch
 
 import java.text.Normalizer
 import kotlin.math.abs
@@ -26,7 +26,7 @@ internal fun titleWords(title: String): Set<String> =
  * How far a series' [year] is from the year [scope] came out, for ranking remakes and seasons with the same name; a
  * series without a year ranks with those too far off to tell apart.
  */
-internal fun yearDistance(year: Int?, scope: IntroTimesScope): Int {
+internal fun yearDistance(year: Int?, scope: MediaMatchScope): Int {
     val wanted = scope.year ?: return 0
     year ?: return FAR
     return abs(year - wanted).coerceAtMost(FAR)
@@ -36,7 +36,7 @@ internal fun yearDistance(year: Int?, scope: IntroTimesScope): Int {
  * How many years before [scope]'s episodes a series started in [year], for ranking the series a later season belongs
  * to: its own year is that of the first season. One that started after them, or has no year, ranks last.
  */
-internal fun yearsBefore(year: Int?, scope: IntroTimesScope): Int {
+internal fun yearsBefore(year: Int?, scope: MediaMatchScope): Int {
     val wanted = scope.year ?: return 0
     return year?.takeIf { it <= wanted }?.let { wanted - it } ?: Int.MAX_VALUE
 }

@@ -1,11 +1,14 @@
-package app.katari.entry.interactions.anime.introtimes
+package app.katari.entry.interactions.anime.mediamatch
 
+import app.katari.entry.interactions.anime.introtimes.aniskip.firstSeason
+import app.katari.entry.interactions.anime.introtimes.matched
+import app.katari.entry.interactions.anime.introtimes.theintrodb.asked
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 
-class IntroTimesScopeTest {
+class MediaMatchScopeTest {
 
     @Test
     fun `a second season numbered on from the first asks AniSkip from 1, and a half episode isn't asked`() {
@@ -14,14 +17,14 @@ class IntroTimesScopeTest {
         val secondSeason = (13..24).map { episode(it.toDouble(), "s2") } + episode(18.5, "s2")
         val episodes = firstSeason + secondSeason
 
-        val thirteenth = introTimesEpisode(entry, secondSeason.first(), episodes, mapOf("s2" to "Season 2"))
+        val thirteenth = mediaMatchEpisode(entry, secondSeason.first(), episodes, mapOf("s2" to "Season 2"))
         thirteenth.number shouldBe 1
         thirteenth.scope.groupKey shouldBe "s2"
         thirteenth.scope.seasonName shouldBe "Season 2"
         thirteenth.scope.episodeCount shouldBe 12
         thirteenth.scope.firstNumber shouldBe 13
 
-        introTimesEpisode(entry, secondSeason.last(), episodes, emptyMap()).number shouldBe null
+        mediaMatchEpisode(entry, secondSeason.last(), episodes, emptyMap()).number shouldBe null
     }
 
     @Test
@@ -36,7 +39,7 @@ class IntroTimesScopeTest {
             named(5, "S4 E21 - From You, 2,000 Years Ago", 21.0),
         )
 
-        val playing = introTimesEpisode(entry, episodes[2], episodes, emptyMap())
+        val playing = mediaMatchEpisode(entry, episodes[2], episodes, emptyMap())
         playing.scope.listedSeason shouldBe 3
         playing.scope.groupKey shouldBe "S3"
         playing.scope.episodeCount shouldBe 3
@@ -51,12 +54,12 @@ class IntroTimesScopeTest {
         val third = Entry.create().copy(id = 7, title = "Season 3")
         val episodes = (1..24).map { episode(it.toDouble(), group = null) }
 
-        val scope = introTimesEpisode(third, episodes.first(), episodes, emptyMap(), show).scope
+        val scope = mediaMatchEpisode(third, episodes.first(), episodes, emptyMap(), show).scope
         scope.title shouldBe "House"
         scope.listedSeason shouldBe 3
 
         val specials = third.copy(title = "Specials")
-        val special = introTimesEpisode(specials, episodes.first(), episodes, emptyMap(), show).scope
+        val special = mediaMatchEpisode(specials, episodes.first(), episodes, emptyMap(), show).scope
         special.title shouldBe "Specials"
         special.listedSeason shouldBe null
     }
@@ -75,7 +78,7 @@ class IntroTimesScopeTest {
             )
         }
 
-        val scope = introTimesEpisode(entry, episodes[5], episodes, emptyMap()).scope
+        val scope = mediaMatchEpisode(entry, episodes[5], episodes, emptyMap()).scope
         scope.year shouldBe null
         scope.firstAired shouldBe null
     }

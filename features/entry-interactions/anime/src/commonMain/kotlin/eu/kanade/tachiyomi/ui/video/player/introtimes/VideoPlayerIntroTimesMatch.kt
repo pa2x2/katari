@@ -1,11 +1,11 @@
 package eu.kanade.tachiyomi.ui.video.player.introtimes
 
-import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchChoice
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchPick
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchSource
 import app.katari.entry.interactions.anime.introtimes.IntroTimesResult
 import app.katari.entry.interactions.anime.introtimes.matched
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisode
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -55,7 +55,7 @@ internal sealed interface VideoPlayerMatchOpened<out M> {
  * @property opened null when nothing is in use and nothing was picked from the search yet.
  */
 internal data class VideoPlayerMatchState<M>(
-    val episode: IntroTimesEpisode,
+    val episode: MediaMatchEpisode,
     val lengthMs: Long,
     val current: M?,
     val pickedNone: Boolean,
@@ -80,7 +80,7 @@ internal class VideoPlayerIntroTimesMatch<C, M : Any>(
     private var job: Job? = null
 
     /** Opens the page on [current], or on the search when nothing is in use. */
-    fun open(episode: IntroTimesEpisode, lengthMs: Long, current: M?, pickedNone: Boolean) {
+    fun open(episode: MediaMatchEpisode, lengthMs: Long, current: M?, pickedNone: Boolean) {
         job?.cancel()
         mutableState.value = VideoPlayerMatchState(
             episode = episode,

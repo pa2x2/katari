@@ -1,4 +1,4 @@
-package app.katari.entry.interactions.anime.introtimes
+package app.katari.entry.interactions.anime.mediamatch
 
 /**
  * A title split into the series it names and the season it says: "Overlord II" is season 2 of "Overlord". [part] is
@@ -43,11 +43,11 @@ private fun wholeSeason(text: String): TitleSeason? {
 }
 
 /** The season [this] scope's episodes are, as its source lists them or else its title says; null when neither does. */
-internal val IntroTimesScope.season: Int?
+internal val MediaMatchScope.season: Int?
     get() = listedSeason ?: titleSeason(title)?.season
 
 /** The scope's title without the season it names, which is how services that keep a series whole know it. */
-internal val IntroTimesScope.seriesTitle: String
+internal val MediaMatchScope.seriesTitle: String
     get() = titleSeason(title)?.series ?: title
 
 // "Kaiju No. 8" and "Part 2" end in a number that counts something other than seasons.

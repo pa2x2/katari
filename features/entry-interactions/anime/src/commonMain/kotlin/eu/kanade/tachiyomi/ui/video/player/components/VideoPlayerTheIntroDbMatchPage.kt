@@ -7,7 +7,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.interactions.anime.introtimes.IntroTimesService
-import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbCandidate
+import app.katari.entry.interactions.anime.mediamatch.MediaCandidate
 import app.katari.presentation.kit.content.CoverBacking
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
@@ -20,7 +20,7 @@ import app.katari.presentation.kit.sheet.ViewerSettingsSubpage
 import app.katari.presentation.kit.theme.TextRole
 import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesMatch
-import tachiyomi.domain.entry.model.TheIntroDbMedia
+import tachiyomi.domain.entry.model.MatchedMedia
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -31,8 +31,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 internal fun videoPlayerTheIntroDbMatchPage(
     service: IntroTimesService,
-    match: VideoPlayerIntroTimesMatch<TheIntroDbCandidate, TheIntroDbMedia>,
-    onUse: (TheIntroDbMedia?) -> Unit,
+    match: VideoPlayerIntroTimesMatch<MediaCandidate, MatchedMedia>,
+    onUse: (MatchedMedia?) -> Unit,
     onBack: () -> Unit,
 ): ViewerSettingsSubpage? {
     return videoPlayerMatchPage(
@@ -42,7 +42,7 @@ internal fun videoPlayerTheIntroDbMatchPage(
             searchPlaceholder = stringResource(MR.strings.anime_intro_times_media_search_placeholder),
             searchFailed = stringResource(MR.strings.anime_intro_times_media_search_failed),
             openFailed = stringResource(MR.strings.anime_intro_times_episodes_failed),
-            inUse = TheIntroDbCandidate::isSameAs,
+            inUse = MediaCandidate::isSameAs,
             candidateRow = { candidate, onClick -> CandidateRow(candidate, onClick) },
             credit = { tvMazeCredit() },
         ),
@@ -63,7 +63,7 @@ private fun RowListScope.tvMazeCredit() {
 }
 
 @Composable
-private fun CandidateRow(candidate: TheIntroDbCandidate, onClick: () -> Unit) {
+private fun CandidateRow(candidate: MediaCandidate, onClick: () -> Unit) {
     CoverRow(
         cover = {
             AsyncImage(

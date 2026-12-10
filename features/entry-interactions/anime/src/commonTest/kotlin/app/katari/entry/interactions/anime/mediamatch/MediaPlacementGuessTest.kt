@@ -1,13 +1,11 @@
-package app.katari.entry.interactions.anime.introtimes.theintrodb
+package app.katari.entry.interactions.anime.mediamatch
 
-import app.katari.entry.interactions.anime.introtimes.IntroTimesScope
-import app.katari.entry.interactions.anime.introtimes.seasonNumber
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
-import tachiyomi.domain.entry.model.TheIntroDbPlacement
+import tachiyomi.domain.entry.model.MediaPlacement
 import java.time.LocalDate
 
-class TheIntroDbPlacementGuessTest {
+class MediaPlacementGuessTest {
 
     @Test
     fun `a second part numbered from 1 is placed where it aired, though its source dates it a day late`() {
@@ -24,7 +22,7 @@ class TheIntroDbPlacementGuessTest {
             lastAired = LocalDate.of(2022, 1, 17),
         )
 
-        guessPlacement(scope, aired) shouldBe TheIntroDbPlacement(season = 4, firstEpisode = 17)
+        guessPlacement(scope, aired) shouldBe MediaPlacement(season = 4, firstEpisode = 17)
     }
 
     @Test
@@ -47,7 +45,7 @@ class TheIntroDbPlacementGuessTest {
             lastAired = LocalDate.of(2020, 12, 14),
         )
 
-        guessPlacement(putUp, aired) shouldBe TheIntroDbPlacement(season = 3, firstEpisode = 13)
+        guessPlacement(putUp, aired) shouldBe MediaPlacement(season = 3, firstEpisode = 13)
         // A third part the season never had can't be placed.
         guessPlacement(putUp.copy(title = "Attack on Titan Season 3 Part 3"), aired) shouldBe null
     }
@@ -57,13 +55,13 @@ class TheIntroDbPlacementGuessTest {
         val listed = scope(title = "Attack on Titan", episodes = 12, firstAired = null, lastAired = null)
             .copy(listedSeason = seasonNumber("2nd Season"))
 
-        guessPlacement(listed, emptyList()) shouldBe TheIntroDbPlacement(season = 2, firstEpisode = 1)
+        guessPlacement(listed, emptyList()) shouldBe MediaPlacement(season = 2, firstEpisode = 1)
         seasonNumber("Сезон 3") shouldBe 3
         seasonNumber("4 сезон") shouldBe 4
         seasonNumber("Specials") shouldBe null
     }
 
-    private fun scope(title: String, episodes: Int, firstAired: LocalDate?, lastAired: LocalDate?) = IntroTimesScope(
+    private fun scope(title: String, episodes: Int, firstAired: LocalDate?, lastAired: LocalDate?) = MediaMatchScope(
         entryId = 1,
         groupKey = null,
         title = title,
