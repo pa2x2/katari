@@ -28,10 +28,9 @@ import app.katari.presentation.kit.theme.KatariTheme
  * controls, which then sit beside the words alone.
  *
  * The row fills its width, with the controls at its end, unless [fillsWidth] is false: then it is as wide as what it
- * holds, as in a pill or panel that wraps its message. Without words or [below], the controls are the row's content
- * and start after [leading]. [textMargin] keeps the text off the row's top and bottom where it sits beside the
- * controls, as a message beside touch-sized buttons needs once it wraps, and off the top alone where the controls move
- * under it; [stackedGap] then separates them. [textEndInset] keeps the text that far further from the row's end than
+ * holds, as in a pill or panel that wraps its message. [textMargin] keeps the text off the row's top and bottom where
+ * it sits beside the controls, as a message beside touch-sized buttons needs once it wraps, and off the top alone where
+ * the controls move under it; [stackedGap] then separates them. [textEndInset] keeps the text that far further from the row's end than
  * the controls, which sit closer because their own touch padding stands in for the rest, where nothing follows it:
  * stacked above the controls, or [below] under them.
  */
@@ -70,12 +69,11 @@ internal fun TrailingControlsLayout(
             val leadingPlaceables = leadingSlot.map { it.measure(loose) }
             val textStart = leadingPlaceables.sumOf { it.width + leadingGapPx }
             val trailingMeasurable = trailingSlot.firstOrNull()
-            val hasText = wordsSlot.isNotEmpty() || belowSlot.isNotEmpty()
 
             if (!constraints.hasBoundedWidth) {
                 val trailingPlaceable = trailingMeasurable?.measure(loose)
                 val text = measureText(wordsSlot, belowSlot, loose)
-                val trailingWidth = trailingPlaceable?.let { it.width + if (hasText) trailingGapPx else 0 } ?: 0
+                val trailingWidth = trailingPlaceable?.let { it.width + trailingGapPx } ?: 0
                 return@MultiContentMeasurePolicy placeInline(
                     textStart + text.width + trailingWidth,
                     constraints,
@@ -83,7 +81,6 @@ internal fun TrailingControlsLayout(
                     leadingGapPx,
                     text,
                     trailingPlaceable,
-                    trailingAtEnd = hasText,
                 )
             }
 
@@ -113,12 +110,12 @@ internal fun TrailingControlsLayout(
                     trailingPlaceable.placeRelative(width - trailingPlaceable.width, height - trailingPlaceable.height)
                 }
             } else {
-                val gap = if (hasText) trailingGapPx else 0
                 val trailingPlaceable = trailingMeasurable?.measure(
-                    loose.copy(maxWidth = (textRoom - gap).coerceAtLeast(0)),
+                    loose.copy(maxWidth = (textRoom - trailingGapPx).coerceAtLeast(0)),
                 )
-                val textWidth = trailingPlaceable?.let { (textRoom - gap - it.width).coerceAtLeast(0) } ?: textRoom
-                val trailingWidth = trailingPlaceable?.let { it.width + gap } ?: 0
+                val textWidth = trailingPlaceable?.let { (textRoom - trailingGapPx - it.width).coerceAtLeast(0) }
+                    ?: textRoom
+                val trailingWidth = trailingPlaceable?.let { it.width + trailingGapPx } ?: 0
                 if (belowUnderTrailing) {
                     val words = measureText(wordsSlot, emptyList(), loose.copy(maxWidth = textWidth))
                     val under = measureText(
@@ -139,7 +136,6 @@ internal fun TrailingControlsLayout(
                         leadingGapPx,
                         text,
                         trailingPlaceable,
-                        trailingAtEnd = hasText,
                     )
                 }
             }
@@ -190,7 +186,6 @@ private fun MeasureScope.placeInline(
     leadingGap: Int,
     text: TextBlock,
     trailing: Placeable?,
-    trailingAtEnd: Boolean,
 ): MeasureResult {
     val height = maxOf(leading.maxOfOrNull { it.height } ?: 0, text.height, trailing?.height ?: 0)
         .coerceIn(constraints.minHeight, constraints.maxHeight)
@@ -198,10 +193,7 @@ private fun MeasureScope.placeInline(
         placeLeading(leading, leadingGap, height)
         val textStart = leading.sumOf { it.width + leadingGap }
         text.place(this, textStart, (height - text.height) / 2)
-        trailing?.placeRelative(
-            if (trailingAtEnd) width - trailing.width else textStart,
-            (height - trailing.height) / 2,
-        )
+        trailing?.placeRelative(width - trailing.width, (height - trailing.height) / 2)
     }
 }
 

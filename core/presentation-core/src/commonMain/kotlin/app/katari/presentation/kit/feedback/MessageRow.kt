@@ -19,13 +19,12 @@ import app.katari.presentation.kit.theme.TextRole
  * [message], in body text unless it sets a role, and the [controls] end the row. The controls stay beside the message
  * while it keeps a readable line; where they would squeeze it, the message takes the width and the controls go under
  * it, at the end. Controls never shrink either: those that don't fit on one line continue on the next, so group the
- * ones that belong together, such as a set of tool buttons, in a row of their own. Without a message the controls are
- * the row's content and start at its start. The row is as wide as what it holds; fill the width with the modifier to
- * keep the controls at the end of what holds it.
+ * ones that belong together, such as a set of tool buttons, in a row of their own. The row is as wide as what it
+ * holds; fill the width with the modifier to keep the controls at the end of what holds it.
  */
 @Composable
 fun MessageRow(
-    message: (@Composable () -> Unit)?,
+    message: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     leading: @Composable () -> Unit = {},
     controls: (@Composable RowScope.() -> Unit)? = null,
@@ -33,14 +32,11 @@ fun MessageRow(
     val spacing = KatariTheme.spacing
     TrailingControlsLayout(
         leading = leading,
-        words = { if (message != null) ProvideTextRole(TextRole.Body, message) },
+        words = { ProvideTextRole(TextRole.Body, message) },
         trailing = {
             if (controls != null) {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(
-                        spacing.s,
-                        if (message != null) Alignment.End else Alignment.Start,
-                    ),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.s, Alignment.End),
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     controls()
