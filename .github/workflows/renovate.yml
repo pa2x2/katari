@@ -29,6 +29,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Renovate's pull requests go to upcoming, so its version, config and scripts there apply without waiting
+          # for a release to bring them to main.
+          ref: upcoming
           persist-credentials: false
 
       - name: Set up Gradle
@@ -59,5 +62,6 @@ jobs:
         env:
           RENOVATE_TOKEN: ${{ steps.token.outputs.token }}
           RENOVATE_CONFIG_FILE: .github/renovate/config.js
+          RENOVATE_X_STATIC_REPO_CONFIG_FILE: .github/renovate.json5
           LOG_LEVEL: info
         run: .github/renovate/node_modules/.bin/renovate
