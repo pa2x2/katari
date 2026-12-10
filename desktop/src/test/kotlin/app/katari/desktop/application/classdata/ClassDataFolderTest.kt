@@ -48,10 +48,24 @@ class ClassDataFolderTest {
         folder.needsBuild(folder.collectSessions { false }) shouldBe true
     }
 
-    private fun record(processId: Long, vararg classes: String) {
+    // The first archive is built from the record of the run still going, which gets its resolved entries only as the
+    // run ends: counting classes alone, the archive would stay without the lambdas of all it holds
+    @Test
+    fun `the archive is built again once its run has ended and recorded the entries it resolved`() {
+        record(processId = 1, *classes(0 until 400))
+        val running = folder.collectSessions { true }
+        folder.building.writeText("archive")
+        folder.keepBuilt(running)
+
+        record(processId = 1, *classes(0 until 400), resolved = true)
+        folder.needsBuild(folder.collectSessions { false }) shouldBe true
+    }
+
+    private fun record(processId: Long, vararg classes: String, resolved: Boolean = false) {
         val sessions = build.resolve("sessions").createDirectories()
-        sessions.resolve("pid$processId.classlist")
-            .writeText(classes.withIndex().joinToString("") { (id, name) -> "$name id: $id\n" })
+        val names = classes.withIndex().joinToString("") { (id, name) -> "$name id: $id\n" }
+        val entries = if (resolved) classes.joinToString("") { "@cp $it 1 2\n" } else ""
+        sessions.resolve("pid$processId.classlist").writeText(names + entries)
     }
 
     private fun sessions() = build.resolve("sessions").listDirectoryEntries()

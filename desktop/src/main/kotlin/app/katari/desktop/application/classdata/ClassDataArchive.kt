@@ -24,7 +24,7 @@ import kotlin.time.TimeSource
  * first opening does besides running its code for the first time. The AppImage's launcher has the JVM record the
  * classes of each run and map the archive once there is one ([ClassDataFolder]). A while into a run, once its start
  * has settled, the app collects what its runs recorded and builds the archive from it ([ArchiveBuild]), and builds it
- * again once later runs have loaded enough classes it lacks, such as those of screens the earlier runs never opened. A
+ * again once later runs have recorded enough it lacks, such as the classes of screens the earlier runs never opened. A
  * build the app's end cuts short starts over in a later run. Outside an AppImage nothing records or maps classes, and
  * this does nothing.
  */

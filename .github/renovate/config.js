@@ -1,10 +1,10 @@
-// The settings Renovate takes only from whoever runs it, here .github/workflows/renovate.yml, and never from the
-// repository's .github/renovate.json5.
+// The settings Renovate takes only from whoever runs it, here .github/workflows/renovate.yml.
 module.exports = {
   platform: 'github',
   repositories: [process.env.GITHUB_REPOSITORY],
   onboarding: false,
-  requireConfig: 'required',
+  // The workflow passes upcoming's .github/renovate.json5; reading main's copy as well would repeat every list in it.
+  requireConfig: 'ignored',
   // Commits made through the API are signed by GitHub as the app's.
   platformCommit: 'enabled',
   // Exactly the postUpgradeTasks commands in .github/renovate.json5. They run code from the packages being updated, so

@@ -1,5 +1,11 @@
 # Desktop Changelog
 
+## [1.8.3] - 2026-12-10
+
+### Performance
+
+- **App:** Katari starts faster after it has run a few times.
+
 ## [1.8.2] - 2026-12-10
 
 ### Changed
@@ -761,7 +767,8 @@
 - Cloudflare checks and extension logins open in a built-in web view.
 - The AppImage checks for new desktop releases and updates itself.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.8.2...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.8.3...HEAD
+[1.8.3]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.8.3
 [1.8.2]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.8.2
 [1.8.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.8.1
 [1.8.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.8.0

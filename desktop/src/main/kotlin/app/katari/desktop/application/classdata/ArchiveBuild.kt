@@ -63,7 +63,8 @@ internal object ArchiveBuild {
             "-XX:SharedClassListFile=$classList",
             "-XX:SharedArchiveFile=$archive",
             // Archives the classes linked to each other as well, which a run would otherwise do on the window thread
-            // as a screen first uses them: a good part of the stutter of a screen's first opening
+            // as a screen first uses them: a good part of the stutter of a screen's first opening. With it the JVM
+            // archives lambdas only from the class list's resolved entries, not from its lambda lines (ClassList)
             "-XX:+AOTClassLinking",
             "-cp",
             System.getProperty("java.class.path"),
