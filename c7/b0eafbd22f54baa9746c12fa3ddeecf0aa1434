@@ -1,0 +1,85 @@
+.agents/skills/ui-kit/components.md
+  s_30d68a6805696b::t_01349c4df9fe51 329-330
+core/presentation-core/src/androidMain/kotlin/app/katari/presentation/kit/theme/SystemMotion.android.kt
+  s_30d68a6805696b::t_62a5dfd2b3e937 1,17
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/mascot/Pon.kt
+  s_30d68a6805696b::t_e2a14e61dc4afe 96,111
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/progress/CombinedCircularProgressIndicator.kt
+  s_30d68a6805696b::t_8604d85094002e 34,37-38,45-50
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/progress/LoadingIndicator.kt
+  s_30d68a6805696b::t_0db5deb1144ac1 3,7,14-15,22-32
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/KatariTheme.kt
+  s_30d68a6805696b::t_255ef94a2c24fb 139-146
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/MotionScope.kt
+  s_30d68a6805696b::t_30c47840ada976 1-24
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/StillMotion.kt
+  s_30d68a6805696b::t_97a17c497fc50f 1-17
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/SystemMotion.kt
+  s_30d68a6805696b::t_916ff01ee8d253 1,10
+core/presentation-core/src/desktopMain/kotlin/app/katari/presentation/kit/theme/SystemMotion.desktop.kt
+  s_30d68a6805696b::t_1b1c9d9f35386f 1,7
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentEndlessViewer.kt
+  s_30d68a6805696b::t_0e40d5e112f4a6 39,71,370,374,376-378,388-389,391-392
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentModeViewport.kt
+  s_30d68a6805696b::t_7d3ea09904f1af 25,64,90,152
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderContent.kt
+  s_30d68a6805696b::t_bbd694a15a32ef 19,27-28,36-107,111
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderScreen.kt
+  s_30d68a6805696b::t_fbc3d96aa6479c 382
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderViewport.kt
+  s_30d68a6805696b::t_9335695505e44a 11,38,58
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/paging/BookDocumentPagedNavigation.kt
+  s_30d68a6805696b::t_0906ce09790d3b 31,61
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/paging/BookDocumentPagedViewer.kt
+  s_30d68a6805696b::t_b555c8c6b89958 30-32,55,97-104,152-154,156-162
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderPagingSettings.kt
+  s_30d68a6805696b::t_5c9d6141f4e95d 30,64
+features/entry-interactions/manga/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/reader/ReaderActivity.kt
+  s_30d68a6805696b::t_46426aa3d3b497 47,210-212,388
+features/entry-interactions/manga/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/ReaderProgressIndicator.kt
+  s_30d68a6805696b::t_f63355194f6af2 15-16,19-21,23-24,36-38
+features/entry-interactions/manga/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/AndroidPagedViewer.kt
+  s_30d68a6805696b::t_c0c473805f2da2 7,28-32
+features/entry-interactions/manga/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/strip/AndroidStripViewer.kt
+  s_30d68a6805696b::t_d2c6a22ea09507 7,28-32
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/appbars/ReaderAppBars.kt
+  s_30d68a6805696b::t_f20dfc8d73215d 32-33,112-113,116-117
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/PagedViewer.kt
+  s_30d68a6805696b::t_0cb78602e460d3 51-52,79,258-263
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/PagedViewerContent.kt
+  s_30d68a6805696b::t_3588c2cb668567 29-30,35,58,78-79,105-106,138,146
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/PagerPage.kt
+  s_30d68a6805696b::t_c19e2c18cf359d 31,38,89,94-95
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/strip/StripViewerContent.kt
+  s_30d68a6805696b::t_d630a52e47f024 39,63
+features/entry-interactions/manga/src/desktopMain/kotlin/eu/kanade/tachiyomi/ui/reader/window/DesktopMangaReader.kt
+  s_30d68a6805696b::t_0d853c7838ce9b 35,139-145
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/reader/eink/EInkRefreshState.kt
+  s_30d68a6805696b::t_54da3992bb98b5 3,8,23-25,27,35-41
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/reader/eink/EInkStillMotion.kt
+  s_30d68a6805696b::t_b7ac123a5aa677 1-14
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/reader/eink/EInkSwipeTurns.kt
+  s_30d68a6805696b::t_f4c7fbf9a68a8d 1-40
+features/entry-viewer-chrome-ui/src/commonMain/kotlin/app/katari/entry/viewer/chrome/ui/bars/ReaderBarsMotion.kt
+  s_30d68a6805696b::t_a876e4fc976541 1-18
+features/entry-viewer-chrome-ui/src/commonMain/kotlin/app/katari/entry/viewer/chrome/ui/bars/ReaderChrome.kt
+  s_30d68a6805696b::t_3ed94c112c9686 42-44,51,68-69,91-92
+features/entry-viewer-chrome-ui/src/commonMain/kotlin/app/katari/entry/viewer/chrome/ui/bars/ReaderChromeRetainedBar.kt
+  s_30d68a6805696b::t_f75b0621fff16e 26-28,31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c7b0eafbd22f54baa9746c12fa3ddeecf0aa1434",
+  "prompts": {},
+  "sessions": {
+    "s_30d68a6805696b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74323b47-bd4a-4131-b7de-15cea48284f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
