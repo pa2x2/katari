@@ -16,8 +16,7 @@ import kotlinx.coroutines.flow.first
 
 /**
  * Runs [SyncBackgroundRun] for WorkManager, as the periodic sync, the hand-off, the retry or the long run its input
- * names. A long
- * run goes in the foreground, showing its progress as it goes.
+ * names. A long run goes in the foreground, showing its progress as it goes.
  */
 class SyncJob(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
 

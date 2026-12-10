@@ -77,7 +77,6 @@ class AndroidSyncBackgroundWork(private val application: Application) : SyncBack
             .setBackoffCriteria(BACKOFF)
             .addTag(HAND_OFF_WORK_NAME)
             .build()
-        // A newer hand-off sends everything an older one would have.
         application.workManager.enqueueUniqueWork(HAND_OFF_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
     }
 
@@ -88,7 +87,6 @@ class AndroidSyncBackgroundWork(private val application: Application) : SyncBack
             .setBackoffCriteria(BACKOFF)
             .addTag(RETRY_WORK_NAME)
             .build()
-        // Replacing the work would start it over without its backoff, at once after each run that leaves work.
         application.workManager.enqueueUniqueWork(RETRY_WORK_NAME, ExistingWorkPolicy.KEEP, request)
     }
 
@@ -99,7 +97,6 @@ class AndroidSyncBackgroundWork(private val application: Application) : SyncBack
             .setBackoffCriteria(BACKOFF)
             .addTag(LONG_RUN_WORK_NAME)
             .build()
-        // The work already going carries the run on; a second one would only wait for the same run.
         application.workManager.enqueueUniqueWork(LONG_RUN_WORK_NAME, ExistingWorkPolicy.KEEP, request)
     }
 

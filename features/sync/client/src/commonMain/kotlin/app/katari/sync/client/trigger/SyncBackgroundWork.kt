@@ -25,20 +25,22 @@ interface SyncBackgroundWork {
     /**
      * Runs [SyncBackgroundRun.handOff] as soon as there is a network, as work the platform lets finish when the app
      * leaves the foreground and runs again until it succeeds: what was read or watched just now goes to the account
-     * even when the app is closed right after.
+     * even when the app is closed right after. It replaces an earlier hand-off that hasn't finished, as it sends
+     * everything that one would have.
      */
     fun handOff()
 
     /**
      * Runs [SyncBackgroundRun.retry] as soon as there is a network, as work that runs again with a growing backoff
-     * until a run gets through. Work for it already waiting or retrying carries on instead, keeping its backoff.
+     * until a run gets through. Work for it already waiting or retrying carries on instead, keeping its backoff:
+     * replacing it would start it over at once after each run that leaves work.
      */
     fun retry()
 
     /**
      * Runs [SyncBackgroundRun.longRun] as work that shows its progress in a notification and keeps going when the app
      * leaves the front, on any network when [onMetered], otherwise on an unmetered one. Work for it already waiting or
-     * going carries on instead.
+     * going carries on instead, as a second would only wait for the same run.
      */
     fun longRun(onMetered: Boolean)
 

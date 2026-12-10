@@ -50,7 +50,6 @@ class InProcessSyncBackgroundWork(
             requiresNetwork = true,
             backoff = BACKOFF,
         ) { run().handOff() }
-        // A newer hand-off sends everything an older one would have.
         work.enqueue(HAND_OFF_WORK_NAME, ExistingWorkPolicy.Replace, request)
     }
 
@@ -58,7 +57,6 @@ class InProcessSyncBackgroundWork(
         val request = InProcessWorkRequest(resumeAs = RETRY_WORK_NAME, requiresNetwork = true, backoff = BACKOFF) {
             run().retry()
         }
-        // Replacing the work would start it over without its backoff, at once after each run that leaves work.
         work.enqueue(RETRY_WORK_NAME, ExistingWorkPolicy.Keep, request)
     }
 
@@ -71,7 +69,6 @@ class InProcessSyncBackgroundWork(
                 longRunNotification.withdraw()
             }
         }
-        // The work already going carries the run on; a second one would only wait for the same run.
         work.enqueue(LONG_RUN_WORK_NAME, ExistingWorkPolicy.Keep, request)
     }
 
