@@ -2,9 +2,11 @@ package app.katari.presentation.kit.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.compositionLocalOf
 
-internal val LocalStillMotion = staticCompositionLocalOf { false }
+// Whether motion is reduced here: KatariTheme sets it from the system, read once for the whole app, and StillMotion
+// adds held-still content to it
+internal val LocalReducedMotion = compositionLocalOf { false }
 
 /**
  * Holds [content] still while [still]: the kit's waits show a still indicator and [KatariTheme.reducedMotion] is true
@@ -13,5 +15,5 @@ internal val LocalStillMotion = staticCompositionLocalOf { false }
  */
 @Composable
 fun StillMotion(still: Boolean, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalStillMotion provides (still || LocalStillMotion.current), content = content)
+    CompositionLocalProvider(LocalReducedMotion provides (still || LocalReducedMotion.current), content = content)
 }

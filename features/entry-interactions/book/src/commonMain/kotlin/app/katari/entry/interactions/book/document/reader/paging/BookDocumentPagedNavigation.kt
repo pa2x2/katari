@@ -133,6 +133,9 @@ internal fun rememberBookDocumentPagedNavigation(
         // Pager preserves keyed pages when neighbours load. A competing scrollToPage during
         // a user drag is cancelled by the gesture and would also cancel our location observer.
         if (target >= 0 && !visiblePageRetained) pager.scrollToPage(target)
+        // The first page settled after the pages change is the same passage laid out again (a new text size, or a
+        // chapter boundary resolving into the chapter it led to), not a turn; after a jump it is the page jumped to
+        var settlesAreTurns = request != null
         snapshotFlow {
             val visibleKey = pager.layoutInfo.visiblePagesInfo.firstOrNull { it.index == pager.settledPage }?.key
             visibleKey to pager.isScrollInProgress
@@ -141,7 +144,8 @@ internal fun rememberBookDocumentPagedNavigation(
             val index = pages.indexOfFirst { it.key == visibleKey }
             val page = pages.getOrNull(index) ?: return@collect
             // Two pages side by side are one pager page, so a spread counts once
-            if (anchor.pageKey != null && anchor.pageKey != page.key) eInkRefresh.onPageTurned()
+            if (settlesAreTurns && anchor.pageKey != null && anchor.pageKey != page.key) eInkRefresh.onPageTurned()
+            settlesAreTurns = true
             anchor.pageKey = page.key
             val transition = (page.fragments.first().item as? BookDocumentViewerItem.Transition)?.transition
             anchor.settledTransition = transition

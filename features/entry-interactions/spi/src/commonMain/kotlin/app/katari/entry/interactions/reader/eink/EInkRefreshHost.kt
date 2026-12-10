@@ -29,8 +29,10 @@ fun EInkRefreshHost(
     val currentPanelRefresh by rememberUpdatedState(state.panel.fullRefresh())
     var flash by remember { mutableStateOf<Color?>(null) }
     val refreshes = state.refreshes
+    // The count outlives the host, which leaves while a reader loads again: only refreshes asked for while it shows run
+    val countWhenShown = remember { refreshes }
     LaunchedEffect(refreshes) {
-        if (refreshes == 0) return@LaunchedEffect
+        if (refreshes == countWhenShown) return@LaunchedEffect
         val refreshPanel = currentPanelRefresh
         if (refreshPanel != null) {
             // The turned page has to reach the panel before it is refreshed

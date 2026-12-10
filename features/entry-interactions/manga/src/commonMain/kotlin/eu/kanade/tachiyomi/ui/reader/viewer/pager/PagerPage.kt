@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -35,7 +36,8 @@ import eu.kanade.tachiyomi.ui.reader.viewer.page.PageContent
 import eu.kanade.tachiyomi.ui.reader.viewer.page.PageProblem
 import eu.kanade.tachiyomi.ui.reader.viewer.page.rememberReaderPageContent
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.math.ceil
 
 /**
@@ -91,8 +93,11 @@ internal fun PagerPage(
     LaunchedEffect(selection, shown, zoom.isLaidOut) {
         if (selection?.page == page && shown != null && zoom.isLaidOut && viewer.settings.landscapeZoom) {
             delay(LANDSCAPE_ZOOM_DELAY_MILLIS)
-            // In the page's scope, where it zooms at once while motion is reduced
-            scope.launch { zoom.zoomLandscapePage(selection.forward) }
+            // With the page scope's motion, which zooms at once while motion is reduced, but in this effect, so another
+            // selection stops it
+            withContext(scope.coroutineContext[MotionDurationScale] ?: EmptyCoroutineContext) {
+                zoom.zoomLandscapePage(selection.forward)
+            }
         }
     }
 

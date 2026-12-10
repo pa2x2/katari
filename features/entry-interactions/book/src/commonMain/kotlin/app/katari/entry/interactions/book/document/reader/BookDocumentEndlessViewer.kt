@@ -375,8 +375,13 @@ internal fun BookDocumentEndlessViewer(
     }
     val currentAnimatesMoves by rememberUpdatedState(animatesMoves)
     keys.ViewerMoves { command ->
-        suspend fun moveBy(distance: Float) {
+        suspend fun moveBy(distance: Float): Float =
             if (currentAnimatesMoves) listState.animateScrollBy(distance) else listState.scrollBy(distance)
+
+        // Only these whole-screen moves count toward an e-ink refresh, and only when they moved: a drag would refresh
+        // mid-way through reading, and a key pressed at either end changes nothing
+        suspend fun turnBy(distance: Float) {
+            if (moveBy(distance) != 0f) eInkRefresh.onPageTurned()
         }
         val info = listState.layoutInfo
         val screen = (info.viewportEndOffset - info.viewportStartOffset).toFloat()
@@ -387,19 +392,15 @@ internal fun BookDocumentEndlessViewer(
         }
         scope.launch {
             when (command) {
-                BookDocumentKeyCommand.ScrollDown -> moveBy(lineHeight * KEY_SCROLL_LINES)
-                BookDocumentKeyCommand.ScrollUp -> moveBy(-lineHeight * KEY_SCROLL_LINES)
+                BookDocumentKeyCommand.ScrollDown -> {
+                    val _ = moveBy(lineHeight * KEY_SCROLL_LINES)
+                }
+                BookDocumentKeyCommand.ScrollUp -> {
+                    val _ = moveBy(-lineHeight * KEY_SCROLL_LINES)
+                }
                 // A screen on, the line that was last is the first, so reading goes on from it
-                // Only these whole-screen moves count toward an e-ink refresh: a drag would refresh mid-way through
-                // reading
-                BookDocumentKeyCommand.NextPage -> {
-                    moveBy(screen - lineHeight)
-                    eInkRefresh.onPageTurned()
-                }
-                BookDocumentKeyCommand.PreviousPage -> {
-                    moveBy(-(screen - lineHeight))
-                    eInkRefresh.onPageTurned()
-                }
+                BookDocumentKeyCommand.NextPage -> turnBy(screen - lineHeight)
+                BookDocumentKeyCommand.PreviousPage -> turnBy(-(screen - lineHeight))
                 BookDocumentKeyCommand.ChapterStart -> sectionIndices.firstOrNull()?.let { listState.scrollToItem(it) }
                 BookDocumentKeyCommand.ChapterEnd -> sectionIndices.lastOrNull()?.let { last ->
                     listState.scrollToItem(last)
