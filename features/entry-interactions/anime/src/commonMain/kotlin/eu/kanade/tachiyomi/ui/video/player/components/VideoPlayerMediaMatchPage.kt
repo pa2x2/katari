@@ -6,7 +6,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
-import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.entry.interactions.anime.mediamatch.MediaCandidate
 import app.katari.presentation.kit.content.CoverBacking
 import app.katari.presentation.kit.content.CoverFrame
@@ -25,18 +24,19 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The match page of [service], TheIntroDB or IntroDB, which share their match: it searches Wikidata and TVmaze for
- * series and films, and points at a series' episodes in TVmaze's list of them, which it credits.
+ * The page titled [title] where the series match TheIntroDB, IntroDB and the subtitle search share is changed: it
+ * searches Wikidata and TVmaze for series and films, and points at a series' episodes in TVmaze's list of them, which
+ * it credits.
  */
 @Composable
-internal fun videoPlayerTheIntroDbMatchPage(
-    service: IntroTimesService,
+internal fun videoPlayerMediaMatchPage(
+    title: String,
     match: VideoPlayerIntroTimesMatch<MediaCandidate, MatchedMedia>,
     onUse: (MatchedMedia?) -> Unit,
     onBack: () -> Unit,
 ): ViewerSettingsSubpage? {
     return videoPlayerMatchPage(
-        service = service,
+        title = title,
         match = match,
         content = VideoPlayerMatchPageContent(
             searchPlaceholder = stringResource(MR.strings.anime_intro_times_media_search_placeholder),

@@ -5,6 +5,8 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.network.NetworkConnectivity
+import app.katari.entry.interactions.anime.addedsubtitle.AddedSubtitles
+import app.katari.entry.interactions.anime.addedsubtitle.PrivateAddedSubtitleFiles
 import app.katari.entry.interactions.anime.download.AnimeDownloadProvider
 import app.katari.entry.interactions.anime.introtimes.aniskip.AniSkipLookup
 import app.katari.entry.interactions.anime.introtimes.introdb.IntroDbTimes
@@ -13,6 +15,7 @@ import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbTimes
 import app.katari.entry.interactions.anime.media.session.AnimeMediaSessionProcessor
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisodeReader
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchLookup
+import app.katari.entry.interactions.anime.onlinesubtitle.SubtitleTargetLookup
 import app.katari.entry.interactions.anime.stream.PreferredHeight
 import app.katari.entry.interactions.anime.stream.StreamTypeProbe
 import app.katari.entry.interactions.child.EntryChildListFeature
@@ -20,12 +23,14 @@ import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.media.EntryMediaSessionProcessor
 import app.katari.entry.interactions.media.handoff.EntryProgressOffers
 import app.katari.entry.interactions.media.session.EntryMediaSessionEventSink
+import app.katari.entry.interactions.player.AddedSubtitleFiles
 import app.katari.entry.interactions.runtime.EntryTypeKey
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.interactions.settings.DefaultSubtitleLookPage
 import app.katari.entry.interactions.source.EntrySourceSettingsFeature
 import app.katari.entry.interactions.source.EntryWebViewFeature
+import app.katari.subtitlesearch.api.SubtitleSearch
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -85,6 +90,10 @@ object AnimePlayerBindings {
         preferredHeight = { PreferredHeight.ofPlayerSetting(animePlayerPreferences.preferredQualityHeight.get()) },
     )
 
+    // The sync client places added subtitles' files that arrive from other devices.
+    @Provides
+    internal fun addedSubtitleFiles(files: PrivateAddedSubtitleFiles): AddedSubtitleFiles = files
+
     @Provides
     internal fun videoStreamResolver(resolveVideoStream: ResolveVideoStream): VideoStreamResolver = resolveVideoStream
 
@@ -136,6 +145,9 @@ object AnimePlayerBindings {
         introDbTimes: IntroDbTimes,
         progressOffers: EntryProgressOffers,
         subtitleTimings: SubtitleTimingRepository,
+        addedSubtitles: AddedSubtitles,
+        subtitleSearch: SubtitleSearch,
+        subtitleTargets: SubtitleTargetLookup,
         readingSessionReports: ReadingSessionReports,
         @AppCoroutineScope appScope: CoroutineScope,
     ): ViewModelAssistedFactory = object : ViewModelAssistedFactory {
@@ -166,6 +178,9 @@ object AnimePlayerBindings {
             introDbTimes = introDbTimes,
             progressOffers = progressOffers,
             subtitleTimings = subtitleTimings,
+            addedSubtitles = addedSubtitles,
+            subtitleSearch = subtitleSearch,
+            subtitleTargets = subtitleTargets,
             sessionReport = readingSessionReports.start(EntryType.ANIME),
             persistenceScope = appScope,
         )

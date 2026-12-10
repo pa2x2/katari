@@ -10,7 +10,6 @@ import app.katari.entry.interactions.anime.introtimes.theintrodb.MediaTimesLooku
 import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbTimes
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisode
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisodeReader
-import app.katari.entry.interactions.anime.mediamatch.MediaMatchLookup
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -60,7 +59,6 @@ internal class VideoPlayerIntroTimes(
     private val scope: CoroutineScope,
     private val episodes: MediaMatchEpisodeReader,
     private val aniSkip: AniSkipLookup,
-    private val mediaMatches: MediaMatchLookup,
     private val mediaTimes: MediaTimesLookup,
     private val theIntroDbTimes: TheIntroDbTimes,
     private val introDbTimes: IntroDbTimes,
@@ -101,15 +99,10 @@ internal class VideoPlayerIntroTimes(
         }
     }
 
-    /**
-     * Keeps [media] for the playing episode's scope on TheIntroDB and IntroDB, which share it, or None when null, and
-     * asks those turned on again.
-     */
-    fun pickTheIntroDbMedia(media: MatchedMedia?) {
+    /** Asks TheIntroDB and IntroDB, which go by the episode's series match, again once [picked], its change, is kept. */
+    fun mediaMatchPicked(picked: Job) {
         val current = request ?: return
         val episode = mutableState.value?.episode ?: return
-        // The pick is kept even when the lookups after it are cancelled by the next episode.
-        val picked = scope.launch { mediaMatches.pick(episode.scope, media) }
         current.services.filter { it in MEDIA_SERVICES }.forEach { lookUp(it, current, episode, after = picked) }
     }
 

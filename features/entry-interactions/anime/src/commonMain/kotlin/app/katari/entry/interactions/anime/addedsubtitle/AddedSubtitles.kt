@@ -1,0 +1,122 @@
+package app.katari.entry.interactions.anime.addedsubtitle
+
+import app.katari.entry.interactions.anime.stream.addedSubtitleKey
+import app.katari.language.api.name.displayName
+import app.katari.language.api.tag.LanguageTag
+import app.katari.subtitlesearch.api.download.SubtitleDownloadResult
+import app.katari.subtitlesearch.api.search.FoundSubtitle
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.source.entry.VideoRequest
+import eu.kanade.tachiyomi.source.entry.VideoSubtitle
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import tachiyomi.domain.entry.model.AddedSubtitle
+import tachiyomi.domain.entry.repository.AddedSubtitleRepository
+
+/**
+ * The subtitles added to episodes, as tracks the player shows beside an episode's own. One whose file hasn't arrived,
+ * such as one sync added before its file, is left out until it does.
+ */
+@Inject
+@SingleIn(AppScope::class)
+internal class AddedSubtitles(
+    private val repository: AddedSubtitleRepository,
+    private val files: PrivateAddedSubtitleFiles,
+) {
+    private val sweeping = Mutex()
+    private var swept = false
+
+    /** The added subtitles of [chapterId] whose files are here, again after each change to either. */
+    fun of(chapterId: Long): Flow<List<AddedSubtitleTrack>> = combine(
+        repository.subscribe(chapterId),
+        fileChanges(),
+    ) { rows, _ ->
+        sweepOnce()
+        rows.mapNotNull(::track)
+    }
+
+    suspend fun current(chapterId: Long): List<AddedSubtitleTrack> = of(chapterId).first()
+
+    /** Keeps [downloaded], [found] on its service, as one of [chapterId]'s subtitles; returns its track. */
+    suspend fun add(
+        chapterId: Long,
+        found: FoundSubtitle,
+        downloaded: SubtitleDownloadResult.Downloaded,
+    ): AddedSubtitleTrack {
+        val row = AddedSubtitle(
+            id = 0,
+            chapterId = chapterId,
+            service = found.service.value,
+            serviceFileId = found.fileId,
+            release = found.release,
+            language = found.language.value,
+            format = subtitleFormat(downloaded.fileName),
+            addedAt = System.currentTimeMillis(),
+        )
+        val id = repository.add(row)
+        try {
+            files.write(id, downloaded.content)
+        } catch (e: Exception) {
+            repository.delete(id)
+            throw e
+        }
+        return checkNotNull(track(row.copy(id = id)))
+    }
+
+    suspend fun remove(id: Long) {
+        repository.delete(id)
+        files.remove(id)
+    }
+
+    private fun track(row: AddedSubtitle): AddedSubtitleTrack? {
+        val file = files.file(row.id) ?: return null
+        return AddedSubtitleTrack(
+            row = row,
+            subtitle = VideoSubtitle(
+                request = VideoRequest(file.toPath().toUri().toString()),
+                label = LanguageTag.parse(row.language)?.displayName() ?: row.language,
+                language = row.language,
+                mimeType = SUBTITLE_MIME_TYPES[row.format],
+                key = addedSubtitleKey(row.service, row.serviceFileId),
+            ),
+        )
+    }
+
+    private fun fileChanges(): Flow<Unit> = callbackFlow {
+        val watch = files.watch { trySend(Unit) }
+        awaitClose(watch::close)
+    }.conflate().onStart { emit(Unit) }
+
+    // An episode deleted with its chapter takes its rows along but leaves their files, which nothing else removes.
+    private suspend fun sweepOnce() = sweeping.withLock {
+        if (swept) return@withLock
+        swept = true
+        val kept = repository.ids()
+        (files.ids() - kept).forEach(files::remove)
+    }
+
+    private companion object {
+        val SUBTITLE_MIME_TYPES = mapOf(
+            "srt" to "application/x-subrip",
+            "vtt" to "text/vtt",
+            "ass" to "text/x-ssa",
+            "ssa" to "text/x-ssa",
+        )
+
+        /** The format the file's name says, such as "srt"; services give SubRip when nothing else is asked for. */
+        fun subtitleFormat(fileName: String): String =
+            fileName.substringAfterLast('.', "").lowercase().takeIf { it in SUBTITLE_MIME_TYPES } ?: "srt"
+    }
+}
+
+/** An added subtitle and the track it plays as. */
+internal data class AddedSubtitleTrack(val row: AddedSubtitle, val subtitle: VideoSubtitle)

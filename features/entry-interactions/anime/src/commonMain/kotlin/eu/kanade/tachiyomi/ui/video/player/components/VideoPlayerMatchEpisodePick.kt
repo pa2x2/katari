@@ -17,9 +17,6 @@ import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchPick
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchSeason
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisode
-import app.katari.presentation.kit.button.Button
-import app.katari.presentation.kit.button.ButtonSize
-import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.field.TextField
@@ -108,14 +105,7 @@ private fun <M : Any> RowListScope.loaded(
             SettingsRow(
                 title = season?.title ?: choice.title,
                 subtitle = seriesDetails(year = if (season?.title != null) season.year else choice.year, season),
-                trailing = {
-                    Button(
-                        label = stringResource(MR.strings.action_search),
-                        onClick = onSearch,
-                        style = ButtonStyle.Text,
-                        size = ButtonSize.Small,
-                    )
-                },
+                trailing = { VideoPlayerRowButton(stringResource(MR.strings.action_search), onSearch) },
             )
         }
     }

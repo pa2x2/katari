@@ -120,6 +120,8 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
     introTimes: VideoPlayerIntroTimesState?,
     onChangeIntroTimes: (IntroTimesService) -> Unit,
     onRetryIntroTimes: (IntroTimesService) -> Unit,
+    /** Opens the online subtitle search; null while finding subtitles online is off. */
+    onFindOnline: (() -> Unit)?,
     /** A page opened from one of these pages that the caller draws, such as a service's match page. */
     openedPage: ViewerSettingsSubpage?,
     /**
@@ -155,7 +157,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
     val tabs = buildList {
         add(VideoPlayerSettingsTab.Playback)
         add(VideoPlayerSettingsTab.Picture)
-        if (showSubtitles || showAudioTracks) add(VideoPlayerSettingsTab.SubtitlesAudio)
+        if (showSubtitles || showAudioTracks || onFindOnline != null) add(VideoPlayerSettingsTab.SubtitlesAudio)
         if (sourceRows.showsAny || engine != null) add(VideoPlayerSettingsTab.Source)
     }
     var page by remember { mutableStateOf(initialSection?.page) }
@@ -303,7 +305,8 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                 if (extraDim != null) VideoPlayerExtraDimRow(brightness = extraDim)
             }
             VideoPlayerSettingsTab.SubtitlesAudio -> {
-                if (showSubtitles) {
+                // An episode without subtitles of its own still offers the search, beside Off.
+                if (showSubtitles || onFindOnline != null) {
                     SubtitlePlaybackOptionRow(
                         options = playingSubtitleOptions,
                         selectedKey = subtitleSelectionKey(playback.currentSubtitle),
@@ -314,6 +317,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                         onOpenSubtitleSettings = onOpenSubtitleSettings,
                         timingDelayMs = subtitleTimingDelayMs,
                         onAdjustTiming = onAdjustSubtitleTiming,
+                        onFindOnline = onFindOnline,
                     )
                 }
                 if (showAudioTracks) {

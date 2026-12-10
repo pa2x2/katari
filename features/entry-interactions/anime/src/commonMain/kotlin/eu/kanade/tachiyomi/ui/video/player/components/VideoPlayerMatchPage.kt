@@ -6,18 +6,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
-import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.entry.interactions.anime.mediamatch.seriesTitle
-import app.katari.presentation.kit.button.Button
-import app.katari.presentation.kit.button.ButtonSize
-import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.RowListScope
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.sheet.ViewerSettingsSubpage
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesMatch
-import eu.kanade.tachiyomi.ui.video.player.introtimes.label
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -38,15 +33,15 @@ internal class VideoPlayerMatchPageContent<C, M>(
 )
 
 /**
- * The page of the settings where what an episode's times from [service] come from is changed. It opens on the match in
- * use, with the playing episode where that match places it, and on the search when nothing is in use; a series or film
- * picked in the search opens the same way. Nothing is kept until [onUse] is called with what the viewer settled on,
+ * The page of the settings, titled [title], where what a service goes by for an episode is changed. It opens on the
+ * match in use, with the playing episode where that match places it, and on the search when nothing is in use; a
+ * series or film picked in the search opens the same way. Nothing is kept until [onUse] is called with what the viewer settled on,
  * null for None, which returns to the settings. Back from the search returns to the series it was opened from, when
  * there is one, and otherwise calls [onBack].
  */
 @Composable
 internal fun <C, M : Any> videoPlayerMatchPage(
-    service: IntroTimesService,
+    title: String,
     match: VideoPlayerIntroTimesMatch<C, M>,
     content: VideoPlayerMatchPageContent<C, M>,
     onUse: (M?) -> Unit,
@@ -54,7 +49,7 @@ internal fun <C, M : Any> videoPlayerMatchPage(
 ): ViewerSettingsSubpage? {
     val state = match.state.collectAsState().value ?: return null
     return ViewerSettingsSubpage(
-        title = stringResource(MR.strings.anime_intro_times_match_title, stringResource(service.label)),
+        title = title,
         onBack = { if (!match.leaveSearch()) onBack() },
     ) {
         val opened = state.opened
@@ -101,13 +96,6 @@ internal fun ColumnScope.VideoPlayerMatchList(content: RowListScope.() -> Unit) 
 internal fun VideoPlayerMatchFailedRow(title: String, onRetry: () -> Unit) {
     SettingsRow(
         title = title,
-        trailing = {
-            Button(
-                label = stringResource(MR.strings.action_retry),
-                onClick = onRetry,
-                style = ButtonStyle.Text,
-                size = ButtonSize.Small,
-            )
-        },
+        trailing = { VideoPlayerRowButton(stringResource(MR.strings.action_retry), onRetry) },
     )
 }

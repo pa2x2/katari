@@ -49,6 +49,7 @@ kotlin {
                 implementation(projects.features.entryViewerSettingsUi)
                 implementation(projects.core.i18n)
                 implementation(projects.features.language.api)
+                implementation(projects.features.subtitleSearch.ui)
                 implementation(projects.core.platformPresentation)
                 implementation(projects.core.icons.materialSymbols)
                 implementation(projects.core.presentationCore)

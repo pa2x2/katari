@@ -6,9 +6,6 @@ import app.katari.entry.interactions.anime.introtimes.IntroTimesResult
 import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.entry.interactions.anime.introtimes.OnlineMarker
 import app.katari.entry.interactions.anime.introtimes.keptOut
-import app.katari.presentation.kit.button.Button
-import app.katari.presentation.kit.button.ButtonSize
-import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.control.MediaMarkedSpan
 import app.katari.presentation.kit.control.MediaMarksLine
 import app.katari.presentation.kit.list.ControlRow
@@ -74,7 +71,7 @@ private fun <M> ServiceRow(
         return
     }
     val change: @Composable () -> Unit = {
-        RowAction(stringResource(MR.strings.anime_intro_times_change)) { onChange(service) }
+        VideoPlayerRowButton(stringResource(MR.strings.anime_intro_times_change)) { onChange(service) }
     }
     val inUse = used.any { it.service == service }
     SettingsRow(
@@ -87,13 +84,13 @@ private fun <M> ServiceRow(
         },
         trailing = when (result) {
             is IntroTimesResult.NoMatch -> {
-                { RowAction(stringResource(MR.strings.anime_intro_times_find)) { onChange(service) } }
+                { VideoPlayerRowButton(stringResource(MR.strings.anime_intro_times_find)) { onChange(service) } }
             }
             is IntroTimesResult.NoSuchEpisode -> {
-                { RowAction(stringResource(MR.strings.anime_intro_times_fix)) { onChange(service) } }
+                { VideoPlayerRowButton(stringResource(MR.strings.anime_intro_times_fix)) { onChange(service) } }
             }
             is IntroTimesResult.Failed -> {
-                { RowAction(stringResource(MR.strings.action_retry)) { onRetry(service) } }
+                { VideoPlayerRowButton(stringResource(MR.strings.action_retry)) { onRetry(service) } }
             }
             else -> change
         },
@@ -216,8 +213,3 @@ private fun matchedTo(title: String, year: Int?): String =
     // A title that tells remakes apart by the year, as in "Fairy Tail (2018)", says it already.
     year?.takeIf { it.toString() !in title }?.let { stringResource(MR.strings.anime_intro_times_matched, title, it) }
         ?: stringResource(MR.strings.anime_intro_times_matched_no_year, title)
-
-@Composable
-private fun RowAction(label: String, onClick: () -> Unit) {
-    Button(label = label, onClick = onClick, style = ButtonStyle.Text, size = ButtonSize.Small)
-}

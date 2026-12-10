@@ -17,6 +17,7 @@ import app.katari.presentation.kit.sheet.ViewerSettingsSubpage
 import app.katari.presentation.kit.theme.TextRole
 import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesMatch
+import eu.kanade.tachiyomi.ui.video.player.introtimes.label
 import tachiyomi.domain.entry.model.IntroTimesSeries
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -31,7 +32,10 @@ internal fun videoPlayerAniSkipMatchPage(
 ): ViewerSettingsSubpage? {
     val unreachable = stringResource(MR.strings.anime_intro_times_search_failed)
     return videoPlayerMatchPage(
-        service = IntroTimesService.ANISKIP,
+        title = stringResource(
+            MR.strings.anime_intro_times_match_title,
+            stringResource(IntroTimesService.ANISKIP.label),
+        ),
         match = match,
         content = VideoPlayerMatchPageContent(
             searchPlaceholder = stringResource(MR.strings.anime_intro_times_search_placeholder),

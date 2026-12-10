@@ -1,0 +1,14 @@
+CREATE TABLE episode_added_subtitles(
+    _id INTEGER NOT NULL PRIMARY KEY,
+    chapter_id INTEGER NOT NULL,
+    service TEXT NOT NULL,
+    service_file_id TEXT NOT NULL,
+    release TEXT NOT NULL,
+    language TEXT NOT NULL,
+    format TEXT NOT NULL,
+    added_at INTEGER NOT NULL,
+    FOREIGN KEY(chapter_id) REFERENCES chapters(_id) ON DELETE CASCADE,
+    UNIQUE(chapter_id, service, service_file_id)
+);
+
+CREATE INDEX episode_added_subtitles_chapter_index ON episode_added_subtitles(chapter_id);

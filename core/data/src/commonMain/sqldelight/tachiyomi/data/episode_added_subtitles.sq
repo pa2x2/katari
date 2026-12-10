@@ -1,0 +1,44 @@
+-- Subtitles the viewer found online and added to an episode, shown beside the episode's own. The file lives in the
+-- app's files, named by the row's id and format; the row hangs off its chapter, so it follows the chapter wherever the
+-- chapter goes. A service's subtitle is added to an episode once.
+CREATE TABLE episode_added_subtitles(
+    _id INTEGER NOT NULL PRIMARY KEY,
+    chapter_id INTEGER NOT NULL,
+    service TEXT NOT NULL,
+    service_file_id TEXT NOT NULL,
+    release TEXT NOT NULL,
+    language TEXT NOT NULL,
+    format TEXT NOT NULL,
+    added_at INTEGER NOT NULL,
+    FOREIGN KEY(chapter_id) REFERENCES chapters(_id) ON DELETE CASCADE,
+    UNIQUE(chapter_id, service, service_file_id)
+);
+
+CREATE INDEX episode_added_subtitles_chapter_index ON episode_added_subtitles(chapter_id);
+
+getByChapterId:
+SELECT *
+FROM episode_added_subtitles
+WHERE chapter_id = :chapterId
+ORDER BY added_at, _id;
+
+ids:
+SELECT _id
+FROM episode_added_subtitles;
+
+insert:
+INSERT INTO episode_added_subtitles(chapter_id, service, service_file_id, release, language, format, added_at)
+VALUES (:chapterId, :service, :serviceFileId, :release, :language, :format, :addedAt)
+ON CONFLICT(chapter_id, service, service_file_id) DO UPDATE SET
+    release = excluded.release,
+    language = excluded.language,
+    format = excluded.format;
+
+idOf:
+SELECT _id
+FROM episode_added_subtitles
+WHERE chapter_id = :chapterId AND service = :service AND service_file_id = :serviceFileId;
+
+delete:
+DELETE FROM episode_added_subtitles
+WHERE _id = :id;

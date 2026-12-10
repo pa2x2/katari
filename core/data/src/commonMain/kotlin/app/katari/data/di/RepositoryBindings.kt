@@ -7,6 +7,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import eu.kanade.domain.source.feed.FeedStateRepository
 import tachiyomi.data.category.CategoryRepositoryImpl
+import tachiyomi.data.entry.AddedSubtitleRepositoryImpl
 import tachiyomi.data.entry.ChapterGroupExpansionRepositoryImpl
 import tachiyomi.data.entry.DownloadPreferencesRepositoryImpl
 import tachiyomi.data.entry.EntryChapterGroupRepositoryImpl
@@ -37,6 +38,7 @@ import tachiyomi.data.statistics.entry.EntryActivityRepositoryImpl
 import tachiyomi.data.statistics.recap.StatisticsRecapRepositoryImpl
 import tachiyomi.data.updates.UpdatesRepositoryImpl
 import tachiyomi.domain.category.repository.CategoryRepository
+import tachiyomi.domain.entry.repository.AddedSubtitleRepository
 import tachiyomi.domain.entry.repository.ChapterGroupExpansionRepository
 import tachiyomi.domain.entry.repository.DownloadPreferencesRepository
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
@@ -96,6 +98,9 @@ interface RepositoryBindings {
 
     @Binds
     val SubtitleTimingRepositoryImpl.subtitleTimingRepository: SubtitleTimingRepository
+
+    @Binds
+    val AddedSubtitleRepositoryImpl.addedSubtitleRepository: AddedSubtitleRepository
 
     @Binds
     val EntryTranslationLanguagesRepositoryImpl.entryTranslationLanguagesRepository: EntryTranslationLanguagesRepository

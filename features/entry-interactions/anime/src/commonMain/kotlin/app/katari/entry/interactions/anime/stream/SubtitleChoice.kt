@@ -10,8 +10,12 @@ import eu.kanade.tachiyomi.source.entry.VideoSubtitle
  */
 internal const val OFF_SUBTITLE_KEY = "off"
 
-/** The key a subtitle is remembered by across episodes: its label and language, which its URL and key may not share. */
+/**
+ * The key a subtitle is remembered by across episodes: its label and language, which its URL and key may not share. An
+ * added subtitle is remembered by its language alone, so the next episode starts with one added in the same language.
+ */
 internal fun subtitlePreferenceKey(subtitle: VideoSubtitle): String {
+    if (subtitle.isAdded) return "$ADDED_SUBTITLE_PREFIX${subtitle.language.orEmpty()}"
     val stableKey = listOfNotNull(
         subtitle.label.trim().takeIf(String::isNotBlank),
         subtitle.language?.trim()?.takeIf(String::isNotBlank),
@@ -35,4 +39,12 @@ internal fun automaticSubtitle(key: String?, subtitles: List<VideoSubtitle>): Vi
     else -> savedSubtitle(key, subtitles) ?: sourceDefaultSubtitle(subtitles)
 }
 
+/** The key of a subtitle the viewer added from [service], which names it the same on every device. */
+internal fun addedSubtitleKey(service: String, serviceFileId: String): String =
+    "$ADDED_SUBTITLE_PREFIX$service:$serviceFileId"
+
+/** Whether the viewer added the subtitle, rather than the episode coming with it. */
+internal val VideoSubtitle.isAdded: Boolean get() = key.startsWith(ADDED_SUBTITLE_PREFIX)
+
 private const val EXTERNAL_SUBTITLE_PREFERENCE_PREFIX = "external:"
+private const val ADDED_SUBTITLE_PREFIX = "added:"
