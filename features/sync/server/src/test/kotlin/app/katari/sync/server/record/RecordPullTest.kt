@@ -1,8 +1,10 @@
 package app.katari.sync.server.record
 
+import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.server.TestServer
 import app.katari.sync.server.record
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.Test
@@ -32,6 +34,25 @@ class RecordPullTest {
                 "entry:2" to false,
                 "entry:1" to true,
             )
+        }
+    }
+
+    @Test
+    fun `an app on an older protocol gets records without the files of categories it can't read`(
+        @TempDir dataDirectory: Path,
+    ) {
+        TestServer(dataDirectory).use { server ->
+            val account = server.account()
+            val cover = server.upload(account, "cover")
+            val subtitle = server.upload(account, "subtitle", FileCategory.SUBTITLE)
+            val device = server.device(account)
+            device.push(record("episode:1", basedOn = 0).copy(files = listOf(cover, subtitle)))
+
+            fun filesAt(protocolVersion: Int) = device.pull(after = 0, protocolVersion = protocolVersion)
+                .shouldBeInstanceOf<PullOutcome.Page>().page.records.single().record.files
+
+            filesAt(protocolVersion = 3) shouldContainExactly listOf(cover)
+            filesAt(protocolVersion = 4) shouldContainExactlyInAnyOrder listOf(cover, subtitle)
         }
     }
 }

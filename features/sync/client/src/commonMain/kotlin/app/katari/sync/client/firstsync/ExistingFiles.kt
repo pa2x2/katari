@@ -4,6 +4,7 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.katari.sync.client.file.local.FileOwner
 import app.katari.sync.client.file.local.OwnedFiles
 import app.katari.sync.client.file.local.stored
+import app.katari.sync.client.kind.addedsubtitle.AddedSubtitleKind
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.font.ImportedFontKind
 import app.katari.sync.client.part.DataGroup
@@ -14,10 +15,10 @@ import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
 
 /**
- * Records the custom covers and fonts a device held before it joined an account, alongside its rows ([ExistingRows]):
- * each is named as the file in place for its owner, queued for upload, and its record goes into the outbox touching no
- * field, so the file fills in what the account lacks and gives way to every cover or font set anywhere since. Local-
- * source entries' covers never sync (D016).
+ * Records the custom covers, fonts and added subtitles' files a device held before it joined an account, alongside its
+ * rows ([ExistingRows]): each is named as the file in place for its owner, queued for upload, and its record goes into
+ * the outbox touching no field, so the file fills in what the account lacks and gives way to every file set anywhere
+ * since. Local-source entries' covers never sync (D016).
  *
  * Recording twice is harmless, as with rows. Files of a kind this device doesn't sync are left for
  * [app.katari.sync.client.file.capture.FileCapture.rescan] once it does.
@@ -40,6 +41,11 @@ class ExistingFiles(
                 files.locked { fonts(profile._id) }.forEach { fileName ->
                     record(FileOwner.Font(profile._id, fileName), ImportedFontKind.name)
                 }
+            }
+        }
+        if (choices.syncs(DataGroup.TITLE_CHOICES)) {
+            handler.await { episode_added_subtitlesQueries.ids().awaitAsList() }.forEach { subtitleId ->
+                record(FileOwner.AddedSubtitle(subtitleId), AddedSubtitleKind.name)
             }
         }
     }

@@ -27,7 +27,7 @@
     <string name="pref_translate_only_over_wifi">Only on Wi-Fi</string>
     <string name="sync_changes_on_mobile_data">Use mobile data for changes</string>
     <string name="sync_changes_on_mobile_data_summary">When off, changes wait for Wi-Fi. Opening a title still checks its progress</string>
-    <string name="sync_use_mobile_data">Use mobile data for covers, fonts and first download</string>
+    <string name="sync_use_mobile_data">Use mobile data for covers, fonts, subtitles and first download</string>
     <string name="sync_status_changes_wifi">Changes wait for Wi-Fi</string>
     <string name="sync_status_first_download_wifi">First download waits for Wi-Fi</string>
     <string name="sync_unsent_waiting_for_wifi">waiting for Wi-Fi</string>

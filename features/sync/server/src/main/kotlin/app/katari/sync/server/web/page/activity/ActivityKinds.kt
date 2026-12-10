@@ -61,6 +61,7 @@ private val KINDS: Map<String, Pair<ActivityArea, String>> = mapOf(
     "entry.theintrodb-pick" to (ActivityArea.TitleSettings to "series and film matches"),
     "entry.playback-preferences" to (ActivityArea.TitleSettings to "playback preferences"),
     "episode.subtitle-timing" to (ActivityArea.TitleSettings to "subtitle timings"),
+    "episode.added-subtitle" to (ActivityArea.TitleSettings to "added subtitles"),
     "setting.profile" to (ActivityArea.Settings to "profile settings"),
     "setting.profile.chosen" to (ActivityArea.Settings to "profile settings each device chooses"),
     "setting.shared" to (ActivityArea.Settings to "app settings"),

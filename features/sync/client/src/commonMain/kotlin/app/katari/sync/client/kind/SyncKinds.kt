@@ -3,6 +3,7 @@ package app.katari.sync.client.kind
 import app.katari.sync.client.kind.activity.ActivityCompletionKind
 import app.katari.sync.client.kind.activity.ActivitySegmentKind
 import app.katari.sync.client.kind.activity.ActivitySessionKind
+import app.katari.sync.client.kind.addedsubtitle.AddedSubtitleKind
 import app.katari.sync.client.kind.category.CategoryKind
 import app.katari.sync.client.kind.category.CategoryMembershipKind
 import app.katari.sync.client.kind.category.CategoryUpdateRulesKind
@@ -48,6 +49,7 @@ object SyncKinds {
         ChapterKind,
         ProgressKind,
         SubtitleTimingKind,
+        AddedSubtitleKind,
         HistoryKind,
         ActivitySessionKind,
         ActivitySegmentKind,

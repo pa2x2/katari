@@ -41,6 +41,7 @@ private fun AccountStorage.parts(): List<StoragePart> =
             val (name, unit) = when (category) {
                 FileCategory.COVER -> "Covers" to "cover"
                 FileCategory.FONT -> "Fonts" to "font"
+                FileCategory.SUBTITLE -> "Subtitles" to "subtitle"
             }
             val totals = files[category]
             StoragePart(name, plural(totals?.files ?: 0, unit), totals?.bytes ?: 0, category.name.lowercase())

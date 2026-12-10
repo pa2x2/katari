@@ -5,7 +5,8 @@ import app.katari.sync.client.record.LocalRef
 import app.katari.sync.protocol.file.FileCategory
 
 /**
- * What a synced file belongs to on this device, by local IDs: an entry's custom cover, or a font a profile imported.
+ * What a synced file belongs to on this device, by local IDs: an entry's custom cover, a font a profile imported, or a
+ * subtitle added to an episode.
  * [ref] is the local ref of the record that names the file, so the owner and its record are found from each other.
  */
 sealed interface FileOwner {
@@ -22,10 +23,16 @@ sealed interface FileOwner {
         override val ref: LocalRef get() = LocalRef.of(profileId, fileName)
     }
 
+    data class AddedSubtitle(val subtitleId: Long) : FileOwner {
+        override val category: FileCategory get() = FileCategory.SUBTITLE
+        override val ref: LocalRef get() = LocalRef.of(subtitleId)
+    }
+
     companion object {
         fun of(category: FileCategory, ref: LocalRef): FileOwner = when (category) {
             FileCategory.COVER -> CustomCover(ref.long(0))
             FileCategory.FONT -> Font(ref.long(0), ref.text(1))
+            FileCategory.SUBTITLE -> AddedSubtitle(ref.long(0))
         }
     }
 }
@@ -35,6 +42,7 @@ internal val FileCategory.stored: String
     get() = when (this) {
         FileCategory.COVER -> "cover"
         FileCategory.FONT -> "font"
+        FileCategory.SUBTITLE -> "subtitle"
     }
 
 internal fun fileCategoryOf(stored: String): FileCategory =
@@ -45,4 +53,5 @@ internal val FileCategory.dataGroup: DataGroup
     get() = when (this) {
         FileCategory.COVER -> DataGroup.COVERS
         FileCategory.FONT -> DataGroup.FONTS
+        FileCategory.SUBTITLE -> DataGroup.TITLE_CHOICES
     }

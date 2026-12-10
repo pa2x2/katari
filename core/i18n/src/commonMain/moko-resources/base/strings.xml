@@ -3932,8 +3932,8 @@
     <string name="sync_status_preparing">Preparing your library · %1$d%%</string>
     <string name="sync_status_uploading">Uploading your library · %1$d%%</string>
     <string name="sync_status_downloading_changes">Downloading changes · %1$d%%</string>
-    <string name="sync_status_uploading_files">Uploading covers and fonts · %1$d of %2$d</string>
-    <string name="sync_status_downloading_files">Downloading covers and fonts · %1$d of %2$d</string>
+    <string name="sync_status_uploading_files">Uploading covers, fonts and subtitles · %1$d of %2$d</string>
+    <string name="sync_status_downloading_files">Downloading covers, fonts and subtitles · %1$d of %2$d</string>
     <string name="sync_status_paused">Syncing paused</string>
     <string name="sync_status_offline">Offline · changes will sync when you\'re online</string>
     <!-- %1$s is the server's address, such as sync.home.lan -->
@@ -3954,7 +3954,7 @@
     <string name="sync_status_server_too_old">%1$s needs a server update</string>
     <!-- %1$s lists what waits, such as "categories and fonts" -->
     <string name="sync_status_held_kinds">Update Katari to sync %1$s</string>
-    <!-- Joins the main status and a note, such as "Up to date · 3 covers and fonts wait for Wi-Fi" -->
+    <!-- Joins the main status and a note, such as "Up to date · 3 covers, fonts and subtitles wait for Wi-Fi" -->
     <string name="sync_status_with_note">%1$s · %2$s</string>
     <string name="sync_unsent_no_connection">no connection</string>
     <string name="sync_unsent_retrying">trying again shortly</string>
@@ -3979,7 +3979,7 @@
     <!-- Sync: before setup -->
     <string name="sync_intro">Keep your library, reading progress, history and settings the same on all your devices, through a server you run yourself. Each device keeps its own full copy and works offline.</string>
     <string name="sync_what_syncs_title">Synced</string>
-    <string name="sync_what_syncs">Library, categories, read state, progress, history, statistics, your settings, custom covers and fonts</string>
+    <string name="sync_what_syncs">Library, categories, read state, progress, history, statistics, your settings, custom covers, fonts and added subtitles</string>
     <string name="sync_what_stays_title">Stays on this device</string>
     <string name="sync_what_stays">Downloads, tracker logins, cookies, screen and storage settings</string>
     <string name="sync_action_sign_in_with_address">Sign in with server address</string>
@@ -4135,7 +4135,7 @@
     <string name="sync_choice_statistics">Statistics</string>
     <string name="sync_choice_statistics_summary">Reading time, sessions, completions and goals, with their settings</string>
     <string name="sync_choice_title_choices">Title choices</string>
-    <string name="sync_choice_title_choices_summary">Reader, player, download and translation choices made for one title. A title\'s reader or player value syncs only while its setting does.</string>
+    <string name="sync_choice_title_choices_summary">Reader, player, download and translation choices made for one title, and the subtitles added to its episodes. A title\'s reader or player value syncs only while its setting does.</string>
     <string name="sync_choice_repositories">Extension repositories</string>
     <string name="sync_choice_installed_extensions">Installed extensions</string>
     <string name="sync_choice_installed_extensions_summary">Offers to install or uninstall what you did on your other devices</string>

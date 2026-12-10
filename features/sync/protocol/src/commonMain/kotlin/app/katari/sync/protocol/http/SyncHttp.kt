@@ -131,5 +131,6 @@ object SyncHttp {
         get() = when (this) {
             FileCategory.COVER -> "covers"
             FileCategory.FONT -> "fonts"
+            FileCategory.SUBTITLE -> "subtitles"
         }
 }
