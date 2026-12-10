@@ -1,7 +1,6 @@
 package app.katari.presentation.kit.list
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
@@ -9,12 +8,10 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.layout.Placeable
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import app.katari.presentation.kit.content.drawingStyle
+import app.katari.presentation.kit.content.ReadableLine
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.TextRole
 
 /**
  * Lays out a row's [leading] content, the lines of its [words] with [below] under them, and its [trailing] controls side
@@ -230,15 +227,3 @@ private fun MeasureScope.placeOverBelow(
         below.place(this, textStart, top + topHeight)
     }
 }
-
-/**
- * About 30 characters of body text, so a message beside controls still reads as sentences. It is counted in body text
- * sizes rather than set as one length in sp: large font sizes scale up less than small ones, so a long sp length would
- * stay nearly the same while the text it measures grows.
- */
-internal val ReadableLine: Dp
-    @Composable
-    @ReadOnlyComposable
-    get() = with(LocalDensity.current) { TextRole.Body.drawingStyle.fontSize.toDp() } * READABLE_LINE_EMS
-
-private const val READABLE_LINE_EMS = 15
