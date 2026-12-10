@@ -1,0 +1,33 @@
+app/src/main/java/eu/kanade/tachiyomi/extension/platform/AndroidExtensionPackageInstaller.kt
+  s_fda9fd00a9c347::t_472eea548dbfd2 101
+desktop/src/main/kotlin/app/katari/desktop/di/ExtensionBindings.kt
+  s_fa01e05938d693::t_1c0e5c73396a27 81
+sources/extension-runtime/jvm-host/src/main/kotlin/app/katari/extension/runtime/jvm/install/DesktopExtensionPackageInstaller.kt
+  s_fda9fd00a9c347::t_6c08483eb1a50f 54
+sources/extension-runtime/src/commonMain/kotlin/eu/kanade/tachiyomi/extension/util/ExtensionLoader.kt
+  s_fda9fd00a9c347::t_6582845439d501 174-193
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e99aa5a3dc70bbf658aa95d15d8af14989ffe026",
+  "prompts": {},
+  "sessions": {
+    "s_fa01e05938d693": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60edf927-4835-4d2c-b5be-250cb2595993",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
