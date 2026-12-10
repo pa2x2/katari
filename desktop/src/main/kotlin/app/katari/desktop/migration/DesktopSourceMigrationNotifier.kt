@@ -1,14 +1,15 @@
 package app.katari.desktop.migration
 
-import app.katari.desktop.notification.DesktopNotification
-import app.katari.desktop.notification.DesktopNotifications
-import app.katari.desktop.notification.NotificationAction
-import app.katari.desktop.notification.NotificationProgress
-import app.katari.desktop.notification.NotificationResponse
-import app.katari.desktop.notification.NotificationUrgency
 import app.katari.notification.AppNotificationKind
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
 import app.katari.sourcemigration.work.SourceMigrationWorkScheduler
+import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationAction
+import app.katari.ui.notification.NotificationKey
+import app.katari.ui.notification.NotificationPoster
+import app.katari.ui.notification.NotificationProgress
+import app.katari.ui.notification.NotificationResponse
+import app.katari.ui.notification.NotificationUrgency
 import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -36,7 +37,7 @@ import tachiyomi.i18n.sourceMigration_notification_reviewReadyTitle
 @Inject
 @SingleIn(AppScope::class)
 class DesktopSourceMigrationNotifier(
-    private val notifications: DesktopNotifications,
+    private val notifications: NotificationPoster,
     private val visibility: DesktopSourceMigrationReviewVisibility,
     // The scheduler starts the work that posts these
     private val scheduler: Lazy<SourceMigrationWorkScheduler>,
@@ -70,7 +71,7 @@ class DesktopSourceMigrationNotifier(
     fun showReviewReady(sessionId: SourceMigrationSessionId, completed: Int) {
         showResult(
             sessionId,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.SOURCE_MIGRATION_COMPLETE,
                 title = stringResource(MR.strings.sourceMigration_notification_reviewReadyTitle),
                 body = stringResource(MR.strings.sourceMigration_notification_reviewReadyText, completed),
@@ -82,7 +83,7 @@ class DesktopSourceMigrationNotifier(
     fun showExecutionComplete(sessionId: SourceMigrationSessionId, migrated: Int, attention: Int) {
         showResult(
             sessionId,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.SOURCE_MIGRATION_COMPLETE,
                 title = stringResource(MR.strings.sourceMigration_notification_completeTitle),
                 body = stringResource(MR.strings.sourceMigration_notification_completeText, migrated, attention),
@@ -106,9 +107,9 @@ class DesktopSourceMigrationNotifier(
             withdraw(sessionId)
             return
         }
-        notifications.show(
+        notifications.post(
             progressKey(sessionId),
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.SOURCE_MIGRATION_PROGRESS,
                 title = stringResource(title),
                 body = text,
@@ -122,15 +123,20 @@ class DesktopSourceMigrationNotifier(
         )
     }
 
-    private fun showResult(sessionId: SourceMigrationSessionId, notification: DesktopNotification) {
+    private fun showResult(sessionId: SourceMigrationSessionId, notification: AppNotification) {
         withdraw(sessionId)
         if (visibility.isShown(sessionId)) return
-        notifications.show(resultKey(sessionId), notification)
+        notifications.post(resultKey(sessionId), notification)
     }
 
     private companion object {
-        fun progressKey(sessionId: SourceMigrationSessionId) = "source-migration-progress-${sessionId.value}"
+        fun progressKey(
+            sessionId: SourceMigrationSessionId,
+        ) = NotificationKey("source-migration-progress", "${sessionId.value}")
 
-        fun resultKey(sessionId: SourceMigrationSessionId) = "source-migration-result-${sessionId.value}"
+        fun resultKey(sessionId: SourceMigrationSessionId) = NotificationKey(
+            "source-migration-result",
+            "${sessionId.value}",
+        )
     }
 }

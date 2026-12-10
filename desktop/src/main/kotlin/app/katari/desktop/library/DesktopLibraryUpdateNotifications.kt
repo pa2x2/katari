@@ -2,18 +2,19 @@ package app.katari.desktop.library
 
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.link.LinkOpener
-import app.katari.desktop.notification.DesktopNotification
-import app.katari.desktop.notification.DesktopNotifications
-import app.katari.desktop.notification.NotificationAction
-import app.katari.desktop.notification.NotificationProgress
-import app.katari.desktop.notification.NotificationResponse
-import app.katari.desktop.notification.NotificationUrgency
 import app.katari.entry.interactions.library.EntryLibraryUpdateNotificationFeature
 import app.katari.entry.interactions.library.EntryLibraryUpdateNotificationGroup
 import app.katari.entry.interactions.library.EntryLibraryUpdateNotificationInput
 import app.katari.entry.interactions.library.EntryLibraryUpdateQueueWarning
 import app.katari.notification.AppNotificationKind
 import app.katari.notification.LibraryUpdatesNotificationKind
+import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationAction
+import app.katari.ui.notification.NotificationKey
+import app.katari.ui.notification.NotificationPoster
+import app.katari.ui.notification.NotificationProgress
+import app.katari.ui.notification.NotificationResponse
+import app.katari.ui.notification.NotificationUrgency
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.library.label
 import eu.kanade.tachiyomi.data.library.notification.LibraryUpdateNotificationProfile
@@ -59,7 +60,7 @@ import kotlin.time.TimeSource
 @Inject
 class DesktopLibraryUpdateNotifications(
     private val context: PlatformContext,
-    private val notifications: DesktopNotifications,
+    private val notifications: NotificationPoster,
     private val notificationFeature: EntryLibraryUpdateNotificationFeature,
     private val notificationProfiles: LibraryUpdateNotificationProfiles,
     private val linkOpener: LinkOpener,
@@ -99,9 +100,9 @@ class DesktopLibraryUpdateNotifications(
         lastProgress = progress
         if (progress.completed < progress.total && !isProgressDue()) return
         val next = nextInQueue?.let { stringResource(MR.strings.notification_library_update_next, it) }
-        notifications.show(
+        notifications.post(
             PROGRESS,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.LIBRARY_PROGRESS,
                 title = progress.label(context),
                 body = lines(profile.label, progress.checking.titles(profile), next),
@@ -144,9 +145,9 @@ class DesktopLibraryUpdateNotifications(
     ) {
         if (completed < total && !isProgressDue()) return
         val percent = percentFormatter.format(completed.toFloat() / total)
-        notifications.show(
+        notifications.post(
             PROGRESS,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.LIBRARY_PROGRESS,
                 title = stringResource(MR.strings.notification_updating_progress, percent),
                 body = lines(profile.label, entries.map { it.title }.titles(profile)),
@@ -179,9 +180,9 @@ class DesktopLibraryUpdateNotifications(
         } else {
             PlatformStrings.notification_size_warning
         }
-        notifications.show(
+        notifications.post(
             WARNING,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.LIBRARY_PROGRESS,
                 title = stringResource(MR.strings.label_warning),
                 body = lines(profile.label, stringResource(text)),
@@ -200,9 +201,9 @@ class DesktopLibraryUpdateNotifications(
     override suspend fun showUpdateErrors(profileId: Long, failed: Int) {
         if (failed == 0) return
         val profile = profile(profileId)
-        notifications.show(
+        notifications.post(
             errorsKey(profile.id),
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.LIBRARY_ERRORS,
                 title = pluralStringResource(MR.plurals.notification_update_error, failed, failed),
                 body = lines(profile.label, stringResource(PlatformStrings.action_show_errors)),
@@ -238,9 +239,9 @@ class DesktopLibraryUpdateNotifications(
                 lines(count, *titles.take(LISTED_UPDATES).toTypedArray(), more)
             }
         }
-        notifications.show(
+        notifications.post(
             updatesKey(profile.id),
-            DesktopNotification(
+            AppNotification(
                 kind = LibraryUpdatesNotificationKind(profile.id),
                 title = stringResource(group.summary.title),
                 body = lines(profile.label, text),
@@ -265,12 +266,12 @@ class DesktopLibraryUpdateNotifications(
 
     private companion object {
         // One for every profile, as the queue runs one update at a time
-        const val PROGRESS = "library-update-progress"
-        const val WARNING = "library-update-warning"
+        val PROGRESS = NotificationKey("library-update-progress")
+        val WARNING = NotificationKey("library-update-warning")
 
-        fun errorsKey(profileId: Long) = "library-update-errors-$profileId"
+        fun errorsKey(profileId: Long) = NotificationKey("library-update-errors", "$profileId")
 
-        fun updatesKey(profileId: Long) = "library-updates-$profileId"
+        fun updatesKey(profileId: Long) = NotificationKey("library-updates", "$profileId")
 
         const val PROGRESS_TITLE_LENGTH = 40
         const val UPDATE_TITLE_LENGTH = 45

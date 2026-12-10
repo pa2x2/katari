@@ -1,12 +1,13 @@
 package app.katari.desktop.sync
 
-import app.katari.desktop.notification.DesktopNotification
-import app.katari.desktop.notification.DesktopNotifications
-import app.katari.desktop.notification.NotificationResponse
 import app.katari.notification.AppNotificationKind
 import app.katari.sync.client.connection.SyncStop
 import app.katari.sync.ui.notice.DownloadRequestFailure
 import app.katari.sync.ui.notice.SyncNotifications
+import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationKey
+import app.katari.ui.notification.NotificationPoster
+import app.katari.ui.notification.NotificationResponse
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import okhttp3.HttpUrl
@@ -31,11 +32,11 @@ import tachiyomi.i18n.sync_test_message_unknown_device
 import tachiyomi.i18n.sync_title
 
 @Inject
-class DesktopSyncNotifications(private val notifications: DesktopNotifications) : SyncNotifications {
+class DesktopSyncNotifications(private val notifications: NotificationPoster) : SyncNotifications {
     override fun showQuestions(count: Int) {
-        notifications.show(
+        notifications.post(
             QUESTIONS,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.SYNC,
                 title = stringResource(MR.strings.sync_title),
                 body = pluralStringResource(MR.plurals.sync_questions_waiting, count, count),
@@ -58,9 +59,9 @@ class DesktopSyncNotifications(private val notifications: DesktopNotifications) 
                     stringResource(MR.strings.sync_notification_reset_text)
             else -> stringResource(MR.strings.sync_title) to stringResource(MR.strings.sync_status_sign_in_again)
         }
-        notifications.show(
+        notifications.post(
             STOPPED,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.SYNC,
                 title,
                 body,
@@ -73,9 +74,9 @@ class DesktopSyncNotifications(private val notifications: DesktopNotifications) 
 
     override fun showTestMessage(from: String?) {
         val device = from ?: stringResource(MR.strings.sync_test_message_unknown_device)
-        notifications.show(
+        notifications.post(
             TEST_MESSAGE,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.SYNC,
                 title = stringResource(MR.strings.sync_title),
                 body = stringResource(MR.strings.sync_test_message_received, device),
@@ -96,9 +97,9 @@ class DesktopSyncNotifications(private val notifications: DesktopNotifications) 
             DownloadRequestFailure.Reason.SOURCE_MISSING -> MR.strings.sync_download_request_missing_source
             DownloadRequestFailure.Reason.CHAPTERS_GONE -> MR.strings.sync_download_request_missing_chapters
         }
-        notifications.show(
-            "$DOWNLOAD_REQUEST-${failure.entryId}",
-            DesktopNotification(
+        notifications.post(
+            NotificationKey(DOWNLOAD_REQUEST, "${failure.entryId}"),
+            AppNotification(
                 kind = AppNotificationKind.SYNC,
                 title = stringResource(MR.strings.sync_download_request_failed_title, failure.title),
                 body = stringResource(text, from, chapters, failure.sourceName),
@@ -109,8 +110,8 @@ class DesktopSyncNotifications(private val notifications: DesktopNotifications) 
 
     private companion object {
         const val DOWNLOAD_REQUEST = "sync-download-request"
-        const val QUESTIONS = "sync-questions"
-        const val STOPPED = "sync-stopped"
-        const val TEST_MESSAGE = "sync-test-message"
+        val QUESTIONS = NotificationKey("sync-questions")
+        val STOPPED = NotificationKey("sync-stopped")
+        val TEST_MESSAGE = NotificationKey("sync-test-message")
     }
 }

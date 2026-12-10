@@ -9,10 +9,13 @@ import app.katari.desktop.window.MainWindowVisibility
 import app.katari.notification.NotificationKind
 import app.katari.notification.NotificationPreferences
 import app.katari.presentation.kit.feedback.AppMessages
+import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationKey
+import app.katari.ui.notification.NotificationPoster
+import app.katari.ui.notification.NotificationResponse
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filter
@@ -42,7 +45,7 @@ class DesktopNotifications(
     // Opening one switches profiles, and the profile manager sets up work that posts notifications
     private val destinations: Lazy<HomeDestinations>,
     @AppCoroutineScope private val scope: CoroutineScope,
-) {
+) : NotificationPoster {
     private val system = lazy {
         systemNotifications(operatingSystem, DesktopAppVariant.current, directories.runtime, Answers())
     }
@@ -57,29 +60,33 @@ class DesktopNotifications(
         }
     }
 
-    /**
-     * Shows [notification] under [key], in place of the one shown under it. With notifications or the notification's
-     * kind turned off, it takes away the one shown under [key] instead.
-     */
-    fun show(key: String, notification: DesktopNotification) {
+    /** With notifications or the notification's kind turned off, takes away what shows under [key] instead. */
+    override fun post(key: NotificationKey, notification: AppNotification) {
         val shows = preferences.shows(notification.kind)
         if (watchedKinds.add(notification.kind)) {
             scope.launch {
                 shows.changes().filter { !it }.collect { withdrawAll(notification.kind) }
             }
         }
+        val systemKey = key.systemKey
         if (!preferences.enabled.get() || !shows.get()) {
-            withdraw(key)
+            withdraw(systemKey)
             return
         }
-        shownKinds[key] = notification.kind
-        system.value.show(key, notification)
+        shownKinds[systemKey] = notification.kind
+        system.value.show(systemKey, notification)
     }
 
-    fun withdraw(key: String) {
-        shownKinds.remove(key)
-        if (system.isInitialized()) system.value.withdraw(key)
+    override fun withdraw(key: NotificationKey) = withdraw(key.systemKey)
+
+    private fun withdraw(systemKey: String) {
+        shownKinds.remove(systemKey)
+        if (system.isInitialized()) system.value.withdraw(systemKey)
     }
+
+    // The notification service keeps these in its record across runs, so each must stay spelled as it was
+    private val NotificationKey.systemKey: String
+        get() = tag?.let { "$name-$it" } ?: name
 
     private fun withdrawAll(kind: NotificationKind) {
         shownKinds.filterValues { it == kind }.keys.forEach(::withdraw)
@@ -108,7 +115,7 @@ class DesktopNotifications(
             }
         }
 
-        override fun unshown(notification: DesktopNotification) {
+        override fun unshown(notification: AppNotification) {
             if (notification.isOngoing) return
             messages.show(listOfNotNull(notification.title, notification.body).joinToString("\n"), long = true)
         }

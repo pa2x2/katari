@@ -1,11 +1,12 @@
 package app.katari.desktop.extension
 
-import app.katari.desktop.notification.DesktopNotification
-import app.katari.desktop.notification.DesktopNotifications
-import app.katari.desktop.notification.NotificationResponse
 import app.katari.notification.AppNotificationKind
 import app.katari.notification.NotificationKind
 import app.katari.presentation.kit.feedback.AppMessages
+import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationKey
+import app.katari.ui.notification.NotificationPoster
+import app.katari.ui.notification.NotificationResponse
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.extension.platform.ExtensionNotices
@@ -27,7 +28,7 @@ import tachiyomi.i18n.update_check_notification_ext_updates
 @Inject
 class DesktopExtensionNotices(
     private val messages: AppMessages,
-    private val notifications: DesktopNotifications,
+    private val notifications: NotificationPoster,
     private val securityPreferences: SecurityPreferences,
 ) : ExtensionNotices {
 
@@ -40,7 +41,7 @@ class DesktopExtensionNotices(
             notifications.withdraw(AUTO_UPDATED)
             return
         }
-        notifications.show(
+        notifications.post(
             AUTO_UPDATED,
             extensionsNotification(
                 AppNotificationKind.EXTENSION_UPDATES,
@@ -55,7 +56,7 @@ class DesktopExtensionNotices(
             notifications.withdraw(UPDATES)
             return
         }
-        notifications.show(
+        notifications.post(
             UPDATES,
             extensionsNotification(
                 AppNotificationKind.EXTENSION_UPDATES,
@@ -71,7 +72,7 @@ class DesktopExtensionNotices(
     }
 
     override fun backupExtensionsInstalled(installed: List<String>, missed: List<String>) {
-        notifications.show(
+        notifications.post(
             BACKUP_EXTENSIONS,
             extensionsNotification(
                 AppNotificationKind.BACKUP_RESTORE_COMPLETE,
@@ -82,7 +83,7 @@ class DesktopExtensionNotices(
         )
     }
 
-    private fun extensionsNotification(kind: NotificationKind, title: String, body: String?) = DesktopNotification(
+    private fun extensionsNotification(kind: NotificationKind, title: String, body: String?) = AppNotification(
         kind = kind,
         title = title,
         body = body,
@@ -90,8 +91,8 @@ class DesktopExtensionNotices(
     )
 
     private companion object {
-        const val UPDATES = "extension-updates"
-        const val AUTO_UPDATED = "extensions-auto-updated"
-        const val BACKUP_EXTENSIONS = "backup-extensions"
+        val UPDATES = NotificationKey("extension-updates")
+        val AUTO_UPDATED = NotificationKey("extensions-auto-updated")
+        val BACKUP_EXTENSIONS = NotificationKey("backup-extensions")
     }
 }

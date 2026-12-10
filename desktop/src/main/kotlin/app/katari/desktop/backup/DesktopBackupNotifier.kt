@@ -2,13 +2,14 @@ package app.katari.desktop.backup
 
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.link.LinkOpener
-import app.katari.desktop.notification.DesktopNotification
-import app.katari.desktop.notification.DesktopNotifications
-import app.katari.desktop.notification.NotificationAction
-import app.katari.desktop.notification.NotificationProgress
-import app.katari.desktop.notification.NotificationResponse
-import app.katari.desktop.notification.NotificationUrgency
 import app.katari.notification.AppNotificationKind
+import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationAction
+import app.katari.ui.notification.NotificationKey
+import app.katari.ui.notification.NotificationPoster
+import app.katari.ui.notification.NotificationProgress
+import app.katari.ui.notification.NotificationResponse
+import app.katari.ui.notification.NotificationUrgency
 import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -58,7 +59,7 @@ import kotlin.time.TimeSource
 @SingleIn(AppScope::class)
 class DesktopBackupNotifier(
     private val context: PlatformContext,
-    private val notifications: DesktopNotifications,
+    private val notifications: NotificationPoster,
     private val securityPreferences: SecurityPreferences,
     private val linkOpener: LinkOpener,
     // The runner restores through this
@@ -81,9 +82,9 @@ class DesktopBackupNotifier(
             BackupCreationProgress.Saving ->
                 stringResource(MR.strings.creating_backup_saving) to NotificationProgress(0, 0)
         }
-        notifications.show(
+        notifications.post(
             BACKUP_PROGRESS,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.BACKUP_RESTORE_PROGRESS,
                 title = stringResource(MR.strings.creating_backup),
                 body = text,
@@ -99,9 +100,9 @@ class DesktopBackupNotifier(
 
     fun showBackupComplete(location: DocumentUri) {
         withdrawBackupProgress()
-        notifications.show(
+        notifications.post(
             BACKUP_COMPLETE,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.BACKUP_RESTORE_COMPLETE,
                 title = stringResource(MR.strings.backup_created),
                 body = displayable(location),
@@ -112,9 +113,9 @@ class DesktopBackupNotifier(
     /** A backup the user made got to a backup destination, named [destination]. */
     fun showBackupSaved(destination: String) {
         withdrawBackupProgress()
-        notifications.show(
+        notifications.post(
             BACKUP_COMPLETE,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.BACKUP_RESTORE_COMPLETE,
                 title = stringResource(MR.strings.backup_created),
                 body = stringResource(MR.strings.backup_saved_to, destination),
@@ -140,14 +141,14 @@ class DesktopBackupNotifier(
 
     /** A backup got to [destination], so what its notice said no longer holds. */
     fun withdrawDestinationNotice(destination: BackupDestination) {
-        notifications.withdraw("$DESTINATION_PREFIX${destination.id}")
+        notifications.withdraw(destinationKey(destination))
     }
 
     // One per destination, each replacing its own last one
     private fun showDestinationNotice(destination: BackupDestination, title: String, text: String?) {
-        notifications.show(
-            "$DESTINATION_PREFIX${destination.id}",
-            DesktopNotification(
+        notifications.post(
+            destinationKey(destination),
+            AppNotification(
                 kind = AppNotificationKind.BACKUP_RESTORE_COMPLETE,
                 title = title,
                 body = text,
@@ -158,9 +159,9 @@ class DesktopBackupNotifier(
 
     fun showBackupError(error: String?) {
         withdrawBackupProgress()
-        notifications.show(
+        notifications.post(
             BACKUP_COMPLETE,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.BACKUP_RESTORE_COMPLETE,
                 title = stringResource(MR.strings.creating_backup_error),
                 body = error,
@@ -169,9 +170,9 @@ class DesktopBackupNotifier(
     }
 
     override fun onRestoreProgress(content: String, progress: Int, maxAmount: Int, sync: Boolean) {
-        notifications.show(
+        notifications.post(
             RESTORE_PROGRESS,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.BACKUP_RESTORE_PROGRESS,
                 title = stringResource(if (sync) MR.strings.syncing_library else MR.strings.restoring_backup),
                 body = content.takeUnless { securityPreferences.hideNotificationContent.get() },
@@ -211,9 +212,9 @@ class DesktopBackupNotifier(
         } else {
             null
         }
-        notifications.show(
+        notifications.post(
             RESTORE_COMPLETE,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.BACKUP_RESTORE_COMPLETE,
                 title = stringResource(if (sync) MR.strings.library_sync_complete else MR.strings.restore_completed),
                 body = listOfNotNull(message, profiles).joinToString("\n"),
@@ -227,9 +228,9 @@ class DesktopBackupNotifier(
 
     fun showRestoreError(error: String?) {
         withdrawRestoreProgress()
-        notifications.show(
+        notifications.post(
             RESTORE_COMPLETE,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.BACKUP_RESTORE_COMPLETE,
                 title = stringResource(MR.strings.restoring_backup_error),
                 body = error,
@@ -250,11 +251,11 @@ class DesktopBackupNotifier(
     }
 
     private companion object {
-        const val BACKUP_PROGRESS = "backup-progress"
-        const val BACKUP_COMPLETE = "backup-complete"
-        const val RESTORE_PROGRESS = "restore-progress"
-        const val RESTORE_COMPLETE = "restore-complete"
-        const val DESTINATION_PREFIX = "backup-destination:"
+        val BACKUP_PROGRESS = NotificationKey("backup-progress")
+        val BACKUP_COMPLETE = NotificationKey("backup-complete")
+        val RESTORE_PROGRESS = NotificationKey("restore-progress")
+        val RESTORE_COMPLETE = NotificationKey("restore-complete")
+        fun destinationKey(destination: BackupDestination) = NotificationKey("backup-destination", destination.id)
 
         // A count for each entry would call the notification server for each; a few a second follow it as well
         val PROGRESS_INTERVAL = 500.milliseconds

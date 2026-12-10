@@ -2,18 +2,19 @@ package app.katari.desktop.download
 
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.link.LinkOpener
-import app.katari.desktop.notification.DesktopNotification
-import app.katari.desktop.notification.DesktopNotifications
-import app.katari.desktop.notification.NotificationAction
-import app.katari.desktop.notification.NotificationProgress
-import app.katari.desktop.notification.NotificationResponse
-import app.katari.desktop.notification.NotificationUrgency
 import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
 import app.katari.entry.interactions.download.EntryDownloadErrorNotification
 import app.katari.entry.interactions.download.EntryDownloadNotificationPresenter
 import app.katari.entry.interactions.download.EntryDownloadProgressNotification
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.notification.AppNotificationKind
+import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationAction
+import app.katari.ui.notification.NotificationKey
+import app.katari.ui.notification.NotificationPoster
+import app.katari.ui.notification.NotificationProgress
+import app.katari.ui.notification.NotificationResponse
+import app.katari.ui.notification.NotificationUrgency
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -41,7 +42,7 @@ import kotlin.time.TimeSource
 @SingleIn(AppScope::class)
 class DesktopEntryDownloadNotifications(
     private val context: PlatformContext,
-    private val notifications: DesktopNotifications,
+    private val notifications: NotificationPoster,
     private val securityPreferences: SecurityPreferences,
     private val linkOpener: LinkOpener,
     // The runtime's queue is what these notifications show
@@ -67,9 +68,9 @@ class DesktopEntryDownloadNotifications(
         lastProgressShown = TimeSource.Monotonic.markNow()
         lastProgress = content
         val hideContent = securityPreferences.hideNotificationContent.get()
-        notifications.show(
+        notifications.post(
             PROGRESS,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.DOWNLOAD_PROGRESS,
                 title = if (hideContent) content.hiddenTitle ?: downloader() else content.title,
                 body = content.text.takeUnless { hideContent },
@@ -95,9 +96,9 @@ class DesktopEntryDownloadNotifications(
     @Synchronized
     override fun showPaused() {
         endProgress()
-        notifications.show(
+        notifications.post(
             PAUSED,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.DOWNLOAD_PROGRESS,
                 title = stringResource(MR.strings.chapter_paused),
                 body = stringResource(MR.strings.download_notifier_download_paused),
@@ -121,9 +122,9 @@ class DesktopEntryDownloadNotifications(
 
     override fun showError(content: EntryDownloadErrorNotification) {
         val hideContent = securityPreferences.hideNotificationContent.get()
-        notifications.show(
+        notifications.post(
             ERROR,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.DOWNLOAD_ERRORS,
                 title = content.title.takeUnless { hideContent } ?: downloader(),
                 body = content.message.takeUnless { hideContent }
@@ -135,9 +136,9 @@ class DesktopEntryDownloadNotifications(
     }
 
     override fun showWarning(reason: String, timeoutMillis: Long?, helpUrl: String?) {
-        notifications.show(
+        notifications.post(
             ERROR,
-            DesktopNotification(
+            AppNotification(
                 kind = AppNotificationKind.DOWNLOAD_ERRORS,
                 title = downloader(),
                 body = reason,
@@ -168,9 +169,9 @@ class DesktopEntryDownloadNotifications(
     )
 
     private companion object {
-        const val PROGRESS = "download-progress"
-        const val PAUSED = "download-paused"
-        const val ERROR = "download-error"
+        val PROGRESS = NotificationKey("download-progress")
+        val PAUSED = NotificationKey("download-paused")
+        val ERROR = NotificationKey("download-error")
         val PROGRESS_INTERVAL = 500.milliseconds
     }
 }

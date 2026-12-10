@@ -6,6 +6,8 @@ import app.katari.desktop.notification.freedesktop.DbusNotificationServer
 import app.katari.desktop.notification.freedesktop.FreedesktopNotifications
 import app.katari.desktop.notification.freedesktop.NotificationIconFile
 import app.katari.desktop.notification.freedesktop.ShownNotificationsRecord
+import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationResponse
 import java.nio.file.Path
 
 /**
@@ -15,7 +17,7 @@ import java.nio.file.Path
  * thread, which also tells [Listener] what became of them.
  */
 interface SystemNotifications {
-    fun show(key: String, notification: DesktopNotification)
+    fun show(key: String, notification: AppNotification)
 
     /** Takes the notification under [key] away, if one shows, even one an earlier run of the app showed. */
     fun withdraw(key: String)
@@ -40,7 +42,7 @@ interface SystemNotifications {
         fun answered(response: NotificationResponse, activationToken: String?)
 
         /** There was no notification service to show [notification] with. */
-        fun unshown(notification: DesktopNotification)
+        fun unshown(notification: AppNotification)
     }
 }
 

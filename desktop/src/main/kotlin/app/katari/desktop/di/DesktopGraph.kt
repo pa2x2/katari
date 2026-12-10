@@ -87,6 +87,7 @@ import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
         ReaderBindings::class,
         BackupBindings::class,
         AdvancedSettingsBindings::class,
+        NotificationBindings::class,
         AboutBindings::class,
         AppUpdateBindings::class,
         DataSettingsBindings::class,

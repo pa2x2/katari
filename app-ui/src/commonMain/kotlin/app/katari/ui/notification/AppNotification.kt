@@ -1,18 +1,18 @@
-package app.katari.desktop.notification
+package app.katari.ui.notification
 
 import app.katari.notification.NotificationKind
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import kotlin.time.Duration
 
 /**
- * A notification the app shows on the desktop where Android posts one in the shade. One with [progress] tells of work
- * under way, as Android's ongoing notifications do; the others tell a result.
+ * A notification the app posts, the same on every platform: [NotificationPoster] posts it the platform's way. One with
+ * [progress] tells of work under way and stays until the work ends; the others tell a result.
  *
  * @param body the lines under the title, as plain text; null for none.
- * @param onClick what clicking the notification does; null where Android's notification opens nothing.
- * @param timeout how long it shows before the desktop takes it away; null for the desktop's own default.
+ * @param onClick what answering the notification itself does; null for nothing.
+ * @param timeout how long it shows before it's taken away; null for the platform's own default.
  */
-class DesktopNotification(
+class AppNotification(
     val kind: NotificationKind,
     val title: String,
     val body: String? = null,
@@ -30,7 +30,7 @@ class DesktopNotification(
 data class NotificationProgress(val done: Int, val total: Int)
 
 enum class NotificationUrgency {
-    /** Shown quietly, as Android's low-importance channels show progress: listed, without popping up if avoidable. */
+    /** Shown quietly, as progress is: listed, without popping up if avoidable. */
     Low,
     Normal,
 }
@@ -38,12 +38,12 @@ enum class NotificationUrgency {
 class NotificationAction(val label: String, val response: NotificationResponse)
 
 sealed interface NotificationResponse {
-    /** Brings the app's window forward and opens [destination] in it. */
+    /** Brings the app forward and opens [destination] in it. */
     data class Open(val destination: HomeDestination) : NotificationResponse
 
-    /** Brings the app's window forward and runs [action] in it, such as asking a question over what it shows. */
+    /** Brings the app forward and runs [action] in it, such as asking a question over what it shows. */
     class Show(val action: () -> Unit) : NotificationResponse
 
-    /** Runs [action] and leaves the window as it is, such as for stopping the work a notification shows. */
+    /** Runs [action] and leaves the app as it is, such as for stopping the work a notification shows. */
     class Run(val action: suspend () -> Unit) : NotificationResponse
 }

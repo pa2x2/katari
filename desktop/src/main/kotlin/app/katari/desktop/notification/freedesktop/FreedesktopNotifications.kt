@@ -1,8 +1,8 @@
 package app.katari.desktop.notification.freedesktop
 
-import app.katari.desktop.notification.DesktopNotification
-import app.katari.desktop.notification.NotificationUrgency
 import app.katari.desktop.notification.SystemNotifications
+import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationUrgency
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.io.IOException
@@ -57,7 +57,7 @@ internal class FreedesktopNotifications(
     private val closedWork = HashSet<String>()
     private var toldNoService = false
 
-    override fun show(key: String, notification: DesktopNotification) = send(Command.Show(key, notification))
+    override fun show(key: String, notification: AppNotification) = send(Command.Show(key, notification))
 
     override fun withdraw(key: String) = send(Command.Withdraw(key))
 
@@ -108,7 +108,7 @@ internal class FreedesktopNotifications(
         }
     }
 
-    private fun display(key: String, notification: DesktopNotification) {
+    private fun display(key: String, notification: AppNotification) {
         if (notification.isOngoing && key in closedWork) return
         val server = connected()
         if (server == null) {
@@ -256,7 +256,7 @@ internal class FreedesktopNotifications(
         }
     }
 
-    private fun DesktopNotification.toServer(capabilities: Set<String>): ServerNotification {
+    private fun AppNotification.toServer(capabilities: Set<String>): ServerNotification {
         val text = body?.let { if (BODY_MARKUP in capabilities) it.escapedForMarkup() else it }.orEmpty()
         val (summary, shownBody) = if (BODY in capabilities || text.isEmpty()) {
             title to text
@@ -271,8 +271,7 @@ internal class FreedesktopNotifications(
         } else {
             emptyList()
         }
-        val expireTimeout = when {
-            timeout != null -> timeout.inWholeMilliseconds.toInt()
+        val expireTimeout = timeout?.inWholeMilliseconds?.toInt() ?: when {
             isOngoing || PERSISTENCE !in capabilities -> NEVER_EXPIRES
             else -> SERVER_DEFAULT_TIMEOUT
         }
@@ -293,7 +292,7 @@ internal class FreedesktopNotifications(
         )
     }
 
-    private fun unshown(notification: DesktopNotification, reason: String) {
+    private fun unshown(notification: AppNotification, reason: String) {
         if (!toldNoService) {
             logcat(LogPriority.INFO) { "Notifications show in the app instead: $reason" }
             toldNoService = true
@@ -330,10 +329,10 @@ internal class FreedesktopNotifications(
     }
 
     /** @param notification null for one taken in from the [record], whose answers this run doesn't know. */
-    private class Shown(val id: Int, val ongoing: Boolean, val notification: DesktopNotification?)
+    private class Shown(val id: Int, val ongoing: Boolean, val notification: AppNotification?)
 
     private sealed interface Command {
-        class Show(val key: String, val notification: DesktopNotification) : Command
+        class Show(val key: String, val notification: AppNotification) : Command
 
         class Withdraw(val key: String) : Command
 
