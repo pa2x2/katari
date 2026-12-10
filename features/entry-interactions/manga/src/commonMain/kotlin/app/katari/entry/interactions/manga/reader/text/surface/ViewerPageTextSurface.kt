@@ -16,22 +16,20 @@ import app.katari.entry.interactions.manga.reader.image.layout.displayedSize
 import app.katari.entry.interactions.manga.reader.image.layout.pieceAt
 import app.katari.entry.interactions.manga.reader.image.layout.pieces
 import app.katari.entry.interactions.manga.reader.image.layout.sourcePoint
+import app.katari.entry.interactions.manga.reader.image.source.PageImage
 import app.katari.entry.interactions.manga.reader.text.image.DisplayedPageImage
-import app.katari.entry.interactions.manga.reader.text.image.DisplayedStillImage
 import app.katari.entry.interactions.manga.reader.text.image.MangaDisplayedPageImage
 import app.katari.text.recognition.api.image.ImageRect
 import app.katari.text.recognition.api.image.ImageSize
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
-import okio.ByteString.Companion.toByteString
-import tachiyomi.core.common.util.lang.withIOContext
 import kotlin.math.roundToInt
 
 /**
  * A page a Compose viewer shows, as text features see it. [PageTextLayer] keeps it current while the page shows a
  * still image: what is shown, and where the displayed page lies in the window. Text is read from the cropped image as
  * decoded, never cut or turned, and placed through the layout's pieces, so both halves of a split spread read the
- * same recognition. Recognition opens the page file again rather than borrowing the viewer's decoder, so it can
- * outlive the page on screen.
+ * same recognition. Recognition borrows the viewer's decoder through a share, which keeps it open after the page
+ * leaves the screen until recognition is done.
  */
 @Stable
 internal class ViewerPageTextSurface(override val page: ReaderPage) : MangaPageTextSurface {
@@ -50,11 +48,7 @@ internal class ViewerPageTextSurface(override val page: ReaderPage) : MangaPageT
 
     override suspend fun displayedImage(): DisplayedPageImage? {
         val still = shown ?: return null
-        val stream = page.stream ?: return null
-        val bytes = withIOContext { stream().use { it.readBytes() } }
-        return MangaDisplayedPageImage.open(
-            DisplayedStillImage(bytes.toByteString(), still.cropBorders, rawContent = null),
-        )
+        return MangaDisplayedPageImage.share(still.image, still.cropBorders)
     }
 
     // Every piece showing part of the rectangle counts, so the whole image of a stacked spread spans both halves
@@ -92,8 +86,9 @@ internal class ViewerPageTextSurface(override val page: ReaderPage) : MangaPageT
     private fun placed(): LayoutCoordinates? = coordinates?.takeIf { shown != null && it.isAttached }
 }
 
-/** A still image of [imageSize] in pixels, borders cropped when [cropBorders] says, shown in [layout]. */
-internal class ShownStill(val imageSize: IntSize, val layout: PageImageLayout, val cropBorders: Boolean) {
+/** A still [image], borders cropped when [cropBorders] says, shown in [layout]. */
+internal class ShownStill(val image: PageImage.Still, val layout: PageImageLayout, val cropBorders: Boolean) {
+    val imageSize: IntSize get() = image.size
     val pieces = layout.pieces(imageSize)
     private val displayedSize = layout.displayedSize(imageSize)
 
