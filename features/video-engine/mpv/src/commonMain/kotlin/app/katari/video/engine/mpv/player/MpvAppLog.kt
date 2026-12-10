@@ -7,7 +7,8 @@ import tachiyomi.core.common.util.system.logcat
 
 /**
  * What the app's log keeps of a player on mpv, so a playback problem a viewer reports can be traced afterwards: mpv's
- * warnings and errors, such as a stream whose timestamps jump, and the seeks asked of it, which the proxy's dropped
+ * warnings and errors, such as a stream whose timestamps jump; the decoder each file plays with, which tells a broken
+ * picture from the hardware decoder apart from the stream's own; and the seeks asked of it, which the proxy's dropped
  * connections follow. The seek preview's seeks aren't kept: it seeks on every move of the timeline.
  */
 internal class MpvAppLog(private val role: VideoPlayerRole) {
@@ -24,6 +25,12 @@ internal class MpvAppLog(private val role: VideoPlayerRole) {
             else -> return
         }
         logcat(priority) { "mpv ($player): ${mpvLogLine(prefix, text)}" }
+    }
+
+    /** [hwdec] is mpv's `hwdec-current`: the hardware decoding method, or `no` for software. */
+    fun decoding(hwdec: String) {
+        val decoder = if (hwdec == "no") "software" else "hardware ($hwdec)"
+        logcat(LogPriority.INFO) { "mpv ($player): decodes video in $decoder" }
     }
 
     fun seekAsked(seconds: String) {

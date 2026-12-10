@@ -5,6 +5,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import app.katari.video.engine.spi.VideoEngine
 import app.katari.video.engine.spi.VideoPlayerRole
@@ -23,6 +24,7 @@ internal class ExoPlayerVideoEngine(
     private val context: Application,
     private val networkHelper: NetworkHelper,
     private val mediaCache: ExoPlayerMediaCache,
+    private val hardwareDecoding: () -> Boolean,
 ) : VideoEngine {
     override val name: String = "exoplayer"
 
@@ -31,7 +33,9 @@ internal class ExoPlayerVideoEngine(
         val mediaSourceFactory = buildExoPlayerMediaSourceFactory(context, networkHelper, mediaCache, stream)
         val builder = ExoPlayer.Builder(context, mediaSourceFactory)
         val subtitleDelay = if (role is VideoPlayerRole.Watched) SubtitleDelay() else null
-        subtitleDelay?.let { builder.setRenderersFactory(DelayedSubtitleRenderersFactory(context, it)) }
+        val renderersFactory = subtitleDelay?.let { DelayedSubtitleRenderersFactory(context, it) }
+            ?: DefaultRenderersFactory(context)
+        builder.setRenderersFactory(renderersFactory.decoding(hardware = hardwareDecoding()))
         if (role is VideoPlayerRole.Watched) {
             builder
                 // The second argument hands audio focus to the player, so calls and other apps' audio pause it.

@@ -16,7 +16,10 @@ import eu.kanade.tachiyomi.source.entry.VideoStream
  * never sway the watched player's choice of quality: the feed loads several clips at once, which each see a share of
  * the connection.
  */
-class MpvVideoEngine(private val networkHelper: NetworkHelper) : VideoEngine {
+class MpvVideoEngine(
+    private val networkHelper: NetworkHelper,
+    private val hardwareDecoding: () -> Boolean,
+) : VideoEngine {
     override val name: String = "mpv"
 
     private val platform = DesktopMpvPlatform()
@@ -35,6 +38,7 @@ class MpvVideoEngine(private val networkHelper: NetworkHelper) : VideoEngine {
                 VideoPlayerRole.Feed -> feedBandwidthMeter
                 VideoPlayerRole.SeekPreview -> MpvBandwidthMeter()
             },
+            hardwareDecoding = hardwareDecoding(),
         )
     }
 }

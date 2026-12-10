@@ -21,6 +21,7 @@ internal fun AniyomiSettings.convertPlayerSettings() {
         write(AnimePlayerPreferences.ORIENTATION_KEY, StringPreferenceValue(orientation.name))
     }
     take("pref_remember_brightness")?.let { write(AnimePlayerDevicePreferences.REMEMBER_BRIGHTNESS_KEY, it) }
+    take("pref_try_hwdec")?.let { write(AnimePlayerDevicePreferences.HARDWARE_DECODING_KEY, it) }
     convertMarkerSkip()
     (take("pref_enable_ani_skip") as? BooleanPreferenceValue)?.let { aniSkip ->
         // Agreeing to AniSkip isn't agreeing to TheIntroDB or IntroDB (D064)

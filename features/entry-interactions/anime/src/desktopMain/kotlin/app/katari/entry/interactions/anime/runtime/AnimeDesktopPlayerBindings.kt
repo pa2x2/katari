@@ -43,7 +43,11 @@ object AnimeDesktopPlayerBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    internal fun videoEngine(networkHelper: NetworkHelper): VideoEngine = MpvVideoEngine(networkHelper)
+    internal fun videoEngine(
+        networkHelper: NetworkHelper,
+        devicePreferences: AnimePlayerDevicePreferences,
+    ): VideoEngine =
+        MpvVideoEngine(networkHelper, devicePreferences.hardwareDecoding::get)
 
     @Provides
     internal fun player(player: DesktopVideoPlayer): AnimePlayer = player
