@@ -6,7 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
@@ -25,7 +25,7 @@ class DeepLinkScreen(
 
     @Composable
     override fun Content() {
-        val context = LocalContext.current
+        val context = currentPlatformContext()
         val navigator = LocalNavigator.currentOrThrow
         val viewModel = assistedMetroViewModel<DeepLinkViewModel, DeepLinkViewModel.Factory> {
             create(query = query)

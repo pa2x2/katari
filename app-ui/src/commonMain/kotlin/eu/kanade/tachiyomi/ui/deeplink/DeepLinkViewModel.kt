@@ -1,9 +1,9 @@
 package eu.kanade.tachiyomi.ui.deeplink
 
-import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.navigation.EntryOpenFeature
 import app.katari.entry.interactions.source.EntryDeepLinkFeature
 import app.katari.entry.interactions.source.EntryDeepLinkResolution
@@ -64,7 +64,7 @@ class DeepLinkViewModel(
 
     suspend fun getChapter(chapterId: Long): EntryChapter? = chapterRepository.getChapterById(chapterId)
 
-    fun open(context: Context, entry: Entry, chapter: EntryChapter) {
+    fun open(context: PlatformContext, entry: Entry, chapter: EntryChapter) {
         val _ = entryOpenFeature.open(context, entry, chapter)
     }
 

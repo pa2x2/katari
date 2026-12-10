@@ -90,6 +90,7 @@ class HomeDestinations(
     private suspend fun profileOf(destination: HomeDestination): DestinationProfile? = when (destination) {
         is HomeDestination.Library -> DestinationProfile.Of(destination.profileId)
         is HomeDestination.Updates -> DestinationProfile.Of(destination.profileId)
+        is HomeDestination.History -> DestinationProfile.Of(destination.profileId)
         is HomeDestination.LibraryUpdateReport -> DestinationProfile.Of(destination.profileId)
         is HomeDestination.LibraryUpdateSettings -> DestinationProfile.Of(destination.profileId)
         is HomeDestination.StatisticsRecap -> DestinationProfile.Of(destination.profileId)
@@ -98,6 +99,14 @@ class HomeDestinations(
             ?.takeUnless { it.stage.isTerminal }
             ?.let { DestinationProfile.Of(it.profileId) }
         HomeDestination.Extensions,
+        HomeDestination.Sources,
+        HomeDestination.Settings,
+        is HomeDestination.SourceSettings,
+        HomeDestination.TranslationSettings,
+        is HomeDestination.ViewerSettings,
+        is HomeDestination.Translator,
+        is HomeDestination.Search,
+        is HomeDestination.GlobalSearch,
         HomeDestination.DownloadQueue,
         is HomeDestination.BackupDestination,
         HomeDestination.SyncPage,
