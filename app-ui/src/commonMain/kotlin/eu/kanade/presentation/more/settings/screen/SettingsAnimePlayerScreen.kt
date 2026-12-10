@@ -15,7 +15,9 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.animeplayer.DefaultSubtitleLookScreen
 import eu.kanade.presentation.more.settings.screen.animeplayer.SettingsAnimeIntroTimesScreen
+import eu.kanade.presentation.more.settings.screen.animeplayer.SettingsOnlineSubtitlesScreen
 import eu.kanade.presentation.more.settings.screen.animeplayer.animeIntroTimesSummary
+import eu.kanade.presentation.more.settings.screen.animeplayer.onlineSubtitlesSummary
 import eu.kanade.presentation.more.settings.screen.animeplayer.rememberAnimeIntroTimesSettings
 import eu.kanade.presentation.more.settings.widget.ListTypedEntry
 import tachiyomi.i18n.*
@@ -27,7 +29,8 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
 
     override fun newScreen() = SettingsAnimePlayerScreen()
 
-    override fun subScreens(): List<SearchableSettings> = listOf(SettingsAnimeIntroTimesScreen())
+    override fun subScreens(): List<SearchableSettings> =
+        listOf(SettingsAnimeIntroTimesScreen(), SettingsOnlineSubtitlesScreen())
 
     @ReadOnlyComposable
     @Composable
@@ -169,6 +172,12 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
                         title = stringResource(MR.strings.pref_anime_reset_subtitle_look),
                         subtitle = stringResource(MR.strings.pref_anime_reset_subtitle_look_summary),
                         onClick = animePlayerPreferences::resetDefaultSubtitleLook,
+                    ),
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(MR.strings.subtitle_search_title),
+                        subtitle = onlineSubtitlesSummary(),
+                        opensPage = true,
+                        onClick = { navigator.push(SettingsOnlineSubtitlesScreen()) },
                     ),
                 ),
             ),

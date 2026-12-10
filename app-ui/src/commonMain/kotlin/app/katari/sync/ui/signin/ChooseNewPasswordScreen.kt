@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import app.katari.presentation.kit.field.PasswordField
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ControlRow
 import app.katari.presentation.kit.list.RowGroupItem

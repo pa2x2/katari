@@ -96,4 +96,6 @@
     <string name="sync_mark_hint">The cloud or computer after a setting\'s name says whether it syncs with your other devices. Click it, or right-click the setting, to change that.</string>
     <!-- Under a QR code on the Google sign-in code dialog; takes the address of Google's page, such as google.com/device -->
     <string name="google_drive_qr_note">Or scan this on a phone to open %1$s there, then type the code.</string>
+    <string name="subtitle_account_password_note">Your password is kept in your desktop\'s keyring, so Katari can sign in again each day.</string>
+    <string name="subtitle_account_needs_keyring">Signing in needs a keyring, and none is running. Start one, such as GNOME Keyring or KWallet, to sign in.</string>
 </resources>

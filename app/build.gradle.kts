@@ -311,6 +311,8 @@ dependencies {
         )
     }
     implementation(dependencies.project(mapOf("path" to projects.features.textRecognition.ui.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.subtitleSearch.runtime.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.subtitleSearch.providers.opensubtitles.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.translation.runtime.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.translation.ui.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.translation.providers.deepl.path)))

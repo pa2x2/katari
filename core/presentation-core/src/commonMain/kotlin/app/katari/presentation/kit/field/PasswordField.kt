@@ -1,4 +1,4 @@
-package app.katari.sync.ui.signin
+package app.katari.presentation.kit.field
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
@@ -17,16 +17,15 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Visibility
 import app.katari.icons.materialsymbols.rounded.VisibilityOff
 import app.katari.presentation.kit.button.IconButton
-import app.katari.presentation.kit.field.SecureTextField
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The password of a sync account, hidden until its eye button shows it. [contentType] tells autofill whether it is an
- * existing password or a new one.
+ * A password, hidden until its eye button shows it, such as a sync account's or a subtitle service's. [contentType]
+ * tells autofill whether it is an existing password or a new one.
  */
 @Composable
-internal fun PasswordField(
+fun PasswordField(
     state: TextFieldState,
     label: String,
     contentType: ContentType,
