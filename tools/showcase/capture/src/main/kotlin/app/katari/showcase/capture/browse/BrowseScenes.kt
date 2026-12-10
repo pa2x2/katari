@@ -6,10 +6,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import app.katari.showcase.capture.HomeTab
 import app.katari.showcase.capture.ShowcaseDevice.capture
-import app.katari.showcase.capture.ShowcaseDevice.device
 import app.katari.showcase.capture.ShowcaseDevice.dragUp
 import app.katari.showcase.capture.ShowcaseDevice.enterText
 import app.katari.showcase.capture.ShowcaseDevice.find
+import app.katari.showcase.capture.ShowcaseDevice.pressKeyboardAction
 import app.katari.showcase.capture.ShowcaseDevice.scrollTo
 import app.katari.showcase.capture.ShowcaseDevice.scrollToTop
 import app.katari.showcase.capture.ShowcaseDevice.settle
@@ -30,8 +30,7 @@ class BrowseScenes {
         tap(By.text("Sources"))
         tapAction("Global search")
         enterText(By.clazz("android.widget.EditText"), "Fantasy")
-        device.pressEnter()
-        device.pressBack()
+        pressKeyboardAction()
         tap(By.text("All"))
         // Sources move to the top as their results arrive, so the list settles once the slowest ones are in.
         find(By.text("Sintel"))
