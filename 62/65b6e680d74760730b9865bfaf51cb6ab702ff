@@ -1,0 +1,14 @@
+desktop/CHANGELOG.md
+  h_c1c6febaef16c3 3-8,770-771
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6265b6e680d74760730b9865bfaf51cb6ab702ff",
+  "prompts": {},
+  "humans": {
+    "h_c1c6febaef16c3": {
+      "author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
