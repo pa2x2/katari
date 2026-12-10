@@ -187,7 +187,6 @@ internal class MangaReaderController(
     private fun onEvent(event: ReaderViewModel.Event) {
         when (event) {
             ReaderViewModel.Event.ReloadViewerChapters -> reloadChapters()
-            ReaderViewModel.Event.PageChanged -> eInkRefresh.onPageTurned()
             ReaderViewModel.Event.StoredTranslationOpened -> {
                 viewModel.textSession.setOverlay(true)
                 textInteraction.setActive(true)

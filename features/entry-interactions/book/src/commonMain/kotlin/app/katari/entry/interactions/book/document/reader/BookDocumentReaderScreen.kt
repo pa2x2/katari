@@ -78,6 +78,7 @@ import app.katari.entry.interactions.book.reader.speech.BookShortFormSpeechOwner
 import app.katari.entry.interactions.book.reader.speech.BookShortFormSpeechPhase
 import app.katari.entry.interactions.book.reader.translation.BookAutomaticTranslationPreferences
 import app.katari.entry.interactions.book.reader.translation.bookTranslationLanguageDetails
+import app.katari.entry.interactions.reader.eink.EInkRefreshHost
 import app.katari.entry.interactions.reader.eink.EInkRefreshState
 import app.katari.entry.interactions.reader.eink.eInkRefreshRows
 import app.katari.entry.interactions.reader.navigation.EntryReaderNavigationSheet
@@ -416,6 +417,7 @@ internal fun BookDocumentReaderScreen(
                             onDismiss = onChapterSelectionDismiss,
                         )
                     }
+                    EInkRefreshHost(eInkRefresh)
                 },
                 overlay = { progressIndicator ->
                     ReaderChrome(

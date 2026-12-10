@@ -170,10 +170,13 @@ internal class PagedViewer(
 
     /** Called by Content when the reader settles on the slot at [position] by turning to it. */
     internal fun onPageSettled(position: Int) {
-        if (items.getOrNull(position) != currentItem && !controller.isNavigatingFromControls) {
+        val turned = items.getOrNull(position) != currentItem
+        if (turned && !controller.isNavigatingFromControls) {
             controller.setMenuVisibility(false)
         }
         onPageChange(position)
+        // Two facing pages are one slot, so a spread counts once
+        if (turned) eInkRefresh.onPageTurned()
     }
 
     private fun onPageChange(position: Int) {

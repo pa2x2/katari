@@ -72,7 +72,7 @@ internal fun BookDocumentPagedViewer(
 ) {
     val navigation = rememberBookDocumentPagedNavigation(
         pages, mode, initialLocation, navigationRequest,
-        animatePages, volumeKeys, invertVolumeKeys, chromeVisible, keys,
+        animatePages, eInkRefresh, volumeKeys, invertVolumeKeys, chromeVisible, keys,
         chapterEnd,
         onLocation, onChapterBoundaryReached, onChapterEndObservation, onScrollStarted, onUserScrollStarted,
         onViewportLocation,

@@ -25,6 +25,7 @@ import app.katari.entry.interactions.book.document.reader.input.BookDocumentKeyC
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentReaderKeys
 import app.katari.entry.interactions.book.document.reader.input.bookDocumentKeyCommands
 import app.katari.entry.interactions.book.document.reader.input.pageWheel
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildTransition
@@ -41,6 +42,7 @@ internal fun rememberBookDocumentPagedNavigation(
     initialLocation: BookDocumentViewerLocation<EntryChapter>?,
     navigationRequest: BookDocumentNavigationRequest?,
     animatePages: Boolean,
+    eInkRefresh: EInkRefreshState,
     volumeKeys: Boolean,
     invertVolumeKeys: Boolean,
     chromeVisible: Boolean,
@@ -138,6 +140,8 @@ internal fun rememberBookDocumentPagedNavigation(
             if (moving) return@collect
             val index = pages.indexOfFirst { it.key == visibleKey }
             val page = pages.getOrNull(index) ?: return@collect
+            // Two pages side by side are one pager page, so a spread counts once
+            if (anchor.pageKey != null && anchor.pageKey != page.key) eInkRefresh.onPageTurned()
             anchor.pageKey = page.key
             val transition = (page.fragments.first().item as? BookDocumentViewerItem.Transition)?.transition
             anchor.settledTransition = transition

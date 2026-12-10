@@ -35,6 +35,7 @@ import app.katari.entry.interactions.book.document.reader.position.LocalBookDocu
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentUprightGlyphs
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.book.document.reader.vertical.quarterTurned
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
 import app.katari.entry.interactions.viewer.EntryChildWindow
 import app.katari.presentation.kit.theme.rememberMotionScope
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -69,6 +70,7 @@ internal fun BookDocumentEndlessViewer(
     chromeVisible: Boolean,
     keys: BookDocumentReaderKeys,
     animatesMoves: Boolean,
+    eInkRefresh: EInkRefreshState,
     initialLocation: BookDocumentViewerLocation<EntryChapter>? = null,
     onViewportLocation: (BookDocumentViewerLocation<EntryChapter>) -> Unit = {},
     modifier: Modifier = Modifier,
@@ -388,8 +390,16 @@ internal fun BookDocumentEndlessViewer(
                 BookDocumentKeyCommand.ScrollDown -> moveBy(lineHeight * KEY_SCROLL_LINES)
                 BookDocumentKeyCommand.ScrollUp -> moveBy(-lineHeight * KEY_SCROLL_LINES)
                 // A screen on, the line that was last is the first, so reading goes on from it
-                BookDocumentKeyCommand.NextPage -> moveBy(screen - lineHeight)
-                BookDocumentKeyCommand.PreviousPage -> moveBy(-(screen - lineHeight))
+                // Only these whole-screen moves count toward an e-ink refresh: a drag would refresh mid-way through
+                // reading
+                BookDocumentKeyCommand.NextPage -> {
+                    moveBy(screen - lineHeight)
+                    eInkRefresh.onPageTurned()
+                }
+                BookDocumentKeyCommand.PreviousPage -> {
+                    moveBy(-(screen - lineHeight))
+                    eInkRefresh.onPageTurned()
+                }
                 BookDocumentKeyCommand.ChapterStart -> sectionIndices.firstOrNull()?.let { listState.scrollToItem(it) }
                 BookDocumentKeyCommand.ChapterEnd -> sectionIndices.lastOrNull()?.let { last ->
                     listState.scrollToItem(last)

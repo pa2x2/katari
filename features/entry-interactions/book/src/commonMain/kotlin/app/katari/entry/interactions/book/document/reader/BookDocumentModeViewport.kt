@@ -88,6 +88,7 @@ internal fun BookDocumentModeViewport(
             chromeVisible = chromeVisible,
             keys = keys,
             animatesMoves = animation,
+            eInkRefresh = eInkRefresh,
             initialLocation = anchor.location,
             onViewportLocation = observeViewport,
             modifier = modifier,

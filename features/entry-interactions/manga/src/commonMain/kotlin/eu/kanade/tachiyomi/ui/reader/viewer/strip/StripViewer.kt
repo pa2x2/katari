@@ -202,10 +202,15 @@ internal class StripViewer(
     private fun scrollByScreen(direction: Int) {
         val distance = direction * viewportHeight * SCREEN_SCROLL_SHARE / zoom.scale
         val scope = composeScope
+        // Only these whole-screen moves count toward an e-ink refresh: a drag would refresh mid-way through reading
         if (settings.pageTransitions && scope != null) {
-            scope.launch { listState.animateScrollBy(distance) }
+            scope.launch {
+                listState.animateScrollBy(distance)
+                controller.eInkRefresh.onPageTurned()
+            }
         } else {
             listState.dispatchRawDelta(distance)
+            controller.eInkRefresh.onPageTurned()
         }
     }
 
