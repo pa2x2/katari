@@ -19,13 +19,15 @@ import app.katari.presentation.kit.theme.KatariTheme
  * [trailingGap] precedes the controls. A slot that emits nothing is left out, with its gap.
  *
  * When the controls would squeeze a line of the words, the controls move to a line of their own under the text, still
- * at the row's end. A line is squeezed when it would wrap beside them in less than a readable width, about 30
- * characters, or break a word: a long message beside a row of buttons would otherwise read as a column of fragments.
- * Narrow windows, panels and large fonts get there; at other widths this is a plain row. A line that fits beside the
- * controls stays there however narrow, and one that can't wrap, such as a title capped at one line with "…", doesn't
- * count: it shortens instead. Neither does [below], which is arbitrary content, such as a progress bar, that fills
- * whatever width the text gets: the words' width, or with [belowUnderTrailing] the room up to the row's end, under the
- * controls, which then sit beside the words alone.
+ * at the row's end. A line is squeezed when it would break a word beside them, or, with [keepsReadableLine], wrap
+ * beside them in less than a readable width, about 30 characters: a message beside a row of buttons would otherwise
+ * read as a column of fragments. A list row's title and subtitle keep wrapping beside its one compact control, such as
+ * a switch, however short their lines get, as lists everywhere do; held to a readable width, a settings row on a phone
+ * would lose its switch under the text. Narrow windows, panels and large fonts get there; at other widths this is a
+ * plain row. A line that fits beside the controls stays there however narrow, and one that can't wrap, such as a title
+ * capped at one line with "…", doesn't count: it shortens instead. Neither does [below], which is arbitrary content,
+ * such as a progress bar, that fills whatever width the text gets: the words' width, or with [belowUnderTrailing] the
+ * room up to the row's end, under the controls, which then sit beside the words alone.
  *
  * The row fills its width, with the controls at its end, unless [fillsWidth] is false: then it is as wide as what it
  * holds, as in a pill or panel that wraps its message. [textMargin] keeps the text off the row's top and bottom where
@@ -51,6 +53,7 @@ internal fun TrailingControlsLayout(
     textMargin: Dp = KatariTheme.sizes.none,
     textEndInset: Dp = KatariTheme.sizes.none,
     leadingAtFirstLine: Boolean = false,
+    keepsReadableLine: Boolean = false,
 ) {
     val readableLineWidth = ReadableLine
     Layout(
@@ -91,7 +94,7 @@ internal fun TrailingControlsLayout(
             val textRoom = (maxWidth - textStart).coerceAtLeast(0)
             val endInset = textEndInset.roundToPx()
             val endingTextRoom = (textRoom - endInset).coerceAtLeast(0)
-            val readableLine = readableLineWidth.roundToPx()
+            val readableLine = if (keepsReadableLine) readableLineWidth.roundToPx() else 0
             val stacked = trailingMeasurable != null &&
                 (textRoom - trailingGapPx - trailingMeasurable.maxIntrinsicWidth(Constraints.Infinity)).let { beside ->
                     wordsSlot.any { it.isSqueezedAt(beside, readableLine) }
@@ -159,7 +162,7 @@ internal fun TrailingControlsLayout(
 }
 
 /**
- * Whether this line of text, [width] wide, would wrap into fewer than [readableLine] pixels or break a word. A line
+ * Whether this line of text, [width] wide, would break a word or wrap into fewer than [readableLine] pixels. A line
  * that never takes more than one line however narrow it gets, such as a title capped at one line with "…", is never
  * squeezed: a line that wraps grows taller once it is narrower than it is on one line, which is how the two are told
  * apart.

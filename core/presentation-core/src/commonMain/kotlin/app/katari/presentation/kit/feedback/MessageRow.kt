@@ -46,6 +46,7 @@ fun MessageRow(
         leadingGap = spacing.m,
         trailingGap = spacing.s,
         fillsWidth = false,
+        keepsReadableLine = true,
         // Beside controls as tall as a touch target, the text keeps a margin of its own once it wraps; under it, the
         // controls' touch padding is gap enough
         textMargin = if (controls != null) spacing.s else KatariTheme.sizes.none,

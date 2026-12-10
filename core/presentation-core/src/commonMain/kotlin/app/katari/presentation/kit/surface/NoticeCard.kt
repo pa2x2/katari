@@ -70,6 +70,7 @@ fun NoticeCard(
                 textEndInset = spacing.l - spacing.xs,
                 // As in a notice without actions, the icon heads the text rather than sitting beside its middle
                 leadingAtFirstLine = true,
+                keepsReadableLine = true,
                 below = {
                     if (progress != null) {
                         LinearProgressIndicator(Modifier.fillMaxWidth(), progress = progress, onContainer = true)

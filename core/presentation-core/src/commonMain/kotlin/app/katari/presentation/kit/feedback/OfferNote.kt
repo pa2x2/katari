@@ -76,6 +76,7 @@ fun OfferNote(
             textMargin = spacing.m - spacing.xs,
             stackedGap = KatariTheme.sizes.none,
             textEndInset = spacing.l - spacing.xs,
+            keepsReadableLine = true,
             modifier = Modifier.padding(start = spacing.l, end = spacing.xs, top = spacing.xs, bottom = spacing.xs),
         )
     }

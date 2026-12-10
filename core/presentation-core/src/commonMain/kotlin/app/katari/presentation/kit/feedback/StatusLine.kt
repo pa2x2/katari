@@ -26,8 +26,8 @@ import app.katari.presentation.kit.theme.KatariTheme
  * Updates, or how far a running update got. Unlike a [StatusStrip], it belongs to the list and scrolls with it.
  *
  * Its end holds the [actionLabel] action, such as cancelling the update, and, when [onClick] opens the work's details,
- * the arrow that says so. They keep their place at the end while the [lines] wrap beside them, and move under the
- * lines only where they would squeeze them below a readable width. [progress] (0..1) adds a bar under the lines.
+ * the arrow that says so. They keep their place whatever the [lines] say: the lines wrap beside them, and only a window
+ * too narrow for a word beside them moves them under the lines. [progress] (0..1) adds a bar under the lines.
  */
 @Composable
 fun StatusLine(
