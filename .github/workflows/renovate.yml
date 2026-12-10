@@ -20,8 +20,15 @@ permissions:
 jobs:
   renovate:
     name: Renovate
-    # Renovate's own edits to the dashboard would otherwise start a run after each run.
-    if: github.event_name != 'issues' || (github.event.issue.title == 'Dependency Dashboard' && github.event.sender.type != 'Bot')
+    # Only the dashboard the app opened counts: anyone can open and edit an issue under its title, while the app's own
+    # issue can be edited only by the app and collaborators with write access. The app's own edits would otherwise start
+    # a run after each run.
+    if: >-
+      github.event_name != 'issues' || (
+        github.event.issue.user.login == 'katari-renovate[bot]' &&
+        github.event.issue.title == 'Dependency Dashboard' &&
+        github.event.sender.type != 'Bot'
+      )
     runs-on: ubuntu-26.04
     timeout-minutes: 60
 
