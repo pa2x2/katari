@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.video.player.gesture
 
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerBarReach
+import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
 import tachiyomi.domain.entry.model.PictureFraming
 
 /**
@@ -110,10 +111,10 @@ internal interface VideoPlayerInputTarget {
     fun toggleSubtitles()
 
     /**
-     * Shows the playing subtitle a step later, or earlier, and the timing a moment; nothing while no subtitle whose
-     * timing can be set plays.
+     * Moves the playing subtitle or the sound, as [timing] says, a step later, or earlier, and shows the timing a
+     * moment; nothing while what it moves has no timing to set, such as while no subtitle whose timing can be set plays.
      */
-    fun stepSubtitleTiming(later: Boolean)
+    fun stepTiming(timing: VideoPlayerTiming, later: Boolean)
 
     /** Skip shows for an intro, recap, credits or preview. */
     val skipOffered: Boolean

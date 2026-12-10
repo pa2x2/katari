@@ -12,7 +12,6 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.icons.materialsymbols.rounded.Speed
-import app.katari.icons.materialsymbols.rounded.Subtitles
 import app.katari.icons.materialsymbols.roundedfilled.FastForward
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
@@ -25,6 +24,7 @@ import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.surface.OverlayStyle
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
+import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -153,9 +153,10 @@ internal fun VideoPlayerNoticePill(
     )
 }
 
-/** The subtitle timing set by a key, which nothing else on screen shows while the timing bar is closed. */
+/** The subtitle or audio [timing] a key set, which nothing else on screen shows while the timing bar is closed. */
 @Composable
-internal fun VideoPlayerSubtitleTimingPill(
+internal fun VideoPlayerTimingPill(
+    timing: VideoPlayerTiming,
     label: String,
     modifier: Modifier = Modifier,
 ) {
@@ -164,7 +165,7 @@ internal fun VideoPlayerSubtitleTimingPill(
         modifier = modifier,
         leading = {
             Icon(
-                imageVector = MaterialSymbols.Rounded.Subtitles,
+                imageVector = timing.icon,
                 contentDescription = null,
                 modifier = Modifier.size(KatariTheme.sizes.iconSmall),
             )

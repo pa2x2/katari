@@ -360,6 +360,11 @@ internal fun VideoPlayerWatchScreen(
         currentPlayer.setSubtitleDelay(subtitleDelayMs)
     }
 
+    val audioDelayMs = host.audioTiming.state.collectAsState().value.delayMs
+    LaunchedEffect(audioDelayMs, currentPlayer) {
+        currentPlayer.setAudioDelay(audioDelayMs)
+    }
+
     LaunchedEffect(current.playback.currentAudioTrackKey, currentPlayer) {
         currentPlayer.applyAudioTrack(current.playback.currentAudioTrackKey, current.stream.audioTracks)
     }

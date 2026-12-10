@@ -28,6 +28,8 @@ import app.katari.presentation.kit.window.ReportScreenTitle
 import app.katari.video.engine.spi.VideoEngine
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.tachiyomi.ui.video.player.audio.SoundOutput
+import eu.kanade.tachiyomi.ui.video.player.audio.VideoPlayerAudioTiming
 import eu.kanade.tachiyomi.ui.video.player.brightness.PlayerOwnBrightness
 import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerWindowTitle
 import eu.kanade.tachiyomi.ui.video.player.engine.VideoPlayerEngines
@@ -46,6 +48,7 @@ import eu.kanade.tachiyomi.ui.video.player.volume.PlayerOwnVolume
 import eu.kanade.tachiyomi.ui.video.player.window.VideoPlayerFullScreen
 import eu.kanade.tachiyomi.ui.video.player.window.VideoPlayerKeepAwake
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -154,6 +157,12 @@ internal class DesktopVideoPlayer(
                 pictureInPicture = pictureInPicture,
                 mediaControls = mediaControls,
                 volume = volume,
+                // mpv doesn't say which device its automatic output went to, so the computer keeps one timing (D004)
+                audioTiming = VideoPlayerAudioTiming(
+                    scope = scope,
+                    outputs = flowOf(SoundOutput(key = "computer", name = null)),
+                    preferences = devicePreferences,
+                ),
                 volumeControl = volume,
                 fullScreen = fullScreen,
                 brightness = brightness,

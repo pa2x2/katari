@@ -6,6 +6,7 @@ import app.katari.presentation.kit.shortcut.KeyboardShortcutHandler
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
 import app.katari.presentation.kit.shortcut.ScreenShortcuts
 import eu.kanade.tachiyomi.ui.video.player.picture.VideoPictureGeometry
+import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
 import tachiyomi.domain.entry.model.PictureFraming
 
 /**
@@ -29,9 +30,11 @@ internal fun VideoPlayerKeys(
         target.enterPictureInPicture()
     }
     Key(VideoPlayerShortcuts.SubtitlesEarlier, enabled && target.hasSubtitles) {
-        target.stepSubtitleTiming(later = false)
+        target.stepTiming(VideoPlayerTiming.Subtitles, later = false)
     }
-    Key(VideoPlayerShortcuts.SubtitlesLater, enabled && target.hasSubtitles) { target.stepSubtitleTiming(later = true) }
+    Key(VideoPlayerShortcuts.SubtitlesLater, enabled && target.hasSubtitles) {
+        target.stepTiming(VideoPlayerTiming.Subtitles, later = true)
+    }
     Key(VideoPlayerShortcuts.Skip, enabled && target.skipOffered) { target.skip() }
     Key(VideoPlayerShortcuts.Episodes, enabled || target.episodesVisible) { target.toggleEpisodes() }
     Key(VideoPlayerShortcuts.Settings, enabled || target.settingsVisible) { target.toggleSettings() }

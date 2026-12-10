@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.ui.video.player.subtitle.timing
 
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerSubtitleSelection
+import eu.kanade.tachiyomi.ui.video.player.timing.TIMING_STEP_MS
+import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
+import eu.kanade.tachiyomi.ui.video.player.timing.steppedTiming
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -82,7 +85,7 @@ internal class VideoPlayerSubtitleTiming(
      * held repeats faster than the screen shows each step.
      */
     fun step(steps: Int) {
-        set(steppedSubtitleTiming(mutableState.value.delayMs + steps * SUBTITLE_TIMING_STEP_MS))
+        set(steppedTiming(mutableState.value.delayMs + steps * TIMING_STEP_MS, VideoPlayerTiming.Subtitles))
     }
 
     /** Resets the timing when [selection], which the viewer picked, is another subtitle than the one it was set for. */

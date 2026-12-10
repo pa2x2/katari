@@ -315,8 +315,9 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
     }
 
     if (!isInPictureInPictureMode && !ui.subtitleEditorVisible) {
-        VideoPlayerSubtitleTimingOverlays(
-            timing = viewModel.subtitleTiming,
+        VideoPlayerTimingOverlays(
+            subtitleTiming = viewModel.subtitleTiming,
+            audioTiming = host.audioTiming,
             ui = ui,
             barCovered = episodeChange is VideoPlayerViewModel.EpisodeChange.Failed || engine.problem != null,
             statusShown = switchingLabel != null ||

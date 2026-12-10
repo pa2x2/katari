@@ -30,23 +30,25 @@ import app.katari.presentation.kit.surface.OverlayStyle
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.tachiyomi.ui.video.player.subtitle.timing.SubtitleLineSync
-import eu.kanade.tachiyomi.ui.video.player.subtitle.timing.signedSubtitleTimingSeconds
-import eu.kanade.tachiyomi.ui.video.player.subtitle.timing.steppedSubtitleTiming
+import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
+import eu.kanade.tachiyomi.ui.video.player.timing.signedTimingSeconds
+import eu.kanade.tachiyomi.ui.video.player.timing.steppedTiming
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The subtitle timing bar over the playing video (D002), under the top bar: − and + move subtitles a step
- * earlier or later, again and again while held (D003); the value opens a dialog to type it; Sync to a line moves them
- * by two marks (D006); Reset puts them back and ✓ closes the bar. [positionMs] is the playback position now, which the
- * marks take; [onStep] moves the timing steps from where it is when the step comes.
+ * The timing bar over the playing video, under the top bar, for subtitles or sound as [timing] says: − and + move them a
+ * step earlier or later, again and again while held; the value opens a dialog to type it; Reset puts them back and ✓
+ * closes the bar. Subtitles also offer Sync to a line, which moves them by two marks taken at [lineSyncPositionMs], the
+ * playback position now; null leaves it out. [onStep] moves the timing steps from where it is when the step comes.
  */
 @Composable
-internal fun VideoPlayerSubtitleTimingBar(
+internal fun VideoPlayerTimingBar(
+    timing: VideoPlayerTiming,
     delayMs: Long,
     onSet: (Long) -> Unit,
     onStep: (Int) -> Unit,
-    positionMs: () -> Long,
+    lineSyncPositionMs: (() -> Long)?,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -61,14 +63,16 @@ internal fun VideoPlayerSubtitleTimingBar(
         ) {
             val marking = sync
             if (marking == null) {
-                TimingSteps(delayMs = delayMs, onStep = onStep, onType = { typing = true })
-                MediaToolbarButton(
-                    icon = MaterialSymbols.Rounded.RecordVoiceOver,
-                    label = stringResource(MR.strings.anime_subtitle_timing_sync),
-                    iconDescription = stringResource(MR.strings.anime_subtitle_timing_sync),
-                    onClick = { sync = SubtitleLineSync() },
-                    modifier = Modifier.mediaToolbarSlot(labelDropOrder = 1),
-                )
+                TimingSteps(timing = timing, delayMs = delayMs, onStep = onStep, onType = { typing = true })
+                if (lineSyncPositionMs != null) {
+                    MediaToolbarButton(
+                        icon = MaterialSymbols.Rounded.RecordVoiceOver,
+                        label = stringResource(MR.strings.anime_subtitle_timing_sync),
+                        iconDescription = stringResource(MR.strings.anime_subtitle_timing_sync),
+                        onClick = { sync = SubtitleLineSync() },
+                        modifier = Modifier.mediaToolbarSlot(labelDropOrder = 1),
+                    )
+                }
                 MediaToolbarButton(
                     icon = MaterialSymbols.Rounded.RestartAlt,
                     label = stringResource(MR.strings.action_reset),
@@ -82,7 +86,7 @@ internal fun VideoPlayerSubtitleTimingBar(
                     onClick = onClose,
                     modifier = Modifier.mediaToolbarSlot(trailing = true),
                 )
-            } else {
+            } else if (lineSyncPositionMs != null) {
                 LineMarks(
                     sync = marking,
                     onMark = { marked ->
@@ -91,10 +95,10 @@ internal fun VideoPlayerSubtitleTimingBar(
                             sync = marked
                         } else {
                             sync = null
-                            onSet(steppedSubtitleTiming(delayMs + shift))
+                            onSet(steppedTiming(delayMs + shift, timing))
                         }
                     },
-                    positionMs = positionMs,
+                    positionMs = lineSyncPositionMs,
                 )
                 IconButton(
                     icon = MaterialSymbols.Rounded.Close,
@@ -106,7 +110,8 @@ internal fun VideoPlayerSubtitleTimingBar(
         }
     }
     if (typing) {
-        VideoPlayerSubtitleTimingDialog(
+        VideoPlayerTimingDialog(
+            timing = timing,
             delayMs = delayMs,
             onSet = { typed ->
                 typing = false
@@ -119,21 +124,21 @@ internal fun VideoPlayerSubtitleTimingBar(
 
 /** − value +: the steps, and the value, which opens the dialog to type it. */
 @Composable
-private fun TimingSteps(delayMs: Long, onStep: (Int) -> Unit, onType: () -> Unit) {
+private fun TimingSteps(timing: VideoPlayerTiming, delayMs: Long, onStep: (Int) -> Unit, onType: () -> Unit) {
     IconButton(
         icon = MaterialSymbols.Rounded.Remove,
-        contentDescription = stringResource(MR.strings.anime_subtitle_timing_earlier),
+        contentDescription = stringResource(timing.earlier),
         onClick = { onStep(-1) },
         repeatWhileHeld = true,
     )
     Button(
-        label = subtitleTimingLabel(delayMs),
+        label = timingLabel(delayMs),
         onClick = onType,
         style = ButtonStyle.Text,
     )
     IconButton(
         icon = MaterialSymbols.Rounded.Add,
-        contentDescription = stringResource(MR.strings.anime_subtitle_timing_later),
+        contentDescription = stringResource(timing.later),
         onClick = { onStep(1) },
         repeatWhileHeld = true,
     )
@@ -176,7 +181,7 @@ private fun LineMarks(sync: SubtitleLineSync, onMark: (SubtitleLineSync) -> Unit
     )
 }
 
-/** [delayMs] as the bar and the Settings row show it: "+0.4 s", "−1.5 s", "0.0 s". */
+/** [delayMs] as the bar and the Settings rows show it: "+0.4 s", "−1.5 s", "0.0 s". */
 @Composable
-internal fun subtitleTimingLabel(delayMs: Long): String =
-    stringResource(MR.strings.anime_subtitle_timing_seconds, signedSubtitleTimingSeconds(delayMs))
+internal fun timingLabel(delayMs: Long): String =
+    stringResource(MR.strings.anime_timing_seconds, signedTimingSeconds(delayMs))
