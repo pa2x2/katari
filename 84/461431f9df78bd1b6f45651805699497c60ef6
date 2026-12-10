@@ -1,0 +1,19 @@
+features/subtitle-search/providers/opensubtitles/src/commonMain/kotlin/app/katari/subtitlesearch/provider/opensubtitles/OpenSubtitlesProvider.kt
+  s_527c83e9f0208f::t_5c50b017076136 144-145,150-151
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "84461431f9df78bd1b6f45651805699497c60ef6",
+  "prompts": {},
+  "sessions": {
+    "s_527c83e9f0208f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a90b870a-833a-4d27-9ca2-812888cb9277",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
