@@ -7,7 +7,7 @@
     "build": "node build.mjs"
   },
   "dependencies": {
-    "@noble/ciphers": "2.4.0",
+    "@noble/ciphers": "2.5.0",
     "buffer": "6.0.3",
     "cheerio": "1.2.0",
     "dayjs": "1.11.23",
