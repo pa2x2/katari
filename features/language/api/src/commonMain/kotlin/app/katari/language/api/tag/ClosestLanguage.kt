@@ -1,12 +1,22 @@
-package app.katari.translation.provider.deepl.protocol
+package app.katari.language.api.tag
 
 import java.util.Locale
 
 /**
- * How well this variant of a language stands in for the [requested] one of the same language; the higher, the
- * closer. The script outweighs the region: text in another script cannot be read, text from another region can.
+ * Of [candidates], this language or else the variant of it that best stands in for it, null when none is of this
+ * language. The script outweighs the region: text in another script cannot be read, text from another region can. So
+ * "zh-TW" takes "zh-Hant" over "zh-Hans", "es-MX" takes "es-419", and "en-US" takes a bare "en". Of variants as close,
+ * the first.
  */
-internal fun Locale.closenessTo(requested: Locale): Int {
+fun LanguageTag.closestAmong(candidates: Iterable<LanguageTag>): LanguageTag? {
+    if (this in candidates) return this
+    val requested = Locale.forLanguageTag(value)
+    return candidates
+        .filter { Locale.forLanguageTag(it.value).language == requested.language }
+        .maxByOrNull { Locale.forLanguageTag(it.value).closenessTo(requested) }
+}
+
+private fun Locale.closenessTo(requested: Locale): Int {
     val script = if (writtenScript() == requested.writtenScript()) SAME_SCRIPT else 0
     val region = when {
         country.isEmpty() -> ANY_REGION
