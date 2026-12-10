@@ -31,6 +31,9 @@ internal actual object PostHogClient {
             capturePushNotificationOpened = false
             preloadFeatureFlags = false
             surveys = false
+            // Sessions aren't recorded, yet with this on the SDK runs logcat from every start until remote config
+            // loads, reading the app's error lines, extensions' among them, only to drop them
+            sessionReplayConfig.captureLogcat = false
 
             errorTrackingConfig.autoCapture = true
             errorTrackingConfig.captureNativeCrashes = true
