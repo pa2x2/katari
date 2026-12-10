@@ -1,0 +1,31 @@
+desktop/CHANGELOG.md
+  s_562926e419f41f::t_290bc61f8ef4d2 3-19,764-765
+website/src/pages/docs/translation.astro
+  s_562926e419f41f::t_934548269757cf 62
+CHANGELOG.md
+  s_64175ea58ee4bc::t_353f1b2d33e78b 3-19,1665-1666
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8293eb2ba61e21d1c1377cbe96e75abc8c8be569",
+  "prompts": {},
+  "sessions": {
+    "s_562926e419f41f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "61481f12-631f-48fe-bacb-7e4ffbbd2a0c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_64175ea58ee4bc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1fcfe60f-5130-47cd-bfc1-dc83909d5a59",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
