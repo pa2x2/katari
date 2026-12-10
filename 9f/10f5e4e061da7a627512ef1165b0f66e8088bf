@@ -1,0 +1,111 @@
+.agents/skills/ui-kit/components.md
+  s_fa01e05938d693::t_02580734e790d5 279
+app-ui/src/commonMain/kotlin/app/katari/backupconversion/KatariSettingNames.kt
+  s_fa01e05938d693::t_38ea2f17b9e1c5 4,306
+app-ui/src/commonMain/kotlin/app/katari/upgrade/migrations/Migrations.kt
+  s_fa01e05938d693::t_b453ad21febbf7 27
+app-ui/src/commonMain/kotlin/app/katari/upgrade/migrations/PageTurnMigration.kt
+  s_fa01e05938d693::t_3a7631ce84ecee 1-24
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsBookDocumentReaderScreen.kt
+  s_fa01e05938d693::t_7589b83c749b9a 21,60,163-166
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsMangaReaderScreen.kt
+  s_fa01e05938d693::t_ef7b6812dc90e0 9,75-78
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_fa01e05938d693::t_b7e554ba03f920 1523-1526
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/PageCanvas.kt
+  s_30d68a6805696b::t_a97504229aaf3c 8,10,14,67-71,76-81
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/pager/BookPager.kt
+  s_fa01e05938d693::t_8a57c15d26a81a 1-160
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/pager/LeafGestures.kt
+  s_fda9fd00a9c347::t_d7a54dac9a2468 1-117
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/pager/PageCurl.kt
+  s_fa01e05938d693::t_ce3ca80164f0ff 1-170
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/pager/PageCurlPainter.kt
+  s_fa01e05938d693::t_d8abd47cb5c60a 1-328
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/pager/PageTurnState.kt
+  s_fda9fd00a9c347::t_209edde5352e27 1-366
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/restore/restorers/PreferenceRestorer.kt
+  s_fa01e05938d693::t_78fe379a26b43f 3,87
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/reader/settings/BookDocumentReaderSettings.kt
+  s_fa01e05938d693::t_805c85df8f91b4 13,49-51
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/reader/settings/LegacyPageTransitionsConversion.kt
+  s_fda9fd00a9c347::t_dade8f8a810ca8 1-26
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/reader/settings/MangaReaderReadingDefinitions.kt
+  s_fa01e05938d693::t_77739177ed62c5 13,26
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/reader/settings/MangaReaderSettings.kt
+  s_fa01e05938d693::t_af10d4b106303a 80
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/reader/settings/PageTurn.kt
+  s_fda9fd00a9c347::t_28a0a9bd3d79dd 1-38
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentModeViewport.kt
+  s_fa01e05938d693::t_2a15be6fde1e5f 11,26,59,138-139,141,146-147
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderViewport.kt
+  s_fa01e05938d693::t_041b753f0eb766 46,55
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/paging/BookDocumentPagedNavigation.kt
+  s_fa01e05938d693::t_b8b19ab3fb59c1 30,33-34,36,47,65-67,77-78,108-112,189-195,227,230,233-234
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/paging/BookDocumentPagedViewer.kt
+  s_fa01e05938d693::t_8e24e1938061fc 5,7,32,36-37,43,49,56,76,113,151-159
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/paging/BookDocumentPaginationLayout.kt
+  s_fa01e05938d693::t_03be756407122f 4,16,30-33,38-39,41,46-53,56,93
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderPagingSettings.kt
+  s_fa01e05938d693::t_69cc3d0efb0550 9,30-31,64-75
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderPreferences.kt
+  s_fa01e05938d693::t_08881f2fd37f36 17,30
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderSettingBindings.kt
+  s_fa01e05938d693::t_ca9080bafad3a3 18,36,78,137
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderSettingsProvider.kt
+  s_fa01e05938d693::t_e02f5aec1f2890 18-19,79-81,83-85,341
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/settings/MangaReaderPreferences.kt
+  s_fa01e05938d693::t_4e2b10e4bc9d25 5,29-32
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/settings/MangaReaderReadingDefinitions.kt
+  s_fa01e05938d693::t_f366378ec77449 7,36-37
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/settings/MangaReaderSettingsBindings.kt
+  s_fda9fd00a9c347::t_64746db4bbaf9f 5,31
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/settings/ReadingSettingsPage.kt
+  s_fa01e05938d693::t_0bd437cfdc7c9f 8,40-42,58-68
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/PagedViewer.kt
+  s_fda9fd00a9c347::t_7f85281c66a4fc 16,20,82-84,87-90,250,260,296-297,300-302
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/PagedViewerContent.kt
+  s_fa01e05938d693::t_a5ab951bbbe371 32-34,54,75-81,111-112,147-151
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/PagerSettings.kt
+  s_fa01e05938d693::t_5ea6a60b6b755c 6,27
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/strip/StripSettings.kt
+  s_fa01e05938d693::t_b70ead01db6cdb 9,25
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/strip/StripViewer.kt
+  s_fa01e05938d693::t_cb7a39f059195c 19,206
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/BookReaderScopes.kt
+  s_fa01e05938d693::t_1b59b0891d528a 13,46-48
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/MangaReaderScopes.kt
+  s_fa01e05938d693::t_b5a40e628d9c7e 9,93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9f10f5e4e061da7a627512ef1165b0f66e8088bf",
+  "prompts": {},
+  "sessions": {
+    "s_30d68a6805696b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74323b47-bd4a-4131-b7de-15cea48284f8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_fa01e05938d693": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60edf927-4835-4d2c-b5be-250cb2595993",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
