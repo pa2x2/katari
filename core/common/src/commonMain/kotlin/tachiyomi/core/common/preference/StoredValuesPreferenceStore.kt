@@ -14,44 +14,48 @@ import kotlinx.coroutines.flow.flowOf
  */
 class StoredValuesPreferenceStore(private val values: Map<String, Any?>) : PreferenceStore {
 
-    override fun getString(key: String, defaultValue: String): Preference<String> = read(key, defaultValue) {
-        it as? String
-    }
+    override fun getString(key: String, defaultValue: String): Preference<String> =
+        read(key, defaultValue, StoredPreferenceType.string)
 
-    override fun getLong(key: String, defaultValue: Long): Preference<Long> = read(key, defaultValue) { it as? Long }
+    override fun getLong(key: String, defaultValue: Long): Preference<Long> =
+        read(key, defaultValue, StoredPreferenceType.long)
 
-    override fun getInt(key: String, defaultValue: Int): Preference<Int> = read(key, defaultValue) { it as? Int }
+    override fun getInt(key: String, defaultValue: Int): Preference<Int> =
+        read(key, defaultValue, StoredPreferenceType.int)
 
-    override fun getFloat(key: String, defaultValue: Float): Preference<Float> = read(key, defaultValue) {
-        it as? Float
-    }
+    override fun getFloat(key: String, defaultValue: Float): Preference<Float> =
+        read(key, defaultValue, StoredPreferenceType.float)
 
     override fun getBoolean(key: String, defaultValue: Boolean): Preference<Boolean> =
-        read(key, defaultValue) { it as? Boolean }
+        read(key, defaultValue, StoredPreferenceType.boolean)
 
     override fun getStringSet(key: String, defaultValue: Set<String>): Preference<Set<String>> =
-        read(key, defaultValue) { stored -> (stored as? Set<*>)?.filterIsInstance<String>()?.toSet() }
+        read(key, defaultValue, StoredPreferenceType.stringSet)
 
     override fun <T> getObjectFromString(
         key: String,
         defaultValue: T,
         serializer: (T) -> String,
         deserializer: (String) -> T,
-    ): Preference<T> = read(key, defaultValue) { stored -> (stored as? String)?.let(deserializer) }
+    ): Preference<T> = read(key, defaultValue, StoredPreferenceType.objectAsString(serializer, deserializer))
 
     override fun <T> getObjectSetFromStringSet(
         key: String,
         defaultValue: Set<T>,
         serializer: (T) -> String,
         deserializer: (String) -> T?,
-    ): Preference<Set<T>> = read(key, defaultValue) { stored ->
-        (stored as? Set<*>)?.filterIsInstance<String>()?.mapNotNull(deserializer)?.toSet()
-    }
+    ): Preference<Set<T>> = read(key, defaultValue, StoredPreferenceType.objectSetAsStringSet(serializer, deserializer))
 
     override fun getAll(): Map<String, *> = values
 
-    private fun <T> read(key: String, defaultValue: T, decode: (Any) -> T?): Preference<T> {
-        val value = values[key]?.let { stored -> runCatching { decode(stored) }.getOrNull() }
+    private fun <T> read(key: String, defaultValue: T, type: StoredPreferenceType<T>): Preference<T> {
+        val value = values[key]?.let { stored ->
+            try {
+                type.decode(stored, defaultValue)
+            } catch (_: ClassCastException) {
+                null
+            }
+        }
         return StoredValue(key, value, defaultValue)
     }
 
