@@ -1,0 +1,19 @@
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/ui/controls/MangaReaderTextToolbar.kt
+  s_a390a82a36a59d::t_e3ec0b992319ba 77-78,95,102,137-142,145,147,153,155-165,167-168,173
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0b3365bb9ea94095c3fa2a45a8d435faf47ead54",
+  "prompts": {},
+  "sessions": {
+    "s_a390a82a36a59d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c6e5f5e-8db4-4727-bdd9-6f694473da6e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
