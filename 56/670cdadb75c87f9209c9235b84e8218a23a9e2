@@ -1,0 +1,77 @@
+core/data/src/commonMain/kotlin/app/katari/data/di/RepositoryBindings.kt
+  s_527c83e9f0208f::t_6d90494acae1cb 10,41,102-104
+core/data/src/commonMain/kotlin/tachiyomi/data/entry/AddedSubtitleRepositoryImpl.kt
+  s_527c83e9f0208f::t_83d8b125005b5e 1-54
+core/data/src/commonMain/sqldelight/tachiyomi/data/episode_added_subtitles.sq
+  s_527c83e9f0208f::t_1dd048150fe6c2 1-44
+core/data/src/commonMain/sqldelight/tachiyomi/migrations/113.sqm
+  s_527c83e9f0208f::t_e6329982fe6a23 1-14
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/model/AddedSubtitle.kt
+  s_527c83e9f0208f::t_2bf6f8ba7ea4ec 1-22
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/repository/AddedSubtitleRepository.kt
+  s_527c83e9f0208f::t_63796ffb4c5ab8 1-18
+features/entry-interactions/anime/build.gradle.kts
+  s_527c83e9f0208f::t_9c65d97b6d2c32 52
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/addedsubtitle/AddedSubtitles.kt
+  s_527c83e9f0208f::t_0096addd7cb700 1-122
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/addedsubtitle/PrivateAddedSubtitleFiles.kt
+  s_527c83e9f0208f::t_77f652ab769b09 1-57
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/runtime/AnimePlayerBindings.kt
+  s_527c83e9f0208f::t_fe5567883d211c 8-9,18,26,33,93-96,148-150,181-183
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/stream/SubtitleChoice.kt
+  s_527c83e9f0208f::t_449ad56f7b2ab1 13-16,18,42-48,50
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlaybackUiModels.kt
+  s_527c83e9f0208f::t_c4f06744f58c5e 5,122-125,131,270
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerViewModel.kt
+  s_527c83e9f0208f::t_3696b2cec2ec9a 6-7,17-18,21,40,46,53,103,149,155-157,181-195,306-345,1461-1464,1467-1468,1855-1858
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerAniSkipMatchPage.kt
+  s_527c83e9f0208f::t_e0c076c8ab041a 20,35-38
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerIntroTimesRows.kt
+  s_527c83e9f0208f::t_6aee9621ffbceb 74,87,90,93
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerMatchEpisodePick.kt
+  s_527c83e9f0208f::t_4e0a05e597c9d3 108
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerMatchPage.kt
+  s_527c83e9f0208f::t_6a57d26cd1675a 36-38,44,52,99
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerMatchTimesCard.kt
+  s_527c83e9f0208f::t_dad705d6403cf8 23-24,41
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerMediaMatchPage.kt
+  s_527c83e9f0208f::t_67d234bbb02b85 27-29,32-33,39
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerOnlineSubtitlesPage.kt
+  s_527c83e9f0208f::t_20b776b71ee5a2 1-483
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerRowButton.kt
+  s_527c83e9f0208f::t_50c892961c8c0b 1-12
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerSettingsContent.kt
+  s_527c83e9f0208f::t_d39954daa0ff03 123-124,160,308-309,320
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerSettingsRows.kt
+  s_527c83e9f0208f::t_a29cce9beabe03 12-13,17,105-106,119-127
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerSubtitleAccountPage.kt
+  s_527c83e9f0208f::t_b5efa8c40a8b8e 1-75
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/introtimes/VideoPlayerIntroTimes.kt
+  s_527c83e9f0208f::t_61987bdb487839 102-103
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/introtimes/VideoPlayerIntroTimesMatch.kt
+  s_527c83e9f0208f::t_32be6873791ffe 25-27,71-72,77,165,180-186
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/onlinesubtitles/VideoPlayerOnlineSubtitles.kt
+  s_527c83e9f0208f::t_5c7f15df3ef028 1-248
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerSettingsLayer.kt
+  s_527c83e9f0208f::t_9401d689659db6 12,17,20,24,29-31,36,43-54,62-64,95-130,132-186,254,283,286-293
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/player/AddedSubtitleFiles.kt
+  s_527c83e9f0208f::t_521c8b9a2b56c2 1-20
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/onlinesubtitle/SubtitleTargetLookup.kt
+  s_527c83e9f0208f::t_076569be54b464 1-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "56670cdadb75c87f9209c9235b84e8218a23a9e2",
+  "prompts": {},
+  "sessions": {
+    "s_527c83e9f0208f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a90b870a-833a-4d27-9ca2-812888cb9277",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
