@@ -1,13 +1,17 @@
 package app.katari.entry.viewer.settings
 
 /**
- * Applies [value] as this entry's override, or clears the override when the value matches the profile default so an
- * unchanged selection never pins a redundant per-entry override.
+ * Applies [value] from inside a viewer. A setting the entry can keep its own value for takes it as this entry's
+ * override, which is cleared when the value matches the profile default so an unchanged selection never pins a
+ * redundant per-entry override; any other setting changes for the whole profile.
  */
 suspend fun <T> ViewerSettingBinding<T>.updateEntry(value: T) {
-    if (value == state.value.profileDefault) {
-        clearEntryOverride()
-    } else {
-        setEntryOverride(value)
+    when (definition.scope) {
+        ViewerSettingScope.PROFILE_ONLY -> setProfileValue(value)
+        ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE -> if (value == state.value.profileDefault) {
+            clearEntryOverride()
+        } else {
+            setEntryOverride(value)
+        }
     }
 }

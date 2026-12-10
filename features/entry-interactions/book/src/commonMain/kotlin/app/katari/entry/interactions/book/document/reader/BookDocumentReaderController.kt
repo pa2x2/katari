@@ -33,6 +33,7 @@ import app.katari.entry.interactions.book.reader.selection.BookSelectionActionCo
 import app.katari.entry.interactions.book.reader.speech.BookShortFormSpeechController
 import app.katari.entry.interactions.book.reader.translation.BookSelectionTranslationController
 import app.katari.entry.interactions.book.reader.translation.BookTranslationLanguageStore
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
 import app.katari.entry.interactions.reader.navigation.EntryReaderNavigationPresenter
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookTextRule
@@ -121,6 +122,7 @@ internal class BookDocumentReaderController(
 
     val snackbarHostState = SnackbarHostState()
     val keys = BookDocumentReaderKeys()
+    val eInkRefresh = EInkRefreshState(dependencies.eInkPreferences, dependencies.eInkPanel)
     val jumpHistory get() = retainedSessions.jumpHistory
 
     /** Whether back would go to where a link or footnote was followed from, before anything else. */

@@ -567,8 +567,6 @@
     <string name="app_settings">การตั้งค่าแอป</string>
     <string name="file_null_uri_error">ไม่มีไฟล์ถูกเลือกไว้</string>
     <string name="relative_time_span_never">ไม่เลย</string>
-    <string name="pref_flash_page_summ">ลดภาพซ้อนบนจอแสดงผล E-Ink</string>
-    <string name="pref_flash_page">แฟลชเมื่อเปลี่ยนหน้า</string>
     <string name="label_data_storage">ข้อมูลและการจัดเก็บข้อมูล</string>
     <string name="action_create">สร้าง</string>
     <string name="action_apply">นำไปใช้</string>
@@ -625,7 +623,6 @@
     <string name="upcoming_calendar_next">เดือนถัดไป</string>
     <string name="pref_flash_style_white">สีขาว</string>
     <string name="pref_flash_duration">ระยะเวลากระพริบ</string>
-    <string name="pref_flash_page_interval">กระพริบทุก</string>
     <string name="pref_flash_with">กระพิบเป็น</string>
     <string name="pref_flash_style_black">สีดำ</string>
     <string name="upcoming_calendar_prev">เดือนก่อนหน้า</string>

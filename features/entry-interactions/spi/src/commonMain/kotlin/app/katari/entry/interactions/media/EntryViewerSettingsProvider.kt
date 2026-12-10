@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.media
 
-import app.katari.entry.viewer.settings.ViewerSettingScope
 import app.katari.entry.viewer.settings.ViewerSettingsProvider
 import eu.kanade.tachiyomi.source.entry.EntryType
 
@@ -39,9 +38,6 @@ class DefaultEntryViewerSettingsProvider(
             surface.sharedSettingDefinitions.forEach { (sharedSettingId, definition) ->
                 require(definition in surface.settings) {
                     "Shared reader setting ${sharedSettingId.value} must be included in surface ${surface.id} settings"
-                }
-                require(definition.scope == ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE) {
-                    "Shared reader setting ${sharedSettingId.value} must support entry overrides"
                 }
             }
         }

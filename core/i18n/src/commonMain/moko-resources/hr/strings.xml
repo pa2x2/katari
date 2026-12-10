@@ -568,8 +568,6 @@
     <string name="app_settings">Postavke aplikacije</string>
     <string name="label_data_storage">Podaci i spremište</string>
     <string name="relative_time_span_never">Nikada</string>
-    <string name="pref_flash_page_summ">Smanjuje artefakte na ekranima s e-tintom</string>
-    <string name="pref_flash_page">Zabljesni prilikom listanja</string>
     <string name="action_create">Stvori</string>
     <string name="action_apply">Primijeni</string>
     <string name="no_scanlators_found">Nije pronađen nijedan amaterski prevoditelj</string>
@@ -620,7 +618,6 @@
     <string name="pref_flash_with">Zabljesni sa</string>
     <string name="pref_flash_style_black">Crna</string>
     <string name="pref_flash_style_white_black">Bijela i crna</string>
-    <string name="pref_flash_page_interval">Zabljesni svakih</string>
     <string name="pref_flash_style_white">Bijela</string>
     <string name="pref_download_new_unread_chapters_only">Preskoči preuzimanje duplih pročitanih poglavlja</string>
     <string name="invalid_backup_file_json">JSON sigurnosna kopija nije podržana</string>

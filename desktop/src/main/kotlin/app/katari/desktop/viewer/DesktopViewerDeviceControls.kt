@@ -15,7 +15,6 @@ class DesktopViewerDeviceControls : ViewerDeviceControls {
     override val systemBars: Boolean = false
     override val textSelectionToolbar: Boolean = false
     override val screenOrientation: Boolean = false
-    override val eInkFlashes: Boolean = false
     override val pictureInPicture: Boolean = false
     override val backgroundPlayback: Boolean = false
     override val screenBrightness: Boolean = false

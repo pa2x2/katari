@@ -12,6 +12,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderFont
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentTextWeight
 import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
@@ -45,6 +46,7 @@ internal class BookDocumentReaderSettingBindings private constructor(
     val paragraphSpacing: ViewerSettingBinding<BookDocumentParagraphSpacing>,
     val firstLineIndent: ViewerSettingBinding<BookDocumentFirstLineIndent>,
     val letterSpacing: ViewerSettingBinding<BookDocumentLetterSpacing>,
+    val textWeight: ViewerSettingBinding<BookDocumentTextWeight>,
     val wordSpacing: ViewerSettingBinding<BookDocumentWordSpacing>,
     val margins: ViewerSettingBinding<BookDocumentMargins>,
     val hyphenation: ViewerSettingBinding<Boolean>,
@@ -86,6 +88,7 @@ internal class BookDocumentReaderSettingBindings private constructor(
         paragraphSpacing,
         firstLineIndent,
         letterSpacing,
+        textWeight,
         wordSpacing,
         margins,
         hyphenation,
@@ -146,6 +149,7 @@ internal class BookDocumentReaderSettingBindings private constructor(
                 paragraphSpacing = entryBinder.bind(provider.paragraphSpacingSetting),
                 firstLineIndent = entryBinder.bind(provider.firstLineIndentSetting),
                 letterSpacing = entryBinder.bind(provider.letterSpacingSetting),
+                textWeight = entryBinder.bind(provider.textWeightSetting),
                 wordSpacing = entryBinder.bind(provider.wordSpacingSetting),
                 margins = entryBinder.bind(provider.marginsSetting),
                 hyphenation = entryBinder.bind(provider.hyphenationSetting),

@@ -602,8 +602,6 @@
     <string name="app_settings">Tetapan aplikasi</string>
     <string name="source_settings">Tetapan sumber</string>
     <string name="label_data_storage">Data dan storan</string>
-    <string name="pref_flash_page">Kilat pada perubahan muka surat</string>
-    <string name="pref_flash_page_summ">Mengurangkan kesan \'ghosting\' pada skrin e-ink</string>
     <string name="notification_updating_progress">Mengemaskini pustaka… (%s)</string>
     <string name="label_upcoming">Akan datang</string>
     <string name="pref_webtoon_disable_zoom_out">Lumpuhkan zum keluar</string>
@@ -638,7 +636,6 @@
     <string name="remove_private_extension_message">Adakah anda benar mahu membuang sambungan \"%s\"?</string>
     <string name="pref_flash_duration">Tempoh kilat</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
-    <string name="pref_flash_page_interval">Kilat setiap</string>
     <string name="pref_flash_with">Kilat dengan</string>
     <string name="pref_flash_style_black">Hitam</string>
     <string name="pref_flash_style_white">Putih</string>

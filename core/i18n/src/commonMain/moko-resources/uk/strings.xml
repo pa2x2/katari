@@ -569,9 +569,7 @@
     <string name="label_data_storage">Дані та сховище</string>
     <string name="action_create">Створити</string>
     <string name="relative_time_span_never">Ніколи</string>
-    <string name="pref_flash_page_summ">Зменшує гостинг на e-ink екранах</string>
     <string name="no_scanlators_found">Перекладачів не знайдено</string>
-    <string name="pref_flash_page">Блимати екраном при зміні сторінки</string>
     <string name="notification_updating_progress">Оновлення бібліотеки... (%s)</string>
     <string name="file_null_uri_error">Файл не вибрано</string>
     <string name="exclude_scanlators">Виключити перекладачів</string>
@@ -635,7 +633,6 @@
     <string name="pref_flash_style_white">Білий</string>
     <string name="pref_flash_style_white_black">Білий і чорний</string>
     <string name="pref_flash_duration">Тривалість спалаху</string>
-    <string name="pref_flash_page_interval">Блимайти кожну</string>
     <string name="pref_flash_with">Блимайти з</string>
     <string name="pref_mark_duplicate_read_chapter_read">Позначати дублікат прочитаного розділу теж як прочитаний</string>
     <string name="pref_mark_duplicate_read_chapter_read_existing">Після прочитання розділу</string>

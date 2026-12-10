@@ -8,7 +8,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -27,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.LocalPagePaper
 import app.katari.presentation.kit.layout.pageSpreadSplit
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.rememberMotionScope
 import app.katari.presentation.kit.window.currentWindowLayout
 import androidx.compose.foundation.pager.HorizontalPager as FoundationHorizontalPager
 
@@ -44,7 +44,8 @@ enum class PageBinding {
  * [binding] edge; with [spread], two pages show and turn about the split between them, where
  * [app.katari.presentation.kit.layout.PageSpread] splits them. A leaf is the page's whole box, laid on the paper the
  * pages are read on. Unlike a [HorizontalPager], it leaves the wheel and keys to the reader, and it keeps the page on
- * each side composed, to show under a lifted leaf.
+ * each side composed, to show under a lifted leaf. While [userScrollEnabled] is false, as on an e-ink screen, drags
+ * neither slide nor lift pages, and only the reader turns them.
  */
 @Composable
 fun BookPager(
@@ -53,6 +54,7 @@ fun BookPager(
     binding: PageBinding,
     spread: Boolean,
     modifier: Modifier = Modifier,
+    userScrollEnabled: Boolean = true,
     reverseLayout: Boolean = false,
     key: ((index: Int) -> Any)? = null,
     pageContent: @Composable PagerScope.(page: Int) -> Unit,
@@ -64,7 +66,7 @@ fun BookPager(
     // Taken from where it is placed rather than from a BoxWithConstraints: a pager composed there, in the measure pass
     // after the reader's composition, would look up the reader's new page count with its old keys
     var size by remember { mutableStateOf(IntSize.Zero) }
-    val scope = rememberCoroutineScope()
+    val scope = rememberMotionScope()
     val painter = remember { PageCurlPainter() }
     val paper = LocalPagePaper.current.takeOrElse { KatariTheme.colors.background }
     val keyOf: (Int) -> Any = key ?: { it }
@@ -93,10 +95,16 @@ fun BookPager(
         SideEffect { state.layout = layout }
     }
     val turning = if (leaves) {
+        val drags = if (userScrollEnabled) {
+            Modifier
+                .pointerInput(state) { liftedCorners(state, scope) }
+                .pointerInput(state) { leafDrags(state, scope) }
+        } else {
+            Modifier
+        }
         Modifier
             .clipToBounds()
-            .pointerInput(state) { liftedCorners(state, scope) }
-            .pointerInput(state) { leafDrags(state, scope) }
+            .then(drags)
             .drawWithContent {
                 drawContent()
                 val pose = state.shown ?: return@drawWithContent
@@ -116,7 +124,7 @@ fun BookPager(
     ) {
         FoundationHorizontalPager(
             state = state.pager,
-            userScrollEnabled = !leaves,
+            userScrollEnabled = userScrollEnabled && !leaves,
             beyondViewportPageCount = 1,
             reverseLayout = reverseLayout,
             key = key,

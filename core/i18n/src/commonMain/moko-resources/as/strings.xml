@@ -274,11 +274,8 @@
     <string name="pref_page_rotate">ফিট কৰিবলৈ বহল পৃষ্ঠা ঘূৰাওক</string>
     <string name="pref_page_rotate_invert">ঘূৰোৱা বহল পৃষ্ঠাৰ অভিমুখ বিপৰীত কৰক</string>
     <string name="pref_cutout_short">কাটআউট অঞ্চলত বিষয়বস্তু দেখুৱাওক</string>
-    <string name="pref_flash_page">পৃষ্ঠা সলনি হ\'লে ফ্লাচ কৰক</string>
-    <string name="pref_flash_page_summ">ই-ইংক প্ৰদৰ্শনত ঘোষ্টিং হ্ৰাস কৰে</string>
     <string name="pref_flash_duration">ফ্লাচ সময়কাল</string>
     <string name="pref_flash_duration_summary">%1$s মিছে</string>
-    <string name="pref_flash_page_interval">প্ৰতিবাৰ ফ্লাচ কৰক</string>
     <string name="pref_flash_with">ফ্লাচ কৰক</string>
     <string name="pref_flash_style_black">ক\'লা</string>
     <string name="pref_flash_style_white">বগা</string>

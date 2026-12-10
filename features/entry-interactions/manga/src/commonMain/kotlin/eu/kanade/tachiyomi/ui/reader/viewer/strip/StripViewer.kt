@@ -204,10 +204,16 @@ internal class StripViewer(
         val distance = direction * viewportHeight * SCREEN_SCROLL_SHARE / zoom.scale
         val scope = composeScope
         if (settings.pageTurn != PageTurn.OFF && scope != null) {
-            scope.launch { listState.animateScrollBy(distance) }
+            scope.launch { countTurn(listState.animateScrollBy(distance)) }
         } else {
-            listState.dispatchRawDelta(distance)
+            countTurn(listState.dispatchRawDelta(distance))
         }
+    }
+
+    // Only whole-screen moves count toward an e-ink refresh, and only when they moved: a drag would refresh mid-way
+    // through reading, and a key pressed at either end changes nothing
+    private fun countTurn(moved: Float) {
+        if (moved != 0f) controller.eInkRefresh.onPageTurned()
     }
 
     internal fun scrollBy(distance: Float) {

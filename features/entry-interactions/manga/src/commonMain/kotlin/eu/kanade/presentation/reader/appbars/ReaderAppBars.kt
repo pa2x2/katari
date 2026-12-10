@@ -1,7 +1,6 @@
 package eu.kanade.presentation.reader.appbars
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -30,15 +29,14 @@ import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChrome
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBar
 import app.katari.entry.viewer.chrome.ui.bars.ReaderFloatingControlRow
+import app.katari.entry.viewer.chrome.ui.bars.readerBarsFadeSpec
+import app.katari.entry.viewer.chrome.ui.bars.readerBarsSlideSpec
 import app.katari.entry.viewer.chrome.ui.position.ReaderReturnPositionBar
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.WindowWidth
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.presentation.reader.components.ChapterNavigator
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
-
-private val readerBarsSlideAnimationSpec = tween<IntOffset>(200)
-private val readerBarsFadeAnimationSpec = tween<Float>(150)
 
 @Composable
 internal fun ReaderAppBars(
@@ -111,14 +109,12 @@ internal fun ReaderAppBars(
                     LocalLayoutDirection provides if (sliderOnLeft) LayoutDirection.Ltr else LayoutDirection.Rtl,
                 ) {
                     Row(modifier = Modifier.fillMaxSize()) {
+                        val slide = readerBarsSlideSpec<IntOffset>()
+                        val fade = readerBarsFadeSpec<Float>()
                         AnimatedVisibility(
                             visible = visible,
-                            enter = slideInHorizontally(readerBarsSlideAnimationSpec) {
-                                if (sliderOnLeft) -it else it
-                            } + fadeIn(readerBarsFadeAnimationSpec),
-                            exit = slideOutHorizontally(readerBarsSlideAnimationSpec) {
-                                if (sliderOnLeft) -it else it
-                            } + fadeOut(readerBarsFadeAnimationSpec),
+                            enter = slideInHorizontally(slide) { if (sliderOnLeft) -it else it } + fadeIn(fade),
+                            exit = slideOutHorizontally(slide) { if (sliderOnLeft) -it else it } + fadeOut(fade),
                         ) {
                             Row {
                                 Spacer(modifier = Modifier.width(KatariTheme.spacing.s))

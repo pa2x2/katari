@@ -48,7 +48,11 @@ internal fun bookDocumentTextStyle(
         fontSize = fontSize,
         lineHeight = fontSize * typography.lineHeightScale(block),
         firstLineIndent = if (continuesParagraph) 0.sp else fontSize * typography.firstLineIndentEm(block),
-        bold = block.style.bold || block.role.kind == BookDocumentBlockKind.HEADING,
+        weight = if (block.style.bold || block.role.kind == BookDocumentBlockKind.HEADING) {
+            maxOf(BOLD_WEIGHT, typography.textWeight.weight)
+        } else {
+            typography.textWeight.weight
+        },
         fontFamily = typography.fontFamily(block) ?: block.style.fontFamily.toComposeFontFamily(fonts),
         textAlign = when (alignment) {
             BookDocumentAlignment.CENTER -> TextAlign.Center
@@ -83,3 +87,5 @@ internal fun BookDocumentTypography.softHyphens(block: BookDocumentBlock, text: 
     if (hyphenates(block)) softHyphenOffsets(text, block.style.languageTag) else IntArray(0)
 
 internal const val SIX_PER_EM_SPACE = "\u2006"
+
+private const val BOLD_WEIGHT = 700

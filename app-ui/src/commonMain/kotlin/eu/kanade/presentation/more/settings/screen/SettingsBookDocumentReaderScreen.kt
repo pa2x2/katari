@@ -15,6 +15,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentTextWeight
 import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
@@ -90,6 +91,9 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
         }
         val letterSpacing = remember(provider, binder) {
             binder.bind(provider.letterSpacingSetting).asProfilePreference()
+        }
+        val textWeight = remember(provider, binder) {
+            binder.bind(provider.textWeightSetting).asProfilePreference()
         }
         val wordSpacing = remember(provider, binder) {
             binder.bind(provider.wordSpacingSetting).asProfilePreference()
@@ -219,6 +223,11 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                             }
                         },
                         title = stringResource(MR.strings.pref_book_document_reader_font),
+                    ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = textWeight,
+                        entries = BookDocumentTextWeight.entries.associateWith { stringResource(it.stringRes) },
+                        title = stringResource(MR.strings.pref_book_document_reader_text_weight),
                     ),
                     Preference.PreferenceItem.ListPreference(
                         preference = lineSpacing,

@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -26,12 +25,15 @@ import app.katari.entry.interactions.book.document.reader.input.BookDocumentKeyC
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentReaderKeys
 import app.katari.entry.interactions.book.document.reader.input.bookDocumentKeyCommands
 import app.katari.entry.interactions.book.document.reader.input.pageWheel
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
+import app.katari.entry.interactions.reader.eink.collectScreenOn
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildTransition
 import app.katari.presentation.kit.pager.PageTurnState
 import app.katari.presentation.kit.pager.rememberPageTurnState
+import app.katari.presentation.kit.theme.rememberMotionScope
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
@@ -45,6 +47,7 @@ internal fun rememberBookDocumentPagedNavigation(
     initialLocation: BookDocumentViewerLocation<EntryChapter>?,
     navigationRequest: BookDocumentNavigationRequest?,
     pageTurn: PageTurn,
+    eInkRefresh: EInkRefreshState,
     volumeKeys: Boolean,
     invertVolumeKeys: Boolean,
     chromeVisible: Boolean,
@@ -63,9 +66,11 @@ internal fun rememberBookDocumentPagedNavigation(
     } ?: 0
     val pager = rememberPagerState(initialPage = initialIndex) { pages.size }
     val turns = rememberPageTurnState(pager)
-    // Only pages read left or right turn as a book's leaves; pages read downwards slide
-    val leaves = pageTurn == PageTurn.BOOK && mode != BookDocumentReadingMode.PAGED_VERTICAL
-    val scope = rememberCoroutineScope()
+    // Only pages read left or right turn as a book's leaves, and not on an e-ink screen, where every page jumps; pages
+    // read downwards slide
+    val leaves = pageTurn == PageTurn.BOOK && mode != BookDocumentReadingMode.PAGED_VERTICAL &&
+        !eInkRefresh.collectScreenOn()
+    val scope = rememberMotionScope()
     val rtl = mode == BookDocumentReadingMode.PAGED_RTL
     val currentOnLocation by rememberUpdatedState(onLocation)
     val currentOnViewportLocation by rememberUpdatedState(onViewportLocation)
@@ -143,6 +148,9 @@ internal fun rememberBookDocumentPagedNavigation(
         // Pager preserves keyed pages when neighbours load. A competing scrollToPage during
         // a user drag is cancelled by the gesture and would also cancel our location observer.
         if (target >= 0 && !visiblePageRetained) pager.scrollToPage(target)
+        // The first page settled after the pages change is the same passage laid out again (a new text size, or a
+        // chapter boundary resolving into the chapter it led to), not a turn; after a jump it is the page jumped to
+        var settlesAreTurns = request != null
         snapshotFlow {
             val visibleKey = pager.layoutInfo.visiblePagesInfo.firstOrNull { it.index == pager.settledPage }?.key
             visibleKey to pager.isScrollInProgress
@@ -150,6 +158,9 @@ internal fun rememberBookDocumentPagedNavigation(
             if (moving) return@collect
             val index = pages.indexOfFirst { it.key == visibleKey }
             val page = pages.getOrNull(index) ?: return@collect
+            // Two pages side by side are one pager page, so a spread counts once
+            if (settlesAreTurns && anchor.pageKey != null && anchor.pageKey != page.key) eInkRefresh.onPageTurned()
+            settlesAreTurns = true
             anchor.pageKey = page.key
             val transition = (page.fragments.first().item as? BookDocumentViewerItem.Transition)?.transition
             anchor.settledTransition = transition

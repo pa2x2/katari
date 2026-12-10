@@ -584,11 +584,8 @@
     <string name="pref_hide_missing_chapter_indicators">गुम हुए अध्याय के संकेत छुपाएँ</string>
     <string name="ext_revoke_trust">विश्वसनीय अज्ञात एक्सटेंशन्स रद्द करें</string>
     <string name="pref_page_rotate_invert">घुमाए गए चौड़े पृष्ठों की ओरिएंटेशन उलटें</string>
-    <string name="pref_flash_page">पृष्ठ बदलने पर फ्लैश करें</string>
-    <string name="pref_flash_page_summ">ई-इंक डिस्प्ले पर घोस्टिंग कम करता है</string>
     <string name="pref_flash_duration">फ्लैश की अवधि</string>
     <string name="pref_flash_duration_summary">%1$s मिलीसेक</string>
-    <string name="pref_flash_page_interval">हर बार फ्लैश करें</string>
     <string name="pref_flash_with">के साथ फ्लैश करें</string>
     <string name="pref_flash_style_black">काला</string>
     <string name="pref_flash_style_white">सफ़ेद</string>

@@ -581,8 +581,6 @@
     <string name="onboarding_permission_action_grant">Permitir</string>
     <string name="pref_relative_format_summary">«%1$s» en lugar de «%2$s»</string>
     <string name="ext_revoke_trust">Revogar as extensións de confianza de orixe descoñecida</string>
-    <string name="pref_flash_page">Tremelucir ao cambiar de páxina</string>
-    <string name="pref_flash_page_summ">Reducir o efecto de retención de imaxe nas pantallas de tinta electrónica</string>
     <string name="no_location_set">Aínda non seleccionaches ningunha localización de almacenamento</string>
     <string name="pref_webtoon_disable_zoom_out">Desactivar redución de zoom</string>
     <string name="exception_http">HTTP %d, comproba a páxina web no WebView</string>
@@ -634,7 +632,6 @@
     <string name="pref_security">Seguridade</string>
     <string name="pref_telemetry">Analíticas e rexistros de erros</string>
     <string name="telemetry_summary">O envío de rexistros de erros e estatísticas de uso permitirannos identificar e arranxar problemas, mellorar o rendemento e que futuras actualizacións poidan adaptarse mellor as túas necesidades</string>
-    <string name="pref_flash_page_interval">Escintilar cada</string>
     <string name="pref_flash_with">Escintilar con</string>
     <string name="file_picker_uri_permission_unsupported">Non se puido obter un acceso continuo ao cartafol. É posible que a aplicación se comporte de xeito imprevisto.</string>
     <string name="ext_remove">Eliminar</string>

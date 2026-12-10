@@ -28,7 +28,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The book reader's Reading tab: the reading mode, pages side by side, how one chapter leads to the next and how
- * pages turn. [sharedRows], the readers' shared settings for the tab, end its last group.
+ * pages turn, which in the scroll mode is whether keys scroll smoothly. [sharedRows], the readers' shared settings for
+ * the tab, end its last group.
  */
 @Composable
 internal fun BookDocumentReaderPagingSettings(
@@ -61,18 +62,16 @@ internal fun BookDocumentReaderPagingSettings(
         values = ChapterTransitionMode.entries,
         label = { stringResource(it.titleRes) },
     )
-    if (mode.effectiveValue != BookDocumentReadingMode.SCROLL) {
-        val pageTurn by bindings.pageTurn.state.collectAsState()
-        ViewerSettingChipsRow(
-            title = stringResource(MR.strings.pref_page_turn),
-            binding = bindings.pageTurn,
-            values = PageTurn.entries,
-            label = { stringResource(it.titleRes) },
-            supportingText = stringResource(MR.strings.pref_page_turn_book_sideways_only).takeIf {
-                pageTurn.effectiveValue == PageTurn.BOOK && !mode.effectiveValue.isHorizontallyPaged
-            },
-        )
-    }
+    val pageTurn by bindings.pageTurn.state.collectAsState()
+    ViewerSettingChipsRow(
+        title = stringResource(MR.strings.pref_page_turn),
+        binding = bindings.pageTurn,
+        values = PageTurn.entries,
+        label = { stringResource(it.titleRes) },
+        supportingText = stringResource(MR.strings.pref_page_turn_book_sideways_only).takeIf {
+            pageTurn.effectiveValue == PageTurn.BOOK && !mode.effectiveValue.isHorizontallyPaged
+        },
+    )
     RowGroup {
         sharedRows()
     }

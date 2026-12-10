@@ -10,6 +10,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentTextWeight
 import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.BookTextRule
@@ -67,6 +68,8 @@ internal class BookDocumentReaderPreferences(
         preferenceStore.getEnum(FIRST_LINE_INDENT_KEY, BookDocumentFirstLineIndent.BOOK)
     val letterSpacing: Preference<BookDocumentLetterSpacing> =
         preferenceStore.getEnum(LETTER_SPACING_KEY, BookDocumentLetterSpacing.BOOK)
+    val textWeight: Preference<BookDocumentTextWeight> =
+        preferenceStore.getEnum(TEXT_WEIGHT_KEY, BookDocumentTextWeight.REGULAR)
     val wordSpacing: Preference<BookDocumentWordSpacing> =
         preferenceStore.getEnum(WORD_SPACING_KEY, BookDocumentWordSpacing.BOOK)
     val margins: Preference<BookDocumentMargins> = preferenceStore.getEnum(MARGINS_KEY, BookDocumentMargins.BOOK)
@@ -113,6 +116,7 @@ internal class BookDocumentReaderPreferences(
         const val PARAGRAPH_SPACING_KEY = "book_document_reader_paragraph_spacing"
         const val FIRST_LINE_INDENT_KEY = "book_document_reader_first_line_indent"
         const val LETTER_SPACING_KEY = "book_document_reader_letter_spacing"
+        const val TEXT_WEIGHT_KEY = "book_document_reader_text_weight"
         const val WORD_SPACING_KEY = "book_document_reader_word_spacing"
         const val MARGINS_KEY = "book_document_reader_margins"
         const val HYPHENATION_KEY = "book_document_reader_hyphenation"

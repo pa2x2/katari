@@ -22,6 +22,7 @@ import app.katari.entry.interactions.book.document.reader.table.BookDocumentTabl
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterTransitionMode
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.book.reader.BookReaderProgress
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
@@ -61,6 +62,7 @@ internal fun BookDocumentModeViewport(
     invertVolume: Boolean,
     chromeVisible: Boolean,
     keys: BookDocumentReaderKeys,
+    eInkRefresh: EInkRefreshState,
     modifier: Modifier = Modifier,
     onPageProgress: (BookReaderProgress.Page?) -> Unit = {},
     onSeekPages: (List<BookDocumentPage>) -> Unit = {},
@@ -86,6 +88,8 @@ internal fun BookDocumentModeViewport(
             onExternalLinkClick, onScrollStarted, onUserScrollStarted, onReaderTap,
             chromeVisible = chromeVisible,
             keys = keys,
+            animatesMoves = pageTurn != PageTurn.OFF,
+            eInkRefresh = eInkRefresh,
             initialLocation = anchor.location,
             onViewportLocation = observeViewport,
             modifier = modifier,
@@ -144,7 +148,7 @@ internal fun BookDocumentModeViewport(
                     val shown = if (spread != null) remember(pages) { pages.pairedIntoSpreads() } else pages
                     BookDocumentPagedViewer(
                         shown, spread, pagePadding, mode, initialLocation, navigationRequest, loadStates,
-                        tapZones, inversion, pageTurn,
+                        tapZones, inversion, pageTurn, eInkRefresh,
                         volume, invertVolume, chromeVisible, keys,
                         chapterEnd,
                         pagedLocationChanged, onChapterBoundaryReached, onTransitionRetry, onChapterEndObservation,

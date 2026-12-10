@@ -548,7 +548,6 @@
     <string name="pref_storage_location">Locație de stocare</string>
     <string name="action_create">Creați</string>
     <string name="relative_time_span_never">Niciodată</string>
-    <string name="pref_flash_page_summ">Reduceți imaginile fantomă pe ecranele e-ink</string>
     <string name="action_copy_to_clipboard">Copiați în clipboard</string>
     <string name="pref_page_rotate">Rotiți paginile late pentru a se potrivi</string>
     <string name="pref_storage_location_info">Folosit pentru copii de rezervă automate, capitole descărcate, și surse locale.</string>
@@ -616,11 +615,9 @@
     <string name="pref_flash_with">Luminează cu</string>
     <string name="pref_flash_style_white">Alb</string>
     <string name="pref_flash_style_white_black">Alb și Negru</string>
-    <string name="pref_flash_page_interval">Luminează la fiecare</string>
     <string name="action_copy_link">Copiați link-ul</string>
     <string name="file_picker_uri_permission_unsupported">A eșuat obținerea accesului persistent la folder. Aplicația se poate comporta în mod neașteptat.</string>
     <string name="pref_flash_duration">Durată luminare</string>
-    <string name="pref_flash_page">Luminează la schimbarea paginii</string>
     <string name="overlay_header">Strat acoperitor</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
     <string name="pref_download_new_unread_chapters_only">Omiteți descărcarea duplicatelor pentru capitolele deja citite</string>

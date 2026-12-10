@@ -585,8 +585,6 @@
     <string name="app_settings">Mga setting ng app</string>
     <string name="file_null_uri_error">Walang napiling file</string>
     <string name="label_data_storage">Datos at storage</string>
-    <string name="pref_flash_page_summ">Binabawasan ang ghosting sa mga e-ink na display</string>
-    <string name="pref_flash_page">Mag-flash kada pumalit ng pahina</string>
     <string name="relative_time_span_never">Hindi kailanman</string>
     <string name="action_apply">Ilapat</string>
     <string name="no_scanlators_found">Walang scanlator ang nahanap</string>
@@ -632,7 +630,6 @@
     <string name="upcoming_calendar_prev">Nakaraang Buwan</string>
     <string name="action_view_upcoming">Tingnan ang mga Paparating na Update</string>
     <string name="file_picker_uri_permission_unsupported">Nabigong makakuha ng patuloy na pag-access ng folder. Ang app ay magkaroon ng di-inaasahang pagkilos.</string>
-    <string name="pref_flash_page_interval">Mag-flash kada</string>
     <string name="pref_flash_style_white_black">Puti at Itim</string>
     <string name="pref_flash_duration">Tagal ng pag-flash</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>

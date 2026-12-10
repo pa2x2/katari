@@ -1,0 +1,4 @@
+-- The comic reader's flashes became the e-ink screen both readers share, which a series can't set for itself.
+DELETE FROM viewer_setting_overrides
+WHERE provider_id = 'builtin.manga.reader'
+AND setting_key IN ('flash_on_page_change', 'flash_duration_millis', 'flash_page_interval', 'flash_color');

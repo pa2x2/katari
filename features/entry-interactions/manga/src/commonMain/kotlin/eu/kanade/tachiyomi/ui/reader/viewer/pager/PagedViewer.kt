@@ -50,6 +50,8 @@ internal class PagedViewer(
 ) : ReaderViewer {
     private val viewModel get() = controller.viewModel
 
+    internal val eInkRefresh get() = controller.eInkRefresh
+
     val settings = PagerSettings(viewModel.readerSettings, direction)
 
     val tapZones = ReaderTapZones(settings.bindings)
@@ -76,7 +78,7 @@ internal class PagedViewer(
     /** Whether the pager is wider than tall, which Content reports; the automatic background has no gradient then. */
     internal var landscape = false
 
-    /** The scope of Content's composition, which page turns animate in. */
+    /** The scope of Content's composition, which page turns animate in, at once where motion is reduced. */
     internal var composeScope: CoroutineScope? = null
 
     /** What turns Content's pages as a book's leaves, while they turn so. */
@@ -176,10 +178,13 @@ internal class PagedViewer(
 
     /** Called by Content when the reader settles on the slot at [position] by turning to it. */
     internal fun onPageSettled(position: Int) {
-        if (items.getOrNull(position) != currentItem && !controller.isNavigatingFromControls) {
+        val turned = items.getOrNull(position) != currentItem
+        if (turned && !controller.isNavigatingFromControls) {
             controller.setMenuVisibility(false)
         }
         onPageChange(position)
+        // Two facing pages are one slot, so a spread counts once
+        if (turned) eInkRefresh.onPageTurned()
     }
 
     private fun onPageChange(position: Int) {
@@ -261,6 +266,12 @@ internal class PagedViewer(
         }
     }
 
+    /** Turns [delta] slots on from the one shown, at once, for a swipe on an e-ink screen ([eInkSwipeTurns]). */
+    internal fun turnBySwipe(delta: Int) {
+        val target = currentIndex + delta
+        if (target in items.indices) scrollTo(target, animate = false)
+    }
+
     fun toggleMenu() = controller.toggleMenu()
 
     override fun onPageKey(command: ReaderKeyCommand) {
@@ -297,8 +308,12 @@ internal class PagedViewer(
         scope.launch { turns?.turnTo(position) ?: pagerState.animateScrollToPage(position) }
     }
 
-    /** Whether pages turn as a book's leaves with [pageTurn]: only pages read left or right do, and others slide. */
-    internal fun turnsLeaves(pageTurn: PageTurn): Boolean = !vertical && pageTurn == PageTurn.BOOK
+    /**
+     * Whether pages turn as a book's leaves with [pageTurn]: only pages read left or right do, and others slide, and not
+     * on an e-ink screen, where every page jumps.
+     */
+    internal fun turnsLeaves(pageTurn: PageTurn): Boolean =
+        !vertical && pageTurn == PageTurn.BOOK && !eInkRefresh.screenOn
 
     /** The page shown now that can pan the way [canPan] asks, a zoomed one first when two pages show. */
     private fun panTarget(canPan: (PagerPageZoom) -> Boolean): PagerPageZoom? {

@@ -562,8 +562,6 @@
     <string name="exception_unknown_host">%s је недоступан</string>
     <string name="pref_relative_format">Релативне временске ознаке</string>
     <string name="pref_relative_format_summary">„%1$s” уместо „%2$s”</string>
-    <string name="pref_flash_page">Забљесни приликом листања</string>
-    <string name="pref_flash_page_summ">Смањује артефакте на е-инк екранима</string>
     <string name="pref_storage_location">Место складиштења</string>
     <string name="pref_storage_location_info">Користи се за аутоматске резервне копије, преузимаље поглавља и локални извор.</string>
     <string name="ext_revoke_trust">Опозови поверење непознатим екстензијама</string>

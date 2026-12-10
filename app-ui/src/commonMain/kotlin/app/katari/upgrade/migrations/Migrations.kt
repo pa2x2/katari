@@ -25,4 +25,5 @@ val migrations: List<Migration>
         YearRecapOpenedMigration(),
         FeedStatesMigration(),
         PageTurnMigration(),
+        EInkScreenMigration(),
     )
