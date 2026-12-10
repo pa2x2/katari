@@ -1,5 +1,7 @@
 package app.katari.entry.interactions.anime.introtimes
 
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisode
+import app.katari.entry.interactions.anime.mediamatch.season
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import java.time.LocalDate
 
@@ -11,10 +13,10 @@ internal interface IntroTimesMatchSource<C, M> {
     suspend fun search(query: String): List<C>
 
     /** [match], which is in use, with [episode] where it places it; null when its episodes can't be reached. */
-    suspend fun openMatch(match: M, episode: IntroTimesEpisode): IntroTimesMatchChoice<M>?
+    suspend fun openMatch(match: M, episode: MediaMatchEpisode): IntroTimesMatchChoice<M>?
 
     /** [candidate] with [episode] where an automatic match would place it; null when its episodes can't be reached. */
-    suspend fun openCandidate(candidate: C, episode: IntroTimesEpisode): IntroTimesMatchChoice<M>?
+    suspend fun openCandidate(candidate: C, episode: MediaMatchEpisode): IntroTimesMatchChoice<M>?
 }
 
 /**

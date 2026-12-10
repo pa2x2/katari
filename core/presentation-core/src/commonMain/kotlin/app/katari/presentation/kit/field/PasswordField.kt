@@ -1,0 +1,55 @@
+package app.katari.presentation.kit.field
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.Visibility
+import app.katari.icons.materialsymbols.rounded.VisibilityOff
+import app.katari.presentation.kit.button.IconButton
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
+
+/**
+ * A password, hidden until its eye button shows it, such as a sync account's or a subtitle service's. [contentType]
+ * tells autofill whether it is an existing password or a new one.
+ */
+@Composable
+fun PasswordField(
+    state: TextFieldState,
+    label: String,
+    contentType: ContentType,
+    modifier: Modifier = Modifier,
+    supportingText: String? = null,
+    isError: Boolean = false,
+) {
+    var hidden by rememberSaveable { mutableStateOf(true) }
+    SecureTextField(
+        state = state,
+        modifier = modifier.fillMaxWidth().semantics { this.contentType = contentType },
+        label = label,
+        supportingText = supportingText,
+        isError = isError,
+        revealed = !hidden,
+        trailingIcon = {
+            IconButton(
+                icon = if (hidden) MaterialSymbols.Rounded.Visibility else MaterialSymbols.Rounded.VisibilityOff,
+                contentDescription = stringResource(
+                    if (hidden) MR.strings.action_show_password else MR.strings.action_hide_password,
+                ),
+                onClick = { hidden = !hidden },
+            )
+        },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+    )
+}

@@ -1,8 +1,8 @@
 package app.katari.translation.runtime.preference
 
+import app.katari.language.api.preference.getLanguageTags
 import app.katari.language.api.tag.LanguageTag
 import app.katari.translation.api.engine.TranslationEngineId
-import app.katari.translation.api.preference.getLanguageTags
 import app.katari.translation.api.preference.getTargetLanguageSelection
 import app.katari.translation.api.request.TranslationTargetLanguageSelection
 import tachiyomi.core.common.preference.Preference

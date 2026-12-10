@@ -1,11 +1,11 @@
 package eu.kanade.tachiyomi.ui.video.player.introtimes
 
-import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchChoice
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchPick
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchSource
 import app.katari.entry.interactions.anime.introtimes.IntroTimesResult
 import app.katari.entry.interactions.anime.introtimes.matched
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisode
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -21,6 +21,9 @@ internal sealed interface VideoPlayerMatchTimes {
     /** No episode is picked to ask for. */
     data object Unpicked : VideoPlayerMatchTimes
     data object Looking : VideoPlayerMatchTimes
+
+    /** An episode is picked, on a page that only picks the match and asks for no times. */
+    data object NotAsked : VideoPlayerMatchTimes
 
     /** [markers] is empty when the service has no times for the episode. */
     data class Found(val markers: List<PlaybackMarker>) : VideoPlayerMatchTimes
@@ -55,7 +58,7 @@ internal sealed interface VideoPlayerMatchOpened<out M> {
  * @property opened null when nothing is in use and nothing was picked from the search yet.
  */
 internal data class VideoPlayerMatchState<M>(
-    val episode: IntroTimesEpisode,
+    val episode: MediaMatchEpisode,
     val lengthMs: Long,
     val current: M?,
     val pickedNone: Boolean,
@@ -65,11 +68,13 @@ internal data class VideoPlayerMatchState<M>(
 
 /**
  * The page where a service's match for the playing episode is changed: it opens on the match in use, shows what the
- * service has for each episode the viewer points at, and keeps nothing until the viewer uses a pick.
+ * service has for each episode the viewer points at unless it [asksTimes] for none, and keeps nothing until the viewer
+ * uses a pick.
  */
 internal class VideoPlayerIntroTimesMatch<C, M : Any>(
     private val scope: CoroutineScope,
     private val source: IntroTimesMatchSource<C, M>,
+    private val asksTimes: Boolean = true,
 ) {
     val search = VideoPlayerMatchSearch(scope, source::search)
 
@@ -80,7 +85,7 @@ internal class VideoPlayerIntroTimesMatch<C, M : Any>(
     private var job: Job? = null
 
     /** Opens the page on [current], or on the search when nothing is in use. */
-    fun open(episode: IntroTimesEpisode, lengthMs: Long, current: M?, pickedNone: Boolean) {
+    fun open(episode: MediaMatchEpisode, lengthMs: Long, current: M?, pickedNone: Boolean) {
         job?.cancel()
         mutableState.value = VideoPlayerMatchState(
             episode = episode,
@@ -157,7 +162,7 @@ internal class VideoPlayerIntroTimesMatch<C, M : Any>(
     }
 
     private suspend fun answer(loaded: VideoPlayerMatchOpened.Loaded<M>) {
-        if (!loaded.asks) return
+        if (!loaded.asks || !asksTimes) return
         val lengthMs = mutableState.value?.lengthMs ?: return
         val markers = loaded.choice.times(loaded.pick, lengthMs)
         show(loaded.copy(times = markers?.let(VideoPlayerMatchTimes::Found) ?: VideoPlayerMatchTimes.Unreachable))
@@ -172,8 +177,13 @@ internal class VideoPlayerIntroTimesMatch<C, M : Any>(
     // A film is asked for whole; a series only once an episode of it is picked.
     private val VideoPlayerMatchOpened.Loaded<M>.asks: Boolean get() = pick != null || choice.film
 
-    private fun VideoPlayerMatchOpened.Loaded<M>.asking() =
-        copy(times = if (asks) VideoPlayerMatchTimes.Looking else VideoPlayerMatchTimes.Unpicked)
+    private fun VideoPlayerMatchOpened.Loaded<M>.asking() = copy(
+        times = when {
+            !asks -> VideoPlayerMatchTimes.Unpicked
+            asksTimes -> VideoPlayerMatchTimes.Looking
+            else -> VideoPlayerMatchTimes.NotAsked
+        },
+    )
 
     private companion object {
         const val PICK_PAUSE_MS = 300L

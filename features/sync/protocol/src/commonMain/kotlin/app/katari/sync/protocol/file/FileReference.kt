@@ -16,12 +16,19 @@ data class FileReference(
     @ProtoNumber(3) val size: Long,
 )
 
-/** Where the server files a reference, since each category has a folder of its own. */
+/**
+ * Where the server files a reference, since each category has a folder of its own. [since] is the protocol version
+ * that brought the category: a peer on an older one can't read a reference to it.
+ */
 @Serializable
-enum class FileCategory {
+enum class FileCategory(val since: Int) {
     @ProtoNumber(1)
-    COVER,
+    COVER(since = 1),
 
     @ProtoNumber(2)
-    FONT,
+    FONT(since = 1),
+
+    /** A subtitle added to an episode. */
+    @ProtoNumber(3)
+    SUBTITLE(since = 4),
 }

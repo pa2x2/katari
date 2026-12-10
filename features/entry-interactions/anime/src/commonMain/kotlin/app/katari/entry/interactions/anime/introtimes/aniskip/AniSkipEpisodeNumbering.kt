@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.anime.introtimes.aniskip
 
+import app.katari.entry.interactions.anime.mediamatch.season
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 

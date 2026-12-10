@@ -152,6 +152,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A chip offering a suggested value | `SuggestionChip` | |
 | A chip that includes, excludes or ignores | `TriStateChip` | |
 | A text field | `TextField`, `SecureTextField` | |
+| A password field with a button that shows what is typed, such as a sign-in's | `PasswordField` | `contentType` tells autofill an existing password from a new one |
 | A text field with a menu of suggestions | `AutocompleteTextField` | |
 | A search field filtering a list or picker, or a query run on demand | `SearchField` | `SearchToolbar` when it lives in the app bar |
 | A frameless multi-line text area | `PlainTextField` | |

@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.TravelExplore
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.chip.AssistChip
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ChipsRow
@@ -101,6 +104,8 @@ internal fun SubtitlePlaybackOptionRow(
     /** The playing subtitle's timing, while a subtitle plays whose timing can be set; null hides its row. */
     timingDelayMs: Long?,
     onAdjustTiming: () -> Unit,
+    /** Opens the online subtitle search; null while finding subtitles online is off. */
+    onFindOnline: (() -> Unit)? = null,
 ) {
     Column {
         ChipsRow(
@@ -113,7 +118,15 @@ internal fun SubtitlePlaybackOptionRow(
                     selected = option.key == selectedKey,
                     onClick = { onSelect(option.key) },
                     enabled = !option.needsMpv || trackPick == MpvTrackPick.Switches,
-                    tag = mpvOnlyTag(option.needsMpv),
+                    tag = mpvOnlyTag(option.needsMpv)
+                        ?: stringResource(MR.strings.subtitle_search_added_tag).takeIf { option.added },
+                )
+            }
+            onFindOnline?.let { findOnline ->
+                AssistChip(
+                    label = stringResource(MR.strings.subtitle_search_find_online),
+                    onClick = findOnline,
+                    icon = MaterialSymbols.Rounded.TravelExplore,
                 )
             }
         }

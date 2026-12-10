@@ -1,16 +1,18 @@
 package app.katari.entry.interactions.anime.introtimes.aniskip
 
 import app.katari.entry.interactions.anime.introtimes.IntroTimesAsked
-import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisode
-import app.katari.entry.interactions.anime.introtimes.IntroTimesFailure
 import app.katari.entry.interactions.anime.introtimes.IntroTimesResult
-import app.katari.entry.interactions.anime.introtimes.IntroTimesScope
-import app.katari.entry.interactions.anime.introtimes.OnlineAnswer
-import app.katari.entry.interactions.anime.introtimes.answerOr
-import app.katari.entry.interactions.anime.introtimes.answerOrNull
-import app.katari.entry.interactions.anime.introtimes.askOnline
-import app.katari.entry.interactions.anime.introtimes.seasonNumber
-import app.katari.entry.interactions.anime.introtimes.titleSeason
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisode
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchScope
+import app.katari.entry.interactions.anime.mediamatch.season
+import app.katari.entry.interactions.anime.mediamatch.seasonNumber
+import app.katari.entry.interactions.anime.mediamatch.titleSeason
+import app.katari.entry.interactions.anime.online.OnlineAnswer
+import app.katari.entry.interactions.anime.online.OnlineFailure
+import app.katari.entry.interactions.anime.online.answerOr
+import app.katari.entry.interactions.anime.online.answerOrNull
+import app.katari.entry.interactions.anime.online.askOnline
+import app.katari.entry.interactions.anime.online.failure
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -42,7 +44,7 @@ internal class AniSkipLookup(
     }
 
     /** [lengthMs] is the episode's playing length, which AniSkip needs to tell cuts of the episode apart. */
-    suspend fun find(episode: IntroTimesEpisode, lengthMs: Long): IntroTimesResult<IntroTimesSeries> {
+    suspend fun find(episode: MediaMatchEpisode, lengthMs: Long): IntroTimesResult<IntroTimesSeries> {
         val series = when (val found = series(episode.scope)) {
             is SeriesLookup.Found -> found.series
             SeriesLookup.NotFound -> return IntroTimesResult.NoMatch(episode.scope.title)
@@ -96,7 +98,7 @@ internal class AniSkipLookup(
         askOnline("AniList") { seasons.of(series) }.answerOrNull()
 
     /** Keeps [series] for [scope] in place of any found by title; null is None, which looks up nothing. */
-    suspend fun pick(scope: IntroTimesScope, series: IntroTimesSeries?) {
+    suspend fun pick(scope: MediaMatchScope, series: IntroTimesSeries?) {
         matchRepository.upsert(
             IntroTimesMatch(
                 entryId = scope.entryId,
@@ -108,7 +110,7 @@ internal class AniSkipLookup(
         )
     }
 
-    private suspend fun series(scope: IntroTimesScope): SeriesLookup {
+    private suspend fun series(scope: MediaMatchScope): SeriesLookup {
         val stored = matchRepository.get(scope.entryId, scope.groupKey)
         stored?.series?.let { return SeriesLookup.Found(it) }
         if (stored?.pickedByUser == true) return SeriesLookup.TurnedOff
@@ -133,7 +135,7 @@ internal class AniSkipLookup(
      * name of its own; a season its source lists it under, or its title names in words AniList doesn't use, is then
      * looked for among the seasons of the show.
      */
-    private suspend fun match(scope: IntroTimesScope): IntroTimesSeries? {
+    private suspend fun match(scope: MediaMatchScope): IntroTimesSeries? {
         val candidates = seriesSearch.search(scope.title)
         val listedSeason = scope.listedSeason
         if (listedSeason != null && listedSeason > 1) {
@@ -147,7 +149,7 @@ internal class AniSkipLookup(
         return season(first, named.season, scope)
     }
 
-    private suspend fun season(first: AniListSeries, season: Int, scope: IntroTimesScope): IntroTimesSeries? {
+    private suspend fun season(first: AniListSeries, season: Int, scope: MediaMatchScope): IntroTimesSeries? {
         val seasons = seasons.of(first)
         seasonSeries(seasons, season, scope)?.let { return it.toIntroTimesSeries() }
         return firstEpisodeIn(seasons, scope)?.let { first.toIntroTimesSeries(firstEpisode = it) }
@@ -157,7 +159,7 @@ internal class AniSkipLookup(
         data class Found(val series: IntroTimesSeries) : SeriesLookup
         data object NotFound : SeriesLookup
         data object TurnedOff : SeriesLookup
-        data class Failed(val failure: IntroTimesFailure) : SeriesLookup
+        data class Failed(val failure: OnlineFailure) : SeriesLookup
     }
 
     private data class AnswerKey(val episode: AniSkipEpisode, val lengthSeconds: Long)

@@ -8,7 +8,10 @@ enum class DataGroup {
     HISTORY,
     STATISTICS,
 
-    /** The choices made for one title: its reader, player, download, translation, scanlator and intro choices. */
+    /**
+     * The choices made for one title: its reader, player, download, translation, scanlator and intro choices, and the
+     * subtitles added to its episodes, files included.
+     */
     TITLE_CHOICES,
     EXTENSION_REPOSITORIES,
 

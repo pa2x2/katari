@@ -8,6 +8,7 @@ import app.katari.sync.protocol.version.SyncProtocolVersion
 import app.katari.sync.server.device.VersionRefusals
 import app.katari.sync.server.storage.storage
 import io.ktor.http.HttpHeaders
+import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.RouteScopedPlugin
 import io.ktor.server.application.createRouteScopedPlugin
 
@@ -21,7 +22,7 @@ internal val SupportedProtocolVersions = ProtocolVersionRange(oldest = 1, newest
 internal fun protocolVersionCheck(refusals: VersionRefusals): RouteScopedPlugin<Unit> =
     createRouteScopedPlugin("ProtocolVersionCheck") {
         onCall { call ->
-            val version = call.request.headers[SyncHttp.PROTOCOL_VERSION_HEADER]?.trim()?.toIntOrNull()
+            val version = call.headerProtocolVersion()
             val compatibility = version?.let(SupportedProtocolVersions::compatibilityOf)
             if (compatibility != ProtocolCompatibility.SUPPORTED) {
                 if (version != null && compatibility != null) {
@@ -36,3 +37,10 @@ internal fun protocolVersionCheck(refusals: VersionRefusals): RouteScopedPlugin<
             }
         }
     }
+
+/** The protocol version the app calls with, which [protocolVersionCheck] has made sure this server speaks. */
+internal val ApplicationCall.protocolVersion: Int
+    get() = checkNotNull(headerProtocolVersion())
+
+private fun ApplicationCall.headerProtocolVersion(): Int? =
+    request.headers[SyncHttp.PROTOCOL_VERSION_HEADER]?.trim()?.toIntOrNull()

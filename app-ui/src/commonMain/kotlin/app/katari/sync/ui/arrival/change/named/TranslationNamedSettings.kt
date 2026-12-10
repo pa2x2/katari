@@ -1,9 +1,9 @@
 package app.katari.sync.ui.arrival.change.named
 
 import app.katari.language.api.name.displayName
+import app.katari.language.api.preference.getLanguageTags
 import app.katari.profiles.core.ProfileStore
 import app.katari.translation.api.host.TranslationHostActions
-import app.katari.translation.api.preference.getLanguageTags
 import app.katari.translation.api.preference.getTargetLanguageSelection
 import app.katari.translation.api.request.TranslationSourceLanguageSelection
 import app.katari.translation.api.request.TranslationTargetLanguageSelection

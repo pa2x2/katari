@@ -1,15 +1,16 @@
 package app.katari.entry.interactions.anime.introtimes.aniskip
 
-import app.katari.entry.interactions.anime.introtimes.IntroTimesScope
-import app.katari.entry.interactions.anime.introtimes.titleWords
-import app.katari.entry.interactions.anime.introtimes.yearDistance
-import app.katari.entry.interactions.anime.introtimes.yearsBefore
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchScope
+import app.katari.entry.interactions.anime.mediamatch.season
+import app.katari.entry.interactions.anime.mediamatch.titleWords
+import app.katari.entry.interactions.anime.mediamatch.yearDistance
+import app.katari.entry.interactions.anime.mediamatch.yearsBefore
 
 /**
  * The series a scope's episodes most likely belong to among AniList's [candidates], or null when none carries its
  * title. The year, the episode count and the format pick between remakes and seasons with the same name.
  */
-internal fun bestSeries(candidates: List<AniListSeries>, scope: IntroTimesScope): AniListSeries? =
+internal fun bestSeries(candidates: List<AniListSeries>, scope: MediaMatchScope): AniListSeries? =
     candidates.carrying(scope.title)
         .minWithOrNull(
             compareBy<IndexedValue<AniListSeries>>(
@@ -27,7 +28,7 @@ internal fun bestSeries(candidates: List<AniListSeries>, scope: IntroTimesScope)
  * [title], the show's name. Its year and episode count are the first season's, so among remakes it is the one that
  * started closest before the scope's episodes.
  */
-internal fun firstSeason(candidates: List<AniListSeries>, title: String, scope: IntroTimesScope): AniListSeries? =
+internal fun firstSeason(candidates: List<AniListSeries>, title: String, scope: MediaMatchScope): AniListSeries? =
     candidates.carrying(title)
         .minWithOrNull(
             compareBy<IndexedValue<AniListSeries>>(
@@ -45,7 +46,7 @@ internal fun firstSeason(candidates: List<AniListSeries>, title: String, scope: 
  * among those that started within a year of them, the one of that very year, then the one as long as the scope, then
  * the one at the season's place.
  */
-internal fun seasonSeries(seasons: List<AniListSeries>, season: Int, scope: IntroTimesScope): AniListSeries? {
+internal fun seasonSeries(seasons: List<AniListSeries>, season: Int, scope: MediaMatchScope): AniListSeries? {
     val first = seasons.firstOrNull() ?: return null
     if (season == 1) return first
     val numbered = first.titles.mapTo(HashSet()) { titleWords(it) + season.toString() }
@@ -62,7 +63,7 @@ internal fun seasonSeries(seasons: List<AniListSeries>, season: Int, scope: Intr
  * The number [scope]'s first episode has in a show AniList keeps whole, as its [seasons] say, where a source splits it
  * in seasons and numbers them through; null when the scope is numbered from the show's start or the show has seasons.
  */
-internal fun firstEpisodeIn(seasons: List<AniListSeries>, scope: IntroTimesScope): Int? =
+internal fun firstEpisodeIn(seasons: List<AniListSeries>, scope: MediaMatchScope): Int? =
     scope.firstNumber?.takeIf { it > 1 && seasons.size == 1 }
 
 private fun List<AniListSeries>.carrying(title: String): List<IndexedValue<AniListSeries>> {
@@ -71,5 +72,5 @@ private fun List<AniListSeries>.carrying(title: String): List<IndexedValue<AniLi
     return withIndex().filter { (_, series) -> series.titles.any { titleWords(it) == wanted } }
 }
 
-private fun formatFits(series: AniListSeries, scope: IntroTimesScope): Boolean =
+private fun formatFits(series: AniListSeries, scope: MediaMatchScope): Boolean =
     scope.episodeCount <= 1 || series.isSeries

@@ -562,8 +562,8 @@ deleteIntroTimesPick:
 DELETE FROM intro_times_matches
 WHERE entry_id = :entryId AND group_key = :groupKey AND picked_by_user = 1;
 
-upsertTheIntroDbPick:
-INSERT INTO theintrodb_matches(
+upsertMediaMatchPick:
+INSERT INTO media_matches(
     entry_id, group_key, tvdb_id, tmdb_id, imdb_id, title, year, season, first_episode, picked_by_user, checked_at
 )
 VALUES (
@@ -582,8 +582,8 @@ ON CONFLICT(entry_id, group_key) DO UPDATE SET
     checked_at = excluded.checked_at;
 
 -- An automatic match is this device's own and stays.
-deleteTheIntroDbPick:
-DELETE FROM theintrodb_matches
+deleteMediaMatchPick:
+DELETE FROM media_matches
 WHERE entry_id = :entryId AND group_key = :groupKey AND picked_by_user = 1;
 
 upsertPlaybackPreferences:

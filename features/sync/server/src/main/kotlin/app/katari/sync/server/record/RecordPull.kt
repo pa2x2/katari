@@ -36,12 +36,13 @@ class RecordPull(
     // The position is checked and taken under the write lock, and the page is read from a snapshot after it without
     // the lock, so pushes and other devices' pulls don't wait for it. Retention keeps everything after a position a
     // device holds, so what the page needs is still there when it is read.
-    fun pull(device: Device, request: PullRequest): PullOutcome =
+    fun pull(device: Device, request: PullRequest, protocolVersion: Int): PullOutcome =
         when (val position = storage.transaction { take(device, request) }) {
             is Position.Refused -> PullOutcome.Refused(position.code)
-            is Position.Held -> storage.read { page(device.accountId, request, position) }.also { outcome ->
-                if (outcome is PullOutcome.Page) activity.received(device, outcome.page.records.map { it.record })
-            }
+            is Position.Held -> storage.read { page(device.accountId, request, position, protocolVersion) }
+                .also { outcome ->
+                    if (outcome is PullOutcome.Page) activity.received(device, outcome.page.records.map { it.record })
+                }
         }
 
     private fun take(device: Device, request: PullRequest): Position {
@@ -63,7 +64,12 @@ class RecordPull(
         return Position.Held(chainThere, deletionsAfter)
     }
 
-    private fun page(accountId: Long, request: PullRequest, position: Position.Held): PullOutcome {
+    private fun page(
+        accountId: Long,
+        request: PullRequest,
+        position: Position.Held,
+        protocolVersion: Int,
+    ): PullOutcome {
         // Wiping the account's synced data in between started its history over, which no position before it survives.
         if (!storage.chainAt(accountId, request.after).contentEquals(position.chain)) {
             return PullOutcome.Refused(SyncErrorCode.CURSOR_EXPIRED)
@@ -84,7 +90,7 @@ class RecordPull(
         val nextCursor = if (hasMore) records.last().sequence else sequence
         return PullOutcome.Page(
             PullPage(
-                records = records,
+                records = records.map { it.readableAt(protocolVersion) },
                 nextCursor = nextCursor,
                 hasMore = hasMore,
                 server = storage.identityOf(accountId),

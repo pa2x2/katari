@@ -35,7 +35,7 @@ class RecordPush(
     private val changes: AccountChanges,
     private val activity: AccountActivity,
 ) {
-    fun push(device: Device, request: PushRequest): PushResponse {
+    fun push(device: Device, request: PushRequest, protocolVersion: Int): PushResponse {
         val accountId = device.accountId
         var wrote = false
         val response = storage.transaction {
@@ -67,7 +67,7 @@ class RecordPush(
             // Only what this push wrote: a retried change was counted when it was first applied.
             activity.sent(device, written)
             PushResponse(
-                results = withCurrentCopies(accountId, request.records, results),
+                results = withCurrentCopies(accountId, request.records, results, protocolVersion),
                 server = storage.identityOf(accountId),
                 caughtUp = caughtUp,
             )
@@ -81,6 +81,7 @@ class RecordPush(
         accountId: Long,
         records: List<RecordEnvelope>,
         results: List<PushResult>,
+        protocolVersion: Int,
     ): List<PushResult> {
         val refused = records.zip(results) { record, result -> record.key.takeIf { result.isStaleOverCopy } }
             .filterNotNull()
@@ -88,7 +89,13 @@ class RecordPush(
         // Sequences are unique in an account, and a refusal names the one its key's copy holds now
         val copies = storage.records.copiesOf(accountId, refused).associateBy { it.sequence }
         return results.map { result ->
-            if (result.isStaleOverCopy) result.copy(current = copies[result.sequence]) else result
+            if (result.isStaleOverCopy) {
+                result.copy(
+                    current = copies[result.sequence]?.readableAt(protocolVersion),
+                )
+            } else {
+                result
+            }
         }
     }
 

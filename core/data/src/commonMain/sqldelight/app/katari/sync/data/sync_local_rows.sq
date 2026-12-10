@@ -91,6 +91,12 @@ FROM episode_subtitle_timings T
 JOIN chapters C ON C._id = T.chapter_id
 WHERE T.chapter_id = :chapterId;
 
+addedSubtitleRow:
+SELECT C.entry_id, S.chapter_id, S.service, S.service_file_id, S.release, S.language, S.format, S.added_at
+FROM episode_added_subtitles S
+JOIN chapters C ON C._id = S.chapter_id
+WHERE S._id = :id;
+
 activitySessionRow:
 SELECT session_id, entry_id, started_at, ended_at, duration
 FROM activity_sessions
@@ -190,9 +196,9 @@ WHERE entry_id = :entryId
 AND group_key = :groupKey
 AND picked_by_user = 1;
 
-theIntroDbPickRow:
+mediaMatchPickRow:
 SELECT entry_id, group_key, tvdb_id, tmdb_id, imdb_id, title, year, season, first_episode
-FROM theintrodb_matches
+FROM media_matches
 WHERE entry_id = :entryId
 AND group_key = :groupKey
 AND picked_by_user = 1;

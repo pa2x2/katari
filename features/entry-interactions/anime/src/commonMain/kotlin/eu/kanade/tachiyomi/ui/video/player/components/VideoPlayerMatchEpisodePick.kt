@@ -13,13 +13,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchPick
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchSeason
-import app.katari.presentation.kit.button.Button
-import app.katari.presentation.kit.button.ButtonSize
-import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisode
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.field.TextField
@@ -108,14 +105,7 @@ private fun <M : Any> RowListScope.loaded(
             SettingsRow(
                 title = season?.title ?: choice.title,
                 subtitle = seriesDetails(year = if (season?.title != null) season.year else choice.year, season),
-                trailing = {
-                    Button(
-                        label = stringResource(MR.strings.action_search),
-                        onClick = onSearch,
-                        style = ButtonStyle.Text,
-                        size = ButtonSize.Small,
-                    )
-                },
+                trailing = { VideoPlayerRowButton(stringResource(MR.strings.action_search), onSearch) },
             )
         }
     }
@@ -217,7 +207,7 @@ private fun TypedEpisode(
 }
 
 /** What the playing episode is called where it comes from: its season group, when it has one, and its own name. */
-private val IntroTimesEpisode.playingName: String
+private val MediaMatchEpisode.playingName: String
     get() = listOfNotNull(scope.seasonName, name).joinToString(" · ")
 
 @Composable

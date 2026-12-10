@@ -30,15 +30,14 @@ import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 
 /**
- * The player the viewer watches for [current], made anew for each episode, stream, playback revision and subtitle set,
- * in the engine [engine] runs. It starts at the resume position and reports to the screen through
+ * The player the viewer watches for [current], made anew for each episode, stream and playback revision, in the engine
+ * [engine] runs. It starts at the resume position and reports to the screen through
  * [WatchedPlayerEvents]; its active playback clock is registered with the playback controller, which owns the player
  * once the screen attaches it.
  */
 @Composable
 internal fun rememberWatchedPlayer(
     current: VideoPlayerViewModel.State.Ready,
-    subtitlePayloadKey: String,
     seekStepSeconds: Int,
     host: VideoPlayerScreenHost,
     viewModel: VideoPlayerViewModel,
@@ -47,7 +46,7 @@ internal fun rememberWatchedPlayer(
     publishSnapshot: (VideoPlayerPlaybackSnapshot) -> Unit,
     engine: WatchedPlayerEngine,
 ): VideoPlayer {
-    val events = remember(current.chapterId, current.streamUrl, current.playbackRevision, subtitlePayloadKey) {
+    val events = remember(current.chapterId, current.streamUrl, current.playbackRevision) {
         val activePlaybackClock = VideoActivePlaybackClock()
         val videoEngine = when (engine.run.engine) {
             VideoPlayerEngine.BuiltIn -> host.engines.builtIn

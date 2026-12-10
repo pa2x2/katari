@@ -164,7 +164,6 @@ internal class WatchedPlayerEngine(private val viewModel: VideoPlayerViewModel) 
 @Composable
 internal fun rememberWatchedPlayerEngine(
     current: VideoPlayerViewModel.State.Ready,
-    subtitlePayloadKey: String,
     host: VideoPlayerScreenHost,
     viewModel: VideoPlayerViewModel,
 ): WatchedPlayerEngine {
@@ -172,7 +171,7 @@ internal fun rememberWatchedPlayerEngine(
     // Kept for the title on every platform, and applied only where there is an engine to choose.
     val override = current.playback.engineOverride.takeIf { mpv != MpvAvailability.Absent }
     val sourceAsksMpv = current.stream.mpvOptions.isNotEmpty()
-    val startRun = remember(current.chapterId, current.streamUrl, current.playbackRevision, subtitlePayloadKey) {
+    val startRun = remember(current.chapterId, current.streamUrl, current.playbackRevision) {
         startEngineRun(override, mpv, sourceAsksMpv)
     }
     val engine = remember(current.chapterId) { WatchedPlayerEngine(viewModel) }

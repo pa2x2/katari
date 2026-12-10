@@ -41,6 +41,7 @@ import app.katari.video.engine.spi.tracks.TextTrackSelection
 import app.katari.video.engine.spi.tracks.VideoTrackSelection
 import app.katari.video.engine.spi.tracks.VideoTracks
 import eu.kanade.tachiyomi.source.entry.VideoStream
+import eu.kanade.tachiyomi.source.entry.VideoSubtitle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -333,6 +334,16 @@ internal class MpvPlayer(
 
     override fun selectText(selection: TextTrackSelection) = select(trackRequest.with(selection, tracks))
 
+    override fun setSubtitles(subtitles: List<VideoSubtitle>) {
+        // The seek preview shows no subtitles, so it opens none.
+        if (preview || released) return
+        session.post {
+            val proxy = proxy ?: return@post
+            val opened = subtitles.map(proxy::externalSubtitle)
+            onMain { replaceExternalSubtitles(opened) }
+        }
+    }
+
     override fun setSubtitleDelay(delayMs: Long) {
         session.post { it.setDouble("sub-delay", delayMs / 1000.0) }
     }
@@ -503,10 +514,25 @@ internal class MpvPlayer(
         applyPause()
         if (preview) return
         val subtitles = externalSubtitles
+        session.post { client -> subtitles.forEach(client::addSubtitle) }
+    }
+
+    /**
+     * Has [opened] be the stream's external subtitles. A load adds them once its external audio is in, so mpv is told
+     * of the change only when the current load's are in already.
+     */
+    private fun replaceExternalSubtitles(opened: List<MpvExternalSubtitle>) {
+        val before = externalSubtitles
+        externalSubtitles = opened
+        if (!prepared || !loaded || addingExternalAudio) return
+        val removed = before.filterNot(opened::contains)
+        val added = opened.filterNot(before::contains)
         session.post { client ->
-            subtitles.forEach { (_, url, subtitle) ->
-                client.command("sub-add", url, "auto", subtitle.label, subtitle.language.orEmpty())
+            // Read from mpv, not from the tracks it last reported: one added just before may not be reported yet.
+            removed.forEach { gone ->
+                client.externalSubtitleTrackId(gone.url)?.let { client.command("sub-remove", it.toString()) }
             }
+            added.forEach(client::addSubtitle)
         }
     }
 
@@ -616,6 +642,17 @@ internal class MpvPlayer(
         pendingEvents += VideoPlayerEvent.Failed(error)
     }
 
+    /** The id of the subtitle track mpv loaded from [url], null when it has none. On the mpv thread. */
+    private fun MpvClient.externalSubtitleTrackId(url: String): Long? {
+        val count = getLong("track-list/count") ?: 0L
+        return (0 until count).firstNotNullOfOrNull { n ->
+            getLong("track-list/$n/id")?.takeIf {
+                getString("track-list/$n/type") == MpvTrackKind.Subtitle.mpvName &&
+                    getString("track-list/$n/external-filename") == url
+            }
+        }
+    }
+
     /** Whether the loaded file has an audio track of its own. On the mpv thread. */
     private fun MpvClient.fileHasOwnAudio(): Boolean {
         val count = getLong("track-list/count") ?: 0L
@@ -653,9 +690,7 @@ internal class MpvPlayer(
                 return false
             }
             this@MpvPlayer.proxy = proxy
-            val subtitles = stream.subtitles.mapIndexed { index, subtitle ->
-                MpvExternalSubtitle(index, proxy.subtitleUrls[index], subtitle)
-            }
+            val subtitles = stream.subtitles.map(proxy::externalSubtitle)
             val audio = stream.audioTracks.mapIndexed { index, track ->
                 MpvExternalAudio(index, proxy.audioUrls[index], track)
             }
@@ -817,4 +852,8 @@ internal class MpvPlayer(
 
         fun milliseconds(seconds: Double): Long = (seconds * 1000).toLong()
     }
+}
+
+private fun MpvClient.addSubtitle(external: MpvExternalSubtitle) {
+    command("sub-add", external.url, "auto", external.subtitle.label, external.subtitle.language.orEmpty())
 }

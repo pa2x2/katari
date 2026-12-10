@@ -20,8 +20,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * What a service has for the episode or film pointed at on its match page, named by [title]: its [times] by kind and
- * where they fall in the [lengthMs] of the cut playing. [onUse] keeps the match that points there; it is null while
- * there is none to keep, or it is the one in use.
+ * where they fall in the [lengthMs] of the cut playing, or only its name on a page that asks for none. [onUse] keeps
+ * the match that points there; it is null while there is none to keep, or it is the one in use.
  */
 @Composable
 internal fun VideoPlayerMatchTimesCard(
@@ -38,6 +38,7 @@ internal fun VideoPlayerMatchTimesCard(
                 title = stringResource(MR.strings.anime_intro_times_unreachable),
                 onRetry = onRetry,
             )
+            VideoPlayerMatchTimes.NotAsked -> SettingsRow(title = title)
             else -> SettingsRow(
                 title = title,
                 subtitle = when {

@@ -13,6 +13,7 @@ import app.katari.sync.protocol.pull.PullRequest
 import app.katari.sync.protocol.push.PushRequest
 import app.katari.sync.protocol.push.PushResponse
 import app.katari.sync.protocol.record.RecordEnvelope
+import app.katari.sync.protocol.version.SyncProtocolVersion
 import app.katari.sync.server.config.ServerConfig
 import app.katari.sync.server.device.AuthenticationOutcome
 import app.katari.sync.server.device.Device
@@ -46,12 +47,12 @@ class TestServer(dataDirectory: Path, val clock: SettableClock = SettableClock()
         return services.storage.accounts.create(username, hash, isAdmin, clock.millis).id
     }
 
-    fun upload(accountId: Long, content: String): FileReference {
+    fun upload(accountId: Long, content: String, category: FileCategory = FileCategory.COVER): FileReference {
         val bytes = content.encodeToByteArray()
         val sha256 = MessageDigest.getInstance("SHA-256").digest(bytes).toHexString()
-        runBlocking { services.files.upload(accountId, FileCategory.COVER, sha256, ByteReadChannel(bytes)) } shouldBe
+        runBlocking { services.files.upload(accountId, category, sha256, ByteReadChannel(bytes)) } shouldBe
             UploadOutcome.Stored
-        return FileReference(FileCategory.COVER, sha256, bytes.size.toLong())
+        return FileReference(category, sha256, bytes.size.toLong())
     }
 
     /** Registers a device into [accountId] the way a new device joins with a link code. */
@@ -75,6 +76,7 @@ class TestServer(dataDirectory: Path, val clock: SettableClock = SettableClock()
         fun push(vararg records: RecordEnvelope, after: Long? = null): PushResponse = services.push.push(
             device,
             PushRequest(records.toList(), after = after),
+            SyncProtocolVersion.CURRENT,
         )
 
         fun pull(
@@ -83,9 +85,11 @@ class TestServer(dataDirectory: Path, val clock: SettableClock = SettableClock()
             afterChain: String = "",
             limit: Int = 0,
             syncedUpTo: Long? = null,
+            protocolVersion: Int = SyncProtocolVersion.CURRENT,
         ): PullOutcome = services.pull.pull(
             device,
             PullRequest(after, limit, liveOnly, afterChain, syncedUpTo = syncedUpTo),
+            protocolVersion,
         )
 
         fun send(text: String, to: LinkedTestDevice, replaces: String = ""): SendMessageResponse? =

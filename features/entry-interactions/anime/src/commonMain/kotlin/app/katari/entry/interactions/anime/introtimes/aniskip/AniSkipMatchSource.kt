@@ -1,12 +1,13 @@
 package app.katari.entry.interactions.anime.introtimes.aniskip
 
-import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchChoice
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchEpisode
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchPick
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchSeason
 import app.katari.entry.interactions.anime.introtimes.IntroTimesMatchSource
-import app.katari.entry.interactions.anime.introtimes.answerOrNull
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisode
+import app.katari.entry.interactions.anime.mediamatch.season
+import app.katari.entry.interactions.anime.online.answerOrNull
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import tachiyomi.domain.entry.model.IntroTimesSeries
 
@@ -19,17 +20,17 @@ internal class AniSkipMatchSource(private val lookup: AniSkipLookup) :
 
     override suspend fun search(query: String): List<AniListSeries> = lookup.search(query)
 
-    override suspend fun openMatch(match: IntroTimesSeries, episode: IntroTimesEpisode) = choice(match, episode)
+    override suspend fun openMatch(match: IntroTimesSeries, episode: MediaMatchEpisode) = choice(match, episode)
 
     override suspend fun openCandidate(
         candidate: AniListSeries,
-        episode: IntroTimesEpisode,
+        episode: MediaMatchEpisode,
     ): IntroTimesMatchChoice<IntroTimesSeries>? {
         val seasons = lookup.seasons(candidate) ?: return null
         return choice(candidate.toIntroTimesSeries(firstEpisodeIn(seasons, episode.scope) ?: 1), episode)
     }
 
-    private suspend fun choice(series: IntroTimesSeries, episode: IntroTimesEpisode): AniSkipMatchChoice {
+    private suspend fun choice(series: IntroTimesSeries, episode: MediaMatchEpisode): AniSkipMatchChoice {
         // An episode without a number of its own is placed as the scope's first.
         val number = episode.number ?: 1
         val place = lookup.place(series, series.firstEpisode + number - 1, withSeasons = true)

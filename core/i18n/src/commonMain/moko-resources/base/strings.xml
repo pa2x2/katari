@@ -2779,6 +2779,68 @@
     <string name="pref_anime_intro_times_aniskip_summary">Anime. Sends series titles to AniList and episode numbers to AniSkip.</string>
     <string name="pref_anime_intro_times_theintrodb_summary">Anime, series and films. Sends series titles to Wikidata and TVmaze, and their ids and episode numbers to TheIntroDB.</string>
     <string name="pref_anime_intro_times_introdb_summary">Anime, series and films. Sends series titles to Wikidata and TVmaze, and their ids and episode numbers to IntroDB.</string>
+    <string name="subtitle_search_opensubtitles_summary">Anime, series and films. Sends series titles to Wikidata and TVmaze, and their ids and episode numbers, or the title when no series is matched, to OpenSubtitles.</string>
+    <string name="subtitle_search_find_online">Find online</string>
+    <string name="pref_subtitle_search_finding">Finding subtitles</string>
+    <string name="pref_subtitle_search_find_online">Find subtitles online</string>
+    <string name="pref_subtitle_search_find_online_summary">In the player\'s Subtitles &amp; audio tab</string>
+    <string name="pref_subtitle_search_services">Services</string>
+    <string name="pref_subtitle_search_search">Search</string>
+    <!-- Takes a service's name, such as OpenSubtitles -->
+    <string name="pref_subtitle_search_account">%1$s account</string>
+    <string name="pref_subtitle_search_not_signed_in">Not signed in</string>
+    <string name="pref_subtitle_search_machine_translated">Machine-translated subtitles</string>
+    <string name="pref_subtitle_search_machine_translated_summary">Show them in results. They\'re often poor.</string>
+    <!-- Tag on the chip of a subtitle the viewer added to the episode from an online search -->
+    <string name="subtitle_search_added_tag">Added</string>
+    <string name="subtitle_search_title">Online subtitles</string>
+    <string name="subtitle_search_match_title">Series or film</string>
+    <string name="subtitle_search_unnumbered">Searching by the title only: an episode without a number can\'t be found by its series</string>
+    <string name="subtitle_search_no_series">No series matched</string>
+    <string name="subtitle_search_searched_by_title">Searched by the title “%1$s”</string>
+    <string name="subtitle_search_searched_by_title_episode">Searched by the title “%1$s”, episode %2$d</string>
+    <string name="subtitle_search_signed_in_as">Signed in as %1$s</string>
+    <string name="subtitle_search_sign_in">Sign in</string>
+    <string name="subtitle_search_sign_out">Sign out</string>
+    <string name="subtitle_search_account">Account</string>
+    <string name="subtitle_search_none_left">No downloads left today.</string>
+    <!-- Takes a time of day, such as 1:00 AM -->
+    <string name="subtitle_search_none_left_until">No downloads left today. More after %1$s.</string>
+    <string name="subtitle_search_none_left_sign_in">Signing in gives you more a day.</string>
+    <string name="subtitle_search_languages">Languages</string>
+    <string name="subtitle_search_add_language">Add language</string>
+    <string name="subtitle_search_hearing_impaired">Hearing impaired</string>
+    <string name="subtitle_search_ai_translated">AI-translated</string>
+    <string name="subtitle_search_machine_translated">Machine-translated</string>
+    <string name="subtitle_search_trusted">Trusted</string>
+    <string name="subtitle_search_foreign_parts_only">Foreign parts only</string>
+    <string name="subtitle_search_playing">Playing</string>
+    <string name="subtitle_search_adjust_timing">Adjust timing</string>
+    <string name="subtitle_search_downloading">Downloading…</string>
+    <string name="subtitle_search_download_failed">Couldn\'t download</string>
+    <string name="subtitle_search_download_unreachable">Couldn\'t download. Check the connection and retry</string>
+    <string name="subtitle_search_added_group">Added to this episode</string>
+    <!-- Takes the service's name, which links to its site -->
+    <string name="subtitle_search_credit">Subtitles provided by %1$s</string>
+    <!-- Takes a service's name, such as OpenSubtitles -->
+    <string name="subtitle_search_searching">Searching %1$s</string>
+    <!-- Takes the languages searched in, such as "English, Spanish" -->
+    <string name="subtitle_search_nothing">No subtitles in %1$s</string>
+    <string name="subtitle_search_no_language">No language to search in</string>
+    <!-- Takes a service's name, such as OpenSubtitles -->
+    <string name="subtitle_search_service_failing">%1$s isn\'t working right now</string>
+    <string name="subtitle_search_service_failing_summary">Retry later</string>
+    <string name="subtitle_search_unreachable">Couldn\'t search for subtitles</string>
+    <string name="subtitle_search_unreachable_summary">Check the connection and retry</string>
+    <!-- Takes a service's name, such as OpenSubtitles -->
+    <string name="subtitle_search_sign_in_title">Sign in to %1$s</string>
+    <string name="subtitle_search_create_account">Create a free account</string>
+    <string name="subtitle_search_wrong_credentials">Wrong username or password</string>
+    <string name="subtitle_search_too_many_attempts">Too many sign-in attempts. Try again later.</string>
+    <!-- Takes a time of day, such as 4:20 PM -->
+    <string name="subtitle_search_too_many_attempts_until">Too many sign-in attempts. Try again after %1$s.</string>
+    <string name="subtitle_search_password_not_kept">The password couldn\'t be kept, so you aren\'t signed in. Try again.</string>
+    <string name="subtitle_search_sign_in_unreachable">Couldn\'t sign in. Check the connection and try again.</string>
     <string name="pref_anime_marker_skip_button">Show a button</string>
     <string name="pref_anime_marker_skip_countdown">Show a button, then skip</string>
     <string name="pref_anime_marker_skip_automatic">Skip automatically</string>
@@ -3882,8 +3944,8 @@
     <string name="sync_status_preparing">Preparing your library · %1$d%%</string>
     <string name="sync_status_uploading">Uploading your library · %1$d%%</string>
     <string name="sync_status_downloading_changes">Downloading changes · %1$d%%</string>
-    <string name="sync_status_uploading_files">Uploading covers and fonts · %1$d of %2$d</string>
-    <string name="sync_status_downloading_files">Downloading covers and fonts · %1$d of %2$d</string>
+    <string name="sync_status_uploading_files">Uploading covers, fonts and subtitles · %1$d of %2$d</string>
+    <string name="sync_status_downloading_files">Downloading covers, fonts and subtitles · %1$d of %2$d</string>
     <string name="sync_status_paused">Syncing paused</string>
     <string name="sync_status_offline">Offline · changes will sync when you\'re online</string>
     <!-- %1$s is the server's address, such as sync.home.lan -->
@@ -3904,7 +3966,7 @@
     <string name="sync_status_server_too_old">%1$s needs a server update</string>
     <!-- %1$s lists what waits, such as "categories and fonts" -->
     <string name="sync_status_held_kinds">Update Katari to sync %1$s</string>
-    <!-- Joins the main status and a note, such as "Up to date · 3 covers and fonts wait for Wi-Fi" -->
+    <!-- Joins the main status and a note, such as "Up to date · 3 covers, fonts and subtitles wait for Wi-Fi" -->
     <string name="sync_status_with_note">%1$s · %2$s</string>
     <string name="sync_unsent_no_connection">no connection</string>
     <string name="sync_unsent_retrying">trying again shortly</string>
@@ -3929,7 +3991,7 @@
     <!-- Sync: before setup -->
     <string name="sync_intro">Keep your library, reading progress, history and settings the same on all your devices, through a server you run yourself. Each device keeps its own full copy and works offline.</string>
     <string name="sync_what_syncs_title">Synced</string>
-    <string name="sync_what_syncs">Library, categories, read state, progress, history, statistics, your settings, custom covers and fonts</string>
+    <string name="sync_what_syncs">Library, categories, read state, progress, history, statistics, your settings, custom covers, fonts and added subtitles</string>
     <string name="sync_what_stays_title">Stays on this device</string>
     <string name="sync_what_stays">Downloads, tracker logins, cookies, screen and storage settings</string>
     <string name="sync_action_sign_in_with_address">Sign in with server address</string>
@@ -4085,7 +4147,7 @@
     <string name="sync_choice_statistics">Statistics</string>
     <string name="sync_choice_statistics_summary">Reading time, sessions, completions and goals, with their settings</string>
     <string name="sync_choice_title_choices">Title choices</string>
-    <string name="sync_choice_title_choices_summary">Reader, player, download and translation choices made for one title. A title\'s reader or player value syncs only while its setting does.</string>
+    <string name="sync_choice_title_choices_summary">Reader, player, download and translation choices made for one title, and the subtitles added to its episodes. A title\'s reader or player value syncs only while its setting does.</string>
     <string name="sync_choice_repositories">Extension repositories</string>
     <string name="sync_choice_installed_extensions">Installed extensions</string>
     <string name="sync_choice_installed_extensions_summary">Offers to install or uninstall what you did on your other devices</string>
@@ -4201,6 +4263,7 @@
     <string name="sync_arrived_feeds">Feeds</string>
     <string name="sync_arrived_feed_presets">Feed presets</string>
     <string name="sync_setting_subtitles_in_picture">Keep subtitles in the picture</string>
+    <string name="sync_setting_subtitle_search_languages">Online subtitle languages</string>
     <string name="sync_arrived_turned_on_for">Turned on for %1$s</string>
     <string name="sync_arrived_turned_off_for">Turned off for %1$s</string>
     <string name="sync_arrived_paused">Paused %1$s</string>

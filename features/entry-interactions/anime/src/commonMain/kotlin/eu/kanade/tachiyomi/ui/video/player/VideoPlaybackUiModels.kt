@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.video.player
 
 import app.katari.entry.interactions.anime.stream.OFF_SUBTITLE_KEY
 import app.katari.entry.interactions.anime.stream.automaticSubtitle
+import app.katari.entry.interactions.anime.stream.isAdded
 import app.katari.entry.interactions.anime.stream.sourceDefaultSubtitle
 import app.katari.entry.interactions.anime.stream.subtitlePreferenceKey
 import app.katari.entry.interactions.player.PlaybackSpeed
@@ -118,12 +119,16 @@ internal data class VideoAdaptiveQualityOption(
     val preference: VideoAdaptiveQualityPreference,
 )
 
-/** [needsMpv] marks a subtitle the playing engine can't decode, which only mpv can show. */
+/**
+ * [needsMpv] marks a subtitle the playing engine can't decode, which only mpv can show, and [added] one the viewer added
+ * to the episode from an online search.
+ */
 internal data class VideoPlayerSubtitleOption(
     val key: String,
     val label: String,
     val selection: VideoPlayerSubtitleSelection,
     val needsMpv: Boolean = false,
+    val added: Boolean = false,
 )
 
 internal sealed interface VideoPlayerSubtitleSelection {
@@ -262,6 +267,7 @@ internal fun externalSubtitleOptions(subtitles: List<VideoSubtitle>): List<Video
                         subtitle.language?.takeIf(String::isNotBlank) ?: "Subtitle"
                     },
                     selection = VideoPlayerSubtitleSelection.External(subtitle),
+                    added = subtitle.isAdded,
                 ),
             )
         }

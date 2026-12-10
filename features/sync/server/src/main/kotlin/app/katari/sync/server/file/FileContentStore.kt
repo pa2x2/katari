@@ -74,5 +74,6 @@ class FileContentStore(dataDirectory: Path) {
         get() = when (this) {
             FileCategory.COVER -> "covers"
             FileCategory.FONT -> "fonts"
+            FileCategory.SUBTITLE -> "subtitles"
         }
 }
