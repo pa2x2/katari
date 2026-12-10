@@ -141,13 +141,14 @@ internal class OpenSubtitlesProvider(
 
 /**
  * The API's parameters for [this]: a series by its id with the episode's numbers, as its documentation recommends, a
- * film by its own id, and a title no series was matched to by name.
+ * film by its own id, and a title no series was matched to by name. A match is searched by one id, IMDb's before
+ * TMDB's, so a service that maps the two differently can't narrow it to nothing.
  */
 private fun SubtitleTarget.parameters(): Map<String, String> = when (this) {
     is SubtitleTarget.Matched -> buildMap {
         val prefix = if (episode != null) "parent_" else ""
-        imdbId?.let(::imdbNumber)?.let { put("${prefix}imdb_id", it) }
-            ?: tmdbId?.let { put("${prefix}tmdb_id", it.toString()) }
+        val id = imdbId?.let(::imdbNumber)?.let { "imdb_id" to it } ?: tmdbId?.let { "tmdb_id" to it.toString() }
+        id?.let { (name, value) -> put("$prefix$name", value) }
         episode?.season?.let { put("season_number", it.toString()) }
         episode?.let { put("episode_number", it.number.toString()) }
     }
