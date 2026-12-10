@@ -54,6 +54,7 @@ import dev.zacsweers.metro.Provides
         PowerBindings::class,
         TrayBindings::class,
         LoginStartBindings::class,
+        SpeechBindings::class,
         ImageBindings::class,
         LinkBindings::class,
         ClipboardBindings::class,

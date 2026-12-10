@@ -8,21 +8,14 @@ import app.katari.tts.provider.speechdispatcher.service.SpeechDispatcherLauncher
 import app.katari.tts.provider.speechdispatcher.service.speechDispatcherAddress
 import app.katari.tts.spi.contribution.TtsEngineContribution
 import app.katari.tts.spi.contribution.TtsProviderContribution
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.BindingContainer
-import dev.zacsweers.metro.ContributesTo
-import dev.zacsweers.metro.IntoSet
-import dev.zacsweers.metro.Provides
 
-@ContributesTo(AppScope::class)
-@BindingContainer
-object SpeechDispatcherBindings {
-    @Provides
-    @IntoSet
-    fun provider(): TtsProviderContribution = TtsProviderContribution(SPEECH_DISPATCHER_PROVIDER_ID)
+/**
+ * Speech Dispatcher as the app's speech provider and its engine, which the desktop app contributes on the operating
+ * systems whose desktops run Speech Dispatcher.
+ */
+object SpeechDispatcherContribution {
+    val provider: TtsProviderContribution = TtsProviderContribution(SPEECH_DISPATCHER_PROVIDER_ID)
 
-    @Provides
-    @IntoSet
     fun engine(): TtsEngineContribution {
         val environment = System.getenv()
         val catalogEntry = speechDispatcherCatalogEntry()
