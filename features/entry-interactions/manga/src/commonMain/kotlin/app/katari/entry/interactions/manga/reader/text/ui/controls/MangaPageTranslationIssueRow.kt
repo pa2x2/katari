@@ -1,18 +1,12 @@
 package app.katari.entry.interactions.manga.reader.text.ui.controls
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslationIssue
 import app.katari.language.api.name.displayName
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
-import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.TextRole
+import app.katari.presentation.kit.feedback.MessageRow
 import app.katari.translation.api.preparation.TranslationSystemSetupReason
 import app.katari.translation.api.preparation.TranslationUnavailableReason
 import app.katari.translation.ui.presentation.language.TranslationDirectionText
@@ -26,24 +20,14 @@ internal fun MangaPageTranslationIssueRow(
     onFix: (MangaPageTranslationIssue) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = KatariTheme.spacing.l, end = KatariTheme.spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-    ) {
-        TranslationDirectionText(
-            text = mangaPageTranslationIssueMessage(issue),
-            role = TextRole.Body,
-            modifier = Modifier
-                .weight(1f)
-                .padding(vertical = KatariTheme.spacing.m),
-        )
-        mangaPageTranslationIssueAction(issue)?.let { label ->
-            Button(label = label, onClick = { onFix(issue) }, style = ButtonStyle.Text)
-        }
-    }
+    val message = mangaPageTranslationIssueMessage(issue)
+    MessageRow(
+        message = { TranslationDirectionText(text = message) },
+        modifier = modifier,
+        controls = mangaPageTranslationIssueAction(issue)?.let { label ->
+            { Button(label = label, onClick = { onFix(issue) }, style = ButtonStyle.Text) }
+        },
+    )
 }
 
 @Composable

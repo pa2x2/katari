@@ -9,11 +9,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.MoreVert
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Spin
 import app.katari.presentation.kit.feedback.Tooltip
+import app.katari.presentation.kit.menu.CheckMenuItem
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
@@ -94,12 +97,22 @@ fun AppBarActions(actions: List<AppBar.AppBarAction>) {
             }
             DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                 foldedActions.forEach { action ->
-                    DropdownMenuItem(
-                        label = action.title,
-                        onClick = action.onClick,
-                        icon = action.icon,
-                        enabled = action.enabled,
-                    )
+                    val checked = action.checked
+                    if (checked == null) {
+                        DropdownMenuItem(
+                            label = action.title,
+                            onClick = action.onClick,
+                            icon = action.icon,
+                            enabled = action.enabled,
+                        )
+                    } else {
+                        CheckMenuItem(
+                            label = action.title,
+                            checked = checked,
+                            onCheckedChange = { action.onClick() },
+                            icon = action.icon,
+                        )
+                    }
                 }
                 if (foldedActions.isNotEmpty() && overflowActions.isNotEmpty()) DropdownMenuDivider()
                 overflowActions.forEachIndexed { index, action ->
@@ -118,12 +131,14 @@ fun AppBarActions(actions: List<AppBar.AppBarAction>) {
  */
 @Composable
 internal fun ActionButton(action: AppBar.Action) {
+    val state = action.checked?.let { stringResource(if (it) MR.strings.on else MR.strings.off) }
     val button: @Composable () -> Unit = {
         IconButton(
             icon = action.icon,
             contentDescription = action.title,
             onClick = action.onClick,
-            tone = action.tone,
+            modifier = state?.let { Modifier.semantics { stateDescription = it } } ?: Modifier,
+            tone = if (action.checked == true) ContentTone.Primary else action.tone,
             enabled = action.enabled,
             badgeCount = action.badgeCount,
             shortcut = action.shortcut,
@@ -152,6 +167,11 @@ sealed interface AppBar {
         val onClick: () -> Unit,
         val tone: ContentTone = ContentTone.Inherit,
         val enabled: Boolean = true,
+        /**
+         * Whether what this action turns on and off, such as translations drawn on the page, is on; null for an action
+         * that isn't a toggle. Its button shows on in the primary tone, and folded into the menu it is a check item.
+         */
+        val checked: Boolean? = null,
         val badgeCount: Int? = null,
         /** Turns the icon, the way its arrows point, while the work it stands for runs; null keeps it still. */
         val spin: Spin? = null,

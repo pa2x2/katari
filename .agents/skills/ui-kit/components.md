@@ -93,7 +93,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A rounded container for one item or group | `Card` | |
 | A card holding a group of items, such as a shelf of entries; raised to float over content | `GroupCard`, `Modifier.groupCardBehind` | `groupCardBehind` draws the card behind items laid out one by one |
 | One choice of a set shown as a card, such as an engine in a picker | `SelectableCard` | The kit owns the selected look |
-| A notice or warning among a screen's or sheet's cards, such as an extension no store updates or a paused source | `NoticeCard` | `NoticeTone.Info` or `Warning` (a check mark `icon` on Info for work that finished well); `progress` adds a bar under the text for work it follows, such as the restore setup started; an optional action at its end, and `dismissLabel` for a way to put it off (Not now), which moves the actions under the text. Never a `Card` or `Surface` with an icon of your own |
+| A notice or warning among a screen's or sheet's cards, such as an extension no store updates or a paused source | `NoticeCard` | `NoticeTone.Info` or `Warning` (a check mark `icon` on Info for work that finished well); `progress` adds a bar under the text for work it follows, such as the restore setup started; an optional action at its end, and `dismissLabel` for a way to put it off (Not now); the actions go under the text only where they would squeeze it. Never a `Card` or `Surface` with an icon of your own |
 | A banner in a story's colours that opens the story | `StoryBanner` | |
 | A dashboard section, its footer and headline tiles | `DashboardCard`, `DashboardCardFooter`, `DashboardTile` | Tiles go in `DashboardTiles` |
 | The figure a dashboard section or sheet leads with, such as a period's total time | `LeadFigure` | Short `facts` at its end, such as sessions; `detail` under it, such as the change from the period before |
@@ -199,11 +199,12 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Job | Component | Notes |
 |---|---|---|
 | A full-width strip saying what the app or a screen is doing, such as incognito mode or a library update | `StatusStrip` | A tone per mode, an optional wait indicator, progress bar and action; at the top it runs under the status bar (`StatusStripTone.isLight` picks the bar's icons) |
-| A line at the top of a list saying how the work behind it stands and opening its details, such as when the library last updated on Updates | `StatusLine` | Scrolls with the list. Its action (such as Cancel) and the arrow keep their place at the end while the lines wrap beside them; `progress` adds a bar under the lines |
+| A line at the top of a list saying how the work behind it stands and opening its details, such as when the library last updated on Updates | `StatusLine` | Scrolls with the list. Its action (such as Cancel) and the arrow keep their place at the end while the lines wrap beside them, and go under them only where they would squeeze them; `progress` adds a bar under the lines |
 | A list, picker or sheet section with nothing to show | `NoResults` | `EmptyScreen` when the whole screen is empty |
 | A problem inside content that keeps showing | `ProblemCard` | |
 | A short note beside the screen's floating action about what it does right now, such as where Resume's progress came from | `FloatingNote` | Read, not pressed; it steps aside while a snackbar shows above the action. `FloatingChip` for a chip that jumps through a list |
 | An offer floating over what is read or watched that stays until taken or dismissed, such as going where another device got to | `OfferNote` | Messages time out; its owner removes it once the offer stops applying |
+| A message with the controls that act on it, in an overlay pill or panel or among a list's rows, such as a reader's text tools saying what they wait for, a translation problem with its fix, a player's notice or a feed's failed load with Retry | `MessageRow` | Controls stay beside the message while it keeps a readable line, else go in a row under it at the end; as wide as what it holds. Never a `Row` of text and buttons of your own |
 | Messages and snackbars | `rememberScreenMessages`, `ScreenMessagesHost`, `ScreenMessagesOverlay`, `AppMessagesHost`, `SnackbarHost` | The overlay is for full-window screens without a `Scaffold` |
 | A tooltip on long press or hover | `Tooltip`, `HoverTooltip`, `PointerTooltip` | `PointerTooltip` follows the pointer over content that names its own |
 | Wait without known progress | `LoadingIndicator` | The app's only indeterminate indicator |
@@ -252,6 +253,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Job | Component | Notes |
 |---|---|---|
 | A pill or panel floating over a full-screen view or media | `OverlayPill`, `OverlayPanel` | |
+| A panel's row of tools after a label they work on, such as translate mode's languages and its tools | `OverlayToolRow` | The label keeps a readable width: icon actions that would squeeze it fold into ⋮, as an app bar's do; `end` always shows, such as Close |
 | A pill for an action that runs by itself once it fills | `OverlayCountdownPill` | |
 | A card floating where a provider places it, non-modal | `FloatingPanel` | |
 | A card docked to the side over video or pages | `SidePanel` | Modal, with a scrim and a title row: `OverlayDrawer` |

@@ -16,6 +16,7 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.feedback.MessageRow
 import app.katari.presentation.kit.list.MarkerLine
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.Card
@@ -132,23 +133,10 @@ internal fun FeedAppendErrorRow(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = KatariTheme.spacing.l, vertical = KatariTheme.spacing.s),
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
-        verticalAlignment = Alignment.CenterVertically,
+    MessageRow(
+        message = { Text(text = message, role = TextRole.Supporting, tone = ContentTone.Secondary) },
+        modifier = modifier.fillMaxWidth(),
     ) {
-        Text(
-            text = message,
-            modifier = Modifier.weight(1f),
-            role = TextRole.Supporting,
-            tone = ContentTone.Secondary,
-        )
-        Button(
-            label = stringResource(MR.strings.action_retry),
-            onClick = onRetry,
-            style = ButtonStyle.Text,
-        )
+        Button(label = stringResource(MR.strings.action_retry), onClick = onRetry, style = ButtonStyle.Text)
     }
 }
