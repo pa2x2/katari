@@ -1,8 +1,13 @@
 package app.katari.entry.interactions.manga.reader.settings
 
+import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
 import app.katari.entry.interactions.reader.settings.MangaReaderDisplayDefinitions
+import app.katari.entry.viewer.settings.shared.StandardReaderSharedSettingIds
 
-internal fun mangaReaderDisplayDefinitions(preferences: MangaReaderPreferences): MangaReaderDisplayDefinitions {
+internal fun mangaReaderDisplayDefinitions(
+    preferences: MangaReaderPreferences,
+    eInkPreferences: ReaderEInkPreferences,
+): MangaReaderDisplayDefinitions {
     return MangaReaderDisplayDefinitions(
         readerTheme = entryInt("reader_theme", preferences.readerTheme),
         showPageNumber = entryBoolean("show_page_number", preferences.showPageNumber),
@@ -24,5 +29,6 @@ internal fun mangaReaderDisplayDefinitions(preferences: MangaReaderPreferences):
             preferences.doubleTapAnimSpeed,
             validate = { it >= 0 },
         ),
+        eInkScreen = profileBoolean(StandardReaderSharedSettingIds.EInkScreen.value, eInkPreferences.screen),
     )
 }

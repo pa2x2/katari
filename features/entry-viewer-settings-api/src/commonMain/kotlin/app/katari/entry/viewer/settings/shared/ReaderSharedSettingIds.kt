@@ -15,6 +15,9 @@ object StandardReaderCapabilities {
     val StableTextSelection = ReaderCapabilityId("text-selection.stable")
     val SelectionAnchoring = ReaderCapabilityId("text-selection.anchor")
     val NextChapterPreparation = ReaderCapabilityId("chapter.next-preparation")
+
+    /** The reader tells settled page turns apart from drags, which an e-ink refresh follows. */
+    val EInkRefresh = ReaderCapabilityId("display.eink-refresh")
 }
 
 @JvmInline
@@ -30,4 +33,5 @@ value class ReaderSharedSettingId(
 
 object StandardReaderSharedSettingIds {
     val NextChapterPreparation = ReaderSharedSettingId("reader.prepare-next-chapter")
+    val EInkScreen = ReaderSharedSettingId("reader.eink-screen")
 }

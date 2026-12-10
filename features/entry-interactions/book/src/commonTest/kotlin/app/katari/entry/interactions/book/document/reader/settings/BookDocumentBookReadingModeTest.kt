@@ -1,10 +1,14 @@
 package app.katari.entry.interactions.book.document.reader.settings
 
 import app.katari.entry.interactions.book.publication.BookReadingDirection
+import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.viewer.settings.ResolvedViewerSetting
 import app.katari.entry.viewer.settings.ViewerSettingBinding
+import app.katari.entry.viewer.settings.ViewerSettingCodecs
 import app.katari.entry.viewer.settings.ViewerSettingDefinition
+import app.katari.entry.viewer.settings.ViewerSettingId
+import app.katari.entry.viewer.settings.ViewerSettingScope
 import app.katari.entry.viewer.settings.ViewerSettingSource
 import app.katari.entry.viewer.settings.updateEntry
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -12,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import tachiyomi.core.common.preference.InMemoryPreferenceStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -46,7 +51,16 @@ private class ProfileReadingMode(private val profileValue: BookDocumentReadingMo
     ViewerSettingBinding<BookDocumentReadingMode> {
     private val resolved = MutableStateFlow(resolve(entryOverride = null))
 
-    override val definition: ViewerSettingDefinition<BookDocumentReadingMode> get() = error("Not read by the reader")
+    override val definition = ViewerSettingDefinition(
+        id = ViewerSettingId(BookDocumentReaderSettings.SURFACE_ID, BookDocumentReaderPreferences.READING_MODE_KEY),
+        scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
+        processorDefault = BookDocumentReadingMode.SCROLL,
+        profilePreference = BookDocumentReaderPreferences(InMemoryPreferenceStore()).readingMode,
+        codec = ViewerSettingCodecs.codec(
+            encode = BookDocumentReadingMode::name,
+            decode = BookDocumentReadingMode::valueOf,
+        ),
+    )
     override val entryId: Long = 1
     override val state: StateFlow<ResolvedViewerSetting<BookDocumentReadingMode>> = resolved
 

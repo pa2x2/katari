@@ -568,11 +568,9 @@
     <string name="pref_relative_format_summary">\"%1$s\" istället för \"%2$s\"</string>
     <string name="action_create">Skapa</string>
     <string name="relative_time_span_never">Aldrig</string>
-    <string name="pref_flash_page_summ">Minimerar spöktext på e-papperskärmar</string>
     <string name="action_apply">Tillämpa</string>
     <string name="no_scanlators_found">Inga scanlatorer hittades</string>
     <string name="scanlator">Översättare</string>
-    <string name="pref_flash_page">Blinka vid sidändring</string>
     <string name="label_data_storage">Data och lagring</string>
     <string name="file_null_uri_error">Ingen fil vald</string>
     <string name="exclude_scanlators">Uteslut scanöversättare</string>
@@ -618,7 +616,6 @@
     <string name="manga_interval_expected_update_null">Denna manga är antingen avslutad, eller så finns inget förutsebart publiceringsdatum.</string>
     <string name="pref_flash_duration">Blink varaktighet</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
-    <string name="pref_flash_page_interval">Blinka var</string>
     <string name="pref_flash_with">Blinka med</string>
     <string name="pref_flash_style_black">Svart</string>
     <string name="pref_flash_style_white">Vitt</string>

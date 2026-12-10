@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.book.document.reader.settings
 
 import app.katari.entry.interactions.book.reader.translation.BookAutomaticTranslationPreferences
+import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
 import app.katari.entry.interactions.reader.preparation.ReaderChapterPreparationPreferences
 import app.katari.entry.interactions.reader.settings.BookDocumentFirstLineIndent
 import app.katari.entry.interactions.reader.settings.BookDocumentLetterSpacing
@@ -27,6 +28,7 @@ internal class BookDocumentReaderSettingsProvider(
     preferences: BookDocumentReaderPreferences,
     chapterPreparationPreferences: ReaderChapterPreparationPreferences,
     automaticTranslationPreferences: BookAutomaticTranslationPreferences,
+    eInkPreferences: ReaderEInkPreferences,
 ) : BookDocumentReaderSettings {
     override val id = BookDocumentReaderSettings.SURFACE_ID
     override val category = ViewerSettingsCategory.READER
@@ -330,6 +332,14 @@ internal class BookDocumentReaderSettingsProvider(
         codec = ViewerSettingCodecs.Boolean,
     )
 
+    val eInkScreenSetting = ViewerSettingDefinition(
+        id = ViewerSettingId(id, StandardReaderSharedSettingIds.EInkScreen.value),
+        scope = ViewerSettingScope.PROFILE_ONLY,
+        processorDefault = eInkPreferences.screen.defaultValue(),
+        profilePreference = eInkPreferences.screen,
+        codec = ViewerSettingCodecs.Boolean,
+    )
+
     override val settings = listOf(
         readingModeSetting,
         pageLayoutSetting,
@@ -362,11 +372,13 @@ internal class BookDocumentReaderSettingsProvider(
         chapterTransitionModeSetting,
         prepareNextChapterSetting,
         automaticTranslationSetting,
+        eInkScreenSetting,
     )
 
     override val sharedSettingDefinitions = mapOf(
         StandardReaderSharedSettingIds.NextChapterPreparation to prepareNextChapterSetting,
         BookAutomaticTranslationPreferences.AUTOMATIC_SELECTION_SETTING_ID to automaticTranslationSetting,
+        StandardReaderSharedSettingIds.EInkScreen to eInkScreenSetting,
     )
 
     companion object {

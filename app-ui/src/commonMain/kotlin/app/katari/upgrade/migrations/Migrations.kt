@@ -24,4 +24,5 @@ val migrations: List<Migration>
         LibraryRandomOrdersMigration(),
         YearRecapOpenedMigration(),
         FeedStatesMigration(),
+        EInkScreenMigration(),
     )

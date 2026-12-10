@@ -43,6 +43,7 @@ import app.katari.entry.interactions.manga.reader.text.interaction.MangaReaderTe
 import app.katari.entry.interactions.manga.reader.text.session.MangaTextProcessAheadPolicy
 import app.katari.entry.interactions.manga.reader.text.ui.MangaReaderTextFeatures
 import app.katari.entry.interactions.media.session.ViewerScreenNames
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
 import app.katari.entry.interactions.reader.image.toReaderShareIntent
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
@@ -65,7 +66,6 @@ import app.katari.translation.api.host.openTranslationSettings
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
 import com.google.android.material.transition.platform.MaterialContainerTransform
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
-import eu.kanade.presentation.reader.DisplayRefreshHost
 import eu.kanade.presentation.reader.ReaderChapterNavigationSheet
 import eu.kanade.presentation.reader.ReaderContentOverlay
 import eu.kanade.presentation.reader.ReaderPageActionsDialog
@@ -198,6 +198,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
         controller = MangaReaderController(
             viewModel = viewModel,
             scope = lifecycleScope,
+            eInkRefresh = EInkRefreshState(activityGraph.readerEInkPreferences, activityGraph.eInkPanel),
             overlayOrigin = {
                 val origin = IntArray(2).also(views.composeOverlay::getLocationInWindow)
                 origin[0].toFloat() to origin[1].toFloat()

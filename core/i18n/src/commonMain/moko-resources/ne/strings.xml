@@ -567,8 +567,6 @@
     <string name="pref_relative_format">सापेक्ष टाइमस्ट्याम्पहरू</string>
     <string name="pref_relative_format_summary">\"%2$s\" को सट्टा \"%1$s\"</string>
     <string name="relative_time_span_never">कहिले पनि होइन</string>
-    <string name="pref_flash_page_summ">ई-इंक स्क्रिनहरूमा गोस्टिङ घटाउँछ</string>
-    <string name="pref_flash_page">पृष्ठ बदलिँदा स्क्रिनमा सेतो फ्ल्यास हुन्छ</string>
     <string name="label_data_storage">डेटा र भण्डारण</string>
     <string name="file_null_uri_error">फाइल पिकर एपमा फाइल फर्काउन असफल भयो</string>
     <string name="selected">चयन गरिएको</string>
@@ -620,7 +618,6 @@
     <string name="pref_flash_style_white_black">सेतो र कालो</string>
     <string name="pref_flash_with">सँग फ्ल्यास</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
-    <string name="pref_flash_page_interval">फ्ल्यास हरेक</string>
     <string name="pref_flash_style_black">कालो</string>
     <string name="manga_interval_expected_update_null">यो माङ्गा या त समाप्त भयो, वा त्यहाँ कुनै अनुमानित रिलीज मिति छैन।</string>
     <string name="invalid_backup_file_json">JSON ब्याकअप समर्थित छैन</string>

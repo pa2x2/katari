@@ -1,0 +1,29 @@
+package app.katari.entry.interactions.reader.eink
+
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+
+/**
+ * Counts a reader's page turns while the e-ink screen switch is on where [panel] offers it, and asks [EInkRefreshHost]
+ * for a refresh every [ReaderEInkPreferences.refreshInterval] of them. A reader reports a turn once it has settled: a
+ * spread is one turn, and a drag that leaves the page where it was is none.
+ */
+@Stable
+class EInkRefreshState(val preferences: ReaderEInkPreferences, val panel: EInkPanel) {
+    private var turnsSinceRefresh = 0
+
+    /** Refreshes asked for so far; each new one starts a refresh. */
+    internal var refreshes by mutableIntStateOf(0)
+        private set
+
+    fun onPageTurned() {
+        if (!panel.offered || !preferences.screen.get()) return
+        turnsSinceRefresh++
+        if (turnsSinceRefresh >= preferences.refreshInterval.get()) {
+            turnsSinceRefresh = 0
+            refreshes++
+        }
+    }
+}

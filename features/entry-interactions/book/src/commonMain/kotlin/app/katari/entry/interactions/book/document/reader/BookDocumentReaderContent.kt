@@ -59,6 +59,7 @@ internal fun BookDocumentReaderContent(
                         bookSearch = controller.bookSearch,
                         selectionCoordinator = controller.selectionCoordinator,
                         keys = controller.keys,
+                        eInkRefresh = controller.eInkRefresh,
                         host = host,
                         dependencies = dependencies,
                         onLocation = coordinator::onLocation,

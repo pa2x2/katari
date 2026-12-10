@@ -10,6 +10,7 @@ import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
 import app.katari.entry.viewer.settings.ui.device.ViewerDeviceControls
 import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.list.RowGroupScope
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -82,13 +83,14 @@ internal fun BookDocumentReaderControlsPage(
 /**
  * The book reader's Screen tab: the device around the page and what the reader shows on it. [progressStyleAvailable]
  * is whether the reading mode offers progress styles; only scrolling does. Rows for what [deviceControls] says the
- * platform lacks are left out.
+ * platform lacks are left out. [sharedRows], the readers' shared settings for the tab, end it in a group of their own.
  */
 @Composable
 internal fun BookDocumentReaderScreenPage(
     bindings: BookDocumentReaderSettingBindings,
     progressStyleAvailable: Boolean,
     deviceControls: ViewerDeviceControls,
+    sharedRows: RowGroupScope.() -> Unit,
 ) {
     RowGroup {
         row {
@@ -131,4 +133,5 @@ internal fun BookDocumentReaderScreenPage(
         styleBinding = bindings.readingProgressStyle,
         available = progressStyleAvailable,
     )
+    RowGroup(content = sharedRows)
 }

@@ -13,7 +13,6 @@ class AndroidViewerDeviceControls : ViewerDeviceControls {
     override val systemBars: Boolean = true
     override val textSelectionToolbar: Boolean = true
     override val screenOrientation: Boolean = true
-    override val eInkFlashes: Boolean = true
     override val pictureInPicture: Boolean = true
     override val backgroundPlayback: Boolean = true
     override val screenBrightness: Boolean = true

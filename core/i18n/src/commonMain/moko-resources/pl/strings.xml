@@ -595,13 +595,11 @@
     <string name="onboarding_storage_folder_info">Wybierz folder gdzie %1$s będzie zapisywał pobrane rozdziały, kopie zapasowe i inne. \n \nZalecany jest dedykowany folder.</string>
     <string name="onboarding_storage_selected_folder">Wybrany folder:%s</string>
     <string name="ext_revoke_trust">Unieważnij zaufanie nieznanym rozszerzeniom</string>
-    <string name="pref_flash_page_summ">Redukuje ghosting na wyświetlaczach e-ink</string>
     <string name="no_location_set">Brak ustawionej ścieżki pamięci</string>
     <string name="pref_storage_location">Miejsce przechowywania danych</string>
     <string name="pref_storage_location_info">Używane do automatycznych kopii zapasowych, pobierania rozdziałów i lokalnych źródeł.</string>
     <string name="invalid_backup_file_error">Pełny błąd:</string>
     <string name="action_create">Utwórz</string>
-    <string name="pref_flash_page">Miganie przy zmianie strony</string>
     <string name="private_settings">Dołącz wrażliwe ustawienia (np. tokeny logowania)</string>
     <string name="has_results">Ma wyniki</string>
     <string name="manga_interval_expected_update_soon">Wkrótce</string>
@@ -620,7 +618,6 @@
     <string name="pref_flash_style_black">Czarny</string>
     <string name="pref_flash_style_white">Biały</string>
     <string name="manga_interval_expected_update_null">Ta manga jest zakończona lub nie ma przewidywanej daty wydania.</string>
-    <string name="pref_flash_page_interval">Migaj co</string>
     <string name="pref_display_profile">Niestandardowy profil</string>
     <string name="invalid_backup_file_unknown">Plik kopii zapasowej jest uszkodzony</string>
     <string name="onboarding_permission_analytics_description">Wysyłaj zanonimizowane dane użytkowania aplikacji w celu ulepszenia jej funkcjonalności.</string>

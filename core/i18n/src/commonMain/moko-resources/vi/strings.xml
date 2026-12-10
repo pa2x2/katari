@@ -560,7 +560,6 @@
     <string name="action_create">Tạo</string>
     <string name="relative_time_span_never">Không bao giờ</string>
     <string name="onboarding_storage_action_select">Chọn một thư mục</string>
-    <string name="pref_flash_page_summ">Giảm tình trạng bóng ma trên màn hình e-ink</string>
     <string name="pref_onboarding_guide">Hướng dẫn làm quen</string>
     <string name="pref_storage_location_info">Được sử dụng để sao lưu tự động, tải chương và nguồn cục bộ.</string>
     <string name="onboarding_action_finish">Bắt đầu</string>
@@ -574,7 +573,6 @@
     <string name="action_move_to_bottom_all_for_series">Di chuyển bộ truyện xuống cuối</string>
     <string name="scanlator">Nhóm dịch</string>
     <string name="onboarding_action_skip">Bỏ qua</string>
-    <string name="pref_flash_page">Làm mới màn hình khi đổi trang</string>
     <string name="onboarding_permission_ignore_battery_opts_description">Tránh gián đoạn quá trình cập nhật thư viện, tải xuống và khôi phục bản sao lưu trong thời gian dài.</string>
     <string name="exception_offline">Mất kết nối mạng</string>
     <string name="onboarding_action_next">Tiếp</string>
@@ -616,7 +614,6 @@
     <string name="action_copy_link">Sao chép liên kết</string>
     <string name="manga_interval_expected_update_null">Manga này đã hoàn thành hoặc chưa có ngày phát hành dự kiến.</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
-    <string name="pref_flash_page_interval">Làm mới mỗi</string>
     <string name="pref_flash_with">Làm mới bằng</string>
     <string name="pref_flash_style_black">Nền đen</string>
     <string name="pref_flash_style_white">Nền trắng</string>

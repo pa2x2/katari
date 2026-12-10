@@ -1,6 +1,8 @@
 package app.katari.backupconversion
 
 import app.katari.core.common.CustomPreferences
+import app.katari.entry.interactions.reader.eink.LegacyEInkFlashConversion
+import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.settings.AnimePlayerDevicePreferences
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
@@ -304,11 +306,14 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "reader_navigation_overlay_on_start" to platformPresentation.showPageZonesOverlayLabel,
         "pref_enable_transitions_key" to MR.strings.pref_page_transitions,
         "pref_reader_load_ahead_only_over_wifi" to platformPresentation.loadAheadOnlyOnUnmeteredLabel,
-        // E-Ink screens' flashes
-        "pref_reader_flash" to MR.strings.pref_flash_page,
-        "pref_reader_flash_duration" to MR.strings.pref_flash_duration,
-        "pref_reader_flash_interval" to MR.strings.pref_flash_page_interval,
-        "pref_reader_flash_mode" to MR.strings.pref_flash_with,
+    )
+    // Both readers' e-ink screen, which the comic reader's flash on page change became
+    put(
+        listOf(MR.strings.pref_category_readers),
+        LegacyEInkFlashConversion.LEGACY_FLASH_KEY to MR.strings.pref_eink_screen,
+        ReaderEInkPreferences.FLASH_DURATION_KEY to MR.strings.pref_flash_duration,
+        ReaderEInkPreferences.REFRESH_INTERVAL_KEY to MR.strings.pref_eink_refresh_interval,
+        ReaderEInkPreferences.FLASH_COLOR_KEY to MR.strings.pref_flash_with,
     )
     put(
         listOf(reader, MR.strings.pref_category_display),

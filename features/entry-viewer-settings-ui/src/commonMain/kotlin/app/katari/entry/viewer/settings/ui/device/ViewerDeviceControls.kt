@@ -24,9 +24,6 @@ interface ViewerDeviceControls {
     /** Turning the screen to the orientation a viewer asks for. */
     val screenOrientation: Boolean
 
-    /** Flashing the screen between pages, which clears the ghosting of e-ink panels. */
-    val eInkFlashes: Boolean
-
     /** Moving the player into the system's picture-in-picture by itself when the app is left. */
     val pictureInPicture: Boolean
 

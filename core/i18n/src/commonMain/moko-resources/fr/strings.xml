@@ -566,12 +566,10 @@
     <string name="selected">Sélectionné</string>
     <string name="not_selected">Pas sélectionné(e)</string>
     <string name="scanlator">Scanlateur</string>
-    <string name="pref_flash_page">Flash lors du changement de page</string>
     <string name="action_bar_up_description">Naviguer vers le haut</string>
     <string name="label_data_storage">Données et stockage</string>
     <string name="pref_relative_format_summary">« %1$s » au lieu de « %2$s »</string>
     <string name="pref_storage_location">Emplacement de stockage</string>
-    <string name="pref_flash_page_summ">Réduire le ghosting sur les écrans e-ink</string>
     <string name="pref_storage_location_info">Utilisé pour les backups automatiques, téléchargements des chapitres et la source locale.</string>
     <string name="onboarding_action_skip">Passer</string>
     <string name="onboarding_action_next">Suivant</string>
@@ -618,7 +616,6 @@
     <string name="pref_flash_with">Flash avec</string>
     <string name="pref_flash_duration">Durée du flash</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
-    <string name="pref_flash_page_interval">Flash toutes les</string>
     <string name="pref_flash_style_black">Noir</string>
     <string name="pref_flash_style_white">Blanc</string>
     <string name="pref_flash_style_white_black">Blanc et Noir</string>

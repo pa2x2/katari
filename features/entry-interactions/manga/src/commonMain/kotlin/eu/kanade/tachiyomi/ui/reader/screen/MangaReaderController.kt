@@ -6,12 +6,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import app.katari.entry.interactions.manga.reader.text.interaction.MangaReaderTextInteraction
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.presentation.reader.DisplayRefreshHost
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
@@ -45,8 +45,8 @@ import tachiyomi.i18n.*
 
 /**
  * The reading session beside the view model, for as long as the reader's window is open: the viewer showing the pages,
- * auto scroll, moving between pages and chapters from the controls, the chapter's web page, the e-ink flashes, and the
- * text features' link to the pages on screen.
+ * auto scroll, moving between pages and chapters from the controls, the chapter's web page, the e-ink refreshes, and
+ * the text features' link to the pages on screen.
  *
  * Each platform's host makes one in its window's [scope], gives it the viewer for the reading mode through
  * [setViewer], forwards the viewer's and the window's events to it, and shows [notices].
@@ -55,6 +55,7 @@ import tachiyomi.i18n.*
 internal class MangaReaderController(
     val viewModel: ReaderViewModel,
     private val scope: CoroutineScope,
+    val eInkRefresh: EInkRefreshState,
     /** The window position of the layer that hosts the translation popup. */
     overlayOrigin: () -> Pair<Float, Float>,
     /** Called once the viewer has been given its chapters, such as to take down a loading indicator. */
@@ -77,10 +78,6 @@ internal class MangaReaderController(
     var chapterWebView by mutableStateOf<EntryChildWebViewResolution.Available?>(null)
         private set
 
-    /** Flashes the screen between pages for e-ink panels; null until the series' settings are loaded. */
-    var displayRefresh by mutableStateOf<DisplayRefreshHost?>(null)
-        private set
-
     /** Whether the slider or the return action is moving the viewer, which keeps the controls showing. */
     var isNavigatingFromControls = false
         private set
@@ -99,15 +96,6 @@ internal class MangaReaderController(
 
     init {
         val settings = viewModel.settingsBindings.filterNotNull().distinctUntilChanged()
-        settings
-            .onEach {
-                displayRefresh = DisplayRefreshHost(
-                    flashDurationMillis = it.flashDurationMillis,
-                    flashColor = it.flashColor,
-                    flashPageInterval = it.flashPageInterval,
-                )
-            }
-            .launchIn(scope)
         settings
             .flatMapLatest { it.autoScrollSpeed.state.map { speed -> speed.effectiveValue } }
             .distinctUntilChanged()
@@ -199,7 +187,7 @@ internal class MangaReaderController(
     private fun onEvent(event: ReaderViewModel.Event) {
         when (event) {
             ReaderViewModel.Event.ReloadViewerChapters -> reloadChapters()
-            ReaderViewModel.Event.PageChanged -> displayRefresh?.flash()
+            ReaderViewModel.Event.PageChanged -> eInkRefresh.onPageTurned()
             ReaderViewModel.Event.StoredTranslationOpened -> {
                 viewModel.textSession.setOverlay(true)
                 textInteraction.setActive(true)

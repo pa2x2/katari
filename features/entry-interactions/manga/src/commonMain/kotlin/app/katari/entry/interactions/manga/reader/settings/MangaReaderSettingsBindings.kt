@@ -56,11 +56,6 @@ internal class MangaReaderSettingsBindings private constructor(
         get() = binding(definitions.display.showNavigationOverlayNewUser)
     val doubleTapAnimSpeed: ViewerSettingBinding<Int> get() = binding(definitions.display.doubleTapAnimSpeed)
 
-    val flashOnPageChange: ViewerSettingBinding<Boolean> get() = binding(definitions.eInk.flashOnPageChange)
-    val flashDurationMillis: ViewerSettingBinding<Int> get() = binding(definitions.eInk.flashDurationMillis)
-    val flashPageInterval: ViewerSettingBinding<Int> get() = binding(definitions.eInk.flashPageInterval)
-    val flashColor: ViewerSettingBinding<MangaReaderSettings.FlashColor> get() = binding(definitions.eInk.flashColor)
-
     val pagerNavigationMode: ViewerSettingBinding<Int> get() = binding(definitions.pager.navigationMode)
     val pagerNavigationInverted: ViewerSettingBinding<MangaReaderSettings.TappingInvertMode>
         get() = binding(definitions.pager.navigationInverted)

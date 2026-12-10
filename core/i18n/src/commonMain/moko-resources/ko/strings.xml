@@ -620,8 +620,6 @@
     <string name="pref_relative_format">상대적인 타임스탬프</string>
     <string name="pref_relative_format_summary">\"%2$s\" 대신 \"%1$s\"를 사용</string>
     <string name="label_data_storage">데이터와 저장공간</string>
-    <string name="pref_flash_page">페이지 전환시 플래시 켜기</string>
-    <string name="pref_flash_page_summ">E잉크 디스플레이의 잔상 감소</string>
     <string name="relative_time_span_never">없음</string>
     <string name="theme_nord">Nord</string>
     <string name="label_upcoming">곧 공개</string>
@@ -656,7 +654,6 @@
     <string name="remove_private_extension_message">정말로 \"%s\" 확장 앱을 제거하시겠습니까?</string>
     <string name="pref_flash_duration">플래시 지속시간</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
-    <string name="pref_flash_page_interval">플래시 간격</string>
     <string name="pref_display_profile">커스텀 디스플레이 프로필</string>
     <string name="pref_webtoon_disable_zoom_out">줌아웃 비활성화</string>
     <string name="storage_failed_to_create_download_directory">다운로드 경로 생성 실패</string>

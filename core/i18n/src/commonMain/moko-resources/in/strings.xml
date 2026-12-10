@@ -569,11 +569,9 @@
     <string name="app_settings">Pengaturan aplikasi</string>
     <string name="action_create">Buat</string>
     <string name="relative_time_span_never">Tidak pernah</string>
-    <string name="pref_flash_page_summ">Mengurangi ghosting pada tampilan e-ink</string>
     <string name="action_apply">Terapkan</string>
     <string name="no_scanlators_found">Tidak ditemukan pemindai</string>
     <string name="scanlator">Pemindai</string>
-    <string name="pref_flash_page">Perlihatkan kilatan saat halaman berubah</string>
     <string name="label_data_storage">Data dan penyimpanan</string>
     <string name="exclude_scanlators">Kecualikan pemindai</string>
     <string name="action_menu_overflow_description">Opsi lainnya</string>
@@ -618,7 +616,6 @@
     <string name="file_picker_uri_permission_unsupported">Gagal mendapatkan akses folder yang terus-menerus. Aplikasi mungkin berperilaku tak terduga.</string>
     <string name="pref_flash_duration">Durasi lampu kilat</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
-    <string name="pref_flash_page_interval">Flash setiap</string>
     <string name="pref_flash_with">Flash dengan</string>
     <string name="pref_flash_style_black">Hitam</string>
     <string name="pref_flash_style_white">Putih</string>

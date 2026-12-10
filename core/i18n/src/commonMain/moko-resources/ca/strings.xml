@@ -583,11 +583,9 @@
     <string name="file_null_uri_error">No s’ha seleccionat cap fitxer</string>
     <string name="action_create">Crea</string>
     <string name="relative_time_span_never">Mai</string>
-    <string name="pref_flash_page_summ">Redueix l’efecte fantasma en pantalles de tinta electrònica</string>
     <string name="action_apply">Aplica</string>
     <string name="no_scanlators_found">No s’ha trobat cap scanlator</string>
     <string name="scanlator">Scanlator</string>
-    <string name="pref_flash_page">Centelleig en canviar de pàgina</string>
     <string name="label_data_storage">Dades i emmagatzematge</string>
     <string name="exclude_scanlators">Exclou scanlators</string>
     <string name="selected">Seleccionat</string>
@@ -634,7 +632,6 @@
     <string name="pref_flash_duration_summary">%1$s ms</string>
     <string name="pref_flash_with">Flaix amb</string>
     <string name="pref_flash_style_black">Negre</string>
-    <string name="pref_flash_page_interval">Flaix cada</string>
     <string name="pref_flash_style_white_black">Blanc i negre</string>
     <string name="manga_interval_expected_update_null">Aquest manga està completat o bé no té cap data de publicació prevista.</string>
     <string name="invalid_backup_file_json">Còpia de seguretat en JSON no suportada</string>
