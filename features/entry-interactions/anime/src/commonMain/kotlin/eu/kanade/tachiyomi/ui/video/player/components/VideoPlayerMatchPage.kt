@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.ui.video.player.components
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
@@ -81,11 +83,15 @@ internal fun <C, M : Any> videoPlayerMatchPage(
 
 /** The rows of a match page under its header, filling a panel's height and as tall as its rows in a sheet. */
 @Composable
-internal fun ColumnScope.VideoPlayerMatchList(content: RowListScope.() -> Unit) {
+internal fun ColumnScope.VideoPlayerMatchList(
+    state: LazyListState = rememberLazyListState(),
+    content: RowListScope.() -> Unit,
+) {
     RowList(
         modifier = Modifier
             .fillMaxWidth()
             .weight(1f, fill = false),
+        state = state,
         contentPadding = PaddingValues(bottom = KatariTheme.spacing.l),
         content = content,
     )

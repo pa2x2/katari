@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.ui.video.player.components
 
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -103,29 +106,50 @@ internal fun videoPlayerOnlineSubtitlesPage(
         downloadCount = { count -> downloadCount(count) },
         resetTime = { instant -> instant?.let { timeOfDay(it) } },
     )
-    VideoPlayerMatchList {
-        item(key = MATCH_ITEM) { MatchRow(state, labels.searchedFor, actions) }
-        services.forEach { service ->
+    val list = rememberLazyListState()
+    val anchor = remember(list) { PickedResultAnchor(list) }
+    LaunchedEffect(anchor) { anchor.follow() }
+    val pick: (FoundSubtitle) -> Unit = { found ->
+        anchor.hold(resultKey(found))
+        actions.onPick(found)
+    }
+    val noneLeft = services.mapNotNull { service -> downloads[service]?.takeIf { it.left == 0 }?.let { service to it } }
+    // Above the results: the match, each service's row, a notice for each with none left, the added group, languages.
+    val rowsAboveResults = 1 + services.size + noneLeft.size + addedRowCount(state) + 1
+    SideEffect { anchor.place(rowsAboveResults) }
+    VideoPlayerMatchList(list) {
+        // What is searched for and the services searched form one group, the match first.
+        val searchRows = 1 + services.size
+        item(key = MATCH_ITEM) { MatchRow(state, labels.searchedFor, actions, RowGroupPosition.of(0, searchRows)) }
+        services.forEachIndexed { index, service ->
             val left = downloads[service]
             val account = accounts.getValue(service)
             item(key = "$QUOTA_ITEM${service.id.value}") {
-                QuotaRow(service, account, left?.perDay, left?.left, actions)
+                QuotaRow(
+                    service,
+                    account,
+                    left?.perDay,
+                    left?.left,
+                    actions,
+                    RowGroupPosition.of(index + 1, searchRows),
+                )
             }
-            if (left?.left == 0) {
-                item(key = "$NOTICE_ITEM${service.id.value}") {
-                    val canSignIn = account == SubtitleAccountState.SignedOut
-                    NoticeCard(
-                        text = listOfNotNull(
-                            labels.resetTime(left.resetsAt)?.let {
-                                stringResource(MR.strings.subtitle_search_none_left_until, it)
-                            } ?: stringResource(MR.strings.subtitle_search_none_left),
-                            stringResource(MR.strings.subtitle_search_none_left_sign_in).takeIf { canSignIn },
-                        ).joinToString(" "),
-                        tone = NoticeTone.Warning,
-                        actionLabel = stringResource(MR.strings.subtitle_search_sign_in).takeIf { canSignIn },
-                        onAction = { actions.onAccount(service) },
-                    )
-                }
+        }
+        noneLeft.forEach { (service, left) ->
+            val account = accounts.getValue(service)
+            item(key = "$NOTICE_ITEM${service.id.value}") {
+                val canSignIn = account == SubtitleAccountState.SignedOut
+                NoticeCard(
+                    text = listOfNotNull(
+                        labels.resetTime(left.resetsAt)?.let {
+                            stringResource(MR.strings.subtitle_search_none_left_until, it)
+                        } ?: stringResource(MR.strings.subtitle_search_none_left),
+                        stringResource(MR.strings.subtitle_search_none_left_sign_in).takeIf { canSignIn },
+                    ).joinToString(" "),
+                    tone = NoticeTone.Warning,
+                    actionLabel = stringResource(MR.strings.subtitle_search_sign_in).takeIf { canSignIn },
+                    onAction = { actions.onAccount(service) },
+                )
             }
         }
         added(state, actions)
@@ -146,8 +170,8 @@ internal fun videoPlayerOnlineSubtitlesPage(
             }
         }
         // Nothing can be downloaded while a service has none left today, so its results only show what there is.
-        val usable = services.filter { downloads[it]?.left != 0 }.mapTo(HashSet()) { it.id }
-        results(state, services, usable, labels, actions) { choosingLanguages = true }
+        val usable = (services - noneLeft.mapTo(HashSet()) { it.first }).mapTo(HashSet()) { it.id }
+        results(state, services, usable, labels, actions, pick) { choosingLanguages = true }
         services.forEach { service ->
             item(key = "$CREDIT_ITEM${service.id.value}") {
                 RowGroupAction(
@@ -203,10 +227,11 @@ private fun MatchRow(
     state: VideoPlayerOnlineSubtitlesState,
     searchedFor: String?,
     actions: VideoPlayerOnlineSubtitlesActions,
+    position: RowGroupPosition,
 ) {
     val matched = state.matched
     val media = (matched?.match as? MediaMatchResult.Found)?.media
-    RowGroupItem(position = RowGroupPosition.of(0, 1)) {
+    RowGroupItem(position = position) {
         when {
             state.episode == null && matched == null && state.results !is VideoPlayerSubtitleResults.Answered ->
                 SettingsRow(
@@ -247,6 +272,7 @@ private fun QuotaRow(
     perDay: Int?,
     left: Int?,
     actions: VideoPlayerOnlineSubtitlesActions,
+    position: RowGroupPosition,
 ) {
     val signedIn = account as? SubtitleAccountState.SignedIn
     val count = when {
@@ -262,7 +288,7 @@ private fun QuotaRow(
         )
         else -> pluralStringResource(MR.plurals.subtitle_search_downloads_left, left, left, perDay)
     }
-    RowGroupItem(position = RowGroupPosition.of(0, 1)) {
+    RowGroupItem(position = position) {
         SettingsRow(
             title = service.name,
             subtitle = listOfNotNull(
@@ -290,6 +316,10 @@ private fun QuotaRow(
     }
 }
 
+/** How many rows [added] makes: a header over the subtitles, when there are any. */
+private fun addedRowCount(state: VideoPlayerOnlineSubtitlesState): Int =
+    if (state.added.isEmpty()) 0 else 1 + state.added.size
+
 /** The subtitles added to the episode, each with Remove. */
 private fun RowListScope.added(
     state: VideoPlayerOnlineSubtitlesState,
@@ -299,7 +329,7 @@ private fun RowListScope.added(
     item(key = ADDED_HEADER_ITEM) { RowGroupHeader(stringResource(MR.strings.subtitle_search_added_group)) }
     rowGroupItems(state.added, key = { "$ADDED_ITEM${it.row.id}" }) { added ->
         SettingsRow(
-            title = added.row.release,
+            title = wrappingRelease(added.row.release),
             subtitle = listOfNotNull(
                 added.subtitle.label,
                 stringResource(MR.strings.subtitle_search_playing).takeIf { added.subtitle.key == actions.playingKey },
@@ -316,6 +346,7 @@ private fun RowListScope.results(
     usable: Set<SubtitleServiceId>,
     labels: OnlineSubtitleLabels,
     actions: VideoPlayerOnlineSubtitlesActions,
+    onPick: (FoundSubtitle) -> Unit,
     onAddLanguage: () -> Unit,
 ) {
     val answered = (state.results as? VideoPlayerSubtitleResults.Answered)?.results
@@ -334,10 +365,10 @@ private fun RowListScope.results(
         return
     }
     val failed = answered.filterIsInstance<SubtitleSearchResult.Failed>()
-    failed.forEach { failure ->
+    failed.forEachIndexed { index, failure ->
         val name = services.firstOrNull { it.id == failure.service }?.name.orEmpty()
         item(key = "$FAILED_ITEM${failure.service.value}") {
-            RowGroupItem(position = RowGroupPosition.of(0, 1)) {
+            RowGroupItem(position = RowGroupPosition.of(index, failed.size)) {
                 SettingsRow(
                     title = if (failure.reached) {
                         stringResource(MR.strings.subtitle_search_service_failing, name)
@@ -381,14 +412,15 @@ private fun RowListScope.results(
         item(key = "$LANGUAGE_HEADER_ITEM${language.value}") {
             RowGroupHeader(labels.languageNames.getValue(language))
         }
-        rowGroupItems(subtitles, key = { "$RESULT_ITEM${it.addedKey}" }) { subtitle ->
+        rowGroupItems(subtitles, key = ::resultKey) { subtitle ->
             ResultRow(
                 subtitle = subtitle,
                 pick = state.picks[subtitle.addedKey],
                 playing = subtitle.addedKey == actions.playingKey,
                 enabled = subtitle.service in usable || state.addedFor(subtitle) != null,
                 labels = labels,
-                actions = actions,
+                onPick = onPick,
+                onAdjustTiming = actions.onAdjustTiming,
             )
         }
     }
@@ -401,7 +433,8 @@ private fun ResultRow(
     playing: Boolean,
     enabled: Boolean,
     labels: OnlineSubtitleLabels,
-    actions: VideoPlayerOnlineSubtitlesActions,
+    onPick: (FoundSubtitle) -> Unit,
+    onAdjustTiming: () -> Unit,
 ) {
     val marks = listOfNotNull(
         (stringResource(MR.strings.subtitle_search_trusted) to BadgeTone.Tertiary).takeIf { subtitle.trusted },
@@ -419,7 +452,7 @@ private fun ResultRow(
         },
     )
     SettingsRow(
-        title = subtitle.release,
+        title = wrappingRelease(subtitle.release),
         subtitle = when (pick) {
             VideoPlayerSubtitlePick.Downloading -> stringResource(MR.strings.subtitle_search_downloading)
             is VideoPlayerSubtitlePick.Failed -> if (pick.reached) {
@@ -444,20 +477,17 @@ private fun ResultRow(
                 { CircularProgressIndicator(size = ProgressSize.Inline) }
             }
             pick is VideoPlayerSubtitlePick.Failed -> {
-                { VideoPlayerRowButton(stringResource(MR.strings.action_retry)) { actions.onPick(subtitle) } }
+                { VideoPlayerRowButton(stringResource(MR.strings.action_retry)) { onPick(subtitle) } }
             }
             playing -> {
                 {
-                    VideoPlayerRowButton(
-                        stringResource(MR.strings.subtitle_search_adjust_timing),
-                        actions.onAdjustTiming,
-                    )
+                    VideoPlayerRowButton(stringResource(MR.strings.subtitle_search_adjust_timing), onAdjustTiming)
                 }
             }
             else -> null
         },
         enabled = enabled,
-        onClick = { actions.onPick(subtitle) }.takeIf { !playing && pick == null },
+        onClick = { onPick(subtitle) }.takeIf { !playing && pick == null },
     )
 }
 
@@ -481,3 +511,15 @@ private const val FAILED_ITEM = "failed:"
 private const val LANGUAGE_HEADER_ITEM = "language:"
 private const val RESULT_ITEM = "result:"
 private const val CREDIT_ITEM = "credit:"
+
+private fun resultKey(found: FoundSubtitle): String = "$RESULT_ITEM${found.addedKey}"
+
+/**
+ * [release] able to wrap after its dots, underscores and dashes. A release name such as
+ * "Show.2023.S01E26.WEBDL1080p.x264-Group" is one word to line breaking, which the row would otherwise only fit by
+ * moving its controls onto a line of their own under it.
+ */
+private fun wrappingRelease(release: String): String =
+    release.replace(RELEASE_SEPARATOR) { "${it.value}\u200B" }
+
+private val RELEASE_SEPARATOR = Regex("[._-]")
