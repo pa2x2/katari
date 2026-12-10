@@ -1,0 +1,45 @@
+app-ui/src/commonMain/kotlin/app/katari/backupconversion/KatariSettingNames.kt
+  s_30d68a6805696b::t_61265ff94dd172 283
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsBookDocumentReaderScreen.kt
+  s_30d68a6805696b::t_074502a5a9e83c 18,95-97,226-230
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_30d68a6805696b::t_d730063cf7b043 889-892
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/DocumentTextStyle.kt
+  s_30d68a6805696b::t_47872f5271d099 28-29,38,61
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/reader/settings/BookDocumentReaderSettings.kt
+  s_30d68a6805696b::t_e43a7ff03efd8a 31
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/reader/settings/BookDocumentReaderTypography.kt
+  s_30d68a6805696b::t_0b7a0ce89be1e7 7-8,63-72
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderScreen.kt
+  s_30d68a6805696b::t_afb1f8dbc6f2e5 170,321
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentTextStyle.kt
+  s_30d68a6805696b::t_48428276e74b4d 51-55,90-91
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentTypography.kt
+  s_30d68a6805696b::t_0e7c9483b05d4e 19,36
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderPreferences.kt
+  s_30d68a6805696b::t_3780fdd8aeadda 13,70-71,119
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderSettingBindings.kt
+  s_30d68a6805696b::t_efd9cca547768d 15,48,90,151
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderSettingsPages.kt
+  s_30d68a6805696b::t_f30d2212a558dc 8,24,34-39
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderSettingsProvider.kt
+  s_30d68a6805696b::t_0dda53a0cc39af 16,188-198,367
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/BookReaderScopes.kt
+  s_30d68a6805696b::t_5622a5e508ae79 5-6,36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "43db7968ae0d9f7524324ea8a74300218f1184db",
+  "prompts": {},
+  "sessions": {
+    "s_30d68a6805696b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74323b47-bd4a-4131-b7de-15cea48284f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
