@@ -1,0 +1,19 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/KatariColors.kt
+  s_089dfa4b558d65::t_3e681baf286962 11-12,78-81,153,177-193,195-203,222
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "80c08d918fe68c6f6350586b517ec4e2e7e970dc",
+  "prompts": {},
+  "sessions": {
+    "s_089dfa4b558d65": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "924e8769-880a-49b5-a941-991fc70565cc",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
