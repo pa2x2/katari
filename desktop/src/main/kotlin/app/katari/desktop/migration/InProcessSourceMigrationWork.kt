@@ -10,6 +10,10 @@ import app.katari.sourcemigration.execution.SourceMigrationExecutionRunResult
 import app.katari.sourcemigration.execution.SourceMigrationExecutionRunner
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
 import app.katari.sourcemigration.work.SourceMigrationWork
+import app.katari.sourcemigration.work.SourceMigrationWork.Companion.DISCOVERY_WORK_NAME
+import app.katari.sourcemigration.work.SourceMigrationWork.Companion.EXECUTION_WORK_NAME
+import app.katari.sourcemigration.work.SourceMigrationWork.Companion.discoveryWorkName
+import app.katari.sourcemigration.work.SourceMigrationWork.Companion.executionWorkName
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -30,14 +34,14 @@ class InProcessSourceMigrationWork(
     private val execution: SourceMigrationExecutionRunner,
     private val notifier: DesktopSourceMigrationNotifier,
 ) : SourceMigrationWork, ResumableWork {
-    override val kinds: Set<String> = setOf(KIND_DISCOVERY, KIND_EXECUTION)
+    override val kinds: Set<String> = setOf(DISCOVERY_WORK_NAME, EXECUTION_WORK_NAME)
 
     override fun startDiscovery(sessionId: SourceMigrationSessionId) {
         work.enqueue(
             discoveryWorkName(sessionId),
             ExistingWorkPolicy.Replace,
             InProcessWorkRequest(
-                resumeAs = KIND_DISCOVERY,
+                resumeAs = DISCOVERY_WORK_NAME,
                 input = mapOf(KEY_SESSION_ID to sessionId.value),
                 requiresNetwork = true,
                 backoff = SourceMigrationWork.BACKOFF,
@@ -54,7 +58,7 @@ class InProcessSourceMigrationWork(
             executionWorkName(sessionId),
             ExistingWorkPolicy.Replace,
             InProcessWorkRequest(
-                resumeAs = KIND_EXECUTION,
+                resumeAs = EXECUTION_WORK_NAME,
                 input = mapOf(KEY_SESSION_ID to sessionId.value),
                 backoff = SourceMigrationWork.BACKOFF,
             ) { execute(sessionId) },
@@ -73,8 +77,8 @@ class InProcessSourceMigrationWork(
     override suspend fun resume(kind: String, input: Map<String, String>) {
         val sessionId = input[KEY_SESSION_ID]?.let(::SourceMigrationSessionId) ?: return
         when (kind) {
-            KIND_DISCOVERY -> startDiscovery(sessionId)
-            KIND_EXECUTION -> startExecution(sessionId)
+            DISCOVERY_WORK_NAME -> startDiscovery(sessionId)
+            EXECUTION_WORK_NAME -> startExecution(sessionId)
         }
     }
 
@@ -127,12 +131,6 @@ class InProcessSourceMigrationWork(
     }
 
     private companion object {
-        const val KIND_DISCOVERY = "source-migration-discovery"
-        const val KIND_EXECUTION = "source-migration-execution"
         const val KEY_SESSION_ID = "session_id"
-
-        fun discoveryWorkName(sessionId: SourceMigrationSessionId) = "$KIND_DISCOVERY-${sessionId.value}"
-
-        fun executionWorkName(sessionId: SourceMigrationSessionId) = "$KIND_EXECUTION-${sessionId.value}"
     }
 }

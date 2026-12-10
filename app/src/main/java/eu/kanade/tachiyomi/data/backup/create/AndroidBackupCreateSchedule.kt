@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.data.backup.create
 
 import android.app.Application
-import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -12,10 +11,16 @@ import androidx.work.workDataOf
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.util.system.enqueueUniquePeriodicWorkFromCurrentClock
 import eu.kanade.tachiyomi.util.system.isRunning
+import eu.kanade.tachiyomi.util.system.setBackoffCriteria
 import eu.kanade.tachiyomi.util.system.workManager
 import tachiyomi.domain.backup.model.BackupOptions
 import tachiyomi.domain.backup.model.BackupTarget
 import tachiyomi.domain.backup.service.BackupCreateSchedule
+import tachiyomi.domain.backup.service.BackupCreateSchedule.Companion.AUTOMATIC_WORK_NAME
+import tachiyomi.domain.backup.service.BackupCreateSchedule.Companion.BACKOFF
+import tachiyomi.domain.backup.service.BackupCreateSchedule.Companion.DELIVERY_WORK_NAME
+import tachiyomi.domain.backup.service.BackupCreateSchedule.Companion.MANUAL_WORK_NAME
+import tachiyomi.domain.backup.service.BackupCreateSchedule.Companion.deliveryWorkName
 import tachiyomi.domain.backup.service.BackupPreferences
 import java.util.concurrent.TimeUnit
 
@@ -27,7 +32,7 @@ class AndroidBackupCreateSchedule(
     override val isAutomaticBackupOffered: Boolean = true
 
     override suspend fun isManualBackupRunning(): Boolean {
-        return application.workManager.isRunning(TAG_MANUAL)
+        return application.workManager.isRunning(MANUAL_WORK_NAME)
     }
 
     override suspend fun setupTask(prefInterval: Int?) {
@@ -43,19 +48,19 @@ class AndroidBackupCreateSchedule(
                 10,
                 TimeUnit.MINUTES,
             )
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.MINUTES)
-                .addTag(TAG_AUTO)
+                .setBackoffCriteria(BACKOFF)
+                .addTag(AUTOMATIC_WORK_NAME)
                 .setConstraints(constraints)
                 .setInputData(workDataOf(BackupCreateJob.IS_AUTO_BACKUP_KEY to true))
                 .build()
 
             application.workManager.enqueueUniquePeriodicWorkFromCurrentClock(
-                TAG_AUTO,
+                AUTOMATIC_WORK_NAME,
                 ExistingPeriodicWorkPolicy.UPDATE,
                 request,
             )
         } else {
-            application.workManager.cancelUniqueWork(TAG_AUTO)
+            application.workManager.cancelUniqueWork(AUTOMATIC_WORK_NAME)
         }
     }
 
@@ -68,34 +73,28 @@ class AndroidBackupCreateSchedule(
             BackupCreateJob.PROFILES_KEY to options.profileIds?.toLongArray(),
         )
         val request = OneTimeWorkRequestBuilder<BackupCreateJob>()
-            .addTag(TAG_MANUAL)
+            .addTag(MANUAL_WORK_NAME)
             .setInputData(inputData)
             .build()
-        application.workManager.enqueueUniqueWork(TAG_MANUAL, ExistingWorkPolicy.KEEP, request)
+        application.workManager.enqueueUniqueWork(MANUAL_WORK_NAME, ExistingWorkPolicy.KEEP, request)
     }
 
     override fun deliver(destinationId: String, needsNetwork: Boolean) {
         val request = OneTimeWorkRequestBuilder<BackupDeliveryJob>()
-            .addTag(TAG_DELIVERY)
+            .addTag(DELIVERY_WORK_NAME)
             .setConstraints(
                 Constraints.Builder()
                     .setRequiredNetworkType(if (needsNetwork) NetworkType.CONNECTED else NetworkType.NOT_REQUIRED)
                     .build(),
             )
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.MINUTES)
+            .setBackoffCriteria(BACKOFF)
             .setInputData(workDataOf(BackupDeliveryJob.DESTINATION_KEY to destinationId))
             .build()
         // Each delivery takes the newest backup, so a newer one replaces one still waiting or taking an older one
         application.workManager.enqueueUniqueWork(
-            "$TAG_DELIVERY:$destinationId",
+            deliveryWorkName(destinationId),
             ExistingWorkPolicy.REPLACE,
             request,
         )
-    }
-
-    private companion object {
-        const val TAG_AUTO = "BackupCreator"
-        const val TAG_MANUAL = "$TAG_AUTO:manual"
-        const val TAG_DELIVERY = "BackupDelivery"
     }
 }

@@ -13,6 +13,7 @@ import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.model.RestoreOptions
 import tachiyomi.domain.backup.service.BackupRestoreRunner
+import tachiyomi.domain.backup.service.BackupRestoreRunner.Companion.WORK_NAME
 import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.domain.work.WorkOutcome
 import tachiyomi.i18n.MR
@@ -30,22 +31,22 @@ class DesktopBackupRestoreRunner(
     private val restorerFactory: BackupRestorer.Factory,
     private val notifier: DesktopBackupNotifier,
 ) : BackupRestoreRunner, ResumableWork {
-    override val kinds: Set<String> = setOf(NAME)
+    override val kinds: Set<String> = setOf(WORK_NAME)
 
-    override suspend fun isRunning(): Boolean = work.currentWorks(NAME).any { it.isRunning }
+    override suspend fun isRunning(): Boolean = work.currentWorks(WORK_NAME).any { it.isRunning }
 
     override fun start(uri: DocumentUri, options: RestoreOptions, sync: Boolean) {
         work.enqueue(
-            NAME,
+            WORK_NAME,
             ExistingWorkPolicy.Keep,
-            InProcessWorkRequest(resumeAs = NAME, input = BackupRestoreInput.encode(uri, options, sync)) {
+            InProcessWorkRequest(resumeAs = WORK_NAME, input = BackupRestoreInput.encode(uri, options, sync)) {
                 restore(uri, options, sync)
                 WorkOutcome.Done
             },
         )
     }
 
-    override fun stop() = work.cancel(NAME)
+    override fun stop() = work.cancel(WORK_NAME)
 
     override suspend fun resume(kind: String, input: Map<String, String>) {
         BackupRestoreInput.decode(input)?.let { (uri, options, sync) -> start(uri, options, sync) }
@@ -64,10 +65,5 @@ class DesktopBackupRestoreRunner(
         } finally {
             notifier.withdrawRestoreProgress()
         }
-    }
-
-    private companion object {
-        // The name of Android's restore work
-        const val NAME = "BackupRestore"
     }
 }

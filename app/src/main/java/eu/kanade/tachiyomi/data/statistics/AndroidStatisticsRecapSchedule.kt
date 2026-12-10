@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.util.system.workManager
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.statistics.service.StatisticsPreferences
 import tachiyomi.domain.statistics.service.StatisticsRecapSchedule
+import tachiyomi.domain.statistics.service.StatisticsRecapSchedule.Companion.WORK_NAME
 import java.util.concurrent.TimeUnit
 import kotlin.time.toJavaDuration
 
@@ -23,21 +24,17 @@ class AndroidStatisticsRecapSchedule(
         val profileId = activeProfileProvider.activeProfileId
         val preferences = StatisticsPreferences(profileStore.profileStore(profileId))
         if (!preferences.monthlyRecapNotification.get() && !preferences.yearlyRecapNotification.get()) {
-            application.workManager.cancelUniqueWork(TAG)
+            application.workManager.cancelUniqueWork(WORK_NAME)
             return
         }
         val request = PeriodicWorkRequestBuilder<StatisticsRecapNotificationJob>(1L, TimeUnit.DAYS)
             .setInitialDelay(StatisticsRecapSchedule.delayUntilFirstRun().toJavaDuration())
-            .addTag(TAG)
+            .addTag(WORK_NAME)
             .build()
         application.workManager.enqueueUniquePeriodicWorkFromCurrentClock(
-            TAG,
+            WORK_NAME,
             ExistingPeriodicWorkPolicy.KEEP,
             request,
         )
-    }
-
-    private companion object {
-        const val TAG = "StatisticsRecapNotification"
     }
 }

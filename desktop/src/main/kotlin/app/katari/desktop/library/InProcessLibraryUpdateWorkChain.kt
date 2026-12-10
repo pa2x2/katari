@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.data.library.LibraryUpdateInput
 import eu.kanade.tachiyomi.data.library.LibraryUpdateRun
 import eu.kanade.tachiyomi.data.library.queue.ChainedLibraryUpdate
 import eu.kanade.tachiyomi.data.library.queue.LibraryUpdateWorkChain
+import eu.kanade.tachiyomi.data.library.queue.LibraryUpdateWorkChain.Companion.WORK_NAME
 import eu.kanade.tachiyomi.data.library.queue.WorkChainLibraryUpdateQueue
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
@@ -25,7 +26,7 @@ import tachiyomi.domain.work.WorkOutcome
 
 /**
  * The [LibraryUpdateWorkChain] as one chain of [InProcessWork]: each update is appended to the work named
- * [UNIQUE_NAME], and taking one out cancels only that one.
+ * [WORK_NAME], and taking one out cancels only that one.
  */
 @Inject
 @SingleIn(AppScope::class)
@@ -37,21 +38,21 @@ class InProcessLibraryUpdateWorkChain(
 ) : LibraryUpdateWorkChain, ResumableWork {
     private val progress = MutableStateFlow<Map<String, LibraryUpdateProgress>>(emptyMap())
 
-    override val kinds: Set<String> = setOf(UNIQUE_NAME)
+    override val kinds: Set<String> = setOf(WORK_NAME)
 
     override val updates: Flow<List<ChainedLibraryUpdate>> =
-        combine(work.works(UNIQUE_NAME), progress) { works, progress -> works.map { it.toChained(progress) } }
+        combine(work.works(WORK_NAME), progress) { works, progress -> works.map { it.toChained(progress) } }
 
     override suspend fun currentUpdates(): List<ChainedLibraryUpdate> {
         val progress = progress.value
-        return work.currentWorks(UNIQUE_NAME).map { it.toChained(progress) }
+        return work.currentWorks(WORK_NAME).map { it.toChained(progress) }
     }
 
     override suspend fun append(input: LibraryUpdateInput) {
         work.enqueue(
-            UNIQUE_NAME,
+            WORK_NAME,
             ExistingWorkPolicy.Append,
-            InProcessWorkRequest(resumeAs = UNIQUE_NAME, input = input.toMap()) { run ->
+            InProcessWorkRequest(resumeAs = WORK_NAME, input = input.toMap()) { run ->
                 try {
                     // Extensions read logins and API keys from this profile's source preferences, not the active one's.
                     withContext(SourcePreferenceProfile.of(input.profileId)) {
@@ -105,8 +106,6 @@ class InProcessLibraryUpdateWorkChain(
     }
 
     private companion object {
-        const val UNIQUE_NAME = "LibraryUpdate-queue"
-
         const val KEY_PROFILE = "profile"
         const val KEY_AUTOMATIC = "automatic"
         const val KEY_CATEGORY = "category"

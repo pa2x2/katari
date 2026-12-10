@@ -6,6 +6,7 @@ import app.katari.desktop.work.InProcessWorkRequest
 import app.katari.desktop.work.ResumableWork
 import app.katari.entry.interactions.translate.work.EntryTranslateRun
 import app.katari.entry.interactions.translate.work.EntryTranslateWorkController
+import app.katari.entry.interactions.translate.work.EntryTranslateWorkController.Companion.WORK_NAME
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -18,14 +19,14 @@ class InProcessEntryTranslateWorkController(
     private val work: InProcessWork,
     private val run: () -> EntryTranslateRun,
 ) : EntryTranslateWorkController, ResumableWork {
-    override val kinds: Set<String> = setOf(NAME)
+    override val kinds: Set<String> = setOf(WORK_NAME)
 
     override fun start() {
         // Work arriving after the running pass's last check for more is picked up by the appended one.
         work.enqueue(
-            NAME,
+            WORK_NAME,
             ExistingWorkPolicy.Append,
-            InProcessWorkRequest(resumeAs = NAME) {
+            InProcessWorkRequest(resumeAs = WORK_NAME) {
                 run().run()
                 WorkOutcome.Done
             },
@@ -34,9 +35,5 @@ class InProcessEntryTranslateWorkController(
 
     override suspend fun resume(kind: String, input: Map<String, String>) {
         start()
-    }
-
-    private companion object {
-        const val NAME = "EntryTranslator"
     }
 }

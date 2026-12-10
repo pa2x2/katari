@@ -25,6 +25,11 @@ interface LibraryUpdateWorkChain {
      * finished, a waiting one never runs.
      */
     suspend fun remove(update: ChainedLibraryUpdate)
+
+    companion object {
+        // Work queued under this name stays queued across app updates, so it never changes
+        const val WORK_NAME = "LibraryUpdate-queue"
+    }
 }
 
 /**

@@ -1,7 +1,9 @@
 package app.katari.sync.client.trigger
 
 import app.katari.core.common.platform.PlatformFacility
+import tachiyomi.domain.work.WorkBackoff
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * How the platform runs sync when no screen asks for it (D021, D022): Android's WorkManager, which also runs while
@@ -48,4 +50,15 @@ interface SyncBackgroundWork {
 
     /** False while battery saver or a background restriction is on, which pauses background sync (D022). */
     fun allowsBackgroundSync(): Boolean
+
+    companion object {
+        // Work queued under these names stays queued across app updates, so they never change
+        const val PERIODIC_WORK_NAME = "SyncPeriodic"
+        const val HAND_OFF_WORK_NAME = "SyncHandOff"
+        const val RETRY_WORK_NAME = "SyncRetry"
+        const val LONG_RUN_WORK_NAME = "SyncLongRun"
+
+        /** How long the hand-off, the retry and the long run wait before they run again after failing. */
+        val BACKOFF = WorkBackoff(initialDelay = 30.seconds)
+    }
 }

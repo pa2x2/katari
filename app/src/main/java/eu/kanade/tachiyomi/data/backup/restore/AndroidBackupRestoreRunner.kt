@@ -9,12 +9,13 @@ import eu.kanade.tachiyomi.util.system.isRunning
 import eu.kanade.tachiyomi.util.system.workManager
 import tachiyomi.domain.backup.model.RestoreOptions
 import tachiyomi.domain.backup.service.BackupRestoreRunner
+import tachiyomi.domain.backup.service.BackupRestoreRunner.Companion.WORK_NAME
 import tachiyomi.domain.storage.DocumentUri
 
 @Inject
 class AndroidBackupRestoreRunner(private val application: Application) : BackupRestoreRunner {
     override suspend fun isRunning(): Boolean {
-        return application.workManager.isRunning(TAG)
+        return application.workManager.isRunning(WORK_NAME)
     }
 
     override fun start(uri: DocumentUri, options: RestoreOptions, sync: Boolean) {
@@ -27,17 +28,13 @@ class AndroidBackupRestoreRunner(private val application: Application) : BackupR
             BackupRestoreJob.NEW_PROFILE_KEY to options.newProfileId,
         )
         val request = OneTimeWorkRequestBuilder<BackupRestoreJob>()
-            .addTag(TAG)
+            .addTag(WORK_NAME)
             .setInputData(inputData)
             .build()
-        application.workManager.enqueueUniqueWork(TAG, ExistingWorkPolicy.KEEP, request)
+        application.workManager.enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.KEEP, request)
     }
 
     override fun stop() {
-        application.workManager.cancelUniqueWork(TAG)
-    }
-
-    private companion object {
-        const val TAG = "BackupRestore"
+        application.workManager.cancelUniqueWork(WORK_NAME)
     }
 }

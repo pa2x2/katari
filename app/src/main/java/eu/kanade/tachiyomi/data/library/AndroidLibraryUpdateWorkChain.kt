@@ -14,6 +14,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.library.queue.ChainedLibraryUpdate
 import eu.kanade.tachiyomi.data.library.queue.LibraryUpdateWorkChain
+import eu.kanade.tachiyomi.data.library.queue.LibraryUpdateWorkChain.Companion.WORK_NAME
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.CancellationException
@@ -55,14 +56,14 @@ class AndroidLibraryUpdateWorkChain(
         get() = application.getSharedPreferences(SKIPPED_FILE, Context.MODE_PRIVATE)
 
     override val updates: Flow<List<ChainedLibraryUpdate>> =
-        combine(application.workManager.getWorkInfosForUniqueWorkFlow(UNIQUE_NAME), skippedFlow()) { infos, skipped ->
+        combine(application.workManager.getWorkInfosForUniqueWorkFlow(WORK_NAME), skippedFlow()) { infos, skipped ->
             infos.pending(skipped)
         }
 
     /** Updates running or waiting; one taken out of the queue only waits to end, so it isn't one of them. */
     override suspend fun currentUpdates(): List<ChainedLibraryUpdate> {
         val skipped = skippedPreferences.getStringSet(SKIPPED_KEY, emptySet()).orEmpty()
-        return application.workManager.getWorkInfosForUniqueWork(UNIQUE_NAME).await().pending(skipped)
+        return application.workManager.getWorkInfosForUniqueWork(WORK_NAME).await().pending(skipped)
     }
 
     override suspend fun append(input: LibraryUpdateInput) {
@@ -73,7 +74,7 @@ class AndroidLibraryUpdateWorkChain(
             .apply { if (input.automatic) addTag(TAG_AUTOMATIC) }
             .setInputData(input.toData())
             .build()
-        application.workManager.enqueueUniqueWork(UNIQUE_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        application.workManager.enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
             .result.await()
     }
 
@@ -218,7 +219,6 @@ class AndroidLibraryUpdateWorkChain(
     }
 
     private companion object {
-        const val UNIQUE_NAME = "LibraryUpdate-queue"
         const val TAG = "LibraryUpdate"
 
         /** Marks updates the automatic schedule queued. */

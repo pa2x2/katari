@@ -15,13 +15,16 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.model.BackupOptions
 import tachiyomi.domain.backup.model.BackupTarget
 import tachiyomi.domain.backup.service.BackupCreateSchedule
+import tachiyomi.domain.backup.service.BackupCreateSchedule.Companion.AUTOMATIC_WORK_NAME
+import tachiyomi.domain.backup.service.BackupCreateSchedule.Companion.BACKOFF
+import tachiyomi.domain.backup.service.BackupCreateSchedule.Companion.DELIVERY_WORK_NAME
+import tachiyomi.domain.backup.service.BackupCreateSchedule.Companion.MANUAL_WORK_NAME
+import tachiyomi.domain.backup.service.BackupCreateSchedule.Companion.deliveryWorkName
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.backup.service.BackupRestoreRunner
-import tachiyomi.domain.work.WorkBackoff
 import tachiyomi.domain.work.WorkOutcome
 import tachiyomi.i18n.localized.stringResource
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
 
 /**
  * Creates backups as [InProcessWork]: the ones the user starts, one at a time, and the automatic ones at the backup
@@ -41,41 +44,41 @@ class DesktopBackupCreateSchedule(
 ) : BackupCreateSchedule, ResumableWork {
     override val isAutomaticBackupOffered: Boolean = true
 
-    override val kinds: Set<String> = setOf(NAME_AUTOMATIC, NAME_MANUAL, NAME_DELIVERY)
+    override val kinds: Set<String> = setOf(AUTOMATIC_WORK_NAME, MANUAL_WORK_NAME, DELIVERY_WORK_NAME)
 
     override suspend fun setupTask(prefInterval: Int?) {
         val interval = prefInterval ?: backupPreferences.backupInterval.get()
         if (interval > 0) {
             work.schedulePeriodic(
-                NAME_AUTOMATIC,
+                AUTOMATIC_WORK_NAME,
                 interval.hours,
-                InProcessWorkRequest(resumeAs = NAME_AUTOMATIC, backoff = BACKOFF) { backUpAutomatically() },
+                InProcessWorkRequest(resumeAs = AUTOMATIC_WORK_NAME, backoff = BACKOFF) { backUpAutomatically() },
             )
         } else {
-            work.cancelPeriodic(NAME_AUTOMATIC)
+            work.cancelPeriodic(AUTOMATIC_WORK_NAME)
         }
     }
 
     override fun startNow(target: BackupTarget, options: BackupOptions) {
         work.enqueue(
-            NAME_MANUAL,
+            MANUAL_WORK_NAME,
             ExistingWorkPolicy.Keep,
-            InProcessWorkRequest(resumeAs = NAME_MANUAL, input = BackupCreateInput.encode(target, options)) {
+            InProcessWorkRequest(resumeAs = MANUAL_WORK_NAME, input = BackupCreateInput.encode(target, options)) {
                 backUp(target, options)
                 WorkOutcome.Done
             },
         )
     }
 
-    override suspend fun isManualBackupRunning(): Boolean = work.currentWorks(NAME_MANUAL).any { it.isRunning }
+    override suspend fun isManualBackupRunning(): Boolean = work.currentWorks(MANUAL_WORK_NAME).any { it.isRunning }
 
     override fun deliver(destinationId: String, needsNetwork: Boolean) {
         // Each delivery takes the newest backup, so a newer one replaces one still waiting or taking an older one
         work.enqueue(
-            "$NAME_DELIVERY:$destinationId",
+            deliveryWorkName(destinationId),
             ExistingWorkPolicy.Replace,
             InProcessWorkRequest(
-                resumeAs = NAME_DELIVERY,
+                resumeAs = DELIVERY_WORK_NAME,
                 input = mapOf(KEY_DESTINATION to destinationId, KEY_NETWORK to needsNetwork.toString()),
                 requiresNetwork = needsNetwork,
                 backoff = BACKOFF,
@@ -85,9 +88,9 @@ class DesktopBackupCreateSchedule(
 
     override suspend fun resume(kind: String, input: Map<String, String>) {
         when (kind) {
-            NAME_AUTOMATIC -> setupTask()
-            NAME_MANUAL -> BackupCreateInput.decode(input)?.let { (target, options) -> startNow(target, options) }
-            NAME_DELIVERY -> input[KEY_DESTINATION]?.let { deliver(it, input[KEY_NETWORK].toBoolean()) }
+            AUTOMATIC_WORK_NAME -> setupTask()
+            MANUAL_WORK_NAME -> BackupCreateInput.decode(input)?.let { (target, options) -> startNow(target, options) }
+            DELIVERY_WORK_NAME -> input[KEY_DESTINATION]?.let { deliver(it, input[KEY_NETWORK].toBoolean()) }
         }
     }
 
@@ -144,14 +147,7 @@ class DesktopBackupCreateSchedule(
     }
 
     private companion object {
-        // The names of Android's backup work
-        const val NAME_AUTOMATIC = "BackupCreator"
-        const val NAME_MANUAL = "$NAME_AUTOMATIC:manual"
-        const val NAME_DELIVERY = "BackupDelivery"
-
         const val KEY_DESTINATION = "destination"
         const val KEY_NETWORK = "needs_network"
-
-        val BACKOFF = WorkBackoff(initialDelay = 10.minutes)
     }
 }

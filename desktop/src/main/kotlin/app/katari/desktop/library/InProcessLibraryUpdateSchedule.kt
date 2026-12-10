@@ -14,6 +14,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.library.service.LibraryUpdateQueue
 import tachiyomi.domain.library.service.LibraryUpdateSchedule
+import tachiyomi.domain.library.service.LibraryUpdateSchedule.Companion.workName
 import tachiyomi.domain.library.update.model.LibraryUpdateStart
 import tachiyomi.domain.work.WorkOutcome
 import kotlin.time.Duration.Companion.hours
@@ -79,8 +80,6 @@ class InProcessLibraryUpdateSchedule(
     override suspend fun resume(kind: String, input: Map<String, String>) {
         input[KEY_PROFILE]?.toLongOrNull()?.let { schedule(it) }
     }
-
-    private fun workName(profileId: Long) = "$KIND-$profileId"
 
     private companion object {
         const val KIND = "LibraryUpdate-auto"

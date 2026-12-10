@@ -7,6 +7,10 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.workDataOf
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
+import app.katari.sourcemigration.work.SourceMigrationWork.Companion.DISCOVERY_WORK_NAME
+import app.katari.sourcemigration.work.SourceMigrationWork.Companion.EXECUTION_WORK_NAME
+import app.katari.sourcemigration.work.SourceMigrationWork.Companion.discoveryWorkName
+import app.katari.sourcemigration.work.SourceMigrationWork.Companion.executionWorkName
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -32,7 +36,7 @@ class AndroidSourceMigrationWork(private val context: Context) : SourceMigration
                     .build(),
             )
             .setBackoffCriteria(SourceMigrationWork.BACKOFF)
-            .addTag(TAG_DISCOVERY)
+            .addTag(DISCOVERY_WORK_NAME)
             .addTag(sessionTag(sessionId))
             .build()
         context.workManager.enqueueUniqueWork(
@@ -51,7 +55,7 @@ class AndroidSourceMigrationWork(private val context: Context) : SourceMigration
         val request = OneTimeWorkRequestBuilder<SourceMigrationExecutionWorker>()
             .setInputData(workDataOf(SourceMigrationExecutionWorker.KEY_SESSION_ID to sessionId.value))
             .setBackoffCriteria(SourceMigrationWork.BACKOFF)
-            .addTag(TAG_EXECUTION)
+            .addTag(EXECUTION_WORK_NAME)
             .addTag(sessionTag(sessionId))
             .build()
         context.workManager.enqueueUniqueWork(
@@ -72,13 +76,6 @@ class AndroidSourceMigrationWork(private val context: Context) : SourceMigration
     }
 
     private companion object {
-        const val TAG_DISCOVERY = "source-migration-discovery"
-        const val TAG_EXECUTION = "source-migration-execution"
-
-        fun discoveryWorkName(sessionId: SourceMigrationSessionId) = "$TAG_DISCOVERY-${sessionId.value}"
-
-        fun executionWorkName(sessionId: SourceMigrationSessionId) = "$TAG_EXECUTION-${sessionId.value}"
-
         fun sessionTag(sessionId: SourceMigrationSessionId) = "source-migration-${sessionId.value}"
     }
 }

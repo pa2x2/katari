@@ -15,6 +15,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.statistics.service.StatisticsPreferences
 import tachiyomi.domain.statistics.service.StatisticsRecapSchedule
+import tachiyomi.domain.statistics.service.StatisticsRecapSchedule.Companion.WORK_NAME
 import tachiyomi.domain.work.WorkOutcome
 import kotlin.time.Duration.Companion.days
 
@@ -32,18 +33,18 @@ class InProcessStatisticsRecapSchedule(
     private val recapDue: StatisticsRecapDue,
     private val notifications: StatisticsRecapNotifications,
 ) : StatisticsRecapSchedule, ResumableWork {
-    override val kinds: Set<String> = setOf(NAME)
+    override val kinds: Set<String> = setOf(WORK_NAME)
 
     override suspend fun setupTask() {
         val preferences = StatisticsPreferences(profileStore.profileStore(activeProfileProvider.activeProfileId))
         if (!preferences.monthlyRecapNotification.get() && !preferences.yearlyRecapNotification.get()) {
-            work.cancelPeriodic(NAME)
+            work.cancelPeriodic(WORK_NAME)
             return
         }
         work.schedulePeriodic(
-            NAME,
+            WORK_NAME,
             1.days,
-            InProcessWorkRequest(resumeAs = NAME) { deliver() },
+            InProcessWorkRequest(resumeAs = WORK_NAME) { deliver() },
             firstRunIn = StatisticsRecapSchedule.delayUntilFirstRun(),
         )
     }
@@ -60,10 +61,5 @@ class InProcessStatisticsRecapSchedule(
     } catch (e: Exception) {
         logcat(LogPriority.ERROR, e) { "Checking for due statistics recaps failed" }
         WorkOutcome.RetryLater
-    }
-
-    private companion object {
-        // The name of Android's recap work
-        const val NAME = "StatisticsRecapNotification"
     }
 }

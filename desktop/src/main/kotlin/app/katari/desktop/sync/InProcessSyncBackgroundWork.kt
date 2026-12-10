@@ -6,12 +6,15 @@ import app.katari.desktop.work.InProcessWorkRequest
 import app.katari.desktop.work.ResumableWork
 import app.katari.sync.client.trigger.SyncBackgroundRun
 import app.katari.sync.client.trigger.SyncBackgroundWork
+import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.BACKOFF
+import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.HAND_OFF_WORK_NAME
+import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.LONG_RUN_WORK_NAME
+import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.PERIODIC_WORK_NAME
+import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.RETRY_WORK_NAME
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import tachiyomi.domain.work.WorkBackoff
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * Sync's background work as [InProcessWork], which runs while the app is open: the periodic sync, a hand-off or retry
@@ -27,41 +30,41 @@ class InProcessSyncBackgroundWork(
     private val run: () -> SyncBackgroundRun,
     private val longRunNotification: DesktopSyncLongRunNotification,
 ) : SyncBackgroundWork, ResumableWork {
-    override val kinds: Set<String> = setOf(PERIODIC, HAND_OFF, RETRY, LONG_RUN)
+    override val kinds: Set<String> = setOf(PERIODIC_WORK_NAME, HAND_OFF_WORK_NAME, RETRY_WORK_NAME, LONG_RUN_WORK_NAME)
 
     // The app runs on in the tray, its live channel open, until the person quits it
     override fun keepConnected(connected: Boolean) = Unit
 
     override suspend fun schedulePeriodic(enabled: Boolean, every: Duration) {
         if (!enabled) {
-            work.cancelPeriodic(PERIODIC)
+            work.cancelPeriodic(PERIODIC_WORK_NAME)
             return
         }
-        val request = InProcessWorkRequest(resumeAs = PERIODIC, requiresNetwork = true) { run().periodic() }
-        work.schedulePeriodic(PERIODIC, every, request)
+        val request = InProcessWorkRequest(resumeAs = PERIODIC_WORK_NAME, requiresNetwork = true) { run().periodic() }
+        work.schedulePeriodic(PERIODIC_WORK_NAME, every, request)
     }
 
     override fun handOff() {
         val request = InProcessWorkRequest(
-            resumeAs = HAND_OFF,
+            resumeAs = HAND_OFF_WORK_NAME,
             requiresNetwork = true,
-            backoff = HAND_OFF_BACKOFF,
+            backoff = BACKOFF,
         ) { run().handOff() }
         // A newer hand-off sends everything an older one would have.
-        work.enqueue(HAND_OFF, ExistingWorkPolicy.Replace, request)
+        work.enqueue(HAND_OFF_WORK_NAME, ExistingWorkPolicy.Replace, request)
     }
 
     override fun retry() {
-        val request = InProcessWorkRequest(resumeAs = RETRY, requiresNetwork = true, backoff = RETRY_BACKOFF) {
+        val request = InProcessWorkRequest(resumeAs = RETRY_WORK_NAME, requiresNetwork = true, backoff = BACKOFF) {
             run().retry()
         }
         // Replacing the work would start it over without its backoff, at once after each run that leaves work.
-        work.enqueue(RETRY, ExistingWorkPolicy.Keep, request)
+        work.enqueue(RETRY_WORK_NAME, ExistingWorkPolicy.Keep, request)
     }
 
     // The run itself waits for Wi-Fi where a first download must (D022); the work only needs a network
     override fun longRun(onMetered: Boolean) {
-        val request = InProcessWorkRequest(resumeAs = LONG_RUN, requiresNetwork = true, backoff = LONG_RUN_BACKOFF) {
+        val request = InProcessWorkRequest(resumeAs = LONG_RUN_WORK_NAME, requiresNetwork = true, backoff = BACKOFF) {
             try {
                 run().longRun(longRunNotification::show)
             } finally {
@@ -69,30 +72,19 @@ class InProcessSyncBackgroundWork(
             }
         }
         // The work already going carries the run on; a second one would only wait for the same run.
-        work.enqueue(LONG_RUN, ExistingWorkPolicy.Keep, request)
+        work.enqueue(LONG_RUN_WORK_NAME, ExistingWorkPolicy.Keep, request)
     }
 
-    override fun dropLongRun() = work.cancel(LONG_RUN)
+    override fun dropLongRun() = work.cancel(LONG_RUN_WORK_NAME)
 
     override fun allowsBackgroundSync(): Boolean = true
 
     override suspend fun resume(kind: String, input: Map<String, String>) {
         when (kind) {
-            HAND_OFF -> handOff()
-            RETRY -> retry()
+            HAND_OFF_WORK_NAME -> handOff()
+            RETRY_WORK_NAME -> retry()
             // The triggers schedule these again once the app starts, the long run while the stage still asks for it.
-            PERIODIC, LONG_RUN -> Unit
+            PERIODIC_WORK_NAME, LONG_RUN_WORK_NAME -> Unit
         }
-    }
-
-    private companion object {
-        // The names of Android's sync work
-        const val PERIODIC = "SyncPeriodic"
-        const val HAND_OFF = "SyncHandOff"
-        val HAND_OFF_BACKOFF = WorkBackoff(initialDelay = 30.seconds)
-        const val RETRY = "SyncRetry"
-        val RETRY_BACKOFF = WorkBackoff(initialDelay = 30.seconds)
-        const val LONG_RUN = "SyncLongRun"
-        val LONG_RUN_BACKOFF = WorkBackoff(initialDelay = 30.seconds)
     }
 }

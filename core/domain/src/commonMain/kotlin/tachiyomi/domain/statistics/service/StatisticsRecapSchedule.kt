@@ -21,6 +21,9 @@ interface StatisticsRecapSchedule {
     suspend fun setupTask()
 
     companion object {
+        // Work queued under this name stays queued across app updates, so it never changes
+        const val WORK_NAME = "StatisticsRecapNotification"
+
         private val RUN_TIME = LocalTime(10, 0)
 
         /** How long from now until a new schedule's first check. */
