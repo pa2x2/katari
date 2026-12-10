@@ -85,8 +85,9 @@ interface VideoPlayer {
     fun setSubtitleDelay(delayMs: Long)
 
     /**
-     * Plays the sound [delayMs] later than the picture, or earlier for a negative delay. It holds until changed,
-     * through seeks and track changes, and the position the player reports stays the picture's.
+     * Plays the sound [delayMs] of the video's time later than the picture, or earlier for a negative delay, so at
+     * double speed it is heard half as late. It holds until changed, through seeks and track changes, and the
+     * position the player reports stays the picture's.
      */
     fun setAudioDelay(delayMs: Long)
 

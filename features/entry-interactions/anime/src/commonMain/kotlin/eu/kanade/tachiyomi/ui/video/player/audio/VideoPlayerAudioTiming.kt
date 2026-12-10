@@ -5,6 +5,8 @@ import eu.kanade.tachiyomi.ui.video.player.timing.TIMING_STEP_MS
 import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
 import eu.kanade.tachiyomi.ui.video.player.timing.steppedTiming
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,7 +20,7 @@ import kotlinx.coroutines.launch
  * moves to another output that has a timing, [outputNotice] tells of it, as the sound then moves with no other sign.
  */
 internal class VideoPlayerAudioTiming(
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
     outputs: Flow<SoundOutput>,
     private val preferences: AnimePlayerDevicePreferences,
 ) {
@@ -27,6 +29,7 @@ internal class VideoPlayerAudioTiming(
 
     private val mutableOutputNotice = MutableStateFlow<AudioOutputNotice?>(null)
     val outputNotice: StateFlow<AudioOutputNotice?> = mutableOutputNotice.asStateFlow()
+    private var outputNoticeTimeout: Job? = null
 
     init {
         scope.launch {
@@ -34,9 +37,11 @@ internal class VideoPlayerAudioTiming(
                 val changed = mutableState.value.output != null
                 val delayMs = preferences.audioTiming(output.key).get()
                 mutableState.value = AudioTimingState(output, delayMs)
-                mutableOutputNotice.value = output.name
-                    ?.takeIf { changed && delayMs != 0L }
-                    ?.let { AudioOutputNotice(it, delayMs) }
+                showOutputNotice(
+                    output.name
+                        ?.takeIf { changed && delayMs != 0L }
+                        ?.let { AudioOutputNotice(it, delayMs) },
+                )
             }
         }
     }
@@ -47,7 +52,7 @@ internal class VideoPlayerAudioTiming(
         val output = current.output ?: return
         if (current.delayMs == delayMs) return
         mutableState.value = current.copy(delayMs = delayMs)
-        mutableOutputNotice.value = null
+        showOutputNotice(null)
         val preference = preferences.audioTiming(output.key)
         if (delayMs == 0L) preference.delete() else preference.set(delayMs)
     }
@@ -57,8 +62,19 @@ internal class VideoPlayerAudioTiming(
         set(steppedTiming(mutableState.value.delayMs + steps * TIMING_STEP_MS, VideoPlayerTiming.Audio))
     }
 
-    fun dismissOutputNotice() {
-        mutableOutputNotice.value = null
+    /**
+     * Shows [notice] for a few seconds, timed here rather than where it shows: an output change while the player is
+     * hidden, such as in picture-in-picture, is over by the time it comes back.
+     */
+    private fun showOutputNotice(notice: AudioOutputNotice?) {
+        outputNoticeTimeout?.cancel()
+        mutableOutputNotice.value = notice
+        outputNoticeTimeout = notice?.let {
+            scope.launch {
+                delay(OUTPUT_NOTICE_MS)
+                mutableOutputNotice.value = null
+            }
+        }
     }
 }
 
@@ -76,3 +92,6 @@ internal data class AudioOutputNotice(
     val outputName: String,
     val delayMs: Long,
 )
+
+// Long enough to read an output's name
+private const val OUTPUT_NOTICE_MS = 4_000L

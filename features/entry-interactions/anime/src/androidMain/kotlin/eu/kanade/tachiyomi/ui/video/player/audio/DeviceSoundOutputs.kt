@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -17,12 +18,13 @@ import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
 
 /**
- * The output Android plays media on, read again each time an output is connected or removed. Android 13 says which
- * output that is; before it, the output Android picks first among those connected stands for it, an external one over
- * the speaker.
+ * The output Android plays media on, read again each time an output is connected or removed, and each time the app's
+ * own playback changes, which includes its sound moving to another connected output, such as from the media output
+ * picker. Android 13 says which output that is; before it, the output Android picks first among those connected
+ * stands for it, an external one over the speaker.
  */
 internal fun deviceSoundOutputs(context: Context, audioManager: AudioManager): Flow<SoundOutput> = callbackFlow {
-    val callback = object : AudioDeviceCallback() {
+    val devices = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
             trySend(audioManager.mediaOutput(context))
         }
@@ -31,9 +33,19 @@ internal fun deviceSoundOutputs(context: Context, audioManager: AudioManager): F
             trySend(audioManager.mediaOutput(context))
         }
     }
+    val playback = object : AudioManager.AudioPlaybackCallback() {
+        override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) {
+            trySend(audioManager.mediaOutput(context))
+        }
+    }
+    val handler = Handler(Looper.getMainLooper())
     // Called back at once with the devices already connected, which sends the output playing now
-    audioManager.registerAudioDeviceCallback(callback, Handler(Looper.getMainLooper()))
-    awaitClose { audioManager.unregisterAudioDeviceCallback(callback) }
+    audioManager.registerAudioDeviceCallback(devices, handler)
+    audioManager.registerAudioPlaybackCallback(playback, handler)
+    awaitClose {
+        audioManager.unregisterAudioDeviceCallback(devices)
+        audioManager.unregisterAudioPlaybackCallback(playback)
+    }
 }.distinctUntilChanged()
 
 private fun AudioManager.mediaOutput(context: Context): SoundOutput {

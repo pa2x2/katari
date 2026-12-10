@@ -5,9 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import eu.kanade.tachiyomi.ui.video.player.audio.VideoPlayerAudioTiming
@@ -50,12 +47,6 @@ internal fun BoxScope.VideoPlayerTimingOverlays(
         }
     }
     val outputNotice = audioTiming.outputNotice.collectAsState().value
-    if (outputNotice != null) {
-        LaunchedEffect(outputNotice) {
-            delay(OUTPUT_NOTICE_MS)
-            audioTiming.dismissOutputNotice()
-        }
-    }
 
     val bar = ui.timingBar?.takeIf { !ui.settingsVisible && !barCovered }
     when {
@@ -108,22 +99,23 @@ internal fun BoxScope.VideoPlayerTimingOverlays(
     }
 }
 
-/** The timing a key set a moment ago, held long enough for the pill to be read; null once it has been. */
+/**
+ * The timing a key set a moment ago, held long enough for the pill to be read; null once it has been. The step is
+ * cleared after its hold, or when the overlays leave the screen, so they don't show it again when they come back.
+ */
 @Composable
 private fun rememberKeyedTiming(ui: VideoPlayerWatchUiState): VideoPlayerTiming? {
-    var shown by remember { mutableStateOf<VideoPlayerTiming?>(null) }
     val step = ui.timingKeyStep
     LaunchedEffect(step) {
         if (step == null) return@LaunchedEffect
-        shown = step.timing
-        delay(KEYED_PILL_HOLD_MS)
-        shown = null
+        try {
+            delay(KEYED_PILL_HOLD_MS)
+        } finally {
+            if (ui.timingKeyStep === step) ui.timingKeyStep = null
+        }
     }
-    return shown
+    return step?.timing
 }
 
 private const val NOTICE_MS = 8_000L
-
-// Long enough to read an output's name, shorter than a notice with an action to reach
-private const val OUTPUT_NOTICE_MS = 4_000L
 private const val KEYED_PILL_HOLD_MS = 1_500L
