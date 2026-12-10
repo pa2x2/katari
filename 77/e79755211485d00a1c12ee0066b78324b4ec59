@@ -1,0 +1,43 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/KatariTheme.kt
+  s_30d68a6805696b::t_022a8acb1a9033 50-58,148
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/MotionScope.kt
+  s_30d68a6805696b::t_e572429362d686 4,7,14-16,21-22,25-33
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/StillMotion.kt
+  s_30d68a6805696b::t_9c6ec93d9fee56 5,7-9,18
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentEndlessViewer.kt
+  s_30d68a6805696b::t_df2dcd839c7471 378,380-384,395-396,398-399,401-403
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/paging/BookDocumentPagedNavigation.kt
+  s_fda9fd00a9c347::t_2c0563962b2bbe 136-138,147-148
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/PagerPage.kt
+  s_30d68a6805696b::t_8a606ecec5daad 15,39-40,96-100
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/strip/StripViewer.kt
+  s_30d68a6805696b::t_fe3c0036696588 206,208,212-217
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/reader/eink/EInkRefreshHost.kt
+  s_30d68a6805696b::t_1f5dfcdb16fbe4 32-33,35
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/reader/eink/EInkSwipeTurns.kt
+  s_30d68a6805696b::t_592185e7394ed8 5-7,19-20,22-25,43,47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "77e79755211485d00a1c12ee0066b78324b4ec59",
+  "prompts": {},
+  "sessions": {
+    "s_30d68a6805696b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74323b47-bd4a-4131-b7de-15cea48284f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
