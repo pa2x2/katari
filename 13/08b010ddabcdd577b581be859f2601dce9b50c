@@ -1,0 +1,29 @@
+.agents/skills/ui-kit/components.md
+  s_a390a82a36a59d::t_5de55bbbbbf772 202
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/MessageRow.kt
+  s_a390a82a36a59d::t_3db7d488b53dac 49
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/OfferNote.kt
+  s_a390a82a36a59d::t_838c31c03a898d 79
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/StatusLine.kt
+  s_a390a82a36a59d::t_7d92943db11814 29-30
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/TrailingControlsLayout.kt
+  s_a390a82a36a59d::t_2b0b4a70f3b8f8 22-30,56,97,165
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/NoticeCard.kt
+  s_a390a82a36a59d::t_289d72246fa26b 73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1308b010ddabcdd577b581be859f2601dce9b50c",
+  "prompts": {},
+  "sessions": {
+    "s_a390a82a36a59d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c6e5f5e-8db4-4727-bdd9-6f694473da6e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
