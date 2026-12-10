@@ -1,0 +1,19 @@
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerStatusOverlays.kt
+  s_a390a82a36a59d::t_bcd2118c42c793 141-151
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fcbb5e7de31c0f5f304c394f48c6862c8359d992",
+  "prompts": {},
+  "sessions": {
+    "s_a390a82a36a59d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c6e5f5e-8db4-4727-bdd9-6f694473da6e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
