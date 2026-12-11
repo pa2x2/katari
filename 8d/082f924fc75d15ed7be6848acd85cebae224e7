@@ -1,0 +1,25 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/MediaToolbar.kt
+  s_c8cc1a4ac99b96::t_fe889c6aff56d7 23-27,62-66,73-74,114-117,122,124,126-133,136-139,143
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerBarPlayback.kt
+  s_c8cc1a4ac99b96::t_3153af30d35f48 1-26
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerBottomPanel.kt
+  s_c8cc1a4ac99b96::t_d318bdb8cbf7a8 3,47-51,55,57-59,62,64-66,77,86,90-93
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerTimelineToolbar.kt
+  s_c8cc1a4ac99b96::t_16ab69f9c8834a 30-35,39-40,59-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8d082f924fc75d15ed7be6848acd85cebae224e7",
+  "prompts": {},
+  "sessions": {
+    "s_c8cc1a4ac99b96": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "94a6e891-00fc-4efa-ab7a-d06bb7e51a9e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
