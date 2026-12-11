@@ -1,0 +1,25 @@
+app-ui/src/commonMain/kotlin/app/katari/profiles/ui/switcher/ProfileSwitcher.kt
+  s_212818f692ae60::t_954a316afc0ebc 13-15,24,30-34
+app-ui/src/commonMain/kotlin/app/katari/profiles/ui/switcher/ProfileSwitcherHost.kt
+  s_212818f692ae60::t_47a7aa6bc78805 50
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_212818f692ae60::t_d4deccf7f416ce 2332-2333
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/Sidebar.kt
+  s_212818f692ae60::t_73ec109361d900 210-211,219,231
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "121b7ba545919b6444c169aad1ee0988486f862d",
+  "prompts": {},
+  "sessions": {
+    "s_212818f692ae60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0fdbc895-451d-49ad-939e-cb2016934418",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
