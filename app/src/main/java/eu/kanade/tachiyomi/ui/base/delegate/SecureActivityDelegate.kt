@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import app.katari.android.di.appGraph
@@ -42,6 +43,7 @@ class SecureActivityDelegateImpl : SecureActivityDelegate, DefaultLifecycleObser
 
     override fun onCreate(owner: LifecycleOwner) {
         setSecureScreen()
+        askWhenHeld()
     }
 
     override fun onResume(owner: LifecycleOwner) {
@@ -64,6 +66,16 @@ class SecureActivityDelegateImpl : SecureActivityDelegate, DefaultLifecycleObser
         } else {
             securityPreferences.useAuthenticator.set(false)
         }
+    }
+
+    // The lock can hold after the activity resumed: the app checks how long the user was away only once it is back in
+    // front, after the activity's onResume asked
+    private fun askWhenHeld() {
+        activity.appGraph.activeProfileLock.isHeld
+            .onEach { held ->
+                if (held && activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) requestAppUnlock()
+            }
+            .launchIn(activity.lifecycleScope)
     }
 
     private fun setSecureScreen() {
