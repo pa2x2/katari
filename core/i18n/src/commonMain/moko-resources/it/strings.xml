@@ -178,7 +178,6 @@
     <string name="label_migration">Migra</string>
     <string name="label_extensions">Estensioni</string>
     <string name="label_extension_info">Informazioni estensione</string>
-    <string name="action_global_search">Ricerca globale</string>
     <string name="action_display_download_badge">Capitoli scaricati</string>
     <string name="action_reset">Reimposta</string>
     <string name="ext_update">Aggiorna</string>

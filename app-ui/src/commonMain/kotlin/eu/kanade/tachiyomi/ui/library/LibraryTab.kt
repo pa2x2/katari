@@ -197,7 +197,6 @@ data object LibraryTab : Tab {
             frame = ScreenFrame.Covers,
             topBar = {
                 val title = state.getToolbarTitle(
-                    defaultTitle = stringResource(MR.strings.label_library),
                     defaultCategoryTitle = stringResource(MR.strings.label_default),
                     page = state.coercedActivePageIndex,
                 )
@@ -461,13 +460,8 @@ data object LibraryTab : Tab {
 
         NavigationBackHandler(
             state = rememberNavigationEventState(NavigationEventInfo.None),
-            isBackEnabled = state.selectionMode || state.searchQuery != null,
-            onBackCompleted = {
-                when {
-                    state.selectionMode -> viewModel.clearSelection()
-                    state.searchQuery != null -> viewModel.search(null)
-                }
-            },
+            isBackEnabled = state.selectionMode,
+            onBackCompleted = viewModel::clearSelection,
         )
 
         HideDocks(hidden = state.selectionMode)

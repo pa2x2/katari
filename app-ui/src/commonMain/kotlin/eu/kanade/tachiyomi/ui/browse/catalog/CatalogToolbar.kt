@@ -8,8 +8,7 @@ import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
-import app.katari.presentation.kit.navigation.AppBarTitle
-import app.katari.presentation.kit.navigation.SearchToolbar
+import app.katari.presentation.kit.navigation.SearchAppBar
 import app.katari.presentation.kit.refresh.refreshAppBarAction
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -29,13 +28,13 @@ internal fun CatalogToolbar(
     onRefresh: () -> Unit,
     refreshEnabled: Boolean,
 ) {
-    SearchToolbar(
-        navigateUp = navigateUp,
-        titleContent = { AppBarTitle(title) },
+    SearchAppBar(
+        title = title,
         searchQuery = searchQuery,
         onChangeSearchQuery = onSearchQueryChange,
+        placeholderText = stringResource(MR.strings.search_hint_named, title),
+        navigateUp = navigateUp,
         onSearch = onSearch,
-        onClickCloseSearch = navigateUp,
         actions = {
             AppBarActions(
                 actions = buildList {

@@ -74,7 +74,6 @@
     <string name="action_select_all">အားလုံးကို ရွေးချယ်ပါ</string>
     <string name="action_select_inverse">ရွေးချယ်မှု ပြောင်းပြန်ပါ</string>
     <string name="action_mark_as_read">ဖတ်ပြီးပြီး</string>
-    <string name="action_global_search">ကမ္ဘာလုံးဆိုင်ရာ ရှာဖွေမှု</string>
     <string name="action_mark_as_unread">မဖတ်ရသေးဘူး</string>
     <string name="action_mark_previous_as_read">ယခင် အပိုင်းများကို ဖတ်ပြီးပြီး</string>
     <string name="action_download">သိမ်းယူထားမယ်</string>

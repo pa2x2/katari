@@ -52,7 +52,6 @@
     <string name="action_mark_as_read">Пазначыць як прачытанае</string>
     <string name="action_select_inverse">Інвертаваць выбар</string>
     <string name="action_select_all">Выбраць усе</string>
-    <string name="action_global_search">Глабальны пошук</string>
     <string name="action_search_settings">Пошук налад</string>
     <string name="action_search">Пошук</string>
     <string name="action_sort_date_added">Дата дадання</string>

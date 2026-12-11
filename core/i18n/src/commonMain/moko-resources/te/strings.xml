@@ -30,7 +30,6 @@
     <string name="action_mark_as_read">చదివినట్లు గుర్తును పెట్టుము</string>
     <string name="action_select_inverse">ఎంపికలను విపరీతమును చేయుము</string>
     <string name="action_select_all">అన్నిటినీ ఎంచుకోండి</string>
-    <string name="action_global_search">ప్రాపంచిక శోధన</string>
     <string name="action_search_settings">శోధన అమరికలు</string>
     <string name="action_search">వెతకండి</string>
     <string name="action_sort_date_added">జోడించబడిన తేదీ</string>

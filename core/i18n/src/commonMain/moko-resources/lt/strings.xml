@@ -136,7 +136,6 @@
     <string name="action_mark_as_read">Žymėti kaip skaitytą</string>
     <string name="action_select_inverse">Atvirkščias žymėjimas</string>
     <string name="action_select_all">Žymėti visus</string>
-    <string name="action_global_search">Globali paieška</string>
     <string name="action_search_settings">Paieškos nustatymai</string>
     <string name="action_search">Paieška</string>
     <string name="action_sort_date_added">Pridėjimo data</string>

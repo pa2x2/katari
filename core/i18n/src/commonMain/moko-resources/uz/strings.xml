@@ -19,7 +19,6 @@
     <string name="action_mark_as_read">Õqilgan deb belgilash</string>
     <string name="action_select_inverse">Teskari tanlov</string>
     <string name="action_select_all">Hammasini tanlash</string>
-    <string name="action_global_search">Global qidirish</string>
     <string name="action_search_settings">Qidirish sozlamalari</string>
     <string name="action_search">Qidirish</string>
     <string name="action_sort_date_added">Qõshilgan sana</string>

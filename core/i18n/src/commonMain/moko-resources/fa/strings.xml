@@ -297,7 +297,6 @@
     <string name="action_mark_as_read">علامت گذاری به عنوان خوانده شده</string>
     <string name="action_select_inverse">معکوس کردن انتخاب شده</string>
     <string name="action_select_all">انتخاب همه</string>
-    <string name="action_global_search">جست و جوی کامل</string>
     <string name="action_search">جست و جو</string>
     <string name="action_sort_latest_chapter">اخرین قسمت</string>
     <string name="action_sort_last_read">آخرین خوانده ‌شده</string>

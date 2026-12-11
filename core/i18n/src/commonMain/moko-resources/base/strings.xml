@@ -85,8 +85,11 @@
     <string name="library_reshuffle_entry_read">When I finish a title</string>
     <string name="action_search">Search</string>
     <string name="action_search_hint">Search…</string>
+    <string name="search_hint_named">Search %1$s</string>
+    <string name="search_hint_count">%1$s · %2$d</string>
+    <string name="library_search_hint">Search library</string>
+    <string name="history_search_hint">Search history</string>
     <string name="action_search_settings">Search settings</string>
-    <string name="action_global_search">Global search</string>
     <string name="action_select_all">Select all</string>
     <!-- Editing commands of a text field's or a web page's right-click menu -->
     <string name="action_cut">Cut</string>
@@ -3269,6 +3272,7 @@
     <!-- Source Screen -->
     <string name="source_empty_screen">No source found</string>
     <string name="source_find_hint">Find a source</string>
+    <string name="extension_find_hint">Find an extension</string>
 
     <!-- Source Filter Screen -->
     <string name="source_filter_empty_screen">No installed source found</string>

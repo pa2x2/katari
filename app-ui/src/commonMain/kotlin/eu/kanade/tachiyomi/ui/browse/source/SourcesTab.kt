@@ -9,9 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.FilterList
-import app.katari.icons.materialsymbols.rounded.TravelExplore
 import app.katari.presentation.kit.navigation.AppBar
-import app.katari.presentation.kit.shortcut.ScreenShortcuts
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -23,7 +21,6 @@ import eu.kanade.presentation.browse.SourcesFilterSheet
 import eu.kanade.presentation.browse.SourcesScreen
 import eu.kanade.presentation.components.TabContent
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreen
-import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
@@ -42,12 +39,6 @@ fun Screen.sourcesTab(): TabContent {
     return TabContent(
         titleRes = MR.strings.label_sources,
         actions = listOf(
-            AppBar.Action(
-                title = stringResource(MR.strings.action_global_search),
-                icon = MaterialSymbols.Rounded.TravelExplore,
-                onClick = { navigator.push(GlobalSearchScreen()) },
-                shortcut = ScreenShortcuts.Search,
-            ),
             AppBar.Action(
                 title = stringResource(MR.strings.action_filter),
                 icon = MaterialSymbols.Rounded.FilterList,

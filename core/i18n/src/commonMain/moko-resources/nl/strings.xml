@@ -176,7 +176,6 @@
     <string name="notification_cover_update_failed">Updaten van omslag mislukt</string>
     <string name="action_filter_bookmarked">Met bladwijzer</string>
     <string name="licensed">Gelicenseerd</string>
-    <string name="action_global_search">Globaal zoeken</string>
     <string name="action_display_download_badge">Gedownloade hoofdstukken</string>
     <string name="other_source">Anders</string>
     <string name="action_global_search_hint">Globaal zoeken…</string>

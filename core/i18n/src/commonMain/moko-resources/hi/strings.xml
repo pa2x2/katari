@@ -19,7 +19,6 @@
     <string name="action_sort_total">कुल अध्याय</string>
     <string name="action_sort_last_read">आखिर में पढ़ा हुआ</string>
     <string name="action_search">खोज</string>
-    <string name="action_global_search">वैश्विक खोज</string>
     <string name="action_select_all">सभी का चयन करे</string>
     <string name="action_mark_as_read">पढ़ा हुआ चिह्न करे</string>
     <string name="action_mark_as_unread">अपठित चिह्न करे</string>

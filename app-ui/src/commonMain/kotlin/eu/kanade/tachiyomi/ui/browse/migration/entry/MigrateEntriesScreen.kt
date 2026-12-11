@@ -32,6 +32,7 @@ import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.AppBarTitle
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.navigation.SearchToolbar
+import app.katari.presentation.kit.navigation.searchAppBarAction
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sourcemigration.config.MigrationConfigScreen
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -113,7 +114,10 @@ data class MigrateEntriesScreen(
                             },
                         )
                         AppBarActions(
-                            listOf(
+                            listOfNotNull(
+                                searchAppBarAction {
+                                    viewModel.setSearchQuery("")
+                                }.takeIf { state.searchQuery == null },
                                 AppBar.Action(
                                     title = selectAllLabel,
                                     icon = MaterialSymbols.Rounded.SelectAll,

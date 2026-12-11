@@ -1,11 +1,15 @@
 package app.katari.presentation.kit.field
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.ImeAction
@@ -38,9 +42,12 @@ fun SearchField(
     modifier: Modifier = Modifier,
     onSearch: (() -> Unit)? = null,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
     BasicTextField(
         state = state,
         modifier = modifier.typingFocus(),
+        interactionSource = interactionSource,
         textStyle = searchFieldTextStyle(),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         onKeyboardAction = { onSearch?.invoke() },
@@ -52,6 +59,7 @@ fun SearchField(
                 placeholder = placeholder,
                 clearLabel = stringResource(MR.strings.action_clear),
                 onClear = { state.clearText() },
+                focused = focused,
                 innerTextField = innerTextField,
             )
         },

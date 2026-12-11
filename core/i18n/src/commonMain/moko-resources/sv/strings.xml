@@ -22,7 +22,6 @@
     <string name="action_sort_total">Totalt kapitel</string>
     <string name="action_sort_last_read">Senast läst</string>
     <string name="action_search">Sök</string>
-    <string name="action_global_search">Global sökning</string>
     <string name="action_select_all">Välj alla</string>
     <string name="action_mark_as_read">Markera som läst</string>
     <string name="action_mark_as_unread">Markera som oläst</string>

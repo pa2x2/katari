@@ -180,7 +180,6 @@
     <string name="action_pause">Paŭzigi</string>
     <string name="action_edit_cover">Redakti kovrilon</string>
     <string name="action_move_category">Agordi kategoriojn</string>
-    <string name="action_global_search">Serĉi ĉie</string>
     <string name="ext_updates_pending">Ĝisdatigoj atendantaj</string>
     <string name="pref_category_advanced">Altnivelaj</string>
     <string name="action_mark_previous_as_read">Marki la antaŭan kiel legita</string>

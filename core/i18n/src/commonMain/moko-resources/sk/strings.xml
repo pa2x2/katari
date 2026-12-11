@@ -23,7 +23,6 @@
     <string name="action_sort_total">Všetky kapitoly</string>
     <string name="action_sort_last_read">Naposledy čítané</string>
     <string name="action_search">Hľadať</string>
-    <string name="action_global_search">Hľadať všade</string>
     <string name="action_select_all">Vybrať všetko</string>
     <string name="action_mark_as_read">Označiť ako prečítané</string>
     <string name="action_mark_as_unread">Označiť ako neprečítané</string>

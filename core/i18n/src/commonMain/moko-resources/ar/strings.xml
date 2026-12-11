@@ -119,7 +119,6 @@
     <string name="restore_completed">اكتملت الاستعادة</string>
     <string name="restoring_backup">تُستعاد النسخة الاحتياطية</string>
     <string name="creating_backup">تُنشأ النسخة الاحتياطية</string>
-    <string name="action_global_search">بحث شامل</string>
     <string name="color_filter_r_value">احمر</string>
     <string name="color_filter_g_value">اخضر</string>
     <string name="color_filter_b_value">أزرق</string>

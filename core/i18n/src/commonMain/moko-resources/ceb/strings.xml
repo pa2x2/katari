@@ -16,7 +16,6 @@
     <string name="action_sort_date_added">Gidugang ang petsa</string>
     <string name="action_search">Pangitaa</string>
     <string name="action_search_settings">Mga setting sa pagpangita</string>
-    <string name="action_global_search">Pangkalibutanon nga pagpangita</string>
     <string name="action_select_all">Pilia ang tanan</string>
     <string name="action_select_inverse">Pagpili inverse</string>
     <string name="action_mark_as_read">Markahi nga gibasa</string>

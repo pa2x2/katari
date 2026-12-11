@@ -27,7 +27,6 @@
     <string name="action_sort_total">ចំនួនភាគសរុប</string>
     <string name="action_sort_chapter_fetch_date">ថ្ងៃខែដែលបានឆែកមើល</string>
     <string name="action_sort_date_added">តាមកាលបរិច្ឆេទដែលបានបញ្ចូល</string>
-    <string name="action_global_search">ស្វែងរកជាសកល</string>
     <string name="action_select_inverse">ជ្រើសរើសផ្ទុយ</string>
     <string name="action_mark_as_read">បញ្ជាក់ថាបានអាន</string>
     <string name="action_download">ទាញយក</string>

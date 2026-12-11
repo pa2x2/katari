@@ -167,7 +167,6 @@
     <string name="action_search">Kërko</string>
     <string name="action_search_hint">Kërko…</string>
     <string name="action_search_settings">Cilësimet e kërkimit</string>
-    <string name="action_global_search">Kërkimi global</string>
     <string name="action_select_all">Selekto të gjitha</string>
     <string name="action_select_inverse">Zgjidhni anasjelltas</string>
     <string name="action_mark_as_unread">Shëno si të palexuar</string>

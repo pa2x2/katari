@@ -22,7 +22,6 @@
     <string name="action_sort_total">總章節數</string>
     <string name="action_sort_last_read">最近閱讀</string>
     <string name="action_search">搜尋</string>
-    <string name="action_global_search">全域搜尋</string>
     <string name="action_select_all">全選</string>
     <string name="action_mark_as_read">標示為已讀</string>
     <string name="action_mark_as_unread">標示為未讀</string>

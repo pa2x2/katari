@@ -19,7 +19,6 @@
     <string name="action_sort_total">মোট অধ্যায়</string>
     <string name="action_sort_last_read">সর্বশেষ পঠিত</string>
     <string name="action_search">খুঁজুন</string>
-    <string name="action_global_search">সর্বত্র খুঁজুন</string>
     <string name="action_select_all">সব নির্বাচন করুন</string>
     <string name="action_mark_as_read">পঠিত হিসেবে চিহ্নিত করুন</string>
     <string name="action_mark_as_unread">অপঠিত হিসাবে চিহ্নিত করুন</string>

@@ -78,7 +78,6 @@
     <string name="action_bookmark">बुकमार्क</string>
     <string name="action_mark_previous_as_read">मागील वाचलेले म्हणून चिन्हांकित करा</string>
     <string name="action_select_inverse">व्यस्त निवडा</string>
-    <string name="action_global_search">जागतिक शोध</string>
     <string name="secure_screen_summary">अ‍ॅप्स स्विच करताना अॅप मधील सामग्री लपवा व स्क्रीनशॉट अवरोधित करा</string>
     <string name="secure_screen">स्क्रीन सुरक्षित करा</string>
     <string name="lock_never">कधीही नाही</string>

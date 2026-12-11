@@ -15,7 +15,6 @@
     <string name="chapters">Luvut</string>
     <string name="label_recent_updates">Päivitykset</string>
     <string name="action_sort_total">Lukuja yhteensä</string>
-    <string name="action_global_search">Globaali haku</string>
     <string name="action_mark_as_unread">Merkitse lukemattomaksi</string>
     <string name="action_mark_previous_as_read">Merkitse aiemmat luetuiksi</string>
     <string name="action_bookmark">Kirjanmerkitse luku</string>

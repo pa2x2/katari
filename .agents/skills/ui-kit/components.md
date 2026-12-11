@@ -12,7 +12,8 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A screen's top bar, with an action mode while items are selected | `AppBar`, `AppBarTitle`, `UpButton` | `UpButton` takes another icon where "up" closes something, such as a full-screen editor |
 | The bar's actions: icons with tooltips, the rest in one "More" menu | `AppBarActions`, `AppBarAvatarButton` | The avatar button ends the actions, such as the active profile; an action's `spin` turns its icon while its work runs, or only its `arrows` over a still icon, such as sync's cloud; `showsProgress` for a title that follows work under way, which accessibility services read as it was moments ago |
 | Filter chips or a summary line under the app bar, in the same top bar | `AppBarExtension` | Filled like the bar (`actionMode` for a bar in action mode); never a `Surface` or row of your own under the bar |
-| An app bar that turns into a search field | `SearchToolbar` | |
+| The bar of a screen that exists to be searched (Library, History, Browse, a catalog): a search field in the title's place | `SearchAppBar` | Up, Back and a second Esc close the search on a home tab |
+| An app bar that turns into a search field | `SearchToolbar`, `searchAppBarAction` | The action opens it and folds into ⋮ like any other |
 | An overlay app bar continued by an action on a row beneath it | `OverlayBarRow` | Such as Search all chapters under a reader's search |
 | The screen's main action, floating | `FloatingActionButton`, `SmallFloatingActionButton` | The small one is a secondary jump stacked above the main one; `loading` shows the wait indicator in place of the icon while what the action opens is still being checked |
 | A prompt and its actions raised from the bottom edge, such as unsaved changes | `BottomActionBar` | Its contents line up with the screen's frame. A screen's main actions go in `Scaffold(actions)` instead |
@@ -126,7 +127,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A borderless button around content other buttons can't hold, such as an icon with a label over video | `ContentButton` | Not for an icon and a label in a row: check `ActionButton` and `StackedActionButton` first |
 | A chapter's or group's download state as a button, a group's ring in one piece per chapter | `DownloadIndicator` | |
 | Resume an entry from its cover or row, with its progress around the edge | `ResumeButton` | |
-| A screen's refresh | `PullRefresh`, `RefreshButton`, `refreshAppBarAction` | Pull to refresh always comes with a button or app bar action |
+| A screen's refresh | `PullRefresh`, `RefreshButton`, `refreshAppBarAction`, `refreshMenuAction` | Pull to refresh always comes with a button or app bar action; a home tab's refresh sits in its ⋮ (`refreshMenuAction`) |
 | The ways on from a page that explains something before the person starts, such as setting up a feature | `PageActions` | Under its row group cards and as wide as them: the main one filled, the others outlined below it |
 
 ## Choices and input
@@ -154,7 +155,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A text field | `TextField`, `SecureTextField` | |
 | A password field with a button that shows what is typed, such as a sign-in's | `PasswordField` | `contentType` tells autofill an existing password from a new one |
 | A text field with a menu of suggestions | `AutocompleteTextField` | |
-| A search field filtering a list or picker, or a query run on demand | `SearchField` | `SearchToolbar` when it lives in the app bar |
+| A search field filtering a list or picker, or a query run on demand | `SearchField` | `SearchAppBar` or `SearchToolbar` when it lives in the app bar |
 | A frameless multi-line text area | `PlainTextField` | |
 | A frameless editor for formatted text | `RichTextField` | |
 | A camera picture framed for scanning a code, such as another device's QR code | `ScanFrame` | A `ScanFrameNote` stands in the picture's place while there is none, such as a camera that needs permission |

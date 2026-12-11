@@ -235,6 +235,12 @@ private fun AppBarLayoutContent(
     )
 }
 
+/** Names the screen to its window by [title], for a bar whose title shows as something else, such as a search field. */
+@Composable
+internal fun ReportAppBarTitle(title: String?) {
+    LocalAppBarScreenTitle.current?.let { screenTitle -> SideEffect { screenTitle.title = title } }
+}
+
 @Composable
 fun AppBarTitle(
     title: String?,
@@ -242,7 +248,7 @@ fun AppBarTitle(
     subtitle: String? = null,
     titleSuffix: @Composable (() -> Unit)? = null,
 ) {
-    LocalAppBarScreenTitle.current?.let { screenTitle -> SideEffect { screenTitle.title = title } }
+    ReportAppBarTitle(title)
     Layout(modifier = modifier, measurePolicy = TitleOverSubtitle, content = {
         title?.let {
             Row(

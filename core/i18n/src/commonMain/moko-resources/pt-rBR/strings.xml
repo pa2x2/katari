@@ -176,7 +176,6 @@
     <string name="download_notifier_unknown_error">Não foi possível realizar o download do capítulo devido a um erro inesperado</string>
     <string name="download_notifier_no_network">Conexão à rede indisponível</string>
     <string name="download_notifier_download_paused">Downloads pausados</string>
-    <string name="action_global_search">Pesquisa global</string>
     <string name="other_source">Outras</string>
     <string name="action_global_search_hint">Pesquisa global…</string>
     <string name="latest">Recentes</string>

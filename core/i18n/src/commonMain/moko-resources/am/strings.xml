@@ -106,7 +106,6 @@
     <string name="action_mark_as_read">እንደተነበበ ምልክት ያድርጉ</string>
     <string name="action_select_inverse">ተገላቢጦሽ ምረጥ</string>
     <string name="action_select_all">ሁሉንም ምረጥ</string>
-    <string name="action_global_search">ዓለም አቀፍ ፍለጋ</string>
     <string name="action_search_settings">የፍለጋ ቅንብሮች</string>
     <string name="action_search">ፈልግ</string>
     <string name="action_sort_date_added">ቀን ታክሏል</string>

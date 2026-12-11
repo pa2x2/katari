@@ -39,6 +39,7 @@ kotlin {
                 implementation(libs.compose.multiplatform.animation)
                 implementation(libs.compose.multiplatform.animationGraphics)
                 implementation(libs.compose.multiplatform.uiUtil)
+                implementation(libs.compose.multiplatform.navigationEvent)
                 implementation(libs.compose.multiplatform.resources)
                 implementation(libs.coil.compose)
                 implementation(libs.androidx.annotation)
@@ -67,11 +68,6 @@ kotlin {
                 implementation(libs.androidx.paging.runtime)
                 // Only kit/widget uses Glance, and only the widget module, which ships Glance, calls it.
                 compileOnly(libs.androidx.glance.appWidget)
-            }
-        }
-        getByName("desktopMain") {
-            dependencies {
-                implementation(libs.compose.multiplatform.navigationEvent)
             }
         }
     }
