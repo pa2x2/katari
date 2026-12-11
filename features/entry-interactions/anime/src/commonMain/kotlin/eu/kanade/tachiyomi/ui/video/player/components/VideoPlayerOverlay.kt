@@ -213,6 +213,17 @@ internal fun VideoPlayerOverlay(
                         episodeNavigationEnabled = openingEpisodeId == null,
                         onPreviousEpisode = onPreviousEpisode,
                         onNextEpisode = onNextEpisode,
+                        // Where a pointer hovers, the bar is a desktop player's, with Play or Pause in it
+                        playback = if (onPointerOverControlsChange != null) {
+                            {
+                                VideoPlayerBarPlayback(
+                                    meansToPlay = playbackSnapshot.meansToPlay,
+                                    onTogglePlayback = onTogglePlayback,
+                                )
+                            }
+                        } else {
+                            null
+                        },
                         position = {
                             VideoPlayerPositionButton(
                                 positionMs = displayedPositionMs,
@@ -242,8 +253,9 @@ internal fun VideoPlayerOverlay(
                             )
                         },
                         duration = videoPlayerDurationLabel(playbackSnapshot.durationMs.coerceAtLeast(0L)),
-                        tools = {
+                        tools = { transport ->
                             VideoPlayerTimelineToolbar(
+                                transport = transport,
                                 chapter = partAt(displayedPositionMs)?.let { playing ->
                                     { slot ->
                                         VideoPlayerChapterLabel(

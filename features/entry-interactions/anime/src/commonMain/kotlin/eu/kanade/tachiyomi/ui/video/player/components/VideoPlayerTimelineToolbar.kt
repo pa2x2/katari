@@ -26,14 +26,17 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The bottom panel's tools, under the timeline: the chapter playing and the settings people change mid-episode on the
- * left, the episode list on the right. Subtitles shows only when the stream has subtitles to pick from. Rotate is null
- * where the window doesn't turn or ignores the app's orientation, which drops it too. The picture button switches
- * between Fit and Fill, and takes a pinch's zoom back to Fit. [volume] follows it where the controls set the volume,
- * and the full-screen button closes the row where the window has a full screen ([fullScreen] says whether it is in
- * it): both desktop's, which Android's row never shows.
+ * left, the episode list on the right. Under a mouse a [transport] leads the row, as on a desktop player's bar, and the
+ * settings join the episode list on the right. Subtitles shows only when the stream has subtitles to pick from. Rotate
+ * is null where the window doesn't turn or ignores the app's orientation, which drops it too. The picture button
+ * switches between Fit and Fill, and takes a pinch's zoom back to Fit. [volume] follows the transport where the
+ * controls set the volume, and the full-screen button closes the row where the window has a full screen
+ * ([fullScreen] says whether it is in it): both desktop's, which Android's row never shows.
  */
 @Composable
 internal fun VideoPlayerTimelineToolbar(
+    /** The episode and playback buttons leading the row under a mouse; null by touch. */
+    transport: (@Composable () -> Unit)?,
     /** The chapter playing, given the slot it takes; null without chapters. */
     chapter: (@Composable (Modifier) -> Unit)?,
     playbackSpeedLabel: String,
@@ -49,41 +52,52 @@ internal fun VideoPlayerTimelineToolbar(
     onToggleFullScreen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Under a mouse the settings sit at the end with the episode list, leaving the start to the transport
+    val settingsTrailing = transport != null
     MediaToolbar(modifier = modifier) {
+        transport?.invoke()
+        volume?.invoke()
         chapter?.invoke(Modifier.mediaToolbarSlot(fillsLeftover = true))
         MediaToolbarButton(
             icon = MaterialSymbols.Rounded.Speed,
             label = playbackSpeedLabel,
             onClick = onOpenSpeed,
             iconDescription = stringResource(MR.strings.anime_playback_speed),
-            modifier = Modifier.mediaToolbarSlot(labelDropOrder = SPEED_LABEL_DROP_ORDER).mediaControl(),
+            modifier = Modifier
+                .mediaToolbarSlot(trailing = settingsTrailing, labelDropOrder = SPEED_LABEL_DROP_ORDER)
+                .mediaControl(),
         )
         if (showSubtitles) {
-            IconButton(
-                icon = MaterialSymbols.Rounded.Subtitles,
-                contentDescription = stringResource(MR.strings.anime_playback_subtitles),
-                onClick = onOpenSubtitles,
-                modifier = Modifier.mediaControl(),
-                size = IconButtonSize.Large,
-            )
+            Box(modifier = Modifier.mediaToolbarSlot(trailing = settingsTrailing)) {
+                IconButton(
+                    icon = MaterialSymbols.Rounded.Subtitles,
+                    contentDescription = stringResource(MR.strings.anime_playback_subtitles),
+                    onClick = onOpenSubtitles,
+                    modifier = Modifier.mediaControl(),
+                    size = IconButtonSize.Large,
+                )
+            }
         }
         if (onRotate != null) {
-            IconButton(
-                icon = MaterialSymbols.Rounded.MobileRotate,
-                contentDescription = stringResource(MR.strings.anime_playback_rotate),
-                onClick = onRotate,
-                modifier = Modifier.mediaControl(),
-                size = IconButtonSize.Large,
-            )
+            Box(modifier = Modifier.mediaToolbarSlot(trailing = settingsTrailing)) {
+                IconButton(
+                    icon = MaterialSymbols.Rounded.MobileRotate,
+                    contentDescription = stringResource(MR.strings.anime_playback_rotate),
+                    onClick = onRotate,
+                    modifier = Modifier.mediaControl(),
+                    size = IconButtonSize.Large,
+                )
+            }
         }
         MediaToolbarButton(
             icon = picture.icon,
             label = picture.label(),
             onClick = onTogglePicture,
             iconDescription = stringResource(MR.strings.anime_playback_picture),
-            modifier = Modifier.mediaToolbarSlot(labelDropOrder = PICTURE_LABEL_DROP_ORDER).mediaControl(),
+            modifier = Modifier
+                .mediaToolbarSlot(trailing = settingsTrailing, labelDropOrder = PICTURE_LABEL_DROP_ORDER)
+                .mediaControl(),
         )
-        volume?.invoke()
         MediaToolbarButton(
             icon = MaterialSymbols.AutoMirroredRoundedFilled.ViewList,
             label = stringResource(MR.strings.episodes),
