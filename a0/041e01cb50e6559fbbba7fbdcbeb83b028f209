@@ -1,0 +1,143 @@
+core/common/src/desktopMain/kotlin/app/katari/core/common/platform/LinuxApi.kt
+  s_fda9fd00a9c347::t_f837ea6cb270ac 1-15
+core/common/src/desktopMain/kotlin/eu/kanade/tachiyomi/network/tls/LinuxCertificateAuthorities.kt
+  s_fda9fd00a9c347::t_78a8739abf5dfc 3,26
+core/common/src/desktopTest/kotlin/eu/kanade/tachiyomi/network/tls/LinuxCertificateAuthoritiesTest.kt
+  s_fda9fd00a9c347::t_325472cf0732cf 3,15
+desktop/src/main/kotlin/app/katari/desktop/appearance/FontconfigInterfaceFont.kt
+  s_fda9fd00a9c347::t_3b063749c18eb4 3,14
+desktop/src/main/kotlin/app/katari/desktop/appearance/PortalAccentColor.kt
+  s_fda9fd00a9c347::t_83884634a4f5f0 3,16
+desktop/src/main/kotlin/app/katari/desktop/appearance/PortalClockFormat.kt
+  s_fda9fd00a9c347::t_0d645fe733a0b2 3,15
+desktop/src/main/kotlin/app/katari/desktop/appearance/PortalColorScheme.kt
+  s_fda9fd00a9c347::t_55f136d4581f55 3,12
+desktop/src/main/kotlin/app/katari/desktop/appearance/PortalReducedMotion.kt
+  s_fda9fd00a9c347::t_64cba59ce67ca7 3,12
+desktop/src/main/kotlin/app/katari/desktop/appearance/PortalSettings.kt
+  s_fda9fd00a9c347::t_0db8d989853696 3,22
+desktop/src/main/kotlin/app/katari/desktop/application/installation/LinuxAppInstallation.kt
+  s_fda9fd00a9c347::t_728e407b04105b 3,14
+desktop/src/main/kotlin/app/katari/desktop/application/instance/LinuxRunningInstance.kt
+  s_fda9fd00a9c347::t_82405592fecf8f 3,24
+desktop/src/main/kotlin/app/katari/desktop/application/instance/LinuxSingleInstance.kt
+  s_fda9fd00a9c347::t_8aa0df0c216287 3,24
+desktop/src/main/kotlin/app/katari/desktop/autostart/XdgAutostart.kt
+  s_fda9fd00a9c347::t_ce7de229a8f7f6 3,20
+desktop/src/main/kotlin/app/katari/desktop/dbus/DbusConnection.kt
+  s_fda9fd00a9c347::t_7ea182139a2875 3,29,318
+desktop/src/main/kotlin/app/katari/desktop/dbus/DbusMessage.kt
+  s_fda9fd00a9c347::t_aed828630992ef 3,11
+desktop/src/main/kotlin/app/katari/desktop/dbus/DbusStandardInterfaces.kt
+  s_fda9fd00a9c347::t_228d9d5300e51e 3,12
+desktop/src/main/kotlin/app/katari/desktop/dbus/Gdbus.kt
+  s_fda9fd00a9c347::t_3a3fb3c8833506 3,24
+desktop/src/main/kotlin/app/katari/desktop/display/backend/LinuxDisplayBackend.kt
+  s_fda9fd00a9c347::t_43a524420bb5e6 3,26
+desktop/src/main/kotlin/app/katari/desktop/display/scroll/natural/CompositorNaturalScrolling.kt
+  s_fda9fd00a9c347::t_bd6a179670ab6a 3,15
+desktop/src/main/kotlin/app/katari/desktop/display/scroll/natural/KWinNaturalScrolling.kt
+  s_fda9fd00a9c347::t_9b38137aeb4fd6 3,8
+desktop/src/main/kotlin/app/katari/desktop/display/scroll/natural/SystemNaturalScrolling.kt
+  s_fda9fd00a9c347::t_07cdc1461363ca 3,15
+desktop/src/main/kotlin/app/katari/desktop/display/size/XftSessionScale.kt
+  s_fda9fd00a9c347::t_8d3a80159ce827 3,16
+desktop/src/main/kotlin/app/katari/desktop/display/x11/X11LaunchHandover.kt
+  s_fda9fd00a9c347::t_212a0965d5cc41 3,17
+desktop/src/main/kotlin/app/katari/desktop/display/x11/X11PointerButtons.kt
+  s_fda9fd00a9c347::t_8c1aa6c99b3da5 3,25
+desktop/src/main/kotlin/app/katari/desktop/display/x11/X11ScrollDevices.kt
+  s_fda9fd00a9c347::t_261e746b5dea9f 3,19
+desktop/src/main/kotlin/app/katari/desktop/display/x11/X11ScrollMotions.kt
+  s_fda9fd00a9c347::t_cd2f7a7931dc1a 3,32
+desktop/src/main/kotlin/app/katari/desktop/display/x11/X11WakeWindow.kt
+  s_fda9fd00a9c347::t_4fe96e8773fbe2 3,13
+desktop/src/main/kotlin/app/katari/desktop/display/x11/XInput.kt
+  s_fda9fd00a9c347::t_c7a86a994915e2 3,22,467
+desktop/src/main/kotlin/app/katari/desktop/display/x11/Xlib.kt
+  s_fda9fd00a9c347::t_544463762f0cda 3,19,175
+desktop/src/main/kotlin/app/katari/desktop/filechooser/portal/PortalFileChooser.kt
+  s_fda9fd00a9c347::t_41ea1fb507bb3f 3,40
+desktop/src/main/kotlin/app/katari/desktop/link/XdgLinkOpener.kt
+  s_fda9fd00a9c347::t_f74d68cbb67844 3,19
+desktop/src/main/kotlin/app/katari/desktop/mpris/MprisIntrospection.kt
+  s_fda9fd00a9c347::t_0998a6582f4563 3,7
+desktop/src/main/kotlin/app/katari/desktop/mpris/MprisPlayer.kt
+  s_fda9fd00a9c347::t_075a7109cecdac 3,34
+desktop/src/main/kotlin/app/katari/desktop/network/PortalNetworkConnectivity.kt
+  s_fda9fd00a9c347::t_4b59752a2fd510 3,30
+desktop/src/main/kotlin/app/katari/desktop/notification/freedesktop/DbusNotificationServer.kt
+  s_fda9fd00a9c347::t_d0eb94d726b554 3,15
+desktop/src/main/kotlin/app/katari/desktop/notification/freedesktop/FreedesktopNotifications.kt
+  s_fda9fd00a9c347::t_e5fd1ad1775b7a 3,37
+desktop/src/main/kotlin/app/katari/desktop/player/mediacontrols/MprisAnimePlayerMediaControls.kt
+  s_fda9fd00a9c347::t_8cc81c9197968a 3,19
+desktop/src/main/kotlin/app/katari/desktop/portal/DesktopPortal.kt
+  s_fda9fd00a9c347::t_c8b443ca8e909c 3,15
+desktop/src/main/kotlin/app/katari/desktop/portal/PortalGdbus.kt
+  s_fda9fd00a9c347::t_11fdd3af19140e 3,7
+desktop/src/main/kotlin/app/katari/desktop/portal/PortalRequest.kt
+  s_fda9fd00a9c347::t_be77721efb91b1 3,34,136
+desktop/src/main/kotlin/app/katari/desktop/power/PortalScreenIdleInhibitor.kt
+  s_fda9fd00a9c347::t_c9194914f2a73e 3,25
+desktop/src/main/kotlin/app/katari/desktop/power/UPowerPowerSource.kt
+  s_fda9fd00a9c347::t_121417d359db96 3,16
+desktop/src/main/kotlin/app/katari/desktop/presence/FreedesktopScreenLock.kt
+  s_fda9fd00a9c347::t_09e136597e85de 3,18
+desktop/src/main/kotlin/app/katari/desktop/secrets/SecretServiceStore.kt
+  s_fda9fd00a9c347::t_57fe127e3104fb 3,29
+desktop/src/main/kotlin/app/katari/desktop/security/fprintd/FprintdFingerprintReader.kt
+  s_fda9fd00a9c347::t_179153c8448b53 3,25,46
+desktop/src/main/kotlin/app/katari/desktop/security/pam/Pam.kt
+  s_fda9fd00a9c347::t_954f7fcf280052 3,16,56
+desktop/src/main/kotlin/app/katari/desktop/security/pam/PamAuthentication.kt
+  s_fda9fd00a9c347::t_79d78e1260c5b3 3,16
+desktop/src/main/kotlin/app/katari/desktop/security/pam/PamSignInCheck.kt
+  s_fda9fd00a9c347::t_509fcc8cd13ac4 3,11
+desktop/src/main/kotlin/app/katari/desktop/storage/UdevDiskLabels.kt
+  s_fda9fd00a9c347::t_adb6c08f0d69f2 3,11
+desktop/src/main/kotlin/app/katari/desktop/storage/XdgDesktopDirectories.kt
+  s_fda9fd00a9c347::t_a744544819481d 3,14
+desktop/src/main/kotlin/app/katari/desktop/tray/StatusNotifierIntrospection.kt
+  s_fda9fd00a9c347::t_933863872ac8a0 3,7,42
+desktop/src/main/kotlin/app/katari/desktop/tray/StatusNotifierItem.kt
+  s_fda9fd00a9c347::t_8f6a82855fb5ac 3,38
+desktop/src/test/kotlin/app/katari/desktop/notification/freedesktop/FreedesktopNotificationsTest.kt
+  s_fda9fd00a9c347::t_953c5140e6d45b 3,27
+desktop/src/test/kotlin/app/katari/desktop/portal/RequestHandlePathTest.kt
+  s_fda9fd00a9c347::t_492bca5bcfa15d 3,7
+desktop/src/test/kotlin/app/katari/desktop/storage/XdgDesktopDirectoriesTest.kt
+  s_fda9fd00a9c347::t_abe13ce810ed6b 3,12
+features/video-engine/mpv/src/desktopMain/kotlin/app/katari/video/engine/mpv/system/linux/LinuxMpvSystem.kt
+  s_fda9fd00a9c347::t_38055fde845e83 3,18
+gradle/build-logic/src/main/kotlin/app/katari/gradle/platformparity/PlatformPlacementRules.kt
+  s_fda9fd00a9c347::t_56e586f416c12d 8-9,23-24
+gradle/build-logic/src/main/kotlin/app/katari/gradle/platformparity/SourceText.kt
+  s_fda9fd00a9c347::t_82b41fa4936515 1-41
+gradle/build-logic/src/test/kotlin/app/katari/gradle/platformparity/PlatformPlacementRulesTest.kt
+  s_fda9fd00a9c347::t_891ab598831945 234-300
+tools/extension-compatibility-harness/src/main/kotlin/app/katari/tools/extensioncompatibility/environment/SmokeEnvironment.kt
+  s_fda9fd00a9c347::t_5c1c36ce0bd807 3-4,7,34-40
+desktop/src/main/kotlin/app/katari/desktop/application/NativeNumberFormat.kt
+  s_fda9fd00a9c347::t_11abb3e3ab72d0 4,17,26
+desktop/src/main/kotlin/app/katari/desktop/application/installation/AppInstallation.kt
+  s_fda9fd00a9c347::t_284edc318126fb 4,46
+desktop/src/main/kotlin/app/katari/desktop/application/instance/SingleInstance.kt
+  s_fda9fd00a9c347::t_b07e19d191f06b 4,42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a0041e01cb50e6559fbbba7fbdcbeb83b028f209",
+  "prompts": {},
+  "sessions": {
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
