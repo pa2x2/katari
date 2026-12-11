@@ -1,0 +1,47 @@
+app-ui/src/commonMain/kotlin/app/katari/ui/notification/AppNotification.kt
+  s_fda9fd00a9c347::t_8614a8a4b2464f 15,47-55
+app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupCreateJob.kt
+  s_fda9fd00a9c347::t_8a8cb2369047d2 9,51,55-59
+app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupDeliveryJob.kt
+  s_fda9fd00a9c347::t_4a3882b554abc9 7,31
+app/src/main/java/eu/kanade/tachiyomi/data/backup/restore/BackupRestoreJob.kt
+  s_fda9fd00a9c347::t_02d5c7d5c9783d 9,63,67-71
+app/src/main/java/eu/kanade/tachiyomi/data/notification/AndroidNotificationPoster.kt
+  s_fda9fd00a9c347::t_17f249a667cde4 25,28,32,99-104,120-135,207-210
+core/platform-presentation/src/androidMain/kotlin/app/katari/platform/presentation/PlatformPresentation.android.kt
+  s_fda9fd00a9c347::t_84d271f4f4607e 28
+core/platform-presentation/src/commonMain/kotlin/app/katari/platform/presentation/PlatformPresentation.kt
+  s_fda9fd00a9c347::t_5d3101bb4297f8 37-38
+core/platform-presentation/src/desktopMain/kotlin/app/katari/platform/presentation/PlatformPresentation.desktop.kt
+  s_fda9fd00a9c347::t_897f84fe6313b8 30
+desktop/src/main/kotlin/app/katari/desktop/backup/DesktopBackupCreateSchedule.kt
+  s_fda9fd00a9c347::t_c45807ae78893f 3,42
+desktop/src/main/kotlin/app/katari/desktop/backup/DesktopBackupRestoreRunner.kt
+  s_fda9fd00a9c347::t_daea7cc29dc07a 3,33
+desktop/src/main/kotlin/app/katari/desktop/notification/DesktopNotifications.kt
+  s_fda9fd00a9c347::t_3dfdf70a42c003 25,82,85-90,122-124
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/restore/BackupRestoreReporter.kt
+  s_fda9fd00a9c347::t_6cceef18a7441a 3
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/restore/BackupRestoreStatus.kt
+  s_fda9fd00a9c347::t_6ce758fa023e54 13
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/restore/BackupRestorer.kt
+  s_fda9fd00a9c347::t_9a43afb5a7342c 136-137
+app-ui/src/commonMain/kotlin/app/katari/backup/notification/BackupNotifier.kt
+  s_fda9fd00a9c347::t_241d3b149fa394 1,5,22,25-27,33-36,40,44-45,50,54-58,60,62-67,71-78,81-82,89-96,108-121,126,128-129,134,137-138,143,157-166,168-169,172,175-176,187,192-197,199,201,209-211,215-217,229,235,238-244,246-248
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3136231d2089d2f64b199989dc8dd8354cec6215",
+  "prompts": {},
+  "sessions": {
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
