@@ -135,11 +135,14 @@ internal fun BookDocumentSeekControls(
     }
     ReaderChromeBottomBar(
         attached = {
+            // One child of the panel's spaced column, so no gap opens above the label while there are no overlays
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-            ) { overlays() }
-            ThumbLabel(sectionTitle, if (rtl) 1f - fraction else fraction, track)
+            ) {
+                overlays()
+                ThumbLabel(sectionTitle, if (rtl) 1f - fraction else fraction, track)
+            }
         },
         position = navigator,
         content = actions,
