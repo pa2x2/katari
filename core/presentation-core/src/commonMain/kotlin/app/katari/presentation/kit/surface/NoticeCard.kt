@@ -106,10 +106,17 @@ fun NoticeCard(
             modifier = inset,
             container = container,
             shape = KatariTheme.shapes.large,
+            outlined = true,
             content = content,
         )
     } else {
-        Surface(modifier = inset, container = container, shape = KatariTheme.shapes.large, content = content)
+        Surface(
+            modifier = inset,
+            container = container,
+            shape = KatariTheme.shapes.large,
+            outlined = true,
+            content = content,
+        )
     }
 }
 

@@ -72,7 +72,7 @@ fun MigrationListItem(
                 MediaScrim(
                     edge = MediaScrimEdge.Bottom,
                     modifier = Modifier
-                        .coverFrame()
+                        .coverFrame(overlay = true)
                         .fillMaxHeight(TITLE_SCRIM_FRACTION)
                         .fillMaxWidth()
                         .align(Alignment.BottomCenter),

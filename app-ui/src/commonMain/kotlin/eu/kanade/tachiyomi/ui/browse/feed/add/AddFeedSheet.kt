@@ -103,6 +103,9 @@ internal fun AddFeedSheet(
                     }
                     // Each language is a card of its sources, with an open source's feeds under it in the same card.
                     val positions = RowGroupPosition.ofRuns(rows) { it !is AddFeedRow.Language }
+                    val inChosenCard = RowGroupPosition.cardsHolding(positions) { index ->
+                        detailBeside && (rows[index] as? AddFeedRow.SourceRow)?.source?.id == chosenSource?.id
+                    }
                     rows.forEachIndexed { index, row ->
                         item(key = row.key) {
                             when (row) {
@@ -111,6 +114,7 @@ internal fun AddFeedSheet(
                                     position = checkNotNull(positions[index]),
                                     // A source listed twice, such as last used and pinned, is chosen in both places
                                     selected = detailBeside && row.source.id == chosenSource?.id,
+                                    inSelectedCard = inChosenCard[index],
                                 ) {
                                     val sourceKey = row.source.key()
                                     AddFeedSourceRow(
@@ -124,6 +128,7 @@ internal fun AddFeedSheet(
                                 }
                                 is AddFeedRow.Preset -> RowGroupItem(
                                     position = checkNotNull(positions[index]),
+                                    inSelectedCard = inChosenCard[index],
                                     continuesAbove = true,
                                 ) {
                                     AddFeedPresetRow(
@@ -137,6 +142,7 @@ internal fun AddFeedSheet(
                                 }
                                 is AddFeedRow.Filtered -> RowGroupItem(
                                     position = checkNotNull(positions[index]),
+                                    inSelectedCard = inChosenCard[index],
                                     continuesAbove = true,
                                 ) {
                                     FilteredFeedRow(

@@ -5,7 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
@@ -20,10 +25,10 @@ fun rememberArtworkPlaceholder(): Painter {
 
 /** The frame of an entry's cover. */
 enum class CoverFrame {
-    /** In grids, headers and cards. */
+    /** In grids, headers and cards, framed with a hairline like a card. */
     Cover,
 
-    /** Leading a row, where [Cover]'s corners would eat into the art. */
+    /** Leading a row, where [Cover]'s corners or a frame would eat into the art. */
     Thumbnail,
 
     /** Left to the cover's container, such as a story page's [storyCoverFrame]. */
@@ -45,14 +50,17 @@ enum class CoverBacking {
 }
 
 /**
- * Clips this element to a cover's [frame], for a cover or anything laid over or standing in for one, with [backing]
- * behind it. A [raised] cover casts a shadow, such as the cover at the top of an entry.
+ * Clips this element to a cover's [frame], for a cover or anything standing in for one, with [backing] behind it and
+ * [CoverFrame.Cover]'s hairline over it. A [raised] cover casts a shadow, such as the cover at the top of an entry. An
+ * [overlay] is laid over a cover that already has its frame, such as the scrim under a title on a grid cover: it is
+ * clipped to the cover's corners without drawing a frame of its own across the art.
  */
 @Composable
 fun Modifier.coverFrame(
     frame: CoverFrame = CoverFrame.Cover,
     backing: CoverBacking = CoverBacking.None,
     raised: Boolean = false,
+    overlay: Boolean = false,
 ): Modifier {
     val shapes = KatariTheme.shapes
     val colors = KatariTheme.colors
@@ -67,9 +75,27 @@ fun Modifier.coverFrame(
         CoverBacking.Placeholder -> colors.placeholder
         CoverBacking.Empty -> colors.surfaceContainerHighest
     }
+    val hairline = KatariTheme.sizes.border
+    val line = colors.outlineVariant
     return then(if (raised) Modifier.shadow(RaisedCoverElevation, shape) else Modifier)
         .clip(shape)
         .then(if (fill != null) Modifier.background(fill) else Modifier)
+        .then(
+            if (frame == CoverFrame.Cover && !overlay) {
+                Modifier.drawWithContent {
+                    drawContent()
+                    val stroke = hairline.toPx()
+                    val outline = shape.createOutline(
+                        Size(size.width - stroke, size.height - stroke),
+                        layoutDirection,
+                        this,
+                    )
+                    translate(stroke / 2, stroke / 2) { drawOutline(outline, line, style = Stroke(stroke)) }
+                }
+            } else {
+                Modifier
+            },
+        )
 }
 
 /** Stands in for text or a detail that is still loading, sized by the caller. */

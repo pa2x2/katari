@@ -55,7 +55,7 @@ fun SelectableCard(
                         )
                 },
             ),
-        shape = KatariTheme.shapes.medium,
+        shape = KatariTheme.shapes.large,
         color = if (selected) colors.secondaryContainer else colors.surface,
         contentColor = when {
             !enabled -> colors.disabledContent

@@ -13,17 +13,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Info
@@ -82,20 +90,55 @@ enum class RowGroupPosition {
             }
             return positions.asList()
         }
+
+        /**
+         * For each of [positions], whether its card holds an index [selected] picks, such as the current episode, for
+         * [RowGroupItem]'s inSelectedCard on every slice of that card. Null positions belong to no card.
+         */
+        fun cardsHolding(positions: List<RowGroupPosition?>, selected: (index: Int) -> Boolean): List<Boolean> {
+            val holding = BooleanArray(positions.size)
+            var start = 0
+            positions.forEachIndexed { index, position ->
+                if (position == Alone || position == First) start = index
+                if (position == Alone || position == Last) {
+                    if ((start..index).any(selected)) holding.fill(true, start, index + 1)
+                }
+            }
+            return holding.asList()
+        }
     }
 }
 
+/** A slice at this position, cut from [card]'s shape: rounded on the card's outer corners only. */
+internal fun RowGroupPosition.sliceShape(card: CornerBasedShape): CornerBasedShape {
+    val square = CornerSize(0)
+    return when (this) {
+        RowGroupPosition.Alone -> card
+        RowGroupPosition.First -> card.copy(bottomStart = square, bottomEnd = square)
+        RowGroupPosition.Middle -> card.copy(square)
+        RowGroupPosition.Last -> card.copy(topStart = square, topEnd = square)
+    }
+}
+
+internal val RowGroupPosition.hasSliceAbove: Boolean
+    get() = this == RowGroupPosition.Middle || this == RowGroupPosition.Last
+
+internal val RowGroupPosition.hasSliceBelow: Boolean
+    get() = this == RowGroupPosition.First || this == RowGroupPosition.Middle
+
 /**
  * One row's slice of a row group card. The rows inside keep their own padding against the card's edge rather than the
- * screen's. [selected] fills the slice, such as the open category in a two-pane settings list. A row that
- * [continuesAbove] belongs to the row above it, such as one update of an expanded group, so no divider separates them.
- * A [lifted] row is held out of the card, such as while it is dragged to a new place: it becomes a raised card of its own.
+ * screen's. [selected] fills the slice, such as the open category in a two-pane settings list, and [inSelectedCard]
+ * marks every slice of the card that holds such a row, whose frame then takes the accent. A row that [continuesAbove]
+ * belongs to the row above it, such as one update of an expanded group, so no divider separates them. A [lifted] row is
+ * held out of the card, such as while it is dragged to a new place: it becomes a raised card of its own.
  */
 @Composable
 fun RowGroupItem(
     position: RowGroupPosition,
     modifier: Modifier = Modifier,
     selected: Boolean = false,
+    inSelectedCard: Boolean = false,
     continuesAbove: Boolean = false,
     lifted: Boolean = false,
     content: @Composable () -> Unit,
@@ -104,17 +147,19 @@ fun RowGroupItem(
         Box(modifier) { content() }
         return
     }
-    val large = MaterialTheme.shapes.large
-    val square = CornerSize(0)
-    val shape = when (if (lifted) RowGroupPosition.Alone else position) {
-        RowGroupPosition.Alone -> large
-        RowGroupPosition.First -> large.copy(bottomStart = square, bottomEnd = square)
-        RowGroupPosition.Middle -> KatariTheme.shapes.none
-        RowGroupPosition.Last -> large.copy(topStart = square, topEnd = square)
-    }
+    val sliceAt = if (lifted) RowGroupPosition.Alone else position
+    val shape = sliceAt.sliceShape(MaterialTheme.shapes.large)
     val container = LocalRowGroupContainer.current
     Surface(
-        modifier = modifier.padding(horizontal = KatariTheme.spacing.m),
+        modifier = modifier
+            .padding(horizontal = KatariTheme.spacing.m)
+            .rowGroupFocusRing(shape)
+            .rowGroupFrame(
+                shape = shape,
+                continuesAbove = sliceAt.hasSliceAbove,
+                continuesBelow = sliceAt.hasSliceBelow,
+                selectedCard = inSelectedCard && !lifted,
+            ),
         container = when {
             selected -> SurfaceContainer.Selected
             lifted -> container.raised()
@@ -124,8 +169,7 @@ fun RowGroupItem(
         shadow = lifted,
     ) {
         Column {
-            val dividerAbove = position == RowGroupPosition.Middle || position == RowGroupPosition.Last
-            if (!lifted && !continuesAbove && dividerAbove) {
+            if (!lifted && !continuesAbove && position.hasSliceAbove) {
                 HorizontalDivider()
             }
             CompositionLocalProvider(
@@ -339,10 +383,11 @@ private fun <T> RowGroupLines(
             columns = columns,
             first = index == 0,
             last = index == lines.lastIndex,
-            aboveShortLine = index == lines.lastIndex - 1 && lines.last().size < columns,
+            shortLineBelow = lines.last().size.takeIf { index == lines.lastIndex - 1 && it < columns } ?: 0,
             modifier = Modifier,
             key = key,
             selected = { false },
+            inSelectedCard = false,
             itemContent = content,
         )
     }
@@ -435,6 +480,7 @@ fun <T> LazyListScope.rowGroupItems(
     itemContent: @Composable (T) -> Unit,
 ) {
     val columns = (this as? RowListScope)?.groupColumns ?: 1
+    val inSelectedCard = items.any(selected)
     if (columns > 1) {
         val lines = items.chunked(columns)
         itemsIndexed(
@@ -447,10 +493,11 @@ fun <T> LazyListScope.rowGroupItems(
                 columns = columns,
                 first = index == 0,
                 last = index == lines.lastIndex,
-                aboveShortLine = index == lines.lastIndex - 1 && lines.last().size < columns,
+                shortLineBelow = lines.last().size.takeIf { index == lines.lastIndex - 1 && it < columns } ?: 0,
                 modifier = Modifier.animateItem(),
                 key = key,
                 selected = selected,
+                inSelectedCard = inSelectedCard,
                 itemContent = itemContent,
             )
         }
@@ -465,6 +512,7 @@ fun <T> LazyListScope.rowGroupItems(
             position = RowGroupPosition.of(index, items.size),
             modifier = Modifier.animateItem(),
             selected = selected(item),
+            inSelectedCard = inSelectedCard,
         ) {
             itemContent(item)
         }
@@ -473,7 +521,8 @@ fun <T> LazyListScope.rowGroupItems(
 
 /**
  * One line of a row group card whose rows wrap into [columns]. The line draws its part of the card: the first and last
- * lines round their outer corners, and the line above a short last line rounds the corner the short line leaves bare.
+ * lines round their outer corners, and the line above a short last line, which holds [shortLineBelow] rows, rounds the
+ * corner the short line leaves bare. [inSelectedCard] draws the card's frame in the accent.
  */
 @Composable
 private fun <T> RowGroupLine(
@@ -481,10 +530,11 @@ private fun <T> RowGroupLine(
     columns: Int,
     first: Boolean,
     last: Boolean,
-    aboveShortLine: Boolean,
+    shortLineBelow: Int,
     modifier: Modifier,
     key: ((T) -> Any?)?,
     selected: (T) -> Boolean,
+    inSelectedCard: Boolean,
     itemContent: @Composable (T) -> Unit,
 ) {
     val large = MaterialTheme.shapes.large
@@ -493,15 +543,52 @@ private fun <T> RowGroupLine(
         topStart = if (first) large.topStart else square,
         topEnd = if (first) large.topEnd else square,
         bottomStart = if (last) large.bottomStart else square,
-        bottomEnd = if (last || aboveShortLine) large.bottomEnd else square,
+        bottomEnd = if (last || shortLineBelow > 0) large.bottomEnd else square,
     )
     val container = LocalRowGroupContainer.current
-    Row(modifier.padding(horizontal = KatariTheme.spacing.m)) {
-        Surface(modifier = Modifier.weight(line.size.toFloat()), container = container, shape = shape) {
+    var focusedColumn by remember { mutableStateOf<Int?>(null) }
+    // The focused cell's share of the card's corners
+    val ringColumn = focusedColumn ?: 0
+    val ringShape = large.copy(
+        topStart = if (first && ringColumn == 0) large.topStart else square,
+        topEnd = if (first && ringColumn == line.lastIndex) large.topEnd else square,
+        bottomStart = if (last && ringColumn == 0) large.bottomStart else square,
+        bottomEnd = if ((last || shortLineBelow > 0) && ringColumn == line.lastIndex) large.bottomEnd else square,
+    )
+    Row(modifier.raisedWhileKeyboardFocused().padding(horizontal = KatariTheme.spacing.m)) {
+        Surface(
+            modifier = Modifier
+                .weight(line.size.toFloat())
+                .rowGroupFocusRing(ringShape) {
+                    val cellStart = size.width * ringColumn / line.size
+                    val cellEnd = size.width * (ringColumn + 1) / line.size
+                    if (layoutDirection == LayoutDirection.Ltr) {
+                        Rect(cellStart, 0f, cellEnd, size.height)
+                    } else {
+                        Rect(size.width - cellEnd, 0f, size.width - cellStart, size.height)
+                    }
+                }
+                .rowGroupFrame(
+                    shape = shape,
+                    continuesAbove = !first,
+                    continuesBelow = !last && shortLineBelow == 0,
+                    selectedCard = inSelectedCard,
+                    openBottomFraction = shortLineBelow.toFloat() / columns,
+                ),
+            container = container,
+            shape = shape,
+        ) {
             Column {
                 if (!first) HorizontalDivider()
                 RowGroupLineCells(
                     count = line.size,
+                    onCellFocus = { column, focused ->
+                        if (focused) {
+                            focusedColumn = column
+                        } else if (focusedColumn == column) {
+                            focusedColumn = null
+                        }
+                    },
                     fill = { column ->
                         Surface(container = if (selected(line[column])) SurfaceContainer.Selected else container) {}
                     },
@@ -527,18 +614,23 @@ private fun <T> RowGroupLine(
  * [count] cells side by side in equal columns, as tall as the tallest. Rows are measured as a list measures them, then
  * each cell's [fill] and the line between columns are stretched to the line's height, so a short row's slice still
  * reaches the next line. The column lines sit over the cells' edges rather than beside them, so the columns of a short
- * line stay under those of a full one.
+ * line stay under those of a full one. [onCellFocus] hears when a row in a cell gains or loses focus.
  */
 @Composable
 private fun RowGroupLineCells(
     count: Int,
+    onCellFocus: (column: Int, focused: Boolean) -> Unit,
     fill: @Composable (column: Int) -> Unit,
     cell: @Composable (column: Int) -> Unit,
 ) {
     Layout(
         contents = listOf(
             { repeat(count) { fill(it) } },
-            { repeat(count) { Box { cell(it) } } },
+            {
+                repeat(count) { column ->
+                    Box(Modifier.onFocusChanged { onCellFocus(column, it.hasFocus) }) { cell(column) }
+                }
+            },
             { repeat(count - 1) { VerticalDivider() } },
         ),
     ) { (fills, cells, dividers), constraints ->

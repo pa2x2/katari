@@ -47,6 +47,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Job | Component | Notes |
 |---|---|---|
 | Rows grouped on a card, in a lazy list | `RowGroupItem`, `RowGroupHeader`, `RowGroupGap` | Rows keep their padding against the card's edge; `RowList` scrolls them (see `adaptive-layout`) |
+| A row of a card that can be dragged to a new place in a lazy list, such as a category | `ReorderableRowGroupItem` | Lifts the dragged row out as a card of its own and keeps the card whole around the place it would drop into; the row's `ReorderHandle` takes the scope's drag modifier. Never a `ReorderableItem` around a `RowGroupItem` |
 | The header above a row group card that sums the group up, such as a day of activity with its total time | `RowGroupSummaryHeader` | A line under it for a small chart or a time span; `onClick` changes what the card shows, such as the day's sessions |
 | A short group of rows composed in one piece, outside a lazy list | `RowGroup` | |
 | Rows straight on a panel without cards, such as a side panel's editor | `PlainRows` | |

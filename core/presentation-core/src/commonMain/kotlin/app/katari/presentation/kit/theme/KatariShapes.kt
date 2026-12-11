@@ -13,7 +13,10 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
-/** Corner shape roles, on the Material 3 Expressive scale. */
+/**
+ * Corner shape roles, on Katari's panel scale: tighter than Material's, so cards, covers and sheets read as framed
+ * panels, as on a comic page.
+ */
 @Immutable
 class KatariShapes private constructor(
     val extraSmall: Shape,
@@ -42,11 +45,11 @@ class KatariShapes private constructor(
     internal companion object {
         /** Handed to the Material theme, so kit components built on Material share the scale. */
         val material = Shapes(
-            extraSmall = RoundedCornerShape(8.dp),
-            small = RoundedCornerShape(12.dp),
-            medium = RoundedCornerShape(16.dp),
-            large = RoundedCornerShape(24.dp),
-            extraLarge = RoundedCornerShape(32.dp),
+            extraSmall = RoundedCornerShape(4.dp),
+            small = RoundedCornerShape(6.dp),
+            medium = RoundedCornerShape(10.dp),
+            large = RoundedCornerShape(14.dp),
+            extraLarge = RoundedCornerShape(20.dp),
         )
 
         @Composable
