@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import androidx.work.ForegroundInfo
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.notification.AppNotificationKind
@@ -92,7 +93,7 @@ class AndroidNotificationPoster(
         when (val response = answers[intent.getIntExtra(EXTRA_REQUEST_CODE, 0)]) {
             is NotificationResponse.Run -> scope.launch { response.action() }
             is NotificationResponse.Show -> scope.launch(Dispatchers.Main) { response.action() }
-            is NotificationResponse.Open, null -> Unit
+            is NotificationResponse.Open, is NotificationResponse.OpenLink, null -> Unit
         }
     }
 
@@ -101,6 +102,13 @@ class AndroidNotificationPoster(
         return when (response) {
             is NotificationResponse.Open -> homeDestinationIntent(application, response.destination)
                 ?.let { PendingIntent.getActivity(application, requestCode, it, flags) }
+            is NotificationResponse.OpenLink ->
+                PendingIntent.getActivity(
+                    application,
+                    requestCode,
+                    Intent(Intent.ACTION_VIEW, response.url.toUri()),
+                    flags,
+                )
             is NotificationResponse.Run -> PendingIntent.getBroadcast(
                 application,
                 requestCode,
@@ -173,6 +181,9 @@ class AndroidNotificationPoster(
             "extension-updates" to { Notifications.ID_EXTENSION_UPDATES },
             "extensions-auto-updated" to { Notifications.ID_EXTENSIONS_AUTO_UPDATED },
             "backup-extensions" to { Notifications.ID_RESTORE_EXTENSIONS },
+            "download-progress" to { -201 },
+            "download-error" to { -202 },
+            "download-paused" to { -203 },
             "source-migration-progress" to { 200_000_000 + (it.hashCode() and 0x07FFFFFF) },
             "source-migration-result" to { 500_000_000 + (it.hashCode() and 0x07FFFFFF) },
         )

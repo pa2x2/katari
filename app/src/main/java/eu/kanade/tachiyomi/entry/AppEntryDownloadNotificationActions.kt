@@ -2,32 +2,22 @@ package eu.kanade.tachiyomi.entry
 
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import app.katari.entry.interactions.download.EntryDownloadNotificationActions
-import eu.kanade.tachiyomi.data.notification.NotificationHandler
-import eu.kanade.tachiyomi.data.notification.NotificationReceiver
+import eu.kanade.tachiyomi.ui.main.MainActivity
+import tachiyomi.core.common.Constants
 
 class AppEntryDownloadNotificationActions : EntryDownloadNotificationActions {
     override fun openDownloadManager(context: Context): PendingIntent {
-        return NotificationHandler.openDownloadManagerPendingActivity(context)
-    }
-
-    override fun pauseDownloads(context: Context): PendingIntent {
-        return NotificationReceiver.pauseDownloadsPendingBroadcast(context)
-    }
-
-    override fun resumeDownloads(context: Context): PendingIntent {
-        return NotificationReceiver.resumeDownloadsPendingBroadcast(context)
-    }
-
-    override fun clearDownloads(context: Context): PendingIntent {
-        return NotificationReceiver.clearDownloadsPendingBroadcast(context)
-    }
-
-    override fun openEntry(context: Context, profileId: Long, entryId: Long): PendingIntent {
-        return NotificationReceiver.openEntryPendingActivity(context, profileId, entryId)
-    }
-
-    override fun openUrl(context: Context, url: String): PendingIntent {
-        return NotificationHandler.openUrl(context, url)
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            action = Constants.SHORTCUT_DOWNLOADS
+        }
+        return PendingIntent.getActivity(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 }

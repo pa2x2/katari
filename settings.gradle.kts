@@ -211,7 +211,6 @@ include(
     ":features:entry-interactions:anime",
     ":features:entry-interactions:api",
     ":features:entry-interactions:book",
-    ":features:entry-interactions:download-notification",
     ":features:entry-interactions:host",
     ":features:entry-interactions:manga",
     ":features:entry-interactions:spi",

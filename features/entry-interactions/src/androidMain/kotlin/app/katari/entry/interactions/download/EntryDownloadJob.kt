@@ -1,7 +1,6 @@
 package app.katari.entry.interactions.download
 
 import android.content.Context
-import android.content.pm.ServiceInfo
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
@@ -15,19 +14,18 @@ class EntryDownloadJob(context: Context, workerParams: WorkerParameters) : Corou
         applicationContext.metroGraph<EntryDownloadWorkerGraph>().entryDownloadWorkerDependencies
     }
 
-    override suspend fun getForegroundInfo(): ForegroundInfo = dependencies.notificationProvider.foregroundInfo()
+    override suspend fun getForegroundInfo(): ForegroundInfo = dependencies.foreground.info()
 
     override suspend fun doWork(): Result {
-        dependencies.run.run(onPending = { setForegroundSafely(dependencies.notificationProvider.foregroundInfo()) })
+        dependencies.run.run(onPending = { setForegroundSafely(dependencies.foreground.info()) })
         return Result.success()
     }
 }
 
-private fun EntryDownloadForegroundNotificationProvider.foregroundInfo() = ForegroundInfo(
-    notificationId,
-    notification(),
-    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
-)
+/** How the download worker runs in the foreground: under the progress notification, which the app posts. */
+fun interface EntryDownloadForeground {
+    fun info(): ForegroundInfo
+}
 
 private suspend fun CoroutineWorker.setForegroundSafely(info: ForegroundInfo) {
     try {

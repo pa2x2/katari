@@ -41,6 +41,9 @@ sealed interface NotificationResponse {
     /** Brings the app forward and opens [destination] in it. */
     data class Open(val destination: HomeDestination) : NotificationResponse
 
+    /** Opens [url] in the browser, or the app that takes such links, rather than in this app. */
+    data class OpenLink(val url: String) : NotificationResponse
+
     /** Brings the app forward and runs [action] in it, such as asking a question over what it shows. */
     class Show(val action: () -> Unit) : NotificationResponse
 

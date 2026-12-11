@@ -1329,7 +1329,7 @@ private val TYPE_MODULE_SOURCE_ROOTS = listOf(
     "src/desktopMain/kotlin",
 )
 
-private val INFRASTRUCTURE_MODULES = setOf("api", "spi", "download-notification", "host")
+private val INFRASTRUCTURE_MODULES = setOf("api", "spi", "host")
 
 private fun KotlinImport.startsWith(packagePrefix: String): Boolean {
     return importedFqName == packagePrefix ||

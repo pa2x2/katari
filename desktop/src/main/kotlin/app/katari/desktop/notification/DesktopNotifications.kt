@@ -2,6 +2,8 @@ package app.katari.desktop.notification
 
 import app.katari.core.common.platform.DesktopOperatingSystem
 import app.katari.core.metro.AppCoroutineScope
+import app.katari.core.platform.PlatformContext
+import app.katari.core.platform.link.LinkOpener
 import app.katari.desktop.application.DesktopAppVariant
 import app.katari.desktop.home.HomeDestinations
 import app.katari.desktop.storage.DesktopDirectories
@@ -42,6 +44,8 @@ class DesktopNotifications(
     private val messages: AppMessages,
     private val preferences: NotificationPreferences,
     private val mainWindow: MainWindowVisibility,
+    private val context: PlatformContext,
+    private val linkOpener: LinkOpener,
     // Opening one switches profiles, and the profile manager sets up work that posts notifications
     private val destinations: Lazy<HomeDestinations>,
     @AppCoroutineScope private val scope: CoroutineScope,
@@ -107,6 +111,7 @@ class DesktopNotifications(
                     mainWindow.bringForward(activationToken)
                     destinations.value.open(response.destination)
                 }
+                is NotificationResponse.OpenLink -> scope.launch { linkOpener.open(context, response.url) }
                 is NotificationResponse.Show -> scope.launch(Dispatchers.Main) {
                     mainWindow.bringForward(activationToken)
                     response.action()
