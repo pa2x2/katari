@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.video.player.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,8 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.roundedfilled.Pause
-import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.icons.materialsymbols.roundedfilled.SkipNext
 import app.katari.icons.materialsymbols.roundedfilled.SkipPrevious
 import app.katari.presentation.kit.button.IconButton
@@ -45,19 +44,26 @@ internal fun VideoPlayerBottomPanel(
     position: @Composable () -> Unit,
     timeline: @Composable (Modifier) -> Unit,
     duration: String,
-    /** The tools, given what leads them: the episode and playback buttons under a mouse, null by touch. */
-    tools: @Composable (transport: (@Composable () -> Unit)?) -> Unit,
+    /**
+     * The tools, given what leads them: the episode and playback buttons under a mouse, each in the slot it is given;
+     * null by touch.
+     */
+    tools: @Composable (transport: (@Composable (slot: Modifier) -> Unit)?) -> Unit,
     onPanelHeightChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val previous: @Composable () -> Unit = {
+    val previous: @Composable (Modifier) -> Unit = { slot ->
         if (hasPreviousEpisode) {
-            EpisodeButton(previous = true, enabled = episodeNavigationEnabled, onClick = onPreviousEpisode)
+            Box(modifier = slot) {
+                EpisodeButton(previous = true, enabled = episodeNavigationEnabled, onClick = onPreviousEpisode)
+            }
         }
     }
-    val next: @Composable () -> Unit = {
+    val next: @Composable (Modifier) -> Unit = { slot ->
         if (hasNextEpisode) {
-            EpisodeButton(previous = false, enabled = episodeNavigationEnabled, onClick = onNextEpisode)
+            Box(modifier = slot) {
+                EpisodeButton(previous = false, enabled = episodeNavigationEnabled, onClick = onNextEpisode)
+            }
         }
     }
     ViewerPanel(edge = ViewerPanelEdge.Bottom, modifier = modifier) {
@@ -68,7 +74,7 @@ internal fun VideoPlayerBottomPanel(
                 .padding(KatariTheme.spacing.xs),
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                if (playback == null) previous()
+                if (playback == null) previous(Modifier)
                 position()
                 timeline(Modifier.weight(1f))
                 Text(
@@ -77,14 +83,14 @@ internal fun VideoPlayerBottomPanel(
                     maxLines = 1,
                     modifier = Modifier.padding(horizontal = KatariTheme.spacing.s),
                 )
-                if (playback == null) next()
+                if (playback == null) next(Modifier)
             }
             tools(
                 playback?.let {
-                    {
-                        previous()
-                        playback()
-                        next()
+                    { slot ->
+                        previous(slot)
+                        Box(modifier = slot) { playback() }
+                        next(slot)
                     }
                 },
             )
@@ -104,18 +110,5 @@ private fun EpisodeButton(previous: Boolean, enabled: Boolean, onClick: () -> Un
         enabled = enabled,
         size = IconButtonSize.Large,
         shortcut = if (previous) VideoPlayerShortcuts.PreviousEpisode else VideoPlayerShortcuts.NextEpisode,
-    )
-}
-
-/** Play, or Pause while [meansToPlay], in the bar a mouse drives. */
-@Composable
-internal fun VideoPlayerBarPlayback(meansToPlay: Boolean, onTogglePlayback: () -> Unit) {
-    IconButton(
-        icon = if (meansToPlay) MaterialSymbols.RoundedFilled.Pause else MaterialSymbols.RoundedFilled.PlayArrow,
-        contentDescription = stringResource(if (meansToPlay) MR.strings.action_pause else MR.strings.action_play),
-        onClick = onTogglePlayback,
-        modifier = Modifier.mediaControl(),
-        size = IconButtonSize.Large,
-        shortcut = VideoPlayerShortcuts.PlayPause,
     )
 }

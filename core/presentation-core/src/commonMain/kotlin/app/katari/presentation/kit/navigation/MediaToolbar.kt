@@ -20,10 +20,11 @@ import app.katari.presentation.kit.theme.KatariTheme
 /**
  * A row of tool buttons laid over media, such as a player's controls under its timeline: the leading ones from the
  * start, the [trailing][mediaToolbarSlot] ones against the end. When the row runs out of room, [MediaToolbarButton]s
- * show only their icon, the lowest `labelDropOrder` first, and the trailing buttons are kept whole before the leading
- * ones share what is left, so the actions at the end stay reachable in a narrow window; leading buttons left no room
- * are left out. A slot that [fills leftover room][mediaToolbarSlot], such as the name of the chapter playing, takes
- * only what the buttons leave once each shows its label, and is left out when that is narrower than it can be.
+ * show only their icon, the lowest `labelDropOrder` first. Then the buttons [always shown][mediaToolbarSlot], such as a
+ * player's Play, are kept whole, then the trailing ones from the end, so the actions at the end stay reachable in a
+ * narrow window, and the leading ones share what is left; a button left no room is left out. A slot that [fills
+ * leftover room][mediaToolbarSlot], such as the name of the chapter playing, takes only what the buttons leave once
+ * each shows its label, and is left out when that is narrower than it can be.
  */
 @Composable
 fun MediaToolbar(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
@@ -58,14 +59,19 @@ private class MediaToolbarMeasurePolicy(private val gap: Dp) : MeasurePolicy {
 
         var remaining = (rowWidth - gaps).coerceAtLeast(0)
         val placeables = arrayOfNulls<Placeable>(measurables.size)
-        slots.indices.sortedBy { slots[it].measureTurn }.forEach { index ->
+        // The trailing buttons get their room from the end, so the first of them is left out first
+        val measureOrder = slots.indices.sortedWith(
+            compareBy<Int> { slots[it].measureTurn }.thenBy { if (slots[it].trailing) -it else it },
+        )
+        measureOrder.forEach { index ->
             val width = if (slots[index].fillsLeftover) {
                 val measurable = measurables[index]
                 measurable.maxIntrinsicWidth(constraints.maxHeight).coerceAtMost(remaining)
                     .takeIf { it >= measurable.minIntrinsicWidth(constraints.maxHeight) }
                     ?: 0
             } else {
-                widths[index].coerceIn(0, remaining)
+                // A button with less room than it needs would be drawn squeezed, so it is left out instead
+                widths[index].takeIf { it <= remaining } ?: 0
             }
             val placeable = measurables[index].measure(Constraints(maxWidth = width, maxHeight = constraints.maxHeight))
             placeables[index] = placeable
@@ -105,26 +111,35 @@ private class MediaToolbarMeasurePolicy(private val gap: Dp) : MeasurePolicy {
 
 /**
  * Where a button of a [MediaToolbar] goes: against the end when [trailing], and, for a [MediaToolbarButton], how early
- * it drops its label when the row is short of room, lowest first; null keeps the button whole. [fillsLeftover] gives
- * the slot only the room the other buttons leave, as for the name of the chapter playing.
- * A kit button that wraps itself takes the slot from a box around it.
+ * it drops its label when the row is short of room, lowest first; null keeps the button whole. [alwaysShown] keeps the
+ * button however short the row, as for a player's Play and episode buttons, which leave the rest to drop.
+ * [fillsLeftover] gives the slot only the room the other buttons leave, as for the name of the chapter playing. A kit
+ * button that wraps itself takes the slot from a box around it.
  */
 fun Modifier.mediaToolbarSlot(
     trailing: Boolean = false,
     labelDropOrder: Int? = null,
+    alwaysShown: Boolean = false,
     fillsLeftover: Boolean = false,
-): Modifier = layoutId(ToolbarSlot(trailing, labelDropOrder, fillsLeftover))
+): Modifier = layoutId(ToolbarSlot(trailing, labelDropOrder, alwaysShown, fillsLeftover))
 
-private data class ToolbarSlot(val trailing: Boolean, val labelDropOrder: Int?, val fillsLeftover: Boolean) {
-    // The trailing buttons are measured first, then the leading ones, and what fills leftover room last
+private data class ToolbarSlot(
+    val trailing: Boolean,
+    val labelDropOrder: Int?,
+    val alwaysShown: Boolean,
+    val fillsLeftover: Boolean,
+) {
+    // The buttons always shown are measured first, then the trailing ones, the leading ones, and what fills leftover
+    // room last
     val measureTurn: Int
         get() = when {
-            trailing -> 0
-            fillsLeftover -> 2
-            else -> 1
+            alwaysShown -> 0
+            trailing -> 1
+            fillsLeftover -> 3
+            else -> 2
         }
 
     companion object {
-        val Leading = ToolbarSlot(trailing = false, labelDropOrder = null, fillsLeftover = false)
+        val Leading = ToolbarSlot(trailing = false, labelDropOrder = null, alwaysShown = false, fillsLeftover = false)
     }
 }
