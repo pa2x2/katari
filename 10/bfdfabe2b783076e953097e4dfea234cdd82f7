@@ -1,0 +1,19 @@
+website/src/pages/privacy.astro
+  s_66c7e45734e246::t_7bf89abda792d9 10,85,105-115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "10bfdfabe2b783076e953097e4dfea234cdd82f7",
+  "prompts": {},
+  "sessions": {
+    "s_66c7e45734e246": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cbcaaa72-5055-4d0e-9f75-e8e98011f221",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
