@@ -7,7 +7,7 @@ import app.katari.upgrade.MigrationContext
 import tachiyomi.core.common.util.lang.withIOContext
 
 class PageTurnMigration : Migration {
-    override val version: Float = 123f
+    override val version: Float = 122f
 
     override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
         val profileStore = migrationContext.profileStore

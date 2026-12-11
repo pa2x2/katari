@@ -8,7 +8,7 @@ import tachiyomi.core.common.util.lang.withIOContext
 
 /** Turns the comic reader's flash on page change into the e-ink screen switch both readers share, in every profile. */
 class EInkScreenMigration : Migration {
-    override val version: Float = 123f
+    override val version: Float = 122f
 
     override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
         val profileStore = migrationContext.profileStore
