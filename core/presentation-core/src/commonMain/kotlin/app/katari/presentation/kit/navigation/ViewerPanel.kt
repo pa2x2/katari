@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -36,10 +35,10 @@ enum class ViewerPanelEdge { Top, Bottom }
 /**
  * A panel of a full-screen viewer's controls floating over its pages or video, such as a reader's title bar along the
  * top, or its slider and tools along the bottom. Every viewer's panels share this one placement, so a top and a bottom
- * panel line up on every window: centred on the window, as the pages and the picture are, clear of the system bars
- * and of a cutout on either side by a margin, and at most a readable width wide. An [AppBar] or [SearchToolbar] inside
- * draws no fill of its own, the panel's being behind it. The panel follows the theme, and the media content colours
- * inside it are its own, so a player's timeline or volume reads on it as it does straight over video.
+ * panel line up on every window: across the window's width, clear of the system bars and of a cutout on either side
+ * by a margin. An [AppBar] or [SearchToolbar] inside draws no fill of its own, the panel's being behind it. The panel
+ * follows the theme, and the media content colours inside it are its own, so a player's timeline or volume reads on it
+ * as it does straight over video.
  *
  * [attached] floats on the panel's inner side at its width, such as a return pill above a reader's bottom panel or
  * Search all chapters under its search bar.
@@ -98,9 +97,7 @@ fun ViewerPanelArea(
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            modifier = Modifier
-                .widthIn(max = KatariTheme.sizes.readableWidth)
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
             content = content,
         )
