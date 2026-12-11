@@ -24,7 +24,6 @@ class PostedEntryDownloadNotificationsTest {
             context = object : PlatformContext() {},
             notifications = poster,
             securityPreferences = securityPreferences,
-            downloads = lazy { error("No action is answered") },
         )
 
         notifications.showProgress(

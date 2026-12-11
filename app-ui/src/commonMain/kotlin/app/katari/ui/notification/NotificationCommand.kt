@@ -20,6 +20,15 @@ sealed interface NotificationCommand {
     data class Download(val profileId: Long, val entryId: Long, val childIds: List<Long>) : NotificationCommand
 
     @Serializable
+    data object PauseDownloads : NotificationCommand
+
+    @Serializable
+    data object ResumeDownloads : NotificationCommand
+
+    @Serializable
+    data object CancelDownloads : NotificationCommand
+
+    @Serializable
     data object PauseTranslations : NotificationCommand
 
     @Serializable

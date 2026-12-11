@@ -28,7 +28,6 @@ class AndroidMetadataUpdateRunner(
         }
         val request = OneTimeWorkRequestBuilder<MetadataUpdateJob>()
             .addTag(WORK_NAME)
-            .addTag(WORK_NAME)
             .setInputData(workDataOf(KEY_PROFILE to activeProfileProvider.activeProfileId))
             .build()
         wm.enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.KEEP, request)

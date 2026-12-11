@@ -108,8 +108,8 @@ class InProcessWork(
 
     /**
      * Runs [request] every [interval] as the schedule [name], the first time [firstRunIn] from now, as WorkManager's
-     * initial delay. A schedule of that name that already runs keeps its last run, so only the interval and the work
-     * change, and a run in progress goes on.
+     * initial delay. A schedule of that name that already exists, in this launch or kept from an earlier one, keeps its
+     * last run and its first-run time, so only the interval and the work change, and a run in progress goes on.
      */
     fun schedulePeriodic(
         name: String,
@@ -118,8 +118,13 @@ class InProcessWork(
         firstRunIn: Duration = Duration.ZERO,
     ) {
         synchronized(lock) {
-            persisted.putSchedule(name, request.resumeAs, request.input)
-            val config = PeriodicConfig(interval, request, firstRunAt = nowMillis() + firstRunIn.inWholeMilliseconds)
+            val firstRunAt = persisted.putSchedule(
+                name,
+                request.resumeAs,
+                request.input,
+                firstRunAt = nowMillis() + firstRunIn.inWholeMilliseconds,
+            )
+            val config = PeriodicConfig(interval, request, firstRunAt)
             val schedule = schedules[name]
             if (schedule != null) {
                 schedule.config.value = config

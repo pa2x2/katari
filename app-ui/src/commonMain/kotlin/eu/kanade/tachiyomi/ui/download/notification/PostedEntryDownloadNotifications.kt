@@ -5,10 +5,10 @@ import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
 import app.katari.entry.interactions.download.EntryDownloadErrorNotification
 import app.katari.entry.interactions.download.EntryDownloadNotificationPresenter
 import app.katari.entry.interactions.download.EntryDownloadProgressNotification
-import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.notification.AppNotificationKind
 import app.katari.ui.notification.AppNotification
 import app.katari.ui.notification.NotificationAction
+import app.katari.ui.notification.NotificationCommand
 import app.katari.ui.notification.NotificationKey
 import app.katari.ui.notification.NotificationPoster
 import app.katari.ui.notification.NotificationProgress
@@ -45,7 +45,6 @@ class PostedEntryDownloadNotifications(
     private val context: PlatformContext,
     private val notifications: NotificationPoster,
     private val securityPreferences: SecurityPreferences,
-    private val downloads: Lazy<EntryDownloadRuntimeFeature>,
 ) : EntryDownloadNotificationPresenter {
     // False until the first progress after a pause or completion, which then takes the paused notification away
     private var showingProgress = false
@@ -83,7 +82,7 @@ class PostedEntryDownloadNotifications(
                 actions = listOf(
                     NotificationAction(
                         context.stringResource(MR.strings.action_pause),
-                        NotificationResponse.Run { downloads.value.pause() },
+                        NotificationResponse.Apply(NotificationCommand.PauseDownloads),
                     ),
                     cancelAll(),
                     showEntry(content.destination),
@@ -105,7 +104,7 @@ class PostedEntryDownloadNotifications(
                 actions = listOf(
                     NotificationAction(
                         context.stringResource(MR.strings.action_resume),
-                        NotificationResponse.Run { downloads.value.start() },
+                        NotificationResponse.Apply(NotificationCommand.ResumeDownloads),
                     ),
                     cancelAll(),
                 ),
@@ -168,7 +167,7 @@ class PostedEntryDownloadNotifications(
 
     private fun cancelAll() = NotificationAction(
         context.stringResource(MR.strings.action_cancel_all),
-        NotificationResponse.Run { downloads.value.clearQueue() },
+        NotificationResponse.Apply(NotificationCommand.CancelDownloads),
     )
 
     private fun showEntry(destination: EntryDownloadEntryIdentity) = NotificationAction(

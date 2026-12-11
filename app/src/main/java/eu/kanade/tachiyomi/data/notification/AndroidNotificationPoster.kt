@@ -261,7 +261,7 @@ class AndroidNotificationPoster(
 
     private fun requestCode(id: Int, answer: Int) = 31 * id + answer
 
-    private fun idOf(key: NotificationKey): Int = EARLIER_IDS[key.name]?.invoke(key.tag) ?: key.systemName.hashCode()
+    private fun idOf(key: NotificationKey): Int = key.systemName.hashCode()
 
     private val NotificationKey.systemName: String
         get() = tag?.let { "$name-$it" } ?: name
@@ -302,42 +302,12 @@ class AndroidNotificationPoster(
         const val ACTION_ANSWER = "$ID.notification.ANSWER"
         private const val EXTRA_REQUEST_CODE = "$ID.notification.REQUEST_CODE"
 
-        // Spelled as the receiver's were, so that answering what an earlier version posted takes it away too
-        private const val EXTRA_NOTIFICATION_ID = "$ID.NotificationReceiver.NOTIFICATION_ID"
-        private const val EXTRA_GROUP_ID = "$ID.NotificationReceiver.EXTRA_GROUP_ID"
+        private const val EXTRA_NOTIFICATION_ID = "$ID.notification.NOTIFICATION_ID"
+        private const val EXTRA_GROUP_ID = "$ID.notification.GROUP_ID"
 
         private const val CLICK = -1
 
         // More than Android shows on a notification
         private const val MAX_ACTIONS = 4
-
-        // The ids earlier versions posted these under, by tag, so that what one left is replaced rather than shown twice
-        private val EARLIER_IDS = mapOf<String, (String?) -> Int>(
-            "statistics-month-recap" to { -801 },
-            "statistics-year-recap" to { -802 },
-            "extension-updates" to { -401 },
-            "extensions-auto-updated" to { -403 },
-            "backup-progress" to { -501 },
-            "backup-complete" to { -502 },
-            "restore-progress" to { -503 },
-            "restore-complete" to { -504 },
-            "backup-extensions" to { -505 },
-            "download-progress" to { -201 },
-            "download-error" to { -202 },
-            "download-paused" to { -203 },
-            "sync-questions" to { -901 },
-            "sync-stopped" to { -902 },
-            "sync-long-run" to { -903 },
-            "sync-test-message" to { -905 },
-            "source-migration-progress" to { 200_000_000 + (it.hashCode() and 0x07FFFFFF) },
-            "source-migration-result" to { 500_000_000 + (it.hashCode() and 0x07FFFFFF) },
-            "library-update-progress" to { -101 },
-            "library-update-warning" to { -103 },
-            "library-update-errors" to { -20_000 - checkNotNull(it).toInt() },
-            "library-updates" to { -10_000 - checkNotNull(it).toInt() },
-            "library-update-entry" to { checkNotNull(it).toLong().hashCode() },
-            "translation-progress" to { -211 },
-            "translation-paused" to { -212 },
-        )
     }
 }

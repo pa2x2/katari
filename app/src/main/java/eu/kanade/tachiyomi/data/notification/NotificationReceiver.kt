@@ -75,6 +75,9 @@ class NotificationReceiver : BroadcastReceiver() {
                     carryOut(intent.childIdsPayload()?.toCommand(NotificationCommand::Download))
                 }
             }
+            ACTION_PAUSE_DOWNLOADS -> answer(intent, NotificationCommand.PauseDownloads)
+            ACTION_RESUME_DOWNLOADS -> answer(intent, NotificationCommand.ResumeDownloads)
+            ACTION_CANCEL_DOWNLOADS -> answer(intent, NotificationCommand.CancelDownloads)
             ACTION_PAUSE_TRANSLATIONS -> answer(intent, NotificationCommand.PauseTranslations)
             ACTION_RESUME_TRANSLATIONS -> answer(intent, NotificationCommand.ResumeTranslations)
             ACTION_CANCEL_TRANSLATIONS -> answer(intent, NotificationCommand.CancelTranslations)
@@ -297,6 +300,9 @@ class NotificationReceiver : BroadcastReceiver() {
         private const val ACTION_OPEN_CHAPTER = "$ID.$NAME.ACTION_OPEN_CHAPTER"
         private const val ACTION_DOWNLOAD_CHAPTER = "$ID.$NAME.ACTION_DOWNLOAD_CHAPTER"
         private const val ACTION_DOWNLOAD_CHILDREN = "$ID.$NAME.ACTION_DOWNLOAD_CHILDREN"
+        private const val ACTION_PAUSE_DOWNLOADS = "$ID.$NAME.PAUSE_DOWNLOADS"
+        private const val ACTION_RESUME_DOWNLOADS = "$ID.$NAME.RESUME_DOWNLOADS"
+        private const val ACTION_CANCEL_DOWNLOADS = "$ID.$NAME.CANCEL_DOWNLOADS"
         private const val ACTION_PAUSE_TRANSLATIONS = "$ID.$NAME.PAUSE_TRANSLATIONS"
         private const val ACTION_RESUME_TRANSLATIONS = "$ID.$NAME.RESUME_TRANSLATIONS"
         private const val ACTION_CANCEL_TRANSLATIONS = "$ID.$NAME.CANCEL_TRANSLATIONS"
@@ -384,6 +390,9 @@ class NotificationReceiver : BroadcastReceiver() {
                         command.entryId,
                         command.childIds,
                     )
+                NotificationCommand.PauseDownloads -> intent.setAction(ACTION_PAUSE_DOWNLOADS)
+                NotificationCommand.ResumeDownloads -> intent.setAction(ACTION_RESUME_DOWNLOADS)
+                NotificationCommand.CancelDownloads -> intent.setAction(ACTION_CANCEL_DOWNLOADS)
                 NotificationCommand.PauseTranslations -> intent.setAction(ACTION_PAUSE_TRANSLATIONS)
                 NotificationCommand.ResumeTranslations -> intent.setAction(ACTION_RESUME_TRANSLATIONS)
                 NotificationCommand.CancelTranslations -> intent.setAction(ACTION_CANCEL_TRANSLATIONS)

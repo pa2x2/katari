@@ -183,7 +183,6 @@ private fun String.topLevelDeclarations(): List<String> {
         .toList()
 }
 
-/** The range strictly inside the [open] bracket at or after [from] and its matching [close]. */
 private val PACKAGE = Regex("""(?m)^package\s+([\w.]+)""")
 
 private val IMPORT = Regex("""(?m)^import\s+([\w.]+)(?:\s+as\s+(\w+))?""")
