@@ -51,7 +51,7 @@ fun TabbedScreen(
     Scaffold(
         // A tab that hides the screen's bars, such as the immersive feed, lays out the whole window itself
         frame = if (chromeVisible) frame else ScreenFrame.Window,
-        topBar = { scrollBehavior ->
+        topBar = {
             if (chromeVisible) {
                 val searchEnabled = tab.searchEnabled
 
@@ -65,7 +65,6 @@ fun TabbedScreen(
                         AppBarActions(screenActions + tab.actions)
                         ActiveProfileButton()
                     },
-                    scrollBehavior = scrollBehavior,
                 )
             }
         },

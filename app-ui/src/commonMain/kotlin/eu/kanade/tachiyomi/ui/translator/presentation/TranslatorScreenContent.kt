@@ -88,7 +88,7 @@ internal fun TranslatorScreenContent(
         }
 
     Scaffold(
-        topBar = { scrollBehavior ->
+        topBar = {
             AppBar(
                 title = stringResource(MR.strings.translator_title),
                 navigateUp = onNavigateUp,
@@ -105,7 +105,6 @@ internal fun TranslatorScreenContent(
                     )
                     ActiveProfileButton()
                 },
-                scrollBehavior = scrollBehavior,
             )
         },
         snackbarHostState = snackbarHostState,

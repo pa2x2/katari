@@ -41,7 +41,7 @@ internal fun SeriesTranslationLanguagesContent(
 ) {
     var confirmingClearAll by remember { mutableStateOf(false) }
     Scaffold(
-        topBar = { scrollBehavior ->
+        topBar = {
             AppBar(
                 title = stringResource(MR.strings.translation_series_languages),
                 navigateUp = onBack,
@@ -58,7 +58,6 @@ internal fun SeriesTranslationLanguagesContent(
                         )
                     }
                 },
-                scrollBehavior = scrollBehavior,
             )
         },
     ) { contentPadding ->

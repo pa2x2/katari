@@ -24,11 +24,10 @@ class StatisticsRecapsScreen : Screen() {
         val state by viewModel.state.collectAsState()
 
         Scaffold(
-            topBar = { scrollBehavior ->
+            topBar = {
                 AppBar(
                     title = stringResource(MR.strings.statistics_recaps),
                     navigateUp = navigator::pop,
-                    scrollBehavior = scrollBehavior,
                 )
             },
         ) { paddingValues ->

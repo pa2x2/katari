@@ -18,11 +18,10 @@ internal fun MissingSourceScreen(
     navigateUp: () -> Unit,
 ) {
     Scaffold(
-        topBar = { scrollBehavior ->
+        topBar = {
             AppBar(
                 title = source.name,
                 navigateUp = navigateUp,
-                scrollBehavior = scrollBehavior,
             )
         },
     ) { paddingValues ->

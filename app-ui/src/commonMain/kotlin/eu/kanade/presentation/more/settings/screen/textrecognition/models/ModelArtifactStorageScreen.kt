@@ -65,7 +65,6 @@ internal class ModelArtifactStorageScreen : Screen() {
                 AppBar(
                     title = stringResource(MR.strings.model_artifacts_title),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
         ) { contentPadding ->

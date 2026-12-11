@@ -66,7 +66,7 @@ fun ExtensionDetailsScreen(
     }
 
     Scaffold(
-        topBar = { scrollBehavior ->
+        topBar = {
             AppBar(
                 title = stringResource(MR.strings.label_extension_info),
                 navigateUp = navigateUp,
@@ -98,7 +98,6 @@ fun ExtensionDetailsScreen(
                         ),
                     )
                 },
-                scrollBehavior = scrollBehavior,
             )
         },
     ) { paddingValues ->

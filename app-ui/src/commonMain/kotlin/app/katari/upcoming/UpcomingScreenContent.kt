@@ -28,7 +28,6 @@ import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
-import app.katari.presentation.kit.navigation.AppBarScrollBehavior
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.window.currentWindowLayout
@@ -64,11 +63,10 @@ fun UpcomingScreenContent(
         }
     }
     Scaffold(
-        topBar = { scrollBehavior ->
+        topBar = {
             UpcomingToolbar(
                 hasFilters = hasActiveFilters,
                 onClickFilter = onClickFilter,
-                scrollBehavior = scrollBehavior,
             )
         },
         modifier = modifier,
@@ -107,7 +105,6 @@ fun UpcomingScreenContent(
 private fun UpcomingToolbar(
     hasFilters: Boolean,
     onClickFilter: () -> Unit,
-    scrollBehavior: AppBarScrollBehavior,
 ) {
     val navigator = LocalNavigator.currentOrThrow
     val uriHandler = LocalUriHandler.current
@@ -115,7 +112,6 @@ private fun UpcomingToolbar(
     AppBar(
         title = stringResource(MR.strings.label_upcoming),
         navigateUp = navigator::pop,
-        scrollBehavior = scrollBehavior,
         actions = {
             AppBarActions(
                 listOf(

@@ -57,12 +57,11 @@ data class HistoryActivityScreen(
             ?: stringResource(MR.strings.statistics_all_activity)
 
         Scaffold(
-            topBar = { scrollBehavior ->
+            topBar = {
                 AppBar(
                     title = entryTitle ?: period,
                     subtitle = if (entryTitle != null) period else scopeName,
                     navigateUp = navigator::pop,
-                    scrollBehavior = scrollBehavior,
                 )
             },
         ) { paddingValues ->

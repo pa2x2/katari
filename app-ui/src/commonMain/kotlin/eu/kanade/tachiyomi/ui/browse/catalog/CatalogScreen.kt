@@ -218,7 +218,7 @@ data class CatalogScreen(
             }
             Scaffold(
                 frame = ScreenFrame.Covers,
-                topBar = { scrollBehavior ->
+                topBar = {
                     Column {
                         CatalogToolbar(
                             title = viewModel.sourceName,
@@ -239,7 +239,6 @@ data class CatalogScreen(
                             },
                             onRefresh = catalogList::refresh,
                             refreshEnabled = catalogList.loadState.refresh !is LoadState.Loading,
-                            scrollBehavior = scrollBehavior,
                         )
 
                         AppBarExtension {

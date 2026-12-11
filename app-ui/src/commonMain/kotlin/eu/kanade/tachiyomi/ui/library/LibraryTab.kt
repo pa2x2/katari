@@ -32,7 +32,6 @@ import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.rememberCoverSizing
 import app.katari.presentation.kit.navigation.HideDocks
 import app.katari.presentation.kit.navigation.Scaffold
-import app.katari.presentation.kit.navigation.rememberAppBarScrollBehavior
 import app.katari.presentation.kit.selection.ItemSelection
 import app.katari.presentation.kit.selection.SelectableItems
 import app.katari.presentation.kit.theme.KatariTheme
@@ -151,11 +150,6 @@ data object LibraryTab : Tab {
             updateStarter.start { updateQueue.startNow() }
         }
 
-        val topBarScrollBehavior = rememberAppBarScrollBehavior()
-        // Pages keep their own scroll positions but share the bar, so a newly selected page shows the title again, as its
-        // group chips unfold.
-        LaunchedEffect(state.coercedActivePageIndex) { topBarScrollBehavior.state.heightOffset = 0f }
-
         val actionLabels = state.selectedEntryTypes.entrySelectionActionLabels()
         val pinAction = state.selectionPinAction
         val selectionActions = librarySelectionActions(
@@ -201,8 +195,7 @@ data object LibraryTab : Tab {
         }
         Scaffold(
             frame = ScreenFrame.Covers,
-            topBarScrollBehavior = topBarScrollBehavior,
-            topBar = { scrollBehavior ->
+            topBar = {
                 val title = state.getToolbarTitle(
                     defaultTitle = stringResource(MR.strings.label_library),
                     defaultCategoryTitle = stringResource(MR.strings.label_default),
@@ -241,7 +234,6 @@ data object LibraryTab : Tab {
                     syncAction = rememberBarSyncAction(HomeScreenTabs.Library, navigator),
                     searchQuery = state.searchQuery,
                     onSearchQueryChange = viewModel::search,
-                    scrollBehavior = scrollBehavior,
                 )
             },
             bottomBar = {

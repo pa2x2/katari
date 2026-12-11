@@ -99,7 +99,6 @@ class SyncSignInScreen(
                 AppBar(
                     title = stringResource(MR.strings.sync_sign_in_title),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
             actions = listOf(

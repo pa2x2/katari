@@ -60,7 +60,7 @@ fun HistoryScreen(
     otherReadingDevice: suspend (HistoryItem) -> String?,
 ) {
     Scaffold(
-        topBar = { scrollBehavior ->
+        topBar = {
             SearchToolbar(
                 titleContent = { AppBarTitle(stringResource(MR.strings.history)) },
                 searchQuery = state.searchQuery,
@@ -80,7 +80,6 @@ fun HistoryScreen(
                     )
                     ActiveProfileButton()
                 },
-                scrollBehavior = scrollBehavior,
             )
         },
         snackbarHostState = snackbarHostState,

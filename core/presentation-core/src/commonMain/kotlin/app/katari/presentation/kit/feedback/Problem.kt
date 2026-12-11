@@ -64,7 +64,7 @@ fun ProblemScreen(
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { AppBar(title = title, subtitle = subtitle, navigateUp = navigateUp, large = false) },
+        topBar = { AppBar(title = title, subtitle = subtitle, navigateUp = navigateUp) },
     ) { paddingValues ->
         ProblemContent(
             message = message,

@@ -11,7 +11,6 @@ import app.katari.icons.materialsymbols.rounded.Sync
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
-import app.katari.presentation.kit.navigation.AppBarScrollBehavior
 import app.katari.presentation.kit.navigation.AppBarTitle
 import app.katari.presentation.kit.navigation.SearchToolbar
 import app.katari.presentation.kit.refresh.refreshAppBarAction
@@ -41,7 +40,6 @@ fun LibraryToolbar(
     syncAction: AppBar.Action?,
     searchQuery: String?,
     onSearchQueryChange: (String?) -> Unit,
-    scrollBehavior: AppBarScrollBehavior?,
 ) = when {
     selectedCount > 0 -> LibrarySelectionToolbar(
         selectedCount = selectedCount,
@@ -61,7 +59,6 @@ fun LibraryToolbar(
         onClickGlobalUpdate = onClickGlobalUpdate,
         onClickOpenRandomEntry = onClickOpenRandomEntry,
         syncAction = syncAction,
-        scrollBehavior = scrollBehavior,
     )
 }
 
@@ -78,7 +75,6 @@ private fun LibraryRegularToolbar(
     onClickGlobalUpdate: (() -> Unit)?,
     onClickOpenRandomEntry: () -> Unit,
     syncAction: AppBar.Action?,
-    scrollBehavior: AppBarScrollBehavior?,
 ) {
     val updateCurrentGroupTitle = when (currentGrouping.dimensions.singleOrNull()) {
         LibraryGroupingDimension.Category -> stringResource(MR.strings.action_update_category)
@@ -139,7 +135,6 @@ private fun LibraryRegularToolbar(
             )
             ActiveProfileButton()
         },
-        scrollBehavior = scrollBehavior,
     )
 }
 

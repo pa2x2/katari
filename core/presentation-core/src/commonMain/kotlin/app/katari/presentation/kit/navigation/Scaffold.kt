@@ -32,7 +32,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
@@ -110,8 +109,7 @@ import kotlin.math.max
 @Composable
 fun Scaffold(
     modifier: Modifier = Modifier,
-    topBarScrollBehavior: AppBarScrollBehavior = rememberAppBarScrollBehavior(),
-    topBar: @Composable (AppBarScrollBehavior) -> Unit = {},
+    topBar: @Composable () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     snackbarHostState: SnackbarHostState? = null,
     floatingActionButton: @Composable () -> Unit = {},
@@ -128,8 +126,6 @@ fun Scaffold(
     val remainingWindowInsets = remember { MutableWindowInsets() }
     androidx.compose.material3.Surface(
         modifier = Modifier
-            .appBarFollowsWheel(topBarScrollBehavior)
-            .nestedScroll(topBarScrollBehavior.nestedScrollConnection)
             .onConsumedWindowInsetsChanged {
                 remainingWindowInsets.insets = contentWindowInsets.exclude(
                     it,
@@ -143,38 +139,39 @@ fun Scaffold(
         val snackbars = remember(snackbarHostState, screenMessagesHost) {
             ScreenSnackbars(own = snackbarHostState, messages = screenMessagesHost)
         }
-        CompositionLocalProvider(LocalAppBarScrollBehavior provides topBarScrollBehavior) {
-            ScaffoldLayout(
-                dockClearance = LocalDockClearance.current,
-                outerSides = LocalContentSides.current,
-                frame = frame,
-                window = window,
-                fabPosition = FabPosition.End,
-                topBar = {
-                    CompositionLocalProvider(
-                        LocalScreenActions provides if (actionsInAppBar) actions else emptyList(),
-                    ) {
-                        topBar(topBarScrollBehavior)
-                    }
-                },
-                bottomBar = if (actions.isEmpty() || actionsInAppBar) {
-                    bottomBar
-                } else {
-                    { BottomActionBar { ActionButtons(actions, Modifier.weight(1f)) } }
-                },
-                content = { padding ->
-                    // A screen lists its main action last
-                    CompositionLocalProvider(LocalScreenMainAction provides actions.lastOrNull()) { content(padding) }
-                },
-                snackbar = { ScreenSnackbarHost(snackbars) },
-                contentWindowInsets = remainingWindowInsets,
-                fab = {
-                    CompositionLocalProvider(LocalSnackbarShowing provides { snackbars.isShowing }) {
-                        floatingActionButton()
-                    }
-                },
-            )
-        }
+        ScaffoldLayout(
+            dockClearance = LocalDockClearance.current,
+            outerSides = LocalContentSides.current,
+            frame = frame,
+            window = window,
+            fabPosition = FabPosition.End,
+            topBar = {
+                CompositionLocalProvider(
+                    LocalScreenActions provides if (actionsInAppBar) actions else emptyList(),
+                    LocalAppBarContainer provides (
+                        container.takeUnless { it == SurfaceContainer.None } ?: LocalAppBarContainer.current
+                        ),
+                ) {
+                    topBar()
+                }
+            },
+            bottomBar = if (actions.isEmpty() || actionsInAppBar) {
+                bottomBar
+            } else {
+                { BottomActionBar { ActionButtons(actions, Modifier.weight(1f)) } }
+            },
+            content = { padding ->
+                // A screen lists its main action last
+                CompositionLocalProvider(LocalScreenMainAction provides actions.lastOrNull()) { content(padding) }
+            },
+            snackbar = { ScreenSnackbarHost(snackbars) },
+            contentWindowInsets = remainingWindowInsets,
+            fab = {
+                CompositionLocalProvider(LocalSnackbarShowing provides { snackbars.isShowing }) {
+                    floatingActionButton()
+                }
+            },
+        )
     }
 }
 

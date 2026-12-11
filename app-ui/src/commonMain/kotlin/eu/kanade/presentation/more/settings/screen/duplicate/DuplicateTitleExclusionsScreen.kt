@@ -42,12 +42,11 @@ class DuplicateTitleExclusionsScreen : Screen() {
         var dialog by remember { mutableStateOf<DuplicateTitleExclusionDialog?>(null) }
 
         Scaffold(
-            topBar = { scrollBehavior ->
+            topBar = {
                 AppBar(
                     title = stringResource(MR.strings.pref_duplicate_detection_title_exclusions),
                     subtitle = stringResource(MR.strings.pref_duplicate_detection_title_exclusions_screen_summary),
                     navigateUp = navigator::pop,
-                    scrollBehavior = scrollBehavior,
                     actions = {
                         Button(
                             label = stringResource(MR.strings.action_restore),

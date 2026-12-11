@@ -38,7 +38,6 @@ internal fun BookDocumentReaderSearchBar(
             },
             onStepMatch = { forward -> if (matchCount > 0) onStep(forward) },
             overlay = true,
-            large = false,
             actions = {
                 IconButton(
                     icon = MaterialSymbols.Rounded.KeyboardArrowUp,

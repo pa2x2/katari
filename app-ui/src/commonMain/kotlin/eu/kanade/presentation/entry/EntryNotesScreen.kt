@@ -22,7 +22,7 @@ fun EntryNotesScreen(
     onFinish: (String) -> Unit,
 ) {
     Scaffold(
-        topBar = { topBarScrollBehavior ->
+        topBar = {
             AppBar(
                 titleContent = {
                     AppBarTitle(
@@ -31,7 +31,6 @@ fun EntryNotesScreen(
                     )
                 },
                 navigateUp = navigateUp,
-                scrollBehavior = topBarScrollBehavior,
             )
         },
     ) { contentPadding ->

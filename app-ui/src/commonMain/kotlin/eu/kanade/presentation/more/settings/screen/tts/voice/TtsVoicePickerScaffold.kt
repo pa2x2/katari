@@ -29,7 +29,6 @@ internal fun TtsVoicePickerScaffold(
             AppBar(
                 title = title,
                 navigateUp = onBack,
-                scrollBehavior = it,
             )
         },
     ) { contentPadding ->

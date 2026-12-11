@@ -56,7 +56,7 @@ fun GlobalSearchScreen(
 ) {
     Scaffold(
         frame = ScreenFrame.Wide,
-        topBar = { scrollBehavior ->
+        topBar = {
             GlobalSearchToolbar(
                 searchQuery = state.searchQuery,
                 progress = state.progress,
@@ -72,7 +72,6 @@ fun GlobalSearchScreen(
                 entryTypeChip = state.entryType?.let { type ->
                     { EntryTypeChip(type = type, selected = state.onlyEntryType, onClick = onToggleOnlyEntryType) }
                 },
-                scrollBehavior = scrollBehavior,
             )
         },
     ) { paddingValues ->

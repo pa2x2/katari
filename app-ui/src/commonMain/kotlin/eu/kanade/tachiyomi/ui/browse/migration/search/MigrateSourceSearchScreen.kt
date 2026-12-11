@@ -94,14 +94,13 @@ data class MigrateSourceSearchScreen(
         }
         Scaffold(
             frame = ScreenFrame.Covers,
-            topBar = { scrollBehavior ->
+            topBar = {
                 SearchToolbar(
                     searchQuery = state.toolbarQuery ?: "",
                     onChangeSearchQuery = viewModel::setToolbarQuery,
                     onClickCloseSearch = navigator::pop,
                     onSearch = viewModel::search,
                     actions = { AppBarActions(listOf(displayAction)) },
-                    scrollBehavior = scrollBehavior,
                 )
             },
             floatingActionButton = {

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TopAppBarState
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -20,7 +19,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import app.katari.presentation.kit.navigation.LocalAppBarScrollBehavior
 
 /**
  * The pull is a touch gesture only. Every screen that offers it also shows a [RefreshButton] or [refreshAppBarAction]
@@ -42,8 +40,6 @@ fun PullRefresh(
     content: @Composable () -> Unit,
 ) {
     val state = rememberPullToRefreshState()
-    val appBarState = LocalAppBarScrollBehavior.current?.state
-    val expandAppBarFirst = remember(appBarState) { appBarState?.let(::ExpandAppBarBeforePull) }
     val wheelSkipsPull = remember { WheelScrollSkipsPull() }
     Box(
         modifier = modifier
@@ -63,8 +59,7 @@ fun PullRefresh(
                     }
                 }
             }
-            .nestedScroll(wheelSkipsPull)
-            .then(expandAppBarFirst?.let { Modifier.nestedScroll(it) } ?: Modifier),
+            .nestedScroll(wheelSkipsPull),
     ) {
         content()
 
@@ -77,21 +72,6 @@ fun PullRefresh(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-    }
-}
-
-/**
- * Pull-to-refresh sits inside the scaffold's nested scroll, so it takes a drag past the content's top before a collapsed
- * large app bar can grow back, and Material's fling settling leaves a fully collapsed bar alone. Without this the title
- * could not come back once the content was at its top. Placed inside the pull, it grows the bar first and leaves the
- * rest of the drag to the pull.
- */
-private class ExpandAppBarBeforePull(private val appBarState: TopAppBarState) : NestedScrollConnection {
-    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-        if (available.y <= 0f || source != NestedScrollSource.UserInput) return Offset.Zero
-        val before = appBarState.heightOffset
-        appBarState.heightOffset = before + available.y
-        return Offset(0f, appBarState.heightOffset - before)
     }
 }
 

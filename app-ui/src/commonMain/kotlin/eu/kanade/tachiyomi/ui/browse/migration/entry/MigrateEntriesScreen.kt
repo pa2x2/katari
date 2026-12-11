@@ -75,7 +75,7 @@ data class MigrateEntriesScreen(
         val lazyListState = rememberLazyListState()
 
         Scaffold(
-            topBar = { scrollBehavior ->
+            topBar = {
                 SearchToolbar(
                     searchQuery = state.searchQuery,
                     onChangeSearchQuery = viewModel::setSearchQuery,
@@ -129,7 +129,6 @@ data class MigrateEntriesScreen(
                             ),
                         )
                     },
-                    scrollBehavior = scrollBehavior,
                 )
             },
             floatingActionButton = {

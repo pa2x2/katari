@@ -57,7 +57,6 @@ class LibraryUpdateReportScreen(private val thisDevice: Boolean = false) : Scree
                 AppBar(
                     title = stringResource(MR.strings.library_update_report),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
             snackbarHostState = snackbarHostState,

@@ -8,7 +8,6 @@ import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
-import app.katari.presentation.kit.navigation.AppBarScrollBehavior
 import app.katari.presentation.kit.navigation.AppBarTitle
 import app.katari.presentation.kit.navigation.SearchToolbar
 import app.katari.presentation.kit.refresh.refreshAppBarAction
@@ -29,7 +28,6 @@ internal fun CatalogToolbar(
     onEnterImmersive: (() -> Unit)?,
     onRefresh: () -> Unit,
     refreshEnabled: Boolean,
-    scrollBehavior: AppBarScrollBehavior,
 ) {
     SearchToolbar(
         navigateUp = navigateUp,
@@ -38,7 +36,6 @@ internal fun CatalogToolbar(
         onChangeSearchQuery = onSearchQueryChange,
         onSearch = onSearch,
         onClickCloseSearch = navigateUp,
-        scrollBehavior = scrollBehavior,
         actions = {
             AppBarActions(
                 actions = buildList {

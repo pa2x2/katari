@@ -55,7 +55,7 @@ fun MigrationListScreenContent(
     openMigrationDialog: (Boolean) -> Unit,
 ) {
     Scaffold(
-        topBar = { scrollBehavior ->
+        topBar = {
             AppBar(
                 title = if (items.isNotEmpty()) {
                     stringResource(MR.strings.migrationListScreenTitleWithProgress, finishedCount, items.size)
@@ -88,7 +88,6 @@ fun MigrationListScreenContent(
                         ),
                     )
                 },
-                scrollBehavior = scrollBehavior,
             )
         },
     ) { contentPadding ->

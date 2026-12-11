@@ -34,7 +34,6 @@ import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.Scaffold
-import app.katari.presentation.kit.navigation.rememberAppBarScrollBehavior
 import app.katari.presentation.kit.shortcut.ScreenShortcuts
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
@@ -74,13 +73,11 @@ internal fun SettingsMainList(twoPane: Boolean) {
             .map { group -> group.filter { (it.screen as? SearchableSettings)?.isOffered(graph) != false } }
             .filter { it.isNotEmpty() }
     }
-    // In two panes the list sits on a paler container than the screen beside it.
+    // In two panes the list sits on a container of its own, setting it apart from the page it opens beside it.
     val container = if (twoPane) SurfaceContainer.Lowest else SurfaceContainer.Surface
-    val topBarScrollBehavior = rememberAppBarScrollBehavior()
 
     Scaffold(
-        topBarScrollBehavior = topBarScrollBehavior,
-        topBar = { scrollBehavior ->
+        topBar = {
             AppBar(
                 title = stringResource(MR.strings.label_settings),
                 navigateUp = backPress::invoke,
@@ -96,7 +93,6 @@ internal fun SettingsMainList(twoPane: Boolean) {
                         ),
                     )
                 },
-                scrollBehavior = scrollBehavior,
             )
         },
         container = container,
@@ -121,10 +117,6 @@ internal fun SettingsMainList(twoPane: Boolean) {
                     val lazyIndex =
                         groups.take(groupIndex).sumOf { it.size + 1 } + groups[groupIndex].indexOf(selectedItem)
                     state.animateScrollToItem(lazyIndex)
-                    if (lazyIndex > 0) {
-                        // The list starts scrolled, so the bar starts collapsed to match.
-                        topBarScrollBehavior.state.heightOffset = topBarScrollBehavior.state.heightOffsetLimit
-                    }
                 }
             }
 

@@ -26,7 +26,7 @@ fun ProviderSetupScaffold(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(
-        topBar = { scrollBehavior -> AppBar(title = title, navigateUp = onBack, scrollBehavior = scrollBehavior) },
+        topBar = { AppBar(title = title, navigateUp = onBack) },
     ) { contentPadding ->
         FramedContent(modifier = Modifier.fillMaxSize()) {
             Column(

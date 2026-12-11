@@ -38,7 +38,6 @@ class AutomaticContentsScreen : Screen() {
                 AppBar(
                     title = stringResource(MR.strings.backup_whats_included),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
         ) { contentPadding ->

@@ -89,7 +89,6 @@ class WorkerInfoScreen : Screen() {
                             ),
                         )
                     },
-                    scrollBehavior = it,
                 )
             },
         ) { contentPadding ->

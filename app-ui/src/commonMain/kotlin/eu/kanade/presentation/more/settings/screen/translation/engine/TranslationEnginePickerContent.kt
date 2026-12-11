@@ -27,7 +27,6 @@ internal fun TranslationEnginePickerContent(
             AppBar(
                 title = stringResource(MR.strings.translation_settings_engine),
                 navigateUp = onBack,
-                scrollBehavior = it,
             )
         },
     ) { contentPadding ->

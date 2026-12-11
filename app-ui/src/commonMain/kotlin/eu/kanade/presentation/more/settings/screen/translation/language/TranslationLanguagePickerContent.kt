@@ -30,7 +30,6 @@ internal fun TranslationLanguagePickerContent(
             AppBar(
                 title = title,
                 navigateUp = onBack,
-                scrollBehavior = it,
             )
         },
     ) { contentPadding ->

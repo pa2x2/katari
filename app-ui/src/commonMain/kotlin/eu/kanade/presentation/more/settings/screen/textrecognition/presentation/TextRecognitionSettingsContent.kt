@@ -51,7 +51,6 @@ internal fun TextRecognitionSettingsContent(
                 title = stringResource(MR.strings.text_recognition_title),
                 navigateUp = onBack?.let { navigateUp },
                 actions = { GuideButton(page = "translation/#text-recognition") },
-                scrollBehavior = it,
             )
         },
         bottomBar = {

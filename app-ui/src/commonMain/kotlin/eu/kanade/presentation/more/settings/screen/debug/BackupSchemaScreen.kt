@@ -57,7 +57,6 @@ class BackupSchemaScreen : Screen() {
                             ),
                         )
                     },
-                    scrollBehavior = it,
                 )
             },
         ) { contentPadding ->

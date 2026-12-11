@@ -60,7 +60,6 @@ class AnimePlayerLauncherScreen : Screen() {
                 AppBar(
                     title = TITLE,
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
         ) { contentPadding ->

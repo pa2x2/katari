@@ -43,13 +43,13 @@ import tachiyomi.presentation.core.util.showSoftKeyboard
 
 /**
  * An app bar that turns into a search field. [searchQuery] null shows the normal bar with a search action; any string
- * shows the field, and up then closes the search. [searchEnabled] false hides the search action.
- * [placeholderText] null uses [MR.strings.action_search_hint]. While searching the bar is always compact and holds
- * the query in a rounded field, so it reads as a search box rather than a title. [onClickCloseSearch] null hides the
- * up button while searching, for a screen that is only a search and has nowhere to go back to. [matchCounter], such as
- * "1 of 2", shows in the field for a search that steps through matches; with [onStepMatch] given, Enter steps to the
- * next match and Shift+Enter to the previous one, and the field keeps the cursor for the query to be changed. [overlay]
- * draws the bar over content, as a reader's bar is.
+ * shows the field, and up then closes the search. [searchEnabled] false hides the search action. [placeholderText] null
+ * uses [MR.strings.action_search_hint]. While searching the bar holds the query in a rounded field, so it reads as a
+ * search box rather than a title. [onClickCloseSearch] null hides the up button while searching, for a screen that is
+ * only a search and has nowhere to go back to. [matchCounter], such as "1 of 2", shows in the field for a search that
+ * steps through matches; with [onStepMatch] given, Enter steps to the next match and Shift+Enter to the previous one,
+ * and the field keeps the cursor for the query to be changed. [overlay] draws the bar over content, as a reader's bar
+ * is.
  */
 @Composable
 fun SearchToolbar(
@@ -63,8 +63,6 @@ fun SearchToolbar(
     onSearch: (String) -> Unit = {},
     onClickCloseSearch: (() -> Unit)? = { onChangeSearchQuery(null) },
     actions: @Composable RowScope.() -> Unit = {},
-    scrollBehavior: AppBarScrollBehavior? = null,
-    large: Boolean = true,
     matchCounter: String? = null,
     onStepMatch: ((forward: Boolean) -> Unit)? = null,
     overlay: Boolean = false,
@@ -112,9 +110,7 @@ fun SearchToolbar(
         isActionMode = false,
         onCancelActionMode = {},
         containerAlpha = null,
-        scrollBehavior = scrollBehavior,
         overlay = overlay,
-        large = large && searchQuery == null,
         titleMinWidth = if (searchQuery == null) 0.dp else SearchFieldMinWidth,
     )
 }

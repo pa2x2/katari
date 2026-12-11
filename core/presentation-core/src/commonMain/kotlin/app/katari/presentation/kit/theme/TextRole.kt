@@ -9,9 +9,6 @@ import androidx.compose.ui.unit.sp
 
 /** What a piece of text is for. The role fixes its size, weight and default colour. */
 enum class TextRole {
-    /** The expanded title of a large app bar. */
-    LargeTitle,
-
     /** App bar titles. */
     ScreenTitle,
 
@@ -68,7 +65,6 @@ enum class TextRole {
 }
 
 internal fun TextRole.style(typography: Typography): TextStyle = when (this) {
-    TextRole.LargeTitle -> typography.headlineLarge.copy(fontWeight = FontWeight.SemiBold)
     TextRole.ScreenTitle -> typography.titleLarge
     TextRole.SheetTitle -> typography.headlineSmall.copy(fontWeight = FontWeight.Medium)
     TextRole.DetailTitle -> typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold)

@@ -47,11 +47,10 @@ class AboutScreen : Screen() {
         val buildDateTimeFormat = rememberDateTimeFormatter()
 
         Scaffold(
-            topBar = { scrollBehavior ->
+            topBar = {
                 AppBar(
                     title = stringResource(MR.strings.pref_category_about),
                     navigateUp = if (handleBack != null) handleBack::invoke else null,
-                    scrollBehavior = scrollBehavior,
                 )
             },
         ) { contentPadding ->
