@@ -34,6 +34,8 @@ data class PlatformPresentation(
     val recapNotificationText: StringResource,
     /** Takes the year's total time. */
     val yearRecapNotificationText: StringResource,
+    /** Says that answering a notification shows what went wrong: tapping it, or clicking it. */
+    val showErrorsLabel: StringResource,
     val cloudflareHelpLabel: StringResource,
     /**
      * Names the network that work kept off costly connections waits for: Wi-Fi where the platform can tell it, and

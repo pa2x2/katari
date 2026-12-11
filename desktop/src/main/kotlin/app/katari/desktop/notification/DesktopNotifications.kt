@@ -22,6 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -78,8 +79,14 @@ class DesktopNotifications(
             return
         }
         shownKinds[systemKey] = notification.kind
-        system.value.show(systemKey, notification)
+        system.value.show(systemKey, notification.withoutSharing())
     }
+
+    // The desktop has no share sheet
+    private fun AppNotification.withoutSharing() = copy(
+        onClick = onClick?.takeUnless { it is NotificationResponse.Share },
+        actions = actions.filterNot { it.response is NotificationResponse.Share },
+    )
 
     override fun withdraw(key: NotificationKey) = withdraw(key.systemKey)
 
@@ -112,6 +119,9 @@ class DesktopNotifications(
                     destinations.value.open(response.destination)
                 }
                 is NotificationResponse.OpenLink -> scope.launch { linkOpener.open(context, response.url) }
+                is NotificationResponse.OpenFile ->
+                    scope.launch { linkOpener.open(context, File(response.path).toURI().toString()) }
+                is NotificationResponse.Share -> Unit
                 is NotificationResponse.Show -> scope.launch(Dispatchers.Main) {
                     mainWindow.bringForward(activationToken)
                     response.action()

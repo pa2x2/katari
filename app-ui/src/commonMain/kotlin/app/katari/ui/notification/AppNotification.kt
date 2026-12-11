@@ -12,7 +12,7 @@ import kotlin.time.Duration
  * @param onClick what answering the notification itself does; null for nothing.
  * @param timeout how long it shows before it's taken away; null for the platform's own default.
  */
-class AppNotification(
+data class AppNotification(
     val kind: NotificationKind,
     val title: String,
     val body: String? = null,
@@ -43,6 +43,15 @@ sealed interface NotificationResponse {
 
     /** Opens [url] in the browser, or the app that takes such links, rather than in this app. */
     data class OpenLink(val url: String) : NotificationResponse
+
+    /** Opens the file at [path] in the app the user has for files of [mimeType], rather than in this app. */
+    data class OpenFile(val path: String, val mimeType: String) : NotificationResponse
+
+    /**
+     * Hands the document at [uri] to another app the user picks, through the platform's share sheet. A platform without
+     * one leaves out what would answer this.
+     */
+    data class Share(val uri: String, val mimeType: String) : NotificationResponse
 
     /** Brings the app forward and runs [action] in it, such as asking a question over what it shows. */
     class Show(val action: () -> Unit) : NotificationResponse

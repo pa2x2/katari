@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.update
 /**
  * How the last restore the user started is going, for setup and the Library to show while it runs and after (D120,
  * D142).
- * [BackupRestorer] keeps it beside the platform's [BackupRestoreReporter]; a library sync's restore isn't one the user
+ * [BackupRestorer] keeps it beside its [BackupRestoreReporter]; a library sync's restore isn't one the user
  * started, so it isn't shown here.
  */
 @Inject

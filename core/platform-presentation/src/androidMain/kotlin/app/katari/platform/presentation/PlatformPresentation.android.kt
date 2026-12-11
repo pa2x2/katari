@@ -25,6 +25,7 @@ actual val platformPresentation = PlatformPresentation(
     recapStartLabel = PlatformStrings.statistics_recap_tap_to_start,
     recapNotificationText = PlatformStrings.statistics_recap_notification_text,
     yearRecapNotificationText = PlatformStrings.statistics_year_recap_notification_text,
+    showErrorsLabel = PlatformStrings.action_show_errors,
     cloudflareHelpLabel = PlatformStrings.information_cloudflare_help,
     downloadOnlyOnUnmeteredLabel = PlatformStrings.connected_to_wifi,
     downloadOnlyOnUnmeteredSummary = null,

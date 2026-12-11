@@ -6,10 +6,8 @@ import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import app.katari.android.di.appGraph
+import app.katari.backup.notification.BackupNotifier
 import dev.zacsweers.metro.Inject
-import eu.kanade.tachiyomi.data.backup.BackupNotifier
-import eu.kanade.tachiyomi.data.notification.Notifications
-import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
 import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
@@ -62,17 +60,15 @@ class BackupRestoreJob(private val context: Context, workerParams: WorkerParamet
                 Result.failure()
             }
         } finally {
-            context.cancelNotification(Notifications.ID_RESTORE_PROGRESS)
+            notifier.withdrawRestoreProgress()
         }
     }
 
-    override suspend fun getForegroundInfo(): ForegroundInfo {
-        return ForegroundInfo(
-            Notifications.ID_RESTORE_PROGRESS,
-            notifier.showRestoreProgress().build(),
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
-        )
-    }
+    override suspend fun getForegroundInfo(): ForegroundInfo = context.appGraph.notificationPoster.foreground(
+        BackupNotifier.RESTORE_PROGRESS,
+        notifier.restoreProgress("", 0, 100, inputData.getBoolean(SYNC_KEY, false)),
+        ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+    )
 
     companion object {
         internal const val LOCATION_URI_KEY = "location_uri" // String

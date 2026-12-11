@@ -133,8 +133,8 @@ class BackupRestorer(
         )
     }
 
-    // The platform's reporter and the status setup shows (D120) hear of the same progress; a library sync's restore
-    // isn't one the user started, so only the platform hears of it.
+    // The reporter and the status setup shows (D120) hear of the same progress; a library sync's restore isn't one the
+    // user started, so only the reporter hears of it.
     private fun reportProgress(content: String, progress: Int) {
         if (!isSync) status.progressed(progress, restoreAmount)
         reporter.onRestoreProgress(content, progress, restoreAmount, isSync)

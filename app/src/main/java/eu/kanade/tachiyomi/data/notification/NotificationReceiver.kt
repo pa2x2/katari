@@ -14,7 +14,6 @@ import app.katari.entry.interactions.navigation.EntryOpenResult
 import app.katari.entry.interactions.state.EntryConsumptionFeature
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.util.system.cancelNotification
-import eu.kanade.tachiyomi.util.system.getParcelableExtraCompat
 import eu.kanade.tachiyomi.util.system.notificationManager
 import eu.kanade.tachiyomi.util.system.toShareIntent
 import eu.kanade.tachiyomi.util.system.toast
@@ -66,14 +65,6 @@ class NotificationReceiver : BroadcastReceiver() {
                     context,
                     intent.getStringExtra(EXTRA_URI)!!.toUri(),
                 )
-            // Share backup file
-            ACTION_SHARE_BACKUP ->
-                shareFile(
-                    context,
-                    intent.getParcelableExtraCompat(EXTRA_URI)!!,
-                    "application/x-protobuf+gzip",
-                )
-            ACTION_CANCEL_RESTORE -> cancelRestore()
             ACTION_CANCEL_LIBRARY_UPDATE -> cancelLibraryUpdate(intent.getLongExtra(EXTRA_PROFILE_ID, -1L))
             ACTION_CANCEL_METADATA_UPDATE -> cancelMetadataUpdate()
             ACTION_OPEN_EPISODE -> {
@@ -160,16 +151,6 @@ class NotificationReceiver : BroadcastReceiver() {
         context.startActivity(uri.toShareIntent(context))
     }
 
-    /**
-     * Called to start share intent to share backup file
-     *
-     * @param context context of application
-     * @param path path of file
-     */
-    private fun shareFile(context: Context, uri: Uri, fileMimeType: String) {
-        context.startActivity(uri.toShareIntent(context, fileMimeType))
-    }
-
     private fun openLegacyChild(context: Context, payload: LegacyOpenChildPayload?) {
         payload ?: return
         async(scope, Dispatchers.IO) {
@@ -185,10 +166,6 @@ class NotificationReceiver : BroadcastReceiver() {
                 ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         }
-    }
-
-    private fun cancelRestore() {
-        graph.backupRestoreRunner.stop()
     }
 
     /** Stops only [profileId]'s update; the next one in the queue goes ahead. */
@@ -374,10 +351,6 @@ class NotificationReceiver : BroadcastReceiver() {
         private const val NAME = "NotificationReceiver"
 
         private const val ACTION_SHARE_IMAGE = "$ID.$NAME.SHARE_IMAGE"
-
-        private const val ACTION_SHARE_BACKUP = "$ID.$NAME.SEND_BACKUP"
-
-        private const val ACTION_CANCEL_RESTORE = "$ID.$NAME.CANCEL_RESTORE"
 
         private const val ACTION_CANCEL_LIBRARY_UPDATE = "$ID.$NAME.CANCEL_LIBRARY_UPDATE"
         private const val ACTION_CANCEL_METADATA_UPDATE = "$ID.$NAME.CANCEL_METADATA_UPDATE"
@@ -631,61 +604,6 @@ class NotificationReceiver : BroadcastReceiver() {
         internal fun cancelMetadataUpdatePendingBroadcast(context: Context): PendingIntent {
             val intent = Intent(context, NotificationReceiver::class.java).apply {
                 action = ACTION_CANCEL_METADATA_UPDATE
-            }
-            return PendingIntent.getBroadcast(
-                context,
-                0,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-        }
-
-        /**
-         * Returns [PendingIntent] that directly launches a share activity for a backup file.
-         *
-         * @param context context of application
-         * @param uri uri of backup file
-         * @return [PendingIntent]
-         */
-        internal fun shareBackupPendingActivity(context: Context, uri: Uri): PendingIntent {
-            val intent = uri.toShareIntent(context, "application/x-protobuf+gzip").apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            return PendingIntent.getActivity(
-                context,
-                0,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-        }
-
-        /**
-         * Returns [PendingIntent] that opens the error log file in an external viewer
-         *
-         * @param context context of application
-         * @param uri uri of error log file
-         * @return [PendingIntent]
-         */
-        internal fun openErrorLogPendingActivity(context: Context, uri: Uri): PendingIntent {
-            val intent = Intent().apply {
-                action = Intent.ACTION_VIEW
-                setDataAndType(uri, "text/plain")
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
-            }
-            return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
-        }
-
-        /**
-         * Returns [PendingIntent] that cancels a backup restore job.
-         *
-         * @param context context of application
-         * @param notificationId id of notification
-         * @return [PendingIntent]
-         */
-        internal fun cancelRestorePendingBroadcast(context: Context, notificationId: Int): PendingIntent {
-            val intent = Intent(context, NotificationReceiver::class.java).apply {
-                action = ACTION_CANCEL_RESTORE
-                putExtra(EXTRA_NOTIFICATION_ID, notificationId)
             }
             return PendingIntent.getBroadcast(
                 context,

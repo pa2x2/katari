@@ -6,7 +6,6 @@ import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
 import app.katari.entry.interactions.navigation.EntryOpenFeature
 import app.katari.entry.interactions.state.EntryConsumptionFeature
 import kotlinx.coroutines.CoroutineScope
-import tachiyomi.domain.backup.service.BackupRestoreRunner
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.library.service.LibraryUpdateQueue
@@ -23,7 +22,6 @@ interface NotificationReceiverGraph {
     val entryConsumptionFeature: EntryConsumptionFeature
     val entryDownloadActionFeature: EntryDownloadActionFeature
     val entryOpenFeature: EntryOpenFeature
-    val backupRestoreRunner: BackupRestoreRunner
     val libraryUpdateQueue: LibraryUpdateQueue
     val metadataUpdateRunner: MetadataUpdateRunner
     val notificationPoster: AndroidNotificationPoster

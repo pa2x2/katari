@@ -6,11 +6,9 @@ import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import app.katari.android.di.appGraph
+import app.katari.backup.notification.BackupNotifier
 import dev.zacsweers.metro.Inject
-import eu.kanade.tachiyomi.data.backup.BackupNotifier
 import eu.kanade.tachiyomi.data.backup.destination.BackupDeliveries
-import eu.kanade.tachiyomi.data.notification.Notifications
-import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
 import eu.kanade.tachiyomi.util.system.toResult
 import kotlinx.coroutines.CancellationException
@@ -50,17 +48,15 @@ class BackupCreateJob(private val context: Context, workerParams: WorkerParamete
             if (!isAutoBackup) notifier.showBackupError(e.message)
             Result.failure()
         } finally {
-            context.cancelNotification(Notifications.ID_BACKUP_PROGRESS)
+            notifier.withdrawBackupProgress()
         }
     }
 
-    override suspend fun getForegroundInfo(): ForegroundInfo {
-        return ForegroundInfo(
-            Notifications.ID_BACKUP_PROGRESS,
-            notifier.backupProgressNotification(BackupCreationProgress.Preparing),
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
-        )
-    }
+    override suspend fun getForegroundInfo(): ForegroundInfo = context.appGraph.notificationPoster.foreground(
+        BackupNotifier.BACKUP_PROGRESS,
+        notifier.backupProgress(BackupCreationProgress.Preparing),
+        ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+    )
 
     companion object {
         internal const val IS_AUTO_BACKUP_KEY = "is_auto_backup"

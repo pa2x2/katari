@@ -1,5 +1,6 @@
 package app.katari.desktop.backup
 
+import app.katari.backup.notification.BackupNotifier
 import app.katari.desktop.work.ExistingWorkPolicy
 import app.katari.desktop.work.InProcessWork
 import app.katari.desktop.work.InProcessWorkRequest
@@ -38,7 +39,7 @@ class DesktopBackupCreateSchedule(
     private val work: InProcessWork,
     private val deliveries: BackupDeliveries,
     private val backupPreferences: BackupPreferences,
-    private val notifier: DesktopBackupNotifier,
+    private val notifier: BackupNotifier,
 ) : BackupCreateSchedule, ResumableWork {
     override val isAutomaticBackupOffered: Boolean = true
 

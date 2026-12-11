@@ -1,5 +1,6 @@
 package app.katari.desktop.backup
 
+import app.katari.backup.notification.BackupNotifier
 import app.katari.desktop.work.ExistingWorkPolicy
 import app.katari.desktop.work.InProcessWork
 import app.katari.desktop.work.InProcessWorkRequest
@@ -29,7 +30,7 @@ import tachiyomi.i18n.restoring_backup_canceled
 class DesktopBackupRestoreRunner(
     private val work: InProcessWork,
     private val restorerFactory: BackupRestorer.Factory,
-    private val notifier: DesktopBackupNotifier,
+    private val notifier: BackupNotifier,
 ) : BackupRestoreRunner, ResumableWork {
     override val kinds: Set<String> = setOf(WORK_NAME)
 

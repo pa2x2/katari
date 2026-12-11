@@ -22,11 +22,14 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.main.homeDestinationIntent
+import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.notificationBuilder
 import eu.kanade.tachiyomi.util.system.notify
+import eu.kanade.tachiyomi.util.system.toShareIntent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import app.katari.icons.materialsymbols.R as MaterialSymbolsR
 import eu.kanade.tachiyomi.BuildConfig.APPLICATION_ID as ID
@@ -93,7 +96,12 @@ class AndroidNotificationPoster(
         when (val response = answers[intent.getIntExtra(EXTRA_REQUEST_CODE, 0)]) {
             is NotificationResponse.Run -> scope.launch { response.action() }
             is NotificationResponse.Show -> scope.launch(Dispatchers.Main) { response.action() }
-            is NotificationResponse.Open, is NotificationResponse.OpenLink, null -> Unit
+            is NotificationResponse.Open,
+            is NotificationResponse.OpenLink,
+            is NotificationResponse.OpenFile,
+            is NotificationResponse.Share,
+            null,
+            -> Unit
         }
     }
 
@@ -107,6 +115,22 @@ class AndroidNotificationPoster(
                     application,
                     requestCode,
                     Intent(Intent.ACTION_VIEW, response.url.toUri()),
+                    flags,
+                )
+            is NotificationResponse.OpenFile ->
+                PendingIntent.getActivity(
+                    application,
+                    requestCode,
+                    Intent(Intent.ACTION_VIEW)
+                        .setDataAndType(File(response.path).getUriCompat(application), response.mimeType)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                    flags,
+                )
+            is NotificationResponse.Share ->
+                PendingIntent.getActivity(
+                    application,
+                    requestCode,
+                    response.uri.toUri().toShareIntent(application, response.mimeType),
                     flags,
                 )
             is NotificationResponse.Run -> PendingIntent.getBroadcast(
@@ -180,6 +204,10 @@ class AndroidNotificationPoster(
             "statistics-year-recap" to { Notifications.ID_STATISTICS_YEAR_RECAP },
             "extension-updates" to { Notifications.ID_EXTENSION_UPDATES },
             "extensions-auto-updated" to { Notifications.ID_EXTENSIONS_AUTO_UPDATED },
+            "backup-progress" to { -501 },
+            "backup-complete" to { -502 },
+            "restore-progress" to { -503 },
+            "restore-complete" to { -504 },
             "backup-extensions" to { Notifications.ID_RESTORE_EXTENSIONS },
             "download-progress" to { -201 },
             "download-error" to { -202 },

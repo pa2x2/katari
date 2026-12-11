@@ -41,14 +41,7 @@ object Notifications {
     /** The channel all profiles shared, whose importance the per-profile channels start from. */
     private const val LEGACY_CHANNEL_LIBRARY_UPDATES = "library_updates_channel"
 
-    const val ID_BACKUP_PROGRESS = -501
-    const val ID_RESTORE_PROGRESS = -503
-    const val ID_BACKUP_COMPLETE = -502
-    const val ID_RESTORE_COMPLETE = -504
     const val ID_RESTORE_EXTENSIONS = -505
-
-    /** Tagged with the backup destination's id, so each destination has its own. */
-    const val ID_BACKUP_DESTINATION = -506
 
     const val ID_STATISTICS_RECAP = -801
     const val ID_STATISTICS_YEAR_RECAP = -802
