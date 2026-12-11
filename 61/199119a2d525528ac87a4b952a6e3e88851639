@@ -1,0 +1,33 @@
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerOverlay.kt
+  s_c8cc1a4ac99b96::t_ba2e74efe9b7ee 35,37-38,73-76,161-162,164,209,385,403-408,473,481,498-500,506-508
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerControlsLayer.kt
+  s_c8cc1a4ac99b96::t_e60e16c22bd2a5 201
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerSubtitles.kt
+  s_c8cc1a4ac99b96::t_442b388b6d8cef 6,9-10,12,26-27,38,46-47,60,63
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerWatchScreen.kt
+  s_c8cc1a4ac99b96::t_65e4a7719d4361 524,557
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerWatchUiState.kt
+  s_c8cc1a4ac99b96::t_61b542084aeb75 8,87-91
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/subtitle/VideoSubtitleLayout.kt
+  s_c8cc1a4ac99b96::t_6fae86f1eaf9a2 19-22,41,60-61,63-73,83-84,94,127
+features/entry-interactions/anime/src/commonTest/kotlin/eu/kanade/tachiyomi/ui/video/player/subtitle/SubtitleEditorMoveTest.kt
+  s_c8cc1a4ac99b96::t_3ba4647a98a837 78
+features/entry-interactions/anime/src/commonTest/kotlin/eu/kanade/tachiyomi/ui/video/player/subtitle/VideoSubtitlePlacementTest.kt
+  s_c8cc1a4ac99b96::t_7843a2d5de0c48 3,45-75,123,125-128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "61199119a2d525528ac87a4b952a6e3e88851639",
+  "prompts": {},
+  "sessions": {
+    "s_c8cc1a4ac99b96": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "94a6e891-00fc-4efa-ab7a-d06bb7e51a9e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
