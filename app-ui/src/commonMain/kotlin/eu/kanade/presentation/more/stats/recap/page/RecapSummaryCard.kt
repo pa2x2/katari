@@ -56,16 +56,26 @@ internal fun ColumnScope.RecapSummaryCard(summary: StatisticsRecapSummary, perio
         }
     }
     Spacer(Modifier.weight(1f))
-    summary.figures.chunked(2).forEachIndexed { row, figures ->
-        Row(modifier = Modifier.recapReveal(row + 2)) {
-            figures.forEach { figure ->
-                Column(Modifier.weight(1f)) {
-                    RecapText(figureValue(figure, formats), TextRole.SheetTitle, maxLines = 1)
-                    RecapText(figureLabel(figure), TextRole.Supporting, tone = ContentTone.Secondary, maxLines = 1)
-                }
-            }
+    // A genre's name can be any length, so it gets a line of its own instead of half of one beside a number
+    val (genres, numbers) = summary.figures.partition { it is SummaryFigure.TopGenre }
+    val pairs = numbers.chunked(2)
+    pairs.forEachIndexed { row, figures ->
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
+            modifier = Modifier.recapReveal(row + 2),
+        ) {
+            figures.forEach { figure -> RecapFigure(figure, formats, Modifier.weight(1f)) }
             if (figures.size == 1) Spacer(Modifier.weight(1f))
         }
+    }
+    genres.forEach { figure -> RecapFigure(figure, formats, Modifier.recapReveal(pairs.size + 2)) }
+}
+
+@Composable
+private fun RecapFigure(figure: SummaryFigure, formats: RecapFormats, modifier: Modifier) {
+    Column(modifier) {
+        RecapText(figureValue(figure, formats), TextRole.SheetTitle, maxLines = 2)
+        RecapText(figureLabel(figure), TextRole.Supporting, tone = ContentTone.Secondary, maxLines = 1)
     }
 }
 
