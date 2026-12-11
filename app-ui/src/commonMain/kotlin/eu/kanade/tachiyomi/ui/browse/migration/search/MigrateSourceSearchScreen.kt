@@ -109,7 +109,7 @@ data class MigrateSourceSearchScreen(
                     label = stringResource(MR.strings.action_filter),
                     icon = MaterialSymbols.Rounded.FilterList,
                     onClick = viewModel::openFilterSheet,
-                    visible = state.offersFilters,
+                    visible = state.filtersOffered == true,
                 )
             },
             snackbarHostState = snackbarHostState,

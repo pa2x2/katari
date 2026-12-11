@@ -5,7 +5,7 @@ import eu.kanade.tachiyomi.source.filter.detachedCopy
 /**
  * Moves between source listings without discarding the applied search.
  *
- * Leaving a search for Popular or Latest parks it so the filter chip can return to it in one tap; the draft editor
+ * Leaving a search for Popular or Latest parks it so the search button after them can return to it in one tap; the draft editor
  * is left untouched so nothing the user configured is lost.
  */
 internal fun CatalogViewModel.State.switchListing(target: CatalogViewModel.Listing): CatalogViewModel.State {
@@ -21,7 +21,7 @@ internal fun CatalogViewModel.State.switchListing(target: CatalogViewModel.Listi
     )
 }
 
-/** The parked search the filter chip restores, present only while another listing is shown. */
+/** The parked search the search button restores, present only while another listing is shown. */
 internal val CatalogViewModel.State.restorableSearch: CatalogViewModel.Listing.Search?
     get() = parkedSearch.takeIf { listing !is CatalogViewModel.Listing.Search }
 

@@ -349,7 +349,7 @@ class CatalogViewModel(
         val parked = current.restorableSearch
         when {
             parked != null -> setListing(parked)
-            current.offersFilters -> openFilterSheet()
+            current.filtersOffered == true -> openFilterSheet()
         }
     }
 
@@ -488,7 +488,7 @@ class CatalogViewModel(
 
     private suspend fun loadFilters(initialFilterSnapshot: List<FilterStateNode> = emptyList()) {
         pagedFilterEdits.discard()
-        state.update { it.copy(filterState = FilterUiState.Loading) }
+        state.update { it.copy(filterState = FilterUiState.Loading(it.filtersOffered)) }
 
         runCatching {
             filterLoader.load(sourceId)
@@ -689,7 +689,7 @@ class CatalogViewModel(
         )
     }
 
-    /** Saves the search on screen, whatever the filter sheet's draft holds. */
+    /** Asks for a name to save the search on screen under, whatever the filter sheet's draft holds. */
     fun showSaveSearchDialog() {
         val current = state.value
         if (!feedsEnabled || !current.searchCanBeSaved) return
@@ -996,13 +996,21 @@ class CatalogViewModel(
             filters.validationIssues().isEmpty()
         val isUserQuery get() = listing is Listing.Search && !listing.query.isNullOrEmpty()
 
-        /** The source's filters can be edited: they loaded and there are some, or loading failed and the sheet retries. */
-        val offersFilters get() = when (filterState) {
+        /**
+         * Whether the source's filters can be edited: they loaded and there are some, or loading failed and the sheet
+         * retries. Null until the first load ends.
+         */
+        val filtersOffered: Boolean? get() = when (val filterState = filterState) {
             FilterUiState.Ready -> defaultFilters.isNotEmpty()
             is FilterUiState.Error -> true
-            FilterUiState.Uninitialized, FilterUiState.Loading, FilterUiState.Unavailable -> false
+            is FilterUiState.Loading -> filterState.filtersOffered
+            FilterUiState.Uninitialized -> null
+            FilterUiState.Unavailable -> false
         }
-        val searchCanBeSaved get() = listing is Listing.Search && appliedFiltersReady
+
+        /** A search with no query and the source's default filters would save Popular under another name. */
+        val searchCanBeSaved get() = listing is Listing.Search && appliedFiltersReady &&
+            appliedPresetState.let { it.query != null || it.filters != defaultFilters.snapshot() }
     }
 }
 
@@ -1016,7 +1024,12 @@ private fun CatalogViewModel.Listing.toFeatureListing(): EntryCatalogueListing {
 
 sealed interface FilterUiState {
     data object Uninitialized : FilterUiState
-    data object Loading : FilterUiState
+
+    /**
+     * [filtersOffered] is what the load before this one found, so the catalogue's controls hold still while filters
+     * reload; null on the first load.
+     */
+    data class Loading(val filtersOffered: Boolean?) : FilterUiState
     data object Ready : FilterUiState
     data class Error(val throwable: Throwable) : FilterUiState
     data object Unavailable : FilterUiState

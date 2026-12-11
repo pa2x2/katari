@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.browse.catalog
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -21,13 +22,19 @@ internal sealed interface CatalogSearchButton {
     data class Query(val query: String) : CatalogSearchButton
 }
 
-/** The source's filters when it has some, otherwise the current or set-aside search for a query, if there is one. */
-internal fun CatalogViewModel.State.searchButton(changedFilterCount: Int): CatalogSearchButton? = when {
-    offersFilters -> CatalogSearchButton.Filters(changedFilterCount)
-    else -> ((listing as? CatalogViewModel.Listing.Search) ?: restorableSearch)
+/**
+ * The source's filters when it has some, otherwise the current or set-aside search for a query, if there is one.
+ * Nothing shows until the filters first load, so a source with filters never shows its query in their place.
+ */
+internal fun CatalogViewModel.State.searchButton(
+    changedFilterCount: Int,
+): CatalogSearchButton? = when (filtersOffered) {
+    true -> CatalogSearchButton.Filters(changedFilterCount)
+    false -> ((listing as? CatalogViewModel.Listing.Search) ?: restorableSearch)
         ?.query
         ?.takeIf { it.isNotBlank() }
         ?.let(CatalogSearchButton::Query)
+    null -> null
 }
 
 /** Filled while the search results show, as the listing in effect, and tonal otherwise. */
@@ -49,7 +56,10 @@ internal fun CatalogSearchListingButton(
                     stringResource(MR.strings.action_filter)
                 },
                 onClick = onClick,
-                modifier = if (changedCount > 0) Modifier.semantics { stateDescription = description } else Modifier,
+                modifier = Modifier.semantics {
+                    this.selected = selected
+                    if (changedCount > 0) stateDescription = description
+                },
                 style = style,
                 icon = MaterialSymbols.Rounded.FilterList,
             )
@@ -57,6 +67,7 @@ internal fun CatalogSearchListingButton(
         is CatalogSearchButton.Query -> Button(
             label = button.query,
             onClick = onClick,
+            modifier = Modifier.semantics { this.selected = selected },
             style = style,
             icon = MaterialSymbols.Rounded.Search,
             labelFromContent = true,
