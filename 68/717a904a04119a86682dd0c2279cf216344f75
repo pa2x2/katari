@@ -1,0 +1,75 @@
+.agents/skills/ui-kit/components.md
+  s_212818f692ae60::t_abd243347e0f41 50
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/config/components/MigrationConfigSourceRow.kt
+  s_d5267959081c71::t_bed5e71dd6b56f 13,39-54,57-62
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/list/components/MigrationListItem.kt
+  s_212818f692ae60::t_eb7b2bd34e3106 75
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/category/CategoryScreen.kt
+  s_212818f692ae60::t_3cdc62af5df2b7 18,111-121
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergeEditorSheet.kt
+  s_212818f692ae60::t_d6027b07a9ff6f 40,136,140-158
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/components/EntryGridItems.kt
+  s_212818f692ae60::t_feeb11e2913aa5 128
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/grouping/LibraryGroupingEditor.kt
+  s_212818f692ae60::t_92dd7b950bd5f0 18,83-92,94-105
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/browse/longpress/LongPressActionsOverview.kt
+  s_212818f692ae60::t_31eb4944a7773b 21,78-85
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/browse/longpress/SourceLongPressActions.kt
+  s_212818f692ae60::t_58199ea7056e1c 20,83-90
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/layout/StatisticsLayoutEditor.kt
+  s_212818f692ae60::t_1925393e6f9570 29,93-119
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/add/AddFeedSheet.kt
+  s_212818f692ae60::t_11c1aae9f89699 106-108,117,131,145
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/manage/ManageFeedsSheet.kt
+  s_212818f692ae60::t_e58b7a7a9c9f78 28,112-127
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/download/DownloadQueueList.kt
+  s_212818f692ae60::t_a678f7c32be7bf 19,111,114,116-134,136,138-146
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/Artwork.kt
+  s_212818f692ae60::t_f66eec8ba59c02 8,10-13,28,31,53-56,63,78-79,83-98
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ReorderableRowGroupItem.kt
+  s_d5267959081c71::t_cd558d3b8b8535 1-96
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/RowGroup.kt
+  s_d5267959081c71::t_d6eeadba5a71f6 16,21,23-25,29-30,34,93-119,123-128,131-134,141,150-151,154-162,172,386,390,483,496,500,515,524-525,533,537,546,549-580,585-591,617,622,629-633
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/RowGroupFrame.kt
+  s_212818f692ae60::t_1f6f6f5727b22d 1-155
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/Card.kt
+  s_212818f692ae60::t_e5a692d36d9748 14-15,35,48,59
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/GroupCard.kt
+  s_d5267959081c71::t_35290f578c9e34 9,12,32,40,46-47,52,56-63
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/InfoTile.kt
+  s_212818f692ae60::t_42277fa9a6b9c7 105,113
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/NoticeCard.kt
+  s_212818f692ae60::t_a015184b0217cb 109,113-119
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/SelectableCard.kt
+  s_212818f692ae60::t_d08122c21f397e 58
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/KatariShapes.kt
+  s_212818f692ae60::t_28e6eea76bcd43 16-19,48-52
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerEpisodesDrawer.kt
+  s_212818f692ae60::t_db882e1f1dc7e2 126-128,158-161,171-175
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerMatchSearchList.kt
+  s_212818f692ae60::t_0d5d3d5bf4d877 60,80,85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "68717a904a04119a86682dd0c2279cf216344f75",
+  "prompts": {},
+  "sessions": {
+    "s_212818f692ae60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0fdbc895-451d-49ad-939e-cb2016934418",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_d5267959081c71": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f52ddf7b-38a3-4b44-b243-878ccb628c1c",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
