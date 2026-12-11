@@ -5,12 +5,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalLocale
 import eu.kanade.domain.ui.bestDateTimePattern
 import eu.kanade.presentation.entry.entryTypePresentation
-import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.presentation.util.rememberUses24Hours
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.stats.recap.story.ComparedPeriod
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapConsumedCount
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapItems
+import tachiyomi.domain.entry.model.formatChapterNumber
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource

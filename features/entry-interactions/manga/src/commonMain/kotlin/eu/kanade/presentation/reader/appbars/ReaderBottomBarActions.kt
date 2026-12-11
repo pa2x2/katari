@@ -23,9 +23,8 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The reader's actions. [shareWidth] spreads them across a bar spanning the window, as in a phone-sized window;
- * otherwise each keeps its own touch target, for the floating row of a wider one. [showOrientation] is false where
- * Android ignores the rotation the reader asks for, so the button would do nothing.
+ * The reader's tools in its bottom panel. [showOrientation] is false where Android ignores the rotation the reader
+ * asks for, so the button would do nothing.
  */
 @Composable
 fun RowScope.ReaderBottomBarActions(
@@ -44,7 +43,6 @@ fun RowScope.ReaderBottomBarActions(
     /** Null where the platform has no text features, which leaves out their button. */
     onClickTextTranslation: (() -> Unit)?,
     onClickSettings: () -> Unit,
-    shareWidth: Boolean,
 ) {
     val readingModeDescription = stringResource(readingMode.stringRes)
     ReaderChromeBottomBarAction(
@@ -52,7 +50,6 @@ fun RowScope.ReaderBottomBarActions(
         contentDescription = stringResource(MR.strings.viewer),
         onClick = onClickReadingMode,
         modifier = Modifier.semantics { stateDescription = readingModeDescription },
-        shareWidth = shareWidth,
     )
 
     if (showOrientation) {
@@ -62,7 +59,6 @@ fun RowScope.ReaderBottomBarActions(
             contentDescription = stringResource(MR.strings.rotation_type),
             onClick = onClickOrientation,
             modifier = Modifier.semantics { stateDescription = orientationDescription },
-            shareWidth = shareWidth,
         )
     }
 
@@ -70,7 +66,6 @@ fun RowScope.ReaderBottomBarActions(
         icon = if (cropEnabled) MaterialSymbols.Rounded.Crop else CustomMaterialSymbols.Rounded.CropOff,
         contentDescription = stringResource(MR.strings.pref_crop_borders),
         onClick = onClickCropBorder,
-        shareWidth = shareWidth,
     )
 
     if (showAutoScrollToggle) {
@@ -78,7 +73,6 @@ fun RowScope.ReaderBottomBarActions(
             icon = if (autoScrollActive) MaterialSymbols.RoundedFilled.Pause else MaterialSymbols.Rounded.PlayArrow,
             contentDescription = stringResource(MR.strings.pref_auto_scroll),
             onClick = onClickAutoScroll,
-            shareWidth = shareWidth,
         )
     }
 
@@ -86,7 +80,6 @@ fun RowScope.ReaderBottomBarActions(
         icon = MaterialSymbols.AutoMirroredRounded.ViewList,
         contentDescription = stringResource(MR.strings.reader_table_of_contents),
         onClick = onClickChapterNavigation,
-        shareWidth = shareWidth,
     )
 
     if (onClickTextTranslation != null) {
@@ -97,7 +90,6 @@ fun RowScope.ReaderBottomBarActions(
             onClick = onClickTextTranslation,
             modifier = Modifier.semantics { stateDescription = textTranslationState },
             tone = if (textTranslationActive) ContentTone.Primary else ContentTone.Inherit,
-            shareWidth = shareWidth,
             shortcut = MangaReaderTextShortcuts.Translate,
         )
     }
@@ -106,6 +98,5 @@ fun RowScope.ReaderBottomBarActions(
         icon = MaterialSymbols.Rounded.Settings,
         contentDescription = stringResource(MR.strings.action_settings),
         onClick = onClickSettings,
-        shareWidth = shareWidth,
     )
 }

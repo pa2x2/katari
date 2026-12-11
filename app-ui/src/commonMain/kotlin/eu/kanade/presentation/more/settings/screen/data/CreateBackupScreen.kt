@@ -92,7 +92,6 @@ class CreateBackupScreen : Screen() {
                 AppBar(
                     title = stringResource(MR.strings.pref_create_backup),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
             actions = listOf(

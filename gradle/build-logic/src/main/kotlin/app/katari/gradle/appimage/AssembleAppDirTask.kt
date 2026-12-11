@@ -1,5 +1,8 @@
 package app.katari.gradle.appimage
 
+import app.katari.gradle.appimage.LauncherContract.CLASS_DATA_PROPERTY
+import app.katari.gradle.appimage.LauncherContract.INSTANCE_SOCKET_FILE_NAME
+import app.katari.gradle.appimage.LauncherContract.START_IN_TRAY_ARGUMENT
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
@@ -121,10 +124,11 @@ abstract class AssembleAppDirTask : DefaultTask() {
      *
      * The splash is the Java launcher's own, which shows it before it starts the JVM and takes it down when the app's
      * first window opens or the process ends. The launcher keeps the option to itself, so the Java commands the app
-     * rebuilds from its own JVM's options, such as the class data archive's build, show none. Nor does a launch the
-     * running app will answer, which ends before any window opens: the app keeps its `LinuxSingleInstance` socket in
-     * its runtime folder while it answers launches. A killed app leaves the socket behind, which costs the next launch
-     * its splash and nothing else.
+     * rebuilds from its own JVM's options, such as the class data archive's build, show none. Nor does a launch that
+     * opens no window, which would leave the splash up until the window first opens: one that starts the app in the
+     * tray, as the login start does, or one the running app will answer, which ends first. The app keeps its
+     * `LinuxSingleInstance` socket in its runtime folder while it answers launches. A killed app leaves the socket
+     * behind, which costs the next launch its splash and nothing else.
      */
     private fun appRun(names: List<String>, fingerprint: String): String {
         val classPath = names.joinToString(":") { "\$dir/$LIB/$it" }
@@ -151,10 +155,14 @@ abstract class AssembleAppDirTask : DefaultTask() {
             |mkdir -p "${'$'}classData/sessions" 2>/dev/null || classData=
             |archive="${'$'}{classData:+${'$'}classData/archive.jsa}"
             |[ -f "${'$'}archive" ] || archive=
-            |# No splash on a launch the running app answers, which opens no window: its socket is there while it runs
+            |# No splash on a launch that opens no window: one that starts in the tray, or one the running app answers,
+            |# whose socket is there while it runs
             |splash="${'$'}dir/$SPLASH"
+            |for argument; do
+            |    [ "${'$'}argument" = $START_IN_TRAY_ARGUMENT ] && splash=
+            |done
             |case "${'$'}XDG_RUNTIME_DIR" in
-            |    /*) [ -S "${'$'}XDG_RUNTIME_DIR/${directoryName.get()}/$INSTANCE_SOCKET" ] && splash= ;;
+            |    /*) [ -S "${'$'}XDG_RUNTIME_DIR/${directoryName.get()}/$INSTANCE_SOCKET_FILE_NAME" ] && splash= ;;
             |esac
             |exec ${command.joinToString(" \\\n|    ")}
             |
@@ -194,12 +202,6 @@ abstract class AssembleAppDirTask : DefaultTask() {
         const val RUNTIME = "runtime"
         const val LIB = "lib"
         const val SPLASH = "splash.png"
-
-        // The file name of the socket the app's LinuxSingleInstance answers later launches on
-        const val INSTANCE_SOCKET = "instance.socket"
         const val FINGERPRINT_BYTES = 8
-
-        // The system property the app's ClassDataArchive reads the build's class data folder from
-        const val CLASS_DATA_PROPERTY = "katari.classData"
     }
 }

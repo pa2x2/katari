@@ -58,7 +58,6 @@
     <string name="action_sort_alpha">Betűrendben</string>
     <string name="action_sort_total">Fejezetek száma</string>
     <string name="action_sort_last_read">Legutóbb olvasott</string>
-    <string name="action_global_search">Globális keresés</string>
     <string name="action_mark_as_read">Olvasottnak jelölés</string>
     <string name="action_mark_as_unread">Olvasatlannak jelölés</string>
     <string name="action_mark_previous_as_read">Előző olvasottnak jelölése</string>

@@ -1,7 +1,10 @@
 package app.katari.tools.extensioncompatibility.environment
 
+import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.extension.ExtensionHostGraph
 import app.katari.desktop.extension.startHeadlessExtensionHost
+import app.katari.desktop.storage.DesktopDirectories
 import app.katari.desktop.storage.XdgDesktopDirectories
 import logcat.LogPriority
 import logcat.LogcatLogger
@@ -28,7 +31,13 @@ class SmokeEnvironment private constructor(
             val root = Files.createTempDirectory("katari-smoke-")
             LogcatLogger.install()
             LogcatLogger.loggers += RunLogger(root.resolve("host.log"), LogPriority.INFO)
-            val directories = XdgDesktopDirectories(
+            return SmokeEnvironment(root, startHeadlessExtensionHost(sandboxDirectories(root)), keepData)
+        }
+
+        /** The app's folders, all under [root], the way the operating system lays them out. */
+        @OptIn(LinuxApi::class)
+        private fun sandboxDirectories(root: Path): DesktopDirectories = when (DesktopOperatingSystem.current()) {
+            DesktopOperatingSystem.LINUX -> XdgDesktopDirectories(
                 "katari",
                 mapOf(
                     "HOME" to root.toString(),
@@ -37,7 +46,6 @@ class SmokeEnvironment private constructor(
                     "XDG_CACHE_HOME" to root.resolve("cache").toString(),
                 ),
             )
-            return SmokeEnvironment(root, startHeadlessExtensionHost(directories), keepData)
         }
     }
 }

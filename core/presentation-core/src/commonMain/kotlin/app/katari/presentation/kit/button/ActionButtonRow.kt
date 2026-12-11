@@ -1,74 +1,52 @@
 package app.katari.presentation.kit.button
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.layout.HorizontalScrollbarFrame
+import app.katari.presentation.kit.surface.Surface
+import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.color
-import tachiyomi.presentation.core.components.material.ButtonColors
-import tachiyomi.presentation.core.components.material.Button as ForkedButton
+import app.katari.presentation.kit.theme.TextRole
 
 /**
- * A row of an item's actions, such as an entry's library, tracking and WebView actions, that scrolls when they don't
- * fit, or with [wrap] continues on more rows instead, for a pane with room for every action to show at once. Fill it
- * with [ActionButton]s.
+ * An item's actions, such as an entry's library, updates and WebView actions, continuing on more lines where they
+ * don't fit on one, so every action shows at once. Fill it with [ActionButton]s. The actions keep their own touch
+ * margin, which also spaces the lines apart.
  */
 @Composable
 fun ActionButtonRow(
     modifier: Modifier = Modifier,
-    wrap: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val gap = Arrangement.spacedBy(KatariTheme.spacing.s)
-    if (wrap) {
-        FlowRow(
-            modifier = modifier.padding(horizontal = KatariTheme.spacing.contentInset),
-            horizontalArrangement = gap,
-            verticalArrangement = gap,
-        ) {
-            content()
-        }
-    } else {
-        val scrollState = rememberScrollState()
-        HorizontalScrollbarFrame(scrollState, modifier) { rowModifier ->
-            Row(
-                modifier = rowModifier
-                    .horizontalScroll(scrollState)
-                    .padding(horizontal = KatariTheme.spacing.contentInset),
-                horizontalArrangement = gap,
-                content = content,
-            )
-        }
+    FlowRow(
+        modifier = modifier.padding(horizontal = KatariTheme.spacing.contentInset),
+        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+    ) {
+        content()
     }
 }
 
 /**
- * One action of an [ActionButtonRow]: an outlined pill with its icon and label. Every action in the row shares this
- * treatment; one whose state is in effect, such as an entry already in the library, says so through [tone] and its
- * icon rather than a fill of its own. A label that names a title, such as the merged entry a title is in, can be any
- * length, so the pill stops at a set width and the label ends in an ellipsis.
+ * One action of an [ActionButtonRow]: an outlined chip with its icon and label, shaped like the kit's other chips so
+ * the actions and the tags beside them read as one set. One whose state is in effect, such as an entry already in the
+ * library, colours its icon with [tone] ([ContentTone.Primary]); one that warns, such as a duplicate, colours its label
+ * too ([ContentTone.Error]). A label that names a title, such as the merged entry a title is in, can be any length, so
+ * the chip stops at a set width and the label ends in an ellipsis.
  */
 @Composable
 fun ActionButton(
@@ -79,27 +57,32 @@ fun ActionButton(
     tone: ContentTone = ContentTone.Secondary,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val colors = KatariTheme.colors
-    val interactionSource = remember { MutableInteractionSource() }
-    ForkedButton(
+    Surface(
         onClick = onClick,
         modifier = modifier.widthIn(max = ActionButtonMaxWidth),
+        container = SurfaceContainer.None,
+        shape = KatariTheme.shapes.small,
+        outlined = true,
         onLongClick = onLongClick,
-        interactionSource = interactionSource,
-        elevation = null,
-        shape = pressMorphShape(interactionSource),
-        border = BorderStroke(KatariTheme.sizes.border, colors.outlineVariant),
-        colors = ButtonColors(
-            containerColor = Color.Transparent,
-            contentColor = tone.color(fallback = colors.onSurfaceVariant),
-            disabledContainerColor = Color.Transparent,
-            disabledContentColor = colors.disabledContent,
-        ),
-        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(KatariTheme.sizes.iconSmall))
-        Spacer(Modifier.width(KatariTheme.spacing.s))
-        Text(label, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(
+            modifier = Modifier
+                .heightIn(min = AssistChipDefaults.Height)
+                .padding(start = KatariTheme.spacing.s, end = KatariTheme.spacing.l),
+            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(KatariTheme.sizes.iconSmall), tone = tone)
+            Text(
+                label,
+                modifier = Modifier.weight(1f, fill = false),
+                role = TextRole.Label,
+                // A state in effect shows in its icon; the label stays as readable as the chips beside it.
+                tone = if (tone == ContentTone.Primary) ContentTone.Inherit else tone,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

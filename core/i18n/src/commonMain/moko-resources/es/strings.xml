@@ -177,7 +177,6 @@
     <string name="cover_updated">Se ha actualizado la portada de la serie</string>
     <string name="notification_cover_update_failed">Error al actualizar la portada</string>
     <string name="download_notifier_downloader_title">Descargador</string>
-    <string name="action_global_search">Búsqueda global</string>
     <string name="action_display_download_badge">Capítulos descargados</string>
     <string name="other_source">Otros</string>
     <string name="action_global_search_hint">Búsqueda global…</string>

@@ -1,5 +1,6 @@
 package app.katari.desktop.secrets
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.application.DesktopAppVariant
 import app.katari.desktop.dbus.DbusConnection
 import app.katari.desktop.dbus.DbusException
@@ -25,6 +26,7 @@ import kotlin.time.Duration.Companion.minutes
  * A key whose unlock window the user dismissed, or left unanswered, is read from then on only while the keyring is
  * unlocked, as by signing in to the desktop session, without asking again until [allowAsking] or the next launch.
  */
+@LinuxApi
 class SecretServiceStore : SecretStore {
     private val remembered = ConcurrentHashMap<String, Remembered>()
 

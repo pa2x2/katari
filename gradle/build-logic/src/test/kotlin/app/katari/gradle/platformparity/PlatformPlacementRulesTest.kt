@@ -231,4 +231,71 @@ class PlatformPlacementRulesTest {
             findings.map { "${it.relativePath}:${it.lineNumber}: ${it.reason}" },
         )
     }
+
+    @Test
+    fun `Linux code opted in to anywhere but an operating system switch is reported`() {
+        val findings = checkPlatformPlacement(
+            listOf(
+                PlatformSource(
+                    "desktop/src/main/kotlin/app/di/PowerBindings.kt",
+                    """
+                        package app.di
+
+                        object PowerBindings {
+                            // A comment naming @OptIn(LinuxApi::class) is no opt-in.
+                            @Provides
+                            @SingleIn(AppScope::class)
+                            @OptIn(LinuxApi::class)
+                            fun powerSource(
+                                operatingSystem: DesktopOperatingSystem,
+                            ): PowerSource = when (operatingSystem) {
+                                DesktopOperatingSystem.LINUX -> UPowerPowerSource()
+                            }
+
+                            @OptIn(LinuxApi::class)
+                            val mpvSystem: MpvSystem by lazy {
+                                when (DesktopOperatingSystem.current()) {
+                                    DesktopOperatingSystem.LINUX -> LinuxMpvSystem
+                                }
+                            }
+
+                            @OptIn(LinuxApi::class)
+                            fun battery(): Int = UPowerPowerSource().percentage()
+                        }
+
+                        @OptIn(ExperimentalCoroutinesApi::class, LinuxApi::class)
+                        class Screen(private val lock: FreedesktopScreenLock)
+                    """.trimIndent(),
+                ),
+                PlatformSource(
+                    "desktop/src/main/kotlin/app/Tray.kt",
+                    "@file:OptIn(LinuxApi::class)\n\npackage app\n\nfun tray() = StatusNotifierItem()",
+                ),
+                PlatformSource(
+                    "desktop/src/test/kotlin/app/UPowerPowerSourceTest.kt",
+                    "package app\n\n@OptIn(LinuxApi::class)\nclass UPowerPowerSourceTest",
+                ),
+            ),
+            buildFiles = listOf(
+                PlatformBuildFile(
+                    "features/tray",
+                    "kotlin {\n    compilerOptions {\n" +
+                        "        optIn.add(\"app.katari.core.common.platform.LinuxApi\")\n" +
+                        "    }\n}",
+                ),
+            ),
+            apis = PlatformApis.EMPTY,
+        )
+
+        assertEquals(
+            listOf(
+                "desktop/src/main/kotlin/app/Tray.kt:1: opts a whole file in to LinuxApi",
+                "desktop/src/main/kotlin/app/di/PowerBindings.kt:21: opts in to LinuxApi without a " +
+                    "DesktopOperatingSystem.LINUX branch",
+                "desktop/src/main/kotlin/app/di/PowerBindings.kt:25: opts a whole class in to LinuxApi",
+                "features/tray/build.gradle.kts:3: opts the whole module in to LinuxApi",
+            ),
+            findings.map { "${it.relativePath}:${it.lineNumber}: ${it.reason.substringBefore(';')}" },
+        )
+    }
 }

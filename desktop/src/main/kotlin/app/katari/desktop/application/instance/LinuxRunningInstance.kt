@@ -1,5 +1,6 @@
 package app.katari.desktop.application.instance
 
+import app.katari.core.common.platform.LinuxApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -20,6 +21,7 @@ import kotlin.concurrent.thread
  * requests on [server], each connection on a thread of its own, so a launch that never finishes its request holds no
  * other back.
  */
+@LinuxApi
 internal class LinuxRunningInstance private constructor(
     // Held, not read: the lock lasts as long as its channel stays open
     private val lock: FileLock,

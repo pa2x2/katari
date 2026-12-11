@@ -1,10 +1,8 @@
 package app.katari.presentation.kit.navigation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,18 +11,9 @@ import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarColors
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.TopAppBarState
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -35,10 +24,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutIdParentData
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,32 +49,13 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.LocalScreenFrameMargin
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
+import app.katari.presentation.kit.surface.colors
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
-import app.katari.presentation.kit.theme.style
 import app.katari.presentation.kit.window.LocalScreenTitles
 import app.katari.presentation.kit.window.ReportScreenTitle
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import kotlin.math.roundToInt
-
-typealias AppBarScrollBehavior = TopAppBarScrollBehavior
-
-/**
- * A large bar shrinks to the compact one as the content scrolls up and grows back once it returns to the top; a compact
- * bar stays put. [state] lets a screen keep its scroll state elsewhere.
- */
-@Composable
-fun rememberAppBarScrollBehavior(
-    // Material starts the limit unbounded and lets the bar set it on layout. A scaffold without a top bar, such as the
-    // home screen around its tabs, would then collapse an invisible bar forever and swallow every scroll.
-    state: TopAppBarState = rememberTopAppBarState(initialHeightOffsetLimit = 0f),
-): AppBarScrollBehavior {
-    return TopAppBarDefaults.exitUntilCollapsedScrollBehavior(state)
-}
-
-/** The scroll behaviour of the enclosing [Scaffold]'s top bar, for content that has to cooperate with it. */
-internal val LocalAppBarScrollBehavior = staticCompositionLocalOf<AppBarScrollBehavior?> { null }
 
 /**
  * A screen's top bar. While [actionModeCounter] is above zero the bar switches to action mode: it shows the count,
@@ -96,9 +72,6 @@ fun AppBar(
     actionModeCounter: Int = 0,
     onCancelActionMode: () -> Unit = {},
     actionModeActions: @Composable RowScope.() -> Unit = {},
-    scrollBehavior: AppBarScrollBehavior? = null,
-    overlay: Boolean = false,
-    large: Boolean = true,
 ) {
     val isActionMode = actionModeCounter > 0
     AppBarLayout(
@@ -118,19 +91,12 @@ fun AppBar(
         isActionMode = isActionMode,
         onCancelActionMode = onCancelActionMode,
         containerAlpha = null,
-        scrollBehavior = scrollBehavior,
-        overlay = overlay,
-        large = large && title != null,
     )
 }
 
 /**
  * [containerAlpha] fades a raised container in over content drawn behind the bar, such as an entry's cover; null keeps
- * the plain surface. [overlay] lays the bar over pages on the see-through chrome container. Action
- * mode always shows the raised container fully.
- *
- * [large] opens the bar with the title on its own line in [TextRole.LargeTitle], shrinking to the compact bar as the
- * content scrolls. Overlays, action mode and bars over artwork are always compact.
+ * the plain fill. Action mode always shows the raised container fully.
  *
  * An [AppBarTitle] in [titleContent] names the screen to its window.
  */
@@ -144,9 +110,6 @@ fun AppBar(
     isActionMode: Boolean = false,
     onCancelActionMode: () -> Unit = {},
     containerAlpha: (() -> Float)? = null,
-    scrollBehavior: AppBarScrollBehavior? = null,
-    overlay: Boolean = false,
-    large: Boolean = true,
 ) {
     AppBarLayout(
         titleContent = titleContent,
@@ -157,9 +120,6 @@ fun AppBar(
         isActionMode = isActionMode,
         onCancelActionMode = onCancelActionMode,
         containerAlpha = containerAlpha,
-        scrollBehavior = scrollBehavior,
-        overlay = overlay,
-        large = large,
     )
 }
 
@@ -177,9 +137,6 @@ internal fun AppBarLayout(
     isActionMode: Boolean,
     onCancelActionMode: () -> Unit,
     containerAlpha: (() -> Float)?,
-    scrollBehavior: AppBarScrollBehavior?,
-    overlay: Boolean,
-    large: Boolean,
     titleMinWidth: Dp = 0.dp,
 ) {
     val screenTitle = if (LocalScreenTitles.current != null) remember { AppBarScreenTitle() } else null
@@ -197,8 +154,7 @@ internal fun AppBarLayout(
             navigationIcon = navigationIcon,
             actions = {
                 val row = this
-                val hasNavigation = isActionMode || navigateUp != null
-                AppBarActionsRow(reservedWidth = titleStartWidth(hasNavigation) + titleMinWidth) {
+                AppBarActionsRow {
                     row.actions()
                     if (!isActionMode && screenActions.isNotEmpty()) AppBarScreenActions(screenActions)
                 }
@@ -206,16 +162,10 @@ internal fun AppBarLayout(
             isActionMode = isActionMode,
             onCancelActionMode = onCancelActionMode,
             containerAlpha = containerAlpha,
-            scrollBehavior = scrollBehavior,
-            overlay = overlay,
-            large = large,
+            titleMinWidth = titleMinWidth,
         )
     }
 }
-
-// Material's bar measures its actions first and gives the title what is left after the room before it: a 4dp inset and
-// the 48dp up button, or a 12dp inset without one, then the title's own 4dp padding on each side.
-private fun titleStartWidth(hasNavigation: Boolean): Dp = (if (hasNavigation) 4.dp + 48.dp else 12.dp) + 8.dp
 
 // UI automation, such as the showcase capture scenes, finds the bar by this to keep what it scrolls to out from under it.
 private const val APP_BAR_TEST_TAG = "app_bar"
@@ -227,6 +177,12 @@ private const val APP_BAR_TEST_TAG = "app_bar"
 private class AppBarScreenTitle {
     var title by mutableStateOf<String?>(null)
 }
+
+/**
+ * The container of the [Scaffold] whose top bar this is. A plain bar takes its fill, so it reads as the top of the
+ * screen under it, such as two-pane settings' list pane on its own container, rather than a strip of another colour.
+ */
+internal val LocalAppBarContainer = staticCompositionLocalOf { SurfaceContainer.Surface }
 
 /** Null in action mode, so the count shown then doesn't name the screen, and in windows that show no screen titles. */
 private val LocalAppBarScreenTitle = staticCompositionLocalOf<AppBarScreenTitle?> { null }
@@ -241,21 +197,14 @@ private fun AppBarLayoutContent(
     isActionMode: Boolean,
     onCancelActionMode: () -> Unit,
     containerAlpha: (() -> Float)?,
-    scrollBehavior: AppBarScrollBehavior?,
-    overlay: Boolean,
-    large: Boolean,
+    titleMinWidth: Dp,
 ) {
     val colors = KatariTheme.colors
     val containerColor = when {
         isActionMode -> colors.surfaceContainer
-        overlay -> colors.chrome
         containerAlpha != null -> colors.surfaceContainer.copy(alpha = containerAlpha())
-        else -> colors.surface
+        else -> LocalAppBarContainer.current.colors(colors).first
     }
-    val barColors = TopAppBarDefaults.topAppBarColors(
-        containerColor = containerColor,
-        scrolledContainerColor = containerColor,
-    )
     val navigation = @Composable {
         if (isActionMode) {
             IconButton(
@@ -267,106 +216,21 @@ private fun AppBarLayoutContent(
             UpButton(onClick = navigateUp, icon = navigationIcon)
         }
     }
-    if (large && !isActionMode && !overlay && containerAlpha == null) {
-        CollapsingAppBar(
-            titleContent = titleContent,
-            modifier = modifier,
-            navigation = navigation,
-            actions = actions,
-            colors = barColors,
-            scrollBehavior = scrollBehavior,
-        )
-    } else {
-        // A one-row bar under a collapsing behaviour would scroll away whole. It stays put instead, and the shared
-        // state gets no room to collapse into, so the content scrolls from the first pixel.
-        scrollBehavior?.state?.let { state ->
-            SideEffect {
-                state.heightOffsetLimit = 0f
-                state.heightOffset = 0f
-            }
-        }
-        TopAppBar(
-            modifier = modifier,
-            navigationIcon = navigation,
-            title = titleContent,
-            actions = actions,
-            colors = barColors,
-            windowInsets = AppBarInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
-        )
-    }
+    AppBarRow(
+        navigation = navigation,
+        title = titleContent,
+        actions = actions,
+        containerColor = containerColor,
+        titleMinWidth = titleMinWidth,
+        modifier = modifier,
+    )
 }
 
-/**
- * The compact bar with the title repeated large on a row under it. The row shrinks away as [scrollBehavior] collapses,
- * and the compact title fades in as it goes. The row is as tall as the title it holds, so a subtitle or a second line
- * gets its room, and the scroll state may collapse exactly that much.
- *
- * Material's TwoRowsTopAppBar does the same, but its titles crossfade from graphicsLayer blocks that never re-ran as
- * the bar collapsed here, leaving the collapsed bar without a title. This reads the collapse in composition instead.
- */
+/** Names the screen to its window by [title], for a bar whose title shows as something else, such as a search field. */
 @Composable
-private fun CollapsingAppBar(
-    titleContent: @Composable () -> Unit,
-    modifier: Modifier,
-    navigation: @Composable () -> Unit,
-    actions: @Composable RowScope.() -> Unit,
-    colors: TopAppBarColors,
-    scrollBehavior: AppBarScrollBehavior?,
-) {
-    val state = scrollBehavior?.state
-    // Not state.collapsedFraction: the limit is a plain field, set during layout below, and collapsedFraction skips
-    // reading heightOffset while the limit is still 0, so the first composition would never be invalidated.
-    val heightOffset = state?.heightOffset ?: 0f
-    val heightOffsetLimit = state?.heightOffsetLimit ?: 0f
-    val collapsed = if (heightOffsetLimit != 0f) (heightOffset / heightOffsetLimit).coerceIn(0f, 1f) else 0f
-    Column(modifier = modifier.background(colors.containerColor)) {
-        TopAppBar(
-            navigationIcon = navigation,
-            title = { Box(Modifier.alpha(collapsed)) { titleContent() } },
-            actions = actions,
-            colors = colors,
-            windowInsets = AppBarInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
-        )
-        Layout(
-            content = {
-                ProvideTextStyle(TextRole.LargeTitle.style(MaterialTheme.typography)) {
-                    CompositionLocalProvider(LocalTitleMaxLines provides LARGE_TITLE_MAX_LINES) {
-                        Box(
-                            modifier = Modifier
-                                .windowInsetsPadding(AppBarInsets.only(WindowInsetsSides.Horizontal))
-                                .padding(horizontal = KatariTheme.spacing.l)
-                                .padding(top = KatariTheme.spacing.xs, bottom = KatariTheme.spacing.m)
-                                .alpha(1f - collapsed),
-                        ) {
-                            titleContent()
-                        }
-                    }
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .clipToBounds(),
-        ) { measurables, constraints ->
-            val title = measurables.single().measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-            val expandedHeight = title.height
-            if (state != null && state.heightOffsetLimit != -expandedHeight.toFloat()) {
-                state.heightOffsetLimit = -expandedHeight.toFloat()
-            }
-            val visibleHeight = (expandedHeight + (state?.heightOffset ?: 0f)).roundToInt().coerceIn(0, expandedHeight)
-            layout(constraints.maxWidth, visibleHeight) {
-                // Bottom-aligned, so the title slides up under the compact row as the row shrinks.
-                title.place(0, visibleHeight - expandedHeight)
-            }
-        }
-    }
+internal fun ReportAppBarTitle(title: String?) {
+    LocalAppBarScreenTitle.current?.let { screenTitle -> SideEffect { screenTitle.title = title } }
 }
-
-/**
- * How many lines an [AppBarTitle] may take. The compact bar has room for one; the large title row grows with its title,
- * so a long one wraps there instead of losing its end.
- */
-private val LocalTitleMaxLines = staticCompositionLocalOf { 1 }
-private const val LARGE_TITLE_MAX_LINES = 2
 
 @Composable
 fun AppBarTitle(
@@ -375,8 +239,8 @@ fun AppBarTitle(
     subtitle: String? = null,
     titleSuffix: @Composable (() -> Unit)? = null,
 ) {
-    LocalAppBarScreenTitle.current?.let { screenTitle -> SideEffect { screenTitle.title = title } }
-    Column(modifier = modifier) {
+    ReportAppBarTitle(title)
+    Layout(modifier = modifier, measurePolicy = TitleOverSubtitle, content = {
         title?.let {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
@@ -385,7 +249,7 @@ fun AppBarTitle(
                 Text(
                     text = it,
                     modifier = Modifier.weight(1f, fill = false),
-                    maxLines = LocalTitleMaxLines.current,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 titleSuffix?.invoke()
@@ -394,13 +258,48 @@ fun AppBarTitle(
         subtitle?.let {
             Text(
                 text = it,
-                modifier = Modifier.basicMarquee(repeatDelayMillis = 2_000),
+                modifier = Modifier.layoutId(SUBTITLE).basicMarquee(repeatDelayMillis = 2_000),
                 role = TextRole.Body,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    })
+}
+
+private const val SUBTITLE = "subtitle"
+
+/**
+ * Stacks a bar's title over its subtitle. Asked how wide it would be, it answers with the title alone: the subtitle
+ * scrolls when it runs longer than its room, so it claims none of the bar from the actions, while the title does.
+ */
+private object TitleOverSubtitle : MeasurePolicy {
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
+        val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val width = (placeables.maxOfOrNull { it.width } ?: 0).coerceIn(constraints.minWidth, constraints.maxWidth)
+        val height = placeables.sumOf { it.height }.coerceIn(constraints.minHeight, constraints.maxHeight)
+        return layout(width, height) {
+            var y = 0
+            placeables.forEach {
+                it.placeRelative(0, y)
+                y += it.height
+            }
+        }
     }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
+        measurables.filterNot { it.isSubtitle }.maxOfOrNull { it.minIntrinsicWidth(height) } ?: 0
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
+        measurables.filterNot { it.isSubtitle }.maxOfOrNull { it.maxIntrinsicWidth(height) } ?: 0
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
+        measurables.sumOf { it.minIntrinsicHeight(width) }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
+        measurables.sumOf { it.maxIntrinsicHeight(width) }
+
+    private val IntrinsicMeasurable.isSubtitle get() = (parentData as? LayoutIdParentData)?.layoutId == SUBTITLE
 }
 
 /** The back arrow, or [icon] where "up" means something else, such as closing a full-screen editor. */
@@ -424,7 +323,7 @@ fun UpButton(onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVect
 fun AppBarExtension(modifier: Modifier = Modifier, actionMode: Boolean = false, content: @Composable () -> Unit) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        container = if (actionMode) SurfaceContainer.Default else SurfaceContainer.Surface,
+        container = if (actionMode) SurfaceContainer.Default else LocalAppBarContainer.current,
     ) {
         Box(modifier = Modifier.windowInsetsPadding(AppBarInsets.only(WindowInsetsSides.Horizontal))) {
             content()

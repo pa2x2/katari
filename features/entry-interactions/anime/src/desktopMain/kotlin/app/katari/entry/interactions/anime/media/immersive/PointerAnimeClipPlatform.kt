@@ -10,10 +10,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
-import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.entry.interactions.settings.AnimePlayerDevicePreferences
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
-import app.katari.entry.viewer.chrome.ui.window.KeepScreenAwake
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.shortcut.KeyboardShortcutHandler
@@ -41,11 +39,10 @@ import tachiyomi.presentation.core.i18n.stringResource
  * full screen, and holding the left button plays at 2× until it is let go. The feed shows and hides the controls as the
  * mouse moves and rests. The current clip takes the player's keys for playing, muting, subtitles and seeking by the
  * player's seek step, before a focused control does, and Shift with ↑ or ↓ for the volume, as ↑ and ↓ alone move
- * between clips, which is the feed's. Clips play at the player's own volume. The screen stays awake while a clip plays
- * in a window that is shown, and the shown clip is in the desktop's media controls ([ClipMediaControls]).
+ * between clips, which is the feed's. Clips play at the player's own volume, and the shown clip is in the desktop's
+ * media controls ([ClipMediaControls]).
  */
 internal class PointerAnimeClipPlatform(
-    private val inhibitor: ScreenIdleInhibitor,
     binder: ViewerSettingBinder,
     preferences: AnimePlayerPreferences,
     devicePreferences: AnimePlayerDevicePreferences,
@@ -95,13 +92,6 @@ internal class PointerAnimeClipPlatform(
     }
 
     @Composable
-    override fun KeepAwake(playing: Boolean) = KeepScreenAwake(
-        active = playing,
-        reason = stringResource(MR.strings.anime_playback_keeps_screen_awake),
-        inhibitor = inhibitor,
-    )
-
-    @Composable
     override fun UnmuteOnVolumeRaise(active: Boolean, muted: Boolean, onUnmute: () -> Unit) = Unit
 }
 
@@ -133,9 +123,7 @@ private fun Modifier.clipMouse(target: AnimeClipInputTarget, fullScreen: WindowF
                             if (event.button != PointerButton.Primary) continue
                             if (clicks.completesDoubleClick(change.position)) {
                                 press = ClipPress(change.position, clicks = false)
-                                if (fullScreen != null) {
-                                    if (fullScreen.isFullScreen) fullScreen.leave() else fullScreen.enter()
-                                }
+                                fullScreen?.toggle()
                                 continue
                             }
                             val started = ClipPress(change.position, clicks = true)

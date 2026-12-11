@@ -1,5 +1,6 @@
 package app.katari.desktop.security.pam
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.security.signin.SignInCheckEvent
 import app.katari.desktop.security.signin.SignInConversation
 import app.katari.desktop.security.signin.SignInOutcome
@@ -12,6 +13,7 @@ import java.lang.ref.Reference
  * Checks [user]'s sign-in through PAM's [service], with what the service says and asks going through [conversation].
  * Blocks until PAM answers: a module such as the fingerprint reader's waits on its own, between messages.
  */
+@LinuxApi
 internal fun authenticateWithPam(
     pam: Pam,
     service: String,

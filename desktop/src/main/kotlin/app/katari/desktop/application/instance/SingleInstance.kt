@@ -1,6 +1,7 @@
 package app.katari.desktop.application.instance
 
 import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.storage.DesktopDirectories
 import kotlinx.coroutines.flow.Flow
 
@@ -38,6 +39,7 @@ sealed interface InstanceClaim {
 }
 
 /** The [SingleInstance] of [operatingSystem], keeping its files in [directories]' runtime directory. */
+@OptIn(LinuxApi::class)
 fun systemSingleInstance(operatingSystem: DesktopOperatingSystem, directories: DesktopDirectories): SingleInstance {
     return when (operatingSystem) {
         DesktopOperatingSystem.LINUX -> LinuxSingleInstance(directories.runtime, System.getenv())

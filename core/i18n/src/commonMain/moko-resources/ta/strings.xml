@@ -106,7 +106,6 @@
     <string name="action_filter_interval_custom">தனிப்பயனாக்கப்பட்ட புதுப்பிப்பு அதிர்வெண்</string>
     <string name="action_sort_chapter_fetch_date">அத்தியாயம் பெறும் தேதி</string>
     <string name="action_sort_date_added">தேதி சேர்க்கப்பட்டது</string>
-    <string name="action_global_search">உலக தேடல்</string>
     <string name="action_select_all">அனைத்தையும் தெரிவுசெய்</string>
     <string name="action_select_inverse">தலைகீழ் தேர்ந்தெடுக்கவும்</string>
     <string name="action_mark_as_read">படித்தபடி குறி</string>

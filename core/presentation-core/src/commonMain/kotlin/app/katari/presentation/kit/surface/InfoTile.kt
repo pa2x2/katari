@@ -102,6 +102,7 @@ fun RowScope.InfoTile(
             modifier = tileModifier,
             container = container,
             shape = KatariTheme.shapes.large,
+            outlined = true,
             content = content,
         )
     } else {
@@ -109,6 +110,7 @@ fun RowScope.InfoTile(
             modifier = tileModifier,
             container = container,
             shape = KatariTheme.shapes.large,
+            outlined = true,
             content = content,
         )
     }

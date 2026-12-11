@@ -60,11 +60,17 @@ class PersistedWork(directories: DesktopDirectories) {
     @Synchronized
     fun lastRunAt(scheduleName: String): Long? = schedules[scheduleName]?.lastRunAt
 
-    /** Keeps the schedule [name], with the last run it had. */
+    /**
+     * Keeps the schedule [name], with the last run and the first-run time it had; a new one first runs at [firstRunAt].
+     * Returns the first-run time the schedule keeps.
+     */
     @Synchronized
-    fun putSchedule(name: String, kind: String, input: Map<String, String>) {
-        schedules[name] = Schedule(kind, input, lastRunAt = schedules[name]?.lastRunAt)
+    fun putSchedule(name: String, kind: String, input: Map<String, String>, firstRunAt: Long): Long {
+        val kept = schedules[name]
+        val keptFirstRunAt = kept?.firstRunAt ?: firstRunAt
+        schedules[name] = Schedule(kind, input, lastRunAt = kept?.lastRunAt, firstRunAt = keptFirstRunAt)
         write()
+        return keptFirstRunAt
     }
 
     @Synchronized
@@ -108,9 +114,17 @@ class PersistedWork(directories: DesktopDirectories) {
     @Serializable
     data class PendingWork(val id: String, val kind: String, val input: Map<String, String>, val queuedAt: Long)
 
-    /** A periodic schedule, which [ResumableWork] of [kind] sets up again with [input]. */
+    /**
+     * A periodic schedule, which [ResumableWork] of [kind] sets up again with [input]. [firstRunAt] is when it runs
+     * while it hasn't run yet; null in one an earlier version kept.
+     */
     @Serializable
-    data class Schedule(val kind: String, val input: Map<String, String>, val lastRunAt: Long?)
+    data class Schedule(
+        val kind: String,
+        val input: Map<String, String>,
+        val lastRunAt: Long?,
+        val firstRunAt: Long? = null,
+    )
 
     @Serializable
     private data class SavedWork(

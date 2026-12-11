@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.video.player.screen
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -59,6 +60,15 @@ internal fun VideoPlayerControlsLayer(
     }
     val markedParts = remember(markers) { markers.filter { it.skippable } }
     val partAt = remember(chapters, markers) { { positionMs: Long -> partNameAt(chapters, markers, positionMs) } }
+    val hovers = host.input.hovers || ui.mousePointer
+    // Once nothing hovers, the controls stop reporting where a mouse is, so a mouse they last saw on one of them, or on
+    // the timeline, must not keep them shown or the time it pointed at
+    LaunchedEffect(hovers) {
+        if (!hovers) {
+            ui.pointerOverControls = false
+            ui.timelinePointerMs = null
+        }
+    }
     val shown = !isInPictureInPictureMode && !ui.subtitleEditorVisible && !ui.startupOverlayVisible
     VideoPlayerTimelineHoverEffect(ui)
     if (shown) {
@@ -67,7 +77,12 @@ internal fun VideoPlayerControlsLayer(
             endScreenVisible = endScreenVisible,
             locked = host.visit.controlsLocked,
             videoTitle = current.entryTitle,
-            episodeName = videoPlayerEpisodeLine(current.memberTitle, current.chapterName),
+            episodeName = videoPlayerEpisodeLine(
+                current.entryTitle,
+                current.memberTitle,
+                current.chapterName,
+                current.childWindow.current.chapterNumber,
+            ),
             playbackSnapshot = ui.playbackSnapshot,
             displayedPositionMs = displayedPositionMs,
             isScrubbing = ui.isScrubbing,
@@ -181,9 +196,10 @@ internal fun VideoPlayerControlsLayer(
             onSkip = onSkip,
             onPointerOverControlsChange = { over: Boolean ->
                 ui.pointerOverControls = over
-            }.takeIf { host.input.hovers },
-            onBarReachChange = { reach: VideoPlayerBarReach -> ui.barReach = reach }.takeIf { host.input.hovers },
-            onTimelineHover = { positionMs: Long? -> ui.timelinePointerMs = positionMs }.takeIf { host.input.hovers },
+            }.takeIf { hovers },
+            onBarReachChange = { reach: VideoPlayerBarReach -> ui.barReach = reach }.takeIf { hovers },
+            onBottomControlsChange = { controls -> ui.bottomControls = controls },
+            onTimelineHover = { positionMs: Long? -> ui.timelinePointerMs = positionMs }.takeIf { hovers },
             timelineHoverMs = ui.timelineHoverMs,
             modifier = Modifier.fillMaxSize(),
         )

@@ -29,7 +29,12 @@ internal fun VideoPlayerStartupLoading(
     val choices = current.choices
     VideoPlayerLoadingOverlay(
         videoTitle = current.title,
-        episodeName = videoPlayerEpisodeLine(current.memberTitle, current.episodeName),
+        episodeName = videoPlayerEpisodeLine(
+            current.title,
+            current.memberTitle,
+            current.episodeName,
+            current.episodeNumber,
+        ),
         onBack = host.onClose,
         step = current.step,
         sourceChoice = choices?.sourceChoice()?.let { SourceChoiceAction(it) { pickerVisible = true } },

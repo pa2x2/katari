@@ -22,6 +22,9 @@ internal class ArrivedRow(val settings: List<ArrivedSetting>, val parts: List<Ch
         get() = newest.keepMine
 }
 
+/** How many settings [this] tells, as every count of arrived settings reads: a menu's row counts each of its changes. */
+internal fun List<ArrivedRow>.settingCount(): Int = sumOf { it.settings.size }
+
 /**
  * [changes], newest first, as the rows that tell them in that order. A row whose settings read as they did before is
  * left out: another device changed them and changed them back, or wrote the value this device read by default. So is a

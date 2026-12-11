@@ -34,7 +34,7 @@ class MangaImmersiveChaptersTest {
             entryProgressRepository = progressRepository,
             loadPageSession = { _, _, _ -> readerChapter },
             bindKeepScreenOn = { error("Rendering is not part of loading") },
-            platform = AndroidMangaImmersivePlatform,
+            screenIdleInhibitor = mockk(),
         )
 
         shouldThrow<IllegalStateException> {

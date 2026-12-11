@@ -5,14 +5,13 @@ plugins {
     alias(katari.plugins.compose)
     alias(libs.plugins.compose.multiplatform)
     alias(katari.plugins.spotless)
-
-    alias(libs.plugins.metro)
 }
 
 dependencies {
     implementation(projects.core.i18n)
     implementation(projects.features.tts.api)
-    implementation(projects.features.tts.spi)
+    // The contributions it hands the desktop app are the SPI's types
+    api(projects.features.tts.spi)
     // The engine's glyph
     implementation(libs.compose.multiplatform.resources)
     implementation(libs.kotlinx.coroutines.core)

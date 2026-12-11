@@ -125,7 +125,7 @@ private fun BoxScope.CoverTextOverlay(
     MediaScrim(
         edge = MediaScrimEdge.Bottom,
         modifier = Modifier
-            .coverFrame()
+            .coverFrame(overlay = true)
             .fillMaxHeight(COVER_TITLE_SCRIM_FRACTION)
             .fillMaxWidth()
             .align(Alignment.BottomCenter),

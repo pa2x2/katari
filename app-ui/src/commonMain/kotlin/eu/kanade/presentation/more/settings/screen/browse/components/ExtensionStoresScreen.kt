@@ -32,11 +32,10 @@ fun ExtensionStoresScreen(
 ) {
     val lazyListState = rememberLazyListState()
     Scaffold(
-        topBar = { scrollBehavior ->
+        topBar = {
             AppBar(
                 navigateUp = navigateUp,
                 title = stringResource(MR.strings.extensionStores),
-                scrollBehavior = scrollBehavior,
                 actions = {
                     IconButton(
                         icon = MaterialSymbols.Rounded.Refresh,

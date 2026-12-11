@@ -66,7 +66,6 @@ class TextRecognitionOverridePipelineScreen(
                 AppBar(
                     title = stringResource(MR.strings.text_recognition_settings_pipeline_for, language.displayName()),
                     navigateUp = close,
-                    scrollBehavior = it,
                 )
             },
         ) { contentPadding ->

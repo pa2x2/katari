@@ -8,7 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.feedback.LoadingScreen
-import app.katari.presentation.kit.surface.MediaBackdrop
+import app.katari.presentation.kit.navigation.ViewerStandIn
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel.LoadingStep
 import tachiyomi.i18n.*
@@ -28,8 +28,7 @@ internal fun VideoPlayerLoadingOverlay(
     step: LoadingStep? = null,
     sourceChoice: SourceChoiceAction? = null,
 ) {
-    Box(modifier = modifier) {
-        MediaBackdrop(modifier = Modifier.matchParentSize())
+    ViewerStandIn(modifier = modifier) {
         LoadingScreen(
             modifier = Modifier.matchParentSize(),
             message = step?.label(),

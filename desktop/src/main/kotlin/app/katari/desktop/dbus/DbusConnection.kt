@@ -1,5 +1,6 @@
 package app.katari.desktop.dbus
 
+import app.katari.core.common.platform.LinuxApi
 import java.io.Closeable
 import java.io.IOException
 import java.net.StandardProtocolFamily
@@ -25,6 +26,7 @@ import kotlin.time.TimeSource
  * serves the objects behind it: [nextMessage] hands it the calls others make, which it answers with [reply] or
  * [replyError], and it broadcasts its changes with [emitSignal]. One caller at a time, except for [wakeUp].
  */
+@LinuxApi
 internal class DbusConnection private constructor(private val channel: SocketChannel) : Closeable {
     private val selector = Selector.open()
     private var serial = 0
@@ -313,6 +315,7 @@ internal class DbusConnection private constructor(private val channel: SocketCha
 }
 
 /** An error a service answered a call with, such as `org.freedesktop.DBus.Error.ServiceUnknown`. */
+@LinuxApi
 internal class DbusException(val name: String, message: String?) : Exception("$name: ${message.orEmpty()}")
 
 private class DbusTimeoutException : IOException("The bus didn't answer in time")

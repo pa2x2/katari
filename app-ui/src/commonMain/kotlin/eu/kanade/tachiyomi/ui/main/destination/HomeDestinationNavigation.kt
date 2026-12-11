@@ -1,0 +1,65 @@
+package eu.kanade.tachiyomi.ui.main.destination
+
+import app.katari.sourcemigration.review.SourceMigrationReviewScreen
+import app.katari.sync.ui.question.SyncQuestionsScreen
+import cafe.adriel.voyager.navigator.Navigator
+import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationScreen
+import eu.kanade.tachiyomi.ui.browse.BrowseTab
+import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
+import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesScreen
+import eu.kanade.tachiyomi.ui.deeplink.DeepLinkScreen
+import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
+import eu.kanade.tachiyomi.ui.entry.EntryScreen
+import eu.kanade.tachiyomi.ui.home.HomeScreen
+import eu.kanade.tachiyomi.ui.library.update.report.LibraryUpdateReportScreen
+import eu.kanade.tachiyomi.ui.main.link.openAppLink
+import eu.kanade.tachiyomi.ui.setting.SettingsScreen
+import eu.kanade.tachiyomi.ui.stats.recap.StatisticsRecapScreen
+import eu.kanade.tachiyomi.ui.translator.TranslatorScreen
+
+/**
+ * Opens [destination]'s screen in the home this navigator shows, which must already show the destination's profile.
+ * The library, the settings' first page, a source's settings, the translation and readers' settings and the translator
+ * open over whatever shows; the others open from the home's root.
+ */
+suspend fun Navigator.openHomeDestination(destination: HomeDestination) {
+    when (destination) {
+        is HomeDestination.Library -> HomeScreen.openTab(HomeScreen.Tab.Library)
+        is HomeDestination.Updates -> fromRoot { HomeScreen.openTab(HomeScreen.Tab.Updates) }
+        is HomeDestination.History -> fromRoot { HomeScreen.openTab(HomeScreen.Tab.History) }
+        is HomeDestination.LibraryUpdateReport -> fromRoot { push(LibraryUpdateReportScreen()) }
+        is HomeDestination.LibraryUpdateSettings ->
+            fromRoot { push(SettingsScreen(SettingsScreen.Destination.LibraryUpdates)) }
+        is HomeDestination.StatisticsRecap -> fromRoot { push(StatisticsRecapScreen(destination.period)) }
+        is HomeDestination.Entry -> fromRoot { push(EntryScreen(destination.entryId)) }
+        // The page the viewer leaves for, which the platform opens over it
+        is HomeDestination.Chapter -> fromRoot { push(EntryScreen(destination.entryId)) }
+        HomeDestination.DownloadQueue -> fromRoot { push(DownloadQueueScreen()) }
+        is HomeDestination.SourceMigrationReview -> fromRoot {
+            push(SourceMigrationReviewScreen(destination.sessionId))
+        }
+        HomeDestination.Extensions ->
+            fromRoot { HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Extensions)) }
+        HomeDestination.Sources -> fromRoot { HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Sources)) }
+        is HomeDestination.Link -> openAppLink(destination.link)
+        HomeDestination.SyncPage -> fromRoot { push(SettingsScreen(SettingsScreen.Destination.Sync)) }
+        is HomeDestination.BackupDestination ->
+            fromRoot { push(SettingsScreen(BackupDestinationScreen(destination.destinationId))) }
+        HomeDestination.SyncQuestions -> fromRoot { push(SyncQuestionsScreen()) }
+        HomeDestination.Settings -> push(SettingsScreen())
+        is HomeDestination.SourceSettings -> push(SourcePreferencesScreen(destination.sourceId))
+        HomeDestination.TranslationSettings -> push(SettingsScreen(SettingsScreen.Destination.Translation))
+        is HomeDestination.ViewerSettings -> push(
+            SettingsScreen(SettingsScreen.Destination.Readers, destination.surfaceId, destination.highlight),
+        )
+        is HomeDestination.Translator -> push(TranslatorScreen(destination.text))
+        is HomeDestination.Search -> fromRoot { push(DeepLinkScreen(destination.query)) }
+        is HomeDestination.GlobalSearch ->
+            fromRoot { push(GlobalSearchScreen(destination.query, destination.extensionFilter)) }
+    }
+}
+
+private inline fun Navigator.fromRoot(open: Navigator.() -> Unit) {
+    popUntilRoot()
+    open()
+}

@@ -10,9 +10,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 /**
  * The time recap motion follows, advanced by the story player from frame times. Compose animations would stretch with
  * the system animator scale, but entrances are timed against a page's fixed length, so the recap keeps its own pace;
- * only with animations removed does it stand still, entrances finished.
+ * only where the system asks for less motion does it stand still, entrances finished.
  *
- * @param still whether animations are removed.
+ * @param still whether the system asks for less motion.
  * @param slowdown how many times slower than real time the story plays; see [recapSlowdown].
  */
 @Stable

@@ -3,7 +3,6 @@ package app.katari.extension.runtime.jvm.install
 import app.katari.extension.runtime.jvm.apk.DesktopExtensionPackage
 import app.katari.extension.runtime.jvm.apk.DesktopExtensionPackages
 import app.katari.extension.runtime.jvm.conversion.ConvertedJarCache
-import eu.kanade.tachiyomi.extension.kind.ExtensionKinds
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.platform.ExtensionFiles
 import eu.kanade.tachiyomi.extension.platform.ExtensionInstallEvents
@@ -27,7 +26,6 @@ import java.nio.file.StandardCopyOption
  */
 class DesktopExtensionPackageInstaller(
     private val loader: Lazy<ExtensionLoader>,
-    private val kinds: ExtensionKinds,
     private val files: ExtensionFiles,
     private val installEvents: ExtensionInstallEvents,
     private val jars: ConvertedJarCache,
@@ -53,22 +51,7 @@ class DesktopExtensionPackageInstaller(
     }
 
     private fun installPrivately(file: File, extension: DesktopExtensionPackage, onStep: (InstallStep) -> Unit) {
-        check(kinds.isExtension(extension)) { "${extension.packageName} isn't an extension" }
-        val currentExtension = loader.value.getExtensionPackageFromPkgName(extension.packageName)
-
-        if (currentExtension != null) {
-            check(extension.versionCode >= currentExtension.versionCode) {
-                "The installed version is newer, and downgrading isn't allowed"
-            }
-
-            val extensionSignatures = extension.signatures
-            check(!extensionSignatures.isNullOrEmpty()) { "The extension isn't signed" }
-            val currentSignatures =
-                checkNotNull(currentExtension.signatures) { "The installed extension isn't signed" }
-            check(extensionSignatures.containsAll(currentSignatures)) {
-                "It isn't signed with the same key as the installed extension"
-            }
-        }
+        val currentExtension = loader.value.checkPrivateReplacement(extension)
 
         onStep(InstallStep.Converting)
         val _ = jars.jarOf(extension)

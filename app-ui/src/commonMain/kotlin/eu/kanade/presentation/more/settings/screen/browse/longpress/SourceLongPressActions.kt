@@ -17,13 +17,13 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ReorderPosition
+import app.katari.presentation.kit.list.ReorderableRowGroupItem
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.dragsWithMouse
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.ui.di.LocalAppUiGraph
-import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
@@ -80,16 +80,14 @@ internal fun SourceLongPressActions(
         itemsIndexed(priority, key = { _, action -> actionKey(action) }) { index, action ->
             val position = RowGroupPosition.of(index, priority.size)
             if (overridePriority != null) {
-                ReorderableItem(reorderableState, actionKey(action)) { isDragging ->
-                    RowGroupItem(position, lifted = isDragging) {
-                        LongPressActionRow(
-                            action = action,
-                            supportingText = sourceActionSupportingText(action, immersiveAvailable),
-                            modifier = Modifier.dragsWithMouse(this),
-                            handleModifier = Modifier.draggableHandle(),
-                            position = ReorderPosition(index, priority.size) { to -> move(index, to) },
-                        )
-                    }
+                ReorderableRowGroupItem(reorderableState, actionKey(action), position) {
+                    LongPressActionRow(
+                        action = action,
+                        supportingText = sourceActionSupportingText(action, immersiveAvailable),
+                        modifier = Modifier.dragsWithMouse(this),
+                        handleModifier = Modifier.draggableHandle(),
+                        position = ReorderPosition(index, priority.size) { to -> move(index, to) },
+                    )
                 }
             } else {
                 RowGroupItem(position) {

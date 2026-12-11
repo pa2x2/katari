@@ -22,10 +22,11 @@ import app.katari.entry.interactions.anime.R
 import app.katari.entry.interactions.media.session.ViewerScreenNames
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.runtime.EntryInteractionActivityGraph
+import app.katari.entry.interactions.runtime.keepEntryInteractionAwake
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
-import app.katari.entry.interactions.source.launchEntryChildWebViewAction
+import app.katari.entry.interactions.source.entryChildWebViewActions
 import app.katari.entry.interactions.source.openEntry
 import app.katari.entry.interactions.source.openExtensions
 import app.katari.entry.interactions.source.openSourceSettings
@@ -49,6 +50,7 @@ import eu.kanade.tachiyomi.ui.video.player.screen.VideoPlayerVisitState
 import eu.kanade.tachiyomi.ui.video.player.surface.TextureSeekPreviewSurface
 import eu.kanade.tachiyomi.ui.video.player.volume.DeviceStreamVolume
 import eu.kanade.tachiyomi.util.system.toast
+import kotlinx.coroutines.flow.flowOf
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
 
@@ -89,6 +91,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
     private val brightness by lazy {
         WindowBrightness(window, contentResolver, dependencies.devicePreferences)
     }
+    private val episodeWebViewActions by lazy { entryChildWebViewActions() }
     private val volume by lazy { DeviceStreamVolume(getSystemService(Context.AUDIO_SERVICE) as AudioManager) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -113,7 +116,11 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         windowInsetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         hideSystemUi()
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        keepEntryInteractionAwake(
+            inhibitor = activityGraph.screenIdleInhibitor,
+            reason = stringResource(MR.strings.anime_playback_keeps_screen_awake),
+            wanted = flowOf(true),
+        )
 
         super.onCreate(savedInstanceState)
 
@@ -150,6 +157,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
                     engine = dependencies.mpvEngine,
                     addon = dependencies.mpvAddon,
                     installation = dependencies.mpvAddonInstallation,
+                    networkConnectivity = dependencies.networkConnectivity,
                     onOpenSettings = {
                         openViewerSettings(
                             AnimePlayerPreferences.PROVIDER_ID,
@@ -179,7 +187,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
             orientation = ActivityOrientationRequests(this),
             locksControls = true,
             clipboard = dependencies.textClipboard,
-            webViewActions = EntryChildWebViewAction.entries,
+            webViewActions = episodeWebViewActions.offered,
             onClose = ::finish,
             onHideSystemUi = ::hideSystemUi,
             onOpenDefaultSettings = { openViewerSettings(AnimePlayerPreferences.PROVIDER_ID) },
@@ -286,7 +294,6 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
         brightness.reset()
         background.release()
         playback.release(persistState = false)
-        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         super.onDestroy()
     }
 
@@ -306,7 +313,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
         title: String,
     ) {
         pictureInPicture.suppressForNavigation()
-        launchEntryChildWebViewAction(action, resolution, title)
+        runCatching { episodeWebViewActions.perform(this, action, resolution, title) }
             .onFailure {
                 pictureInPicture.onNavigationFailed()
                 toast(it.message)

@@ -21,7 +21,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         <tr><td>Library, categories, read state and reading progress</td> <td>Downloads</td></tr>
         <tr><td>History and statistics</td> <td>Tracker logins and cookies</td></tr>
         <tr><td>Profiles and merged entries</td> <td>Screen and storage settings</td></tr>
-        <tr><td>Your settings, custom covers and fonts, extension repositories</td> <td>The device's own sync options</td></tr>
+        <tr><td>Your settings, custom covers and fonts, subtitles you added, extension repositories</td> <td>The device's own sync options</td></tr>
       </tbody>
     </table>
     <p>
@@ -43,9 +43,12 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       your devices show the feed you last picked.
     </p>
     <p>
-      When another device changes settings here while Katari is open, a message names them and offers <strong>Keep mine</strong>, which puts
-      back this device's values and keeps those settings on this device. <Path>Settings › Sync › Changed on other devices</Path> lists each
-      such change for 14 days after it arrives.
+      When another device changes settings here while Katari is open, a message names them and offers <strong>Review</strong>, which lists
+      what that sync changed. <strong>Keep mine</strong> on a change puts back this device's value, either with <strong>Keep only on this
+      device</strong>, which stops syncing that setting here, or with <strong>Keep on every device</strong>, which sends it to your other
+      devices. <strong>Keep all mine</strong> does the same for every change in the list. Until you look, a dot on the sync status icon and
+      a row at the top of the Sync page mark the changes. <Path>Settings › Sync › Changed on other devices</Path> lists each such change
+      for 14 days after it arrives.
     </p>
     <p>
       Each profile syncs as itself, so a family's profiles stay apart on every device. In a profile's menu under
@@ -81,13 +84,13 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       this device's library, or downloads the account's. <a href="#server-use">Sync or only back up</a> explains the other choice.
     </p>
     <p>
-      <PlatformLabel platform="Android" lead />Covers, fonts and the first download wait for Wi-Fi unless
-      <strong>Use mobile data for covers, fonts and first download</strong> is on. Changes sync on any network unless
+      <PlatformLabel platform="Android" lead />Covers, fonts, subtitles and the first download wait for Wi-Fi unless
+      <strong>Use mobile data for covers, fonts, subtitles and first download</strong> is on. Changes sync on any network unless
       <strong>Use mobile data for changes</strong> is off.
     </p>
     <p>
       <PlatformLabel platform="Linux" lead />They wait for an unmetered network instead, and the switches are
-      <strong>Use metered networks for covers, fonts and first download</strong> and <strong>Use metered networks for changes</strong>.
+      <strong>Use metered networks for covers, fonts, subtitles and first download</strong> and <strong>Use metered networks for changes</strong>.
       The system decides which connections are metered.
     </p>
     <p>
@@ -235,7 +238,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 
   <Task id="status" title="What the status means">
     <p>
-      Sync's status icon sits in the app bar of Library, Updates, History and Statistics, or at the foot of the side dock in a wide window,
+      Sync's status icon sits in the app bar of Library, Updates, History and Statistics, or at the foot of the sidebar in a wide window,
       and opens the Sync page. Press and hold it to sync at once. When sync stops until you act, a message on the screen you're on says why. On the Sync page,
       <strong>Live</strong> after the account means changes from other devices arrive as they happen.
     </p>
@@ -250,11 +253,11 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         </tr>
         <tr>
           <td><PlatformLabel platform="Android" lead /><strong>First download waits for Wi-Fi</strong></td>
-          <td>Connect to Wi-Fi, or turn on <strong>Use mobile data for covers, fonts and first download</strong>.</td>
+          <td>Connect to Wi-Fi, or turn on <strong>Use mobile data for covers, fonts, subtitles and first download</strong>.</td>
         </tr>
         <tr>
           <td><PlatformLabel platform="Linux" lead /><strong>First download waits for an unmetered network</strong></td>
-          <td>Connect to an unmetered network, or turn on <strong>Use metered networks for covers, fonts and first download</strong>.</td>
+          <td>Connect to an unmetered network, or turn on <strong>Use metered networks for covers, fonts, subtitles and first download</strong>.</td>
         </tr>
         <tr>
           <td>

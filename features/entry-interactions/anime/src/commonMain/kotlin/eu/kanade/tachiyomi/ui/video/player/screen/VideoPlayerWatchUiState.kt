@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerBarReach
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekDirection
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekFeedbackState
@@ -71,11 +72,23 @@ internal class VideoPlayerWatchUiState(
     var ignoreNextGestureSeekTapUp by mutableStateOf(false)
     var sideGestureFeedbackState by mutableStateOf<VideoPlayerSideGestureFeedbackState?>(null)
 
+    /**
+     * The latest pointer over the player is a mouse, which then hovers where the platform's own input doesn't, as with
+     * a mouse on Android; a touch hands the player back to touch. It changes only while no pointer is pressed.
+     */
+    var mousePointer by mutableStateOf(false)
+
     /** A mouse rests on one of the controls, which keeps them from hiding after a while. */
     var pointerOverControls by mutableStateOf(false)
 
     /** How far the bars reach in from the player's edges, for a mouse; null until they have been laid out. */
     var barReach by mutableStateOf<VideoPlayerBarReach?>(null)
+
+    /**
+     * Where the controls along the bottom are in the window, following them as they move: the bottom panel and the skip
+     * button over its end; empty while neither shows.
+     */
+    var bottomControls by mutableStateOf<List<Rect>>(emptyList())
 
     /** Where a mouse is over the timeline; null while it isn't. */
     var timelinePointerMs by mutableStateOf<Long?>(null)

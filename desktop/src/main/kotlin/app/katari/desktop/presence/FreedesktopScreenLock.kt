@@ -1,5 +1,6 @@
 package app.katari.desktop.presence
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.dbus.Gdbus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.flowOn
  * app's session, which GNOME's and KDE's lock screens set, or the `org.freedesktop.ScreenSaver` service's active state,
  * which KDE, Xfce and LXQt keep. A locker that tells neither, such as swaylock, isn't seen.
  */
+@LinuxApi
 class FreedesktopScreenLock(scope: CoroutineScope) : ScreenLock {
     override val isLocked: Flow<Boolean> =
         combine(logindLockedHint(scope), screenSaverActive(scope)) { locked, active ->

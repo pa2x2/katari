@@ -25,9 +25,9 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ReorderHandle
 import app.katari.presentation.kit.list.ReorderMenuItems
 import app.katari.presentation.kit.list.ReorderPosition
+import app.katari.presentation.kit.list.ReorderableRowGroupItem
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
-import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.dragsWithMouse
@@ -47,7 +47,6 @@ import eu.kanade.domain.source.service.BrowseFeedService
 import eu.kanade.tachiyomi.ui.browse.feed.rememberFeedLabel
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableCollectionItemScope
-import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.*
@@ -110,23 +109,22 @@ internal fun ManageFeedsSheet(
                 contentPadding = PaddingValues(vertical = KatariTheme.spacing.s),
             ) {
                 itemsIndexed(items = shownFeeds, key = { _, shown -> shown.feed.id }) { index, shown ->
-                    ReorderableItem(state = reorderableState, key = shown.feed.id) { isDragging ->
-                        RowGroupItem(
-                            position = RowGroupPosition.of(index, shownFeeds.size),
-                            lifted = isDragging,
-                        ) {
-                            ManageFeedRow(
-                                feed = shown.feed,
-                                source = shown.source,
-                                preset = shown.preset,
-                                onToggle = { onToggle(shown.feed.id, it) },
-                                onRename = { onRename(shown.feed) },
-                                onRemove = { removeFeed(shown.feed.id) },
-                                position = ReorderPosition(index, shownFeeds.size) { to ->
-                                    onReorder(shown.feed.id, shownFeeds[to].feed.id)
-                                },
-                            )
-                        }
+                    ReorderableRowGroupItem(
+                        state = reorderableState,
+                        key = shown.feed.id,
+                        position = RowGroupPosition.of(index, shownFeeds.size),
+                    ) {
+                        ManageFeedRow(
+                            feed = shown.feed,
+                            source = shown.source,
+                            preset = shown.preset,
+                            onToggle = { onToggle(shown.feed.id, it) },
+                            onRename = { onRename(shown.feed) },
+                            onRemove = { removeFeed(shown.feed.id) },
+                            position = ReorderPosition(index, shownFeeds.size) { to ->
+                                onReorder(shown.feed.id, shownFeeds[to].feed.id)
+                            },
+                        )
                     }
                 }
             }

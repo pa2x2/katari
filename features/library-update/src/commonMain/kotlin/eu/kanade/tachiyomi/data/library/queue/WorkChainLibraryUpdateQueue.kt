@@ -6,6 +6,7 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.library.LibraryUpdateInput
+import eu.kanade.tachiyomi.data.library.LibraryUpdateRun
 import eu.kanade.tachiyomi.data.library.LibraryUpdateSelectionFile
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
@@ -13,9 +14,14 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import logcat.LogPriority
+import tachiyomi.core.common.preference.SourcePreferenceProfile
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.service.LibraryUpdateQueue
+import tachiyomi.domain.library.update.model.LibraryUpdateProgress
 import tachiyomi.domain.library.update.model.LibraryUpdateStart
 import tachiyomi.domain.library.update.model.LibraryUpdateState
 
@@ -28,6 +34,7 @@ import tachiyomi.domain.library.update.model.LibraryUpdateState
 @ContributesBinding(AppScope::class)
 class WorkChainLibraryUpdateQueue(
     private val chain: LibraryUpdateWorkChain,
+    private val runFactory: LibraryUpdateRun.Factory,
     private val selectionFile: LibraryUpdateSelectionFile,
     private val profileDatabase: ProfileDatabase,
     private val activeProfileProvider: ActiveProfileProvider,
@@ -63,8 +70,12 @@ class WorkChainLibraryUpdateQueue(
         return enqueue(LibraryUpdateInput(profileId = activeProfileProvider.activeProfileId, skippedOfLatest = true))
     }
 
-    override suspend fun startAutomatic(profileId: Long): LibraryUpdateStart {
-        return enqueue(LibraryUpdateInput(profileId = profileId, automatic = true))
+    override suspend fun startAutomatic(profileId: Long) {
+        if (enqueue(LibraryUpdateInput(profileId = profileId, automatic = true)) == LibraryUpdateStart.AlreadyQueued) {
+            logcat(LogPriority.INFO) {
+                "Skipping automatic library update of profile $profileId, one is already queued"
+            }
+        }
     }
 
     override suspend fun stop() {
@@ -93,8 +104,24 @@ class WorkChainLibraryUpdateQueue(
             .distinctUntilChanged()
     }
 
+    /**
+     * Runs the chain's update [id] of [input], telling [onProgress] how far it got and calling [onScoped] once it knows
+     * what it covers.
+     */
+    suspend fun runUpdate(
+        id: String,
+        input: LibraryUpdateInput,
+        onProgress: suspend (LibraryUpdateProgress) -> Unit,
+        onScoped: suspend () -> Unit,
+    ) {
+        // Extensions read logins and API keys from this profile's source preferences, not the active profile's.
+        withContext(SourcePreferenceProfile.of(input.profileId)) {
+            runFactory.create(input, onProgress).run(nextInQueue = nextProfileFlow(id), onScoped = onScoped)
+        }
+    }
+
     /** Profile of the update that starts after the update [running], or null when none waits. */
-    fun nextProfileFlow(running: String): Flow<Long?> {
+    private fun nextProfileFlow(running: String): Flow<Long?> {
         return chain.updates
             .map { updates ->
                 updates.filter { it.id != running }.minByOrNull(ChainedLibraryUpdate::queuedAt)?.profileId

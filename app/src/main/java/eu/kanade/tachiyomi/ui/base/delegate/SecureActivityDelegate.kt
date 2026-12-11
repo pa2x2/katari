@@ -5,15 +5,14 @@ import android.content.Intent
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import app.katari.android.di.appGraph
-import eu.kanade.tachiyomi.core.security.SecurityPreferences
+import eu.kanade.tachiyomi.core.security.setSecureScreen
 import eu.kanade.tachiyomi.ui.security.BiometricAuthentication
 import eu.kanade.tachiyomi.ui.security.UnlockActivity
 import eu.kanade.tachiyomi.util.system.isAuthenticationSupported
-import eu.kanade.tachiyomi.util.view.setSecureScreen
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
@@ -26,52 +25,6 @@ interface SecureActivityDelegate {
 
     /** Asks for the app unlock when the app is locked and the registered activity allows it. */
     fun requestAppUnlock()
-
-    companion object {
-        /**
-         * Set to true if we need the first activity to authenticate.
-         *
-         * Always require unlock if app is killed.
-         */
-        var requireUnlock = true
-
-        fun onApplicationStopped(preferences: SecurityPreferences) {
-            if (!preferences.useAuthenticator.get()) return
-
-            if (!BiometricAuthentication.isAuthenticating) {
-                // Return if app is closed in locked state
-                if (requireUnlock) return
-                // Save app close time if lock is delayed
-                if (preferences.lockAppAfter.get() > 0) {
-                    preferences.lastAppClosed.set(System.currentTimeMillis())
-                }
-            }
-        }
-
-        /**
-         * Checks if unlock is needed when app comes foreground.
-         */
-        fun onApplicationStart(preferences: SecurityPreferences) {
-            if (!preferences.useAuthenticator.get()) return
-
-            val lastClosedPref = preferences.lastAppClosed
-
-            // `requireUnlock` can be true on process start or if app was closed in locked state
-            if (!BiometricAuthentication.isAuthenticating && !requireUnlock) {
-                requireUnlock = when (val lockDelay = preferences.lockAppAfter.get()) {
-                    SecurityPreferences.LOCK_NEVER -> false
-                    SecurityPreferences.LOCK_ALWAYS -> true
-                    else -> lastClosedPref.get() + lockDelay * 60_000 <= System.currentTimeMillis()
-                }
-            }
-
-            lastClosedPref.delete()
-        }
-
-        fun unlock() {
-            requireUnlock = false
-        }
-    }
 }
 
 class SecureActivityDelegateImpl : SecureActivityDelegate, DefaultLifecycleObserver {
@@ -90,6 +43,7 @@ class SecureActivityDelegateImpl : SecureActivityDelegate, DefaultLifecycleObser
 
     override fun onCreate(owner: LifecycleOwner) {
         setSecureScreen()
+        askWhenHeld()
     }
 
     override fun onResume(owner: LifecycleOwner) {
@@ -99,7 +53,7 @@ class SecureActivityDelegateImpl : SecureActivityDelegate, DefaultLifecycleObser
     override fun requestAppUnlock() {
         if (!securityPreferences.useAuthenticator.get()) return
         if (activity.isAuthenticationSupported()) {
-            if (!SecureActivityDelegate.requireUnlock) return
+            if (!activity.appGraph.activeProfileLock.isHeld.value) return
             if (BiometricAuthentication.isAuthenticating) return
             if (!appUnlockAllowed()) return
             activity.startActivity(Intent(activity, UnlockActivity::class.java))
@@ -114,13 +68,18 @@ class SecureActivityDelegateImpl : SecureActivityDelegate, DefaultLifecycleObser
         }
     }
 
+    // The lock can hold after the activity resumed: the app checks how long the user was away only once it is back in
+    // front, after the activity's onResume asked
+    private fun askWhenHeld() {
+        activity.appGraph.activeProfileLock.isHeld
+            .onEach { held ->
+                if (held && activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) requestAppUnlock()
+            }
+            .launchIn(activity.lifecycleScope)
+    }
+
     private fun setSecureScreen() {
-        val secureScreenFlow = securityPreferences.secureScreen.changes()
-        val incognitoModeFlow = preferences.incognitoMode.changes()
-        combine(secureScreenFlow, incognitoModeFlow) { secureScreen, incognitoMode ->
-            secureScreen == SecurityPreferences.SecureScreenMode.ALWAYS ||
-                (secureScreen == SecurityPreferences.SecureScreenMode.INCOGNITO && incognitoMode)
-        }
+        securityPreferences.screenKeptSecure(preferences.incognitoMode)
             .onEach(activity.window::setSecureScreen)
             .launchIn(activity.lifecycleScope)
     }

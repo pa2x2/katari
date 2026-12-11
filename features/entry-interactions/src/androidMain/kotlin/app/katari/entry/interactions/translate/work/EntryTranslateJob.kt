@@ -1,12 +1,10 @@
 package app.katari.entry.interactions.translate.work
 
 import android.content.Context
-import android.content.pm.ServiceInfo
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import app.katari.core.metro.metroGraph
-import app.katari.entry.interactions.translate.notification.EntryTranslateNotifier
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 
@@ -20,25 +18,23 @@ class EntryTranslateJob(context: Context, workerParams: WorkerParameters) : Coro
         applicationContext.metroGraph<EntryTranslateWorkerGraph>().entryTranslateWorkerDependencies
     }
 
-    override suspend fun getForegroundInfo(): ForegroundInfo = dependencies.notifier.foregroundInfo()
+    override suspend fun getForegroundInfo(): ForegroundInfo = dependencies.foreground.info()
 
     override suspend fun doWork(): Result {
         dependencies.run.run(
             onPending = {
                 try {
-                    setForeground(dependencies.notifier.foregroundInfo())
+                    setForeground(dependencies.foreground.info())
                 } catch (error: IllegalStateException) {
                     logcat(LogPriority.ERROR, error) { "Not allowed to foreground translation worker" }
                 }
             },
-            onStatus = dependencies.notifier::update,
         )
         return Result.success()
     }
 }
 
-private fun EntryTranslateNotifier.foregroundInfo() = ForegroundInfo(
-    notificationId,
-    notification(null, null),
-    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
-)
+/** How the translation worker runs in the foreground: under the progress notification, which the app posts. */
+fun interface EntryTranslateForeground {
+    fun info(): ForegroundInfo
+}

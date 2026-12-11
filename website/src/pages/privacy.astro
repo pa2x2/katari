@@ -7,7 +7,7 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
 <Page title="Privacy policy · Katari" description="What Katari sends, where it goes, and how to turn it off.">
   <main data-pagefind-body data-pagefind-filter="section:Privacy">
     <h1>Privacy policy</h1>
-    <p class="updated">Last updated 1 December 2026</p>
+    <p class="updated">Last updated 11 December 2026</p>
     <p>
       Katari keeps your library, reading and watching progress, history, downloads, backups and settings on your device.
       It has no accounts, and no server of its own that receives them. This page lists everything that leaves your
@@ -82,7 +82,7 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
         Cookies they set stay on your device.
       </li>
       <li>
-        <strong>Sync</strong> sends your library, progress, history and settings only to the
+        <strong>Sync</strong> sends your library, progress, history, settings and the subtitles you added only to the
         <a href="/docs/sync-server/">sync server</a> you run yourself.
       </li>
       <li>
@@ -101,6 +101,17 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
         until you turn it on. Then, when a source marks no intro or credits, Katari sends the series title and episode
         number to the services you leave on below it: AniSkip, which it finds the series for through AniList, and
         TheIntroDB and IntroDB, through TVmaze and Wikidata.
+      </li>
+      <li>
+        <strong>Online subtitles</strong> send nothing until you open <strong>Find online</strong> in the player's
+        Subtitles &amp; audio tab. Then Katari sends the series title to Wikidata and TVmaze to match the series, and
+        sends OpenSubtitles its IMDb or TMDB id with the season and episode numbers, or the title and episode number
+        when no series matched, and the languages you search in. You can turn the button off in
+        <Path>Settings › Players › Anime player › Online subtitles › Find subtitles online</Path>. If you sign in to
+        OpenSubtitles, your username and password go only to OpenSubtitles, and the password stays on your device, in
+        the Android Keystore or your Linux desktop's keyring, so Katari can sign in again each day. Sign out drops it.
+        <a href="https://www.opensubtitles.com/en/privacy/" {...leavesSite()}>OpenSubtitles' privacy policy</a>
+        applies.
       </li>
       <li>
         <strong>Translation</strong> with a <strong>DeepL-compatible server</strong> or a

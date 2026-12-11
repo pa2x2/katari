@@ -37,7 +37,12 @@ internal fun VideoPlayerEngineProblem(
     }
     val heading = VideoPlayerHeadingText(
         videoTitle = current.entryTitle,
-        episodeName = videoPlayerEpisodeLine(current.memberTitle, current.chapterName),
+        episodeName = videoPlayerEpisodeLine(
+            current.entryTitle,
+            current.memberTitle,
+            current.chapterName,
+            current.childWindow.current.chapterNumber,
+        ),
     )
     when (problem) {
         is EngineProblem.Playback -> VideoPlayerErrorOverlay(

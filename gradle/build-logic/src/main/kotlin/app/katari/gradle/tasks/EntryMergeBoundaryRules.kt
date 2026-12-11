@@ -221,7 +221,7 @@ private const val APPLICATION_ENTRY_INTERACTION_HOST_ROOT =
     "features/entry-interactions/host/src/main/java/app/katari/entry/interactions/host/"
 
 private val ENTRY_TYPE_MODULE_ROOT = Regex(
-    """features/entry-interactions/(?!api/|spi/|download-notification/|host/|src/)[^/]+/src/main/.*""",
+    """features/entry-interactions/(?!api/|spi/|host/|src/)[^/]+/src/main/.*""",
 )
 
 private val RAW_MERGE_AUTHORITY_NAMES = setOf(

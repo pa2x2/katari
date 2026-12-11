@@ -21,11 +21,18 @@ enum class PageTurn(val titleRes: StringResource) {
 
     companion object {
         /**
-         * Entries keep their override of the switch this choice replaced, under that switch's key, so an override saved
-         * as its `true` or `false`, or synced from a device that still has the switch, reads as [SLIDE] or [OFF].
+         * Entries keep their override of the switch this choice replaced, under that switch's key and as its `true` or
+         * `false` for [SLIDE] and [OFF], so a device that still has the switch reads what a newer one saves and syncs,
+         * and the other way round.
          */
         val codec: ViewerSettingCodec<PageTurn> = ViewerSettingCodecs.codec(
-            encode = PageTurn::name,
+            encode = { pageTurn ->
+                when (pageTurn) {
+                    SLIDE -> "true"
+                    OFF -> "false"
+                    BOOK -> pageTurn.name
+                }
+            },
             decode = { encoded ->
                 when (encoded) {
                     "true" -> SLIDE

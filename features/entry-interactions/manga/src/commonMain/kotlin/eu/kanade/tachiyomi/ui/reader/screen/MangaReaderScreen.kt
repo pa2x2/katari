@@ -25,6 +25,7 @@ import app.katari.entry.interactions.reader.eink.eInkRefreshRows
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReadingMode
+import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
 import app.katari.entry.viewer.chrome.ui.position.ReaderUnderPages
@@ -250,11 +251,18 @@ private fun AppBars(
     val verticalNavigatorOnLeft by settings.verticalNavigatorOnLeft.state.collectAsState()
     val verticalNavigatorHeight by settings.verticalNavigatorHeight.state.collectAsState()
 
+    val mangaTitle = state.manga?.displayTitle
+    val chapter = state.currentChapter?.chapter
     ReaderAppBars(
         visible = state.menuVisible,
 
-        mangaTitle = state.manga?.displayTitle,
-        chapterTitle = state.currentChapter?.chapter?.name,
+        mangaTitle = mangaTitle,
+        chapterTitle = viewerSubtitle(
+            title = mangaTitle,
+            name = chapter?.name,
+            number = chapter?.chapter_number?.toDouble() ?: -1.0,
+            numberLabel = MR.strings.display_mode_chapter,
+        ),
         navigateUp = host.onNavigateUp,
         onClickTopAppBar = host.onOpenEntry,
         bookmarked = state.bookmarked,

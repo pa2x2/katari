@@ -229,10 +229,10 @@ private fun DockScope.HomeNavigationBarItem(
 }
 
 /**
- * Names a destination wherever it sits, in the dock or the dock's menu, and whatever its label reads. UI
- * automation, such as the showcase capture scenes, finds destinations by these.
+ * Names a destination wherever it sits, in the dock, the dock's menu or the sidebar, and whatever its label reads.
+ * UI automation, such as the showcase capture scenes, finds destinations by these.
  */
-private val HomeScreenTabs.testTag: String get() = "home_tab_${name.lowercase()}"
+internal val HomeScreenTabs.testTag: String get() = "home_tab_${name.lowercase()}"
 
 private const val OVERFLOW_TEST_TAG = "home_tab_overflow"
 

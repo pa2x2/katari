@@ -7,13 +7,12 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.resolveDefaults
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
+import app.katari.entry.interactions.book.document.reader.BOOK_DOCUMENT_LAYOUT_DIRECTION
 import kotlin.math.ceil
 
 /** Shares shaping between width and height passes, and between identical cell labels. */
 internal class BookDocumentTableTextMeasurer(
     private val density: Density,
-    private val layoutDirection: LayoutDirection,
     private val localeList: LocaleList,
     private val fontFamilyResolver: FontFamily.Resolver,
 ) {
@@ -24,7 +23,7 @@ internal class BookDocumentTableTextMeasurer(
     fun intrinsics(text: BookDocumentTableCellText): MultiParagraphIntrinsics = intrinsics.getOrPut(text) {
         MultiParagraphIntrinsics(
             annotatedString = text.text,
-            style = resolveDefaults(text.style, layoutDirection),
+            style = resolveDefaults(text.style, BOOK_DOCUMENT_LAYOUT_DIRECTION),
             placeholders = emptyList(),
             density = density,
             fontFamilyResolver = fontFamilyResolver,

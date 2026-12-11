@@ -1,7 +1,9 @@
 package app.katari.sourcemigration.session.model
 
 import app.katari.entry.interactions.migration.EntryMigrationOption
+import kotlinx.serialization.Serializable
 
+@Serializable
 @JvmInline
 value class SourceMigrationSessionId(val value: String) {
     init {

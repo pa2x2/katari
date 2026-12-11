@@ -94,14 +94,13 @@ data class MigrateSourceSearchScreen(
         }
         Scaffold(
             frame = ScreenFrame.Covers,
-            topBar = { scrollBehavior ->
+            topBar = {
                 SearchToolbar(
                     searchQuery = state.toolbarQuery ?: "",
                     onChangeSearchQuery = viewModel::setToolbarQuery,
                     onClickCloseSearch = navigator::pop,
                     onSearch = viewModel::search,
                     actions = { AppBarActions(listOf(displayAction)) },
-                    scrollBehavior = scrollBehavior,
                 )
             },
             floatingActionButton = {
@@ -109,7 +108,7 @@ data class MigrateSourceSearchScreen(
                     label = stringResource(MR.strings.action_filter),
                     icon = MaterialSymbols.Rounded.FilterList,
                     onClick = viewModel::openFilterSheet,
-                    visible = state.filters.isNotEmpty() || viewModel.hasFilterCapability,
+                    visible = state.filtersOffered == true,
                 )
             },
             snackbarHostState = snackbarHostState,

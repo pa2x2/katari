@@ -8,15 +8,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
 import app.katari.presentation.kit.control.MediaMarkedSpan
 import app.katari.presentation.kit.control.MediaTimeline
-import app.katari.presentation.kit.surface.MediaScrim
-import app.katari.presentation.kit.surface.MediaScrimEdge
-import app.katari.presentation.kit.surface.MediaScrimWeight
 import app.katari.presentation.kit.surface.Pill
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
@@ -29,8 +24,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.roundToLong
 
 /**
- * The controls along the bottom of the player on their shade: the timeline with its marked parts, the frame at the
- * scrubbed or hovered position floating above it, and [footerContent], the toolbar under it.
+ * The player's timeline: the bar with its marked parts, and the frame at the scrubbed or hovered position floating
+ * above it.
  */
 @Composable
 internal fun VideoPlayerTimeline(
@@ -52,94 +47,60 @@ internal fun VideoPlayerTimeline(
     hoverPositionMs: Long? = null,
     /** The name of the part at a position, given with the hovered or scrubbed one's preview. */
     partAt: (Long) -> VideoPlayerChapterName? = { null },
-    footerContent: (@Composable () -> Unit)? = null,
-    /** How far the top of the bar sits above the shade's bottom edge, in pixels, as it changes. */
-    onBarRiseChange: ((Int) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val effectiveDurationMs = durationMs.coerceAtLeast(0L)
     val clampedPositionMs = positionMs.coerceToPlaybackDuration(effectiveDurationMs)
-    val clampedBufferedPositionMs = bufferedPositionMs.coerceToPlaybackDuration(effectiveDurationMs)
-    val playedFraction = clampedPositionMs.fractionOf(effectiveDurationMs)
-    val durationLabel = if (effectiveDurationMs > 0L) formatPlaybackTimestamp(effectiveDurationMs) else "--:--"
-    val spacing = KatariTheme.spacing
-
-    MediaScrim(
-        edge = MediaScrimEdge.Bottom,
-        modifier = modifier.fillMaxWidth(),
-        weight = MediaScrimWeight.Controls,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = spacing.s)
-                // The bar heads what is measured here, and the preview above it takes no room
-                .onSizeChanged { onBarRiseChange?.invoke(it.height) }
-                .videoPlayerSafeContentPadding(includeBottom = true)
-                .padding(horizontal = spacing.l)
-                .padding(bottom = spacing.m),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            val hoverMs = hoverPositionMs?.takeIf { !isScrubbing && effectiveDurationMs > 0L }
-            // The frame at the scrubbed or hovered position floats above the bar, over the picture
-            val previewMs = when {
-                isScrubbing && seekPreviewState?.visible == true -> clampedPositionMs
-                else -> hoverMs
-            }
-            val previewPartName = previewMs?.let(partAt)?.text()
-
-            Column(modifier = Modifier.fillMaxWidth()) {
-                MediaTimeline(
-                    played = playedFraction,
-                    buffered = clampedBufferedPositionMs.fractionOf(effectiveDurationMs),
-                    scrubbing = isScrubbing,
-                    onScrubStart = onScrubStarted,
-                    onScrub = { onScrubPositionChange(playbackPositionAt(it, effectiveDurationMs)) },
-                    onScrubEnd = onScrubFinished,
-                    positionDescription = stringResource(
-                        MR.strings.anime_playback_position_of_duration,
-                        formatPlaybackTimestamp(clampedPositionMs),
-                        durationLabel,
-                    ),
-                    enabled = effectiveDurationMs > 0L,
-                    segmentBoundaries = markerBoundariesMs.map { it.fractionOf(effectiveDurationMs) },
-                    markedSpans = markedParts.map { part ->
-                        MediaMarkedSpan(
-                            start = part.startMs.fractionOf(effectiveDurationMs),
-                            end = part.endMs.fractionOf(effectiveDurationMs),
-                        )
-                    },
-                    onHover = onHover?.let { hover ->
-                        { fraction -> hover(fraction?.let { playbackPositionAt(it, effectiveDurationMs) }) }
-                    },
-                    previewAt = previewMs?.fractionOf(effectiveDurationMs),
-                    preview = previewMs?.let { positionMs ->
-                        {
-                            VideoPlayerSeekPreview(
-                                positionMs = positionMs,
-                                previewState = seekPreviewState,
-                                previewPicture = seekPreviewPicture,
-                                previewAspectRatio = seekPreviewAspectRatio,
-                                chapterName = previewPartName,
-                            )
-                        }
-                    },
-                    modifier = Modifier.mediaControl(),
-                )
-
-                if (footerContent != null) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = spacing.xs),
-                    ) {
-                        footerContent()
-                    }
-                }
-            }
-        }
+    val hoverMs = hoverPositionMs?.takeIf { !isScrubbing && effectiveDurationMs > 0L }
+    // The frame at the scrubbed or hovered position floats above the bar, over the picture
+    val previewMs = when {
+        isScrubbing && seekPreviewState?.visible == true -> clampedPositionMs
+        else -> hoverMs
     }
+    val previewPartName = previewMs?.let(partAt)?.text()
+
+    MediaTimeline(
+        played = clampedPositionMs.fractionOf(effectiveDurationMs),
+        buffered = bufferedPositionMs.coerceToPlaybackDuration(effectiveDurationMs).fractionOf(effectiveDurationMs),
+        scrubbing = isScrubbing,
+        onScrubStart = onScrubStarted,
+        onScrub = { onScrubPositionChange(playbackPositionAt(it, effectiveDurationMs)) },
+        onScrubEnd = onScrubFinished,
+        positionDescription = stringResource(
+            MR.strings.anime_playback_position_of_duration,
+            formatPlaybackTimestamp(clampedPositionMs),
+            videoPlayerDurationLabel(effectiveDurationMs),
+        ),
+        enabled = effectiveDurationMs > 0L,
+        segmentBoundaries = markerBoundariesMs.map { it.fractionOf(effectiveDurationMs) },
+        markedSpans = markedParts.map { part ->
+            MediaMarkedSpan(
+                start = part.startMs.fractionOf(effectiveDurationMs),
+                end = part.endMs.fractionOf(effectiveDurationMs),
+            )
+        },
+        onHover = onHover?.let { hover ->
+            { fraction -> hover(fraction?.let { playbackPositionAt(it, effectiveDurationMs) }) }
+        },
+        previewAt = previewMs?.fractionOf(effectiveDurationMs),
+        preview = previewMs?.let { at ->
+            {
+                VideoPlayerSeekPreview(
+                    positionMs = at,
+                    previewState = seekPreviewState,
+                    previewPicture = seekPreviewPicture,
+                    previewAspectRatio = seekPreviewAspectRatio,
+                    chapterName = previewPartName,
+                )
+            }
+        },
+        modifier = modifier.mediaControl(),
+    )
 }
+
+/** The length shown at the timeline's end, or a placeholder until it is known. */
+internal fun videoPlayerDurationLabel(durationMs: Long): String =
+    if (durationMs > 0L) formatPlaybackTimestamp(durationMs) else "--:--"
 
 /**
  * The slim timeline of a clip in the immersive feed: the time played and the length above it, and the time under a
@@ -158,7 +119,7 @@ internal fun VideoPlayerCompactTimeline(
     var scrubPositionMs by remember(effectiveDurationMs) { mutableStateOf(positionMs) }
     val displayedPositionMs = if (isScrubbing) scrubPositionMs else positionMs
     var hoverMs by remember(effectiveDurationMs) { mutableStateOf<Long?>(null) }
-    val durationLabel = if (effectiveDurationMs > 0L) formatPlaybackTimestamp(effectiveDurationMs) else "--:--"
+    val durationLabel = videoPlayerDurationLabel(effectiveDurationMs)
 
     Column(
         modifier = modifier

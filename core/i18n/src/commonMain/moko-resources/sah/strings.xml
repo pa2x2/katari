@@ -14,7 +14,6 @@
     <string name="action_mark_as_read">Аахтым диэн бэлиэтээ</string>
     <string name="action_select_inverse">Төттөрөтүн тал</string>
     <string name="action_select_all">Барытын тал</string>
-    <string name="action_global_search">Толору көрдөөһүн</string>
     <string name="action_search">Көрдөөһүн</string>
     <string name="action_sort_date_added">Киирбит кэмэ</string>
     <string name="action_sort_latest_chapter">Бүтэһик түһүмэх</string>

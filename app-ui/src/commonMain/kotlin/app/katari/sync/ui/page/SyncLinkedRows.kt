@@ -34,6 +34,10 @@ import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.server.shownAddress
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.client.trigger.LiveUpdatesState
+import app.katari.sync.ui.arrival.ArrivedRow
+import app.katari.sync.ui.arrival.fromName
+import app.katari.sync.ui.arrival.settingCount
+import app.katari.sync.ui.arrival.unseen
 import app.katari.sync.ui.choice.whatSyncsSummary
 import app.katari.sync.ui.guide.ServerFix
 import app.katari.sync.ui.guide.SyncGuide
@@ -71,13 +75,14 @@ internal fun linkedPreferences(
     choices: ChoiceSet,
     profilesNotSynced: List<ProfileSync>,
     missingExtensions: List<MissingExtension>,
-    arrived: Int,
+    arrived: List<ArrivedRow>,
     use: ServerUse,
     actions: SyncPageActions,
 ): List<Preference> = buildList {
     add(statusCard(link, status, headline, actions))
     // In the status card, under the status they explain
     addAll(attentionRows(headline, link.server, link.accountName, actions))
+    arrived.unseen().takeIf { it.isNotEmpty() }?.let { add(unseenArrivedRow(it, actions)) }
     if (status.live == LiveUpdatesState.NOT_WORKING) add(liveUpdatesNotWorkingRow())
     if (status.files.refusedAsTooLarge > 0) {
         add(filesNotOnServerRow(MR.strings.sync_files_too_large, MR.strings.sync_files_too_large_text))
@@ -103,7 +108,7 @@ internal fun linkedPreferences(
     }
     add(serverUseGroup(use, actions))
     val linkedOptions = listOfNotNull(
-        arrivedRow(arrived, actions).takeIf { arrived > 0 },
+        arrived.settingCount().takeIf { it > 0 }?.let { arrivedRow(it, actions) },
         whatSyncsRow(choices, profilesNotSynced.map { it.name }, actions),
         serverAddressRow(link.server, actions),
         accountPageRow(link.server),
@@ -322,6 +327,22 @@ private fun arrivingProfileRow(profile: ProfileSync, actions: SyncPageActions): 
                 ),
             )
         }
+    }
+}
+
+/** How many settings other devices changed here that the person hasn't seen, and from where, opening their list. */
+@Composable
+private fun unseenArrivedRow(unseen: List<ArrivedRow>, actions: SyncPageActions): Preference.PreferenceItem<*, *> {
+    val count = unseen.settingCount()
+    val title = pluralStringResource(MR.plurals.sync_arrived_unseen, count, count)
+    val from = unseen.fromName()
+    return Preference.PreferenceItem.CustomPreference(title = title) {
+        TextPreferenceWidget(
+            title = title,
+            subtitle = stringResource(MR.strings.sync_arrived_from, from),
+            icon = MaterialSymbols.Rounded.Devices,
+            onPreferenceClick = actions.openArrived,
+        )
     }
 }
 

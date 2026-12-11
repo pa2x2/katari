@@ -111,7 +111,6 @@ class RestoreBackupScreen(
                 AppBar(
                     title = stringResource(MR.strings.pref_restore_backup),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
             actions = run {

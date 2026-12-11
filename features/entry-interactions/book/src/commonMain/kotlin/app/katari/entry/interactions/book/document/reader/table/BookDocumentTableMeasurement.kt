@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.unit.Dp
 import app.katari.entry.interactions.book.document.model.BookDocumentBlock
@@ -26,7 +25,6 @@ internal fun rememberBookDocumentTableGeometry(
     val inlineStyles = remember(cells) { cells.flatMap { it.content.inlineStyles } }
     val fonts = rememberBookDocumentFonts(block.style.fontFamily, inlineStyles)
     val fontFamilyResolver = LocalFontFamilyResolver.current
-    val layoutDirection = LocalLayoutDirection.current
     val localeList = LocalLocaleList.current
     val width = with(density) { viewportWidth.roundToPx().coerceAtLeast(1) }
     val cache = LocalBookDocumentTableCache.current
@@ -34,12 +32,12 @@ internal fun rememberBookDocumentTableGeometry(
     val texts = remember(cells, block.style, block.role, fonts, textScale, density) {
         bookDocumentTableTexts(cells, block, fonts, textScale, density)
     }
-    return remember(grid, texts, fontFamilyResolver, layoutDirection, localeList, viewportWidth, density) {
+    return remember(grid, texts, fontFamilyResolver, localeList, viewportWidth, density) {
         with(density) {
             measureBookDocumentTable(
                 grid,
                 texts,
-                BookDocumentTableTextMeasurer(density, layoutDirection, localeList, fontFamilyResolver),
+                BookDocumentTableTextMeasurer(density, localeList, fontFamilyResolver),
                 width,
                 KatariTheme.spacing.s.roundToPx(),
             )

@@ -172,6 +172,26 @@ class ExtensionLoader(
     }
 
     /**
+     * The installed apk extension that [replacement] would replace as the app's private copy, or null when none is
+     * installed. Throws unless [replacement] is an extension and, over an installed one, is no older and is signed with
+     * the installed one's key.
+     */
+    fun checkPrivateReplacement(replacement: ExtensionPackage): ExtensionPackage? {
+        check(kinds.isExtension(replacement)) { "${replacement.packageName} isn't an extension" }
+        val installed = getExtensionPackageFromPkgName(replacement.packageName) ?: return null
+        check(replacement.versionCode >= installed.versionCode) {
+            "The installed version is newer, and downgrading isn't allowed"
+        }
+        val replacementSignatures = replacement.signatures
+        check(!replacementSignatures.isNullOrEmpty()) { "The extension isn't signed" }
+        val installedSignatures = checkNotNull(installed.signatures) { "The installed extension isn't signed" }
+        check(replacementSignatures.containsAll(installedSignatures)) {
+            "It isn't signed with the same key as the installed extension"
+        }
+        return installed
+    }
+
+    /**
      * Without a package to read, the file's name is all there is to show, and it's the package name the file was
      * installed under, so uninstalling the row deletes it.
      */

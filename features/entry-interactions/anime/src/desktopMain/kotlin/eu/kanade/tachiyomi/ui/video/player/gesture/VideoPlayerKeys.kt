@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.video.player.gesture
 
 import androidx.compose.runtime.Composable
+import app.katari.entry.viewer.chrome.ui.window.ViewerFullScreenShortcut
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.shortcut.KeyboardShortcutHandler
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
@@ -25,7 +26,7 @@ internal fun VideoPlayerKeys(
 ) {
     val enabled = !target.panelOpen
     PlaybackKeys(target, seekStepSeconds, enabled)
-    Key(VideoPlayerShortcuts.FullScreen, enabled && target.hasFullScreen) { target.toggleFullScreen() }
+    Key(ViewerFullScreenShortcut, enabled && target.hasFullScreen) { target.toggleFullScreen() }
     Key(VideoPlayerShortcuts.PictureInPicture, enabled && target.hasPictureInPicture) {
         target.enterPictureInPicture()
     }

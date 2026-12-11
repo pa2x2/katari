@@ -30,8 +30,6 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.TabNavigator
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
-import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
-import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.search.EntrySearchOrigin
 import eu.kanade.tachiyomi.ui.history.HistoryTab
 import eu.kanade.tachiyomi.ui.home.navigation.HomeNavigationBar
@@ -215,7 +213,7 @@ object HomeScreen : Screen(), EntrySearchOrigin {
                     openTabEvent.receiveAsFlow().collectLatest {
                         if (it == Tab.Profiles) {
                             val switcher = profileSwitcher
-                            if (switcher != null) {
+                            if (switcher != null && switcher.canSwitch) {
                                 switcher.open(switcher.dockAnchor)
                             } else {
                                 goToFallbackTab()
@@ -223,11 +221,10 @@ object HomeScreen : Screen(), EntrySearchOrigin {
                             return@collectLatest
                         }
                         val requestedTab = when (it) {
-                            is Tab.Library -> HomeScreenTabs.Library
+                            Tab.Library -> HomeScreenTabs.Library
                             Tab.Updates -> HomeScreenTabs.Updates
                             Tab.History -> HomeScreenTabs.History
                             is Tab.Browse -> HomeScreenTabs.Browse
-                            is Tab.More -> HomeScreenTabs.More
                             Tab.Translator -> HomeScreenTabs.Translator
                             Tab.Profiles -> error("Handled above")
                         }
@@ -237,13 +234,6 @@ object HomeScreen : Screen(), EntrySearchOrigin {
 
                         if (it is Tab.Browse && resolvedTab::class == BrowseTab::class && it.page != null) {
                             BrowseTab.showPage(it.page)
-                        }
-
-                        if (it is Tab.Library && it.entryIdToOpen != null && resolvedTab::class == LibraryTab::class) {
-                            navigator.push(EntryScreen(it.entryIdToOpen))
-                        }
-                        if (it is Tab.More && resolvedTab::class == MoreTab::class && it.toDownloads) {
-                            navigator.push(DownloadQueueScreen())
                         }
                     }
                 }
@@ -293,13 +283,10 @@ object HomeScreen : Screen(), EntrySearchOrigin {
     }
 
     sealed interface Tab {
-        data class Library(
-            val entryIdToOpen: Long? = null,
-        ) : Tab
+        data object Library : Tab
         data object Updates : Tab
         data object History : Tab
         data class Browse(val page: BrowseTab.Page? = null) : Tab
-        data class More(val toDownloads: Boolean) : Tab
         data object Translator : Tab
         data object Profiles : Tab
     }

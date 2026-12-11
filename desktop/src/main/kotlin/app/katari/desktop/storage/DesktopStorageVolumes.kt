@@ -12,8 +12,9 @@ import java.nio.file.Files
 
 /** The disk holding the app's data, then the one holding the storage location where that is another. */
 @Inject
-class DesktopStorageVolumes(
+class DesktopStorageVolumes internal constructor(
     private val directories: DesktopDirectories,
+    private val diskLabels: DiskLabels,
     private val storagePreferences: StoragePreferences,
     private val storageFiles: StorageFileResolver,
 ) : StorageVolumes {
@@ -23,7 +24,7 @@ class DesktopStorageVolumes(
             ?.toPath()
         return listOfNotNull(directories.data, storageLocation)
             .distinctBy { Files.getFileStore(it) }
-            .map { StorageVolume(root = it.toFile(), name = diskName(it)) }
+            .map { StorageVolume(root = it.toFile(), name = diskName(it, diskLabels)) }
     }
 
     override fun space(root: File): StorageSpace =

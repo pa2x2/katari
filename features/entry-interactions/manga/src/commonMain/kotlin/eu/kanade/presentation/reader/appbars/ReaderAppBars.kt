@@ -6,11 +6,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,12 +25,11 @@ import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChrome
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBar
-import app.katari.entry.viewer.chrome.ui.bars.ReaderFloatingControlRow
 import app.katari.entry.viewer.chrome.ui.bars.readerBarsFadeSpec
 import app.katari.entry.viewer.chrome.ui.bars.readerBarsSlideSpec
 import app.katari.entry.viewer.chrome.ui.position.ReaderReturnPositionBar
+import app.katari.presentation.kit.navigation.viewerSidesPadding
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.window.WindowWidth
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.presentation.reader.components.ChapterNavigator
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
@@ -108,7 +104,7 @@ internal fun ReaderAppBars(
                 CompositionLocalProvider(
                     LocalLayoutDirection provides if (sliderOnLeft) LayoutDirection.Ltr else LayoutDirection.Rtl,
                 ) {
-                    Row(modifier = Modifier.fillMaxSize()) {
+                    Row(modifier = Modifier.fillMaxSize().viewerSidesPadding()) {
                         val slide = readerBarsSlideSpec<IntOffset>()
                         val fade = readerBarsFadeSpec<Float>()
                         AnimatedVisibility(
@@ -117,7 +113,7 @@ internal fun ReaderAppBars(
                             exit = slideOutHorizontally(slide) { if (sliderOnLeft) -it else it } + fadeOut(fade),
                         ) {
                             Row {
-                                Spacer(modifier = Modifier.width(KatariTheme.spacing.s))
+                                Spacer(modifier = Modifier.width(KatariTheme.spacing.m))
                                 Box(
                                     modifier = Modifier.fillMaxHeight(),
                                     contentAlignment = Alignment.BottomCenter,
@@ -143,16 +139,41 @@ internal fun ReaderAppBars(
             }
         },
         bottomBar = {
-            // Spread across the window in a narrow one; one floating row in a wider one
-            val windowLayout = currentWindowLayout()
-            val shareWidth = windowLayout.width == WindowWidth.Compact
-            val actions: @Composable RowScope.() -> Unit = {
+            ReaderChromeBottomBar(
+                modifier = with(menuBounds) { Modifier.measuresBottomMenu() },
+                attached = {
+                    if (returnPositionAvailable) {
+                        ReaderReturnPositionBar(
+                            onReturn = onReturnToPreviousPosition,
+                            onDismiss = onDismissReturnPosition,
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                        )
+                    }
+                },
+                position = if (chapterNavigatorType.isHorizontal()) {
+                    {
+                        ChapterNavigator(
+                            type = chapterNavigatorType,
+                            onNextChapter = onNextChapter,
+                            enabledNext = enabledNext,
+                            onPreviousChapter = onPreviousChapter,
+                            enabledPrevious = enabledPrevious,
+                            currentPage = currentPage,
+                            totalPages = totalPages,
+                            onPageIndexChange = onPageIndexChange,
+                            onPageIndexChangeFinished = onPageIndexChangeFinished,
+                        )
+                    }
+                } else {
+                    null
+                },
+            ) {
                 ReaderBottomBarActions(
                     readingMode = readingMode,
                     onClickReadingMode = onClickReadingMode,
                     orientation = orientation,
                     onClickOrientation = onClickOrientation,
-                    showOrientation = windowLayout.honoursOrientationRequests,
+                    showOrientation = currentWindowLayout().honoursOrientationRequests,
                     cropEnabled = cropEnabled,
                     onClickCropBorder = onClickCropBorder,
                     showAutoScrollToggle = showAutoScrollToggle,
@@ -162,57 +183,7 @@ internal fun ReaderAppBars(
                     textTranslationActive = textTranslationActive,
                     onClickTextTranslation = onClickTextTranslation,
                     onClickSettings = onClickSettings,
-                    shareWidth = shareWidth,
                 )
-            }
-            val returnBar = @Composable {
-                if (returnPositionAvailable) {
-                    ReaderReturnPositionBar(
-                        onReturn = onReturnToPreviousPosition,
-                        onDismiss = onDismissReturnPosition,
-                    )
-                }
-            }
-            val navigator = @Composable {
-                    modifier: Modifier,
-                    framed: Boolean,
-                    trailing: @Composable RowScope.() -> Unit,
-                ->
-                ChapterNavigator(
-                    type = chapterNavigatorType,
-                    onNextChapter = onNextChapter,
-                    enabledNext = enabledNext,
-                    onPreviousChapter = onPreviousChapter,
-                    enabledPrevious = enabledPrevious,
-                    currentPage = currentPage,
-                    totalPages = totalPages,
-                    onPageIndexChange = onPageIndexChange,
-                    onPageIndexChangeFinished = onPageIndexChangeFinished,
-                    modifier = modifier,
-                    framed = framed,
-                    trailing = trailing,
-                )
-            }
-            if (shareWidth) {
-                Column(
-                    modifier = with(menuBounds) { Modifier.measuresBottomMenu() },
-                    verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-                ) {
-                    returnBar()
-                    if (chapterNavigatorType.isHorizontal()) navigator(Modifier, true) {}
-                    ReaderChromeBottomBar(content = actions)
-                }
-            } else {
-                ReaderFloatingControlRow(
-                    modifier = with(menuBounds) { Modifier.measuresBottomMenu() },
-                    above = { returnBar() },
-                ) {
-                    if (chapterNavigatorType.isHorizontal()) {
-                        navigator(Modifier.weight(1f), false, actions)
-                    } else {
-                        actions()
-                    }
-                }
             }
         },
     )

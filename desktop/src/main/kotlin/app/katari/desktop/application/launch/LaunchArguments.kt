@@ -1,6 +1,6 @@
 package app.katari.desktop.application.launch
 
-import app.katari.desktop.autostart.AutostartEntry
+import app.katari.desktop.application.LauncherContract
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.net.URI
@@ -16,7 +16,7 @@ import java.nio.file.Path
  * the launch's working directory here, since the running instance a later launch hands it to has its own, and its
  * URI takes the form the file chooser gives the screens.
  * @property startsInTray whether the launch starts the app hidden in the tray, by
- * [AutostartEntry.START_IN_TRAY_ARGUMENT], as the login start does.
+ * [LauncherContract.START_IN_TRAY_ARGUMENT], as the login start does.
  * @property ignored the arguments that are none of these, such as other options, or that desktop doesn't open.
  */
 internal class LaunchArguments(val links: List<String>, val startsInTray: Boolean, val ignored: List<String>) {
@@ -29,7 +29,7 @@ internal class LaunchArguments(val links: List<String>, val startsInTray: Boolea
         private val uriScheme = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
 
         fun read(arguments: List<String>, workingDirectory: Path): LaunchArguments {
-            val (options, others) = arguments.partition { it == AutostartEntry.START_IN_TRAY_ARGUMENT }
+            val (options, others) = arguments.partition { it == LauncherContract.START_IN_TRAY_ARGUMENT }
             val links = others.map { it to linkOf(it, workingDirectory) }
             return LaunchArguments(
                 links = links.mapNotNull { (_, link) -> link },
@@ -53,7 +53,7 @@ internal class LaunchArguments(val links: List<String>, val startsInTray: Boolea
                 // A path the system can't name, or a file URI with a host or a query
                 return null
             }
-            return link.takeIf { LaunchLinks.appLinkOf(it) != null }
+            return link.takeIf { LaunchLinks.destinationOf(it) != null }
         }
 
         private fun fileLink(path: Path): String = path.normalize().toUri().toString()

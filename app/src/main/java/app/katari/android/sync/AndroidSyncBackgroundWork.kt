@@ -16,16 +16,19 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.workDataOf
 import app.katari.sync.client.trigger.SyncBackgroundWork
+import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.BACKOFF
+import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.HAND_OFF_WORK_NAME
+import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.LONG_RUN_WORK_NAME
+import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.PERIODIC_WORK_NAME
+import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.RETRY_WORK_NAME
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.util.system.enqueueUniquePeriodicWorkFromCurrentClock
 import eu.kanade.tachiyomi.util.system.setBackoffCriteria
 import eu.kanade.tachiyomi.util.system.workManager
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
-import tachiyomi.domain.work.WorkBackoff
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * Sync's background work as WorkManager jobs, which also run while the app is closed. The hand-off is ordinary
@@ -51,16 +54,16 @@ class AndroidSyncBackgroundWork(private val application: Application) : SyncBack
 
     override suspend fun schedulePeriodic(enabled: Boolean, every: Duration) {
         if (!enabled) {
-            application.workManager.cancelUniqueWork(PERIODIC)
+            application.workManager.cancelUniqueWork(PERIODIC_WORK_NAME)
             return
         }
         val request = PeriodicWorkRequestBuilder<SyncJob>(every.inWholeMinutes, TimeUnit.MINUTES)
             .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
             .setInputData(workDataOf(SyncJob.KIND to SyncJob.PERIODIC))
-            .addTag(PERIODIC)
+            .addTag(PERIODIC_WORK_NAME)
             .build()
         application.workManager.enqueueUniquePeriodicWorkFromCurrentClock(
-            PERIODIC,
+            PERIODIC_WORK_NAME,
             // Keeps the schedule's start, taking a new interval
             ExistingPeriodicWorkPolicy.UPDATE,
             request,
@@ -71,33 +74,30 @@ class AndroidSyncBackgroundWork(private val application: Application) : SyncBack
         val request = OneTimeWorkRequestBuilder<SyncJob>()
             .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
             .setInputData(workDataOf(SyncJob.KIND to SyncJob.HAND_OFF))
-            .setBackoffCriteria(HAND_OFF_BACKOFF)
-            .addTag(HAND_OFF)
+            .setBackoffCriteria(BACKOFF)
+            .addTag(HAND_OFF_WORK_NAME)
             .build()
-        // A newer hand-off sends everything an older one would have.
-        application.workManager.enqueueUniqueWork(HAND_OFF, ExistingWorkPolicy.REPLACE, request)
+        application.workManager.enqueueUniqueWork(HAND_OFF_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
     }
 
     override fun retry() {
         val request = OneTimeWorkRequestBuilder<SyncJob>()
             .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
             .setInputData(workDataOf(SyncJob.KIND to SyncJob.RETRY))
-            .setBackoffCriteria(RETRY_BACKOFF)
-            .addTag(RETRY)
+            .setBackoffCriteria(BACKOFF)
+            .addTag(RETRY_WORK_NAME)
             .build()
-        // Replacing the work would start it over without its backoff, at once after each run that leaves work.
-        application.workManager.enqueueUniqueWork(RETRY, ExistingWorkPolicy.KEEP, request)
+        application.workManager.enqueueUniqueWork(RETRY_WORK_NAME, ExistingWorkPolicy.KEEP, request)
     }
 
     override fun longRun(onMetered: Boolean) {
         val request = OneTimeWorkRequestBuilder<SyncJob>()
             .setConstraints(if (onMetered) Constraints(requiredNetworkType = NetworkType.CONNECTED) else onWifi())
             .setInputData(workDataOf(SyncJob.KIND to SyncJob.LONG_RUN))
-            .setBackoffCriteria(LONG_RUN_BACKOFF)
-            .addTag(LONG_RUN)
+            .setBackoffCriteria(BACKOFF)
+            .addTag(LONG_RUN_WORK_NAME)
             .build()
-        // The work already going carries the run on; a second one would only wait for the same run.
-        application.workManager.enqueueUniqueWork(LONG_RUN, ExistingWorkPolicy.KEEP, request)
+        application.workManager.enqueueUniqueWork(LONG_RUN_WORK_NAME, ExistingWorkPolicy.KEEP, request)
     }
 
     /**
@@ -115,22 +115,12 @@ class AndroidSyncBackgroundWork(private val application: Application) : SyncBack
     }
 
     override fun dropLongRun() {
-        application.workManager.cancelUniqueWork(LONG_RUN)
+        application.workManager.cancelUniqueWork(LONG_RUN_WORK_NAME)
     }
 
     override fun allowsBackgroundSync(): Boolean {
         val powerSaving = application.getSystemService<PowerManager>()?.isPowerSaveMode == true
         val restricted = application.getSystemService<ActivityManager>()?.isBackgroundRestricted == true
         return !powerSaving && !restricted
-    }
-
-    private companion object {
-        const val PERIODIC = "SyncPeriodic"
-        const val HAND_OFF = "SyncHandOff"
-        val HAND_OFF_BACKOFF = WorkBackoff(initialDelay = 30.seconds)
-        const val RETRY = "SyncRetry"
-        val RETRY_BACKOFF = WorkBackoff(initialDelay = 30.seconds)
-        const val LONG_RUN = "SyncLongRun"
-        val LONG_RUN_BACKOFF = WorkBackoff(initialDelay = 30.seconds)
     }
 }

@@ -102,11 +102,10 @@ data class StatisticsRecapScreen(private val period: StatisticsRecapPeriod) : Sc
     private fun RecapMessage(content: @Composable (Modifier) -> Unit) {
         val navigator = LocalNavigator.currentOrThrow
         Scaffold(
-            topBar = { scrollBehavior ->
+            topBar = {
                 AppBar(
                     title = stringResource(MR.strings.statistics_recap),
                     navigateUp = navigator::pop,
-                    scrollBehavior = scrollBehavior,
                 )
             },
         ) { paddingValues ->

@@ -18,7 +18,12 @@ import kotlin.math.withSign
  * still reads as success in Nord or Strawberry without clashing with it.
  */
 @Immutable
-class KatariColors internal constructor(scheme: ColorScheme, isDark: Boolean, isMonochrome: Boolean) {
+class KatariColors internal constructor(
+    private val scheme: ColorScheme,
+    isDark: Boolean,
+    isMonochrome: Boolean,
+    private val onViewerSurface: Boolean = false,
+) {
     /** Whether the surfaces are dark, for kit drawings that come in a light and a dark form, such as Pon. */
     internal val isDark: Boolean = isDark
 
@@ -76,16 +81,27 @@ class KatariColors internal constructor(scheme: ColorScheme, isDark: Boolean, is
     val chart: ChartColors
 
     /**
-     * Parts of a video that can be skipped, such as an intro, light enough to read over video in either theme. Its hue
-     * stays well away from [primary], which fills the played part of the timeline beside it.
+     * Parts of a video that can be skipped, such as an intro, light enough to read over video in either theme, and in
+     * the theme's own tone on a viewer's own surface. Its hue stays well away from [primary], which fills the played
+     * part of the timeline beside it.
      */
     val mediaMark: Color
 
-    /** Text and icons drawn over video or page images, whatever the theme. */
-    val onMedia: Color = MEDIA_LIGHT
+    /**
+     * Text and icons drawn over video or page images, whatever the theme. On a viewer's own surface, which follows the
+     * theme (a panel, or what shows in place of the picture), they are that surface's content colours instead, so a
+     * control that sits either straight over video or on it, such as a timeline or the player's heading, reads on both.
+     */
+    val onMedia: Color = if (onViewerSurface) scheme.onSurface else MEDIA_LIGHT
 
-    /** Secondary text and icons over video or page images. */
-    val onMediaVariant: Color = MEDIA_LIGHT.copy(alpha = MEDIA_VARIANT_ALPHA)
+    /** Secondary text and icons over video or page images; the surface's secondary content colour on a viewer's own. */
+    val onMediaVariant: Color = if (onViewerSurface) {
+        scheme.onSurfaceVariant
+    } else {
+        MEDIA_LIGHT.copy(
+            alpha = MEDIA_VARIANT_ALPHA,
+        )
+    }
 
     /** Shade laid over video or page images behind controls. */
     val mediaScrim: Color = MEDIA_DARK.copy(alpha = MEDIA_SCRIM_ALPHA)
@@ -97,10 +113,11 @@ class KatariColors internal constructor(scheme: ColorScheme, isDark: Boolean, is
     val mediaScrimEdge: Color = MEDIA_DARK.copy(alpha = MEDIA_SCRIM_EDGE_ALPHA)
 
     /**
-     * Reader bars and controls laid over pages: the raised surface, slightly see-through so the page stays in view.
-     * Content on it uses the normal surface colours.
+     * Reader bars and controls laid over pages: the raised surface, opaque, as a book's lines under a panel would
+     * otherwise read through its title. The panels float, so the page stays in view around them. Content on it uses
+     * the normal surface colours.
      */
-    val chrome: Color = scheme.surfaceContainer.copy(alpha = if (isDark) CHROME_DARK_ALPHA else CHROME_LIGHT_ALPHA)
+    val chrome: Color = scheme.surfaceContainer
 
     /** Background behind video and pages. */
     val media: Color = MEDIA_DARK
@@ -150,8 +167,18 @@ class KatariColors internal constructor(scheme: ColorScheme, isDark: Boolean, is
         onWarningContainer = warning.onContainer
         active = ToneSet.of(ACTIVE_SEED.harmonize(primary), isDark).accent
         chart = ChartColors(scheme, CHART_SEEDS.map { seed -> ToneSet.of(seed.harmonize(primary), isDark).accent })
-        mediaMark = ToneSet.of(MEDIA_MARK_SEED.harmonize(primary).hueApartFrom(primary), isDark = true).accent
+        mediaMark =
+            ToneSet.of(
+                MEDIA_MARK_SEED.harmonize(primary).hueApartFrom(primary),
+                isDark = isDark || !onViewerSurface,
+            ).accent
     }
+
+    /** These colours as content on a viewer's own surface sees them: the media content colours become its own. */
+    internal fun forViewerSurface(): KatariColors = KatariColors(scheme, isDark, isMonochrome, onViewerSurface = true)
+
+    /** These colours back over the picture, such as on a shade inside a viewer's panel: the media colours are its own. */
+    internal fun overMedia(): KatariColors = if (onViewerSurface) KatariColors(scheme, isDark, isMonochrome) else this
 }
 
 internal val LocalKatariColors = staticCompositionLocalOf<KatariColors> {
@@ -210,8 +237,6 @@ private const val MEDIA_VARIANT_ALPHA = 0.7f
 private const val MEDIA_SCRIM_ALPHA = 0.6f
 private const val MEDIA_SCRIM_EDGE_ALPHA = 0.8f
 private const val MEDIA_CONTROLS_SHADE_ALPHA = 0.5f
-private const val CHROME_DARK_ALPHA = 0.9f
-private const val CHROME_LIGHT_ALPHA = 0.95f
 
 private val MEDIA_LIGHT = Color.White
 private val MEDIA_DARK = Color.Black

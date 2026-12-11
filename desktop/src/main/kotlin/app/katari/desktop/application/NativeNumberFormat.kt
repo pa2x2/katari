@@ -1,6 +1,7 @@
 package app.katari.desktop.application
 
 import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.platform.LinuxApi
 import com.sun.jna.Library
 import com.sun.jna.Native
 
@@ -13,6 +14,7 @@ import com.sun.jna.Native
  * Runtime builds a different graph for PaddleOCR's line detector, which then finds no text. The JVM formats its own
  * numbers, so nothing in the process needs the user's format.
  */
+@OptIn(LinuxApi::class)
 internal fun useCNumberFormat(operatingSystem: DesktopOperatingSystem) {
     when (operatingSystem) {
         DesktopOperatingSystem.LINUX -> {
@@ -21,6 +23,7 @@ internal fun useCNumberFormat(operatingSystem: DesktopOperatingSystem) {
     }
 }
 
+@LinuxApi
 private interface LinuxLocale : Library {
     fun setlocale(category: Int, locale: String?): String?
 

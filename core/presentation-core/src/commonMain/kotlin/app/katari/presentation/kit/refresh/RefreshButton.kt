@@ -47,3 +47,21 @@ fun refreshAppBarAction(
     enabled = enabled,
     shortcut = ScreenShortcuts.Refresh,
 )
+
+/**
+ * A home tab's refresh as an item in its app bar's ⋮, which owns F5 while the bar shows it; pulling the tab's content
+ * down refreshes it too. [title] works as in [RefreshButton], and names what the refresh updates, such as a library
+ * category.
+ */
+@Composable
+fun refreshMenuAction(
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    title: String = stringResource(MR.strings.action_refresh),
+): AppBar.OverflowAction = AppBar.OverflowAction(
+    title = title,
+    onClick = onClick,
+    icon = MaterialSymbols.Rounded.Refresh,
+    enabled = enabled,
+    shortcut = ScreenShortcuts.Refresh,
+)

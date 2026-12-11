@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -40,7 +39,6 @@ internal fun <T> BookDocumentTablePreparation(
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
-    val layoutDirection = LocalLayoutDirection.current
     val localeList = LocalLocaleList.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val typography = LocalBookDocumentTypography.current
@@ -63,7 +61,6 @@ internal fun <T> BookDocumentTablePreparation(
             remember(
                 columnWidth,
                 density,
-                layoutDirection,
                 localeList,
                 fontFamilyResolver,
                 textScale,
@@ -100,7 +97,6 @@ private fun PrepareTable(block: BookDocumentBlock, width: Int, cache: BookDocume
     val inlineStyles = remember(cells) { cells.flatMap { it.content.inlineStyles } }
     val fonts = rememberBookDocumentFonts(block.style.fontFamily, inlineStyles)
     val density = LocalDensity.current
-    val layoutDirection = LocalLayoutDirection.current
     val localeList = LocalLocaleList.current
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val typography = LocalBookDocumentTypography.current
@@ -112,7 +108,7 @@ private fun PrepareTable(block: BookDocumentBlock, width: Int, cache: BookDocume
             val geometry = measureBookDocumentTable(
                 grid,
                 texts,
-                BookDocumentTableTextMeasurer(density, layoutDirection, localeList, fontFamilyResolver),
+                BookDocumentTableTextMeasurer(density, localeList, fontFamilyResolver),
                 width,
                 with(density) { KatariTheme.spacing.s.roundToPx() },
             )

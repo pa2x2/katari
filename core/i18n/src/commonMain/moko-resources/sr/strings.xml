@@ -23,7 +23,6 @@
     <string name="action_sort_total">Укупно поглавља</string>
     <string name="action_sort_last_read">Последње читано</string>
     <string name="action_search">Претражи</string>
-    <string name="action_global_search">Претражи глобално</string>
     <string name="action_select_all">Изабери све</string>
     <string name="action_mark_as_read">Означи као прочитано</string>
     <string name="action_mark_as_unread">Означи као непрочитано</string>

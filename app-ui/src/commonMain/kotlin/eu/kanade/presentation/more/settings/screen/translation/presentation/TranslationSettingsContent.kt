@@ -91,7 +91,6 @@ internal fun TranslationSettingsContent(
                 },
                 navigateUp = onBack?.let { navigateUp },
                 actions = { GuideButton(page = "translation/") },
-                scrollBehavior = it,
             )
         },
         bottomBar = {

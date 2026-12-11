@@ -2,8 +2,6 @@ package app.katari.entry.interactions.book.document.reader
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -88,7 +86,6 @@ import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChrome
-import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBar
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBarAction
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
@@ -103,8 +100,6 @@ import app.katari.presentation.kit.feedback.SnackbarHost
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.ReadingPaletteTheme
-import app.katari.presentation.kit.window.WindowWidth
-import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.translation.ui.presentation.TranslationResultSpeechPhase
 import app.katari.translation.ui.presentation.TranslationResultSpeechState
 import tachiyomi.domain.entry.model.EntryChapter
@@ -450,54 +445,27 @@ internal fun BookDocumentReaderScreen(
                         },
                         bottomBar = {
                             if (!searching) {
-                                // Spread across the window in a narrow one; one floating row in a wider one
-                                val shareWidth = currentWindowLayout().width == WindowWidth.Compact
-                                val leading: @Composable RowScope.() -> Unit = {
+                                BookDocumentSeekControls(
+                                    seekState,
+                                    state,
+                                    readingModeSetting.effectiveValue,
+                                    jumpHistory,
+                                    onNavigate = currentOnNavigationSelected,
+                                    onReturn = onReturn,
+                                ) {
                                     BookDocumentReadingModeShortcut(
                                         binding = settingBindings.readingMode,
                                         onClick = { openSettings(ReaderSettingsSection.Reading) },
-                                        shareWidth = shareWidth,
                                     )
                                     ReaderChromeBottomBarAction(
                                         icon = MaterialSymbols.AutoMirroredRounded.ViewList,
                                         contentDescription = stringResource(MR.strings.reader_table_of_contents),
                                         onClick = { onNavigationVisibilityChange(true) },
-                                        shareWidth = shareWidth,
                                     )
-                                }
-                                val trailing: @Composable RowScope.() -> Unit = {
                                     ReaderChromeBottomBarAction(
                                         icon = MaterialSymbols.Rounded.Settings,
                                         contentDescription = stringResource(MR.strings.action_settings),
                                         onClick = { openSettings(null) },
-                                        shareWidth = shareWidth,
-                                    )
-                                }
-                                if (shareWidth) {
-                                    Column {
-                                        BookDocumentSeekControls(
-                                            seekState,
-                                            state,
-                                            readingModeSetting.effectiveValue,
-                                            jumpHistory,
-                                            onNavigate = currentOnNavigationSelected,
-                                            onReturn = onReturn,
-                                        )
-                                        ReaderChromeBottomBar {
-                                            leading()
-                                            trailing()
-                                        }
-                                    }
-                                } else {
-                                    BookDocumentSeekControls(
-                                        seekState,
-                                        state,
-                                        readingModeSetting.effectiveValue,
-                                        jumpHistory,
-                                        onNavigate = currentOnNavigationSelected,
-                                        onReturn = onReturn,
-                                        leadingActions = leading,
-                                        trailingActions = trailing,
                                     )
                                 }
                             }

@@ -1,5 +1,6 @@
 package app.katari.video.engine.mpv.client
 
+import app.katari.core.common.platform.DesktopOperatingSystem
 import app.katari.video.engine.mpv.system.MpvSystem
 import app.katari.video.engine.mpv.system.mpvSystem
 import com.sun.jna.Callback
@@ -109,8 +110,10 @@ private val loadedLibMpv: Result<LibMpv> by lazy {
 
 private const val LIBRARY_NAME = "mpv"
 
-// The versioned name first: distributions ship the unversioned one only with libmpv's development files
-private val SYSTEM_LIBRARY_NAMES = listOf("libmpv.so.2", LIBRARY_NAME)
+// The versioned name first: Linux distributions ship the unversioned one only with libmpv's development files
+private val SYSTEM_LIBRARY_NAMES = when (DesktopOperatingSystem.current()) {
+    DesktopOperatingSystem.LINUX -> listOf("libmpv.so.2", LIBRARY_NAME)
+}
 
 private val LIBRARY_OPTIONS = mapOf(
     Library.OPTION_FUNCTION_MAPPER to FunctionMapper { _, method -> "mpv_" + method.name.toSnakeCase() },

@@ -9,7 +9,10 @@ import app.katari.video.engine.spi.player.VideoPlayer
  * the mouse and keys. The screen draws everything else over the picture.
  */
 internal interface VideoPlayerInput {
-    /** Whether a pointer hovers, as a mouse does: the controls stay up under it, and the timeline previews under it. */
+    /**
+     * Whether the input's pointer hovers, as desktop's mouse does: the controls stay up under it, and the timeline
+     * previews under it. Where it doesn't, a mouse plugged in hovers once it is the pointer in use.
+     */
     val hovers: Boolean
 
     /** The watched [player]'s picture, framed as [target] shows it, taking the viewer's input for [target]. */

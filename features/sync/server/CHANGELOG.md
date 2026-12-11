@@ -1,5 +1,20 @@
 # Sync Server Changelog
 
+## [1.3.0] - 2026-12-11
+
+### Added
+
+- Devices can keep the subtitles they add to episodes on the server.
+- The account pages show how much storage subtitles use, apart from covers and fonts.
+
+### Changed
+
+- Android 3.12.0 and desktop 1.9.0 need this version, and older apps keep working with it.
+
+### Improved
+
+- The *Activity* page names places in feeds, year recaps opened and added subtitles instead of listing them under *other*.
+
 ## [1.2.0] - 2026-12-01
 
 > Before updating: this version upgrades the database in /data so that 1.1.2 can no longer open it, and the copy it saves in /data/backups/ is the way back.
@@ -84,7 +99,8 @@
 - All data lives in one volume at `/data`, and deleted records and unused files are cleaned up on their own.
 - `reset-password` gives a locked-out admin a new password from inside the container.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/sync-server-v1.2.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/sync-server-v1.3.0...HEAD
+[1.3.0]: https://github.com/pa2x2/katari/tree/sync-server-v1.3.0
 [1.2.0]: https://github.com/pa2x2/katari/tree/sync-server-v1.2.0
 [1.1.2]: https://github.com/pa2x2/katari/tree/sync-server-v1.1.2
 [1.1.1]: https://github.com/pa2x2/katari/tree/sync-server-v1.1.1

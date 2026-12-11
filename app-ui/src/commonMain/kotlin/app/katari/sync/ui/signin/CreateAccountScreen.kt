@@ -67,7 +67,6 @@ class CreateAccountScreen(private val server: String, private val inviteCode: St
                 AppBar(
                     title = stringResource(MR.strings.sync_create_account_title),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
             actions = listOf(

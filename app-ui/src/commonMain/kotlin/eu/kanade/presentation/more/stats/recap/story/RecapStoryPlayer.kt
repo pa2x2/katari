@@ -55,7 +55,6 @@ import eu.kanade.presentation.more.stats.recap.components.LocalRecapTitleTargets
 import eu.kanade.presentation.more.stats.recap.components.RecapTitleTargets
 import eu.kanade.presentation.more.stats.recap.motion.LocalRecapClock
 import eu.kanade.presentation.more.stats.recap.motion.RecapClock
-import eu.kanade.presentation.more.stats.recap.motion.recapAnimationsRemoved
 import eu.kanade.presentation.more.stats.recap.motion.recapSlowdown
 import eu.kanade.presentation.more.stats.recap.page.RecapPage
 import eu.kanade.presentation.more.stats.recap.page.drawRecapBackdrop
@@ -104,8 +103,9 @@ internal fun RecapStoryPlayer(
     val scope = rememberCoroutineScope()
     val layer = rememberGraphicsLayer()
     val targets = remember { RecapTitleTargets() }
+    val reducedMotion = KatariTheme.reducedMotion
     val clock = remember {
-        RecapClock(still = context.recapAnimationsRemoved(), slowdown = context.recapSlowdown())
+        RecapClock(still = reducedMotion, slowdown = context.recapSlowdown())
     }
     val waitsForTap = page is StatisticsRecapPage.Opening
     var holding by remember { mutableStateOf(false) }

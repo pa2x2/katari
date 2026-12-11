@@ -28,11 +28,10 @@ data class StatisticsEarlierActivityScreen(
         val state by viewModel.state.collectAsState()
 
         Scaffold(
-            topBar = { scrollBehavior ->
+            topBar = {
                 AppBar(
                     title = stringResource(MR.strings.statistics_earlier_from_history),
                     navigateUp = navigator::pop,
-                    scrollBehavior = scrollBehavior,
                 )
             },
         ) { paddingValues ->

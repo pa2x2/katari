@@ -133,7 +133,6 @@ class MigrationConfigScreen private constructor(
                 AppBar(
                     title = stringResource(MR.strings.migrationConfigScreen_title),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                     actions = {
                         AppBarActions(
                             listOf(

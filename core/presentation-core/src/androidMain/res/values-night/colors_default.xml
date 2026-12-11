@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colors for Default theme, from the app icon; DefaultColorScheme.kt holds the same values for Compose. -->
+<resources>
+    <color name="default_primary">#E8A27C</color>
+    <color name="default_onPrimary">#4A2210</color>
+    <color name="default_primaryContainer">#6A3A20</color>
+    <color name="default_onPrimaryContainer">#FFDBC9</color>
+    <color name="default_inversePrimary">#24407A</color>
+    <color name="default_secondary">#E8A27C</color>
+    <color name="default_onSecondary">#4A2210</color>
+    <color name="default_secondaryContainer">#3A5590</color>
+    <color name="default_onSecondaryContainer">#DCE4F6</color>
+    <color name="default_tertiary">#A6D49C</color>
+    <color name="default_onTertiary">#133810</color>
+    <color name="default_tertiaryContainer">#2B5026</color>
+    <color name="default_onTertiaryContainer">#C2F0B6</color>
+    <color name="default_background">#111A2D</color>
+    <color name="default_onBackground">#F1EEE6</color>
+    <color name="default_surface">#111A2D</color>
+    <color name="default_onSurface">#F1EEE6</color>
+    <color name="default_surfaceVariant">#1D2A46</color>
+    <color name="default_onSurfaceVariant">#B3BDCD</color>
+    <color name="default_surfaceTint">#E8A27C</color>
+    <color name="default_inverseSurface">#F1EEE6</color>
+    <color name="default_inverseOnSurface">#1A2640</color>
+    <color name="default_error">#FFB4AB</color>
+    <color name="default_onError">#690005</color>
+    <color name="default_errorContainer">#93000A</color>
+    <color name="default_onErrorContainer">#FFDAD6</color>
+    <color name="default_outline">#7D879C</color>
+    <color name="default_outlineVariant">#2E3E60</color>
+    <color name="default_surfaceContainerLowest">#0F1729</color>
+    <color name="default_surfaceContainerLow">#152036</color>
+    <color name="default_surfaceContainer">#1A2640</color>
+    <color name="default_surfaceContainerHigh">#22314F</color>
+    <color name="default_surfaceContainerHighest">#2A3A5C</color>
+</resources>

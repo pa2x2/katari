@@ -16,7 +16,7 @@ import app.katari.entry.interactions.book.reader.BookReaderDependencies
 import app.katari.entry.interactions.book.reader.BookReaderLoadingScreen
 import app.katari.entry.interactions.book.reader.failure.BookReaderChapterHeading
 import app.katari.entry.interactions.book.reader.failure.BookReaderFailureScreen
-import app.katari.entry.interactions.reader.eink.EInkStillMotion
+import app.katari.entry.interactions.reader.eink.ReaderEInkScreen
 import app.katari.entry.interactions.reader.settings.BookTextRuleScope
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import tachiyomi.i18n.*
@@ -33,7 +33,7 @@ internal fun BookDocumentReaderContent(
     host: BookDocumentReaderHost,
     dependencies: BookReaderDependencies,
 ) {
-    EInkStillMotion(controller.eInkRefresh) {
+    ReaderEInkScreen(controller.eInkRefresh) {
         // Composed before the reader, so the search and failures inside it, which register later, take back first.
         NavigationBackHandler(
             state = rememberNavigationEventState(NavigationEventInfo.None),

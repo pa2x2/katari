@@ -1,6 +1,7 @@
 package app.katari.desktop.di
 
 import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.platform.LinuxApi
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.power.PowerSource
 import app.katari.core.platform.power.ScreenIdleInhibitor
@@ -16,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 object PowerBindings {
     @Provides
     @SingleIn(AppScope::class)
+    @OptIn(LinuxApi::class)
     fun powerSource(
         operatingSystem: DesktopOperatingSystem,
         @AppCoroutineScope scope: CoroutineScope,
@@ -25,6 +27,7 @@ object PowerBindings {
 
     @Provides
     @SingleIn(AppScope::class)
+    @OptIn(LinuxApi::class)
     fun screenIdleInhibitor(operatingSystem: DesktopOperatingSystem): ScreenIdleInhibitor = when (operatingSystem) {
         DesktopOperatingSystem.LINUX -> PortalScreenIdleInhibitor()
     }

@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.guava.await
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.library.service.MetadataUpdateRunner
+import tachiyomi.domain.library.service.MetadataUpdateRunner.Companion.WORK_NAME
 
 @Inject
 class AndroidMetadataUpdateRunner(
@@ -21,23 +22,22 @@ class AndroidMetadataUpdateRunner(
 ) : MetadataUpdateRunner {
     override suspend fun startNow(): Boolean {
         val wm = application.workManager
-        if (wm.isRunning(TAG)) {
+        if (wm.isRunning(WORK_NAME)) {
             // Already running either as a scheduled or manual job
             return false
         }
         val request = OneTimeWorkRequestBuilder<MetadataUpdateJob>()
-            .addTag(TAG)
-            .addTag(WORK_NAME_MANUAL)
+            .addTag(WORK_NAME)
             .setInputData(workDataOf(KEY_PROFILE to activeProfileProvider.activeProfileId))
             .build()
-        wm.enqueueUniqueWork(WORK_NAME_MANUAL, ExistingWorkPolicy.KEEP, request)
+        wm.enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.KEEP, request)
 
         return true
     }
 
     override suspend fun stop() {
         val wm = application.workManager
-        val workQuery = WorkQuery.Builder.fromTags(listOf(TAG))
+        val workQuery = WorkQuery.Builder.fromTags(listOf(WORK_NAME))
             .addStates(listOf(WorkInfo.State.RUNNING))
             .build()
         wm.getWorkInfos(workQuery).await()
@@ -53,8 +53,6 @@ class AndroidMetadataUpdateRunner(
     }
 
     private companion object {
-        const val TAG = "MetadataUpdate"
-        const val WORK_NAME_MANUAL = "MetadataUpdate"
         const val KEY_PROFILE = "profile"
     }
 }

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.video.player
 
 import app.katari.core.platform.clipboard.TextClipboard
+import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.entry.interactions.settings.AnimePlayerDevicePreferences
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.viewer.settings.ViewerSettingBinder
@@ -31,4 +32,5 @@ class AnimePlayerDependencies internal constructor(
     internal val devicePreferences: AnimePlayerDevicePreferences,
     internal val viewerSettingBinder: ViewerSettingBinder,
     internal val textClipboard: TextClipboard,
+    internal val networkConnectivity: NetworkConnectivity,
 )

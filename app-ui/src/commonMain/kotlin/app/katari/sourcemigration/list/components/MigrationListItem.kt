@@ -36,9 +36,9 @@ import app.katari.sourcemigration.list.models.MigrationMergeContext
 import app.katari.ui.resources.Res
 import app.katari.ui.resources.cover_error
 import eu.kanade.presentation.entry.components.EntryCover
-import eu.kanade.presentation.util.formatChapterNumber
 import org.jetbrains.compose.resources.painterResource
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.formatChapterNumber
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -72,7 +72,7 @@ fun MigrationListItem(
                 MediaScrim(
                     edge = MediaScrimEdge.Bottom,
                     modifier = Modifier
-                        .coverFrame()
+                        .coverFrame(overlay = true)
                         .fillMaxHeight(TITLE_SCRIM_FRACTION)
                         .fillMaxWidth()
                         .align(Alignment.BottomCenter),

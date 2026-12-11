@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.ui.video.player.components
 
-import android.text.format.Formatter
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.progress.LinearProgressIndicator
@@ -23,8 +23,8 @@ import app.katari.video.engine.mpv.install.describe
 import eu.kanade.tachiyomi.ui.video.player.engine.EngineProblem
 import eu.kanade.tachiyomi.ui.video.player.engine.MpvAvailability
 import eu.kanade.tachiyomi.ui.video.player.engine.availability
-import eu.kanade.tachiyomi.ui.video.player.isOnline
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.shortFileSize
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -37,6 +37,7 @@ internal fun VideoPlayerAddonProblemOverlay(
     problem: EngineProblem.NeedsAddon,
     addon: MpvAddon,
     installation: MpvAddonInstallation,
+    networkConnectivity: NetworkConnectivity,
     onBack: () -> Unit,
     sourceChoice: SourceChoiceAction?,
     heading: VideoPlayerHeadingText?,
@@ -46,7 +47,7 @@ internal fun VideoPlayerAddonProblemOverlay(
     val context = LocalContext.current
     val install by installation.state.collectAsState()
     val addonState by addon.state.collectAsState()
-    var offline by remember { mutableStateOf(!context.isOnline()) }
+    var offline by remember { mutableStateOf(!networkConnectivity.current().hasNetwork) }
     // Android's install dialog and its permission screen are other activities; coming back may have missed an event.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { addon.refresh() }
     LaunchedEffect(offline) {
@@ -59,7 +60,7 @@ internal fun VideoPlayerAddonProblemOverlay(
     }
 
     val offer = install.offer
-    val size = offer?.let { Formatter.formatShortFileSize(context, it.downloadBytes) }
+    val size = offer?.let { shortFileSize(it.downloadBytes) }
     val title = stringResource(
         if (problem.update) MR.strings.anime_problem_addon_update else MR.strings.anime_problem_needs_addon,
     )
@@ -74,8 +75,8 @@ internal fun VideoPlayerAddonProblemOverlay(
                 explanation = if (progress != null && total > 0) {
                     stringResource(
                         MR.strings.anime_problem_addon_progress,
-                        Formatter.formatShortFileSize(context, (progress * total).toLong()),
-                        Formatter.formatShortFileSize(context, total),
+                        shortFileSize((progress * total).toLong()),
+                        shortFileSize(total),
                     )
                 } else {
                     stringResource(MR.strings.download_state_downloading)
@@ -145,7 +146,7 @@ internal fun VideoPlayerAddonProblemOverlay(
                 Button(
                     label = stringResource(MR.strings.action_retry),
                     onClick = {
-                        offline = !context.isOnline()
+                        offline = !networkConnectivity.current().hasNetwork
                         if (!offline) installation.install()
                     },
                 )

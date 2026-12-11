@@ -1,5 +1,6 @@
 package app.katari.desktop.display.x11
 
+import app.katari.core.common.platform.LinuxApi
 import com.sun.jna.NativeLong
 import com.sun.jna.Pointer
 import java.awt.Window
@@ -13,6 +14,7 @@ import java.awt.Window
  * window of its own will appear. An Xwayland window is handed the id the same way, where the id is the launch's
  * Wayland activation token; whether the compositor honours it there is the compositor's choice.
  */
+@LinuxApi
 internal object X11LaunchHandover {
     fun handOver(window: Window, startupId: String) {
         val xlib = xlib ?: return

@@ -82,7 +82,7 @@ class ClearDatabaseScreen : Screen() {
                 }
 
                 Scaffold(
-                    topBar = { scrollBehavior ->
+                    topBar = {
                         AppBar(
                             title = stringResource(MR.strings.pref_clear_database),
                             navigateUp = navigator::pop,
@@ -104,7 +104,6 @@ class ClearDatabaseScreen : Screen() {
                                     )
                                 }
                             },
-                            scrollBehavior = scrollBehavior,
                         )
                     },
                     actions = if (s.items.isEmpty()) {

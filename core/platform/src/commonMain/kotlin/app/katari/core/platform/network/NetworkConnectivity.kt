@@ -11,6 +11,12 @@ interface NetworkConnectivity {
 
     /** The network now, for a caller that can't wait for [state], such as wording an error while it is shown. */
     fun current(): NetworkState
+
+    /**
+     * Whether it knows which networks are Wi-Fi. Where it doesn't, [NetworkState.countsAsWifi] is whether the network
+     * isn't metered, so a choice of Wi-Fi alone would only repeat the choice of unmetered networks.
+     */
+    val tellsWifiApart: Boolean
 }
 
 /**

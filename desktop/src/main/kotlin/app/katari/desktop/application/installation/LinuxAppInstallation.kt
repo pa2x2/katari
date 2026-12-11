@@ -1,5 +1,6 @@
 package app.katari.desktop.application.installation
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.application.DesktopAppVariant
 import app.katari.desktop.application.thisProcessLaunch
 import java.io.File
@@ -10,6 +11,7 @@ import java.nio.file.Path
  * updates itself, and only from an AppImage; a development build, or the app run from the build tool, has nothing a
  * release could replace.
  */
+@LinuxApi
 internal class LinuxAppInstallation : AppInstallation {
     private val appImage: String? = System.getenv("APPIMAGE")?.takeIf { it.isNotEmpty() }
 

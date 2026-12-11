@@ -24,6 +24,7 @@ import tachiyomi.domain.library.service.LibraryPreferences.Companion.DEVICE_CHAR
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.DEVICE_NETWORK_NOT_METERED
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.DEVICE_ONLY_ON_WIFI
 import tachiyomi.domain.library.service.LibraryUpdateSchedule
+import tachiyomi.domain.library.service.LibraryUpdateSchedule.Companion.workName
 import java.util.concurrent.TimeUnit
 
 @Inject
@@ -111,11 +112,7 @@ class AndroidLibraryUpdateSchedule(
             .distinctUntilChanged()
     }
 
-    private fun workName(profileId: Long) = "$WORK_NAME_PREFIX$profileId"
-
     private companion object {
-        const val WORK_NAME_PREFIX = "LibraryUpdate-auto-"
-
         /** The single schedule of versions before schedules were kept per profile. */
         const val LEGACY_WORK_NAME = "LibraryUpdate-auto"
     }

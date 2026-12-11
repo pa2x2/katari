@@ -35,7 +35,6 @@ import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.layout.CoverSizing
 import app.katari.presentation.kit.layout.coverGridCells
 import app.katari.presentation.kit.layout.coverListCells
-import app.katari.presentation.kit.navigation.rememberAppBarExpander
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.browse.components.BrowseSourceLoadingItem
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
@@ -360,7 +359,6 @@ fun CatalogFeedBrowseContent(
             )
         }
 
-        val expandAppBar = rememberAppBarExpander()
         val scrollToTop: () -> Unit = {
             scope.launch {
                 when (displayMode) {
@@ -368,7 +366,6 @@ fun CatalogFeedBrowseContent(
                     else -> gridState.animateScrollToItem(0)
                 }
             }
-            scope.launch { val _ = expandAppBar() }
         }
 
         // Within the first screen of rows the top is one flick away, so the button would only add noise there.

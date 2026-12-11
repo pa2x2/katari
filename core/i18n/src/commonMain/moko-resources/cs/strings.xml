@@ -17,7 +17,6 @@
     <string name="action_sort_alpha">Abecedně</string>
     <string name="action_sort_last_read">Naposledy čteno</string>
     <string name="action_search">Vyhledávání</string>
-    <string name="action_global_search">Globální vyhledávání</string>
     <string name="action_select_all">Vybrat vše</string>
     <string name="action_mark_as_read">Označit jako přečtené</string>
     <string name="action_mark_as_unread">Označit jako nepřečtené</string>

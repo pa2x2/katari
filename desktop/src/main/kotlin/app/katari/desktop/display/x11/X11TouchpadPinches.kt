@@ -1,6 +1,7 @@
 package app.katari.desktop.display.x11
 
 import androidx.compose.ui.geometry.Offset
+import app.katari.core.common.platform.LinuxApi
 import app.katari.presentation.kit.pointer.TouchpadPinch
 import com.sun.jna.Memory
 import com.sun.jna.NativeLong
@@ -25,6 +26,7 @@ import kotlin.concurrent.thread
  * by one thread at a time. A display takes a window's pinches from one client only, so collectors share one
  * collection.
  */
+@LinuxApi
 internal object X11TouchpadPinches {
     /** The pinches over [window], a shown window of AWT's X11 toolkit; null where Xlib or XInput 2 doesn't load. */
     fun over(window: Window): Flow<TouchpadPinch>? {

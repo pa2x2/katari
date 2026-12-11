@@ -12,9 +12,12 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A screen's top bar, with an action mode while items are selected | `AppBar`, `AppBarTitle`, `UpButton` | `UpButton` takes another icon where "up" closes something, such as a full-screen editor |
 | The bar's actions: icons with tooltips, the rest in one "More" menu | `AppBarActions`, `AppBarAvatarButton` | The avatar button ends the actions, such as the active profile; an action's `spin` turns its icon while its work runs, or only its `arrows` over a still icon, such as sync's cloud; `showsProgress` for a title that follows work under way, which accessibility services read as it was moments ago |
 | Filter chips or a summary line under the app bar, in the same top bar | `AppBarExtension` | Filled like the bar (`actionMode` for a bar in action mode); never a `Surface` or row of your own under the bar |
-| A large title that collapses on scroll and grows back | `rememberAppBarScrollBehavior`, `rememberAppBarExpander` | The expander grows it back when content returns to its top from code |
-| An app bar that turns into a search field | `SearchToolbar` | |
-| An overlay app bar continued by an action on a row beneath it | `OverlayBarRow` | Such as Search all chapters under a reader's search |
+| The bar of a screen that exists to be searched (Library, History, Browse, a catalog): a search field in the title's place | `SearchAppBar` | Up, Back and a second Esc close the search on a home tab |
+| An app bar that turns into a search field | `SearchToolbar`, `searchAppBarAction` | The action opens it and folds into ⋮ like any other |
+| A full-screen viewer's controls along its top or bottom edge, such as a reader's title bar or its slider and tools, or the player's | `ViewerPanel` | Every viewer's top and bottom panels share its placement, across the window's width, so their edges line up; an `AppBar` or `SearchToolbar` inside draws no fill of its own. `attached` floats a pill on its inner side at its width, such as a return pill or Search all chapters; panels follow the theme, and the media content colours inside are the panel's own, so a timeline or volume control reads on it as over video |
+| Something that stands in for a viewer panel or lines up with its edge, such as a locked player's lone Unlock or a skip button over the bottom panel's end | `ViewerPanelArea` | The room a `ViewerPanel` along that edge takes, without drawing the panel |
+| What a full-screen viewer shows in place of its picture while it has none, such as the player's loading or problem screen | `ViewerStandIn` | Follows the theme as `ViewerPanel` does; the media content colours inside are its own, so controls shared with the picture's overlays read on it |
+| Controls along a full-screen viewer's side, such as a reader's side slider, lined up with its panels | `Modifier.viewerSidesPadding` | The larger side inset on both sides, as `ViewerPanel` keeps |
 | The screen's main action, floating | `FloatingActionButton`, `SmallFloatingActionButton` | The small one is a secondary jump stacked above the main one; `loading` shows the wait indicator in place of the icon while what the action opens is still being checked |
 | A prompt and its actions raised from the bottom edge, such as unsaved changes | `BottomActionBar` | Its contents line up with the screen's frame. A screen's main actions go in `Scaffold(actions)` instead |
 | Actions on a selection | `SelectionActionBar`, `SelectionAction` | Raised from the bottom in narrow windows, floating from Medium |
@@ -31,9 +34,11 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Job | Component | Notes |
 |---|---|---|
 | The home destinations | `FloatingDockHost`, `FloatingDock`, `FloatingDockItem` | One dock for the app; screens don't add their own |
+| The home destinations down the start edge of an Expanded or wider window, labelled, with sections and a foot | `Sidebar`, `SidebarItem`, `SidebarSectionLabel`, `SidebarFootButton` | Laid by `FloatingDockHost` at `DockPlacement.Sidebar`, such as the home's tabs, More's pages and the profile's menu at its foot |
 | The dock's room for each screen a navigator swaps beside it, so a screen leaving in a transition keeps its layout | `DockedScreen` | Wraps each screen inside a `FloatingDockHost`, such as the root navigator's screens beside the home side dock |
 | Content that fills the whole window instead of sitting beside the dock: an immersive feed, a story, a reader, the web view, a full-screen guide | `FullWindowContent` | Every dock around its screen hides while it shows, and it keeps no room for them; build any edge-to-edge view in it |
-| A screen that keeps its layout but takes the window for a while, such as during a selection | `HideDocks` | |
+| A screen that keeps its layout but takes the window for a while, such as setup | `HideDocks` | |
+| A selection whose action bar takes a floating dock's place | `HideDocksForSelection` | The sidebar stays, and picking a page from it ends the selection |
 | Tabs over a fixed set of pages, such as Browse's sections or a sheet's tabs | `TabRow`, `Tab` | Close-set; where they don't fit the row scrolls and fades the edge tabs are hidden past |
 | Tabs over pages the user defines, such as library categories | `PillTabRow`, `Tab` | Scrolls, fading the edge tabs are hidden past |
 | Swipeable pages | `HorizontalPager`, `VerticalPager` | One page per wheel notch or touchpad swipe; never Compose's pagers |
@@ -47,13 +52,14 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Job | Component | Notes |
 |---|---|---|
 | Rows grouped on a card, in a lazy list | `RowGroupItem`, `RowGroupHeader`, `RowGroupGap` | Rows keep their padding against the card's edge; `RowList` scrolls them (see `adaptive-layout`) |
+| A row of a card that can be dragged to a new place in a lazy list, such as a category | `ReorderableRowGroupItem` | Lifts the dragged row out as a card of its own and keeps the card whole around the place it would drop into; the row's `ReorderHandle` takes the scope's drag modifier. Never a `ReorderableItem` around a `RowGroupItem` |
 | The header above a row group card that sums the group up, such as a day of activity with its total time | `RowGroupSummaryHeader` | A line under it for a small chart or a time span; `onClick` changes what the card shows, such as the day's sessions |
 | A short group of rows composed in one piece, outside a lazy list | `RowGroup` | |
 | Rows straight on a panel without cards, such as a side panel's editor | `PlainRows` | |
 | A label naming rows inside one card that can't split into cards | `RowGroupSubheader` | |
 | A line between parts of one row group slice | `RowGroupSeparator` | |
 | A note between row group cards: how the rows below are used, or a card's stand-in when it is empty | `RowGroupNote` | |
-| Another way on between row group cards, such as typing a code instead of scanning it | `RowGroupAction` | A text button lined up with the cards' edge; never a `Button` in a padded `Box` of your own |
+| Another way on between row group cards, such as typing a code instead of scanning it | `RowGroupAction` | A text button lined up with the cards' edge; `menu` holds a menu it opens, placed at the button; never a `Button` in a padded `Box` of your own |
 | A group that opens and closes, such as a volume of chapters, a report section or a filter group | `CollapsibleRowGroupHeader`, `CollapsibleRowGroupSubheader` | The subheader is a row inside a card. Optional icon, `error` tone, toned summary and `actions`; `opensPage` for a group shown on a page of its own. Never a clickable row with an arrow of your own |
 | The base of every row: icon, title, subtitle, trailing control | `SettingsRow` | Use a more specific row below when one fits. `opensPage` for a row that opens a page of its own, such as a Settings section, which shows an arrow; never for a row that acts in place or opens a dialog, picker or link; `expanded` for a row that opens rows under it in its card, such as the changes behind a setting another device changed; `subtitleTone` for a subtitle that reports a state, such as a warning; `subtitleState` for a short state after the subtitle in its own tone, marked by a dot, such as Live on Sync's status; `iconAlert` for a row that tells of a problem its subtitle explains calmly; `showsProgress` for texts that follow work under way, such as Sync's status with a sync's percent, which accessibility services read as they were moments ago |
 | Answers to the row above in the same card, such as which side of a conflict to keep | `RowActions` | The last is the proposed one and stands out; they wrap where the card is narrow |
@@ -117,16 +123,16 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 
 | Job | Component | Notes |
 |---|---|---|
-| The app's button, including destructive confirms | `Button` | Style by its `style` enum and `destructive` |
-| An icon button, with a tooltip and shortcut keys on hover | `IconButton`, `IconToggleButton` | `spin` turns the icon, the way its arrows point, while the work it stands for runs; with `arrows` drawn over a still icon, only they turn; `repeatWhileHeld` acts on press and repeats, faster and faster, while held, for a button that steps a value; `showsProgress` for a description that follows work under way: the tooltip shows each change, accessibility services read it as it was moments ago |
+| The app's button, including destructive confirms | `Button` | Style by its `style` enum and `destructive`; `labelFromContent` for a label the person typed or picked (a search query), kept to one line |
+| An icon button, with a tooltip and shortcut keys on hover | `IconButton`, `IconToggleButton` | `spin` turns the icon, the way its arrows point, while the work it stands for runs; with `arrows` drawn over a still icon, only they turn; `badge` pins a `ButtonBadge`: a count of what waits behind the button, such as filters on, or a dot for something new to look at, such as settings another device changed; `repeatWhileHeld` acts on press and repeats, faster and faster, while held, for a button that steps a value; `showsProgress` for a description that follows work under way: the tooltip shows each change, accessibility services read it as it was moments ago |
 | A button inside a line of text, drawn at the text's size, such as the sync mark after a setting's title | `InlineIconButton` | The line keeps its height; the touch target reaches around the icon |
 | Lines between groups of icon buttons in one row, such as a formatting bar | `ButtonGroupDivider` | |
-| An item's actions in a row that scrolls or wraps, such as an entry's library and web view actions | `ActionButtonRow`, `ActionButton` | |
+| An item's actions, wrapping onto more lines where they don't fit, such as an entry's library and web view actions | `ActionButtonRow`, `ActionButton` | |
 | Equally weighted actions with the icon above the label, such as share and save | `StackedActionButton` | |
 | A borderless button around content other buttons can't hold, such as an icon with a label over video | `ContentButton` | Not for an icon and a label in a row: check `ActionButton` and `StackedActionButton` first |
 | A chapter's or group's download state as a button, a group's ring in one piece per chapter | `DownloadIndicator` | |
 | Resume an entry from its cover or row, with its progress around the edge | `ResumeButton` | |
-| A screen's refresh | `PullRefresh`, `RefreshButton`, `refreshAppBarAction` | Pull to refresh always comes with a button or app bar action |
+| A screen's refresh | `PullRefresh`, `RefreshButton`, `refreshAppBarAction`, `refreshMenuAction` | Pull to refresh always comes with a button or app bar action; a home tab's refresh sits in its ⋮ (`refreshMenuAction`) |
 | The ways on from a page that explains something before the person starts, such as setting up a feature | `PageActions` | Under its row group cards and as wide as them: the main one filled, the others outlined below it |
 
 ## Choices and input
@@ -154,7 +160,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A text field | `TextField`, `SecureTextField` | |
 | A password field with a button that shows what is typed, such as a sign-in's | `PasswordField` | `contentType` tells autofill an existing password from a new one |
 | A text field with a menu of suggestions | `AutocompleteTextField` | |
-| A search field filtering a list or picker, or a query run on demand | `SearchField` | `SearchToolbar` when it lives in the app bar |
+| A search field filtering a list or picker, or a query run on demand | `SearchField` | `SearchAppBar` or `SearchToolbar` when it lives in the app bar; `searchShortcut` for the field heading a screen's list (Settings), which Ctrl F focuses and Esc clears |
 | A frameless multi-line text area | `PlainTextField` | |
 | A frameless editor for formatted text | `RichTextField` | |
 | A camera picture framed for scanning a code, such as another device's QR code | `ScanFrame` | A `ScanFrameNote` stands in the picture's place while there is none, such as a camera that needs permission |
@@ -264,8 +270,9 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A shade behind controls along an edge of media | `MediaScrim` | |
 | Text straight over pages or video | `OutlinedMediaText` | |
 | Marks for something the person moves over media: its frame, the guides it lines up with and how to move it | `MediaPlacementMarks` | Such as subtitles in the subtitle editor; it takes no input |
-| A row of tool buttons over media whose labels drop out when it runs short of room | `MediaToolbar`, `MediaToolbarButton`, `MediaToolbarPosition` | `Modifier.mediaToolbarSlot` puts a button at the end, orders its label's dropping or gives it only the leftover room; `MediaToolbarPosition` is the playback time, shortening to the position alone |
+| A row of tool buttons over media whose labels drop out when it runs short of room | `MediaToolbar`, `MediaToolbarButton` | `Modifier.mediaToolbarSlot` puts a button at the end, orders its label's dropping or gives it only the leftover room |
 | A playback position bar over video | `MediaTimeline` | `markedSpans` tint the parts that can be skipped, such as an intro |
+| The playback time beside a player's timeline, which a click switches, such as to the time left | `MediaPosition` | Keeps the width of `widest` so the bar doesn't shift as the time runs |
 | A still bar of the parts of a video marked to skip, such as a service's intro and credits times | `MediaMarksLine` | Tinted as on `MediaTimeline`; `setAside` parts greyed |
 | A player's volume among its controls | `MediaVolumeControl` | `MediaVolumeSlider.WhilePointed` opens the slider only while the mouse points at a lone button, such as a feed clip's; `wheelStep` lets the wheel over it change the level |
 | A level a gesture is changing, such as brightness | `MediaLevelIndicator` | |
@@ -327,5 +334,5 @@ Composed once by the app or a host, not by screens.
 | The app's theme | `KatariTheme`, `KatariPreviewTheme` | |
 | A reading surface or story themed from a palette | `ReadingPaletteTheme`, `StoryTheme` | |
 | The window's layout and keyboard shortcuts | `ProvideWindowLayout`, `KeyboardShortcutsHost` | |
-| Content that must not move, such as a reader on an e-ink screen | `StillMotion` | Waits show a still indicator and `KatariTheme.reducedMotion` is true inside, which content that moves on its own follows |
+| Content on an e-ink screen, such as a reader with its e-ink setting on | `EInkScreen` | Waits show a still indicator and `KatariTheme.reducedMotion` is true inside, which content that moves on its own follows; overlay pills and panels are solid, edged with a hairline |
 | A scope for animations code starts, such as a reader's page turns and zooms | `rememberMotionScope` | Like `rememberCoroutineScope`, but its animations end at once where motion is reduced |

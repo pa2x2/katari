@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.ui.browse.catalog
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -13,23 +13,25 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The catalogue's listings under its bar: popular and latest as a connected pair and, when the source can filter, a
- * button for the filtered search at the end. While filtered results show, the button is the selected listing.
+ * The catalogue's listings under its bar: popular and latest as a connected pair and, at the end, the [searchButton]
+ * for the search listing. While search results show, that button is the selected listing. Where the window is too
+ * narrow for both on one line, such as for a long query, the button goes under the pair.
  */
 @Composable
 internal fun CatalogListingControls(
     listing: CatalogViewModel.Listing,
     supportsLatest: Boolean,
-    showFilterButton: Boolean,
-    changedFilterCount: Int,
+    searchButton: CatalogSearchButton?,
     onListingChange: (CatalogViewModel.Listing) -> Unit,
-    onFilterClick: () -> Unit,
+    onSearchButtonClick: () -> Unit,
 ) {
-    Row(
+    FlowRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = KatariTheme.spacing.l, vertical = KatariTheme.spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.xs),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         ConnectedToggleGroup(
             options = listOfNotNull(
@@ -42,12 +44,11 @@ internal fun CatalogListingControls(
                 stringResource(if (it == CatalogViewModel.Listing.Latest) MR.strings.latest else MR.strings.popular)
             },
         )
-        Spacer(modifier = Modifier.weight(1f))
-        if (showFilterButton) {
-            CatalogFilterButton(
+        if (searchButton != null) {
+            CatalogSearchListingButton(
+                button = searchButton,
                 selected = listing is CatalogViewModel.Listing.Search,
-                changedCount = changedFilterCount,
-                onClick = onFilterClick,
+                onClick = onSearchButtonClick,
             )
         }
     }

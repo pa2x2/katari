@@ -32,7 +32,6 @@ fun PreferenceScaffold(
                 },
                 navigateUp = onBackPressed,
                 actions = actions,
-                scrollBehavior = it,
             )
         },
         content = { contentPadding ->

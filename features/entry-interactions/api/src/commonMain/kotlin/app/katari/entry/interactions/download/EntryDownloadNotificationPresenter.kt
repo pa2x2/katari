@@ -1,13 +1,9 @@
 package app.katari.entry.interactions.download
 
-import app.katari.core.common.platform.PlatformFacility
-
 /**
- * Shows the download queue's notifications the way the platform posts them: one for progress, replaced in place, one
- * while the queue is paused, and the errors and warnings of single downloads. Shared code decides what to show; the
- * platform decides how, and leaves titles out where the user hides notification content.
+ * Shows the download queue's notifications: one for progress, replaced in place, one while the queue is paused, and the
+ * errors and warnings of single downloads. The app implements it, as notifications are posted from there.
  */
-@PlatformFacility
 interface EntryDownloadNotificationPresenter {
     fun showProgress(content: EntryDownloadProgressNotification)
 

@@ -69,12 +69,15 @@ class EntryDownloadWorkControllerTest {
 
         workers.size shouldBe 2
         workers.last().result.set(ListenableWorker.Result.success())
-        workManager.getWorkInfosForUniqueWork("EntryDownloader").get().all { it.state.isFinished } shouldBe true
+        workManager.getWorkInfosForUniqueWork(EntryDownloadWorkController.WORK_NAME).get().all {
+            it.state.isFinished
+        } shouldBe
+            true
     }
 
     private fun allowScheduledWork() {
         val driver = checkNotNull(WorkManagerTestInitHelper.getTestDriver(context))
-        workManager.getWorkInfosForUniqueWork("EntryDownloader").get()
+        workManager.getWorkInfosForUniqueWork(EntryDownloadWorkController.WORK_NAME).get()
             .filter { !it.state.isFinished }
             .forEach { driver.setAllConstraintsMet(it.id) }
     }

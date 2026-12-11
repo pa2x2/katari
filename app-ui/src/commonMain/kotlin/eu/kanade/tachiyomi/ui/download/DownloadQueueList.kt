@@ -16,8 +16,8 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ReorderHandle
 import app.katari.presentation.kit.list.ReorderPosition
+import app.katari.presentation.kit.list.ReorderableRowGroupItem
 import app.katari.presentation.kit.list.RowGroupHeader
-import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -108,48 +108,42 @@ internal fun DownloadQueueList(
             if (dragScope == SOURCES_DRAG) return@forEach
             group.items.forEachIndexed { index, download ->
                 item(key = download.key, contentType = "download") {
-                    ReorderableItem(
+                    ReorderableRowGroupItem(
                         state = reorderableState,
                         key = download.key,
+                        position = RowGroupPosition.of(index, group.items.size),
                         enabled = dragScope == null || dragScope == group.key,
-                    ) { isDragging ->
-                        RowGroupItem(
-                            position = RowGroupPosition.of(index, group.items.size),
-                            modifier = Modifier.animateItem().then(
-                                if (isDragging || download.key == lastDraggedKey) {
-                                    Modifier.keepInGroup(
-                                        lazyListState = listState,
-                                        listCoordinates = listCoordinates,
-                                        groupKey = group.key,
-                                        lastItemKey = group.items.last().key,
-                                    )
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                            lifted = isDragging,
-                        ) {
-                            DownloadQueueRow(
-                                item = download,
-                                isFirstInGroup = index == 0,
-                                isLastInGroup = index == group.items.lastIndex,
-                                handleModifier = Modifier.draggableHandle(
-                                    onDragStarted = {
-                                        dragScope = group.key
-                                        lastDraggedKey = download.key
-                                    },
-                                    onDragStopped = onDragStopped,
-                                ),
-                                position = ReorderPosition(index, group.items.size) { to ->
-                                    viewModel.arrange(download.key, group.items[to].key)
-                                    viewModel.submitArrangement()
-                                },
-                                onMove = { toTop -> viewModel.moveItem(download, toTop) },
-                                onMoveSeries = { toTop -> viewModel.moveSeries(download, toTop) },
-                                onCancel = { viewModel.cancel(download) },
-                                onCancelSeries = { viewModel.cancelSeries(download) },
+                        modifier = if (download.key == lastDraggedKey) {
+                            Modifier.keepInGroup(
+                                lazyListState = listState,
+                                listCoordinates = listCoordinates,
+                                groupKey = group.key,
+                                lastItemKey = group.items.last().key,
                             )
-                        }
+                        } else {
+                            Modifier
+                        },
+                    ) {
+                        DownloadQueueRow(
+                            item = download,
+                            isFirstInGroup = index == 0,
+                            isLastInGroup = index == group.items.lastIndex,
+                            handleModifier = Modifier.draggableHandle(
+                                onDragStarted = {
+                                    dragScope = group.key
+                                    lastDraggedKey = download.key
+                                },
+                                onDragStopped = onDragStopped,
+                            ),
+                            position = ReorderPosition(index, group.items.size) { to ->
+                                viewModel.arrange(download.key, group.items[to].key)
+                                viewModel.submitArrangement()
+                            },
+                            onMove = { toTop -> viewModel.moveItem(download, toTop) },
+                            onMoveSeries = { toTop -> viewModel.moveSeries(download, toTop) },
+                            onCancel = { viewModel.cancel(download) },
+                            onCancelSeries = { viewModel.cancelSeries(download) },
+                        )
                     }
                 }
             }

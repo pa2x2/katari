@@ -6,6 +6,7 @@ import app.katari.desktop.work.InProcessWorkRequest
 import app.katari.desktop.work.ResumableWork
 import app.katari.entry.interactions.download.EntryDownloadRun
 import app.katari.entry.interactions.download.EntryDownloadWorkController
+import app.katari.entry.interactions.download.EntryDownloadWorkController.Companion.WORK_NAME
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -27,15 +28,15 @@ class InProcessEntryDownloadWorkController(
 ) : EntryDownloadWorkController, ResumableWork {
     private val requested = preferenceStore.getBoolean(Preference.appStateKey(REQUESTED_KEY), true)
 
-    override val kinds: Set<String> = setOf(NAME)
+    override val kinds: Set<String> = setOf(WORK_NAME)
 
     override fun start() {
         requested.set(true)
         // Requests arriving after the running pass has made its final check for more run after it.
         work.enqueue(
-            NAME,
+            WORK_NAME,
             ExistingWorkPolicy.Append,
-            InProcessWorkRequest(resumeAs = NAME, requiresNetwork = true) {
+            InProcessWorkRequest(resumeAs = WORK_NAME, requiresNetwork = true) {
                 run().run()
                 WorkOutcome.Done
             },
@@ -44,7 +45,7 @@ class InProcessEntryDownloadWorkController(
 
     override fun stop() {
         requested.set(false)
-        work.cancel(NAME)
+        work.cancel(WORK_NAME)
     }
 
     override fun resumeIfRequested() {
@@ -56,7 +57,6 @@ class InProcessEntryDownloadWorkController(
     }
 
     private companion object {
-        const val NAME = "EntryDownloader"
         const val REQUESTED_KEY = "entry_download_execution_requested"
     }
 }

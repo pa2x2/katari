@@ -5,6 +5,7 @@ plugins {
     alias(katari.plugins.compose)
     alias(katari.plugins.spotless)
     alias(libs.plugins.metro)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {

@@ -3,6 +3,7 @@ package eu.kanade.presentation.more.settings.screen.libraryupdates
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.entry.interactions.state.EntryUpdateEligibilityFeature
 import app.katari.library.update.pause.LibrarySourcePauses
 import app.katari.library.update.planning.LibraryUpdatePlanner
@@ -62,6 +63,7 @@ class LibraryUpdatesSettingsViewModel(
     private val sourceManager: SourceManager,
     fetchInterval: FetchInterval,
     eligibility: EntryUpdateEligibilityFeature,
+    private val networkConnectivity: NetworkConnectivity,
 ) : ViewModel() {
 
     val state: StateFlow<LibraryUpdatesSettingsViewModel.State>
@@ -114,6 +116,9 @@ class LibraryUpdatesSettingsViewModel(
 
     val offersDeviceRestrictions: Boolean
         get() = libraryUpdateSchedule.offersDeviceRestrictions
+
+    val offersWifiOnly: Boolean
+        get() = networkConnectivity.tellsWifiApart
 
     fun setCategoryChecked(categoryId: Long, checked: Boolean) {
         val current = state.value.categories.find { it.category.id == categoryId }?.rules

@@ -30,6 +30,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.entry.interactions.media.EntryImmersiveActiveSessionEffect
 import app.katari.entry.interactions.media.EntryImmersiveMediaSwitches
 import app.katari.entry.interactions.media.EntryImmersivePlace
@@ -37,6 +38,7 @@ import app.katari.entry.interactions.media.EntryImmersivePlaceTracker
 import app.katari.entry.interactions.media.EntryImmersiveRenderer
 import app.katari.entry.interactions.media.fittedMediaWidth
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
+import app.katari.entry.viewer.chrome.ui.window.KeepScreenAwake
 import app.katari.entry.viewer.settings.ViewerSettingBinding
 import app.katari.presentation.kit.pager.WheelTurns
 import app.katari.presentation.kit.pointer.touchpadScroll
@@ -63,7 +65,7 @@ internal class MangaImmersiveRenderer(
     private val media: MangaImmersiveMedia,
     private val savedPageIndex: Flow<Int>,
     private val keepScreenOn: ViewerSettingBinding<Boolean>,
-    private val platform: MangaImmersivePlatform,
+    private val screenIdleInhibitor: ScreenIdleInhibitor,
 ) : EntryImmersiveRenderer {
 
     @Composable
@@ -128,7 +130,11 @@ internal class MangaImmersiveRenderer(
             onDispose { place.untrack() }
         }
 
-        platform.KeepAwake(active && keepScreenOnSetting.effectiveValue)
+        KeepScreenAwake(
+            active = active && keepScreenOnSetting.effectiveValue,
+            reason = stringResource(MR.strings.reader_keeps_screen_awake),
+            inhibitor = screenIdleInhibitor,
+        )
         val turns = active && !isZoomed && !isScrubbing
         val latestTurns by rememberUpdatedState(turns && !strip)
         val turnBy: (Int) -> Unit = { by ->

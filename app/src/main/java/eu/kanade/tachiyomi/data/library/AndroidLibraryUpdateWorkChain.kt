@@ -14,7 +14,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.library.queue.ChainedLibraryUpdate
 import eu.kanade.tachiyomi.data.library.queue.LibraryUpdateWorkChain
-import eu.kanade.tachiyomi.source.entry.EntryType
+import eu.kanade.tachiyomi.data.library.queue.LibraryUpdateWorkChain.Companion.WORK_NAME
 import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.guava.await
 import logcat.LogPriority
-import tachiyomi.core.common.preference.SourcePreferenceProfile
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.library.update.model.LibraryUpdateProgress
@@ -55,14 +54,14 @@ class AndroidLibraryUpdateWorkChain(
         get() = application.getSharedPreferences(SKIPPED_FILE, Context.MODE_PRIVATE)
 
     override val updates: Flow<List<ChainedLibraryUpdate>> =
-        combine(application.workManager.getWorkInfosForUniqueWorkFlow(UNIQUE_NAME), skippedFlow()) { infos, skipped ->
+        combine(application.workManager.getWorkInfosForUniqueWorkFlow(WORK_NAME), skippedFlow()) { infos, skipped ->
             infos.pending(skipped)
         }
 
     /** Updates running or waiting; one taken out of the queue only waits to end, so it isn't one of them. */
     override suspend fun currentUpdates(): List<ChainedLibraryUpdate> {
         val skipped = skippedPreferences.getStringSet(SKIPPED_KEY, emptySet()).orEmpty()
-        return application.workManager.getWorkInfosForUniqueWork(UNIQUE_NAME).await().pending(skipped)
+        return application.workManager.getWorkInfosForUniqueWork(WORK_NAME).await().pending(skipped)
     }
 
     override suspend fun append(input: LibraryUpdateInput) {
@@ -70,10 +69,9 @@ class AndroidLibraryUpdateWorkChain(
             .addTag(TAG)
             .addTag("$PROFILE_TAG_PREFIX${input.profileId}")
             .addTag("$QUEUED_AT_TAG_PREFIX${System.currentTimeMillis()}")
-            .apply { if (input.automatic) addTag(TAG_AUTOMATIC) }
-            .setInputData(input.toData())
+            .setInputData(input.toWorkData())
             .build()
-        application.workManager.enqueueUniqueWork(UNIQUE_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        application.workManager.enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
             .result.await()
     }
 
@@ -93,10 +91,9 @@ class AndroidLibraryUpdateWorkChain(
         tags: Set<String>,
         update: suspend (LibraryUpdateInput) -> Unit,
     ) {
-        val input = inputOf(inputData, tags)
+        val input = libraryUpdateInputOf(inputData, tags, activeProfileProvider.activeProfileId)
         coroutineScope {
-            // Extensions read logins and API keys from this profile's source preferences, not the active profile's.
-            val job = async(SourcePreferenceProfile.of(input.profileId), start = CoroutineStart.LAZY) { update(input) }
+            val job = async(start = CoroutineStart.LAZY) { update(input) }
             // Registered before the skip check, so a stop either finds the update running or marks it skipped first.
             running[id] = job
             try {
@@ -118,33 +115,9 @@ class AndroidLibraryUpdateWorkChain(
     }
 
     /** The profile the update with [inputData] runs for. */
-    internal fun profileIdOf(inputData: Data): Long = inputOf(inputData, emptySet()).profileId
-
-    private fun inputOf(data: Data, tags: Set<String>) = LibraryUpdateInput(
-        profileId = data.getLong(KEY_PROFILE, -1L)
-            .takeIf { it >= 0L }
-            // Requests queued by an older version carry no profile.
-            ?: activeProfileProvider.activeProfileId,
-        automatic = TAG_AUTOMATIC in tags,
-        categoryId = data.getLong(KEY_CATEGORY, -1L).takeIf { it != -1L },
-        sourceId = data.getLong(KEY_SOURCE, -1L).takeIf { it != -1L },
-        entryType = data.getString(KEY_ENTRY_TYPE)?.let { serialized ->
-            EntryType.entries.find { it.name == serialized }
-        },
-        selectionName = data.getString(KEY_SELECTION),
-        skippedOfLatest = data.getBoolean(KEY_SKIPPED_OF_LATEST, false),
-    )
-
-    private fun LibraryUpdateInput.toData(): Data = Data.Builder()
-        .apply {
-            categoryId?.let { putLong(KEY_CATEGORY, it) }
-            sourceId?.let { putLong(KEY_SOURCE, it) }
-            entryType?.let { putString(KEY_ENTRY_TYPE, it.name) }
-            selectionName?.let { putString(KEY_SELECTION, it) }
-            if (skippedOfLatest) putBoolean(KEY_SKIPPED_OF_LATEST, true)
-        }
-        .putLong(KEY_PROFILE, profileId)
-        .build()
+    internal fun profileIdOf(inputData: Data): Long {
+        return libraryUpdateProfileIdOf(inputData, activeProfileProvider.activeProfileId)
+    }
 
     private fun List<WorkInfo>.pending(skipped: Set<String>): List<ChainedLibraryUpdate> {
         return filter { !it.state.isFinished && it.id.toString() !in skipped }
@@ -218,11 +191,7 @@ class AndroidLibraryUpdateWorkChain(
     }
 
     private companion object {
-        const val UNIQUE_NAME = "LibraryUpdate-queue"
         const val TAG = "LibraryUpdate"
-
-        /** Marks updates the automatic schedule queued. */
-        const val TAG_AUTOMATIC = "LibraryUpdate-auto"
         const val PROFILE_TAG_PREFIX = "LibraryUpdate-profile-"
 
         /** Followed by when the update was queued, as WorkInfo doesn't tell the order of a chain. */
@@ -230,24 +199,6 @@ class AndroidLibraryUpdateWorkChain(
 
         const val SKIPPED_FILE = "library_update_queue"
         const val SKIPPED_KEY = "skipped"
-
-        /** Key for category to update. */
-        const val KEY_CATEGORY = "category"
-
-        /** Key for source to update. */
-        const val KEY_SOURCE = "source"
-
-        /** Key for entry type to update. */
-        const val KEY_ENTRY_TYPE = "entry_type"
-
-        /** Name of the [LibraryUpdateSelectionFile] listing the entries to check. */
-        const val KEY_SELECTION = "selection"
-
-        /** Checks the entries the latest update skipped by rules. */
-        const val KEY_SKIPPED_OF_LATEST = "skipped_of_latest"
-
-        /** Id of the profile the update runs for. */
-        const val KEY_PROFILE = "profile"
 
         const val KEY_PROGRESS_SCOPE = "progress_scope"
         const val KEY_PROGRESS_SCOPE_NAME = "progress_scope_name"

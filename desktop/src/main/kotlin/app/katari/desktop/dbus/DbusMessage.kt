@@ -1,5 +1,6 @@
 package app.katari.desktop.dbus
 
+import app.katari.core.common.platform.LinuxApi
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -7,6 +8,7 @@ import java.nio.ByteOrder
  * A D-Bus message as the app reads it: what it answers, for a signal where it comes from, and for a call to an object
  * the app serves, who asks and what.
  */
+@LinuxApi
 internal class DbusMessage(
     val type: Int,
     val flags: Int,

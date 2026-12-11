@@ -48,13 +48,13 @@ class DesktopBackgroundActivitySettings(
         )
     }
 
-    // The entry in the autostart folder is the setting, rather than a stored preference, so the row is built here
+    // The system's login registration is the setting, rather than a stored preference, so the row is built here
     @Composable
     private fun loginStartItem(interactive: Boolean): Preference.PreferenceItem<out Any, out Any> {
         val title = stringResource(PlatformStrings.pref_start_at_login)
         val summary = stringResource(PlatformStrings.pref_start_at_login_summary)
         val on by loginStart.isOn.collectAsState()
-        // The desktop's own settings may have changed the entry since the app last looked
+        // The system's own settings may have changed the registration since the app last looked
         LaunchedEffect(loginStart) { loginStart.refresh() }
         return Preference.PreferenceItem.CustomPreference(title = title) {
             SwitchPreferenceWidget(

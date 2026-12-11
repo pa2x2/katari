@@ -29,7 +29,9 @@ fun Modifier.pageLeaf(): Modifier = this then PageLeafElement
  * A page a [BookPager] records for its leaves to show: what it draws, where it lies, and the parts it marks with
  * [pageLeaf], which are measured as a turn starts, so a zoomed page turns as it is shown.
  */
-internal class PageRecording(val layer: GraphicsLayer) {
+internal class PageRecording {
+    // Null while the pager slides its pages rather than turning leaves, so no page holds a layer it never draws
+    var layer: GraphicsLayer? = null
     var coordinates: LayoutCoordinates? = null
     val leaves = mutableListOf<PageLeafNode>()
 
@@ -41,27 +43,37 @@ internal class PageRecording(val layer: GraphicsLayer) {
 }
 
 /**
- * A page that records what it draws for a leaf to show, and draws nothing itself while a leaf is up, which then shows
- * it.
+ * A page that, while [recording], records what it draws for a leaf to show, and draws nothing itself while a leaf is
+ * up, which then shows it. Its content stays composed as recording starts or stops, so a page keeps what it shows,
+ * such as its zoom, when the reader switches leaves on or off.
  */
 @Composable
-internal fun RecordedPage(state: PageTurnState, key: Any, content: @Composable () -> Unit) {
-    val layer = rememberGraphicsLayer()
-    val recording = remember(layer) { PageRecording(layer) }
-    DisposableEffect(state, key, recording) {
-        state.pages[key] = recording
-        onDispose { if (state.pages[key] === recording) state.pages.remove(key) }
+internal fun RecordedPage(state: PageTurnState, key: Any, recording: Boolean, content: @Composable () -> Unit) {
+    val page = remember { PageRecording() }
+    val drawing = if (recording) {
+        val layer = rememberGraphicsLayer()
+        DisposableEffect(state, key, page, layer) {
+            page.layer = layer
+            state.pages[key] = page
+            onDispose {
+                if (state.pages[key] === page) state.pages.remove(key)
+                page.layer = null
+            }
+        }
+        Modifier.drawWithContent {
+            layer.record { this@drawWithContent.drawContent() }
+            if (!state.covers) drawLayer(layer)
+        }
+    } else {
+        Modifier
     }
     Box(
         modifier = Modifier
-            .onPlaced { recording.coordinates = it }
-            .drawWithContent {
-                layer.record { this@drawWithContent.drawContent() }
-                if (!state.covers) drawLayer(layer)
-            },
+            .onPlaced { page.coordinates = it }
+            .then(drawing),
         propagateMinConstraints = true,
     ) {
-        CompositionLocalProvider(LocalPageRecording provides recording, content)
+        CompositionLocalProvider(LocalPageRecording provides page, content)
     }
 }
 

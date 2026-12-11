@@ -15,7 +15,7 @@ import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ReorderPosition
-import app.katari.presentation.kit.list.RowGroupItem
+import app.katari.presentation.kit.list.ReorderableRowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
@@ -23,7 +23,6 @@ import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.category.components.CategoryFloatingActionButton
 import eu.kanade.presentation.category.components.CategoryListItem
 import eu.kanade.tachiyomi.ui.category.CategoryScreenState
-import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.domain.category.model.Category
 import tachiyomi.i18n.*
@@ -41,11 +40,10 @@ fun CategoryScreen(
 ) {
     val lazyListState = rememberLazyListState()
     Scaffold(
-        topBar = { scrollBehavior ->
+        topBar = {
             AppBar(
                 title = stringResource(MR.strings.action_edit_categories),
                 navigateUp = navigateUp,
-                scrollBehavior = scrollBehavior,
             )
         },
         floatingActionButton = {
@@ -109,19 +107,17 @@ private fun CategoryContent(
             items = categoriesState,
             key = { _, category -> category.key },
         ) { index, category ->
-            ReorderableItem(reorderableState, category.key) { isDragging ->
-                RowGroupItem(
-                    position = RowGroupPosition.of(index, categoriesState.size),
-                    modifier = Modifier.animateItem(),
-                    lifted = isDragging,
-                ) {
-                    CategoryListItem(
-                        category = category,
-                        onEdit = { onClickEdit(category) },
-                        onDelete = { onClickDelete(category) },
-                        position = ReorderPosition(index, categoriesState.size) { to -> move(index, to) },
-                    )
-                }
+            ReorderableRowGroupItem(
+                state = reorderableState,
+                key = category.key,
+                position = RowGroupPosition.of(index, categoriesState.size),
+            ) {
+                CategoryListItem(
+                    category = category,
+                    onEdit = { onClickEdit(category) },
+                    onDelete = { onClickDelete(category) },
+                    position = ReorderPosition(index, categoriesState.size) { to -> move(index, to) },
+                )
             }
         }
     }

@@ -21,7 +21,6 @@
     <string name="action_sort_total">章节数</string>
     <string name="action_sort_last_read">最近阅读</string>
     <string name="action_search">搜索</string>
-    <string name="action_global_search">全局搜索</string>
     <string name="action_select_all">全选</string>
     <string name="action_mark_as_read">标记为已读</string>
     <string name="action_mark_as_unread">标记为未读</string>

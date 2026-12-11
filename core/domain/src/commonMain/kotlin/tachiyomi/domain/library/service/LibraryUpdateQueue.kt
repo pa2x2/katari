@@ -27,7 +27,7 @@ interface LibraryUpdateQueue {
     suspend fun startSkippedOfLatest(): LibraryUpdateStart
 
     /** Queues the automatic update of [profileId], unless that profile already has an update running or waiting. */
-    suspend fun startAutomatic(profileId: Long): LibraryUpdateStart
+    suspend fun startAutomatic(profileId: Long)
 
     /** Stops the update of the active profile, running or waiting; the next one in the queue goes ahead. */
     suspend fun stop()

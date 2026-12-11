@@ -22,7 +22,6 @@
     <string name="action_sort_total">Toplam bölüm</string>
     <string name="action_sort_last_read">Son okunan</string>
     <string name="action_search">Ara</string>
-    <string name="action_global_search">Genel arama</string>
     <string name="action_select_all">Tümünü seç</string>
     <string name="action_mark_as_read">Okundu olarak işaretle</string>
     <string name="action_mark_as_unread">Okunmadı olarak işaretle</string>

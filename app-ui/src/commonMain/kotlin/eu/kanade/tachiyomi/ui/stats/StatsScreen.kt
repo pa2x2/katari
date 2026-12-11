@@ -69,7 +69,7 @@ class StatsScreen : Screen() {
         Scaffold(
 
             frame = ScreenFrame.Wide,
-            topBar = { scrollBehavior ->
+            topBar = {
                 AppBar(
                     title = stringResource(MR.strings.label_stats),
                     navigateUp = navigator::pop,
@@ -121,7 +121,6 @@ class StatsScreen : Screen() {
                             AppBarActions(listOfNotNull(syncAction))
                         }
                     },
-                    scrollBehavior = scrollBehavior,
                 )
             },
         ) { paddingValues ->

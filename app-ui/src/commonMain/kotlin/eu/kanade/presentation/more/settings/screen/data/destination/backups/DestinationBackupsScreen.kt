@@ -100,7 +100,6 @@ class DestinationBackupsScreen(private val destinationId: String) : Screen(), Re
                 AppBar(
                     title = stringResource(destination.name),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
         ) { contentPadding ->

@@ -69,6 +69,7 @@ import eu.kanade.tachiyomi.widget.WidgetGraph
         DataSettingsBindings::class,
         OnboardingBindings::class,
         SyncBindings::class,
+        NotificationBindings::class,
     ],
 )
 interface AppGraph :

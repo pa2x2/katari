@@ -58,7 +58,6 @@ internal class TextRecognitionLanguagesScreen : Screen() {
                 AppBar(
                     title = stringResource(MR.strings.text_recognition_settings_languages),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
             snackbarHostState = snackbarHostState,

@@ -44,7 +44,7 @@ import app.katari.entry.interactions.manga.reader.text.session.MangaTextProcessA
 import app.katari.entry.interactions.manga.reader.text.ui.MangaReaderTextFeatures
 import app.katari.entry.interactions.media.session.ViewerScreenNames
 import app.katari.entry.interactions.reader.eink.EInkRefreshState
-import app.katari.entry.interactions.reader.eink.EInkStillMotion
+import app.katari.entry.interactions.reader.eink.ReaderEInkScreen
 import app.katari.entry.interactions.reader.image.toReaderShareIntent
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
@@ -52,11 +52,12 @@ import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.reader.settings.activityOrientation
 import app.katari.entry.interactions.runtime.EntryInteractionActivity
 import app.katari.entry.interactions.runtime.EntryInteractionActivityGraph
+import app.katari.entry.interactions.runtime.keepEntryInteractionAwake
 import app.katari.entry.interactions.runtime.rememberEntryInteractionLinkOpening
 import app.katari.entry.interactions.runtime.rememberEntryInteractionTextClipboard
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
-import app.katari.entry.interactions.source.launchEntryChildWebViewAction
+import app.katari.entry.interactions.source.entryChildWebViewActions
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
 import app.katari.entry.viewer.chrome.ui.position.ReaderUnderPages
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
@@ -136,6 +137,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     }
 
     private val preferences by lazy { metroGraph<EntryInteractionActivityGraph>().readerBasePreferences }
+    private val chapterWebViewActions by lazy { entryChildWebViewActions() }
 
     internal val uiPreferences by lazy { metroGraph<MangaReaderGraph>().uiPreferences }
 
@@ -208,7 +210,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
         )
         val host = screenHost(activityGraph)
         views.composeOverlay.setReaderComposeContent {
-            EInkStillMotion(controller.eInkRefresh) { MangaReaderScreen(controller, host) }
+            ReaderEInkScreen(controller.eInkRefresh) { MangaReaderScreen(controller, host) }
         }
 
         dismissNewChaptersNotification(this, viewModel.mangaId.hashCode())
@@ -249,7 +251,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     private fun screenHost(graph: EntryInteractionActivityGraph) = MangaReaderScreenHost(
         context = this,
         sharedSettingsRegistry = graph.readerSharedSettingsRegistry,
-        webViewActions = EntryChildWebViewAction.entries,
+        webViewActions = chapterWebViewActions.offered,
         deviceControls = metroGraph<MangaReaderGraph>().viewerDeviceControls,
         onNavigateUp = onBackPressedDispatcher::onBackPressed,
         onClose = ::finish,
@@ -405,7 +407,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
         action: EntryChildWebViewAction,
         resolution: EntryChildWebViewResolution.Available,
     ) {
-        launchEntryChildWebViewAction(action, resolution, viewModel.manga?.displayTitle)
+        runCatching { chapterWebViewActions.perform(this, action, resolution, viewModel.manga?.displayTitle) }
             .onFailure { toast(it.message) }
     }
 
@@ -504,11 +506,11 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
                 }
                 .launchIn(lifecycleScope)
 
-            settings.keepScreenOn.state
-                .map { it.effectiveValue }
-                .distinctUntilChanged()
-                .onEach(::setKeepScreenOn)
-                .launchIn(lifecycleScope)
+            keepEntryInteractionAwake(
+                inhibitor = metroGraph<EntryInteractionActivityGraph>().screenIdleInhibitor,
+                reason = stringResource(MR.strings.reader_keeps_screen_awake),
+                wanted = settings.keepScreenOn.state.map { it.effectiveValue },
+            )
 
             settings.customBrightness.state
                 .map { it.effectiveValue }
@@ -528,17 +530,6 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
             ) { _, _ -> }
                 .onEach { applySystemBars() }
                 .launchIn(lifecycleScope)
-        }
-
-        /**
-         * Sets the keep screen on mode according to [enabled].
-         */
-        private fun setKeepScreenOn(enabled: Boolean) {
-            if (enabled) {
-                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            } else {
-                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            }
         }
 
         /**

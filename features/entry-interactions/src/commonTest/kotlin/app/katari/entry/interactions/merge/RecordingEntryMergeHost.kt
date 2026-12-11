@@ -93,10 +93,6 @@ internal class RecordingEntryMergeHost(
         }
     }
 
-    override suspend fun resolveLegacyNotificationEntry(entryId: Long): Entry? {
-        return entriesByProfile.values.firstNotNullOfOrNull { it[entryId] }
-    }
-
     override suspend fun pendingConsequences(limit: Int): List<EntryMergePendingConsequence> = emptyList()
 
     override suspend fun acknowledgeConsequence(consequenceId: String) = Unit

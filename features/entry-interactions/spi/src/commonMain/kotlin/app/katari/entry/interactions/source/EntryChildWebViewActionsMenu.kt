@@ -35,9 +35,9 @@ enum class EntryChildWebViewAction {
 fun EntryChildWebViewActionsMenu(
     resolution: EntryChildWebViewResolution.Available?,
     onAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available) -> Unit,
+    actions: List<EntryChildWebViewAction>,
     tone: ContentTone = ContentTone.Inherit,
     size: IconButtonSize = IconButtonSize.Standard,
-    actions: List<EntryChildWebViewAction> = EntryChildWebViewAction.entries,
 ) {
     if (resolution == null || actions.isEmpty()) return
 
@@ -61,14 +61,14 @@ fun EntryChildWebViewActionsMenu(
 
 /**
  * The child-WebView actions as items of a menu the host owns, for a host that adds items of its own; [close] closes it.
- * [actions] are those the platform can carry out, such as no sharing where there is no share sheet.
+ * [actions] are those the host offers, [EntryChildWebViewActions.offered].
  */
 @Composable
 fun ColumnScope.EntryChildWebViewActionItems(
     resolution: EntryChildWebViewResolution.Available,
     onAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available) -> Unit,
     close: () -> Unit,
-    actions: List<EntryChildWebViewAction> = EntryChildWebViewAction.entries,
+    actions: List<EntryChildWebViewAction>,
 ) {
     actions.forEach { action ->
         DropdownMenuItem(

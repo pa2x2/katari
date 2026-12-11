@@ -39,7 +39,6 @@ kotlin {
         }
         androidMain {
             dependencies {
-                implementation(projects.features.entryInteractions.downloadNotification)
                 implementation(projects.sources.sourceCompat)
                 implementation(libs.androidx.core)
                 implementation(libs.androidx.work)

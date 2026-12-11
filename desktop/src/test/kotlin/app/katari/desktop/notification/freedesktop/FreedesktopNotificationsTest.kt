@@ -1,10 +1,14 @@
 package app.katari.desktop.notification.freedesktop
 
-import app.katari.desktop.notification.DesktopNotification
-import app.katari.desktop.notification.NotificationProgress
-import app.katari.desktop.notification.NotificationResponse
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.notification.SystemNotifications
 import app.katari.notification.AppNotificationKind
+import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationAction
+import app.katari.ui.notification.NotificationCommand
+import app.katari.ui.notification.NotificationProgress
+import app.katari.ui.notification.NotificationResponse
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -16,8 +20,11 @@ import java.nio.file.Path
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import kotlin.io.path.readText
+import kotlin.io.path.writeText
 import kotlin.time.Duration
 
+@OptIn(LinuxApi::class)
 class FreedesktopNotificationsTest {
     @TempDir
     lateinit var runtimeDirectory: Path
@@ -29,7 +36,7 @@ class FreedesktopNotificationsTest {
         val server = FakeServer()
         val notifications = notifications(server, Listener())
 
-        notifications.show("result", DesktopNotification(kind = AppNotificationKind.COMMON, title = "New chapters"))
+        notifications.show("result", AppNotification(kind = AppNotificationKind.COMMON, title = "New chapters"))
         val updates = (1..4).map {
             thread {
                 repeat(50) { done -> notifications.show("progress", progress(done)) }
@@ -51,11 +58,11 @@ class FreedesktopNotificationsTest {
         val listener = Listener()
         val notifications = notifications(server, listener)
 
-        notifications.show("updates", DesktopNotification(kind = AppNotificationKind.COMMON, title = "New chapters"))
+        notifications.show("updates", AppNotification(kind = AppNotificationKind.COMMON, title = "New chapters"))
         listener.unshown.poll(WAIT, TimeUnit.SECONDS)?.title shouldBe "New chapters"
 
         server.start()
-        notifications.show("updates", DesktopNotification(kind = AppNotificationKind.COMMON, title = "More chapters"))
+        notifications.show("updates", AppNotification(kind = AppNotificationKind.COMMON, title = "More chapters"))
         notifications.close()
 
         listener.unshown.toList().shouldBeEmpty()
@@ -83,7 +90,7 @@ class FreedesktopNotificationsTest {
     fun `a later run replaces the result an earlier one left and takes away the work under way a crashed one left`() {
         val server = FakeServer()
         notifications(server, Listener()).apply {
-            show("updates", DesktopNotification(kind = AppNotificationKind.COMMON, title = "2 updates"))
+            show("updates", AppNotification(kind = AppNotificationKind.COMMON, title = "2 updates"))
             close()
         }
         // A run that crashed while work was under way
@@ -97,7 +104,7 @@ class FreedesktopNotificationsTest {
 
         notifications(server, Listener()).apply {
             resume()
-            show("updates", DesktopNotification(kind = AppNotificationKind.COMMON, title = "3 updates"))
+            show("updates", AppNotification(kind = AppNotificationKind.COMMON, title = "3 updates"))
             close()
         }
 
@@ -105,17 +112,61 @@ class FreedesktopNotificationsTest {
     }
 
     @Test
+    fun `a later run answers what an earlier one left, and still replaces one whose answers it can't read`() {
+        val server = FakeServer()
+        val markRead = NotificationResponse.Apply(NotificationCommand.MarkConsumed(1, 2, listOf(3, 4)))
+        notifications(server, Listener()).apply {
+            show(
+                "chapters",
+                AppNotification(
+                    kind = AppNotificationKind.COMMON,
+                    title = "2 new chapters",
+                    onClick = NotificationResponse.Open(HomeDestination.Entry(1, 2)),
+                    actions = listOf(NotificationAction("Mark as read", markRead)),
+                ),
+            )
+            show(
+                "updates",
+                AppNotification(
+                    kind = AppNotificationKind.COMMON,
+                    title = "2 updates",
+                    onClick = NotificationResponse.Open(HomeDestination.Updates(1)),
+                ),
+            )
+            close()
+        }
+        val chapters = server.open.entries.single { it.value.summary == "2 new chapters" }.key
+        // As after an update renamed the destination the updates open
+        val file = runtimeDirectory.resolve("notifications.json")
+        val written = file.readText()
+        val renamed = written.replace("HomeDestination.Updates", "HomeDestination.Renamed")
+        renamed shouldNotBe written
+        file.writeText(renamed)
+
+        val listener = Listener()
+        notifications(server, listener).apply {
+            resume()
+            server.invoke(chapters, "0")
+            show("updates", AppNotification(kind = AppNotificationKind.COMMON, title = "3 updates"))
+            close()
+        }
+
+        listener.answered.poll(WAIT, TimeUnit.SECONDS) shouldBe markRead
+        server.open.values.map { it.summary } shouldContainExactly listOf("2 new chapters", "3 updates")
+    }
+
+    @Test
     fun `after the server restarted, a later run posts anew instead of replacing what took over its old id`() {
         val server = FakeServer()
         notifications(server, Listener()).apply {
-            show("updates", DesktopNotification(kind = AppNotificationKind.COMMON, title = "2 updates"))
+            show("updates", AppNotification(kind = AppNotificationKind.COMMON, title = "2 updates"))
             close()
         }
         server.restart()
         val _ = server.notify(serverNotification("Another app's"), replacesId = 0)
 
         notifications(server, Listener()).apply {
-            show("updates", DesktopNotification(kind = AppNotificationKind.COMMON, title = "3 updates"))
+            show("updates", AppNotification(kind = AppNotificationKind.COMMON, title = "3 updates"))
             close()
         }
 
@@ -138,18 +189,21 @@ class FreedesktopNotificationsTest {
         resident = false,
     )
 
-    private fun progress(done: Int) = DesktopNotification(
+    private fun progress(done: Int) = AppNotification(
         kind = AppNotificationKind.COMMON,
         title = "Progress",
         progress = NotificationProgress(done, 50),
     )
 
     private class Listener : SystemNotifications.Listener {
-        val unshown = LinkedBlockingQueue<DesktopNotification>()
+        val unshown = LinkedBlockingQueue<AppNotification>()
+        val answered = LinkedBlockingQueue<NotificationResponse>()
 
-        override fun answered(response: NotificationResponse, activationToken: String?) = Unit
+        override fun answered(response: NotificationResponse, activationToken: String?) {
+            answered += response
+        }
 
-        override fun unshown(notification: DesktopNotification) {
+        override fun unshown(notification: AppNotification) {
             unshown += notification
         }
     }
@@ -174,6 +228,13 @@ class FreedesktopNotificationsTest {
             synchronized(this) { open.remove(id) }
             signals += closed
             handled.poll(WAIT, TimeUnit.SECONDS) shouldBe closed
+        }
+
+        /** Clicks [actionKey] of [id] as the user would, and returns once the app has taken the signal in. */
+        fun invoke(id: Int, actionKey: String) {
+            val invoked = NotificationSignal.ActionInvoked(id, actionKey)
+            signals += invoked
+            handled.poll(WAIT, TimeUnit.SECONDS) shouldBe invoked
         }
 
         /** Ends and starts again, as a restarted server does: with nothing open, and counting its ids from the start. */

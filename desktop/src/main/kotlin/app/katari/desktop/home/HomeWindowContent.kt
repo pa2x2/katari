@@ -4,13 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.core.platform.currentPlatformContext
-import app.katari.desktop.profile.ActiveProfileLock
 import app.katari.desktop.profile.WindowProfileGate
 import app.katari.desktop.window.WindowPlatformContext
 import app.katari.profiles.core.ProfileStartupSnapshot
+import app.katari.profiles.lock.ActiveProfileLock
 import app.katari.ui.host.HomeHost
 import app.katari.ui.host.HomeLaunchState
 import cafe.adriel.voyager.navigator.Navigator
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 
 /**
  * The window's content: the home behind the window's profile gate, which [profileLock] holds while the open profile is

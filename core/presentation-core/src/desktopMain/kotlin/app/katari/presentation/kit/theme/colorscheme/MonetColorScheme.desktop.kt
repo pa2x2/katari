@@ -12,5 +12,5 @@ import app.katari.presentation.kit.theme.rememberKatariThemeGraph
 @Composable
 internal actual fun rememberMonetColorScheme(): () -> BaseColorScheme {
     val accent by rememberKatariThemeGraph().systemAccentColor.accentArgb.collectAsState()
-    return remember(accent) { { accent?.let { MonetCompatColorScheme(Color(it)) } ?: TachiyomiColorScheme } }
+    return remember(accent) { { accent?.let { MonetCompatColorScheme(Color(it)) } ?: DefaultColorScheme } }
 }

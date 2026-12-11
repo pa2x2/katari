@@ -1,5 +1,6 @@
 package app.katari.desktop.display.x11
 
+import app.katari.core.common.platform.LinuxApi
 import com.sun.jna.FunctionMapper
 import com.sun.jna.Library
 import com.sun.jna.Memory
@@ -18,6 +19,7 @@ import com.sun.jna.ptr.PointerByReference
  * scrolling finer than a wheel's notch and tell a wheel's own clicks from the ones the display makes up for it. Each
  * function is the C one without its `XI` prefix: [queryVersion] is `XIQueryVersion`.
  */
+@LinuxApi
 internal interface XInput : Library {
     /**
      * Tells the display the version of XInput 2 this client speaks, [major].[minor], which the display lowers to its
@@ -462,6 +464,7 @@ internal class XIScrollClassInfo(memory: Pointer) : Structure(memory) {
 internal const val XI_SCROLL_TYPE_HORIZONTAL = 2
 
 /** The system's XInput 2 library, or null where none loads. */
+@LinuxApi
 internal val xInput: XInput? by lazy {
     LIBRARY_NAMES.firstNotNullOfOrNull { name ->
         try {

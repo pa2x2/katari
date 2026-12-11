@@ -120,7 +120,6 @@ class BringOverScreen(private val file: DocumentUri? = null) : Screen(), Restore
                 AppBar(
                     title = stringResource(MR.strings.backup_conversion_title),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
             actions = run {

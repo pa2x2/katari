@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.SearchManager
 import android.content.Intent
 import android.os.Bundle
+import eu.kanade.tachiyomi.ui.main.GOOGLE_SEARCH_ACTION
 import eu.kanade.tachiyomi.ui.main.MainActivity
 
 class DeepLinkActivity : Activity() {
@@ -37,8 +38,6 @@ class DeepLinkActivity : Activity() {
     }
 
     private companion object {
-        const val GOOGLE_SEARCH_ACTION = "com.google.android.gms.actions.SEARCH_ACTION"
-
         val SUPPORTED_ACTIONS = setOf(
             Intent.ACTION_APPLICATION_PREFERENCES,
             Intent.ACTION_SEARCH,

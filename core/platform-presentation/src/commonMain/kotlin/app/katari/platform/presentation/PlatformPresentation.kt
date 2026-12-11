@@ -34,6 +34,12 @@ data class PlatformPresentation(
     val recapNotificationText: StringResource,
     /** Takes the year's total time. */
     val yearRecapNotificationText: StringResource,
+    /** Says that answering a notification shows what went wrong: tapping it, or clicking it. */
+    val showErrorsLabel: StringResource,
+    /** Warns of a large library update, and says that answering it opens the choice of what updates check. */
+    val largeLibraryUpdateWarning: StringResource,
+    /** Warns of a large library update, and says that answering it explains more. */
+    val largeLibraryUpdateHelpWarning: StringResource,
     val cloudflareHelpLabel: StringResource,
     /**
      * Names the network that work kept off costly connections waits for: Wi-Fi where the platform can tell it, and
@@ -100,8 +106,8 @@ data class PlatformPresentation(
     val installPermissionWarning: StringResource?,
     /** Null where the player doesn't set the screen's brightness. */
     val rememberBrightnessSummary: StringResource?,
-    /** Null where the platform can't tell Wi-Fi from other networks. */
-    val wifiOnlyLabel: StringResource?,
+    /** Shown only where the network reader tells Wi-Fi apart. */
+    val wifiOnlyLabel: StringResource,
     /** Pictures the reading mode that follows the reader's default. */
     val defaultReadingModeIcon: ImageVector,
     /** Pictures the network that work kept off costly connections waits for. */

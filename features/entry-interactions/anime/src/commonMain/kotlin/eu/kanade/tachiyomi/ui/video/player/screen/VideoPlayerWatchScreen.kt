@@ -439,7 +439,7 @@ internal fun VideoPlayerWatchScreen(
             seekInDirection(direction, false)
         },
         toggleFullScreen = {
-            host.fullScreen?.let { if (it.isFullScreen) it.leave() else it.enter() }
+            host.fullScreen?.toggle()
             registerControllerInteraction(false)
         },
         openEpisodes = {
@@ -499,7 +499,8 @@ internal fun VideoPlayerWatchScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(SurfaceContainer.Media),
+            .background(SurfaceContainer.Media)
+            .videoPlayerPointerKind(ui),
     ) {
         // Half-open on a table the picture, and the gestures on it, keep to the upper half
         val pictureArea = when (posture) {
@@ -520,6 +521,7 @@ internal fun VideoPlayerWatchScreen(
                 aspectRatio = inputTarget.videoAspectRatio,
                 framing = inputTarget.pictureFraming,
                 keepSubtitlesInPicture = visit.subtitlesInPicture,
+                bottomControls = { ui.bottomControls },
                 modifier = pictureArea,
             )
         }
@@ -537,7 +539,12 @@ internal fun VideoPlayerWatchScreen(
                     player = currentPlayer,
                     input = inputTarget,
                     snapshot = ui.playbackSnapshot,
-                    title = videoPlayerWindowTitle(current.entryTitle, current.memberTitle, current.chapterName),
+                    title = videoPlayerWindowTitle(
+                        current.entryTitle,
+                        current.memberTitle,
+                        current.chapterName,
+                        current.childWindow.current.chapterNumber,
+                    ),
                     endScreenVisible = endScreenVisible,
                     subtitles = { modifier ->
                         VideoPlayerSubtitles(
@@ -547,6 +554,7 @@ internal fun VideoPlayerWatchScreen(
                             aspectRatio = inputTarget.videoAspectRatio,
                             framing = PictureFraming.Fit,
                             keepSubtitlesInPicture = visit.subtitlesInPicture,
+                            bottomControls = { emptyList() },
                             modifier = modifier,
                         )
                     },

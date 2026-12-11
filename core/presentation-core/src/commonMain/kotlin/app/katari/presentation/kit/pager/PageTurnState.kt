@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.Velocity
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.abs
@@ -37,7 +38,10 @@ import kotlin.math.sin
 class PageTurnState internal constructor(val pager: PagerState) {
     private val drags = MutableInteractionSource()
 
-    /** A person's drags of a leaf, as [DragInteraction]s; [pager]'s own source has none while pages turn as leaves. */
+    /**
+     * A person's drags of a leaf, as [DragInteraction]s, and their clicks on a lifted corner, which start and stop one at
+     * once; [pager]'s own source has none while pages turn as leaves.
+     */
     val interactionSource: InteractionSource get() = drags
 
     /** Where the pager's pages turn, which [BookPager] keeps current; null before it is laid out. */
@@ -51,13 +55,17 @@ class PageTurnState internal constructor(val pager: PagerState) {
     private var drag: LeafDrag? = null
     private var hover by mutableStateOf<LiftedCorner?>(null)
     private val peel = Animatable(0f)
+    private var letDown: Job? = null
+
+    /** The corner a mouse pointer lifts, unless the pages have moved on from the one it was lifted on. */
+    private val liftedCorner: LiftedCorner? get() = hover?.takeIf { it.plan.from == pager.currentPage }
 
     /** The leaf to draw over the pages: one turning or held, or a corner a mouse pointer lifts. */
     internal val shown: LeafPose?
-        get() = turning ?: hover?.let { lifted -> lifted.pose(peel.value) }
+        get() = turning ?: liftedCorner?.pose(peel.value)
 
     /** Whether a leaf is up, which [BookPager] draws in the pages' place. */
-    internal val covers by derivedStateOf { turning != null || (hover != null && peel.value > 0f) }
+    internal val covers by derivedStateOf { turning != null || (liftedCorner != null && peel.value > 0f) }
 
     /**
      * Turns to [page]: a neighbour's leaf turns over from its bottom corner, or from a corner the mouse pointer has
@@ -75,7 +83,7 @@ class PageTurnState internal constructor(val pager: PagerState) {
             pager.scrollToPage(page)
             return
         }
-        val lifted = hover?.takeIf { it.plan.to == plan.to }?.pose(peel.value)
+        val lifted = liftedCorner?.takeIf { it.plan.to == plan.to }?.pose(peel.value)
         dropHover()
         val me = Any()
         pager.scroll {
@@ -113,7 +121,7 @@ class PageTurnState internal constructor(val pager: PagerState) {
      */
     internal fun startDrag(start: Offset, now: Offset, scope: CoroutineScope): LeafDrag? {
         val layout = layout ?: return null
-        val lifted = hover?.takeIf { it.near(start) }
+        val lifted = liftedCorner?.takeIf { it.near(start) }
         val plan = lifted?.plan ?: run {
             val toward = when {
                 layout.spread -> if (start.x >= layout.spine) 1 else -1
@@ -144,7 +152,9 @@ class PageTurnState internal constructor(val pager: PagerState) {
                     // Let go, the leaf goes on by itself, and a turn asked for meanwhile ends it where it was going
                     if (this@PageTurnState.drag === drag) this@PageTurnState.drag = null
                     val turnedOver = release.turnsOver(drag, layout)
-                    if (turnedOver == plan.completesTurnedOver) show(plan.to)
+                    // Pages the reader added before the one held meanwhile moved it, and the turn goes on from there
+                    val to = pager.currentPage + plan.to - plan.from
+                    if (turnedOver == plan.completesTurnedOver && to in 0 until pager.pageCount) show(to)
                     settle(drag.pose, turnedOver, RELEASE_MILLIS)
                 }
             } finally {
@@ -187,13 +197,20 @@ class PageTurnState internal constructor(val pager: PagerState) {
             layout.cornerNear(position, pager.currentPage, pager.pageCount)
         }
         val current = hover
-        if (corner != null && current != null && corner.sameAs(current)) return
         if (corner == null) {
-            if (current == null) return
-            scope.launch {
+            if (current == null || letDown?.isActive == true) return
+            letDown = scope.launch {
                 peel.animateTo(0f, tween(PEEL_MILLIS))
                 if (hover === current) hover = null
             }
+            return
+        }
+        val down = letDown?.takeIf { it.isActive }
+        letDown = null
+        down?.cancel()
+        if (current != null && corner.sameAs(current)) {
+            // Back on the corner before it lies flat, which lifts it again
+            if (down != null) scope.launch { peel.animateTo(1f, tween(PEEL_MILLIS)) }
             return
         }
         hover = corner
@@ -204,9 +221,19 @@ class PageTurnState internal constructor(val pager: PagerState) {
     }
 
     /** The page a lifted corner near [position] turns to, or null where none is lifted there. */
-    internal fun liftedCornerAt(position: Offset): Int? = hover?.takeIf { it.near(position) }?.plan?.to
+    internal fun liftedCornerAt(position: Offset): Int? = liftedCorner?.takeIf { it.near(position) }?.plan?.to
+
+    /** Turns to [page] the leaf whose lifted corner a person clicked. */
+    internal fun clickCorner(page: Int, scope: CoroutineScope) {
+        val click = DragInteraction.Start()
+        drags.tryEmit(click)
+        drags.tryEmit(DragInteraction.Stop(click))
+        scope.launch { turnTo(page) }
+    }
 
     private fun dropHover() {
+        letDown?.cancel()
+        letDown = null
         hover = null
     }
 
@@ -297,16 +324,19 @@ internal class LeafLayout(
         return when {
             spread -> LeafPlan(
                 LeafTurn(space(toward, fromKey), leaf = fromKey, under = toKey, back = toKey, still = fromKey),
+                from,
                 to,
                 true,
             )
             toward == leafSide -> LeafPlan(
                 LeafTurn(space(toward, fromKey), leaf = fromKey, under = toKey, back = null, still = fromKey),
+                from,
                 to,
                 true,
             )
             else -> LeafPlan(
                 LeafTurn(space(leafSide, toKey), leaf = toKey, under = fromKey, back = null, still = fromKey),
+                from,
                 to,
                 false,
             )
@@ -328,8 +358,11 @@ internal class LeafLayout(
     }
 }
 
-/** A turn to page [to] by [turn]'s leaf, which gets there once it lies turned over when [completesTurnedOver]. */
-internal class LeafPlan(val turn: LeafTurn, val to: Int, val completesTurnedOver: Boolean)
+/**
+ * A turn from page [from] to page [to] by [turn]'s leaf, which gets there once it lies turned over when
+ * [completesTurnedOver].
+ */
+internal class LeafPlan(val turn: LeafTurn, val from: Int, val to: Int, val completesTurnedOver: Boolean)
 
 /** A leaf's outer corner, [top] or bottom, lifted toward the spine by a mouse pointer resting near it. */
 internal class LiftedCorner(private val layout: LeafLayout, val plan: LeafPlan, private val top: Boolean) {
@@ -343,7 +376,8 @@ internal class LiftedCorner(private val layout: LeafLayout, val plan: LeafPlan, 
 
     fun near(position: Offset): Boolean = (position - space.toPager(grab)).getDistance() < layout.cornerReach
 
-    fun sameAs(other: LiftedCorner): Boolean = other.plan.to == plan.to && other.top == top
+    fun sameAs(other: LiftedCorner): Boolean =
+        other.plan.from == plan.from && other.plan.to == plan.to && other.top == top
 }
 
 /** A held leaf: where it is now, how far the pointer is from it, and where the press began. */

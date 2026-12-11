@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -18,7 +17,6 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 
 /**
  * How many of an [AppBarActions]' icon actions, counted from the end of its list, sit in its ⋮ menu because the bar
@@ -41,14 +39,14 @@ internal fun Modifier.appBarActionSlot(slot: AppBarActionSlot): Modifier = layou
 internal val LocalFoldsAppBarActions = staticCompositionLocalOf { false }
 
 /**
- * A bar's actions laid out at its end, folding icon actions into ⋮ from the end of their list while they would leave
- * less than [reservedWidth] of the bar's width before them. Only the actions of one [AppBarActions] fold; anything else
- * in the row, such as the profile button, and ⋮ itself always show.
+ * A bar's actions laid out at its end, folding icon actions into ⋮ from the end of their list while they don't fit the
+ * width the bar gives them. Only the actions of one [AppBarActions] fold; anything else in the row, such as the profile
+ * button, and ⋮ itself always show.
  */
 @Composable
-internal fun AppBarActionsRow(reservedWidth: Dp, content: @Composable () -> Unit) {
+internal fun AppBarActionsRow(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalFoldsAppBarActions provides true) {
-        Layout(content, measurePolicy = remember(reservedWidth) { AppBarActionsMeasurePolicy(reservedWidth) })
+        Layout(content, measurePolicy = AppBarActionsMeasurePolicy)
     }
 }
 
@@ -58,11 +56,11 @@ internal fun AppBarActionsRow(reservedWidth: Dp, content: @Composable () -> Unit
  * They are worked out apart from measuring, which sets the fold, so asking for them doesn't move actions in or out
  * of the menu.
  */
-private class AppBarActionsMeasurePolicy(private val reservedWidth: Dp) : MeasurePolicy {
+private object AppBarActionsMeasurePolicy : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0)) }
         val row = ActionsRow(measurables.map { it.actionSlot }, placeables.map { it.width })
-        val folded = row.foldedWithin(constraints.maxWidth - reservedWidth.roundToPx())
+        val folded = row.foldedWithin(constraints.maxWidth)
         row.fold?.folded = folded
         val shown = row.shown(folded)
         val height = shown.maxOfOrNull { placeables[it].height } ?: 0

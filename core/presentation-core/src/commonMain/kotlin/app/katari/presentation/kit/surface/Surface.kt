@@ -2,18 +2,24 @@ package app.katari.presentation.kit.surface
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
 import app.katari.presentation.kit.theme.KatariColors
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
+import app.katari.presentation.kit.theme.LocalKatariColors
 import tachiyomi.presentation.core.components.material.Surface as ForkedSurface
 
 /** What a surface is filled with; each container sets the matching content colour for what it holds. */
@@ -66,7 +72,8 @@ fun Surface(
     content: @Composable () -> Unit,
 ) {
     val resolved = container.on(LocalSurfaceContainer.current)
-    val (fill, contentColor) = resolved.colors(KatariTheme.colors)
+    val colors = resolved.contentColors()
+    val (fill, contentColor) = resolved.colors(colors)
     androidx.compose.material3.Surface(
         modifier = modifier,
         shape = shape,
@@ -75,7 +82,7 @@ fun Surface(
         shadowElevation = if (shadow) KatariTheme.sizes.shadow else KatariTheme.sizes.none,
         border = if (outlined) BorderStroke(KatariTheme.sizes.border, KatariTheme.colors.outlineVariant) else null,
     ) {
-        ProvideSurfaceContainer(resolved, content)
+        ProvideSurfaceContainer(resolved, colors, content)
     }
 }
 
@@ -93,7 +100,8 @@ fun Surface(
     content: @Composable () -> Unit,
 ) {
     val resolved = container.on(LocalSurfaceContainer.current)
-    val (fill, contentColor) = resolved.colors(KatariTheme.colors)
+    val colors = resolved.contentColors()
+    val (fill, contentColor) = resolved.colors(colors)
     ForkedSurface(
         onClick = onClick,
         modifier = modifier,
@@ -106,7 +114,35 @@ fun Surface(
         border = if (outlined) BorderStroke(KatariTheme.sizes.border, KatariTheme.colors.outlineVariant) else null,
         onClickLabel = onClickLabel,
     ) {
-        ProvideSurfaceContainer(resolved, content)
+        ProvideSurfaceContainer(resolved, colors, content)
+    }
+}
+
+/**
+ * A [Surface] that lets its content draw past its shape, for a panel holding something that floats out of it, such as a
+ * viewer panel's timeline with the seek preview above the bar.
+ */
+@Composable
+internal fun UnclippedSurface(
+    modifier: Modifier,
+    container: SurfaceContainer,
+    shape: Shape,
+    content: @Composable () -> Unit,
+) {
+    val resolved = container.on(LocalSurfaceContainer.current)
+    val colors = resolved.contentColors()
+    val (fill, contentColor) = resolved.colors(colors)
+    Box(
+        modifier = modifier
+            .background(fill, shape)
+            .semantics { isTraversalGroup = true }
+            // As on a Surface, a press on the fill never reaches what the panel floats over
+            .pointerInput(Unit) {},
+        propagateMinConstraints = true,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides contentColor) {
+            ProvideSurfaceContainer(resolved, colors, content)
+        }
     }
 }
 
@@ -127,13 +163,28 @@ internal val SurfaceContainer.holdsMediaContent: Boolean
         this == SurfaceContainer.Media ||
         this == SurfaceContainer.Scrim
 
+/**
+ * The colours for what this container holds. One holding media content has the picture's shade behind it even inside a
+ * viewer's own surface, such as a seek preview over the video from inside the player's bottom panel, so the media
+ * content colours there are the picture's again rather than the panel's.
+ */
 @Composable
-private fun ProvideSurfaceContainer(container: SurfaceContainer, content: @Composable () -> Unit) {
-    if (container == SurfaceContainer.None) {
-        content()
-    } else {
-        CompositionLocalProvider(LocalSurfaceContainer provides container, content = content)
+private fun SurfaceContainer.contentColors(): KatariColors {
+    val colors = KatariTheme.colors
+    return if (holdsMediaContent) remember(colors) { colors.overMedia() } else colors
+}
+
+@Composable
+private fun ProvideSurfaceContainer(
+    container: SurfaceContainer,
+    colors: KatariColors,
+    content: @Composable () -> Unit,
+) {
+    val values = buildList {
+        if (container != SurfaceContainer.None) add(LocalSurfaceContainer provides container)
+        if (colors !== KatariTheme.colors) add(LocalKatariColors provides colors)
     }
+    if (values.isEmpty()) content() else CompositionLocalProvider(*values.toTypedArray(), content = content)
 }
 
 /**

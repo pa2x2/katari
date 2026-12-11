@@ -1,6 +1,7 @@
 package app.katari.desktop.security.signin
 
 import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.security.pam.PamSignInCheck
 
 /**
@@ -31,6 +32,7 @@ interface SignInConversation {
     fun ask(question: SignInCheckEvent.Question): String
 }
 
+@OptIn(LinuxApi::class)
 fun systemSignInCheck(operatingSystem: DesktopOperatingSystem): SystemSignInCheck = when (operatingSystem) {
     DesktopOperatingSystem.LINUX -> PamSignInCheck()
 }

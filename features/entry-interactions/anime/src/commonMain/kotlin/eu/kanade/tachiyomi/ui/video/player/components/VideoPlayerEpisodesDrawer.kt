@@ -123,6 +123,9 @@ private fun LazyListScope.videoPlayerEpisodeItems(
     val positions = RowGroupPosition.ofRuns(episodeListItems) {
         it is VideoPlayerEpisodeListEntry.Item || (it is VideoPlayerEpisodeListEntry.GroupHeader && it.nested)
     }
+    val inCurrentCard = RowGroupPosition.cardsHolding(positions) { index ->
+        (episodeListItems[index] as? VideoPlayerEpisodeListEntry.Item)?.episode?.id == currentEpisodeId
+    }
     itemsIndexed(
         items = episodeListItems,
         key = { _, entry ->
@@ -152,7 +155,10 @@ private fun LazyListScope.videoPlayerEpisodeItems(
                 }
                 val expanded = entry.group in expandedGroupIds
                 if (entry.nested) {
-                    RowGroupItem(position = positions[index] ?: RowGroupPosition.Alone) {
+                    RowGroupItem(
+                        position = positions[index] ?: RowGroupPosition.Alone,
+                        inSelectedCard = inCurrentCard[index],
+                    ) {
                         CollapsibleRowGroupSubheader(title, summary, expanded, onClick = { onGroupClick(entry.group) })
                     }
                 } else {
@@ -162,7 +168,11 @@ private fun LazyListScope.videoPlayerEpisodeItems(
             is VideoPlayerEpisodeListEntry.Item -> {
                 val episode = entry.episode
                 val selected = episode.id == currentEpisodeId
-                RowGroupItem(position = positions[index] ?: RowGroupPosition.Alone, selected = selected) {
+                RowGroupItem(
+                    position = positions[index] ?: RowGroupPosition.Alone,
+                    selected = selected,
+                    inSelectedCard = inCurrentCard[index],
+                ) {
                     VideoPlayerEpisodeRow(
                         episode = episode,
                         playbackState = playbackStateByEpisodeId[episode.id],

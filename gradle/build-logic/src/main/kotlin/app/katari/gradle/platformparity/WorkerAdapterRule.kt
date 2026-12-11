@@ -72,21 +72,6 @@ private fun loopFindings(code: String, body: IntRange, worker: String): List<Pai
     }.toList()
 }
 
-/** The index of the `{` opening the body of the declaration whose header starts at [from], outside any brackets. */
-private fun String.bodyStart(from: Int): Int? {
-    var depth = 0
-    for (index in from until length) {
-        when (this[index]) {
-            '(', '[' -> depth++
-            ')', ']' -> depth--
-            '{' -> if (depth == 0) return index
-            '}' -> return null
-        }
-        if (depth == 0 && startsWith("\n\n", index)) return null
-    }
-    return null
-}
-
 /** Each line of [range] that starts outside every bracket opened within it, with its offset and its trimmed text. */
 private fun String.topLevelLines(range: IntRange): List<Pair<Int, String>> {
     val lines = mutableListOf<Pair<Int, String>>()
@@ -122,26 +107,6 @@ private fun String.withoutModifiers(keepConst: Boolean = false): String {
 }
 
 private fun String.functionName(): String = FUNCTION_NAME.find(this)?.groupValues?.get(1) ?: "it declares"
-
-/** The range strictly inside the [open] bracket at or after [from] and its matching [close]. */
-private fun String.bracketed(from: Int, open: Char, close: Char): IntRange {
-    val start = indexOf(open, from)
-    if (start < 0) return IntRange.EMPTY
-    var depth = 0
-    for (index in start until length) {
-        when (this[index]) {
-            open -> depth++
-            close -> if (--depth == 0) return start + 1 until index
-        }
-    }
-    return start + 1 until length
-}
-
-private fun String.lineNumberAt(offset: Int): Int = 1 + (0 until offset).count { this[it] == '\n' }
-
-private fun String.isTestSource(): Boolean =
-    Regex("""/src/(?:test|androidTest|commonTest|desktopTest|androidHostTest|androidDeviceTest)\w*/""")
-        .containsMatchIn(this)
 
 private val CLASS = Regex("""\bclass\s+(\w+)""")
 

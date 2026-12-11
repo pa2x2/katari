@@ -1,6 +1,7 @@
 package app.katari.video.engine.mpv.player
 
 import app.katari.video.engine.mpv.audio.AudioOutputWatch
+import app.katari.video.engine.mpv.system.mpvSystem
 import app.katari.video.engine.spi.player.VideoPlayerState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,11 +17,11 @@ import kotlinx.coroutines.launch
 internal class DesktopWatchedPlaybackHolds(private val listener: WatchedPlaybackHolds.Listener) : WatchedPlaybackHolds {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
-    // Read on libpulse's thread, set on the UI thread.
+    // Read on the output watch's thread, set on the UI thread.
     @Volatile
     private var meansToPlay = false
 
-    private val outputWatch = AudioOutputWatch {
+    private val outputWatch = mpvSystem.audioOutputWatch {
         if (meansToPlay) scope.launch { if (meansToPlay) listener.onPauseRequested() }
     }.also(AudioOutputWatch::start)
 

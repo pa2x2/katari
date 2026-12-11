@@ -26,6 +26,7 @@ import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ReorderHandle
 import app.katari.presentation.kit.list.ReorderPosition
+import app.katari.presentation.kit.list.ReorderableRowGroupItem
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
@@ -39,7 +40,6 @@ import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.components.GuideButton
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.presentation.more.stats.data.StatsRecapNotifications
-import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.domain.statistics.model.StatisticsCard
 import tachiyomi.domain.statistics.model.StatisticsCardLayout
@@ -90,34 +90,33 @@ internal fun StatisticsLayoutEditor(
                         RowGroupHeader(stringResource(group.label), Modifier.semantics { heading() })
                     }
                     itemsIndexed(section, key = { _, card -> card.id }) { index, card ->
-                        ReorderableItem(reorderState, card.id) { isDragging ->
-                            val label = stringResource(card.label())
-                            val shown = card !in draft.hidden
-                            RowGroupItem(
-                                position = RowGroupPosition.of(index, section.size),
-                                lifted = isDragging,
-                            ) {
-                                SettingsRow(
-                                    title = label,
-                                    modifier = Modifier.dragsWithMouse(this@ReorderableItem),
-                                    subtitle = card.availabilityHint()?.let { stringResource(it) },
-                                    leading = {
-                                        ReorderHandle(
-                                            modifier = Modifier.draggableHandle(),
-                                            contentDescription = stringResource(MR.strings.statistics_reorder),
-                                            position = ReorderPosition(index, section.size) { to ->
-                                                moveWithinSection(card, section[to])
-                                            },
-                                        )
-                                    },
-                                    trailing = { Switch(checked = shown, onCheckedChange = null) },
-                                    role = Role.Switch,
-                                    onClick = {
-                                        val hidden = if (shown) draft.hidden + card else draft.hidden - card
-                                        draft = draft.copy(hidden = hidden)
-                                    },
-                                )
-                            }
+                        val label = stringResource(card.label())
+                        val shown = card !in draft.hidden
+                        ReorderableRowGroupItem(
+                            state = reorderState,
+                            key = card.id,
+                            position = RowGroupPosition.of(index, section.size),
+                        ) {
+                            SettingsRow(
+                                title = label,
+                                modifier = Modifier.dragsWithMouse(this@ReorderableRowGroupItem),
+                                subtitle = card.availabilityHint()?.let { stringResource(it) },
+                                leading = {
+                                    ReorderHandle(
+                                        modifier = Modifier.draggableHandle(),
+                                        contentDescription = stringResource(MR.strings.statistics_reorder),
+                                        position = ReorderPosition(index, section.size) { to ->
+                                            moveWithinSection(card, section[to])
+                                        },
+                                    )
+                                },
+                                trailing = { Switch(checked = shown, onCheckedChange = null) },
+                                role = Role.Switch,
+                                onClick = {
+                                    val hidden = if (shown) draft.hidden + card else draft.hidden - card
+                                    draft = draft.copy(hidden = hidden)
+                                },
+                            )
                         }
                     }
                 }

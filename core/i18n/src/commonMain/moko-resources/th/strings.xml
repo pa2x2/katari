@@ -64,7 +64,6 @@
     <string name="white_background">ขาว</string>
     <string name="black_background">ดำ</string>
     <string name="label_recent_manga">ประวัติ</string>
-    <string name="action_global_search">ค้นหาทั้งหมด</string>
     <string name="action_mark_previous_as_read">ตั้งก่อนหน้านี้เป็นอ่านแล้ว</string>
     <string name="label_help">ช่วยเหลือ</string>
     <string name="label_migration">โยกย้าย</string>

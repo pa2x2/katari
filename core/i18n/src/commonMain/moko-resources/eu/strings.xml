@@ -287,7 +287,6 @@
     <string name="action_sort_date_added">Gehiketa data</string>
     <string name="action_search">Bilatu</string>
     <string name="action_search_settings">Bilatu ezarpenak</string>
-    <string name="action_global_search">Bilaketa globala</string>
     <string name="action_select_all">Hautatu dena</string>
     <string name="action_select_inverse">Hautatu alderantzizkoa</string>
     <string name="action_mark_as_read">Markatu irakurria bezala</string>

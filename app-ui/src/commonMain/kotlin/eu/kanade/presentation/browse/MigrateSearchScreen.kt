@@ -47,7 +47,7 @@ fun MigrateSearchScreen(
 ) {
     Scaffold(
         frame = ScreenFrame.Wide,
-        topBar = { scrollBehavior ->
+        topBar = {
             GlobalSearchToolbar(
                 searchQuery = state.searchQuery,
                 progress = state.progress,
@@ -61,7 +61,6 @@ fun MigrateSearchScreen(
                 onlyShowHasResults = state.onlyShowHasResults,
                 onToggleResults = onToggleResults,
                 entryTypeChip = null,
-                scrollBehavior = scrollBehavior,
             )
         },
     ) { paddingValues ->

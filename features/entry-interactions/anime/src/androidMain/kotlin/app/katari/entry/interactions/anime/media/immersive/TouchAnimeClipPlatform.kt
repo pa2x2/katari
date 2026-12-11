@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalContext
 import app.katari.video.engine.spi.player.VideoPlayer
 import eu.kanade.tachiyomi.ui.video.player.gesture.resolveVideoPlayerSeekDirectionFromTap
@@ -54,11 +53,6 @@ internal object TouchAnimeClipPlatform : AnimeClipPlatform {
     // Android's media session belongs to the player, which plays on in the background; a clip stops once it isn't seen
     @Composable
     override fun MediaControls(player: VideoPlayer, metadata: VideoMetadata, target: AnimeClipInputTarget) = Unit
-
-    @Composable
-    override fun KeepAwake(playing: Boolean) {
-        if (playing) Box(modifier = Modifier.keepScreenOn())
-    }
 
     @Composable
     override fun UnmuteOnVolumeRaise(active: Boolean, muted: Boolean, onUnmute: () -> Unit) {

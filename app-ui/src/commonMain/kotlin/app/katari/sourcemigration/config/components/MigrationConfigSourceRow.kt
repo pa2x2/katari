@@ -10,7 +10,7 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LogoSize
 import app.katari.presentation.kit.list.ReorderHandle
 import app.katari.presentation.kit.list.ReorderPosition
-import app.katari.presentation.kit.list.RowGroupItem
+import app.katari.presentation.kit.list.ReorderableRowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.dragsWithMouse
@@ -19,7 +19,6 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sourcemigration.config.MigrationSource
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.tachiyomi.util.system.LocaleHelper
-import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyListState
 
 /**
@@ -37,35 +36,29 @@ internal fun LazyItemScope.MigrationConfigSourceRow(
     onClick: () -> Unit,
 ) {
     val sourceRows = LocalAppUiGraph.current.sourceRows
-    ReorderableItem(
-        state = state,
-        key = key,
-        enabled = reorder != null,
-    ) { isDragging ->
-        RowGroupItem(position = position, modifier = Modifier.animateItem(), lifted = isDragging) {
-            SettingsRow(
-                title = source.name,
-                modifier = Modifier.dragsWithMouse(this, enabled = reorder != null),
-                leading = { sourceRows.Icon(source = source.source, size = LogoSize.Row, modifier = Modifier) },
-                trailing = if (showLanguage || reorder != null) {
-                    {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            if (showLanguage) {
-                                Pill(text = LocaleHelper.getShortDisplayName(source.shortLanguage, uppercase = true))
-                            }
-                            if (reorder != null) {
-                                ReorderHandle(Modifier.draggableHandle(), position = reorder)
-                            }
+    ReorderableRowGroupItem(state = state, key = key, position = position, enabled = reorder != null) {
+        SettingsRow(
+            title = source.name,
+            modifier = Modifier.dragsWithMouse(this, enabled = reorder != null),
+            leading = { sourceRows.Icon(source = source.source, size = LogoSize.Row, modifier = Modifier) },
+            trailing = if (showLanguage || reorder != null) {
+                {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (showLanguage) {
+                            Pill(text = LocaleHelper.getShortDisplayName(source.shortLanguage, uppercase = true))
+                        }
+                        if (reorder != null) {
+                            ReorderHandle(Modifier.draggableHandle(), position = reorder)
                         }
                     }
-                } else {
-                    null
-                },
-                onClick = onClick,
-            )
-        }
+                }
+            } else {
+                null
+            },
+            onClick = onClick,
+        )
     }
 }

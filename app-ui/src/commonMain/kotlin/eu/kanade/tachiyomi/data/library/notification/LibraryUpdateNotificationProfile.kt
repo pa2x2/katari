@@ -13,8 +13,6 @@ data class LibraryUpdateNotificationProfile(
     val label: String?,
     /** Titles and covers stay out of the shade: the profile hides notification content, or is behind an unlock. */
     val hidesContent: Boolean,
-    /** Entry actions go through the app, which asks for the unlock, instead of running in the background. */
-    val requiresUnlock: Boolean,
 )
 
 @Inject
@@ -24,13 +22,11 @@ class LibraryUpdateNotificationProfiles(
     private val profileManager: ProfileManager,
 ) {
     suspend fun resolve(profileId: Long): LibraryUpdateNotificationProfile {
-        val requiresUnlock = profileManager.profileRequiresUnlock(profileId)
         return LibraryUpdateNotificationProfile(
             id = profileId,
             label = label(profileId),
-            hidesContent = requiresUnlock ||
+            hidesContent = profileManager.profileRequiresUnlock(profileId) ||
                 SecurityPreferences(profileStore.profileStore(profileId)).hideNotificationContent.get(),
-            requiresUnlock = requiresUnlock,
         )
     }
 

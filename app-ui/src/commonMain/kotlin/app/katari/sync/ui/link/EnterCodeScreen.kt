@@ -102,7 +102,6 @@ class EnterCodeScreen(private val givenAddress: String? = null, private val give
                 AppBar(
                     title = stringResource(MR.strings.sync_enter_code_title),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
             actions = run {

@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -46,18 +47,21 @@ import app.katari.presentation.kit.theme.KatariSpacing
 import app.katari.presentation.kit.theme.KatariTheme
 
 /**
- * Where a [FloatingDock] floats: across the bottom edge of a narrow window, or down the start edge of a wide one, where
- * it takes no height and stays under the thumb. The same pill and items serve both, so folding a foldable only moves
- * it.
+ * Where the home destinations sit. A [FloatingDock] floats across the bottom edge of a narrow window ([Bottom]), or
+ * down the start edge of a wider one ([Side]), where it takes no height and stays under the thumb; the same pill and
+ * items serve both, so folding a foldable only moves it. From Expanded windows on
+ * ([app.katari.presentation.kit.window.WindowLayout.usesSidebar]) a [Sidebar] runs the full height of the start edge
+ * instead, with room to name every destination.
  */
-enum class DockPlacement { Bottom, Side }
+enum class DockPlacement { Bottom, Side, Sidebar }
 
 /**
- * Lays [dock], typically a [FloatingDock], over [content] at the [placement] edge. Content scrolls on under the dock:
- * every [Scaffold] inside adds the dock's footprint to its bottom padding or the room on its start side and keeps its
- * FAB and snackbars clear of it, for as long as the dock shows. It shows while [dockVisible] holds and the content
- * shown, or the screen shown when a navigator swaps them in [DockedScreen]s, hides no docks: content that fills the
- * window, a [FullWindowContent], hides them by itself.
+ * Lays [dock], a [FloatingDock] or at [DockPlacement.Sidebar] a [Sidebar], over [content] at the [placement] edge.
+ * Content scrolls on under a floating dock: every [Scaffold] inside adds the dock's footprint to its bottom padding or
+ * the room on its start side and keeps its FAB and snackbars clear of it, for as long as the dock shows. It shows while
+ * [dockVisible] holds and the content shown, or the screen shown when a navigator swaps them in [DockedScreen]s, hides
+ * no docks: content that fills the window, a [FullWindowContent], hides them by itself, and a selection hides a
+ * floating one ([HideDocksForSelection]).
  */
 @Composable
 fun FloatingDockHost(
@@ -75,7 +79,13 @@ fun FloatingDockHost(
     val outerHideRequests = LocalDockHideRequests.current
     val hideRequests = remember(outerHideRequests) { DockHideRequests(outerHideRequests) }
     val screens = remember { DockHostScreens() }
-    val shown = dockVisible && !hideRequests.any && screens.shown?.any != true
+    val shown = dockVisible && !hideRequests.hides(placement) && screens.shown?.hides(placement) != true
+    val endSelections: () -> Unit = remember(hideRequests, screens) {
+        {
+            hideRequests.endSelections()
+            screens.shown?.endSelections()
+        }
+    }
     Box(modifier = modifier) {
         CompositionLocalProvider(
             LocalDockClearance provides if (shown) docked else outer,
@@ -87,23 +97,28 @@ fun FloatingDockHost(
                 outerOnScreen = outerOnScreen,
                 dockedOnScreen = dockedOnScreen,
                 dockVisible = dockVisible,
+                placement = placement,
                 screens = screens,
             ),
             content = content,
         )
-        when (placement) {
-            DockPlacement.Bottom -> AnimatedVisibility(
-                visible = shown,
-                modifier = Modifier.align(Alignment.BottomCenter),
-                enter = slideInVertically { it } + fadeIn(),
-                exit = slideOutVertically { it } + fadeOut(),
-            ) { dock() }
-            DockPlacement.Side -> AnimatedVisibility(
-                visible = shown,
-                modifier = Modifier.align(Alignment.CenterStart),
-                enter = slideInHorizontally { -it } + fadeIn(),
-                exit = slideOutHorizontally { -it } + fadeOut(),
-            ) { dock() }
+        CompositionLocalProvider(LocalEndDockSelections provides endSelections) {
+            when (placement) {
+                DockPlacement.Bottom -> AnimatedVisibility(
+                    visible = shown,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    enter = slideInVertically { it } + fadeIn(),
+                    exit = slideOutVertically { it } + fadeOut(),
+                ) { dock() }
+                DockPlacement.Side, DockPlacement.Sidebar -> AnimatedVisibility(
+                    visible = shown,
+                    modifier = Modifier.align(
+                        if (placement == DockPlacement.Side) Alignment.CenterStart else Alignment.TopStart,
+                    ),
+                    enter = slideInHorizontally { -it } + fadeIn(),
+                    exit = slideOutHorizontally { -it } + fadeOut(),
+                ) { dock() }
+            }
         }
     }
 }
@@ -129,7 +144,8 @@ fun FloatingDock(
                 )
                 .padding(horizontal = KatariTheme.spacing.l)
                 .padding(bottom = DockMargin)
-        DockPlacement.Side ->
+        // A dock has no sidebar form; in a sidebar's place it floats as at the side
+        DockPlacement.Side, DockPlacement.Sidebar ->
             Modifier
                 .fillMaxHeight()
                 .windowInsetsPadding(
@@ -161,7 +177,7 @@ fun FloatingDock(
                         actions.forEach { ActionButton(it) }
                     }
                 }
-                DockPlacement.Side -> Column(
+                DockPlacement.Side, DockPlacement.Sidebar -> Column(
                     modifier = Modifier
                         .padding(DockPadding)
                         .selectableGroup(),
@@ -199,6 +215,7 @@ internal val LocalDockOnScreen = compositionLocalOf { DockClearance.None }
 private fun DockClearance.withDock(placement: DockPlacement): DockClearance = when (placement) {
     DockPlacement.Bottom -> copy(bottom = BottomDockClearance)
     DockPlacement.Side -> copy(start = SideDockClearance)
+    DockPlacement.Sidebar -> copy(start = SidebarWidth)
 }
 
 /**
@@ -223,7 +240,7 @@ fun DockedScreen(shown: Boolean, content: @Composable () -> Unit) {
         if (shown) room.screens.shown = hideRequests
         onDispose { if (room.screens.shown === hideRequests) room.screens.shown = null }
     }
-    val docked = room.dockVisible && !hideRequests.any
+    val docked = room.dockVisible && !hideRequests.hides(room.placement)
     CompositionLocalProvider(
         LocalDockClearance provides if (docked) room.docked else room.outer,
         LocalDockOnScreen provides if (docked) room.dockedOnScreen else room.outerOnScreen,
@@ -243,6 +260,7 @@ private data class DockHostRoom(
     val outerOnScreen: DockClearance,
     val dockedOnScreen: DockClearance,
     val dockVisible: Boolean,
+    val placement: DockPlacement,
     val screens: DockHostScreens,
 )
 
@@ -253,6 +271,9 @@ private class DockHostScreens {
 }
 
 private val LocalDockHostRoom = compositionLocalOf<DockHostRoom?> { null }
+
+/** Ends the selections the screens beside a [FloatingDockHost]'s dock make way for, see [HideDocksForSelection]. */
+internal val LocalEndDockSelections = staticCompositionLocalOf<() -> Unit> { {} }
 
 // UI automation, such as the showcase capture scenes, finds the pill by this to keep what it taps out from under it.
 private const val FLOATING_DOCK_TEST_TAG = "floating_dock"

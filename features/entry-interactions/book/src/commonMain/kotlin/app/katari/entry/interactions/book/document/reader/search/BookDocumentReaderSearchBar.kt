@@ -1,20 +1,23 @@
 package app.katari.entry.interactions.book.document.reader.search
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
 import app.katari.icons.materialsymbols.rounded.Search
+import app.katari.presentation.kit.button.Button
+import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
-import app.katari.presentation.kit.navigation.OverlayBarRow
 import app.katari.presentation.kit.navigation.SearchToolbar
+import app.katari.presentation.kit.navigation.ViewerPanel
+import app.katari.presentation.kit.navigation.ViewerPanelEdge
+import app.katari.presentation.kit.surface.OverlayPill
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The reader's top bar while searching: the query with a "1 of 2" counter, the previous and next match, and once
- * something is typed, Search all chapters on a row beneath.
+ * The reader's top panel while searching: the query with a "1 of 2" counter, the previous and next match, and once
+ * something is typed, Search all chapters in a pill beneath.
  */
 @Composable
 internal fun BookDocumentReaderSearchBar(
@@ -25,7 +28,21 @@ internal fun BookDocumentReaderSearchBar(
 ) {
     val query = search.query.orEmpty()
     val matchCount = search.matches.size
-    Column {
+    ViewerPanel(
+        edge = ViewerPanelEdge.Top,
+        attached = {
+            if (query.isNotBlank()) {
+                OverlayPill {
+                    Button(
+                        label = stringResource(MR.strings.book_reader_search_all_chapters),
+                        onClick = onSearchAllChapters,
+                        style = ButtonStyle.Text,
+                        icon = MaterialSymbols.Rounded.Search,
+                    )
+                }
+            }
+        },
+    ) {
         SearchToolbar(
             searchQuery = query,
             onChangeSearchQuery = { value -> if (value == null) onClose() else search.changeQuery(value) },
@@ -37,8 +54,6 @@ internal fun BookDocumentReaderSearchBar(
                 stringResource(MR.strings.book_reader_search_counter, search.currentIndex + 1, matchCount)
             },
             onStepMatch = { forward -> if (matchCount > 0) onStep(forward) },
-            overlay = true,
-            large = false,
             actions = {
                 IconButton(
                     icon = MaterialSymbols.Rounded.KeyboardArrowUp,
@@ -54,12 +69,5 @@ internal fun BookDocumentReaderSearchBar(
                 )
             },
         )
-        if (query.isNotBlank()) {
-            OverlayBarRow(
-                title = stringResource(MR.strings.book_reader_search_all_chapters),
-                icon = MaterialSymbols.Rounded.Search,
-                onClick = onSearchAllChapters,
-            )
-        }
     }
 }

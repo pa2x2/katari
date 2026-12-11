@@ -26,10 +26,9 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.AppBarExtension
-import app.katari.presentation.kit.navigation.AppBarScrollBehavior
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.refresh.PullRefresh
-import app.katari.presentation.kit.refresh.refreshAppBarAction
+import app.katari.presentation.kit.refresh.refreshMenuAction
 import app.katari.presentation.kit.selection.ItemSelection
 import app.katari.presentation.kit.selection.SelectableItems
 import app.katari.presentation.kit.selection.SelectionActions
@@ -79,7 +78,7 @@ fun <T> UpdatesScreen(
     )
 
     Scaffold(
-        topBar = { scrollBehavior ->
+        topBar = {
             Column {
                 UpdatesAppBar(
                     onCalendarClicked = onCalendarClicked,
@@ -91,7 +90,6 @@ fun <T> UpdatesScreen(
                     onSelectAll = { onSelectAll(true) },
                     onInvertSelection = onInvertSelection,
                     onCancelActionMode = { onSelectAll(false) },
-                    scrollBehavior = scrollBehavior,
                 )
                 if (filterSummary != null) {
                     AppBarExtension(actionMode = state.selectionMode) { filterSummary() }
@@ -183,7 +181,6 @@ private fun UpdatesAppBar(
     onSelectAll: () -> Unit,
     onInvertSelection: () -> Unit,
     onCancelActionMode: () -> Unit,
-    scrollBehavior: AppBarScrollBehavior,
     modifier: Modifier = Modifier,
 ) {
     AppBar(
@@ -213,7 +210,7 @@ private fun UpdatesAppBar(
                 }
                 if (onUpdateLibrary != null) {
                     add(
-                        refreshAppBarAction(
+                        refreshMenuAction(
                             onClick = onUpdateLibrary,
                             title = stringResource(MR.strings.action_update_library),
                         ),
@@ -242,7 +239,6 @@ private fun UpdatesAppBar(
                 ),
             )
         },
-        scrollBehavior = scrollBehavior,
     )
 }
 

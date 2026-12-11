@@ -6,7 +6,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.ViewGroup
-import android.view.WindowManager
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.snapshotFlow
@@ -23,16 +22,18 @@ import app.katari.entry.interactions.book.reader.BookReaderGraph
 import app.katari.entry.interactions.media.session.ViewerScreenNames
 import app.katari.entry.interactions.runtime.EntryInteractionActivity
 import app.katari.entry.interactions.runtime.EntryInteractionActivityGraph
+import app.katari.entry.interactions.runtime.keepEntryInteractionAwake
 import app.katari.entry.interactions.runtime.registerEntryInteractionSecureScreen
 import app.katari.entry.interactions.runtime.setEntryInteractionContent
-import app.katari.entry.interactions.source.EntryChildWebViewAction
-import app.katari.entry.interactions.source.launchEntryChildWebViewAction
+import app.katari.entry.interactions.source.entryChildWebViewActions
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
 import app.katari.telemetry.NamedScreen
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.i18n.*
+import tachiyomi.i18n.context.stringResource
 
 /**
  * Android's host of the book reader ([BookDocumentReaderController]): the window's system bars, keeping the screen on,
@@ -54,13 +55,14 @@ internal class BookDocumentReaderActivity : EntryInteractionActivity(), NamedScr
         val activityGraph = metroGraph<EntryInteractionActivityGraph>()
         registerEntryInteractionSecureScreen(activityGraph.readerBasePreferences, activityGraph.securityPreferences)
         val dependencies = metroGraph<BookReaderGraph>().bookReaderDependencies
+        val chapterWebViewActions = entryChildWebViewActions()
         val host = BookDocumentReaderHost(
             context = this,
-            webViewActions = EntryChildWebViewAction.entries,
+            webViewActions = chapterWebViewActions.offered,
             showMessage = { message -> toast(message) },
             onClose = ::finish,
             onChildWebViewAction = { action, resolution, title ->
-                launchEntryChildWebViewAction(action, resolution, title)
+                runCatching { chapterWebViewActions.perform(this, action, resolution, title) }
                     .onFailure { error -> logcat(LogPriority.ERROR, error) { "Failed to launch BOOK source action" } }
             },
             onOpenDefaultSettings = { openViewerSettings(BookDocumentReaderSettingsProvider.PROVIDER_ID) },
@@ -103,9 +105,11 @@ internal class BookDocumentReaderActivity : EntryInteractionActivity(), NamedScr
         lifecycleScope.launch {
             snapshotFlow { controller.systemBars }.collect(readerSystemBars::apply)
         }
-        lifecycleScope.launch {
-            snapshotFlow { controller.keepsScreenAwake }.collect(::setKeepScreenOn)
-        }
+        keepEntryInteractionAwake(
+            inhibitor = activityGraph.screenIdleInhibitor,
+            reason = stringResource(MR.strings.reader_keeps_screen_awake),
+            wanted = snapshotFlow { controller.keepsScreenAwake },
+        )
         controller.start()
     }
 
@@ -138,14 +142,6 @@ internal class BookDocumentReaderActivity : EntryInteractionActivity(), NamedScr
         selectionActionModeAvoidance.clear()
         controller.close()
         super.onDestroy()
-    }
-
-    private fun setKeepScreenOn(enabled: Boolean) {
-        if (enabled) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        }
     }
 
     companion object {

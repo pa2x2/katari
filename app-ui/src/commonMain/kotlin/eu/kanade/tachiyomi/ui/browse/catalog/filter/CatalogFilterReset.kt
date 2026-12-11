@@ -17,7 +17,7 @@ internal class CatalogFilterReset(
 ) {
     suspend fun reset() {
         discardEdits()
-        state.update { it.copy(filterState = FilterUiState.Loading, filterResetPending = true) }
+        state.update { it.copy(filterState = FilterUiState.Loading(it.filtersOffered), filterResetPending = true) }
         try {
             val filters = loadFilters()
             currentCoroutineContext().ensureActive()

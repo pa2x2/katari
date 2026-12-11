@@ -1,5 +1,6 @@
 package app.katari.desktop.filechooser.portal
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.dbus.DbusException
 import app.katari.desktop.dbus.Variant
 import app.katari.desktop.display.backend.DisplayBackend
@@ -36,6 +37,7 @@ import java.nio.file.Path
  * backend has quit, [fallback] chooses from then on. Any other failure is no choice, and is logged: it may have
  * happened in a dialog the user already saw.
  */
+@LinuxApi
 internal class PortalFileChooser(
     private val fallback: SystemFileChooser,
 ) : SystemFileChooser {

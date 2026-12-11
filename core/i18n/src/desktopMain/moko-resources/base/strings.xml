@@ -43,6 +43,7 @@
     <string name="sync_changes_on_metered">Use metered networks for changes</string>
     <string name="sync_changes_on_metered_summary">When off, changes wait for an unmetered network. Opening a title still checks its progress</string>
     <string name="pref_download_only_unmetered_summary">Waits while the system marks the connection as metered</string>
+    <string name="connected_to_wifi">Only on Wi-Fi</string>
     <string name="pref_load_ahead_only_unmetered">Load ahead only on unmetered networks</string>
     <string name="pref_load_ahead_only_unmetered_summary">Saves metered data by loading only the pages near the one you\'re reading</string>
     <string name="translate_waiting_for_unmetered">Waiting for an unmetered network</string>
