@@ -1,0 +1,49 @@
+app-ui/src/commonMain/kotlin/app/katari/ui/di/AppPreferenceBindings.kt
+  s_212818f692ae60::t_b39c3442bbfd97 226
+app/src/main/java/eu/kanade/tachiyomi/ui/base/delegate/ThemingDelegate.kt
+  s_212818f692ae60::t_22390ae121edb6 30
+app/src/main/res/values/themes.xml
+  s_212818f692ae60::t_65b6c2578e10a3 14-46,85-122
+core/domain/src/commonMain/kotlin/eu/kanade/domain/ui/UiPreferences.kt
+  s_212818f692ae60::t_50956ca6c06841 23
+core/domain/src/commonMain/kotlin/eu/kanade/domain/ui/model/AppTheme.kt
+  s_212818f692ae60::t_a7cc7d191a544d 8
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_212818f692ae60::t_65a1e1ad595b86 1104
+core/presentation-core/src/androidMain/kotlin/app/katari/presentation/kit/theme/colorscheme/MonetColorScheme.android.kt
+  s_212818f692ae60::t_fd41be16171dda 32
+core/presentation-core/src/androidMain/res/values-night/colors_classic.xml
+  s_212818f692ae60::t_3fdbdd08f39e2e 3,13-45
+core/presentation-core/src/androidMain/res/values-night/colors_default.xml
+  s_212818f692ae60::t_8f03481c9e3457 1-37
+core/presentation-core/src/androidMain/res/values/colors_classic.xml
+  s_212818f692ae60::t_b220009b3eb817 3,13-45
+core/presentation-core/src/androidMain/res/values/colors_default.xml
+  s_212818f692ae60::t_ef19267d20a9c0 1-37
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/KatariTheme.kt
+  s_212818f692ae60::t_61033c3379745a 15-16,161,171-172
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/colorscheme/ClassicColorScheme.kt
+  s_212818f692ae60::t_1610bd59a89bed 8,17
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/colorscheme/DefaultColorScheme.kt
+  s_212818f692ae60::t_b27d3031911676 1-85
+core/presentation-core/src/desktopMain/kotlin/app/katari/presentation/kit/theme/colorscheme/MonetColorScheme.desktop.kt
+  s_212818f692ae60::t_2536cab7e504b5 15
+features/presentation-widget/src/main/res/values/colors_appwidget.xml
+  s_212818f692ae60::t_eb41ccfe57a9b1 3,5-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8bd06134f8ad399916f220dcdb7298311e1933ce",
+  "prompts": {},
+  "sessions": {
+    "s_212818f692ae60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0fdbc895-451d-49ad-939e-cb2016934418",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
