@@ -97,10 +97,11 @@ class KatariColors internal constructor(scheme: ColorScheme, isDark: Boolean, is
     val mediaScrimEdge: Color = MEDIA_DARK.copy(alpha = MEDIA_SCRIM_EDGE_ALPHA)
 
     /**
-     * Reader bars and controls laid over pages: the raised surface, slightly see-through so the page stays in view.
-     * Content on it uses the normal surface colours.
+     * Reader bars and controls laid over pages: the raised surface, opaque, as a book's lines under a panel would
+     * otherwise read through its title. The panels float, so the page stays in view around them. Content on it uses
+     * the normal surface colours.
      */
-    val chrome: Color = scheme.surfaceContainer.copy(alpha = if (isDark) CHROME_DARK_ALPHA else CHROME_LIGHT_ALPHA)
+    val chrome: Color = scheme.surfaceContainer
 
     /** Background behind video and pages. */
     val media: Color = MEDIA_DARK
@@ -210,8 +211,6 @@ private const val MEDIA_VARIANT_ALPHA = 0.7f
 private const val MEDIA_SCRIM_ALPHA = 0.6f
 private const val MEDIA_SCRIM_EDGE_ALPHA = 0.8f
 private const val MEDIA_CONTROLS_SHADE_ALPHA = 0.5f
-private const val CHROME_DARK_ALPHA = 0.9f
-private const val CHROME_LIGHT_ALPHA = 0.95f
 
 private val MEDIA_LIGHT = Color.White
 private val MEDIA_DARK = Color.Black
