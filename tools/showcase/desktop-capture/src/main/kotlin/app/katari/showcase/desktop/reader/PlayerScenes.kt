@@ -23,7 +23,8 @@ internal class PlayerScenes : DesktopScene {
         // Neither a pause nor a click on the timeline lands on the same frame twice; set as an assistive tool sets it,
         // the timeline seeks to exactly this share of the episode, where mpv shows the frame at that moment.
         Desktop.setProgress(Selector.description("Playback position"), SHOT_POSITION)
-        Desktop.find(Selector.text(SHOT_LABEL), STREAM_START_TIMEOUT_MS)
+        // The bar a mouse gets shows the time played at the timeline's start and the length at its end.
+        Desktop.find(Selector.text(SHOT_TIME), STREAM_START_TIMEOUT_MS)
 
         Desktop.press(KeyEvent.VK_SHIFT, KeyEvent.VK_SLASH)
         // The list starts with the keys every screen shares; the player's own follow.
@@ -38,7 +39,7 @@ internal class PlayerScenes : DesktopScene {
 
     private companion object {
         const val SHOT_POSITION = 0.45f
-        const val SHOT_LABEL = "1:05 / 2:26"
+        const val SHOT_TIME = "1:05"
 
         // The content server streams the episode from Wikimedia Commons as the player reads it.
         const val STREAM_START_TIMEOUT_MS = 2 * 60_000L

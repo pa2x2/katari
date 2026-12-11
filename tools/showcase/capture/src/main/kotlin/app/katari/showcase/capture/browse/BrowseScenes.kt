@@ -16,7 +16,6 @@ import app.katari.showcase.capture.ShowcaseDevice.settle
 import app.katari.showcase.capture.ShowcaseDevice.tap
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openTab
-import app.katari.showcase.capture.tapAction
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -27,9 +26,10 @@ class BrowseScenes {
     fun globalSearch() {
         openProfile("Personal")
         openTab(HomeTab.Browse)
-        tap(By.text("Sources"))
-        tapAction("Global search")
-        enterText(By.clazz("android.widget.EditText"), "Fantasy")
+        // Browse's bar is the field that searches every source. Library fades out under Browse as the tab opens, its
+        // own search field with it, so the field is picked by what it searches, and typed in once focused.
+        tap(By.text("Search all sources"))
+        enterText(By.clazz("android.widget.EditText").focused(true), "Fantasy")
         pressKeyboardAction()
         tap(By.text("All"))
         // Sources move to the top as their results arrive, so the list settles once the slowest ones are in.

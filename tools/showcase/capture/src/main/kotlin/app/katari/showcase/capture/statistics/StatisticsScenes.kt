@@ -28,7 +28,7 @@ class StatisticsScenes {
         tap(By.text("1Y"))
         // The year's figures load after the tap, and cards that grow above a list being dragged move what is in view.
         settle()
-        dragUp(0.22f)
+        dragUp(0.16f)
         capture("statistics-year")
     }
 
