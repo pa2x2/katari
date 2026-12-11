@@ -11,6 +11,7 @@ import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.HAND_OFF_WORK
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.LONG_RUN_WORK_NAME
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.PERIODIC_WORK_NAME
 import app.katari.sync.client.trigger.SyncBackgroundWork.Companion.RETRY_WORK_NAME
+import app.katari.sync.ui.notice.SyncNotifications
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -28,7 +29,7 @@ import kotlin.time.Duration
 class InProcessSyncBackgroundWork(
     private val work: InProcessWork,
     private val run: () -> SyncBackgroundRun,
-    private val longRunNotification: DesktopSyncLongRunNotification,
+    private val notifications: SyncNotifications,
 ) : SyncBackgroundWork, ResumableWork {
     override val kinds: Set<String> = setOf(PERIODIC_WORK_NAME, HAND_OFF_WORK_NAME, RETRY_WORK_NAME, LONG_RUN_WORK_NAME)
 
@@ -64,9 +65,9 @@ class InProcessSyncBackgroundWork(
     override fun longRun(onMetered: Boolean) {
         val request = InProcessWorkRequest(resumeAs = LONG_RUN_WORK_NAME, requiresNetwork = true, backoff = BACKOFF) {
             try {
-                run().longRun(longRunNotification::show)
+                run().longRun(notifications::showLongRun)
             } finally {
-                longRunNotification.withdraw()
+                notifications.withdrawLongRun()
             }
         }
         work.enqueue(LONG_RUN_WORK_NAME, ExistingWorkPolicy.Keep, request)

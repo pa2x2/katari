@@ -184,6 +184,10 @@ class AndroidNotificationPoster(
             "download-progress" to { -201 },
             "download-error" to { -202 },
             "download-paused" to { -203 },
+            "sync-questions" to { -901 },
+            "sync-stopped" to { -902 },
+            "sync-long-run" to { -903 },
+            "sync-test-message" to { -905 },
             "source-migration-progress" to { 200_000_000 + (it.hashCode() and 0x07FFFFFF) },
             "source-migration-result" to { 500_000_000 + (it.hashCode() and 0x07FFFFFF) },
         )

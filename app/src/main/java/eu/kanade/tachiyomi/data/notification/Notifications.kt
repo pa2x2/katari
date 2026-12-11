@@ -53,18 +53,8 @@ object Notifications {
     const val ID_STATISTICS_RECAP = -801
     const val ID_STATISTICS_YEAR_RECAP = -802
 
-    /** Sync's notifications: questions waiting for an answer, and sync having stopped (D028). */
-    const val ID_SYNC_QUESTIONS = -901
-    const val ID_SYNC_STOPPED = -902
-
-    /** The progress of a long run, such as a first sync, while it goes. */
-    const val ID_SYNC_LONG_RUN = -903
-
     /** What keeps the app running for instant sync. */
     const val ID_SYNC_CONNECTION = -904
-
-    /** A test message another device sent, which debug builds send. */
-    const val ID_SYNC_TEST_MESSAGE = -905
 
     const val ID_INCOGNITO_MODE = -701
 
