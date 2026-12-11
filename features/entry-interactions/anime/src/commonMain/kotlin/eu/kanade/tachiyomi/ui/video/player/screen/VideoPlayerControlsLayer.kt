@@ -198,6 +198,7 @@ internal fun VideoPlayerControlsLayer(
                 ui.pointerOverControls = over
             }.takeIf { hovers },
             onBarReachChange = { reach: VideoPlayerBarReach -> ui.barReach = reach }.takeIf { hovers },
+            onBottomControlsChange = { controls -> ui.bottomControls = controls },
             onTimelineHover = { positionMs: Long? -> ui.timelinePointerMs = positionMs }.takeIf { hovers },
             timelineHoverMs = ui.timelineHoverMs,
             modifier = Modifier.fillMaxSize(),

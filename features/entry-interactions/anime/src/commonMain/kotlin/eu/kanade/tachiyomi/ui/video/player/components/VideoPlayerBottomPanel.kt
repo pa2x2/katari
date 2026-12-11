@@ -8,7 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.roundedfilled.SkipNext
@@ -29,8 +30,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  * playback is, its [timeline] and [duration], over the [tools]. Under a mouse ([playback] given) it is a desktop
  * player's bar: where playback is, the timeline and the duration on one row, over the tools led by the previous
  * episode, Play or Pause and the next episode. A missing previous or next episode drops its button, and both are
- * dimmed while [episodeNavigationEnabled] is false (another episode is opening). [onPanelHeightChange] gets the
- * panel's height in pixels as it is laid out, for what sits on it.
+ * dimmed while [episodeNavigationEnabled] is false (another episode is opening). [onPanelPlaced] hears where the panel
+ * is each time it moves or changes size, for what sits on it or keeps clear of it.
  */
 @Composable
 internal fun VideoPlayerBottomPanel(
@@ -49,7 +50,7 @@ internal fun VideoPlayerBottomPanel(
      * null by touch.
      */
     tools: @Composable (transport: (@Composable (slot: Modifier) -> Unit)?) -> Unit,
-    onPanelHeightChange: (Int) -> Unit,
+    onPanelPlaced: (LayoutCoordinates) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val previous: @Composable (Modifier) -> Unit = { slot ->
@@ -70,7 +71,7 @@ internal fun VideoPlayerBottomPanel(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .onSizeChanged { onPanelHeightChange(it.height) }
+                .onGloballyPositioned(onPanelPlaced)
                 .padding(KatariTheme.spacing.xs),
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

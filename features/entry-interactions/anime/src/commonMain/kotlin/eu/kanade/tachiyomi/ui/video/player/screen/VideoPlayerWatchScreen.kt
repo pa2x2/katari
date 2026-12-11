@@ -521,6 +521,7 @@ internal fun VideoPlayerWatchScreen(
                 aspectRatio = inputTarget.videoAspectRatio,
                 framing = inputTarget.pictureFraming,
                 keepSubtitlesInPicture = visit.subtitlesInPicture,
+                bottomControls = { ui.bottomControls },
                 modifier = pictureArea,
             )
         }
@@ -553,6 +554,7 @@ internal fun VideoPlayerWatchScreen(
                             aspectRatio = inputTarget.videoAspectRatio,
                             framing = PictureFraming.Fit,
                             keepSubtitlesInPicture = visit.subtitlesInPicture,
+                            bottomControls = { emptyList() },
                             modifier = modifier,
                         )
                     },

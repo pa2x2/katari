@@ -3,8 +3,13 @@ package eu.kanade.tachiyomi.ui.video.player.screen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.video.engine.spi.player.VideoPlayer
@@ -17,8 +22,10 @@ import tachiyomi.domain.entry.model.PictureFraming
 
 /**
  * The player's text and picture subtitles over the video, in the viewer's appearance, for a picture of [aspectRatio]
- * shown with [framing]. They move into the band under a fitted picture unless [keepSubtitlesInPicture], and stay
- * there while the controls come and go. While the subtitle editor is open, its own preview shows instead.
+ * shown with [framing]. They move into the band under a fitted picture unless [keepSubtitlesInPicture]. Those the
+ * [bottomControls] would cover rise above them while they show, following them as they slide: their bounds in the
+ * window, empty while none shows and for subtitles in a window of their own.
+ * While the subtitle editor is open, its own preview shows instead.
  */
 @Composable
 internal fun VideoPlayerSubtitles(
@@ -28,6 +35,7 @@ internal fun VideoPlayerSubtitles(
     aspectRatio: Float?,
     framing: PictureFraming,
     keepSubtitlesInPicture: Boolean,
+    bottomControls: () -> List<Rect>,
     modifier: Modifier = Modifier,
 ) {
     if (ui.subtitleEditorVisible) return
@@ -35,6 +43,8 @@ internal fun VideoPlayerSubtitles(
     val cues by cuesFlow.collectAsState(initial = player.state.value.cues)
     val gapPx = with(LocalDensity.current) { KatariTheme.spacing.s.toPx() }
     val appearance = current.playback.subtitleAppearance
+    // Read while drawing, like the controls, so neither composes the subtitles again
+    val windowOffset = remember { mutableStateOf(Offset.Zero) }
     VideoSubtitles(
         cues = cues,
         appearance = appearance,
@@ -47,8 +57,9 @@ internal fun VideoPlayerSubtitles(
                 appearance = appearance,
                 keepInPicture = keepSubtitlesInPicture,
                 gapPx = gapPx,
+                controls = bottomControls().map { it.translate(-windowOffset.value) },
             )
         },
-        modifier = modifier,
+        modifier = modifier.onGloballyPositioned { windowOffset.value = it.positionInWindow() },
     )
 }

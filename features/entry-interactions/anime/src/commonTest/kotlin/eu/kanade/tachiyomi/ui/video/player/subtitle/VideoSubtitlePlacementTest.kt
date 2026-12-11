@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.video.player.subtitle
 
+import androidx.compose.ui.geometry.Rect
 import app.katari.video.engine.spi.player.SubtitleAnchored
 import app.katari.video.engine.spi.player.SubtitleCue
 import app.katari.video.engine.spi.player.SubtitleLine
@@ -39,6 +40,37 @@ class VideoSubtitlePlacementTest {
             // Placed at the picture's bottom edge and moved down, held 8 inside the player
             485f to 542f,
         )
+    }
+
+    @Test
+    fun `a cue rises above the controls it would run under and no further`() {
+        // The skip button sits over the bottom panel's end, so only a cue under it has to clear it too
+        val controls = LAYOUT.copy(controls = listOf(PANEL, SKIP))
+        val centred = placeSubtitles(listOf(SubtitleCue("aaaa")), controls, boundsWidth = 1000f, measure = ::measure)
+        val atEnd = placeSubtitles(
+            cues = listOf(SubtitleCue("aaaa")),
+            layout = controls.copy(position = SubtitlePosition.BOTTOM_RIGHT),
+            boundsWidth = 1000f,
+            measure = ::measure,
+        )
+
+        // Resting at 512 to 562 without controls: the centred cue clears the panel's top at 540 by 8, the cue at the
+        // end the skip button's at 480
+        centred.cues.single().top shouldBe 482f
+        atEnd.cues.single().top shouldBe 422f
+    }
+
+    @Test
+    fun `a stack too tall for the room above the controls stays at the bottom`() {
+        // Held to the room above the controls, it would go to the player's top under the top bar
+        val placed = placeSubtitles(
+            cues = listOf(SubtitleCue("aaaa"), SubtitleCue("bbbb")),
+            layout = LAYOUT.copy(controls = listOf(Rect(0f, 100f, 1000f, 600f))),
+            boundsWidth = 1000f,
+            measure = ::measure,
+        )
+
+        placed.cues.map { it.top } shouldBe listOf(512f, 462f)
     }
 
     @Test
@@ -88,6 +120,11 @@ class VideoSubtitlePlacementTest {
             shiftX = 0f,
             shiftY = 10f,
             marginPx = 8f,
+            controls = emptyList(),
         )
+
+        // A bottom panel across the player from 540 down, and a skip button over its end
+        val PANEL = Rect(0f, 540f, 1000f, 600f)
+        val SKIP = Rect(800f, 480f, 990f, 530f)
     }
 }
