@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.backup.create
 
 import androidx.work.Data
+import eu.kanade.tachiyomi.util.system.textValues
 import tachiyomi.domain.backup.model.BackupOptions
 import tachiyomi.domain.backup.model.BackupTarget
 import tachiyomi.domain.storage.DocumentUri
@@ -15,16 +16,12 @@ internal fun BackupCreateInput.toWorkData(): Data = Data.Builder()
  * an older version: those kept the options and profiles as typed arrays and a document under a key of their own.
  */
 internal fun backupCreateInputOf(data: Data): BackupCreateInput? {
-    val oldOptions = data.getBooleanArray(OLD_OPTIONS_KEY) ?: return BackupCreateInput.decode(data.texts())
+    val oldOptions = data.getBooleanArray(OLD_OPTIONS_KEY) ?: return BackupCreateInput.decode(data.textValues())
     val target = data.getString(OLD_DESTINATION_KEY)?.let(BackupTarget::Destination)
         ?: data.getString(OLD_LOCATION_URI_KEY)?.let { BackupTarget.Document(DocumentUri(it)) }
         ?: return null
     val profileIds = data.getLongArray(OLD_PROFILES_KEY)?.toSet()
     return BackupCreateInput(target, BackupOptions.fromBooleanArray(oldOptions, profileIds))
-}
-
-private fun Data.texts(): Map<String, String> {
-    return keyValueMap.entries.mapNotNull { (key, value) -> (value as? String)?.let { key to it } }.toMap()
 }
 
 private const val OLD_LOCATION_URI_KEY = "location_uri"

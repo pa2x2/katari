@@ -4,19 +4,13 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import app.katari.android.di.appGraph
-import app.katari.backup.notification.BackupNotifier
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.destination.BackupDeliveries
-import eu.kanade.tachiyomi.data.backup.destination.BackupDelivery
 import eu.kanade.tachiyomi.util.system.toResult
-import tachiyomi.i18n.context.stringResource
 
 /** Takes what waits for one backup destination there, as [BackupDeliveries.deliver] does; WorkManager retries it. */
 class BackupDeliveryJob(private val context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
-
-    @Inject
-    private lateinit var notifier: BackupNotifier
 
     @Inject
     private lateinit var deliveries: BackupDeliveries
@@ -24,30 +18,7 @@ class BackupDeliveryJob(private val context: Context, workerParams: WorkerParame
     override suspend fun doWork(): Result {
         context.appGraph.inject(this)
         val destination = inputData.getString(DESTINATION_KEY) ?: return Result.failure()
-
-        val delivery = try {
-            deliveries.deliver(destination, notifier::showBackupProgress)
-        } finally {
-            notifier.withdrawBackupProgress()
-        }
-        when (delivery) {
-            is BackupDelivery.Delivered -> {
-                notifier.withdrawDestinationNotice(delivery.destination)
-                if (delivery.backup.isManual) {
-                    notifier.showBackupSaved(context.stringResource(delivery.destination.name))
-                }
-            }
-            is BackupDelivery.Failed -> if (delivery.isManual) {
-                notifier.showBackupError(delivery.message)
-            } else {
-                notifier.showDestinationFailed(delivery.destination, delivery.message)
-            }
-            is BackupDelivery.Waiting -> if (delivery.tellNow) {
-                notifier.showDestinationWaiting(delivery.destination, delivery.reason)
-            }
-            BackupDelivery.Idle, BackupDelivery.Unreachable -> Unit
-        }
-        return delivery.outcome.toResult()
+        return deliveries.deliver(destination).toResult()
     }
 
     companion object {

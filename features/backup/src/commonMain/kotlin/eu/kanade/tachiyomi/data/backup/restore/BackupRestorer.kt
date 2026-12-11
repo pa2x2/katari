@@ -31,6 +31,7 @@ import eu.kanade.tachiyomi.data.backup.restore.restorers.SourceNamesRestorer
 import eu.kanade.tachiyomi.data.backup.sourcekeys.RestoredSourceKeys
 import eu.kanade.tachiyomi.data.backup.storage.BackupWorkingFiles
 import eu.kanade.tachiyomi.data.backup.stream.BackupSummary
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -46,6 +47,7 @@ import tachiyomi.domain.backup.service.BackupCreateSchedule
 import tachiyomi.domain.library.service.LibraryUpdateSchedule
 import tachiyomi.domain.source.identity.SourceIdentityRepository
 import tachiyomi.domain.storage.DocumentUri
+import tachiyomi.domain.work.WorkOutcome
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 import java.io.File
@@ -98,7 +100,21 @@ class BackupRestorer(
 
     private val restoredProfileNames = CopyOnWriteArrayList<String>()
 
-    suspend fun restore(uri: DocumentUri, options: RestoreOptions) {
+    /** Restores the backup in [uri], telling the reporter how it ended, whether it completed, failed or was stopped. */
+    suspend fun restore(uri: DocumentUri, options: RestoreOptions): WorkOutcome = try {
+        restoreReporting(uri, options)
+        WorkOutcome.Done
+    } catch (e: CancellationException) {
+        logcat(LogPriority.INFO) { "Restoring the backup was canceled" }
+        reporter.onRestoreCanceled()
+        throw e
+    } catch (e: Exception) {
+        logcat(LogPriority.ERROR, e) { "Restoring the backup failed" }
+        reporter.onRestoreFailed(e.message)
+        WorkOutcome.Failed
+    }
+
+    private suspend fun restoreReporting(uri: DocumentUri, options: RestoreOptions) {
         val startTime = System.currentTimeMillis()
 
         if (!isSync) status.started()

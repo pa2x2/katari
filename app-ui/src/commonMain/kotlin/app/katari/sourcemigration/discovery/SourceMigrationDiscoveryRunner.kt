@@ -18,10 +18,14 @@ import app.katari.sourcemigration.session.model.SourceMigrationSession
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
 import app.katari.sourcemigration.session.model.SourceMigrationSessionItem
 import app.katari.sourcemigration.session.model.SourceMigrationSessionStage
+import app.katari.sourcemigration.work.SourceMigrationNotifier
 import kotlinx.coroutines.CancellationException
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.interactor.NetworkToLocalEntry
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.work.WorkOutcome
 
 class SourceMigrationDiscoveryRunner(
     private val store: SourceMigrationSessionStore,
@@ -29,11 +33,42 @@ class SourceMigrationDiscoveryRunner(
     private val entryRepository: EntryRepository,
     private val networkToLocalEntry: NetworkToLocalEntry,
     private val migration: EntryMigrationFeature,
+    private val notifier: SourceMigrationNotifier,
     private val clockMillis: () -> Long = System::currentTimeMillis,
 ) {
-    suspend fun run(
+    /**
+     * Finds candidates for the session's queued entries as the platform's background work, showing how far it got
+     * and how it ended. [beforeProgress] runs before each step's progress shows, such as to move the work into the
+     * foreground.
+     */
+    suspend fun run(sessionId: SourceMigrationSessionId, beforeProgress: suspend () -> Unit = {}): WorkOutcome = try {
+        val result = discover(sessionId) { completed, total ->
+            beforeProgress()
+            notifier.showDiscoveryProgress(sessionId, completed, total)
+        }
+        when (result) {
+            is SourceMigrationDiscoveryRunResult.ReviewRequired -> {
+                notifier.showReviewReady(sessionId, result.completedItems)
+                WorkOutcome.Done
+            }
+            SourceMigrationDiscoveryRunResult.Paused,
+            SourceMigrationDiscoveryRunResult.NoWork,
+            -> {
+                notifier.withdraw(sessionId)
+                WorkOutcome.Done
+            }
+            SourceMigrationDiscoveryRunResult.SessionMissing -> WorkOutcome.Failed
+        }
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        logcat(LogPriority.ERROR, error) { "Source Migration discovery failed for ${sessionId.value}" }
+        WorkOutcome.RetryLater
+    }
+
+    private suspend fun discover(
         sessionId: SourceMigrationSessionId,
-        onProgress: suspend (completed: Int, total: Int) -> Unit = { _, _ -> },
+        onProgress: suspend (completed: Int, total: Int) -> Unit,
     ): SourceMigrationDiscoveryRunResult {
         val session = startOrReload(sessionId) ?: return SourceMigrationDiscoveryRunResult.SessionMissing
         if (session.stage == SourceMigrationSessionStage.DISCOVERY_PAUSED || session.cancellationRequested) {

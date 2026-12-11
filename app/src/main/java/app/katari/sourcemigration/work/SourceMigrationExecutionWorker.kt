@@ -5,14 +5,10 @@ import android.content.pm.ServiceInfo
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
-import androidx.work.workDataOf
 import app.katari.android.di.appGraph
-import app.katari.sourcemigration.execution.SourceMigrationExecutionRunResult
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
-import kotlinx.coroutines.CancellationException
-import logcat.LogPriority
-import tachiyomi.core.common.util.system.logcat
+import eu.kanade.tachiyomi.util.system.toResult
 
 class SourceMigrationExecutionWorker(
     private val context: Context,
@@ -33,32 +29,7 @@ class SourceMigrationExecutionWorker(
             }
         }
         ensureForegroundWhenScreenIsHidden()
-        return try {
-            when (
-                val result = runner.run(sessionId) { completed, total ->
-                    ensureForegroundWhenScreenIsHidden()
-                    setProgress(workDataOf(KEY_COMPLETED to completed, KEY_TOTAL to total))
-                    notifier.showExecutionProgress(sessionId, completed, total)
-                }
-            ) {
-                is SourceMigrationExecutionRunResult.Completed -> {
-                    notifier.showExecutionComplete(sessionId, result.migratedItems, result.attentionItems)
-                    Result.success()
-                }
-                SourceMigrationExecutionRunResult.Paused,
-                SourceMigrationExecutionRunResult.NoWork,
-                -> {
-                    notifier.withdraw(sessionId)
-                    Result.success()
-                }
-                SourceMigrationExecutionRunResult.SessionMissing -> Result.failure()
-            }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            logcat(LogPriority.ERROR, error) { "Source Migration execution failed for ${sessionId.value}" }
-            Result.retry()
-        }
+        return runner.run(sessionId, ::ensureForegroundWhenScreenIsHidden).toResult()
     }
 
     override suspend fun getForegroundInfo(): ForegroundInfo {
@@ -74,7 +45,5 @@ class SourceMigrationExecutionWorker(
 
     companion object {
         const val KEY_SESSION_ID = "session_id"
-        const val KEY_COMPLETED = "completed"
-        const val KEY_TOTAL = "total"
     }
 }

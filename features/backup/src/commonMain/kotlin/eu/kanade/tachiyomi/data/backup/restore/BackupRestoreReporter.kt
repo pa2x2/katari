@@ -17,4 +17,8 @@ interface BackupRestoreReporter {
         sync: Boolean,
         restoredProfileNames: List<String>,
     )
+
+    fun onRestoreCanceled()
+
+    fun onRestoreFailed(error: String?)
 }

@@ -12,10 +12,14 @@ import app.katari.ui.notification.NotificationResponse
 import app.katari.ui.notification.NotificationUrgency
 import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import dev.zacsweers.metro.binding
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.backup.create.BackupCreationProgress
+import eu.kanade.tachiyomi.data.backup.create.BackupCreationReporter
+import eu.kanade.tachiyomi.data.backup.destination.BackupDelivery
 import eu.kanade.tachiyomi.data.backup.destination.BackupDestination
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreReporter
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
@@ -37,6 +41,7 @@ import kotlin.time.TimeSource
  */
 @Inject
 @SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class, binding = binding<BackupCreationReporter>())
 class BackupNotifier(
     private val context: PlatformContext,
     private val notifications: NotificationPoster,
@@ -44,7 +49,7 @@ class BackupNotifier(
     private val storageFiles: StorageFileResolver,
     // Lazy: the runner restores through this notifier, so each needs the other
     private val restoreRunner: Lazy<BackupRestoreRunner>,
-) : BackupRestoreReporter {
+) : BackupCreationReporter, BackupRestoreReporter {
     private var lastEntriesProgress: TimeSource.Monotonic.ValueTimeMark? = null
 
     fun backupProgress(progress: BackupCreationProgress): AppNotification {
@@ -69,7 +74,7 @@ class BackupNotifier(
     }
 
     @Synchronized
-    fun showBackupProgress(progress: BackupCreationProgress) {
+    override fun onBackupProgress(progress: BackupCreationProgress) {
         if (progress is BackupCreationProgress.Entries && progress.backedUp in 1..<progress.total) {
             val last = lastEntriesProgress
             if (last != null && last.elapsedNow() < PROGRESS_INTERVAL) return
@@ -78,41 +83,26 @@ class BackupNotifier(
         notifications.post(BACKUP_PROGRESS, backupProgress(progress))
     }
 
-    fun withdrawBackupProgress() = notifications.withdraw(BACKUP_PROGRESS)
+    override fun onBackupEnded() = notifications.withdraw(BACKUP_PROGRESS)
 
-    fun showBackupComplete(location: DocumentUri) {
-        withdrawBackupProgress()
+    override fun onBackupCreated(document: DocumentUri) {
         notifications.post(
             BACKUP_COMPLETE,
             AppNotification(
                 kind = AppNotificationKind.BACKUP_RESTORE_COMPLETE,
                 title = context.stringResource(MR.strings.backup_created),
-                body = storageFiles.fromUri(location.value)?.displayablePath ?: location.value,
+                body = storageFiles.fromUri(document.value)?.displayablePath ?: document.value,
                 actions = listOf(
                     NotificationAction(
                         context.stringResource(MR.strings.action_share),
-                        NotificationResponse.Share(location.value, BACKUP_MIME_TYPE),
+                        NotificationResponse.Share(document.value, BACKUP_MIME_TYPE),
                     ),
                 ),
             ),
         )
     }
 
-    /** A backup the user made got to a backup destination, named [destination]. */
-    fun showBackupSaved(destination: String) {
-        withdrawBackupProgress()
-        notifications.post(
-            BACKUP_COMPLETE,
-            AppNotification(
-                kind = AppNotificationKind.BACKUP_RESTORE_COMPLETE,
-                title = context.stringResource(MR.strings.backup_created),
-                body = context.stringResource(MR.strings.backup_saved_to, destination),
-            ),
-        )
-    }
-
-    fun showBackupError(error: String?) {
-        withdrawBackupProgress()
+    override fun onBackupFailed(error: String?) {
         notifications.post(
             BACKUP_COMPLETE,
             AppNotification(
@@ -123,14 +113,46 @@ class BackupNotifier(
         )
     }
 
-    /** An automatic backup didn't get to [destination] for [message]. */
-    fun showDestinationFailed(destination: BackupDestination, message: String?) {
-        val name = context.stringResource(destination.name)
-        showDestinationNotice(destination, context.stringResource(MR.strings.backup_destination_failed, name), message)
+    /**
+     * A delivery that took a backup there ends what the destination's notice said; one of a backup the person made
+     * tells them where it went, or why it didn't. An automatic backup that didn't get there, or waited long, has the
+     * destination's notice say so.
+     */
+    override fun onDelivery(delivery: BackupDelivery) {
+        when (delivery) {
+            is BackupDelivery.Delivered -> {
+                notifications.withdraw(destinationKey(delivery.destination))
+                if (delivery.backup.isManual) showBackupSaved(delivery.destination)
+            }
+            is BackupDelivery.Failed -> if (delivery.isManual) {
+                onBackupFailed(delivery.message)
+            } else {
+                val name = context.stringResource(delivery.destination.name)
+                showDestinationNotice(
+                    delivery.destination,
+                    context.stringResource(MR.strings.backup_destination_failed, name),
+                    delivery.message,
+                )
+            }
+            is BackupDelivery.Waiting -> if (delivery.tellNow) {
+                showDestinationWaiting(delivery.destination, delivery.reason)
+            }
+            BackupDelivery.Idle, BackupDelivery.Unreachable -> Unit
+        }
     }
 
-    /** A backup has waited long for [destination], for [reason]. */
-    fun showDestinationWaiting(destination: BackupDestination, reason: StringResource) {
+    private fun showBackupSaved(destination: BackupDestination) {
+        notifications.post(
+            BACKUP_COMPLETE,
+            AppNotification(
+                kind = AppNotificationKind.BACKUP_RESTORE_COMPLETE,
+                title = context.stringResource(MR.strings.backup_created),
+                body = context.stringResource(MR.strings.backup_saved_to, context.stringResource(destination.name)),
+            ),
+        )
+    }
+
+    private fun showDestinationWaiting(destination: BackupDestination, reason: StringResource) {
         val name = context.stringResource(destination.name)
         showDestinationNotice(
             destination,
@@ -138,9 +160,6 @@ class BackupNotifier(
             context.stringResource(reason),
         )
     }
-
-    /** A backup got to [destination], so what its notice said no longer holds. */
-    fun withdrawDestinationNotice(destination: BackupDestination) = notifications.withdraw(destinationKey(destination))
 
     private fun showDestinationNotice(destination: BackupDestination, title: String, text: String?) {
         notifications.post(
@@ -172,7 +191,7 @@ class BackupNotifier(
         notifications.post(RESTORE_PROGRESS, restoreProgress(content, progress, maxAmount, sync))
     }
 
-    fun withdrawRestoreProgress() = notifications.withdraw(RESTORE_PROGRESS)
+    private fun withdrawRestoreProgress() = notifications.withdraw(RESTORE_PROGRESS)
 
     override fun onRestoreComplete(
         time: Long,
@@ -220,7 +239,9 @@ class BackupNotifier(
         )
     }
 
-    fun showRestoreError(error: String?) {
+    override fun onRestoreCanceled() = onRestoreFailed(context.stringResource(MR.strings.restoring_backup_canceled))
+
+    override fun onRestoreFailed(error: String?) {
         withdrawRestoreProgress()
         notifications.post(
             RESTORE_COMPLETE,

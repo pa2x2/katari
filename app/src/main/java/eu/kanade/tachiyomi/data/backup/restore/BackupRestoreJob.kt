@@ -9,13 +9,7 @@ import app.katari.android.di.appGraph
 import app.katari.backup.notification.BackupNotifier
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
-import kotlinx.coroutines.CancellationException
-import logcat.LogPriority
-import tachiyomi.core.common.util.system.logcat
-import tachiyomi.domain.backup.model.RestoreOptions
-import tachiyomi.domain.storage.DocumentUri
-import tachiyomi.i18n.*
-import tachiyomi.i18n.context.stringResource
+import eu.kanade.tachiyomi.util.system.toResult
 
 class BackupRestoreJob(private val context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
@@ -28,54 +22,14 @@ class BackupRestoreJob(private val context: Context, workerParams: WorkerParamet
 
     override suspend fun doWork(): Result {
         context.appGraph.inject(this)
-
-        val uri = inputData.getString(LOCATION_URI_KEY)?.let(::DocumentUri)
-        val options = inputData.getBooleanArray(OPTIONS_KEY)?.let {
-            RestoreOptions.fromBooleanArray(
-                it,
-                inputData.getNullableStringArray(PROFILES_KEY)?.filterNotNullTo(mutableSetOf()),
-                inputData.getBoolean(ROLL_BACK_ACCOUNT_KEY, false),
-                inputData.keyValueMap[NEW_PROFILE_KEY] as? Long,
-            )
-        }
-
-        if (uri == null || options == null) {
-            return Result.failure()
-        }
-
-        val isSync = inputData.getBoolean(SYNC_KEY, false)
-
+        val input = backupRestoreInputOf(inputData) ?: return Result.failure()
         setForegroundSafely()
-
-        return try {
-            backupRestorerFactory.create(notifier, isSync).restore(uri, options)
-            Result.success()
-        } catch (e: Exception) {
-            if (e is CancellationException) {
-                notifier.showRestoreError(context.stringResource(MR.strings.restoring_backup_canceled))
-                Result.success()
-            } else {
-                logcat(LogPriority.ERROR, e)
-                notifier.showRestoreError(e.message)
-                Result.failure()
-            }
-        } finally {
-            notifier.withdrawRestoreProgress()
-        }
+        return backupRestorerFactory.create(notifier, input.sync).restore(input.uri, input.options).toResult()
     }
 
     override suspend fun getForegroundInfo(): ForegroundInfo = context.appGraph.notificationPoster.foreground(
         BackupNotifier.RESTORE_PROGRESS,
-        notifier.restoreProgress("", 0, 100, inputData.getBoolean(SYNC_KEY, false)),
+        notifier.restoreProgress("", 0, 100, backupRestoreInputOf(inputData)?.sync ?: false),
         ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
     )
-
-    companion object {
-        internal const val LOCATION_URI_KEY = "location_uri" // String
-        internal const val SYNC_KEY = "sync" // Boolean
-        internal const val OPTIONS_KEY = "options" // BooleanArray
-        internal const val PROFILES_KEY = "profiles" // Array<String>, absent to restore every profile
-        internal const val ROLL_BACK_ACCOUNT_KEY = "roll_back_account" // Boolean
-        internal const val NEW_PROFILE_KEY = "new_profile" // Long, absent to restore into the active profile
-    }
 }

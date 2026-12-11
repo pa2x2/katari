@@ -11,9 +11,6 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.destination.BackupDeliveries
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
 import eu.kanade.tachiyomi.util.system.toResult
-import kotlinx.coroutines.CancellationException
-import logcat.LogPriority
-import tachiyomi.core.common.util.system.logcat
 
 /** Makes a backup: an automatic one for the destinations automatic backups go to, or one the user started. */
 class BackupCreateJob(private val context: Context, workerParams: WorkerParameters) :
@@ -27,29 +24,13 @@ class BackupCreateJob(private val context: Context, workerParams: WorkerParamete
 
     override suspend fun doWork(): Result {
         context.appGraph.inject(this)
-
-        val isAutoBackup = inputData.getBoolean(IS_AUTO_BACKUP_KEY, true)
-
-        setForegroundSafely()
-
-        return try {
-            if (isAutoBackup) {
-                deliveries.backUpAutomatically(notifier::showBackupProgress).toResult()
-            } else {
-                val input = backupCreateInputOf(inputData) ?: return Result.failure()
-                deliveries.backUpManually(input.target, input.options, notifier::showBackupProgress)
-                    ?.let(notifier::showBackupComplete)
-                Result.success()
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            logcat(LogPriority.ERROR, e)
-            if (!isAutoBackup) notifier.showBackupError(e.message)
-            Result.failure()
-        } finally {
-            notifier.withdrawBackupProgress()
+        if (inputData.getBoolean(IS_AUTO_BACKUP_KEY, true)) {
+            setForegroundSafely()
+            return deliveries.backUpAutomatically().toResult()
         }
+        val input = backupCreateInputOf(inputData) ?: return Result.failure()
+        setForegroundSafely()
+        return deliveries.backUpManually(input.target, input.options).toResult()
     }
 
     override suspend fun getForegroundInfo(): ForegroundInfo = context.appGraph.notificationPoster.foreground(

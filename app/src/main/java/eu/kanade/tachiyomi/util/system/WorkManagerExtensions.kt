@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.util.system
 import android.content.Context
 import androidx.work.BackoffPolicy
 import androidx.work.CoroutineWorker
+import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ListenableWorker
 import androidx.work.PeriodicWorkRequest
@@ -58,13 +59,17 @@ internal fun WorkInfo.isScheduledBeyondItsPeriod(nowMillis: Long): Boolean {
     return nextScheduleTimeMillis - nowMillis > initialDelayMillis + maxOf(period, WorkRequest.MAX_BACKOFF_MILLIS)
 }
 
-/** Retries the work after [backoff], the policy its shared runner keeps for every platform. */
+/** This input's text values, which shared code encodes work input into. */
+fun Data.textValues(): Map<String, String> =
+    keyValueMap.entries.mapNotNull { (key, value) -> (value as? String)?.let { key to it } }.toMap()
+
 fun WorkOutcome.toResult(): ListenableWorker.Result = when (this) {
     WorkOutcome.Done -> ListenableWorker.Result.success()
     WorkOutcome.RetryLater -> ListenableWorker.Result.retry()
     WorkOutcome.Failed -> ListenableWorker.Result.failure()
 }
 
+/** Retries the work after [backoff], the policy its shared runner keeps for every platform. */
 fun <B : WorkRequest.Builder<B, *>> B.setBackoffCriteria(backoff: WorkBackoff): B = setBackoffCriteria(
     if (backoff.exponential) BackoffPolicy.EXPONENTIAL else BackoffPolicy.LINEAR,
     backoff.initialDelay.inWholeMilliseconds,

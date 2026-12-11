@@ -16,17 +16,51 @@ import app.katari.sourcemigration.session.model.SourceMigrationSession
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
 import app.katari.sourcemigration.session.model.SourceMigrationSessionItem
 import app.katari.sourcemigration.session.model.SourceMigrationSessionStage
+import app.katari.sourcemigration.work.SourceMigrationNotifier
 import kotlinx.coroutines.CancellationException
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.work.WorkOutcome
 
 class SourceMigrationExecutionRunner(
     private val store: SourceMigrationSessionStore,
     private val entryRepository: EntryRepository,
     private val migration: EntryMigrationFeature,
+    private val notifier: SourceMigrationNotifier,
 ) {
-    suspend fun run(
+    /**
+     * Migrates the session's planned entries as the platform's background work, showing how far it got and how it
+     * ended. [beforeProgress] runs before each step's progress shows, such as to move the work into the foreground.
+     */
+    suspend fun run(sessionId: SourceMigrationSessionId, beforeProgress: suspend () -> Unit = {}): WorkOutcome = try {
+        val result = execute(sessionId) { completed, total ->
+            beforeProgress()
+            notifier.showExecutionProgress(sessionId, completed, total)
+        }
+        when (result) {
+            is SourceMigrationExecutionRunResult.Completed -> {
+                notifier.showExecutionComplete(sessionId, result.migratedItems, result.attentionItems)
+                WorkOutcome.Done
+            }
+            SourceMigrationExecutionRunResult.Paused,
+            SourceMigrationExecutionRunResult.NoWork,
+            -> {
+                notifier.withdraw(sessionId)
+                WorkOutcome.Done
+            }
+            SourceMigrationExecutionRunResult.SessionMissing -> WorkOutcome.Failed
+        }
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        logcat(LogPriority.ERROR, error) { "Source Migration execution failed for ${sessionId.value}" }
+        WorkOutcome.RetryLater
+    }
+
+    private suspend fun execute(
         sessionId: SourceMigrationSessionId,
-        onProgress: suspend (completed: Int, total: Int) -> Unit = { _, _ -> },
+        onProgress: suspend (completed: Int, total: Int) -> Unit,
     ): SourceMigrationExecutionRunResult {
         val session = startOrReload(sessionId) ?: return SourceMigrationExecutionRunResult.SessionMissing
         if (session.stage == SourceMigrationSessionStage.EXECUTION_PAUSED || session.cancellationRequested) {

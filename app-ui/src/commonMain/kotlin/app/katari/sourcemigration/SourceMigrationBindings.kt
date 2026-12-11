@@ -10,6 +10,7 @@ import app.katari.sourcemigration.execution.SourceMigrationExecutionRunner
 import app.katari.sourcemigration.review.SourceMigrationCandidateEntryResolver
 import app.katari.sourcemigration.review.SourceMigrationTargetSelector
 import app.katari.sourcemigration.session.SourceMigrationSessionStore
+import app.katari.sourcemigration.work.SourceMigrationNotifier
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -36,12 +37,14 @@ object SourceMigrationBindings {
         entryRepository: EntryRepository,
         networkToLocalEntry: NetworkToLocalEntry,
         migration: EntryMigrationFeature,
+        notifier: SourceMigrationNotifier,
     ): SourceMigrationDiscoveryRunner = SourceMigrationDiscoveryRunner(
         store = store,
         discovery = discovery,
         entryRepository = entryRepository,
         networkToLocalEntry = networkToLocalEntry,
         migration = migration,
+        notifier = notifier,
     )
 
     @Provides
@@ -57,7 +60,8 @@ object SourceMigrationBindings {
         store: SourceMigrationSessionStore,
         entryRepository: EntryRepository,
         migration: EntryMigrationFeature,
-    ): SourceMigrationExecutionRunner = SourceMigrationExecutionRunner(store, entryRepository, migration)
+        notifier: SourceMigrationNotifier,
+    ): SourceMigrationExecutionRunner = SourceMigrationExecutionRunner(store, entryRepository, migration, notifier)
 
     @Provides
     @SingleIn(AppScope::class)
