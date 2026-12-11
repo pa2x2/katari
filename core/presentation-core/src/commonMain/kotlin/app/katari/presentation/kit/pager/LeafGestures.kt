@@ -81,9 +81,8 @@ private suspend fun AwaitPointerEventScope.holdCorner(
  */
 internal suspend fun PointerInputScope.leafDrags(state: PageTurnState, scope: CoroutineScope) {
     awaitEachGesture {
+        // A page's tap takes every touch press, so only a taken move keeps the drag the page's, as a held corner's are
         val down = awaitFirstDown(requireUnconsumed = false)
-        // A lifted corner took it
-        if (down.isConsumed) return@awaitEachGesture
         if (down.type == PointerType.Mouse && !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
         val velocity = VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
         var drag: LeafDrag? = null
