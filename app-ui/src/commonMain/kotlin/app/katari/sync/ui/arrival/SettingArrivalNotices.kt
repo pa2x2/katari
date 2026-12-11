@@ -5,7 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.presentation.kit.feedback.LocalAppMessages
 import app.katari.presentation.kit.feedback.MessageAction
@@ -16,35 +16,43 @@ import app.katari.sync.ui.arrival.change.itemsText
 import app.katari.sync.ui.arrival.change.line
 import app.katari.sync.ui.choice.settingRows
 import app.katari.ui.di.LocalAppUiGraph
-import kotlinx.coroutines.launch
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Tells the settings each sync changes here from other devices while the app is open, once, as a message on the screen
- * the person is on, with Keep mine keeping them all ([app.katari.sync.client.arrival.SettingArrivals]). Sync → Changed
- * on other devices lists them afterwards.
+ * the person is on, with Review opening those changes in a sheet ([ArrivalSheet]), whose See all changes opens
+ * Sync → Changed on other devices ([onOpenAll]).
  */
 @Composable
-fun SettingArrivalNotices(graph: SyncUiGraph = LocalAppUiGraph.current) {
+fun SettingArrivalNotices(onOpenAll: () -> Unit, graph: SyncUiGraph = LocalAppUiGraph.current) {
     val messages = LocalAppMessages.current
-    val scope = rememberCoroutineScope()
+    val model = metroViewModel<ArrivedSettingsViewModel>()
     var arrived by remember { mutableStateOf<List<ArrivedSetting>?>(null) }
+    // The told changes rather than their sync: a later sync that changes one again takes it into its own batch
+    var reviewing by rememberSaveable { mutableStateOf<LongArray?>(null) }
     LaunchedEffect(graph) { graph.settingArrivals.arrivals().collect { if (it.isNotEmpty()) arrived = it } }
+    reviewing?.let { ids ->
+        ArrivalSheet(
+            ids = ids.toSet(),
+            model = model,
+            onDismissRequest = { reviewing = null },
+            onSeeAll = {
+                reviewing = null
+                onOpenAll()
+            },
+            graph = graph,
+        )
+    }
     val told = arrived ?: return
     val text = arrivalText(told, graph.changeLookups)
-    val keepMine = stringResource(MR.strings.sync_keep_mine)
+    val review = stringResource(MR.strings.sync_arrived_review)
     LaunchedEffect(told) {
         if (text != null) {
-            val batch = told.first().batch
-            messages.show(
-                text,
-                long = true,
-                action = MessageAction(keepMine) {
-                    scope.launch { graph.settingArrivals.keepMine(batch) }
-                },
-            )
+            val ids = told.map { it.id }.toLongArray()
+            messages.show(text, long = true, action = MessageAction(review) { reviewing = ids })
         }
         arrived = null
     }
@@ -58,14 +66,9 @@ fun SettingArrivalNotices(graph: SyncUiGraph = LocalAppUiGraph.current) {
 @Composable
 private fun arrivalText(arrived: List<ArrivedSetting>, lookups: ChangeLookups): String? {
     val settingRows = settingRows()
-    val rows = arrivedRows(arrived, settingRows, lookups)
-    val told = rows.flatMap { it.settings }.ifEmpty { return null }
-    val first = told.first()
-    val device = if (told.all { it.from == first.from }) {
-        first.fromName()
-    } else {
-        stringResource(MR.strings.sync_arrived_other_devices)
-    }
+    val rows = arrivedRows(arrived, settingRows, lookups).ifEmpty { return null }
+    val device = rows.fromName()
+    val first = rows.first().newest
     val single = rows.singleOrNull()
     val parts = single?.parts.orEmpty()
     val part = parts.singleOrNull()?.takeIf { it.full == it.text }
@@ -79,6 +82,6 @@ private fun arrivalText(arrived: List<ArrivedSetting>, lookups: ChangeLookups): 
         part != null -> stringResource(MR.strings.sync_arrived_change_from, device, parts.line(rowTitle = null))
         name != null -> stringResource(MR.strings.sync_arrived_named, name, device)
         area != null -> stringResource(MR.strings.sync_arrived_area, area, device)
-        else -> pluralStringResource(MR.plurals.sync_arrived_settings, told.size, told.size, device)
+        else -> rows.settingCount().let { pluralStringResource(MR.plurals.sync_arrived_settings, it, it, device) }
     }
 }

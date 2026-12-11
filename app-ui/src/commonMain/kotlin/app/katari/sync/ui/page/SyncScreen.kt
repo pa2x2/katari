@@ -158,9 +158,12 @@ class SyncScreen : SearchableSettings(), SyncJoinOrigin {
                             choices = choices,
                             profilesNotSynced = profilesNotSynced,
                             missingExtensions = missingExtensions,
-                            // Counted as Changed on other devices lists them, without the ones that read as before
-                            arrived = arrivedRows(arrived, settingRows(), LocalAppUiGraph.current.changeLookups)
-                                .sumOf { it.settings.size },
+                            // As Changed on other devices lists them, without the ones that read as before
+                            arrived = arrivedRows(
+                                arrived.orEmpty(),
+                                settingRows(),
+                                LocalAppUiGraph.current.changeLookups,
+                            ),
                             use = use,
                             actions = actions,
                         )

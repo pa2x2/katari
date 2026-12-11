@@ -17,6 +17,7 @@ data class ArrivedSetting(
     val keepMine: KeepMine,
     /** What the other devices changed; null on a change noted before the app kept the value it arrived with. */
     val change: ArrivedChange?,
+    val seen: Boolean,
 ) {
     /** The menu whose settings [key] syncs with, whose arrival is told and kept as one. */
     val menu: MenuSettings?
@@ -37,6 +38,9 @@ enum class KeepMine {
 
     /** Used, and this device still keeps the setting to itself. */
     KEPT_HERE,
+
+    /** Used to put this device's value back on every device; the setting kept syncing. */
+    KEPT_EVERYWHERE,
 
     /** Used, but the setting syncs again since, so what it kept may have been replaced. */
     SYNCED_AGAIN,
