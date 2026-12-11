@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,7 +57,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * Picks a source and one of its presets for a new feed in one sheet, marking the presets that already have a feed. Where
  * the sheet has room, the chosen source's presets sit beside the sources; otherwise a source row unfolds in place to
- * list them.
+ * list them. A source's presets end with a way to build a filtered one once [hasFilters] knows it has filters; the
+ * sheet asks for that through [onSourceOpened] when it shows a source's presets.
  */
 @Composable
 internal fun AddFeedSheet(
@@ -64,6 +66,8 @@ internal fun AddFeedSheet(
     feeds: List<SourceFeed>,
     presetsFor: (Source) -> List<SourceFeedPreset>,
     onSelectPreset: (Source, SourceFeedPreset) -> Unit,
+    hasFilters: (Source) -> Boolean,
+    onSourceOpened: (Source) -> Unit,
     onCreateFilteredFeed: (Source) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
@@ -86,6 +90,7 @@ internal fun AddFeedSheet(
             val shownSources = sourceGroups.flatMap { it.sources }
             // Beside the list, a source is always chosen, so its feeds show before any is pressed
             val chosenSource = shownSources.firstOrNull { it.key() == expandedSourceKey } ?: shownSources.firstOrNull()
+            LaunchedEffect(chosenSource?.id) { chosenSource?.let(onSourceOpened) }
             SheetListDetail(
                 list = { detailBeside ->
                     val rows = buildList {
@@ -96,7 +101,7 @@ internal fun AddFeedSheet(
                                 add(AddFeedRow.SourceRow(source, expanded))
                                 if (expanded) {
                                     presetsFor(source).forEach { add(AddFeedRow.Preset(source, it)) }
-                                    add(AddFeedRow.Filtered(source))
+                                    if (hasFilters(source)) add(AddFeedRow.Filtered(source))
                                 }
                             }
                         }
@@ -153,7 +158,11 @@ internal fun AddFeedSheet(
                     if (chosenSource != null) {
                         item(key = "chosen-${chosenSource.key()}") { RowGroupHeader(text = chosenSource.name) }
                         rowGroupItems(
-                            items = presetsFor(chosenSource) + null,
+                            // null stands for the filtered-feed row after the presets
+                            items = buildList<SourceFeedPreset?> {
+                                addAll(presetsFor(chosenSource))
+                                if (hasFilters(chosenSource)) add(null)
+                            },
                             key = { it?.id ?: "filtered" },
                         ) { preset ->
                             if (preset != null) {

@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.browse.feed
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
@@ -20,8 +21,11 @@ import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.domain.source.model.latestFeedPreset
 import eu.kanade.domain.source.model.popularFeedPreset
 import eu.kanade.domain.source.service.BrowseFeedService
+import eu.kanade.tachiyomi.ui.browse.catalog.CatalogFilterLoader
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -46,6 +50,7 @@ class FeedsViewModel(
     private val getEnabledCatalogSources: GetEnabledCatalogSources,
     private val sourceManager: SourceManager,
     private val activeProfileProvider: ActiveProfileProvider,
+    entryCatalogueFeature: EntryCatalogueFeature,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -57,6 +62,8 @@ class FeedsViewModel(
 
     val state: StateFlow<FeedsViewModel.State>
         field = MutableStateFlow<FeedsViewModel.State>(State())
+
+    private val filterLoader = CatalogFilterLoader(entryCatalogueFeature)
 
     /** The tab's use, which the feeds it shows wait on before following another device. */
     val use = FeedUse()
@@ -185,6 +192,18 @@ class FeedsViewModel(
         return builtin + custom
     }
 
+    /**
+     * Reads whether [source] has filters, so Add feed offers a filtered feed only where there are some. A list that
+     * fails to load counts as having filters, as the catalogue then offers the filter sheet to retry it.
+     */
+    fun checkSourceFilters(source: Source) {
+        if (source.id in state.value.sourceHasFilters) return
+        viewModelScope.launchIO {
+            val hasFilters = runCatching { filterLoader.load(source.id).isNotEmpty() }.getOrDefault(true)
+            state.update { it.copy(sourceHasFilters = it.sourceHasFilters.putting(source.id, hasFilters)) }
+        }
+    }
+
     fun activeFeed(): SourceFeed? {
         val enabledFeeds = state.value.enabledFeeds
         return enabledFeeds.firstOrNull { it.id == state.value.selectedFeedId }
@@ -267,6 +286,8 @@ class FeedsViewModel(
         val sourcesLoaded: Boolean = false,
         val selectedFeedId: String? = null,
         val dialog: Dialog? = null,
+        /** Whether each source Add feed has shown has filters; a source not read yet is missing. */
+        val sourceHasFilters: PersistentMap<Long, Boolean> = persistentMapOf(),
     ) {
         fun isFeedValid(feed: SourceFeed): Boolean {
             if (!sourcesLoaded) return true
