@@ -276,7 +276,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Marks for recognised text on a page | `PageTextMarks` | |
 | Running text in a readable column | `ReadingColumn` | |
 | Two pages side by side | `PageSpread` | |
-| A reader's pages turned left or right, sliding or as the leaves of a printed book | `BookPager`, `rememberPageTurnState` | With `leaves`, a drag lifts and turns a leaf and `PageTurnState.turnTo` turns one by itself; one page turns about its `binding` edge, and two with `spread` about the split between them |
+| A reader's pages turned left or right, sliding or as the leaves of a printed book | `BookPager`, `rememberPageTurnState` | With `leaves`, a drag lifts and turns a leaf and `PageTurnState.turnTo` turns one by itself; one page turns about its `binding` edge, and two with `spread` about the split between them. A page turns whole unless it marks its leaf with `Modifier.pageLeaf`, as a comic marks its picture so the background around it stays |
 | A long strip of page images | `PageStrip` | With `maxWidth` it keeps the pages to a centred column, such as a strip previewed in the immersive feed |
 | Title and actions beside media that leaves room for them, such as a tall page in a wide window | `PanelBesideMedia` | Over the media otherwise; the caller says how wide the media is drawn |
 | A preview of reading colours | `ReadingPageSample` | |

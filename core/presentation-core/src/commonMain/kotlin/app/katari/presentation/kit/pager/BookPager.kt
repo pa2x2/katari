@@ -3,7 +3,6 @@ package app.katari.presentation.kit.pager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.pager.PagerScope
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,8 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
@@ -42,10 +39,11 @@ enum class PageBinding {
  * or corner it holds and lets it fall back or turn over when let go, a mouse pointer resting near an outer corner lifts
  * it, so a click there turns it, and [PageTurnState.turnTo] turns it by itself. One page alone turns about its
  * [binding] edge; with [spread], two pages show and turn about the split between them, where
- * [app.katari.presentation.kit.layout.PageSpread] splits them. A leaf is the page's whole box, laid on the paper the
- * pages are read on. Unlike a [HorizontalPager], it leaves the wheel and keys to the reader, and it keeps the page on
- * each side composed, to show under a lifted leaf. While [userScrollEnabled] is false, as on an e-ink screen, drags
- * neither slide nor lift pages, and only the reader turns them.
+ * [app.katari.presentation.kit.layout.PageSpread] splits them. A leaf is the part of its page marked with [pageLeaf],
+ * such as a comic's picture, or else the page's whole box, laid on the paper the pages are read on. Unlike a
+ * [HorizontalPager], it leaves the wheel and keys to the reader, and it keeps the page on each side composed, to show
+ * under a lifted leaf. While [userScrollEnabled] is false, as on an e-ink screen, drags neither slide nor lift pages,
+ * and only the reader turns them.
  */
 @Composable
 fun BookPager(
@@ -88,6 +86,7 @@ fun BookPager(
             leafSide = if (binding == PageBinding.Left) 1 else -1,
             reverseLayout = reverseLayout,
             key = keyOf,
+            leafBounds = { page -> state.pages[page]?.leafBounds().orEmpty() },
             throwVelocity = with(density) { THROW_SPEED.toPx() },
             cornerReach = with(density) { CORNER_REACH.toPx() },
             lift = with(density) { Offset(CORNER_LIFT_ACROSS.toPx(), CORNER_LIFT_DOWN.toPx()) },
@@ -108,7 +107,7 @@ fun BookPager(
             .drawWithContent {
                 drawContent()
                 val pose = state.shown ?: return@drawWithContent
-                with(painter) { drawLeaf(pose, state.layers::get, paper) }
+                with(painter) { drawLeaf(pose, { page -> state.pages[page]?.layer }, paper) }
             }
     } else {
         Modifier
@@ -135,28 +134,6 @@ fun BookPager(
                 pageContent(page)
             }
         }
-    }
-}
-
-/**
- * A page that records what it draws for a leaf to show, and draws nothing itself while a leaf is up, which then shows
- * it.
- */
-@Composable
-private fun RecordedPage(state: PageTurnState, key: Any, content: @Composable () -> Unit) {
-    val layer = rememberGraphicsLayer()
-    DisposableEffect(state, key, layer) {
-        state.layers[key] = layer
-        onDispose { if (state.layers[key] === layer) state.layers.remove(key) }
-    }
-    Box(
-        modifier = Modifier.drawWithContent {
-            layer.record { this@drawWithContent.drawContent() }
-            if (!state.covers) drawLayer(layer)
-        },
-        propagateMinConstraints = true,
-    ) {
-        content()
     }
 }
 

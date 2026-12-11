@@ -3,6 +3,7 @@ package app.katari.presentation.kit.pager
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Paint
@@ -35,33 +36,25 @@ internal class PageCurlPainter {
 
     fun DrawScope.drawLeaf(pose: LeafPose, layers: (Any) -> GraphicsLayer?, paper: Color) {
         val turn = pose.turn
-        val spine = pose.spine
-        val sideHalf = if (turn.side > 0) Rect(spine, 0f, size.width, size.height) else Rect(0f, 0f, spine, size.height)
-        val otherHalf = if (turn.side >
-            0
-        ) {
-            Rect(0f, 0f, spine, size.height)
-        } else {
-            Rect(spine, 0f, size.width, size.height)
-        }
         val space = pose.space
-        val toScreen = Affine(turn.side.toFloat(), 0f, 0f, 1f, spine, 0f)
-        val fromFront = Affine(turn.side.toFloat(), 0f, 0f, 1f, -turn.side * spine, 0f)
+        val side = turn.side.toFloat()
+        val spine = space.spine
+        val toScreen = Affine(side, 0f, 0f, 1f, spine, space.top)
+        val fromFront = Affine(side, 0f, 0f, 1f, -side * spine, -space.top)
         // The leaf's back carries the other half of the page it turns to, which lands mirrored across the spine
-        val fromBack = Affine(-turn.side.toFloat(), 0f, 0f, 1f, turn.side * spine, 0f)
+        val fromBack = Affine(-side, 0f, 0f, 1f, side * spine, -space.top)
 
-        clipRect(sideHalf.left, sideHalf.top, sideHalf.right, sideHalf.bottom) { layers(turn.under)?.let(::drawLayer) }
-        turn.still?.let { still ->
-            clipRect(otherHalf.left, otherHalf.top, otherHalf.right, otherHalf.bottom) {
-                layers(still)?.let(::drawLayer)
-            }
+        val area = space.area
+        clipRect(area.left, area.top, area.right, area.bottom) { layers(turn.under)?.let(::drawLayer) }
+        clipRect(area.left, area.top, area.right, area.bottom, ClipOp.Difference) {
+            layers(turn.still)?.let(::drawLayer)
         }
         val leaf = layers(turn.leaf)
         val back = turn.back?.let(layers)
         val leafRect = space.rect
         val curl = space.curlOf(pose.grab, pose.held)
         if (curl == null) {
-            clipRect(sideHalf.left, sideHalf.top, sideHalf.right, sideHalf.bottom) {
+            clipRect(area.left, area.top, area.right, area.bottom) {
                 drawRect(paper)
                 leaf?.let(::drawLayer)
             }
@@ -264,16 +257,21 @@ private fun Curl.seamOf(from: Float, to: Float): Float {
     return if (shown > SEAM) SEAM * width / shown else width
 }
 
-/** A turn's leaf held at [held] by its point [grab], in a [space] whose spine is [spine] pixels from the left. */
-internal class LeafPose(val turn: LeafTurn, val space: LeafSpace, val spine: Float, val grab: Offset, val held: Offset)
+/** A turn's leaf held at [held] by its point [grab]. */
+internal class LeafPose(val turn: LeafTurn, val grab: Offset, val held: Offset) {
+    val space: LeafSpace get() = turn.space
+}
 
 /**
  * The pages a turn draws, by key: [leaf] is the face of the leaf up where it starts flat, [under] the page it uncovers
- * and [still] the page whose other half lies beside the spine with two pages. [back] is the page whose other half the
- * leaf's back carries with two pages; one page alone has plain paper behind it. The leaf lies on [side] of the spine,
- * 1 for its right.
+ * where the leaf lies, and [still] the page turned from, which stays where it is everywhere else, as the other half of
+ * two pages and whatever lies round a leaf smaller than its page. [back] is the page whose other half the leaf's back
+ * carries with two pages; one page alone has plain paper behind it.
  */
-internal class LeafTurn(val side: Int, val leaf: Any, val under: Any, val back: Any?, val still: Any?)
+internal class LeafTurn(val space: LeafSpace, val leaf: Any, val under: Any, val back: Any?, val still: Any) {
+    /** The side of the spine the leaf lies on, 1 for its right. */
+    val side: Int get() = space.side
+}
 
 /** How the leaf's face up is darkened as it rises round the cylinder, [angle] radians from flat. */
 private fun frontShade(angle: Float): Color =

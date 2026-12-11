@@ -1,6 +1,7 @@
 package app.katari.presentation.kit.pager
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import kotlin.math.PI
 import kotlin.math.hypot
 import kotlin.math.max
@@ -15,10 +16,27 @@ import kotlin.math.sin
  * held at its grabbed point, which lies at `grab` when flat and is pulled to `held`.
  */
 
-/** The leaf's size in leaf space and the radius it bends to at most, in pixels. */
-internal class LeafSpace(val width: Float, val height: Float, val maxRadius: Float) {
+/**
+ * The leaf's size in leaf space and the radius it bends to at most, in pixels, and where it lies in the pager: on [side]
+ * of its spine, 1 for the right, which runs down from ([spine], [top]).
+ */
+internal class LeafSpace(
+    val width: Float,
+    val height: Float,
+    val maxRadius: Float,
+    val side: Int,
+    val spine: Float,
+    val top: Float,
+) {
     /** The leaf lying flat, corner by corner. */
     val rect: List<Offset> = listOf(Offset.Zero, Offset(width, 0f), Offset(width, height), Offset(0f, height))
+
+    /** Where the leaf lies flat in the pager. */
+    val area: Rect = Rect(minOf(spine, spine + side * width), top, maxOf(spine, spine + side * width), top + height)
+
+    fun toLeaf(pager: Offset): Offset = Offset(side * (pager.x - spine), pager.y - top)
+
+    fun toPager(leaf: Offset): Offset = Offset(spine + side * leaf.x, top + leaf.y)
 }
 
 internal class Curl(val direction: Offset, val axis: Float, val radius: Float) {
@@ -127,10 +145,6 @@ internal class Affine(
                 ty = shift * dir.y,
             )
         }
-
-        /** Mirrors x across x = [mirror] when [flip], and keeps y. */
-        fun mirrorX(flip: Boolean, mirror: Float): Affine =
-            if (flip) Affine(-1f, 0f, 0f, 1f, 2f * mirror, 0f) else Affine(1f, 0f, 0f, 1f, 0f, 0f)
     }
 }
 
