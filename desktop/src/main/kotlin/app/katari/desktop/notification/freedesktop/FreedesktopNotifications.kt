@@ -2,6 +2,7 @@ package app.katari.desktop.notification.freedesktop
 
 import app.katari.desktop.notification.SystemNotifications
 import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationResponse
 import app.katari.ui.notification.NotificationUrgency
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -27,9 +28,10 @@ import kotlin.time.Duration.Companion.seconds
  * such as a server set to override the app's timeouts, shows again with the next update. Without a server, each
  * notification goes to [SystemNotifications.Listener.unshown], and that is logged once until a server shows one again.
  *
- * The ids of what shows are kept in the [record] as well, so a later connection or run of the app replaces or takes
- * away what an earlier one showed under a key, as Android's ids do. They are taken in when the server is first reached,
- * and only while the same server runs; the work under way an earlier run showed ended with it, so that is taken away.
+ * The ids of what shows are kept in the [record] as well, with their durable answers, so a later connection or run of
+ * the app replaces, takes away and answers what an earlier one showed under a key, as Android's ids and intents do.
+ * They are taken in when the server is first reached, and only while the same server runs; the work under way an
+ * earlier run showed ended with it, so that is taken away.
  */
 internal class FreedesktopNotifications(
     private val appName: String,
@@ -103,7 +105,10 @@ internal class FreedesktopNotifications(
         when (command) {
             is Command.Show -> display(command.key, command.notification)
             is Command.Withdraw -> takeAway(command.key)
-            Command.Resume -> if (record.read()?.notifications.orEmpty().any { it.ongoing }) takeInRecorded()
+            // Answers come only over a connection to the server
+            Command.Resume -> if (record.read()?.notifications.orEmpty().any { it.ongoing || it.answers != null }) {
+                takeInRecorded()
+            }
             is Command.Close -> error("Closing ends the worker")
         }
     }
@@ -120,9 +125,13 @@ internal class FreedesktopNotifications(
             val replaced = shown[key]
             val id = server.notify(notification.toServer(capabilities), replacesId = replaced?.id ?: 0)
             if (replaced != null && replaced.id != id) forget(replaced.id)
-            shown[key] = Shown(id, notification.isOngoing, notification)
+            val entry =
+                Shown(id, notification.isOngoing, notification.onClick, notification.actions.map { it.response })
+            shown[key] = entry
             keys[id] = key
-            if (replaced?.id != id || replaced.ongoing != notification.isOngoing) save()
+            val recordChanged = replaced?.id != id || replaced.ongoing != entry.ongoing ||
+                replaced.recordedAnswers() != entry.recordedAnswers()
+            if (recordChanged) save()
             toldNoService = false
         } catch (e: NoNotificationService) {
             serverChanged()
@@ -206,11 +215,11 @@ internal class FreedesktopNotifications(
             return
         }
         val earlierRun = !tookInEarlierRun
-        recorded.notifications.forEach { (key, id, ongoing) ->
+        recorded.notifications.forEach { (key, id, ongoing, answers) ->
             if (ongoing && earlierRun) {
                 server.closeNotification(id)
             } else if (key !in shown) {
-                shown[key] = Shown(id, ongoing, notification = null)
+                shown[key] = Shown(id, ongoing, answers?.onClick, answers?.actions.orEmpty())
                 keys[id] = key
             }
         }
@@ -223,7 +232,7 @@ internal class FreedesktopNotifications(
             ShownNotifications(
                 identity,
                 shown.map { (key, entry) ->
-                    ShownNotificationId(key, entry.id, entry.ongoing)
+                    ShownNotificationId(key, entry.id, entry.ongoing, entry.recordedAnswers())
                 },
             ),
         )
@@ -233,11 +242,11 @@ internal class FreedesktopNotifications(
         when (signal) {
             is NotificationSignal.ActivationToken -> if (signal.id in keys) activationTokens[signal.id] = signal.token
             is NotificationSignal.ActionInvoked -> {
-                val notification = keys[signal.id]?.let(shown::get)?.notification ?: return
+                val shown = keys[signal.id]?.let(shown::get) ?: return
                 val response = if (signal.actionKey == DEFAULT_ACTION) {
-                    notification.onClick
+                    shown.onClick
                 } else {
-                    signal.actionKey.toIntOrNull()?.let(notification.actions::getOrNull)?.response
+                    signal.actionKey.toIntOrNull()?.let(shown.actions::getOrNull)
                 }
                 val token = activationTokens.remove(signal.id)
                 response?.let { listener.answered(it, token) }
@@ -328,8 +337,23 @@ internal class FreedesktopNotifications(
         closedWork.clear()
     }
 
-    /** @param notification null for one taken in from the [record], whose answers this run doesn't know. */
-    private class Shown(val id: Int, val ongoing: Boolean, val notification: AppNotification?)
+    /**
+     * @param actions the answers of the notification's actions, by their place; for one taken in from the [record],
+     * null for an answer that ended with the run that showed it.
+     */
+    private class Shown(
+        val id: Int,
+        val ongoing: Boolean,
+        val onClick: NotificationResponse?,
+        val actions: List<NotificationResponse?>,
+    ) {
+        fun recordedAnswers(): RecordedAnswers? {
+            val durableClick = onClick as? NotificationResponse.Durable
+            val durableActions = actions.map { it as? NotificationResponse.Durable }
+            if (durableClick == null && durableActions.all { it == null }) return null
+            return RecordedAnswers(durableClick, durableActions)
+        }
+    }
 
     private sealed interface Command {
         class Show(val key: String, val notification: AppNotification) : Command

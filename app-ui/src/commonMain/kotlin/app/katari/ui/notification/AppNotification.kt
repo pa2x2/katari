@@ -3,6 +3,7 @@ package app.katari.ui.notification
 import app.katari.notification.NotificationKind
 import coil3.Image
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
+import kotlinx.serialization.Serializable
 import kotlin.time.Duration
 
 /**
@@ -47,20 +48,31 @@ enum class NotificationUrgency {
 class NotificationAction(val label: String, val response: NotificationResponse)
 
 sealed interface NotificationResponse {
+    /**
+     * An answer told by data alone, so it still answers after the app's process that posted it has ended: Android's
+     * notification intents carry it, and the desktop records it beside what shows and answers it in a later run.
+     */
+    @Serializable
+    sealed interface Durable : NotificationResponse
+
     /** Brings the app forward and opens [destination] in it. */
-    data class Open(val destination: HomeDestination) : NotificationResponse
+    @Serializable
+    data class Open(val destination: HomeDestination) : Durable
 
     /** Opens [url] in the browser, or the app that takes such links, rather than in this app. */
-    data class OpenLink(val url: String) : NotificationResponse
+    @Serializable
+    data class OpenLink(val url: String) : Durable
 
     /** Opens the file at [path] in the app the user has for files of [mimeType], rather than in this app. */
-    data class OpenFile(val path: String, val mimeType: String) : NotificationResponse
+    @Serializable
+    data class OpenFile(val path: String, val mimeType: String) : Durable
 
     /**
      * Hands the document at [uri] to another app the user picks, through the platform's share sheet. A platform without
      * one leaves out what would answer this.
      */
-    data class Share(val uri: String, val mimeType: String) : NotificationResponse
+    @Serializable
+    data class Share(val uri: String, val mimeType: String) : Durable
 
     /** Brings the app forward and runs [action] in it, such as asking a question over what it shows. */
     class Show(val action: () -> Unit) : NotificationResponse
@@ -69,8 +81,9 @@ sealed interface NotificationResponse {
     class Run(val action: suspend () -> Unit) : NotificationResponse
 
     /**
-     * Carries out [command] and leaves the app as it is. Unlike [Run], it still answers after the app's process has
-     * ended, as a notification of what an update found stays long after the update.
+     * Carries out [command] and leaves the app as it is. Unlike [Run], it is [Durable], as a notification of what an
+     * update found stays long after the update.
      */
-    data class Apply(val command: NotificationCommand) : NotificationResponse
+    @Serializable
+    data class Apply(val command: NotificationCommand) : Durable
 }

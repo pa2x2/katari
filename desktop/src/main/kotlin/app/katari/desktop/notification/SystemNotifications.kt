@@ -23,8 +23,8 @@ interface SystemNotifications {
     fun withdraw(key: String)
 
     /**
-     * Takes away what shows work under way that an earlier run of the app left, which ended with that run, as when it
-     * crashed: called as the app starts.
+     * Takes in what an earlier run of the app left: takes away what shows work under way, which ended with that run, as
+     * when it crashed, and answers the rest when the user does. Called as the app starts.
      */
     fun resume()
 

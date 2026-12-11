@@ -121,7 +121,7 @@ class DesktopNotifications(
         shownKinds.filterValues { it == kind }.keys.forEach(::withdraw)
     }
 
-    /** Takes away what shows work under way that an earlier run left. Called as the app starts. */
+    /** Takes in what an earlier run left: see [SystemNotifications.resume]. Called as the app starts. */
     fun resume() = system.value.resume()
 
     /** Takes away what shows work under way, which ends with the app. Called as the app ends. */
