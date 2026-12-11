@@ -1,12 +1,12 @@
 package app.katari.desktop.autostart
 
-import app.katari.desktop.application.launch.LaunchArguments
+import app.katari.desktop.application.LauncherContract
 import java.nio.file.Path
 
 /**
  * The desktop entry that starts the app at login, by XDG Autostart, which GNOME, KDE Plasma, Xfce, Cinnamon, MATE,
  * LXQt, Budgie and sessions systemd starts read from the user's autostart folder. It runs [program] with
- * [LaunchArguments.START_IN_TRAY_ARGUMENT], and marks itself as the app's own, so the app only ever changes or removes
+ * [LauncherContract.START_IN_TRAY_ARGUMENT], and marks itself as the app's own, so the app only ever changes or removes
  * an entry it wrote.
  * `TryExec` has the desktop skip the entry while [program] is gone, as when the AppImage moved, until the app runs from
  * its new place and writes the entry again.
@@ -19,7 +19,7 @@ internal object AutostartEntry {
         appendLine("[Desktop Entry]")
         appendLine("Type=Application")
         appendLine("Name=${escaped(name)}")
-        appendLine("Exec=${escaped(execArgument(program.toString()))} ${LaunchArguments.START_IN_TRAY_ARGUMENT}")
+        appendLine("Exec=${escaped(execArgument(program.toString()))} ${LauncherContract.START_IN_TRAY_ARGUMENT}")
         appendLine("TryExec=${escaped(program.toString())}")
         appendLine("Icon=${escaped(icon)}")
         appendLine("Terminal=false")

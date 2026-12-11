@@ -1,6 +1,7 @@
 package app.katari.desktop.application.classdata
 
 import app.katari.core.metro.AppCoroutineScope
+import app.katari.desktop.application.LauncherContract
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -31,7 +32,7 @@ import kotlin.time.TimeSource
 @Inject
 @SingleIn(AppScope::class)
 class ClassDataArchive(@AppCoroutineScope private val scope: CoroutineScope) {
-    private val folder = System.getProperty(FOLDER_PROPERTY)?.let { ClassDataFolder(Path(it)) }
+    private val folder = System.getProperty(LauncherContract.CLASS_DATA_PROPERTY)?.let { ClassDataFolder(Path(it)) }
     private var upkeep: Job? = null
 
     fun start() {
@@ -81,8 +82,6 @@ class ClassDataArchive(@AppCoroutineScope private val scope: CoroutineScope) {
     private fun sharesClasses() = SHARING in System.getProperty("java.vm.info").orEmpty()
 
     private companion object {
-        // Set by the AppImage's launcher, which AssembleAppDirTask writes
-        const val FOLDER_PROPERTY = "katari.classData"
         const val ARCHIVE_OPTION = "-XX:SharedArchiveFile="
         const val SHARING = "sharing"
 
