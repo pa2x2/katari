@@ -1,0 +1,19 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsMainScreen.kt
+  s_1ff17e50f150a5::t_8537e709740002 7,103-111,149-150,164
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "463ad0b7fd501b6b578a82a1a10f7919e8b21e4c",
+  "prompts": {},
+  "sessions": {
+    "s_1ff17e50f150a5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cbe15bbe-9526-4433-b294-473b5b5822bb",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
