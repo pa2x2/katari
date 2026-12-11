@@ -1,6 +1,7 @@
 package app.katari.desktop.time
 
 import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.platform.LinuxApi
 import app.katari.ui.automaticcheck.SleepCountingClock
 import com.sun.jna.Function
 import dev.zacsweers.metro.Inject
@@ -11,6 +12,7 @@ import dev.zacsweers.metro.Inject
  */
 @Inject
 class BootTimeClock(private val operatingSystem: DesktopOperatingSystem) : SleepCountingClock {
+    @OptIn(LinuxApi::class)
     override fun elapsedMillis(): Long = when (operatingSystem) {
         DesktopOperatingSystem.LINUX -> {
             // struct timespec: seconds and nanoseconds, a 64-bit long each on the 64-bit systems the app runs on
@@ -22,6 +24,7 @@ class BootTimeClock(private val operatingSystem: DesktopOperatingSystem) : Sleep
     }
 }
 
+@LinuxApi
 private val linuxClockGettime: Function by lazy { Function.getFunction("c", "clock_gettime") }
 
 private const val LINUX_CLOCK_BOOTTIME = 7

@@ -1,5 +1,6 @@
 package app.katari.desktop.notification.freedesktop
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.notification.SystemNotifications
 import app.katari.ui.notification.AppNotification
 import app.katari.ui.notification.NotificationResponse
@@ -33,6 +34,7 @@ import kotlin.time.Duration.Companion.seconds
  * They are taken in when the server is first reached, and only while the same server runs; the work under way an
  * earlier run showed ended with it, so that is taken away.
  */
+@LinuxApi
 internal class FreedesktopNotifications(
     private val appName: String,
     private val desktopEntry: String,

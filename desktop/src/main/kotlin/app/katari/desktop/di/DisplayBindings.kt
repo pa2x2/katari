@@ -1,6 +1,7 @@
 package app.katari.desktop.di
 
 import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.application.DesktopAppVariant
 import app.katari.desktop.display.backend.DisplayBackend
 import app.katari.desktop.display.backend.LinuxDisplayBackend
@@ -33,6 +34,7 @@ interface DisplayBindings {
     companion object {
         @Provides
         @SingleIn(AppScope::class)
+        @OptIn(LinuxApi::class)
         fun displayBackend(
             operatingSystem: DesktopOperatingSystem,
             sessionScale: SessionScale,
@@ -44,6 +46,7 @@ interface DisplayBindings {
 
         @Provides
         @SingleIn(AppScope::class)
+        @OptIn(LinuxApi::class)
         fun sessionScale(operatingSystem: DesktopOperatingSystem): SessionScale = when (operatingSystem) {
             DesktopOperatingSystem.LINUX -> XftSessionScale()
         }

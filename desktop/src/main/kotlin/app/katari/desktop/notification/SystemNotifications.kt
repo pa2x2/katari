@@ -1,6 +1,7 @@
 package app.katari.desktop.notification
 
 import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.application.DesktopAppVariant
 import app.katari.desktop.notification.freedesktop.DbusNotificationServer
 import app.katari.desktop.notification.freedesktop.FreedesktopNotifications
@@ -50,6 +51,7 @@ interface SystemNotifications {
  * The [SystemNotifications] of [operatingSystem], showing notifications as [app] with the app's icon and keeping
  * what a later run needs to know of them, and the icon where the service reads it, in [runtimeDirectory].
  */
+@OptIn(LinuxApi::class)
 fun systemNotifications(
     operatingSystem: DesktopOperatingSystem,
     app: DesktopAppVariant,

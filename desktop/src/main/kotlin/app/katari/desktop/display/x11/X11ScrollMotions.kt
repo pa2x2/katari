@@ -1,5 +1,6 @@
 package app.katari.desktop.display.x11
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.display.scroll.ScrollMotion
 import app.katari.desktop.display.scroll.ScrollPoint
 import app.katari.desktop.display.scroll.natural.DisplayTouchpads
@@ -28,6 +29,7 @@ import kotlin.concurrent.thread
  * so none of the toolkit's wheel events can be let through for them. The display's raw button presses do say which is
  * which, so the wheel buttons pressed for real are read here too, as notches.
  */
+@LinuxApi
 internal object X11ScrollMotions {
     private val read: MutableSet<Window> = ConcurrentHashMap.newKeySet()
 

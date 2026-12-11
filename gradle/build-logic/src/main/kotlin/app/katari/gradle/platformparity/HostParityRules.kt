@@ -145,9 +145,6 @@ private val GRAPH_MODULES = mapOf("app" to "Android", "desktop" to "desktop")
 
 private const val SHARED_SOURCE_SET = "/src/commonMain/"
 
-private fun String.isTestSource(): Boolean =
-    substringAfter("/src/", missingDelimiterValue = "").substringBefore("/").contains("test", ignoreCase = true)
-
 private class BindingContainerListing(val qualifiedName: String, val relativePath: String, val lineNumber: Int)
 
 /** The containers each `@DependencyGraph` in [source] lists in `bindingContainers`, by their qualified names. */
@@ -187,21 +184,6 @@ private fun String.topLevelDeclarations(): List<String> {
 }
 
 /** The range strictly inside the [open] bracket at or after [from] and its matching [close]. */
-private fun String.bracketed(from: Int, open: Char, close: Char): IntRange {
-    val start = indexOf(open, from)
-    if (start < 0) return IntRange.EMPTY
-    var depth = 0
-    for (index in start until length) {
-        when (this[index]) {
-            open -> depth++
-            close -> if (--depth == 0) return start + 1 until index
-        }
-    }
-    return start + 1 until length
-}
-
-private fun String.lineNumberAt(offset: Int): Int = 1 + (0 until offset).count { this[it] == '\n' }
-
 private val PACKAGE = Regex("""(?m)^package\s+([\w.]+)""")
 
 private val IMPORT = Regex("""(?m)^import\s+([\w.]+)(?:\s+as\s+(\w+))?""")

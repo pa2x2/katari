@@ -1,5 +1,6 @@
 package app.katari.desktop.appearance
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.portal.PortalGdbus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +19,7 @@ import tachiyomi.core.common.util.system.logcat
  * The first read of a setting blocks the caller, the first window to compose, so the window opens in the right look;
  * the portal answers at once, and the read gives up after [READ_TIMEOUT_SECONDS].
  */
+@LinuxApi
 class PortalSettings(scope: CoroutineScope) {
     private val followed = mutableMapOf<String, FollowedSetting>()
 

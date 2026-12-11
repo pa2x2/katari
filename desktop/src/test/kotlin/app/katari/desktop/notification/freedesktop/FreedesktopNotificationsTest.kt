@@ -1,5 +1,6 @@
 package app.katari.desktop.notification.freedesktop
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.notification.SystemNotifications
 import app.katari.notification.AppNotificationKind
 import app.katari.ui.notification.AppNotification
@@ -23,6 +24,7 @@ import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import kotlin.time.Duration
 
+@OptIn(LinuxApi::class)
 class FreedesktopNotificationsTest {
     @TempDir
     lateinit var runtimeDirectory: Path

@@ -1,5 +1,6 @@
 package app.katari.desktop.display.scroll.natural
 
+import app.katari.core.common.platform.LinuxApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,6 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * at its devices ([on]). Under Xwayland that takes asking the compositor, which happens on a thread of its own, as its
  * answer can take a moment, and once for any number of looks while it runs.
  */
+@LinuxApi
 internal class SystemNaturalScrolling {
     private val state = MutableStateFlow<Boolean?>(null)
 

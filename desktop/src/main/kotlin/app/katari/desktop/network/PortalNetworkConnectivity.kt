@@ -1,5 +1,6 @@
 package app.katari.desktop.network
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.network.NetworkState
 import app.katari.desktop.portal.PortalGdbus
@@ -26,6 +27,7 @@ import kotlinx.coroutines.launch
  * unmetered and Wi-Fi, so work waiting for a network isn't held back by a desktop that can't tell. One monitor serves
  * every collector at once.
  */
+@LinuxApi
 class PortalNetworkConnectivity(scope: CoroutineScope) : NetworkConnectivity {
     override val tellsWifiApart = false
 

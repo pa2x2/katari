@@ -1,5 +1,6 @@
 package app.katari.desktop.security.fprintd
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.dbus.DbusConnection
 import app.katari.desktop.dbus.DbusException
 import app.katari.desktop.security.signin.FingerprintEvent
@@ -21,6 +22,7 @@ import kotlin.time.Duration.Companion.seconds
  * and PAM's `pam_fprintd` use too. fprintd lets the active session's user read their own finger without a password.
  * The reader stays claimed by the app's connection while it reads, and fprintd lets it go once the connection closes.
  */
+@LinuxApi
 internal class FprintdFingerprintReader : FingerprintReader {
     override fun read(): Flow<FingerprintEvent> = callbackFlow {
         val stopped = AtomicBoolean(false)
@@ -41,6 +43,7 @@ internal class FprintdFingerprintReader : FingerprintReader {
 }
 
 /** One read of the reader over [connection], until the finger is recognized, the reader fails, or [stopped]. */
+@LinuxApi
 private class FprintdSession(private val connection: DbusConnection, private val stopped: AtomicBoolean) {
     fun read(report: (FingerprintEvent) -> Unit) {
         try {

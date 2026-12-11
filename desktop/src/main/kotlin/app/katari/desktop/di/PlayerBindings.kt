@@ -1,6 +1,7 @@
 package app.katari.desktop.di
 
 import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.platform.LinuxApi
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.desktop.player.WindowAnimePlayer
 import app.katari.desktop.player.mediacontrols.MprisAnimePlayerMediaControls
@@ -30,6 +31,7 @@ object PlayerBindings {
 
     @Provides
     @SingleIn(AppScope::class)
+    @OptIn(LinuxApi::class)
     fun mediaControls(
         operatingSystem: DesktopOperatingSystem,
         imageLoader: ImageLoader,

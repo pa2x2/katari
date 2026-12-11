@@ -1,5 +1,6 @@
 package app.katari.desktop.storage
 
+import app.katari.core.common.platform.LinuxApi
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -8,6 +9,7 @@ import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.writeText
 
+@OptIn(LinuxApi::class)
 class XdgDesktopDirectoriesTest {
 
     @TempDir

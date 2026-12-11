@@ -1,5 +1,6 @@
 package app.katari.desktop.dbus
 
+import app.katari.core.common.platform.LinuxApi
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -8,6 +9,7 @@ import java.nio.file.Path
  * `Properties`, through which services read its properties, which are read-only, and `Introspectable`, whose document
  * starts with [INTROSPECTION_HEAD], and the errors those answers use.
  */
+@LinuxApi
 internal object DbusStandardInterfaces {
     const val PROPERTIES = "org.freedesktop.DBus.Properties"
     const val INTROSPECTABLE = "org.freedesktop.DBus.Introspectable"

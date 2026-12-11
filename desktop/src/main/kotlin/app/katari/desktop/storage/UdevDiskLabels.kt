@@ -1,5 +1,6 @@
 package app.katari.desktop.storage
 
+import app.katari.core.common.platform.LinuxApi
 import java.io.IOException
 import java.nio.file.FileStore
 import java.nio.file.Path
@@ -7,6 +8,7 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 
 /** Linux: udev links each labelled device as /dev/disk/by-label/<label>, escaping characters such as spaces as \xNN. */
+@LinuxApi
 internal object UdevDiskLabels : DiskLabels {
     private val escape = Regex("""\\x([0-9a-fA-F]{2})""")
 

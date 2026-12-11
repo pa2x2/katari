@@ -1,5 +1,6 @@
 package app.katari.desktop.appearance
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.core.platform.PlatformContext
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.TimeFormat
@@ -11,6 +12,7 @@ import java.util.Locale
  * setting writes and some portals publish on other desktops too, followed as it changes. Where the portal publishes
  * none, the clock of the system's language, as Android takes it on a phone left at its language's default.
  */
+@LinuxApi
 class PortalClockFormat(settings: PortalSettings) : SystemClockFormat {
     private val clockFormat = settings.setting(INTERFACE_NAMESPACE, CLOCK_FORMAT_KEY)
 

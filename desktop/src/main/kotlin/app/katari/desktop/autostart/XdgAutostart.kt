@@ -1,5 +1,6 @@
 package app.katari.desktop.autostart
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.application.DesktopAppVariant
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -16,6 +17,7 @@ import kotlin.io.path.writeText
  * The app's [AutostartEntry] in the user's XDG autostart [folder]. The entry is the setting: the desktop's settings
  * turn it off in the file itself, so the app reads it again rather than remembering what it wrote.
  */
+@LinuxApi
 internal class XdgAutostart(folder: Path) : DesktopLoginStart {
     private val file = folder.resolve("${DesktopAppVariant.current.applicationId}.desktop")
 

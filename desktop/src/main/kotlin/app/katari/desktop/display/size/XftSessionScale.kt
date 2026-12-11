@@ -1,5 +1,6 @@
 package app.katari.desktop.display.size
 
+import app.katari.core.common.platform.LinuxApi
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.awt.Toolkit
@@ -12,6 +13,7 @@ import java.util.concurrent.TimeUnit
  * GNOME, XFCE and setups loading `~/.Xresources` set; it is read once with `xrdb`, or from the `Xft/DPI` XSETTINGS
  * AWT reads where xrdb isn't installed. Where neither is published, AWT's own scale stays.
  */
+@LinuxApi
 class XftSessionScale : SessionScale {
     override val pixelsPerDp: Float? by lazy {
         val dpi = resourcesDpi() ?: xsettingsDpi()

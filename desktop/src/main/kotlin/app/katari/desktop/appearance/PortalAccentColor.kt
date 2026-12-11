@@ -1,5 +1,6 @@
 package app.katari.desktop.appearance
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.presentation.kit.theme.SystemAccentColor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -12,6 +13,7 @@ import kotlin.math.roundToLong
  * Linux: the `accent-color` the XDG desktop portal publishes, followed as it changes. Newer GNOME and KDE Plasma
  * publish one; many other desktops publish none.
  */
+@LinuxApi
 class PortalAccentColor(settings: PortalSettings, scope: CoroutineScope) : SystemAccentColor {
     override val accentArgb: StateFlow<Long?> = settings.appearance(ACCENT_COLOR_KEY).let { value ->
         value.map(::accentArgb).stateIn(scope, SharingStarted.Eagerly, accentArgb(value.value))

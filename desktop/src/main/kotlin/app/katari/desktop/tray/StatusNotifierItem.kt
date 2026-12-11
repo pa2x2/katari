@@ -1,5 +1,6 @@
 package app.katari.desktop.tray
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.application.icon.AppIcon
 import app.katari.desktop.dbus.DbusConnection
 import app.katari.desktop.dbus.DbusException
@@ -34,6 +35,7 @@ import kotlin.time.Duration.Companion.seconds
  * the watcher: it registers while [show]n and a watcher runs, again whenever a watcher starts, and lets go of its name
  * to leave the tray. It serves from [start] until [close] on a connection of its own.
  */
+@LinuxApi
 internal class StatusNotifierItem(
     private val id: String,
     private val title: String,

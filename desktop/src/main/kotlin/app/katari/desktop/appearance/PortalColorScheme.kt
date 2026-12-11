@@ -1,5 +1,6 @@
 package app.katari.desktop.appearance
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.presentation.kit.theme.SystemColorScheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -8,6 +9,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 /** Linux: the `color-scheme` the XDG desktop portal publishes, followed as it changes. */
+@LinuxApi
 class PortalColorScheme(settings: PortalSettings, scope: CoroutineScope) : SystemColorScheme {
     override val prefersDark: StateFlow<Boolean> = settings.appearance(COLOR_SCHEME_KEY).let { value ->
         value.map(::prefersDark).stateIn(scope, SharingStarted.Eagerly, prefersDark(value.value))

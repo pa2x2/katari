@@ -1,6 +1,7 @@
 package app.katari.video.engine.mpv.system
 
 import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.platform.LinuxApi
 import app.katari.video.engine.mpv.audio.AudioOutputWatch
 import app.katari.video.engine.mpv.client.LibMpv
 import app.katari.video.engine.mpv.render.MemoryFrames
@@ -16,6 +17,7 @@ internal interface MpvSystem {
     fun audioOutputWatch(onOutputLost: () -> Unit): AudioOutputWatch
 }
 
+@OptIn(LinuxApi::class)
 internal val mpvSystem: MpvSystem by lazy {
     when (DesktopOperatingSystem.current()) {
         DesktopOperatingSystem.LINUX -> LinuxMpvSystem

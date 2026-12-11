@@ -1,8 +1,10 @@
 package app.katari.desktop.tray
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.dbus.DbusStandardInterfaces
 
 /** What `Introspect` answers for the tray icon's object, as tools such as d-feet list it. */
+@LinuxApi
 internal const val STATUS_NOTIFIER_ITEM_INTROSPECTION =
     DbusStandardInterfaces.INTROSPECTION_HEAD + """  <interface name="org.kde.StatusNotifierItem">
     <method name="ContextMenu"><arg name="x" type="i" direction="in"/><arg name="y" type="i" direction="in"/></method>
@@ -37,6 +39,7 @@ internal const val STATUS_NOTIFIER_ITEM_INTROSPECTION =
 """
 
 /** What `Introspect` answers for the tray icon's menu object. */
+@LinuxApi
 internal const val DBUSMENU_INTROSPECTION =
     DbusStandardInterfaces.INTROSPECTION_HEAD + """  <interface name="com.canonical.dbusmenu">
     <method name="GetLayout">

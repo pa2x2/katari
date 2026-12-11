@@ -1,5 +1,6 @@
 package app.katari.desktop.security.pam
 
+import app.katari.core.common.platform.LinuxApi
 import com.sun.jna.Callback
 import com.sun.jna.FunctionMapper
 import com.sun.jna.Library
@@ -12,6 +13,7 @@ import com.sun.jna.ptr.PointerByReference
  * The part of the system's Linux-PAM (`security/pam_appl.h`) that checks the user's sign-in. Each function is the C one
  * without its `pam_` prefix: [start] is `pam_start`.
  */
+@LinuxApi
 internal interface Pam : Library {
     fun start(service: String, user: String, conversation: PamConversationStruct, handle: PointerByReference): Int
 
@@ -51,6 +53,7 @@ internal const val PAM_ERROR_MSG = 3
 internal const val PAM_TEXT_INFO = 4
 
 /** The system's Linux-PAM, or null where none loads. */
+@LinuxApi
 internal val pam: Pam? by lazy {
     LIBRARY_NAMES.firstNotNullOfOrNull { name ->
         try {

@@ -1,5 +1,6 @@
 package app.katari.desktop.security.pam
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.security.fprintd.FprintdFingerprintReader
 import app.katari.desktop.security.signin.FingerprintReader
 import app.katari.desktop.security.signin.SignInConversation
@@ -7,6 +8,7 @@ import app.katari.desktop.security.signin.SignInOutcome
 import app.katari.desktop.security.signin.SystemSignInCheck
 
 /** Linux: the sign-in checked through PAM, with the system's shared sign-in service ([findPamService]). */
+@LinuxApi
 internal class PamSignInCheck : SystemSignInCheck {
     override fun configuration(): String? = if (pam == null) null else findPamService()
 

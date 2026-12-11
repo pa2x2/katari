@@ -1,6 +1,7 @@
 package app.katari.desktop.di
 
 import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.platform.LinuxApi
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.desktop.appearance.DesktopAppThemeHost
 import app.katari.desktop.appearance.FontconfigInterfaceFont
@@ -28,10 +29,12 @@ interface ThemeBindings {
     companion object {
         @Provides
         @SingleIn(AppScope::class)
+        @LinuxApi
         fun portalSettings(@AppCoroutineScope scope: CoroutineScope): PortalSettings = PortalSettings(scope)
 
         @Provides
         @SingleIn(AppScope::class)
+        @OptIn(LinuxApi::class)
         fun systemColorScheme(
             operatingSystem: DesktopOperatingSystem,
             portalSettings: Lazy<PortalSettings>,
@@ -42,6 +45,7 @@ interface ThemeBindings {
 
         @Provides
         @SingleIn(AppScope::class)
+        @OptIn(LinuxApi::class)
         fun systemAccentColor(
             operatingSystem: DesktopOperatingSystem,
             portalSettings: Lazy<PortalSettings>,
@@ -52,6 +56,7 @@ interface ThemeBindings {
 
         @Provides
         @SingleIn(AppScope::class)
+        @OptIn(LinuxApi::class)
         fun systemReducedMotion(
             operatingSystem: DesktopOperatingSystem,
             portalSettings: Lazy<PortalSettings>,
@@ -62,6 +67,7 @@ interface ThemeBindings {
 
         @Provides
         @SingleIn(AppScope::class)
+        @OptIn(LinuxApi::class)
         fun systemInterfaceFont(operatingSystem: DesktopOperatingSystem): SystemInterfaceFont = when (operatingSystem) {
             DesktopOperatingSystem.LINUX -> FontconfigInterfaceFont()
         }

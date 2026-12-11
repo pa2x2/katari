@@ -1,5 +1,6 @@
 package app.katari.desktop.portal
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.dbus.DbusConnection
 import app.katari.desktop.dbus.DbusException
 import app.katari.desktop.dbus.DbusMessage
@@ -30,6 +31,7 @@ import kotlin.time.Duration.Companion.minutes
  * answer before the call returns, as when its backend fails at once. Cancelling the coroutine closes the request,
  * which takes the portal's dialog away.
  */
+@LinuxApi
 internal object PortalRequest {
     private const val REQUEST_INTERFACE = "org.freedesktop.portal.Request"
 
@@ -131,6 +133,7 @@ internal object PortalRequest {
  * The object path the portal gives the request that the connection named [uniqueName] makes with [token]: the name
  * without its leading colon and with its dots made underscores, so `:1.42` makes `…/request/1_42/<token>`.
  */
+@LinuxApi
 internal fun requestHandlePath(uniqueName: String, token: String): String =
     "${DesktopPortal.PATH}/request/${uniqueName.removePrefix(":").replace('.', '_')}/$token"
 

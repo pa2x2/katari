@@ -1,5 +1,6 @@
 package app.katari.desktop.player.mediacontrols
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.application.DesktopAppVariant
 import app.katari.desktop.mpris.MprisCommands
 import app.katari.desktop.mpris.MprisPlayer
@@ -15,6 +16,7 @@ import app.katari.entry.interactions.player.AnimePlayerMediaState
  * a development build open together each show as their own. Each session's artwork is a file of its own
  * ([PlayerArtworkFiles]), filled in once it has loaded.
  */
+@LinuxApi
 internal class MprisAnimePlayerMediaControls(
     private val artworkFiles: PlayerArtworkFiles,
 ) : AnimePlayerMediaControls {
