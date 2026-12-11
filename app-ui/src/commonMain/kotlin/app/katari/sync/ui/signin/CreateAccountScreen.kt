@@ -15,6 +15,7 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import app.katari.presentation.kit.field.PasswordField
 import app.katari.presentation.kit.field.TextField
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ControlRow

@@ -3,6 +3,7 @@ package app.katari.sync.client.kind
 import app.katari.sync.client.kind.activity.ActivityCompletionKind
 import app.katari.sync.client.kind.activity.ActivitySegmentKind
 import app.katari.sync.client.kind.activity.ActivitySessionKind
+import app.katari.sync.client.kind.addedsubtitle.AddedSubtitleKind
 import app.katari.sync.client.kind.category.CategoryKind
 import app.katari.sync.client.kind.category.CategoryMembershipKind
 import app.katari.sync.client.kind.category.CategoryUpdateRulesKind
@@ -13,8 +14,8 @@ import app.katari.sync.client.kind.entrychoice.DownloadPreferencesKind
 import app.katari.sync.client.kind.entrychoice.EntryUpdateModeKind
 import app.katari.sync.client.kind.entrychoice.ExcludedScanlatorKind
 import app.katari.sync.client.kind.entrychoice.IntroTimesPickKind
+import app.katari.sync.client.kind.entrychoice.MediaMatchPickKind
 import app.katari.sync.client.kind.entrychoice.PlaybackPreferencesKind
-import app.katari.sync.client.kind.entrychoice.TheIntroDbPickKind
 import app.katari.sync.client.kind.entrychoice.TranslationLanguagesKind
 import app.katari.sync.client.kind.entrychoice.ViewerSettingKind
 import app.katari.sync.client.kind.extension.ExtensionRepositoryKind
@@ -48,6 +49,7 @@ object SyncKinds {
         ChapterKind,
         ProgressKind,
         SubtitleTimingKind,
+        AddedSubtitleKind,
         HistoryKind,
         ActivitySessionKind,
         ActivitySegmentKind,
@@ -64,7 +66,7 @@ object SyncKinds {
         DownloadPreferencesKind,
         TranslationLanguagesKind,
         IntroTimesPickKind,
-        TheIntroDbPickKind,
+        MediaMatchPickKind,
         PlaybackPreferencesKind,
         MergeMemberKind,
         EntryReplacementKind,

@@ -1,5 +1,7 @@
 package app.katari.entry.interactions.anime.introtimes.theintrodb
 
+import app.katari.entry.interactions.anime.mediamatch.MediaEpisode
+import app.katari.entry.interactions.anime.mediamatch.season
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -16,7 +18,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import tachiyomi.domain.entry.model.TheIntroDbMedia
+import tachiyomi.domain.entry.model.MatchedMedia
 import kotlin.time.Duration.Companion.seconds
 
 /** Asks TheIntroDB for the intro, recap, credits and preview times viewers submitted, without an account. */
@@ -33,8 +35,8 @@ internal class TheIntroDbTimes(networkHelper: NetworkHelper) : MediaTimesSource 
 
     // TheIntroDB answers for the release whose length is within 5 minutes of [lengthMs].
     override suspend fun fetch(
-        media: TheIntroDbMedia,
-        episode: TheIntroDbEpisode?,
+        media: MatchedMedia,
+        episode: MediaEpisode?,
         lengthMs: Long,
     ): List<PlaybackMarker> {
         val url = ENDPOINT.toHttpUrl().newBuilder().apply {
@@ -44,12 +46,12 @@ internal class TheIntroDbTimes(networkHelper: NetworkHelper) : MediaTimesSource 
                 else -> addQueryParameter("imdb_id", media.imdbId)
             }
             when (episode) {
-                is TheIntroDbEpisode.InSeason -> {
+                is MediaEpisode.InSeason -> {
                     addQueryParameter("season", episode.season.toString())
                     addQueryParameter("episode", episode.episode.toString())
                 }
                 // A running number is given as an episode of season 1 in TVDB's absolute order.
-                is TheIntroDbEpisode.Running -> {
+                is MediaEpisode.Running -> {
                     addQueryParameter("season", "1")
                     addQueryParameter("episode", episode.number.toString())
                     addQueryParameter("mapping", "absolute")

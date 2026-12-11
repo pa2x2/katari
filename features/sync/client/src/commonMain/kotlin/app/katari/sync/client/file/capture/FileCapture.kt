@@ -7,6 +7,7 @@ import app.katari.sync.client.file.local.FileOwner
 import app.katari.sync.client.file.local.OwnedFiles
 import app.katari.sync.client.file.local.dataGroup
 import app.katari.sync.client.file.local.stored
+import app.katari.sync.client.kind.addedsubtitle.AddedSubtitleKind
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.font.ImportedFontKind
 import app.katari.sync.client.payload.SyncedFile
@@ -32,10 +33,10 @@ import tachiyomi.domain.source.identity.SourceIdScheme
 import kotlin.time.Clock
 
 /**
- * Records changes to custom covers and imported fonts as edits of the records that name them, while sync is on, as
- * the capture triggers do for rows: the database never sees these files. It listens to the app's file store itself
- * ([app.katari.sync.client.file.local.LocalFileStore.watch]), so a change made from any screen is heard; with sync off
- * nothing listens.
+ * Records changes to custom covers, imported fonts and added subtitles' files as edits of the records that name them,
+ * while sync is on, as the capture triggers do for rows: the database never sees these files. It listens to the app's
+ * file store itself ([app.katari.sync.client.file.local.LocalFileStore.watch]), so a change made from any screen is
+ * heard; with sync off nothing listens.
  *
  * A change is told apart by content: the file now in place is compared with what sync last saw there and with what
  * the owner's record names. A file sync put there itself, or a change back to what the record names, is no edit; any
@@ -108,6 +109,8 @@ class FileCapture(
                 .map { FileOwner.CustomCover(it) }
             FileCategory.FONT -> handler.await { sync_local_rowsQueries.profiles().awaitAsList() }
                 .flatMap { profile -> files.locked { fonts(profile._id) }.map { FileOwner.Font(profile._id, it) } }
+            FileCategory.SUBTITLE -> handler.await { episode_added_subtitlesQueries.ids().awaitAsList() }
+                .map { FileOwner.AddedSubtitle(it) }
         }
         val queued = synchronized(this) {
             val heard = running?.heard ?: return@synchronized false
@@ -164,6 +167,7 @@ class FileCapture(
         val (kind, fields) = when (owner) {
             is FileOwner.CustomCover -> EntryKind.name to EntryKind.CUSTOM_COVER_FIELDS
             is FileOwner.Font -> ImportedFontKind.name to EVERY_FIELD
+            is FileOwner.AddedSubtitle -> AddedSubtitleKind.name to AddedSubtitleKind.FILE_FIELDS
         }
         sync_outboxQueries.recordFieldEdit(kind = kind, localRef = ref, fields = fields, changedAt = change.heardAt)
     }
@@ -172,6 +176,8 @@ class FileCapture(
         is FileOwner.CustomCover -> sync_local_rowsQueries.entryRow(owner.entryId).awaitAsOneOrNull()
             ?.let { it.id_scheme != SourceIdScheme.LOCAL.key } == true
         is FileOwner.Font -> sync_local_rowsQueries.profileUuid(owner.profileId).awaitAsOneOrNull() != null
+        is FileOwner.AddedSubtitle -> sync_local_rowsQueries.addedSubtitleRow(owner.subtitleId).awaitAsOneOrNull() !=
+            null
     }
 
     private sealed interface Heard

@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import tachiyomi.data.category.CategoryRepositoryImpl
+import tachiyomi.data.entry.AddedSubtitleRepositoryImpl
 import tachiyomi.data.entry.EntryChapterRepositoryImpl
 import tachiyomi.data.entry.EntryProgressRepositoryImpl
 import tachiyomi.data.entry.EntryRepositoryImpl
@@ -21,6 +22,7 @@ import tachiyomi.data.library.update.LibraryUpdateReportRepositoryImpl
 import tachiyomi.data.source.feed.FeedStateRepositoryImpl
 import tachiyomi.data.statistics.recap.StatisticsRecapRepositoryImpl
 import tachiyomi.domain.category.model.NewCategory
+import tachiyomi.domain.entry.model.AddedSubtitle
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressLocator
 import tachiyomi.domain.entry.model.EntryProgressState
@@ -60,6 +62,7 @@ class ChangeCaptureTest {
             val history = HistoryRepositoryImpl(device.handler, device.defaultProfile)
             val progress = EntryProgressRepositoryImpl(device.handler)
             val subtitleTimings = SubtitleTimingRepositoryImpl(device.handler)
+            val addedSubtitles = AddedSubtitleRepositoryImpl(device.handler)
             val db = device.database
 
             val _ = entries.updateNotes(1, 1, "Written before sync")
@@ -113,6 +116,21 @@ class ChangeCaptureTest {
                 subtitleTimings.delete(10)
                 // Kept, so the episode removed by the refresh and the entry removed as cache take one with them
                 subtitleTimings.set(SubtitleTiming(chapterId = 12, subtitleKey = "external:English", delayMs = 400))
+            }
+            expect("subtitle added and removed", *Array(3) { "episode.added-subtitle" }) {
+                fun added(chapterId: Long) = AddedSubtitle(
+                    id = 0,
+                    chapterId = chapterId,
+                    service = "opensubtitles",
+                    serviceFileId = "123",
+                    release = "Show.S01E01.WEB",
+                    language = "en",
+                    format = "srt",
+                    addedAt = 1000,
+                )
+                addedSubtitles.delete(addedSubtitles.add(added(chapterId = 10)))
+                // Kept for the same reason as the timing above
+                val _ = addedSubtitles.add(added(chapterId = 12))
             }
             expect("activity session and segments", "activity.session", *Array(3) { "activity.segment" }) {
                 db.activityQueries.insertActivitySession("session", 1, 100, 200)
@@ -187,7 +205,7 @@ class ChangeCaptureTest {
                 db.intro_times_matchesQueries.upsert(1, "", 5, null, "Show", 2020, true, 0, null, null)
             }
             expect("theintrodb pick", "entry.theintrodb-pick") {
-                db.theintrodb_matchesQueries.upsert(1, "", 5, null, null, "Show", 2020, 1, 1, true, 0)
+                db.media_matchesQueries.upsert(1, "", 5, null, null, "Show", 2020, 1, 1, true, 0)
             }
             expect("playback preferences", "entry.playback-preferences") {
                 db.playback_preferencesQueries.upsertInsert(

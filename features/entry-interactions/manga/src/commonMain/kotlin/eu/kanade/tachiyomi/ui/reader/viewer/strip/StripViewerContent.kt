@@ -14,7 +14,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +36,7 @@ import app.katari.entry.viewer.chrome.ui.tap.readerTapRole
 import app.katari.presentation.kit.gesture.TapZoneRole
 import app.katari.presentation.kit.layout.PageStrip
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.rememberMotionScope
 import eu.kanade.presentation.reader.ChapterTransitionPlacement
 import eu.kanade.presentation.reader.ViewerChapterTransition
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
@@ -60,7 +60,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun StripViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Boolean = false) {
     val viewer = this
-    val scope = rememberCoroutineScope()
+    val scope = rememberMotionScope()
     DisposableEffect(viewer, scope) {
         composeScope = scope
         onDispose { if (composeScope === scope) composeScope = null }

@@ -193,7 +193,6 @@
     <string name="ext_installer_legacy">Mantots</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instalējiet un startējiet Shizuku, lai izmantotu Shizuku kā paplašinājuma instalētāju.</string>
     <string name="pref_dual_page_invert_summary">Ja sadalīto plato lapu izvietojums neatbilst lasīšanas virzienam</string>
-    <string name="pref_page_transitions">Animēt lappušu pārejas</string>
     <string name="pref_show_page_number">Rādīt lappušu numuru</string>
     <string name="pref_show_reading_mode">Rādīt lasīšanas režīmu</string>
     <string name="pref_show_reading_mode_summary">Pēc lasītāja atvēršanas īsi parādīt pašreizējo režīmu</string>
@@ -567,7 +566,6 @@
     <string name="pref_storage_location">Krātuves atrašanās vieta</string>
     <string name="action_create">Izveidot</string>
     <string name="relative_time_span_never">Nekad</string>
-    <string name="pref_flash_page_summ">Samazina spoku rašanos uz e-ink displejiem</string>
     <string name="pref_storage_location_info">Izmanto automātiskajām dublējumkopijām, nodaļu lejupielādei un vietējam avotam.</string>
     <string name="action_apply">Pieteikties</string>
     <string name="action_menu_overflow_description">Vairāk iespēju</string>
@@ -576,7 +574,6 @@
     <string name="not_selected">Nav atlasīts</string>
     <string name="action_move_to_bottom_all_for_series">Pārvietot sēriju uz apakšu</string>
     <string name="scanlator">Skanlators</string>
-    <string name="pref_flash_page">Zibsnīt baltu, kad maina lapu</string>
     <string name="notification_updating_progress">Bibliotēkas atjaunināšana... (%s)</string>
     <string name="action_bar_up_description">Virzīties uz augšu</string>
     <string name="file_null_uri_error">Nav atlasīts neviens fails</string>

@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.viewer
 
 import android.content.Context
-import android.util.AttributeSet
 import android.view.Gravity
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
@@ -13,20 +12,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.AbstractComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.isVisible
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
+import app.katari.entry.interactions.reader.eink.EInkStillMotion
 import app.katari.entry.interactions.runtime.EntryInteractionTheme
 import app.katari.presentation.kit.progress.CombinedCircularProgressIndicator
-import com.google.android.material.progressindicator.CircularProgressIndicator
 
-/**
- * A wrapper for [CircularProgressIndicator] that always rotates.
- *
- * By always rotating we give the feedback to the user that the application isn't 'stuck'.
- */
-internal class ReaderProgressIndicator @JvmOverloads constructor(
+/** The progress of the chapter the reader opens, over its pages until the viewer has them. */
+internal class ReaderProgressIndicator(
     context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
-) : AbstractComposeView(context, attrs, defStyleAttr) {
+    private val eInkRefresh: EInkRefreshState,
+) : AbstractComposeView(context) {
 
     init {
         layoutParams = FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER)
@@ -38,7 +33,9 @@ internal class ReaderProgressIndicator @JvmOverloads constructor(
     @Composable
     override fun Content() {
         EntryInteractionTheme {
-            CombinedCircularProgressIndicator(progress = { progress })
+            EInkStillMotion(eInkRefresh) {
+                CombinedCircularProgressIndicator(progress = { progress })
+            }
         }
     }
 

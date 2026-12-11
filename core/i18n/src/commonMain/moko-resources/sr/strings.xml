@@ -89,7 +89,6 @@
     <string name="ext_uninstall">Обриши</string>
     <string name="untrusted_extension">Неповерљив додатак</string>
     <string name="untrusted_extension_message">Овај додатак је потписан са непоузданим сертификатом и није активиран. \n \nЗлонамерни додатак може прочитати све податке за пријаву или извршити произвољни код. \n \nВерујући овом сертификату прихватате ове ризике.</string>
-    <string name="pref_page_transitions">Анимације при промени странице</string>
     <string name="pref_show_page_number">Прикажи број странице</string>
     <string name="pref_crop_borders">Исеци крајеве</string>
     <string name="pref_custom_brightness">Подесиво осветљење</string>
@@ -563,8 +562,6 @@
     <string name="exception_unknown_host">%s је недоступан</string>
     <string name="pref_relative_format">Релативне временске ознаке</string>
     <string name="pref_relative_format_summary">„%1$s” уместо „%2$s”</string>
-    <string name="pref_flash_page">Забљесни приликом листања</string>
-    <string name="pref_flash_page_summ">Смањује артефакте на е-инк екранима</string>
     <string name="pref_storage_location">Место складиштења</string>
     <string name="pref_storage_location_info">Користи се за аутоматске резервне копије, преузимаље поглавља и локални извор.</string>
     <string name="ext_revoke_trust">Опозови поверење непознатим екстензијама</string>

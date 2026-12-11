@@ -74,7 +74,6 @@
     <string name="charging">চার্জ হচ্ছে</string>
     <string name="default_category">সাধারণ বিভাগ</string>
     <string name="default_category_summary">সর্বদা জিজ্ঞাসা করুন</string>
-    <string name="pref_page_transitions">পৃষ্ঠা পালটানো এনিমেট করুন</string>
     <string name="pref_show_page_number">পৃষ্ঠা নম্বর দেখান</string>
     <string name="pref_crop_borders">প্রান্তগুলো কাটুন</string>
     <string name="pref_custom_brightness">স্বনির্ধারিত উজ্জ্বলতা</string>
@@ -555,7 +554,6 @@
     <string name="migrationConfigScreen.availableHeader">উপলব্ধ</string>
     <string name="migrationConfigScreen.selectedHeader">সিলেক্টেড</string>
     <string name="notes_placeholder">ভালো লেগেছে যেখানে…</string>
-    <string name="pref_flash_page_interval">ফ্ল্যাশ প্রতি</string>
     <string name="pref_flash_style_black">কালো</string>
     <string name="pref_flash_style_white">সাদা</string>
     <string name="pref_flash_style_white_black">সাদা আর কালো</string>
@@ -574,8 +572,6 @@
     <string name="ext_revoke_trust">অজানা এক্সটেনশনের ট্রাস্ট বাতিল</string>
     <string name="pref_page_rotate">চওড়া পেজ রোটেট করে ফিট হবে</string>
     <string name="pref_page_rotate_invert">রোটেট করা চওড়া পেজের অরিয়েন্টেশন উল্টানো হবে</string>
-    <string name="pref_flash_page">পেজ পরিবর্তনে ফ্ল্যাশ</string>
-    <string name="pref_flash_page_summ">ই‑ইঙ্ক ডিসপ্লেতে ঘোস্টিং কমায়</string>
     <string name="pref_flash_duration">ফ্ল্যাশ সময়কাল</string>
     <string name="pref_flash_duration_summary">%1$s মি.সেকেন্ড</string>
     <string name="pref_flash_with">ফ্ল্যাশ সহ</string>

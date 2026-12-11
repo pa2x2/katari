@@ -11,6 +11,8 @@ import app.katari.entry.interactions.book.navigation.BookChapterNavigationResolv
 import app.katari.entry.interactions.book.reader.failure.BookReaderChapterHeadingLoader
 import app.katari.entry.interactions.child.EntryChildListFeature
 import app.katari.entry.interactions.media.handoff.EntryProgressOffers
+import app.katari.entry.interactions.reader.eink.EInkPanel
+import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
 import app.katari.entry.interactions.reader.image.export.ReaderImageExport
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
 import app.katari.entry.interactions.source.EntryWebViewFeature
@@ -73,6 +75,8 @@ class BookReaderDependencies internal constructor(
     linkOpener: Lazy<LinkOpener>,
     sharedSettingsRegistry: Lazy<ReaderSharedSettingsRegistry>,
     deviceControls: Lazy<ViewerDeviceControls>,
+    eInkPreferences: Lazy<ReaderEInkPreferences>,
+    eInkPanel: Lazy<EInkPanel>,
     progressOffers: Lazy<EntryProgressOffers>,
     readingSessionReports: Lazy<ReadingSessionReports>,
 ) {
@@ -103,6 +107,8 @@ class BookReaderDependencies internal constructor(
     internal val linkOpener by linkOpener
     internal val sharedSettingsRegistry by sharedSettingsRegistry
     internal val deviceControls by deviceControls
+    internal val eInkPreferences by eInkPreferences
+    internal val eInkPanel by eInkPanel
     internal val progressOffers by progressOffers
     internal val readingSessionReports by readingSessionReports
 }

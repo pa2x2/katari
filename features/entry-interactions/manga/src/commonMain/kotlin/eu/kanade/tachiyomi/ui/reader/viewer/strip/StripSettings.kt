@@ -6,6 +6,7 @@ import app.katari.entry.interactions.manga.reader.image.layout.isSpread
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
+import app.katari.entry.interactions.reader.settings.PageTurn
 import eu.kanade.tachiyomi.ui.reader.viewer.current
 import tachiyomi.core.common.util.system.SpreadSide
 
@@ -21,7 +22,7 @@ internal class StripSettings(val bindings: MangaReaderSettingsBindings) {
     val doubleTapZoom: Boolean get() = bindings.webtoonDoubleTapZoom.current
     val zoomOutDisabled: Boolean get() = bindings.webtoonDisableZoomOut.current
     val longTapEnabled: Boolean get() = bindings.readWithLongTap.current
-    val pageTransitions: Boolean get() = bindings.pageTransitions.current
+    val pageTurn: PageTurn get() = bindings.pageTurn.current
     val doubleTapMillis: Int get() = bindings.doubleTapAnimSpeed.current
     val chapterTransitionMode: ChapterTransitionMode get() = bindings.chapterTransition.current
 

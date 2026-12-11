@@ -399,6 +399,7 @@ code {
 .part-records { fill: var(--primary); background: var(--primary); }
 .part-cover { fill: var(--tertiary); background: var(--tertiary); }
 .part-font { fill: var(--inverse-primary); background: var(--inverse-primary); }
+.part-subtitle { fill: var(--tertiary-container); background: var(--tertiary-container); }
 .part-backups { fill: var(--outline); background: var(--outline); }
 
 /* Below every page */

@@ -3,6 +3,7 @@ package app.katari.video.engine.spi.player
 import app.katari.video.engine.spi.tracks.AudioTrackSelection
 import app.katari.video.engine.spi.tracks.TextTrackSelection
 import app.katari.video.engine.spi.tracks.VideoTrackSelection
+import eu.kanade.tachiyomi.source.entry.VideoSubtitle
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -76,6 +77,12 @@ interface VideoPlayer {
     fun selectAudio(selection: AudioTrackSelection)
 
     fun selectText(selection: TextTrackSelection)
+
+    /**
+     * Plays on from where it is with [subtitles] as the stream's external subtitles, in place of the ones it had: a
+     * subtitle added to the playing episode joins it and a removed one goes, and [VideoPlayerState.tracks] follow.
+     */
+    fun setSubtitles(subtitles: List<VideoSubtitle>)
 
     /**
      * Shows every subtitle [delayMs] later than its file says, or earlier for a negative delay, the subtitles the

@@ -1,5 +1,8 @@
 package app.katari.entry.interactions.anime.introtimes
 
+import app.katari.entry.interactions.anime.mediamatch.season
+import app.katari.entry.interactions.anime.online.OnlineFailure
+import app.katari.entry.interactions.anime.online.failure
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 
 /** What looking an episode's times up with one service came to; [M] is what the service matched the episode's scope to. */
@@ -24,7 +27,7 @@ internal sealed interface IntroTimesResult<out M> {
     data object TurnedOff : IntroTimesResult<Nothing>
 
     /** A service the lookup asks, the times' own or one that matches the scope, gave no answer. */
-    data class Failed(val failure: IntroTimesFailure) : IntroTimesResult<Nothing>
+    data class Failed(val failure: OnlineFailure) : IntroTimesResult<Nothing>
 }
 
 /**

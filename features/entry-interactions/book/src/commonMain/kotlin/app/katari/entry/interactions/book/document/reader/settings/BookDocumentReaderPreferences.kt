@@ -10,10 +10,12 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentTextWeight
 import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
@@ -26,7 +28,7 @@ internal class BookDocumentReaderPreferences(
     val pageLayout = preferenceStore.getEnum(PAGE_LAYOUT_KEY, ReaderPageLayout.AUTOMATIC)
     val tapZones = preferenceStore.getInt(TAP_ZONES_KEY, 0)
     val tapInversion = preferenceStore.getInt(TAP_INVERSION_KEY, 0)
-    val animatePages = preferenceStore.getBoolean(ANIMATE_PAGES_KEY, true)
+    val pageTurn = preferenceStore.getEnum(BookDocumentReaderSettings.PAGE_TURN_PREFERENCE_KEY, PageTurn.SLIDE)
     val volumeKeys = preferenceStore.getBoolean(VOLUME_KEYS_KEY, false)
     val invertVolumeKeys = preferenceStore.getBoolean(INVERT_VOLUME_KEYS_KEY, false)
     val theme: Preference<BookDocumentReaderTheme> = preferenceStore.getObjectFromString(
@@ -66,6 +68,8 @@ internal class BookDocumentReaderPreferences(
         preferenceStore.getEnum(FIRST_LINE_INDENT_KEY, BookDocumentFirstLineIndent.BOOK)
     val letterSpacing: Preference<BookDocumentLetterSpacing> =
         preferenceStore.getEnum(LETTER_SPACING_KEY, BookDocumentLetterSpacing.BOOK)
+    val textWeight: Preference<BookDocumentTextWeight> =
+        preferenceStore.getEnum(TEXT_WEIGHT_KEY, BookDocumentTextWeight.REGULAR)
     val wordSpacing: Preference<BookDocumentWordSpacing> =
         preferenceStore.getEnum(WORD_SPACING_KEY, BookDocumentWordSpacing.BOOK)
     val margins: Preference<BookDocumentMargins> = preferenceStore.getEnum(MARGINS_KEY, BookDocumentMargins.BOOK)
@@ -99,7 +103,6 @@ internal class BookDocumentReaderPreferences(
         const val CHAPTER_TRANSITION_MODE_KEY = "book_document_reader_chapter_transition"
         const val TAP_ZONES_KEY = "book_document_reader_tap_zones"
         const val TAP_INVERSION_KEY = "book_document_reader_tap_inversion"
-        const val ANIMATE_PAGES_KEY = "book_document_reader_animate_pages"
         const val VOLUME_KEYS_KEY = "book_document_reader_volume_keys"
         const val INVERT_VOLUME_KEYS_KEY = "book_document_reader_invert_volume_keys"
         const val KEY_PREFIX = "book_document_reader_"
@@ -113,6 +116,7 @@ internal class BookDocumentReaderPreferences(
         const val PARAGRAPH_SPACING_KEY = "book_document_reader_paragraph_spacing"
         const val FIRST_LINE_INDENT_KEY = "book_document_reader_first_line_indent"
         const val LETTER_SPACING_KEY = "book_document_reader_letter_spacing"
+        const val TEXT_WEIGHT_KEY = "book_document_reader_text_weight"
         const val WORD_SPACING_KEY = "book_document_reader_word_spacing"
         const val MARGINS_KEY = "book_document_reader_margins"
         const val HYPHENATION_KEY = "book_document_reader_hyphenation"

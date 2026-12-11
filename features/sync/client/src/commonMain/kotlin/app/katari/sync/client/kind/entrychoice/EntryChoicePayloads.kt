@@ -66,18 +66,18 @@ data class IntroTimesMatch(
     @ProtoNumber(6) val episodes: Long? = null,
 )
 
-/** The series or film the person picked for a season group's TheIntroDB times. */
+/** The series or film the person picked as a season group's match by ids. */
 @Serializable
-data class TheIntroDbPickPayload(
+data class MediaMatchPickPayload(
     @ProtoNumber(1) val entryKey: String,
     /** The season group, empty for the whole entry. */
     @ProtoNumber(2) val groupKey: String,
-    @ProtoNumber(3) val match: Stamped<TheIntroDbPick>,
+    @ProtoNumber(3) val match: Stamped<MediaMatchPick>,
 )
 
 /** Without [title] it is None; [season] and [firstEpisode] are null for a film. */
 @Serializable
-data class TheIntroDbPick(
+data class MediaMatchPick(
     @ProtoNumber(1) val tvdbId: Long? = null,
     @ProtoNumber(2) val tmdbId: Long? = null,
     @ProtoNumber(3) val imdbId: String? = null,

@@ -1,10 +1,10 @@
 package app.katari.sync.client.setting.scope
 
 /**
- * The video player: `AnimePlayerPreferences` and `AnimePlayerDevicePreferences`. Playback habits sync; picture-in-
- * picture, background playback, orientation, quality and brightness suit the device and its screen, so they stay unless
- * the person syncs them. Hardware decoding is turned off for this device's own decoder, and audio timing is set for
- * its own sound outputs, so they never sync.
+ * The video player: `AnimePlayerPreferences`, `AnimePlayerDevicePreferences` and `SubtitleSearchPreferences`. Playback
+ * habits and the online subtitle search sync; picture-in-picture, background playback, orientation, quality and
+ * brightness suit the device and its screen, so they stay unless the person syncs them. Hardware decoding is turned off
+ * for this device's own decoder, and audio timing is set for its own sound outputs, so they never sync.
  */
 internal val PlayerScopes = PreferenceScopeTable(SettingsArea.PLAYERS) {
     person(
@@ -19,6 +19,10 @@ internal val PlayerScopes = PreferenceScopeTable(SettingsArea.PLAYERS) {
         "anime_default_playback_speed_percent",
         "anime_shows_remaining_time",
         "anime_subtitles_in_picture",
+        "subtitle_search_find_online",
+        "subtitle_search_turned_off_services",
+        "subtitle_search_languages",
+        "subtitle_search_machine_translated",
     )
     menu(MenuSettings.DEFAULT_SUBTITLE_LOOK) {
         person(

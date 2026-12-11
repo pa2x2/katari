@@ -78,6 +78,9 @@ import app.katari.entry.interactions.book.reader.speech.BookShortFormSpeechOwner
 import app.katari.entry.interactions.book.reader.speech.BookShortFormSpeechPhase
 import app.katari.entry.interactions.book.reader.translation.BookAutomaticTranslationPreferences
 import app.katari.entry.interactions.book.reader.translation.bookTranslationLanguageDetails
+import app.katari.entry.interactions.reader.eink.EInkRefreshHost
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
+import app.katari.entry.interactions.reader.eink.eInkRefreshRows
 import app.katari.entry.interactions.reader.navigation.EntryReaderNavigationSheet
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
@@ -89,7 +92,9 @@ import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBar
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBarAction
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
+import app.katari.entry.viewer.settings.shared.StandardReaderSharedSettingIds
 import app.katari.entry.viewer.settings.ui.ReaderSettingsPanel
+import app.katari.entry.viewer.settings.ui.ReaderSharedSettingDetails
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ViewList
 import app.katari.icons.materialsymbols.rounded.Settings
@@ -116,6 +121,7 @@ internal fun BookDocumentReaderScreen(
     bookSearch: BookDocumentBookSearch,
     selectionCoordinator: BookSelectionActionCoordinator?,
     keys: BookDocumentReaderKeys,
+    eInkRefresh: EInkRefreshState,
     host: BookDocumentReaderHost,
     dependencies: BookReaderDependencies,
     onLocation: (BookDocumentViewerLocation<EntryChapter>) -> Unit,
@@ -161,6 +167,7 @@ internal fun BookDocumentReaderScreen(
     val paragraphSpacingSetting by settingBindings.paragraphSpacing.state.collectAsState()
     val firstLineIndentSetting by settingBindings.firstLineIndent.state.collectAsState()
     val letterSpacingSetting by settingBindings.letterSpacing.state.collectAsState()
+    val textWeightSetting by settingBindings.textWeight.state.collectAsState()
     val wordSpacingSetting by settingBindings.wordSpacing.state.collectAsState()
     val hyphenationSetting by settingBindings.hyphenation.state.collectAsState()
     val readingsSetting by settingBindings.readings.state.collectAsState()
@@ -311,6 +318,7 @@ internal fun BookDocumentReaderScreen(
             paragraphSpacing = paragraphSpacingSetting.effectiveValue,
             firstLineIndent = firstLineIndentSetting.effectiveValue,
             letterSpacing = letterSpacingSetting.effectiveValue,
+            textWeight = textWeightSetting.effectiveValue,
             wordSpacing = wordSpacingSetting.effectiveValue,
             margins = marginsSetting.effectiveValue,
             alignment = textAlignmentSetting.effectiveValue,
@@ -374,6 +382,7 @@ internal fun BookDocumentReaderScreen(
                         },
                         chromeVisible = state.chromeVisible,
                         keys = keys,
+                        eInkRefresh = eInkRefresh,
                         currentChapter = state.window.current,
                         currentChapterId = state.currentChapterId,
                         window = state.window,
@@ -494,6 +503,9 @@ internal fun BookDocumentReaderScreen(
                             }
                         },
                     )
+                    // Over the chrome, whose footer shows the progress: the whole panel is flashed, as the device's own
+                    // full refresh redraws the whole window
+                    EInkRefreshHost(eInkRefresh)
                     BookDocumentTextSizePill(textSizeZoom, Modifier.align(Alignment.Center))
                     // Under the controls while they show, which cover where it sits
                     if (progressOffer != null && !state.chromeVisible) {
@@ -548,7 +560,11 @@ internal fun BookDocumentReaderScreen(
                                         controller.declaredLanguage,
                                     ),
                             )
-                        }.orEmpty(),
+                        }.orEmpty() + mapOf(
+                            StandardReaderSharedSettingIds.EInkScreen to ReaderSharedSettingDetails(
+                                rows = eInkRefreshRows(eInkRefresh),
+                            ),
+                        ),
                         snackbarHostState = settingsSnackbarHostState,
                     ) { section, sharedRows ->
                         when (section) {
@@ -566,6 +582,7 @@ internal fun BookDocumentReaderScreen(
                                 bindings = settingBindings,
                                 progressStyleAvailable = movement.scrolls,
                                 deviceControls = dependencies.deviceControls,
+                                sharedRows = sharedRows,
                             )
                             ReaderSettingsSection.Translation -> Unit
                         }

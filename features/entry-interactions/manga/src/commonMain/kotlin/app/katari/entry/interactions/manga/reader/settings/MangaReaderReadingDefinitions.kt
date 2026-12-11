@@ -4,6 +4,7 @@ import app.katari.entry.interactions.reader.preparation.ReaderChapterPreparation
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderReadingDefinitions
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.viewer.settings.shared.StandardReaderSharedSettingIds
@@ -32,7 +33,8 @@ internal fun mangaReaderReadingDefinitions(
             key = StandardReaderSharedSettingIds.NextChapterPreparation.value,
             preference = chapterPreparationPreferences.prepareNextChapter(MangaReaderSettings.PROVIDER_ID),
         ),
-        pageTransitions = entryBoolean("page_transitions", preferences.pageTransitions),
+        // Entries' overrides of the switch this choice replaced keep its key
+        pageTurn = entryValue("page_transitions", preferences.pageTurn, PageTurn.codec),
         loadAheadOnlyOverWifi = profileBoolean("load_ahead_only_over_wifi", preferences.loadAheadOnlyOverWifi),
         readWithLongTap = entryBoolean("read_with_long_tap", preferences.readWithLongTap),
         skipRead = profileBoolean("skip_read", preferences.skipRead),

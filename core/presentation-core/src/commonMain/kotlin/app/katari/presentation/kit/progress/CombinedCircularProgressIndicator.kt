@@ -31,17 +31,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import app.katari.presentation.kit.content.turningAsDrawn
 import app.katari.presentation.kit.progress.LoadingIndicator
+import app.katari.presentation.kit.theme.KatariTheme
 
 /**
- * A [LoadingIndicator] until progress is known, then a [CircularProgressIndicator] that always rotates.
- *
- * By always rotating we give the feedback to the user that the application isn't 'stuck'.
+ * A [LoadingIndicator] until progress is known, then a [CircularProgressIndicator] that always rotates, which shows the
+ * app isn't stuck. Where motion is reduced it holds still and shows each step of progress as it comes.
  */
 @Composable
 fun CombinedCircularProgressIndicator(
     progress: () -> Float,
     modifier: Modifier = Modifier,
 ) {
+    if (KatariTheme.reducedMotion) {
+        Box(modifier) {
+            if (progress() == 0f) LoadingIndicator() else CircularProgressIndicator(progress = progress)
+        }
+        return
+    }
     AnimatedContent(
         targetState = progress() == 0f,
         transitionSpec = { fadeIn() togetherWith fadeOut() },

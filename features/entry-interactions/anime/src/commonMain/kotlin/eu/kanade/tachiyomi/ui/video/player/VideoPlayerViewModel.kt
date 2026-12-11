@@ -3,16 +3,22 @@ package eu.kanade.tachiyomi.ui.video.player
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.katari.entry.interactions.anime.introtimes.IntroTimesEpisodeReader
+import app.katari.entry.interactions.anime.addedsubtitle.AddedSubtitleTrack
+import app.katari.entry.interactions.anime.addedsubtitle.AddedSubtitles
 import app.katari.entry.interactions.anime.introtimes.aniskip.AniSkipLookup
 import app.katari.entry.interactions.anime.introtimes.aniskip.AniSkipMatchSource
 import app.katari.entry.interactions.anime.introtimes.introdb.IntroDbTimes
-import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbLookup
+import app.katari.entry.interactions.anime.introtimes.theintrodb.MediaTimesLookup
 import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbMatchSource
 import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbTimes
 import app.katari.entry.interactions.anime.media.session.AnimeMediaSessionProcessor
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisodeReader
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchLookup
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchScope
+import app.katari.entry.interactions.anime.onlinesubtitle.SubtitleTargetLookup
 import app.katari.entry.interactions.anime.state.resumePositionMs
 import app.katari.entry.interactions.anime.stream.ResolvedStreamCache
+import app.katari.entry.interactions.anime.stream.isAdded
 import app.katari.entry.interactions.anime.stream.streamChoiceKey
 import app.katari.entry.interactions.anime.stream.streamDisplayLabel
 import app.katari.entry.interactions.child.EntryChildListFeature
@@ -31,17 +37,20 @@ import app.katari.entry.interactions.source.EntrySourceSettingsResolution
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildWindow
+import app.katari.subtitlesearch.api.SubtitleSearch
 import app.katari.video.engine.spi.loading.resolvedRequest
 import eu.kanade.tachiyomi.source.entry.PlaybackDescriptor
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
 import eu.kanade.tachiyomi.source.entry.VideoPlaybackOption
 import eu.kanade.tachiyomi.source.entry.VideoStream
+import eu.kanade.tachiyomi.source.entry.VideoSubtitle
 import eu.kanade.tachiyomi.source.media.copy
 import eu.kanade.tachiyomi.ui.video.player.engine.VideoPlayerEngine
 import eu.kanade.tachiyomi.ui.video.player.engine.VideoPlayerEngineRun
 import eu.kanade.tachiyomi.ui.video.player.handoff.VideoPlayerProgressOffers
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimes
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesMatch
+import eu.kanade.tachiyomi.ui.video.player.onlinesubtitles.VideoPlayerOnlineSubtitles
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoProblemAction
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoSwitchFailure
 import eu.kanade.tachiyomi.ui.video.player.recovery.isUnofferedPick
@@ -91,6 +100,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
 import tachiyomi.domain.entry.model.EntryProgressState
+import tachiyomi.domain.entry.model.MatchedMedia
 import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.domain.entry.model.PlaybackPreferences
 import tachiyomi.domain.entry.model.PlayerEngineOverride
@@ -134,13 +144,17 @@ internal class VideoPlayerViewModel(
     private val downloadRuntime: EntryDownloadRuntimeFeature,
     private val libraryPreferences: LibraryPreferences,
     private val playerPreferences: AnimePlayerPreferences,
-    introTimesEpisodes: IntroTimesEpisodeReader,
+    mediaMatchEpisodes: MediaMatchEpisodeReader,
     aniSkipLookup: AniSkipLookup,
-    theIntroDbLookup: TheIntroDbLookup,
+    private val mediaMatches: MediaMatchLookup,
+    mediaTimes: MediaTimesLookup,
     theIntroDbTimes: TheIntroDbTimes,
     introDbTimes: IntroDbTimes,
     progressOffers: EntryProgressOffers,
     subtitleTimings: SubtitleTimingRepository,
+    private val addedSubtitles: AddedSubtitles,
+    subtitleSearch: SubtitleSearch,
+    subtitleTargets: SubtitleTargetLookup,
     private val sessionReport: ReadingSessionReport,
     private val persistenceScope: CoroutineScope,
     private val resolveDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -153,16 +167,32 @@ internal class VideoPlayerViewModel(
 
     val introTimes = VideoPlayerIntroTimes(
         viewModelScope,
-        introTimesEpisodes,
+        mediaMatchEpisodes,
         aniSkipLookup,
-        theIntroDbLookup,
+        mediaTimes,
         theIntroDbTimes,
         introDbTimes,
     )
     val aniSkipMatch = VideoPlayerIntroTimesMatch(viewModelScope, AniSkipMatchSource(aniSkipLookup))
     val theIntroDbMatch =
-        VideoPlayerIntroTimesMatch(viewModelScope, TheIntroDbMatchSource(theIntroDbLookup, theIntroDbTimes))
-    val introDbMatch = VideoPlayerIntroTimesMatch(viewModelScope, TheIntroDbMatchSource(theIntroDbLookup, introDbTimes))
+        VideoPlayerIntroTimesMatch(viewModelScope, TheIntroDbMatchSource(mediaMatches, mediaTimes, theIntroDbTimes))
+    val introDbMatch =
+        VideoPlayerIntroTimesMatch(viewModelScope, TheIntroDbMatchSource(mediaMatches, mediaTimes, introDbTimes))
+
+    // Its source's times are never asked for: the match page opened from the subtitle search only picks the match.
+    val subtitleMatch = VideoPlayerIntroTimesMatch(
+        viewModelScope,
+        TheIntroDbMatchSource(mediaMatches, mediaTimes, theIntroDbTimes),
+        asksTimes = false,
+    )
+    val onlineSubtitles = VideoPlayerOnlineSubtitles(
+        scope = viewModelScope,
+        search = subtitleSearch,
+        episodes = mediaMatchEpisodes,
+        targets = subtitleTargets,
+        addedSubtitles = addedSubtitles,
+        onAdded = ::showAddedSubtitle,
+    )
     val progressOffers = VideoPlayerProgressOffers(
         scope = viewModelScope,
         offers = progressOffers,
@@ -273,6 +303,51 @@ internal class VideoPlayerViewModel(
                 }
             }
         }
+        // Subtitles added to the playing episode, here or on another device, join the ones its stream comes with.
+        viewModelScope.launch {
+            mutableState.filterIsInstance<State.Ready>().map { it.chapterId }.distinctUntilChanged()
+                .flatMapLatest { chapterId -> addedSubtitles.of(chapterId).map { chapterId to it } }
+                .collect { (chapterId, added) -> showAdded(chapterId, added.map(AddedSubtitleTrack::subtitle)) }
+        }
+    }
+
+    /**
+     * Keeps [media] as the series match of [scope], or None when null, for intro times from TheIntroDB and IntroDB and
+     * for the subtitle search alike, and has each look again.
+     */
+    fun pickMediaMatch(scope: MediaMatchScope, media: MatchedMedia?) {
+        // The pick is kept even when the lookups after it are cancelled by the next episode.
+        val picked = viewModelScope.launch { mediaMatches.pick(scope, media) }
+        introTimes.mediaMatchPicked(picked)
+        onlineSubtitles.mediaMatchPicked(picked)
+    }
+
+    /** Shows [added], the playing episode's added subtitles after [picked] was added, and picks it as the viewer did. */
+    fun showAddedSubtitle(chapterId: Long, added: List<AddedSubtitleTrack>, picked: VideoSubtitle) {
+        showAdded(chapterId, added.map(AddedSubtitleTrack::subtitle))
+        if ((mutableState.value as? State.Ready)?.chapterId == chapterId) {
+            selectSubtitle(VideoPlayerSubtitleSelection.External(picked))
+        }
+    }
+
+    // An added subtitle showing is followed by its key, as its label changes while another in its language is added.
+    // A removed one gives way to the subtitle the episode starts with.
+    private fun showAdded(chapterId: Long, added: List<VideoSubtitle>) {
+        val current = mutableState.value as? State.Ready ?: return
+        if (current.chapterId != chapterId) return
+        val stream = current.playback.currentStream.withAdded(added)
+        if (stream.subtitles == current.playback.currentStream.subtitles) return
+        val selection = when (val showing = current.playback.currentSubtitle) {
+            is VideoPlayerSubtitleSelection.External if showing.subtitle.isAdded ->
+                added.firstOrNull { it.key == showing.subtitle.key }
+                    ?.let(VideoPlayerSubtitleSelection::External)
+                    ?: VideoPlayerSubtitleSelection.Default
+            else -> showing
+        }
+        mutableState.value = current.copy(
+            stream = stream,
+            playback = current.playback.copy(currentStream = stream, currentSubtitle = selection),
+        )
     }
 
     fun init(
@@ -1388,11 +1463,14 @@ internal class VideoPlayerViewModel(
             ?.pictureFraming
             ?: savedPictureFraming(result)
         val heading = headingTitles(visible = result.visibleEntry, member = result.ownerEntry)
-        val playback = buildPlaybackUiState(result.playbackData, result.stream, result.preferences, result.downloaded)
+        val stream = result.stream.withAdded(
+            addedSubtitles.current(result.chapter.id).map(AddedSubtitleTrack::subtitle),
+        )
+        val playback = buildPlaybackUiState(result.playbackData, stream, result.preferences, result.downloaded)
             .copy(
                 currentSubtitle = requestedSubtitle
-                    ?.let { resolveSourceSubtitleSelection(it, result.stream.subtitles) }
-                    ?: resolvePersistedSubtitleSelection(result.preferences.subtitleKey, result.stream.subtitles),
+                    ?.let { resolveSourceSubtitleSelection(it, stream.subtitles) }
+                    ?: resolvePersistedSubtitleSelection(result.preferences.subtitleKey, stream.subtitles),
             )
             .copy(preview = preview, currentAudioTrackKey = sessionAudioTrackKey, pictureFraming = pictureFraming)
         val childWebView = when (val resolution = webViewFeature.resolveChild(result.ownerEntry, result.chapter)) {
@@ -1779,3 +1857,7 @@ private fun ResolveVideoStream.Result.Success.toPreview(selection: PlaybackSelec
 private fun PlaybackSelection.normalized(): PlaybackSelection {
     return copy(streamKey = null)
 }
+
+/** [this] with [added], the episode's added subtitles, after its own in place of the ones added before. */
+private fun VideoStream.withAdded(added: List<VideoSubtitle>): VideoStream =
+    copy(subtitles = subtitles.filterNot(VideoSubtitle::isAdded) + added)

@@ -104,6 +104,8 @@ dependencies {
     implementation(projects.features.textRecognition.runtime)
     implementation(projects.features.textRecognition.providers.onnx)
     implementation(projects.features.textRecognition.ui)
+    implementation(projects.features.subtitleSearch.runtime)
+    implementation(projects.features.subtitleSearch.providers.opensubtitles)
     implementation(projects.features.translation.api)
     implementation(projects.features.translation.runtime)
     implementation(projects.features.translation.providers.deepl)

@@ -15,14 +15,14 @@ internal fun Route.recordRoutes(services: SyncServices) {
     post(SyncHttp.PUSH) {
         val request = call.receiveProto<PushRequest>(services.config.maxRequestBytes)
         RequestChecks.check(request)
-        call.respondProto(storage { services.push.push(call.device, request) })
+        call.respondProto(storage { services.push.push(call.device, request, call.protocolVersion) })
     }
     post(SyncHttp.PULL) {
         val request = call.receiveProto<PullRequest>(services.config.maxRequestBytes)
         RequestChecks.check(request)
         val outcome = storage {
             request.device?.let { services.devices.describe(call.device, it) }
-            services.pull.pull(call.device, request)
+            services.pull.pull(call.device, request, call.protocolVersion)
         }
         when (outcome) {
             is PullOutcome.Page -> call.respondProto(outcome.page)
@@ -32,7 +32,7 @@ internal fun Route.recordRoutes(services: SyncServices) {
     post(SyncHttp.GROUP) {
         val request = call.receiveProto<GroupRequest>(services.config.maxRequestBytes)
         RequestChecks.check(request)
-        call.respondProto(storage { services.groups.of(call.device.accountId, request) })
+        call.respondProto(storage { services.groups.of(call.device.accountId, request, call.protocolVersion) })
     }
     get(SyncHttp.SNAPSHOT) {
         call.respondProto(storage { services.snapshot.of(call.device.accountId) })

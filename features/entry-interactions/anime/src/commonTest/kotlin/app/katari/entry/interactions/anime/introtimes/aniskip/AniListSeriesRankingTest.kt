@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.anime.introtimes.aniskip
 
-import app.katari.entry.interactions.anime.introtimes.IntroTimesScope
+import app.katari.entry.interactions.anime.mediamatch.MediaMatchScope
+import app.katari.entry.interactions.anime.mediamatch.season
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
@@ -69,7 +70,7 @@ class AniListSeriesRankingTest {
     )
 
     private fun scope(title: String, year: Int?, episodeCount: Int) =
-        IntroTimesScope(
+        MediaMatchScope(
             entryId = 1,
             groupKey = null,
             title = title,

@@ -5,7 +5,7 @@ name: Renovate
 # requests start the checks a pull request opened with this workflow's own token would not.
 on:
   schedule:
-    - cron: '17 3 * * *'
+    - cron: '0 */6 * * *'
   # A box ticked on the Dependency Dashboard takes effect without waiting for the next scheduled run.
   issues:
     types: [edited]

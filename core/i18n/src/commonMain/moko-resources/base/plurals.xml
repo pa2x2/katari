@@ -505,16 +505,16 @@
     </plurals>
 
     <plurals name="sync_files_too_large">
-        <item quantity="one">%d cover or font is too large for the server</item>
-        <item quantity="other">%d covers and fonts are too large for the server</item>
+        <item quantity="one">%d cover, font or subtitle is too large for the server</item>
+        <item quantity="other">%d covers, fonts and subtitles are too large for the server</item>
     </plurals>
     <plurals name="sync_files_to_move">
-        <item quantity="one">%d cover or font still to move</item>
-        <item quantity="other">%d covers and fonts still to move</item>
+        <item quantity="one">%d cover, font or subtitle still to move</item>
+        <item quantity="other">%d covers, fonts and subtitles still to move</item>
     </plurals>
     <plurals name="sync_files_missing">
-        <item quantity="one">%d cover or font isn\'t on the server</item>
-        <item quantity="other">%d covers and fonts aren\'t on the server</item>
+        <item quantity="one">%d cover, font or subtitle isn\'t on the server</item>
+        <item quantity="other">%d covers, fonts and subtitles aren\'t on the server</item>
     </plurals>
     <plurals name="sync_choice_synced_except">
         <item quantity="one">Synced · %d setting stays on this device</item>
@@ -702,5 +702,26 @@
     <plurals name="backup_profile_count">
         <item quantity="one">%d profile</item>
         <item quantity="other">%d profiles</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_a_day_anonymous">
+        <item quantity="one">%d download a day without an account</item>
+        <item quantity="other">%d downloads a day without an account</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_left_anonymous">
+        <item quantity="one">%1$d of %2$d left today without an account</item>
+        <item quantity="other">%1$d of %2$d left today without an account</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_a_day">
+        <item quantity="one">%d download a day</item>
+        <item quantity="other">%d downloads a day</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_left">
+        <item quantity="one">%1$d of %2$d left today</item>
+        <item quantity="other">%1$d of %2$d left today</item>
+    </plurals>
+    <!-- Takes the count as the app writes numbers, such as 48,211 -->
+    <plurals name="subtitle_search_download_count">
+        <item quantity="one">%s download</item>
+        <item quantity="other">%s downloads</item>
     </plurals>
 </resources>

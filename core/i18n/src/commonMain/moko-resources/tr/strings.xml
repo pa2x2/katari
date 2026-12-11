@@ -88,7 +88,6 @@
     <string name="ext_uninstall">Kaldır</string>
     <string name="untrusted_extension">Güvenilmeyen uzantı</string>
     <string name="untrusted_extension_message">Kötü niyetli uzantılar, oturum açma bilgilerini okuyabilir veya güvenilmeyen kodlar çalıştırabilir. \n \nBu uzantıya güvenerek bu riskleri kabul etmiş olursunuz.</string>
-    <string name="pref_page_transitions">Sayfa geçişlerini animasyonla yap</string>
     <string name="pref_show_page_number">Sayfa numarası göster</string>
     <string name="pref_crop_borders">Kenarları kırp</string>
     <string name="pref_custom_brightness">Özel parlaklık</string>
@@ -568,11 +567,9 @@
     <string name="pref_relative_format">Göreli zaman damgaları</string>
     <string name="pref_relative_format_summary">\"%2$s\" yerine \"%1$s\"</string>
     <string name="relative_time_span_never">Asla</string>
-    <string name="pref_flash_page_summ">E-ink ekranlarda gölgelenmeyi azaltır</string>
     <string name="action_apply">Uygula</string>
     <string name="no_scanlators_found">Çeviren bulunamadı</string>
     <string name="scanlator">Çeviren</string>
-    <string name="pref_flash_page">Sayfa değişiminde ışık çak</string>
     <string name="label_data_storage">Veri ve depolama</string>
     <string name="exclude_scanlators">Çevirenleri hariç tut</string>
     <string name="action_create">Oluştur</string>
@@ -613,7 +610,6 @@
     <string name="pref_flash_style_white">Beyaz</string>
     <string name="pref_flash_duration">Işık çakma süresi</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
-    <string name="pref_flash_page_interval">Işık çakma aralığı</string>
     <string name="pref_display_profile">Özel görünüm profili</string>
     <string name="pref_webtoon_disable_zoom_out">Uzaklaştırmayı devre dışı bırak</string>
     <string name="invalid_backup_file_json">JSON yedekleri desteklenmiyor</string>

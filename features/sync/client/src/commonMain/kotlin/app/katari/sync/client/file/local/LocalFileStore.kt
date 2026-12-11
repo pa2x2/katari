@@ -4,7 +4,7 @@ import java.io.File
 
 /**
  * Where the app keeps the files sync carries, as it keeps them for itself: custom covers by local entry ID, imported
- * book reader fonts by profile and file name. The app provides it.
+ * book reader fonts by profile and file name, added subtitles by their ID. The app provides it.
  *
  * Every change to these files, whoever makes it, is reported to [watch]'s listeners, sync's own writes through [put]
  * and [remove] included: that is how sync hears the person's changes, from any screen, and it tells its own apart

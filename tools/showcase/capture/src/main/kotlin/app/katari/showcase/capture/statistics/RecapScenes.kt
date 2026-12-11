@@ -50,7 +50,7 @@ class RecapScenes {
     /**
      * Pages keep moving after their entrance, so a still would catch them somewhere different on every run. With
      * animations removed, the recap opens with its entrances finished and its motion at rest, and holding a finger on
-     * the page stops the progress bar above it, which [onPage] does from right after each page turns.
+     * the page stops the progress bar above it, which [onPage] does from the tap that turns each page.
      */
     @Test
     fun pages() {
@@ -79,8 +79,19 @@ class RecapScenes {
     /**
      * Holds a finger on the page's footer while [block] runs, which pauses the story. A long press elsewhere could
      * land on a title, which offers to hide it, and releasing after one never counts as a tap.
+     *
+     * With [turnFirst], a tap turns the page just before the finger goes down. Both reach the app before it has handled
+     * the tap, so the new page's progress bar stands at its start: waiting for the app between them lets the page play
+     * for as long as a busy device takes to pass the touch on, which moved the bar by several pixels in some runs.
      */
-    private fun <T> whileHolding(block: () -> T): T {
+    private fun <T> whileHolding(turnFirst: Boolean, block: () -> T): T {
+        if (turnFirst) {
+            val tapX = device.displayWidth * 0.85f
+            val tapY = device.displayHeight * 0.5f
+            val tapTime = SystemClock.uptimeMillis()
+            touch(MotionEvent.ACTION_DOWN, tapTime, tapX, tapY, sync = false)
+            touch(MotionEvent.ACTION_UP, tapTime, tapX, tapY, sync = false)
+        }
         val x = device.displayWidth * 0.3f
         val y = device.displayHeight * FOOTER_Y
         val downTime = SystemClock.uptimeMillis()
@@ -93,21 +104,20 @@ class RecapScenes {
     }
 
     /**
-     * Turns pages until [page] is on screen, then runs [block] on it. The story stays paused under a finger from right
-     * after each tap, so every page is read, and the last one shot, at the same point of its progress whatever the
+     * Turns pages until [page] is on screen, then runs [block] on it. The story stays paused under a finger from the
+     * tap that turns each page, so every page is read, and the last one shot, at the start of its progress whatever the
      * device's speed. A busy device reports a page piece by piece and can take seconds to, so a page is read once its
      * text has held still, and the tap before it is seen to have taken by that text changing.
      */
     private fun onPage(page: BySelector, block: () -> Unit) {
         var shown: String? = null
         repeat(MAX_PAGES) {
-            val reached = whileHolding {
+            val reached = whileHolding(turnFirst = shown != null) {
                 shown?.let { awaitTurnFrom(it, page) }
                 shown = settledPageText()
                 device.hasObject(page).also { if (it) block() }
             }
             if (reached) return
-            tapAt(0.85f, 0.5f)
         }
         fail("The recap never reached $page")
     }

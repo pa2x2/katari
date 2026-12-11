@@ -64,6 +64,7 @@ kotlin {
                 implementation(projects.features.translation.providers.serverConnection)
                 implementation(projects.features.backup.googleDrive)
                 implementation(projects.features.textRecognition.ui)
+                implementation(projects.features.subtitleSearch.ui)
                 implementation(projects.features.translation.ui)
                 implementation(projects.features.tts.ui)
 

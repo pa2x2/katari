@@ -7,6 +7,7 @@ import android.graphics.Rect
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -241,6 +242,18 @@ internal object ShowcaseDevice {
                 if (SystemClock.uptimeMillis() > deadline) throw stale
                 settle(extraMs = 0)
             }
+        }
+    }
+
+    /**
+     * Presses the action key the keyboard shows for the field being typed in, such as Search, as a person's tap on it
+     * does. Enter on a hardware keyboard is handled as a key of its own.
+     */
+    fun pressKeyboardAction() {
+        val field = instrumentation.uiAutomation.rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+            ?: fail("No field is being typed in")
+        if (!field.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)) {
+            fail("The field took no keyboard action")
         }
     }
 

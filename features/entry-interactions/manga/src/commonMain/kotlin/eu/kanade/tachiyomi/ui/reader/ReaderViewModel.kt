@@ -769,8 +769,6 @@ internal class ReaderViewModel(
             logcat { "Setting ${selectedChapter.chapter.url} as active" }
             loadNewChapter(selectedChapter)
         }
-
-        eventChannel.trySend(Event.PageChanged)
     }
 
     private fun currentChapterProgression(): Double {
@@ -1446,7 +1444,6 @@ internal class ReaderViewModel(
 
     sealed interface Event {
         data object ReloadViewerChapters : Event
-        data object PageChanged : Event
 
         /** The chapter on screen has a stored translation to show. */
         data object StoredTranslationOpened : Event

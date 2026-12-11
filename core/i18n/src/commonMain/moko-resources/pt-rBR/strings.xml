@@ -72,7 +72,6 @@
     <string name="charging">Quando carregando</string>
     <string name="default_category">Categoria padrão</string>
     <string name="default_category_summary">Sempre perguntar</string>
-    <string name="pref_page_transitions">Animar as transições de página</string>
     <string name="pref_show_page_number">Mostrar o número da página</string>
     <string name="pref_crop_borders">Aparar as bordas</string>
     <string name="pref_custom_brightness">Brilho personalizado</string>
@@ -591,8 +590,6 @@
     <string name="source_settings">Configurações das fontes</string>
     <string name="file_null_uri_error">Nenhum arquivo selecionado</string>
     <string name="label_data_storage">Dados e armazenamento</string>
-    <string name="pref_flash_page_summ">Reduz o efeito fantasma em telas e-ink</string>
-    <string name="pref_flash_page">Flash ao mudar de página</string>
     <string name="relative_time_span_never">Nunca</string>
     <string name="action_apply">Aplicar</string>
     <string name="no_scanlators_found">Nenhum scanlator encontrado</string>
@@ -644,7 +641,6 @@
     <string name="manga_interval_expected_update_null">Esse mangá foi completado, ou não tem uma data de lançamento prevista.</string>
     <string name="pref_flash_duration">Duração do flash</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
-    <string name="pref_flash_page_interval">Flash a cada</string>
     <string name="pref_flash_with">Flash com</string>
     <string name="pref_download_new_unread_chapters_only">Pule o download de capítulos duplicados já lidos</string>
     <string name="file_picker_uri_permission_unsupported">Falha ao adquirir acesso a uma pasta persistente. O aplicativo pode se comportar de maneira inesperada.</string>

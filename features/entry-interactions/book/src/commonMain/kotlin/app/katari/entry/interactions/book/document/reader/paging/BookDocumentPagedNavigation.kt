@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -26,10 +25,17 @@ import app.katari.entry.interactions.book.document.reader.input.BookDocumentKeyC
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentReaderKeys
 import app.katari.entry.interactions.book.document.reader.input.bookDocumentKeyCommands
 import app.katari.entry.interactions.book.document.reader.input.pageWheel
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
+import app.katari.entry.interactions.reader.eink.collectScreenOn
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.presentation.kit.pager.PageTurnState
+import app.katari.presentation.kit.pager.rememberPageTurnState
+import app.katari.presentation.kit.theme.rememberMotionScope
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -40,7 +46,8 @@ internal fun rememberBookDocumentPagedNavigation(
     mode: BookDocumentReadingMode,
     initialLocation: BookDocumentViewerLocation<EntryChapter>?,
     navigationRequest: BookDocumentNavigationRequest?,
-    animatePages: Boolean,
+    pageTurn: PageTurn,
+    eInkRefresh: EInkRefreshState,
     volumeKeys: Boolean,
     invertVolumeKeys: Boolean,
     chromeVisible: Boolean,
@@ -58,7 +65,12 @@ internal fun rememberBookDocumentPagedNavigation(
         pages.indexOfFirst { it.contains(location.section.key, location.position) }.coerceAtLeast(0)
     } ?: 0
     val pager = rememberPagerState(initialPage = initialIndex) { pages.size }
-    val scope = rememberCoroutineScope()
+    val turns = rememberPageTurnState(pager)
+    // Only pages read left or right turn as a book's leaves, and not on an e-ink screen, where every page jumps; pages
+    // read downwards slide
+    val leaves = pageTurn == PageTurn.BOOK && mode != BookDocumentReadingMode.PAGED_VERTICAL &&
+        !eInkRefresh.collectScreenOn()
+    val scope = rememberMotionScope()
     val rtl = mode == BookDocumentReadingMode.PAGED_RTL
     val currentOnLocation by rememberUpdatedState(onLocation)
     val currentOnViewportLocation by rememberUpdatedState(onViewportLocation)
@@ -67,7 +79,8 @@ internal fun rememberBookDocumentPagedNavigation(
     val currentChapterEnd by rememberUpdatedState(chapterEnd)
     val currentOnUserScrollStarted by rememberUpdatedState(onUserScrollStarted)
     val currentOnScrollStarted by rememberUpdatedState(onScrollStarted)
-    val currentAnimatePages by rememberUpdatedState(animatePages)
+    val currentPageTurn by rememberUpdatedState(pageTurn)
+    val currentLeaves by rememberUpdatedState(leaves)
     val focus = remember { FocusRequester() }
     LaunchedEffect(chromeVisible, mode, pager.currentPage) {
         // Selection takes focus inside a page. Return it to the stable pager when that page
@@ -97,7 +110,11 @@ internal fun rememberBookDocumentPagedNavigation(
         currentOnUserScrollStarted()
         currentOnScrollStarted()
         scope.launch {
-            if (currentAnimatePages) pager.animateScrollToPage(destination) else pager.scrollToPage(destination)
+            when {
+                currentPageTurn == PageTurn.OFF -> pager.scrollToPage(destination)
+                currentLeaves -> turns.turnTo(destination)
+                else -> pager.animateScrollToPage(destination)
+            }
         }
     }
 
@@ -131,6 +148,9 @@ internal fun rememberBookDocumentPagedNavigation(
         // Pager preserves keyed pages when neighbours load. A competing scrollToPage during
         // a user drag is cancelled by the gesture and would also cancel our location observer.
         if (target >= 0 && !visiblePageRetained) pager.scrollToPage(target)
+        // The first page settled after the pages change is the same passage laid out again (a new text size, or a
+        // chapter boundary resolving into the chapter it led to), not a turn; after a jump it is the page jumped to
+        var settlesAreTurns = request != null
         snapshotFlow {
             val visibleKey = pager.layoutInfo.visiblePagesInfo.firstOrNull { it.index == pager.settledPage }?.key
             visibleKey to pager.isScrollInProgress
@@ -138,6 +158,9 @@ internal fun rememberBookDocumentPagedNavigation(
             if (moving) return@collect
             val index = pages.indexOfFirst { it.key == visibleKey }
             val page = pages.getOrNull(index) ?: return@collect
+            // Two pages side by side are one pager page, so a spread counts once
+            if (settlesAreTurns && anchor.pageKey != null && anchor.pageKey != page.key) eInkRefresh.onPageTurned()
+            settlesAreTurns = true
             anchor.pageKey = page.key
             val transition = (page.fragments.first().item as? BookDocumentViewerItem.Transition)?.transition
             anchor.settledTransition = transition
@@ -174,11 +197,13 @@ internal fun rememberBookDocumentPagedNavigation(
             observeChapterEnd(page)
         }
     }
-    LaunchedEffect(pager) {
-        pager.interactionSource.interactions.filterIsInstance<DragInteraction.Start>().collect {
-            currentOnUserScrollStarted()
-            currentOnScrollStarted()
-        }
+    LaunchedEffect(pager, turns) {
+        merge(pager.interactionSource.interactions, turns.interactionSource.interactions)
+            .filterIsInstance<DragInteraction.Start>()
+            .collect {
+                currentOnUserScrollStarted()
+                currentOnScrollStarted()
+            }
     }
     keys.ViewerMoves { command ->
         // The section the page starts in, as the position bar counts sections
@@ -210,11 +235,14 @@ internal fun rememberBookDocumentPagedNavigation(
                 ?.let { if (it) BookDocumentKeyCommand.NextPage else BookDocumentKeyCommand.PreviousPage }
         }
         .focusable()
-    return BookDocumentPagedNavigation(pager, modifier, ::move)
+    return BookDocumentPagedNavigation(pager, turns, leaves, modifier, ::move)
 }
 
+/** The pager and what turns its pages as a book's leaves while [leaves], and the moves keys, taps and the wheel make. */
 internal class BookDocumentPagedNavigation(
     val pager: PagerState,
+    val turns: PageTurnState,
+    val leaves: Boolean,
     val modifier: Modifier,
     val move: (Int) -> Unit,
 )

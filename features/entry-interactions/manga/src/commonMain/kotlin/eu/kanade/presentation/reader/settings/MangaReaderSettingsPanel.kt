@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingsRegistry
+import app.katari.entry.viewer.settings.shared.StandardReaderSharedSettingIds
 import app.katari.entry.viewer.settings.ui.ReaderSettingsPanel
+import app.katari.entry.viewer.settings.ui.ReaderSharedSettingDetails
 import app.katari.entry.viewer.settings.ui.device.ViewerDeviceControls
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
 
@@ -34,6 +36,7 @@ internal fun MangaReaderSettingsPanel(
     deviceControls: ViewerDeviceControls,
     /** Whether the reader's window has a display cutout that pages can be drawn under, which offers that setting. */
     hasDisplayCutout: Boolean,
+    eInkRefreshRows: List<@Composable () -> Unit>,
 ) {
     ReaderSettingsPanel(
         visible = visible,
@@ -43,6 +46,9 @@ internal fun MangaReaderSettingsPanel(
         capabilities = MangaReaderSettings.READER_CAPABILITIES,
         settingBindings = screenModel.settings.entryBindings,
         sharedSettingBindings = screenModel.settings.sharedSettings,
+        sharedSettingDetails = mapOf(
+            StandardReaderSharedSettingIds.EInkScreen to ReaderSharedSettingDetails(rows = eInkRefreshRows),
+        ),
         sections = sections,
         initialSection = initialSection,
         onDismissRequest = {
@@ -63,7 +69,12 @@ internal fun MangaReaderSettingsPanel(
             ReaderSettingsSection.Reading -> ReadingSettingsPage(screenModel, sharedRows)
             ReaderSettingsSection.Appearance -> AppearanceSettingsPage(screenModel)
             ReaderSettingsSection.Controls -> ControlsSettingsPage(screenModel)
-            ReaderSettingsSection.Screen -> ScreenSettingsPage(screenModel, deviceControls, hasDisplayCutout)
+            ReaderSettingsSection.Screen -> ScreenSettingsPage(
+                screenModel,
+                deviceControls,
+                hasDisplayCutout,
+                sharedRows,
+            )
             ReaderSettingsSection.Text, ReaderSettingsSection.Translation -> Unit
         }
     }

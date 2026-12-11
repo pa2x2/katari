@@ -72,4 +72,6 @@ actual val platformPresentation = PlatformPresentation(
     touchpadSettings = null,
     otherAppExtensionsNote = PlatformStrings.onboarding_other_app_extensions,
     signInPageQrNote = null,
+    subtitleAccountPasswordNote = PlatformStrings.subtitle_account_password_note,
+    subtitleAccountUnavailableNote = null,
 )

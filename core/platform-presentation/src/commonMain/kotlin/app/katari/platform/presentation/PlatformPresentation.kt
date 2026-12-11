@@ -121,6 +121,13 @@ data class PlatformPresentation(
      * the app runs on the phone itself, which opens the page there. Takes the page's address.
      */
     val signInPageQrNote: StringResource?,
+    /** Under a sign-in to a subtitle service: where the password is kept so the app can sign in again each day. */
+    val subtitleAccountPasswordNote: StringResource,
+    /**
+     * Why a subtitle service's account can't be signed in to: there is nowhere to keep its password. Null where the
+     * platform always has a place, as Android's Keystore.
+     */
+    val subtitleAccountUnavailableNote: StringResource?,
 )
 
 /** How a Settings entry for a page of its own shows in the list of settings. */

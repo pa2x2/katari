@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.anime.introtimes.aniskip
 
+import app.katari.entry.interactions.anime.mediamatch.season
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 

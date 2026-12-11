@@ -9,10 +9,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -29,12 +29,15 @@ import app.katari.entry.interactions.manga.reader.image.source.PageImage
 import app.katari.entry.interactions.manga.reader.image.tiles.TiledPageImage
 import app.katari.entry.interactions.manga.reader.text.surface.PageTextLayer
 import app.katari.presentation.kit.progress.CombinedCircularProgressIndicator
+import app.katari.presentation.kit.theme.rememberMotionScope
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.viewer.gesture.quickZoomGesture
 import eu.kanade.tachiyomi.ui.reader.viewer.page.PageContent
 import eu.kanade.tachiyomi.ui.reader.viewer.page.PageProblem
 import eu.kanade.tachiyomi.ui.reader.viewer.page.rememberReaderPageContent
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.math.ceil
 
 /**
@@ -85,15 +88,19 @@ internal fun PagerPage(
         if (displayedSize != null) zoom.fit(slotSize, displayedSize, scaleType, startPosition)
     }
 
+    val scope = rememberMotionScope()
     val selection = viewer.selection
     LaunchedEffect(selection, shown, zoom.isLaidOut) {
         if (selection?.page == page && shown != null && zoom.isLaidOut && viewer.settings.landscapeZoom) {
             delay(LANDSCAPE_ZOOM_DELAY_MILLIS)
-            zoom.zoomLandscapePage(selection.forward)
+            // With the page scope's motion, which zooms at once while motion is reduced, but in this effect, so another
+            // selection stops it
+            withContext(scope.coroutineContext[MotionDurationScale] ?: EmptyCoroutineContext) {
+                zoom.zoomLandscapePage(selection.forward)
+            }
         }
     }
 
-    val scope = rememberCoroutineScope()
     val background = shown?.background
     Box(
         modifier = modifier.then(if (background != null) Modifier.background(background.brush()) else Modifier),

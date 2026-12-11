@@ -1,6 +1,7 @@
 package app.katari.translation.provider.deepl.protocol
 
 import app.katari.language.api.tag.LanguageTag
+import app.katari.language.api.tag.closestAmong
 import app.katari.translation.api.language.TranslationLanguageSupport
 import app.katari.translation.api.language.TranslationLanguageSupportInspection
 import app.katari.translation.api.request.ResolvedTranslationRoute
@@ -46,14 +47,8 @@ internal class DeepLLanguageResolver(
         )
     }
 
-    private fun resolve(language: LanguageTag, listed: Map<LanguageTag, String>): String? {
-        listed[language]?.let { return it }
-        val requested = language.locale()
-        return listed.entries
-            .filter { it.key.baseLanguage() == requested.language }
-            .maxByOrNull { it.key.locale().closenessTo(requested) }
-            ?.value
-    }
+    private fun resolve(language: LanguageTag, listed: Map<LanguageTag, String>): String? =
+        language.closestAmong(listed.keys)?.let(listed::getValue)
 
     /** The listed languages and the bare languages they are variants of, each of which resolves to a code. */
     private fun Map<LanguageTag, String>.resolvable(): Set<LanguageTag> =

@@ -119,7 +119,6 @@
     <string name="ext_uninstall">Poista asennus</string>
     <string name="untrusted_extension">Luottamattomat laajennokset</string>
     <string name="untrusted_extension_message">Haitallinen laajennus voi lukea tallennetut kirjautumistiedot Katarista tai suorittaa luvatonta koodia. \n \nLuottamalla tähän laajennokseen hyväksyt nämä riskit.</string>
-    <string name="pref_page_transitions">Animoi sivusiirtymät</string>
     <string name="pref_show_page_number">Näytä sivunumero</string>
     <string name="pref_crop_borders">Rajaa reunat</string>
     <string name="pref_custom_brightness">Mukautettu kirkkaus</string>
@@ -526,13 +525,11 @@
     <string name="pref_relative_format">Suhteelliset aikaleimat</string>
     <string name="pref_relative_format_summary">Käytä muotoa \"%1$s\", kuin muotoa \"%2$s\"</string>
     <string name="pref_page_rotate_invert">Peilaa käännetyt leveät sivut</string>
-    <string name="pref_flash_page_summ">Vähentää haamujälkiä e-paperi näytöillä</string>
     <string name="pref_skip_dupe_chapters">Ohita kaksoisluvut</string>
     <string name="split_tall_images">Jaa korkeat kuvat</string>
     <string name="action_create">Luo</string>
     <string name="pref_page_rotate">Sovita leveät sivut kääntämällä</string>
     <string name="pref_hide_threshold">Valikon piilottamisen herkkyys vierittäessä</string>
-    <string name="pref_flash_page">Väläytä näyttöä sivunvaihdon yhteydessä</string>
     <string name="pref_storage_location_info">Käytetään automaattisille varmuuskopioille, lukujen latauksille ja paikallisille lähteille.</string>
     <string name="onboarding_permission_ignore_battery_opts_description">Vältä keskeytyksiä pitkään jatkuvissa toimenpiteissä, kuten kirjaston päivitys, lataukset, ja varmuuskopion palautukset.</string>
     <string name="pref_downloads_summary">Automaattinen lataus, ennakkolataus</string>

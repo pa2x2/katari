@@ -1,9 +1,9 @@
 package app.katari.entry.interactions.manga.reader.settings
 
+import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
 import app.katari.entry.interactions.reader.preparation.ReaderChapterPreparationPreferences
 import app.katari.entry.interactions.reader.settings.MangaReaderColorFilterDefinitions
 import app.katari.entry.interactions.reader.settings.MangaReaderDisplayDefinitions
-import app.katari.entry.interactions.reader.settings.MangaReaderEInkDefinitions
 import app.katari.entry.interactions.reader.settings.MangaReaderNavigationDefinitions
 import app.katari.entry.interactions.reader.settings.MangaReaderPageTextDefinitions
 import app.katari.entry.interactions.reader.settings.MangaReaderPagerDefinitions
@@ -19,6 +19,7 @@ import tachiyomi.core.common.preference.PreferenceStore
 internal class MangaReaderSettingsProvider(
     preferenceStore: PreferenceStore,
     chapterPreparationPreferences: ReaderChapterPreparationPreferences,
+    eInkPreferences: ReaderEInkPreferences,
 ) : MangaReaderSettings {
 
     override val id: String = MangaReaderSettings.PROVIDER_ID
@@ -31,8 +32,7 @@ internal class MangaReaderSettingsProvider(
         preferences = preferences,
         chapterPreparationPreferences = chapterPreparationPreferences,
     )
-    override val display: MangaReaderDisplayDefinitions = mangaReaderDisplayDefinitions(preferences)
-    override val eInk: MangaReaderEInkDefinitions = mangaReaderEInkDefinitions(preferences)
+    override val display: MangaReaderDisplayDefinitions = mangaReaderDisplayDefinitions(preferences, eInkPreferences)
     override val pager: MangaReaderPagerDefinitions = mangaReaderPagerDefinitions(preferences)
     override val webtoon: MangaReaderWebtoonDefinitions = mangaReaderWebtoonDefinitions(preferences)
     override val navigation: MangaReaderNavigationDefinitions = mangaReaderNavigationDefinitions(preferences)
@@ -42,7 +42,6 @@ internal class MangaReaderSettingsProvider(
     override val settings: List<ViewerSettingDefinition<*>> by lazy {
         reading.all +
             display.all +
-            eInk.all +
             pager.all +
             webtoon.all +
             navigation.all +
@@ -51,6 +50,9 @@ internal class MangaReaderSettingsProvider(
     }
 
     override val sharedSettingDefinitions: Map<ReaderSharedSettingId, ViewerSettingDefinition<Boolean>> by lazy {
-        mapOf(StandardReaderSharedSettingIds.NextChapterPreparation to reading.prepareNextChapter)
+        mapOf(
+            StandardReaderSharedSettingIds.NextChapterPreparation to reading.prepareNextChapter,
+            StandardReaderSharedSettingIds.EInkScreen to display.eInkScreen,
+        )
     }
 }

@@ -15,9 +15,11 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentTextWeight
 import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.presetNameRes
 import app.katari.entry.interactions.reader.settings.systemNameRes
@@ -56,8 +58,7 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
         val tapZones = remember(provider, binder) { binder.bind(provider.tapZonesSetting).asProfilePreference() }
         val tapInversion =
             remember(provider, binder) { binder.bind(provider.tapInversionSetting).asProfilePreference() }
-        val animatePages =
-            remember(provider, binder) { binder.bind(provider.animatePagesSetting).asProfilePreference() }
+        val pageTurn = remember(provider, binder) { binder.bind(provider.pageTurnSetting).asProfilePreference() }
         val volumeKeys = remember(provider, binder) { binder.bind(provider.volumeKeysSetting).asProfilePreference() }
         val invertVolumeKeys =
             remember(provider, binder) { binder.bind(provider.invertVolumeKeysSetting).asProfilePreference() }
@@ -90,6 +91,9 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
         }
         val letterSpacing = remember(provider, binder) {
             binder.bind(provider.letterSpacingSetting).asProfilePreference()
+        }
+        val textWeight = remember(provider, binder) {
+            binder.bind(provider.textWeightSetting).asProfilePreference()
         }
         val wordSpacing = remember(provider, binder) {
             binder.bind(provider.wordSpacingSetting).asProfilePreference()
@@ -160,9 +164,10 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                         entries = readerTapInversionLabels
                             .mapIndexed { index, label -> index to stringResource(label) }.toMap(),
                     ),
-                    Preference.PreferenceItem.SwitchPreference(
-                        animatePages,
-                        title = stringResource(MR.strings.pref_page_transitions),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = pageTurn,
+                        entries = PageTurn.entries.associateWith { stringResource(it.titleRes) },
+                        title = stringResource(MR.strings.pref_page_turn),
                     ),
                     Preference.PreferenceItem.SwitchPreference(
                         volumeKeys,
@@ -218,6 +223,11 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                             }
                         },
                         title = stringResource(MR.strings.pref_book_document_reader_font),
+                    ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = textWeight,
+                        entries = BookDocumentTextWeight.entries.associateWith { stringResource(it.stringRes) },
+                        title = stringResource(MR.strings.pref_book_document_reader_text_weight),
                     ),
                     Preference.PreferenceItem.ListPreference(
                         preference = lineSpacing,
