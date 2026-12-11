@@ -9,49 +9,27 @@ import app.katari.notification.AppNotificationKind
 import app.katari.notification.LibraryUpdatesNotificationKind
 import app.katari.notification.NotificationGroup
 import app.katari.profiles.core.Profile
+import app.katari.ui.notification.NotificationPoster
 import eu.kanade.tachiyomi.util.system.buildNotificationChannel
 import eu.kanade.tachiyomi.util.system.buildNotificationChannelGroup
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
 
 /**
- * The ids of the app's notifications, and the channels Android shows each [AppNotificationKind] in.
+ * The ids of the notifications Android code posts itself rather than through [NotificationPoster], and the channels
+ * Android shows each [AppNotificationKind] in.
  */
 object Notifications {
 
-    const val ID_DOWNLOAD_IMAGE = 2
-
-    const val ID_LIBRARY_PROGRESS = -101
-    const val ID_LIBRARY_SIZE_WARNING = -103
-
-    /**
-     * New items get a channel, group and summary per profile, so one profile's alerts can be silenced alone and its
-     * summary opens its own Updates. Failures get a notice per profile. Profile ids stay far below the gap between
-     * the bases.
-     */
-    private const val ID_LIBRARY_UPDATES_BASE = -10_000
-    private const val ID_LIBRARY_ERROR_BASE = -20_000
-
-    fun idLibraryUpdates(profileId: Long) = ID_LIBRARY_UPDATES_BASE - profileId.toInt()
-
-    fun idLibraryError(profileId: Long) = ID_LIBRARY_ERROR_BASE - profileId.toInt()
-
     /** The channel all profiles shared, whose importance the per-profile channels start from. */
     private const val LEGACY_CHANNEL_LIBRARY_UPDATES = "library_updates_channel"
-
-    const val ID_RESTORE_EXTENSIONS = -505
-
-    const val ID_STATISTICS_RECAP = -801
-    const val ID_STATISTICS_YEAR_RECAP = -802
 
     /** What keeps the app running for instant sync. */
     const val ID_SYNC_CONNECTION = -904
 
     const val ID_INCOGNITO_MODE = -701
 
-    const val ID_EXTENSION_UPDATES = -401
     const val ID_EXTENSION_INSTALLER = -402
-    const val ID_EXTENSIONS_AUTO_UPDATED = -403
 
     private val deprecatedChannels = listOf(
         "downloader_channel",

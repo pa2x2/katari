@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.util.system
 
 import android.Manifest
 import android.app.Notification
-import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationChannelCompat
@@ -11,11 +10,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.NotificationManagerCompat.NotificationWithIdAndTag
 import androidx.core.content.PermissionChecker
-import androidx.core.content.getSystemService
 import eu.kanade.tachiyomi.R
-
-val Context.notificationManager: NotificationManager
-    get() = getSystemService()!!
 
 fun Context.notify(id: Int, channelId: String, block: (NotificationCompat.Builder.() -> Unit)? = null) {
     val notification = notificationBuilder(channelId, block).build()
@@ -54,13 +49,6 @@ fun Context.cancelNotification(id: Int) {
     NotificationManagerCompat.from(this).cancel(id)
 }
 
-/**
- * Helper method to create a notification builder.
- *
- * @param id the channel id.
- * @param block the function that will execute inside the builder.
- * @return a notification to be displayed or updated.
- */
 fun Context.notificationBuilder(
     channelId: String,
     block: (NotificationCompat.Builder.() -> Unit)? = null,

@@ -310,15 +310,15 @@ class AndroidNotificationPoster(
 
         // The ids earlier versions posted these under, by tag, so that what one left is replaced rather than shown twice
         private val EARLIER_IDS = mapOf<String, (String?) -> Int>(
-            "statistics-month-recap" to { Notifications.ID_STATISTICS_RECAP },
-            "statistics-year-recap" to { Notifications.ID_STATISTICS_YEAR_RECAP },
-            "extension-updates" to { Notifications.ID_EXTENSION_UPDATES },
-            "extensions-auto-updated" to { Notifications.ID_EXTENSIONS_AUTO_UPDATED },
+            "statistics-month-recap" to { -801 },
+            "statistics-year-recap" to { -802 },
+            "extension-updates" to { -401 },
+            "extensions-auto-updated" to { -403 },
             "backup-progress" to { -501 },
             "backup-complete" to { -502 },
             "restore-progress" to { -503 },
             "restore-complete" to { -504 },
-            "backup-extensions" to { Notifications.ID_RESTORE_EXTENSIONS },
+            "backup-extensions" to { -505 },
             "download-progress" to { -201 },
             "download-error" to { -202 },
             "download-paused" to { -203 },
@@ -328,10 +328,10 @@ class AndroidNotificationPoster(
             "sync-test-message" to { -905 },
             "source-migration-progress" to { 200_000_000 + (it.hashCode() and 0x07FFFFFF) },
             "source-migration-result" to { 500_000_000 + (it.hashCode() and 0x07FFFFFF) },
-            "library-update-progress" to { Notifications.ID_LIBRARY_PROGRESS },
-            "library-update-warning" to { Notifications.ID_LIBRARY_SIZE_WARNING },
-            "library-update-errors" to { Notifications.idLibraryError(checkNotNull(it).toLong()) },
-            "library-updates" to { Notifications.idLibraryUpdates(checkNotNull(it).toLong()) },
+            "library-update-progress" to { -101 },
+            "library-update-warning" to { -103 },
+            "library-update-errors" to { -20_000 - checkNotNull(it).toInt() },
+            "library-updates" to { -10_000 - checkNotNull(it).toInt() },
             "library-update-entry" to { checkNotNull(it).toLong().hashCode() },
         )
     }

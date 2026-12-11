@@ -4,14 +4,11 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.core.net.toUri
 import app.katari.android.di.appGraph
 import app.katari.entry.interactions.navigation.EntryOpenOptions
 import app.katari.ui.notification.NotificationCommand
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
-import eu.kanade.tachiyomi.util.system.cancelNotification
-import eu.kanade.tachiyomi.util.system.toShareIntent
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -26,9 +23,9 @@ import kotlin.coroutines.EmptyCoroutineContext
 import eu.kanade.tachiyomi.BuildConfig.APPLICATION_ID as ID
 
 /**
- * Global [BroadcastReceiver] that runs on UI thread
- * Pending Broadcasts should be made from here.
- * NOTE: Use local broadcasts if possible.
+ * Answers notifications where that has to outlive the app's process: it carries out the [NotificationCommand]s the
+ * poster sends it, opens a chapter once the main activity has switched to the chapter's profile, and still answers the
+ * actions that earlier versions' notifications carry.
  */
 class NotificationReceiver : BroadcastReceiver() {
 
@@ -40,14 +37,6 @@ class NotificationReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         graph = context.appGraph
         when (intent.action) {
-            // Dismiss notification
-            ACTION_DISMISS_NOTIFICATION -> dismissNotification(context, intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1))
-            // Launch share activity and dismiss notification
-            ACTION_SHARE_IMAGE ->
-                shareImage(
-                    context,
-                    intent.getStringExtra(EXTRA_URI)!!.toUri(),
-                )
             ACTION_OPEN_EPISODE -> {
                 openLegacyChild(context, intent.legacyEpisodeOpenChildPayload())
             }
@@ -115,25 +104,6 @@ class NotificationReceiver : BroadcastReceiver() {
                 }
             }
         }
-    }
-
-    /**
-     * Dismiss the notification
-     *
-     * @param notificationId the id of the notification
-     */
-    private fun dismissNotification(context: Context, notificationId: Int) {
-        context.cancelNotification(notificationId)
-    }
-
-    /**
-     * Called to start share intent to share image
-     *
-     * @param context context of application
-     * @param uri path of file
-     */
-    private fun shareImage(context: Context, uri: Uri) {
-        context.startActivity(uri.toShareIntent(context))
     }
 
     private fun openLegacyChild(context: Context, payload: LegacyOpenChildPayload?) {
@@ -310,8 +280,6 @@ class NotificationReceiver : BroadcastReceiver() {
     companion object {
         private const val NAME = "NotificationReceiver"
 
-        private const val ACTION_SHARE_IMAGE = "$ID.$NAME.SHARE_IMAGE"
-
         private const val ACTION_OPEN_EPISODE = "$ID.$NAME.ACTION_OPEN_EPISODE"
         private const val ACTION_OPEN_CHILD = "$ID.$NAME.ACTION_OPEN_CHILD"
         private const val ACTION_ROUTE_PROFILE_NOTIFICATION = "$ID.$NAME.ACTION_ROUTE_PROFILE_NOTIFICATION"
@@ -322,10 +290,6 @@ class NotificationReceiver : BroadcastReceiver() {
         private const val ACTION_DOWNLOAD_CHAPTER = "$ID.$NAME.ACTION_DOWNLOAD_CHAPTER"
         private const val ACTION_DOWNLOAD_CHILDREN = "$ID.$NAME.ACTION_DOWNLOAD_CHILDREN"
 
-        private const val ACTION_DISMISS_NOTIFICATION = "$ID.$NAME.ACTION_DISMISS_NOTIFICATION"
-
-        private const val EXTRA_URI = "$ID.$NAME.URI"
-        private const val EXTRA_NOTIFICATION_ID = "$ID.$NAME.NOTIFICATION_ID"
         private const val EXTRA_ANIME_ID = "$ID.$NAME.EXTRA_ANIME_ID"
         private const val EXTRA_OWNER_ANIME_ID = "$ID.$NAME.EXTRA_OWNER_ANIME_ID"
         private const val EXTRA_EPISODE_ID = "$ID.$NAME.EXTRA_EPISODE_ID"
