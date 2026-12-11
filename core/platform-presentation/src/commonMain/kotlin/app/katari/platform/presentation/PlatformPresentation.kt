@@ -102,8 +102,8 @@ data class PlatformPresentation(
     val installPermissionWarning: StringResource?,
     /** Null where the player doesn't set the screen's brightness. */
     val rememberBrightnessSummary: StringResource?,
-    /** Null where the platform can't tell Wi-Fi from other networks. */
-    val wifiOnlyLabel: StringResource?,
+    /** Shown only where the network reader tells Wi-Fi apart. */
+    val wifiOnlyLabel: StringResource,
     /** Pictures the reading mode that follows the reader's default. */
     val defaultReadingModeIcon: ImageVector,
     /** Pictures the network that work kept off costly connections waits for. */

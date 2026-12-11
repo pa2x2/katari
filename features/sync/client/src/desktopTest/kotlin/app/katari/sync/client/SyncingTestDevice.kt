@@ -332,6 +332,8 @@ internal class SyncingTestDevice(
         override fun state() = state
 
         override fun current() = state.value
+
+        override val tellsWifiApart = true
     }
 
     class RecordedBackgroundWork : SyncBackgroundWork {

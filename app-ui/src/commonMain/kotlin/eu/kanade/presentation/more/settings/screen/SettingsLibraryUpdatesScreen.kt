@@ -129,7 +129,8 @@ class SettingsLibraryUpdatesScreen : SearchableSettings() {
                 Preference.PreferenceItem.MultiSelectListPreference(
                     preference = libraryPreferences.autoUpdateDeviceRestrictions,
                     entries = listOfNotNull(
-                        platformPresentation.wifiOnlyLabel?.let { DEVICE_ONLY_ON_WIFI to stringResource(it) },
+                        (DEVICE_ONLY_ON_WIFI to stringResource(platformPresentation.wifiOnlyLabel))
+                            .takeIf { viewModel.offersWifiOnly },
                         DEVICE_NETWORK_NOT_METERED to stringResource(MR.strings.network_not_metered),
                         DEVICE_CHARGING to stringResource(MR.strings.charging),
                     ).toMap(),

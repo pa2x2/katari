@@ -27,6 +27,8 @@ import kotlinx.coroutines.launch
  * every collector at once.
  */
 class PortalNetworkConnectivity(scope: CoroutineScope) : NetworkConnectivity {
+    override val tellsWifiApart = false
+
     private val state = callbackFlow {
         val monitor = PortalGdbus.monitor()
         send(read())
