@@ -50,7 +50,7 @@ fun ViewerPanel(
         if (edge == ViewerPanelEdge.Bottom) attached()
         OverlayPanel(modifier = Modifier.fillMaxWidth()) {
             val colors = KatariTheme.colors
-            val panelColors = remember(colors) { colors.forViewerPanel() }
+            val panelColors = remember(colors) { colors.forViewerSurface() }
             CompositionLocalProvider(
                 LocalAppBarContainer provides SurfaceContainer.None,
                 LocalKatariColors provides panelColors,

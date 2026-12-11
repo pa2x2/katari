@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.video.player.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -32,8 +31,7 @@ import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.button.IconButtonSize
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.surface.SurfaceContainer
-import app.katari.presentation.kit.surface.background
+import app.katari.presentation.kit.navigation.ViewerStandIn
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -41,9 +39,9 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The player's problem screen over the video: what went wrong in words, optional [progress] under it, the [actions]
- * that may fix it, and the technical [details] folded away for a bug report. Back stays where the top bar has it,
- * with the [heading] the top bar shows when there is one.
+ * The player's problem screen in place of the video: what went wrong in words, optional [progress] under it, the
+ * [actions] that may fix it, and the technical [details] folded away for a bug report. Back stays where the top bar has
+ * it, with the [heading] the top bar shows when there is one.
  */
 @Composable
 internal fun VideoPlayerProblemFrame(
@@ -57,7 +55,7 @@ internal fun VideoPlayerProblemFrame(
     actions: @Composable FlowRowScope.() -> Unit,
 ) {
     val spacing = KatariTheme.spacing
-    Box(modifier = modifier.background(SurfaceContainer.Media)) {
+    ViewerStandIn(modifier = modifier) {
         Column(
             modifier = Modifier
                 .align(Alignment.Center)
