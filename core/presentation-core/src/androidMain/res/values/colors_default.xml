@@ -29,7 +29,7 @@
     <color name="default_onErrorContainer">#410002</color>
     <color name="default_outline">#787F90</color>
     <color name="default_outlineVariant">#CCC6B6</color>
-    <color name="default_surfaceContainerLowest">#FAF8F2</color>
+    <color name="default_surfaceContainerLowest">#EFEBE1</color>
     <color name="default_surfaceContainerLow">#F0ECE2</color>
     <color name="default_surfaceContainer">#E9E4D7</color>
     <color name="default_surfaceContainerHigh">#FBF9F4</color>

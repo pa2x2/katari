@@ -18,7 +18,7 @@ internal object DefaultColorScheme : BaseColorScheme() {
         inversePrimary = Color(0xFF24407A),
         secondary = Color(0xFFE8A27C), // Unread badge
         onSecondary = Color(0xFF4A2210), // Unread badge text
-        secondaryContainer = Color(0xFF2C4068),
+        secondaryContainer = Color(0xFF3A5590),
         onSecondaryContainer = Color(0xFFDCE4F6),
         tertiary = Color(0xFFA6D49C), // Downloaded badge
         onTertiary = Color(0xFF133810), // Downloaded badge text
@@ -39,7 +39,7 @@ internal object DefaultColorScheme : BaseColorScheme() {
         onErrorContainer = Color(0xFFFFDAD6),
         outline = Color(0xFF7D879C),
         outlineVariant = Color(0xFF2E3E60),
-        surfaceContainerLowest = Color(0xFF0C1424),
+        surfaceContainerLowest = Color(0xFF0F1729),
         surfaceContainerLow = Color(0xFF152036),
         surfaceContainer = Color(0xFF1A2640), // Navigation bar background
         surfaceContainerHigh = Color(0xFF22314F),
@@ -75,7 +75,7 @@ internal object DefaultColorScheme : BaseColorScheme() {
         onErrorContainer = Color(0xFF410002),
         outline = Color(0xFF787F90),
         outlineVariant = Color(0xFFCCC6B6),
-        surfaceContainerLowest = Color(0xFFFAF8F2),
+        surfaceContainerLowest = Color(0xFFEFEBE1),
         surfaceContainerLow = Color(0xFFF0ECE2),
         surfaceContainer = Color(0xFFE9E4D7), // Navigation bar background
         surfaceContainerHigh = Color(0xFFFBF9F4),
