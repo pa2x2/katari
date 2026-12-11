@@ -79,6 +79,9 @@ fun Modifier.coverFrame(
     val line = colors.outlineVariant
     return then(if (raised) Modifier.shadow(RaisedCoverElevation, shape) else Modifier)
         .clip(shape)
+        // A shadow lies under the whole shape, so it shows through any part of the cover that isn't opaque, such as
+        // the translucent art of a cover that failed to load.
+        .then(if (raised) Modifier.background(colors.surface) else Modifier)
         .then(if (fill != null) Modifier.background(fill) else Modifier)
         .then(
             if (frame == CoverFrame.Cover && !overlay) {
