@@ -8,6 +8,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import app.katari.sync.ui.arrival.ArrivedSettingsScreen
 import app.katari.sync.ui.arrival.SettingArrivalNotices
 import app.katari.sync.ui.notice.SyncStopMessages
 import app.katari.ui.di.LocalAppUiGraph
@@ -23,6 +24,7 @@ import eu.kanade.tachiyomi.ui.main.AppStateBannerState
 import eu.kanade.tachiyomi.ui.main.HomeNavigatorContent
 import eu.kanade.tachiyomi.ui.main.OnboardingOnFirstStart
 import eu.kanade.tachiyomi.ui.main.rememberAppStateBannerState
+import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -86,7 +88,7 @@ fun HomeHost(
                 }
                 HomeNavigatorContent(navigator = navigator, banners = banners, overlay = overlay)
                 SyncStopMessages(onOpen = { openSyncFromRoot(navigator) })
-                SettingArrivalNotices()
+                SettingArrivalNotices(onOpenAll = { navigator.push(SettingsScreen(ArrivedSettingsScreen())) })
                 navigatorContent(navigator)
                 if (offersOnboarding) OnboardingOnFirstStart()
             }

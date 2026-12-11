@@ -35,7 +35,7 @@ class SettingArrivalsTest {
                 val arrived = a.arrived(ANIMATION_SPEED).single()
                 arrived.keepMine shouldBe KeepMine.OFFERED
 
-                a.arrivals.keepMine(arrived)
+                a.arrivals.keepMine(listOf(arrived), everywhere = false)
                 a.animationSpeed().get() shouldBe 1
                 a.preferences.choices().settingsOff shouldBe setOf(ANIMATION_SPEED)
                 a.arrived(ANIMATION_SPEED).single().keepMine shouldBe KeepMine.KEPT_HERE
@@ -46,8 +46,45 @@ class SettingArrivalsTest {
         }
 
     @Test
-    fun `a setting changed here after it arrived is no longer offered, and keeping its sync's settings leaves it`():
-        Unit = runBlocking {
+    fun `Keep mine on every device sends this device's value back and the setting keeps syncing`(): Unit =
+        runBlocking {
+            synced { a, b ->
+                a.animationSpeed().set(1)
+                a.sync() shouldBe SyncOutcome.SYNCED
+                b.sync() shouldBe SyncOutcome.SYNCED
+                b.animationSpeed().set(750)
+                b.sync() shouldBe SyncOutcome.SYNCED
+                a.sync() shouldBe SyncOutcome.SYNCED
+
+                a.arrivals.keepMine(a.arrived(ANIMATION_SPEED), everywhere = true)
+                a.animationSpeed().get() shouldBe 1
+                a.preferences.choices() shouldBe ChoiceSet()
+                a.sync() shouldBe SyncOutcome.SYNCED
+                // Writing the value back is this device's edit, which must not drop the row that says it was kept
+                a.arrived(ANIMATION_SPEED).single().keepMine shouldBe KeepMine.KEPT_EVERYWHERE
+                b.sync() shouldBe SyncOutcome.SYNCED
+                b.animationSpeed().get() shouldBe 1
+            }
+        }
+
+    @Test
+    fun `Keep mine on every device for a setting no longer synced keeps it here`(): Unit = runBlocking {
+        synced { a, b ->
+            b.animationSpeed().set(750)
+            b.sync() shouldBe SyncOutcome.SYNCED
+            a.sync() shouldBe SyncOutcome.SYNCED
+            a.choiceChanges.syncSetting(ANIMATION_SPEED, on = false)
+
+            a.arrivals.keepMine(a.arrived(ANIMATION_SPEED), everywhere = true)
+            a.arrived(ANIMATION_SPEED).single().keepMine shouldBe KeepMine.KEPT_HERE
+            a.sync() shouldBe SyncOutcome.SYNCED
+            b.sync() shouldBe SyncOutcome.SYNCED
+            b.animationSpeed().get() shouldBe 750
+        }
+    }
+
+    @Test
+    fun `a setting changed here after it arrived is no longer offered, and keeping it leaves it`(): Unit = runBlocking {
         synced { a, b ->
             b.animationSpeed().set(750)
             b.sync() shouldBe SyncOutcome.SYNCED
@@ -57,7 +94,7 @@ class SettingArrivalsTest {
             a.animationSpeed().set(300)
             a.sync() shouldBe SyncOutcome.SYNCED
             a.arrived(ANIMATION_SPEED).shouldBeEmpty()
-            a.arrivals.keepMine(arrived.batch)
+            a.arrivals.keepMine(listOf(arrived), everywhere = false)
             a.animationSpeed().get() shouldBe 300
             a.preferences.choices() shouldBe ChoiceSet()
         }
@@ -77,7 +114,7 @@ class SettingArrivalsTest {
                 arrived.map { it.key }.toSet() shouldBe setOf(DOWNLOADED, UNREAD)
                 arrived.map { it.batch }.toSet().size shouldBe 2
 
-                a.arrivals.keepMine(arrived.first())
+                a.arrivals.keepMine(listOf(arrived.first()), everywhere = false)
                 a.filter(DOWNLOADED).get() shouldBe 0
                 a.filter(UNREAD).get() shouldBe 0
                 a.preferences.choices() shouldBe ChoiceSet(menusOff = setOf(MenuSettings.LIBRARY_FILTERS))
@@ -94,7 +131,7 @@ class SettingArrivalsTest {
             b.animationSpeed().set(750)
             b.sync() shouldBe SyncOutcome.SYNCED
             a.sync() shouldBe SyncOutcome.SYNCED
-            a.arrivals.keepMine(a.arrived(ANIMATION_SPEED).single())
+            a.arrivals.keepMine(a.arrived(ANIMATION_SPEED), everywhere = false)
 
             a.choiceChanges.syncSetting(ANIMATION_SPEED, on = true)
             a.arrived(ANIMATION_SPEED).single().keepMine shouldBe KeepMine.SYNCED_AGAIN

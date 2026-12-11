@@ -10,6 +10,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.FilterList
 import app.katari.icons.materialsymbols.rounded.TravelExplore
+import app.katari.presentation.kit.button.ButtonBadge
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.shortcut.ScreenShortcuts
 import cafe.adriel.voyager.core.screen.Screen
@@ -51,7 +52,7 @@ fun Screen.sourcesTab(): TabContent {
             AppBar.Action(
                 title = stringResource(MR.strings.action_filter),
                 icon = MaterialSymbols.Rounded.FilterList,
-                badgeCount = 1.takeIf { state.contentTypeFilter.isActive },
+                badge = ButtonBadge.Count(1).takeIf { state.contentTypeFilter.isActive },
                 onClick = { showFilters = true },
             ),
         ),

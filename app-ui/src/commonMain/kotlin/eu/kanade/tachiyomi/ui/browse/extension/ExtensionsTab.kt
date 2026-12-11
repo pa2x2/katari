@@ -16,6 +16,7 @@ import app.katari.icons.materialsymbols.rounded.FilterList
 import app.katari.icons.materialsymbols.rounded.Info
 import app.katari.icons.materialsymbols.rounded.Store
 import app.katari.missingextensions.ui.MissingExtensionsSheet
+import app.katari.presentation.kit.button.ButtonBadge
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.refresh.refreshAppBarAction
@@ -59,7 +60,7 @@ fun extensionsTab(
             AppBar.Action(
                 title = stringResource(MR.strings.action_filter),
                 icon = MaterialSymbols.Rounded.FilterList,
-                badgeCount = filter.activeFilterCount.takeIf { it > 0 },
+                badge = ButtonBadge.Count(filter.activeFilterCount),
                 onClick = { showFilters = true },
             ),
             refreshAppBarAction(

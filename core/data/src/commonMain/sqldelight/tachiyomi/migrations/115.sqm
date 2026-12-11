@@ -1,0 +1,7 @@
+import kotlin.Boolean;
+
+-- Whether Keep mine sent the value back to the other devices, and whether the person saw a change
+-- (app/katari/sync/data/sync_arrived_settings.sq). Changes noted before count as seen, so nothing marks them as new.
+ALTER TABLE sync_arrived_settings ADD COLUMN kept_everywhere INTEGER AS Boolean NOT NULL DEFAULT 0;
+ALTER TABLE sync_arrived_settings ADD COLUMN seen INTEGER AS Boolean NOT NULL DEFAULT 0;
+UPDATE sync_arrived_settings SET seen = 1;

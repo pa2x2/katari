@@ -14,7 +14,12 @@ CREATE TABLE sync_arrived_settings(
     batch INTEGER NOT NULL,
     kept INTEGER AS Boolean NOT NULL DEFAULT 0,
     -- The value the last of those changes wrote, in the same form; null on rows noted before the app kept it.
-    arrived BLOB
+    arrived BLOB,
+    -- Keep mine sent the value it put back to the other devices too, so the setting kept syncing.
+    kept_everywhere INTEGER AS Boolean NOT NULL DEFAULT 0,
+    -- The person saw the change, in the sheet a message opens or on Changed on other devices, or nothing there tells it:
+    -- a setting this platform does not offer, or one that reads as before.
+    seen INTEGER AS Boolean NOT NULL DEFAULT 0
 );
 
 insert:
@@ -28,7 +33,7 @@ WHERE profile_id IS :profileId AND setting_key = :settingKey AND kept = 0;
 
 changedAgain:
 UPDATE sync_arrived_settings
-SET from_device_id = :fromDeviceId, arrived = :arrived, batch = :batch
+SET from_device_id = :fromDeviceId, arrived = :arrived, batch = :batch, seen = 0
 WHERE _id = :id;
 
 all:
@@ -59,7 +64,12 @@ WHERE profile_id IS :profileId AND setting_key = :settingKey AND kept = 0;
 
 markKept:
 UPDATE sync_arrived_settings
-SET kept = 1
+SET kept = 1, kept_everywhere = :everywhere
+WHERE _id IN :ids;
+
+markSeen:
+UPDATE sync_arrived_settings
+SET seen = 1
 WHERE _id IN :ids;
 
 deleteBefore:

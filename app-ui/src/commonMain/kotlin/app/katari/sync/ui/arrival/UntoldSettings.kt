@@ -28,6 +28,7 @@ fun untoldSettings(keys: Collection<String>): List<String> {
             batch = 0,
             keepMine = KeepMine.OFFERED,
             change = ArrivedChange(before = null, after = null),
+            seen = true,
         )
         lookups.offers(key) &&
             (setting.name(rows, lookups) == null || arrivedChanges(listOf(setting), rows, lookups) == null)
