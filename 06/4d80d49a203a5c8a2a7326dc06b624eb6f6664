@@ -1,0 +1,21 @@
+desktop/licences/libraries/libarchive-desktop-xz.json
+  s_fda9fd00a9c347::t_48a948ffde294b 3
+gradle/verification-metadata.xml
+  s_fda9fd00a9c347::t_7ff248266867c5 68-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "064d80d49a203a5c8a2a7326dc06b624eb6f6664",
+  "prompts": {},
+  "sessions": {
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
