@@ -10,6 +10,8 @@ import java.nio.file.Path
  * its new place and writes the entry again.
  */
 internal object AutostartEntry {
+    // The AppImage's launcher looks for it too, to show no splash on a launch that opens no window (AssembleAppDirTask
+    // in the build logic)
     const val START_IN_TRAY_ARGUMENT = "--start-in-tray"
 
     // The app's mark on the entries it writes, which desktops ignore as an extension key
