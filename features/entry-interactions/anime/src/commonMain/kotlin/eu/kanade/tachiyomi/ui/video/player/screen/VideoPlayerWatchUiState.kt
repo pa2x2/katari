@@ -71,6 +71,12 @@ internal class VideoPlayerWatchUiState(
     var ignoreNextGestureSeekTapUp by mutableStateOf(false)
     var sideGestureFeedbackState by mutableStateOf<VideoPlayerSideGestureFeedbackState?>(null)
 
+    /**
+     * The latest pointer over the player is a mouse, which then hovers where the platform's own input doesn't, as with
+     * a mouse on Android; a touch hands the player back to touch.
+     */
+    var mousePointer by mutableStateOf(false)
+
     /** A mouse rests on one of the controls, which keeps them from hiding after a while. */
     var pointerOverControls by mutableStateOf(false)
 

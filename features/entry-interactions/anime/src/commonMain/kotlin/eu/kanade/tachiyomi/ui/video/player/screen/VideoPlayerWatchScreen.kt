@@ -499,7 +499,8 @@ internal fun VideoPlayerWatchScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(SurfaceContainer.Media),
+            .background(SurfaceContainer.Media)
+            .videoPlayerPointerKind(ui),
     ) {
         // Half-open on a table the picture, and the gestures on it, keep to the upper half
         val pictureArea = when (posture) {

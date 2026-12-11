@@ -59,6 +59,7 @@ internal fun VideoPlayerControlsLayer(
     }
     val markedParts = remember(markers) { markers.filter { it.skippable } }
     val partAt = remember(chapters, markers) { { positionMs: Long -> partNameAt(chapters, markers, positionMs) } }
+    val hovers = host.input.hovers || ui.mousePointer
     val shown = !isInPictureInPictureMode && !ui.subtitleEditorVisible && !ui.startupOverlayVisible
     VideoPlayerTimelineHoverEffect(ui)
     if (shown) {
@@ -186,9 +187,9 @@ internal fun VideoPlayerControlsLayer(
             onSkip = onSkip,
             onPointerOverControlsChange = { over: Boolean ->
                 ui.pointerOverControls = over
-            }.takeIf { host.input.hovers },
-            onBarReachChange = { reach: VideoPlayerBarReach -> ui.barReach = reach }.takeIf { host.input.hovers },
-            onTimelineHover = { positionMs: Long? -> ui.timelinePointerMs = positionMs }.takeIf { host.input.hovers },
+            }.takeIf { hovers },
+            onBarReachChange = { reach: VideoPlayerBarReach -> ui.barReach = reach }.takeIf { hovers },
+            onTimelineHover = { positionMs: Long? -> ui.timelinePointerMs = positionMs }.takeIf { hovers },
             timelineHoverMs = ui.timelineHoverMs,
             modifier = Modifier.fillMaxSize(),
         )
