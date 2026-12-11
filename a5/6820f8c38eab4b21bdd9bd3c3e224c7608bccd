@@ -1,0 +1,21 @@
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/reader/settings/PageTurn.kt
+  s_fa01e05938d693::t_c81de58fd10527 24-26,29-35
+features/entry-interactions/api/src/desktopTest/kotlin/app/katari/entry/interactions/reader/settings/PageTurnTest.kt
+  s_fa01e05938d693::t_a334de3fb80e48 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a56820f8c38eab4b21bdd9bd3c3e224c7608bccd",
+  "prompts": {},
+  "sessions": {
+    "s_fa01e05938d693": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60edf927-4835-4d2c-b5be-250cb2595993",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
