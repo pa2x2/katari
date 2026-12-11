@@ -3,6 +3,7 @@ package app.katari.entry.viewer.chrome.ui.position
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,7 +18,10 @@ import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** Shared action for returning to the position before an explicit reader jump. */
+/**
+ * Shared action for returning to the position before an explicit reader jump, as wide as its panel up to a readable
+ * width, which its caller centres.
+ */
 @Composable
 fun ReaderReturnPositionBar(
     onReturn: () -> Unit,
@@ -25,7 +29,10 @@ fun ReaderReturnPositionBar(
     modifier: Modifier = Modifier,
 ) {
     OverlayPanel(
-        modifier = modifier.fillMaxWidth().padding(horizontal = KatariTheme.spacing.l),
+        modifier = modifier
+            .widthIn(max = KatariTheme.sizes.readableWidth)
+            .fillMaxWidth()
+            .padding(horizontal = KatariTheme.spacing.l),
         style = OverlayStyle.Solid,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

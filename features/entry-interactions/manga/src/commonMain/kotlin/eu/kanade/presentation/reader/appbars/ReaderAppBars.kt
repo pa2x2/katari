@@ -146,6 +146,7 @@ internal fun ReaderAppBars(
                         ReaderReturnPositionBar(
                             onReturn = onReturnToPreviousPosition,
                             onDismiss = onDismissReturnPosition,
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
                         )
                     }
                 },

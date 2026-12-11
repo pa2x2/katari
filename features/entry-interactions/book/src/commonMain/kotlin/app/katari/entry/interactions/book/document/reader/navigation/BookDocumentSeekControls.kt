@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -115,7 +116,9 @@ internal fun BookDocumentSeekControls(
         }
         draft?.let { value ->
             OverlayPanel(
-                modifier = Modifier.padding(horizontal = KatariTheme.spacing.xl, vertical = KatariTheme.spacing.xs),
+                modifier = Modifier
+                    .widthIn(max = KatariTheme.sizes.readableWidth)
+                    .padding(horizontal = KatariTheme.spacing.xl, vertical = KatariTheme.spacing.xs),
             ) {
                 Text(
                     text = snapshot.previewAt(value),
