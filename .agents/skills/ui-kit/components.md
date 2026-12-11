@@ -117,7 +117,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 
 | Job | Component | Notes |
 |---|---|---|
-| The app's button, including destructive confirms | `Button` | Style by its `style` enum and `destructive` |
+| The app's button, including destructive confirms | `Button` | Style by its `style` enum and `destructive`; `labelFromContent` for a label the person typed or picked (a search query), kept to one line |
 | An icon button, with a tooltip and shortcut keys on hover | `IconButton`, `IconToggleButton` | `spin` turns the icon, the way its arrows point, while the work it stands for runs; with `arrows` drawn over a still icon, only they turn; `badge` pins a `ButtonBadge`: a count of what waits behind the button, such as filters on, or a dot for something new to look at, such as settings another device changed; `repeatWhileHeld` acts on press and repeats, faster and faster, while held, for a button that steps a value; `showsProgress` for a description that follows work under way: the tooltip shows each change, accessibility services read it as it was moments ago |
 | A button inside a line of text, drawn at the text's size, such as the sync mark after a setting's title | `InlineIconButton` | The line keeps its height; the touch target reaches around the icon |
 | Lines between groups of icon buttons in one row, such as a formatting bar | `ButtonGroupDivider` | |
