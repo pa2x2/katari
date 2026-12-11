@@ -3,7 +3,6 @@ package app.katari.presentation.kit.navigation
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -15,8 +14,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -28,9 +25,19 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutIdParentData
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -153,8 +160,7 @@ internal fun AppBarLayout(
             navigationIcon = navigationIcon,
             actions = {
                 val row = this
-                val hasNavigation = isActionMode || navigateUp != null
-                AppBarActionsRow(reservedWidth = titleStartWidth(hasNavigation) + titleMinWidth) {
+                AppBarActionsRow {
                     row.actions()
                     if (!isActionMode && screenActions.isNotEmpty()) AppBarScreenActions(screenActions)
                 }
@@ -163,13 +169,10 @@ internal fun AppBarLayout(
             onCancelActionMode = onCancelActionMode,
             containerAlpha = containerAlpha,
             overlay = overlay,
+            titleMinWidth = titleMinWidth,
         )
     }
 }
-
-// Material's bar measures its actions first and gives the title what is left after the room before it: a 4dp inset and
-// the 48dp up button, or a 12dp inset without one, then the title's own 4dp padding on each side.
-private fun titleStartWidth(hasNavigation: Boolean): Dp = (if (hasNavigation) 4.dp + 48.dp else 12.dp) + 8.dp
 
 // UI automation, such as the showcase capture scenes, finds the bar by this to keep what it scrolls to out from under it.
 private const val APP_BAR_TEST_TAG = "app_bar"
@@ -202,6 +205,7 @@ private fun AppBarLayoutContent(
     onCancelActionMode: () -> Unit,
     containerAlpha: (() -> Float)?,
     overlay: Boolean,
+    titleMinWidth: Dp,
 ) {
     val colors = KatariTheme.colors
     val containerColor = when {
@@ -221,16 +225,13 @@ private fun AppBarLayoutContent(
             UpButton(onClick = navigateUp, icon = navigationIcon)
         }
     }
-    TopAppBar(
-        modifier = modifier,
-        navigationIcon = navigation,
+    AppBarRow(
+        navigation = navigation,
         title = titleContent,
         actions = actions,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = containerColor,
-            scrolledContainerColor = containerColor,
-        ),
-        windowInsets = AppBarInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
+        containerColor = containerColor,
+        titleMinWidth = titleMinWidth,
+        modifier = modifier,
     )
 }
 
@@ -242,7 +243,7 @@ fun AppBarTitle(
     titleSuffix: @Composable (() -> Unit)? = null,
 ) {
     LocalAppBarScreenTitle.current?.let { screenTitle -> SideEffect { screenTitle.title = title } }
-    Column(modifier = modifier) {
+    Layout(modifier = modifier, measurePolicy = TitleOverSubtitle, content = {
         title?.let {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
@@ -260,13 +261,48 @@ fun AppBarTitle(
         subtitle?.let {
             Text(
                 text = it,
-                modifier = Modifier.basicMarquee(repeatDelayMillis = 2_000),
+                modifier = Modifier.layoutId(SUBTITLE).basicMarquee(repeatDelayMillis = 2_000),
                 role = TextRole.Body,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    })
+}
+
+private const val SUBTITLE = "subtitle"
+
+/**
+ * Stacks a bar's title over its subtitle. Asked how wide it would be, it answers with the title alone: the subtitle
+ * scrolls when it runs longer than its room, so it claims none of the bar from the actions, while the title does.
+ */
+private object TitleOverSubtitle : MeasurePolicy {
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
+        val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val width = (placeables.maxOfOrNull { it.width } ?: 0).coerceIn(constraints.minWidth, constraints.maxWidth)
+        val height = placeables.sumOf { it.height }.coerceIn(constraints.minHeight, constraints.maxHeight)
+        return layout(width, height) {
+            var y = 0
+            placeables.forEach {
+                it.placeRelative(0, y)
+                y += it.height
+            }
+        }
     }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
+        measurables.filterNot { it.isSubtitle }.maxOfOrNull { it.minIntrinsicWidth(height) } ?: 0
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
+        measurables.filterNot { it.isSubtitle }.maxOfOrNull { it.maxIntrinsicWidth(height) } ?: 0
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
+        measurables.sumOf { it.minIntrinsicHeight(width) }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
+        measurables.sumOf { it.maxIntrinsicHeight(width) }
+
+    private val IntrinsicMeasurable.isSubtitle get() = (parentData as? LayoutIdParentData)?.layoutId == SUBTITLE
 }
 
 /** The back arrow, or [icon] where "up" means something else, such as closing a full-screen editor. */
