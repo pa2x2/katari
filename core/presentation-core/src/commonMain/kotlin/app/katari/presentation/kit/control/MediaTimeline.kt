@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.navigation.LocalViewerPanelPlacement
 import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -49,8 +50,9 @@ import kotlin.math.roundToInt
  * leaves the bar or presses.
  *
  * [preview], such as a frame of the video at the hovered or scrubbed position, floats above the bar centred over the
- * fraction [previewAt], kept within the bar's width and no wider than a thumbnail. It takes no room, so the controls
- * around the bar and the shade behind them keep their size while it comes and goes.
+ * fraction [previewAt], kept within the bar's width and no wider than a thumbnail, and above a viewer's panel holding
+ * the bar, over the picture. It takes no room, so the controls around the bar and the shade behind them keep their size
+ * while it comes and goes.
  *
  * Accessibility services see a slider: [positionDescription] is read as its value, such as "0:29 of 23:46", and
  * setting the value runs one whole scrub to that fraction.
@@ -105,6 +107,7 @@ fun MediaTimeline(
 
     val label = stringResource(MR.strings.media_timeline_label)
     val previewGap = KatariTheme.spacing.s
+    val panel = LocalViewerPanelPlacement.current
 
     Layout(
         modifier = modifier,
@@ -256,7 +259,8 @@ fun MediaTimeline(
                 val centreX = inset + trackWidth * previewAt.coerceIn(0f, 1f)
                 val x = (centreX - floating.width / 2f).roundToInt()
                     .coerceIn(0, (bar.width - floating.width).coerceAtLeast(0))
-                floating.place(x, -floating.height - previewGap.roundToPx())
+                val panelTop = panel?.value?.let { coordinates?.localPositionOf(it, Offset.Zero)?.y?.roundToInt() } ?: 0
+                floating.place(x, minOf(panelTop, 0) - floating.height - previewGap.roundToPx())
             }
         }
     }

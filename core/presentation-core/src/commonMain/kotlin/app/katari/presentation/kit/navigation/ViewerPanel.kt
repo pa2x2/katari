@@ -15,13 +15,18 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import app.katari.presentation.kit.surface.OverlayPanel
 import app.katari.presentation.kit.surface.SurfaceContainer
+import app.katari.presentation.kit.surface.UnclippedOverlayPanel
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalKatariColors
 
@@ -48,12 +53,14 @@ fun ViewerPanel(
 ) {
     ViewerPanelArea(edge = edge, modifier = modifier) {
         if (edge == ViewerPanelEdge.Bottom) attached()
-        OverlayPanel(modifier = Modifier.fillMaxWidth()) {
+        val placement = remember { mutableStateOf<LayoutCoordinates?>(null) }
+        UnclippedOverlayPanel(modifier = Modifier.fillMaxWidth().onPlaced { placement.value = it }) {
             val colors = KatariTheme.colors
             val panelColors = remember(colors) { colors.forViewerSurface() }
             CompositionLocalProvider(
                 LocalAppBarContainer provides SurfaceContainer.None,
                 LocalKatariColors provides panelColors,
+                LocalViewerPanelPlacement provides placement,
             ) {
                 Column(content = content)
             }
@@ -61,6 +68,12 @@ fun ViewerPanel(
         if (edge == ViewerPanelEdge.Top) attached()
     }
 }
+
+/**
+ * Where the [ViewerPanel] holding what is composed here lies, null outside one, so what floats out of a control inside,
+ * such as a timeline's seek preview, keeps clear of the whole panel rather than of the control alone.
+ */
+internal val LocalViewerPanelPlacement = staticCompositionLocalOf<State<LayoutCoordinates?>?> { null }
 
 /**
  * The room a [ViewerPanel] along [edge] takes, without the panel: for what stands in for one or lines up with its edge,

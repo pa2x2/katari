@@ -176,6 +176,9 @@ class KatariColors internal constructor(
 
     /** These colours as content on a viewer's own surface sees them: the media content colours become its own. */
     internal fun forViewerSurface(): KatariColors = KatariColors(scheme, isDark, isMonochrome, onViewerSurface = true)
+
+    /** These colours back over the picture, such as on a shade inside a viewer's panel: the media colours are its own. */
+    internal fun overMedia(): KatariColors = if (onViewerSurface) KatariColors(scheme, isDark, isMonochrome) else this
 }
 
 internal val LocalKatariColors = staticCompositionLocalOf<KatariColors> {
