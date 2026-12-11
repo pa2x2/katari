@@ -6,10 +6,10 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.TextMeasurer
 import app.katari.entry.interactions.book.document.model.BookDocumentFontFamily
+import app.katari.entry.interactions.book.document.reader.BOOK_DOCUMENT_LAYOUT_DIRECTION
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerItem
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentResourceLoader
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentTypography
@@ -40,14 +40,13 @@ internal fun rememberBookDocumentPageTextMeasurer(
         }
     }
     val density = LocalDensity.current
-    val direction = LocalLayoutDirection.current
     val localeList = LocalLocaleList.current
     val resolver = LocalFontFamilyResolver.current
     val typography = LocalBookDocumentTypography.current
     val publisherStyles = LocalBookDocumentAuthoredStyling.current.enabled
-    return remember(density, direction, localeList, resolver, typography, sectionFonts, publisherStyles) {
+    return remember(density, localeList, resolver, typography, sectionFonts, publisherStyles) {
         BookDocumentPageTextMeasurer(
-            TextMeasurer(resolver, localeList, density, direction, cacheSize = 0),
+            TextMeasurer(resolver, localeList, density, BOOK_DOCUMENT_LAYOUT_DIRECTION, cacheSize = 0),
             density,
             typography,
             sectionFonts,

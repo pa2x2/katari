@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
 import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
@@ -126,6 +127,7 @@ internal fun BookDocumentViewerBlock(
         }
     val outerSurface = LocalBookDocumentTextBackdrop.current
     CompositionLocalProvider(
+        LocalLayoutDirection provides BOOK_DOCUMENT_LAYOUT_DIRECTION,
         LocalBookDocumentTypography provides typography,
         LocalBookDocumentSectionKey provides item.section.key,
         LocalBookDocumentResourceLoader provides item.section.resourceLoader,
