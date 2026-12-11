@@ -88,7 +88,6 @@
     <string name="ext_uninstall">Disinstalla</string>
     <string name="untrusted_extension">Estensione non afidàbile</string>
     <string name="untrusted_extension_message">Un\'estensione mala diat pòdere lèghere totu sas informatziones de atzessu sarvadas o fàghere esecutare còdighe arbitràriu. \n \nPonende fide in custa estensione atzetas custos arriscos.</string>
-    <string name="pref_page_transitions">Ànima sas transitziones de sas pàginas</string>
     <string name="pref_show_page_number">Ammustra su nùmeru de sa pàgina</string>
     <string name="pref_crop_borders">Sega sos oros</string>
     <string name="pref_custom_brightness">Luminosidade personalizada</string>
@@ -566,7 +565,6 @@
     <string name="pref_storage_location">Positzione de archiviatzione</string>
     <string name="action_create">Crea</string>
     <string name="relative_time_span_never">Mai</string>
-    <string name="pref_flash_page_summ">Mìnimat s\'efetu pantasma in ischermos cun tinta eletrònica</string>
     <string name="pref_storage_location_info">Impreadu pro sas còpias de seguresa automàticas, sos iscarrigamentos de sos capìtulos e s\'orìgine locale.</string>
     <string name="action_apply">Àplica</string>
     <string name="action_menu_overflow_description">Prus optziones</string>
@@ -574,7 +572,6 @@
     <string name="no_scanlators_found">Perunu iscandutore agatadu</string>
     <string name="not_selected">Non seletzionadu</string>
     <string name="scanlator">Iscandutore (iscansidore+tradutore)</string>
-    <string name="pref_flash_page">Lampìgia in biancu in su càmbiu de pàgina</string>
     <string name="notification_updating_progress">Agiornende sa biblioteca… (%s)</string>
     <string name="action_bar_up_description">Nàviga cara a subra</string>
     <string name="label_data_storage">Datos e archiviatzione</string>
@@ -587,7 +584,6 @@
     <string name="no_location_set">Perunu logu de archiviatzione isseberadu</string>
     <string name="pref_flash_duration">Durada de su flash</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
-    <string name="pref_flash_page_interval">Flash cada</string>
     <string name="pref_flash_with">Flash cun</string>
     <string name="pref_flash_style_black">Nieddu</string>
     <string name="pref_flash_style_white">Biancu</string>

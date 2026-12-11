@@ -20,6 +20,8 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.zIndex
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
+import app.katari.entry.interactions.reader.eink.EInkRefreshHost
+import app.katari.entry.interactions.reader.eink.eInkRefreshRows
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReadingMode
@@ -31,7 +33,6 @@ import app.katari.presentation.kit.dialog.ProgressDialog
 import app.katari.presentation.kit.feedback.ScreenMessagesOverlay
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.theme.KatariTheme
-import eu.kanade.presentation.reader.DisplayRefreshHost
 import eu.kanade.presentation.reader.ReaderChapterNavigationSheet
 import eu.kanade.presentation.reader.ReaderContentOverlay
 import eu.kanade.presentation.reader.ReaderPageActionsDialog
@@ -97,7 +98,8 @@ internal fun MangaReaderScreen(controller: MangaReaderController, host: MangaRea
 
     Box(modifier = Modifier.fillMaxSize()) {
         PageNumber(controller, settings, state, rightToLeft = effectiveReadingMode == ReadingMode.RIGHT_TO_LEFT)
-        ContentOverlay(controller, settings, state)
+        ContentOverlay(settings, state)
+        EInkRefreshHost(controller.eInkRefresh)
         AppBars(controller, host, settings, state, effectiveReadingMode, menuBounds)
         host.textLayer?.invoke(state.menuVisible, menuBounds)
         // Under the controls while they show, which cover where it sits
@@ -127,6 +129,7 @@ internal fun MangaReaderScreen(controller: MangaReaderController, host: MangaRea
             deviceControls = host.deviceControls,
             // Asked here, in the reader's window: the sheet is a window of its own, without the cutout.
             hasDisplayCutout = host.deviceControls.hasDisplayCutout(),
+            eInkRefreshRows = eInkRefreshRows(controller.eInkRefresh),
         )
     }
 
@@ -208,11 +211,9 @@ private fun PageNumber(
 
 @Composable
 private fun ContentOverlay(
-    controller: MangaReaderController,
     settings: MangaReaderSettingsBindings,
     state: ReaderViewModel.State,
 ) {
-    val flashOnPageChange by settings.flashOnPageChange.state.collectAsState()
     val colorOverlayEnabled by settings.colorFilter.state.collectAsState()
     val colorOverlay by settings.colorFilterValue.state.collectAsState()
     val colorOverlayMode by settings.colorFilterMode.state.collectAsState()
@@ -221,11 +222,6 @@ private fun ContentOverlay(
         color = colorOverlay.effectiveValue.takeIf { colorOverlayEnabled.effectiveValue },
         colorBlendMode = MangaReaderSettings.colorFilterBlendMode(colorOverlayMode.effectiveValue),
     )
-
-    val refreshHost = controller.displayRefresh
-    if (flashOnPageChange.effectiveValue && refreshHost != null) {
-        DisplayRefreshHost(hostState = refreshHost)
-    }
 }
 
 @Composable

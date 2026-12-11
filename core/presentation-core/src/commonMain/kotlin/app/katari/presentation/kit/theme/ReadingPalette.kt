@@ -80,6 +80,17 @@ data class ReadingPalette(
             warning = Color(0xFFFFB4AB),
         )
 
+        /**
+         * Pure black on pure white for e-ink screens, which show anything lighter than black as a grey: links and
+         * progress are black too, and selection and search marks translucent black.
+         */
+        val Ink: ReadingPalette = ReadingPalette(
+            background = Color.White,
+            foreground = Color.Black,
+            accent = Color.Black,
+            warning = Paper.warning,
+        )
+
         /** Light grey text on pure black for OLED screens; warnings keep the app's error colour. */
         val Black: ReadingPalette
             @Composable

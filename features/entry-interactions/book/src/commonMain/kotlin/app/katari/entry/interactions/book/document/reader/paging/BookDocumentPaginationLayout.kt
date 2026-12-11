@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.book.document.reader.paging
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.runtime.Composable
@@ -12,6 +13,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.offset
 import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerItem
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentChapterSelection
@@ -25,23 +27,33 @@ import tachiyomi.domain.entry.model.EntryChapter
  * Measures rich rows on the UI thread; prose shaping and page assembly run in background preparation. [pageWidth] is
  * the width of one page of a two-page spread, null when a page takes the viewport. Vertical text is paged in its turned
  * frame, where a line runs down the page and lines stack from its right edge to its left.
+ *
+ * Pages are filled to fit inside [horizontalMargin] and [verticalMargin] on each side, which [content] gets as the
+ * padding each page keeps around its content, while it takes the whole viewport: a page turned as a leaf turns with its
+ * margins.
  */
 @Composable
 internal fun BookDocumentPaginationLayout(
     items: List<BookDocumentViewerItem<EntryChapter>>,
-    modifier: Modifier = Modifier,
+    horizontalMargin: Dp,
+    verticalMargin: Dp,
     pageWidth: Dp? = null,
-    content: @Composable (List<BookDocumentPage>) -> Unit,
+    content: @Composable (pages: List<BookDocumentPage>, pagePadding: PaddingValues) -> Unit,
 ) {
     val textMeasurer = rememberBookDocumentPageTextMeasurer(items)
     val lineLength = bookDocumentLineLength()
     val verticalText = LocalBookDocumentVerticalText.current != null
-    SubcomposeLayout(modifier) { constraints ->
-        val pageWidthPx = pageWidth?.roundToPx()?.coerceAtMost(constraints.maxWidth) ?: constraints.maxWidth
-        val pageHeight = if (verticalText) pageWidthPx else constraints.maxHeight.coerceAtLeast(1)
+    val pagePadding = PaddingValues(horizontal = horizontalMargin, vertical = verticalMargin)
+    SubcomposeLayout { constraints ->
+        val inside = constraints.offset(
+            horizontal = -horizontalMargin.roundToPx() * 2,
+            vertical = -verticalMargin.roundToPx() * 2,
+        )
+        val pageWidthPx = pageWidth?.roundToPx()?.coerceAtMost(inside.maxWidth) ?: inside.maxWidth
+        val pageHeight = if (verticalText) pageWidthPx else inside.maxHeight.coerceAtLeast(1)
         // Pages are measured at the length their lines are drawn at: across the window's or the spread page's
         // width, or down its height for vertical text, up to the reading column's
-        val measuredWidth = (if (verticalText) constraints.maxHeight else pageWidthPx)
+        val measuredWidth = (if (verticalText) inside.maxHeight else pageWidthPx)
             .coerceAtMost(if (lineLength == Dp.Infinity) Constraints.Infinity else lineLength.roundToPx())
             .coerceAtLeast(1)
         val rowConstraints = Constraints(minWidth = measuredWidth, maxWidth = measuredWidth)
@@ -78,7 +90,7 @@ internal fun BookDocumentPaginationLayout(
             if (pages.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
             } else {
-                content(pages)
+                content(pages, pagePadding)
             }
         }.single().measure(constraints)
         layout(constraints.maxWidth, constraints.maxHeight) { viewport.place(0, 0) }

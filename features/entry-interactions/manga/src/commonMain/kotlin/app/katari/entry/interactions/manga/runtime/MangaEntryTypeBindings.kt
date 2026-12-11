@@ -17,6 +17,7 @@ import app.katari.entry.interactions.media.DefaultEntryViewerSettingsProvider
 import app.katari.entry.interactions.media.ENTRY_VIEWER_SETTINGS_LEGACY_PREFERENCE_OWNER_GROUP_ID
 import app.katari.entry.interactions.media.EntryViewerSettingsProvider
 import app.katari.entry.interactions.navigation.EntryContinueProcessor
+import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
 import app.katari.entry.interactions.reader.preparation.ReaderChapterPreparationPreferences
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.runtime.EntryChildListProcessor
@@ -150,12 +151,13 @@ object MangaEntryTypeBindings {
     internal fun viewerSettingsOwner(
         owners: ProfilePreferenceOwnerInstaller,
         chapterPreparationPreferences: ReaderChapterPreparationPreferences,
+        eInkPreferences: ReaderEInkPreferences,
     ): InstalledProfilePreferenceOwner<MangaReaderSettingsProvider> = owners.register(
         id = ProfilePreferenceOwnerId("entry-interactions.manga.viewer-settings"),
         groups = setOf(
             ProfilePreferenceOwnerGroupId(ENTRY_VIEWER_SETTINGS_LEGACY_PREFERENCE_OWNER_GROUP_ID),
         ),
-        factory = { store -> MangaReaderSettingsProvider(store, chapterPreparationPreferences) },
+        factory = { store -> MangaReaderSettingsProvider(store, chapterPreparationPreferences, eInkPreferences) },
     )
 
     @Provides

@@ -72,7 +72,6 @@
     <string name="charging">عند الشحن</string>
     <string name="default_category">الفئة الافتراضية</string>
     <string name="default_category_summary">اسأل دائماً</string>
-    <string name="pref_page_transitions">مؤثرات الانتقال بين الصفحات</string>
     <string name="pref_show_page_number">عرض رقم الصفحة</string>
     <string name="pref_crop_borders">اقتصاص الحدود</string>
     <string name="pref_custom_brightness">سطوع مُخصّص</string>
@@ -569,8 +568,6 @@
     <string name="file_null_uri_error">لا ملفات حُدِّدت</string>
     <string name="label_data_storage">البيانات والتخزين</string>
     <string name="relative_time_span_never">أبدًا</string>
-    <string name="pref_flash_page_summ">يخفِّف الحرق في شاشات الحبر</string>
-    <string name="pref_flash_page">أشرق الشاشة إذا تغيرت الصفحة</string>
     <string name="action_create">أنشئ</string>
     <string name="action_apply">تنفيذ</string>
     <string name="no_scanlators_found">لم يُعثَر على مترجمين</string>
@@ -618,7 +615,6 @@
     <string name="file_picker_uri_permission_unsupported">فشل في الحصول على الوصول المستمر إلى المجلد. قد يتصرف التطبيق بشكل غير متوقع.</string>
     <string name="pref_flash_duration_summary">%1$s مث</string>
     <string name="pref_flash_duration">مدة الوميض</string>
-    <string name="pref_flash_page_interval">يومض كل(مدة)</string>
     <string name="pref_flash_style_black">أسود</string>
     <string name="pref_flash_style_white">أبيض</string>
     <string name="pref_flash_with">يومض مع</string>

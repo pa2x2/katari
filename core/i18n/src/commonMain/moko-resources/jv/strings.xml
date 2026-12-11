@@ -240,7 +240,6 @@
     <string name="pref_dual_page_invert_summary">Yen panggonan pamisah kaca dobel ora cocog karo arah maca</string>
     <string name="off">Seda</string>
     <string name="pref_custom_brightness">Padhang khusus</string>
-    <string name="pref_page_transitions">Animasi transisi kaca</string>
     <string name="tapping_inverted_horizontal">Horisontal</string>
     <string name="pref_create_folder_per_manga_summary">Nggawe folder miturut judhul manga</string>
     <string name="filter_mode_overlay">Numpuki</string>

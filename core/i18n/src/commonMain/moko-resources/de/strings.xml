@@ -71,7 +71,6 @@
     <string name="charging">Beim Laden</string>
     <string name="default_category">Standardkategorie</string>
     <string name="default_category_summary">Immer fragen</string>
-    <string name="pref_page_transitions">Animierte Seitenübergänge</string>
     <string name="pref_show_page_number">Seitennummer anzeigen</string>
     <string name="pref_crop_borders">Rand abschneiden</string>
     <string name="pref_custom_brightness">Benutzerdefinierte Helligkeit</string>
@@ -590,8 +589,6 @@
     <string name="notification_updating_progress">Bibliothek wird aktualisiert… (%s)</string>
     <string name="file_null_uri_error">Keine Datei ausgewählt</string>
     <string name="relative_time_span_never">Nie</string>
-    <string name="pref_flash_page_summ">Reduziert Ghosting auf E-Papier-Displays</string>
-    <string name="pref_flash_page">Bei Umblättern aufleuchten</string>
     <string name="label_data_storage">Daten und Speicher</string>
     <string name="action_create">Erstellen</string>
     <string name="action_apply">Anwenden</string>
@@ -638,7 +635,6 @@
     <string name="upcoming_guide">Leitfaden für Bevorstehendes</string>
     <string name="file_picker_uri_permission_unsupported">Dauerhafter Ordnerzugriff konnte nicht erlangt werden. Die App kann sich unerwartet verhalten.</string>
     <string name="manga_interval_expected_update_null">Dieser Manga ist entweder abgeschlossen, oder es existiert kein geschätztes Veröffentlichungsdatum.</string>
-    <string name="pref_flash_page_interval">Leuchte jede</string>
     <string name="pref_flash_with">Leuchte mit</string>
     <string name="pref_flash_style_black">Schwarz</string>
     <string name="pref_flash_style_white">Weiß</string>

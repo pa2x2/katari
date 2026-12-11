@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -13,7 +12,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.AbsoluteAlignment
@@ -27,10 +25,16 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntSize
+import app.katari.entry.interactions.reader.eink.collectScreenOn
+import app.katari.entry.interactions.reader.eink.eInkSwipeTurns
 import app.katari.entry.viewer.chrome.ui.tap.readerTapRole
 import app.katari.presentation.kit.gesture.TapZoneRole
 import app.katari.presentation.kit.layout.PageSpread
+import app.katari.presentation.kit.pager.BookPager
+import app.katari.presentation.kit.pager.PageBinding
+import app.katari.presentation.kit.pager.rememberPageTurnState
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.rememberMotionScope
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.presentation.reader.ChapterTransitionPlacement
 import eu.kanade.presentation.reader.ViewerChapterTransition
@@ -49,11 +53,12 @@ import kotlinx.coroutines.launch
  * chapter transition. A tap or click anywhere goes to the tap zones of the whole pager, a double tap zooms the page
  * under it, a long press or right click opens its actions, the wheel scrolls and turns pages ([pagerWheel]), a
  * touchpad pinch zooms the page under the pointer ([pagerTouchpadPinch]), and a mouse drags pages as a finger does.
+ * Pages read left or right turn as a book's leaves when the page turn setting asks for it.
  */
 @Composable
 internal fun PagedViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Boolean = false) {
     val viewer = this
-    val scope = rememberCoroutineScope()
+    val scope = rememberMotionScope()
     DisposableEffect(viewer, scope) {
         composeScope = scope
         onDispose { if (composeScope === scope) composeScope = null }
@@ -68,6 +73,15 @@ internal fun PagedViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.isScrollInProgress }.filter { !it }.collect { onIdle() }
     }
+
+    val turns = rememberPageTurnState(pagerState)
+    DisposableEffect(viewer, turns) {
+        pageTurns = turns
+        onDispose { if (pageTurns === turns) pageTurns = null }
+    }
+    // On an e-ink screen a swipe turns the page once it ends ([eInkSwipeTurns]) instead of the page following it
+    val followsDrags = !eInkRefresh.collectScreenOn()
+    val leaves = turnsLeaves(settings.bindings.pageTurn.state.collectAsState().value.effectiveValue)
 
     val tapMode = settings.bindings.pagerNavigationMode.state.collectAsState().value.effectiveValue
     val tapInversion = settings.bindings.pagerNavigationInverted.state.collectAsState().value.effectiveValue.ordinal
@@ -98,7 +112,15 @@ internal fun PagedViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
             .hidesTapZones(tapZones)
             .pagerWheel(viewer) { pageAt(it) }
             .pagerTouchpadPinch(viewer) { pageAt(it) }
-            .pagerMouseDrags(pagerState, vertical, scope)
+            // A leaf takes the mouse's drags itself
+            .then(
+                if (leaves) {
+                    Modifier
+                } else {
+                    Modifier.pagerMouseDrags(pagerState, vertical, scope, enabled = { !eInkRefresh.screenOn })
+                },
+            )
+            .eInkSwipeTurns(eInkRefresh, vertical, ::turnBySwipe)
             .pointerInput(viewer) {
                 detectReaderTaps(
                     onTap = { position -> onTap(position, size, placements.root) },
@@ -130,13 +152,17 @@ internal fun PagedViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
                 state = pagerState,
                 modifier = Modifier.fillMaxSize(),
                 beyondViewportPageCount = 1,
+                userScrollEnabled = followsDrags,
                 key = { items.getOrNull(it)?.key ?: it },
             ) { slot(it) }
         } else {
-            HorizontalPager(
-                state = pagerState,
+            BookPager(
+                state = turns,
+                leaves = leaves,
+                binding = if (direction == PagerDirection.RightToLeft) PageBinding.Right else PageBinding.Left,
+                spread = spreadsGrouped,
                 modifier = Modifier.fillMaxSize(),
-                beyondViewportPageCount = 1,
+                userScrollEnabled = followsDrags,
                 key = { items.getOrNull(it)?.key ?: it },
             ) { slot(it) }
         }

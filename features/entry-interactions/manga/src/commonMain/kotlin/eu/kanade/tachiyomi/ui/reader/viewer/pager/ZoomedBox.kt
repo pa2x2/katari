@@ -8,6 +8,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntRect
 import app.katari.entry.interactions.manga.reader.image.tiles.PageImageView
+import app.katari.presentation.kit.pager.pageLeaf
 import kotlin.math.roundToInt
 
 /**
@@ -31,7 +32,9 @@ internal fun ZoomedBox(zoom: PagerPageZoom, content: @Composable () -> Unit) {
                     translationY = zoom.offset.y
                 }
             }
-        },
+        }
+            // Inside the zoom: a page turning as a book's leaf turns its picture as zoomed, not the background
+            .pageLeaf(),
         // The page fills the fitted size; a Box would otherwise let content without a size of its own collapse
         propagateMinConstraints = true,
     ) {

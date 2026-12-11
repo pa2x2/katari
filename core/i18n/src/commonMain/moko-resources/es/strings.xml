@@ -48,7 +48,6 @@
     <string name="update_48hour">Cada 2 días</string>
     <string name="pref_library_update_restriction">Restringir las actualizaciones automáticas dependiendo del estado del dispositivo</string>
     <string name="charging">Mientras se carga la batería</string>
-    <string name="pref_page_transitions">Transiciones de página animadas</string>
     <string name="pref_show_page_number">Mostrar el número de página</string>
     <string name="pref_custom_brightness">Utilizar brillo personalizado</string>
     <string name="pref_keep_screen_on">Mantener la pantalla encendida</string>
@@ -568,8 +567,6 @@
     <string name="app_settings">Ajustes de la aplicación</string>
     <string name="file_null_uri_error">No has elegido ningún archivo</string>
     <string name="relative_time_span_never">Nunca</string>
-    <string name="pref_flash_page_summ">Esta transición minimiza las manchas y el efecto de retención de imagen en pantallas de tinta electrónica</string>
-    <string name="pref_flash_page">Parpadear a blanco al cambiar de página</string>
     <string name="label_data_storage">Datos y almacenamiento</string>
     <string name="action_apply">Aplicar</string>
     <string name="action_create">Crear</string>
@@ -615,7 +612,6 @@
     <string name="upcoming_calendar_next">Próximo mes</string>
     <string name="upcoming_calendar_prev">Mes anterior</string>
     <string name="file_picker_uri_permission_unsupported">No se ha podido obtener un acceso continuo a la carpeta, por lo que la aplicación puede fallar de vez en cuando.</string>
-    <string name="pref_flash_page_interval">Parpadear cada</string>
     <string name="pref_flash_with">Parpadear a</string>
     <string name="pref_flash_style_white">Blanco</string>
     <string name="pref_flash_style_white_black">Blanco y negro</string>

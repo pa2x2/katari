@@ -206,7 +206,6 @@
     <string name="pref_custom_brightness">בהירות מותאמת אישית</string>
     <string name="pref_crop_borders">חתוך גבולות</string>
     <string name="pref_show_page_number">הצג מספר עמוד</string>
-    <string name="pref_page_transitions">הנפשת מעברי דפים</string>
     <string name="pref_cutout_short">הצג תוכן באזור החתוך</string>
     <string name="untrusted_extension">תוסף לא מאומת</string>
     <string name="obsolete_extension_message">תוסף זה אינו משויך לאף מאגר. הוא לא יקבל עדכונים, ייתכן שלא יפעל כראוי ואף עלול לגרום לבעיות באפליקציה. מומלץ להסיר אותו.</string>

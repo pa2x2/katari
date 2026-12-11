@@ -1,9 +1,8 @@
-package app.katari.presentation.kit.motion
+package app.katari.presentation.kit.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import app.katari.presentation.kit.theme.rememberKatariThemeGraph
 
 @Composable
-actual fun rememberReducedMotion(): Boolean =
+internal actual fun rememberSystemReducedMotion(): Boolean =
     rememberKatariThemeGraph().systemReducedMotion.prefersReducedMotion.collectAsState().value

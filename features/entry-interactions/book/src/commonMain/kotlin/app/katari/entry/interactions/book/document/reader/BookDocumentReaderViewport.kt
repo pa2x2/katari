@@ -8,6 +8,7 @@ import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentReaderKeys
 import app.katari.entry.interactions.book.document.reader.paging.BookDocumentPage
 import app.katari.entry.interactions.book.reader.BookReaderProgress
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
 import app.katari.entry.interactions.viewer.EntryChildWindow
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -34,6 +35,7 @@ internal fun BookDocumentReaderViewport(
     settings: app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderSettingBindings,
     chromeVisible: Boolean,
     keys: BookDocumentReaderKeys,
+    eInkRefresh: EInkRefreshState,
     modifier: Modifier = Modifier,
     onPageProgress: (BookReaderProgress.Page?) -> Unit = {},
     onSeekPages: (List<BookDocumentPage>) -> Unit = {},
@@ -43,7 +45,7 @@ internal fun BookDocumentReaderViewport(
     val pageLayout by settings.pageLayout.state.collectAsState()
     val tapZones by settings.tapZones.state.collectAsState()
     val inversion by settings.tapInversion.state.collectAsState()
-    val animation by settings.animatePages.state.collectAsState()
+    val pageTurn by settings.pageTurn.state.collectAsState()
     val volume by settings.volumeKeys.state.collectAsState()
     val invertVolume by settings.invertVolumeKeys.state.collectAsState()
     BookDocumentModeViewport(
@@ -52,8 +54,8 @@ internal fun BookDocumentReaderViewport(
         onInternalLinkClick,
         onExternalLinkClick, onScrollStarted, onUserScrollStarted, onReaderTap,
         mode.effectiveValue, pageLayout.effectiveValue, tapZones.effectiveValue, inversion.effectiveValue,
-        animation.effectiveValue,
-        volume.effectiveValue, invertVolume.effectiveValue, chromeVisible, keys, modifier, onPageProgress,
+        pageTurn.effectiveValue,
+        volume.effectiveValue, invertVolume.effectiveValue, chromeVisible, keys, eInkRefresh, modifier, onPageProgress,
         onSeekPages, onViewportLocation,
     )
 }

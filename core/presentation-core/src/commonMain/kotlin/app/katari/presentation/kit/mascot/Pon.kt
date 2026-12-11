@@ -30,7 +30,6 @@ import app.katari.icons.mascot.PonHead
 import app.katari.icons.mascot.PonTones
 import app.katari.icons.mascot.Read
 import app.katari.icons.mascot.Search
-import app.katari.presentation.kit.motion.rememberReducedMotion
 import app.katari.presentation.kit.theme.KatariTheme
 import kotlin.math.roundToInt
 
@@ -94,7 +93,7 @@ fun Pon(pose: PonPose, cut: PonCut, modifier: Modifier = Modifier) {
     val aspect = drawing.vector.defaultWidth / drawing.vector.defaultHeight
     val size = if (cut.bust) Modifier.size(cut.size, cut.size / aspect) else Modifier.size(cut.size * aspect, cut.size)
     Image(
-        painter = rememberPonPainter(drawing, moving = !rememberReducedMotion()),
+        painter = rememberPonPainter(drawing, moving = !KatariTheme.reducedMotion),
         contentDescription = null,
         modifier = modifier.then(size).fade(drawing),
     )
@@ -109,7 +108,7 @@ fun Pon(face: PonFace, modifier: Modifier = Modifier) {
     val drawing = face.tones.drawing(monochrome = KatariTheme.colors.isMonochrome)
     val aspect = drawing.vector.defaultWidth / drawing.vector.defaultHeight
     Image(
-        painter = rememberPonPainter(drawing, moving = !rememberReducedMotion()),
+        painter = rememberPonPainter(drawing, moving = !KatariTheme.reducedMotion),
         contentDescription = null,
         modifier = modifier.size(HEAD_SIZE, HEAD_SIZE / aspect),
     )

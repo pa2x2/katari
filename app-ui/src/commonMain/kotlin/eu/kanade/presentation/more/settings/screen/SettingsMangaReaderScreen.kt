@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.ReadingMode
@@ -17,7 +18,6 @@ import app.katari.platform.presentation.platformPresentation
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.more.settings.Preference
 import tachiyomi.i18n.*
-import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import java.text.NumberFormat
@@ -71,9 +71,10 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                 title = stringResource(platformPresentation.showPageZonesOverlayLabel),
                 subtitle = stringResource(MR.strings.pref_show_navigation_mode_summary),
             ),
-            Preference.PreferenceItem.SwitchPreference(
-                preference = settings.profilePreference(settingBinder, settings.reading.pageTransitions),
-                title = stringResource(MR.strings.pref_page_transitions),
+            Preference.PreferenceItem.ListPreference(
+                preference = settings.profilePreference(settingBinder, settings.reading.pageTurn),
+                entries = PageTurn.entries.associateWith { stringResource(it.titleRes) },
+                title = stringResource(MR.strings.pref_page_turn),
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = settings.profilePreference(settingBinder, settings.reading.loadAheadOnlyOverWifi),
@@ -81,7 +82,6 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                 subtitle = stringResource(platformPresentation.loadAheadOnlyOnUnmeteredSummary),
             ),
             getDisplayGroup(settings, settingBinder, deviceControls, defaultOrientation),
-            getEInkGroup(settings, settingBinder, deviceControls),
             getReadingGroup(settings, settingBinder),
             getPagedGroup(settings, settingBinder),
             getWebtoonGroup(settings, settingBinder),
@@ -141,61 +141,6 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = settings.profilePreference(settingBinder, settings.display.showPageNumber),
                     title = stringResource(MR.strings.pref_show_page_number),
-                ),
-            ),
-        )
-    }
-
-    @Composable
-    private fun getEInkGroup(
-        settings: MangaReaderSettings,
-        settingBinder: ViewerSettingBinder,
-        deviceControls: ViewerDeviceControls,
-    ): Preference.PreferenceGroup {
-        val flashPageStatePreference = settings.profilePreference(settingBinder, settings.eInk.flashOnPageChange)
-        val flashPageState by flashPageStatePreference.collectAsState()
-
-        val flashMillisPref = settings.profilePreference(settingBinder, settings.eInk.flashDurationMillis)
-        val flashIntervalPref = settings.profilePreference(settingBinder, settings.eInk.flashPageInterval)
-
-        val flashColorPref = settings.profilePreference(settingBinder, settings.eInk.flashColor)
-
-        return Preference.PreferenceGroup(
-            title = "E-Ink",
-            visible = deviceControls.eInkFlashes,
-            preferenceItems = listOf(
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = flashPageStatePreference,
-                    title = stringResource(MR.strings.pref_flash_page),
-                    subtitle = stringResource(MR.strings.pref_flash_page_summ),
-                ),
-                Preference.PreferenceItem.SliderPreference(
-                    preference = flashMillisPref,
-                    valueRange = MangaReaderSettings.MILLI_CONVERSION.let { it..it * 15 step it },
-                    title = stringResource(MR.strings.pref_flash_duration),
-                    valueText = { stringResource(MR.strings.pref_flash_duration_summary, it) },
-                    profileSpecific = false,
-                    visible = flashPageState,
-                ),
-                Preference.PreferenceItem.SliderPreference(
-                    preference = flashIntervalPref,
-                    valueRange = 1..10,
-                    title = stringResource(MR.strings.pref_flash_page_interval),
-                    valueText = { pluralStringResource(MR.plurals.pref_pages, it, it) },
-                    visible = flashPageState,
-                ),
-                Preference.PreferenceItem.ListPreference(
-                    preference = flashColorPref,
-                    entries = mapOf(
-                        MangaReaderSettings.FlashColor.BLACK to
-                            stringResource(MR.strings.pref_flash_style_black),
-                        MangaReaderSettings.FlashColor.WHITE to
-                            stringResource(MR.strings.pref_flash_style_white),
-                        MangaReaderSettings.FlashColor.WHITE_BLACK
-                            to stringResource(MR.strings.pref_flash_style_white_black),
-                    ),
-                    title = stringResource(MR.strings.pref_flash_with),
-                    visible = flashPageState,
                 ),
             ),
         )

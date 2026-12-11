@@ -1,4 +1,4 @@
-package app.katari.presentation.kit.motion
+package app.katari.presentation.kit.theme
 
 import androidx.compose.runtime.Composable
 
@@ -7,4 +7,4 @@ import androidx.compose.runtime.Composable
  * scale of 0), and the desktop's reduced-motion setting.
  */
 @Composable
-expect fun rememberReducedMotion(): Boolean
+internal expect fun rememberSystemReducedMotion(): Boolean

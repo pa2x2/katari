@@ -125,7 +125,6 @@
     <string name="download_notifier_title_error">錯誤</string>
     <string name="download_notifier_no_network">尚未連接至網路</string>
     <string name="download_notifier_download_paused">下載已暫停</string>
-    <string name="pref_page_transitions">翻頁轉場動畫</string>
     <string name="pref_crop_borders">邊緣裁剪</string>
     <string name="pref_color_filter_mode">濾鏡融合機制</string>
     <string name="filter_mode_overlay">覆蓋</string>
@@ -568,8 +567,6 @@
     <string name="source_settings">來源設定</string>
     <string name="file_null_uri_error">未選擇檔案</string>
     <string name="relative_time_span_never">永不</string>
-    <string name="pref_flash_page_summ">減少電子紙顯示器上的殘影</string>
-    <string name="pref_flash_page">翻頁時閃爍畫面</string>
     <string name="label_data_storage">資料與儲存空間</string>
     <string name="action_apply">套用</string>
     <string name="no_scanlators_found">沒有掃譯者</string>
@@ -620,7 +617,6 @@
     <string name="manga_interval_expected_update_null">此漫畫已完結，又或尚無預發佈日</string>
     <string name="pref_flash_duration">閃爍時間</string>
     <string name="pref_flash_duration_summary">%1$s 毫秒</string>
-    <string name="pref_flash_page_interval">閃爍間隔</string>
     <string name="pref_flash_with">閃爍於</string>
     <string name="pref_flash_style_black">黑</string>
     <string name="invalid_backup_file_unknown">備份檔案已損壞</string>

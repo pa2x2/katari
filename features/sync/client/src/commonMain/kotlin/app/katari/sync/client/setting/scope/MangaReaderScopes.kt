@@ -6,7 +6,7 @@ package app.katari.sync.client.setting.scope
  */
 internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
     person(
-        "pref_enable_transitions_key",
+        "pref_page_turn",
         "pref_double_tap_anim_speed",
         "pref_show_page_number_key",
         "pref_vertical_navigator",
@@ -67,14 +67,6 @@ internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
         "reader_volume_keys",
         "reader_volume_keys_inverted",
     )
-    // E-ink refresh flashes
-    device(
-        DeviceBound.HARDWARE,
-        "pref_reader_flash",
-        "pref_reader_flash_duration",
-        "pref_reader_flash_interval",
-        "pref_reader_flash_mode",
-    )
     device(
         DeviceBound.NETWORK,
         "pref_reader_load_ahead_only_over_wifi",
@@ -90,10 +82,21 @@ internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
         "pref_webtoon_vertical_navigator",
         "pref_webtoon_vertical_navigator_on_left",
         "always_show_chapter_transition",
+        "pref_enable_transitions_key",
+        "pref_reader_flash",
     )
 
     // ReaderBasePreferences: the display's colour profile
     device(DeviceBound.HARDWARE, "pref_display_profile_key")
+
+    // ReaderEInkPreferences: whether the screen is e-ink, and how the readers refresh it
+    device(
+        DeviceBound.HARDWARE,
+        "reader_eink_screen",
+        "pref_reader_flash_duration",
+        "pref_reader_flash_interval",
+        "pref_reader_flash_mode",
+    )
 
     // ReaderChapterPreparationPreferences: preparing the next chapter ahead fetches it over the network, per settings
     // surface; the old key it was converted from and which surfaces were converted.

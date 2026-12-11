@@ -25,6 +25,8 @@ internal class LaunchArguments(val links: List<String>, val startsInTray: Boolea
     }
 
     companion object {
+        // The AppImage's launcher looks for it too, to show no splash on a launch that opens no window
+        // (AssembleAppDirTask in the build logic)
         const val START_IN_TRAY_ARGUMENT = "--start-in-tray"
 
         private val uriScheme = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")

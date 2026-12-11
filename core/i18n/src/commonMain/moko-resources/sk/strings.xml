@@ -90,7 +90,6 @@
     <string name="ext_uninstall">Odinštalovať</string>
     <string name="untrusted_extension">Nedôveryhodné rozšírenie</string>
     <string name="untrusted_extension_message">Toto rozšírenie bolo podpísané nedôveryhodným certifikátom a nebolo aktivované. \n \nŠkodlivé rozšírenie môže čítať všetky prihlasovacie údaje uložené v Katari alebo spúšťať ľubovoľný kód. \n \nDôverovaním tohto certifikátu akceptujete tieto riziká.</string>
-    <string name="pref_page_transitions">Animácia prechodov strán</string>
     <string name="pref_show_page_number">Zobraziť číslo strany</string>
     <string name="pref_crop_borders">Orezať okraje</string>
     <string name="pref_custom_brightness">Vlastný jas</string>
@@ -581,10 +580,7 @@
     <string name="ext_revoke_trust">Odstrániť status \"dôveryhodné\" z neznámych rozšírení</string>
     <string name="pref_page_rotate">Otočiť široké strany, aby sa zmestili</string>
     <string name="pref_page_rotate_invert">Preklopiť orientáciu otočených širokých strán</string>
-    <string name="pref_flash_page">Prebliknúť pri zmene strany</string>
-    <string name="pref_flash_page_summ">Znižuje ghosting na e-ink displejoch</string>
     <string name="pref_flash_duration">Trvanie prebliknutia</string>
-    <string name="pref_flash_page_interval">Prebliknúť každých</string>
     <string name="pref_flash_with">Prebliknúť s</string>
     <string name="pref_flash_style_black">Čiernou</string>
     <string name="pref_flash_style_white">Bielou</string>

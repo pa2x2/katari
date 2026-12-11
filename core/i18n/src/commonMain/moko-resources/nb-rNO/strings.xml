@@ -83,7 +83,6 @@
     <string name="ext_untrusted">Ubetrodd</string>
     <string name="ext_uninstall">Avinstaller</string>
     <string name="untrusted_extension">Ubetrodd utvidelse</string>
-    <string name="pref_page_transitions">Sideovergangsanimasjoner</string>
     <string name="pref_show_page_number">Vis sidenummer</string>
     <string name="pref_keep_screen_on">Behold skjerm på</string>
     <string name="pref_reader_navigation">Navigasjon</string>
@@ -569,7 +568,6 @@
     <string name="pref_storage_location">Lagringsplass</string>
     <string name="action_create">Opprett</string>
     <string name="relative_time_span_never">Aldri</string>
-    <string name="pref_flash_page_summ">Reduserer etterbilde på e-ink skjermer</string>
     <string name="pref_storage_location_info">Brukt for automatiske sikkerhetskopier, nedlastede kapitler og lokal kilde.</string>
     <string name="action_apply">Bruk</string>
     <string name="action_menu_overflow_description">Flere valg</string>
@@ -577,7 +575,6 @@
     <string name="no_scanlators_found">Ingen skanningsoversettere funnet</string>
     <string name="not_selected">Ikke valgt</string>
     <string name="scanlator">Skanningsoversetter</string>
-    <string name="pref_flash_page">Blink ved sidebytte</string>
     <string name="action_bar_up_description">Naviger opp</string>
     <string name="label_data_storage">Data og lagring</string>
     <string name="file_null_uri_error">Ingen fil valgt</string>

@@ -2,7 +2,6 @@ package app.katari.entry.viewer.chrome.ui.bars
 
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,10 +23,12 @@ internal fun ReaderChromeRetainedBar(
     content: @Composable () -> Unit,
 ) {
     var height by remember { mutableIntStateOf(0) }
-    val position by transition.animateFloat(transitionSpec = { tween(200) }, label = "retainedBarPosition") {
+    val slide = readerBarsSlideSpec<Float>()
+    val fade = readerBarsFadeSpec<Float>()
+    val position by transition.animateFloat(transitionSpec = { slide }, label = "retainedBarPosition") {
         if (it) 0f else 1f
     }
-    val opacity by transition.animateFloat(transitionSpec = { tween(150) }, label = "retainedBarOpacity") {
+    val opacity by transition.animateFloat(transitionSpec = { fade }, label = "retainedBarOpacity") {
         if (it) 1f else 0f
     }
     Box(

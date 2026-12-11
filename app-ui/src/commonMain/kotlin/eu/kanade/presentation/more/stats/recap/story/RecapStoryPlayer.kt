@@ -47,7 +47,6 @@ import app.katari.presentation.kit.content.StoryMetrics
 import app.katari.presentation.kit.menu.CheckMenuItem
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
-import app.katari.presentation.kit.motion.rememberReducedMotion
 import app.katari.presentation.kit.navigation.FullWindowContent
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.StoryPalette
@@ -104,7 +103,7 @@ internal fun RecapStoryPlayer(
     val scope = rememberCoroutineScope()
     val layer = rememberGraphicsLayer()
     val targets = remember { RecapTitleTargets() }
-    val reducedMotion = rememberReducedMotion()
+    val reducedMotion = KatariTheme.reducedMotion
     val clock = remember {
         RecapClock(still = reducedMotion, slowdown = context.recapSlowdown())
     }

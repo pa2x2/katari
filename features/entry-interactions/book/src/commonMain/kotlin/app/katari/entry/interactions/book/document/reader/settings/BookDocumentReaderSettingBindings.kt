@@ -12,9 +12,11 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderFont
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.BookDocumentTextAlignment
+import app.katari.entry.interactions.reader.settings.BookDocumentTextWeight
 import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingBinding
@@ -32,7 +34,7 @@ internal class BookDocumentReaderSettingBindings private constructor(
     val pageLayout: ViewerSettingBinding<ReaderPageLayout>,
     val tapZones: ViewerSettingBinding<Int>,
     val tapInversion: ViewerSettingBinding<Int>,
-    val animatePages: ViewerSettingBinding<Boolean>,
+    val pageTurn: ViewerSettingBinding<PageTurn>,
     val volumeKeys: ViewerSettingBinding<Boolean>,
     val invertVolumeKeys: ViewerSettingBinding<Boolean>,
     val theme: ViewerSettingBinding<BookDocumentReaderTheme>,
@@ -44,6 +46,7 @@ internal class BookDocumentReaderSettingBindings private constructor(
     val paragraphSpacing: ViewerSettingBinding<BookDocumentParagraphSpacing>,
     val firstLineIndent: ViewerSettingBinding<BookDocumentFirstLineIndent>,
     val letterSpacing: ViewerSettingBinding<BookDocumentLetterSpacing>,
+    val textWeight: ViewerSettingBinding<BookDocumentTextWeight>,
     val wordSpacing: ViewerSettingBinding<BookDocumentWordSpacing>,
     val margins: ViewerSettingBinding<BookDocumentMargins>,
     val hyphenation: ViewerSettingBinding<Boolean>,
@@ -74,7 +77,7 @@ internal class BookDocumentReaderSettingBindings private constructor(
         pageLayout,
         tapZones,
         tapInversion,
-        animatePages,
+        pageTurn,
         volumeKeys,
         invertVolumeKeys,
         theme,
@@ -85,6 +88,7 @@ internal class BookDocumentReaderSettingBindings private constructor(
         paragraphSpacing,
         firstLineIndent,
         letterSpacing,
+        textWeight,
         wordSpacing,
         margins,
         hyphenation,
@@ -133,7 +137,7 @@ internal class BookDocumentReaderSettingBindings private constructor(
                 pageLayout = entryBinder.bind(provider.pageLayoutSetting),
                 tapZones = entryBinder.bind(provider.tapZonesSetting),
                 tapInversion = entryBinder.bind(provider.tapInversionSetting),
-                animatePages = entryBinder.bind(provider.animatePagesSetting),
+                pageTurn = entryBinder.bind(provider.pageTurnSetting),
                 volumeKeys = entryBinder.bind(provider.volumeKeysSetting),
                 invertVolumeKeys = entryBinder.bind(provider.invertVolumeKeysSetting),
                 theme = entryBinder.bind(provider.themeSetting),
@@ -145,6 +149,7 @@ internal class BookDocumentReaderSettingBindings private constructor(
                 paragraphSpacing = entryBinder.bind(provider.paragraphSpacingSetting),
                 firstLineIndent = entryBinder.bind(provider.firstLineIndentSetting),
                 letterSpacing = entryBinder.bind(provider.letterSpacingSetting),
+                textWeight = entryBinder.bind(provider.textWeightSetting),
                 wordSpacing = entryBinder.bind(provider.wordSpacingSetting),
                 margins = entryBinder.bind(provider.marginsSetting),
                 hyphenation = entryBinder.bind(provider.hyphenationSetting),

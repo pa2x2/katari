@@ -2,8 +2,9 @@ package app.katari.entry.interactions.book.document.reader.paging
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,28 +28,36 @@ import app.katari.entry.interactions.book.document.reader.input.detectRepeatedCl
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.book.document.reader.vertical.quarterTurned
 import app.katari.entry.interactions.book.reader.BookReaderProgress
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
+import app.katari.entry.interactions.reader.eink.collectScreenOn
+import app.katari.entry.interactions.reader.eink.eInkSwipeTurns
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.viewer.chrome.ui.tap.readerTapRole
 import app.katari.presentation.kit.gesture.TapZoneRole
 import app.katari.presentation.kit.layout.PageSpreadScope
+import app.katari.presentation.kit.pager.BookPager
+import app.katari.presentation.kit.pager.PageBinding
 import tachiyomi.domain.entry.model.EntryChapter
 
 /**
  * Composes page content, selection and gestures using the paged navigation owner. With [spread], pages that are spreads
  * lay their two pages out on either side of it; a page alone in a spread takes the first side, and a chapter transition
- * the middle.
+ * the middle. Each page keeps [pagePadding] around its content.
  */
 @Composable
 internal fun BookDocumentPagedViewer(
     pages: List<BookDocumentPage>,
     spread: PageSpreadScope?,
+    pagePadding: PaddingValues,
     mode: BookDocumentReadingMode,
     initialLocation: BookDocumentViewerLocation<EntryChapter>?,
     navigationRequest: BookDocumentNavigationRequest?,
     loadStates: Map<Long, BookDocumentChapterLoadState>,
     tapZones: Int,
     tapInversion: Int,
-    animatePages: Boolean,
+    pageTurn: PageTurn,
+    eInkRefresh: EInkRefreshState,
     volumeKeys: Boolean,
     invertVolumeKeys: Boolean,
     chromeVisible: Boolean,
@@ -68,7 +77,7 @@ internal fun BookDocumentPagedViewer(
 ) {
     val navigation = rememberBookDocumentPagedNavigation(
         pages, mode, initialLocation, navigationRequest,
-        animatePages, volumeKeys, invertVolumeKeys, chromeVisible, keys,
+        pageTurn, eInkRefresh, volumeKeys, invertVolumeKeys, chromeVisible, keys,
         chapterEnd,
         onLocation, onChapterBoundaryReached, onChapterEndObservation, onScrollStarted, onUserScrollStarted,
         onViewportLocation,
@@ -90,9 +99,14 @@ internal fun BookDocumentPagedViewer(
     val currentTap by rememberUpdatedState(tap)
     // The pager, which stays put, takes the mouse's quick clicks and those that come while pages turn: a turning page
     // slides out from under the mouse, so its own tap would never come, and its text would count them as a double click
-    val modifier = navigation.modifier.pointerInput(pager) {
-        detectRepeatedClicks(takesAll = { pager.isScrollInProgress }) { offset -> currentTap(offset, size) }
-    }
+    val modifier = navigation.modifier
+        .pointerInput(pager) {
+            detectRepeatedClicks(takesAll = { pager.isScrollInProgress }) { offset -> currentTap(offset, size) }
+        }
+        // Right to left lays the pager out reversed, where a swipe to the left brings the previous page
+        .eInkSwipeTurns(eInkRefresh, vertical) { move(if (rtl) -it else it) }
+    // On an e-ink screen a swipe turns the page once it ends ([eInkSwipeTurns]) instead of the page following it
+    val followsDrags = !eInkRefresh.collectScreenOn()
     // Compose finds a touch in selectable text by subtracting where the text sits in its selection container, so the two
     // must not turn against each other: in vertical text the container turns with the text frames and the page turns
     // back inside it, which leaves the taps and upright pages the screen's way round
@@ -105,6 +119,7 @@ internal fun BookDocumentPagedViewer(
             ownerIdentity = "book-page:${page.key}",
             modifier = Modifier
                 .fillMaxSize()
+                .padding(pagePadding)
                 .then(if (verticalText) Modifier.quarterTurned(clockwise = true) else Modifier),
         ) { selection ->
             LaunchedEffect(pager.currentPage) {
@@ -140,10 +155,19 @@ internal fun BookDocumentPagedViewer(
         }
     }
     if (vertical) {
-        VerticalPager(state = pager, modifier = modifier, key = { pages[it].key }) { pageContent(it) }
+        VerticalPager(state = pager, modifier = modifier, userScrollEnabled = followsDrags, key = { pages[it].key }) {
+            pageContent(it)
+        }
     } else {
-        HorizontalPager(state = pager, modifier = modifier, reverseLayout = rtl, key = {
-            pages[it].key
-        }) { pageContent(it) }
+        BookPager(
+            state = navigation.turns,
+            leaves = navigation.leaves,
+            binding = if (rtl) PageBinding.Right else PageBinding.Left,
+            spread = spread != null,
+            modifier = modifier,
+            userScrollEnabled = followsDrags,
+            reverseLayout = rtl,
+            key = { pages[it].key },
+        ) { pageContent(it) }
     }
 }

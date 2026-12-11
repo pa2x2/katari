@@ -276,6 +276,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Marks for recognised text on a page | `PageTextMarks` | |
 | Running text in a readable column | `ReadingColumn` | |
 | Two pages side by side | `PageSpread` | |
+| A reader's pages turned left or right, sliding or as the leaves of a printed book | `BookPager`, `rememberPageTurnState` | With `leaves`, a drag lifts and turns a leaf and `PageTurnState.turnTo` turns one by itself; one page turns about its `binding` edge, and two with `spread` about the split between them. A page turns whole unless it marks its leaf with `Modifier.pageLeaf`, as a comic marks its picture so the background around it stays |
 | A long strip of page images | `PageStrip` | With `maxWidth` it keeps the pages to a centred column, such as a strip previewed in the immersive feed |
 | Title and actions beside media that leaves room for them, such as a tall page in a wide window | `PanelBesideMedia` | Over the media otherwise; the caller says how wide the media is drawn |
 | A preview of reading colours | `ReadingPageSample` | |
@@ -316,7 +317,6 @@ See the `adaptive-layout` skill for which to use at which window size.
 | Zooming with a touchpad pinch | `Modifier.touchpadPinch` | Pinches that start over the element, with the pointer to zoom about; desktop only |
 | A keyboard shortcut while something is shown | `KeyboardShortcutHandler`, `KeyboardShortcutScope` | |
 | The window's layout facts | `currentWindowLayout` | |
-| Whether the system asks for less motion, such as a story that stands still with its entrances finished | `rememberReducedMotion` | Android's Remove animations, the desktop's reduced-motion setting; followed as it changes |
 
 ## App roots and theming
 
@@ -327,3 +327,5 @@ Composed once by the app or a host, not by screens.
 | The app's theme | `KatariTheme`, `KatariPreviewTheme` | |
 | A reading surface or story themed from a palette | `ReadingPaletteTheme`, `StoryTheme` | |
 | The window's layout and keyboard shortcuts | `ProvideWindowLayout`, `KeyboardShortcutsHost` | |
+| Content that must not move, such as a reader on an e-ink screen | `StillMotion` | Waits show a still indicator and `KatariTheme.reducedMotion` is true inside, which content that moves on its own follows |
+| A scope for animations code starts, such as a reader's page turns and zooms | `rememberMotionScope` | Like `rememberCoroutineScope`, but its animations end at once where motion is reduced |

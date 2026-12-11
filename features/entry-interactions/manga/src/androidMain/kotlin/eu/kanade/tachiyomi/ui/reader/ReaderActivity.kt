@@ -43,6 +43,8 @@ import app.katari.entry.interactions.manga.reader.text.interaction.MangaReaderTe
 import app.katari.entry.interactions.manga.reader.text.session.MangaTextProcessAheadPolicy
 import app.katari.entry.interactions.manga.reader.text.ui.MangaReaderTextFeatures
 import app.katari.entry.interactions.media.session.ViewerScreenNames
+import app.katari.entry.interactions.reader.eink.EInkRefreshState
+import app.katari.entry.interactions.reader.eink.EInkStillMotion
 import app.katari.entry.interactions.reader.image.toReaderShareIntent
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
@@ -66,7 +68,6 @@ import app.katari.translation.api.host.openTranslationSettings
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
 import com.google.android.material.transition.platform.MaterialContainerTransform
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
-import eu.kanade.presentation.reader.DisplayRefreshHost
 import eu.kanade.presentation.reader.ReaderChapterNavigationSheet
 import eu.kanade.presentation.reader.ReaderContentOverlay
 import eu.kanade.presentation.reader.ReaderPageActionsDialog
@@ -200,6 +201,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
         controller = MangaReaderController(
             viewModel = viewModel,
             scope = lifecycleScope,
+            eInkRefresh = EInkRefreshState(activityGraph.readerEInkPreferences, activityGraph.eInkPanel),
             overlayOrigin = {
                 val origin = IntArray(2).also(views.composeOverlay::getLocationInWindow)
                 origin[0].toFloat() to origin[1].toFloat()
@@ -207,7 +209,9 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
             onChaptersSet = { views.readerContainer.removeView(loadingIndicator) },
         )
         val host = screenHost(activityGraph)
-        views.composeOverlay.setReaderComposeContent { MangaReaderScreen(controller, host) }
+        views.composeOverlay.setReaderComposeContent {
+            EInkStillMotion(controller.eInkRefresh) { MangaReaderScreen(controller, host) }
+        }
 
         dismissNewChaptersNotification(this, viewModel.mangaId.hashCode())
 
@@ -383,7 +387,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
         // Shown before the controller takes the viewer: it hands over chapters that have already loaded at once, and
         // that takes the indicator down, so one added after it would stay up for good
         views.readerContainer.removeView(loadingIndicator)
-        loadingIndicator = ReaderProgressIndicator(this).also(views.readerContainer::addView)
+        loadingIndicator = ReaderProgressIndicator(this, controller.eInkRefresh).also(views.readerContainer::addView)
 
         controller.setViewer(newViewer)
         if (prevViewer != null) views.viewerContainer.removeAllViews()

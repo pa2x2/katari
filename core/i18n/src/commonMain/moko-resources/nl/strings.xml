@@ -65,7 +65,6 @@
     <string name="all">Alles</string>
     <string name="default_category">Standaard categorie</string>
     <string name="default_category_summary">Altijd vragen</string>
-    <string name="pref_page_transitions">Animeer pagina-overgangen</string>
     <string name="pref_show_page_number">Toon paginanummer</string>
     <string name="pref_crop_borders">Randen bijsnijden</string>
     <string name="pref_custom_brightness">Aangepaste helderheid</string>
@@ -561,9 +560,7 @@
     <string name="exception_http">HTTP %d, check website in WebView</string>
     <string name="label_titles_in_global_update">In globale update</string>
     <string name="relative_time_span_never">Nooit</string>
-    <string name="pref_flash_page_summ">Vermindert ghosting bij e-ink schermen</string>
     <string name="action_move_to_bottom_all_for_series">Breng serie naar beneden</string>
-    <string name="pref_flash_page">Scherm wit flitsen bij het wisselen van pagina\'s</string>
     <string name="notification_updating_progress">Bibliotheek bijwerken... (%s)</string>
     <string name="label_data_storage">Data en opslag</string>
     <string name="file_null_uri_error">Geen bestand geselecteerd</string>
@@ -604,7 +601,6 @@
     <string name="no_location_set">Geen opslaglocatie ingesteld</string>
     <string name="action_add_anyway">Toch toevoegen</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
-    <string name="pref_flash_page_interval">Flits elke</string>
     <string name="pref_flash_with">Flits met</string>
     <string name="pref_flash_style_white">Wit</string>
     <string name="pref_flash_style_white_black">Wit en Zwart</string>
