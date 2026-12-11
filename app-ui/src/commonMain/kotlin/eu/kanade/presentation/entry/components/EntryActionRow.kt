@@ -16,14 +16,17 @@ import app.katari.presentation.kit.sheet.PopoverAnchor
 import app.katari.presentation.kit.sheet.popoverAnchor
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
+import eu.kanade.presentation.entry.activity.EntryActivityButton
 import eu.kanade.presentation.entry.updates.EntryUpdatesLabel
+import tachiyomi.domain.statistics.entry.EntryActivitySummary
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The row of actions under an entry's header; an action is coloured while what it controls is in effect. On a title
  * opened on its own, the library holds the merged entry [mergedEntryTitle] instead, so the library button names it and
- * [onAddToLibraryClicked] opens it.
+ * [onAddToLibraryClicked] opens it. Once the title has [activity], the time spent on it is one more action, which opens
+ * the activity sheet.
  */
 @Composable
 fun EntryActionRow(
@@ -38,6 +41,8 @@ fun EntryActionRow(
     onUpdatesClicked: (() -> Unit)?,
     updatesAnchor: PopoverAnchor,
     onEditCategory: (() -> Unit)?,
+    activity: EntryActivitySummary?,
+    onActivityClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ActionButtonRow(modifier = modifier.padding(top = KatariTheme.spacing.s)) {
@@ -89,6 +94,7 @@ fun EntryActionRow(
                 onLongClick = onWebViewLongClicked,
             )
         }
+        if (activity != null) EntryActivityButton(summary = activity, onClick = onActivityClicked)
         if (onDuplicatesClicked != null) {
             ActionButton(
                 label = stringResource(MR.strings.action_duplicates),

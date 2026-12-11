@@ -61,7 +61,6 @@ import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.sync.ui.entry.EntrySync
 import app.katari.sync.ui.question.EntryQuestionBanner
 import app.katari.ui.di.LocalAppUiGraph
-import eu.kanade.presentation.entry.activity.EntryActivityLine
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.presentation.entry.components.ChapterGroupHeader
 import eu.kanade.presentation.entry.components.EntryActionRow
@@ -599,8 +598,6 @@ private fun EntryScreenSmallImpl(
                         key = EntryScreenItem.ACTION_ROW,
                         contentType = EntryScreenItem.ACTION_ROW,
                     ) {
-                        // The activity line shares the action row's item so the continue target's list index, which
-                        // counts the items above the chapters, stays the same whether or not the line is shown.
                         Column {
                             sync.question?.let { EntryQuestionBanner(it, sync.onChooseQuestion) }
                             EntryActionRow(
@@ -615,8 +612,9 @@ private fun EntryScreenSmallImpl(
                                 onUpdatesClicked = onUpdatesClicked,
                                 updatesAnchor = updatesAnchor,
                                 onEditCategory = onEditCategoryClicked,
+                                activity = activity.summary,
+                                onActivityClicked = onActivityClicked,
                             )
-                            activity.summary?.let { EntryActivityLine(summary = it, onClick = onActivityClicked) }
                         }
                     }
 
@@ -955,8 +953,9 @@ fun EntryScreenLargeImpl(
                             onUpdatesClicked = onUpdatesClicked,
                             updatesAnchor = updatesAnchor,
                             onEditCategory = onEditCategoryClicked,
+                            activity = activity.summary,
+                            onActivityClicked = onActivityClicked,
                         )
-                        activity.summary?.let { EntryActivityLine(summary = it, onClick = onActivityClicked) }
                         ExpandableEntryDescription(
                             defaultExpandState = true,
                             alwaysWrapTags = true,
