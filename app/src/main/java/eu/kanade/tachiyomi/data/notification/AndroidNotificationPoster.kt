@@ -59,6 +59,8 @@ class AndroidNotificationPoster(
     // What each answer of a shown notification runs, by its request code
     private val answers = ConcurrentHashMap<Int, NotificationResponse>()
 
+    override val showsImages = true
+
     override fun post(key: NotificationKey, notification: AppNotification) {
         val id = idOf(key)
         application.notify(id, build(id, notification))

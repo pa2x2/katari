@@ -36,6 +36,10 @@ data class PlatformPresentation(
     val yearRecapNotificationText: StringResource,
     /** Says that answering a notification shows what went wrong: tapping it, or clicking it. */
     val showErrorsLabel: StringResource,
+    /** Warns of a large library update, and says that answering it opens the choice of what updates check. */
+    val largeLibraryUpdateWarning: StringResource,
+    /** Warns of a large library update, and says that answering it explains more. */
+    val largeLibraryUpdateHelpWarning: StringResource,
     val cloudflareHelpLabel: StringResource,
     /**
      * Names the network that work kept off costly connections waits for: Wi-Fi where the platform can tell it, and

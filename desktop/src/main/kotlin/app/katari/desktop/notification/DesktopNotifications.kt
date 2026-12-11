@@ -61,6 +61,9 @@ class DesktopNotifications(
     private val shownKinds = ConcurrentHashMap<String, NotificationKind>()
     private val watchedKinds = ConcurrentHashMap.newKeySet<NotificationKind>()
 
+    // The app doesn't send pictures to the desktop's notification services
+    override val showsImages = false
+
     init {
         scope.launch {
             preferences.enabled.changes().filter { !it }.collect { shownKinds.keys.forEach(::withdraw) }

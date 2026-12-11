@@ -8,6 +8,9 @@ import app.katari.core.common.platform.PlatformFacility
  */
 @PlatformFacility
 interface NotificationPoster {
+    /** Whether the platform shows a notification's [AppNotification.image]; where it doesn't, none need be loaded. */
+    val showsImages: Boolean
+
     fun post(key: NotificationKey, notification: AppNotification)
 
     /**

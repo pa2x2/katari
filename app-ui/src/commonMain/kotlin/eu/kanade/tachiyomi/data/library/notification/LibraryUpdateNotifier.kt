@@ -11,6 +11,7 @@ import app.katari.entry.interactions.library.EntryLibraryUpdateNotificationText
 import app.katari.entry.interactions.library.EntryLibraryUpdateQueueWarning
 import app.katari.notification.AppNotificationKind
 import app.katari.notification.LibraryUpdatesNotificationKind
+import app.katari.platform.presentation.platformPresentation
 import app.katari.ui.notification.AppNotification
 import app.katari.ui.notification.NotificationAction
 import app.katari.ui.notification.NotificationCommand
@@ -203,9 +204,9 @@ class LibraryUpdateNotifier(
         val profile = profile(profileId)
         val help = NotificationResponse.OpenLink(LibraryUpdateNotifications.LARGE_UPDATE_HELP_URL)
         val text = if (rulesProfileId != null) {
-            PlatformStrings.notification_large_update_warning
+            platformPresentation.largeLibraryUpdateWarning
         } else {
-            PlatformStrings.notification_size_warning
+            platformPresentation.largeLibraryUpdateHelpWarning
         }
         notifications.post(
             WARNING,
@@ -234,7 +235,7 @@ class LibraryUpdateNotifier(
             AppNotification(
                 kind = AppNotificationKind.LIBRARY_ERRORS,
                 title = context.pluralStringResource(MR.plurals.notification_update_error, failed, failed),
-                body = context.stringResource(PlatformStrings.action_show_errors),
+                body = context.stringResource(platformPresentation.showErrorsLabel),
                 subtitle = profile.label,
                 urgency = NotificationUrgency.Low,
                 onClick = NotificationResponse.Open(HomeDestination.LibraryUpdateReport(profile.id)),
@@ -277,7 +278,7 @@ class LibraryUpdateNotifier(
                 ).joinToString("\n")
             },
             subtitle = profile.label,
-            publicBody = count.takeUnless { profile.hidesContent },
+            publicBody = count,
             onClick = NotificationResponse.Open(HomeDestination.Updates(profile.id)),
         )
         val members = if (profile.hidesContent) {
@@ -304,7 +305,7 @@ class LibraryUpdateNotifier(
             title = entry.displayTitle,
             body = listOfNotNull(description, update.titles?.let { context.render(it) }).joinToString("\n"),
             subtitle = profile.label,
-            image = cover(entry),
+            image = if (notifications.showsImages) cover(entry) else null,
             onClick = NotificationResponse.Open(
                 when (update.destination) {
                     EntryLibraryUpdateNotificationDestination.OPEN_CHILD -> HomeDestination.Chapter(
