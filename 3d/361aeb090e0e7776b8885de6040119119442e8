@@ -1,0 +1,59 @@
+.agents/skills/ui-kit/components.md
+  s_212818f692ae60::t_0d77cee38dc379 17-19,272,274
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/MediaPosition.kt
+  s_212818f692ae60::t_722cfa6cdfe656 1,3,7,9-10,20-22,25,27,44-52
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/MediaTimeline.kt
+  s_212818f692ae60::t_cd94339b37dd45 110,113
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/MediaToolbar.kt
+  s_212818f692ae60::t_9c929db63803dc 107-109
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/ViewerPanel.kt
+  s_212818f692ae60::t_d9317b0b523796 9,20-21,32-34,43,46-70,76-83,85-91,94-111
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerViewModel.kt
+  s_212818f692ae60::t_4ebe716eabbc1b 390,1206,1681-1682,1691,1760-1761
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerBottomPanel.kt
+  s_212818f692ae60::t_45f77987046920 1-92
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerHeading.kt
+  s_212818f692ae60::t_3db858c7b5595d 10,26-30,32-43,48-54
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerInsets.kt
+  s_212818f692ae60::t_4da1aac4a744ed 4-5,7,10,17-21,23-24
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerLockedOverlay.kt
+  s_212818f692ae60::t_d384e27512bc17 7-8,10,18-19
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerOverlay.kt
+  s_212818f692ae60::t_c053df76359523 42-43,209-245,269,359-360,370-373,376-377,379-380,442,447-451,453-466
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerPositionButton.kt
+  s_212818f692ae60::t_9924ff9b7bf6b5 6,13-14,26-29,31-34
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerTimeline.kt
+  s_212818f692ae60::t_54cc603e940060 27-28,54-60,62-93,96-98,101-104,122
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerTimelineToolbar.kt
+  s_212818f692ae60::t_147c00312d348e 29-34,126
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerTopBar.kt
+  s_212818f692ae60::t_317fd54155b143 3,6,24-26,33,48-49,70-86,88-90,107-116
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerControlsLayer.kt
+  s_212818f692ae60::t_d5737d26cb84f1 70-75
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerEngineOverlays.kt
+  s_212818f692ae60::t_8f40635dd064d9 40-45
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerStatusOverlays.kt
+  s_212818f692ae60::t_1af4de7c2424da 73-78
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerWatchScreen.kt
+  s_212818f692ae60::t_9aac4b748c59e9 540-545
+features/entry-interactions/anime/src/desktopMain/kotlin/eu/kanade/tachiyomi/ui/video/player/DesktopVideoPlayer.kt
+  s_212818f692ae60::t_a025f65e3d92b7 219-224,226-228,230-232
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/appbars/ReaderAppBars.kt
+  s_212818f692ae60::t_8ebf3fed057fbf 31,107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3d361aeb090e0e7776b8885de6040119119442e8",
+  "prompts": {},
+  "sessions": {
+    "s_212818f692ae60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0fdbc895-451d-49ad-939e-cb2016934418",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
