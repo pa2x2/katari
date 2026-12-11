@@ -44,7 +44,7 @@ fun AppBarActions(actions: List<AppBar.AppBarAction>) {
                 KeyboardShortcutHandler(it, enabled = action.enabled, onTrigger = action.onClick)
             }
             is AppBar.OverflowAction -> action.shortcut?.let {
-                KeyboardShortcutHandler(it, enabled = action.enabled, onTrigger = action.onClick)
+                KeyboardShortcutHandler(it, onTrigger = action.onClick)
             }
         }
     }
@@ -122,12 +122,7 @@ fun AppBarActions(actions: List<AppBar.AppBarAction>) {
                 if (foldedActions.isNotEmpty() && overflowActions.isNotEmpty()) DropdownMenuDivider()
                 overflowActions.forEachIndexed { index, action ->
                     if (index > 0 && overflowActions[index - 1].group != action.group) DropdownMenuDivider()
-                    DropdownMenuItem(
-                        label = action.title,
-                        onClick = action.onClick,
-                        icon = action.icon,
-                        enabled = action.enabled,
-                    )
+                    DropdownMenuItem(label = action.title, onClick = action.onClick, icon = action.icon)
                 }
             }
             foldedActions.forEach { it.menu?.invoke() }
@@ -216,6 +211,5 @@ sealed interface AppBar {
         val icon: ImageVector,
         val group: Int = 0,
         val shortcut: KeyboardShortcut? = null,
-        val enabled: Boolean = true,
     ) : AppBarAction
 }

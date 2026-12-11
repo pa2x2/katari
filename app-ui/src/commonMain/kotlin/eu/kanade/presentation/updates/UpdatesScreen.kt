@@ -28,7 +28,7 @@ import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.AppBarExtension
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.refresh.PullRefresh
-import app.katari.presentation.kit.refresh.refreshMenuAction
+import app.katari.presentation.kit.refresh.refreshAppBarAction
 import app.katari.presentation.kit.selection.ItemSelection
 import app.katari.presentation.kit.selection.SelectableItems
 import app.katari.presentation.kit.selection.SelectionActions
@@ -210,7 +210,7 @@ private fun UpdatesAppBar(
                 }
                 if (onUpdateLibrary != null) {
                     add(
-                        refreshMenuAction(
+                        refreshAppBarAction(
                             onClick = onUpdateLibrary,
                             title = stringResource(MR.strings.action_update_library),
                         ),

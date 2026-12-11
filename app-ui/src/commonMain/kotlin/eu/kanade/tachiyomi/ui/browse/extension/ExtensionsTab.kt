@@ -19,7 +19,7 @@ import app.katari.missingextensions.ui.MissingExtensionsSheet
 import app.katari.presentation.kit.button.ButtonBadge
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.navigation.AppBar
-import app.katari.presentation.kit.refresh.refreshMenuAction
+import app.katari.presentation.kit.refresh.refreshAppBarAction
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -62,7 +62,7 @@ fun extensionsTab(
                 badge = ButtonBadge.Count(filter.activeFilterCount),
                 onClick = { showFilters = true },
             ),
-            refreshMenuAction(
+            refreshAppBarAction(
                 onClick = extensionsViewModel::findAvailableExtensions,
                 enabled = !state.isLoading && !state.isRefreshing,
                 title = stringResource(MR.strings.action_check_for_updates),
