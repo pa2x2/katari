@@ -45,8 +45,9 @@ internal fun KatariTheme(
     val uiPreferences = remember(graph) { graph.uiPreferences }
     val tabletUiMode by uiPreferences.tabletUiMode.collectAsState()
     val userTheme = currentUserTheme(uiPreferences)
-    val fontFamily = rememberInterfaceFontFamily()
-    val typography = remember(fontFamily) { katariTypography(fontFamily) }
+    val interfaceFamily = rememberInterfaceFontFamily()
+    val titleFamily = rememberTitleFontFamily()
+    val typography = remember(interfaceFamily, titleFamily) { katariTypography(interfaceFamily, titleFamily) }
     ProvideWindowLayout(wideLayoutsAllowed = tabletUiMode != TabletUiMode.NEVER) {
         CompositionLocalProvider(LocalReducedMotion provides rememberSystemReducedMotion()) {
             BaseKatariTheme(
@@ -80,9 +81,11 @@ internal fun KatariTheme(dark: Boolean, content: @Composable () -> Unit) {
 fun KatariPreviewTheme(
     isAmoled: Boolean = false,
     content: @Composable () -> Unit,
-) = BaseKatariTheme(AppTheme.DEFAULT, isAmoled, isSystemInDarkTheme(), DefaultTypography, content)
-
-private val DefaultTypography = katariTypography(fontFamily = null)
+) {
+    val titleFamily = rememberTitleFontFamily()
+    val typography = remember(titleFamily) { katariTypography(interfaceFamily = null, titleFamily) }
+    BaseKatariTheme(AppTheme.DEFAULT, isAmoled, isSystemInDarkTheme(), typography, content)
+}
 
 @Composable
 private fun BaseKatariTheme(

@@ -241,7 +241,8 @@ val generateLibmpvLicences = tasks.register<GenerateLibmpvLicencesTask>("generat
     configDir.set(layout.buildDirectory.dir("generated/libmpvLicences"))
 }
 
-// Libraries resolved without a POM: the generated libmpv entries, and quickjs-kt with what it builds in (licences/)
+// Libraries resolved without a POM: the generated libmpv entries, and in licences/ quickjs-kt with what it builds in and
+// the fonts the UI kit bundles
 val aboutLibrariesDefinitions = tasks.register<Sync>("aboutLibrariesDefinitions") {
     val quickjsKtVersion = libs.versions.quickjs.kt.get()
     from(generateLibmpvLicences.flatMap { it.configDir })

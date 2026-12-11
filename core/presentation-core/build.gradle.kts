@@ -39,6 +39,7 @@ kotlin {
                 implementation(libs.compose.multiplatform.animation)
                 implementation(libs.compose.multiplatform.animationGraphics)
                 implementation(libs.compose.multiplatform.uiUtil)
+                implementation(libs.compose.multiplatform.resources)
                 implementation(libs.coil.compose)
                 implementation(libs.androidx.annotation)
 
@@ -88,4 +89,8 @@ kotlin {
             "-Xexpect-actual-classes",
         )
     }
+}
+
+compose.resources {
+    packageOfResClass = "app.katari.presentation.kit.resources"
 }
