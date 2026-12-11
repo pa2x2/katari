@@ -1,6 +1,7 @@
 package app.katari.desktop.application.instance
 
 import app.katari.core.common.platform.LinuxApi
+import app.katari.desktop.application.LauncherContract
 import java.io.IOException
 import java.net.StandardProtocolFamily
 import java.net.UnixDomainSocketAddress
@@ -26,7 +27,7 @@ internal class LinuxSingleInstance(
     private val directory: Path,
     private val environment: Map<String, String>,
 ) : SingleInstance {
-    private val socket = UnixDomainSocketAddress.of(directory.resolve(SOCKET_FILE_NAME))
+    private val socket = UnixDomainSocketAddress.of(directory.resolve(LauncherContract.INSTANCE_SOCKET_FILE_NAME))
 
     override fun claim(links: List<String>, startsInTray: Boolean): InstanceClaim {
         val lockFile = FileChannel.open(
@@ -93,10 +94,6 @@ internal class LinuxSingleInstance(
 
     private companion object {
         const val LOCK_FILE_NAME = "instance.lock"
-
-        // The AppImage's launcher looks for this file too, to show no splash on a launch the running instance answers
-        // (AssembleAppDirTask in the build logic)
-        const val SOCKET_FILE_NAME = "instance.socket"
 
         // Long enough for an instance to end, flushing its preferences, after it stopped answering for a restart
         val HANDOVER_TIMEOUT = 10.seconds

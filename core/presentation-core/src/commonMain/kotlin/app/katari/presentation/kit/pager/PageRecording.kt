@@ -29,7 +29,9 @@ fun Modifier.pageLeaf(): Modifier = this then PageLeafElement
  * A page a [BookPager] records for its leaves to show: what it draws, where it lies, and the parts it marks with
  * [pageLeaf], which are measured as a turn starts, so a zoomed page turns as it is shown.
  */
-internal class PageRecording(val layer: GraphicsLayer) {
+internal class PageRecording {
+    // Null while the pager slides its pages rather than turning leaves, so no page holds a layer it never draws
+    var layer: GraphicsLayer? = null
     var coordinates: LayoutCoordinates? = null
     val leaves = mutableListOf<PageLeafNode>()
 
@@ -47,15 +49,17 @@ internal class PageRecording(val layer: GraphicsLayer) {
  */
 @Composable
 internal fun RecordedPage(state: PageTurnState, key: Any, recording: Boolean, content: @Composable () -> Unit) {
-    val layer = rememberGraphicsLayer()
-    val page = remember(layer) { PageRecording(layer) }
-    if (recording) {
-        DisposableEffect(state, key, page) {
-            state.pages[key] = page
-            onDispose { if (state.pages[key] === page) state.pages.remove(key) }
-        }
-    }
+    val page = remember { PageRecording() }
     val drawing = if (recording) {
+        val layer = rememberGraphicsLayer()
+        DisposableEffect(state, key, page, layer) {
+            page.layer = layer
+            state.pages[key] = page
+            onDispose {
+                if (state.pages[key] === page) state.pages.remove(key)
+                page.layer = null
+            }
+        }
         Modifier.drawWithContent {
             layer.record { this@drawWithContent.drawContent() }
             if (!state.covers) drawLayer(layer)

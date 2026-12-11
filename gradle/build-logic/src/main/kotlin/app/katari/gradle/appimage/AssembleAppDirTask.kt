@@ -1,5 +1,8 @@
 package app.katari.gradle.appimage
 
+import app.katari.gradle.appimage.LauncherContract.CLASS_DATA_PROPERTY
+import app.katari.gradle.appimage.LauncherContract.INSTANCE_SOCKET_FILE_NAME
+import app.katari.gradle.appimage.LauncherContract.START_IN_TRAY_ARGUMENT
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
@@ -159,7 +162,7 @@ abstract class AssembleAppDirTask : DefaultTask() {
             |    [ "${'$'}argument" = $START_IN_TRAY_ARGUMENT ] && splash=
             |done
             |case "${'$'}XDG_RUNTIME_DIR" in
-            |    /*) [ -S "${'$'}XDG_RUNTIME_DIR/${directoryName.get()}/$INSTANCE_SOCKET" ] && splash= ;;
+            |    /*) [ -S "${'$'}XDG_RUNTIME_DIR/${directoryName.get()}/$INSTANCE_SOCKET_FILE_NAME" ] && splash= ;;
             |esac
             |exec ${command.joinToString(" \\\n|    ")}
             |
@@ -199,15 +202,6 @@ abstract class AssembleAppDirTask : DefaultTask() {
         const val RUNTIME = "runtime"
         const val LIB = "lib"
         const val SPLASH = "splash.png"
-
-        // The file name of the socket the app's LinuxSingleInstance answers later launches on
-        const val INSTANCE_SOCKET = "instance.socket"
-
-        // The app's LaunchArguments.START_IN_TRAY_ARGUMENT, which starts it with no window
-        const val START_IN_TRAY_ARGUMENT = "--start-in-tray"
         const val FINGERPRINT_BYTES = 8
-
-        // The system property the app's ClassDataArchive reads the build's class data folder from
-        const val CLASS_DATA_PROPERTY = "katari.classData"
     }
 }

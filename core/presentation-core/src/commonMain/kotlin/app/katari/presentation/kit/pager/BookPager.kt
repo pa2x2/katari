@@ -17,6 +17,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.horizontalScrollAxisRange
 import androidx.compose.ui.semantics.pageLeft
@@ -25,6 +26,7 @@ import androidx.compose.ui.semantics.scrollBy
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.LocalPagePaper
 import app.katari.presentation.kit.layout.pageSpreadSplit
@@ -76,6 +78,7 @@ fun BookPager(
     val painter = remember { PageCurlPainter() }
     val paper = LocalPagePaper.current.takeOrElse { KatariTheme.colors.background }
     val keyOf: (Int) -> Any = key ?: { it }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     if (leaves && size != IntSize.Zero) {
         val width = size.width.toFloat()
         val spine = when {
@@ -106,7 +109,7 @@ fun BookPager(
             Modifier
                 .pointerInput(state) { liftedCorners(state, scope) }
                 .pointerInput(state) { leafDrags(state, scope) }
-                .leafTurnActions(state, reverseLayout, scope)
+                .leafTurnActions(state, reverseLayout, rtl, scope)
         } else {
             Modifier
         }
@@ -144,9 +147,15 @@ fun BookPager(
 
 /**
  * The page actions accessibility services offer, which the pager drops along with its own drags: paging left or right,
- * or scrolling, which pages, turns a leaf toward that side.
+ * or scrolling, which pages, turns a leaf toward that side. Leaves lie on screen in the book's order whatever the
+ * layout direction, so a service's left and right are the screen's.
  */
-private fun Modifier.leafTurnActions(state: PageTurnState, reverseLayout: Boolean, scope: CoroutineScope) =
+private fun Modifier.leafTurnActions(
+    state: PageTurnState,
+    reverseLayout: Boolean,
+    rtl: Boolean,
+    scope: CoroutineScope,
+) =
     semantics {
         val pager = state.pager
         fun turnToward(toward: Int): Boolean {
@@ -155,13 +164,15 @@ private fun Modifier.leafTurnActions(state: PageTurnState, reverseLayout: Boolea
             scope.launch { state.turnTo(page) }
             return true
         }
-        // Counted from the left, as a service pages left only from above 0 and right only from below the most
+        // Counted from the left. A service takes the range to count toward the end of the layout direction unless
+        // reversed, and flips scrolls left and right under a right-to-left one, so reversing it there keeps them on
+        // the screen's sides; scrolling forward goes toward the end, which is the left there
         horizontalScrollAxisRange = ScrollAxisRange(
             value = {
                 (if (reverseLayout) pager.pageCount - 1 - pager.currentPage else pager.currentPage).toFloat()
             },
             maxValue = { (pager.pageCount - 1).coerceAtLeast(0).toFloat() },
-            reverseScrolling = reverseLayout,
+            reverseScrolling = rtl,
         )
         scrollBy { x, _ ->
             when {
