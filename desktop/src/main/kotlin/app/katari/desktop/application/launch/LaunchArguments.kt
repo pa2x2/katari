@@ -54,7 +54,7 @@ internal class LaunchArguments(val links: List<String>, val startsInTray: Boolea
                 // A path the system can't name, or a file URI with a host or a query
                 return null
             }
-            return link.takeIf { LaunchLinks.appLinkOf(it) != null }
+            return link.takeIf { LaunchLinks.destinationOf(it) != null }
         }
 
         private fun fileLink(path: Path): String = path.normalize().toUri().toString()
