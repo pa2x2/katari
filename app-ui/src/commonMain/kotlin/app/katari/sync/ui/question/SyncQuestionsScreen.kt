@@ -77,7 +77,6 @@ class SyncQuestionsScreen : Screen() {
                 AppBar(
                     title = stringResource(MR.strings.sync_questions_title),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
             snackbarHostState = snackbarHostState,

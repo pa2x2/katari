@@ -72,11 +72,10 @@ class BookTextRulesScreen : Screen() {
         fun replace(rule: BookTextRule) = preference.set(rules.map { if (it.id == rule.id) rule else it })
 
         Scaffold(
-            topBar = { scrollBehavior ->
+            topBar = {
                 AppBar(
                     title = stringResource(MR.strings.pref_book_text_rules),
                     navigateUp = navigator::pop,
-                    scrollBehavior = scrollBehavior,
                 )
             },
             floatingActionButton = {

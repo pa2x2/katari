@@ -16,7 +16,6 @@ import app.katari.icons.materialsymbols.rounded.FilterList
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.control.ConnectedToggleGroup
 import app.katari.presentation.kit.navigation.AppBarExtension
-import app.katari.presentation.kit.navigation.AppBarScrollBehavior
 import app.katari.presentation.kit.navigation.SearchToolbar
 import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.theme.KatariTheme
@@ -38,7 +37,6 @@ fun GlobalSearchToolbar(
     onlyShowHasResults: Boolean,
     onToggleResults: () -> Unit,
     entryTypeChip: (@Composable () -> Unit)?,
-    scrollBehavior: AppBarScrollBehavior,
 ) {
     Column {
         Box {
@@ -48,7 +46,6 @@ fun GlobalSearchToolbar(
                 onSearch = onSearch,
                 onClickCloseSearch = navigateUp,
                 navigateUp = navigateUp,
-                scrollBehavior = scrollBehavior,
             )
             if (progress in 1..<total) {
                 LinearProgressIndicator(

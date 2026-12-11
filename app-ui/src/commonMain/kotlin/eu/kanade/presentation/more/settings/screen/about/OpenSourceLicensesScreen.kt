@@ -43,11 +43,10 @@ class OpenSourceLicensesScreen : Screen() {
         var shownLibrary by remember { mutableStateOf<Library?>(null) }
 
         Scaffold(
-            topBar = { scrollBehavior ->
+            topBar = {
                 AppBar(
                     title = stringResource(MR.strings.licenses),
                     navigateUp = navigator::pop,
-                    scrollBehavior = scrollBehavior,
                 )
             },
         ) { contentPadding ->

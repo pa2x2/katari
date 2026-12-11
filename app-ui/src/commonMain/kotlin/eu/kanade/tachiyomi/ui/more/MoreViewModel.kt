@@ -31,15 +31,7 @@ class MoreViewModel(
     var downloadedOnly by libraryPreferences.downloadedOnly.asState(viewModelScope)
     var incognitoMode by incognitoPreferences.incognitoMode.asState(viewModelScope)
 
-    val downloadQueueState: StateFlow<DownloadQueueState> = downloadRuntime.state
-        .map { runtime ->
-            val queueSize = runtime.queue.sumOf { it.items.size }
-            when {
-                queueSize == 0 -> DownloadQueueState.Stopped
-                !runtime.isRunning -> DownloadQueueState.Paused(queueSize)
-                else -> DownloadQueueState.Downloading(queueSize)
-            }
-        }
+    val downloadQueueState: StateFlow<DownloadQueueState> = downloadRuntime.queueState()
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
@@ -49,10 +41,4 @@ class MoreViewModel(
     val hasNewRecap: StateFlow<Boolean> = unopenedYearRecap.subscribe()
         .map { it != null }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-}
-
-sealed interface DownloadQueueState {
-    data object Stopped : DownloadQueueState
-    data class Paused(val pending: Int) : DownloadQueueState
-    data class Downloading(val pending: Int) : DownloadQueueState
 }

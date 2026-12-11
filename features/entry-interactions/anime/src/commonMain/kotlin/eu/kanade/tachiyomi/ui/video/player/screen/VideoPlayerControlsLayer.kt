@@ -67,7 +67,12 @@ internal fun VideoPlayerControlsLayer(
             endScreenVisible = endScreenVisible,
             locked = host.visit.controlsLocked,
             videoTitle = current.entryTitle,
-            episodeName = videoPlayerEpisodeLine(current.memberTitle, current.chapterName),
+            episodeName = videoPlayerEpisodeLine(
+                current.entryTitle,
+                current.memberTitle,
+                current.chapterName,
+                current.childWindow.current.chapterNumber,
+            ),
             playbackSnapshot = ui.playbackSnapshot,
             displayedPositionMs = displayedPositionMs,
             isScrubbing = ui.isScrubbing,

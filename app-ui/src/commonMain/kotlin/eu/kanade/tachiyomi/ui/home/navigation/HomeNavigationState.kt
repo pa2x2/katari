@@ -25,6 +25,13 @@ class HomeNavigationState internal constructor(tabSettings: State<HomeTabSetting
     val configuration: HomeNavigationConfiguration
         get() = tabSettings.configuration
 
+    /**
+     * The destinations a sidebar lists as tabs: every enabled one but More, whose pages it lists itself, and Profiles,
+     * which its foot holds.
+     */
+    val sidebarTabs: List<HomeScreenTabs>
+        get() = configuration.enabledTabs.filter { it != HomeScreenTabs.More && it != HomeScreenTabs.Profiles }
+
     /** Null until home is first shown. */
     var selectedTab by mutableStateOf<HomeScreenTabs?>(null)
 
@@ -56,6 +63,16 @@ class HomeNavigationState internal constructor(tabSettings: State<HomeTabSetting
     // Statistics is a screen of its own rather than a home tab, so the dock marks it while it's open
     private fun Screen.isStatistics() =
         this is StatsScreen && HomeScreenTabs.Statistics in configuration.enabledTabs
+}
+
+/**
+ * Opens [page] from the home's root, as the dock's destinations open, for what shows beside every screen; like the
+ * dock's open destination, a page already open ([isOpen] on the screen on top) stays as it is.
+ */
+internal fun openFromRoot(navigator: Navigator, page: () -> Screen, isOpen: (Screen) -> Boolean) {
+    if (isOpen(navigator.lastItem)) return
+    navigator.popUntilRoot()
+    navigator.push(page())
 }
 
 val LocalHomeNavigation = staticCompositionLocalOf<HomeNavigationState> {

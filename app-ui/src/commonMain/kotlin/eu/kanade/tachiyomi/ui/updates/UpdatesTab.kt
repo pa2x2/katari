@@ -15,7 +15,7 @@ import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.layout.FramedContent
-import app.katari.presentation.kit.navigation.HideDocks
+import app.katari.presentation.kit.navigation.HideDocksForSelection
 import app.katari.sync.ui.download.ProvideDownloadElsewhere
 import app.katari.ui.di.LocalAppUiGraph
 import app.katari.upcoming.UpcomingScreen
@@ -258,7 +258,7 @@ data object UpdatesTab : Tab {
             null -> {}
         }
 
-        HideDocks(hidden = state.selectionMode)
+        HideDocksForSelection(selecting = state.selectionMode, onEndSelection = { viewModel.toggleAllSelection(false) })
 
         LaunchedEffect(state.isLoading) {
             if (!state.isLoading) {

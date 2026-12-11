@@ -40,7 +40,6 @@ class SourcePreferencesScreen(val sourceId: Long) : Screen() {
                 AppBar(
                     title = sourceManager.getDisplayInfo(sourceId).visualName(),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
         ) { contentPadding ->

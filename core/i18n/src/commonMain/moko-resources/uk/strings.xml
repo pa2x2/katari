@@ -22,7 +22,6 @@
     <string name="action_sort_total">За кількістю розділів</string>
     <string name="action_sort_last_read">Остання прочитана</string>
     <string name="action_search">Пошук</string>
-    <string name="action_global_search">Глобальний пошук</string>
     <string name="action_select_all">Обрати все</string>
     <string name="action_mark_as_read">Позначити як прочитане</string>
     <string name="action_mark_as_unread">Позначити як непрочитане</string>

@@ -22,10 +22,10 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.ui.handoff.HandOffNote
 import app.katari.sync.ui.handoff.ResumeHandOffNote
 import eu.kanade.presentation.entry.entryTypePresentation
-import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.formatChapterNumber
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource

@@ -216,11 +216,20 @@ private fun WindowTitle(viewModel: VideoPlayerViewModel, shown: Boolean) {
     ReportScreenTitle(
         when (val current = state) {
             is VideoPlayerViewModel.State.Ready ->
-                videoPlayerWindowTitle(current.entryTitle, current.memberTitle, current.chapterName)
+                videoPlayerWindowTitle(
+                    current.entryTitle,
+                    current.memberTitle,
+                    current.chapterName,
+                    current.childWindow.current.chapterNumber,
+                )
             is VideoPlayerViewModel.State.Loading ->
-                current.title?.let { videoPlayerWindowTitle(it, current.memberTitle, current.episodeName) }
+                current.title?.let {
+                    videoPlayerWindowTitle(it, current.memberTitle, current.episodeName, current.episodeNumber)
+                }
             is VideoPlayerViewModel.State.Error ->
-                current.title?.let { videoPlayerWindowTitle(it, current.memberTitle, current.episodeName) }
+                current.title?.let {
+                    videoPlayerWindowTitle(it, current.memberTitle, current.episodeName, current.episodeNumber)
+                }
         }?.takeIf { shown },
     )
 }

@@ -16,19 +16,11 @@ import java.util.Locale
 
 class UiPreferences(
     preferenceStore: PreferenceStore,
-    dynamicColorAvailable: Boolean = false,
 ) {
 
     val themeMode: Preference<ThemeMode> = preferenceStore.getEnum(THEME_MODE_KEY, ThemeMode.SYSTEM)
 
-    val appTheme: Preference<AppTheme> = preferenceStore.getEnum(
-        "pref_app_theme",
-        if (dynamicColorAvailable) {
-            AppTheme.MONET
-        } else {
-            AppTheme.DEFAULT
-        },
-    )
+    val appTheme: Preference<AppTheme> = preferenceStore.getEnum("pref_app_theme", AppTheme.DEFAULT)
 
     val themeDarkAmoled: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_dark_amoled_key", false)
 

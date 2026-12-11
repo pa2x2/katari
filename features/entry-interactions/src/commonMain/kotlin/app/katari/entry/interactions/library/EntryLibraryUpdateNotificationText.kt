@@ -3,8 +3,7 @@ package app.katari.entry.interactions.library
 import app.katari.entry.interactions.presentation.EntryNotificationChildNumberPolicy
 import app.katari.entry.interactions.presentation.EntryUpdateNotificationVocabulary
 import tachiyomi.domain.entry.model.EntryChapter
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
+import tachiyomi.domain.entry.model.formatChapterNumber
 
 internal fun EntryUpdateNotificationVocabulary.describeLibraryUpdate(
     children: List<EntryChapter>,
@@ -17,7 +16,7 @@ internal fun EntryUpdateNotificationVocabulary.describeLibraryUpdate(
             }
         }
         .sortedBy(EntryChapter::chapterNumber)
-        .map { child -> formatChildNumber(child.chapterNumber) }
+        .map { child -> formatChapterNumber(child.chapterNumber) }
         .distinct()
         .toList()
 
@@ -60,11 +59,4 @@ private fun EntryUpdateNotificationVocabulary.describeMultipleNumbers(
             arguments = listOf(displayed.joinToString(", ")),
         )
     }
-}
-
-private fun formatChildNumber(number: Double): String {
-    return DecimalFormat(
-        "#.###",
-        DecimalFormatSymbols().apply { decimalSeparator = '.' },
-    ).format(number)
 }

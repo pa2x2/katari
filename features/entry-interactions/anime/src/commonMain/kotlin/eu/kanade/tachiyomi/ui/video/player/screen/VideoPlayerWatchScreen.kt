@@ -537,7 +537,12 @@ internal fun VideoPlayerWatchScreen(
                     player = currentPlayer,
                     input = inputTarget,
                     snapshot = ui.playbackSnapshot,
-                    title = videoPlayerWindowTitle(current.entryTitle, current.memberTitle, current.chapterName),
+                    title = videoPlayerWindowTitle(
+                        current.entryTitle,
+                        current.memberTitle,
+                        current.chapterName,
+                        current.childWindow.current.chapterNumber,
+                    ),
                     endScreenVisible = endScreenVisible,
                     subtitles = { modifier ->
                         VideoPlayerSubtitles(

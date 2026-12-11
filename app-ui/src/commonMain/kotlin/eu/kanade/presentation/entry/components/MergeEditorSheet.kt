@@ -37,6 +37,7 @@ import app.katari.presentation.kit.list.InfoRow
 import app.katari.presentation.kit.list.ReorderHandle
 import app.katari.presentation.kit.list.ReorderMenuItems
 import app.katari.presentation.kit.list.ReorderPosition
+import app.katari.presentation.kit.list.ReorderableRowGroupItem
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
@@ -63,7 +64,6 @@ import eu.kanade.tachiyomi.ui.entry.merge.MergeEdit
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEditTitle
 import eu.kanade.tachiyomi.ui.entry.merge.MergeLeaving
 import sh.calvin.reorderable.ReorderableCollectionItemScope
-import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.i18n.*
@@ -133,28 +133,29 @@ fun MergeEditorSheet(
                 summary = { mergedEntryCard(edit, onEditChange) },
                 preview = { chapterListPreview(edit) },
                 list = {
+                    val mainListed = edit.titles.any { it.id == edit.mainId }
                     edit.titles.forEachIndexed { index, mergeTitle ->
                         item(key = mergeTitle.id) {
                             val range = edit.movableRange(mergeTitle.id)
-                            ReorderableItem(reorderableState, mergeTitle.id, enabled = range != null) { isDragging ->
-                                RowGroupItem(
-                                    position = RowGroupPosition.of(index, edit.titles.size),
-                                    modifier = Modifier.animateItem(),
-                                    selected = mergeTitle.id == edit.mainId,
-                                    lifted = isDragging,
-                                ) {
-                                    MergeEditorRow(
-                                        edit = edit,
-                                        mergeTitle = mergeTitle,
-                                        position = range?.let {
-                                            ReorderPosition(index - it.first, it.last - it.first + 1) { to ->
-                                                onEditChange(edit.moved(index, to + it.first))
-                                            }
-                                        },
-                                        onEditChange = onEditChange,
-                                        onOpenTitle = onOpenTitle,
-                                    )
-                                }
+                            ReorderableRowGroupItem(
+                                state = reorderableState,
+                                key = mergeTitle.id,
+                                position = RowGroupPosition.of(index, edit.titles.size),
+                                enabled = range != null,
+                                selected = mergeTitle.id == edit.mainId,
+                                inSelectedCard = mainListed,
+                            ) {
+                                MergeEditorRow(
+                                    edit = edit,
+                                    mergeTitle = mergeTitle,
+                                    position = range?.let {
+                                        ReorderPosition(index - it.first, it.last - it.first + 1) { to ->
+                                            onEditChange(edit.moved(index, to + it.first))
+                                        }
+                                    },
+                                    onEditChange = onEditChange,
+                                    onOpenTitle = onOpenTitle,
+                                )
                             }
                         }
                     }

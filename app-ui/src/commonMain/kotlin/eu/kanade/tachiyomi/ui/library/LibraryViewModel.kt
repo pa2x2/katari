@@ -1152,20 +1152,16 @@ class LibraryViewModel(
             return if (showEntryCount || !searchQuery.isNullOrEmpty()) page.itemIds.size else null
         }
 
-        fun getToolbarTitle(
-            defaultTitle: String,
-            defaultCategoryTitle: String,
-            page: Int,
-        ): LibraryToolbarTitle {
-            val currentPage = displayedPages.getOrNull(page) ?: return LibraryToolbarTitle(defaultTitle)
-            val title = if (showCategoryTabs) defaultTitle else currentPage.displayTitle(defaultCategoryTitle)
+        fun getToolbarTitle(defaultCategoryTitle: String, page: Int): LibraryToolbarTitle {
+            val currentPage = displayedPages.getOrNull(page) ?: return LibraryToolbarTitle(page = null)
+            val pageName = if (showCategoryTabs) null else currentPage.displayTitle(defaultCategoryTitle)
             val count = when {
                 !showEntryCount -> null
                 !showCategoryTabs -> getItemCountForPage(currentPage)
                 // Whole library count
                 else -> libraryData.favorites.size
             }
-            return LibraryToolbarTitle(title, count)
+            return LibraryToolbarTitle(pageName, count)
         }
     }
 }

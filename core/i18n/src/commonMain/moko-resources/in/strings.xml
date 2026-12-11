@@ -174,7 +174,6 @@
     <string name="download_notifier_unknown_error">Terjadi kesalahan saat mengunduh bab</string>
     <string name="download_notifier_no_network">Tidak ada koneksi jaringan yang tersedia</string>
     <string name="download_notifier_download_paused">Unduhan dijeda</string>
-    <string name="action_global_search">Pencarian Global</string>
     <string name="action_display_download_badge">Diunduh</string>
     <string name="other_source">Lainnya</string>
     <string name="action_global_search_hint">Pencarian global…</string>

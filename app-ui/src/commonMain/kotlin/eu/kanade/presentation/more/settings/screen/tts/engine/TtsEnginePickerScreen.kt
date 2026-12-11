@@ -38,7 +38,6 @@ internal class TtsEnginePickerScreen : Screen() {
                 AppBar(
                     title = stringResource(MR.strings.tts_settings_choose_engine),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
         ) { contentPadding ->

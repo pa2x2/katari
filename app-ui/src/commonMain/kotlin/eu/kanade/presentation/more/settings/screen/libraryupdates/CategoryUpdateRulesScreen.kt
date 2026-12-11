@@ -41,7 +41,6 @@ class CategoryUpdateRulesScreen(private val categoryId: Long) : Screen() {
                         )
                     },
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
         ) { contentPadding ->

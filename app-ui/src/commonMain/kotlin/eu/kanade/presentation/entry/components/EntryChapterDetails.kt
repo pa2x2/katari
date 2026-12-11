@@ -6,12 +6,12 @@ import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.entry.entryTypePresentation
-import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.tachiyomi.data.coil.SourceImage
 import eu.kanade.tachiyomi.source.entry.ChapterKind
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.formatChapterNumber
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** The title a chapter shows under the entry's display mode: its name, or its number. */

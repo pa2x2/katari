@@ -136,7 +136,6 @@
     <string name="action_sort_alpha">Alfabeticamente</string>
     <string name="action_sort_total">Total de capítulos</string>
     <string name="action_sort_last_read">Última leitura</string>
-    <string name="action_global_search">Pesquisa geral</string>
     <string name="action_bookmark">Marcar capítulo</string>
     <string name="action_remove_bookmark">Desmarcar capítulo</string>
     <string name="action_add">Adicionar</string>

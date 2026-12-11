@@ -176,7 +176,6 @@
     <string name="information_no_recent_manga">Nic ostatnio nie czytano</string>
     <string name="download_notifier_downloader_title">Pobieranie</string>
     <string name="download_notifier_no_network">Brak połączenia z internetem</string>
-    <string name="action_global_search">Wyszukiwanie globalne</string>
     <string name="other_source">Inne</string>
     <string name="action_global_search_hint">Wyszukiwanie globalne…</string>
     <string name="browse">Przeglądaj</string>

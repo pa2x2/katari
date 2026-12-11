@@ -100,7 +100,6 @@
     <string name="action_mark_previous_as_read">Tandai sadurunge dadi diwaca</string>
     <string name="action_mark_as_unread">Tandai dadi durung diwaca</string>
     <string name="action_mark_as_read">Tandai dadi diwaca</string>
-    <string name="action_global_search">Penggolekan global</string>
     <string name="action_sort_chapter_fetch_date">Tanggal njupuk chapter</string>
     <string name="action_sort_last_read">Terakhir di waca</string>
     <string name="action_filter_bookmarked">Diwenehi tandha</string>

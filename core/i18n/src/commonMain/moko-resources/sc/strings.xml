@@ -22,7 +22,6 @@
     <string name="action_sort_total">Capìtulos totales</string>
     <string name="action_sort_last_read">Ùrtimos lèghidos</string>
     <string name="action_search">Chirca</string>
-    <string name="action_global_search">Chirca globale</string>
     <string name="action_select_all">Ischerta totu</string>
     <string name="action_mark_as_read">Sinna comente lèghidu</string>
     <string name="action_mark_as_unread">Sinna comente non lèghidu</string>

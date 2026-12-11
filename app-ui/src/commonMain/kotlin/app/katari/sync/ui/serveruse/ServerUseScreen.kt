@@ -65,7 +65,6 @@ class ServerUseScreen : Screen() {
                 AppBar(
                     title = stringResource(MR.strings.sync_use_title),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
             actions = listOf(

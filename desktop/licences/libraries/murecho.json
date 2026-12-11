@@ -1,0 +1,10 @@
+{
+  "uniqueId": "com.positype:murecho",
+  "artifactVersion": "0efba44",
+  "name": "Murecho",
+  "description": "The typeface titles, headings and figures are set in.",
+  "website": "https://github.com/googlefonts/Murecho-Project",
+  "licenses": [
+    "murecho-ofl"
+  ]
+}

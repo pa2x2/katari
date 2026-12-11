@@ -19,7 +19,6 @@
     <string name="action_sort_total">総章数</string>
     <string name="action_sort_last_read">最後に読んだ順</string>
     <string name="action_search">検索</string>
-    <string name="action_global_search">グローバル検索</string>
     <string name="action_select_all">すべて選択</string>
     <string name="action_download">ダウンロード</string>
     <string name="action_bookmark">章にブックマークを追加</string>

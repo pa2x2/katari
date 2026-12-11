@@ -2,6 +2,7 @@ package eu.kanade.presentation.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerState
@@ -18,9 +19,8 @@ import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
-import app.katari.presentation.kit.navigation.AppBarTitle
 import app.katari.presentation.kit.navigation.Scaffold
-import app.katari.presentation.kit.navigation.SearchToolbar
+import app.katari.presentation.kit.navigation.SearchAppBar
 import app.katari.presentation.kit.navigation.Tab
 import app.katari.presentation.kit.navigation.TabRow
 import app.katari.presentation.kit.pager.HorizontalPager
@@ -30,13 +30,16 @@ import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.launch
 import tachiyomi.presentation.core.i18n.stringResource
 
+/**
+ * Tabs under one bar. With [search] the bar is that search's field, whichever tab is open; without, it shows the
+ * screen's title.
+ */
 @Composable
 fun TabbedScreen(
     titleRes: StringResource,
     tabs: List<TabContent>,
     state: PagerState = rememberPagerState { tabs.size },
-    searchQuery: String? = null,
-    onChangeSearchQuery: (String?) -> Unit = {},
+    search: TabbedScreenSearch? = null,
     navigateUp: (() -> Unit)? = null,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     // One frame for every tab, so the title and tabs keep their place when the tab changes
@@ -51,22 +54,25 @@ fun TabbedScreen(
     Scaffold(
         // A tab that hides the screen's bars, such as the immersive feed, lays out the whole window itself
         frame = if (chromeVisible) frame else ScreenFrame.Window,
-        topBar = { scrollBehavior ->
+        topBar = {
             if (chromeVisible) {
-                val searchEnabled = tab.searchEnabled
-
-                SearchToolbar(
-                    titleContent = { AppBarTitle(stringResource(titleRes)) },
-                    navigateUp = navigateUp,
-                    searchEnabled = searchEnabled,
-                    searchQuery = if (searchEnabled) searchQuery else null,
-                    onChangeSearchQuery = onChangeSearchQuery,
-                    actions = {
-                        AppBarActions(screenActions + tab.actions)
-                        ActiveProfileButton()
-                    },
-                    scrollBehavior = scrollBehavior,
-                )
+                val actions: @Composable RowScope.() -> Unit = {
+                    AppBarActions(screenActions + tab.actions)
+                    ActiveProfileButton()
+                }
+                if (search != null) {
+                    SearchAppBar(
+                        title = stringResource(titleRes),
+                        searchQuery = search.query,
+                        onChangeSearchQuery = search.onQueryChange,
+                        placeholderText = search.placeholder,
+                        navigateUp = navigateUp,
+                        onSearch = search.onSearch,
+                        actions = actions,
+                    )
+                } else {
+                    AppBar(title = stringResource(titleRes), navigateUp = navigateUp, actions = actions)
+                }
             }
         },
         snackbarHostState = snackbarHostState,
@@ -120,7 +126,14 @@ data class TabContent(
     val tabLabel: (@Composable () -> Unit)? = null,
     /** Whether the screen's app bar and tabs show; while they don't, the tab has the whole window. */
     val chromeVisible: @Composable () -> Boolean = { true },
-    val searchEnabled: Boolean = false,
     val actions: List<AppBar.AppBarAction> = listOf(),
     val content: @Composable (contentPadding: PaddingValues, snackbarHostState: SnackbarHostState) -> Unit,
+)
+
+/** The search a [TabbedScreen]'s bar is the field of, as a [SearchAppBar]'s. */
+data class TabbedScreenSearch(
+    val query: String?,
+    val onQueryChange: (String?) -> Unit,
+    val placeholder: String,
+    val onSearch: (String) -> Unit,
 )

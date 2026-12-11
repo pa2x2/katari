@@ -22,7 +22,6 @@
     <string name="action_sort_total">Σύνολο κεφαλαίων</string>
     <string name="action_sort_last_read">Τελευταίο αναγνωσμένο</string>
     <string name="action_search">Αναζήτηση</string>
-    <string name="action_global_search">Καθολική αναζήτηση</string>
     <string name="action_select_all">Επιλογή όλων</string>
     <string name="action_mark_as_read">Σήμανση ως αναγνωσμένο</string>
     <string name="action_mark_as_unread">Σήμανση ως μη αναγνωσμένο</string>

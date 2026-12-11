@@ -220,7 +220,6 @@
     <string name="action_mark_as_unread">סימון כ\'לא נקרא\'</string>
     <string name="action_mark_as_read">סימון כ\'נקרא\'</string>
     <string name="action_select_all">בחירת הכול</string>
-    <string name="action_global_search">חיפוש גלובלי</string>
     <string name="action_search">חיפוש</string>
     <string name="action_sort_latest_chapter">תאריך הוספת הפרק במקור</string>
     <string name="action_sort_last_read">נקראו לאחרונה</string>

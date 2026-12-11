@@ -2,10 +2,8 @@ package app.katari.entry.interactions.book.document.reader.navigation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -21,7 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.interactions.book.document.reader.BookDocumentReaderState
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
-import app.katari.entry.viewer.chrome.ui.bars.ReaderFloatingControlRow
+import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBar
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageNavigatorType
 import app.katari.entry.viewer.chrome.ui.position.ReaderPositionNavigator
 import app.katari.entry.viewer.chrome.ui.position.ReaderReturnPositionBar
@@ -37,10 +35,8 @@ import kotlin.math.roundToInt
 import tachiyomi.presentation.core.i18n.stringResource as sharedStringResource
 
 /**
- * Manga-familiar controls with a local preview draft, committed only on release or explicit input. With
- * [leadingActions] (windows that aren't compact) the slider floats in one row with the reader's actions around it,
- * [leadingActions] before it and [trailingActions] after, at most a readable width wide and centred over the page, and
- * the section label follows the slider's thumb. Without them the slider spans the window above the caller's own bar.
+ * The reader's bottom panel: the slider, with a local preview draft committed only on release or explicit input, over
+ * the reader's [actions]. The section label follows the slider's thumb above the panel.
  */
 @Composable
 internal fun BookDocumentSeekControls(
@@ -50,19 +46,12 @@ internal fun BookDocumentSeekControls(
     jumpHistory: BookDocumentJumpHistory,
     onNavigate: (BookDocumentNavigationTarget) -> Unit,
     onReturn: () -> Unit,
-    leadingActions: (@Composable RowScope.() -> Unit)? = null,
-    trailingActions: @Composable RowScope.() -> Unit = {},
+    actions: @Composable RowScope.() -> Unit,
 ) {
     val snapshot = seekState.snapshot?.takeIf { it.paged == (mode != BookDocumentReadingMode.SCROLL) }
     if (snapshot == null) {
-        // The actions stay while there is no position to seek, such as before the chapter is laid out
-        leadingActions?.let { leading ->
-            ReaderFloatingControlRow {
-                leading()
-                Spacer(Modifier.weight(1f))
-                trailingActions()
-            }
-        }
+        // The tools stay while there is no position to seek, such as before the chapter is laid out
+        ReaderChromeBottomBar(content = actions)
         return
     }
     var draft by remember(snapshot.section.key, snapshot.pagePositions, mode) { mutableStateOf<Float?>(null) }
@@ -86,7 +75,7 @@ internal fun BookDocumentSeekControls(
     val value = draft ?: seekState.pendingValue ?: snapshot.value
     // Vertical text reads right to left whether it turns pages or scrolls its columns sideways
     val rtl = mode == BookDocumentReadingMode.PAGED_RTL || LocalBookDocumentVerticalText.current != null
-    val navigator = @Composable { modifier: Modifier, framed: Boolean ->
+    val navigator = @Composable {
         ReaderPositionNavigator(
             type = if (rtl) ReaderPageNavigatorType.HORIZONTAL_RTL else ReaderPageNavigatorType.HORIZONTAL_LTR,
             onNextSection = { next?.let(onNavigate) },
@@ -111,13 +100,9 @@ internal fun BookDocumentSeekControls(
             } else {
                 sharedStringResource(MR.strings.action_next_chapter)
             },
-            modifier = modifier,
             showSinglePageLabel = true,
             hapticFeedbackEnabled = snapshot.paged,
             onPositionClick = { inputVisible = true },
-            framed = framed,
-            leading = leadingActions ?: {},
-            trailing = trailingActions,
             sliderModifier = Modifier.onPlaced { coordinates ->
                 val left = coordinates.positionInRoot().x
                 track = left..(left + coordinates.size.width)
@@ -142,37 +127,26 @@ internal fun BookDocumentSeekControls(
             }
         }
     }
-    if (leadingActions == null) {
-        Column(Modifier.padding(bottom = KatariTheme.spacing.s)) {
-            overlays()
-            Pill(
-                text = sectionTitle,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(bottom = KatariTheme.spacing.xs),
-                container = SurfaceContainer.Chrome,
-            )
-            navigator(Modifier, true)
-        }
+    val range = snapshot.range
+    val fraction = if (range.endInclusive > range.start) {
+        ((value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
     } else {
-        val range = snapshot.range
-        val fraction = if (range.endInclusive > range.start) {
-            ((value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
-        } else {
-            0f
-        }
-        ReaderFloatingControlRow(
-            above = {
-                Column(
-                    modifier = Modifier.widthIn(max = KatariTheme.sizes.readableWidth),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) { overlays() }
-                ThumbLabel(sectionTitle, if (rtl) 1f - fraction else fraction, track)
-            },
-        ) {
-            navigator(Modifier.weight(1f), false)
-        }
+        0f
     }
+    ReaderChromeBottomBar(
+        attached = {
+            // One child of the panel's spaced column, so no gap opens above the label while there are no overlays
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                overlays()
+                ThumbLabel(sectionTitle, if (rtl) 1f - fraction else fraction, track)
+            }
+        },
+        position = navigator,
+        content = actions,
+    )
     if (inputVisible) {
         BookDocumentPositionDialog(snapshot, onGo = commit, onDismiss = { inputVisible = false })
     }

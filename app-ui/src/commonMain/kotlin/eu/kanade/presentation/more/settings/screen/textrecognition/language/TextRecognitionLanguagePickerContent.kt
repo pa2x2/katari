@@ -32,7 +32,6 @@ internal fun TextRecognitionLanguagePickerContent(
             AppBar(
                 title = title,
                 navigateUp = onBack,
-                scrollBehavior = it,
             )
         },
     ) { contentPadding ->

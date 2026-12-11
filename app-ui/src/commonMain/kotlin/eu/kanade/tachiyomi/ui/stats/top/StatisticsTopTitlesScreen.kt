@@ -35,12 +35,11 @@ data class StatisticsTopTitlesScreen(
         val state by viewModel.state.collectAsState()
 
         Scaffold(
-            topBar = { scrollBehavior ->
+            topBar = {
                 AppBar(
                     title = stringResource(MR.strings.statistics_top_titles),
                     subtitle = period,
                     navigateUp = navigator::pop,
-                    scrollBehavior = scrollBehavior,
                 )
             },
         ) { paddingValues ->

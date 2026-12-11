@@ -85,7 +85,6 @@ class ScanCodeScreen(private val typedAddress: String? = null) : Screen() {
                 AppBar(
                     title = stringResource(MR.strings.sync_scan_title),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
         ) { contentPadding ->

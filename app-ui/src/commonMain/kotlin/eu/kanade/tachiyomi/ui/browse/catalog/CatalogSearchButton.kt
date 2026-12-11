@@ -37,14 +37,14 @@ internal fun CatalogViewModel.State.searchButton(
     null -> null
 }
 
-/** Filled while the search results show, as the listing in effect, and tonal otherwise. */
+/** Filled while the search results show, as the listing in effect, and outlined otherwise. */
 @Composable
 internal fun CatalogSearchListingButton(
     button: CatalogSearchButton,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val style = if (selected) ButtonStyle.Filled else ButtonStyle.Tonal
+    val style = if (selected) ButtonStyle.Filled else ButtonStyle.Outlined
     when (button) {
         is CatalogSearchButton.Filters -> {
             val changedCount = button.changedCount

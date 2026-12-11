@@ -104,9 +104,9 @@ private class MediaToolbarMeasurePolicy(private val gap: Dp) : MeasurePolicy {
 }
 
 /**
- * Where a button of a [MediaToolbar] goes: against the end when [trailing], and, for a [MediaToolbarButton] or a
- * [MediaToolbarPosition], how early it shortens when the row is short of room, lowest first; null keeps the button
- * whole. [fillsLeftover] gives the slot only the room the other buttons leave, as for a chapter name after the time.
+ * Where a button of a [MediaToolbar] goes: against the end when [trailing], and, for a [MediaToolbarButton], how early
+ * it drops its label when the row is short of room, lowest first; null keeps the button whole. [fillsLeftover] gives
+ * the slot only the room the other buttons leave, as for the name of the chapter playing.
  * A kit button that wraps itself takes the slot from a box around it.
  */
 fun Modifier.mediaToolbarSlot(

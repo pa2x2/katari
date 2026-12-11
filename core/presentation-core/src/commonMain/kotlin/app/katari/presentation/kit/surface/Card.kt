@@ -11,7 +11,8 @@ import app.katari.presentation.kit.theme.KatariTheme
 enum class CardStyle { Filled, Elevated, Outlined }
 
 /**
- * A rounded container for one item or group. Pad its content with KatariTheme.spacing. [container] fills it with
+ * A framed container for one item or group, with a row group card's corners and hairline. Pad its content with
+ * KatariTheme.spacing. [container] fills it with
  * another role than [style]'s, such as a notice in the primary container or a card raised a step above a sheet.
  * [highlighted] outlines it in the primary colour, such as the spot a dragged item would land in.
  */
@@ -31,7 +32,7 @@ fun Card(
         CardStyle.Elevated -> SurfaceContainer.Low
         CardStyle.Outlined -> SurfaceContainer.Surface
     }
-    val shape = KatariTheme.shapes.medium
+    val shape = KatariTheme.shapes.large
     val outline = if (highlighted) {
         modifier.border(KatariTheme.sizes.selectedBorder, KatariTheme.colors.primary, shape)
     } else {
@@ -44,7 +45,7 @@ fun Card(
             modifier = outline,
             container = fill,
             shape = shape,
-            outlined = style == CardStyle.Outlined,
+            outlined = true,
             shadow = style == CardStyle.Elevated,
             onLongClick = onLongClick,
             enabled = enabled,
@@ -55,7 +56,7 @@ fun Card(
             modifier = outline,
             container = fill,
             shape = shape,
-            outlined = style == CardStyle.Outlined,
+            outlined = true,
             shadow = style == CardStyle.Elevated,
             content = body,
         )

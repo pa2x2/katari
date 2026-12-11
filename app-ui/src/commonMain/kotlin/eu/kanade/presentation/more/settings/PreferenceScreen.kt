@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.util.fastForEachIndexed
 import app.katari.presentation.kit.layout.RowList
@@ -28,7 +29,9 @@ fun PreferenceScreen(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val state = rememberLazyListState()
-    val highlightKey = SearchableSettings.highlightKey
+    // Only a highlight set before the page first composes is its own: a page already shown, such as the one beside
+    // the settings list while a search result opens another, would otherwise take the next page's highlight
+    val highlightKey = remember { SearchableSettings.highlightKey }
     val profileStore = LocalAppUiGraph.current.profileStore
     val allItemsProfileSpecific = items.isNotEmpty() && items.all { it.belongsToProfile(profileStore) }
     if (highlightKey != null) {

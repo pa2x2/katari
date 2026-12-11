@@ -22,7 +22,6 @@
     <string name="action_sort_total">Total capitole</string>
     <string name="action_sort_last_read">Citite recent</string>
     <string name="action_search">Caută</string>
-    <string name="action_global_search">Caută global</string>
     <string name="action_select_all">Selectează tot</string>
     <string name="action_mark_as_read">Marchează ca citit</string>
     <string name="action_mark_as_unread">Marchează ca necitit</string>

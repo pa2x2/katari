@@ -65,8 +65,8 @@ tasks.processResources {
     from(generateDesktopIcon)
 }
 
-// Libraries resolved without a POM: libarchive, libmpv and what they build in, whose entries tools/libarchive and
-// tools/libmpv write to licences/
+// Libraries resolved without a POM, in licences/: tools/libarchive and tools/libmpv write the entries of libarchive,
+// libmpv and what they build in; the rest, such as the fonts the UI kit bundles, are written by hand
 aboutLibraries {
     collect {
         configPath.set(layout.projectDirectory.dir("licences"))

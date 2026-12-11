@@ -1,38 +1,40 @@
 package app.katari.entry.viewer.chrome.ui.bars
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.presentation.kit.button.IconButton
+import app.katari.presentation.kit.navigation.ViewerPanel
+import app.katari.presentation.kit.navigation.ViewerPanelEdge
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
-import app.katari.presentation.kit.surface.Surface
-import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 
-/** Shared reader bottom bar with feature-owned controls. */
+/**
+ * A reader's bottom panel: [position], its slider, over a row of its tools, which share the row's width. [attached]
+ * floats above the panel, such as a return pill.
+ */
 @Composable
 fun ReaderChromeBottomBar(
     modifier: Modifier = Modifier,
+    attached: @Composable ColumnScope.() -> Unit = {},
+    position: (@Composable () -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        container = SurfaceContainer.Chrome,
-    ) {
+    ViewerPanel(edge = ViewerPanelEdge.Bottom, modifier = modifier, attached = attached) {
+        position?.invoke()
         Row(
             modifier = Modifier
-                .padding(horizontal = KatariTheme.spacing.s)
-                .windowInsetsPadding(WindowInsets.navigationBars),
+                .fillMaxWidth()
+                .padding(horizontal = KatariTheme.spacing.s),
             verticalAlignment = Alignment.CenterVertically,
             content = content,
         )
@@ -40,9 +42,8 @@ fun ReaderChromeBottomBar(
 }
 
 /**
- * Reader chrome action whose full share of the bottom bar is touchable. [shareWidth] false keeps it at its own touch
- * target, for a row of controls that floats over the page instead of spanning the window. [shortcut] is the key that
- * does the same, which the button's tooltip names.
+ * A tool of a [ReaderChromeBottomBar], touchable across its share of the row. [shortcut] is the key that does the same,
+ * which the button's tooltip names.
  */
 @Composable
 fun RowScope.ReaderChromeBottomBarAction(
@@ -51,21 +52,20 @@ fun RowScope.ReaderChromeBottomBarAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     tone: ContentTone = ContentTone.Inherit,
-    shareWidth: Boolean = true,
     shortcut: KeyboardShortcut? = null,
 ) {
-    IconButton(
-        icon = icon,
-        contentDescription = contentDescription,
-        onClick = onClick,
-        modifier = if (shareWidth) {
-            modifier
-                .weight(1f)
-                .heightIn(min = KatariTheme.sizes.touchTarget + KatariTheme.spacing.s)
-        } else {
-            modifier
-        },
-        tone = tone,
-        shortcut = shortcut,
-    )
+    // The share goes on a box around the button: in a window worked with a mouse the button sits inside its tooltip's
+    // box, which a weight given to the button would not reach
+    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+        IconButton(
+            icon = icon,
+            contentDescription = contentDescription,
+            onClick = onClick,
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(min = KatariTheme.sizes.touchTarget + KatariTheme.spacing.s),
+            tone = tone,
+            shortcut = shortcut,
+        )
+    }
 }

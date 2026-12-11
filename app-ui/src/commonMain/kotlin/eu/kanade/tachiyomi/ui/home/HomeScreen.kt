@@ -213,7 +213,7 @@ object HomeScreen : Screen(), EntrySearchOrigin {
                     openTabEvent.receiveAsFlow().collectLatest {
                         if (it == Tab.Profiles) {
                             val switcher = profileSwitcher
-                            if (switcher != null) {
+                            if (switcher != null && switcher.canSwitch) {
                                 switcher.open(switcher.dockAnchor)
                             } else {
                                 goToFallbackTab()

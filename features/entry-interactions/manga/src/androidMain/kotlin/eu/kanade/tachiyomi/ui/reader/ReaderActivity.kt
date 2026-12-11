@@ -44,7 +44,7 @@ import app.katari.entry.interactions.manga.reader.text.session.MangaTextProcessA
 import app.katari.entry.interactions.manga.reader.text.ui.MangaReaderTextFeatures
 import app.katari.entry.interactions.media.session.ViewerScreenNames
 import app.katari.entry.interactions.reader.eink.EInkRefreshState
-import app.katari.entry.interactions.reader.eink.EInkStillMotion
+import app.katari.entry.interactions.reader.eink.ReaderEInkScreen
 import app.katari.entry.interactions.reader.image.toReaderShareIntent
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
@@ -210,7 +210,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
         )
         val host = screenHost(activityGraph)
         views.composeOverlay.setReaderComposeContent {
-            EInkStillMotion(controller.eInkRefresh) { MangaReaderScreen(controller, host) }
+            ReaderEInkScreen(controller.eInkRefresh) { MangaReaderScreen(controller, host) }
         }
 
         dismissNewChaptersNotification(this, viewModel.mangaId.hashCode())

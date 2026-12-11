@@ -11,11 +11,8 @@ import app.katari.icons.materialsymbols.rounded.Sync
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
-import app.katari.presentation.kit.navigation.AppBarScrollBehavior
-import app.katari.presentation.kit.navigation.AppBarTitle
-import app.katari.presentation.kit.navigation.SearchToolbar
-import app.katari.presentation.kit.refresh.refreshAppBarAction
-import app.katari.presentation.kit.surface.Pill
+import app.katari.presentation.kit.navigation.SearchAppBar
+import app.katari.presentation.kit.refresh.refreshMenuAction
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.profiles.ui.switcher.ActiveProfileButton
 import kotlinx.collections.immutable.toPersistentList
@@ -41,7 +38,6 @@ fun LibraryToolbar(
     syncAction: AppBar.Action?,
     searchQuery: String?,
     onSearchQueryChange: (String?) -> Unit,
-    scrollBehavior: AppBarScrollBehavior?,
 ) = when {
     selectedCount > 0 -> LibrarySelectionToolbar(
         selectedCount = selectedCount,
@@ -61,7 +57,6 @@ fun LibraryToolbar(
         onClickGlobalUpdate = onClickGlobalUpdate,
         onClickOpenRandomEntry = onClickOpenRandomEntry,
         syncAction = syncAction,
-        scrollBehavior = scrollBehavior,
     )
 }
 
@@ -78,7 +73,6 @@ private fun LibraryRegularToolbar(
     onClickGlobalUpdate: (() -> Unit)?,
     onClickOpenRandomEntry: () -> Unit,
     syncAction: AppBar.Action?,
-    scrollBehavior: AppBarScrollBehavior?,
 ) {
     val updateCurrentGroupTitle = when (currentGrouping.dimensions.singleOrNull()) {
         LibraryGroupingDimension.Category -> stringResource(MR.strings.action_update_category)
@@ -90,15 +84,14 @@ private fun LibraryRegularToolbar(
             stringResource(MR.strings.action_update_group)
         }
     }
-    SearchToolbar(
-        titleContent = {
-            AppBarTitle(
-                title = title.text,
-                titleSuffix = title.numberOfEntries?.let { count -> { Pill(text = "$count") } },
-            )
-        },
+    val placeholder = title.page?.let { stringResource(MR.strings.search_hint_named, it) }
+        ?: stringResource(MR.strings.library_search_hint)
+    SearchAppBar(
+        title = title.page ?: stringResource(MR.strings.label_library),
         searchQuery = searchQuery,
         onChangeSearchQuery = onSearchQueryChange,
+        placeholderText = title.numberOfEntries?.let { stringResource(MR.strings.search_hint_count, placeholder, it) }
+            ?: placeholder,
         actions = {
             val filterTone = if (hasFilters) ContentTone.Active else ContentTone.Inherit
             AppBarActions(
@@ -114,9 +107,9 @@ private fun LibraryRegularToolbar(
                     )
                     add(displayAction)
                     onClickRefresh?.let {
-                        add(refreshAppBarAction(onClick = it, title = updateCurrentGroupTitle))
+                        add(refreshMenuAction(onClick = it, title = updateCurrentGroupTitle))
                     }
-                    // An ungrouped library shows everything on one page, which the refresh icon already updates.
+                    // An ungrouped library shows everything on one page, which the refresh above already updates.
                     if (currentGrouping.dimensions.isNotEmpty()) {
                         onClickGlobalUpdate?.let {
                             add(
@@ -139,7 +132,6 @@ private fun LibraryRegularToolbar(
             )
             ActiveProfileButton()
         },
-        scrollBehavior = scrollBehavior,
     )
 }
 
@@ -173,8 +165,9 @@ private fun LibrarySelectionToolbar(
     )
 }
 
+/** [page] names the open page while the library shows one at a time, and is null while its category tabs show. */
 @Immutable
 data class LibraryToolbarTitle(
-    val text: String,
+    val page: String?,
     val numberOfEntries: Int? = null,
 )

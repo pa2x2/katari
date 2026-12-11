@@ -1,6 +1,8 @@
 package eu.kanade.presentation.browse
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,7 +21,9 @@ import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
+import app.katari.presentation.kit.field.SearchField
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.RowListHeader
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.refresh.PullRefresh
@@ -52,6 +56,66 @@ fun ExtensionScreen(
     state: ExtensionListState,
     contentPadding: PaddingValues,
     searchQuery: String?,
+    onSearchQueryChange: (String?) -> Unit,
+    onLongClickItem: (Extension) -> Unit,
+    onClickItemCancel: (Extension) -> Unit,
+    onShowInstallPrompt: (Extension) -> Unit,
+    onOpenWebView: (Extension.Available) -> Unit,
+    onInstallExtension: (Extension.Available) -> Unit,
+    onUninstallExtension: (Extension.Installed) -> Unit,
+    onReinstallExtension: (Extension.Installed) -> Unit,
+    onUpdateExtension: (Extension.Installed) -> Unit,
+    onTrustExtension: (Extension.NotLoaded) -> Unit,
+    onOpenExtension: (Extension.Loaded) -> Unit,
+    onClickUpdateAll: () -> Unit,
+    onShowCompatibility: () -> Unit,
+    onReviewMissingExtensions: () -> Unit,
+    onOpenFilter: () -> Unit,
+    onRefresh: () -> Unit,
+) {
+    val filtered = !searchQuery.isNullOrEmpty() || state.filter.activeFilterCount > 0
+
+    Column {
+        if (state.isLoading || !state.isEmpty || filtered) {
+            RowListHeader(wrapGroups = true) {
+                SearchField(
+                    query = searchQuery.orEmpty(),
+                    onQueryChange = { onSearchQueryChange(it.ifEmpty { null }) },
+                    placeholder = stringResource(MR.strings.extension_find_hint),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.s),
+                )
+            }
+        }
+        ExtensionList(
+            state = state,
+            filtered = filtered,
+            contentPadding = contentPadding,
+            onLongClickItem = onLongClickItem,
+            onClickItemCancel = onClickItemCancel,
+            onShowInstallPrompt = onShowInstallPrompt,
+            onOpenWebView = onOpenWebView,
+            onInstallExtension = onInstallExtension,
+            onUninstallExtension = onUninstallExtension,
+            onReinstallExtension = onReinstallExtension,
+            onUpdateExtension = onUpdateExtension,
+            onTrustExtension = onTrustExtension,
+            onOpenExtension = onOpenExtension,
+            onClickUpdateAll = onClickUpdateAll,
+            onShowCompatibility = onShowCompatibility,
+            onReviewMissingExtensions = onReviewMissingExtensions,
+            onOpenFilter = onOpenFilter,
+            onRefresh = onRefresh,
+        )
+    }
+}
+
+@Composable
+private fun ExtensionList(
+    state: ExtensionListState,
+    filtered: Boolean,
+    contentPadding: PaddingValues,
     onLongClickItem: (Extension) -> Unit,
     onClickItemCancel: (Extension) -> Unit,
     onShowInstallPrompt: (Extension) -> Unit,
@@ -78,7 +142,6 @@ fun ExtensionScreen(
         when {
             state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
             state.isEmpty -> {
-                val filtered = !searchQuery.isNullOrEmpty() || state.filter.activeFilterCount > 0
                 EmptyScreen(
                     stringRes = if (filtered) MR.strings.no_results_found else MR.strings.empty_screen,
                     modifier = Modifier.padding(contentPadding),

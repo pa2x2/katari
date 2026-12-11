@@ -54,7 +54,6 @@ class GoogleDriveSetupScreen : Screen() {
                 AppBar(
                     title = stringResource(MR.strings.backup_destination_google_drive),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
             actions = listOf(

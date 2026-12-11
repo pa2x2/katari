@@ -85,8 +85,11 @@
     <string name="library_reshuffle_entry_read">When I finish a title</string>
     <string name="action_search">Search</string>
     <string name="action_search_hint">Search…</string>
+    <string name="search_hint_named">Search %1$s</string>
+    <string name="search_hint_count">%1$s · %2$d</string>
+    <string name="library_search_hint">Search library</string>
+    <string name="history_search_hint">Search history</string>
     <string name="action_search_settings">Search settings</string>
-    <string name="action_global_search">Global search</string>
     <string name="action_select_all">Select all</string>
     <!-- Editing commands of a text field's or a web page's right-click menu -->
     <string name="action_cut">Cut</string>
@@ -846,6 +849,11 @@
     <string name="onboarding_other_app_subtitle">Make a backup in the app you\'re coming from, then bring it over here. It\'s turned into a %1$s backup and restored in the background while you finish setting up.</string>
 
     <!-- Preferences -->
+      <!-- Groups of the settings list -->
+    <string name="settings_group_reading_watching">Reading and watching</string>
+    <string name="settings_group_library_sources">Library and sources</string>
+    <string name="settings_group_your_data">Your data</string>
+    <string name="settings_group_app">App</string>
       <!-- Subsections -->
     <string name="pref_category_general">General</string>
     <string name="pref_general_summary">Language, date &amp; time format, background activity</string>
@@ -1101,6 +1109,7 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_monet">Dynamic</string>
+    <string name="theme_classic">Classic</string>
     <string name="theme_catppuccin">Catppuccin</string>
     <string name="theme_tokyonight">Tokyo Night</string>
     <string name="theme_greenapple">Green Apple</string>
@@ -2320,6 +2329,8 @@
     <string name="profiles_summary">Manage profiles</string>
     <string name="profiles_startup">Startup</string>
     <string name="profiles_manage_title">Manage profiles</string>
+    <!-- What the profile button at the foot of the wide-window sidebar does, read out by screen readers -->
+    <string name="sidebar_open_profile_menu">Open profile menu</string>
     <string name="profiles_choose_on_launch">Choose profile on launch</string>
     <string name="profiles_info_title">Profile-specific data</string>
     <string name="profiles_info_description">Each profile has its own library data and profile-specific settings. This includes categories, library display and update behavior, source preferences, reader settings, appearance settings, security settings, and the startup screen preference. Global app settings such as downloads, backups, networking, privacy, storage, and extension repository management stay shared across all profiles.</string>
@@ -3269,6 +3280,7 @@
     <!-- Source Screen -->
     <string name="source_empty_screen">No source found</string>
     <string name="source_find_hint">Find a source</string>
+    <string name="extension_find_hint">Find an extension</string>
 
     <!-- Source Filter Screen -->
     <string name="source_filter_empty_screen">No installed source found</string>
@@ -3665,6 +3677,8 @@
     <string name="sourceMigration.notification.completeText">%1$d migrated, %2$d need attention</string>
 
     <string name="home_navigation_menu">Menu</string>
+    <string name="home_sidebar_downloads">Downloads</string>
+    <string name="home_sidebar_downloads_paused">Paused · %1$d</string>
     <string name="book_reader_continuous_scroll">Continuous scrolling</string>
     <string name="statistics_customize">Customize</string>
     <string name="statistics_reset_layout">Reset layout</string>

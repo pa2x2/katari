@@ -46,7 +46,6 @@ import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastLastOrNull
 import androidx.compose.ui.util.fastMaxBy
 import app.katari.presentation.kit.gesture.excludeFromSystemGestures
-import app.katari.presentation.kit.navigation.rememberAppBarExpander
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -75,7 +74,6 @@ fun VerticalFastScroller(
     endContentPadding: Dp = Dp.Hairline,
     content: @Composable () -> Unit,
 ) {
-    val expandAppBar = rememberAppBarExpander()
     SubcomposeLayout(modifier = modifier) { constraints ->
         val contentPlaceable = subcompose("content", content).map { it.measure(constraints) }
         val contentHeight = contentPlaceable.fastMaxBy { it.height }?.height ?: 0
@@ -151,7 +149,6 @@ fun VerticalFastScroller(
                     estimateConfidence.value = -1f
                     listState.scrollToItem(index = 0, scrollOffset = 0)
                     scrolled.tryEmit(Unit)
-                    val _ = expandAppBar()
                     return@LaunchedEffect
                 }
                 val scrollRemainingSections = (1f - thumbProportion) * maxRemainingSections
@@ -285,7 +282,6 @@ fun VerticalGridFastScroller(
     endContentPadding: Dp = Dp.Hairline,
     content: @Composable () -> Unit,
 ) {
-    val expandAppBar = rememberAppBarExpander()
     val slotSizesSums = rememberColumnWidthSums(
         columns = columns,
         horizontalArrangement = arrangement,
@@ -370,9 +366,6 @@ fun VerticalGridFastScroller(
 
                 state.scrollToItem(index = columnCount * rowNumber, scrollOffset = rowOffset.roundToInt())
                 scrolled.tryEmit(Unit)
-                if (rowNumber == 0 && rowOffset.roundToInt() <= 0) {
-                    val _ = expandAppBar()
-                }
             }
 
             // When grid scrolled

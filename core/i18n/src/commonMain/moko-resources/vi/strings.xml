@@ -164,7 +164,6 @@
     <string name="label_extensions">Phần mở rộng</string>
     <string name="label_extension_info">Thông tin chi tiết</string>
     <string name="action_sort_total">Tổng số chương</string>
-    <string name="action_global_search">Tìm kiếm toàn bộ</string>
     <string name="action_display_download_badge">Các chương đã tải</string>
     <string name="action_restore">Khôi phục</string>
     <string name="app_not_available">Ứng dụng không có sẵn</string>

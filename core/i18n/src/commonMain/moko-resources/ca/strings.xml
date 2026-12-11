@@ -22,7 +22,6 @@
     <string name="action_sort_total">Nombre total de capítols</string>
     <string name="action_sort_last_read">Darrera lectura</string>
     <string name="action_search">Cerca</string>
-    <string name="action_global_search">Cerca global</string>
     <string name="action_select_all">Selecciona-ho tot</string>
     <string name="action_mark_as_read">Marca com a llegit</string>
     <string name="action_mark_as_unread">Marca com a no llegit</string>

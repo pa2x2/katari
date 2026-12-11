@@ -93,7 +93,6 @@
     <string name="action_search">সন্ধান কৰক</string>
     <string name="action_search_hint">সন্ধান কৰক…</string>
     <string name="action_search_settings">সন্ধান ছেটিংছ</string>
-    <string name="action_global_search">বৈশ্বিক সন্ধান</string>
     <string name="action_select_all">সকলো বাছনি কৰক</string>
     <string name="action_select_inverse">বিপৰীত বাছনি কৰক</string>
     <string name="action_mark_as_read">পঢ়া বুলি চিহ্নিত কৰক</string>

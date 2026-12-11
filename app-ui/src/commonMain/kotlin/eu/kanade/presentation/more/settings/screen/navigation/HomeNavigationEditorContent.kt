@@ -180,7 +180,7 @@ internal fun HomeNavigationEditorContent(
 
     Box(modifier = Modifier.fillMaxSize().onGloballyPositioned { editorOrigin = it.positionInRoot() }) {
         Scaffold(
-            topBar = { scrollBehavior ->
+            topBar = {
                 AppBar(
                     title = stringResource(MR.strings.home_navigation_editor_title),
                     navigateUp = onNavigateUp,
@@ -198,7 +198,6 @@ internal fun HomeNavigationEditorContent(
                             enabled = saveEnabled,
                         )
                     },
-                    scrollBehavior = scrollBehavior,
                 )
             },
             bottomBar = {

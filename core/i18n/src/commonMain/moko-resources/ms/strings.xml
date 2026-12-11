@@ -19,7 +19,6 @@
     <string name="action_sort_total">Jumlah bab</string>
     <string name="action_sort_last_read">Bacaan terakhir</string>
     <string name="action_search">Carian</string>
-    <string name="action_global_search">Carian keseluruhan</string>
     <string name="action_select_all">Pilih semua</string>
     <string name="action_mark_as_read">Tandakan sebagai sudah dibaca</string>
     <string name="action_mark_as_unread">Tandakan sebagai belum dibaca</string>

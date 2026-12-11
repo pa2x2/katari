@@ -51,7 +51,6 @@ data class BrowseLongPressActionsScreen(
                 AppBar(
                     title = title,
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
         ) { contentPadding ->

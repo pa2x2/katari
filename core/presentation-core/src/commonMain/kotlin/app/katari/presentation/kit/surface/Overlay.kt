@@ -1,9 +1,11 @@
 package app.katari.presentation.kit.surface
 
+import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.LocalEInkScreen
 
 /** What an overlay floats over, which sets its fill. */
 enum class OverlayStyle {
@@ -49,6 +51,23 @@ fun OverlayPanel(
     Overlay(modifier, style, KatariTheme.shapes.large, onClick, enabled = true, content)
 }
 
+/**
+ * An [OverlayPanel] on the chrome colour whose content may float past its edge, for a viewer's panel whose timeline
+ * shows the seek preview above the bar, over the picture.
+ */
+@Composable
+internal fun UnclippedOverlayPanel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Overlay(
+        modifier = modifier,
+        style = OverlayStyle.Chrome,
+        shape = KatariTheme.shapes.large,
+        onClick = null,
+        enabled = true,
+        content = content,
+        clipsContent = false,
+    )
+}
+
 @Composable
 private fun Overlay(
     modifier: Modifier,
@@ -57,25 +76,35 @@ private fun Overlay(
     onClick: (() -> Unit)?,
     enabled: Boolean,
     content: @Composable () -> Unit,
+    clipsContent: Boolean = true,
 ) {
-    val container = when (style) {
-        OverlayStyle.Chrome -> SurfaceContainer.Chrome
-        OverlayStyle.Scrim -> SurfaceContainer.MediaScrim
-        OverlayStyle.Solid -> SurfaceContainer.Surface
-        OverlayStyle.Raised -> SurfaceContainer.High
+    // An e-ink screen shows a translucent fill as a dithered grey and a shadow as a smudge
+    val eInk = LocalEInkScreen.current
+    val container = if (eInk) {
+        SurfaceContainer.Surface
+    } else {
+        when (style) {
+            OverlayStyle.Chrome -> SurfaceContainer.Chrome
+            OverlayStyle.Scrim -> SurfaceContainer.MediaScrim
+            OverlayStyle.Solid -> SurfaceContainer.Surface
+            OverlayStyle.Raised -> SurfaceContainer.High
+        }
     }
-    val shadow = style == OverlayStyle.Raised
+    val shadow = style == OverlayStyle.Raised && !eInk
+    val edged = if (eInk) modifier.border(KatariTheme.sizes.border, KatariTheme.colors.onSurface, shape) else modifier
     if (onClick != null) {
         Surface(
             onClick = onClick,
-            modifier = modifier,
+            modifier = edged,
             container = container,
             shape = shape,
             shadow = shadow,
             enabled = enabled,
             content = content,
         )
+    } else if (clipsContent) {
+        Surface(modifier = edged, container = container, shape = shape, shadow = shadow, content = content)
     } else {
-        Surface(modifier = modifier, container = container, shape = shape, shadow = shadow, content = content)
+        UnclippedSurface(modifier = edged, container = container, shape = shape, content = content)
     }
 }

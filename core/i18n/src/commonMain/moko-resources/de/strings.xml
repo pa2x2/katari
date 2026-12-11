@@ -176,7 +176,6 @@
     <string name="download_notifier_no_network">Kein Netzwerk verfügbar</string>
     <string name="download_notifier_download_paused">Downloads pausiert</string>
     <string name="label_recent_updates">Neues</string>
-    <string name="action_global_search">Globale Suche</string>
     <string name="other_source">Andere</string>
     <string name="action_global_search_hint">Globale Suche…</string>
     <string name="latest">Neueste</string>

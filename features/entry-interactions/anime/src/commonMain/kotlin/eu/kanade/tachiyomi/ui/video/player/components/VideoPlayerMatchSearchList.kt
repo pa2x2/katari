@@ -57,7 +57,7 @@ internal fun <C, M> ColumnScope.VideoPlayerMatchSearchList(
     VideoPlayerMatchList {
         // First, so it's in reach whatever the search finds.
         item(key = NONE_ITEM) {
-            RowGroupItem(position = RowGroupPosition.of(0, 1), selected = pickedNone) {
+            RowGroupItem(position = RowGroupPosition.of(0, 1), selected = pickedNone, inSelectedCard = pickedNone) {
                 SettingsRow(
                     title = stringResource(MR.strings.none),
                     subtitle = stringResource(MR.strings.anime_intro_times_series_none_summary),
@@ -77,10 +77,12 @@ internal fun <C, M> ColumnScope.VideoPlayerMatchSearchList(
             is VideoPlayerMatchSearchState.Results -> if (search.found.isEmpty()) {
                 item(key = STATUS_ITEM) { NoResults() }
             } else {
+                val pickedFound = search.found.any(selected)
                 itemsIndexed(search.found, key = { index, _ -> "candidate_$index" }) { index, candidate ->
                     RowGroupItem(
                         position = RowGroupPosition.of(index, search.found.size),
                         selected = selected(candidate),
+                        inSelectedCard = pickedFound,
                     ) {
                         content.candidateRow(candidate) { onPick(candidate) }
                     }

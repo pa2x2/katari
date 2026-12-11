@@ -55,7 +55,6 @@
     <string name="action_display_language_badge">Sprog</string>
     <string name="action_sort_total">Kapitler i alt</string>
     <string name="action_sort_latest_chapter">Seneste kapitel</string>
-    <string name="action_global_search">Global søgning</string>
     <string name="action_delete">Slet</string>
     <string name="action_add">Tilføj</string>
     <string name="action_search">Søg</string>

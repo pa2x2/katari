@@ -5,13 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.rememberUpdatedState
-import app.katari.presentation.kit.navigation.rememberAppBarExpander
 
 /**
  * Lets the Library tab bring the visible page back to its top when the tab is reselected.
  *
- * The visible page and anything heading it bind themselves; [scrollToTop] reports whether anything moved, the large
- * title included, so the caller can fall back to its secondary reselect action once everything is already at the top.
+ * The visible page and anything heading it, such as its group chips, bind themselves; [scrollToTop] reports whether
+ * anything moved, so the caller can fall back to its secondary reselect action once everything is already at the top.
  */
 @Stable
 class LibraryScrollToTopTarget {
@@ -40,13 +39,11 @@ internal fun BindScrollToTop(
 ) {
     if (target == null) return
     val currentScrollToTop = rememberUpdatedState(scrollToTop)
-    val expandAppBar = rememberAppBarExpander()
-    DisposableEffect(target, state, expandAppBar) {
+    DisposableEffect(target, state) {
         val handler: suspend () -> Boolean = {
             val scrolled = state.canScrollBackward
             if (scrolled) currentScrollToTop.value()
-            val expanded = expandAppBar()
-            scrolled || expanded
+            scrolled
         }
         target.bind(handler)
         onDispose { target.unbind(handler) }

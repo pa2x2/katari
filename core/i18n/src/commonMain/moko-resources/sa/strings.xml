@@ -55,7 +55,6 @@
     <string name="action_sort_last_read">अन्तिमपठितम्</string>
     <string name="action_sort_chapter_fetch_date">समाहृतदिनाङ्कः</string>
     <string name="action_search_settings">अन्वेषणसमायोजनानि</string>
-    <string name="action_global_search">सार्वत्रिकम् अन्वेषणम्</string>
     <string name="action_select_inverse">विलोमे चिनोतु</string>
     <string name="action_edit_categories">वर्गानि सम्पादयतु</string>
     <string name="action_mark_previous_as_read">पूर्वतमं पठितमिति अङ्कयतु</string>

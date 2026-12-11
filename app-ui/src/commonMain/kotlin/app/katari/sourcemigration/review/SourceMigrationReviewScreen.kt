@@ -95,7 +95,7 @@ class SourceMigrationReviewScreen(
         }
 
         Scaffold(
-            topBar = { scrollBehavior ->
+            topBar = {
                 AppBar(
                     title = stringResource(
                         if (discoveryActive) {
@@ -173,7 +173,6 @@ class SourceMigrationReviewScreen(
                         }
                         AppBarActions(actions)
                     },
-                    scrollBehavior = scrollBehavior,
                 )
             },
             floatingActionButton = {

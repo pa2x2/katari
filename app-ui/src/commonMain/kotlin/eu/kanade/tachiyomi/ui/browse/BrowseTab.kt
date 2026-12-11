@@ -4,8 +4,10 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import app.katari.core.common.HomeScreenTabs
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.ui.di.LocalAppUiGraph
@@ -15,6 +17,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.TabbedScreen
+import eu.kanade.presentation.components.TabbedScreenSearch
 import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionsViewModel
 import eu.kanade.tachiyomi.ui.browse.extension.extensionsTab
@@ -62,9 +65,8 @@ data object BrowseTab : Tab {
         val customPreferences = remember { graph.customPreferences }
         val feedsEnabled by customPreferences.enableFeeds.collectAsState()
 
-        // Hoisted for extensions tab's search bar
         val extensionsViewModel = metroViewModel<ExtensionsViewModel>()
-        val extensionsSearchQuery by extensionsViewModel.searchQuery.collectAsStateWithLifecycle()
+        var searchQuery by rememberSaveable { mutableStateOf<String?>(null) }
 
         val tabs = if (feedsEnabled) {
             persistentListOf(
@@ -97,8 +99,15 @@ data object BrowseTab : Tab {
             titleRes = MR.strings.browse,
             tabs = tabs,
             state = state,
-            searchQuery = extensionsSearchQuery,
-            onChangeSearchQuery = extensionsViewModel::search,
+            search = TabbedScreenSearch(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
+                placeholder = stringResource(MR.strings.action_search_all_sources),
+                onSearch = { query ->
+                    searchQuery = null
+                    navigator.push(GlobalSearchScreen(query))
+                },
+            ),
             // Feeds are cover grids
             frame = ScreenFrame.Covers,
             screenActions = listOfNotNull(rememberBarSyncAction(HomeScreenTabs.Browse, navigator)),

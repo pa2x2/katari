@@ -67,7 +67,6 @@
     <string name="action_mark_as_unread">नपढिएको चिन्ह लगाउनुहोस्</string>
     <string name="action_mark_as_read">पढिसकेको चिन्ह लगाउनुहोस्</string>
     <string name="action_select_all">सबै चयन गर्नुहोस्</string>
-    <string name="action_global_search">ग्लोबल खोज</string>
     <string name="action_search_settings">सेटिंग्समा खोज्नुहोस्</string>
     <string name="action_search">खोज्नुहोस्</string>
     <string name="action_sort_last_read">अन्तिम पढिएको</string>

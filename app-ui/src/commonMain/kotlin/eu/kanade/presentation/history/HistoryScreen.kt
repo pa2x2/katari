@@ -25,9 +25,8 @@ import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
-import app.katari.presentation.kit.navigation.AppBarTitle
 import app.katari.presentation.kit.navigation.Scaffold
-import app.katari.presentation.kit.navigation.SearchToolbar
+import app.katari.presentation.kit.navigation.SearchAppBar
 import app.katari.presentation.kit.selection.SelectableItems
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariPreviewTheme
@@ -60,11 +59,12 @@ fun HistoryScreen(
     otherReadingDevice: suspend (HistoryItem) -> String?,
 ) {
     Scaffold(
-        topBar = { scrollBehavior ->
-            SearchToolbar(
-                titleContent = { AppBarTitle(stringResource(MR.strings.history)) },
+        topBar = {
+            SearchAppBar(
+                title = stringResource(MR.strings.history),
                 searchQuery = state.searchQuery,
                 onChangeSearchQuery = onSearchQueryChange,
+                placeholderText = stringResource(MR.strings.history_search_hint),
                 actions = {
                     AppBarActions(
                         listOfNotNull(
@@ -80,7 +80,6 @@ fun HistoryScreen(
                     )
                     ActiveProfileButton()
                 },
-                scrollBehavior = scrollBehavior,
             )
         },
         snackbarHostState = snackbarHostState,

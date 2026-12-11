@@ -49,7 +49,6 @@ internal fun TtsSettingsContent(
                     )
                 },
                 navigateUp = onBack?.let { navigateUp },
-                scrollBehavior = it,
             )
         },
         bottomBar = {

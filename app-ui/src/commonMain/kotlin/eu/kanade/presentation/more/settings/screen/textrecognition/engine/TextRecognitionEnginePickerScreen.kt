@@ -33,7 +33,6 @@ internal class TextRecognitionEnginePickerScreen : Screen() {
                 AppBar(
                     title = stringResource(MR.strings.text_recognition_settings_choose_engine),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
         ) { contentPadding ->

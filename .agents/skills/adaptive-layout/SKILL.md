@@ -9,7 +9,7 @@ Katari runs on phones, tablets, foldables, resizable windows and desktop windows
 
 ## 1. Window facts come from the kit only
 
-- Read the window through `currentWindowLayout()` (`kit/window/WindowLayout.kt`): `width` (`WindowWidth.Compact` < 600 dp, `Medium` < 840 dp, `Expanded` < 1200 dp, `Large` < 1600 dp, `ExtraLarge`), `isShort` (< 480 dp tall), `fold` (a `WindowFold`, with its position and whether it's half-open), `usesSideNavigation` and `usesTwoPanes`. The Tablet UI setting ("Never") is already applied to them.
+- Read the window through `currentWindowLayout()` (`kit/window/WindowLayout.kt`): `width` (`WindowWidth.Compact` < 600 dp, `Medium` < 840 dp, `Expanded` < 1200 dp, `Large` < 1600 dp, `ExtraLarge`), `isShort` (< 480 dp tall), `fold` (a `WindowFold`, with its position and whether it's half-open), `usesSideNavigation`, `usesSidebar` and `usesTwoPanes`. The Tablet UI setting ("Never") is already applied to them.
 - Never read `LocalConfiguration`'s size or orientation, `LocalWindowInfo`, `Configuration.ORIENTATION_*`, display metrics or `WindowInfoTracker` outside the kit. Orientation says nothing about the room a screen has: folded and unfolded are both portrait.
 - Never choose a layout from a width you measured (`BoxWithConstraints` plus a breakpoint). If a kit type should adapt, change the kit type.
 
@@ -25,7 +25,7 @@ Katari runs on phones, tablets, foldables, resizable windows and desktop windows
 | Covers a phone shows one to a line (the comfortable list display mode) | `GridCells` from `kit/layout/coverListCells()`: covers 320 to 480 dp wide, one on a phone, side by side in wider windows; never `RowGridColumn`, which would leave one cover taller than the window |
 | Entries shown as rows through a grid (list display modes) | `kit/layout/RowGridColumn(contentPadding) { columns, padding -> … }` around a `CoverGrid`: one column, placed like `RowList` |
 | Cards of varying height (global search sources, statistics) | `kit/layout/CardFlow`: as many columns as keep each card 320 to 480 dp wide, one on a phone, or at most `maxColumns` where its sections are too short to fill more (the statistics dashboard shows two, and its cards widen to share the width); a wide card spans with `StaggeredGridItemSpan.FullLine`. Row group and dashboard cards bring their own side margin and gap, so the flow adds none. A dashboard's headline tiles go in `kit/layout/DashboardTiles`: one line where they fit, two to a line otherwise |
-| Actions or chips that may not fit on one line | `ActionButtonRow(wrap)`, `ChipRow(wrap)`: scroll sideways in compact windows and wrap where the pane has room, such as an entry's info pane in two panes |
+| Actions or chips that may not fit on one line | `ActionButtonRow` wraps onto more lines on every width, so an entry's actions all show at once; `ChipRow(wrap)` scrolls sideways in compact windows and wraps where the pane has room |
 | List and detail side by side | `kit/layout/TwoPanes`, when `usesTwoPanes`: splits on a vertical fold; otherwise a start pane that widens with the window class beside an end pane of rows (at most 640 dp), centred together; start pane clear of the side dock. Its screen uses the `ListDetail` frame |
 | Sheet, dialog, menu, selection actions | `Sheet`, `Dialog`, `DropdownMenu`, `SelectionActionBar`: each picks its own form (side sheet in medium windows, a centred panel from expanded windows on, as wide as its `frame` asks, one half of a half-open fold, floating selection pill from Medium). Every floating surface (sheets, dialogs, popovers, side and floating panels) takes its width from the window class in `kit/window/SurfaceWidths`; change a width there, never in the surface or the screen |
 
@@ -33,9 +33,9 @@ A raw `LazyColumn`, a `GridCells` or `StaggeredGridCells` built outside the kit,
 
 ## 3. Navigation
 
-- The home destinations float in one dock: at the bottom in Compact windows (inside `HomeScreen`), at the start edge otherwise, beside every screen of the root navigator (`ui/home/navigation/HomeSideNavigationHost`). Screens get the room through the kit `Scaffold`; don't pad for it.
+- The home destinations float in one dock at the bottom in Compact windows (inside `HomeScreen`) and at the start edge in Medium ones; from Expanded windows on (`usesSidebar`) they are a full-height `Sidebar`. The side dock and the sidebar sit beside every screen of the root navigator (`ui/home/navigation/HomeSideNavigationHost`). Screens get the room through the kit `Scaffold`; don't pad for it.
 - Content that fills the whole window rather than sitting beside the dock (an immersive view, a story, onboarding, the web view, the desktop readers and player) is built in the kit's `FullWindowContent`: the docks step aside by themselves while it shows, so a screen never asks for that separately. Any view that draws edge to edge goes in it.
-- A screen or home tab that keeps its layout but takes the window for a while, such as during a selection, calls `HideDocks(hidden = …)`.
+- A screen or home tab that keeps its layout but takes the window for a while calls `HideDocks(hidden = …)`; one with a selection calls `HideDocksForSelection(selecting = …, onEndSelection = …)`, which hides the floating docks but keeps the sidebar, whose pages end the selection.
 
 ## 4. Insets
 
@@ -59,7 +59,7 @@ Before calling UI work done, look at it in each of these, on a foldable device o
 |---|---|
 | Compact portrait (a phone, or a foldable folded) | the bottom dock, bottom sheets, single panes |
 | Short and wide (a phone or folded foldable in landscape) | `isShort` layouts, the side dock beside a low window, a side cutout |
-| Expanded (a tablet, or a foldable unfolded) | the side dock on pushed screens, two panes on the fold, sheets as centred panels, centred row lists |
+| Expanded (a tablet, or a foldable unfolded) | the sidebar on pushed screens and during a selection, two panes on the fold, sheets as centred panels, centred row lists |
 | Half-open book posture | dialogs and sheets kept to one half, nothing important across the bend |
 | Extra-large (a desktop window maximised, 1600 dp and wider) | the screen frame: title, tabs, content and main action share one edge; no row or card stretched across the window; grouped rows and cards gain columns, and cover grids fill the window with larger covers |
 

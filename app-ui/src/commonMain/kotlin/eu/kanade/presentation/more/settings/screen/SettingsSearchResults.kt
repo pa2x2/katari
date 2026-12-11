@@ -5,108 +5,55 @@ import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.LayoutDirection
 import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.rowGroupItems
-import app.katari.presentation.kit.navigation.Scaffold
-import app.katari.presentation.kit.navigation.SearchToolbar
 import app.katari.sync.ui.choice.WhatSyncsScreen
 import app.katari.ui.di.AppUiGraph
 import app.katari.ui.di.LocalAppUiGraph
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.Preference
-import eu.kanade.presentation.util.Screen
 import kotlinx.coroutines.flow.collectLatest
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import cafe.adriel.voyager.core.screen.Screen as VoyagerScreen
 import tachiyomi.core.common.preference.Preference as PreferenceData
 
-class SettingsSearchScreen : Screen() {
-
-    @Composable
-    override fun Content() {
-        val navigator = LocalNavigator.currentOrThrow
-        val softKeyboardController = LocalSoftwareKeyboardController.current
-        val focusManager = LocalFocusManager.current
-        val listState = rememberLazyListState()
-
-        // Hide keyboard on change screen
-        DisposableEffect(Unit) {
-            onDispose {
-                softKeyboardController?.hide()
-            }
-        }
-
-        // Hide keyboard on outside text field is touched
-        LaunchedEffect(listState.isScrollInProgress) {
-            if (listState.isScrollInProgress) {
-                focusManager.clearFocus()
-            }
-        }
-
-        var query by rememberSaveable { mutableStateOf("") }
-        Scaffold(
-            topBar = {
-                val canPop = remember { navigator.canPop }
-                SearchToolbar(
-                    searchQuery = query,
-                    onChangeSearchQuery = { query = it.orEmpty() },
-                    placeholderText = stringResource(MR.strings.action_search_settings),
-                    onClickCloseSearch = if (canPop) {
-                        { navigator.pop() }
-                    } else {
-                        null
-                    },
-                )
-            },
-        ) { contentPadding ->
-            SearchResult(
-                searchKey = { query },
-                listState = listState,
-                contentPadding = contentPadding,
-            ) { result ->
-                SearchableSettings.highlightKey = result.highlightKey
-                navigator.replace(result.route)
-            }
-        }
-    }
-}
-
+/**
+ * The settings that match [searchKey], in place of the settings list's groups while something is typed in the field
+ * heading it: up to ten, each with the page and group it is on and its sync mark. [onItemClick] opens the result's page.
+ */
 @Composable
-private fun SearchResult(
+internal fun SettingsSearchResults(
     searchKey: () -> String,
+    contentPadding: PaddingValues,
+    onItemClick: (SettingsSearchResult) -> Unit,
     modifier: Modifier = Modifier,
-    listState: LazyListState = rememberLazyListState(),
-    contentPadding: PaddingValues = PaddingValues(),
-    onItemClick: (SearchResultItem) -> Unit,
 ) {
+    val focusManager = LocalFocusManager.current
+    val listState = rememberLazyListState()
+    // Scrolling the results puts the keyboard away, so it doesn't cover them
+    LaunchedEffect(listState.isScrollInProgress) {
+        if (listState.isScrollInProgress) focusManager.clearFocus()
+    }
     val graph = LocalAppUiGraph.current
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
 
     val index = getIndex(graph)
     // The query is read here rather than in composition, so typing doesn't rebuild the index on every key
-    val result by produceState<List<SearchResultItem>?>(initialValue = null, index) {
+    val result by produceState<List<SettingsSearchResult>?>(initialValue = null, index) {
         snapshotFlow(searchKey).collectLatest { searchKey ->
             value = if (searchKey.isEmpty()) null else search(index, searchKey, isLtr)
         }
@@ -139,10 +86,14 @@ private fun SearchResult(
     }
 }
 
-private fun search(index: List<SettingsData>, searchKey: String, isLtr: Boolean): List<SearchResultItem> {
+private fun search(index: List<SettingsData>, searchKey: String, isLtr: Boolean): List<SettingsSearchResult> {
     return index.asSequence()
         .flatMap { settingsData ->
-            fun result(title: String, categoryTitle: String?, setting: PreferenceData<*>? = null) = SearchResultItem(
+            fun result(
+                title: String,
+                categoryTitle: String?,
+                setting: PreferenceData<*>? = null,
+            ) = SettingsSearchResult(
                 route = settingsData.route,
                 title = title,
                 breadcrumbs = getLocalizedBreadcrumb(
@@ -223,7 +174,7 @@ private data class SettingsData(
     val contents: List<Preference>,
 )
 
-private data class SearchResultItem(
+internal data class SettingsSearchResult(
     val route: VoyagerScreen,
     val title: String,
     val breadcrumbs: String,

@@ -66,7 +66,6 @@ class FirstSyncScreen : Screen() {
                 AppBar(
                     title = stringResource(MR.strings.sync_first_sync_title),
                     navigateUp = navigator::pop,
-                    scrollBehavior = it,
                 )
             },
             actions = listOf(

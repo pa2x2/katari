@@ -18,11 +18,11 @@ import kotlinx.coroutines.launch
 
 /**
  * Calls [onEnd] once a scroll that a mouse wheel or a touchpad made in the content has ended, for what follows the
- * content's scrolling and has to come to rest at one of its ends when it stops, as a collapsing app bar or a sheet
- * dragged by its list does. A touch drag ends with a fling that tells them so, but Compose never flings after wheel
- * input, which a touchpad's scrolling reaches the window as, so they would stay wherever its last step left them.
- * [onEnd] gets the scroll's last step as nested scrolling offers it, before anything took a part: y above 0 went toward
- * the content's start. Placed outside what follows the scrolling, so it sees whole steps.
+ * content's scrolling and has to come to rest at one of its ends when it stops, as a sheet dragged by its list does. A
+ * touch drag ends with a fling that tells it so, but Compose never flings after wheel input, which a touchpad's
+ * scrolling reaches the window as, so it would stay wherever its last step left it. [onEnd] gets the scroll's last step
+ * as nested scrolling offers it, before anything took a part: y above 0 went toward the content's start. Placed outside
+ * what follows the scrolling, so it sees whole steps.
  *
  * A wheel sends nothing when it stops, so the scroll ends once the content has moved by none of its steps for a moment,
  * as Compose finds the end of it too. A touchpad's fingers resting on it keep the scroll going until they lift. A press

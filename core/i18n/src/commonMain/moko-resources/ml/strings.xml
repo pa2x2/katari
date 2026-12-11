@@ -3,7 +3,6 @@
     <string name="label_data_storage">ഡാറ്റാ ആന്റ് സ്റ്റോറേജ്</string>
     <string name="history">ചരിത്രം</string>
     <string name="action_search">തിരയുക</string>
-    <string name="action_global_search">ആഗോള തിരയൽ</string>
     <string name="action_bookmark">ബുക്ക്മാർക്ക് അധ്യായം</string>
     <string name="action_enable_all">എല്ലാം പ്രവർത്തനക്ഷമമാക്കുക</string>
     <string name="action_mark_as_unread">വായിച്ചിട്ടില്ലെന്ന് അടയാളപ്പെടുത്തുക</string>

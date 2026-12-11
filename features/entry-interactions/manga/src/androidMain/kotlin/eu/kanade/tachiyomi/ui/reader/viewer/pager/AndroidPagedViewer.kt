@@ -4,7 +4,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import androidx.compose.ui.platform.ComposeView
-import app.katari.entry.interactions.reader.eink.EInkStillMotion
+import app.katari.entry.interactions.reader.eink.ReaderEInkScreen
 import app.katari.entry.interactions.runtime.EntryInteractionTheme
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPages
@@ -26,7 +26,7 @@ internal class AndroidPagedViewer(
     private val view = ComposeView(activity).apply {
         setContent {
             EntryInteractionTheme {
-                EInkStillMotion(activity.controller.eInkRefresh) {
+                ReaderEInkScreen(activity.controller.eInkRefresh) {
                     ReaderPages(shared, activity.viewModel.readerSettings)
                 }
             }

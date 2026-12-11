@@ -31,7 +31,7 @@ fun OverlayToolRow(
         contents = listOf(
             label,
             {
-                AppBarActionsRow(reservedWidth = KatariTheme.sizes.none) {
+                AppBarActionsRow {
                     AppBarActions(actions)
                     end()
                 }

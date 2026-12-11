@@ -52,11 +52,10 @@ internal class VideoSubtitleDefaultLookPage(private val preferences: AnimePlayer
         val gapPx = with(LocalDensity.current) { spacing.s.toPx() }
 
         Scaffold(
-            topBar = { scrollBehavior ->
+            topBar = {
                 AppBar(
                     title = stringResource(MR.strings.pref_anime_default_subtitle_look),
                     navigateUp = navigateUp,
-                    scrollBehavior = scrollBehavior,
                 )
             },
         ) { paddingValues ->
