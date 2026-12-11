@@ -10,8 +10,13 @@ import app.katari.ui.notification.NotificationPoster
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.source.entry.EntryType
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import tachiyomi.core.common.preference.InMemoryPreferenceStore
+import kotlin.time.Duration.Companion.seconds
 
 class PostedEntryDownloadNotificationsTest {
 
@@ -24,6 +29,7 @@ class PostedEntryDownloadNotificationsTest {
             context = object : PlatformContext() {},
             notifications = poster,
             securityPreferences = securityPreferences,
+            scope = CoroutineScope(Job()),
         )
 
         notifications.showProgress(
@@ -47,7 +53,54 @@ class PostedEntryDownloadNotificationsTest {
         posted shouldBe listOf("Downloader" to null, "Downloader" to "Could not download item due to unexpected error")
     }
 
+    @Test
+    fun `progress that came too soon after the last still shows once the interval is over`() = runTest {
+        val poster = RecordingPoster()
+        val notifications = notifications(poster, backgroundScope)
+
+        notifications.showProgress(progress(current = 9))
+        notifications.showProgress(progress(current = 10))
+        poster.posted[PostedEntryDownloadNotifications.PROGRESS]?.progress?.done shouldBe 9
+
+        delay(PAST_INTERVAL)
+        poster.posted[PostedEntryDownloadNotifications.PROGRESS]?.progress?.done shouldBe 10
+    }
+
+    @Test
+    fun `progress held back when the queue pauses never replaces the paused notification`() = runTest {
+        val poster = RecordingPoster()
+        val notifications = notifications(poster, backgroundScope)
+
+        notifications.showProgress(progress(current = 9))
+        notifications.showProgress(progress(current = 10))
+        notifications.showPaused()
+        delay(PAST_INTERVAL)
+
+        poster.posted.values.map { it.title } shouldBe listOf("Paused")
+    }
+
+    private fun notifications(poster: RecordingPoster, scope: CoroutineScope) = PostedEntryDownloadNotifications(
+        context = object : PlatformContext() {},
+        notifications = poster,
+        securityPreferences = SecurityPreferences(InMemoryPreferenceStore()),
+        scope = scope,
+    )
+
+    private fun progress(current: Int) = EntryDownloadProgressNotification(
+        destination = EntryDownloadEntryIdentity(7L, EntryType.BOOK, 42L),
+        title = "Entry",
+        text = "Chapter",
+        maximum = 10,
+        current = current,
+    )
+
+    private companion object {
+        // Longer than the notifier waits between progress updates
+        val PAST_INTERVAL = 1.seconds
+    }
+
     private class RecordingPoster : NotificationPoster {
+        override val showsImages = false
         val posted = linkedMapOf<NotificationKey, AppNotification>()
 
         override fun post(key: NotificationKey, notification: AppNotification) {

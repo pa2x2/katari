@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.download.notification
 
+import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
 import app.katari.entry.interactions.download.EntryDownloadErrorNotification
@@ -20,6 +21,11 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.action_cancel_all
 import tachiyomi.i18n.action_pause
@@ -45,14 +51,18 @@ class PostedEntryDownloadNotifications(
     private val context: PlatformContext,
     private val notifications: NotificationPoster,
     private val securityPreferences: SecurityPreferences,
+    @AppCoroutineScope private val scope: CoroutineScope,
 ) : EntryDownloadNotificationPresenter {
     // False until the first progress after a pause or completion, which then takes the paused notification away
     private var showingProgress = false
     private var lastProgressShown: TimeSource.Monotonic.ValueTimeMark? = null
     private var lastProgress: EntryDownloadProgressNotification? = null
 
+    // A progress held back by the interval, posted once it ends unless a later one, a pause or the end comes first
+    private var heldProgress: Job? = null
+
     // The queue reports every page or segment, and its state again for changes the notification doesn't show; repeats
-    // and updates closer together than the eye follows are skipped, except the first of each download
+    // are skipped, and updates closer together than the eye follows wait, except the first of each download
     @Synchronized
     override fun showProgress(content: EntryDownloadProgressNotification) {
         if (!showingProgress) {
@@ -61,8 +71,26 @@ class PostedEntryDownloadNotifications(
         }
         val last = lastProgressShown
         val previous = lastProgress
+        heldProgress?.cancel()
+        heldProgress = null
         if (content == previous) return
-        if (content.title == previous?.title && last != null && last.elapsedNow() < PROGRESS_INTERVAL) return
+        if (content.title == previous?.title && last != null && last.elapsedNow() < PROGRESS_INTERVAL) {
+            heldProgress = scope.launch {
+                delay(PROGRESS_INTERVAL - last.elapsedNow())
+                // A later progress or the queue's end cancels this one under the same lock, even once its wait is over
+                synchronized(this@PostedEntryDownloadNotifications) {
+                    if (isActive) {
+                        heldProgress = null
+                        postProgress(content)
+                    }
+                }
+            }
+            return
+        }
+        postProgress(content)
+    }
+
+    private fun postProgress(content: EntryDownloadProgressNotification) {
         lastProgressShown = TimeSource.Monotonic.markNow()
         lastProgress = content
         val hideContent = securityPreferences.hideNotificationContent.get()
@@ -157,6 +185,8 @@ class PostedEntryDownloadNotifications(
     )
 
     private fun endProgress() {
+        heldProgress?.cancel()
+        heldProgress = null
         showingProgress = false
         lastProgressShown = null
         lastProgress = null
