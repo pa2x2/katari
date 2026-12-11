@@ -72,13 +72,15 @@ class BackupDeliveries(
 
     /**
      * One automatic backup, made for the destinations the person picked; run again later while a restore runs, which
-     * would leave the backup holding a library half restored.
+     * would leave the backup holding a library half restored. [beforeBackup] runs only once one is due, as the work
+     * that makes it shows itself, such as an Android foreground notification.
      */
-    suspend fun backUpAutomatically(): WorkOutcome {
+    suspend fun backUpAutomatically(beforeBackup: suspend () -> Unit = {}): WorkOutcome {
         if (restoreRunner.value.isRunning()) return WorkOutcome.RetryLater
         val picked = preferences.automaticDestinations.get().mapNotNull { destinations[it] }
         val options = automaticOptions()
         if (picked.isEmpty() || options == null) return WorkOutcome.Done
+        beforeBackup()
         picked.forEach { outbox.setOwed(it.id, true) }
 
         val ready = picked.filter { readinessOf(it) == BackupReadiness.Ready }

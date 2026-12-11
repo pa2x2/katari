@@ -25,8 +25,7 @@ class BackupCreateJob(private val context: Context, workerParams: WorkerParamete
     override suspend fun doWork(): Result {
         context.appGraph.inject(this)
         if (inputData.getBoolean(IS_AUTO_BACKUP_KEY, true)) {
-            setForegroundSafely()
-            return deliveries.backUpAutomatically().toResult()
+            return deliveries.backUpAutomatically(beforeBackup = { setForegroundSafely() }).toResult()
         }
         val input = backupCreateInputOf(inputData) ?: return Result.failure()
         setForegroundSafely()
