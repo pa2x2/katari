@@ -1,0 +1,31 @@
+.agents/skills/ui-kit/components.md
+  s_fa01e05938d693::t_dc4d0b19b7dbc3 279
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/pager/BookPager.kt
+  s_fa01e05938d693::t_37a929f810ee7f 42-46,89,110
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/pager/PageCurl.kt
+  s_fa01e05938d693::t_912c5fb6f8f48a 4,19-30,33-39
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/pager/PageCurlPainter.kt
+  s_fa01e05938d693::t_f4d5f3bab5b37b 6,40-43,45,47-50,57,260-263,267-269,271-274
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/pager/PageTurnState.kt
+  s_fa01e05938d693::t_18fc4e4bb8d49c 21,46-47,89,97,125,127,129,132,168-169,227,252-254,264,269-284,298-302,304,308-312,321,323-324,336,341,344
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/ZoomedBox.kt
+  s_fa01e05938d693::t_bf630a97c97c68 11,35-37
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/pager/PageRecording.kt
+  s_fa01e05938d693::t_74fbfc33e745da 1-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7239ffba79bdf236c1b854600bd1f96b7015e0c2",
+  "prompts": {},
+  "sessions": {
+    "s_fa01e05938d693": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60edf927-4835-4d2c-b5be-250cb2595993",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
