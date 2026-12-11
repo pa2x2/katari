@@ -62,7 +62,8 @@ class PlayerScenes {
             if ("Error" in started) fail(started)
             // Nothing touches the screen from here on: a tap is a use of the controls, which ends the paused start's
             // hold on them, and one landing as they show hides them.
-            find(By.text(SHOT_LABEL), BUFFERING_TIMEOUT_MS)
+            // The panel shows the time played at the timeline's start and the length at its end.
+            find(By.text(SHOT_TIME), BUFFERING_TIMEOUT_MS)
             find(By.desc("Play"), BUFFERING_TIMEOUT_MS)
             block()
         } finally {
@@ -73,7 +74,7 @@ class PlayerScenes {
     private companion object {
         const val PLAYER = "eu.kanade.tachiyomi.ui.video.player.VideoPlayerActivity"
         const val SHOT_MS = 691_169L
-        const val SHOT_LABEL = "11:31 / 14:48"
+        const val SHOT_TIME = "11:31"
 
         // A version of the film the showcase extension offers besides the one playing, which it never fetches.
         const val OTHER_QUALITY = "480p"
