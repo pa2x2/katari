@@ -1,0 +1,14 @@
+.github/workflows/renovate.yml
+  h_c1c6febaef16c3 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5cb52f24095a35a7d3f9f1a26926836d8f4b3abe",
+  "prompts": {},
+  "humans": {
+    "h_c1c6febaef16c3": {
+      "author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
