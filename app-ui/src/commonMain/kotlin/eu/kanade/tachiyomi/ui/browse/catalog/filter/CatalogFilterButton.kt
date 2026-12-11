@@ -30,7 +30,7 @@ internal fun CatalogFilterButton(
         },
         onClick = onClick,
         modifier = if (changedCount > 0) Modifier.semantics { stateDescription = description } else Modifier,
-        style = if (selected) ButtonStyle.Filled else ButtonStyle.Tonal,
+        style = if (selected) ButtonStyle.Filled else ButtonStyle.Outlined,
         icon = MaterialSymbols.Rounded.FilterList,
     )
 }
