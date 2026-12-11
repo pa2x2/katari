@@ -1,0 +1,23 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/EntryScreen.kt
+  s_212818f692ae60::t_d01e7799aee551 615-616,956-957
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryActionRow.kt
+  s_212818f692ae60::t_a67a7bf624bc30 19,21,28-29,44-45,97
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/activity/EntryActivityButton.kt
+  s_212818f692ae60::t_b218f0687c1f5d 8,18,20,31-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8783bb34e38dac66e29fd44bef2f73db0028128e",
+  "prompts": {},
+  "sessions": {
+    "s_212818f692ae60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0fdbc895-451d-49ad-939e-cb2016934418",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
