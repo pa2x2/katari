@@ -11,6 +11,7 @@ import android.content.SharedPreferences
 import android.webkit.WebView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.preference.PreferenceManager
@@ -32,7 +33,7 @@ import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
 import eu.kanade.tachiyomi.crash.ActivityCrashPresenter
 import eu.kanade.tachiyomi.data.notification.Notifications
-import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegate
+import eu.kanade.tachiyomi.ui.security.BiometricAuthentication
 import eu.kanade.tachiyomi.util.system.GLUtil
 import eu.kanade.tachiyomi.util.system.WebViewUtil
 import eu.kanade.tachiyomi.util.system.cancelNotification
@@ -40,6 +41,7 @@ import eu.kanade.tachiyomi.util.system.notify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import logcat.LogPriority
@@ -116,6 +118,11 @@ class App :
         ProcessLifecycleOwner.get().lifecycle.addObserver(this)
 
         val scope = graph.appScope
+        // The device's own unlock screen, which the lock's prompt can open, sends the app to the background; that
+        // isn't the user leaving
+        val isAway = ProcessLifecycleOwner.get().lifecycle.currentStateFlow
+            .map { !it.isAtLeast(Lifecycle.State.STARTED) && !BiometricAuthentication.isAuthenticating }
+        scope.launch { graph.activeProfileLock.holdAfterAbsence(isAway) }
         AppProcessStart.startTelemetry(graph, TelemetryHost(this))
 
         LocalNetworkPermissionPrompter(this).install(scope)
@@ -179,13 +186,11 @@ class App :
     override fun newImageLoader(context: Context): ImageLoader = graph.imageLoader
 
     override fun onStart(owner: LifecycleOwner) {
-        SecureActivityDelegate.onApplicationStart(graph.securityPreferences)
         AppVisibility.opened(graph)
         AppVisibility.cameToFront(graph)
     }
 
     override fun onStop(owner: LifecycleOwner) {
-        SecureActivityDelegate.onApplicationStopped(graph.securityPreferences)
         AppVisibility.wentToBack(graph)
         AppVisibility.closed(graph)
     }

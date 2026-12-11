@@ -30,15 +30,6 @@ class SecurityPreferences(
 
     val hideNotificationContent: Preference<Boolean> = preferenceStore.getBoolean("hide_notification_content", false)
 
-    /**
-     * For app lock. Will be set when there is a pending timed lock.
-     * Otherwise, this pref should be deleted.
-     */
-    val lastAppClosed: Preference<Long> = preferenceStore.getLong(
-        Preference.appStateKey("last_app_closed"),
-        0,
-    )
-
     enum class SecureScreenMode {
         ALWAYS,
         INCOGNITO,

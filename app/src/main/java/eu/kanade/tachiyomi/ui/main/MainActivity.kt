@@ -54,7 +54,6 @@ import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.tachiyomi.data.notification.AndroidNotificationPoster
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
-import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegate
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import eu.kanade.tachiyomi.ui.main.destination.openHomeDestination
 import eu.kanade.tachiyomi.ui.security.BiometricAuthentication.authenticate
@@ -80,6 +79,8 @@ class MainActivity : BaseActivity() {
     private val sourceMigrationSessionStore by lazy { appGraph.sourceMigrationSessionStore }
 
     private val entryMergeNavigationFeature by lazy { appGraph.entryMergeNavigationFeature }
+
+    private val activeProfileLock by lazy { appGraph.activeProfileLock }
 
     // To be checked by splash screen. If true then splash screen will be removed.
     private var ready = false
@@ -236,7 +237,7 @@ class MainActivity : BaseActivity() {
             startupProfiles = startupSnapshot.visibleProfiles
             setAppCompatDelegateThemeMode(uiPreferences.themeMode.get())
 
-            val requiresProfileUnlock = initialProfile?.let { startupProfileRequiresAuthNow(it.id) } == true
+            val requiresProfileUnlock = initialProfile?.let { activeProfileLock.requiresUnlock(it.id) } == true
             val shouldSkipProfileAuth = shouldSkipStartupProfileAuth()
             val startupDecision = resolveInitialStartupGateDecision(
                 shouldShowPicker = startupSnapshot.shouldShowPicker,
@@ -263,7 +264,7 @@ class MainActivity : BaseActivity() {
                 gateProfiles.size == 1
             ) {
                 val profile = activeProfile ?: gateProfiles.firstOrNull()
-                val requiresProfileUnlock = profile?.let { startupProfileRequiresAuthNow(it.id) } == true
+                val requiresProfileUnlock = profile?.let { activeProfileLock.requiresUnlock(it.id) } == true
                 val shouldSkipProfileAuth = shouldSkipStartupProfileAuth()
                 val startupDecision = resolvePickerCollapseStartupGateDecision(
                     profile = profile,
@@ -292,8 +293,7 @@ class MainActivity : BaseActivity() {
             val profile = pendingAuthProfile ?: return@LaunchedEffect
 
             if (authenticateProfile(profile)) {
-                profileManager.markProfileAuthenticated(profile.id)
-                SecureActivityDelegate.unlock()
+                activeProfileLock.unlocked(profile.id)
                 val selectedProfileId = pendingSelectedProfileId
                 if (selectedProfileId != null) {
                     completeStartupProfileSelection(selectedProfileId)
@@ -331,7 +331,7 @@ class MainActivity : BaseActivity() {
                 isLocked = { profileManager.profileRequiresUnlock(it.id) },
                 authProfileName = pendingAuthProfile?.name,
                 onProfileSelected = { profile ->
-                    if (startupProfileRequiresAuthNow(profile.id)) {
+                    if (activeProfileLock.requiresUnlock(profile.id)) {
                         pendingSelectedProfileId = profile.id
                         pendingAuthProfileId = profile.id
                         startupGateState = ProfileStartupGateState.Authenticating
@@ -498,8 +498,7 @@ class MainActivity : BaseActivity() {
             ?: return IntentProfileRouting.REJECTED
         if (profileManager.profileRequiresAuthNow(profileId)) {
             if (!authenticateProfile(profile)) return IntentProfileRouting.REJECTED
-            profileManager.markProfileAuthenticated(profileId)
-            SecureActivityDelegate.unlock()
+            activeProfileLock.unlocked(profileId)
         }
         profilePendingIntent.store(intent)
         profileManager.setActiveProfile(profileId)
@@ -524,20 +523,8 @@ class MainActivity : BaseActivity() {
         )
     }
 
-    /**
-     * Whether opening [profileId] at start must authenticate now, decided as the in-app profile switch decides it: the
-     * open profile while the app lock holds it, any other once its own "Lock when idle" delay has run out.
-     */
-    private fun startupProfileRequiresAuthNow(profileId: Long): Boolean {
-        return if (profileId == profileManager.activeProfileId) {
-            profileManager.profileRequiresUnlock(profileId) && SecureActivityDelegate.requireUnlock
-        } else {
-            profileManager.profileRequiresAuthNow(profileId)
-        }
-    }
-
     private fun shouldSkipStartupProfileAuth(): Boolean {
-        return securityPreferences.useAuthenticator.get() && SecureActivityDelegate.requireUnlock
+        return securityPreferences.useAuthenticator.get() && activeProfileLock.isHeld.value
     }
 
     companion object {

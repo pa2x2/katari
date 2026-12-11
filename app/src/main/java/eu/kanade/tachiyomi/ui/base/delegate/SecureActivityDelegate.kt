@@ -8,7 +8,6 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import app.katari.android.di.appGraph
-import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.core.security.setSecureScreen
 import eu.kanade.tachiyomi.ui.security.BiometricAuthentication
 import eu.kanade.tachiyomi.ui.security.UnlockActivity
@@ -25,52 +24,6 @@ interface SecureActivityDelegate {
 
     /** Asks for the app unlock when the app is locked and the registered activity allows it. */
     fun requestAppUnlock()
-
-    companion object {
-        /**
-         * Set to true if we need the first activity to authenticate.
-         *
-         * Always require unlock if app is killed.
-         */
-        var requireUnlock = true
-
-        fun onApplicationStopped(preferences: SecurityPreferences) {
-            if (!preferences.useAuthenticator.get()) return
-
-            if (!BiometricAuthentication.isAuthenticating) {
-                // Return if app is closed in locked state
-                if (requireUnlock) return
-                // Save app close time if lock is delayed
-                if (preferences.lockAppAfter.get() > 0) {
-                    preferences.lastAppClosed.set(System.currentTimeMillis())
-                }
-            }
-        }
-
-        /**
-         * Checks if unlock is needed when app comes foreground.
-         */
-        fun onApplicationStart(preferences: SecurityPreferences) {
-            if (!preferences.useAuthenticator.get()) return
-
-            val lastClosedPref = preferences.lastAppClosed
-
-            // `requireUnlock` can be true on process start or if app was closed in locked state
-            if (!BiometricAuthentication.isAuthenticating && !requireUnlock) {
-                requireUnlock = when (val lockDelay = preferences.lockAppAfter.get()) {
-                    SecurityPreferences.LOCK_NEVER -> false
-                    SecurityPreferences.LOCK_ALWAYS -> true
-                    else -> lastClosedPref.get() + lockDelay * 60_000 <= System.currentTimeMillis()
-                }
-            }
-
-            lastClosedPref.delete()
-        }
-
-        fun unlock() {
-            requireUnlock = false
-        }
-    }
 }
 
 class SecureActivityDelegateImpl : SecureActivityDelegate, DefaultLifecycleObserver {
@@ -98,7 +51,7 @@ class SecureActivityDelegateImpl : SecureActivityDelegate, DefaultLifecycleObser
     override fun requestAppUnlock() {
         if (!securityPreferences.useAuthenticator.get()) return
         if (activity.isAuthenticationSupported()) {
-            if (!SecureActivityDelegate.requireUnlock) return
+            if (!activity.appGraph.activeProfileLock.isHeld.value) return
             if (BiometricAuthentication.isAuthenticating) return
             if (!appUnlockAllowed()) return
             activity.startActivity(Intent(activity, UnlockActivity::class.java))
