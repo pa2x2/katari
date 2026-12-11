@@ -1,0 +1,77 @@
+.agents/skills/ui-kit/components.md
+  s_212818f692ae60::t_009ed880827009 62,127
+.github/renovate/package-lock.json
+  s_212818f692ae60::t_71be2589c42b77 9,577-579,1549-1551,1554,6589-6591,6625,6707,7368-7370
+.github/renovate/package.json
+  s_212818f692ae60::t_a9b928de3689d0 5
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/ArrivalNames.kt
+  s_212818f692ae60::t_e2f52041d0e925 28-39
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/ArrivalSheet.kt
+  s_212818f692ae60::t_b2f2fa7b6113ff 1-91
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/ArrivedRow.kt
+  s_212818f692ae60::t_2b5185648f9171 25-27
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/ArrivedRowContent.kt
+  s_212818f692ae60::t_7ebf0235632cbe 1-96
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/ArrivedSettingsScreen.kt
+  s_212818f692ae60::t_f423f8145a5c0d 4,25-26,34,36,49,62
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/ArrivedSettingsViewModel.kt
+  s_212818f692ae60::t_d236df623ece46 19-21,30-32,34-39
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/KeepMineMenu.kt
+  s_212818f692ae60::t_1b3b9d8631f308 1-39
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/SettingArrivalNotices.kt
+  s_212818f692ae60::t_d77304a4c30b33 8,19,26-27,30,32,34-35,37-48,51,54-55,69-71,85
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/UnseenArrivals.kt
+  s_212818f692ae60::t_3e532532415e49 1-31
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/UntoldSettings.kt
+  s_212818f692ae60::t_cafd03a7ca246e 31
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/page/SyncLinkedRows.kt
+  s_212818f692ae60::t_05ba9f8fdea03f 37-40,78,85,111,333-348
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/page/SyncScreen.kt
+  s_212818f692ae60::t_8e95f9371bd3c9 161-166
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/status/SyncStatusAction.kt
+  s_212818f692ae60::t_fcaf6b5a692a05 17,22,32-35,50-58,82,88-89
+app-ui/src/commonMain/kotlin/app/katari/ui/host/HomeHost.kt
+  s_212818f692ae60::t_9cfc572deb1ca8 11,27,91
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/extension/ExtensionsTab.kt
+  s_212818f692ae60::t_a85d0e3df1c6a1 19,62
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/source/SourcesTab.kt
+  s_212818f692ae60::t_f10302c1fdc904 12,46
+core/data/src/commonMain/sqldelight/app/katari/sync/data/sync_arrived_settings.sq
+  s_212818f692ae60::t_c1c56a2673e526 17-22,36,67-72
+core/data/src/commonMain/sqldelight/tachiyomi/migrations/115.sqm
+  s_212818f692ae60::t_5b1405e0b98c10 1-7
+core/i18n/src/commonMain/moko-resources/base/plurals.xml
+  s_212818f692ae60::t_78c527c0ed964e 548-561
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_212818f692ae60::t_756add25a21e8f 4253-4258,4266-4270
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/ButtonBadge.kt
+  s_212818f692ae60::t_3f29693db1ff5e 1-13
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/IconButton.kt
+  s_212818f692ae60::t_c8cbdd30e14ce6 15-17,19,67,90-97,100
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/RowGroupAction.kt
+  s_212818f692ae60::t_9f744084b56564 14-15,18-24,26-29
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/AppBarActions.kt
+  s_212818f692ae60::t_5cb3cfced63b2f 16,153,185
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/arrival/ArrivedSetting.kt
+  s_212818f692ae60::t_08a12ac0da3f85 20,42-44
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/arrival/SettingArrivals.kt
+  s_212818f692ae60::t_2bb14cdb5e60b9 22-26,57-64,67-69,75-78,80,82-87,91-95,118,123
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/arrival/SettingArrivalsTest.kt
+  s_212818f692ae60::t_248a1dc7dc7f8e 38,49-87,97,117,134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "31e3c89093140f30fa1bedc1c8542e21aff22475",
+  "prompts": {},
+  "sessions": {
+    "s_212818f692ae60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0fdbc895-451d-49ad-939e-cb2016934418",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
