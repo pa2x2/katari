@@ -29,7 +29,7 @@ private class MonetColorScheme(context: Context) : BaseColorScheme() {
         if (seed != null) {
             MonetCompatColorScheme(Color(seed))
         } else {
-            TachiyomiColorScheme
+            DefaultColorScheme
         }
     }
 

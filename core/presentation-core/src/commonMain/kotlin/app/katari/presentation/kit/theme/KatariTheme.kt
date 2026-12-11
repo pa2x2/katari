@@ -12,13 +12,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import app.katari.presentation.kit.theme.colorscheme.BaseColorScheme
 import app.katari.presentation.kit.theme.colorscheme.CatppuccinColorScheme
+import app.katari.presentation.kit.theme.colorscheme.ClassicColorScheme
+import app.katari.presentation.kit.theme.colorscheme.DefaultColorScheme
 import app.katari.presentation.kit.theme.colorscheme.GreenAppleColorScheme
 import app.katari.presentation.kit.theme.colorscheme.LavenderColorScheme
 import app.katari.presentation.kit.theme.colorscheme.MidnightDuskColorScheme
 import app.katari.presentation.kit.theme.colorscheme.MonochromeColorScheme
 import app.katari.presentation.kit.theme.colorscheme.NordColorScheme
 import app.katari.presentation.kit.theme.colorscheme.StrawberryColorScheme
-import app.katari.presentation.kit.theme.colorscheme.TachiyomiColorScheme
 import app.katari.presentation.kit.theme.colorscheme.TakoColorScheme
 import app.katari.presentation.kit.theme.colorscheme.TealTurqoiseColorScheme
 import app.katari.presentation.kit.theme.colorscheme.TidalWaveColorScheme
@@ -157,7 +158,7 @@ private fun getThemeColorScheme(
     val colorScheme = if (appTheme == AppTheme.MONET) {
         monetColorScheme()
     } else {
-        colorSchemes.getOrDefault(appTheme, TachiyomiColorScheme)
+        colorSchemes.getOrDefault(appTheme, DefaultColorScheme)
     }
     return colorScheme.getColorScheme(
         isDark = isDark,
@@ -167,7 +168,8 @@ private fun getThemeColorScheme(
 }
 
 private val colorSchemes: Map<AppTheme, BaseColorScheme> = mapOf(
-    AppTheme.DEFAULT to TachiyomiColorScheme,
+    AppTheme.DEFAULT to DefaultColorScheme,
+    AppTheme.CLASSIC to ClassicColorScheme,
     AppTheme.CATPPUCCIN to CatppuccinColorScheme,
     AppTheme.TOKYONIGHT to TokyoNightColorScheme,
     AppTheme.GREEN_APPLE to GreenAppleColorScheme,

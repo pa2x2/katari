@@ -23,7 +23,6 @@ import eu.kanade.domain.source.service.GlobalSourcePreferences
 import eu.kanade.domain.source.service.ProfileSourcePreferences
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
-import eu.kanade.presentation.more.settings.screen.appearance.AppThemeHost
 import eu.kanade.tachiyomi.core.security.PrivacyPreferences
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.network.NetworkPreferences
@@ -221,11 +220,10 @@ object AppPreferenceBindings {
     @SingleIn(AppScope::class)
     fun uiPreferencesOwner(
         owners: ProfilePreferenceOwnerInstaller,
-        themeHost: AppThemeHost,
     ): InstalledProfilePreferenceOwner<UiPreferences> =
         owners.register(
             id = ProfilePreferenceOwnerId("app.ui"),
-        ) { store -> UiPreferences(store, themeHost.isDynamicColorAvailable) }
+        ) { store -> UiPreferences(store) }
 
     @Provides
     @IntoSet
