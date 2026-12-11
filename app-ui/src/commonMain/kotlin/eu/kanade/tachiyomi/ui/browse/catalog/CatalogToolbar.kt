@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.browse.catalog
 
 import androidx.compose.runtime.Composable
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.BookmarkAdd
 import app.katari.icons.materialsymbols.rounded.Fullscreen
 import app.katari.icons.materialsymbols.rounded.Public
 import app.katari.icons.materialsymbols.rounded.Settings
@@ -26,6 +27,7 @@ internal fun CatalogToolbar(
     onSettingsClick: (() -> Unit)?,
     onLongPressActionsClick: () -> Unit,
     onSearch: (String) -> Unit,
+    onSaveSearch: (() -> Unit)?,
     onEnterImmersive: (() -> Unit)?,
     onRefresh: () -> Unit,
     refreshEnabled: Boolean,
@@ -53,6 +55,15 @@ internal fun CatalogToolbar(
                     }
                     add(displayAction)
                     add(refreshAppBarAction(onClick = onRefresh, enabled = refreshEnabled))
+                    onSaveSearch?.let {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.browse_feed_save_search_as_preset),
+                                onClick = it,
+                                icon = MaterialSymbols.Rounded.BookmarkAdd,
+                            ),
+                        )
+                    }
                     onWebViewClick?.let {
                         add(
                             AppBar.OverflowAction(

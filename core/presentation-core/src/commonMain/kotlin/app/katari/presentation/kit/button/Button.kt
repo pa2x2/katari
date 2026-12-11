@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
@@ -35,7 +36,9 @@ enum class ButtonSize { Default, Small }
  * The app's button. [destructive] marks an action that deletes or discards something; a destructive [Filled]
  * button is the confirm style of destructive dialogs. [loading] shows the wait indicator in place of [icon], for an
  * action that is already running. Over video or pages, such as a player notice's action, an [Outlined] or [Text]
- * button takes the media content colour, which reads there in either theme.
+ * button takes the media content colour, which reads there in either theme. [labelFromContent] marks a label taken from
+ * what the person typed or picked, such as a search query, which can be any length: it keeps to one line and ends with
+ * an ellipsis where the button runs out of room.
  */
 @Composable
 fun Button(
@@ -49,6 +52,7 @@ fun Button(
     loading: Boolean = false,
     size: ButtonSize = ButtonSize.Default,
     onLongClick: (() -> Unit)? = null,
+    labelFromContent: Boolean = false,
 ) {
     val colors = KatariTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
@@ -87,7 +91,11 @@ fun Button(
             Icon(icon, contentDescription = null, modifier = Modifier.size(KatariTheme.sizes.iconSmall))
             Spacer(Modifier.width(KatariTheme.spacing.s))
         }
-        Text(label)
+        if (labelFromContent) {
+            Text(label, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        } else {
+            Text(label)
+        }
     }
 }
 

@@ -259,9 +259,6 @@ class CatalogViewModel(
             ?.source
             ?.textSearchUsesFilters != false
 
-    val hasFilterCapability: Boolean
-        get() = state.value.filterState !is FilterUiState.Unavailable
-
     val sourceItemOrientation: EntryItemOrientation
         get() = catalogSource?.itemOrientation ?: EntryItemOrientation.VERTICAL
 
@@ -346,10 +343,14 @@ class CatalogViewModel(
         state.update { it.withoutAppliedFilter(path) }
     }
 
-    /** Returns to the parked search when another listing is shown, otherwise edits the filters. */
-    fun onFilterClick() {
-        val parked = state.value.restorableSearch
-        if (parked != null) setListing(parked) else openFilterSheet()
+    /** Returns to the parked search when another listing is shown, otherwise edits the filters if the source has any. */
+    fun onSearchButtonClick() {
+        val current = state.value
+        val parked = current.restorableSearch
+        when {
+            parked != null -> setListing(parked)
+            current.offersFilters -> openFilterSheet()
+        }
     }
 
     fun setFilters(filters: EntryFilterList) {
@@ -688,6 +689,19 @@ class CatalogViewModel(
         )
     }
 
+    /** Saves the search on screen, whatever the filter sheet's draft holds. */
+    fun showSaveSearchDialog() {
+        val current = state.value
+        if (!feedsEnabled || !current.searchCanBeSaved) return
+        setDialog(
+            Dialog.SavePreset(
+                mode = Dialog.SavePreset.Mode.CreateFromSearch,
+                name = current.listing.query?.trim().orEmpty(),
+                chronological = true,
+            ),
+        )
+    }
+
     fun showUpdateCurrentPresetDialog() {
         if (!feedsEnabled || !state.value.canSaveFilterDraft) return
 
@@ -794,34 +808,11 @@ class CatalogViewModel(
         if (trimmed.isBlank()) return
 
         val dialog = state.value.dialog as? Dialog.SavePreset ?: return
-        if (dialog.mode != Dialog.SavePreset.Mode.EditMetadata && !state.value.canSaveFilterDraft) return
-        val presetState = state.value.toSavedPresetState(state.value.defaultFilters)
         when (dialog.mode) {
-            Dialog.SavePreset.Mode.Create -> {
-                if (catalogSource == null) return
-
-                viewModelScope.launchIO {
-                    val preset = SourceFeedPreset(
-                        id = UUID.randomUUID().toString(),
-                        sourceId = sourceId,
-                        name = trimmed,
-                        listingMode = presetState.listingMode,
-                        chronological = chronological,
-                        query = presetState.query,
-                        filters = presetState.filters,
-                    )
-                    presetHelper.savePreset(preset)
-                    state.update {
-                        it.copy(
-                            draftPresetId = preset.id,
-                            repairNeedsSave = false,
-                            dialog = Dialog.Filter,
-                            filterState = FilterUiState.Ready,
-                        )
-                    }
-                }
-                return
-            }
+            Dialog.SavePreset.Mode.Create,
+            Dialog.SavePreset.Mode.UpdateFromCurrentState,
+            -> saveDraftPreset(dialog, trimmed, chronological)
+            Dialog.SavePreset.Mode.CreateFromSearch -> saveSearchPreset(trimmed, chronological)
             Dialog.SavePreset.Mode.EditMetadata -> {
                 val preset = presetHelper.customPreset(dialog.presetId) ?: return
                 viewModelScope.launchIO {
@@ -834,31 +825,61 @@ class CatalogViewModel(
                 }
                 setDialog(null)
             }
-            Dialog.SavePreset.Mode.UpdateFromCurrentState -> {
-                if (catalogSource == null) return
+        }
+    }
 
-                val preset = presetHelper.customPreset(dialog.presetId) ?: return
-                viewModelScope.launchIO {
-                    presetHelper.savePreset(
-                        preset.copy(
-                            name = trimmed,
-                            chronological = chronological,
-                            listingMode = presetState.listingMode,
-                            query = presetState.query,
-                            filters = presetState.filters,
-                        ),
-                    )
-                    state.update {
-                        it.copy(
-                            draftPresetId = preset.id,
-                            repairNeedsSave = false,
-                            dialog = Dialog.Filter,
-                            filterState = FilterUiState.Ready,
-                        )
-                    }
-                }
-                return
+    /** Saves the filter sheet's draft as a new preset or into the one it came from, then returns to the sheet. */
+    private fun saveDraftPreset(dialog: Dialog.SavePreset, name: String, chronological: Boolean) {
+        if (catalogSource == null || !state.value.canSaveFilterDraft) return
+        val presetState = state.value.toSavedPresetState(state.value.defaultFilters)
+        val presetId = if (dialog.mode == Dialog.SavePreset.Mode.UpdateFromCurrentState) {
+            presetHelper.customPreset(dialog.presetId)?.id ?: return
+        } else {
+            UUID.randomUUID().toString()
+        }
+        viewModelScope.launchIO {
+            val preset = SourceFeedPreset(
+                id = presetId,
+                sourceId = sourceId,
+                name = name,
+                listingMode = presetState.listingMode,
+                chronological = chronological,
+                query = presetState.query,
+                filters = presetState.filters,
+            )
+            presetHelper.savePreset(preset)
+            state.update {
+                it.copy(
+                    draftPresetId = preset.id,
+                    repairNeedsSave = false,
+                    dialog = Dialog.Filter,
+                    filterState = FilterUiState.Ready,
+                )
             }
+        }
+    }
+
+    private fun saveSearchPreset(name: String, chronological: Boolean) {
+        val current = state.value
+        if (catalogSource == null || !current.searchCanBeSaved) return
+        val search = current.appliedPresetState
+        val preset = SourceFeedPreset(
+            id = UUID.randomUUID().toString(),
+            sourceId = sourceId,
+            name = name,
+            listingMode = search.listingMode,
+            chronological = chronological,
+            query = search.query,
+            filters = search.filters,
+        )
+        // The filter sheet names the new preset only while its draft is the search that was saved
+        val draftIsSearch = !current.hasUnappliedFilterChanges
+        viewModelScope.launchIO { presetHelper.savePreset(preset) }
+        state.update {
+            it.copy(
+                dialog = null,
+                draftPresetId = if (draftIsSearch) preset.id else it.draftPresetId,
+            )
         }
     }
 
@@ -922,6 +943,7 @@ class CatalogViewModel(
         ) : Dialog {
             enum class Mode {
                 Create,
+                CreateFromSearch,
                 EditMetadata,
                 UpdateFromCurrentState,
             }
@@ -973,7 +995,14 @@ class CatalogViewModel(
             pendingFilterEdits == 0 && repairIssues.isEmpty() &&
             filters.validationIssues().isEmpty()
         val isUserQuery get() = listing is Listing.Search && !listing.query.isNullOrEmpty()
-        val hasFilterCapability get() = filterState !is FilterUiState.Unavailable
+
+        /** The source's filters can be edited: they loaded and there are some, or loading failed and the sheet retries. */
+        val offersFilters get() = when (filterState) {
+            FilterUiState.Ready -> defaultFilters.isNotEmpty()
+            is FilterUiState.Error -> true
+            FilterUiState.Uninitialized, FilterUiState.Loading, FilterUiState.Unavailable -> false
+        }
+        val searchCanBeSaved get() = listing is Listing.Search && appliedFiltersReady
     }
 }
 

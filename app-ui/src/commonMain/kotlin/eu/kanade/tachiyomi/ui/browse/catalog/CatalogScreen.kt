@@ -232,6 +232,10 @@ data class CatalogScreen(
                                 navigator.push(BrowseLongPressActionsScreen(sourceId))
                             },
                             onSearch = viewModel::search,
+                            onSaveSearch = viewModel::showSaveSearchDialog.takeIf {
+                                feedsEnabled &&
+                                    state.searchCanBeSaved
+                            },
                             onEnterImmersive = if (immersiveAvailable) {
                                 { immersiveMode = true }
                             } else {
@@ -246,10 +250,9 @@ data class CatalogScreen(
                             CatalogListingControls(
                                 listing = state.listing,
                                 supportsLatest = viewModel.supportsLatest,
-                                showFilterButton = state.filters.isNotEmpty() || viewModel.hasFilterCapability,
-                                changedFilterCount = appliedFilterChanges.total.changed,
+                                searchButton = state.searchButton(appliedFilterChanges.total.changed),
                                 onListingChange = viewModel::setListing,
-                                onFilterClick = viewModel::onFilterClick,
+                                onSearchButtonClick = viewModel::onSearchButtonClick,
                             )
                         }
                         if (state.listing is CatalogViewModel.Listing.Search && appliedFilterLabels.isNotEmpty()) {
@@ -391,7 +394,9 @@ data class CatalogScreen(
             is CatalogViewModel.Dialog.SavePreset -> if (feedsEnabled) {
                 BrowseFeedNameDialog(
                     title = when (dialog.mode) {
-                        CatalogViewModel.Dialog.SavePreset.Mode.Create -> MR.strings.browse_feed_save_preset
+                        CatalogViewModel.Dialog.SavePreset.Mode.Create,
+                        CatalogViewModel.Dialog.SavePreset.Mode.CreateFromSearch,
+                        -> MR.strings.browse_feed_save_preset
                         CatalogViewModel.Dialog.SavePreset.Mode.EditMetadata -> MR.strings.action_edit
                         CatalogViewModel.Dialog.SavePreset.Mode.UpdateFromCurrentState ->
                             MR.strings.browse_feed_update_preset
