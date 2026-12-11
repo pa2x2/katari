@@ -34,6 +34,9 @@ data class WindowLayout(
     val honoursOrientationRequests: Boolean = true,
 ) {
     val usesSideNavigation: Boolean get() = width != WindowWidth.Compact
+
+    /** Whether the side navigation is a [app.katari.presentation.kit.navigation.Sidebar] rather than a floating dock. */
+    val usesSidebar: Boolean get() = width >= WindowWidth.Expanded
     val usesTwoPanes: Boolean get() = width >= WindowWidth.Expanded
 }
 

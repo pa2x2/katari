@@ -24,7 +24,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 /** The Menu tab's card for the active profile, opening the switcher; absent with one profile. */
 @Composable
 fun ActiveProfileCard(modifier: Modifier = Modifier) {
-    val switcher = LocalProfileSwitcher.current ?: return
+    val switcher = LocalProfileSwitcher.current?.takeIf { it.canSwitch } ?: return
     val anchor = rememberPopoverAnchor()
     Card(modifier = modifier, onClick = { switcher.open(anchor) }) {
         Row(
@@ -38,8 +38,8 @@ fun ActiveProfileCard(modifier: Modifier = Modifier) {
                 Text(
                     text = pluralStringResource(
                         MR.plurals.profiles_count,
-                        switcher.profileCount,
-                        switcher.profileCount,
+                        switcher.profiles.size,
+                        switcher.profiles.size,
                     ),
                     role = TextRole.Supporting,
                 )

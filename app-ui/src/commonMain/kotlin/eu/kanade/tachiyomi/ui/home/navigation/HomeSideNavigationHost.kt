@@ -21,9 +21,10 @@ import eu.kanade.presentation.util.DefaultNavigatorScreenTransition
 import eu.kanade.tachiyomi.ui.more.OnboardingScreen
 
 /**
- * Shows the screens of [navigator] with the home destinations beside every one of them in a wide window, not only beside
- * the home tabs, so any screen is one tap from them, and gives every window their keyboard shortcuts (see
- * [HomeShortcuts]). Each screen keeps the dock's room for itself through a transition, see [DockedScreen].
+ * Shows the screens of [navigator] with the home destinations beside every one of them in a wide window, not only
+ * beside the home tabs, so any screen is one tap from them: a floating dock in a Medium window, a [HomeSidebar] from
+ * Expanded windows on. Gives every window their keyboard shortcuts (see [HomeShortcuts]). Each screen keeps the dock's
+ * room for itself through a transition, see [DockedScreen].
  */
 @Composable
 fun HomeSideNavigationHost(
@@ -32,7 +33,7 @@ fun HomeSideNavigationHost(
 ) {
     val tabSettings = rememberUpdatedState(rememberHomeTabSettings())
     val state = remember(tabSettings) { HomeNavigationState(tabSettings) }
-    val usesSideNavigation = currentWindowLayout().usesSideNavigation
+    val window = currentWindowLayout()
     val configuration = state.configuration
     val selectedTab = state.markedTab(navigator)
     val profileSwitcher = LocalProfileSwitcher.current
@@ -41,26 +42,30 @@ fun HomeSideNavigationHost(
         HomeShortcuts(navigator = navigator, state = state)
         ShownScreenReport(navigator = navigator, entryTypes = shownEntryTypes, homeTab = { state.selectedTab })
         FloatingDockHost(
-            dockVisible = usesSideNavigation,
-            placement = DockPlacement.Side,
+            dockVisible = window.usesSideNavigation,
+            placement = if (window.usesSidebar) DockPlacement.Sidebar else DockPlacement.Side,
             dock = {
-                HomeNavigationBar(
-                    primaryTabs = configuration.primaryTabs,
-                    overflowTabs = configuration.overflowTabs,
-                    selectedTab = selectedTab,
-                    onClick = { tab -> state.open(tab, navigator) },
-                    placement = DockPlacement.Side,
-                    itemModifier = { tab ->
-                        // The switcher opened from this destination opens beside it
-                        val switcher = profileSwitcher
-                        if (tab == HomeScreenTabs.Profiles && switcher != null) {
-                            Modifier.popoverAnchor(switcher.dockAnchor)
-                        } else {
-                            Modifier
-                        }
-                    },
-                    actions = listOfNotNull(rememberDockSyncAction(navigator)),
-                )
+                if (window.usesSidebar) {
+                    HomeSidebar(state = state, navigator = navigator)
+                } else {
+                    HomeNavigationBar(
+                        primaryTabs = configuration.primaryTabs,
+                        overflowTabs = configuration.overflowTabs,
+                        selectedTab = selectedTab,
+                        onClick = { tab -> state.open(tab, navigator) },
+                        placement = DockPlacement.Side,
+                        itemModifier = { tab ->
+                            // The switcher opened from this destination opens beside it
+                            val switcher = profileSwitcher
+                            if (tab == HomeScreenTabs.Profiles && switcher != null) {
+                                Modifier.popoverAnchor(switcher.dockAnchor)
+                            } else {
+                                Modifier
+                            }
+                        },
+                        actions = listOfNotNull(rememberDockSyncAction(navigator)),
+                    )
+                }
             },
             modifier = modifier,
         ) {

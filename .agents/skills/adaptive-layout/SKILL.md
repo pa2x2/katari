@@ -9,7 +9,7 @@ Katari runs on phones, tablets, foldables, resizable windows and desktop windows
 
 ## 1. Window facts come from the kit only
 
-- Read the window through `currentWindowLayout()` (`kit/window/WindowLayout.kt`): `width` (`WindowWidth.Compact` < 600 dp, `Medium` < 840 dp, `Expanded` < 1200 dp, `Large` < 1600 dp, `ExtraLarge`), `isShort` (< 480 dp tall), `fold` (a `WindowFold`, with its position and whether it's half-open), `usesSideNavigation` and `usesTwoPanes`. The Tablet UI setting ("Never") is already applied to them.
+- Read the window through `currentWindowLayout()` (`kit/window/WindowLayout.kt`): `width` (`WindowWidth.Compact` < 600 dp, `Medium` < 840 dp, `Expanded` < 1200 dp, `Large` < 1600 dp, `ExtraLarge`), `isShort` (< 480 dp tall), `fold` (a `WindowFold`, with its position and whether it's half-open), `usesSideNavigation`, `usesSidebar` and `usesTwoPanes`. The Tablet UI setting ("Never") is already applied to them.
 - Never read `LocalConfiguration`'s size or orientation, `LocalWindowInfo`, `Configuration.ORIENTATION_*`, display metrics or `WindowInfoTracker` outside the kit. Orientation says nothing about the room a screen has: folded and unfolded are both portrait.
 - Never choose a layout from a width you measured (`BoxWithConstraints` plus a breakpoint). If a kit type should adapt, change the kit type.
 
@@ -33,9 +33,9 @@ A raw `LazyColumn`, a `GridCells` or `StaggeredGridCells` built outside the kit,
 
 ## 3. Navigation
 
-- The home destinations float in one dock: at the bottom in Compact windows (inside `HomeScreen`), at the start edge otherwise, beside every screen of the root navigator (`ui/home/navigation/HomeSideNavigationHost`). Screens get the room through the kit `Scaffold`; don't pad for it.
+- The home destinations float in one dock at the bottom in Compact windows (inside `HomeScreen`) and at the start edge in Medium ones; from Expanded windows on (`usesSidebar`) they are a full-height `Sidebar`. The side dock and the sidebar sit beside every screen of the root navigator (`ui/home/navigation/HomeSideNavigationHost`). Screens get the room through the kit `Scaffold`; don't pad for it.
 - Content that fills the whole window rather than sitting beside the dock (an immersive view, a story, onboarding, the web view, the desktop readers and player) is built in the kit's `FullWindowContent`: the docks step aside by themselves while it shows, so a screen never asks for that separately. Any view that draws edge to edge goes in it.
-- A screen or home tab that keeps its layout but takes the window for a while, such as during a selection, calls `HideDocks(hidden = …)`.
+- A screen or home tab that keeps its layout but takes the window for a while calls `HideDocks(hidden = …)`; one with a selection calls `HideDocksForSelection(selecting = …, onEndSelection = …)`, which hides the floating docks but keeps the sidebar, whose pages end the selection.
 
 ## 4. Insets
 
@@ -59,7 +59,7 @@ Before calling UI work done, look at it in each of these, on a foldable device o
 |---|---|
 | Compact portrait (a phone, or a foldable folded) | the bottom dock, bottom sheets, single panes |
 | Short and wide (a phone or folded foldable in landscape) | `isShort` layouts, the side dock beside a low window, a side cutout |
-| Expanded (a tablet, or a foldable unfolded) | the side dock on pushed screens, two panes on the fold, sheets as centred panels, centred row lists |
+| Expanded (a tablet, or a foldable unfolded) | the sidebar on pushed screens and during a selection, two panes on the fold, sheets as centred panels, centred row lists |
 | Half-open book posture | dialogs and sheets kept to one half, nothing important across the bend |
 | Extra-large (a desktop window maximised, 1600 dp and wider) | the screen frame: title, tabs, content and main action share one edge; no row or card stretched across the window; grouped rows and cards gain columns, and cover grids fill the window with larger covers |
 

@@ -18,20 +18,14 @@ internal fun chooseProfile(name: String) {
 
 internal fun openTab(name: String) = Desktop.click(Selector.tab(name))
 
-/** Opens [section] of the settings of the profile in use. */
+/** Opens [section] of the settings of the profile in use, from the sidebar a window this wide shows. */
 internal fun openSettings(section: String) {
-    openTab("More")
-    // Settings ends More's list, at or below the window's bottom edge, where a click on it lands outside the window.
-    Desktop.scrollDownTo(DOWNLOAD_QUEUE, SETTINGS)
-    Desktop.click(SETTINGS)
-    // More lists some sections too, such as Data and storage, and stays on screen while Settings slides in over it.
-    Desktop.awaitGone(DOWNLOAD_QUEUE)
-    Desktop.scrollDownTo(Selector.text("Appearance"), Selector.text(section))
-    Desktop.click(Selector.text(section))
+    openTab("Settings")
+    // The sidebar names some sections too, such as Data and storage, as tabs of its own; the settings' row is wanted
+    val row = Selector("settings row \"$section\"") { it.role != AccessibleRole.PAGE_TAB && section in it.texts }
+    Desktop.scrollDownTo(Selector.text("Appearance"), row)
+    Desktop.click(row)
 }
-
-private val SETTINGS = Selector.text("Settings")
-private val DOWNLOAD_QUEUE = Selector.text("Download queue")
 
 /**
  * Opens [title] from the library's grid, which the app starts on. Picking the Library tab again there would open the

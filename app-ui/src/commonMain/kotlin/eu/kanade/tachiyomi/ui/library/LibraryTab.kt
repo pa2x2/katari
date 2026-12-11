@@ -30,7 +30,7 @@ import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.rememberCoverSizing
-import app.katari.presentation.kit.navigation.HideDocks
+import app.katari.presentation.kit.navigation.HideDocksForSelection
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.selection.ItemSelection
 import app.katari.presentation.kit.selection.SelectableItems
@@ -464,7 +464,7 @@ data object LibraryTab : Tab {
             onBackCompleted = viewModel::clearSelection,
         )
 
-        HideDocks(hidden = state.selectionMode)
+        HideDocksForSelection(selecting = state.selectionMode, onEndSelection = viewModel::clearSelection)
 
         val contentReadiness = LocalHomeContentReadiness.current
         LaunchedEffect(state.isLoading) {

@@ -1,6 +1,6 @@
 package app.katari.presentation.kit.navigation
 
-import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,15 +27,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -97,7 +89,7 @@ internal fun TabRow(
             Row(
                 modifier = rowModifier
                     .selectableGroup()
-                    .fadeHiddenTabs(scrollState)
+                    .fadeScrolledEdges(scrollState, Orientation.Horizontal, TabEdgeFade)
                     .horizontalScroll(scrollState)
                     .then(
                         if (onTabsWidth == null) {
@@ -147,7 +139,7 @@ fun PillTabRow(
     }
     HorizontalScrollbarFrame(listState, modifier) { rowModifier ->
         LazyRow(
-            modifier = rowModifier.selectableGroup().fadeHiddenTabs(listState),
+            modifier = rowModifier.selectableGroup().fadeScrolledEdges(listState, Orientation.Horizontal, TabEdgeFade),
             state = listState,
             contentPadding = TabRowPadding,
             horizontalArrangement = Arrangement.spacedBy(TabGap),
@@ -266,37 +258,3 @@ private val TabSidePadding = 10.dp
 private val TabGap = 4.dp
 
 private val TabEdgeFade = 40.dp
-
-/**
- * Fades the edge of a row of tabs that more tabs are hidden past, at either end, so the tab cut there reads as one
- * of several to scroll to rather than a clipped label.
- */
-private fun Modifier.fadeHiddenTabs(state: ScrollableState): Modifier = this
-    // Offscreen, so the fade takes away the tabs' own pixels rather than darkening what lies behind the row
-    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-    .drawWithContent {
-        drawContent()
-        val fade = TabEdgeFade.toPx()
-        val ltr = layoutDirection == LayoutDirection.Ltr
-        val leftHidden = if (ltr) state.canScrollBackward else state.canScrollForward
-        val rightHidden = if (ltr) state.canScrollForward else state.canScrollBackward
-        if (leftHidden) {
-            drawRect(
-                brush = Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = fade),
-                size = Size(fade, size.height),
-                blendMode = BlendMode.DstIn,
-            )
-        }
-        if (rightHidden) {
-            drawRect(
-                brush = Brush.horizontalGradient(
-                    listOf(Color.Black, Color.Transparent),
-                    startX = size.width - fade,
-                    endX = size.width,
-                ),
-                topLeft = Offset(size.width - fade, 0f),
-                size = Size(fade, size.height),
-                blendMode = BlendMode.DstIn,
-            )
-        }
-    }

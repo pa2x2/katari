@@ -31,9 +31,11 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Job | Component | Notes |
 |---|---|---|
 | The home destinations | `FloatingDockHost`, `FloatingDock`, `FloatingDockItem` | One dock for the app; screens don't add their own |
+| The home destinations down the start edge of an Expanded or wider window, labelled, with sections and a foot | `Sidebar`, `SidebarItem`, `SidebarSectionLabel`, `SidebarFootButton` | Laid by `FloatingDockHost` at `DockPlacement.Sidebar`, such as the home's tabs, More's pages and the profile's menu at its foot |
 | The dock's room for each screen a navigator swaps beside it, so a screen leaving in a transition keeps its layout | `DockedScreen` | Wraps each screen inside a `FloatingDockHost`, such as the root navigator's screens beside the home side dock |
 | Content that fills the whole window instead of sitting beside the dock: an immersive feed, a story, a reader, the web view, a full-screen guide | `FullWindowContent` | Every dock around its screen hides while it shows, and it keeps no room for them; build any edge-to-edge view in it |
-| A screen that keeps its layout but takes the window for a while, such as during a selection | `HideDocks` | |
+| A screen that keeps its layout but takes the window for a while, such as setup | `HideDocks` | |
+| A selection whose action bar takes a floating dock's place | `HideDocksForSelection` | The sidebar stays, and picking a page from it ends the selection |
 | Tabs over a fixed set of pages, such as Browse's sections or a sheet's tabs | `TabRow`, `Tab` | Close-set; where they don't fit the row scrolls and fades the edge tabs are hidden past |
 | Tabs over pages the user defines, such as library categories | `PillTabRow`, `Tab` | Scrolls, fading the edge tabs are hidden past |
 | Swipeable pages | `HorizontalPager`, `VerticalPager` | One page per wheel notch or touchpad swipe; never Compose's pagers |

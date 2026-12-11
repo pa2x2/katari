@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.core.platform.currentPlatformContext
@@ -37,48 +38,57 @@ fun ProfileSwitcherHost(
     var openedFrom by remember { mutableStateOf<PopoverAnchor?>(null) }
     val dockAnchor = rememberPopoverAnchor()
 
+    val currentOnManageProfiles by rememberUpdatedState(onManageProfiles)
+
     val current = activeProfile
-    val switcher = remember(current, profiles) {
-        // The open profile can be archived on another device, which leaves it out of the profiles to switch to
-        current?.takeIf { profiles.any { profile -> profile.id != it.id } }?.let {
-            ProfileSwitcher(it, profiles.size, dockAnchor) { from ->
-                openedFrom = from
-                showSheet = true
-            }
+    val switcher = remember(current, profiles, navigator) {
+        current?.let { active ->
+            ProfileSwitcher(
+                activeProfile = active,
+                profiles = profiles,
+                dockAnchor = dockAnchor,
+                open = { from ->
+                    openedFrom = from
+                    showSheet = true
+                },
+                isLocked = { profile -> profileManager.profileRequiresUnlock(profile.id) },
+                select = { profile ->
+                    if (profile.id == active.id) {
+                        showSheet = false
+                    } else {
+                        scope.launch {
+                            val _ = switchToProfile(
+                                context = context,
+                                profileManager = profileManager,
+                                profileUnlock = graph.profileUnlock,
+                                switchEffects = graph.profileSwitchEffects,
+                                lock = graph.activeProfileLock,
+                                profile = profile,
+                                onBeforeSwitch = {
+                                    showSheet = false
+                                    navigator.popUntilRoot()
+                                },
+                            )
+                        }
+                    }
+                },
+                manage = {
+                    showSheet = false
+                    currentOnManageProfiles()
+                },
+            )
         }
     }
     CompositionLocalProvider(LocalProfileSwitcher provides switcher, content)
 
-    if (showSheet && current != null && switcher != null) {
+    if (showSheet && switcher != null && switcher.canSwitch) {
         ProfileSwitcherPopover(
             anchor = openedFrom,
             profiles = profiles,
-            activeProfileId = current.id,
-            isLocked = { profileManager.profileRequiresUnlock(it.id) },
-            onSelect = { profile ->
-                if (profile.id == current.id) {
-                    showSheet = false
-                } else {
-                    scope.launch {
-                        val _ = switchToProfile(
-                            context = context,
-                            profileManager = profileManager,
-                            profileUnlock = graph.profileUnlock,
-                            switchEffects = graph.profileSwitchEffects,
-                            lock = graph.activeProfileLock,
-                            profile = profile,
-                            onBeforeSwitch = {
-                                showSheet = false
-                                navigator.popUntilRoot()
-                            },
-                        )
-                    }
-                }
-            },
-            onManageProfiles = {
-                showSheet = false
-                onManageProfiles()
-            },
+            activeProfileId = switcher.activeProfile.id,
+            isLocked = switcher.isLocked,
+            onSelect = switcher.select,
+            onManageProfiles = switcher.manage,
             onDismissRequest = { showSheet = false },
         )
     }

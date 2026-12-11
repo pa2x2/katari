@@ -3669,6 +3669,8 @@
     <string name="sourceMigration.notification.completeText">%1$d migrated, %2$d need attention</string>
 
     <string name="home_navigation_menu">Menu</string>
+    <string name="home_sidebar_downloads">Downloads</string>
+    <string name="home_sidebar_downloads_paused">Paused · %1$d</string>
     <string name="book_reader_continuous_scroll">Continuous scrolling</string>
     <string name="statistics_customize">Customize</string>
     <string name="statistics_reset_layout">Reset layout</string>
