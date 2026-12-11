@@ -1,0 +1,37 @@
+.agents/skills/ui-kit/components.md
+  s_212818f692ae60::t_8ddffcf95262bb 162
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/PreferenceScreen.kt
+  s_212818f692ae60::t_c3700b8f50ca3e 9,32-34
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsMainScreen.kt
+  s_212818f692ae60::t_b46e37a157ab82 3-6,10-11,14,17,38-39,41,43,48,51-52,60,76-87,92-93,97-98,112-122,124-142,145-163,165-187,190-194,197-204,209-214,218-219,222-226,229-231,233-261,264-290,293-321,324-345,347-368
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsSearchResults.kt
+  s_212818f692ae60::t_1ba597cf3765a2 34-37,39,41-42,45-50,56,89,92-96,177
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsStartScreen.kt
+  s_212818f692ae60::t_062a68d5f12914 4,12,24
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/automatic/AutomaticBackupsSummary.kt
+  s_212818f692ae60::t_0e99cf3762c89f 4-6,10,12,17,60-72
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/setting/SettingsPaneStack.kt
+  s_212818f692ae60::t_7ba11079b9fd12 3,6,13,15
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/setting/SettingsScreen.kt
+  s_212818f692ae60::t_4cdfd6e10ae55c 27,58-59,98,103-104,107-116,118-126,129-134,136-155
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_212818f692ae60::t_da84a8db3eb72a 852-856
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/field/SearchField.kt
+  s_212818f692ae60::t_318089200bbc5e 14-15,17-21,23-26,32-36,44,47-66,79-89,93,110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4f602fc6b6d6271f405c31d55d564d7d00f3c519",
+  "prompts": {},
+  "sessions": {
+    "s_212818f692ae60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0fdbc895-451d-49ad-939e-cb2016934418",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
