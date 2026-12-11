@@ -78,8 +78,6 @@ class MainActivity : BaseActivity() {
     private val profilePendingIntent by lazy { appGraph.profilePendingIntent }
     private val sourceMigrationSessionStore by lazy { appGraph.sourceMigrationSessionStore }
 
-    private val entryMergeNavigationFeature by lazy { appGraph.entryMergeNavigationFeature }
-
     private val activeProfileLock by lazy { appGraph.activeProfileLock }
 
     // To be checked by splash screen. If true then splash screen will be removed.
@@ -471,19 +469,8 @@ class MainActivity : BaseActivity() {
     }
 
     private suspend fun routeIntentToProfile(intent: Intent): IntentProfileRouting {
-        val explicitProfileId = intent.getLongExtra(Constants.PROFILE_EXTRA, -1L)
-        val profileId = if (explicitProfileId > -1L) {
-            explicitProfileId
-        } else {
-            val legacyNotificationEntryId = intent.extras
-                ?.takeIf { intent.getIntExtra("notificationId", -1) > -1 && it.containsKey(Constants.ENTRY_EXTRA) }
-                ?.getLong(Constants.ENTRY_EXTRA)
-                ?: return IntentProfileRouting.READY
-            entryMergeNavigationFeature.resolveLegacyNotification(legacyNotificationEntryId)
-                ?.requestedSubject
-                ?.profileId
-                ?: return IntentProfileRouting.REJECTED
-        }
+        val profileId = intent.getLongExtra(Constants.PROFILE_EXTRA, -1L)
+        if (profileId <= -1L) return IntentProfileRouting.READY
         if (profileId == profileManager.activeProfileId) {
             return IntentProfileRouting.READY
         }
