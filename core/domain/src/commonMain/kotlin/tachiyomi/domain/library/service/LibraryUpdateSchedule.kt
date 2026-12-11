@@ -34,4 +34,9 @@ interface LibraryUpdateSchedule {
 
     /** When the next automatic update of [profileId] is due to start, or null when none is scheduled. */
     fun nextRunFlow(profileId: Long): Flow<Long?>
+
+    companion object {
+        // Work queued under these names stays queued across app updates, so they never change
+        fun workName(profileId: Long): String = "LibraryUpdate-auto-$profileId"
+    }
 }

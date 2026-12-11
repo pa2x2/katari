@@ -1,5 +1,6 @@
 package app.katari.desktop.power
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.desktop.dbus.DbusConnection
@@ -21,6 +22,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * The calls run on a thread of their own, in order, so a hold closed at once is still taken and let go in turn.
  * Without the portal, or with a backend that can't inhibit, the screen locks as it would anyway.
  */
+@LinuxApi
 class PortalScreenIdleInhibitor : ScreenIdleInhibitor {
     private val calls = Executors.newSingleThreadExecutor { task ->
         Thread(task, "Screen idle inhibitor").apply { isDaemon = true }

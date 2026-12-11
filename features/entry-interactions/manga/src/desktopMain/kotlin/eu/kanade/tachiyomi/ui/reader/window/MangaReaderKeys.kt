@@ -1,8 +1,7 @@
 package eu.kanade.tachiyomi.ui.reader.window
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.input.key.Key
-import app.katari.presentation.kit.shortcut.ContextMenuKey
+import app.katari.entry.viewer.chrome.ui.window.ViewerFullScreenShortcut
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.shortcut.KeyboardShortcutHandler
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
@@ -11,7 +10,6 @@ import app.katari.presentation.kit.shortcut.ShortcutGroup
 import app.katari.presentation.kit.shortcut.ShortcutKeys
 import app.katari.presentation.kit.window.WindowFullScreen
 import eu.kanade.tachiyomi.ui.reader.screen.MangaReaderController
-import eu.kanade.tachiyomi.ui.reader.viewer.key.ReaderKeyChord
 import eu.kanade.tachiyomi.ui.reader.viewer.key.ReaderKeyCommand
 import eu.kanade.tachiyomi.ui.reader.viewer.key.chords
 import tachiyomi.i18n.*
@@ -29,16 +27,7 @@ internal fun MangaReaderKeys(controller: MangaReaderController, fullScreen: Wind
         KeyboardShortcutHandler(shortcut(command), enabled) { controller.onKeyCommand(command) }
     }
     if (fullScreen != null) {
-        KeyboardShortcutHandler(
-            shortcut(
-                "reader.fullScreen",
-                stringResource(MR.strings.keyboard_shortcut_full_screen),
-                ShortcutKeys.Chord(Key.F, "F"),
-            ),
-            enabled,
-        ) {
-            if (fullScreen.isFullScreen) fullScreen.leave() else fullScreen.enter()
-        }
+        KeyboardShortcutHandler(ViewerFullScreenShortcut, enabled, onTrigger = fullScreen::toggle)
     }
     val registry = LocalKeyboardShortcuts.current
     KeyboardShortcutHandler(ScreenShortcuts.ShortcutList) { registry?.toggleList() }
@@ -61,29 +50,9 @@ private fun shortcut(command: ReaderKeyCommand): KeyboardShortcut {
         ReaderKeyCommand.ZoomFit -> stringResource(MR.strings.reader_shortcut_zoom_fit)
     }
     val keys = command.chords.map { chord ->
-        ShortcutKeys.Chord(chord.key, keyName(chord), ctrl = chord.ctrl, shift = chord.shift)
+        ShortcutKeys.Chord.of(chord.key, ctrl = chord.ctrl, shift = chord.shift)
     }
     return shortcut("reader.${command.name}", label, *keys.toTypedArray())
-}
-
-@Composable
-private fun keyName(chord: ReaderKeyChord): String = when (chord.key) {
-    Key.DirectionRight -> "→"
-    Key.DirectionLeft -> "←"
-    Key.DirectionDown -> "↓"
-    Key.DirectionUp -> "↑"
-    Key.PageDown -> stringResource(MR.strings.key_page_down)
-    Key.PageUp -> stringResource(MR.strings.key_page_up)
-    Key.MoveHome -> stringResource(MR.strings.key_home)
-    Key.MoveEnd -> stringResource(MR.strings.key_end)
-    ContextMenuKey -> stringResource(MR.strings.key_menu)
-    Key.Equals -> if (chord.shift) "+" else "="
-    Key.NumPadAdd -> "+"
-    Key.Minus, Key.NumPadSubtract -> "−"
-    Key.Zero, Key.NumPad0 -> "0"
-    Key.N -> "N"
-    Key.P -> "P"
-    else -> error("No name for ${chord.key}")
 }
 
 private fun shortcut(id: String, label: String, vararg keys: ShortcutKeys) = KeyboardShortcut(

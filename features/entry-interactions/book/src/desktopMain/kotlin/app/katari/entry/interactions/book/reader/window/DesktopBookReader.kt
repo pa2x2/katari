@@ -22,6 +22,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.currentPlatformContext
 import app.katari.core.platform.power.ScreenIdleInhibitor
+import app.katari.core.platform.share.LinkSharing
 import app.katari.entry.interactions.book.document.reader.BookDocumentReaderContent
 import app.katari.entry.interactions.book.document.reader.BookDocumentReaderController
 import app.katari.entry.interactions.book.document.reader.BookDocumentReaderHost
@@ -35,8 +36,7 @@ import app.katari.entry.interactions.book.reader.BookReaderHostController
 import app.katari.entry.interactions.reader.window.BookReader
 import app.katari.entry.interactions.reader.window.BookReaderNavigation
 import app.katari.entry.interactions.reader.window.BookReaderWindowRequest
-import app.katari.entry.interactions.source.EntryChildWebViewAction
-import app.katari.entry.interactions.source.EntryChildWebViewResolution
+import app.katari.entry.interactions.source.EntryChildWebViewActions
 import app.katari.entry.viewer.chrome.ui.window.KeepScreenAwake
 import app.katari.entry.viewer.chrome.ui.window.ViewerFullScreen
 import app.katari.entry.viewer.chrome.ui.window.rememberReaderPointer
@@ -59,6 +59,7 @@ internal class DesktopBookReader(
     private val dependencies: BookReaderDependencies,
     private val preferences: BookDocumentReaderPreferences,
     private val screenIdleInhibitor: ScreenIdleInhibitor,
+    private val linkSharing: LinkSharing,
 ) : BookReader {
     @Composable
     override fun Content(request: BookReaderWindowRequest, navigation: BookReaderNavigation) {
@@ -111,7 +112,7 @@ internal class DesktopBookReader(
             controller = controller,
             onClose = navigation::close,
             onOpenWebView = { sourceChapter, webView ->
-                openWebView(context, navigation, webView, sourceChapter.owner.displayTitle)
+                webViewActions(navigation).openPage(context, webView, sourceChapter.owner.displayTitle)
             },
         )
     }
@@ -129,22 +130,14 @@ internal class DesktopBookReader(
             val messages = rememberScreenMessages()
             val reopening = remember { ReopenFlag() }
             val host = remember(context) {
+                val webViewActions = webViewActions(navigation)
                 BookDocumentReaderHost(
                     context = context,
-                    webViewActions = buildList {
-                        if (navigation.webViewAvailable) add(EntryChildWebViewAction.OPEN_IN_WEB_VIEW)
-                        add(EntryChildWebViewAction.OPEN_IN_BROWSER)
-                    },
+                    webViewActions = webViewActions.offered,
                     showMessage = { message -> messages.show(message) },
                     onClose = navigation::close,
                     onChildWebViewAction = { action, resolution, title ->
-                        when (action) {
-                            EntryChildWebViewAction.OPEN_IN_WEB_VIEW ->
-                                openWebView(context, navigation, resolution, title)
-                            EntryChildWebViewAction.OPEN_IN_BROWSER ->
-                                dependencies.linkOpener.open(context, resolution.url)
-                            EntryChildWebViewAction.SHARE -> error("The desktop book reader offers no sharing")
-                        }
+                        webViewActions.perform(context, action, resolution, title)
                     },
                     onOpenDefaultSettings = navigation::openReaderSettings,
                     onReopen = {
@@ -194,18 +187,11 @@ internal class DesktopBookReader(
         }
     }
 
-    private fun openWebView(
-        context: PlatformContext,
-        navigation: BookReaderNavigation,
-        resolution: EntryChildWebViewResolution.Available,
-        title: String?,
-    ) {
-        if (navigation.webViewAvailable) {
-            navigation.openWebView(resolution.url, title, resolution.sourceId)
-        } else {
-            dependencies.linkOpener.open(context, resolution.url)
-        }
-    }
+    private fun webViewActions(navigation: BookReaderNavigation) = EntryChildWebViewActions(
+        linkOpener = dependencies.linkOpener,
+        linkSharing = linkSharing,
+        openWebView = navigation::openWebView.takeIf { navigation.webViewAvailable },
+    )
 }
 
 /** The chapter the reader opens, and the session the open flow prepared for it, claimed with [sessionToken]. */

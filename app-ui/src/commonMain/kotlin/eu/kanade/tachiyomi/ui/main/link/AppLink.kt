@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.main.link
 import app.katari.sync.protocol.link.InviteLink
 import app.katari.sync.protocol.link.LinkCodeLink
 import app.katari.sync.protocol.link.ResetLink
+import kotlinx.serialization.Serializable
 import tachiyomi.domain.storage.DocumentUri
 
 /**
@@ -11,14 +12,19 @@ import tachiyomi.domain.storage.DocumentUri
  * Android manifest's intent filters, the desktop's launch arguments) and parses them with its own URI type; [of] reads
  * the parts it gets the same way on every platform.
  */
+@Serializable
 sealed interface AppLink {
+    @Serializable
     data class RestoreBackup(val backup: DocumentUri) : AppLink
 
+    @Serializable
     data class Entry(val entryId: Long) : AppLink
 
+    @Serializable
     data class AddExtensionStore(val indexUrl: String) : AppLink
 
     /** A linked device's code, an invite or a reset code with its server, from a scanned QR code or a sent link. */
+    @Serializable
     data class SyncCode(val server: String, val code: String) : AppLink
 
     /** The parts of a link [of] reads, as the platform's URI type parses them. */

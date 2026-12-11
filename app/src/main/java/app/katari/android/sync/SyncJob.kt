@@ -7,23 +7,20 @@ import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import app.katari.android.di.appGraph
 import app.katari.sync.client.trigger.SyncBackgroundRun
-import eu.kanade.tachiyomi.data.notification.Notifications
-import eu.kanade.tachiyomi.util.system.cancelNotification
-import eu.kanade.tachiyomi.util.system.notify
+import app.katari.sync.ui.notice.SyncNotifications
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
+import eu.kanade.tachiyomi.util.system.toResult
 import kotlinx.coroutines.flow.first
-import tachiyomi.domain.work.WorkOutcome
 
 /**
  * Runs [SyncBackgroundRun] for WorkManager, as the periodic sync, the hand-off, the retry or the long run its input
- * names. A long
- * run goes in the foreground, showing its progress as it goes.
+ * names. A long run goes in the foreground, showing its progress as it goes.
  */
 class SyncJob(context: Context, workerParams: WorkerParameters) : CoroutineWorker(context, workerParams) {
 
     private val graph = context.appGraph
     private val run = graph.syncBackgroundRun
-    private val notification = graph.syncLongRunNotification
+    private val notifications = graph.syncNotifications
 
     override suspend fun doWork(): Result {
         val outcome = when (inputData.getString(KIND)) {
@@ -32,23 +29,19 @@ class SyncJob(context: Context, workerParams: WorkerParameters) : CoroutineWorke
             LONG_RUN -> {
                 setForegroundSafely()
                 try {
-                    run.longRun { applicationContext.notify(Notifications.ID_SYNC_LONG_RUN, notification.build(it)) }
+                    run.longRun(notifications::showLongRun)
                 } finally {
-                    applicationContext.cancelNotification(Notifications.ID_SYNC_LONG_RUN)
+                    notifications.withdrawLongRun()
                 }
             }
             else -> run.periodic()
         }
-        return when (outcome) {
-            WorkOutcome.Done -> Result.success()
-            WorkOutcome.RetryLater -> Result.retry()
-            WorkOutcome.Failed -> Result.failure()
-        }
+        return outcome.toResult()
     }
 
-    override suspend fun getForegroundInfo(): ForegroundInfo = ForegroundInfo(
-        Notifications.ID_SYNC_LONG_RUN,
-        notification.build(graph.syncStatusFlow.status().first()),
+    override suspend fun getForegroundInfo(): ForegroundInfo = graph.notificationPoster.foreground(
+        SyncNotifications.LONG_RUN,
+        notifications.longRun(graph.syncStatusFlow.status().first()),
         ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
     )
 

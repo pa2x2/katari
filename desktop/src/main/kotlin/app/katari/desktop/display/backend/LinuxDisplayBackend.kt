@@ -1,5 +1,6 @@
 package app.katari.desktop.display.backend
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.display.scroll.PreciseScrolling
 import app.katari.desktop.display.scroll.natural.SystemNaturalScrolling
 import app.katari.desktop.display.scroll.natural.TouchpadPreferences
@@ -22,6 +23,7 @@ import java.awt.Window
  * named after [applicationId] as their `WM_CLASS`, as the app's desktop entry is, so the desktop shows them as the
  * app's.
  */
+@LinuxApi
 class LinuxDisplayBackend(
     private val applicationId: String,
     private val sessionScale: SessionScale,

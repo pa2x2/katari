@@ -1,5 +1,6 @@
 package app.katari.desktop.storage
 
+import app.katari.core.common.platform.LinuxApi
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.Path
@@ -10,6 +11,7 @@ import kotlin.io.path.readLines
  * `user-dirs.dirs`, which xdg-user-dirs writes in the language of the user's desktop. The app's own folders are named
  * [appDirectoryName] in each base directory.
  */
+@LinuxApi
 class XdgDesktopDirectories(
     private val appDirectoryName: String,
     private val environment: Map<String, String> = System.getenv(),

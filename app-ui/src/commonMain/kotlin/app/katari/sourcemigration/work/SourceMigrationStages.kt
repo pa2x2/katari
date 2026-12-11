@@ -13,7 +13,8 @@ import dev.zacsweers.metro.SingleIn
 
 /**
  * The stages of a Source Migration session: each start moves the session into its queued stage, or leaves it where
- * it is when its stage doesn't allow the start, and only then hands it to the platform's [SourceMigrationWork].
+ * it is when its stage doesn't allow the start, and only then hands it to the platform's [SourceMigrationWork]. Work
+ * stopped here takes the session's notification with it.
  */
 @Inject
 @SingleIn(AppScope::class)
@@ -22,6 +23,7 @@ class SourceMigrationStages(
     private val store: SourceMigrationSessionStore,
     private val executionPlanner: SourceMigrationExecutionPlanner,
     private val work: SourceMigrationWork,
+    private val notifier: SourceMigrationNotifier,
 ) : SourceMigrationWorkScheduler {
     override suspend fun startDiscovery(sessionId: SourceMigrationSessionId): Boolean {
         val session = store.get(sessionId) ?: return false
@@ -56,6 +58,7 @@ class SourceMigrationStages(
             val _ = store.transitionStage(sessionId, stage, SourceMigrationSessionStage.DISCOVERY_PAUSED)
         }
         work.stopDiscovery(sessionId)
+        notifier.withdraw(sessionId)
     }
 
     override suspend fun discardPreparation(sessionId: SourceMigrationSessionId): Boolean {
@@ -64,6 +67,7 @@ class SourceMigrationStages(
 
         store.requestCancellation(sessionId)
         work.stopSession(sessionId)
+        notifier.withdraw(sessionId)
         store.delete(sessionId)
         return true
     }
@@ -136,6 +140,7 @@ class SourceMigrationStages(
             val _ = store.transitionStage(sessionId, stage, SourceMigrationSessionStage.EXECUTION_PAUSED)
         }
         work.stopExecution(sessionId)
+        notifier.withdraw(sessionId)
     }
 
     private companion object {

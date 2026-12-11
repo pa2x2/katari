@@ -10,6 +10,7 @@ import app.katari.entry.interactions.runtime.EntryInteractions
 import app.katari.entry.interactions.translate.ahead.EntryTranslateAhead
 import app.katari.entry.interactions.translate.download.EntryTranslateDownloadChaining
 import app.katari.entry.interactions.translate.download.EntryTranslateDownloadRules
+import app.katari.entry.interactions.translate.notification.EntryTranslatePausedNotification
 import app.katari.entry.interactions.translate.work.EntryTranslateConditions
 import app.katari.entry.interactions.translate.work.EntryTranslateQueueRunner
 import app.katari.entry.interactions.translate.work.EntryTranslateRun
@@ -67,7 +68,20 @@ object EntryTranslateBindings {
     internal fun run(
         runner: EntryTranslateQueueRunner,
         conditions: EntryTranslateConditions,
-    ): EntryTranslateRun = EntryTranslateRun(runner = runner, conditions = conditions)
+        notifications: EntryTranslateNotificationPresenter,
+    ): EntryTranslateRun = EntryTranslateRun(runner = runner, conditions = conditions, notifications = notifications)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    internal fun pausedNotification(
+        conditions: EntryTranslateConditions,
+        runner: EntryTranslateQueueRunner,
+        notifications: EntryTranslateNotificationPresenter,
+    ): EntryTranslatePausedNotification = EntryTranslatePausedNotification(
+        conditions = conditions,
+        runner = runner,
+        notifications = notifications,
+    )
 
     @Provides
     @SingleIn(AppScope::class)
@@ -157,9 +171,11 @@ object EntryTranslateBindings {
         @AppCoroutineScope scope: () -> CoroutineScope,
         downloadChaining: () -> EntryTranslateDownloadChaining,
         downloadRules: () -> EntryTranslateDownloadRules,
+        pausedNotification: () -> EntryTranslatePausedNotification,
     ): StartupWarmup = StartupWarmup {
         val appScope = scope()
         appScope.launch { downloadChaining().run() }
         appScope.launch { downloadRules().run() }
+        appScope.launch { pausedNotification().run() }
     }
 }

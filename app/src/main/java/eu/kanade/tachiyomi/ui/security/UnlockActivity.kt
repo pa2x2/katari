@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.security
 import android.os.Bundle
 import app.katari.android.di.appGraph
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
-import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegate
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.*
@@ -34,9 +33,7 @@ class UnlockActivity : BaseActivity() {
     override fun onUnclaimedAuthenticationResult(result: BiometricAuthenticationResult) {
         when (result) {
             BiometricAuthenticationResult.Success -> {
-                val profileManager = appGraph.profileManager
-                profileManager.markProfileAuthenticated(profileManager.activeProfileId)
-                SecureActivityDelegate.unlock()
+                appGraph.activeProfileLock.unlocked(appGraph.profileManager.activeProfileId)
                 finish()
             }
             is BiometricAuthenticationResult.Error -> {

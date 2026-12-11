@@ -104,7 +104,7 @@ class AndroidAppUpdatePlatform internal constructor(
     override suspend fun verify(update: AvailableUpdate) {
         val downloaded = downloaded ?: throw AppUpdateException(AppUpdateError.Damaged)
         try {
-            verifier.verify(downloaded.apk, update.asset.sha256, verifier.selfUpdate())
+            verifier.verify(downloaded.apk, verifier.selfUpdate())
         } catch (e: AppUpdateException) {
             if (e.error == AppUpdateError.Damaged) downloader.clear()
             throw e

@@ -8,7 +8,6 @@ import app.katari.android.launch.startActivityOrToast
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.tachiyomi.extension.installer.Installer
-import eu.kanade.tachiyomi.extension.kind.ExtensionKinds
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.util.ExtensionInstallActivity
 import eu.kanade.tachiyomi.extension.util.ExtensionInstallReceiver
@@ -33,7 +32,6 @@ class AndroidExtensionPackageInstaller(
     private val context: Context,
     basePreferences: BasePreferences,
     private val loader: ExtensionLoader,
-    private val kinds: ExtensionKinds,
     private val files: ExtensionFiles,
 ) : ExtensionPackageInstaller {
 
@@ -100,22 +98,7 @@ class AndroidExtensionPackageInstaller(
      * Throws with what stopped it when the extension can't be installed.
      */
     private fun installPrivateExtensionFile(file: File, extension: ExtensionPackage) {
-        check(kinds.isExtension(extension)) { "${extension.packageName} isn't an extension" }
-        val currentExtension = loader.getExtensionPackageFromPkgName(extension.packageName)
-
-        if (currentExtension != null) {
-            check(extension.versionCode >= currentExtension.versionCode) {
-                "The installed version is newer, and downgrading isn't allowed"
-            }
-
-            val extensionSignatures = extension.signatures
-            check(!extensionSignatures.isNullOrEmpty()) { "The extension isn't signed" }
-            val currentSignatures =
-                checkNotNull(currentExtension.signatures) { "The installed extension isn't signed" }
-            check(extensionSignatures.containsAll(currentSignatures)) {
-                "It isn't signed with the same key as the installed extension"
-            }
-        }
+        val currentExtension = loader.checkPrivateReplacement(extension)
 
         val target = AndroidExtensionPackages.privateApk(files, extension.packageName)
         val staged = File(target.parentFile, "${target.name}.part")

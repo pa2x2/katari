@@ -1,5 +1,6 @@
 package app.katari.desktop.display.x11
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.display.scroll.natural.DisplayTouchpads
 import com.sun.jna.NativeLong
 import com.sun.jna.Pointer
@@ -15,6 +16,7 @@ import com.sun.jna.ptr.PointerByReference
  * touchpads scroll naturally, so a change in the system's settings counts from when the pointer comes back. Used by
  * the thread that reads [display].
  */
+@LinuxApi
 internal class X11ScrollDevices(
     private val xlib: Xlib,
     private val xInput: XInput,

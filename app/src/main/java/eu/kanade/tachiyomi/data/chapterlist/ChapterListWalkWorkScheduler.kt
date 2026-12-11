@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.util.system.setBackoffCriteria
 import eu.kanade.tachiyomi.util.system.workManager
 import tachiyomi.domain.entry.interactor.WalkPendingChapterLists
 import tachiyomi.domain.entry.service.ChapterListWalkScheduler
+import tachiyomi.domain.entry.service.ChapterListWalkScheduler.Companion.WORK_NAME
 
 @Inject
 @SingleIn(AppScope::class)
@@ -20,13 +21,9 @@ class ChapterListWalkWorkScheduler(private val application: Application) : Chapt
         val request = OneTimeWorkRequestBuilder<ChapterListWalkJob>()
             .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
             .setBackoffCriteria(WalkPendingChapterLists.BACKOFF)
-            .addTag(TAG)
+            .addTag(WORK_NAME)
             .build()
         val policy = if (restart) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.APPEND_OR_REPLACE
-        application.workManager.enqueueUniqueWork(TAG, policy, request)
-    }
-
-    private companion object {
-        const val TAG = "ChapterListWalk"
+        application.workManager.enqueueUniqueWork(WORK_NAME, policy, request)
     }
 }

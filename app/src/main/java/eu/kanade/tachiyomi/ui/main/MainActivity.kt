@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.main
 
 import android.animation.ValueAnimator
-import android.app.SearchManager
 import android.app.assist.AssistContent
 import android.content.Intent
 import android.os.Build
@@ -35,21 +34,15 @@ import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.interpolator.view.animation.LinearOutSlowInInterpolator
 import androidx.lifecycle.lifecycleScope
 import app.katari.android.di.appGraph
-import app.katari.android.sync.SyncNavigation
 import app.katari.appupdate.ui.AppUpdatePrompt
-import app.katari.entry.interactions.source.EntrySourceNavigation
-import app.katari.entry.viewer.settings.navigation.ViewerSettingsNavigation
 import app.katari.presentation.kit.feedback.AppMessagesHost
 import app.katari.presentation.kit.feedback.isLight
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.surface.isLight
 import app.katari.profiles.core.Profile
-import app.katari.sourcemigration.review.SourceMigrationReviewScreen
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
-import app.katari.sourcemigration.work.SourceMigrationNotifier
-import app.katari.sync.ui.question.SyncQuestionsScreen
-import app.katari.translation.api.host.TranslationSettingsNavigation
+import app.katari.sourcemigration.work.SourceMigrationNavigation
 import app.katari.ui.host.HomeHost
 import app.katari.ui.host.HomeLaunchState
 import cafe.adriel.voyager.navigator.Navigator
@@ -57,27 +50,13 @@ import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
 import eu.kanade.presentation.components.DownloadedOnlyBannerTone
 import eu.kanade.presentation.components.IncognitoModeBannerTone
 import eu.kanade.presentation.components.IndexingBannerTone
-import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationScreen
 import eu.kanade.presentation.util.AssistContentScreen
-import eu.kanade.tachiyomi.data.backup.BackupNavigation
+import eu.kanade.tachiyomi.data.notification.AndroidNotificationPoster
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
-import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegate
-import eu.kanade.tachiyomi.ui.browse.BrowseTab
-import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
-import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesScreen
-import eu.kanade.tachiyomi.ui.deeplink.DeepLinkScreen
-import eu.kanade.tachiyomi.ui.home.HomeScreen
-import eu.kanade.tachiyomi.ui.library.update.LibraryUpdateSettingsNavigation
-import eu.kanade.tachiyomi.ui.library.update.report.LibraryUpdateReportNavigation
-import eu.kanade.tachiyomi.ui.library.update.report.LibraryUpdateReportScreen
-import eu.kanade.tachiyomi.ui.main.link.AppLink
-import eu.kanade.tachiyomi.ui.main.link.openAppLink
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
+import eu.kanade.tachiyomi.ui.main.destination.openHomeDestination
 import eu.kanade.tachiyomi.ui.security.BiometricAuthentication.authenticate
-import eu.kanade.tachiyomi.ui.setting.SettingsScreen
-import eu.kanade.tachiyomi.ui.stats.recap.StatisticsRecapNavigation
-import eu.kanade.tachiyomi.ui.stats.recap.StatisticsRecapScreen
-import eu.kanade.tachiyomi.ui.translator.TranslatorScreen
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.isBenchmarkBuildType
 import eu.kanade.tachiyomi.util.system.isNavigationBarNeedsScrim
@@ -99,7 +78,7 @@ class MainActivity : BaseActivity() {
     private val profilePendingIntent by lazy { appGraph.profilePendingIntent }
     private val sourceMigrationSessionStore by lazy { appGraph.sourceMigrationSessionStore }
 
-    private val entryMergeNavigationFeature by lazy { appGraph.entryMergeNavigationFeature }
+    private val activeProfileLock by lazy { appGraph.activeProfileLock }
 
     // To be checked by splash screen. If true then splash screen will be removed.
     private var ready = false
@@ -256,7 +235,7 @@ class MainActivity : BaseActivity() {
             startupProfiles = startupSnapshot.visibleProfiles
             setAppCompatDelegateThemeMode(uiPreferences.themeMode.get())
 
-            val requiresProfileUnlock = initialProfile?.let { startupProfileRequiresAuthNow(it.id) } == true
+            val requiresProfileUnlock = initialProfile?.let { activeProfileLock.requiresUnlock(it.id) } == true
             val shouldSkipProfileAuth = shouldSkipStartupProfileAuth()
             val startupDecision = resolveInitialStartupGateDecision(
                 shouldShowPicker = startupSnapshot.shouldShowPicker,
@@ -283,7 +262,7 @@ class MainActivity : BaseActivity() {
                 gateProfiles.size == 1
             ) {
                 val profile = activeProfile ?: gateProfiles.firstOrNull()
-                val requiresProfileUnlock = profile?.let { startupProfileRequiresAuthNow(it.id) } == true
+                val requiresProfileUnlock = profile?.let { activeProfileLock.requiresUnlock(it.id) } == true
                 val shouldSkipProfileAuth = shouldSkipStartupProfileAuth()
                 val startupDecision = resolvePickerCollapseStartupGateDecision(
                     profile = profile,
@@ -312,8 +291,7 @@ class MainActivity : BaseActivity() {
             val profile = pendingAuthProfile ?: return@LaunchedEffect
 
             if (authenticateProfile(profile)) {
-                profileManager.markProfileAuthenticated(profile.id)
-                SecureActivityDelegate.unlock()
+                activeProfileLock.unlocked(profile.id)
                 val selectedProfileId = pendingSelectedProfileId
                 if (selectedProfileId != null) {
                     completeStartupProfileSelection(selectedProfileId)
@@ -351,7 +329,7 @@ class MainActivity : BaseActivity() {
                 isLocked = { profileManager.profileRequiresUnlock(it.id) },
                 authProfileName = pendingAuthProfile?.name,
                 onProfileSelected = { profile ->
-                    if (startupProfileRequiresAuthNow(profile.id)) {
+                    if (activeProfileLock.requiresUnlock(profile.id)) {
                         pendingSelectedProfileId = profile.id
                         pendingAuthProfileId = profile.id
                         startupGateState = ProfileStartupGateState.Authenticating
@@ -451,8 +429,12 @@ class MainActivity : BaseActivity() {
     }
 
     private suspend fun handleIntentAction(intent: Intent, navigator: Navigator, isLaunch: Boolean): Boolean {
-        if (intent.action == SourceMigrationNotifier.ACTION_OPEN_SOURCE_MIGRATION_SESSION) {
-            val sessionId = intent.getStringExtra(SourceMigrationNotifier.EXTRA_SOURCE_MIGRATION_SESSION_ID)
+        if (intent.action == AndroidNotificationPoster.ACTION_ANSWER) {
+            appGraph.notificationPoster.answer(intent)
+            return true
+        }
+        if (intent.action == SourceMigrationNavigation.ACTION_OPEN_SESSION) {
+            val sessionId = intent.getStringExtra(SourceMigrationNavigation.EXTRA_SESSION_ID)
                 ?.takeIf(String::isNotBlank)
                 ?.let(::SourceMigrationSessionId)
                 ?: return false
@@ -465,168 +447,30 @@ class MainActivity : BaseActivity() {
             IntentProfileRouting.SWITCHED -> return true
             IntentProfileRouting.REJECTED -> return false
         }
-        val notificationId = intent.getIntExtra("notificationId", -1)
-        if (notificationId > -1) {
-            NotificationReceiver.dismissNotification(
-                applicationContext,
-                notificationId,
-                intent.getIntExtra("groupId", 0),
-            )
-        }
+        appGraph.notificationPoster.withdrawAnswered(intent)
         if (NotificationReceiver.dispatchProfileNotificationIntent(this, intent)) {
             // An app started only to open a notification's chapter would leave its viewer for the Library; it leaves
             // for the chapter's entry instead. An app already open keeps the screen the viewer opened over.
             if (isLaunch) {
                 NotificationReceiver.routedChildEntryId(intent)?.let { entryId ->
-                    lifecycleScope.launch { HomeScreen.openTab(HomeScreen.Tab.Library(entryIdToOpen = entryId)) }
+                    openHomeDestination(navigator, HomeDestination.Entry(profileManager.activeProfileId, entryId))
                 }
             }
             return true
         }
-
-        val tabToOpen = when (intent.action) {
-            Constants.SHORTCUT_LIBRARY,
-            Constants.SHORTCUT_MANGA,
-            Constants.SHORTCUT_ANIME,
-            Constants.SHORTCUT_UPDATES,
-            Constants.SHORTCUT_HISTORY,
-            Constants.SHORTCUT_SOURCES,
-            Constants.SHORTCUT_EXTENSIONS,
-            Constants.SHORTCUT_DOWNLOADS,
-            -> {
-                val tab = resolveShortcutTab(
-                    action = intent.action,
-                    entryIdToOpen = intent.extras
-                        ?.takeIf { it.containsKey(Constants.ENTRY_EXTRA) }
-                        ?.getLong(Constants.ENTRY_EXTRA),
-                ) ?: return false
-                if (intent.action != Constants.SHORTCUT_LIBRARY) {
-                    navigator.popUntilRoot()
-                }
-                tab
-            }
-            Intent.ACTION_APPLICATION_PREFERENCES -> {
-                navigator.push(SettingsScreen())
-                null
-            }
-            LibraryUpdateReportNavigation.ACTION_OPEN_REPORT -> {
-                navigator.popUntilRoot()
-                navigator.push(LibraryUpdateReportScreen())
-                null
-            }
-            StatisticsRecapNavigation.ACTION_OPEN_RECAP -> {
-                navigator.popUntilRoot()
-                navigator.push(StatisticsRecapScreen(StatisticsRecapNavigation.periodOf(intent) ?: return false))
-                null
-            }
-            EntrySourceNavigation.ACTION_OPEN_SOURCE_SETTINGS -> {
-                val sourceId = intent.getLongExtra(EntrySourceNavigation.EXTRA_SOURCE_ID, -1L)
-                    .takeIf { it != -1L }
-                    ?: return false
-                navigator.push(SourcePreferencesScreen(sourceId))
-                null
-            }
-            TranslationSettingsNavigation.ACTION_OPEN_SETTINGS -> {
-                navigator.push(SettingsScreen(SettingsScreen.Destination.Translation))
-                null
-            }
-            BackupNavigation.ACTION_OPEN_DESTINATION -> {
-                val destination = intent.getStringExtra(BackupNavigation.EXTRA_DESTINATION) ?: return false
-                navigator.popUntilRoot()
-                navigator.push(SettingsScreen(BackupDestinationScreen(destination)))
-                null
-            }
-            SyncNavigation.ACTION_OPEN_SYNC -> {
-                navigator.popUntilRoot()
-                navigator.push(SettingsScreen(SettingsScreen.Destination.Sync))
-                null
-            }
-            SyncNavigation.ACTION_OPEN_SYNC_QUESTIONS -> {
-                navigator.popUntilRoot()
-                navigator.push(SyncQuestionsScreen())
-                null
-            }
-            LibraryUpdateSettingsNavigation.ACTION_OPEN_SETTINGS -> {
-                navigator.popUntilRoot()
-                navigator.push(SettingsScreen(SettingsScreen.Destination.LibraryUpdates))
-                null
-            }
-            SourceMigrationNotifier.ACTION_OPEN_SOURCE_MIGRATION_SESSION -> {
-                val sessionId = intent.getStringExtra(SourceMigrationNotifier.EXTRA_SOURCE_MIGRATION_SESSION_ID)
-                    ?.takeIf(String::isNotBlank)
-                    ?.let(::SourceMigrationSessionId)
-                    ?: return false
-                navigator.popUntilRoot()
-                navigator.push(SourceMigrationReviewScreen(sessionId))
-                null
-            }
-            ViewerSettingsNavigation.ACTION_OPEN_SETTINGS -> {
-                navigator.push(
-                    SettingsScreen(
-                        destination = SettingsScreen.Destination.Readers,
-                        viewerSettingsSurfaceId = intent.getStringExtra(
-                            ViewerSettingsNavigation.EXTRA_SURFACE_ID,
-                        ),
-                        viewerSettingsHighlight = intent.getStringExtra(ViewerSettingsNavigation.EXTRA_HIGHLIGHT),
-                    ),
-                )
-                null
-            }
-            Intent.ACTION_SEND -> {
-                intent.getStringExtra(Intent.EXTRA_TEXT)
-                    ?.takeIf(String::isNotBlank)
-                    ?.let { navigator.push(TranslatorScreen(it)) }
-                null
-            }
-            Intent.ACTION_SEARCH, "com.google.android.gms.actions.SEARCH_ACTION" -> {
-                // If the intent match the "standard" Android search intent
-                // or the Google-specific search intent (triggered by saying or typing "search *query* on *Tachiyomi*" in Google Search/Google Assistant)
-
-                // Get the search query provided in extras, and if not null, perform a global search with it.
-                val query = intent.getStringExtra(SearchManager.QUERY)
-                if (!query.isNullOrEmpty()) {
-                    navigator.popUntilRoot()
-                    navigator.push(DeepLinkScreen(query))
-                }
-                null
-            }
-            INTENT_SEARCH -> {
-                val query = intent.getStringExtra(INTENT_SEARCH_QUERY)
-                if (!query.isNullOrEmpty()) {
-                    val filter = intent.getStringExtra(INTENT_SEARCH_FILTER)
-                    navigator.popUntilRoot()
-                    navigator.push(GlobalSearchScreen(query, filter))
-                }
-                null
-            }
-            Intent.ACTION_VIEW -> {
-                intent.data?.let { AppLink.of(AndroidUriLinkParts(it)) }?.let(navigator::openAppLink)
-                null
-            }
-            else -> return false
-        }
-
-        if (tabToOpen != null) {
-            lifecycleScope.launch { HomeScreen.openTab(tabToOpen) }
-        }
-
+        val destination = homeDestinationOf(intent, profileManager.activeProfileId) ?: return false
+        openHomeDestination(navigator, destination)
         return true
     }
 
+    // A tab opens only once the home's screen takes it, which the launch's remaining work doesn't wait for
+    private fun openHomeDestination(navigator: Navigator, destination: HomeDestination) {
+        lifecycleScope.launch { navigator.openHomeDestination(destination) }
+    }
+
     private suspend fun routeIntentToProfile(intent: Intent): IntentProfileRouting {
-        val explicitProfileId = intent.getLongExtra(Constants.PROFILE_EXTRA, -1L)
-        val profileId = if (explicitProfileId > -1L) {
-            explicitProfileId
-        } else {
-            val legacyNotificationEntryId = intent.extras
-                ?.takeIf { intent.getIntExtra("notificationId", -1) > -1 && it.containsKey(Constants.ENTRY_EXTRA) }
-                ?.getLong(Constants.ENTRY_EXTRA)
-                ?: return IntentProfileRouting.READY
-            entryMergeNavigationFeature.resolveLegacyNotification(legacyNotificationEntryId)
-                ?.requestedSubject
-                ?.profileId
-                ?: return IntentProfileRouting.REJECTED
-        }
+        val profileId = intent.getLongExtra(Constants.PROFILE_EXTRA, -1L)
+        if (profileId <= -1L) return IntentProfileRouting.READY
         if (profileId == profileManager.activeProfileId) {
             return IntentProfileRouting.READY
         }
@@ -634,8 +478,7 @@ class MainActivity : BaseActivity() {
             ?: return IntentProfileRouting.REJECTED
         if (profileManager.profileRequiresAuthNow(profileId)) {
             if (!authenticateProfile(profile)) return IntentProfileRouting.REJECTED
-            profileManager.markProfileAuthenticated(profileId)
-            SecureActivityDelegate.unlock()
+            activeProfileLock.unlocked(profileId)
         }
         profilePendingIntent.store(intent)
         profileManager.setActiveProfile(profileId)
@@ -660,20 +503,8 @@ class MainActivity : BaseActivity() {
         )
     }
 
-    /**
-     * Whether opening [profileId] at start must authenticate now, decided as the in-app profile switch decides it: the
-     * open profile while the app lock holds it, any other once its own "Lock when idle" delay has run out.
-     */
-    private fun startupProfileRequiresAuthNow(profileId: Long): Boolean {
-        return if (profileId == profileManager.activeProfileId) {
-            profileManager.profileRequiresUnlock(profileId) && SecureActivityDelegate.requireUnlock
-        } else {
-            profileManager.profileRequiresAuthNow(profileId)
-        }
-    }
-
     private fun shouldSkipStartupProfileAuth(): Boolean {
-        return securityPreferences.useAuthenticator.get() && SecureActivityDelegate.requireUnlock
+        return securityPreferences.useAuthenticator.get() && activeProfileLock.isHeld.value
     }
 
     companion object {
@@ -682,29 +513,6 @@ class MainActivity : BaseActivity() {
         const val INTENT_SEARCH_FILTER = "filter"
         private const val STATE_STARTUP_COMPLETED = "startup_completed"
         private const val STATE_ALLOW_APP_UNLOCK_PROMPT = "allow_app_unlock_prompt"
-    }
-}
-
-internal fun resolveShortcutTab(
-    action: String?,
-    entryIdToOpen: Long? = null,
-): HomeScreen.Tab? {
-    return when (action) {
-        Constants.SHORTCUT_LIBRARY -> HomeScreen.Tab.Library()
-        Constants.SHORTCUT_MANGA -> {
-            val idToOpen = entryIdToOpen ?: return null
-            HomeScreen.Tab.Library(entryIdToOpen = idToOpen)
-        }
-        Constants.SHORTCUT_ANIME -> {
-            val idToOpen = entryIdToOpen ?: return null
-            HomeScreen.Tab.Library(entryIdToOpen = idToOpen)
-        }
-        Constants.SHORTCUT_UPDATES -> HomeScreen.Tab.Updates
-        Constants.SHORTCUT_HISTORY -> HomeScreen.Tab.History
-        Constants.SHORTCUT_SOURCES -> HomeScreen.Tab.Browse(BrowseTab.Page.Sources)
-        Constants.SHORTCUT_EXTENSIONS -> HomeScreen.Tab.Browse(BrowseTab.Page.Extensions)
-        Constants.SHORTCUT_DOWNLOADS -> HomeScreen.Tab.More(toDownloads = true)
-        else -> null
     }
 }
 

@@ -42,8 +42,17 @@ class AppDebugInfo(
             .joinToString("\n")
     }
 
+    /**
+     * What a log dump holds before the platform's logs: the [summary], the extensions that misbehave and [exception],
+     * each followed by a blank line.
+     */
+    suspend fun logDumpHeader(deviceLines: List<String>, exception: Throwable?): String =
+        listOfNotNull(summary(deviceLines), problematicExtensions(), exception?.toString()).joinToString("") {
+            "$it\n\n"
+        }
+
     /** The installed extensions that are outdated, orphaned, overridden or not loaded; null when there are none. */
-    suspend fun problematicExtensions(): String? {
+    private suspend fun problematicExtensions(): String? {
         val management = extensions.value
         val availableExtensions = management.available.first().associateBy { it.pkgName }
 

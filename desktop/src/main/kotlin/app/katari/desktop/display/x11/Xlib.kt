@@ -1,5 +1,6 @@
 package app.katari.desktop.display.x11
 
+import app.katari.core.common.platform.LinuxApi
 import com.sun.jna.FunctionMapper
 import com.sun.jna.Library
 import com.sun.jna.Native
@@ -15,6 +16,7 @@ import com.sun.jna.ptr.IntByReference
  * An X window or atom is a C `unsigned long`. Xlib's requests return nothing a caller can act on, so their results
  * may go unused.
  */
+@LinuxApi
 internal interface Xlib : Library {
     /** A connection of its own to the display [name] names, or to `DISPLAY`'s for null; null when there is none. */
     fun openDisplay(name: String?): Pointer?
@@ -170,6 +172,7 @@ internal class XGenericEventCookie(memory: Pointer) : Structure(memory) {
 }
 
 /** The system's Xlib, or null where none loads, such as on a system without X11. */
+@LinuxApi
 internal val xlib: Xlib? by lazy {
     LIBRARY_NAMES.firstNotNullOfOrNull { name ->
         try {

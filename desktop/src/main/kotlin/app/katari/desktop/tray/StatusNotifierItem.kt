@@ -1,5 +1,6 @@
 package app.katari.desktop.tray
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.application.icon.AppIcon
 import app.katari.desktop.dbus.DbusConnection
 import app.katari.desktop.dbus.DbusException
@@ -26,7 +27,7 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Linux: an icon in the desktop's tray as StatusNotifierItem describes one, which KDE Plasma, GNOME's AppIndicator
- * extension, Cinnamon, Xfce, MATE and the bars of tiling compositors show, with [menu] as its menu through
+ * extension, Cinnamon, Xfce, MATE and the bars of tiling compositors show, with its menu ([StatusNotifierMenu]) through
  * `com.canonical.dbusmenu`. Clicking the icon, or an item of the menu, hands [onRequest] what was asked, on the item's
  * own thread.
  *
@@ -34,20 +35,23 @@ import kotlin.time.Duration.Companion.seconds
  * the watcher: it registers while [show]n and a watcher runs, again whenever a watcher starts, and lets go of its name
  * to leave the tray. It serves from [start] until [close] on a connection of its own.
  */
+@LinuxApi
 internal class StatusNotifierItem(
     private val id: String,
     private val title: String,
-    private val menu: TrayMenu,
+    openLabel: String,
+    quitLabel: String,
     private val onRequest: (TrayRequest) -> Unit,
-) : AutoCloseable {
+) : TrayIcon {
+    private val menu = StatusNotifierMenu(openLabel, quitLabel)
     private val host = MutableStateFlow(false)
     private val shownInTray = MutableStateFlow(false)
 
     /** Whether a tray that shows such icons runs in the session. */
-    val hostAvailable: StateFlow<Boolean> = host.asStateFlow()
+    override val hostAvailable: StateFlow<Boolean> = host.asStateFlow()
 
     /** Whether the icon is in a tray now: [show]n, registered with the session's watcher, and a tray runs. */
-    val isShown: StateFlow<Boolean> = shownInTray.asStateFlow()
+    override val isShown: StateFlow<Boolean> = shownInTray.asStateFlow()
 
     // The name the watcher knows the item by, which the specification builds from the process and the item in it
     private val busName = "org.kde.StatusNotifierItem-${ProcessHandle.current().pid()}-1"
@@ -70,12 +74,12 @@ internal class StatusNotifierItem(
     private var registered = false
     private var activationToken: String? = null
 
-    fun start() {
+    override fun start() {
         Thread(::serve, "Tray").apply { isDaemon = true }.start()
     }
 
-    /** Puts the icon in the tray or takes it out; cheap, as the serving thread does it. */
-    fun show(show: Boolean) {
+    /** Cheap, as the serving thread does it. */
+    override fun show(show: Boolean) {
         wanted = show
         bus?.wakeUp()
     }
@@ -220,7 +224,7 @@ internal class StatusNotifierItem(
                 val parentId = body.getOrNull(0) as? Int
                 val layout = parentId?.let { menu.layout(it, body.strings(2)) }
                     ?: return bus.replyError(call, INVALID_ARGS, "No menu item $parentId")
-                bus.reply(call, "u${TrayMenu.LAYOUT_SIGNATURE}", TrayMenu.REVISION, layout)
+                bus.reply(call, "u${StatusNotifierMenu.LAYOUT_SIGNATURE}", StatusNotifierMenu.REVISION, layout)
             }
             "GetGroupProperties" -> bus.reply(
                 call,

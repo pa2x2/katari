@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.network.tls
 
+import app.katari.core.common.platform.LinuxApi
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.io.IOException
@@ -22,6 +23,7 @@ import kotlin.io.path.readText
  *
  * @param root the file system root, another folder only in tests.
  */
+@LinuxApi
 class LinuxCertificateAuthorities(
     private val environment: Map<String, String> = System.getenv(),
     private val root: Path = Path("/"),

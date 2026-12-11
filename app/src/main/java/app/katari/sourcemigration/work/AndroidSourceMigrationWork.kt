@@ -7,6 +7,10 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.workDataOf
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
+import app.katari.sourcemigration.work.SourceMigrationWork.Companion.DISCOVERY_WORK_NAME
+import app.katari.sourcemigration.work.SourceMigrationWork.Companion.EXECUTION_WORK_NAME
+import app.katari.sourcemigration.work.SourceMigrationWork.Companion.discoveryWorkName
+import app.katari.sourcemigration.work.SourceMigrationWork.Companion.executionWorkName
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -16,13 +20,11 @@ import kotlinx.coroutines.guava.await
 
 /**
  * A session's discovery and execution as WorkManager work, one unique work of each per session, tagged with the
- * session so all of it can be stopped at once. Stopping work also takes its notification away.
+ * session so all of it can be stopped at once.
  */
 @Inject
 @SingleIn(AppScope::class)
 class AndroidSourceMigrationWork(private val context: Context) : SourceMigrationWork {
-    private val notifier = SourceMigrationNotifier(context)
-
     override fun startDiscovery(sessionId: SourceMigrationSessionId) {
         val request = OneTimeWorkRequestBuilder<SourceMigrationDiscoveryWorker>()
             .setInputData(workDataOf(SourceMigrationDiscoveryWorker.KEY_SESSION_ID to sessionId.value))
@@ -32,7 +34,7 @@ class AndroidSourceMigrationWork(private val context: Context) : SourceMigration
                     .build(),
             )
             .setBackoffCriteria(SourceMigrationWork.BACKOFF)
-            .addTag(TAG_DISCOVERY)
+            .addTag(DISCOVERY_WORK_NAME)
             .addTag(sessionTag(sessionId))
             .build()
         context.workManager.enqueueUniqueWork(
@@ -44,14 +46,13 @@ class AndroidSourceMigrationWork(private val context: Context) : SourceMigration
 
     override fun stopDiscovery(sessionId: SourceMigrationSessionId) {
         context.workManager.cancelUniqueWork(discoveryWorkName(sessionId))
-        notifier.cancel(sessionId)
     }
 
     override fun startExecution(sessionId: SourceMigrationSessionId) {
         val request = OneTimeWorkRequestBuilder<SourceMigrationExecutionWorker>()
             .setInputData(workDataOf(SourceMigrationExecutionWorker.KEY_SESSION_ID to sessionId.value))
             .setBackoffCriteria(SourceMigrationWork.BACKOFF)
-            .addTag(TAG_EXECUTION)
+            .addTag(EXECUTION_WORK_NAME)
             .addTag(sessionTag(sessionId))
             .build()
         context.workManager.enqueueUniqueWork(
@@ -63,22 +64,13 @@ class AndroidSourceMigrationWork(private val context: Context) : SourceMigration
 
     override fun stopExecution(sessionId: SourceMigrationSessionId) {
         context.workManager.cancelUniqueWork(executionWorkName(sessionId))
-        notifier.cancel(sessionId)
     }
 
     override suspend fun stopSession(sessionId: SourceMigrationSessionId) {
         context.workManager.cancelAllWorkByTag(sessionTag(sessionId)).result.await()
-        notifier.cancel(sessionId)
     }
 
     private companion object {
-        const val TAG_DISCOVERY = "source-migration-discovery"
-        const val TAG_EXECUTION = "source-migration-execution"
-
-        fun discoveryWorkName(sessionId: SourceMigrationSessionId) = "$TAG_DISCOVERY-${sessionId.value}"
-
-        fun executionWorkName(sessionId: SourceMigrationSessionId) = "$TAG_EXECUTION-${sessionId.value}"
-
         fun sessionTag(sessionId: SourceMigrationSessionId) = "source-migration-${sessionId.value}"
     }
 }

@@ -10,6 +10,7 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.library.LibraryMetadataUpdater
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.library.service.MetadataUpdateRunner
+import tachiyomi.domain.library.service.MetadataUpdateRunner.Companion.WORK_NAME
 
 /** Refreshes the active profile's library details as [InProcessWork], one refresh at a time. */
 @Inject
@@ -20,16 +21,16 @@ class InProcessMetadataUpdateRunner(
     // One per refresh, as each keeps its own progress.
     private val updater: () -> LibraryMetadataUpdater,
 ) : MetadataUpdateRunner, ResumableWork {
-    override val kinds: Set<String> = setOf(NAME)
+    override val kinds: Set<String> = setOf(WORK_NAME)
 
     override suspend fun startNow(): Boolean {
-        if (work.currentWorks(NAME).any { it.isRunning }) return false
+        if (work.currentWorks(WORK_NAME).any { it.isRunning }) return false
         start(activeProfileProvider.activeProfileId)
         return true
     }
 
     override suspend fun stop() {
-        work.currentWorks(NAME).filter { it.isRunning }.forEach { work.cancelById(it.id) }
+        work.currentWorks(WORK_NAME).filter { it.isRunning }.forEach { work.cancelById(it.id) }
     }
 
     override suspend fun resume(kind: String, input: Map<String, String>) {
@@ -38,16 +39,15 @@ class InProcessMetadataUpdateRunner(
 
     private fun start(profileId: Long) {
         work.enqueue(
-            NAME,
+            WORK_NAME,
             ExistingWorkPolicy.Keep,
-            InProcessWorkRequest(resumeAs = NAME, input = mapOf(KEY_PROFILE to profileId.toString())) {
+            InProcessWorkRequest(resumeAs = WORK_NAME, input = mapOf(KEY_PROFILE to profileId.toString())) {
                 updater().update(profileId)
             },
         )
     }
 
     private companion object {
-        const val NAME = "MetadataUpdate"
         const val KEY_PROFILE = "profile"
     }
 }

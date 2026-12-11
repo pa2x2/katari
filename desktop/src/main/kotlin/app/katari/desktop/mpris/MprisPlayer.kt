@@ -1,5 +1,6 @@
 package app.katari.desktop.mpris
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.dbus.DbusConnection
 import app.katari.desktop.dbus.DbusException
 import app.katari.desktop.dbus.DbusMessage
@@ -30,6 +31,7 @@ import kotlin.time.TimeSource
  * the position when they want it, so only its jumps are signalled (`Seeked`): those the state reports away from where
  * playing on from the last one would have got to.
  */
+@LinuxApi
 internal class MprisPlayer(
     private val busName: String,
     private val identity: String,

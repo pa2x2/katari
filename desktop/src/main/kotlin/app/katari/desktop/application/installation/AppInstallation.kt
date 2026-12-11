@@ -1,6 +1,7 @@
 package app.katari.desktop.application.installation
 
 import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.platform.LinuxApi
 import java.io.File
 import java.nio.file.Path
 
@@ -42,6 +43,7 @@ interface InstallationUpdate {
     fun replace(file: File)
 }
 
+@OptIn(LinuxApi::class)
 fun systemAppInstallation(operatingSystem: DesktopOperatingSystem): AppInstallation = when (operatingSystem) {
     DesktopOperatingSystem.LINUX -> LinuxAppInstallation()
 }

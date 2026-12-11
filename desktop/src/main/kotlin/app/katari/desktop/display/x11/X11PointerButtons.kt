@@ -1,5 +1,6 @@
 package app.katari.desktop.display.x11
 
+import app.katari.core.common.platform.LinuxApi
 import java.awt.AWTEvent
 import java.awt.EventQueue
 import java.awt.Toolkit
@@ -21,6 +22,7 @@ import javax.swing.SwingUtilities
  * become buttons 4 and 5. It also keeps the toolkit's scrolling from windows that scroll by the display's own, finer
  * account of it ([X11ScrollMotions]).
  */
+@LinuxApi
 internal object X11PointerButtons {
     /** Starts the toolkit, so it runs only once the window toolkit is chosen. */
     fun install() {

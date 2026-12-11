@@ -1,5 +1,6 @@
 package app.katari.desktop.portal
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.dbus.DbusConnection
 import app.katari.desktop.dbus.DbusException
 import app.katari.desktop.dbus.Variant
@@ -11,6 +12,7 @@ import kotlin.time.Duration.Companion.seconds
  * monitor, …) the desktop's own backends answer. Which interfaces it has depends on the backends installed: it
  * offers an interface only where one of them implements it.
  */
+@LinuxApi
 internal object DesktopPortal {
     const val SERVICE = "org.freedesktop.portal.Desktop"
     const val PATH = "/org/freedesktop/portal/desktop"

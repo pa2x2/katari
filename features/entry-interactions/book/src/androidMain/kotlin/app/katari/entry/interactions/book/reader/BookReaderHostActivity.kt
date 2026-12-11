@@ -10,8 +10,7 @@ import app.katari.entry.interactions.book.runtime.requireBook
 import app.katari.entry.interactions.media.session.ViewerScreenNames
 import app.katari.entry.interactions.runtime.EntryInteractionActivity
 import app.katari.entry.interactions.runtime.setEntryInteractionContent
-import app.katari.entry.interactions.source.EntryChildWebViewAction
-import app.katari.entry.interactions.source.launchEntryChildWebViewAction
+import app.katari.entry.interactions.source.entryChildWebViewActions
 import app.katari.telemetry.NamedScreen
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -48,11 +47,9 @@ internal class BookReaderHostActivity : EntryInteractionActivity(), NamedScreen 
                 controller = controller,
                 onClose = ::finish,
                 onOpenWebView = { sourceChapter, webView ->
-                    launchEntryChildWebViewAction(
-                        EntryChildWebViewAction.OPEN_IN_WEB_VIEW,
-                        webView,
-                        sourceChapter.owner.displayTitle,
-                    ).onFailure { error ->
+                    runCatching {
+                        entryChildWebViewActions().openPage(this, webView, sourceChapter.owner.displayTitle)
+                    }.onFailure { error ->
                         logcat(LogPriority.ERROR, error) { "Failed to open the BOOK chapter in WebView" }
                     }
                 },

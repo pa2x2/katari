@@ -1,5 +1,6 @@
 package app.katari.core.archive
 
+import app.katari.core.common.platform.DesktopOperatingSystem
 import com.sun.jna.FunctionMapper
 import com.sun.jna.Library
 import com.sun.jna.Memory
@@ -74,8 +75,10 @@ private val loadedLibarchive: Result<Libarchive> by lazy {
 
 private const val LIBRARY_NAME = "archive"
 
-// The versioned name first: distributions ship the unversioned one only with libarchive's development files
-private val SYSTEM_LIBRARY_NAMES = listOf("libarchive.so.13", LIBRARY_NAME)
+// The versioned name first: Linux distributions ship the unversioned one only with libarchive's development files
+private val SYSTEM_LIBRARY_NAMES = when (DesktopOperatingSystem.current()) {
+    DesktopOperatingSystem.LINUX -> listOf("libarchive.so.13", LIBRARY_NAME)
+}
 
 private val LIBRARY_OPTIONS = mapOf(
     Library.OPTION_FUNCTION_MAPPER to FunctionMapper { _, method -> "archive_" + method.name.toSnakeCase() },

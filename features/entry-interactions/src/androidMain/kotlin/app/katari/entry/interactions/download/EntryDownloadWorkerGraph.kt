@@ -15,5 +15,5 @@ interface EntryDownloadWorkerGraph {
 
 class EntryDownloadWorkerDependencies internal constructor(
     internal val run: EntryDownloadRun,
-    internal val notificationProvider: EntryDownloadForegroundNotificationProvider,
+    internal val foreground: EntryDownloadForeground,
 )

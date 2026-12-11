@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.network.tls
 
+import app.katari.core.common.platform.LinuxApi
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -11,6 +12,7 @@ import kotlin.io.path.writeText
 
 // A wrong pick fails every HTTPS request or silently trusts the JDK's store instead of the system's, on distributions
 // the developer's machine isn't. The files hold no real certificates: only which ones are read is checked.
+@OptIn(LinuxApi::class)
 class LinuxCertificateAuthoritiesTest {
 
     @TempDir

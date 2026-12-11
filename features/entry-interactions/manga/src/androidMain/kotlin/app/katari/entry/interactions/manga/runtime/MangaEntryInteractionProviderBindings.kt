@@ -4,9 +4,7 @@ import app.katari.entry.interactions.manga.media.MangaMediaCacheProvider
 import app.katari.entry.interactions.manga.media.MangaPageImageCache
 import app.katari.entry.interactions.manga.media.MangaPreviewProcessor
 import app.katari.entry.interactions.manga.media.MangaPreviews
-import app.katari.entry.interactions.manga.media.immersive.AndroidMangaImmersivePlatform
 import app.katari.entry.interactions.manga.media.immersive.MangaImmersiveChapters
-import app.katari.entry.interactions.manga.media.immersive.MangaImmersivePlatform
 import app.katari.entry.interactions.manga.media.immersive.MangaImmersiveProcessor
 import app.katari.entry.interactions.manga.navigation.MangaOpenProcessor
 import app.katari.entry.interactions.media.EntryMediaCacheProvider
@@ -25,7 +23,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 
 /**
  * Manga's contributions that need Android: opening chapters in the reader activity, and Android's processors for
- * previews, the immersive feed (with how it keeps the screen on) and the page cache over the shared parts in
+ * previews, the immersive feed and the page cache over the shared parts in
  * [MangaMediaBindings]. The rest is in [MangaEntryTypeBindings], [MangaDownloadBindings] and [MangaTranslateBindings],
  * which every platform has.
  */
@@ -36,9 +34,6 @@ object MangaEntryInteractionProviderBindings {
     @IntoMap
     @EntryTypeKey(EntryType.MANGA)
     internal fun open(): EntryOpenProcessor = MangaOpenProcessor()
-
-    @Provides
-    internal fun immersivePlatform(): MangaImmersivePlatform = AndroidMangaImmersivePlatform
 
     @Provides
     @IntoMap

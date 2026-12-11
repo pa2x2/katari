@@ -1,5 +1,6 @@
 package app.katari.desktop.display.scroll.natural
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.dbus.DbusConnection
 import app.katari.desktop.dbus.DbusException
 import logcat.LogPriority
@@ -11,6 +12,7 @@ import java.io.IOException
  * found by the name it owns on the session bus. Only KWin and Mutter are asked: other compositors keep the setting in
  * their own configuration, with no common way to read it.
  */
+@LinuxApi
 internal object CompositorNaturalScrolling {
     /** Whether the touchpads scroll naturally; null where the compositor can't be asked or doesn't say. Blocks. */
     fun read(): Boolean? = try {

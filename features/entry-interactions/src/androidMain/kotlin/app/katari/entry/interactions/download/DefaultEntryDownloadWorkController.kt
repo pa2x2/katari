@@ -7,6 +7,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import app.katari.entry.interactions.download.EntryDownloadWorkController.Companion.WORK_NAME
 
 internal class DefaultEntryDownloadWorkController(
     private val context: Context,
@@ -18,17 +19,17 @@ internal class DefaultEntryDownloadWorkController(
             .build()
         val request = OneTimeWorkRequestBuilder<EntryDownloadJob>()
             .setConstraints(constraints)
-            .addTag(TAG)
+            .addTag(WORK_NAME)
             .build()
         // Preserve requests arriving after the active worker has made its final idle check.
         // Appending also keeps active transfers intact; an empty successor simply drains no work.
         WorkManager.getInstance(context)
-            .enqueueUniqueWork(TAG, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+            .enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
     }
 
     override fun stop() {
         preferences.edit(commit = true) { putBoolean(KEY_EXECUTION_REQUESTED, false) }
-        WorkManager.getInstance(context).cancelUniqueWork(TAG)
+        WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
     }
 
     override fun resumeIfRequested() {
@@ -40,7 +41,6 @@ internal class DefaultEntryDownloadWorkController(
     }
 
     private companion object {
-        const val TAG = "EntryDownloader"
         const val PREFERENCES_NAME = "entry_download_execution"
         const val KEY_EXECUTION_REQUESTED = "requested"
     }

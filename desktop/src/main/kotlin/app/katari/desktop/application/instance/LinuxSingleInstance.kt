@@ -1,5 +1,6 @@
 package app.katari.desktop.application.instance
 
+import app.katari.core.common.platform.LinuxApi
 import java.io.IOException
 import java.net.StandardProtocolFamily
 import java.net.UnixDomainSocketAddress
@@ -20,6 +21,7 @@ import kotlin.time.Duration.Companion.seconds
  * lock has not opened its socket yet or is ending, as on a restart, so the launch tries the lock and the socket again
  * until one of them succeeds or [HANDOVER_TIMEOUT] passes.
  */
+@LinuxApi
 internal class LinuxSingleInstance(
     private val directory: Path,
     private val environment: Map<String, String>,

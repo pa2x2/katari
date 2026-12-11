@@ -82,14 +82,6 @@ internal object VideoPlayerShortcuts {
             ShortcutKeys.Chord(Key.M, "M"),
         )
 
-    /** F, beside the window's own F11. */
-    val FullScreen: KeyboardShortcut
-        @Composable get() = shortcut(
-            "player.fullScreen",
-            stringResource(MR.strings.keyboard_shortcut_full_screen),
-            ShortcutKeys.Chord(Key.F, "F"),
-        )
-
     val Slower: KeyboardShortcut
         @Composable get() = shortcut(
             "player.slower",

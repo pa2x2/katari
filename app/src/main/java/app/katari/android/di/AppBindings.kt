@@ -9,6 +9,7 @@ import app.katari.android.network.AndroidNetworkConnectivity
 import app.katari.android.network.AndroidWebEngine
 import app.katari.android.network.LocalizedWebViewInterceptorMessages
 import app.katari.android.power.AndroidPowerSource
+import app.katari.android.power.WindowScreenIdleInhibitor
 import app.katari.android.storage.AndroidStorageFolderProvider
 import app.katari.android.storage.ContextAppPrivateDirectories
 import app.katari.android.time.ElapsedRealtimeClock
@@ -29,6 +30,7 @@ import app.katari.core.metro.AutomaticCheck
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.network.WebEngine
 import app.katari.core.platform.power.PowerSource
+import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.data.database.DatabaseRepositoryImpl
 import app.katari.data.database.TemporarySchema
@@ -40,9 +42,7 @@ import app.katari.profiles.core.ProfileStore
 import app.katari.profiles.sourcepreferences.AndroidSourcePreferenceFileStore
 import app.katari.profiles.sourcepreferences.SourcePreferenceFileStore
 import app.katari.profiles.sourcepreferences.SourcePreferenceFiles
-import app.katari.sourcemigration.work.AndroidSourceMigrationReviewVisibility
 import app.katari.sourcemigration.work.AndroidSourceMigrationWork
-import app.katari.sourcemigration.work.SourceMigrationReviewVisibility
 import app.katari.sourcemigration.work.SourceMigrationWork
 import app.katari.ui.automaticcheck.SleepCountingClock
 import app.katari.ui.host.LogDestinations
@@ -109,10 +109,10 @@ interface AppBindings {
     val AndroidPowerSource.powerSource: PowerSource
 
     @Binds
-    val AndroidSourcePreferenceFileStore.sourcePreferenceFileStore: SourcePreferenceFileStore
+    val WindowScreenIdleInhibitor.screenIdleInhibitor: ScreenIdleInhibitor
 
     @Binds
-    val AndroidSourceMigrationReviewVisibility.sourceMigrationReviewVisibility: SourceMigrationReviewVisibility
+    val AndroidSourcePreferenceFileStore.sourcePreferenceFileStore: SourcePreferenceFileStore
 
     @Binds
     val AndroidSourceMigrationWork.sourceMigrationWork: SourceMigrationWork

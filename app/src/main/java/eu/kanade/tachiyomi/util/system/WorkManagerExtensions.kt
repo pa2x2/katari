@@ -3,7 +3,9 @@ package eu.kanade.tachiyomi.util.system
 import android.content.Context
 import androidx.work.BackoffPolicy
 import androidx.work.CoroutineWorker
+import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ListenableWorker
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -13,6 +15,7 @@ import kotlinx.coroutines.guava.await
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.work.WorkBackoff
+import tachiyomi.domain.work.WorkOutcome
 import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -54,6 +57,16 @@ internal fun WorkInfo.isScheduledBeyondItsPeriod(nowMillis: Long): Boolean {
     val period = periodicityInfo?.repeatIntervalMillis ?: return false
     if (state != WorkInfo.State.ENQUEUED || nextScheduleTimeMillis == Long.MAX_VALUE) return false
     return nextScheduleTimeMillis - nowMillis > initialDelayMillis + maxOf(period, WorkRequest.MAX_BACKOFF_MILLIS)
+}
+
+/** This input's text values, which shared code encodes work input into. */
+fun Data.textValues(): Map<String, String> =
+    keyValueMap.entries.mapNotNull { (key, value) -> (value as? String)?.let { key to it } }.toMap()
+
+fun WorkOutcome.toResult(): ListenableWorker.Result = when (this) {
+    WorkOutcome.Done -> ListenableWorker.Result.success()
+    WorkOutcome.RetryLater -> ListenableWorker.Result.retry()
+    WorkOutcome.Failed -> ListenableWorker.Result.failure()
 }
 
 /** Retries the work after [backoff], the policy its shared runner keeps for every platform. */

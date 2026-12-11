@@ -3,8 +3,12 @@ package eu.kanade.tachiyomi.ui.stats.recap.delivery
 import app.katari.profiles.core.ProfileStore
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.ui.stats.recap.period.StatisticsRecapPeriod
+import kotlinx.coroutines.CancellationException
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.statistics.recap.StatisticsRecapRepository
 import tachiyomi.domain.statistics.service.StatisticsPreferences
+import tachiyomi.domain.work.WorkOutcome
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -19,15 +23,28 @@ import java.time.YearMonth
 class StatisticsRecapDue(
     private val profileStore: ProfileStore,
     private val repository: StatisticsRecapRepository,
+    private val notifications: StatisticsRecapNotifications,
 ) {
-    /**
-     * Hands each recap of [profileId] that is due to [tell], then records it as told. A period with nothing timed, or
-     * a year recap already opened, is recorded without being handed over.
-     */
-    suspend fun deliver(profileId: Long, tell: (DueStatisticsRecap) -> Unit) {
+    /** Whether [profileId] asks for any recap, which is when the platform's daily check runs. */
+    fun isAskedFor(profileId: Long): Boolean {
         val preferences = StatisticsPreferences(profileStore.profileStore(profileId))
-        deliverMonth(profileId, preferences, tell)
-        deliverYear(profileId, preferences, tell)
+        return preferences.monthlyRecapNotification.get() || preferences.yearlyRecapNotification.get()
+    }
+
+    /**
+     * The daily check: posts each recap of [profileId] that is due, then records it as told; a failed check runs again
+     * later. A period with nothing timed, or a year recap already opened, is recorded without a post.
+     */
+    suspend fun postDue(profileId: Long): WorkOutcome = try {
+        val preferences = StatisticsPreferences(profileStore.profileStore(profileId))
+        deliverMonth(profileId, preferences, notifications::post)
+        deliverYear(profileId, preferences, notifications::post)
+        WorkOutcome.Done
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        logcat(LogPriority.ERROR, e) { "Checking for due statistics recaps failed" }
+        WorkOutcome.RetryLater
     }
 
     private suspend fun deliverMonth(

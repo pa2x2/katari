@@ -9,55 +9,54 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.library.LibraryUpdateInput
-import eu.kanade.tachiyomi.data.library.LibraryUpdateRun
+import eu.kanade.tachiyomi.data.library.LibraryUpdateSelectionFile
 import eu.kanade.tachiyomi.data.library.queue.ChainedLibraryUpdate
 import eu.kanade.tachiyomi.data.library.queue.LibraryUpdateWorkChain
+import eu.kanade.tachiyomi.data.library.queue.LibraryUpdateWorkChain.Companion.WORK_NAME
 import eu.kanade.tachiyomi.data.library.queue.WorkChainLibraryUpdateQueue
-import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.withContext
-import tachiyomi.core.common.preference.SourcePreferenceProfile
 import tachiyomi.domain.library.update.model.LibraryUpdateProgress
 import tachiyomi.domain.work.WorkOutcome
 
 /**
  * The [LibraryUpdateWorkChain] as one chain of [InProcessWork]: each update is appended to the work named
- * [UNIQUE_NAME], and taking one out cancels only that one.
+ * [WORK_NAME], and taking one out cancels only that one.
  */
 @Inject
 @SingleIn(AppScope::class)
 class InProcessLibraryUpdateWorkChain(
     private val work: InProcessWork,
-    private val runFactory: LibraryUpdateRun.Factory,
-    // The queue reads this chain, and only a running update asks it who comes next.
+    // The queue reads this chain, and only a running update needs the queue.
     private val queue: Lazy<WorkChainLibraryUpdateQueue>,
+    private val selectionFile: LibraryUpdateSelectionFile,
 ) : LibraryUpdateWorkChain, ResumableWork {
     private val progress = MutableStateFlow<Map<String, LibraryUpdateProgress>>(emptyMap())
 
-    override val kinds: Set<String> = setOf(UNIQUE_NAME)
+    override val kinds: Set<String> = setOf(WORK_NAME)
 
     override val updates: Flow<List<ChainedLibraryUpdate>> =
-        combine(work.works(UNIQUE_NAME), progress) { works, progress -> works.map { it.toChained(progress) } }
+        combine(work.works(WORK_NAME), progress) { works, progress -> works.map { it.toChained(progress) } }
 
     override suspend fun currentUpdates(): List<ChainedLibraryUpdate> {
         val progress = progress.value
-        return work.currentWorks(UNIQUE_NAME).map { it.toChained(progress) }
+        return work.currentWorks(WORK_NAME).map { it.toChained(progress) }
     }
 
     override suspend fun append(input: LibraryUpdateInput) {
         work.enqueue(
-            UNIQUE_NAME,
+            WORK_NAME,
             ExistingWorkPolicy.Append,
-            InProcessWorkRequest(resumeAs = UNIQUE_NAME, input = input.toMap()) { run ->
+            InProcessWorkRequest(resumeAs = WORK_NAME, input = input.encode()) { run ->
                 try {
-                    // Extensions read logins and API keys from this profile's source preferences, not the active one's.
-                    withContext(SourcePreferenceProfile.of(input.profileId)) {
-                        runFactory.create(input) { published -> progress.update { it + (run.id to published) } }
-                            .run(nextInQueue = queue.value.nextProfileFlow(run.id), onScoped = {})
-                    }
+                    queue.value.runUpdate(
+                        run.id,
+                        input,
+                        onProgress = { published -> progress.update { it + (run.id to published) } },
+                        onScoped = {},
+                    )
                 } finally {
                     progress.update { it - run.id }
                 }
@@ -67,52 +66,22 @@ class InProcessLibraryUpdateWorkChain(
     }
 
     override suspend fun remove(update: ChainedLibraryUpdate) {
-        work.cancelById(update.id)
+        val taken = work.currentWorks(WORK_NAME).firstOrNull { it.id == update.id } ?: return
+        work.cancelById(taken.id)
+        // Its run deletes the selection it was handed, and an update taken out before its turn never runs.
+        val profileId = LibraryUpdateInput.profileIdOf(taken.input) ?: return
+        LibraryUpdateInput.decode(taken.input, profileId).selectionName?.let(selectionFile::delete)
     }
 
     override suspend fun resume(kind: String, input: Map<String, String>) {
-        input.toLibraryUpdateInput()?.let { append(it) }
+        LibraryUpdateInput.profileIdOf(input)?.let { append(LibraryUpdateInput.decode(input, it)) }
     }
 
     private fun InProcessWorkInfo.toChained(progress: Map<String, LibraryUpdateProgress>) = ChainedLibraryUpdate(
         id = id,
-        profileId = input[KEY_PROFILE]?.toLongOrNull(),
+        profileId = LibraryUpdateInput.profileIdOf(input),
         queuedAt = queuedAt,
         isRunning = isRunning,
         progress = progress[id],
     )
-
-    private fun LibraryUpdateInput.toMap(): Map<String, String> = buildMap {
-        put(KEY_PROFILE, profileId.toString())
-        if (automatic) put(KEY_AUTOMATIC, true.toString())
-        categoryId?.let { put(KEY_CATEGORY, it.toString()) }
-        sourceId?.let { put(KEY_SOURCE, it.toString()) }
-        entryType?.let { put(KEY_ENTRY_TYPE, it.name) }
-        selectionName?.let { put(KEY_SELECTION, it) }
-        if (skippedOfLatest) put(KEY_SKIPPED_OF_LATEST, true.toString())
-    }
-
-    private fun Map<String, String>.toLibraryUpdateInput(): LibraryUpdateInput? {
-        return LibraryUpdateInput(
-            profileId = get(KEY_PROFILE)?.toLongOrNull() ?: return null,
-            automatic = get(KEY_AUTOMATIC).toBoolean(),
-            categoryId = get(KEY_CATEGORY)?.toLongOrNull(),
-            sourceId = get(KEY_SOURCE)?.toLongOrNull(),
-            entryType = get(KEY_ENTRY_TYPE)?.let { name -> EntryType.entries.find { it.name == name } },
-            selectionName = get(KEY_SELECTION),
-            skippedOfLatest = get(KEY_SKIPPED_OF_LATEST).toBoolean(),
-        )
-    }
-
-    private companion object {
-        const val UNIQUE_NAME = "LibraryUpdate-queue"
-
-        const val KEY_PROFILE = "profile"
-        const val KEY_AUTOMATIC = "automatic"
-        const val KEY_CATEGORY = "category"
-        const val KEY_SOURCE = "source"
-        const val KEY_ENTRY_TYPE = "entry_type"
-        const val KEY_SELECTION = "selection"
-        const val KEY_SKIPPED_OF_LATEST = "skipped_of_latest"
-    }
 }

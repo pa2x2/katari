@@ -1,5 +1,6 @@
 package app.katari.desktop.display.x11
 
+import app.katari.core.common.platform.LinuxApi
 import com.sun.jna.NativeLong
 import com.sun.jna.Pointer
 
@@ -9,6 +10,7 @@ import com.sun.jna.Pointer
  * sent to this window, from a connection of that thread's own, ends the reader's wait for the next event as a
  * [CLIENT_MESSAGE].
  */
+@LinuxApi
 internal class X11WakeWindow(private val xlib: Xlib, private val display: Pointer) {
     private val window: NativeLong =
         xlib.createSimpleWindow(display, xlib.defaultRootWindow(display), 0, 0, 1, 1, 0, NativeLong(0), NativeLong(0))

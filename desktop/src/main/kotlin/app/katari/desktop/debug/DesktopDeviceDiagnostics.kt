@@ -37,12 +37,10 @@ class DesktopDeviceDiagnostics(
 
     override suspend fun dumpLogsToDocument(document: DocumentUri, exception: Throwable?) {
         try {
-            val problematicExtensions = appDebugInfo.problematicExtensions()
+            val header = appDebugInfo.logDumpHeader(deviceLines(), exception)
             withIOContext {
                 Files.newBufferedWriter(Path.of(URI(document.value))).use { out ->
-                    out.write(appDebugInfo.summary(deviceLines()) + "\n\n")
-                    problematicExtensions?.let { out.write("$it\n\n") }
-                    exception?.let { out.write("$it\n\n") }
+                    out.write(header)
                     logFiles.existing().forEach { log -> Files.newBufferedReader(log).use { it.transferTo(out) } }
                 }
             }

@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.manga.media.immersive
 
 import app.katari.core.platform.PlatformContext
+import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.entry.interactions.manga.state.resumePageIndex
 import app.katari.entry.interactions.media.EntryImmersiveHandle
 import app.katari.entry.interactions.media.EntryImmersiveRenderer
@@ -27,7 +28,7 @@ internal class MangaImmersiveChapters(
     private val entryProgressRepository: EntryProgressRepository,
     private val loadPageSession: suspend (PlatformContext, Entry, EntryChapter) -> ReaderChapter,
     private val bindKeepScreenOn: (entryId: Long) -> ViewerSettingBinding<Boolean>,
-    private val platform: MangaImmersivePlatform,
+    private val screenIdleInhibitor: ScreenIdleInhibitor,
 ) {
     val loadMode = EntryImmersiveLoadMode.FIRST_READING_CHILD
 
@@ -70,7 +71,7 @@ internal class MangaImmersiveChapters(
             media = media,
             savedPageIndex = savedPageIndex(media.child),
             keepScreenOn = bindKeepScreenOn(media.entry.id),
-            platform = platform,
+            screenIdleInhibitor = screenIdleInhibitor,
         )
     }
 

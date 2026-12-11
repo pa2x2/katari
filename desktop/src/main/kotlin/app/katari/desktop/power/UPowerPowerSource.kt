@@ -1,5 +1,6 @@
 package app.katari.desktop.power
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.core.platform.power.PowerSource
 import app.katari.desktop.dbus.Gdbus
 import kotlinx.coroutines.CoroutineScope
@@ -12,6 +13,7 @@ import kotlin.math.roundToInt
  * as plugged in, and so does one without UPower, so work limited to charging isn't held back by a system that can't
  * tell; it has no charge to show.
  */
+@LinuxApi
 class UPowerPowerSource(scope: CoroutineScope) : PowerSource {
     private val pluggedIn = UPower.watch(scope, CHANGED_SIGNAL) {
         // gdbus prints the property as `(<true>,)`

@@ -16,6 +16,7 @@ import okio.sink
 import tachiyomi.core.common.util.lang.withIOContext
 import java.io.File
 import java.io.IOException
+import java.security.MessageDigest
 
 /**
  * Downloads update files into `<root>/<version>/`, one version at a time: one downloader per thing updated, such as
@@ -28,8 +29,9 @@ class UpdateDownloader(
 ) {
 
     /**
-     * Returns the downloaded file. A complete earlier download of the same file is reused; the installer checks its
-     * digest anyway. [onProgress] gets 0–1, or null while the size is unknown.
+     * Returns the downloaded file, which matches [asset]'s digest when GitHub has one. A complete earlier download of the
+     * same file is reused. A file that doesn't match is deleted and fails with [AppUpdateError.Damaged]. [onProgress]
+     * gets 0–1, or null while the size is unknown.
      */
     suspend fun download(version: String, asset: UpdateAsset, onProgress: (Float?) -> Unit): File = withIOContext {
         val directory = File(root, version)
@@ -40,7 +42,7 @@ class UpdateDownloader(
         val file = File(directory, asset.name)
         if (file.isFile && file.length() == asset.size) {
             onProgress(1f)
-            return@withIOContext file
+            return@withIOContext file.checkDigest(asset)
         }
 
         val part = File(directory, "${asset.name}$PART_SUFFIX")
@@ -57,7 +59,7 @@ class UpdateDownloader(
             part.delete()
             throw AppUpdateException(AppUpdateError.DownloadFailed(null))
         }
-        file
+        file.checkDigest(asset)
     }
 
     fun clear() {
@@ -69,6 +71,15 @@ class UpdateDownloader(
         root.listFiles()
             ?.filter { directory -> ReleaseVersion.parse(directory.name)?.let { it <= installed } ?: true }
             ?.forEach { it.deleteRecursively() }
+    }
+
+    private fun File.checkDigest(asset: UpdateAsset): File {
+        val expected = asset.sha256 ?: return this
+        if (!sha256().equals(expected, ignoreCase = true)) {
+            delete()
+            throw AppUpdateException(AppUpdateError.Damaged)
+        }
+        return this
     }
 
     private suspend fun downloadTo(part: File, asset: UpdateAsset, onProgress: (Float?) -> Unit) {
@@ -99,6 +110,19 @@ class UpdateDownloader(
                 }
             }
         }
+    }
+
+    private fun File.sha256(): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        inputStream().use { input ->
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE * 8)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     private companion object {

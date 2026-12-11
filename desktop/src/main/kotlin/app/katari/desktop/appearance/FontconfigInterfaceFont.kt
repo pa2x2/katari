@@ -1,5 +1,6 @@
 package app.katari.desktop.appearance
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.presentation.kit.theme.SystemInterfaceFont
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -10,6 +11,7 @@ import java.util.concurrent.TimeUnit
  * Linux: the family fontconfig picks for `sans-serif`, read once with `fc-match`, which desktops configure as their
  * default sans font. Without fontconfig's tools there is none.
  */
+@LinuxApi
 class FontconfigInterfaceFont : SystemInterfaceFont {
     override val familyName: String? by lazy(::match)
 

@@ -1,6 +1,7 @@
 package app.katari.desktop.di
 
 import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.secrets.SecretServiceStore
 import app.katari.desktop.translation.InProcessEntryTranslateWorkController
 import app.katari.desktop.translation.WindowEntryTranslateSettingsScreens
@@ -49,6 +50,7 @@ interface TranslationBindings {
     companion object {
         @Provides
         @SingleIn(AppScope::class)
+        @OptIn(LinuxApi::class)
         fun secretStore(operatingSystem: DesktopOperatingSystem): SecretStore = when (operatingSystem) {
             DesktopOperatingSystem.LINUX -> SecretServiceStore()
         }

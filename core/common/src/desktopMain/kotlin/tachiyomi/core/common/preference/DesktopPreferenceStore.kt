@@ -10,14 +10,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.launch
-import tachiyomi.core.common.preference.DesktopPreference.BooleanPrimitive
-import tachiyomi.core.common.preference.DesktopPreference.FloatPrimitive
-import tachiyomi.core.common.preference.DesktopPreference.IntPrimitive
-import tachiyomi.core.common.preference.DesktopPreference.LongPrimitive
-import tachiyomi.core.common.preference.DesktopPreference.ObjectAsString
-import tachiyomi.core.common.preference.DesktopPreference.ObjectSetAsStringSet
-import tachiyomi.core.common.preference.DesktopPreference.StringPrimitive
-import tachiyomi.core.common.preference.DesktopPreference.StringSetPrimitive
 import java.nio.file.Path
 import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.atomic.AtomicBoolean
@@ -103,27 +95,27 @@ class DesktopPreferenceStore(path: Path) : PreferenceStore {
     }
 
     override fun getString(key: String, defaultValue: String): Preference<String> {
-        return StringPrimitive(this, key, defaultValue)
+        return DesktopPreference(this, key, defaultValue, StoredPreferenceType.string)
     }
 
     override fun getLong(key: String, defaultValue: Long): Preference<Long> {
-        return LongPrimitive(this, key, defaultValue)
+        return DesktopPreference(this, key, defaultValue, StoredPreferenceType.long)
     }
 
     override fun getInt(key: String, defaultValue: Int): Preference<Int> {
-        return IntPrimitive(this, key, defaultValue)
+        return DesktopPreference(this, key, defaultValue, StoredPreferenceType.int)
     }
 
     override fun getFloat(key: String, defaultValue: Float): Preference<Float> {
-        return FloatPrimitive(this, key, defaultValue)
+        return DesktopPreference(this, key, defaultValue, StoredPreferenceType.float)
     }
 
     override fun getBoolean(key: String, defaultValue: Boolean): Preference<Boolean> {
-        return BooleanPrimitive(this, key, defaultValue)
+        return DesktopPreference(this, key, defaultValue, StoredPreferenceType.boolean)
     }
 
     override fun getStringSet(key: String, defaultValue: Set<String>): Preference<Set<String>> {
-        return StringSetPrimitive(this, key, defaultValue)
+        return DesktopPreference(this, key, defaultValue, StoredPreferenceType.stringSet)
     }
 
     override fun <T> getObjectFromString(
@@ -132,7 +124,7 @@ class DesktopPreferenceStore(path: Path) : PreferenceStore {
         serializer: (T) -> String,
         deserializer: (String) -> T,
     ): Preference<T> {
-        return ObjectAsString(this, key, defaultValue, serializer, deserializer)
+        return DesktopPreference(this, key, defaultValue, StoredPreferenceType.objectAsString(serializer, deserializer))
     }
 
     override fun <T> getObjectSetFromStringSet(
@@ -141,7 +133,12 @@ class DesktopPreferenceStore(path: Path) : PreferenceStore {
         serializer: (T) -> String,
         deserializer: (String) -> T?,
     ): Preference<Set<T>> {
-        return ObjectSetAsStringSet(this, key, defaultValue, serializer, deserializer)
+        return DesktopPreference(
+            this,
+            key,
+            defaultValue,
+            StoredPreferenceType.objectSetAsStringSet(serializer, deserializer),
+        )
     }
 
     override fun getAll(): Map<String, *> = state.value

@@ -26,7 +26,15 @@ interface SourceMigrationWork {
     suspend fun stopSession(sessionId: SourceMigrationSessionId)
 
     companion object {
+        // Work queued under these names stays queued across app updates, so they never change
+        const val DISCOVERY_WORK_NAME = "source-migration-discovery"
+        const val EXECUTION_WORK_NAME = "source-migration-execution"
+
         /** How long discovery and execution wait before they run again after failing. */
         val BACKOFF = WorkBackoff(initialDelay = 30.seconds)
+
+        fun discoveryWorkName(sessionId: SourceMigrationSessionId): String = "$DISCOVERY_WORK_NAME-${sessionId.value}"
+
+        fun executionWorkName(sessionId: SourceMigrationSessionId): String = "$EXECUTION_WORK_NAME-${sessionId.value}"
     }
 }

@@ -203,7 +203,7 @@ abstract class AssembleAppDirTask : DefaultTask() {
         // The file name of the socket the app's LinuxSingleInstance answers later launches on
         const val INSTANCE_SOCKET = "instance.socket"
 
-        // The app's AutostartEntry.START_IN_TRAY_ARGUMENT, which starts it with no window
+        // The app's LaunchArguments.START_IN_TRAY_ARGUMENT, which starts it with no window
         const val START_IN_TRAY_ARGUMENT = "--start-in-tray"
         const val FINGERPRINT_BYTES = 8
 

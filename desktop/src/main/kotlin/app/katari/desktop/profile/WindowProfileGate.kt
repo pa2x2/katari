@@ -15,6 +15,7 @@ import app.katari.presentation.kit.feedback.ScreenMessagesHost
 import app.katari.presentation.kit.feedback.ScreenMessagesOverlay
 import app.katari.profiles.core.Profile
 import app.katari.profiles.core.ProfileStartupSnapshot
+import app.katari.profiles.lock.ActiveProfileLock
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.tachiyomi.ui.main.ProfileGateContent
 import eu.kanade.tachiyomi.ui.main.ProfileStartupGateState
@@ -65,7 +66,7 @@ fun WindowProfileGate(startup: ProfileStartupSnapshot, lock: ActiveProfileLock, 
     LaunchedEffect(unlocking) {
         val profile = unlocking ?: return@LaunchedEffect
         if (profileUnlock.unlock(context, listOf(profile.name))) {
-            profileManager.markProfileAuthenticated(profile.id)
+            lock.unlocked(profile.id)
             open(profile)
         }
         unlocking = null

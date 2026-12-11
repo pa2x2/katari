@@ -1,5 +1,6 @@
 package app.katari.desktop.notification.freedesktop
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.dbus.DbusConnection
 import app.katari.desktop.dbus.DbusException
 import app.katari.desktop.dbus.Variant
@@ -11,6 +12,7 @@ import kotlin.time.Duration.Companion.seconds
  * Linux: the notification server over a [DbusConnection] of the app's own, which the server's signals for the app's
  * notifications are sent to; a connection made per call, such as gdbus's, would be gone before they arrive.
  */
+@LinuxApi
 internal class DbusNotificationServer private constructor(private val bus: DbusConnection) : NotificationServer {
     // Fixed while the bus runs, and new for each bus that starts
     private var busId: String? = null

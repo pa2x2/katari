@@ -2,6 +2,8 @@ package app.katari.desktop.notification
 
 import app.katari.core.common.platform.DesktopOperatingSystem
 import app.katari.core.metro.AppCoroutineScope
+import app.katari.core.platform.PlatformContext
+import app.katari.core.platform.link.LinkOpener
 import app.katari.desktop.application.DesktopAppVariant
 import app.katari.desktop.home.HomeDestinations
 import app.katari.desktop.storage.DesktopDirectories
@@ -9,6 +11,11 @@ import app.katari.desktop.window.MainWindowVisibility
 import app.katari.notification.NotificationKind
 import app.katari.notification.NotificationPreferences
 import app.katari.presentation.kit.feedback.AppMessages
+import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationCommandRunner
+import app.katari.ui.notification.NotificationKey
+import app.katari.ui.notification.NotificationPoster
+import app.katari.ui.notification.NotificationResponse
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -16,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -38,10 +46,13 @@ class DesktopNotifications(
     private val messages: AppMessages,
     private val preferences: NotificationPreferences,
     private val mainWindow: MainWindowVisibility,
+    private val context: PlatformContext,
+    private val linkOpener: LinkOpener,
     // Opening one switches profiles, and the profile manager sets up work that posts notifications
     private val destinations: Lazy<HomeDestinations>,
+    private val commands: Lazy<NotificationCommandRunner>,
     @AppCoroutineScope private val scope: CoroutineScope,
-) {
+) : NotificationPoster {
     private val system = lazy {
         systemNotifications(operatingSystem, DesktopAppVariant.current, directories.runtime, Answers())
     }
@@ -50,41 +61,70 @@ class DesktopNotifications(
     private val shownKinds = ConcurrentHashMap<String, NotificationKind>()
     private val watchedKinds = ConcurrentHashMap.newKeySet<NotificationKind>()
 
+    // The app doesn't send pictures to the desktop's notification services
+    override val showsImages = false
+
     init {
         scope.launch {
             preferences.enabled.changes().filter { !it }.collect { shownKinds.keys.forEach(::withdraw) }
         }
     }
 
-    /**
-     * Shows [notification] under [key], in place of the one shown under it. With notifications or the notification's
-     * kind turned off, it takes away the one shown under [key] instead.
-     */
-    fun show(key: String, notification: DesktopNotification) {
+    /** With notifications or the notification's kind turned off, takes away what shows under [key] instead. */
+    override fun post(key: NotificationKey, notification: AppNotification) {
         val shows = preferences.shows(notification.kind)
         if (watchedKinds.add(notification.kind)) {
             scope.launch {
                 shows.changes().filter { !it }.collect { withdrawAll(notification.kind) }
             }
         }
+        val systemKey = key.systemKey
         if (!preferences.enabled.get() || !shows.get()) {
-            withdraw(key)
+            withdraw(systemKey)
             return
         }
-        shownKinds[key] = notification.kind
-        system.value.show(key, notification)
+        shownKinds[systemKey] = notification.kind
+        system.value.show(systemKey, notification.forDesktop())
     }
 
-    fun withdraw(key: String) {
-        shownKinds.remove(key)
-        if (system.isInitialized()) system.value.withdraw(key)
+    // Desktop notification services don't group notifications
+    override fun postGroup(
+        key: NotificationKey,
+        summary: AppNotification,
+        members: Map<NotificationKey, AppNotification>,
+    ) {
+        val (memberKey, member) = members.entries.singleOrNull() ?: run {
+            post(key, summary)
+            return
+        }
+        withdraw(key)
+        post(memberKey, member)
     }
+
+    // The desktop has no share sheet, nor a header to show the subtitle in, so it leads the body
+    private fun AppNotification.forDesktop() = copy(
+        body = listOfNotNull(subtitle, body).joinToString("\n").ifEmpty { null },
+        subtitle = null,
+        onClick = onClick?.takeUnless { it is NotificationResponse.Share },
+        actions = actions.filterNot { it.response is NotificationResponse.Share },
+    )
+
+    override fun withdraw(key: NotificationKey) = withdraw(key.systemKey)
+
+    private fun withdraw(systemKey: String) {
+        shownKinds.remove(systemKey)
+        if (system.isInitialized()) system.value.withdraw(systemKey)
+    }
+
+    // The notification service keeps these in its record across runs, so each must stay spelled as it was
+    private val NotificationKey.systemKey: String
+        get() = tag?.let { "$name-$it" } ?: name
 
     private fun withdrawAll(kind: NotificationKind) {
         shownKinds.filterValues { it == kind }.keys.forEach(::withdraw)
     }
 
-    /** Takes away what shows work under way that an earlier run left. Called as the app starts. */
+    /** Takes in what an earlier run left: see [SystemNotifications.resume]. Called as the app starts. */
     fun resume() = system.value.resume()
 
     /** Takes away what shows work under way, which ends with the app. Called as the app ends. */
@@ -99,15 +139,20 @@ class DesktopNotifications(
                     mainWindow.bringForward(activationToken)
                     destinations.value.open(response.destination)
                 }
+                is NotificationResponse.OpenLink -> scope.launch { linkOpener.open(context, response.url) }
+                is NotificationResponse.OpenFile ->
+                    scope.launch { linkOpener.open(context, File(response.path).toURI().toString()) }
+                is NotificationResponse.Share -> Unit
                 is NotificationResponse.Show -> scope.launch(Dispatchers.Main) {
                     mainWindow.bringForward(activationToken)
                     response.action()
                 }
                 is NotificationResponse.Run -> scope.launch { response.action() }
+                is NotificationResponse.Apply -> scope.launch { commands.value.carryOut(response.command) }
             }
         }
 
-        override fun unshown(notification: DesktopNotification) {
+        override fun unshown(notification: AppNotification) {
             if (notification.isOngoing) return
             messages.show(listOfNotNull(notification.title, notification.body).joinToString("\n"), long = true)
         }

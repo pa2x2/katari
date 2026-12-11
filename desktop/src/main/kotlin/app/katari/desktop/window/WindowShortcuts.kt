@@ -47,9 +47,8 @@ fun WindowShortcuts(
             group = ShortcutGroup.Window,
             reach = ShortcutReach.Window,
         ),
-    ) {
-        if (fullScreen.isFullScreen) fullScreen.leave() else fullScreen.enter()
-    }
+        onTrigger = fullScreen::toggle,
+    )
 
     KeyboardShortcutHandler(
         KeyboardShortcut(

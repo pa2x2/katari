@@ -1,9 +1,11 @@
 package app.katari.desktop.display.scroll.natural
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.dbus.DbusConnection
 import app.katari.desktop.dbus.Variant
 
 /** KDE Plasma's compositor, KWin, which keeps the settings of each input device on an object of its own on D-Bus. */
+@LinuxApi
 internal object KWinNaturalScrolling {
     const val SERVICE = "org.kde.KWin"
 

@@ -1,5 +1,6 @@
 package app.katari.desktop.link
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.link.LinkOpener
 import app.katari.presentation.kit.feedback.AppMessages
@@ -15,6 +16,7 @@ import java.io.IOException
  * portal, which also works inside a sandbox such as Flatpak, replaces it later. Katari claims no web links on desktop,
  * so [open]'s `forceDefaultBrowser` needs nothing here. A link that can't be opened is told in [messages].
  */
+@LinuxApi
 class XdgLinkOpener(private val messages: AppMessages) : LinkOpener {
     override fun open(context: PlatformContext, url: String, forceDefaultBrowser: Boolean) {
         // Only an absolute URI, so that nothing xdg-open would take as an option is passed on. The link itself is passed

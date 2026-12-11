@@ -2,12 +2,16 @@ package app.katari.desktop.di
 
 import app.katari.core.archive.ArchiveOpener
 import app.katari.core.archive.PathArchiveOpener
+import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.platform.LinuxApi
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.core.platform.storage.UserPicturesFolder
 import app.katari.desktop.storage.DesktopAppPrivateDirectories
 import app.katari.desktop.storage.DesktopDirectories
 import app.katari.desktop.storage.DesktopStorageFolderProvider
+import app.katari.desktop.storage.DiskLabels
+import app.katari.desktop.storage.UdevDiskLabels
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
@@ -47,6 +51,12 @@ interface StorageBindings {
         @Provides
         fun userPicturesFolder(directories: DesktopDirectories): UserPicturesFolder =
             UserPicturesFolder { directories.pictures }
+
+        @Provides
+        @OptIn(LinuxApi::class)
+        internal fun diskLabels(operatingSystem: DesktopOperatingSystem): DiskLabels = when (operatingSystem) {
+            DesktopOperatingSystem.LINUX -> UdevDiskLabels
+        }
 
         @Provides
         @SingleIn(AppScope::class)

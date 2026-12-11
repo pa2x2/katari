@@ -15,6 +15,8 @@ import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
+import eu.kanade.tachiyomi.ui.main.homeDestinationIntent
 import eu.kanade.tachiyomi.util.system.notificationBuilder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -51,11 +53,14 @@ class InstantSyncNotification(
             setOnlyAlertOnce(true)
             setShowWhen(false)
             setContentIntent(
-                SyncNavigation.pendingIntent(
-                    application,
-                    SyncNavigation.ACTION_OPEN_SYNC,
-                    Notifications.ID_SYNC_CONNECTION,
-                ),
+                homeDestinationIntent(application, HomeDestination.SyncPage)?.let { intent ->
+                    PendingIntent.getActivity(
+                        application,
+                        Notifications.ID_SYNC_CONNECTION,
+                        intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                    )
+                },
             )
             addAction(0, application.stringResource(PlatformStrings.sync_instant_hide), channelSettings())
         }.build()

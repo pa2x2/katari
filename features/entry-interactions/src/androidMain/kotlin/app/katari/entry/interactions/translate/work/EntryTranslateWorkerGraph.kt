@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.translate.work
 
-import app.katari.entry.interactions.translate.notification.EntryTranslateNotifier
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Inject
@@ -17,5 +16,5 @@ interface EntryTranslateWorkerGraph {
 @Inject
 class EntryTranslateWorkerDependencies internal constructor(
     internal val run: EntryTranslateRun,
-    internal val notifier: EntryTranslateNotifier,
+    internal val foreground: EntryTranslateForeground,
 )

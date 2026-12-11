@@ -1,8 +1,10 @@
 package app.katari.desktop.mpris
 
+import app.katari.core.common.platform.LinuxApi
 import app.katari.desktop.dbus.DbusStandardInterfaces
 
 /** What `Introspect` answers for the player's object: the interfaces it serves, as tools such as d-feet list them. */
+@LinuxApi
 internal const val MPRIS_INTROSPECTION =
     DbusStandardInterfaces.INTROSPECTION_HEAD + """  <interface name="org.mpris.MediaPlayer2">
     <method name="Raise"/>

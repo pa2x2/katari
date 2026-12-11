@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.anime.media.immersive
 
 import app.katari.core.platform.PlatformContext
+import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.entry.interactions.anime.state.resumePositionMs
 import app.katari.entry.interactions.media.EntryImmersiveHandle
 import app.katari.entry.interactions.media.EntryImmersiveRenderer
@@ -38,6 +39,7 @@ internal class AnimeImmersiveClips(
     private val basePreferences: () -> AnimePlayerBasePreferences,
     private val playerPreferences: AnimePlayerPreferences,
     private val clipPlatform: AnimeClipPlatform,
+    private val screenIdleInhibitor: ScreenIdleInhibitor,
 ) {
     val loadMode = EntryImmersiveLoadMode.FIRST_READING_CHILD
 
@@ -96,6 +98,7 @@ internal class AnimeImmersiveClips(
             videoEngineProvider = videoEngine,
             basePreferencesProvider = basePreferences,
             platform = clipPlatform,
+            screenIdleInhibitor = screenIdleInhibitor,
         )
     }
 

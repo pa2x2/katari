@@ -1,5 +1,6 @@
 package app.katari.desktop.dbus
 
+import app.katari.core.common.platform.LinuxApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
@@ -20,6 +21,7 @@ import java.util.concurrent.TimeUnit
  * answers null and no signal arrives. A D-Bus connection of the app's own replaces gdbus with the desktop platform
  * services.
  */
+@LinuxApi
 internal open class Gdbus(private val bus: Bus, private val destination: String, private val objectPath: String) {
     enum class Bus(val option: String) {
         Session("--session"),

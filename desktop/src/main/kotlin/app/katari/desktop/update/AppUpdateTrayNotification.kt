@@ -2,11 +2,12 @@ package app.katari.desktop.update
 
 import app.katari.appupdate.AppUpdateController
 import app.katari.core.metro.AppCoroutineScope
-import app.katari.desktop.notification.DesktopNotification
-import app.katari.desktop.notification.DesktopNotifications
-import app.katari.desktop.notification.NotificationResponse
 import app.katari.desktop.window.MainWindowVisibility
 import app.katari.notification.AppNotificationKind
+import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationKey
+import app.katari.ui.notification.NotificationPoster
+import app.katari.ui.notification.NotificationResponse
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.combine
@@ -27,7 +28,7 @@ import tachiyomi.i18n.localized.stringResource
 class AppUpdateTrayNotification(
     private val controller: AppUpdateController,
     private val mainWindow: MainWindowVisibility,
-    private val notifications: DesktopNotifications,
+    private val notifications: NotificationPoster,
     @AppCoroutineScope private val scope: CoroutineScope,
 ) {
     fun start() {
@@ -45,14 +46,14 @@ class AppUpdateTrayNotification(
                     }
                     version != toldVersion -> {
                         toldVersion = version
-                        notifications.show(KEY, notification(version))
+                        notifications.post(KEY, notification(version))
                     }
                 }
             }
         }
     }
 
-    private fun notification(version: String) = DesktopNotification(
+    private fun notification(version: String) = AppNotification(
         kind = AppNotificationKind.COMMON,
         title = stringResource(MR.strings.app_update_available),
         body = stringResource(MR.strings.app_update_version_available, version),
@@ -60,6 +61,6 @@ class AppUpdateTrayNotification(
     )
 
     private companion object {
-        const val KEY = "app-update"
+        val KEY = NotificationKey("app-update")
     }
 }

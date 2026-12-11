@@ -10,4 +10,9 @@ fun interface ChapterListWalkScheduler {
      * run, so a walk started while one runs is never missed.
      */
     fun schedule(restart: Boolean)
+
+    companion object {
+        // Work queued under this name stays queued across app updates, so it never changes
+        const val WORK_NAME = "ChapterListWalk"
+    }
 }

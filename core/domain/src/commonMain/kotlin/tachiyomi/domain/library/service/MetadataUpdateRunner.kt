@@ -9,4 +9,9 @@ interface MetadataUpdateRunner {
     suspend fun startNow(): Boolean
 
     suspend fun stop()
+
+    companion object {
+        // Work queued under this name stays queued across app updates, so it never changes
+        const val WORK_NAME = "MetadataUpdate"
+    }
 }
