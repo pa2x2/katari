@@ -1,0 +1,33 @@
+website/src/pages/docs/sync-server.astro
+  s_7ee947e7b4e183::t_e946ae0419cad2 36,120
+website/src/pages/docs/sync.astro
+  s_7ee947e7b4e183::t_f68b5147430202 24,46-51,87-88,93,241,256,260
+website/src/pages/docs/book-reader.astro
+  s_7ee947e7b4e183::t_398eb5fefac08a 22-24,64,79,100
+website/src/pages/docs/comic-reader.astro
+  s_7ee947e7b4e183::t_42a6154ce05003 44-55
+website/src/pages/docs/first-steps.astro
+  s_7ee947e7b4e183::t_12bb90abe7f02c 25
+website/src/pages/docs/library-updates.astro
+  s_7ee947e7b4e183::t_a6864362f4f806 19-22,24-27
+website/src/pages/docs/troubleshooting.astro
+  s_7ee947e7b4e183::t_96866c11085735 87-90
+website/src/pages/docs/video.astro
+  s_7ee947e7b4e183::t_494f1bf60c8b4d 87-91,116-130
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "56d4aeca606c06ec0b8a75a121012fb7a43b3f7e",
+  "prompts": {},
+  "sessions": {
+    "s_7ee947e7b4e183": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "68247695-8210-42dc-b13e-87e4c652e2df",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
