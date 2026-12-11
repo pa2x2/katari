@@ -50,6 +50,8 @@ internal fun AppBarRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = KatariTheme.colors
+    // A field is a filled shape, so its edge lines up with the cards and covers below, which sit this far in
+    val fieldStart = KatariTheme.spacing.m - EdgePadding
     Layout(
         content = {
             Box(Modifier.layoutId(AppBarSlot.Navigation).padding(start = EdgePadding)) {
@@ -73,7 +75,7 @@ internal fun AppBarRow(
             .pointerInput(Unit) {}
             .windowInsetsPadding(AppBarInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))
             .clipToBounds(),
-        measurePolicy = remember(titleMinWidth) { AppBarRowMeasurePolicy(titleMinWidth) },
+        measurePolicy = remember(titleMinWidth, fieldStart) { AppBarRowMeasurePolicy(titleMinWidth, fieldStart) },
     )
 }
 
@@ -83,7 +85,7 @@ private enum class AppBarSlot { Navigation, Title, Actions }
 private val EdgePadding = 4.dp
 private val TitleInset = 12.dp
 
-private class AppBarRowMeasurePolicy(private val titleMinWidth: Dp) : MeasurePolicy {
+private class AppBarRowMeasurePolicy(private val titleMinWidth: Dp, private val fieldStart: Dp) : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val width = constraints.maxWidth
         val barHeight = TopAppBarDefaults.TopAppBarExpandedHeight.roundToPx()
@@ -91,7 +93,8 @@ private class AppBarRowMeasurePolicy(private val titleMinWidth: Dp) : MeasurePol
         val navigation = measurables.slot(AppBarSlot.Navigation).measure(loose)
         val titleMeasurable = measurables.slot(AppBarSlot.Title)
         val actionsMeasurable = measurables.slot(AppBarSlot.Actions)
-        val start = maxOf(TitleInset.roundToPx(), navigation.width)
+        val inset = if (titleMinWidth > 0.dp) fieldStart else TitleInset
+        val start = maxOf(inset.roundToPx(), navigation.width)
         val titleRoom = if (titleMinWidth > 0.dp) {
             (titleMinWidth + EdgePadding * 2).roundToPx()
         } else {

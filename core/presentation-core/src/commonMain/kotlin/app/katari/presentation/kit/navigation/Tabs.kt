@@ -247,8 +247,9 @@ private val LocalTabContainer = staticCompositionLocalOf { SurfaceContainer.High
  */
 private val LocalTabBringsItselfIntoView = staticCompositionLocalOf { false }
 
+// The first tab's edge lines up with the cards below it, on a screen or in a sheet
 private val TabRowPadding
-    @Composable get() = PaddingValues(horizontal = KatariTheme.spacing.l, vertical = KatariTheme.spacing.xs)
+    @Composable get() = PaddingValues(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.xs)
 
 private val TabHeight = 36.dp
 

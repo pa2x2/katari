@@ -29,7 +29,7 @@ internal fun CatalogListingControls(
     FlowRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = KatariTheme.spacing.l, vertical = KatariTheme.spacing.xs),
+            .padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.xs),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
         itemVerticalAlignment = Alignment.CenterVertically,
