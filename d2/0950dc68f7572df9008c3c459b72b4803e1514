@@ -1,0 +1,43 @@
+app-ui/src/commonMain/kotlin/app/katari/ui/notification/AppNotification.kt
+  s_fda9fd00a9c347::t_dfd81cfd416262 44-46
+app-ui/src/desktopTest/kotlin/eu/kanade/tachiyomi/ui/download/notification/PostedEntryDownloadNotificationsTest.kt
+  s_fda9fd00a9c347::t_f1854b785d51fb 1,3,7-10,12-14,16,20-27,30,39,47-48,51-52,54-55,58-59
+app/src/main/java/app/katari/entry/interactions/host/AndroidEntryHostBindings.kt
+  s_fda9fd00a9c347::t_2d0ce8c0f7c4ca 3,7,16,19,24-25,46-57
+app/src/main/java/eu/kanade/tachiyomi/data/notification/AndroidNotificationPoster.kt
+  s_fda9fd00a9c347::t_e0f8746749e0b7 9,96,105-111,184-186
+app/src/main/java/eu/kanade/tachiyomi/entry/AppEntryDownloadNotificationActions.kt
+  s_fda9fd00a9c347::t_2e27182deb8e61 5,7-8,12-21
+desktop/src/main/kotlin/app/katari/desktop/notification/DesktopNotifications.kt
+  s_fda9fd00a9c347::t_caf2a2ea2faf58 5-6,47-48,114
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadNotificationPresenter.kt
+  s_fda9fd00a9c347::t_00dba5131e99f1 4-5
+features/entry-interactions/src/androidMain/kotlin/app/katari/entry/interactions/download/AndroidEntryDownloadBindings.kt
+  s_fda9fd00a9c347::t_6c16649980e251 25,28
+features/entry-interactions/src/androidMain/kotlin/app/katari/entry/interactions/download/EntryDownloadJob.kt
+  s_fda9fd00a9c347::t_63c245ed44e03c 17,20,25-28
+features/entry-interactions/src/androidMain/kotlin/app/katari/entry/interactions/download/EntryDownloadWorkerGraph.kt
+  s_fda9fd00a9c347::t_0fb2695494caed 18
+gradle/build-logic/src/main/kotlin/app/katari/gradle/tasks/EntryInteractionBoundaryCheckTask.kt
+  s_fda9fd00a9c347::t_bd3a5d5c5b0d79 1332
+gradle/build-logic/src/main/kotlin/app/katari/gradle/tasks/EntryMergeBoundaryRules.kt
+  s_fda9fd00a9c347::t_e2238220060e7e 224
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/download/notification/PostedEntryDownloadNotifications.kt
+  s_fda9fd00a9c347::t_3e47b36a36d904 1,18,32,37-39,43-44,85,102-103,107,130,144,151-159,167,170,175,179,181-183
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d20950dc68f7572df9008c3c459b72b4803e1514",
+  "prompts": {},
+  "sessions": {
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
