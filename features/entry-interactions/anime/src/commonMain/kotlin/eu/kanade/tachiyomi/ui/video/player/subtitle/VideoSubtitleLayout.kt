@@ -16,9 +16,10 @@ import tachiyomi.domain.entry.model.SubtitlePosition
  * whole player once the picture fills or is zoomed past it. The rest stack up and rest in the cell of [position]: the
  * stack's top on [restTop], its middle on [restMiddle] or its bottom on [restBottom], and each cue's left edge on
  * [restLeft], its middle on the area's or its right edge on [restRight]. Every cue is then moved by [shiftX] and
- * [shiftY], the appearance's offsets as shares of the area, and held [marginPx] inside the player with its bottom no
- * lower than [bottomEdge]: [marginPx] above the player's bottom, or above the controls' bottom panel while it shows, so
- * a cue the panel would cover rises above it and one already higher stays where it is.
+ * [shiftY], the appearance's offsets as shares of the area, and held [marginPx] inside the player and [marginPx]
+ * above the [controls] it would otherwise run under: the bottom panel and the skip button over its end while they show,
+ * in the player's pixels. A cue they would cover rises above them, one already higher or beside them stays where it is,
+ * and one too tall for the room above them keeps to the player's bottom as if they weren't there.
  */
 internal data class VideoSubtitleLayout(
     val playerWidth: Float,
@@ -37,7 +38,7 @@ internal data class VideoSubtitleLayout(
     val shiftX: Float,
     val shiftY: Float,
     val marginPx: Float,
-    val bottomEdge: Float,
+    val controls: List<Rect>,
 ) {
     val areaCentreX: Float get() = areaLeft + areaWidth / 2f
 
@@ -56,13 +57,20 @@ internal data class VideoSubtitleLayout(
     }
 
     /**
-     * [bounds] moved the least that lays it [marginPx] inside the player and above [bottomEdge], or to that room's top
-     * left if larger.
+     * [bounds] moved the least that lays it [marginPx] inside the player and above the [controls] under it, or to that
+     * room's top left if larger.
      */
-    fun held(bounds: Rect): Rect = bounds.translate(
-        translateX = heldBy(bounds.left, bounds.width, marginPx, playerWidth - marginPx),
-        translateY = heldBy(bounds.top, bounds.height, marginPx, bottomEdge),
-    )
+    fun held(bounds: Rect): Rect {
+        val playerBottom = playerHeight - marginPx
+        val controlsBottom = controls
+            .filter { it.left < bounds.right && it.right > bounds.left }
+            .minOfOrNull { it.top - marginPx }
+            ?.takeIf { it < playerBottom && bounds.height <= it - marginPx }
+        return bounds.translate(
+            translateX = heldBy(bounds.left, bounds.width, marginPx, playerWidth - marginPx),
+            translateY = heldBy(bounds.top, bounds.height, marginPx, controlsBottom ?: playerBottom),
+        )
+    }
 }
 
 private fun heldBy(start: Float, size: Float, min: Float, max: Float): Float = when {
@@ -72,8 +80,8 @@ private fun heldBy(start: Float, size: Float, min: Float, max: Float): Float = w
 }
 
 /**
- * [gapPx] keeps band subtitles off the picture's edge and every subtitle off the player's and off the controls' bottom
- * panel, whose top shows [controlsTop] pixels down the player; null while it doesn't show.
+ * [gapPx] keeps band subtitles off the picture's edge and every subtitle off the player's and off the [controls] along
+ * its bottom, given in the player's pixels.
  */
 internal fun videoSubtitleLayout(
     playerWidth: Float,
@@ -83,7 +91,7 @@ internal fun videoSubtitleLayout(
     appearance: VideoSubtitleAppearance,
     keepInPicture: Boolean,
     gapPx: Float,
-    controlsTop: Float? = null,
+    controls: List<Rect> = emptyList(),
 ): VideoSubtitleLayout {
     val normalizedAppearance = appearance.normalized()
     val geometry = aspectRatio?.takeIf { playerWidth > 0f && playerHeight > 0f }
@@ -116,7 +124,7 @@ internal fun videoSubtitleLayout(
         shiftX = baseWidth * normalizedAppearance.offsetX,
         shiftY = baseHeight * normalizedAppearance.offsetY,
         marginPx = gapPx,
-        bottomEdge = minOf(playerHeight, controlsTop ?: playerHeight) - gapPx,
+        controls = controls,
     )
 }
 

@@ -75,7 +75,7 @@ class SubtitleEditorMoveTest {
             shiftX = 0f,
             shiftY = 0f,
             marginPx = 8f,
-            bottomEdge = 592f,
+            controls = emptyList(),
         )
     }
 }

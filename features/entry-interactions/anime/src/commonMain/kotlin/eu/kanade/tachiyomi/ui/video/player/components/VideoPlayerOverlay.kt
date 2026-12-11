@@ -32,9 +32,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -67,6 +69,10 @@ private val overlayBarsSlideAnimationSpec = tween<IntOffset>(OVERLAY_BARS_SLIDE_
 private val skipLiftAnimationSpec = tween<Dp>(OVERLAY_BARS_SLIDE_MILLIS)
 private val overlayBarsFadeAnimationSpec = tween<Float>(125)
 private val overlayCenterFadeAnimationSpec = tween<Float>(110)
+
+// Where the bottom panel's and the skip button's bounds are kept among the controls along the bottom
+private const val PANEL = 0
+private const val SKIP = 1
 
 @Composable
 internal fun VideoPlayerOverlay(
@@ -152,10 +158,10 @@ internal fun VideoPlayerOverlay(
     /** How far the bars reach in, each time they are laid out anew; null where nothing hovers, as on touch screens. */
     onBarReachChange: ((VideoPlayerBarReach) -> Unit)?,
     /**
-     * Where the bottom panel's top is, in pixels down the window, each time it moves, as while it slides in or out;
-     * null once it is gone.
+     * Where the controls along the bottom are in the window, each time they move, as while they slide in or out: the
+     * bottom panel and the skip button over its end, empty once neither shows.
      */
-    onBottomPanelTopChange: (Float?) -> Unit,
+    onBottomControlsChange: (List<Rect>) -> Unit,
     /** Where a mouse hovers over the timeline, null once it leaves; null where nothing hovers. */
     onTimelineHover: ((Long?) -> Unit)?,
     timelineHoverMs: Long?,
@@ -200,7 +206,7 @@ internal fun VideoPlayerOverlay(
                 onSkip = onSkip,
                 onPointerOverControlsChange = onPointerOverControlsChange,
                 onBarReachChange = onBarReachChange,
-                onBottomPanelTopChange = onBottomPanelTopChange,
+                onBottomControlsChange = onBottomControlsChange,
                 topBar = {
                     VideoPlayerTopBar(
                         videoTitle = videoTitle,
@@ -376,7 +382,7 @@ private fun BoxScope.VideoPlayerControls(
     onSkip: () -> Unit,
     onPointerOverControlsChange: ((Boolean) -> Unit)?,
     onBarReachChange: ((VideoPlayerBarReach) -> Unit)?,
-    onBottomPanelTopChange: (Float?) -> Unit,
+    onBottomControlsChange: (List<Rect>) -> Unit,
     topBar: @Composable () -> Unit,
     /** The bottom panel, given where to report where it is. */
     bottomPanel: @Composable (onPanelPlaced: (LayoutCoordinates) -> Unit) -> Unit,
@@ -394,6 +400,12 @@ private fun BoxScope.VideoPlayerControls(
     // A pointer keeps the button there while the panel hides, so it never moves under the pointer. By touch it
     // follows the panel down to the edge rather than hold a raised spot over the picture.
     val holdsSkipLift = onPointerOverControlsChange != null || transportVisible
+    // Where the panel and the skip button are, each reported with the other as they move
+    val bottomControls = remember { arrayOfNulls<Rect>(2) }
+    val placeBottomControl = { index: Int, bounds: Rect? ->
+        bottomControls[index] = bounds
+        onBottomControlsChange(bottomControls.filterNotNull())
+    }
     val skipLift by animateDpAsState(
         targetValue = if (holdsSkipLift && bottomPanelHeight > 0) {
             with(LocalDensity.current) { bottomPanelHeight.toDp() } + KatariTheme.spacing.s
@@ -458,7 +470,7 @@ private fun BoxScope.VideoPlayerControls(
                 ) + fadeOut(animationSpec = overlayBarsFadeAnimationSpec),
             ) {
                 DisposableEffect(Unit) {
-                    onDispose { onBottomPanelTopChange(null) }
+                    onDispose { placeBottomControl(PANEL, null) }
                 }
                 VideoPlayerChromeContainer(
                     modifier = Modifier.onSizeChanged { bottomBarHeight = it.height },
@@ -466,7 +478,7 @@ private fun BoxScope.VideoPlayerControls(
                 ) {
                     bottomPanel { panel ->
                         bottomPanelHeight = panel.size.height
-                        onBottomPanelTopChange(panel.positionInRoot().y)
+                        placeBottomControl(PANEL, panel.boundsInWindow())
                     }
                 }
             }
@@ -483,12 +495,17 @@ private fun BoxScope.VideoPlayerControls(
                 enter = fadeIn(animationSpec = overlayBarsFadeAnimationSpec),
                 exit = fadeOut(animationSpec = overlayBarsFadeAnimationSpec),
             ) {
+                DisposableEffect(Unit) {
+                    onDispose { placeBottomControl(SKIP, null) }
+                }
                 skipOffer?.let { offer ->
                     VideoPlayerSkipButton(
                         offer = offer,
                         countdown = skipCountdown,
                         onClick = onSkip,
-                        modifier = Modifier.padding(bottom = skipLift),
+                        modifier = Modifier
+                            .padding(bottom = skipLift)
+                            .onGloballyPositioned { placeBottomControl(SKIP, it.boundsInWindow()) },
                     )
                 }
             }

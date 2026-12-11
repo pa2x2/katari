@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerBarReach
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekDirection
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekFeedbackState
@@ -83,8 +84,11 @@ internal class VideoPlayerWatchUiState(
     /** How far the bars reach in from the player's edges, for a mouse; null until they have been laid out. */
     var barReach by mutableStateOf<VideoPlayerBarReach?>(null)
 
-    /** Where the bottom panel's top is, in pixels down the window, following it as it slides; null while it is gone. */
-    var bottomPanelTop by mutableStateOf<Float?>(null)
+    /**
+     * Where the controls along the bottom are in the window, following them as they move: the bottom panel and the skip
+     * button over its end; empty while neither shows.
+     */
+    var bottomControls by mutableStateOf<List<Rect>>(emptyList())
 
     /** Where a mouse is over the timeline; null while it isn't. */
     var timelinePointerMs by mutableStateOf<Long?>(null)
