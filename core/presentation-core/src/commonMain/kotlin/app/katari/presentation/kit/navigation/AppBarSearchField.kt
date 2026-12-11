@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.field.SearchFieldFrame
 import app.katari.presentation.kit.field.rememberQueryTextFieldState
 import app.katari.presentation.kit.field.searchFieldTextStyle
+import app.katari.presentation.kit.layout.RowListMaxWidth
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
 import app.katari.presentation.kit.shortcut.typingFocus
@@ -81,7 +82,8 @@ internal fun AppBarSearchField(
     BasicTextField(
         state = state,
         modifier = modifier
-            .widthIn(max = SearchFieldMaxWidth)
+            // No wider than the rows under a bar on a list screen, so the field reaches its actions there
+            .widthIn(max = RowListMaxWidth)
             .fillMaxWidth()
             .focusRequester(focusRequester)
             .typingFocus()
@@ -126,6 +128,3 @@ internal fun AppBarSearchField(
 // The field keeps this much of the bar; the actions beside it fold into ⋮ to leave it. The field's icon, padding and
 // clear button take most of it, so on the narrowest phones the query shows a few characters at a time.
 internal val SearchFieldMinWidth = 160.dp
-
-// Room for a long query; across a whole wide window the field would read as a banner rather than a box to type in
-private val SearchFieldMaxWidth = 380.dp
