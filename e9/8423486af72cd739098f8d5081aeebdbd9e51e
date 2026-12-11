@@ -1,0 +1,53 @@
+app-ui/src/commonMain/kotlin/app/katari/ui/notification/AppNotification.kt
+  s_fda9fd00a9c347::t_637c4d62c7b62b 4,13-17,25-27,70-75
+app-ui/src/commonMain/kotlin/app/katari/ui/notification/NotificationCommand.kt
+  s_fda9fd00a9c347::t_ef40bf21771004 1-20
+app-ui/src/commonMain/kotlin/app/katari/ui/notification/NotificationPoster.kt
+  s_fda9fd00a9c347::t_92eebd3b20f0d2 13-19
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/main/destination/HomeChapterOpener.kt
+  s_fda9fd00a9c347::t_7c66a84eb21a1d 1-39
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/main/destination/HomeDestination.kt
+  s_fda9fd00a9c347::t_018c0279bcda09 24-34
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/main/destination/HomeDestinationNavigation.kt
+  s_fda9fd00a9c347::t_6792bfe954aca4 35-36
+app/src/main/java/eu/kanade/tachiyomi/data/library/LibraryUpdateJob.kt
+  s_fda9fd00a9c347::t_24cc0ae68a7ae9 45-47
+app/src/main/java/eu/kanade/tachiyomi/data/library/MetadataUpdateJob.kt
+  s_fda9fd00a9c347::t_1f64d56f9f36b3 37-39
+app/src/main/java/eu/kanade/tachiyomi/data/notification/NotificationReceiverGraph.kt
+  s_fda9fd00a9c347::t_ef717dcc78e827 5-6,17-18
+app/src/main/java/eu/kanade/tachiyomi/ui/main/MainActivity.kt
+  s_fda9fd00a9c347::t_144b1ec64325aa 452
+app/src/main/java/eu/kanade/tachiyomi/ui/main/MainIntentDestinations.kt
+  s_fda9fd00a9c347::t_a52041a9f4079c 13,74-76,91-98
+desktop/src/main/kotlin/app/katari/desktop/home/HomeDestinations.kt
+  s_fda9fd00a9c347::t_5e708bb0798964 4,15,20-22,42-43,81,92,98-105,115
+desktop/src/main/kotlin/app/katari/desktop/notification/DesktopNotifications.kt
+  s_fda9fd00a9c347::t_0186068d0bf0e1 15,53,84,87-104,148
+app-ui/src/commonMain/kotlin/app/katari/ui/notification/NotificationCommandRunner.kt
+  s_fda9fd00a9c347::t_bee5d9f0f6046f 1,3-4,8-9,11,13-25,27-28,33-37,39-43
+app-ui/src/desktopTest/kotlin/eu/kanade/tachiyomi/ui/download/notification/PostedEntryDownloadNotificationsTest.kt
+  s_fda9fd00a9c347::t_a343677b4f5762 58-66
+app/src/main/java/eu/kanade/tachiyomi/data/notification/AndroidNotificationPoster.kt
+  s_fda9fd00a9c347::t_593583f666a51a 7-12,25-26,67-82,95-100,104,112-129,135,137-138,149,158-162,166,168-173,217-254,261-269,302-305,331-335
+app/src/main/java/eu/kanade/tachiyomi/data/notification/NotificationReceiver.kt
+  s_fda9fd00a9c347::t_507228596e1082 10,12,67-68,73-74,79-80,85-86,91-92,101-107,109-110,156-157,159,163-166,169-173,234-237,365-366,399-403,405-409
+features/library-update/src/commonMain/kotlin/eu/kanade/tachiyomi/data/library/notification/LibraryUpdateNotifications.kt
+  s_fda9fd00a9c347::t_e62ffc09340d37 10-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e98423486af72cd739098f8d5081aeebdbd9e51e",
+  "prompts": {},
+  "sessions": {
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
