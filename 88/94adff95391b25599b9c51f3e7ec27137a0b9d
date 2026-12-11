@@ -1,0 +1,21 @@
+tools/showcase/capture/src/main/kotlin/app/katari/showcase/capture/reader/PlayerScenes.kt
+  s_260f04293ec743::t_780ad8009b3f97 65-66,77
+tools/showcase/desktop-capture/src/main/kotlin/app/katari/showcase/desktop/reader/PlayerScenes.kt
+  s_260f04293ec743::t_06477c7f869d62 26-27,42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8894adff95391b25599b9c51f3e7ec27137a0b9d",
+  "prompts": {},
+  "sessions": {
+    "s_260f04293ec743": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cb0a4fe0-5d2a-420d-9b86-4b167fa7fc65",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
