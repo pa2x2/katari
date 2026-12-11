@@ -1,0 +1,65 @@
+.agents/skills/ui-kit/components.md
+  s_212818f692ae60::t_761c90543dcea0 15-16,130,158
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/ExtensionsScreen.kt
+  s_212818f692ae60::t_6ac557e3a57660 3,5,24,26,59-118
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/components/TabbedScreen.kt
+  s_212818f692ae60::t_075a0948317e6e 5,23,33-36,42,59-75,132-139
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/history/HistoryScreen.kt
+  s_212818f692ae60::t_72a5da882e175f 29,63-64,67
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/components/LibraryToolbar.kt
+  s_212818f692ae60::t_59c09b0dcbc602 14-15,87-90,93-94,110,112,168,171
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/updates/UpdatesScreen.kt
+  s_212818f692ae60::t_cf87d835a85df8 31,213
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/BrowseTab.kt
+  s_212818f692ae60::t_aba5c3161bd7ab 7,9-10,20,69,102-110
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogListingControls.kt
+  s_212818f692ae60::t_26e89f2bb7744a 3-4,17-18,29,33-35
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogToolbar.kt
+  s_212818f692ae60::t_17eeadb7a466fb 11,31-32,35-36
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/extension/ExtensionsTab.kt
+  s_212818f692ae60::t_6eb29cafd4b27d 21,64,91
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsTab.kt
+  s_212818f692ae60::t_cf08dea433a1dd 54,131
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/migration/entry/MigrateEntriesScreen.kt
+  s_212818f692ae60::t_27f2b0b3d43c23 35,117-120
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/library/LibraryTab.kt
+  s_212818f692ae60::t_beb71da5aea3ba 463-464
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/library/LibraryViewModel.kt
+  s_212818f692ae60::t_1c744778e561bf 1155-1157,1164
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_212818f692ae60::t_596da8ac61bf32 88-91,3275
+core/presentation-core/build.gradle.kts
+  s_212818f692ae60::t_62d481963a9c19 42
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/field/SearchField.kt
+  s_212818f692ae60::t_cddc178889dade 3-4,11-12,45-46,50,62
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/field/SearchFieldFrame.kt
+  s_212818f692ae60::t_1fa46f85d13c39 4,13,16-20,23-24,33-34,45-47,55,58,69,73-80,86-104,121-143
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/AppBar.kt
+  s_212818f692ae60::t_4197abb94b5f57 238-243,251
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/AppBarActions.kt
+  s_212818f692ae60::t_4e69f834fa968c 46,124-129,218
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/AppBarSearchField.kt
+  s_212818f692ae60::t_ae35c698d6f6cc 1-131
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/SearchAppBar.kt
+  s_212818f692ae60::t_ea2020b8e8f4ee 1-112
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/refresh/RefreshButton.kt
+  s_212818f692ae60::t_b5f92cf2683010 50-67
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/SearchToolbar.kt
+  s_212818f692ae60::t_6430f3f3c2b36e 17-26,44-45,53-55,57,59,67,76,78-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8b56a9550c77d5b8b7ab1fd19e813315c3937a83",
+  "prompts": {},
+  "sessions": {
+    "s_212818f692ae60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0fdbc895-451d-49ad-939e-cb2016934418",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
