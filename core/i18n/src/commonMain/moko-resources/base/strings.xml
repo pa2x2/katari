@@ -2329,6 +2329,8 @@
     <string name="profiles_summary">Manage profiles</string>
     <string name="profiles_startup">Startup</string>
     <string name="profiles_manage_title">Manage profiles</string>
+    <!-- What the profile button at the foot of the wide-window sidebar does, read out by screen readers -->
+    <string name="sidebar_open_profile_menu">Open profile menu</string>
     <string name="profiles_choose_on_launch">Choose profile on launch</string>
     <string name="profiles_info_title">Profile-specific data</string>
     <string name="profiles_info_description">Each profile has its own library data and profile-specific settings. This includes categories, library display and update behavior, source preferences, reader settings, appearance settings, security settings, and the startup screen preference. Global app settings such as downloads, backups, networking, privacy, storage, and extension repository management stay shared across all profiles.</string>

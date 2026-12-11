@@ -28,6 +28,7 @@ import app.katari.presentation.kit.navigation.SidebarFootButton
 import app.katari.presentation.kit.navigation.SidebarItem
 import app.katari.presentation.kit.navigation.SidebarScope
 import app.katari.presentation.kit.navigation.SidebarSectionLabel
+import app.katari.presentation.kit.sheet.popoverAnchor
 import app.katari.presentation.kit.surface.AvatarSize
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
@@ -200,6 +201,9 @@ private fun SidebarScope.HomeSidebarFoot(navigator: Navigator) {
         title = switcher.activeProfile.name,
         onClick = { menuOpen = true },
         avatar = { ProfileAvatar(colorSeed = switcher.activeProfile.colorSeed, size = AvatarSize.Bar) },
+        // The switcher opened as a destination, such as by a shortcut, opens beside the profile it changes
+        modifier = Modifier.popoverAnchor(switcher.dockAnchor),
+        onClickLabel = stringResource(MR.strings.sidebar_open_profile_menu),
         status = headline?.let { syncHeadlineText(it) },
         statusIcon = headline?.icon(),
         statusTone = headline?.tone()?.takeUnless { it == ContentTone.Inherit } ?: ContentTone.Secondary,

@@ -207,7 +207,8 @@ fun SidebarScope.SidebarSectionLabel(text: String, modifier: Modifier = Modifier
 /**
  * The button at a [Sidebar]'s foot for who uses the app, such as the active profile: its [avatar] and [title], with
  * [status] under it, such as sync's headline with its [statusIcon] in its [statusTone], or no line where there is
- * nothing to tell. It opens [menu], a dropdown anchored to it that opens upwards, as a profile's menu.
+ * nothing to tell. It opens [menu], a dropdown anchored to it that opens upwards, as a profile's menu; [onClickLabel]
+ * tells accessibility services what opening it does.
  */
 @Composable
 fun SidebarScope.SidebarFootButton(
@@ -215,6 +216,7 @@ fun SidebarScope.SidebarFootButton(
     onClick: () -> Unit,
     avatar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    onClickLabel: String? = null,
     status: String? = null,
     statusIcon: ImageVector? = null,
     statusTone: ContentTone = ContentTone.Secondary,
@@ -226,7 +228,7 @@ fun SidebarScope.SidebarFootButton(
                 .fillMaxWidth()
                 .heightIn(min = KatariTheme.sizes.touchTarget)
                 .clip(KatariTheme.shapes.medium)
-                .clickable(onClick = onClick)
+                .clickable(role = Role.Button, onClickLabel = onClickLabel, onClick = onClick)
                 .padding(horizontal = KatariTheme.spacing.s, vertical = KatariTheme.spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
             verticalAlignment = Alignment.CenterVertically,

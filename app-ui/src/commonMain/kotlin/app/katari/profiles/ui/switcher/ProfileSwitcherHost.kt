@@ -47,7 +47,7 @@ fun ProfileSwitcherHost(
                 activeProfile = active,
                 profiles = profiles,
                 dockAnchor = dockAnchor,
-                open = { from ->
+                openSwitcher = { from ->
                     openedFrom = from
                     showSheet = true
                 },
