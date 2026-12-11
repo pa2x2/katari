@@ -2,6 +2,7 @@ package app.katari.ui.notification
 
 import app.katari.entry.interactions.download.EntryDownloadActionFeature
 import app.katari.entry.interactions.state.EntryConsumptionFeature
+import app.katari.entry.interactions.translate.EntryTranslateFeature
 import dev.zacsweers.metro.Inject
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
@@ -15,6 +16,7 @@ class NotificationCommandRunner(
     private val entryChapterRepository: EntryChapterRepository,
     private val entryConsumptionFeature: EntryConsumptionFeature,
     private val entryDownloadActionFeature: EntryDownloadActionFeature,
+    private val entryTranslateFeature: EntryTranslateFeature,
 ) {
     suspend fun carryOut(command: NotificationCommand) {
         when (command) {
@@ -27,6 +29,9 @@ class NotificationCommandRunner(
             is NotificationCommand.Download -> forEachOwner(command.profileId, command.childIds) { entry, chapters ->
                 val _ = entryDownloadActionFeature.download(entry = entry, chapters = chapters)
             }
+            NotificationCommand.PauseTranslations -> entryTranslateFeature.pause()
+            NotificationCommand.ResumeTranslations -> entryTranslateFeature.resume()
+            NotificationCommand.CancelTranslations -> entryTranslateFeature.cancelAll()
         }
     }
 

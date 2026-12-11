@@ -75,6 +75,9 @@ class NotificationReceiver : BroadcastReceiver() {
                     carryOut(intent.childIdsPayload()?.toCommand(NotificationCommand::Download))
                 }
             }
+            ACTION_PAUSE_TRANSLATIONS -> answer(intent, NotificationCommand.PauseTranslations)
+            ACTION_RESUME_TRANSLATIONS -> answer(intent, NotificationCommand.ResumeTranslations)
+            ACTION_CANCEL_TRANSLATIONS -> answer(intent, NotificationCommand.CancelTranslations)
             ACTION_MARK_AS_WATCHED -> {
                 handleLegacyProfileAction(context, intent) {
                     graph.notificationPoster.withdrawAnswered(intent)
@@ -121,6 +124,11 @@ class NotificationReceiver : BroadcastReceiver() {
                 ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         }
+    }
+
+    private fun answer(intent: Intent, command: NotificationCommand) {
+        graph.notificationPoster.withdrawAnswered(intent)
+        carryOut(command)
     }
 
     private fun carryOut(command: NotificationCommand?) {
@@ -289,6 +297,9 @@ class NotificationReceiver : BroadcastReceiver() {
         private const val ACTION_OPEN_CHAPTER = "$ID.$NAME.ACTION_OPEN_CHAPTER"
         private const val ACTION_DOWNLOAD_CHAPTER = "$ID.$NAME.ACTION_DOWNLOAD_CHAPTER"
         private const val ACTION_DOWNLOAD_CHILDREN = "$ID.$NAME.ACTION_DOWNLOAD_CHILDREN"
+        private const val ACTION_PAUSE_TRANSLATIONS = "$ID.$NAME.PAUSE_TRANSLATIONS"
+        private const val ACTION_RESUME_TRANSLATIONS = "$ID.$NAME.RESUME_TRANSLATIONS"
+        private const val ACTION_CANCEL_TRANSLATIONS = "$ID.$NAME.CANCEL_TRANSLATIONS"
 
         private const val EXTRA_ANIME_ID = "$ID.$NAME.EXTRA_ANIME_ID"
         private const val EXTRA_OWNER_ANIME_ID = "$ID.$NAME.EXTRA_OWNER_ANIME_ID"
@@ -362,15 +373,27 @@ class NotificationReceiver : BroadcastReceiver() {
 
         /** What has the receiver carry out [command], as a notification's answer. */
         internal fun commandIntent(context: Context, command: NotificationCommand): Intent {
-            val (action, entryId, childIds) = when (command) {
-                is NotificationCommand.MarkConsumed -> Triple(ACTION_MARK_CONSUMED, command.entryId, command.childIds)
-                is NotificationCommand.Download -> Triple(ACTION_DOWNLOAD_CHILDREN, command.entryId, command.childIds)
+            val intent = Intent(context, NotificationReceiver::class.java)
+            return when (command) {
+                is NotificationCommand.MarkConsumed ->
+                    intent.childrenCommand(ACTION_MARK_CONSUMED, command.profileId, command.entryId, command.childIds)
+                is NotificationCommand.Download ->
+                    intent.childrenCommand(
+                        ACTION_DOWNLOAD_CHILDREN,
+                        command.profileId,
+                        command.entryId,
+                        command.childIds,
+                    )
+                NotificationCommand.PauseTranslations -> intent.setAction(ACTION_PAUSE_TRANSLATIONS)
+                NotificationCommand.ResumeTranslations -> intent.setAction(ACTION_RESUME_TRANSLATIONS)
+                NotificationCommand.CancelTranslations -> intent.setAction(ACTION_CANCEL_TRANSLATIONS)
             }
-            return Intent(context, NotificationReceiver::class.java)
-                .setAction(action)
-                .putExtra(EXTRA_PROFILE_ID, command.profileId)
+        }
+
+        private fun Intent.childrenCommand(action: String, profileId: Long, entryId: Long, childIds: List<Long>) =
+            setAction(action)
+                .putExtra(EXTRA_PROFILE_ID, profileId)
                 .putExtra(EXTRA_ENTRY_ID, entryId)
                 .putExtra(EXTRA_CHILD_IDS, childIds.toLongArray())
-        }
     }
 }

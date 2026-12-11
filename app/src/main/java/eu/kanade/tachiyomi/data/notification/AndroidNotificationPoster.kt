@@ -163,12 +163,12 @@ class AndroidNotificationPoster(
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         return when (response) {
             is NotificationResponse.Open -> homeDestinationIntent(application, response.destination)
-                ?.apply { if (!answered.isOngoing) putAnswered(answered) }
+                ?.answering(answered)
                 ?.let { PendingIntent.getActivity(application, requestCode, it, flags) }
             is NotificationResponse.Apply -> PendingIntent.getBroadcast(
                 application,
                 requestCode,
-                NotificationReceiver.commandIntent(application, response.command).putAnswered(answered),
+                NotificationReceiver.commandIntent(application, response.command).answering(answered),
                 flags,
             )
             is NotificationResponse.OpenLink ->
@@ -229,8 +229,11 @@ class AndroidNotificationPoster(
             .also { Canvas(it).drawCircle(size / 2f, size / 2f, size / 2f, paint) }
     }
 
-    private fun Intent.putAnswered(answered: Answered): Intent = putExtra(EXTRA_NOTIFICATION_ID, answered.id)
-        .apply { answered.summaryId?.let { putExtra(EXTRA_GROUP_ID, it) } }
+    private fun Intent.answering(answered: Answered): Intent {
+        if (answered.isOngoing) return this
+        return putExtra(EXTRA_NOTIFICATION_ID, answered.id)
+            .apply { answered.summaryId?.let { putExtra(EXTRA_GROUP_ID, it) } }
+    }
 
     /**
      * Takes away the notification [intent] answered, and its group's summary with the last of the group, as the
@@ -333,6 +336,8 @@ class AndroidNotificationPoster(
             "library-update-errors" to { -20_000 - checkNotNull(it).toInt() },
             "library-updates" to { -10_000 - checkNotNull(it).toInt() },
             "library-update-entry" to { checkNotNull(it).toLong().hashCode() },
+            "translation-progress" to { -211 },
+            "translation-paused" to { -212 },
         )
     }
 }
