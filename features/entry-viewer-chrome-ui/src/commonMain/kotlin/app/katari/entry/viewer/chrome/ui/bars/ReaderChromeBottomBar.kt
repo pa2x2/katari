@@ -79,5 +79,6 @@ fun RowScope.ReaderChromeBottomBarAction(
     }
 }
 
-// A phone's row gives each tool about this much, so it looks the same there; a wider row gathers them instead
+// More than a phone's row of six tools gives each, so such a row spreads across a phone as before; a row of fewer
+// tools, or a wider window, gathers them in the middle
 private const val TOOL_WIDTH_IN_TOUCH_TARGETS = 2
