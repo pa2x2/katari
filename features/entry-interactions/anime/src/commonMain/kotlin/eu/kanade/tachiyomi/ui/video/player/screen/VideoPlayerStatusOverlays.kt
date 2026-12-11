@@ -70,7 +70,12 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
         val playbackData = current.playback.playbackData
         VideoPlayerLoadingOverlay(
             videoTitle = current.entryTitle,
-            episodeName = videoPlayerEpisodeLine(current.memberTitle, current.chapterName),
+            episodeName = videoPlayerEpisodeLine(
+                current.entryTitle,
+                current.memberTitle,
+                current.chapterName,
+                current.childWindow.current.chapterNumber,
+            ),
             onBack = host.onClose,
             step = current.serverNotice?.let(VideoPlayerViewModel.LoadingStep::FallingBack)
                 ?: VideoPlayerViewModel.LoadingStep.Opening(server = playingServer(playbackData)?.label),

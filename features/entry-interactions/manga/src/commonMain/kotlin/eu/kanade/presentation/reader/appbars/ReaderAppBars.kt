@@ -9,14 +9,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -33,6 +28,7 @@ import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBar
 import app.katari.entry.viewer.chrome.ui.bars.readerBarsFadeSpec
 import app.katari.entry.viewer.chrome.ui.bars.readerBarsSlideSpec
 import app.katari.entry.viewer.chrome.ui.position.ReaderReturnPositionBar
+import app.katari.presentation.kit.navigation.viewerSidesPadding
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.presentation.reader.components.ChapterNavigator
@@ -108,12 +104,7 @@ internal fun ReaderAppBars(
                 CompositionLocalProvider(
                     LocalLayoutDirection provides if (sliderOnLeft) LayoutDirection.Ltr else LayoutDirection.Rtl,
                 ) {
-                    // Clear of a side cutout by the bottom panel's margin, so the two panels share their side inset
-                    Row(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-                    ) {
+                    Row(modifier = Modifier.fillMaxSize().viewerSidesPadding()) {
                         val slide = readerBarsSlideSpec<IntOffset>()
                         val fade = readerBarsFadeSpec<Float>()
                         AnimatedVisibility(

@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.ui.video.player.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,15 +21,16 @@ import app.katari.icons.materialsymbols.rounded.PictureInPictureAlt
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.button.IconButtonSize
-import app.katari.presentation.kit.surface.MediaScrim
-import app.katari.presentation.kit.surface.MediaScrimEdge
-import app.katari.presentation.kit.surface.MediaScrimWeight
+import app.katari.presentation.kit.navigation.ViewerPanel
+import app.katari.presentation.kit.navigation.ViewerPanelEdge
+import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerShortcuts
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
+/** The player's top panel: back, the title and episode, and the player's actions. */
 @Composable
 internal fun VideoPlayerTopBar(
     videoTitle: String,
@@ -42,19 +45,8 @@ internal fun VideoPlayerTopBar(
     onChildWebViewAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val spacing = KatariTheme.spacing
-    MediaScrim(
-        edge = MediaScrimEdge.Top,
-        modifier = modifier.fillMaxWidth(),
-        weight = MediaScrimWeight.Controls,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .videoPlayerSafeContentPadding(includeTop = true)
-                .padding(spacing.s),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    ViewerPanel(edge = ViewerPanelEdge.Top, modifier = modifier, media = true) {
+        VideoPlayerTopBarRow {
             VideoPlayerHeading(
                 videoTitle = videoTitle,
                 episodeName = episodeName,
@@ -75,9 +67,27 @@ internal fun VideoPlayerTopBar(
     }
 }
 
+/** The top panel's row, which the locked controls repeat without the panel so Unlock stays where Lock was. */
+@Composable
+internal fun VideoPlayerTopBarRow(
+    modifier: Modifier = Modifier,
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(KatariTheme.spacing.xs),
+        horizontalArrangement = horizontalArrangement,
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
 /**
- * The top bar's buttons. While [locked], only the lock button is drawn, as Unlock, and every other button leaves an
- * empty slot of its size so Unlock stays exactly where Lock was. Without [onToggleLock] there is no lock button.
+ * The top panel's buttons. While [locked], only the lock button is drawn, as Unlock on a pill of its own, and every
+ * other button leaves an empty slot of its size so Unlock stays exactly where Lock was. Without [onToggleLock] there is
+ * no lock button.
  */
 @Composable
 internal fun VideoPlayerTopBarActions(
@@ -94,14 +104,16 @@ internal fun VideoPlayerTopBarActions(
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         when {
             onToggleLock == null -> Unit
-            locked -> IconButton(
-                icon = MaterialSymbols.Rounded.LockOpen,
-                contentDescription = stringResource(MR.strings.anime_playback_unlock_controls),
-                onClick = onToggleLock,
-                modifier = Modifier.mediaControl(),
-                size = IconButtonSize.Large,
-                tone = ContentTone.OnMedia,
-            )
+            locked -> OverlayPill {
+                IconButton(
+                    icon = MaterialSymbols.Rounded.LockOpen,
+                    contentDescription = stringResource(MR.strings.anime_playback_unlock_controls),
+                    onClick = onToggleLock,
+                    modifier = Modifier.mediaControl(),
+                    size = IconButtonSize.Large,
+                    tone = ContentTone.OnMedia,
+                )
+            }
             else -> IconButton(
                 icon = MaterialSymbols.Rounded.Lock,
                 contentDescription = stringResource(MR.strings.anime_playback_lock_controls),

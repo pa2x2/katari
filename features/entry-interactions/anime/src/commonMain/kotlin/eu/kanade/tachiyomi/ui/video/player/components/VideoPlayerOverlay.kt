@@ -39,6 +39,8 @@ import androidx.compose.ui.zIndex
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.viewer.chrome.ui.pointer.LocalMediaControlHover
+import app.katari.presentation.kit.navigation.ViewerPanelArea
+import app.katari.presentation.kit.navigation.ViewerPanelEdge
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -204,35 +206,44 @@ internal fun VideoPlayerOverlay(
                         onChildWebViewAction = onChildWebViewAction,
                     )
                 },
-                timeline = { onBarRiseChange ->
-                    VideoPlayerTimeline(
-                        positionMs = displayedPositionMs,
-                        durationMs = playbackSnapshot.durationMs,
-                        bufferedPositionMs = playbackSnapshot.bufferedPositionMs,
-                        isScrubbing = isScrubbing,
-                        seekPreviewState = seekPreviewState,
-                        seekPreviewPicture = seekPreviewPicture,
-                        seekPreviewAspectRatio = seekPreviewAspectRatio,
-                        onScrubStarted = onScrubStarted,
-                        onScrubPositionChange = onScrubPositionChange,
-                        onScrubFinished = onScrubFinished,
-                        markerBoundariesMs = markerBoundariesMs,
-                        markedParts = markedParts,
-                        onHover = onTimelineHover,
-                        hoverPositionMs = timelineHoverMs,
-                        partAt = partAt,
-                        onBarRiseChange = onBarRiseChange,
-                        footerContent = {
+                bottomPanel = { onPanelHeightChange ->
+                    VideoPlayerBottomPanel(
+                        hasPreviousEpisode = hasPreviousEpisode,
+                        hasNextEpisode = hasNextEpisode,
+                        episodeNavigationEnabled = openingEpisodeId == null,
+                        onPreviousEpisode = onPreviousEpisode,
+                        onNextEpisode = onNextEpisode,
+                        position = {
+                            VideoPlayerPositionButton(
+                                positionMs = displayedPositionMs,
+                                durationMs = playbackSnapshot.durationMs,
+                                showsRemainingTime = showsRemainingTime,
+                                onToggleRemainingTime = onToggleRemainingTime,
+                            )
+                        },
+                        timeline = { slot ->
+                            VideoPlayerTimeline(
+                                positionMs = displayedPositionMs,
+                                durationMs = playbackSnapshot.durationMs,
+                                bufferedPositionMs = playbackSnapshot.bufferedPositionMs,
+                                isScrubbing = isScrubbing,
+                                seekPreviewState = seekPreviewState,
+                                seekPreviewPicture = seekPreviewPicture,
+                                seekPreviewAspectRatio = seekPreviewAspectRatio,
+                                onScrubStarted = onScrubStarted,
+                                onScrubPositionChange = onScrubPositionChange,
+                                onScrubFinished = onScrubFinished,
+                                markerBoundariesMs = markerBoundariesMs,
+                                markedParts = markedParts,
+                                onHover = onTimelineHover,
+                                hoverPositionMs = timelineHoverMs,
+                                partAt = partAt,
+                                modifier = slot,
+                            )
+                        },
+                        duration = videoPlayerDurationLabel(playbackSnapshot.durationMs.coerceAtLeast(0L)),
+                        tools = {
                             VideoPlayerTimelineToolbar(
-                                position = { slot ->
-                                    VideoPlayerPositionButton(
-                                        positionMs = displayedPositionMs,
-                                        durationMs = playbackSnapshot.durationMs,
-                                        showsRemainingTime = showsRemainingTime,
-                                        onToggleRemainingTime = onToggleRemainingTime,
-                                        modifier = slot,
-                                    )
-                                },
                                 chapter = partAt(displayedPositionMs)?.let { playing ->
                                     { slot ->
                                         VideoPlayerChapterLabel(
@@ -242,14 +253,9 @@ internal fun VideoPlayerOverlay(
                                         )
                                     }
                                 },
-                                hasPreviousEpisode = hasPreviousEpisode,
-                                hasNextEpisode = hasNextEpisode,
-                                episodeNavigationEnabled = openingEpisodeId == null,
                                 playbackSpeedLabel = playbackSpeedLabel,
                                 picture = picture,
                                 showSubtitles = showSubtitles,
-                                onPreviousEpisode = onPreviousEpisode,
-                                onNextEpisode = onNextEpisode,
                                 onOpenSpeed = onOpenSpeed,
                                 onOpenSubtitles = onOpenSubtitles,
                                 onRotate = onRotate,
@@ -260,6 +266,7 @@ internal fun VideoPlayerOverlay(
                                 onToggleFullScreen = onToggleFullScreen,
                             )
                         },
+                        onPanelHeightChange = onPanelHeightChange,
                     )
                 },
                 centre = {
@@ -349,8 +356,8 @@ private fun BoxScope.VideoPlayerControls(
     onPointerOverControlsChange: ((Boolean) -> Unit)?,
     onBarReachChange: ((VideoPlayerBarReach) -> Unit)?,
     topBar: @Composable () -> Unit,
-    /** The timeline, given where to report how far its bar's top rises above its bottom edge. */
-    timeline: @Composable (onBarRiseChange: (Int) -> Unit) -> Unit,
+    /** The bottom panel, given where to report its height. */
+    bottomPanel: @Composable (onPanelHeightChange: (Int) -> Unit) -> Unit,
     centre: @Composable () -> Unit,
     locked: @Composable () -> Unit,
 ) {
@@ -360,28 +367,17 @@ private fun BoxScope.VideoPlayerControls(
     var topBarHeight by remember { mutableIntStateOf(0) }
     var bottomBarHeight by remember { mutableIntStateOf(0) }
 
-    // How far the timeline's bar rises above the window's bottom inset: the skip button sits on it while it shows
-    var timelineLift by remember { mutableIntStateOf(0) }
-    val bottomInset = videoPlayerSafeBottomInset()
-    // The large buttons at the ends of the toolbar draw their icons this far inside their bounds. The skip button's
-    // edge lines up with those icons rather than with the bounds, so it doesn't stand out past every control below it,
-    // and stays clear of the corner of the window: a phone's cutout already keeps it that far from the edge, which a
-    // desktop window's edge doesn't.
-    val sideInset = with(LocalDensity.current) { videoPlayerSafeSideInset().toDp() }
-    val skipEdgeClearance = KatariTheme.spacing.xxl * 2
-    val skipEnd = maxOf(
-        KatariTheme.spacing.l + (KatariTheme.sizes.touchTargetLarge - KatariTheme.sizes.icon) / 2,
-        skipEdgeClearance - sideInset,
-    )
-    // A pointer keeps the button there while the timeline hides, so it never moves under the pointer. By touch it
-    // follows the timeline down to the edge rather than hold a raised spot over the picture.
+    // The bottom panel's height: the skip button sits on the panel while it shows
+    var bottomPanelHeight by remember { mutableIntStateOf(0) }
+    // A pointer keeps the button there while the panel hides, so it never moves under the pointer. By touch it
+    // follows the panel down to the edge rather than hold a raised spot over the picture.
     val holdsSkipLift = onPointerOverControlsChange != null || transportVisible
     val skipLift by animateDpAsState(
-        targetValue = if (holdsSkipLift && timelineLift > 0) {
-            with(LocalDensity.current) { timelineLift.toDp() }
+        targetValue = if (holdsSkipLift && bottomPanelHeight > 0) {
+            with(LocalDensity.current) { bottomPanelHeight.toDp() } + KatariTheme.spacing.s
         } else {
-            // Clear of the edge, and there until the timeline has shown once
-            KatariTheme.spacing.l
+            // On the panel's margin, and there until the panel has shown once
+            KatariTheme.sizes.none
         },
         animationSpec = skipLiftAnimationSpec,
     )
@@ -443,27 +439,31 @@ private fun BoxScope.VideoPlayerControls(
                     modifier = Modifier.onSizeChanged { bottomBarHeight = it.height },
                     contentAlignment = Alignment.Center,
                 ) {
-                    timeline { barRise -> timelineLift = barRise - bottomInset }
+                    bottomPanel { height -> bottomPanelHeight = height }
                 }
             }
         }
 
-        // Above the timeline's end
-        AnimatedVisibility(
-            visible = skipVisible,
-            modifier = Modifier.align(Alignment.BottomEnd).zIndex(2f),
-            enter = fadeIn(animationSpec = overlayBarsFadeAnimationSpec),
-            exit = fadeOut(animationSpec = overlayBarsFadeAnimationSpec),
+        // Over the bottom panel's end
+        ViewerPanelArea(
+            edge = ViewerPanelEdge.Bottom,
+            modifier = Modifier.align(Alignment.BottomCenter).zIndex(2f),
+            media = true,
         ) {
-            skipOffer?.let { offer ->
-                VideoPlayerSkipButton(
-                    offer = offer,
-                    countdown = skipCountdown,
-                    onClick = onSkip,
-                    modifier = Modifier
-                        .videoPlayerSafeContentPadding(includeBottom = true)
-                        .padding(end = skipEnd, bottom = skipLift),
-                )
+            AnimatedVisibility(
+                visible = skipVisible,
+                modifier = Modifier.align(Alignment.End),
+                enter = fadeIn(animationSpec = overlayBarsFadeAnimationSpec),
+                exit = fadeOut(animationSpec = overlayBarsFadeAnimationSpec),
+            ) {
+                skipOffer?.let { offer ->
+                    VideoPlayerSkipButton(
+                        offer = offer,
+                        countdown = skipCountdown,
+                        onClick = onSkip,
+                        modifier = Modifier.padding(bottom = skipLift),
+                    )
+                }
             }
         }
 

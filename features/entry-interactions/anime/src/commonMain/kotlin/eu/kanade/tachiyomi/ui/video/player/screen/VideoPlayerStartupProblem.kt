@@ -44,7 +44,10 @@ internal fun VideoPlayerStartupProblem(
         },
         sourceChoice = choices?.sourceChoice()?.let { SourceChoiceAction(it) { pickerVisible = true } },
         heading = current.title?.let {
-            VideoPlayerHeadingText(it, videoPlayerEpisodeLine(current.memberTitle, current.episodeName))
+            VideoPlayerHeadingText(
+                it,
+                videoPlayerEpisodeLine(it, current.memberTitle, current.episodeName, current.episodeNumber),
+            )
         },
         failedServers = choices?.servers.orEmpty().filter { it.key in current.failedServerKeys }.map { it.label },
         action = current.action,

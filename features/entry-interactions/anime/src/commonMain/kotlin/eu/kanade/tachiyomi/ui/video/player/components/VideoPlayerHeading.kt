@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ArrowBack
@@ -22,18 +23,35 @@ import tachiyomi.presentation.core.i18n.stringResource
 /** The title and episode a screen of the player names under its back button. */
 internal data class VideoPlayerHeadingText(val videoTitle: String, val episodeName: String)
 
-/** The heading's second line: the episode, after the merged member it comes from when the title names the series. */
+/**
+ * The heading's second line under [series]: the episode (see [viewerSubtitle], so a film's episode named like it shows
+ * its [episodeNumber]), after the merged member it comes from when the title names the series. A negative
+ * [episodeNumber] is unknown.
+ */
 @Composable
-internal fun videoPlayerEpisodeLine(memberTitle: String?, episodeName: String?): String = when {
-    memberTitle == null -> episodeName.orEmpty()
-    episodeName.isNullOrEmpty() -> memberTitle
-    else -> stringResource(MR.strings.anime_playback_member_episode, memberTitle, episodeName)
+internal fun videoPlayerEpisodeLine(
+    series: String?,
+    memberTitle: String?,
+    episodeName: String?,
+    episodeNumber: Double,
+): String {
+    val episode = viewerSubtitle(memberTitle ?: series, episodeName, episodeNumber, MR.strings.display_mode_episode)
+    return when {
+        memberTitle == null -> episode.orEmpty()
+        episode.isNullOrEmpty() -> memberTitle
+        else -> stringResource(MR.strings.anime_playback_member_episode, memberTitle, episode)
+    }
 }
 
 /** The series and episode as a window's title names them, or the series alone for an episode without a name. */
 @Composable
-internal fun videoPlayerWindowTitle(series: String, memberTitle: String?, episodeName: String?): String {
-    val episode = videoPlayerEpisodeLine(memberTitle, episodeName)
+internal fun videoPlayerWindowTitle(
+    series: String,
+    memberTitle: String?,
+    episodeName: String?,
+    episodeNumber: Double,
+): String {
+    val episode = videoPlayerEpisodeLine(series, memberTitle, episodeName, episodeNumber)
     return if (episode.isEmpty()) series else stringResource(MR.strings.anime_playback_window_title, series, episode)
 }
 

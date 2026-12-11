@@ -107,9 +107,10 @@ fun MediaTimeline(
     val previewGap = KatariTheme.spacing.s
 
     Layout(
+        modifier = modifier,
         content = {
             Canvas(
-                modifier = modifier
+                modifier = Modifier
                     .fillMaxWidth()
                     .height(height)
                     .semantics {

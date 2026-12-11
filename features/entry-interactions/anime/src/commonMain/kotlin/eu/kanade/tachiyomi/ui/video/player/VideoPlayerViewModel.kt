@@ -387,6 +387,7 @@ internal class VideoPlayerViewModel(
                 title = heading.title,
                 memberTitle = heading.memberTitle,
                 episodeName = chapter?.name,
+                episodeNumber = chapter?.chapterNumber ?: -1.0,
             )
             if (mutableState.value is State.Loading) mutableState.value = loadingState
             resolvePlayback(initial = true, preservePositionMs = start?.coerceAtLeast(0L))
@@ -1202,6 +1203,7 @@ internal class VideoPlayerViewModel(
                         title = loadingState.title,
                         memberTitle = loadingState.memberTitle,
                         episodeName = loadingState.episodeName,
+                        episodeNumber = loadingState.episodeNumber,
                         webView = episodeWebView(chapterId),
                         choices = result.playbackData?.takeIf { it.sourceChoice() != null },
                         failedServerKeys = failedServerKeys(result),
@@ -1676,7 +1678,8 @@ internal class VideoPlayerViewModel(
 
     sealed interface State {
         /**
-         * [title] and [episodeName] are null until the episode being opened has been read. [step] says what the
+         * [title] and [episodeName] are null until the episode being opened has been read, and [episodeNumber] is
+         * negative while unknown, as an [EntryChapter]'s is. [step] says what the
          * player waits for; once the source has listed them, [choices] are its other dubs, servers, streams and
          * qualities, which the viewer may switch to instead of waiting, and [failedServerKeys] the servers that
          * failed so far.
@@ -1685,6 +1688,7 @@ internal class VideoPlayerViewModel(
             val title: String? = null,
             val memberTitle: String? = null,
             val episodeName: String? = null,
+            val episodeNumber: Double = -1.0,
             val step: LoadingStep? = null,
             val choices: PlaybackDescriptor? = null,
             val failedServerKeys: Set<String> = emptySet(),
@@ -1753,6 +1757,8 @@ internal class VideoPlayerViewModel(
             val title: String?,
             val memberTitle: String?,
             val episodeName: String?,
+            /** Negative while unknown, as an [EntryChapter]'s is. */
+            val episodeNumber: Double,
             val webView: EntryChildWebViewResolution.Available?,
             val choices: PlaybackDescriptor? = null,
             val failedServerKeys: Set<String> = emptySet(),
