@@ -7,6 +7,7 @@ import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewActionsMenu
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeTopBar
+import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Bookmark
 import app.katari.icons.materialsymbols.rounded.Search
@@ -38,9 +39,15 @@ internal fun BookDocumentReaderTopBar(
         )
         return
     }
+    val chapter = state.window.current
     ReaderChromeTopBar(
         title = state.entryTitle,
-        subtitle = state.window.current.name,
+        subtitle = viewerSubtitle(
+            title = state.entryTitle,
+            name = chapter.name,
+            number = chapter.chapterNumber,
+            numberLabel = MR.strings.display_mode_chapter,
+        ),
         navigateUp = onClose,
         actions = {
             val bookmarked = state.currentChapterId in state.bookmarkedChapterIds

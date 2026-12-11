@@ -13,7 +13,7 @@ import androidx.compose.ui.platform.AbstractComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.isVisible
 import app.katari.entry.interactions.reader.eink.EInkRefreshState
-import app.katari.entry.interactions.reader.eink.EInkStillMotion
+import app.katari.entry.interactions.reader.eink.ReaderEInkScreen
 import app.katari.entry.interactions.runtime.EntryInteractionTheme
 import app.katari.presentation.kit.progress.CombinedCircularProgressIndicator
 
@@ -33,7 +33,7 @@ internal class ReaderProgressIndicator(
     @Composable
     override fun Content() {
         EntryInteractionTheme {
-            EInkStillMotion(eInkRefresh) {
+            ReaderEInkScreen(eInkRefresh) {
                 CombinedCircularProgressIndicator(progress = { progress })
             }
         }

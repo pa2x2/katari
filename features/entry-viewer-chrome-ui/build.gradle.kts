@@ -23,6 +23,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                implementation(projects.core.domain)
                 implementation(projects.core.i18n)
                 implementation(projects.core.platform)
                 implementation(projects.core.platformPresentation)

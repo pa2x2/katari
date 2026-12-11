@@ -20,8 +20,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * in a rounded field, so it reads as a search box rather than a title. [onClickCloseSearch] null hides the up button
  * while searching, for a screen that is only a search and has nowhere to go back to. [matchCounter], such as "1 of 2",
  * shows in the field for a search that steps through matches; with [onStepMatch] given, Enter steps to the next match
- * and Shift+Enter to the previous one, and the field keeps the cursor for the query to be changed. [overlay] draws the
- * bar over content, as a reader's bar is.
+ * and Shift+Enter to the previous one, and the field keeps the cursor for the query to be changed.
  *
  * A screen that exists to be searched shows its field all the time instead, in a [SearchAppBar].
  */
@@ -38,7 +37,6 @@ fun SearchToolbar(
     actions: @Composable RowScope.() -> Unit = {},
     matchCounter: String? = null,
     onStepMatch: ((forward: Boolean) -> Unit)? = null,
-    overlay: Boolean = false,
 ) {
     val focusRequester = remember { FocusRequester() }
     // With the field already open, the shortcut puts the cursor back in it; before, it is the search action's
@@ -68,7 +66,6 @@ fun SearchToolbar(
         isActionMode = false,
         onCancelActionMode = {},
         containerAlpha = null,
-        overlay = overlay,
         titleMinWidth = if (searchQuery == null) 0.dp else SearchFieldMinWidth,
     )
 }

@@ -9,9 +9,9 @@ import app.katari.entry.interactions.presentation.EntryPartialProgressPresentati
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
-import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.util.lang.toTimestampString
+import tachiyomi.domain.entry.model.formatChapterNumber
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.format.DateTimeFormatter

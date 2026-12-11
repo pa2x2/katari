@@ -106,7 +106,6 @@ fun SearchAppBar(
         isActionMode = false,
         onCancelActionMode = {},
         containerAlpha = null,
-        overlay = false,
         titleMinWidth = SearchFieldMinWidth,
     )
 }

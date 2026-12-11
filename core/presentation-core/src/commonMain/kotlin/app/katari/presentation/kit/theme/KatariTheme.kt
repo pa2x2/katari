@@ -145,7 +145,7 @@ object KatariTheme {
 
     /**
      * Whether what moves on its own should jump or hold still instead: the system asks for less motion, or the content
-     * is held still ([StillMotion]).
+     * shows on an e-ink screen ([EInkScreen]).
      */
     val reducedMotion: Boolean
         @Composable

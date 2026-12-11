@@ -72,7 +72,6 @@ fun AppBar(
     actionModeCounter: Int = 0,
     onCancelActionMode: () -> Unit = {},
     actionModeActions: @Composable RowScope.() -> Unit = {},
-    overlay: Boolean = false,
 ) {
     val isActionMode = actionModeCounter > 0
     AppBarLayout(
@@ -92,14 +91,12 @@ fun AppBar(
         isActionMode = isActionMode,
         onCancelActionMode = onCancelActionMode,
         containerAlpha = null,
-        overlay = overlay,
     )
 }
 
 /**
  * [containerAlpha] fades a raised container in over content drawn behind the bar, such as an entry's cover; null keeps
- * the plain fill. [overlay] lays the bar over pages on the see-through chrome container. Action
- * mode always shows the raised container fully.
+ * the plain fill. Action mode always shows the raised container fully.
  *
  * An [AppBarTitle] in [titleContent] names the screen to its window.
  */
@@ -113,7 +110,6 @@ fun AppBar(
     isActionMode: Boolean = false,
     onCancelActionMode: () -> Unit = {},
     containerAlpha: (() -> Float)? = null,
-    overlay: Boolean = false,
 ) {
     AppBarLayout(
         titleContent = titleContent,
@@ -124,7 +120,6 @@ fun AppBar(
         isActionMode = isActionMode,
         onCancelActionMode = onCancelActionMode,
         containerAlpha = containerAlpha,
-        overlay = overlay,
     )
 }
 
@@ -142,7 +137,6 @@ internal fun AppBarLayout(
     isActionMode: Boolean,
     onCancelActionMode: () -> Unit,
     containerAlpha: (() -> Float)?,
-    overlay: Boolean,
     titleMinWidth: Dp = 0.dp,
 ) {
     val screenTitle = if (LocalScreenTitles.current != null) remember { AppBarScreenTitle() } else null
@@ -168,7 +162,6 @@ internal fun AppBarLayout(
             isActionMode = isActionMode,
             onCancelActionMode = onCancelActionMode,
             containerAlpha = containerAlpha,
-            overlay = overlay,
             titleMinWidth = titleMinWidth,
         )
     }
@@ -204,13 +197,11 @@ private fun AppBarLayoutContent(
     isActionMode: Boolean,
     onCancelActionMode: () -> Unit,
     containerAlpha: (() -> Float)?,
-    overlay: Boolean,
     titleMinWidth: Dp,
 ) {
     val colors = KatariTheme.colors
     val containerColor = when {
         isActionMode -> colors.surfaceContainer
-        overlay -> colors.chrome
         containerAlpha != null -> colors.surfaceContainer.copy(alpha = containerAlpha())
         else -> LocalAppBarContainer.current.colors(colors).first
     }

@@ -33,8 +33,8 @@ import app.katari.entry.interactions.manga.reader.settings.MangaReaderPreference
 import app.katari.entry.interactions.manga.reader.text.ui.MangaReaderTextFeatures
 import app.katari.entry.interactions.reader.eink.EInkPanel
 import app.katari.entry.interactions.reader.eink.EInkRefreshState
-import app.katari.entry.interactions.reader.eink.EInkStillMotion
 import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
+import app.katari.entry.interactions.reader.eink.ReaderEInkScreen
 import app.katari.entry.interactions.reader.window.MangaReader
 import app.katari.entry.interactions.reader.window.MangaReaderNavigation
 import app.katari.entry.interactions.reader.window.MangaReaderRequest
@@ -138,7 +138,7 @@ internal class DesktopMangaReader(
             zoomsAboutPointer = true,
         )
         ViewerFullScreen(fullScreen) {
-            EInkStillMotion(controller.eInkRefresh) {
+            ReaderEInkScreen(controller.eInkRefresh) {
                 Box(modifier = Modifier.fillMaxSize().then(pointer)) {
                     if (shown != null && settings != null) ReaderPages(shown, settings, tapZonesHeld = guideDue)
                     MangaReaderScreen(controller, host)

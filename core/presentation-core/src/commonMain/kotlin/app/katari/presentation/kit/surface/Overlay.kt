@@ -1,9 +1,11 @@
 package app.katari.presentation.kit.surface
 
+import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.LocalEInkScreen
 
 /** What an overlay floats over, which sets its fill. */
 enum class OverlayStyle {
@@ -58,17 +60,24 @@ private fun Overlay(
     enabled: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val container = when (style) {
-        OverlayStyle.Chrome -> SurfaceContainer.Chrome
-        OverlayStyle.Scrim -> SurfaceContainer.MediaScrim
-        OverlayStyle.Solid -> SurfaceContainer.Surface
-        OverlayStyle.Raised -> SurfaceContainer.High
+    // An e-ink screen shows a translucent fill as a dithered grey and a shadow as a smudge
+    val eInk = LocalEInkScreen.current
+    val container = if (eInk) {
+        SurfaceContainer.Surface
+    } else {
+        when (style) {
+            OverlayStyle.Chrome -> SurfaceContainer.Chrome
+            OverlayStyle.Scrim -> SurfaceContainer.MediaScrim
+            OverlayStyle.Solid -> SurfaceContainer.Surface
+            OverlayStyle.Raised -> SurfaceContainer.High
+        }
     }
-    val shadow = style == OverlayStyle.Raised
+    val shadow = style == OverlayStyle.Raised && !eInk
+    val edged = if (eInk) modifier.border(KatariTheme.sizes.border, KatariTheme.colors.onSurface, shape) else modifier
     if (onClick != null) {
         Surface(
             onClick = onClick,
-            modifier = modifier,
+            modifier = edged,
             container = container,
             shape = shape,
             shadow = shadow,
@@ -76,6 +85,6 @@ private fun Overlay(
             content = content,
         )
     } else {
-        Surface(modifier = modifier, container = container, shape = shape, shadow = shadow, content = content)
+        Surface(modifier = edged, container = container, shape = shape, shadow = shadow, content = content)
     }
 }

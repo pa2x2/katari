@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.navigation.AppBar
+import app.katari.presentation.kit.navigation.ViewerPanel
+import app.katari.presentation.kit.navigation.ViewerPanelEdge
 
-/** Shared reader top bar with feature-owned actions. */
+/** A reader's top panel: the entry's title over [subtitle] (see [viewerSubtitle]), with feature-owned actions. */
 @Composable
 fun ReaderChromeTopBar(
     title: String?,
@@ -14,12 +16,12 @@ fun ReaderChromeTopBar(
     subtitle: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    AppBar(
-        title = title,
-        modifier = modifier,
-        subtitle = subtitle,
-        navigateUp = navigateUp,
-        actions = actions,
-        overlay = true,
-    )
+    ViewerPanel(edge = ViewerPanelEdge.Top, modifier = modifier) {
+        AppBar(
+            title = title,
+            subtitle = subtitle,
+            navigateUp = navigateUp,
+            actions = actions,
+        )
+    }
 }

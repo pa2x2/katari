@@ -14,7 +14,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Filter chips or a summary line under the app bar, in the same top bar | `AppBarExtension` | Filled like the bar (`actionMode` for a bar in action mode); never a `Surface` or row of your own under the bar |
 | The bar of a screen that exists to be searched (Library, History, Browse, a catalog): a search field in the title's place | `SearchAppBar` | Up, Back and a second Esc close the search on a home tab |
 | An app bar that turns into a search field | `SearchToolbar`, `searchAppBarAction` | The action opens it and folds into ⋮ like any other |
-| An overlay app bar continued by an action on a row beneath it | `OverlayBarRow` | Such as Search all chapters under a reader's search |
+| A full-screen viewer's controls along its top or bottom edge, such as a reader's title bar or its slider and tools, or the player's | `ViewerPanel` | Every viewer's top and bottom panels share its placement, so their edges line up; an `AppBar` or `SearchToolbar` inside draws no fill of its own. `attached` floats a pill on its inner side at its width, such as a return pill or Search all chapters |
 | The screen's main action, floating | `FloatingActionButton`, `SmallFloatingActionButton` | The small one is a secondary jump stacked above the main one; `loading` shows the wait indicator in place of the icon while what the action opens is still being checked |
 | A prompt and its actions raised from the bottom edge, such as unsaved changes | `BottomActionBar` | Its contents line up with the screen's frame. A screen's main actions go in `Scaffold(actions)` instead |
 | Actions on a selection | `SelectionActionBar`, `SelectionAction` | Raised from the bottom in narrow windows, floating from Medium |
@@ -330,5 +330,5 @@ Composed once by the app or a host, not by screens.
 | The app's theme | `KatariTheme`, `KatariPreviewTheme` | |
 | A reading surface or story themed from a palette | `ReadingPaletteTheme`, `StoryTheme` | |
 | The window's layout and keyboard shortcuts | `ProvideWindowLayout`, `KeyboardShortcutsHost` | |
-| Content that must not move, such as a reader on an e-ink screen | `StillMotion` | Waits show a still indicator and `KatariTheme.reducedMotion` is true inside, which content that moves on its own follows |
+| Content on an e-ink screen, such as a reader with its e-ink setting on | `EInkScreen` | Waits show a still indicator and `KatariTheme.reducedMotion` is true inside, which content that moves on its own follows; overlay pills and panels are solid, edged with a hairline |
 | A scope for animations code starts, such as a reader's page turns and zooms | `rememberMotionScope` | Like `rememberCoroutineScope`, but its animations end at once where motion is reduced |

@@ -15,13 +15,11 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The bar's button showing the book's reading mode, which [onClick] opens the settings at, where it is changed.
- * [shareWidth] as in [ReaderChromeBottomBarAction].
  */
 @Composable
 internal fun RowScope.BookDocumentReadingModeShortcut(
     binding: ViewerSettingBinding<BookDocumentReadingMode>,
     onClick: () -> Unit,
-    shareWidth: Boolean = true,
 ) {
     val mode by binding.state.collectAsState()
     val description = stringResource(mode.effectiveValue.stringRes)
@@ -30,6 +28,5 @@ internal fun RowScope.BookDocumentReadingModeShortcut(
         contentDescription = stringResource(MR.strings.viewer),
         onClick = onClick,
         modifier = Modifier.semantics { stateDescription = description },
-        shareWidth = shareWidth,
     )
 }

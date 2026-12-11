@@ -6,7 +6,6 @@ import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,7 +28,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.SkipNext
@@ -38,14 +36,12 @@ import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.Slider
 import app.katari.presentation.kit.control.VerticalSlider
-import app.katari.presentation.kit.surface.OverlayPill
+import app.katari.presentation.kit.surface.OverlayPanel
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.window.currentWindowLayout
 
 /**
- * Shared reader seek control; callers define the position units and commit policy. [framed] draws the track and the
- * section buttons on pills of their own, for a navigator over the page; false leaves them to the bar around it, such as
- * a floating row of reader controls, where [leading] and [trailing] add that row's other actions beside the buttons.
+ * Shared reader seek control; callers define the position units and commit policy. A horizontal one sits in a reader's
+ * bottom panel, which frames it; a vertical one stands at the window's edge as a tall panel of its own.
  * [sliderModifier] reaches the slider, such as to follow where its thumb is.
  */
 @Composable
@@ -69,9 +65,6 @@ fun ReaderPositionNavigator(
     onPositionClick: (() -> Unit)? = null,
     hapticFeedbackEnabled: Boolean = true,
     onValueChangeCancelled: (() -> Unit)? = null,
-    framed: Boolean = true,
-    leading: @Composable RowScope.() -> Unit = {},
-    trailing: @Composable RowScope.() -> Unit = {},
     sliderModifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -92,15 +85,6 @@ fun ReaderPositionNavigator(
     }
     LaunchedEffect(value) {
         if (sliderDragged && hapticFeedbackEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-    }
-    val window = currentWindowLayout()
-    // A tablet-sized window, wide and tall enough, gives the bar room to breathe; a short one keeps it tight
-    val mainAxisPadding = if (!framed) {
-        KatariTheme.sizes.none
-    } else if (window.usesSideNavigation && !window.isShort) {
-        KatariTheme.spacing.xl
-    } else {
-        KatariTheme.spacing.s
     }
     val track = PositionTrack(
         value = sliderValue,
@@ -123,12 +107,8 @@ fun ReaderPositionNavigator(
             showSinglePageLabel = showSinglePageLabel,
             previousSectionDescription = previousSectionDescription,
             nextSectionDescription = nextSectionDescription,
-            mainAxisPadding = mainAxisPadding,
             modifier = modifier,
             onPositionClick = onPositionClick,
-            framed = framed,
-            leading = leading,
-            trailing = trailing,
             sliderModifier = sliderModifier,
         )
     } else {
@@ -143,7 +123,6 @@ fun ReaderPositionNavigator(
             showSinglePageLabel = showSinglePageLabel,
             previousSectionDescription = previousSectionDescription,
             nextSectionDescription = nextSectionDescription,
-            mainAxisPadding = mainAxisPadding,
             modifier = modifier,
         )
     }
@@ -174,96 +153,70 @@ private fun HorizontalReaderPageNavigator(
     showSinglePageLabel: Boolean,
     previousSectionDescription: String,
     nextSectionDescription: String,
-    mainAxisPadding: Dp,
     modifier: Modifier,
-    framed: Boolean,
-    leading: @Composable RowScope.() -> Unit,
-    trailing: @Composable RowScope.() -> Unit,
     sliderModifier: Modifier,
 ) {
     val layoutDirection = if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-    // The row runs left to right whatever the layout, so the row's start and end actions swap sides in a right-to-left one
-    val outerDirection = LocalLayoutDirection.current
-    val left = if (outerDirection == LayoutDirection.Ltr) leading else trailing
-    val right = if (outerDirection == LayoutDirection.Ltr) trailing else leading
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(horizontal = mainAxisPadding),
+            modifier = modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CompositionLocalProvider(LocalLayoutDirection provides outerDirection) { left() }
             SectionButton(
                 enabled = if (isRtl) nextSectionEnabled else previousSectionEnabled,
                 onClick = if (isRtl) onNextSection else onPreviousSection,
                 icon = MaterialSymbols.Rounded.SkipPrevious,
                 description = if (isRtl) nextSectionDescription else previousSectionDescription,
-                framed = framed,
             )
 
             if (track.seekable) {
                 CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
-                    NavigatorTrackSurface(modifier = Modifier.weight(1f), framed = framed) {
-                        // A pill of its own keeps its labels off its rounded ends; in a bar there is no end to keep off
-                        Row(
-                            modifier = Modifier.padding(
-                                horizontal = if (framed) KatariTheme.spacing.l else KatariTheme.sizes.none,
-                            ),
-                            verticalAlignment = Alignment.CenterVertically,
+                    Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = if (onPositionClick != null) {
+                                Modifier
+                                    .sizeIn(
+                                        minWidth = KatariTheme.sizes.touchTarget,
+                                        minHeight = KatariTheme.sizes.touchTarget,
+                                    )
+                                    .clickable(onClick = onPositionClick)
+                            } else {
+                                Modifier
+                            },
+                            // Centred in its touch target, so it doesn't leave a gap beside the section button
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Box(
-                                modifier = if (onPositionClick != null) {
-                                    Modifier
-                                        .sizeIn(
-                                            minWidth = KatariTheme.sizes.touchTarget,
-                                            minHeight = KatariTheme.sizes.touchTarget,
-                                        )
-                                        .clickable(onClick = onPositionClick)
-                                } else {
-                                    Modifier
-                                },
-                                // Next to the track on a pill; centred in its touch target in a bar, so it doesn't leave a
-                                // gap beside the section button
-                                contentAlignment = if (framed) Alignment.CenterEnd else Alignment.Center,
-                            ) {
-                                Text(currentLabel)
-                                // Reserves the widest label's width so the track does not shift as the value changes.
-                                Text(totalLabel, modifier = Modifier.alpha(0f).clearAndSetSemantics { })
-                            }
-                            Slider(
-                                value = track.value,
-                                onValueChange = track.onValueChange,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(horizontal = KatariTheme.spacing.s)
-                                    .then(sliderModifier),
-                                valueRange = track.valueRange,
-                                steps = track.steps,
-                                onValueChangeFinished = track.onValueChangeFinished,
-                                interactionSource = track.interactionSource,
-                            )
-                            Text(totalLabel)
+                            Text(currentLabel)
+                            // Reserves the widest label's width so the track does not shift as the value changes.
+                            Text(totalLabel, modifier = Modifier.alpha(0f).clearAndSetSemantics { })
                         }
-                    }
-                }
-            } else if (showSinglePageLabel) {
-                NavigatorTrackSurface(modifier = Modifier.weight(1f), framed = framed) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = KatariTheme.spacing.l),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(currentLabel)
                         Slider(
-                            value = 1f,
-                            onValueChange = {},
-                            enabled = false,
+                            value = track.value,
+                            onValueChange = track.onValueChange,
                             modifier = Modifier
                                 .weight(1f)
-                                .padding(horizontal = KatariTheme.spacing.s),
+                                .padding(horizontal = KatariTheme.spacing.s)
+                                .then(sliderModifier),
+                            valueRange = track.valueRange,
+                            steps = track.steps,
+                            onValueChangeFinished = track.onValueChangeFinished,
+                            interactionSource = track.interactionSource,
                         )
                         Text(totalLabel)
                     }
+                }
+            } else if (showSinglePageLabel) {
+                Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Text(currentLabel)
+                    Slider(
+                        value = 1f,
+                        onValueChange = {},
+                        enabled = false,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = KatariTheme.spacing.s),
+                    )
+                    Text(totalLabel)
                 }
             } else {
                 Spacer(Modifier.weight(1f))
@@ -274,9 +227,7 @@ private fun HorizontalReaderPageNavigator(
                 onClick = if (isRtl) onPreviousSection else onNextSection,
                 icon = MaterialSymbols.Rounded.SkipNext,
                 description = if (isRtl) previousSectionDescription else nextSectionDescription,
-                framed = framed,
             )
-            CompositionLocalProvider(LocalLayoutDirection provides outerDirection) { right() }
         }
     }
 }
@@ -293,71 +244,52 @@ private fun VerticalReaderPageNavigator(
     showSinglePageLabel: Boolean,
     previousSectionDescription: String,
     nextSectionDescription: String,
-    mainAxisPadding: Dp,
     modifier: Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxHeight()
-            .padding(vertical = mainAxisPadding),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        SectionButton(
-            enabled = previousSectionEnabled,
-            onClick = onPreviousSection,
-            icon = MaterialSymbols.Rounded.SkipPrevious,
-            description = previousSectionDescription,
-            modifier = Modifier.rotate(90f),
-        )
+    OverlayPanel(modifier = modifier.fillMaxHeight()) {
+        Column(
+            modifier = Modifier.padding(vertical = KatariTheme.spacing.xs),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            SectionButton(
+                enabled = previousSectionEnabled,
+                onClick = onPreviousSection,
+                icon = MaterialSymbols.Rounded.SkipPrevious,
+                description = previousSectionDescription,
+                modifier = Modifier.rotate(90f),
+            )
 
-        if (track.seekable) {
-            NavigatorTrackSurface(modifier = Modifier.weight(1f)) {
-                Column(
-                    modifier = Modifier.padding(vertical = KatariTheme.spacing.l),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(currentLabel)
-                    VerticalSlider(
-                        value = track.value,
-                        onValueChange = track.onValueChange,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(vertical = KatariTheme.spacing.s),
-                        valueRange = track.valueRange,
-                        steps = track.steps,
-                        onValueChangeFinished = track.onValueChangeFinished,
-                        interactionSource = track.interactionSource,
-                    )
-                    Text(totalLabel)
-                }
-            }
-        } else if (showSinglePageLabel) {
-            NavigatorTrackSurface(modifier = Modifier.weight(1f)) {
-                Box(contentAlignment = Alignment.Center) {
+            if (track.seekable) {
+                Text(currentLabel)
+                VerticalSlider(
+                    value = track.value,
+                    onValueChange = track.onValueChange,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(vertical = KatariTheme.spacing.s),
+                    valueRange = track.valueRange,
+                    steps = track.steps,
+                    onValueChangeFinished = track.onValueChangeFinished,
+                    interactionSource = track.interactionSource,
+                )
+                Text(totalLabel)
+            } else if (showSinglePageLabel) {
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     Text("$currentLabel / $totalLabel")
                 }
+            } else {
+                Spacer(Modifier.weight(1f))
             }
-        } else {
-            Spacer(Modifier.weight(1f))
+
+            SectionButton(
+                enabled = nextSectionEnabled,
+                onClick = onNextSection,
+                icon = MaterialSymbols.Rounded.SkipNext,
+                description = nextSectionDescription,
+                modifier = Modifier.rotate(90f),
+            )
         }
-
-        SectionButton(
-            enabled = nextSectionEnabled,
-            onClick = onNextSection,
-            icon = MaterialSymbols.Rounded.SkipNext,
-            description = nextSectionDescription,
-            modifier = Modifier.rotate(90f),
-        )
     }
-}
-
-@Composable
-private fun NavigatorTrackSurface(
-    modifier: Modifier,
-    framed: Boolean = true,
-    content: @Composable () -> Unit,
-) {
-    if (framed) OverlayPill(modifier = modifier, content = content) else Box(modifier) { content() }
 }
 
 @Composable
@@ -367,16 +299,12 @@ private fun SectionButton(
     icon: ImageVector,
     description: String,
     modifier: Modifier = Modifier,
-    framed: Boolean = true,
 ) {
-    val button = @Composable {
-        IconButton(
-            icon = icon,
-            contentDescription = description,
-            onClick = onClick,
-            modifier = modifier,
-            enabled = enabled,
-        )
-    }
-    if (framed) OverlayPill { button() } else button()
+    IconButton(
+        icon = icon,
+        contentDescription = description,
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+    )
 }
