@@ -1,0 +1,31 @@
+app-ui/src/commonMain/kotlin/app/katari/ui/notification/NotificationPoster.kt
+  s_fda9fd00a9c347::t_5b6dffbc81c691 11-13
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/data/library/notification/LibraryUpdateNotifier.kt
+  s_fda9fd00a9c347::t_00ecaaa58bae29 14,207,209,238,281,308
+app/src/main/java/eu/kanade/tachiyomi/data/notification/AndroidNotificationPoster.kt
+  s_fda9fd00a9c347::t_e407aeba9cc471 62-63
+core/platform-presentation/src/androidMain/kotlin/app/katari/platform/presentation/PlatformPresentation.android.kt
+  s_fda9fd00a9c347::t_480fd123e75a31 29-30
+core/platform-presentation/src/commonMain/kotlin/app/katari/platform/presentation/PlatformPresentation.kt
+  s_fda9fd00a9c347::t_7c6c0c54f2f033 39-42
+core/platform-presentation/src/desktopMain/kotlin/app/katari/platform/presentation/PlatformPresentation.desktop.kt
+  s_fda9fd00a9c347::t_c43e0ae4623e0a 31-32
+desktop/src/main/kotlin/app/katari/desktop/notification/DesktopNotifications.kt
+  s_fda9fd00a9c347::t_29ea5de2a0ba45 64-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7464f9127afffbf1dc69bdc4e4dcaa77a34a3696",
+  "prompts": {},
+  "sessions": {
+    "s_fda9fd00a9c347": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73969d1e-a7d2-4cf4-a7ca-7e9f2160d184",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
