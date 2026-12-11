@@ -15,7 +15,7 @@ internal fun VideoPlayerLockedOverlay(
     childWebView: EntryChildWebViewResolution.Available?,
     modifier: Modifier = Modifier,
 ) {
-    ViewerPanelArea(edge = ViewerPanelEdge.Top, modifier = modifier, media = true) {
+    ViewerPanelArea(edge = ViewerPanelEdge.Top, modifier = modifier) {
         VideoPlayerTopBarRow(horizontalArrangement = Arrangement.End) {
             VideoPlayerTopBarActions(
                 locked = true,

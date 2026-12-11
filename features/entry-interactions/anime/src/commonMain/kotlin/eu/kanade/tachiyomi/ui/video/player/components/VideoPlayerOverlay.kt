@@ -448,7 +448,6 @@ private fun BoxScope.VideoPlayerControls(
         ViewerPanelArea(
             edge = ViewerPanelEdge.Bottom,
             modifier = Modifier.align(Alignment.BottomCenter).zIndex(2f),
-            media = true,
         ) {
             AnimatedVisibility(
                 visible = skipVisible,

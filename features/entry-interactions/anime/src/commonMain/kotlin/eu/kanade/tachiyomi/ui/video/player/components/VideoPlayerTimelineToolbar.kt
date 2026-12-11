@@ -17,7 +17,6 @@ import app.katari.presentation.kit.button.IconButtonSize
 import app.katari.presentation.kit.navigation.MediaToolbar
 import app.katari.presentation.kit.navigation.MediaToolbarButton
 import app.katari.presentation.kit.navigation.mediaToolbarSlot
-import app.katari.presentation.kit.theme.ContentTone
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerShortcuts
 import eu.kanade.tachiyomi.ui.video.player.picture.icon
 import eu.kanade.tachiyomi.ui.video.player.picture.label
@@ -66,7 +65,6 @@ internal fun VideoPlayerTimelineToolbar(
                 onClick = onOpenSubtitles,
                 modifier = Modifier.mediaControl(),
                 size = IconButtonSize.Large,
-                tone = ContentTone.OnMedia,
             )
         }
         if (onRotate != null) {
@@ -76,7 +74,6 @@ internal fun VideoPlayerTimelineToolbar(
                 onClick = onRotate,
                 modifier = Modifier.mediaControl(),
                 size = IconButtonSize.Large,
-                tone = ContentTone.OnMedia,
             )
         }
         MediaToolbarButton(
@@ -114,7 +111,6 @@ internal fun VideoPlayerTimelineToolbar(
                     onClick = onToggleFullScreen,
                     modifier = Modifier.mediaControl(),
                     size = IconButtonSize.Large,
-                    tone = ContentTone.OnMedia,
                     shortcut = ViewerFullScreenShortcut,
                 )
             }

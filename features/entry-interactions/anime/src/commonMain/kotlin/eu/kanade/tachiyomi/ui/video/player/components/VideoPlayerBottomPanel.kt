@@ -17,7 +17,6 @@ import app.katari.presentation.kit.button.IconButtonSize
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.navigation.ViewerPanel
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
-import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerShortcuts
@@ -44,7 +43,7 @@ internal fun VideoPlayerBottomPanel(
     onPanelHeightChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ViewerPanel(edge = ViewerPanelEdge.Bottom, modifier = modifier, media = true) {
+    ViewerPanel(edge = ViewerPanelEdge.Bottom, modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -60,7 +59,6 @@ internal fun VideoPlayerBottomPanel(
                         modifier = Modifier.mediaControl(),
                         enabled = episodeNavigationEnabled,
                         size = IconButtonSize.Large,
-                        tone = ContentTone.OnMedia,
                         shortcut = VideoPlayerShortcuts.PreviousEpisode,
                     )
                 }
@@ -69,7 +67,6 @@ internal fun VideoPlayerBottomPanel(
                 Text(
                     text = duration,
                     role = TextRole.Label,
-                    tone = ContentTone.OnMedia,
                     maxLines = 1,
                     modifier = Modifier.padding(horizontal = KatariTheme.spacing.s),
                 )
@@ -81,7 +78,6 @@ internal fun VideoPlayerBottomPanel(
                         modifier = Modifier.mediaControl(),
                         enabled = episodeNavigationEnabled,
                         size = IconButtonSize.Large,
-                        tone = ContentTone.OnMedia,
                         shortcut = VideoPlayerShortcuts.NextEpisode,
                     )
                 }

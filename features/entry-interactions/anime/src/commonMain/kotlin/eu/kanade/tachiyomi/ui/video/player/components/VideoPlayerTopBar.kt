@@ -24,7 +24,6 @@ import app.katari.presentation.kit.button.IconButtonSize
 import app.katari.presentation.kit.navigation.ViewerPanel
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
 import app.katari.presentation.kit.surface.OverlayPill
-import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerShortcuts
 import tachiyomi.i18n.*
@@ -45,7 +44,7 @@ internal fun VideoPlayerTopBar(
     onChildWebViewAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ViewerPanel(edge = ViewerPanelEdge.Top, modifier = modifier, media = true) {
+    ViewerPanel(edge = ViewerPanelEdge.Top, modifier = modifier) {
         VideoPlayerTopBarRow {
             VideoPlayerHeading(
                 videoTitle = videoTitle,
@@ -111,7 +110,6 @@ internal fun VideoPlayerTopBarActions(
                     onClick = onToggleLock,
                     modifier = Modifier.mediaControl(),
                     size = IconButtonSize.Large,
-                    tone = ContentTone.OnMedia,
                 )
             }
             else -> IconButton(
@@ -120,7 +118,6 @@ internal fun VideoPlayerTopBarActions(
                 onClick = onToggleLock,
                 modifier = Modifier.mediaControl(),
                 size = IconButtonSize.Large,
-                tone = ContentTone.OnMedia,
             )
         }
         if (showPictureInPictureButton) {
@@ -133,7 +130,6 @@ internal fun VideoPlayerTopBarActions(
                     onClick = onEnterPictureInPicture,
                     modifier = Modifier.mediaControl(),
                     size = IconButtonSize.Large,
-                    tone = ContentTone.OnMedia,
                     shortcut = VideoPlayerShortcuts.PictureInPicture,
                 )
             }
@@ -147,7 +143,6 @@ internal fun VideoPlayerTopBarActions(
                 onClick = onOpenSettings,
                 modifier = Modifier.mediaControl(),
                 size = IconButtonSize.Large,
-                tone = ContentTone.OnMedia,
                 shortcut = VideoPlayerShortcuts.Settings,
             )
         }
@@ -161,7 +156,6 @@ internal fun VideoPlayerTopBarActions(
                         actions = childWebViewActions,
                         onAction = onChildWebViewAction,
                         size = IconButtonSize.Large,
-                        tone = ContentTone.OnMedia,
                     )
                 }
             }
