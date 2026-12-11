@@ -90,7 +90,6 @@ internal fun AddFeedSheet(
             val shownSources = sourceGroups.flatMap { it.sources }
             // Beside the list, a source is always chosen, so its feeds show before any is pressed
             val chosenSource = shownSources.firstOrNull { it.key() == expandedSourceKey } ?: shownSources.firstOrNull()
-            LaunchedEffect(chosenSource?.id) { chosenSource?.let(onSourceOpened) }
             SheetListDetail(
                 list = { detailBeside ->
                     val rows = buildList {
@@ -117,6 +116,7 @@ internal fun AddFeedSheet(
                                     // A source listed twice, such as last used and pinned, is chosen in both places
                                     selected = detailBeside && row.source.id == chosenSource?.id,
                                 ) {
+                                    if (row.expanded) LaunchedEffect(row.source.id) { onSourceOpened(row.source) }
                                     val sourceKey = row.source.key()
                                     AddFeedSourceRow(
                                         source = row.source,
@@ -156,7 +156,10 @@ internal fun AddFeedSheet(
                 },
                 detail = {
                     if (chosenSource != null) {
-                        item(key = "chosen-${chosenSource.key()}") { RowGroupHeader(text = chosenSource.name) }
+                        item(key = "chosen-${chosenSource.key()}") {
+                            LaunchedEffect(chosenSource.id) { onSourceOpened(chosenSource) }
+                            RowGroupHeader(text = chosenSource.name)
+                        }
                         rowGroupItems(
                             // null stands for the filtered-feed row after the presets
                             items = buildList<SourceFeedPreset?> {

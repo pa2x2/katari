@@ -27,6 +27,7 @@ import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -64,6 +65,9 @@ class FeedsViewModel(
         field = MutableStateFlow<FeedsViewModel.State>(State())
 
     private val filterLoader = CatalogFilterLoader(entryCatalogueFeature)
+
+    /** Sources whose filters were read, or are being read, since Add feed last opened; touched on the main thread. */
+    private val sourcesCheckedForFilters = mutableSetOf<Long>()
 
     /** The tab's use, which the feeds it shows wait on before following another device. */
     val use = FeedUse()
@@ -106,6 +110,8 @@ class FeedsViewModel(
     }
 
     fun showCreateDialog() {
+        // An extension updated since the sheet last opened may have gained or lost filters
+        sourcesCheckedForFilters.clear()
         state.update { it.copy(dialog = Dialog.AddFeed) }
     }
 
@@ -197,9 +203,15 @@ class FeedsViewModel(
      * fails to load counts as having filters, as the catalogue then offers the filter sheet to retry it.
      */
     fun checkSourceFilters(source: Source) {
-        if (source.id in state.value.sourceHasFilters) return
+        if (!sourcesCheckedForFilters.add(source.id)) return
         viewModelScope.launchIO {
-            val hasFilters = runCatching { filterLoader.load(source.id).isNotEmpty() }.getOrDefault(true)
+            val hasFilters = try {
+                filterLoader.load(source.id).isNotEmpty()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                true
+            }
             state.update { it.copy(sourceHasFilters = it.sourceHasFilters.putting(source.id, hasFilters)) }
         }
     }
@@ -286,7 +298,7 @@ class FeedsViewModel(
         val sourcesLoaded: Boolean = false,
         val selectedFeedId: String? = null,
         val dialog: Dialog? = null,
-        /** Whether each source Add feed has shown has filters; a source not read yet is missing. */
+        /** Whether each source Add feed has shown has filters, as last read; a source not read yet is missing. */
         val sourceHasFilters: PersistentMap<Long, Boolean> = persistentMapOf(),
     ) {
         fun isFeedValid(feed: SourceFeed): Boolean {
