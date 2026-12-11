@@ -1,0 +1,31 @@
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/gesture/TouchVideoPlayerInput.kt
+  s_c8cc1a4ac99b96::t_20e6890f2de887 12-15,27
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/gesture/VideoPlayerInput.kt
+  s_c8cc1a4ac99b96::t_b3f13c7841b15c 12-15
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerControlsLayer.kt
+  s_c8cc1a4ac99b96::t_0c29e14f9d6fa3 62,190-192
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerPointerKind.kt
+  s_c8cc1a4ac99b96::t_ce164601f28653 1-19
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerWatchScreen.kt
+  s_c8cc1a4ac99b96::t_e243a45de9d995 502-503
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerWatchUiState.kt
+  s_c8cc1a4ac99b96::t_e6a8f7140eebcf 74-79
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/gesture/VideoPlayerMouseHover.kt
+  s_c8cc1a4ac99b96::t_0e1f0d1663fd4d 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bd53d4af1ba9be7fe1cb3d58fd3c13d866b82989",
+  "prompts": {},
+  "sessions": {
+    "s_c8cc1a4ac99b96": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "94a6e891-00fc-4efa-ab7a-d06bb7e51a9e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
