@@ -1,0 +1,19 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/AppBarSearchField.kt
+  s_212818f692ae60::t_4fa97dae812d3b 32,85-86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a04dc77e5077153baae0d2855dfad1e1d9389502",
+  "prompts": {},
+  "sessions": {
+    "s_212818f692ae60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0fdbc895-451d-49ad-939e-cb2016934418",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
