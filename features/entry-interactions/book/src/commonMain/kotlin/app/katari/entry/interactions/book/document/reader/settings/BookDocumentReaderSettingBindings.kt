@@ -16,6 +16,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentTextWeight
 import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingBinding
@@ -33,7 +34,7 @@ internal class BookDocumentReaderSettingBindings private constructor(
     val pageLayout: ViewerSettingBinding<ReaderPageLayout>,
     val tapZones: ViewerSettingBinding<Int>,
     val tapInversion: ViewerSettingBinding<Int>,
-    val animatePages: ViewerSettingBinding<Boolean>,
+    val pageTurn: ViewerSettingBinding<PageTurn>,
     val volumeKeys: ViewerSettingBinding<Boolean>,
     val invertVolumeKeys: ViewerSettingBinding<Boolean>,
     val theme: ViewerSettingBinding<BookDocumentReaderTheme>,
@@ -76,7 +77,7 @@ internal class BookDocumentReaderSettingBindings private constructor(
         pageLayout,
         tapZones,
         tapInversion,
-        animatePages,
+        pageTurn,
         volumeKeys,
         invertVolumeKeys,
         theme,
@@ -136,7 +137,7 @@ internal class BookDocumentReaderSettingBindings private constructor(
                 pageLayout = entryBinder.bind(provider.pageLayoutSetting),
                 tapZones = entryBinder.bind(provider.tapZonesSetting),
                 tapInversion = entryBinder.bind(provider.tapInversionSetting),
-                animatePages = entryBinder.bind(provider.animatePagesSetting),
+                pageTurn = entryBinder.bind(provider.pageTurnSetting),
                 volumeKeys = entryBinder.bind(provider.volumeKeysSetting),
                 invertVolumeKeys = entryBinder.bind(provider.invertVolumeKeysSetting),
                 theme = entryBinder.bind(provider.themeSetting),

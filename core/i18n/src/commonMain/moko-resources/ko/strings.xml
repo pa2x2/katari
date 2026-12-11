@@ -202,7 +202,6 @@
     <string name="action_display_download_badge">다운로드한 챕터</string>
     <string name="default_category_summary">항상 물어보기</string>
     <string name="pref_reader_navigation">네비게이션</string>
-    <string name="pref_page_transitions">페이지 전환 효과 표시</string>
     <string name="pref_reader_theme">배경 색상</string>
     <string name="white_background">흰색</string>
     <string name="black_background">검은색</string>

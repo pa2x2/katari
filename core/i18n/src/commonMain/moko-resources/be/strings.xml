@@ -158,7 +158,6 @@
     <string name="action_move_to_bottom">У канец</string>
     <string name="information_no_recent">Няма нядаўніх абнаўленняў</string>
     <string name="information_no_downloads">Няма спамповак</string>
-    <string name="pref_page_transitions">Аніміраваць пераходы старонак</string>
     <string name="pref_cutout_short">Паказваць змесціва ў вобласці выраза</string>
     <string name="pref_dual_page_invert_summary">Калі размяшчэнне палоў падзеленай старонкі не адпавядае напрамку чытання</string>
     <string name="pref_dual_page_invert">Інвертаваць размяшчэнне палоў падзеленай старонкі</string>

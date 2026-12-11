@@ -175,7 +175,6 @@
     <string name="pref_dual_page_split">चौडा पृष्ठहरू विभाजित गर्नुहोस्</string>
     <string name="pref_dual_page_invert">विभाजित पृष्ठ प्लेसमेन्ट उल्टाउनुहोस्</string>
     <string name="pref_cutout_short">कटआउट क्षेत्रमा सामग्री देखाउनुहोस्</string>
-    <string name="pref_page_transitions">पृष्ठ ट्रान्जिसन एनिमेट गर्नुहोस्</string>
     <string name="pref_show_reading_mode_summary">रिडर खोल्दा छोटकरीमा हालको मोड देखाउनुहोस्</string>
     <string name="on">अन</string>
     <string name="pref_custom_brightness">कस्टम चमक</string>

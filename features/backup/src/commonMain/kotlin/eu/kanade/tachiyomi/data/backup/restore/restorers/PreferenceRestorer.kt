@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.backup.restore.restorers
 
 import app.katari.entry.interactions.reader.eink.LegacyEInkFlashConversion
+import app.katari.entry.interactions.reader.settings.LegacyPageTransitionsConversion
 import app.katari.library.display.legacy.LegacyItemsPerRowConversion
 import app.katari.library.update.legacy.LegacyExcludedSourcesConversion
 import app.katari.library.update.legacy.LegacyUpdateCategoriesConversion
@@ -84,6 +85,7 @@ class PreferenceRestorer(
         LegacyMigrationFlagsConversion.convert(store)
         LegacySourceDisplayModesConversion.convert(store)
         LegacyItemsPerRowConversion.convert(store)
+        LegacyPageTransitionsConversion.convert(store)
         LegacyEInkFlashConversion.convert(store)
 
         if (includeGlobalRestore) {

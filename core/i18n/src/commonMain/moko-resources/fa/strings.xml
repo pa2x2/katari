@@ -166,7 +166,6 @@
     <string name="pref_show_reading_mode_summary">هنگام باز شدن کتابخوان ، حالت فعلی را به طور خلاصه نشان داده شود</string>
     <string name="pref_show_reading_mode">نمایش حالت خواندن</string>
     <string name="pref_show_page_number">نمایش شماره صفحه</string>
-    <string name="pref_page_transitions">انمیشن‌های تغییر صفحه</string>
     <string name="obsolete_extension_message">این افزونه به هیچ فروشگاهی وابسته نیست. به‌روزرسانی دریافت نخواهد کرد، ممکن است به‌درستی کار نکند و می‌تواند باعث بروز مشکلاتی در برنامه شود. حذف آن توصیه می‌شود.</string>
     <string name="untrusted_extension_message">یک افزونه مخرب می تواند هر گونه طلاعات ورود به سیستم زخیره شده را بخواند یا اختیاری یک کد را اجرا کند. \n \nبا اعتماد به این گواهی شما این خطرات را می‌پذیرید.</string>
     <string name="untrusted_extension">افزونه نامطمئن</string>

@@ -2,8 +2,9 @@ package app.katari.entry.interactions.book.document.reader.paging
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,27 +32,31 @@ import app.katari.entry.interactions.reader.eink.EInkRefreshState
 import app.katari.entry.interactions.reader.eink.collectScreenOn
 import app.katari.entry.interactions.reader.eink.eInkSwipeTurns
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.viewer.chrome.ui.tap.readerTapRole
 import app.katari.presentation.kit.gesture.TapZoneRole
 import app.katari.presentation.kit.layout.PageSpreadScope
+import app.katari.presentation.kit.pager.BookPager
+import app.katari.presentation.kit.pager.PageBinding
 import tachiyomi.domain.entry.model.EntryChapter
 
 /**
  * Composes page content, selection and gestures using the paged navigation owner. With [spread], pages that are spreads
  * lay their two pages out on either side of it; a page alone in a spread takes the first side, and a chapter transition
- * the middle.
+ * the middle. Each page keeps [pagePadding] around its content.
  */
 @Composable
 internal fun BookDocumentPagedViewer(
     pages: List<BookDocumentPage>,
     spread: PageSpreadScope?,
+    pagePadding: PaddingValues,
     mode: BookDocumentReadingMode,
     initialLocation: BookDocumentViewerLocation<EntryChapter>?,
     navigationRequest: BookDocumentNavigationRequest?,
     loadStates: Map<Long, BookDocumentChapterLoadState>,
     tapZones: Int,
     tapInversion: Int,
-    animatePages: Boolean,
+    pageTurn: PageTurn,
     eInkRefresh: EInkRefreshState,
     volumeKeys: Boolean,
     invertVolumeKeys: Boolean,
@@ -72,7 +77,7 @@ internal fun BookDocumentPagedViewer(
 ) {
     val navigation = rememberBookDocumentPagedNavigation(
         pages, mode, initialLocation, navigationRequest,
-        animatePages, eInkRefresh, volumeKeys, invertVolumeKeys, chromeVisible, keys,
+        pageTurn, eInkRefresh, volumeKeys, invertVolumeKeys, chromeVisible, keys,
         chapterEnd,
         onLocation, onChapterBoundaryReached, onChapterEndObservation, onScrollStarted, onUserScrollStarted,
         onViewportLocation,
@@ -114,6 +119,7 @@ internal fun BookDocumentPagedViewer(
             ownerIdentity = "book-page:${page.key}",
             modifier = Modifier
                 .fillMaxSize()
+                .padding(pagePadding)
                 .then(if (verticalText) Modifier.quarterTurned(clockwise = true) else Modifier),
         ) { selection ->
             LaunchedEffect(pager.currentPage) {
@@ -153,8 +159,11 @@ internal fun BookDocumentPagedViewer(
             pageContent(it)
         }
     } else {
-        HorizontalPager(
-            state = pager,
+        BookPager(
+            state = navigation.turns,
+            leaves = navigation.leaves,
+            binding = if (rtl) PageBinding.Right else PageBinding.Left,
+            spread = spread != null,
             modifier = modifier,
             userScrollEnabled = followsDrags,
             reverseLayout = rtl,

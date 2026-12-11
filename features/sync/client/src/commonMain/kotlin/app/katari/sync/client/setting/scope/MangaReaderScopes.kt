@@ -6,7 +6,7 @@ package app.katari.sync.client.setting.scope
  */
 internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
     person(
-        "pref_enable_transitions_key",
+        "pref_page_turn",
         "pref_double_tap_anim_speed",
         "pref_show_page_number_key",
         "pref_vertical_navigator",
@@ -82,6 +82,7 @@ internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
         "pref_webtoon_vertical_navigator",
         "pref_webtoon_vertical_navigator_on_left",
         "always_show_chapter_transition",
+        "pref_enable_transitions_key",
         "pref_reader_flash",
     )
 

@@ -256,7 +256,6 @@
     <string name="pref_read_with_volume_keys">Çelsat e volumit</string>
     <string name="ext_installer_shizuku_stopped">Shizuku nuk po kandidon</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instaloni dhe filloni Shizuku për të përdorur Shizuku si instalues shtesë.</string>
-    <string name="pref_page_transitions">Animoni tranzicionet e faqeve</string>
     <string name="pref_show_reading_mode_summary">Trego shkurtimisht modalitetin aktual kur hapet lexuesi</string>
     <string name="pref_create_folder_per_manga">Ruani faqet në dosje të veçanta</string>
     <string name="pref_reader_theme">Ngjyra e sfondit</string>

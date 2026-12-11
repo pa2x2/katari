@@ -45,7 +45,7 @@ internal fun BookDocumentReaderViewport(
     val pageLayout by settings.pageLayout.state.collectAsState()
     val tapZones by settings.tapZones.state.collectAsState()
     val inversion by settings.tapInversion.state.collectAsState()
-    val animation by settings.animatePages.state.collectAsState()
+    val pageTurn by settings.pageTurn.state.collectAsState()
     val volume by settings.volumeKeys.state.collectAsState()
     val invertVolume by settings.invertVolumeKeys.state.collectAsState()
     BookDocumentModeViewport(
@@ -54,7 +54,7 @@ internal fun BookDocumentReaderViewport(
         onInternalLinkClick,
         onExternalLinkClick, onScrollStarted, onUserScrollStarted, onReaderTap,
         mode.effectiveValue, pageLayout.effectiveValue, tapZones.effectiveValue, inversion.effectiveValue,
-        animation.effectiveValue,
+        pageTurn.effectiveValue,
         volume.effectiveValue, invertVolume.effectiveValue, chromeVisible, keys, eInkRefresh, modifier, onPageProgress,
         onSeekPages, onViewportLocation,
     )

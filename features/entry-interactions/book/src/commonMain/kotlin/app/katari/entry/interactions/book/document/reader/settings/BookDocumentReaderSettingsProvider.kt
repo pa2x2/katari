@@ -17,6 +17,8 @@ import app.katari.entry.interactions.reader.settings.BookDocumentTextWeight
 import app.katari.entry.interactions.reader.settings.BookDocumentWordSpacing
 import app.katari.entry.interactions.reader.settings.BookDocumentWriting
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
+import app.katari.entry.interactions.reader.settings.LegacyPageTransitionsConversion
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.viewer.settings.ViewerSettingCodecs
 import app.katari.entry.viewer.settings.ViewerSettingDefinition
@@ -77,12 +79,13 @@ internal class BookDocumentReaderSettingsProvider(
         validate = { it in 0..3 },
     )
 
-    override val animatePagesSetting = ViewerSettingDefinition(
-        id = ViewerSettingId(id, BookDocumentReaderPreferences.ANIMATE_PAGES_KEY),
+    override val pageTurnSetting = ViewerSettingDefinition(
+        // Entries' overrides of the switch this choice replaced keep its key
+        id = ViewerSettingId(id, LegacyPageTransitionsConversion.LEGACY_BOOK_KEY),
         scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
-        processorDefault = true,
-        profilePreference = preferences.animatePages,
-        codec = ViewerSettingCodecs.Boolean,
+        processorDefault = PageTurn.SLIDE,
+        profilePreference = preferences.pageTurn,
+        codec = PageTurn.codec,
     )
 
     override val volumeKeysSetting = ViewerSettingDefinition(
@@ -357,7 +360,7 @@ internal class BookDocumentReaderSettingsProvider(
         pageLayoutSetting,
         tapZonesSetting,
         tapInversionSetting,
-        animatePagesSetting,
+        pageTurnSetting,
         volumeKeysSetting,
         invertVolumeKeysSetting,
         themeSetting,

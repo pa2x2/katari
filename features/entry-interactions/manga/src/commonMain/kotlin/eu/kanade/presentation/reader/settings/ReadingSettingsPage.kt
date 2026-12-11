@@ -5,11 +5,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingTiles
-import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
 import app.katari.presentation.kit.control.ChoiceIconPicture
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupScope
@@ -37,7 +37,9 @@ internal fun ColumnScope.ReadingSettingsPage(
     )
 
     val effectiveReadingMode by screenModel.effectiveReadingMode.collectAsState()
-    if (effectiveReadingMode.type == ReadingMode.ViewerType.Pager && effectiveReadingMode != ReadingMode.VERTICAL) {
+    val pagedSideways =
+        effectiveReadingMode.type == ReadingMode.ViewerType.Pager && effectiveReadingMode != ReadingMode.VERTICAL
+    if (pagedSideways) {
         ViewerSettingChipsRow(
             title = stringResource(MR.strings.pref_reader_pages),
             binding = settings.pagerPageLayout,
@@ -53,8 +55,18 @@ internal fun ColumnScope.ReadingSettingsPage(
         label = { stringResource(it.titleRes) },
     )
 
+    val pageTurn by settings.pageTurn.state.collectAsState()
+    ViewerSettingChipsRow(
+        title = stringResource(MR.strings.pref_page_turn),
+        binding = settings.pageTurn,
+        values = PageTurn.entries,
+        label = { stringResource(it.titleRes) },
+        supportingText = stringResource(MR.strings.pref_page_turn_book_sideways_only).takeIf {
+            pageTurn.effectiveValue == PageTurn.BOOK && !pagedSideways
+        },
+    )
+
     RowGroup {
-        row { ViewerSettingToggleRow(stringResource(MR.strings.pref_page_transitions), settings.pageTransitions) }
         sharedRows()
     }
 }

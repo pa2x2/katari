@@ -74,7 +74,6 @@
     <string name="charging">চার্জ হচ্ছে</string>
     <string name="default_category">সাধারণ বিভাগ</string>
     <string name="default_category_summary">সর্বদা জিজ্ঞাসা করুন</string>
-    <string name="pref_page_transitions">পৃষ্ঠা পালটানো এনিমেট করুন</string>
     <string name="pref_show_page_number">পৃষ্ঠা নম্বর দেখান</string>
     <string name="pref_crop_borders">প্রান্তগুলো কাটুন</string>
     <string name="pref_custom_brightness">স্বনির্ধারিত উজ্জ্বলতা</string>

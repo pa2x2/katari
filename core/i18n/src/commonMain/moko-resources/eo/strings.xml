@@ -356,7 +356,6 @@
     <string name="action_sort_chapter_fetch_date">Ĉapitra elŝuta dato</string>
     <string name="pref_cutout_short">Montri enhavon en fortondareo</string>
     <string name="pref_library_update_restriction">Aparataj limigoj por aŭtomataj ĝisdatigoj</string>
-    <string name="pref_page_transitions">Animacii paĝajn transpasojn</string>
     <string name="secure_screen">Sekura ekrano</string>
     <string name="lock_with_biometrics">Devigi malŝlosi</string>
     <string name="pref_refresh_library_covers">Aktualigi kovrilojn en biblioteko</string>

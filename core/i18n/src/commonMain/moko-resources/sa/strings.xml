@@ -183,7 +183,6 @@
     <string name="pref_dual_page_split">द्विपुटविभाजनम्</string>
     <string name="pref_cutout_short">खण्डितक्षेत्रे वस्तु दर्शयतु</string>
     <string name="pref_show_navigation_mode_summary">प्रदर्शकस्य उद्घाटने नोदनमण्डलानि दर्शयतु</string>
-    <string name="pref_page_transitions">पुटसङ्क्रमान् जीवयतु</string>
     <string name="pref_dual_page_invert_summary">यदि द्विपुटविभजनस्य स्थापना पठनदिशा समः न भवति</string>
     <string name="pref_show_page_number">पुटसङ्ख्यां दर्शयतु</string>
     <string name="pref_show_reading_mode">पठनदशां दर्शयतु</string>

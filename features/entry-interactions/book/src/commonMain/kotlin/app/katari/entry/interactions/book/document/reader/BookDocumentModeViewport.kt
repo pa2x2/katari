@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.book.document.reader
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -9,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentReaderKeys
 import app.katari.entry.interactions.book.document.reader.paging.BookDocumentPage
@@ -24,6 +24,7 @@ import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocu
 import app.katari.entry.interactions.book.reader.BookReaderProgress
 import app.katari.entry.interactions.reader.eink.EInkRefreshState
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.viewer.EntryChildWindow
 import app.katari.presentation.kit.layout.PageSpread
@@ -56,7 +57,7 @@ internal fun BookDocumentModeViewport(
     pageLayout: ReaderPageLayout,
     tapZones: Int,
     inversion: Int,
-    animation: Boolean,
+    pageTurn: PageTurn,
     volume: Boolean,
     invertVolume: Boolean,
     chromeVisible: Boolean,
@@ -87,7 +88,7 @@ internal fun BookDocumentModeViewport(
             onExternalLinkClick, onScrollStarted, onUserScrollStarted, onReaderTap,
             chromeVisible = chromeVisible,
             keys = keys,
-            animatesMoves = animation,
+            animatesMoves = pageTurn != PageTurn.OFF,
             eInkRefresh = eInkRefresh,
             initialLocation = anchor.location,
             onViewportLocation = observeViewport,
@@ -138,19 +139,16 @@ internal fun BookDocumentModeViewport(
                 BookDocumentPaginationLayout(
                     pageItems,
                     // Vertical columns run to the page's sides, where lines keep a margin at their ends
-                    if (verticalText) {
-                        Modifier.padding(horizontal = blockInset, vertical = KatariTheme.spacing.m)
-                    } else {
-                        Modifier.padding(vertical = KatariTheme.spacing.m)
-                    },
+                    horizontalMargin = if (verticalText) blockInset else 0.dp,
+                    verticalMargin = KatariTheme.spacing.m,
                     pageWidth = spread?.pageWidth,
-                ) { pages ->
+                ) { pages, pagePadding ->
                     // The seek slider counts the book's pages, so its numbers match the ones under them
                     SideEffect { onSeekPages(pages) }
                     val shown = if (spread != null) remember(pages) { pages.pairedIntoSpreads() } else pages
                     BookDocumentPagedViewer(
-                        shown, spread, mode, initialLocation, navigationRequest, loadStates,
-                        tapZones, inversion, animation, eInkRefresh,
+                        shown, spread, pagePadding, mode, initialLocation, navigationRequest, loadStates,
+                        tapZones, inversion, pageTurn, eInkRefresh,
                         volume, invertVolume, chromeVisible, keys,
                         chapterEnd,
                         pagedLocationChanged, onChapterBoundaryReached, onTransitionRetry, onChapterEndObservation,

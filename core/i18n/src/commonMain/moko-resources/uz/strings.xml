@@ -211,7 +211,6 @@
     <string name="ext_installer_legacy">Standart</string>
     <string name="pref_show_navigation_mode_summary">O\'qish boshlanishida birozga ko\'rsatish</string>
     <string name="ext_installer_pref">O\'rnatuvchi</string>
-    <string name="pref_page_transitions">Sahifalar o\'tishini animatsiyalash</string>
     <string name="default_category">Asosiy toifalar</string>
     <string name="ext_update_all">Barchasini yangilash</string>
     <string name="ext_obsolete">Eskirgan</string>

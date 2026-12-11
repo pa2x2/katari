@@ -2,6 +2,7 @@ package app.katari.entry.interactions.manga.reader.settings
 
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.viewer.settings.ViewerSettingBinder
@@ -27,7 +28,7 @@ internal class MangaReaderSettingsBindings private constructor(
     val chapterTransition: ViewerSettingBinding<ChapterTransitionMode>
         get() = binding(definitions.reading.chapterTransition)
     val prepareNextChapter: ViewerSettingBinding<Boolean> get() = binding(definitions.reading.prepareNextChapter)
-    val pageTransitions: ViewerSettingBinding<Boolean> get() = binding(definitions.reading.pageTransitions)
+    val pageTurn: ViewerSettingBinding<PageTurn> get() = binding(definitions.reading.pageTurn)
     val loadAheadOnlyOverWifi: ViewerSettingBinding<Boolean>
         get() = binding(definitions.reading.loadAheadOnlyOverWifi)
     val readWithLongTap: ViewerSettingBinding<Boolean> get() = binding(definitions.reading.readWithLongTap)

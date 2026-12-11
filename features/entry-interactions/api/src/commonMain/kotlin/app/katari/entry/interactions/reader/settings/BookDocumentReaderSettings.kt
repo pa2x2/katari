@@ -10,7 +10,7 @@ interface BookDocumentReaderSettings : ViewerSettingsProvider {
     val pageLayoutSetting: ViewerSettingDefinition<ReaderPageLayout>
     val tapZonesSetting: ViewerSettingDefinition<Int>
     val tapInversionSetting: ViewerSettingDefinition<Int>
-    val animatePagesSetting: ViewerSettingDefinition<Boolean>
+    val pageTurnSetting: ViewerSettingDefinition<PageTurn>
     val volumeKeysSetting: ViewerSettingDefinition<Boolean>
     val invertVolumeKeysSetting: ViewerSettingDefinition<Boolean>
     val themeSetting: ViewerSettingDefinition<BookDocumentReaderTheme>
@@ -47,6 +47,9 @@ interface BookDocumentReaderSettings : ViewerSettingsProvider {
 
     companion object {
         const val SURFACE_ID = "builtin.book.document"
+
+        /** The key app-level profile migrations convert the earlier switch to. */
+        const val PAGE_TURN_PREFERENCE_KEY = "book_document_reader_page_turn"
         const val DEFAULT_KEEP_SCREEN_ALIVE = true
         const val DEFAULT_TEXT_SIZE_PERCENT = 100
         const val MIN_TEXT_SIZE_PERCENT = 80

@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.viewer.chrome.ui.tap.readerTapInversionLabels
 import app.katari.entry.viewer.settings.ViewerSettingBinding
@@ -26,8 +27,9 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The book reader's Reading tab: the reading mode, pages side by side, how one chapter leads to the next and whether
- * pages turn, and keys scroll, smoothly. [sharedRows], the readers' shared settings for the tab, end its last group.
+ * The book reader's Reading tab: the reading mode, pages side by side, how one chapter leads to the next and how
+ * pages turn, which in the scroll mode is whether keys scroll smoothly. [sharedRows], the readers' shared settings for
+ * the tab, end its last group.
  */
 @Composable
 internal fun BookDocumentReaderPagingSettings(
@@ -60,8 +62,17 @@ internal fun BookDocumentReaderPagingSettings(
         values = ChapterTransitionMode.entries,
         label = { stringResource(it.titleRes) },
     )
+    val pageTurn by bindings.pageTurn.state.collectAsState()
+    ViewerSettingChipsRow(
+        title = stringResource(MR.strings.pref_page_turn),
+        binding = bindings.pageTurn,
+        values = PageTurn.entries,
+        label = { stringResource(it.titleRes) },
+        supportingText = stringResource(MR.strings.pref_page_turn_book_sideways_only).takeIf {
+            pageTurn.effectiveValue == PageTurn.BOOK && !mode.effectiveValue.isHorizontallyPaged
+        },
+    )
     RowGroup {
-        row { ViewerSettingToggleRow(stringResource(MR.strings.pref_page_transitions), bindings.animatePages) }
         sharedRows()
     }
 }

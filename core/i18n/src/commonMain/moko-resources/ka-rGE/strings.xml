@@ -110,7 +110,6 @@
     <string name="ext_pending">მოლოდინში</string>
     <string name="ext_uninstall">წაშლა</string>
     <string name="pref_cutout_short">კონტენტის ჩვენება ჩამოჭრილ ადგილზე</string>
-    <string name="pref_page_transitions">გვერდის გადასვლების ანიმირება</string>
     <string name="pref_show_page_number">გვერდის ნომრის ჩვენება</string>
     <string name="pref_show_reading_mode">კითხვის რეჟიმის ჩვენება</string>
     <string name="pref_show_reading_mode_summary">მოკლედ აჩვენე ახლანდელი რეჟიმი როცა მკითხველი გახსნილია</string>

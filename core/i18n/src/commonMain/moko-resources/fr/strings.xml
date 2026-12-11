@@ -61,7 +61,6 @@
     <string name="all">Tout</string>
     <string name="pref_library_update_restriction">Restrictions matérielles pour les mises à jour automatiques</string>
     <string name="charging">Lors de la charge</string>
-    <string name="pref_page_transitions">Activer les transitions</string>
     <string name="pref_show_page_number">Afficher le numéro des pages</string>
     <string name="pref_custom_brightness">Luminosité personnalisée</string>
     <string name="pref_custom_color_filter">Filtre de couleur personnalisé</string>

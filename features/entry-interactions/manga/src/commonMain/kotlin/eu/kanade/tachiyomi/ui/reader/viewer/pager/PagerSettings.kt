@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.reader.viewer.pager
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
+import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.viewer.settings.ViewerSettingBinding
 import eu.kanade.tachiyomi.ui.reader.viewer.automaticBackground
@@ -23,7 +24,7 @@ internal class PagerSettings(private val settings: MangaReaderSettingsBindings, 
     val navigateToPan: Boolean get() = settings.navigateToPan.current
     val pageLayout: ReaderPageLayout get() = settings.pagerPageLayout.current
     val longTapEnabled: Boolean get() = settings.readWithLongTap.current
-    val pageTransitions: Boolean get() = settings.pageTransitions.current
+    val pageTurn: PageTurn get() = settings.pageTurn.current
     val doubleTapMillis: Int get() = settings.doubleTapAnimSpeed.current
     val chapterTransitionMode: ChapterTransitionMode get() = settings.chapterTransition.current
     val tapZones: Int get() = settings.pagerNavigationMode.current

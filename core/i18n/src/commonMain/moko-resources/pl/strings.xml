@@ -97,7 +97,6 @@
     <string name="charging">Podczas ładowania</string>
     <string name="default_category">Domyślna kategoria</string>
     <string name="default_category_summary">Zawsze pytaj</string>
-    <string name="pref_page_transitions">Animacje przejścia stron</string>
     <string name="pref_show_page_number">Pokazuj numer strony</string>
     <string name="pref_crop_borders">Przycinaj krawędzie</string>
     <string name="pref_custom_brightness">Niestandardowa jasność</string>

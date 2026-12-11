@@ -48,7 +48,6 @@
     <string name="update_48hour">Cada 2 días</string>
     <string name="pref_library_update_restriction">Restringir las actualizaciones automáticas dependiendo del estado del dispositivo</string>
     <string name="charging">Mientras se carga la batería</string>
-    <string name="pref_page_transitions">Transiciones de página animadas</string>
     <string name="pref_show_page_number">Mostrar el número de página</string>
     <string name="pref_custom_brightness">Utilizar brillo personalizado</string>
     <string name="pref_keep_screen_on">Mantener la pantalla encendida</string>

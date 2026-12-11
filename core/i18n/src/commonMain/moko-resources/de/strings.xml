@@ -71,7 +71,6 @@
     <string name="charging">Beim Laden</string>
     <string name="default_category">Standardkategorie</string>
     <string name="default_category_summary">Immer fragen</string>
-    <string name="pref_page_transitions">Animierte Seitenübergänge</string>
     <string name="pref_show_page_number">Seitennummer anzeigen</string>
     <string name="pref_crop_borders">Rand abschneiden</string>
     <string name="pref_custom_brightness">Benutzerdefinierte Helligkeit</string>
