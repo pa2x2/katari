@@ -83,6 +83,9 @@ internal class VideoPlayerWatchUiState(
     /** How far the bars reach in from the player's edges, for a mouse; null until they have been laid out. */
     var barReach by mutableStateOf<VideoPlayerBarReach?>(null)
 
+    /** Where the bottom panel's top is, in pixels down the window, following it as it slides; null while it is gone. */
+    var bottomPanelTop by mutableStateOf<Float?>(null)
+
     /** Where a mouse is over the timeline; null while it isn't. */
     var timelinePointerMs by mutableStateOf<Long?>(null)
 

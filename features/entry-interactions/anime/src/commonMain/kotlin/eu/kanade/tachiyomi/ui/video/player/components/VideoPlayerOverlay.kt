@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -31,7 +32,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -148,6 +151,11 @@ internal fun VideoPlayerOverlay(
     onPointerOverControlsChange: ((Boolean) -> Unit)?,
     /** How far the bars reach in, each time they are laid out anew; null where nothing hovers, as on touch screens. */
     onBarReachChange: ((VideoPlayerBarReach) -> Unit)?,
+    /**
+     * Where the bottom panel's top is, in pixels down the window, each time it moves, as while it slides in or out;
+     * null once it is gone.
+     */
+    onBottomPanelTopChange: (Float?) -> Unit,
     /** Where a mouse hovers over the timeline, null once it leaves; null where nothing hovers. */
     onTimelineHover: ((Long?) -> Unit)?,
     timelineHoverMs: Long?,
@@ -192,6 +200,7 @@ internal fun VideoPlayerOverlay(
                 onSkip = onSkip,
                 onPointerOverControlsChange = onPointerOverControlsChange,
                 onBarReachChange = onBarReachChange,
+                onBottomPanelTopChange = onBottomPanelTopChange,
                 topBar = {
                     VideoPlayerTopBar(
                         videoTitle = videoTitle,
@@ -206,7 +215,7 @@ internal fun VideoPlayerOverlay(
                         onChildWebViewAction = onChildWebViewAction,
                     )
                 },
-                bottomPanel = { onPanelHeightChange ->
+                bottomPanel = { onPanelPlaced ->
                     VideoPlayerBottomPanel(
                         hasPreviousEpisode = hasPreviousEpisode,
                         hasNextEpisode = hasNextEpisode,
@@ -278,7 +287,7 @@ internal fun VideoPlayerOverlay(
                                 onToggleFullScreen = onToggleFullScreen,
                             )
                         },
-                        onPanelHeightChange = onPanelHeightChange,
+                        onPanelPlaced = onPanelPlaced,
                     )
                 },
                 centre = {
@@ -367,9 +376,10 @@ private fun BoxScope.VideoPlayerControls(
     onSkip: () -> Unit,
     onPointerOverControlsChange: ((Boolean) -> Unit)?,
     onBarReachChange: ((VideoPlayerBarReach) -> Unit)?,
+    onBottomPanelTopChange: (Float?) -> Unit,
     topBar: @Composable () -> Unit,
-    /** The bottom panel, given where to report its height. */
-    bottomPanel: @Composable (onPanelHeightChange: (Int) -> Unit) -> Unit,
+    /** The bottom panel, given where to report where it is. */
+    bottomPanel: @Composable (onPanelPlaced: (LayoutCoordinates) -> Unit) -> Unit,
     centre: @Composable () -> Unit,
     locked: @Composable () -> Unit,
 ) {
@@ -447,11 +457,17 @@ private fun BoxScope.VideoPlayerControls(
                     animationSpec = overlayBarsSlideAnimationSpec,
                 ) + fadeOut(animationSpec = overlayBarsFadeAnimationSpec),
             ) {
+                DisposableEffect(Unit) {
+                    onDispose { onBottomPanelTopChange(null) }
+                }
                 VideoPlayerChromeContainer(
                     modifier = Modifier.onSizeChanged { bottomBarHeight = it.height },
                     contentAlignment = Alignment.Center,
                 ) {
-                    bottomPanel { height -> bottomPanelHeight = height }
+                    bottomPanel { panel ->
+                        bottomPanelHeight = panel.size.height
+                        onBottomPanelTopChange(panel.positionInRoot().y)
+                    }
                 }
             }
         }

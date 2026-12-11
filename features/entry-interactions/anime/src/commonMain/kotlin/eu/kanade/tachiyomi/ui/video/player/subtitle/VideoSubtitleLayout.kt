@@ -10,14 +10,15 @@ import tachiyomi.domain.entry.model.SubtitlePosition
  *
  * Their size and drag offsets stay a share of the picture's size, as when they were always drawn over it. A fitted
  * picture leaves bands above and below it; when the band under it holds two lines, subtitles resting at the bottom move
- * into it unless the viewer keeps them in the picture. They keep that place whatever the player's controls do: the
- * controls and their shade are laid over them rather than moving them.
+ * into it unless the viewer keeps them in the picture.
  *
  * Cues their file places go in the area [areaLeft], [areaTop], [areaWidth] by [areaHeight]: the fitted picture, or the
  * whole player once the picture fills or is zoomed past it. The rest stack up and rest in the cell of [position]: the
  * stack's top on [restTop], its middle on [restMiddle] or its bottom on [restBottom], and each cue's left edge on
  * [restLeft], its middle on the area's or its right edge on [restRight]. Every cue is then moved by [shiftX] and
- * [shiftY], the appearance's offsets as shares of the area, and held [marginPx] inside the player.
+ * [shiftY], the appearance's offsets as shares of the area, and held [marginPx] inside the player with its bottom no
+ * lower than [bottomEdge]: [marginPx] above the player's bottom, or above the controls' bottom panel while it shows, so
+ * a cue the panel would cover rises above it and one already higher stays where it is.
  */
 internal data class VideoSubtitleLayout(
     val playerWidth: Float,
@@ -36,6 +37,7 @@ internal data class VideoSubtitleLayout(
     val shiftX: Float,
     val shiftY: Float,
     val marginPx: Float,
+    val bottomEdge: Float,
 ) {
     val areaCentreX: Float get() = areaLeft + areaWidth / 2f
 
@@ -53,10 +55,13 @@ internal data class VideoSubtitleLayout(
         SubtitlePosition.Column.RIGHT -> restRight - width
     }
 
-    /** [bounds] moved the least that lays it [marginPx] inside the player, or to that inset's top left if larger. */
+    /**
+     * [bounds] moved the least that lays it [marginPx] inside the player and above [bottomEdge], or to that room's top
+     * left if larger.
+     */
     fun held(bounds: Rect): Rect = bounds.translate(
         translateX = heldBy(bounds.left, bounds.width, marginPx, playerWidth - marginPx),
-        translateY = heldBy(bounds.top, bounds.height, marginPx, playerHeight - marginPx),
+        translateY = heldBy(bounds.top, bounds.height, marginPx, bottomEdge),
     )
 }
 
@@ -66,7 +71,10 @@ private fun heldBy(start: Float, size: Float, min: Float, max: Float): Float = w
     else -> 0f
 }
 
-/** [gapPx] keeps band subtitles off the picture's edge and every subtitle off the player's. */
+/**
+ * [gapPx] keeps band subtitles off the picture's edge and every subtitle off the player's and off the controls' bottom
+ * panel, whose top shows [controlsTop] pixels down the player; null while it doesn't show.
+ */
 internal fun videoSubtitleLayout(
     playerWidth: Float,
     playerHeight: Float,
@@ -75,6 +83,7 @@ internal fun videoSubtitleLayout(
     appearance: VideoSubtitleAppearance,
     keepInPicture: Boolean,
     gapPx: Float,
+    controlsTop: Float? = null,
 ): VideoSubtitleLayout {
     val normalizedAppearance = appearance.normalized()
     val geometry = aspectRatio?.takeIf { playerWidth > 0f && playerHeight > 0f }
@@ -107,6 +116,7 @@ internal fun videoSubtitleLayout(
         shiftX = baseWidth * normalizedAppearance.offsetX,
         shiftY = baseHeight * normalizedAppearance.offsetY,
         marginPx = gapPx,
+        bottomEdge = minOf(playerHeight, controlsTop ?: playerHeight) - gapPx,
     )
 }
 

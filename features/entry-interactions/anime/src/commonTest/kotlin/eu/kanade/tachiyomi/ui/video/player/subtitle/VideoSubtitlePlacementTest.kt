@@ -88,6 +88,7 @@ class VideoSubtitlePlacementTest {
             shiftX = 0f,
             shiftY = 10f,
             marginPx = 8f,
+            bottomEdge = 592f,
         )
     }
 }
