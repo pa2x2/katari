@@ -2,6 +2,6 @@
   "name": "katari-renovate",
   "private": true,
   "dependencies": {
-    "renovate": "45.20.7"
+    "renovate": "45.22.0"
   }
 }
