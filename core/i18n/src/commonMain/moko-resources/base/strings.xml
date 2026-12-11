@@ -2973,6 +2973,7 @@
     <string name="browse_video_feed_offline_no_download">Device is offline and this episode is not downloaded</string>
     <string name="browse_feed_save_preset">Save preset</string>
     <string name="browse_feed_save_as_new_preset">Save as new preset…</string>
+    <string name="browse_feed_save_search_as_preset">Save as preset…</string>
     <string name="browse_feed_update_preset">Update preset</string>
     <string name="browse_feed_update_current_preset">Update "%1$s"</string>
     <string name="browse_feed_chronological">Chronological feed</string>

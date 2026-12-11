@@ -13,18 +13,17 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The catalogue's listings under its bar: popular and latest as a connected pair and, when the source can filter, a
- * button for the filtered search at the end. While filtered results show, the button is the selected listing. Where
- * the window is too narrow for both on one line, the button goes under the pair.
+ * The catalogue's listings under its bar: popular and latest as a connected pair and, at the end, the [searchButton]
+ * for the search listing. While search results show, that button is the selected listing. Where the window is too
+ * narrow for both on one line, such as for a long query, the button goes under the pair.
  */
 @Composable
 internal fun CatalogListingControls(
     listing: CatalogViewModel.Listing,
     supportsLatest: Boolean,
-    showFilterButton: Boolean,
-    changedFilterCount: Int,
+    searchButton: CatalogSearchButton?,
     onListingChange: (CatalogViewModel.Listing) -> Unit,
-    onFilterClick: () -> Unit,
+    onSearchButtonClick: () -> Unit,
 ) {
     FlowRow(
         modifier = Modifier
@@ -45,11 +44,11 @@ internal fun CatalogListingControls(
                 stringResource(if (it == CatalogViewModel.Listing.Latest) MR.strings.latest else MR.strings.popular)
             },
         )
-        if (showFilterButton) {
-            CatalogFilterButton(
+        if (searchButton != null) {
+            CatalogSearchListingButton(
+                button = searchButton,
                 selected = listing is CatalogViewModel.Listing.Search,
-                changedCount = changedFilterCount,
-                onClick = onFilterClick,
+                onClick = onSearchButtonClick,
             )
         }
     }

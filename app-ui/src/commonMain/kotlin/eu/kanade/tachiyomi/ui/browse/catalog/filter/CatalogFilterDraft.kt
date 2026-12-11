@@ -61,30 +61,30 @@ internal fun CatalogViewModel.State.toSavedPresetState(defaultFilters: EntryFilt
     )
 }
 
-internal val CatalogViewModel.State.hasUnappliedFilterChanges: Boolean
-    get() {
-        val draft = toSavedPresetState(defaultFilters)
-        val applied = when (val current = listing) {
-            CatalogViewModel.Listing.Popular -> SavedPresetState(
-                FeedListingMode.Popular,
-                null,
-                defaultFilters.snapshot(),
-            )
-            CatalogViewModel.Listing.Latest -> SavedPresetState(
-                FeedListingMode.Latest,
-                null,
-                defaultFilters.snapshot(),
-            )
-            is CatalogViewModel.Listing.Search -> SavedPresetState(
-                FeedListingMode.Search,
-                current.query?.trim()?.ifEmpty {
-                    null
-                },
-                current.filters.snapshot(),
-            )
-        }
-        return draft != applied
+/** The listing on screen, as a preset would save it. */
+internal val CatalogViewModel.State.appliedPresetState: SavedPresetState
+    get() = when (val current = listing) {
+        CatalogViewModel.Listing.Popular -> SavedPresetState(
+            FeedListingMode.Popular,
+            null,
+            defaultFilters.snapshot(),
+        )
+        CatalogViewModel.Listing.Latest -> SavedPresetState(
+            FeedListingMode.Latest,
+            null,
+            defaultFilters.snapshot(),
+        )
+        is CatalogViewModel.Listing.Search -> SavedPresetState(
+            FeedListingMode.Search,
+            current.query?.trim()?.ifEmpty {
+                null
+            },
+            current.filters.snapshot(),
+        )
     }
+
+internal val CatalogViewModel.State.hasUnappliedFilterChanges: Boolean
+    get() = toSavedPresetState(defaultFilters) != appliedPresetState
 
 /** A validated editor commit is the only filter-sheet action that replaces the result listing. */
 internal fun CatalogViewModel.State.applyFilterDraft(): CatalogViewModel.State? {

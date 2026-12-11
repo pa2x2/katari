@@ -500,6 +500,8 @@ private fun Screen.FeedsTabContent(
                 feeds = state.validFeeds,
                 presetsFor = viewModel::presetsFor,
                 onSelectPreset = { source, preset -> viewModel.createFeed(source.id, preset.id) },
+                hasFilters = { state.sourceHasFilters[it.id] == true },
+                onSourceOpened = viewModel::checkSourceFilters,
                 onCreateFilteredFeed = { source ->
                     viewModel.closeDialog()
                     navigator.push(CatalogScreen(source.id, listingQuery = null, openFilters = true))
