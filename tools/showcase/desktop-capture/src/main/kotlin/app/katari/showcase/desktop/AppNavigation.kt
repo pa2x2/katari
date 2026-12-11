@@ -23,7 +23,8 @@ internal fun openSettings(section: String) {
     openTab("Settings")
     // The sidebar names some sections too, such as Data and storage, as tabs of its own; the settings' row is wanted
     val row = Selector("settings row \"$section\"") { it.role != AccessibleRole.PAGE_TAB && section in it.texts }
-    Desktop.scrollDownTo(Selector.text("Appearance"), row)
+    // Readers is the list's first row, so it is there to find before any scrolling
+    Desktop.scrollDownTo(Selector.text("Readers"), row)
     Desktop.click(row)
 }
 
