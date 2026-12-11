@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.video.player.screen
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -60,6 +61,14 @@ internal fun VideoPlayerControlsLayer(
     val markedParts = remember(markers) { markers.filter { it.skippable } }
     val partAt = remember(chapters, markers) { { positionMs: Long -> partNameAt(chapters, markers, positionMs) } }
     val hovers = host.input.hovers || ui.mousePointer
+    // Once nothing hovers, the controls stop reporting where a mouse is, so a mouse they last saw on one of them, or on
+    // the timeline, must not keep them shown or the time it pointed at
+    LaunchedEffect(hovers) {
+        if (!hovers) {
+            ui.pointerOverControls = false
+            ui.timelinePointerMs = null
+        }
+    }
     val shown = !isInPictureInPictureMode && !ui.subtitleEditorVisible && !ui.startupOverlayVisible
     VideoPlayerTimelineHoverEffect(ui)
     if (shown) {

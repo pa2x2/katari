@@ -73,7 +73,7 @@ internal class VideoPlayerWatchUiState(
 
     /**
      * The latest pointer over the player is a mouse, which then hovers where the platform's own input doesn't, as with
-     * a mouse on Android; a touch hands the player back to touch.
+     * a mouse on Android; a touch hands the player back to touch. It changes only while no pointer is pressed.
      */
     var mousePointer by mutableStateOf(false)
 
