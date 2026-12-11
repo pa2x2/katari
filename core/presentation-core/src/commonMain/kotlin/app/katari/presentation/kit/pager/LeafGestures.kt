@@ -12,7 +12,7 @@ import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.unit.Velocity
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 /**
  * A mouse pointer resting near a leaf's outer corner lifts it, and a press there is the leaf's: a click turns it and a
@@ -55,7 +55,7 @@ private suspend fun AwaitPointerEventScope.holdCorner(
                 if (held != null) {
                     state.release(held, velocity.calculateVelocity(), cancelled = false)
                 } else {
-                    scope.launch { state.turnTo(page) }
+                    state.clickCorner(page, scope)
                 }
                 return
             }
@@ -77,7 +77,8 @@ private suspend fun AwaitPointerEventScope.holdCorner(
 
 /**
  * A drag the pages leave alone holds a leaf and turns it; one a page takes, such as a zoomed page panning or text being
- * selected, stays the page's. A second finger lets the leaf fall back.
+ * selected, stays the page's, and one that sets off more up or down than sideways turns nothing. A second finger lets
+ * the leaf fall back.
  */
 internal suspend fun PointerInputScope.leafDrags(state: PageTurnState, scope: CoroutineScope) {
     awaitEachGesture {
@@ -99,10 +100,11 @@ internal suspend fun PointerInputScope.leafDrags(state: PageTurnState, scope: Co
                 velocity.addPosition(change.uptimeMillis, change.position)
                 val held = drag ?: run {
                     if (change.isConsumed) return@awaitEachGesture
-                    if ((change.position - down.position).getDistance() <= viewConfiguration.touchSlop) {
-                        null
-                    } else {
-                        state.startDrag(down.position, change.position, scope) ?: return@awaitEachGesture
+                    val moved = change.position - down.position
+                    when {
+                        moved.getDistance() <= viewConfiguration.touchSlop -> null
+                        abs(moved.y) >= abs(moved.x) -> return@awaitEachGesture
+                        else -> state.startDrag(down.position, change.position, scope) ?: return@awaitEachGesture
                     }
                 } ?: continue
                 drag = held
