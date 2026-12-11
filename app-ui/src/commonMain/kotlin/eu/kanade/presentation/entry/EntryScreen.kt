@@ -955,7 +955,6 @@ fun EntryScreenLargeImpl(
                             onUpdatesClicked = onUpdatesClicked,
                             updatesAnchor = updatesAnchor,
                             onEditCategory = onEditCategoryClicked,
-                            wrap = true,
                         )
                         activity.summary?.let { EntryActivityLine(summary = it, onClick = onActivityClicked) }
                         ExpandableEntryDescription(

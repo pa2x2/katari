@@ -39,9 +39,8 @@ fun EntryActionRow(
     updatesAnchor: PopoverAnchor,
     onEditCategory: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    wrap: Boolean = false,
 ) {
-    ActionButtonRow(modifier = modifier.padding(top = KatariTheme.spacing.s), wrap = wrap) {
+    ActionButtonRow(modifier = modifier.padding(top = KatariTheme.spacing.s)) {
         if (mergedEntryTitle != null) {
             ActionButton(
                 label = stringResource(MR.strings.entry_in_merged_entry, mergedEntryTitle),
