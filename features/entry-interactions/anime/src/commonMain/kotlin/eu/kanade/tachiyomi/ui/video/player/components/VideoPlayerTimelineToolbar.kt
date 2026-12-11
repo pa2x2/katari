@@ -27,16 +27,17 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * The bottom panel's tools, under the timeline: the chapter playing and the settings people change mid-episode on the
  * left, the episode list on the right. Under a mouse a [transport] leads the row, as on a desktop player's bar, and the
- * settings join the episode list on the right. Subtitles shows only when the stream has subtitles to pick from. Rotate
- * is null where the window doesn't turn or ignores the app's orientation, which drops it too. The picture button
- * switches between Fit and Fill, and takes a pinch's zoom back to Fit. [volume] follows the transport where the
- * controls set the volume, and the full-screen button closes the row where the window has a full screen
- * ([fullScreen] says whether it is in it): both desktop's, which Android's row never shows.
+ * settings join the episode list on the right, the first of them left out first where the row is short of room.
+ * Subtitles shows only when the stream has subtitles to pick from. Rotate is null where the window doesn't turn or
+ * ignores the app's orientation, which drops it too. The picture button switches between Fit and Fill, and takes a
+ * pinch's zoom back to Fit. [volume] follows the transport where the controls set the volume, and the full-screen
+ * button closes the row where the window has a full screen ([fullScreen] says whether it is in it): both desktop's,
+ * which Android's row never shows.
  */
 @Composable
 internal fun VideoPlayerTimelineToolbar(
-    /** The episode and playback buttons leading the row under a mouse; null by touch. */
-    transport: (@Composable () -> Unit)?,
+    /** The episode and playback buttons leading the row under a mouse, given the slot each takes; null by touch. */
+    transport: (@Composable (slot: Modifier) -> Unit)?,
     /** The chapter playing, given the slot it takes; null without chapters. */
     chapter: (@Composable (Modifier) -> Unit)?,
     playbackSpeedLabel: String,
@@ -55,7 +56,8 @@ internal fun VideoPlayerTimelineToolbar(
     // Under a mouse the settings sit at the end with the episode list, leaving the start to the transport
     val settingsTrailing = transport != null
     MediaToolbar(modifier = modifier) {
-        transport?.invoke()
+        // However narrow the window, the bar keeps its episode and playback buttons and leaves out settings instead
+        transport?.invoke(Modifier.mediaToolbarSlot(alwaysShown = true))
         volume?.invoke()
         chapter?.invoke(Modifier.mediaToolbarSlot(fillsLeftover = true))
         MediaToolbarButton(
