@@ -1,5 +1,63 @@
 # Changelog
 
+## [3.12.0] - 2026-12-11
+
+> Before updating: Syncing needs sync server 1.3.0, so update your server first, or this device stops syncing until you do.
+
+### Added
+
+- **Video player:** *Find online* in the player's *Subtitles & audio* tab finds subtitles for the episode on OpenSubtitles and adds the one you pick.
+- **Video player:** *Audio timing* in *Subtitles & audio* plays the sound up to 10 seconds earlier or later, and each sound output, such as Bluetooth headphones, keeps its own.
+- **Video player:** You can turn off *Hardware decoding* for videos that show green, black or broken pictures.
+- **Comic & Book readers:** *Page turn* replaces *Animate page transitions*, and its *Book* choice turns pages like the leaves of a printed book under your finger.
+- **Book reader:** *E-ink screen* turns pages without animation and refreshes the screen as you read to clear ghosting.
+- **Book reader:** The *Ink* theme shows black text on pure white.
+- **Book reader:** *Text weight* sets body text to *Regular*, *Semibold* or *Bold*.
+- **Browse:** On a source without filters, a button with your search brings its results back after you switch to *Popular* or *Latest*.
+- **Browse:** *Save as preset…* in a source's ⋮ menu saves the search on screen as a preset that *Add feed* lists.
+- **Sync:** Subtitles you add to episodes sync to your other devices.
+- **Sync:** *Keep mine* offers *Keep on every device*, which sends your value to your other devices, beside *Keep only on this device*.
+- **Sync:** *Keep all mine* keeps your value for every setting one sync changed.
+- **App:** Wide windows show a sidebar that names every tab and *More*'s pages, with your profile and sync status at its foot.
+
+### Changed
+
+- **Appearance:** The *Default* theme takes its colours from Katari's icon, with deep indigo and clay accents when dark and dark blue on cream when light.
+- **Appearance:** Titles, headings and figures use the Murecho typeface.
+- **Library:** Updating moved from the refresh icon in the bar into ⋮.
+- **Updates:** *Update library* moved from the bar into ⋮.
+- **Browse:** The search field in the bar searches all your sources, in place of the *Global search* button on *Sources*.
+- **Browse:** Extensions have their own search field, *Find an extension*, above their list.
+- **Browse:** A source's search field takes the title's place in its bar.
+- **Entry page:** Actions are chips that wrap onto more lines instead of a row that scrolls.
+- **Entry page:** The time spent on a title is a chip among its actions instead of a line above the description.
+- **Comic reader:** The top and bottom bars float as panels set in from the screen's edges.
+- **Comic reader:** *Flash on page change* became *E-ink screen*, which also turns pages and shows the reader's bars without animation.
+- **Book reader:** The top and bottom bars float as panels set in from the screen's edges, in the reading theme's colours.
+- **Video player:** The controls sit on panels in the app theme's colours, light in a light theme, instead of straight on the video.
+- **Video player:** The loading and error screens take the app theme's background instead of black.
+- **Video player:** With a mouse, the controls under the video are one bar with the timeline on top and the times at its ends.
+- **Sync:** The notice that settings arrived from your other devices offers *Review*, which lists what that sync changed, instead of *Keep mine* for all of it.
+- **Settings:** The settings pages are sorted into four named groups: *Reading and watching*, *Library and sources*, *Your data* and *App*.
+- **Settings:** The search field at the top of the settings list shows matching settings in the list's place, instead of on a search screen of its own.
+
+### Improved
+
+- **Browse:** *Add feed* offers *Filtered feed…* only for sources that have filters.
+- **Comic reader:** On e-readers such as Onyx BOOX, *E-ink screen* has the device refresh its whole screen instead of flashing the page.
+- **Video player:** Subtitles rise above the controls while they show, instead of being covered by them.
+- **Video player:** A video whose hardware decoder fails, at the start or partway through, carries on with another decoder instead of stopping.
+- **Sync:** Settings your other devices changed that you haven't looked at yet put a dot on the sync icon and a row at the top of the *Sync* page.
+- **App:** When a bar runs out of room, its icons fold into ⋮ before its title is cut short.
+
+### Fixed
+
+- **Browse:** A source without filters no longer shows a *Filter* button that opens an empty sheet.
+- **Book reader:** Margins and indents stay on the side the book puts them when Katari's language is written right to left, such as Arabic.
+- **Statistics:** A long top genre on a recap's summary card gets a line of its own instead of being cut short.
+- **App:** The keyboard's search key closes the keyboard instead of opening it again.
+- **App:** A title or the *Download queue* opened from a notification or a shortcut opens when the Library or More tab is hidden.
+
 ## [3.11.2] - 2026-12-10
 
 ### Changed
@@ -1662,7 +1720,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.11.2...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.12.0...HEAD
+[3.12.0]: https://github.com/pa2x2/katari/releases/tag/v3.12.0
 [3.11.2]: https://github.com/pa2x2/katari/releases/tag/v3.11.2
 [3.11.1]: https://github.com/pa2x2/katari/releases/tag/v3.11.1
 [3.11.0]: https://github.com/pa2x2/katari/releases/tag/v3.11.0
