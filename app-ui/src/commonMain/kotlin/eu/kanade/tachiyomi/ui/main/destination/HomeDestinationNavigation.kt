@@ -32,6 +32,8 @@ suspend fun Navigator.openHomeDestination(destination: HomeDestination) {
             fromRoot { push(SettingsScreen(SettingsScreen.Destination.LibraryUpdates)) }
         is HomeDestination.StatisticsRecap -> fromRoot { push(StatisticsRecapScreen(destination.period)) }
         is HomeDestination.Entry -> fromRoot { push(EntryScreen(destination.entryId)) }
+        // The page the viewer leaves for, which the platform opens over it
+        is HomeDestination.Chapter -> fromRoot { push(EntryScreen(destination.entryId)) }
         HomeDestination.DownloadQueue -> fromRoot { push(DownloadQueueScreen()) }
         is HomeDestination.SourceMigrationReview -> fromRoot {
             push(SourceMigrationReviewScreen(destination.sessionId))

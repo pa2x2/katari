@@ -10,6 +10,7 @@ import app.katari.sourcemigration.session.model.SourceMigrationSessionId
 import app.katari.sourcemigration.work.SourceMigrationNavigation
 import app.katari.translation.api.host.TranslationSettingsNavigation
 import eu.kanade.tachiyomi.data.backup.BackupNavigation
+import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.ui.library.update.LibraryUpdateSettingsNavigation
 import eu.kanade.tachiyomi.ui.library.update.report.LibraryUpdateReportNavigation
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
@@ -70,8 +71,9 @@ internal fun homeDestinationOf(intent: Intent, profileId: Long): HomeDestination
 }
 
 /**
- * The intent that has the main activity open [destination], as [homeDestinationOf] reads it back. Null for a link,
- * which keeps only what it opens, not its text.
+ * The intent that has the main activity open [destination], as [homeDestinationOf] reads it back, or for a chapter as
+ * [NotificationReceiver.dispatchProfileNotificationIntent] does. Null for a link, which keeps only what it opens, not
+ * its text.
  */
 internal fun homeDestinationIntent(context: Context, destination: HomeDestination): Intent? {
     val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -86,6 +88,14 @@ internal fun homeDestinationIntent(context: Context, destination: HomeDestinatio
         is HomeDestination.Entry -> intent.setAction(Constants.SHORTCUT_MANGA)
             .putExtra(Constants.ENTRY_EXTRA, destination.entryId)
             .inProfile(destination.profileId)
+        // The receiver opens it once the activity has switched to its profile
+        is HomeDestination.Chapter -> NotificationReceiver.profileChildIntent(
+            context,
+            profileId = destination.profileId,
+            visibleEntryId = destination.entryId,
+            ownerEntryId = destination.ownerEntryId,
+            childId = destination.chapterId,
+        )
         HomeDestination.DownloadQueue -> intent.setAction(Constants.SHORTCUT_DOWNLOADS)
         is HomeDestination.StatisticsRecap -> intent.setAction(StatisticsRecapNavigation.ACTION_OPEN_RECAP)
             .putExtra(StatisticsRecapNavigation.EXTRA_PERIOD, destination.period)

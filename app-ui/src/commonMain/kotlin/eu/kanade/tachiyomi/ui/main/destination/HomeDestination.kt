@@ -21,6 +21,17 @@ sealed interface HomeDestination {
 
     data class Entry(val profileId: Long, val entryId: Long) : HomeDestination
 
+    /**
+     * A chapter or episode in its reader or player, over the page of [entryId], the entry the library shows; for a
+     * merged entry, [ownerEntryId] is the title the chapter comes from. [HomeChapterOpener] opens the chapter.
+     */
+    data class Chapter(
+        val profileId: Long,
+        val entryId: Long,
+        val ownerEntryId: Long,
+        val chapterId: Long,
+    ) : HomeDestination
+
     /** The download queue, in whichever profile the home shows: it lists every profile's downloads. */
     data object DownloadQueue : HomeDestination
 

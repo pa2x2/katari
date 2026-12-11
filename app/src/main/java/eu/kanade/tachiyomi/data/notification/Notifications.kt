@@ -32,8 +32,6 @@ object Notifications {
     private const val ID_LIBRARY_UPDATES_BASE = -10_000
     private const val ID_LIBRARY_ERROR_BASE = -20_000
 
-    fun groupLibraryUpdates(profileId: Long) = "app.katari.entry.library_updates.$profileId"
-
     fun idLibraryUpdates(profileId: Long) = ID_LIBRARY_UPDATES_BASE - profileId.toInt()
 
     fun idLibraryError(profileId: Long) = ID_LIBRARY_ERROR_BASE - profileId.toInt()

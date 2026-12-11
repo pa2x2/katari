@@ -8,8 +8,6 @@ import eu.kanade.tachiyomi.data.chapterlist.ChapterListWalkWorkScheduler
 import eu.kanade.tachiyomi.data.library.AndroidLibraryUpdateSchedule
 import eu.kanade.tachiyomi.data.library.AndroidLibraryUpdateWorkChain
 import eu.kanade.tachiyomi.data.library.AndroidMetadataUpdateRunner
-import eu.kanade.tachiyomi.data.library.notification.LibraryUpdateNotifications
-import eu.kanade.tachiyomi.data.library.notification.LibraryUpdateNotifier
 import eu.kanade.tachiyomi.data.library.queue.LibraryUpdateWorkChain
 import eu.kanade.tachiyomi.data.statistics.AndroidStatisticsRecapSchedule
 import tachiyomi.domain.backup.service.BackupCreateSchedule
@@ -24,10 +22,6 @@ import tachiyomi.domain.statistics.service.StatisticsRecapSchedule
 interface WorkBindings {
     @Binds
     val AndroidLibraryUpdateWorkChain.libraryUpdateWorkChain: LibraryUpdateWorkChain
-
-    // Unscoped: each update gets its own, which keeps that update's progress notification.
-    @Binds
-    val LibraryUpdateNotifier.libraryUpdateNotifications: LibraryUpdateNotifications
 
     @Binds
     val AndroidLibraryUpdateSchedule.libraryUpdateSchedule: LibraryUpdateSchedule

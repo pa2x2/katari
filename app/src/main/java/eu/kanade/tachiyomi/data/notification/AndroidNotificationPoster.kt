@@ -4,6 +4,12 @@ import android.app.Application
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapShader
+import android.graphics.Canvas
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.Shader
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
@@ -16,6 +22,8 @@ import app.katari.ui.notification.AppNotification
 import app.katari.ui.notification.NotificationKey
 import app.katari.ui.notification.NotificationPoster
 import app.katari.ui.notification.NotificationResponse
+import coil3.Image
+import coil3.toBitmap
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -56,6 +64,22 @@ class AndroidNotificationPoster(
         application.notify(id, build(id, notification))
     }
 
+    override fun postGroup(
+        key: NotificationKey,
+        summary: AppNotification,
+        members: Map<NotificationKey, AppNotification>,
+    ) {
+        val summaryId = idOf(key)
+        val group = Group("$ID.group.${key.systemName}", summaryId)
+        application.notify(summaryId, build(summaryId, summary, group, isSummary = true))
+        application.notify(
+            members.map { (memberKey, member) ->
+                val id = idOf(memberKey)
+                NotificationManagerCompat.NotificationWithIdAndTag(id, build(id, member, group, isSummary = false))
+            },
+        )
+    }
+
     override fun withdraw(key: NotificationKey) {
         val id = idOf(key)
         forget(id)
@@ -68,10 +92,16 @@ class AndroidNotificationPoster(
         return ForegroundInfo(id, build(id, notification), serviceType)
     }
 
-    private fun build(id: Int, notification: AppNotification): Notification {
+    private fun build(
+        id: Int,
+        notification: AppNotification,
+        group: Group? = null,
+        isSummary: Boolean = false,
+    ): Notification {
         forget(id)
         notification.onClick?.let { answers[requestCode(id, CLICK)] = it }
         notification.actions.forEachIndexed { index, action -> answers[requestCode(id, index)] = action.response }
+        val answered = Answered(id, group?.summaryId.takeUnless { isSummary }, notification.isOngoing)
         return application.notificationBuilder(notification.kind.id) {
             setSmallIcon(iconOf(notification.kind))
             setContentTitle(notification.title)
@@ -79,14 +109,33 @@ class AndroidNotificationPoster(
                 setContentText(it)
                 setStyle(NotificationCompat.BigTextStyle().bigText(it))
             }
+            setSubText(notification.subtitle)
+            notification.image?.let { setLargeIcon(it.toCircle()) }
+            notification.publicBody?.let {
+                setPublicVersion(
+                    application.notificationBuilder(notification.kind.id) {
+                        setSmallIcon(iconOf(notification.kind))
+                        setContentTitle(notification.title)
+                        setContentText(it)
+                        setSubText(notification.subtitle)
+                    }.build(),
+                )
+            }
+            group?.let {
+                setGroup(it.key)
+                setGroupSummary(isSummary)
+                // Only the summary alerts, once for the whole group
+                setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
+            }
             notification.progress?.let { setProgress(it.total, it.done, it.total == 0) }
             setOngoing(notification.isOngoing)
             setOnlyAlertOnce(notification.isOngoing)
             setAutoCancel(!notification.isOngoing)
             notification.timeout?.let { setTimeoutAfter(it.inWholeMilliseconds) }
-            notification.onClick?.let { setContentIntent(pendingIntentOf(it, requestCode(id, CLICK))) }
+            notification.onClick?.let { setContentIntent(pendingIntentOf(it, requestCode(id, CLICK), answered)) }
             notification.actions.forEachIndexed { index, action ->
-                pendingIntentOf(action.response, requestCode(id, index))?.let { addAction(0, action.label, it) }
+                pendingIntentOf(action.response, requestCode(id, index), answered)
+                    ?.let { addAction(0, action.label, it) }
             }
         }.build()
     }
@@ -97,6 +146,7 @@ class AndroidNotificationPoster(
             is NotificationResponse.Run -> scope.launch { response.action() }
             is NotificationResponse.Show -> scope.launch(Dispatchers.Main) { response.action() }
             is NotificationResponse.Open,
+            is NotificationResponse.Apply,
             is NotificationResponse.OpenLink,
             is NotificationResponse.OpenFile,
             is NotificationResponse.Share,
@@ -105,11 +155,22 @@ class AndroidNotificationPoster(
         }
     }
 
-    private fun pendingIntentOf(response: NotificationResponse, requestCode: Int): PendingIntent? {
+    /**
+     * Opening something in the app or carrying out a command takes away the notification [answered] is about, unless
+     * it shows work under way: Android takes it away by itself only on a click.
+     */
+    private fun pendingIntentOf(response: NotificationResponse, requestCode: Int, answered: Answered): PendingIntent? {
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         return when (response) {
             is NotificationResponse.Open -> homeDestinationIntent(application, response.destination)
+                ?.apply { if (!answered.isOngoing) putAnswered(answered) }
                 ?.let { PendingIntent.getActivity(application, requestCode, it, flags) }
+            is NotificationResponse.Apply -> PendingIntent.getBroadcast(
+                application,
+                requestCode,
+                NotificationReceiver.commandIntent(application, response.command).putAnswered(answered),
+                flags,
+            )
             is NotificationResponse.OpenLink ->
                 PendingIntent.getActivity(
                     application,
@@ -153,14 +214,59 @@ class AndroidNotificationPoster(
         }
     }
 
+    // Pictures show in a circle, as Android shows people's
+    private fun Image.toCircle(): Bitmap {
+        // Software drawing can't read a hardware bitmap
+        val picture = toBitmap().let {
+            if (it.config == Bitmap.Config.HARDWARE) it.copy(Bitmap.Config.ARGB_8888, false) else it
+        }
+        val size = minOf(picture.width, picture.height)
+        val shader = BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
+            setLocalMatrix(Matrix().apply { setTranslate((size - picture.width) / 2f, (size - picture.height) / 2f) })
+        }
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.shader = shader }
+        return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            .also { Canvas(it).drawCircle(size / 2f, size / 2f, size / 2f, paint) }
+    }
+
+    private fun Intent.putAnswered(answered: Answered): Intent = putExtra(EXTRA_NOTIFICATION_ID, answered.id)
+        .apply { answered.summaryId?.let { putExtra(EXTRA_GROUP_ID, it) } }
+
+    /**
+     * Takes away the notification [intent] answered, and its group's summary with the last of the group, as the
+     * system does only when the user takes it away.
+     */
+    fun withdrawAnswered(intent: Intent) {
+        if (!intent.hasExtra(EXTRA_NOTIFICATION_ID)) return
+        val id = intent.getIntExtra(EXTRA_NOTIFICATION_ID, 0)
+        val summaryId = intent.getIntExtra(EXTRA_GROUP_ID, 0).takeIf { it != 0 }
+        val manager = NotificationManagerCompat.from(application)
+        val groupKey = manager.activeNotifications.find { it.id == id }?.groupKey
+        val group = manager.activeNotifications.filter { groupKey != null && it.groupKey == groupKey }
+        forget(id)
+        if (summaryId != null && group.size == 2) {
+            forget(summaryId)
+            manager.cancel(summaryId)
+        } else {
+            manager.cancel(id)
+        }
+    }
+
     private fun forget(id: Int) {
         (listOf(CLICK) + (0 until MAX_ACTIONS)).forEach { answers.remove(requestCode(id, it)) }
     }
 
     private fun requestCode(id: Int, answer: Int) = 31 * id + answer
 
-    private fun idOf(key: NotificationKey): Int = EARLIER_IDS[key.name]?.invoke(key.tag)
-        ?: (key.tag?.let { "${key.name}-$it" } ?: key.name).hashCode()
+    private fun idOf(key: NotificationKey): Int = EARLIER_IDS[key.name]?.invoke(key.tag) ?: key.systemName.hashCode()
+
+    private val NotificationKey.systemName: String
+        get() = tag?.let { "$name-$it" } ?: name
+
+    private class Group(val key: String, val summaryId: Int)
+
+    /** The notification an answer comes from, and the summary of its group when it's a member of one. */
+    private class Answered(val id: Int, val summaryId: Int?, val isOngoing: Boolean)
 
     private fun iconOf(kind: NotificationKind): Int = when (kind) {
         is LibraryUpdatesNotificationKind -> R.drawable.ic_katari
@@ -193,6 +299,10 @@ class AndroidNotificationPoster(
         const val ACTION_ANSWER = "$ID.notification.ANSWER"
         private const val EXTRA_REQUEST_CODE = "$ID.notification.REQUEST_CODE"
 
+        // Spelled as the receiver's were, so that answering what an earlier version posted takes it away too
+        private const val EXTRA_NOTIFICATION_ID = "$ID.NotificationReceiver.NOTIFICATION_ID"
+        private const val EXTRA_GROUP_ID = "$ID.NotificationReceiver.EXTRA_GROUP_ID"
+
         private const val CLICK = -1
 
         // More than Android shows on a notification
@@ -218,6 +328,11 @@ class AndroidNotificationPoster(
             "sync-test-message" to { -905 },
             "source-migration-progress" to { 200_000_000 + (it.hashCode() and 0x07FFFFFF) },
             "source-migration-result" to { 500_000_000 + (it.hashCode() and 0x07FFFFFF) },
+            "library-update-progress" to { Notifications.ID_LIBRARY_PROGRESS },
+            "library-update-warning" to { Notifications.ID_LIBRARY_SIZE_WARNING },
+            "library-update-errors" to { Notifications.idLibraryError(checkNotNull(it).toLong()) },
+            "library-updates" to { Notifications.idLibraryUpdates(checkNotNull(it).toLong()) },
+            "library-update-entry" to { checkNotNull(it).toLong().hashCode() },
         )
     }
 }

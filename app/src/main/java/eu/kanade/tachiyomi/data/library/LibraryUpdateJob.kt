@@ -9,7 +9,6 @@ import app.katari.android.di.appGraph
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.library.notification.LibraryUpdateNotifier
 import eu.kanade.tachiyomi.data.library.queue.WorkChainLibraryUpdateQueue
-import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
 
 /** One update of the [AndroidLibraryUpdateWorkChain], which runs in the foreground. */
@@ -43,9 +42,9 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
     }
 
     override suspend fun getForegroundInfo(): ForegroundInfo {
-        return ForegroundInfo(
-            Notifications.ID_LIBRARY_PROGRESS,
-            notifier.libraryUpdateProgressNotification(chain.profileIdOf(inputData)),
+        return context.appGraph.notificationPoster.foreground(
+            LibraryUpdateNotifier.PROGRESS,
+            notifier.startingProgress(chain.profileIdOf(inputData)),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
         )
     }

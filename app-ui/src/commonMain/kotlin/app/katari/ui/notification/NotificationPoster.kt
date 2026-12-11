@@ -10,6 +10,13 @@ import app.katari.core.common.platform.PlatformFacility
 interface NotificationPoster {
     fun post(key: NotificationKey, notification: AppNotification)
 
+    /**
+     * Posts [summary] under [key] with [members], each under its own key, as one group: such as what a library update
+     * found, with a notification for each entry. Where the platform doesn't group notifications, a group of one shows
+     * only its member, and a larger one only its summary, so that one update doesn't fill the screen.
+     */
+    fun postGroup(key: NotificationKey, summary: AppNotification, members: Map<NotificationKey, AppNotification>)
+
     fun withdraw(key: NotificationKey)
 }
 

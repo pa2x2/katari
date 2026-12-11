@@ -55,6 +55,15 @@ class PostedEntryDownloadNotificationsTest {
             posted[key] = notification
         }
 
+        override fun postGroup(
+            key: NotificationKey,
+            summary: AppNotification,
+            members: Map<NotificationKey, AppNotification>,
+        ) {
+            posted[key] = summary
+            posted += members
+        }
+
         override fun withdraw(key: NotificationKey) {
             posted -= key
         }

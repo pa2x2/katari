@@ -12,6 +12,7 @@ import app.katari.notification.NotificationKind
 import app.katari.notification.NotificationPreferences
 import app.katari.presentation.kit.feedback.AppMessages
 import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationCommandRunner
 import app.katari.ui.notification.NotificationKey
 import app.katari.ui.notification.NotificationPoster
 import app.katari.ui.notification.NotificationResponse
@@ -49,6 +50,7 @@ class DesktopNotifications(
     private val linkOpener: LinkOpener,
     // Opening one switches profiles, and the profile manager sets up work that posts notifications
     private val destinations: Lazy<HomeDestinations>,
+    private val commands: Lazy<NotificationCommandRunner>,
     @AppCoroutineScope private val scope: CoroutineScope,
 ) : NotificationPoster {
     private val system = lazy {
@@ -79,11 +81,27 @@ class DesktopNotifications(
             return
         }
         shownKinds[systemKey] = notification.kind
-        system.value.show(systemKey, notification.withoutSharing())
+        system.value.show(systemKey, notification.forDesktop())
     }
 
-    // The desktop has no share sheet
-    private fun AppNotification.withoutSharing() = copy(
+    // Desktop notification services don't group notifications
+    override fun postGroup(
+        key: NotificationKey,
+        summary: AppNotification,
+        members: Map<NotificationKey, AppNotification>,
+    ) {
+        val (memberKey, member) = members.entries.singleOrNull() ?: run {
+            post(key, summary)
+            return
+        }
+        withdraw(key)
+        post(memberKey, member)
+    }
+
+    // The desktop has no share sheet, nor a header to show the subtitle in, so it leads the body
+    private fun AppNotification.forDesktop() = copy(
+        body = listOfNotNull(subtitle, body).joinToString("\n").ifEmpty { null },
+        subtitle = null,
         onClick = onClick?.takeUnless { it is NotificationResponse.Share },
         actions = actions.filterNot { it.response is NotificationResponse.Share },
     )
@@ -127,6 +145,7 @@ class DesktopNotifications(
                     response.action()
                 }
                 is NotificationResponse.Run -> scope.launch { response.action() }
+                is NotificationResponse.Apply -> scope.launch { commands.value.carryOut(response.command) }
             }
         }
 

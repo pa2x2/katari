@@ -8,7 +8,6 @@ import androidx.work.WorkerParameters
 import app.katari.android.di.appGraph
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.library.notification.LibraryUpdateNotifier
-import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
 import eu.kanade.tachiyomi.util.system.toResult
 
@@ -35,9 +34,9 @@ class MetadataUpdateJob(private val context: Context, workerParams: WorkerParame
     }
 
     override suspend fun getForegroundInfo(): ForegroundInfo {
-        return ForegroundInfo(
-            Notifications.ID_LIBRARY_PROGRESS,
-            notifier.metadataProgressNotification(runner.profileIdOf(inputData)),
+        return context.appGraph.notificationPoster.foreground(
+            LibraryUpdateNotifier.PROGRESS,
+            notifier.startingMetadataProgress(runner.profileIdOf(inputData)),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
         )
     }

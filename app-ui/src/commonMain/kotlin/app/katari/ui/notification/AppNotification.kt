@@ -1,6 +1,7 @@
 package app.katari.ui.notification
 
 import app.katari.notification.NotificationKind
+import coil3.Image
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import kotlin.time.Duration
 
@@ -9,6 +10,11 @@ import kotlin.time.Duration
  * [progress] tells of work under way and stays until the work ends; the others tell a result.
  *
  * @param body the lines under the title, as plain text; null for none.
+ * @param subtitle whose it is where that isn't always the same, such as the profile a library update ran for; null for
+ * none.
+ * @param publicBody what shows in place of [body] where the platform keeps notifications' content private, such as on
+ * a locked screen; null for the platform's own wording.
+ * @param image a picture of what it's about, such as an entry's cover, beside the text where the platform shows one.
  * @param onClick what answering the notification itself does; null for nothing.
  * @param timeout how long it shows before it's taken away; null for the platform's own default.
  */
@@ -16,6 +22,9 @@ data class AppNotification(
     val kind: NotificationKind,
     val title: String,
     val body: String? = null,
+    val subtitle: String? = null,
+    val publicBody: String? = null,
+    val image: Image? = null,
     val progress: NotificationProgress? = null,
     val urgency: NotificationUrgency = NotificationUrgency.Normal,
     val onClick: NotificationResponse? = null,
@@ -58,4 +67,10 @@ sealed interface NotificationResponse {
 
     /** Runs [action] and leaves the app as it is, such as for stopping the work a notification shows. */
     class Run(val action: suspend () -> Unit) : NotificationResponse
+
+    /**
+     * Carries out [command] and leaves the app as it is. Unlike [Run], it still answers after the app's process has
+     * ended, as a notification of what an update found stays long after the update.
+     */
+    data class Apply(val command: NotificationCommand) : NotificationResponse
 }

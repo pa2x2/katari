@@ -1,6 +1,7 @@
 package app.katari.desktop.home
 
 import app.katari.desktop.window.OpenWindow
+import app.katari.presentation.kit.feedback.AppMessages
 import app.katari.profiles.core.ProfileManager
 import app.katari.profiles.lock.ActiveProfileLock
 import app.katari.profiles.ui.ProfileUnlock
@@ -11,10 +12,14 @@ import cafe.adriel.voyager.navigator.Navigator
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.ui.main.destination.HomeChapterOpener
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import eu.kanade.tachiyomi.ui.main.destination.openHomeDestination
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.i18n.MR
+import tachiyomi.i18n.chapter_error
+import tachiyomi.i18n.localized.stringResource
 
 /**
  * Opens [HomeDestination]s in the window's home, as Android's main activity carries out its notifications' and links'
@@ -34,6 +39,8 @@ class HomeDestinations(
     private val switchEffects: ProfileSwitchEffects,
     private val lock: ActiveProfileLock,
     private val migrationSessions: SourceMigrationSessionStore,
+    private val chapterOpener: HomeChapterOpener,
+    private val messages: AppMessages,
 ) {
     private var waiting: Waiting? = null
 
@@ -71,7 +78,7 @@ class HomeDestinations(
         val destination = waiting ?: return
         waiting = null
         if (destination.profileId == null || destination.profileId == homeProfileId) {
-            navigator.openHomeDestination(destination.destination)
+            show(navigator, destination.destination)
         }
     }
 
@@ -82,10 +89,18 @@ class HomeDestinations(
     private suspend fun openInHome(destination: HomeDestination, profileId: Long?) {
         val navigator = openWindow.context?.navigator
         if (navigator != null && homeProfileId == profileManager.activeProfileId) {
-            navigator.openHomeDestination(destination)
+            show(navigator, destination)
         } else {
             waiting = Waiting(profileId, destination)
         }
+    }
+
+    // A chapter opens in its viewer over the page the home shows for it
+    private suspend fun show(navigator: Navigator, destination: HomeDestination) {
+        navigator.openHomeDestination(destination)
+        if (destination !is HomeDestination.Chapter) return
+        val context = openWindow.context ?: return
+        if (!chapterOpener.open(context, destination)) messages.show(stringResource(MR.strings.chapter_error))
     }
 
     /** The profile [destination] opens in, or null when it can't open. */
@@ -97,6 +112,7 @@ class HomeDestinations(
         is HomeDestination.LibraryUpdateSettings -> DestinationProfile.Of(destination.profileId)
         is HomeDestination.StatisticsRecap -> DestinationProfile.Of(destination.profileId)
         is HomeDestination.Entry -> DestinationProfile.Of(destination.profileId)
+        is HomeDestination.Chapter -> DestinationProfile.Of(destination.profileId)
         is HomeDestination.SourceMigrationReview -> migrationSessions.get(destination.sessionId)
             ?.takeUnless { it.stage.isTerminal }
             ?.let { DestinationProfile.Of(it.profileId) }

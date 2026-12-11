@@ -449,14 +449,7 @@ class MainActivity : BaseActivity() {
             IntentProfileRouting.SWITCHED -> return true
             IntentProfileRouting.REJECTED -> return false
         }
-        val notificationId = intent.getIntExtra("notificationId", -1)
-        if (notificationId > -1) {
-            NotificationReceiver.dismissNotification(
-                applicationContext,
-                notificationId,
-                intent.getIntExtra("groupId", 0),
-            )
-        }
+        appGraph.notificationPoster.withdrawAnswered(intent)
         if (NotificationReceiver.dispatchProfileNotificationIntent(this, intent)) {
             // An app started only to open a notification's chapter would leave its viewer for the Library; it leaves
             // for the chapter's entry instead. An app already open keeps the screen the viewer opened over.

@@ -1,20 +1,16 @@
 package eu.kanade.tachiyomi.data.notification
 
-import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.core.net.toUri
 import app.katari.android.di.appGraph
-import app.katari.entry.interactions.download.EntryDownloadActionFeature
-import app.katari.entry.interactions.navigation.EntryOpenFeature
 import app.katari.entry.interactions.navigation.EntryOpenOptions
-import app.katari.entry.interactions.navigation.EntryOpenResult
-import app.katari.entry.interactions.state.EntryConsumptionFeature
+import app.katari.ui.notification.NotificationCommand
 import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import eu.kanade.tachiyomi.util.system.cancelNotification
-import eu.kanade.tachiyomi.util.system.notificationManager
 import eu.kanade.tachiyomi.util.system.toShareIntent
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.CoroutineScope
@@ -23,10 +19,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tachiyomi.core.common.Constants
-import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.repository.EntryChapterRepository
-import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
 import kotlin.coroutines.CoroutineContext
@@ -44,15 +36,6 @@ class NotificationReceiver : BroadcastReceiver() {
 
     private val entryMergeNavigationFeature by lazy { graph.entryMergeNavigationFeature }
     private val scope by lazy { graph.appScope }
-    private val entryActionHandler by lazy {
-        NotificationEntryActionHandler(
-            entryRepository = graph.entryRepository,
-            entryChapterRepository = graph.entryChapterRepository,
-            entryConsumptionFeature = graph.entryConsumptionFeature,
-            entryDownloadActionFeature = graph.entryDownloadActionFeature,
-            entryOpenFeature = graph.entryOpenFeature,
-        )
-    }
 
     override fun onReceive(context: Context, intent: Intent) {
         graph = context.appGraph
@@ -65,8 +48,6 @@ class NotificationReceiver : BroadcastReceiver() {
                     context,
                     intent.getStringExtra(EXTRA_URI)!!.toUri(),
                 )
-            ACTION_CANCEL_LIBRARY_UPDATE -> cancelLibraryUpdate(intent.getLongExtra(EXTRA_PROFILE_ID, -1L))
-            ACTION_CANCEL_METADATA_UPDATE -> cancelMetadataUpdate()
             ACTION_OPEN_EPISODE -> {
                 openLegacyChild(context, intent.legacyEpisodeOpenChildPayload())
             }
@@ -83,32 +64,32 @@ class NotificationReceiver : BroadcastReceiver() {
             }
             ACTION_MARK_AS_READ -> {
                 handleLegacyProfileAction(context, intent) {
-                    dismissNotification(context, intent)
-                    markConsumed(intent.legacyChapterUrlsPayload())
+                    graph.notificationPoster.withdrawAnswered(intent)
+                    carryOut(intent.legacyChapterUrlsPayload(), NotificationCommand::MarkConsumed)
                 }
             }
             ACTION_DOWNLOAD_CHAPTER -> {
                 handleLegacyProfileAction(context, intent) {
-                    dismissNotification(context, intent)
-                    downloadChildren(intent.legacyChapterUrlsPayload())
+                    graph.notificationPoster.withdrawAnswered(intent)
+                    carryOut(intent.legacyChapterUrlsPayload(), NotificationCommand::Download)
                 }
             }
             ACTION_MARK_CONSUMED -> {
                 handleLegacyProfileAction(context, intent) {
-                    dismissNotification(context, intent)
-                    markConsumed(intent.childIdsPayload())
+                    graph.notificationPoster.withdrawAnswered(intent)
+                    carryOut(intent.childIdsPayload()?.toCommand(NotificationCommand::MarkConsumed))
                 }
             }
             ACTION_DOWNLOAD_CHILDREN -> {
                 handleLegacyProfileAction(context, intent) {
-                    dismissNotification(context, intent)
-                    downloadChildren(intent.childIdsPayload())
+                    graph.notificationPoster.withdrawAnswered(intent)
+                    carryOut(intent.childIdsPayload()?.toCommand(NotificationCommand::Download))
                 }
             }
             ACTION_MARK_AS_WATCHED -> {
                 handleLegacyProfileAction(context, intent) {
-                    dismissNotification(context, intent)
-                    markConsumed(intent.legacyEpisodeIdsPayload())
+                    graph.notificationPoster.withdrawAnswered(intent)
+                    carryOut(intent.legacyEpisodeIdsPayload()?.toCommand(NotificationCommand::MarkConsumed))
                 }
             }
         }
@@ -117,12 +98,16 @@ class NotificationReceiver : BroadcastReceiver() {
     private fun openChild(context: Context, payload: OpenChildPayload?) {
         payload ?: return
         async(scope, Dispatchers.IO) {
-            val opened = entryActionHandler.openChild(
+            val destination = HomeDestination.Chapter(
+                profileId = payload.profileId,
+                entryId = payload.visibleEntryId,
+                ownerEntryId = payload.ownerEntryId,
+                chapterId = payload.childId,
+            )
+            val opened = graph.homeChapterOpener.open(
                 context,
-                payload.profileId,
-                payload.visibleEntryId,
-                payload.ownerEntryId,
-                payload.childId,
+                destination,
+                EntryOpenOptions(newTask = true, clearTop = true),
             )
             if (!opened) {
                 withContext(Dispatchers.Main) {
@@ -168,52 +153,24 @@ class NotificationReceiver : BroadcastReceiver() {
         }
     }
 
-    /** Stops only [profileId]'s update; the next one in the queue goes ahead. */
-    private fun cancelLibraryUpdate(profileId: Long) {
-        if (profileId < 0) return
+    private fun carryOut(command: NotificationCommand?) {
+        command ?: return
         async(scope, Dispatchers.IO) {
-            graph.libraryUpdateQueue.stop(profileId)
+            graph.notificationCommandRunner.carryOut(command)
         }
     }
 
-    private fun cancelMetadataUpdate() {
-        async(scope, Dispatchers.IO) {
-            graph.metadataUpdateRunner.stop()
-        }
-    }
-
-    private fun dismissNotification(context: Context, intent: Intent) {
-        val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
-        if (notificationId > -1) {
-            dismissNotification(context, notificationId, intent.getIntExtra(EXTRA_GROUP_ID, 0))
-        }
-    }
-
-    private fun markConsumed(payload: ChildIdsPayload?) {
+    private fun carryOut(
+        payload: ChildUrlsPayload?,
+        command: (profileId: Long, entryId: Long, childIds: List<Long>) -> NotificationCommand,
+    ) {
         payload ?: return
         async(scope, Dispatchers.IO) {
-            entryActionHandler.markConsumed(payload.profileId, payload.childIds)
-        }
-    }
-
-    private fun markConsumed(payload: ChildUrlsPayload?) {
-        payload ?: return
-        async(scope, Dispatchers.IO) {
-            entryActionHandler.markConsumed(payload.profileId, payload.entryId, payload.childUrls)
-        }
-    }
-
-    private fun downloadChildren(payload: ChildIdsPayload?) {
-        payload ?: return
-        async(scope, Dispatchers.IO) {
-            entryActionHandler.downloadChildren(payload.profileId, payload.childIds)
-        }
-    }
-
-    private fun downloadChildren(payload: ChildUrlsPayload?) {
-        payload ?: return
-        async(scope, Dispatchers.IO) {
-            entryActionHandler.downloadChildren(payload.profileId, payload.entryId, payload.childUrls)
+            val urls = payload.childUrls.toSet()
+            val childIds = graph.entryChapterRepository.getChaptersByEntryIdAwait(payload.entryId)
+                .filter { it.url in urls }
+                .map { it.id }
+            graph.notificationCommandRunner.carryOut(command(payload.profileId, payload.entryId, childIds))
         }
     }
 
@@ -274,7 +231,10 @@ class NotificationReceiver : BroadcastReceiver() {
         val profileId: Long,
         val entryId: Long,
         val childIds: LongArray,
-    )
+    ) {
+        fun toCommand(command: (profileId: Long, entryId: Long, childIds: List<Long>) -> NotificationCommand) =
+            command(profileId, entryId, childIds.toList())
+    }
 
     private data class ChildUrlsPayload(
         val profileId: Long,
@@ -352,9 +312,6 @@ class NotificationReceiver : BroadcastReceiver() {
 
         private const val ACTION_SHARE_IMAGE = "$ID.$NAME.SHARE_IMAGE"
 
-        private const val ACTION_CANCEL_LIBRARY_UPDATE = "$ID.$NAME.CANCEL_LIBRARY_UPDATE"
-        private const val ACTION_CANCEL_METADATA_UPDATE = "$ID.$NAME.CANCEL_METADATA_UPDATE"
-
         private const val ACTION_OPEN_EPISODE = "$ID.$NAME.ACTION_OPEN_EPISODE"
         private const val ACTION_OPEN_CHILD = "$ID.$NAME.ACTION_OPEN_CHILD"
         private const val ACTION_ROUTE_PROFILE_NOTIFICATION = "$ID.$NAME.ACTION_ROUTE_PROFILE_NOTIFICATION"
@@ -369,7 +326,6 @@ class NotificationReceiver : BroadcastReceiver() {
 
         private const val EXTRA_URI = "$ID.$NAME.URI"
         private const val EXTRA_NOTIFICATION_ID = "$ID.$NAME.NOTIFICATION_ID"
-        private const val EXTRA_GROUP_ID = "$ID.$NAME.EXTRA_GROUP_ID"
         private const val EXTRA_ANIME_ID = "$ID.$NAME.EXTRA_ANIME_ID"
         private const val EXTRA_OWNER_ANIME_ID = "$ID.$NAME.EXTRA_OWNER_ANIME_ID"
         private const val EXTRA_EPISODE_ID = "$ID.$NAME.EXTRA_EPISODE_ID"
@@ -384,66 +340,6 @@ class NotificationReceiver : BroadcastReceiver() {
         private const val EXTRA_CHILD_IDS = "$ID.$NAME.EXTRA_CHILD_IDS"
         private const val EXTRA_PROFILE_ID = "$ID.$NAME.EXTRA_PROFILE_ID"
         private const val EXTRA_ROUTED_ACTION = "$ID.$NAME.EXTRA_ROUTED_ACTION"
-
-        /**
-         * Returns [PendingIntent] that starts a service which dismissed the notification
-         *
-         * @param context context of application
-         * @param notificationId id of notification
-         * @return [PendingIntent]
-         */
-        internal fun dismissNotification(context: Context, notificationId: Int, groupId: Int? = null) {
-            /*
-            Group notifications always have at least 2 notifications:
-            - Group summary notification
-            - Single manga notification
-
-            If the single notification is dismissed by the system, ie by a user swipe or tapping on the notification,
-            it will auto dismiss the group notification if there's no other single updates.
-
-            When programmatically dismissing this notification, the group notification is not automatically dismissed.
-             */
-            val groupKey = context.notificationManager.activeNotifications.find {
-                it.id == notificationId
-            }?.groupKey
-
-            if (groupId != null && groupId != 0 && !groupKey.isNullOrEmpty()) {
-                val notifications = context.notificationManager.activeNotifications.filter {
-                    it.groupKey == groupKey
-                }
-
-                if (notifications.size == 2) {
-                    context.cancelNotification(groupId)
-                    return
-                }
-            }
-
-            context.cancelNotification(notificationId)
-        }
-
-        internal fun openChildPendingActivity(
-            context: Context,
-            visibleEntry: Entry,
-            ownerEntry: Entry,
-            chapter: EntryChapter,
-        ): PendingIntent? {
-            if (!context.appGraph.entryOpenFeature.isApplicable(visibleEntry.type)) return null
-            require(visibleEntry.profileId == ownerEntry.profileId) {
-                "Notification child destination and owner must belong to the same profile"
-            }
-            return PendingIntent.getActivity(
-                context,
-                chapter.id.hashCode(),
-                profileChildIntent(
-                    context = context,
-                    profileId = visibleEntry.profileId,
-                    visibleEntryId = visibleEntry.id,
-                    ownerEntryId = ownerEntry.id,
-                    childId = chapter.id,
-                ),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-        }
 
         /** The entry whose chapter or episode [intent] opens through the app; null for any other intent. */
         internal fun routedChildEntryId(intent: Intent): Long? = intent
@@ -466,7 +362,8 @@ class NotificationReceiver : BroadcastReceiver() {
             return true
         }
 
-        private fun profileChildIntent(
+        /** What has the main activity open a chapter in its profile, as [HomeDestination.Chapter] asks. */
+        internal fun profileChildIntent(
             context: Context,
             profileId: Long,
             visibleEntryId: Long,
@@ -499,197 +396,17 @@ class NotificationReceiver : BroadcastReceiver() {
             }
         }
 
-        /**
-         * Marks [children] consumed. With [throughApp] the app opens in the entry's profile first, which asks for the
-         * profile's unlock; otherwise it happens in the background, whichever profile is active.
-         */
-        internal fun markConsumedPendingIntent(
-            context: Context,
-            entry: Entry,
-            children: Array<EntryChapter>,
-            groupId: Int,
-            throughApp: Boolean,
-        ): PendingIntent = childrenActionPendingIntent(
-            context,
-            ACTION_MARK_CONSUMED,
-            entry,
-            children,
-            groupId,
-            throughApp,
-        )
-
-        /** Downloads [children], through the app like [markConsumedPendingIntent] when [throughApp]. */
-        internal fun downloadChildrenPendingIntent(
-            context: Context,
-            entry: Entry,
-            children: Array<EntryChapter>,
-            groupId: Int,
-            throughApp: Boolean,
-        ): PendingIntent = childrenActionPendingIntent(
-            context,
-            ACTION_DOWNLOAD_CHILDREN,
-            entry,
-            children,
-            groupId,
-            throughApp,
-        )
-
-        private fun childrenActionPendingIntent(
-            context: Context,
-            action: String,
-            entry: Entry,
-            children: Array<EntryChapter>,
-            groupId: Int,
-            throughApp: Boolean,
-        ): PendingIntent {
-            val intent = if (throughApp) {
-                profileNotificationIntent(context, entry.profileId, action)
-            } else {
-                Intent(context, NotificationReceiver::class.java)
-                    .setAction(action)
-                    .putExtra(EXTRA_PROFILE_ID, entry.profileId)
+        /** What has the receiver carry out [command], as a notification's answer. */
+        internal fun commandIntent(context: Context, command: NotificationCommand): Intent {
+            val (action, entryId, childIds) = when (command) {
+                is NotificationCommand.MarkConsumed -> Triple(ACTION_MARK_CONSUMED, command.entryId, command.childIds)
+                is NotificationCommand.Download -> Triple(ACTION_DOWNLOAD_CHILDREN, command.entryId, command.childIds)
             }
-            intent.putExtra(EXTRA_ENTRY_ID, entry.id)
-                .putExtra(EXTRA_CHILD_IDS, children.map { it.id }.toLongArray())
-                .putExtra(EXTRA_NOTIFICATION_ID, entry.id.hashCode())
-                .putExtra(EXTRA_GROUP_ID, groupId)
-            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            return if (throughApp) {
-                PendingIntent.getActivity(context, entry.id.hashCode(), intent, flags)
-            } else {
-                PendingIntent.getBroadcast(context, entry.id.hashCode(), intent, flags)
-            }
+            return Intent(context, NotificationReceiver::class.java)
+                .setAction(action)
+                .putExtra(EXTRA_PROFILE_ID, command.profileId)
+                .putExtra(EXTRA_ENTRY_ID, entryId)
+                .putExtra(EXTRA_CHILD_IDS, childIds.toLongArray())
         }
-
-        /**
-         * Returns [PendingIntent] that opens the manga info controller
-         *
-         * @param context context of application
-         * @param mangaId id of the entry to open
-         */
-        internal fun openEntryPendingActivity(
-            context: Context,
-            profileId: Long,
-            entryId: Long,
-            groupId: Int? = null,
-        ): PendingIntent {
-            val newIntent = Intent(context, MainActivity::class.java).setAction(Constants.SHORTCUT_MANGA)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                .putExtra(Constants.ENTRY_EXTRA, entryId)
-                .putExtra(Constants.PROFILE_EXTRA, profileId)
-                .putExtra("notificationId", entryId.hashCode())
-            groupId?.let { newIntent.putExtra("groupId", it) }
-
-            return PendingIntent.getActivity(
-                context,
-                entryId.hashCode(),
-                newIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-        }
-
-        internal fun cancelLibraryUpdatePendingBroadcast(context: Context, profileId: Long): PendingIntent {
-            val intent = Intent(context, NotificationReceiver::class.java).apply {
-                action = ACTION_CANCEL_LIBRARY_UPDATE
-                putExtra(EXTRA_PROFILE_ID, profileId)
-            }
-            return PendingIntent.getBroadcast(
-                context,
-                0,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-        }
-
-        internal fun cancelMetadataUpdatePendingBroadcast(context: Context): PendingIntent {
-            val intent = Intent(context, NotificationReceiver::class.java).apply {
-                action = ACTION_CANCEL_METADATA_UPDATE
-            }
-            return PendingIntent.getBroadcast(
-                context,
-                0,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-        }
-    }
-}
-
-internal class NotificationEntryActionHandler(
-    private val entryRepository: EntryRepository,
-    private val entryChapterRepository: EntryChapterRepository,
-    private val entryConsumptionFeature: EntryConsumptionFeature,
-    private val entryDownloadActionFeature: EntryDownloadActionFeature,
-    private val entryOpenFeature: EntryOpenFeature,
-) {
-    suspend fun openChild(
-        context: Context,
-        profileId: Long,
-        visibleEntryId: Long,
-        ownerEntryId: Long,
-        childId: Long,
-    ): Boolean {
-        if (visibleEntryId <= -1 || ownerEntryId <= -1 || childId <= -1) {
-            return false
-        }
-
-        val entry = entryRepository.getEntryById(visibleEntryId, profileId) ?: return false
-        val owner = entryRepository.getEntryById(ownerEntryId, profileId) ?: return false
-        val chapter = entryChapterRepository.getChapterById(childId)
-            ?.takeIf { it.entryId == owner.id }
-            ?: return false
-
-        return entryOpenFeature.open(
-            context = context,
-            entry = entry,
-            chapter = chapter,
-            options = EntryOpenOptions(
-                ownerEntryId = ownerEntryId,
-                newTask = true,
-                clearTop = true,
-            ),
-        ) == EntryOpenResult.Opened
-    }
-
-    suspend fun markConsumed(profileId: Long, childIds: LongArray) {
-        forEachOwner(profileId, childIds) { entry, chapters ->
-            val _ = entryConsumptionFeature.setConsumed(entry, chapters, consumed = true)
-        }
-    }
-
-    suspend fun markConsumed(profileId: Long, entryId: Long, childUrls: Array<String>) {
-        markConsumed(profileId, loadChildIds(entryId, childUrls))
-    }
-
-    suspend fun downloadChildren(profileId: Long, childIds: LongArray) {
-        forEachOwner(profileId, childIds) { entry, chapters ->
-            val _ = entryDownloadActionFeature.download(entry = entry, chapters = chapters)
-        }
-    }
-
-    suspend fun downloadChildren(profileId: Long, entryId: Long, childUrls: Array<String>) {
-        downloadChildren(profileId, loadChildIds(entryId, childUrls))
-    }
-
-    /** Runs [action] for each title the children belong to, as a merged entry's notification holds several. */
-    private suspend fun forEachOwner(
-        profileId: Long,
-        childIds: LongArray,
-        action: suspend (Entry, List<EntryChapter>) -> Unit,
-    ) {
-        childIds.toList().mapNotNull { entryChapterRepository.getChapterById(it) }
-            .groupBy(EntryChapter::entryId)
-            .forEach { (entryId, chapters) ->
-                val entry = entryRepository.getEntryById(entryId, profileId) ?: return@forEach
-                action(entry, chapters)
-            }
-    }
-
-    private suspend fun loadChildIds(entryId: Long, childUrls: Array<String>): LongArray {
-        val urls = childUrls.toSet()
-        return entryChapterRepository.getChaptersByEntryIdAwait(entryId)
-            .filter { it.url in urls }
-            .map { it.id }
-            .toLongArray()
     }
 }
