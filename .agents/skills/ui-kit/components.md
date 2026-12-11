@@ -159,7 +159,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A text field | `TextField`, `SecureTextField` | |
 | A password field with a button that shows what is typed, such as a sign-in's | `PasswordField` | `contentType` tells autofill an existing password from a new one |
 | A text field with a menu of suggestions | `AutocompleteTextField` | |
-| A search field filtering a list or picker, or a query run on demand | `SearchField` | `SearchAppBar` or `SearchToolbar` when it lives in the app bar |
+| A search field filtering a list or picker, or a query run on demand | `SearchField` | `SearchAppBar` or `SearchToolbar` when it lives in the app bar; `searchShortcut` for the field heading a screen's list (Settings), which Ctrl F focuses and Esc clears |
 | A frameless multi-line text area | `PlainTextField` | |
 | A frameless editor for formatted text | `RichTextField` | |
 | A camera picture framed for scanning a code, such as another device's QR code | `ScanFrame` | A `ScanFrameNote` stands in the picture's place while there is none, such as a camera that needs permission |

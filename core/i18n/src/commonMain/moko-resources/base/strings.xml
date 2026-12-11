@@ -849,6 +849,11 @@
     <string name="onboarding_other_app_subtitle">Make a backup in the app you\'re coming from, then bring it over here. It\'s turned into a %1$s backup and restored in the background while you finish setting up.</string>
 
     <!-- Preferences -->
+      <!-- Groups of the settings list -->
+    <string name="settings_group_reading_watching">Reading and watching</string>
+    <string name="settings_group_library_sources">Library and sources</string>
+    <string name="settings_group_your_data">Your data</string>
+    <string name="settings_group_app">App</string>
       <!-- Subsections -->
     <string name="pref_category_general">General</string>
     <string name="pref_general_summary">Language, date &amp; time format, background activity</string>

@@ -24,6 +24,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.screen.AppEntryViewerSettingsScreenProjection
+import eu.kanade.presentation.more.settings.screen.LocalSettingsSearchQuery
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.presentation.more.settings.screen.SettingsMainList
 import eu.kanade.presentation.more.settings.screen.resolveSettingsStartScreen
@@ -54,7 +55,8 @@ class SettingsScreen(
     override fun Content() {
         val parentNavigator = LocalNavigator.currentOrThrow
         val finishHost = rememberScreenHostFinish()
-        val viewerSettingsFeature = LocalAppUiGraph.current.entryViewerSettingsFeature
+        val graph = LocalAppUiGraph.current
+        val viewerSettingsFeature = graph.entryViewerSettingsFeature
         val close: () -> Unit = {
             if (!parentNavigator.pop()) {
                 finishHost()
@@ -93,59 +95,64 @@ class SettingsScreen(
             page ?: resolveSettingsStartScreen(
                 destination = it,
                 twoPane = twoPane,
+                graph = graph,
                 viewerSettingsScreen = viewerSettingsScreen,
             )
         }
 
+        val searchQuery = rememberSaveable { mutableStateOf("") }
+
         // One navigator for both layouts, so crossing between them keeps the open page and what it shows (dialogs
         // included): its screen area moves between the layouts whole, and its stack takes the other layout's shape.
-        Navigator(
-            screen = initialScreen,
-            onBackPressed = null,
-        ) { navigator ->
-            // The layout the stack is shaped for, saved along with the stack
-            var stackTwoPane by rememberSaveable { mutableStateOf(twoPane) }
-            if (stackTwoPane != twoPane) {
-                navigator.replaceAll(settingsStackFor(twoPane, navigator.items))
-                stackTwoPane = twoPane
-            }
-            // Each page gets its own up action, given by the layout it is shown in
-            val screens = remember(navigator) {
-                movableContentOf { backFor: (VoyagerScreen) -> (() -> Unit)? ->
-                    DefaultNavigatorScreenTransition(navigator) { screen ->
-                        CompositionLocalProvider(
-                            LocalBackPress provides backFor(screen),
-                            LocalSettingsNavigator provides navigator,
-                        ) { screen.Content() }
-                    }
+        CompositionLocalProvider(LocalSettingsSearchQuery provides searchQuery) {
+            Navigator(
+                screen = initialScreen,
+                onBackPressed = null,
+            ) { navigator ->
+                // The layout the stack is shaped for, saved along with the stack
+                var stackTwoPane by rememberSaveable { mutableStateOf(twoPane) }
+                if (stackTwoPane != twoPane) {
+                    navigator.replaceAll(settingsStackFor(twoPane, navigator.items, graph))
+                    stackTwoPane = twoPane
                 }
-            }
-            if (!twoPane) {
-                val pop: () -> Unit = {
-                    if (navigator.canPop) {
-                        navigator.pop()
-                    } else {
-                        close()
-                    }
-                }
-                screens { pop }
-            } else {
-                val insets = WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)
-                TwoPanes(
-                    modifier = Modifier
-                        .windowInsetsPadding(insets)
-                        .consumeWindowInsets(insets),
-                    start = {
-                        CompositionLocalProvider(LocalBackPress provides close) {
-                            SettingsMainList(twoPane = true)
+                // Each page gets its own up action, given by the layout it is shown in
+                val screens = remember(navigator) {
+                    movableContentOf { backFor: (VoyagerScreen) -> (() -> Unit)? ->
+                        DefaultNavigatorScreenTransition(navigator) { screen ->
+                            CompositionLocalProvider(
+                                LocalBackPress provides backFor(screen),
+                                LocalSettingsNavigator provides navigator,
+                            ) { screen.Content() }
                         }
-                    },
-                    // The page the list opened sits beside it and has nowhere to go back to; a page opened from
-                    // another page goes back to that one
-                    end = {
-                        screens { screen -> if (screen !== navigator.items.first()) navigator::pop else null }
-                    },
-                )
+                    }
+                }
+                if (!twoPane) {
+                    val pop: () -> Unit = {
+                        if (navigator.canPop) {
+                            navigator.pop()
+                        } else {
+                            close()
+                        }
+                    }
+                    screens { pop }
+                } else {
+                    val insets = WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)
+                    TwoPanes(
+                        modifier = Modifier
+                            .windowInsetsPadding(insets)
+                            .consumeWindowInsets(insets),
+                        start = {
+                            CompositionLocalProvider(LocalBackPress provides close) {
+                                SettingsMainList(twoPane = true)
+                            }
+                        },
+                        // The page the list opened sits beside it and has nowhere to go back to; a page opened from
+                        // another page goes back to that one
+                        end = {
+                            screens { screen -> if (screen !== navigator.items.first()) navigator::pop else null }
+                        },
+                    )
+                }
             }
         }
     }
