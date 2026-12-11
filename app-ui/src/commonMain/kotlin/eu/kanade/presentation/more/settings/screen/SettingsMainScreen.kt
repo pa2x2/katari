@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -99,6 +100,15 @@ internal fun SettingsMainList(twoPane: Boolean) {
     }
     // In two panes the list sits on a container of its own, setting it apart from the page it opens beside it.
     val container = if (twoPane) SurfaceContainer.Lowest else SurfaceContainer.Surface
+    val selectedItem = if (twoPane) groups.selectedBy(navigator.items.first()) else null
+    // Held above the search, so clearing a search brings the groups back where they were left
+    val groupsState = rememberLazyListState()
+    LaunchedEffect(Unit) {
+        // Once, as the list opens beside a page: to the page's group, header and all; every group lays out its header,
+        // its rows and a gap
+        val groupIndex = selectedItem?.let { item -> groups.indexOfFirst { item in it.items } } ?: return@LaunchedEffect
+        groupsState.animateScrollToItem(groups.take(groupIndex).sumOf { it.items.size + 2 })
+    }
 
     Scaffold(
         topBar = {
@@ -136,7 +146,8 @@ internal fun SettingsMainList(twoPane: Boolean) {
                 } else {
                     SettingsGroups(
                         groups = groups,
-                        selectedItem = if (twoPane) groups.selectedBy(navigator.items.first()) else null,
+                        selectedItem = selectedItem,
+                        state = groupsState,
                         contentPadding = listPadding,
                         onItemClick = { item -> navigator.navigate(item.screen, twoPane) },
                     )
@@ -150,18 +161,10 @@ internal fun SettingsMainList(twoPane: Boolean) {
 private fun SettingsGroups(
     groups: List<ItemGroup>,
     selectedItem: Item?,
+    state: LazyListState,
     contentPadding: PaddingValues,
     onItemClick: (Item) -> Unit,
 ) {
-    val state = rememberLazyListState()
-    if (selectedItem != null) {
-        LaunchedEffect(Unit) {
-            // To the selected row's group, header and all; every group lays out its header, its rows and a gap
-            val groupIndex = groups.indexOfFirst { selectedItem in it.items }
-            state.animateScrollToItem(groups.take(groupIndex).sumOf { it.items.size + 2 })
-        }
-    }
-
     RowList(
         state = state,
         contentPadding = contentPadding,
