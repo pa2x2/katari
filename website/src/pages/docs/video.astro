@@ -85,6 +85,11 @@ import { leavesSite } from "../../site/links.ts";
       devices. On Linux, Z and X step it while you watch.
     </p>
     <p>
+      When the sound runs ahead of or behind the picture, <strong>Audio timing</strong>, in the same tab, moves it up to 10 seconds
+      either way with the same bar. On Android each sound output, such as the speaker or Bluetooth headphones, keeps its own timing, and
+      the player switches to it when the sound moves there. On Linux, Shift with Z and X steps it.
+    </p>
+    <p>
       <Path>Settings › Players › Anime player › Default subtitle look</Path> sets how subtitles look in every series without a look of its
       own. A look set in the player's subtitle settings stays with its series.
     </p>
@@ -106,6 +111,21 @@ import { leavesSite } from "../../site/links.ts";
         },
       ]}
     />
+  </Task>
+
+  <Task id="online-subtitles" title="Find subtitles online">
+    <p>
+      When an episode has no subtitles in your language, select <strong>Find online</strong> in the <strong>Subtitles &amp; audio</strong>
+      tab of the player's settings. Katari matches the series and searches
+      <a href="https://www.opensubtitles.com/" {...leavesSite()}>OpenSubtitles</a> for the episode in the languages you pick there.
+      Selecting a result adds it to the episode, under <strong>Added to this episode</strong>, and plays it. Added subtitles stay with the
+      episode and sync to your other devices.
+    </p>
+    <p>
+      OpenSubtitles allows a few downloads a day without an account. To get more, sign in to your OpenSubtitles account under
+      <Path>Settings › Players › Anime player › Online subtitles</Path>, which also sets the languages and whether
+      <strong>Machine-translated subtitles</strong> show in the results.
+    </p>
   </Task>
 
   <Task id="skip" title="Skip intros and credits">

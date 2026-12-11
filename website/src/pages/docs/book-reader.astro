@@ -19,6 +19,9 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       In the paged modes you turn pages by tapping the side of the page or swiping. <strong>Tap zones</strong> and <strong>Invert tap
       zones</strong> work as in the <a href="/docs/comic-reader/#turning-pages">comic reader</a>, and <strong>Volume keys</strong>
       turn pages on Android. <strong>Pages</strong> set to <strong>Automatic</strong> shows two pages side by side when the screen is wide enough.
+      <strong>Page turn</strong> sets how a page moves: <strong>Off</strong>, <strong>Slide</strong>, or <strong>Book</strong>, which turns
+      it like the leaf of a printed book in the two sideways paged modes. On an e-ink screen, switch on <strong>E-ink screen</strong>, as in
+      the <a href="/docs/comic-reader/#turning-pages">comic reader</a>.
     </p>
     <WideShots
       shots={[
@@ -58,7 +61,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     <p>Open the menus, tap <strong>Settings</strong> and go to the <strong>Appearance</strong> tab.</p>
     <ul>
       <li>
-        <strong>Theme</strong>: <strong>App theme</strong>, <strong>Paper</strong>, <strong>Dusk</strong> or <strong>Black</strong>.
+        <strong>Theme</strong>: <strong>App theme</strong>, <strong>Paper</strong>, <strong>Dusk</strong>, <strong>Black</strong> or <strong>Ink</strong>, which is black on pure white for e-ink screens.
         <strong>New colours…</strong> saves your own background and text colours; press and hold a saved one to edit or delete it.
       </li>
       <li><strong>Publisher styles</strong> turns the book's own colours, boxes and borders on or off.</li>
@@ -73,6 +76,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         <strong>Font</strong>: <strong>Serif</strong>, <strong>Sans serif</strong>, <strong>Monospace</strong>, or a TTF or OTF file
         you add with <strong>Import font</strong>.
       </li>
+      <li><strong>Text weight</strong>: <strong>Regular</strong>, <strong>Semibold</strong> or <strong>Bold</strong>.</li>
       <li><strong>Line spacing</strong>, <strong>Margins</strong> and <strong>Text alignment</strong>.</li>
       <li>
         <strong>Paragraph spacing</strong> and <strong>First-line indent</strong>: <strong>None</strong>, <strong>Small</strong> or
@@ -93,7 +97,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       </li>
     </ul>
     <p>
-      All but Text size, Hyphenation and Show readings also offer <strong>Book</strong>, which keeps what the book itself asks for, and
+      All but Text size, Text weight, Hyphenation and Show readings also offer <strong>Book</strong>, which keeps what the book itself asks for, and
       that is where they start. A setting you change applies to the body text, so headings keep the book's look.
     </p>
   </Task>
