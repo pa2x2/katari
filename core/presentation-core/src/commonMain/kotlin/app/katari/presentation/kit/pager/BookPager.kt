@@ -17,6 +17,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.ScrollAxisRange
+import androidx.compose.ui.semantics.horizontalScrollAxisRange
+import androidx.compose.ui.semantics.pageLeft
+import androidx.compose.ui.semantics.pageRight
+import androidx.compose.ui.semantics.scrollBy
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -25,6 +31,8 @@ import app.katari.presentation.kit.layout.pageSpreadSplit
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.rememberMotionScope
 import app.katari.presentation.kit.window.currentWindowLayout
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.pager.HorizontalPager as FoundationHorizontalPager
 
 /** The edge a book's pages are bound at, which one page alone turns about: the left for a book read left to right. */
@@ -98,6 +106,7 @@ fun BookPager(
             Modifier
                 .pointerInput(state) { liftedCorners(state, scope) }
                 .pointerInput(state) { leafDrags(state, scope) }
+                .leafTurnActions(state, reverseLayout, scope)
         } else {
             Modifier
         }
@@ -128,14 +137,42 @@ fun BookPager(
             reverseLayout = reverseLayout,
             key = key,
         ) { page ->
-            if (leaves) {
-                RecordedPage(state, keyOf(page)) { pageContent(page) }
-            } else {
-                pageContent(page)
-            }
+            RecordedPage(state, keyOf(page), recording = leaves) { pageContent(page) }
         }
     }
 }
+
+/**
+ * The page actions accessibility services offer, which the pager drops along with its own drags: paging left or right,
+ * or scrolling, which pages, turns a leaf toward that side.
+ */
+private fun Modifier.leafTurnActions(state: PageTurnState, reverseLayout: Boolean, scope: CoroutineScope) =
+    semantics {
+        val pager = state.pager
+        fun turnToward(toward: Int): Boolean {
+            val page = pager.currentPage + if (reverseLayout) -toward else toward
+            if (page !in 0 until pager.pageCount) return false
+            scope.launch { state.turnTo(page) }
+            return true
+        }
+        // Counted from the left, as a service pages left only from above 0 and right only from below the most
+        horizontalScrollAxisRange = ScrollAxisRange(
+            value = {
+                (if (reverseLayout) pager.pageCount - 1 - pager.currentPage else pager.currentPage).toFloat()
+            },
+            maxValue = { (pager.pageCount - 1).coerceAtLeast(0).toFloat() },
+            reverseScrolling = reverseLayout,
+        )
+        scrollBy { x, _ ->
+            when {
+                x > 0f -> turnToward(1)
+                x < 0f -> turnToward(-1)
+                else -> false
+            }
+        }
+        pageLeft { turnToward(-1) }
+        pageRight { turnToward(1) }
+    }
 
 // A leaf let go faster than this, in dp a second, goes the way it was thrown
 private val THROW_SPEED = 450.dp

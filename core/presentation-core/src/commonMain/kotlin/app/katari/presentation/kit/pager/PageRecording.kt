@@ -41,27 +41,35 @@ internal class PageRecording(val layer: GraphicsLayer) {
 }
 
 /**
- * A page that records what it draws for a leaf to show, and draws nothing itself while a leaf is up, which then shows
- * it.
+ * A page that, while [recording], records what it draws for a leaf to show, and draws nothing itself while a leaf is
+ * up, which then shows it. Its content stays composed as recording starts or stops, so a page keeps what it shows,
+ * such as its zoom, when the reader switches leaves on or off.
  */
 @Composable
-internal fun RecordedPage(state: PageTurnState, key: Any, content: @Composable () -> Unit) {
+internal fun RecordedPage(state: PageTurnState, key: Any, recording: Boolean, content: @Composable () -> Unit) {
     val layer = rememberGraphicsLayer()
-    val recording = remember(layer) { PageRecording(layer) }
-    DisposableEffect(state, key, recording) {
-        state.pages[key] = recording
-        onDispose { if (state.pages[key] === recording) state.pages.remove(key) }
+    val page = remember(layer) { PageRecording(layer) }
+    if (recording) {
+        DisposableEffect(state, key, page) {
+            state.pages[key] = page
+            onDispose { if (state.pages[key] === page) state.pages.remove(key) }
+        }
+    }
+    val drawing = if (recording) {
+        Modifier.drawWithContent {
+            layer.record { this@drawWithContent.drawContent() }
+            if (!state.covers) drawLayer(layer)
+        }
+    } else {
+        Modifier
     }
     Box(
         modifier = Modifier
-            .onPlaced { recording.coordinates = it }
-            .drawWithContent {
-                layer.record { this@drawWithContent.drawContent() }
-                if (!state.covers) drawLayer(layer)
-            },
+            .onPlaced { page.coordinates = it }
+            .then(drawing),
         propagateMinConstraints = true,
     ) {
-        CompositionLocalProvider(LocalPageRecording provides recording, content)
+        CompositionLocalProvider(LocalPageRecording provides page, content)
     }
 }
 
