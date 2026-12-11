@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.FilterList
+import app.katari.presentation.kit.button.ButtonBadge
 import app.katari.presentation.kit.navigation.AppBar
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -42,7 +43,7 @@ fun Screen.sourcesTab(): TabContent {
             AppBar.Action(
                 title = stringResource(MR.strings.action_filter),
                 icon = MaterialSymbols.Rounded.FilterList,
-                badgeCount = 1.takeIf { state.contentTypeFilter.isActive },
+                badge = ButtonBadge.Count(1).takeIf { state.contentTypeFilter.isActive },
                 onClick = { showFilters = true },
             ),
         ),

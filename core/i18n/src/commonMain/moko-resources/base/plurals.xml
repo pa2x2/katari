@@ -545,6 +545,20 @@
         <item quantity="one">%1$d setting changed on %2$s</item>
         <item quantity="other">%1$d settings changed on %2$s</item>
     </plurals>
+    <!-- A row at the top of the Sync page while the person hasn't looked at them -->
+    <plurals name="sync_arrived_unseen">
+        <item quantity="one">%d setting changed here</item>
+        <item quantity="other">%d settings changed here</item>
+    </plurals>
+    <!-- What Keep mine's choices do to the settings they keep -->
+    <plurals name="sync_keep_only_here_detail">
+        <item quantity="one">Stops syncing it on this device</item>
+        <item quantity="other">Stops syncing them on this device</item>
+    </plurals>
+    <plurals name="sync_keep_everywhere_detail">
+        <item quantity="one">Sends it to your other devices</item>
+        <item quantity="other">Sends them to your other devices</item>
+    </plurals>
     <plurals name="sync_arrived_list_more">
         <item quantity="one">%1$s and %2$d more</item>
         <item quantity="other">%1$s and %2$d more</item>

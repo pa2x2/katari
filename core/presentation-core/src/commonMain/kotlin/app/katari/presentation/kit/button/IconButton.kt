@@ -2,8 +2,6 @@ package app.katari.presentation.kit.button
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -14,10 +12,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import app.katari.presentation.kit.content.BadgedBox
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.content.NotificationBadge
 import app.katari.presentation.kit.content.Spin
 import app.katari.presentation.kit.content.SpinningIcon
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.progressReading
 import app.katari.presentation.kit.feedback.HoverTooltip
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
@@ -63,7 +64,7 @@ fun IconButton(
     size: IconButtonSize = IconButtonSize.Standard,
     tone: ContentTone = ContentTone.Inherit,
     enabled: Boolean = true,
-    badgeCount: Int? = null,
+    badge: ButtonBadge? = null,
     shortcut: KeyboardShortcut? = null,
     spin: Spin? = null,
     arrows: ImageVector? = null,
@@ -86,12 +87,17 @@ fun IconButton(
         // A tone replaces the content colour the button dims when disabled, so a disabled toned icon dims its tone.
         val iconTone = if (toneDimmed) ContentTone.Inherit else tone
         val toned: @Composable () -> Unit = {
-            if (badgeCount != null && badgeCount > 0) {
-                BadgedBox(badge = { Badge { Text(badgeCount.toString()) } }) {
+            when {
+                badge is ButtonBadge.Count && badge.count > 0 ->
+                    BadgedBox(badge = { NotificationBadge(count = badge.count) }) {
+                        SpinningIcon(icon, spoken, spin, arrows, iconTone)
+                    }
+                badge is ButtonBadge.New -> BadgedBox(
+                    badge = { NotificationBadge(Modifier.semantics { this.contentDescription = badge.description }) },
+                ) {
                     SpinningIcon(icon, spoken, spin, arrows, iconTone)
                 }
-            } else {
-                SpinningIcon(icon, spoken, spin, arrows, iconTone)
+                else -> SpinningIcon(icon, spoken, spin, arrows, iconTone)
             }
         }
         if (toneDimmed) {

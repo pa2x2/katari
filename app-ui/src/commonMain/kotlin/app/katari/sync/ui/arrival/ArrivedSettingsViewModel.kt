@@ -16,8 +16,9 @@ import kotlinx.coroutines.flow.stateIn
 import tachiyomi.core.common.util.lang.launchIO
 
 /**
- * The settings other devices changed here, for the Sync page's row and the list it opens. Keep mine changes this
- * device's sync choices, so it runs in the app's scope, as choices made on What syncs do.
+ * The settings other devices changed here, for the Sync page's rows, the list they open and the sheet a message about
+ * them opens. Keep mine can change this device's sync choices, so it runs in the app's scope, as choices made on What
+ * syncs do, and so does marking changes seen: neither is cut short by a closing sheet or a profile switch.
  */
 @Inject
 @ViewModelKey
@@ -26,10 +27,15 @@ class ArrivedSettingsViewModel(
     private val arrivals: SettingArrivals,
     @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
-    val changes: StateFlow<List<ArrivedSetting>> =
-        arrivals.changes().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    /** Null until first read. */
+    val changes: StateFlow<List<ArrivedSetting>?> =
+        arrivals.changes().stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    fun keepMine(setting: ArrivedSetting) {
-        appScope.launchIO { arrivals.keepMine(setting) }
+    fun keepMine(settings: List<ArrivedSetting>, everywhere: Boolean) {
+        appScope.launchIO { arrivals.keepMine(settings, everywhere) }
+    }
+
+    fun markSeen(changes: List<ArrivedSetting>) {
+        if (changes.any { !it.seen }) appScope.launchIO { arrivals.markSeen(changes) }
     }
 }

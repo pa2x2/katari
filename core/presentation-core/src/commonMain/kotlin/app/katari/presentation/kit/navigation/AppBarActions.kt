@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.MoreVert
+import app.katari.presentation.kit.button.ButtonBadge
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Spin
 import app.katari.presentation.kit.feedback.Tooltip
@@ -149,7 +150,7 @@ internal fun ActionButton(action: AppBar.Action) {
             modifier = state?.let { Modifier.semantics { stateDescription = it } } ?: Modifier,
             tone = if (action.checked == true) ContentTone.Primary else action.tone,
             enabled = action.enabled,
-            badgeCount = action.badgeCount,
+            badge = action.badge,
             shortcut = action.shortcut,
             spin = action.spin,
             arrows = action.arrows,
@@ -181,7 +182,7 @@ sealed interface AppBar {
          * that isn't a toggle. Its button shows on in the primary tone, and folded into the menu it is a check item.
          */
         val checked: Boolean? = null,
-        val badgeCount: Int? = null,
+        val badge: ButtonBadge? = null,
         /** Turns the icon, the way its arrows point, while the work it stands for runs; null keeps it still. */
         val spin: Spin? = null,
         /** Arrows drawn over [icon] that turn alone while [spin] is set, such as sync's inside its cloud. */

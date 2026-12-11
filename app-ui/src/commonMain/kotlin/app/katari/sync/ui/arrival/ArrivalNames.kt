@@ -25,3 +25,15 @@ internal fun ArrivedSetting.name(rows: Map<String, Preference.PreferenceItem<*, 
 /** The title of the Settings area the setting belongs to. */
 @Composable
 internal fun ArrivedSetting.areaTitle(): String? = PreferenceScopes.markOf(key)?.area?.title()
+
+/** The device [this]' changes came from, by its name, or "your other devices" when they came from several. */
+@Composable
+internal fun List<ArrivedRow>.fromName(): String {
+    val settings = flatMap { it.settings }
+    val first = settings.first()
+    return if (settings.all { it.from == first.from }) {
+        first.fromName()
+    } else {
+        stringResource(MR.strings.sync_arrived_other_devices)
+    }
+}

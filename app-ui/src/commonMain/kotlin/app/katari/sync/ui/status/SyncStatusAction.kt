@@ -14,10 +14,12 @@ import app.katari.icons.materialsymbols.rounded.CloudUpload
 import app.katari.icons.materialsymbols.rounded.SyncDisabled
 import app.katari.icons.materialsymbols.rounded.SyncProblem
 import app.katari.platform.presentation.platformPresentation
+import app.katari.presentation.kit.button.ButtonBadge
 import app.katari.presentation.kit.content.Spin
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.sync.ui.SyncUiGraph
+import app.katari.sync.ui.arrival.rememberUnseenArrivals
 import app.katari.ui.di.LocalAppUiGraph
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
@@ -27,9 +29,10 @@ import tachiyomi.presentation.core.i18n.stringResource
  * Sync's status icon (D028, D055), in an app bar or at the foot of the side dock wherever the home destinations place it
  * ([eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction]): a cloud whose arrows turn while it syncs, so it
  * doesn't read as library update's refresh beside it; a count while changes wait to be sent, a warning when it needs the
- * person, a check mark when up to date. It opens the Sync page, and a long press syncs at once, as the page's Sync now
- * does, wherever the icon shows. A standalone device, or one that only keeps backups in an account, shows none: there the
- * Sync row in More is sync's only trace (D028).
+ * person, a check mark when up to date, and a dot while other devices changed settings here the person hasn't seen.
+ * It opens the Sync page, and a long press syncs at once, as the page's Sync now does, wherever the icon shows. A
+ * standalone device, or one that only keeps backups in an account, shows none: there the Sync row in More is sync's
+ * only trace (D028).
  */
 @Composable
 fun rememberSyncStatusAction(graph: SyncUiGraph = LocalAppUiGraph.current, onClick: () -> Unit): AppBar.Action? {
@@ -44,8 +47,15 @@ fun rememberSyncStatusAction(graph: SyncUiGraph = LocalAppUiGraph.current, onCli
     val syncNow = AppBar.LongPress(stringResource(MR.strings.sync_action_sync_now)) {
         if (current?.canSyncNow == true) scope.launch { graph.syncAccount.syncNow() }
     }
-    return statusAction(headline, title, onClick)
-        .copy(longPress = syncNow.takeIf { status?.isOn == true }, showsProgress = true)
+    val action = statusAction(headline, title, onClick)
+    // A count of changes waiting to be sent already draws the eye to the icon, so it takes the dot's place
+    val hasUnseen = rememberUnseenArrivals(graph)
+    val unseen = ButtonBadge.New(stringResource(MR.strings.sync_arrived_new)).takeIf { hasUnseen }
+    return action.copy(
+        longPress = syncNow.takeIf { status?.isOn == true },
+        showsProgress = true,
+        badge = action.badge ?: unseen,
+    )
 }
 
 private fun statusAction(headline: SyncHeadline, title: String, onClick: () -> Unit): AppBar.Action =
@@ -69,13 +79,14 @@ private fun statusAction(headline: SyncHeadline, title: String, onClick: () -> U
             title = title,
             icon = MaterialSymbols.Rounded.CloudUpload,
             onClick = onClick,
-            badgeCount = headline.count.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+            badge = ButtonBadge.Count(headline.count.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()),
         )
         headline is SyncHeadline.Unfinished -> AppBar.Action(
             title = title,
             icon = MaterialSymbols.Rounded.CloudUpload,
             onClick = onClick,
-            badgeCount = headline.unsent.coerceAtMost(Int.MAX_VALUE.toLong()).toInt().takeIf { it > 0 },
+            badge = headline.unsent.coerceAtMost(Int.MAX_VALUE.toLong()).toInt().takeIf { it > 0 }
+                ?.let(ButtonBadge::Count),
         )
         headline is SyncHeadline.FirstDownloadWaitsForWifi || headline is SyncHeadline.ChangesWaitForWifi ->
             AppBar.Action(title = title, icon = platformPresentation.unmeteredNetworkIcon, onClick = onClick)
