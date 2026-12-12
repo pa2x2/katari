@@ -1,0 +1,23 @@
+.agents/skills/ui-kit/components.md
+  s_d3fa2f6d98dff2::t_0949ea76397b95 17
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/ContentRim.kt
+  s_d3fa2f6d98dff2::t_8159c2378bb9d6 1-49
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/Overlay.kt
+  s_d3fa2f6d98dff2::t_bd0b1c4252000e 4,16-19,105-110,121,124,126
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e296751b05bb32047f44a06752a579c2ab30eb22",
+  "prompts": {},
+  "sessions": {
+    "s_d3fa2f6d98dff2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "66412f84-d6c8-4512-aa82-011e97f8e447",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
