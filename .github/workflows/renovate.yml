@@ -42,15 +42,13 @@ jobs:
           ref: upcoming
           persist-credentials: false
 
-      - name: Set up Gradle
-        uses: ./.github/actions/setup-gradle
+      # The JDK alone, without setup-gradle's cache: a restore unpacks anywhere the runner's user can write, the actions
+      # of later steps among them, and one of those is handed the app's key.
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          # postUpgradeTasks run the build with updates no one has reviewed yet, so what they leave in the Gradle home
-          # must not reach the cache other jobs restore. Without the encryption key, which setup-gradle would export to
-          # every later step, they can't write the configuration cache either. This holds back only code that plays
-          # along: the commands can rewrite the action a later post step runs, which gets a token that saves to main's
-          # caches, and every branch and tag restores those. So the jobs that sign or publish restore no cache.
-          cache-read-only: true
+          java-version-file: .github/.java-version
+          distribution: temurin
 
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
