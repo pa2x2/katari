@@ -193,6 +193,8 @@
       matchFileNames: ['.github/renovate/**'],
       commitMessagePrefix: 'ci:',
       groupName: 'Renovate',
+      // Renovate publishes several versions a day, so without a schedule each run finds a newer one past the minimum age.
+      schedule: ['* 0-5 * * 1'],
     },
     {
       matchFileNames: ['website/**'],
