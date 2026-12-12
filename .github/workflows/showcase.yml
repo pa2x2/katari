@@ -27,16 +27,60 @@ env:
   RUN_NAME: ${{ github.event.release.tag_name || github.ref_name }}
 
 jobs:
+  # Only app releases, tagged v<version> or desktop-v<version>, capture: the sync server and SDK releases change nothing
+  # the scenes capture, and the onnxruntime, libarchive and libmpv-desktop releases hold build dependencies. A run builds
+  # both apps from its release's commit, so when both apps release from one commit, only the release published first
+  # captures it, unless its run was cancelled.
+  decide:
+    name: Decide whether to capture
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      # Reads the runs of the releases published before this one.
+      actions: read
+    outputs:
+      capture: ${{ steps.decide.outputs.capture }}
+
+    steps:
+      - name: Decide whether to capture
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+
+          app_tags='^(v|desktop-v)[0-9]'
+          capture=true
+          if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+            if [[ ! "$TAG" =~ $app_tags ]]; then
+              echo "::notice::$TAG is no app release."
+              capture=false
+            else
+              workflow="${GITHUB_WORKFLOW_REF%%@*}"
+              earlier="$(
+                gh api "repos/$GITHUB_REPOSITORY/actions/workflows/${workflow##*/}/runs?event=release&head_sha=$GITHUB_SHA" |
+                  jq -r --arg app_tags "$app_tags" --argjson number "$GITHUB_RUN_NUMBER" '
+                    [.workflow_runs[]
+                      | select(.run_number < $number and .conclusion != "cancelled" and (.head_branch | test($app_tags)))
+                      | .head_branch][0] // empty
+                  '
+              )"
+              if [[ -n "$earlier" ]]; then
+                echo "::notice::$earlier was released from the same commit and its run captures it."
+                capture=false
+              fi
+            fi
+          fi
+          echo "capture=$capture" >> "$GITHUB_OUTPUT"
+
   # Gathers the content once for the capture jobs, with the showcase extension that serves it to both apps, and lists
   # the groups to capture. Runs downloaded content, so it holds no write access; the proposal job below publishes what
   # the run found.
   content:
     name: Content
-    # Only app releases, tagged v<version> or desktop-v<version>: the sync server and SDK releases change nothing the
-    # scenes capture, and the onnxruntime, libarchive and libmpv-desktop releases hold build dependencies.
-    if: >-
-      github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v') ||
-      startsWith(github.event.release.tag_name, 'desktop-v')
+    needs: decide
+    if: needs.decide.outputs.capture == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
@@ -137,9 +181,8 @@ jobs:
   # The Android app and the scenes that drive it, for the groups with phone scenes, beside the content and the desktop.
   build-android:
     name: Build (Android)
-    if: >-
-      github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v') ||
-      startsWith(github.event.release.tag_name, 'desktop-v')
+    needs: decide
+    if: needs.decide.outputs.capture == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
@@ -190,9 +233,8 @@ jobs:
   # that sync.
   build-desktop:
     name: Build (desktop)
-    if: >-
-      github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v') ||
-      startsWith(github.event.release.tag_name, 'desktop-v')
+    needs: decide
+    if: needs.decide.outputs.capture == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
