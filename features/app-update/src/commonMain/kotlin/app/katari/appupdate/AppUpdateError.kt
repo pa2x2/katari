@@ -14,8 +14,11 @@ sealed interface AppUpdateError {
 
     data class DownloadFailed(val detail: String?) : AppUpdateError
 
-    /** The download doesn't match GitHub's digest or isn't a readable APK; it is deleted, so a retry starts afresh. */
+    /** The download doesn't match its digest or isn't a readable APK; it is deleted, so a retry starts afresh. */
     data object Damaged : AppUpdateError
+
+    /** The desktop release isn't signed by a key the app trusts, so anyone able to publish releases may have made it. */
+    data object Unsigned : AppUpdateError
 
     /** Android refuses to install an APK signed with another key over the installed app. */
     data object SignatureMismatch : AppUpdateError

@@ -6,7 +6,7 @@ data class UpdateAsset(
     val url: String,
     /** In bytes, as GitHub reports it. */
     val size: Long,
-    /** Lowercase hex, or null for an asset GitHub has no digest for. */
+    /** The SHA-256 the download must match, in hex; null when there is none to check. */
     val sha256: String?,
 )
 

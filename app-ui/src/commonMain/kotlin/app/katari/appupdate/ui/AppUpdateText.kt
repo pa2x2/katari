@@ -24,6 +24,7 @@ internal fun AppUpdateError.message(): String = when (this) {
     is AppUpdateError.InstallFailed -> detail?.let { stringResource(MR.strings.app_update_error_install_detail, it) }
         ?: stringResource(MR.strings.app_update_error_install)
     is AppUpdateError.NotReplaceable -> stringResource(MR.strings.app_update_error_not_replaceable, path)
+    AppUpdateError.Unsigned -> stringResource(MR.strings.app_update_error_unsigned)
 }
 
 /**
