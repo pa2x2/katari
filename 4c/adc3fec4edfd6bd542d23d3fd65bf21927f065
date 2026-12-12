@@ -1,0 +1,19 @@
+.github/actions/setup-gradle/action.yml
+  s_a122c41584bf75::t_a76f11eb99056f 16-28,39-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4cadc3fec4edfd6bd542d23d3fd65bf21927f065",
+  "prompts": {},
+  "sessions": {
+    "s_a122c41584bf75": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a92f217b-3fe4-43b4-8021-4185630415a2",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
