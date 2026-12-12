@@ -38,7 +38,7 @@ internal object DefaultColorScheme : BaseColorScheme() {
         errorContainer = Color(0xFF93000A),
         onErrorContainer = Color(0xFFFFDAD6),
         outline = Color(0xFF7D879C),
-        outlineVariant = Color(0xFF2E3E60),
+        outlineVariant = Color(0xFF435275),
         surfaceContainerLowest = Color(0xFF0F1729),
         surfaceContainerLow = Color(0xFF152036),
         surfaceContainer = Color(0xFF1A2640), // Navigation bar background
