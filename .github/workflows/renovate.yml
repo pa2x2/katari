@@ -75,9 +75,6 @@ jobs:
       - name: Run Renovate
         env:
           RENOVATE_TOKEN: ${{ steps.token.outputs.token }}
-          # Under the runner's home, which isolate-commands.sh closes to the commands' user, rather than /tmp.
-          RENOVATE_BASE_DIR: ${{ runner.temp }}/renovate
-          TMPDIR: ${{ runner.temp }}
           RENOVATE_CONFIG_FILE: .github/renovate/config.js
           RENOVATE_X_STATIC_REPO_CONFIG_FILE: .github/renovate.json5
           LOG_LEVEL: info

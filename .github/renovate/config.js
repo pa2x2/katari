@@ -18,8 +18,4 @@ module.exports = {
     '^renovate-task gradle/verification-metadata\\.xml -- python3 \\.github/renovate/release-checksums\\.py [\\w.-]+:[\\w.-]+ [\\w.-]+$',
     '^renovate-task gradle/libs\\.versions\\.toml -- python3 \\.github/renovate/follow-pom\\.py [\\w-]+ [\\w.-]+:[\\w.-]+:[\\w.-]+ [\\w.-]+(:[\\w.-]+)?$',
   ],
-  customEnvVariables: {
-    JAVA_HOME: process.env.JAVA_HOME,
-    ANDROID_HOME: process.env.ANDROID_HOME,
-  },
 };

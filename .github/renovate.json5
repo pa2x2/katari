@@ -1,5 +1,5 @@
-// Run by .github/workflows/renovate.yml. What only the runner may set, which postUpgradeTasks commands may run and what
-// they see of its environment, is in .github/renovate/config.js.
+// Run by .github/workflows/renovate.yml. What only the runner may set, such as which postUpgradeTasks commands may run,
+// is in .github/renovate/config.js.
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [

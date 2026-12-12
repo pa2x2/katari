@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Runs one postUpgradeTasks command as the renovate-task user that isolate-commands.sh creates; installed there as
-# /opt/renovate-task/renovate-task. The command runs code from the updates it follows, so it works on a copy of
-# Renovate's clone without .git, whose remote URL holds the app's token, and in an environment without the GIT_CONFIG_*
-# settings Renovate passes it, which hold the token too. It starts with nothing an earlier command left, and leaves no
-# process behind. Of what it leaves, only regular files that git doesn't ignore and the given paths match come back,
-# never git's own files, such as .gitignore. Renovate commits all of them and keeps them in its clone for the commands
-# of the branch's later updates, so an update's code reaches no file but those its command names.
+# Runs one postUpgradeTasks command through sandbox.sh, which isolate-commands.sh installs with this script in
+# /usr/libexec/renovate-task. The command runs code from the updates it follows, so it runs as the renovate-task user on
+# a copy of Renovate's clone without .git, whose remote URL holds the app's token, and with none of Renovate's
+# environment, whose GIT_CONFIG_* settings hold the token too. Of what it leaves, only regular files that git doesn't
+# ignore and the given paths match come back, never git's own files, such as .gitignore. Renovate commits all of them
+# and keeps them in its clone for the commands of the branch's later updates, so an update's code reaches no file but
+# those its command names.
 #
 #     renovate-task <path>... -- <command> [<argument>...]
 #
@@ -23,65 +23,25 @@ if (( ${#returns[@]} == 0 || $# < 2 )); then
 fi
 shift
 
-user=renovate-task
-home=/home/$user
-staging=$home/clone
+work=/var/lib/renovate-task
 # What the commands make and never commit, which never comes back.
 generated=(
     --filter='- /.git/' --filter='- node_modules/' --filter='- build/' --filter='- .gradle/' --filter='- .kotlin/'
 )
-# rsync starts its other side as `<rsh> <host> rsync --server …`; with the host env, that is `env rsync --server …` as
-# the task's user.
-task_rsh=(--rsh="sudo --non-interactive --user=$user --")
 
 root=$(git rev-parse --show-toplevel)
 
-as_task() {
-    sudo --non-interactive --user="$user" -- "$@"
-}
-
-# Every process of the task's user, those whose parents have ended among them: one signal to all of them leaves none to
-# start another. A process left running could change the copy after it has come back, or what the next command makes.
-# kill -1 succeeds whenever any other process exists, so pgrep tells when none of the user's is left.
-end_task_processes() {
-    # shellcheck disable=SC2016 # expanded by the task's shell
-    as_task bash -c '
-        for _ in {1..50}; do
-            kill -KILL -1 2> /dev/null
-            pgrep --uid "$UID" --ignore-ancestors > /dev/null && { sleep 0.1; continue; }
-            if (( $? == 1 )); then exit 0; fi
-            exit 2
-        done
-        exit 1
-    '
-}
-
-end_task_processes
-# Besides its home, the user can write only in the shared temporary folders isolate-commands.sh lists.
-mapfile -t shared < /opt/renovate-task/shared
-# shellcheck disable=SC2016 # expanded by the task's shell
-as_task bash -c '
-    set -euo pipefail
-    find "$@" -mindepth 1 -maxdepth 1 -user "$(id -un)" -print0 |
-        while IFS= read -r -d "" entry; do
-            if [[ ! -L $entry ]]; then chmod --recursive u+rwx -- "$entry"; fi
-            rm -rf -- "$entry"
-        done
-' bash "$home" "${shared[@]}"
-
-rsync --recursive --links --perms --times "${generated[@]}" "${task_rsh[@]}" "$root/" "env:$staging/"
+rsync --recursive --links --perms --times --delete "${generated[@]}" "$root/" "$work/input/"
 
 status=0
-as_task env --ignore-environment HOME="$home" PATH="$PATH" LANG=C.UTF-8 \
-    JAVA_HOME="${JAVA_HOME:-}" ANDROID_HOME="${ANDROID_HOME:-}" \
-    bash -c 'cd -- "$1" && shift && exec "$@"' bash "$staging" "$@" || status=$?
-
-end_task_processes
+sudo --non-interactive /usr/libexec/renovate-task/sandbox "$@" || status=$?
 
 returned=$(mktemp --directory)
 trap 'rm -rf -- "$returned"' EXIT
-# Symlinks arrive munged, pointing nowhere, so nothing written into the folder lands outside it.
-rsync --recursive --links --munge-links --executability "${generated[@]}" "${task_rsh[@]}" "env:$staging/" "$returned/"
+# Symlinks arrive munged, pointing nowhere, so no path read from the folder below leads outside it. In a local copy
+# the receiving side is rsync's remote one, so the option goes there.
+rsync --recursive --links --remote-option=--munge-links --executability "${generated[@]}" \
+    "$work/output/clone/" "$returned/"
 
 # git decides what changed by the clone's own ignore and attribute rules, not the ones the command may have rewritten.
 find "$returned" -type f \( -name .gitignore -o -name .gitattributes \) -delete
