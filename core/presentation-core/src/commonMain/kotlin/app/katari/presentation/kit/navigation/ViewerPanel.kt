@@ -24,6 +24,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import app.katari.presentation.kit.surface.OverlayStyle
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.UnclippedOverlayPanel
 import app.katari.presentation.kit.theme.KatariTheme
@@ -32,13 +33,22 @@ import app.katari.presentation.kit.theme.LocalKatariColors
 /** The edge of a full-screen viewer a [ViewerPanel] floats along. */
 enum class ViewerPanelEdge { Top, Bottom }
 
+/** What a [ViewerPanel] floats over. */
+enum class ViewerPanelBackdrop {
+    /** A reader's pages: the panel is opaque. */
+    Pages,
+
+    /** A video: the panel is see-through, so the picture shows under the controls. */
+    Video,
+}
+
 /**
  * A panel of a full-screen viewer's controls floating over its pages or video, such as a reader's title bar along the
  * top, or its slider and tools along the bottom. Every viewer's panels share this one placement, so a top and a bottom
  * panel line up on every window: across the window's width, clear of the system bars and of a cutout on either side
  * by a margin. An [AppBar] or [SearchToolbar] inside draws no fill of its own, the panel's being behind it. The panel
- * follows the theme, and the media content colours inside it are its own, so a player's timeline or volume reads on it
- * as it does straight over video.
+ * follows the theme, opaque or see-through by its [backdrop], and the media content colours inside it are its own, so
+ * a player's timeline or volume reads on it as it does straight over video.
  *
  * [attached] floats on the panel's inner side at its width, such as a return pill above a reader's bottom panel or
  * Search all chapters under its search bar.
@@ -46,6 +56,7 @@ enum class ViewerPanelEdge { Top, Bottom }
 @Composable
 fun ViewerPanel(
     edge: ViewerPanelEdge,
+    backdrop: ViewerPanelBackdrop,
     modifier: Modifier = Modifier,
     attached: @Composable ColumnScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
@@ -53,7 +64,11 @@ fun ViewerPanel(
     ViewerPanelArea(edge = edge, modifier = modifier) {
         if (edge == ViewerPanelEdge.Bottom) attached()
         val placement = remember { mutableStateOf<LayoutCoordinates?>(null) }
-        UnclippedOverlayPanel(modifier = Modifier.fillMaxWidth().onPlaced { placement.value = it }) {
+        val style = when (backdrop) {
+            ViewerPanelBackdrop.Pages -> OverlayStyle.Chrome
+            ViewerPanelBackdrop.Video -> OverlayStyle.VideoChrome
+        }
+        UnclippedOverlayPanel(style = style, modifier = Modifier.fillMaxWidth().onPlaced { placement.value = it }) {
             val colors = KatariTheme.colors
             val panelColors = remember(colors) { colors.forViewerSurface() }
             CompositionLocalProvider(

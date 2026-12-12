@@ -55,6 +55,9 @@ enum class SurfaceContainer {
     Scrim,
     Chrome,
 
+    /** A viewer's panels over video: the chrome colour, see-through. */
+    VideoChrome,
+
     /** No fill; content keeps the inherited colour. */
     None,
 }
@@ -221,6 +224,7 @@ internal fun SurfaceContainer.colors(colors: KatariColors): Pair<Color, Color> =
     SurfaceContainer.Media -> colors.media to colors.onMedia
     SurfaceContainer.Scrim -> colors.scrim to colors.onMedia
     SurfaceContainer.Chrome -> colors.chrome to colors.onSurface
+    SurfaceContainer.VideoChrome -> colors.videoChrome to colors.onSurface
     SurfaceContainer.None -> Color.Transparent to LocalContentColor.current
 }
 

@@ -12,6 +12,9 @@ enum class OverlayStyle {
     /** The app's own full-screen views, such as the reader or a cover viewer: on the chrome colour. */
     Chrome,
 
+    /** Video under the app's own controls, such as the player's panels: on the chrome colour, see-through. */
+    VideoChrome,
+
     /** Media such as a video or artwork: on a translucent shade, with media content colours. */
     Scrim,
 
@@ -52,14 +55,18 @@ fun OverlayPanel(
 }
 
 /**
- * An [OverlayPanel] on the chrome colour whose content may float past its edge, for a viewer's panel whose timeline
- * shows the seek preview above the bar, over the picture.
+ * An [OverlayPanel] whose content may float past its edge, for a viewer's panel whose timeline shows the seek preview
+ * above the bar, over the picture.
  */
 @Composable
-internal fun UnclippedOverlayPanel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun UnclippedOverlayPanel(
+    style: OverlayStyle,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     Overlay(
         modifier = modifier,
-        style = OverlayStyle.Chrome,
+        style = style,
         shape = KatariTheme.shapes.large,
         onClick = null,
         enabled = true,
@@ -85,6 +92,7 @@ private fun Overlay(
     } else {
         when (style) {
             OverlayStyle.Chrome -> SurfaceContainer.Chrome
+            OverlayStyle.VideoChrome -> SurfaceContainer.VideoChrome
             OverlayStyle.Scrim -> SurfaceContainer.MediaScrim
             OverlayStyle.Solid -> SurfaceContainer.Surface
             OverlayStyle.Raised -> SurfaceContainer.High
