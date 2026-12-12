@@ -1,0 +1,35 @@
+.github/actions/setup-gradle/action.yml
+  s_c96b2fe15670ef::t_7c0eb55d5909e1 18
+.github/renovate-isolation-test/check.sh
+  s_c96b2fe15670ef::t_0c5c959e2bf048 1-11
+.github/renovate-isolation-test/plant.sh
+  s_c96b2fe15670ef::t_7d22c401936041 1-55
+.github/renovate.json5
+  s_c96b2fe15670ef::t_69959fe8fb3f9a 186-187,220-221,265,305-307,315-317,325-327,347,349,358-360,379
+.github/renovate/config.js
+  s_c96b2fe15670ef::t_3f44cb082898bc 14-19
+.github/renovate/isolate-commands.sh
+  s_c96b2fe15670ef::t_ac813bcb667f6b 11-14,36-38,40-47,49-56,71
+.github/renovate/renovate-task.sh
+  s_c96b2fe15670ef::t_6463f12f040fd0 5-8,10-12,15-20,24,77,107-108
+.github/workflows/release.yml
+  s_c96b2fe15670ef::t_43a7e7c762bb69 57-60,280,284,307-313,371,375,385-391
+.github/workflows/renovate-isolation-test.yml
+  s_c96b2fe15670ef::t_b279aaddfbba01 1-114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "75adb796b4d96a81fcf211a01192d75fc26de8d4",
+  "prompts": {},
+  "sessions": {
+    "s_c96b2fe15670ef": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6c3a7946-0554-4eb6-9f2a-4e0cdd1c9283",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
