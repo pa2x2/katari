@@ -31,7 +31,6 @@ jobs:
       )
     runs-on: ubuntu-26.04
     timeout-minutes: 60
-    # Holds the app's key, which the environment gives only to runs on main.
     environment: renovate
 
     steps:
