@@ -1,11 +1,12 @@
 name: Release
 
-# A push to main releases each app whose version has notes in its changelog and no tag holding it yet: the Android app
-# from versionName in app/build.gradle.kts and CHANGELOG.md, tagged v<version>, the desktop app from version in
-# desktop/build.gradle.kts and desktop/CHANGELOG.md, tagged desktop-v<version>, and the sync server from version in
+# A push to main releases each app whose version has notes in its changelog and no release or tag holding it yet: the
+# Android app from versionName in app/build.gradle.kts and CHANGELOG.md, tagged v<version>, the desktop app from version
+# in desktop/build.gradle.kts and desktop/CHANGELOG.md, tagged desktop-v<version>, and the sync server from version in
 # features/sync/server/build.gradle.kts and features/sync/server/CHANGELOG.md, tagged sync-server-v<version>. One push
-# can release any of them. Each release is a draft, to try it before anyone is offered it, and its commit is tagged
-# along with it. The sync server's draft carries no files: publishing it builds its image (sync-server-image.yml).
+# can release any of them. Each release is a draft, to try it before anyone is offered it. Only admins may create tags,
+# so GitHub tags its commit when an admin publishes it. The sync server's draft carries no files: publishing it builds
+# its image (sync-server-image.yml).
 on:
   push:
     branches:
@@ -25,6 +26,9 @@ jobs:
     runs-on: 'ubuntu-26.04'
     # Every other job needs this one, so a manual run on another branch releases nothing.
     if: github.ref == 'refs/heads/main'
+    permissions:
+      # Only a token that can write sees draft releases.
+      contents: write
     outputs:
       # Each app's tag is empty when it has nothing to release, which skips its jobs.
       tag: ${{ steps.decide.outputs.android_tag }}
@@ -39,12 +43,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Get each app's tag name and release notes
         id: decide
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+
+          # A draft has no tag until it is published. It counts as released once it is titled after its tag, which the
+          # jobs that fill it do last, so a draft a failed or cancelled run left without all its files is filled again.
+          releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false or .name == .tag_name) | .tag_name')"
 
           # release_of APP VERSION_FILE VERSION_PATTERN TAG_PREFIX CHANGELOG
           release_of() {
@@ -59,7 +72,7 @@ jobs:
             local tag="$prefix$version"
 
             # The checkout is shallow and has no tags.
-            if [[ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]]; then
+            if [[ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]] || grep -qxF -- "$tag" <<< "$releases"; then
               echo "::notice::$tag is already released."
               return
             fi
@@ -110,7 +123,7 @@ jobs:
           java-version-file: .github/.java-version
           distribution: temurin
 
-      # No cache: the Renovate job can write main's caches (renovate.yml), and these jobs sign and publish.
+      # No cache: a restore unpacks anywhere the runner's user can write, and these jobs sign and publish.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
@@ -264,11 +277,12 @@ jobs:
             katari-foss
 
       - name: Create GitHub Release
+        id: draft
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ needs.get_tag.outputs.tag }}
-          name: ${{ needs.get_tag.outputs.tag }}
-          # The commit GitHub tags on publishing, when the tag is not there yet.
+          name: ${{ needs.get_tag.outputs.tag }} (incomplete)
+          # The commit GitHub tags when the draft is published.
           target_commitish: ${{ github.sha }}
           body: |
             ${{ needs.get_tag.outputs.notes }}
@@ -290,13 +304,12 @@ jobs:
           # A suffixed version (v1.2.0-beta1) is offered in the app only on the Pre-release update channel.
           prerelease: ${{ contains(needs.get_tag.outputs.tag, '-') }}
 
-      # GitHub tags a draft only once it is published. The tag goes in now, and last: it is what
-      # tells later pushes to main that this version is released.
-      - name: Tag the draft's commit
+      - name: Title the draft after its tag
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ steps.draft.outputs.id }}
           TAG: ${{ needs.get_tag.outputs.tag }}
-        run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA"
+        run: gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -f name="$TAG" > /dev/null
 
   build_desktop:
     name: Build (desktop)
@@ -427,10 +440,11 @@ jobs:
             desktop-update-manifest
 
       - name: Create GitHub Release
+        id: draft
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ needs.get_tag.outputs.desktop_tag }}
-          name: ${{ needs.get_tag.outputs.desktop_tag }}
+          name: ${{ needs.get_tag.outputs.desktop_tag }} (incomplete)
           target_commitish: ${{ github.sha }}
           body: ${{ needs.get_tag.outputs.desktop_notes }}
           files: |
@@ -442,11 +456,12 @@ jobs:
           # GitHub's latest release is the Android app's, which the website's download buttons link
           make_latest: false
 
-      - name: Tag the draft's commit
+      - name: Title the draft after its tag
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ steps.draft.outputs.id }}
           TAG: ${{ needs.get_tag.outputs.desktop_tag }}
-        run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA"
+        run: gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -f name="$TAG" > /dev/null
 
   # The image is built only when the draft is published, so a failing server must stop the draft here.
   test_server:
@@ -513,8 +528,3 @@ jobs:
           prerelease: ${{ contains(env.VERSION, '-') }}
           # GitHub's latest release is the Android app's, which the website's download buttons link
           make_latest: false
-
-      - name: Tag the draft's commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA"
