@@ -7,6 +7,7 @@ import app.katari.showcase.capture.ShowcaseDevice.capture
 import app.katari.showcase.capture.ShowcaseDevice.enterText
 import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.settle
+import app.katari.showcase.capture.ShowcaseDevice.textField
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openTab
 import org.junit.Test
@@ -21,7 +22,9 @@ class TranslatorScenes {
         // A tap while the library is still loading after the profile picker is lost.
         settle()
         openTab(HomeTab.Translator)
-        enterText(By.clazz("android.widget.EditText"), RASHOMON_OPENING)
+        // Library fades out under the Translator tab as it opens, its own search field with it, so the field is picked
+        // by its label.
+        enterText(textField("Text to translate"), RASHOMON_OPENING)
         // Its read-aloud button appears with the translation.
         val _ = find(By.desc("Listen to translation"))
         capture("translator")
