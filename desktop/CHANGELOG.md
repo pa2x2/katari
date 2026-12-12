@@ -1,5 +1,14 @@
 # Desktop Changelog
 
+## [1.9.1] - 2026-12-12
+
+### Changed
+
+- **Library:** Updating is the refresh icon in the bar again, instead of an item in ⋮.
+- **Updates:** *Update library* is the refresh icon in the bar again, instead of an item in ⋮.
+- **Browse:** *Check for updates* on *Extensions* is the refresh icon in the bar again, instead of an item in ⋮.
+- **Browse:** Refreshing *Feeds* is the refresh icon in the bar again, instead of an item in ⋮.
+
 ## [1.9.0] - 2026-12-11
 
 > Before updating: Syncing needs sync server 1.3.0, so update your server first, or this device stops syncing until you do.
@@ -828,7 +837,8 @@
 - Cloudflare checks and extension logins open in a built-in web view.
 - The AppImage checks for new desktop releases and updates itself.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.9.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.9.1...HEAD
+[1.9.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.9.1
 [1.9.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.9.0
 [1.8.3]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.8.3
 [1.8.2]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.8.2
