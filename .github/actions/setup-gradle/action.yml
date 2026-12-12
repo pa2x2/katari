@@ -13,6 +13,19 @@ inputs:
 runs:
   using: composite
   steps:
+    # setup-gradle only writes from the default branch, but day-to-day pushes go to upcoming, which would otherwise keep
+    # restoring an ever older snapshot from main
+    - name: Decide whether the job saves its caches
+      id: cache
+      shell: bash
+      env:
+        READ_ONLY: ${{ inputs.cache-read-only == 'true' || (github.ref != 'refs/heads/main' && github.ref != 'refs/heads/upcoming') }}
+        # Each job unpacks only the runtimes it starts, so one job's entry would lack another's
+        RUNTIMES_KEY: katari-runtimes-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('gradle/katari.versions.toml') }}
+      run: |
+        echo "read-only=$READ_ONLY" >> "$GITHUB_OUTPUT"
+        echo "runtimes-key=$RUNTIMES_KEY" >> "$GITHUB_OUTPUT"
+
     - name: Set up JDK
       uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
@@ -23,6 +36,25 @@ runs:
       uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       with:
         cache-encryption-key: ${{ inputs.cache-encryption-key }}
-        # The action only writes from the default branch, but day-to-day pushes go to upcoming, which would otherwise
-        # keep restoring an ever older snapshot from main
-        cache-read-only: ${{ inputs.cache-read-only == 'true' || (github.ref != 'refs/heads/main' && github.ref != 'refs/heads/upcoming') }}
+        cache-read-only: ${{ steps.cache.outputs.read-only }}
+        gradle-home-cache-excludes: caches/katari
+
+    # After setup-gradle, which restores nothing into a Gradle home that already has caches. A job that unpacks no
+    # runtime would otherwise warn that there is nothing to save.
+    - name: Create the pinned runtimes' directory
+      shell: bash
+      run: mkdir -p ~/.gradle/caches/katari
+
+    - name: Cache the pinned runtimes
+      if: steps.cache.outputs.read-only != 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.gradle/caches/katari
+        key: ${{ steps.cache.outputs.runtimes-key }}
+
+    - name: Restore the pinned runtimes
+      if: steps.cache.outputs.read-only == 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.gradle/caches/katari
+        key: ${{ steps.cache.outputs.runtimes-key }}
