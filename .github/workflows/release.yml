@@ -1,8 +1,8 @@
 name: Release
 
-# A push to main releases each app whose version has notes in its changelog and no tag holding it yet: the Android app
-# from versionName in app/build.gradle.kts and CHANGELOG.md, tagged v<version>, the desktop app from version in
-# desktop/build.gradle.kts and desktop/CHANGELOG.md, tagged desktop-v<version>, and the sync server from version in
+# A push to main releases each app whose version has notes in its changelog and no release or tag holding it yet: the
+# Android app from versionName in app/build.gradle.kts and CHANGELOG.md, tagged v<version>, the desktop app from version
+# in desktop/build.gradle.kts and desktop/CHANGELOG.md, tagged desktop-v<version>, and the sync server from version in
 # features/sync/server/build.gradle.kts and features/sync/server/CHANGELOG.md, tagged sync-server-v<version>. One push
 # can release any of them. Each release is a draft, to try it before anyone is offered it. Only admins may create tags,
 # so GitHub tags its commit when an admin publishes it. The sync server's draft carries no files: publishing it builds
@@ -43,6 +43,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Get each app's tag name and release notes
         id: decide
