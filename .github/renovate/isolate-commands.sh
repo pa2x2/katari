@@ -8,6 +8,10 @@ set -euo pipefail
 runner=$(id -un)
 task=renovate-task
 
+as_task() {
+    sudo --non-interactive --user="$task" -- "$@"
+}
+
 sudo useradd --create-home --user-group "$task"
 echo "$runner ALL=($task) NOPASSWD: ALL" | sudo tee "/etc/sudoers.d/$task" > /dev/null
 sudo visudo --check --quiet --file="/etc/sudoers.d/$task"
@@ -29,13 +33,27 @@ shared=(/tmp /var/tmp /dev/shm)
 printf '%s\n' "${shared[@]}" | sudo tee /opt/renovate-task/shared > /dev/null
 not_shared=()
 for dir in "${shared[@]}"; do not_shared+=(! -path "$dir"); done
+scan=$(mktemp --directory)
+# Lists into $1 what the task's user can write besides its own files and the shared folders. find says which folders
+# it can't enter, which are no way in either; anything else it says, or a failure, means the list may be short.
 task_writes() {
-    sudo --non-interactive --user="$task" find / \( -path /proc -o -path /sys \) -prune \
-        -o \( -type f -o -type d \) -writable ! -user "$task" "${not_shared[@]}" -print0 2> /dev/null || true
+    local status=0
+    as_task find / \( -path /proc -o -path /sys \) -prune \
+        -o \( -type f -o -type d \) -writable ! -user "$task" "${not_shared[@]}" -print0 > "$1" 2> "$1.errors" ||
+        status=$?
+    if (( status > 1 )) || grep --invert-match -e 'Permission denied$' -e 'No such file or directory$' "$1.errors"; then
+        echo "::error::Listing what $task can write failed"
+        exit 1
+    fi
 }
-task_writes | sudo xargs --null --no-run-if-empty sh -c 'chmod o-w -- "$@" && setfacl --remove-all -- "$@"' sh
-writable=$(task_writes | tr '\0' '\n')
-if [[ -n $writable ]]; then echo "::error::$task can write what isn't its own: $writable"; exit 1; fi
+task_writes "$scan/writable"
+sudo xargs --null --no-run-if-empty --arg-file="$scan/writable" \
+    sh -c 'chmod o-w -- "$@" && setfacl --remove-all -- "$@"' sh
+task_writes "$scan/left"
+if [[ -s $scan/left ]]; then
+    echo "::error::$task can write what isn't its own: $(tr '\0' '\n' < "$scan/left")"
+    exit 1
+fi
 # Nor what is made later: a folder's default ACL, such as /opt's, makes each new file in it writable by every user.
 unchangeable=(-path /proc -o -path /sys)
 while IFS= read -r mount; do
@@ -50,4 +68,4 @@ sudo rm "/etc/sudoers.d/$runner"
 
 if sudo --non-interactive true 2> /dev/null || docker info > /dev/null 2>&1; then exit 1; fi
 (( $(< /proc/sys/kernel/yama/ptrace_scope) >= 1 ))
-sudo --non-interactive --user="$task" true
+as_task true
