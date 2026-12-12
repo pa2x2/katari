@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.navigation.ViewerPanel
+import app.katari.presentation.kit.navigation.ViewerPanelBackdrop
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.theme.ContentTone
@@ -32,7 +33,12 @@ fun ReaderChromeBottomBar(
     position: (@Composable () -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    ViewerPanel(edge = ViewerPanelEdge.Bottom, modifier = modifier, attached = attached) {
+    ViewerPanel(
+        edge = ViewerPanelEdge.Bottom,
+        backdrop = ViewerPanelBackdrop.Pages,
+        modifier = modifier,
+        attached = attached,
+    ) {
         position?.invoke()
         Row(
             modifier = Modifier
