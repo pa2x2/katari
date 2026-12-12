@@ -120,7 +120,8 @@ jobs:
       # starts from what the last run that downloaded anything kept. It is an artifact rather than an Actions cache: a
       # release's run can only read caches of its tag and of main, and the build's Gradle caches, written on every push
       # to upcoming, evict the rest of a repository's caches within hours. Looked up once here, so that every job of
-      # the run restores the same one.
+      # the run restores the same one. Only this workflow's own runs count: any run in the repository can upload an
+      # artifact by that name, a pull request's from a fork among them.
       - name: Find the showcase downloads to restore
         id: downloads-run
         env:
@@ -128,8 +129,18 @@ jobs:
         run: |
           set -euo pipefail
 
-          id="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=showcase-downloads&per_page=1" \
-            --jq '.artifacts[] | select(.expired | not) | .workflow_run.id')"
+          workflow="${GITHUB_WORKFLOW_REF%%@*}"
+          workflow="${workflow#"$GITHUB_REPOSITORY"/}"
+          mapfile -t runs < <(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=showcase-downloads&per_page=100" \
+            --jq '.artifacts[] | select((.expired | not) and .workflow_run.head_repository_id == .workflow_run.repository_id)
+              | .workflow_run.id')
+          id=""
+          for run in "${runs[@]}"; do
+            if [[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq .path)" == "$workflow" ]]; then
+              id="$run"
+              break
+            fi
+          done
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
       - name: Restore the showcase downloads

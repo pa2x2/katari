@@ -46,8 +46,10 @@ jobs:
         uses: ./.github/actions/setup-gradle
         with:
           # postUpgradeTasks run the build with updates no one has reviewed yet, so what they leave in the Gradle home
-          # must not reach the cache other jobs, releases among them, restore. Without the encryption key, which
-          # setup-gradle would export to every later step, they can't write the configuration cache either.
+          # must not reach the cache other jobs restore. Without the encryption key, which setup-gradle would export to
+          # every later step, they can't write the configuration cache either. This holds back only code that plays
+          # along: the commands can rewrite the action a later post step runs, which gets a token that saves to main's
+          # caches, and every branch and tag restores those. So the jobs that sign or publish restore no cache.
           cache-read-only: true
 
       - name: Set up Node
