@@ -29,15 +29,21 @@ object AppUpdateControllerBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun appUpdateController(
-        preferences: AppUpdatePreferences,
+    fun githubReleaseSource(
         network: NetworkHelper,
         json: Json,
+    ): GithubReleaseSource = GithubReleaseSource(network, json)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun appUpdateController(
+        preferences: AppUpdatePreferences,
+        source: GithubReleaseSource,
         platform: AppUpdatePlatform,
         @AppCoroutineScope scope: CoroutineScope,
     ): AppUpdateController = AppUpdateController(
         preferences = preferences,
-        source = GithubReleaseSource(network, json),
+        source = source,
         platform = platform,
         scope = scope,
     )

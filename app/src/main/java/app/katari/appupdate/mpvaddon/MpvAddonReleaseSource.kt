@@ -1,7 +1,5 @@
 package app.katari.appupdate.mpvaddon
 
-import app.katari.appupdate.AppUpdateError
-import app.katari.appupdate.AppUpdateException
 import app.katari.appupdate.check.GithubAsset
 import app.katari.appupdate.check.GithubRelease
 import app.katari.appupdate.check.GithubReleaseSource
@@ -9,15 +7,10 @@ import app.katari.appupdate.check.sha256
 import app.katari.appupdate.check.toUpdateAsset
 import app.katari.video.engine.mpv.addon.MpvLoadOrder
 import eu.kanade.tachiyomi.BuildConfig
-import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.NetworkHelper
-import eu.kanade.tachiyomi.network.await
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-import okhttp3.CacheControl
-import java.io.IOException
 
 /**
  * Finds mpv add-ons in the libmpv repository's releases. Each `libmpv-<version>` release has the add-on for every ABI
@@ -25,7 +18,6 @@ import java.io.IOException
  */
 internal class MpvAddonReleaseSource(
     private val releases: GithubReleaseSource,
-    private val network: NetworkHelper,
     private val json: Json,
 ) {
 
@@ -40,7 +32,7 @@ internal class MpvAddonReleaseSource(
         for (release in candidates) {
             val version = release.tagName.removePrefix(TAG_PREFIX)
             val loadOrder = release.asset("libmpv-android-$version-load-order.json")
-                ?.let { fetch(it.downloadUrl) }
+                ?.let { releases.fileText(it.downloadUrl) }
                 ?.let(MpvLoadOrder::parse)
                 ?: continue
             if (loadOrder.glue != glue || loadOrder.versionCode < minVersionCode) continue
@@ -60,7 +52,10 @@ internal class MpvAddonReleaseSource(
 
     /** What a Katari release needs of the add-on, from its `katari-<tag>-mpv.json`; null when unreadable. */
     suspend fun katariRequirement(url: String): KatariMpvRequirement? = try {
-        json.decodeFromString<KatariMpvRequirement>(fetch(url)).takeIf { it.format == KatariMpvRequirement.FORMAT }
+        json.decodeFromString<KatariMpvRequirement>(releases.fileText(url)).takeIf {
+            it.format ==
+                KatariMpvRequirement.FORMAT
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (_: SerializationException) {
@@ -73,7 +68,7 @@ internal class MpvAddonReleaseSource(
 
     /** "mpv 0.41.0, FFmpeg 9.0.2" from the release's licence inventory; null when it can't be read. */
     private suspend fun components(url: String): String? = try {
-        val inventory = json.decodeFromString<ComponentInventory>(fetch(url))
+        val inventory = json.decodeFromString<ComponentInventory>(releases.fileText(url))
         listOf("mpv", "FFmpeg")
             .mapNotNull { name ->
                 inventory.components.find { it.name == name }
@@ -85,24 +80,6 @@ internal class MpvAddonReleaseSource(
         throw e
     } catch (_: Exception) {
         null
-    }
-
-    private suspend fun fetch(url: String): String {
-        val response = try {
-            network.client.newCall(GET(url, cache = CacheControl.FORCE_NETWORK)).await()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: IOException) {
-            throw AppUpdateException(AppUpdateError.GithubUnreachable)
-        }
-        return response.use {
-            if (!it.isSuccessful) throw AppUpdateException(AppUpdateError.GithubStatus(it.code))
-            try {
-                it.body.string()
-            } catch (_: IOException) {
-                throw AppUpdateException(AppUpdateError.GithubUnreachable)
-            }
-        }
     }
 
     @Serializable
