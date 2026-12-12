@@ -43,7 +43,8 @@ class AppUpdateController(
 
     /**
      * The check the app makes by itself, which [app.katari.core.metro.AutomaticCheck] repeats: a found update opens the
-     * prompt unless its version was skipped, and a failure stays quiet. Returns false when it failed.
+     * prompt unless its version was skipped, and a failure stays quiet. Returns false when it failed in a way worth
+     * retrying soon.
      */
     suspend fun checkAutomatically(): Boolean {
         if (!platform.updatesItself) return true
@@ -139,7 +140,10 @@ class AppUpdateController(
         scope.launch { val _ = check(mode) }
     }
 
-    /** Returns false when the check failed; one that had no need to run, or that a newer check replaced, didn't. */
+    /**
+     * Returns false when the check failed and is worth retrying soon; one that had no need to run, that a newer check
+     * replaced, or that found only a release it refuses, didn't.
+     */
     private suspend fun check(mode: CheckMode): Boolean {
         // Never swap the update out from under a download or install.
         if (state.value.status.isBusy) return true
@@ -174,9 +178,14 @@ class AppUpdateController(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                failed = true
                 logcat(LogPriority.WARN, e) { "App update check failed" }
                 val error = (e as? AppUpdateException)?.error ?: AppUpdateError.GithubUnexpected
+                // GitHub answers the same until the refused release is replaced, so asking again soon only repeats it.
+                if (error == AppUpdateError.Unsigned) {
+                    preferences.lastCheckedAt.set(System.currentTimeMillis())
+                } else {
+                    failed = true
+                }
                 mutableState.update {
                     if (mode == CheckMode.Automatic) {
                         // Nobody asked for an automatic check, so its failure stays quiet.

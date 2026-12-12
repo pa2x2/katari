@@ -32,7 +32,10 @@ interface AppUpdatePlatform {
     /** Deletes every download, once a check finds nothing to update to. */
     fun clearDownloads()
 
-    /** Learns what else [update] brings along before it is offered, such as Android's mpv add-on. */
+    /**
+     * Learns what else [update] brings along before it is offered, such as Android's mpv add-on. Throws
+     * [AppUpdateException] when it can't be offered, such as a desktop release without a trusted signature.
+     */
     suspend fun prepare(update: AvailableUpdate)
 
     /**

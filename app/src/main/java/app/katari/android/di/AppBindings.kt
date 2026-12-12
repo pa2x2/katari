@@ -254,8 +254,8 @@ interface AppBindings {
 
         @Provides
         @SingleIn(AppScope::class)
-        internal fun mpvAddonReleaseSource(network: NetworkHelper, json: Json): MpvAddonReleaseSource =
-            MpvAddonReleaseSource(GithubReleaseSource(network, json), network, json)
+        internal fun mpvAddonReleaseSource(releases: GithubReleaseSource, json: Json): MpvAddonReleaseSource =
+            MpvAddonReleaseSource(releases, json)
 
         @Provides
         @SingleIn(AppScope::class)

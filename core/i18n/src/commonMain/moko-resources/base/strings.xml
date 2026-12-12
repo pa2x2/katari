@@ -3434,6 +3434,7 @@
     <string name="app_update_error_incompatible">This update isn\'t compatible with your device.</string>
     <string name="app_update_error_install">The update couldn\'t be installed.</string>
     <string name="app_update_error_install_detail">The update couldn\'t be installed: %1$s</string>
+    <string name="app_update_error_unsigned">This update isn\'t signed with Katari\'s release key, so Katari won\'t install it.</string>
     <string name="app_update_error_not_replaceable">Katari can\'t replace its AppImage at %1$s. Move the AppImage to a folder you can write to, or download the new version from its release page.</string>
     <!-- mpv add-on -->
     <string name="mpv_addon">mpv add-on</string>

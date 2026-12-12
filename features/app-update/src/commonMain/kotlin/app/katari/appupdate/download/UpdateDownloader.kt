@@ -29,7 +29,7 @@ class UpdateDownloader(
 ) {
 
     /**
-     * Returns the downloaded file, which matches [asset]'s digest when GitHub has one. A complete earlier download of the
+     * Returns the downloaded file, which matches [asset]'s digest when it has one. A complete earlier download of the
      * same file is reused. A file that doesn't match is deleted and fails with [AppUpdateError.Damaged]. [onProgress]
      * gets 0–1, or null while the size is unknown.
      */

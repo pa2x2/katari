@@ -335,24 +335,96 @@ jobs:
           path: desktop/build/appimage/Katari-${{ needs.get_tag.outputs.desktop_version }}-x86_64.AppImage
           if-no-files-found: error
 
+  # Apart from build_desktop, so no build code or Gradle plugin ever has the key.
+  sign_desktop:
+    name: Sign (desktop)
+    runs-on: ubuntu-26.04
+    needs: [get_tag, build_desktop]
+    environment: release
+
+    steps:
+      - name: Checkout the keys the app trusts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: desktop/src/main/kotlin/app/katari/desktop/release/DesktopRelease.kt
+          sparse-checkout-cone-mode: false
+          path: source
+
+      - name: Download the packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-appimage
+          path: packages
+
+      # DESKTOP_UPDATE_KEY holds one PEM key, or two while a new key replaces the old one.
+      - name: Write the signed manifest
+        env:
+          KEYS: ${{ secrets.DESKTOP_UPDATE_KEY }}
+          VERSION: ${{ needs.get_tag.outputs.desktop_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          manifest="$RUNNER_TEMP/manifest.json"
+          for file in packages/*; do
+            jq -n --arg name "${file#packages/}" --arg sha256 "$(sha256sum "$file" | cut -d ' ' -f 1)" \
+              '{name: $name, sha256: $sha256}'
+          done | jq -cs --arg version "$VERSION" '{version: $version, files: .}' > "$manifest"
+          cat "$manifest"
+
+          trusted="$(awk '/val updateKeys/,/^    }/' source/desktop/src/main/kotlin/app/katari/desktop/release/DesktopRelease.kt \
+            | sed -n 's/^ *"\([A-Za-z0-9+/=]*\)",$/\1/p')"
+          keys="$RUNNER_TEMP/keys"
+          mkdir -m 700 "$keys"
+          printf '%s\n' "$KEYS" | awk -v dir="$keys" '/^-----BEGIN /{n++} n{print > (dir "/" n ".pem")}'
+          signatures=()
+          shopt -s nullglob
+          for key in "$keys"/*.pem; do
+            public="$(openssl pkey -in "$key" -pubout -outform DER | base64 -w0)"
+            if ! grep -qxF "$public" <<< "$trusted"; then
+              echo "::error::DESKTOP_UPDATE_KEY holds a key that isn't in DesktopRelease.updateKeys, so no installed app would trust its signature."
+              exit 1
+            fi
+            signatures+=("$(openssl pkeyutl -sign -rawin -inkey "$key" -in "$manifest" | base64 -w0)")
+          done
+          rm -r "$keys"
+          if (( ${#signatures[@]} == 0 )); then
+            echo "::error::DESKTOP_UPDATE_KEY holds no PEM key."
+            exit 1
+          fi
+
+          jq -cn --arg manifest "$(base64 -w0 "$manifest")" '{manifest: $manifest, signatures: $ARGS.positional}' \
+            --args "${signatures[@]}" > "katari-desktop-$VERSION.update.json"
+
+      - name: Upload the signed manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-update-manifest
+          path: katari-desktop-${{ needs.get_tag.outputs.desktop_version }}.update.json
+          if-no-files-found: error
+
   release_desktop:
     name: Create GitHub Release (desktop)
     runs-on: ubuntu-26.04
-    needs: [get_tag, build_desktop]
+    needs: [get_tag, build_desktop, sign_desktop]
     permissions:
       contents: write
 
     steps:
-      - name: Download the AppImage
+      - name: Download the AppImage and its signed manifest
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: desktop-appimage
+          pattern: desktop-*
+          merge-multiple: true
 
-      - name: Delete the artifact
+      - name: Delete the artifacts
         uses: geekyeggo/delete-artifact@176a747ab7e287e3ff4787bf8a148716375ca118 # v6.0.0
         with:
           failOnError: false
-          name: desktop-appimage
+          name: |
+            desktop-appimage
+            desktop-update-manifest
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
@@ -361,7 +433,9 @@ jobs:
           name: ${{ needs.get_tag.outputs.desktop_tag }}
           target_commitish: ${{ github.sha }}
           body: ${{ needs.get_tag.outputs.desktop_notes }}
-          files: Katari-${{ needs.get_tag.outputs.desktop_version }}-x86_64.AppImage
+          files: |
+            Katari-${{ needs.get_tag.outputs.desktop_version }}-x86_64.AppImage
+            katari-desktop-${{ needs.get_tag.outputs.desktop_version }}.update.json
           draft: true
           # A suffixed version (0.1.0-alpha.1) is offered in the app only on the Pre-release update channel.
           prerelease: ${{ contains(needs.get_tag.outputs.desktop_version, '-') }}

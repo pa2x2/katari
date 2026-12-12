@@ -6,13 +6,16 @@ import app.katari.appupdate.AppUpdatePlatform
 import app.katari.appupdate.InstallResult
 import app.katari.appupdate.check.AvailableUpdate
 import app.katari.appupdate.check.GithubAsset
+import app.katari.appupdate.check.GithubReleaseSource
 import app.katari.appupdate.check.ReleaseVersion
+import app.katari.appupdate.check.UpdateAsset
 import app.katari.appupdate.download.UpdateDownloader
 import app.katari.desktop.application.AppRestart
 import app.katari.desktop.application.DesktopBuildInfo
 import app.katari.desktop.application.installation.AppInstallation
 import app.katari.desktop.application.installation.InstallationUpdate
 import app.katari.desktop.release.DesktopRelease
+import app.katari.desktop.release.SignedReleaseManifest
 import app.katari.desktop.storage.DesktopDirectories
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -23,13 +26,15 @@ import java.io.File
 
 /**
  * The desktop app's updates: the release's package for the app's [AppInstallation], put in the installed app's place,
- * which runs the new version once the app restarts.
+ * which runs the new version once the app restarts. Only a release whose [SignedReleaseManifest] the app trusts is
+ * offered, and its package must match the digest signed there.
  */
 @Inject
 @SingleIn(AppScope::class)
 class DesktopAppUpdatePlatform(
     network: NetworkHelper,
     directories: DesktopDirectories,
+    private val releases: GithubReleaseSource,
     private val restart: AppRestart,
     private val installation: AppInstallation,
 ) : AppUpdatePlatform {
@@ -43,6 +48,10 @@ class DesktopAppUpdatePlatform(
     override val installedVersion: String = DesktopBuildInfo.VERSION_NAME
 
     override val updatesItself: Boolean get() = installation.update != null
+
+    /** The update's package with its signed digest, from [prepare]. */
+    @Volatile
+    private var signedAsset: UpdateAsset? = null
 
     /** The downloaded package of the update being installed. */
     @Volatile
@@ -59,12 +68,24 @@ class DesktopAppUpdatePlatform(
 
     override fun clearDownloads() = downloader.clear()
 
-    override suspend fun prepare(update: AvailableUpdate) {}
+    override suspend fun prepare(update: AvailableUpdate) {
+        val manifest = update.release.assets.find { it.name == SignedReleaseManifest.fileName(update.version) }
+            ?: throw AppUpdateException(AppUpdateError.Unsigned)
+        val sha256 = SignedReleaseManifest.sha256(
+            text = releases.fileText(manifest.downloadUrl) ?: throw AppUpdateException(AppUpdateError.Unsigned),
+            version = update.version,
+            file = update.asset.name,
+            trustedKeys = DesktopRelease.updateKeys,
+        )
+        signedAsset = update.asset.copy(sha256 = sha256)
+    }
 
     override suspend fun download(update: AvailableUpdate, onProgress: (Float?) -> Unit) {
         // Before the download, which is large, rather than after it
         installationUpdate().checkReplaceable()
-        downloaded = downloader.download(update.version, update.asset, onProgress)
+        val asset = signedAsset?.takeIf { it.name == update.asset.name }
+            ?: throw AppUpdateException(AppUpdateError.Unsigned)
+        downloaded = downloader.download(update.version, asset, onProgress)
     }
 
     override suspend fun verify(update: AvailableUpdate) = withIOContext {

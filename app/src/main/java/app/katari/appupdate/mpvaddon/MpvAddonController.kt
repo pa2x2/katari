@@ -345,6 +345,7 @@ internal fun AppUpdateError.toInstallError(): MpvAddonInstallError = when (this)
     AppUpdateError.InsufficientStorage -> MpvAddonInstallError.InsufficientStorage
     AppUpdateError.Incompatible -> MpvAddonInstallError.Incompatible
     is AppUpdateError.InstallFailed -> MpvAddonInstallError.InstallFailed(detail)
-    // Raised by the desktop app's install alone
+    // Raised by the desktop app alone
     is AppUpdateError.NotReplaceable -> MpvAddonInstallError.InstallFailed(path)
+    AppUpdateError.Unsigned -> MpvAddonInstallError.Damaged
 }
