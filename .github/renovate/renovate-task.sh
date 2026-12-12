@@ -2,17 +2,26 @@
 # Runs one postUpgradeTasks command as the renovate-task user that isolate-commands.sh creates; installed there as
 # /opt/renovate-task/renovate-task. The command runs code from the updates it follows, so it works on a copy of
 # Renovate's clone without .git, whose remote URL holds the app's token, and in an environment without the GIT_CONFIG_*
-# settings Renovate passes it, which hold the token too. It starts with nothing an earlier command left, so one update's
-# code can't change what another update commits, and leaves no process behind. Of what it leaves, only regular files
-# that git doesn't ignore come back, and never git's own files, such as .gitignore.
+# settings Renovate passes it, which hold the token too. It starts with nothing an earlier command left, and leaves no
+# process behind. Of what it leaves, only regular files that git doesn't ignore and the given paths match come back,
+# never git's own files, such as .gitignore. Renovate commits all of them and keeps them in its clone for the commands
+# of the branch's later updates, so an update's code reaches no file but those its command names.
 #
-#     renovate-task <command> [<argument>...]
+#     renovate-task <path>... -- <command> [<argument>...]
+#
+# Each path is a glob from the top of the repository, in git's pathspec syntax, such as tools/*/SHA256SUMS.
 set -euo pipefail
 
-if (( $# == 0 )); then
+returns=()
+while (( $# )) && [[ $1 != -- ]]; do
+    returns+=(":(glob)$1")
+    shift
+done
+if (( ${#returns[@]} == 0 || $# < 2 )); then
     sed -n 's/^#     //p' "$0" >&2
     exit 2
 fi
+shift
 
 user=renovate-task
 home=/home/$user
@@ -26,7 +35,6 @@ generated=(
 task_rsh=(--rsh="sudo --non-interactive --user=$user --")
 
 root=$(git rev-parse --show-toplevel)
-prefix=$(git rev-parse --show-prefix)
 
 as_task() {
     sudo --non-interactive --user="$user" -- "$@"
@@ -66,7 +74,7 @@ rsync --recursive --links --perms --times "${generated[@]}" "${task_rsh[@]}" "$r
 status=0
 as_task env --ignore-environment HOME="$home" PATH="$PATH" LANG=C.UTF-8 \
     JAVA_HOME="${JAVA_HOME:-}" ANDROID_HOME="${ANDROID_HOME:-}" \
-    bash -c 'cd -- "$1" && shift && exec "$@"' bash "$staging/$prefix" "$@" || status=$?
+    bash -c 'cd -- "$1" && shift && exec "$@"' bash "$staging" "$@" || status=$?
 
 end_task_processes
 
@@ -96,7 +104,7 @@ while IFS= read -r -d '' entry; do
     elif [[ ! -e $returned/$path && ! -L $returned/$path && ! -L $target ]]; then
         rm -f -- "$target"
     fi
-done < <(git --no-optional-locks --git-dir="$root/.git" --work-tree="$returned" \
-    status --porcelain=v1 -z --untracked-files=all --no-renames)
+done < <(git -C "$returned" --no-optional-locks --git-dir="$root/.git" --work-tree="$returned" \
+    status --porcelain=v1 -z --untracked-files=all --no-renames -- "${returns[@]}")
 
 exit "$status"
