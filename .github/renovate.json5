@@ -251,9 +251,9 @@
     },
     {
       matchManagers: ['gradle-wrapper'],
-      // Renovate only moves distributionUrl; the wrapper task also brings gradlew and the wrapper jar along.
+      // Renovate only moves distributionUrl.
       postUpgradeTasks: {
-        commands: ['./gradlew --console=plain wrapper --gradle-version {{{newVersion}}}'],
+        commands: ['bash .github/renovate/gradle-wrapper.sh {{{newVersion}}}'],
         fileFilters: ['gradle/wrapper/**', 'gradlew', 'gradlew.bat'],
         executionMode: 'update',
       },

@@ -13,7 +13,7 @@ module.exports = {
   allowedCommands: [
     '^npm ci --ignore-scripts$',
     '^npm run build$',
-    '^\\./gradlew --console=plain wrapper --gradle-version \\d[\\w.-]*$',
+    '^bash \\.github/renovate/gradle-wrapper\\.sh \\d[\\w.-]*$',
     '^\\./gradlew --console=plain :desktop:updateChromiumLicences :sources:web-view:jcef:updateJcefApi$',
     '^bash \\.github/renovate/pin-checksums\\.sh [a-z-]+$',
     '^python3 \\.github/renovate/release-checksums\\.py [\\w.-]+:[\\w.-]+ [\\w.-]+$',
