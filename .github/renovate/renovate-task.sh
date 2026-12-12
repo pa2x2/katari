@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Runs one postUpgradeTasks command as the renovate-task user that isolate-commands.sh creates; installed there as
-# /opt/renovate-task/renovate-task. The command runs code from the updates it follows, so it works on a copy of Renovate's
-# clone without .git, whose remote URL holds the app's token, and in an environment without the GIT_CONFIG_* settings
-# Renovate passes it, which hold the token too. Its processes end with it. Of what it leaves, only regular files that
-# git doesn't ignore come back, and never git's own files, such as .gitignore.
+# /opt/renovate-task/renovate-task. The command runs code from the updates it follows, so it works on a copy of
+# Renovate's clone without .git, whose remote URL holds the app's token, and in an environment without the GIT_CONFIG_*
+# settings Renovate passes it, which hold the token too. It starts with nothing an earlier command left, so one update's
+# code can't change what another update commits, and leaves no process behind. Of what it leaves, only regular files
+# that git doesn't ignore come back, and never git's own files, such as .gitignore.
 #
 #     renovate-task <command> [<argument>...]
 set -euo pipefail
@@ -14,11 +15,14 @@ if (( $# == 0 )); then
 fi
 
 user=renovate-task
-staging=/home/$user/clone
-# What the commands make and never commit. It stays on the task's side between commands and is never sent back.
-generated=(--filter='- /.git/' --filter='- node_modules/' --filter='- build/' --filter='- .gradle/' --filter='- .kotlin/')
-# rsync starts its other side as `<rsh> <host> rsync --server …`; with the host env, that is `env rsync --server …` as the
-# task's user.
+home=/home/$user
+staging=$home/clone
+# What the commands make and never commit, which never comes back.
+generated=(
+    --filter='- /.git/' --filter='- node_modules/' --filter='- build/' --filter='- .gradle/' --filter='- .kotlin/'
+)
+# rsync starts its other side as `<rsh> <host> rsync --server …`; with the host env, that is `env rsync --server …` as
+# the task's user.
 task_rsh=(--rsh="sudo --non-interactive --user=$user --")
 
 root=$(git rev-parse --show-toplevel)
@@ -28,16 +32,43 @@ as_task() {
     sudo --non-interactive --user="$user" -- "$@"
 }
 
-rsync --recursive --links --perms --times --delete "${generated[@]}" "${task_rsh[@]}" "$root/" "env:$staging/"
+# Every process of the task's user, those whose parents have ended among them: one signal to all of them leaves none to
+# start another. A process left running could change the copy after it has come back, or what the next command makes.
+# kill -1 succeeds whenever any other process exists, so pgrep tells when none of the user's is left.
+end_task_processes() {
+    # shellcheck disable=SC2016 # expanded by the task's shell
+    as_task bash -c '
+        for _ in {1..50}; do
+            kill -KILL -1 2> /dev/null
+            pgrep --uid "$UID" --ignore-ancestors > /dev/null && { sleep 0.1; continue; }
+            if (( $? == 1 )); then exit 0; fi
+            exit 2
+        done
+        exit 1
+    '
+}
+
+end_task_processes
+# Besides its home, the user can write only in the shared temporary folders isolate-commands.sh lists.
+mapfile -t shared < /opt/renovate-task/shared
+# shellcheck disable=SC2016 # expanded by the task's shell
+as_task bash -c '
+    set -euo pipefail
+    find "$@" -mindepth 1 -maxdepth 1 -user "$(id -un)" -print0 |
+        while IFS= read -r -d "" entry; do
+            if [[ ! -L $entry ]]; then chmod --recursive u+rwx -- "$entry"; fi
+            rm -rf -- "$entry"
+        done
+' bash "$home" "${shared[@]}"
+
+rsync --recursive --links --perms --times "${generated[@]}" "${task_rsh[@]}" "$root/" "env:$staging/"
 
 status=0
-as_task env --ignore-environment HOME="/home/$user" PATH="$PATH" LANG=C.UTF-8 \
+as_task env --ignore-environment HOME="$home" PATH="$PATH" LANG=C.UTF-8 \
     JAVA_HOME="${JAVA_HOME:-}" ANDROID_HOME="${ANDROID_HOME:-}" \
     bash -c 'cd -- "$1" && shift && exec "$@"' bash "$staging/$prefix" "$@" || status=$?
 
-# A process left running would see the token in the command lines of Renovate's next git commands, were /proc not
-# hiding them, and could change the copy after it has come back.
-as_task pkill --signal KILL --uid "$user" || true
+end_task_processes
 
 returned=$(mktemp --directory)
 trap 'rm -rf -- "$returned"' EXIT

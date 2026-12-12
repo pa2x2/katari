@@ -215,8 +215,7 @@
       groupName: 'extension script bundles',
       // The bundles are committed with their SHA256SUMS, which only a rebuild brings up to date.
       postUpgradeTasks: {
-        commands: ['renovate-task npm ci --ignore-scripts', 'renovate-task npm run build'],
-        workingDirTemplate: '{{{packageFileDir}}}',
+        commands: ['renovate-task bash .github/renovate/rebuild-bundle.sh {{{packageFileDir}}}'],
         fileFilters: [
           'tools/*/SHA256SUMS',
           'sources/source-compat/src/commonMain/resources/eu/kanade/tachiyomi/source/lnreader/libs/**',

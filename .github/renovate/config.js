@@ -11,8 +11,7 @@ module.exports = {
   // each runs through renovate-task (.github/renovate/renovate-task.sh), out of reach of the app's token, which Renovate
   // gives to the git remote of its clone and to the commands' environment.
   allowedCommands: [
-    '^renovate-task npm ci --ignore-scripts$',
-    '^renovate-task npm run build$',
+    '^renovate-task bash \\.github/renovate/rebuild-bundle\\.sh tools/[\\w-]+$',
     '^renovate-task bash \\.github/renovate/gradle-wrapper\\.sh \\d[\\w.-]*$',
     '^renovate-task \\./gradlew --console=plain :desktop:updateChromiumLicences :sources:web-view:jcef:updateJcefApi$',
     '^renovate-task bash \\.github/renovate/pin-checksums\\.sh [a-z-]+$',
