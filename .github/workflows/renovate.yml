@@ -69,18 +69,14 @@ jobs:
           client-id: ${{ secrets.RENOVATE_CLIENT_ID }}
           private-key: ${{ secrets.RENOVATE_PRIVATE_KEY }}
 
-      - name: Give up root
-        # As the runner's user without sudo or Docker, and with the kernel keeping a process out of its ancestors'
-        # memory, postUpgradeTasks commands can't read the app's key from the runner, which holds it for the whole job.
-        run: |
-          sudo systemctl stop docker.socket docker.service
-          sudo rm /etc/sudoers.d/runner
-          if sudo -n true 2> /dev/null || docker info > /dev/null 2>&1; then exit 1; fi
-          (( $(< /proc/sys/kernel/yama/ptrace_scope) >= 1 ))
+      - name: Isolate the postUpgradeTasks commands
+        run: bash .github/renovate/isolate-commands.sh
 
       - name: Run Renovate
         env:
           RENOVATE_TOKEN: ${{ steps.token.outputs.token }}
+          # Under the runner's home, which isolate-commands.sh closes to the commands' user, rather than /tmp.
+          RENOVATE_BASE_DIR: ${{ runner.temp }}/renovate
           RENOVATE_CONFIG_FILE: .github/renovate/config.js
           RENOVATE_X_STATIC_REPO_CONFIG_FILE: .github/renovate.json5
           LOG_LEVEL: info

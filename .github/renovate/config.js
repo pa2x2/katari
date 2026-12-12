@@ -8,16 +8,16 @@ module.exports = {
   // Commits made through the API are signed by GitHub as the app's.
   platformCommit: 'enabled',
   // Exactly the postUpgradeTasks commands in .github/renovate.json5. They run code from the packages being updated, so
-  // they see only the basic environment Renovate passes on and the two variables below. The app's token is within their
-  // reach all the same: Renovate gives it to the git remote of the clone they run in.
+  // each runs through renovate-task (.github/renovate/renovate-task.sh), out of reach of the app's token, which Renovate
+  // gives to the git remote of its clone and to the commands' environment.
   allowedCommands: [
-    '^npm ci --ignore-scripts$',
-    '^npm run build$',
-    '^bash \\.github/renovate/gradle-wrapper\\.sh \\d[\\w.-]*$',
-    '^\\./gradlew --console=plain :desktop:updateChromiumLicences :sources:web-view:jcef:updateJcefApi$',
-    '^bash \\.github/renovate/pin-checksums\\.sh [a-z-]+$',
-    '^python3 \\.github/renovate/release-checksums\\.py [\\w.-]+:[\\w.-]+ [\\w.-]+$',
-    '^python3 \\.github/renovate/follow-pom\\.py [\\w-]+ [\\w.-]+:[\\w.-]+:[\\w.-]+ [\\w.-]+(:[\\w.-]+)?$',
+    '^renovate-task npm ci --ignore-scripts$',
+    '^renovate-task npm run build$',
+    '^renovate-task bash \\.github/renovate/gradle-wrapper\\.sh \\d[\\w.-]*$',
+    '^renovate-task \\./gradlew --console=plain :desktop:updateChromiumLicences :sources:web-view:jcef:updateJcefApi$',
+    '^renovate-task bash \\.github/renovate/pin-checksums\\.sh [a-z-]+$',
+    '^renovate-task python3 \\.github/renovate/release-checksums\\.py [\\w.-]+:[\\w.-]+ [\\w.-]+$',
+    '^renovate-task python3 \\.github/renovate/follow-pom\\.py [\\w-]+ [\\w.-]+:[\\w.-]+:[\\w.-]+ [\\w.-]+(:[\\w.-]+)?$',
   ],
   customEnvVariables: {
     JAVA_HOME: process.env.JAVA_HOME,
