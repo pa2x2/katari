@@ -132,7 +132,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A borderless button around content other buttons can't hold, such as an icon with a label over video | `ContentButton` | Not for an icon and a label in a row: check `ActionButton` and `StackedActionButton` first |
 | A chapter's or group's download state as a button, a group's ring in one piece per chapter | `DownloadIndicator` | |
 | Resume an entry from its cover or row, with its progress around the edge | `ResumeButton` | |
-| A screen's refresh | `PullRefresh`, `RefreshButton`, `refreshAppBarAction`, `refreshMenuAction` | Pull to refresh always comes with a button or app bar action; a home tab's refresh sits in its ⋮ (`refreshMenuAction`) |
+| A screen's refresh | `PullRefresh`, `RefreshButton`, `refreshAppBarAction` | Pull to refresh always comes with a button or app bar action |
 | The ways on from a page that explains something before the person starts, such as setting up a feature | `PageActions` | Under its row group cards and as wide as them: the main one filled, the others outlined below it |
 
 ## Choices and input

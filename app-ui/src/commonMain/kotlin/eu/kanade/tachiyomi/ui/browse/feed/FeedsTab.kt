@@ -51,7 +51,7 @@ import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.FloatingToolbarBox
 import app.katari.presentation.kit.navigation.FullWindowContent
 import app.katari.presentation.kit.refresh.PullRefresh
-import app.katari.presentation.kit.refresh.refreshMenuAction
+import app.katari.presentation.kit.refresh.refreshAppBarAction
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.ui.di.LocalAppUiGraph
@@ -128,7 +128,7 @@ fun Screen.feedsTab(contentMode: SourceFeedContentMode = SourceFeedContentMode.B
                     onClick = viewModel::showCreateDialog,
                 ),
             )
-            timelineRefresh?.let { add(refreshMenuAction(onClick = it.refresh, enabled = !it.refreshing)) }
+            timelineRefresh?.let { add(refreshAppBarAction(onClick = it.refresh, enabled = !it.refreshing)) }
             add(
                 AppBar.OverflowAction(
                     title = stringResource(MR.strings.browse_manage_feeds),

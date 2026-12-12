@@ -12,7 +12,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.SearchAppBar
-import app.katari.presentation.kit.refresh.refreshMenuAction
+import app.katari.presentation.kit.refresh.refreshAppBarAction
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.profiles.ui.switcher.ActiveProfileButton
 import kotlinx.collections.immutable.toPersistentList
@@ -107,9 +107,9 @@ private fun LibraryRegularToolbar(
                     )
                     add(displayAction)
                     onClickRefresh?.let {
-                        add(refreshMenuAction(onClick = it, title = updateCurrentGroupTitle))
+                        add(refreshAppBarAction(onClick = it, title = updateCurrentGroupTitle))
                     }
-                    // An ungrouped library shows everything on one page, which the refresh above already updates.
+                    // An ungrouped library shows everything on one page, which the refresh icon already updates.
                     if (currentGrouping.dimensions.isNotEmpty()) {
                         onClickGlobalUpdate?.let {
                             add(
