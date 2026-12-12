@@ -8,19 +8,14 @@ module.exports = {
   // Commits made through the API are signed by GitHub as the app's.
   platformCommit: 'enabled',
   // Exactly the postUpgradeTasks commands in .github/renovate.json5. They run code from the packages being updated, so
-  // they see only the basic environment Renovate passes on and the two variables below. The app's token is within their
-  // reach all the same: Renovate gives it to the git remote of the clone they run in.
+  // each runs through renovate-task (.github/renovate/renovate-task.sh), out of reach of the app's token, which Renovate
+  // gives to the git remote of its clone and to the commands' environment.
   allowedCommands: [
-    '^npm ci --ignore-scripts$',
-    '^npm run build$',
-    '^bash \\.github/renovate/gradle-wrapper\\.sh \\d[\\w.-]*$',
-    '^\\./gradlew --console=plain :desktop:updateChromiumLicences :sources:web-view:jcef:updateJcefApi$',
-    '^bash \\.github/renovate/pin-checksums\\.sh [a-z-]+$',
-    '^python3 \\.github/renovate/release-checksums\\.py [\\w.-]+:[\\w.-]+ [\\w.-]+$',
-    '^python3 \\.github/renovate/follow-pom\\.py [\\w-]+ [\\w.-]+:[\\w.-]+:[\\w.-]+ [\\w.-]+(:[\\w.-]+)?$',
+    '^renovate-task tools/\\*/SHA256SUMS sources/source-compat/src/commonMain/resources/eu/kanade/tachiyomi/source/lnreader/libs/\\*\\* sources/script-runtime/src/commonMain/resources/app/katari/script/runtime/web/url\\.js app/licences/\\*\\* -- bash \\.github/renovate/rebuild-bundle\\.sh tools/[\\w-]+$',
+    '^renovate-task gradle/wrapper/\\*\\* gradlew gradlew\\.bat -- bash \\.github/renovate/gradle-wrapper\\.sh \\d[\\w.-]*$',
+    '^renovate-task gradle/libs\\.versions\\.toml gradle/verification-metadata\\.xml desktop/licences/\\*\\* -- \\./gradlew --console=plain :desktop:updateChromiumLicences :sources:web-view:jcef:updateJcefApi$',
+    '^renovate-task gradle/katari\\.versions\\.toml -- bash \\.github/renovate/pin-checksums\\.sh [a-z-]+$',
+    '^renovate-task gradle/verification-metadata\\.xml -- python3 \\.github/renovate/release-checksums\\.py [\\w.-]+:[\\w.-]+ [\\w.-]+$',
+    '^renovate-task gradle/libs\\.versions\\.toml -- python3 \\.github/renovate/follow-pom\\.py [\\w-]+ [\\w.-]+:[\\w.-]+:[\\w.-]+ [\\w.-]+(:[\\w.-]+)?$',
   ],
-  customEnvVariables: {
-    JAVA_HOME: process.env.JAVA_HOME,
-    ANDROID_HOME: process.env.ANDROID_HOME,
-  },
 };

@@ -5,10 +5,6 @@ inputs:
   cache-encryption-key:
     description: Key that encrypts the configuration cache stored in the Gradle cache
     required: false
-  cache-read-only:
-    description: Restores the cache without saving it, for a job that runs code no one has reviewed yet
-    required: false
-    default: 'false'
 
 runs:
   using: composite
@@ -19,7 +15,7 @@ runs:
       id: cache
       shell: bash
       env:
-        READ_ONLY: ${{ inputs.cache-read-only == 'true' || (github.ref != 'refs/heads/main' && github.ref != 'refs/heads/upcoming') }}
+        READ_ONLY: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/upcoming' }}
         # Each job unpacks only the runtimes it starts, so one job's entry would lack another's
         RUNTIMES_KEY: katari-runtimes-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('gradle/katari.versions.toml') }}
       run: |
@@ -33,7 +29,7 @@ runs:
         distribution: temurin
 
     - name: Set up Gradle
-      uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       with:
         cache-encryption-key: ${{ inputs.cache-encryption-key }}
         cache-read-only: ${{ steps.cache.outputs.read-only }}

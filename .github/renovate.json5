@@ -1,5 +1,5 @@
-// Run by .github/workflows/renovate.yml. What only the runner may set, which postUpgradeTasks commands may run and what
-// they see of its environment, is in .github/renovate/config.js.
+// Run by .github/workflows/renovate.yml. What only the runner may set, such as which postUpgradeTasks commands may run,
+// is in .github/renovate/config.js.
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [
@@ -183,6 +183,8 @@
       datasourceTemplate: 'pypi',
     },
   ],
+  // Each postUpgradeTasks command runs through renovate-task (.github/renovate/renovate-task.sh), which brings back
+  // only the files named before its --, so those are all Renovate commits.
   packageRules: [
     {
       matchFileNames: ['.github/workflows/**', '.github/actions/**'],
@@ -217,13 +219,8 @@
       groupName: 'extension script bundles',
       // The bundles are committed with their SHA256SUMS, which only a rebuild brings up to date.
       postUpgradeTasks: {
-        commands: ['npm ci --ignore-scripts', 'npm run build'],
-        workingDirTemplate: '{{{packageFileDir}}}',
-        fileFilters: [
-          'tools/*/SHA256SUMS',
-          'sources/source-compat/src/commonMain/resources/eu/kanade/tachiyomi/source/lnreader/libs/**',
-          'sources/script-runtime/src/commonMain/resources/app/katari/script/runtime/web/url.js',
-          'app/licences/**',
+        commands: [
+          'renovate-task tools/*/SHA256SUMS sources/source-compat/src/commonMain/resources/eu/kanade/tachiyomi/source/lnreader/libs/** sources/script-runtime/src/commonMain/resources/app/katari/script/runtime/web/url.js app/licences/** -- bash .github/renovate/rebuild-bundle.sh {{{packageFileDir}}}',
         ],
         executionMode: 'update',
       },
@@ -267,8 +264,7 @@
       matchManagers: ['gradle-wrapper'],
       // Renovate only moves distributionUrl.
       postUpgradeTasks: {
-        commands: ['bash .github/renovate/gradle-wrapper.sh {{{newVersion}}}'],
-        fileFilters: ['gradle/wrapper/**', 'gradlew', 'gradlew.bat'],
+        commands: ['renovate-task gradle/wrapper/** gradlew gradlew.bat -- bash .github/renovate/gradle-wrapper.sh {{{newVersion}}}'],
         executionMode: 'update',
       },
     },
@@ -308,8 +304,9 @@
       // gradle/verification-metadata.xml pins these by the sums each release publishes.
       matchDepNames: ['io.github.pa2x2:*', 'app.katari.libmpv:libmpv-android'],
       postUpgradeTasks: {
-        commands: ['python3 .github/renovate/release-checksums.py {{{depName}}} {{{newVersion}}}'],
-        fileFilters: ['gradle/verification-metadata.xml'],
+        commands: [
+          'renovate-task gradle/verification-metadata.xml -- python3 .github/renovate/release-checksums.py {{{depName}}} {{{newVersion}}}',
+        ],
         executionMode: 'update',
       },
     },
@@ -317,8 +314,9 @@
       // dex2jar is built against one asm, which the app must then use too.
       matchPackageNames: ['de.femtopedia.dex2jar:dex-translator'],
       postUpgradeTasks: {
-        commands: ['python3 .github/renovate/follow-pom.py asm {{{packageName}}}:{{{newVersion}}} org.ow2.asm'],
-        fileFilters: ['gradle/libs.versions.toml'],
+        commands: [
+          'renovate-task gradle/libs.versions.toml -- python3 .github/renovate/follow-pom.py asm {{{packageName}}}:{{{newVersion}}} org.ow2.asm',
+        ],
         executionMode: 'update',
       },
     },
@@ -326,8 +324,9 @@
       // okhttp-brotli brings one Brotli decoder, which the app keeps as its only one.
       matchPackageNames: ['com.squareup.okhttp3:okhttp-brotli'],
       postUpgradeTasks: {
-        commands: ['python3 .github/renovate/follow-pom.py brotli {{{packageName}}}:{{{newVersion}}} org.brotli:dec'],
-        fileFilters: ['gradle/libs.versions.toml'],
+        commands: [
+          'renovate-task gradle/libs.versions.toml -- python3 .github/renovate/follow-pom.py brotli {{{packageName}}}:{{{newVersion}}} org.brotli:dec',
+        ],
         executionMode: 'update',
       },
     },
@@ -347,15 +346,9 @@
       groupName: 'JetBrains Runtime',
       postUpgradeTasks: {
         commands: [
-          'bash .github/renovate/pin-checksums.sh jbr',
+          'renovate-task gradle/katari.versions.toml -- bash .github/renovate/pin-checksums.sh jbr',
           // The JCEF API and the licences screen's Chromium follow the runtime; the build checks both.
-          './gradlew --console=plain :desktop:updateChromiumLicences :sources:web-view:jcef:updateJcefApi',
-        ],
-        fileFilters: [
-          'gradle/katari.versions.toml',
-          'gradle/libs.versions.toml',
-          'gradle/verification-metadata.xml',
-          'desktop/licences/**',
+          'renovate-task gradle/libs.versions.toml gradle/verification-metadata.xml desktop/licences/** -- ./gradlew --console=plain :desktop:updateChromiumLicences :sources:web-view:jcef:updateJcefApi',
         ],
         executionMode: 'update',
       },
@@ -364,8 +357,9 @@
       matchDepNames: ['appimagetool', 'AppImage runtime'],
       groupName: 'AppImage tools',
       postUpgradeTasks: {
-        commands: ['bash .github/renovate/pin-checksums.sh {{{replace " " "-" (lowercase depName)}}}'],
-        fileFilters: ['gradle/katari.versions.toml'],
+        commands: [
+          'renovate-task gradle/katari.versions.toml -- bash .github/renovate/pin-checksums.sh {{{replace " " "-" (lowercase depName)}}}',
+        ],
         executionMode: 'update',
       },
     },
@@ -384,8 +378,7 @@
     {
       matchDepNames: ['Temurin JRE'],
       postUpgradeTasks: {
-        commands: ['bash .github/renovate/pin-checksums.sh sync-server-runtime'],
-        fileFilters: ['gradle/katari.versions.toml'],
+        commands: ['renovate-task gradle/katari.versions.toml -- bash .github/renovate/pin-checksums.sh sync-server-runtime'],
         executionMode: 'update',
       },
     },
