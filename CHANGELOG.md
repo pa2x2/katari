@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.12.1] - 2026-12-12
+
+### Changed
+
+- **Video player:** The panels behind the controls are see-through, so the picture shows through them.
+
+### Fixed
+
+- **Appearance:** Dividers and card frames show on sheets in the dark *Default* theme.
+
 ## [3.12.0] - 2026-12-11
 
 > Before updating: Syncing needs sync server 1.3.0, so update your server first, or this device stops syncing until you do.
@@ -1720,7 +1730,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.12.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.12.1...HEAD
+[3.12.1]: https://github.com/pa2x2/katari/releases/tag/v3.12.1
 [3.12.0]: https://github.com/pa2x2/katari/releases/tag/v3.12.0
 [3.11.2]: https://github.com/pa2x2/katari/releases/tag/v3.11.2
 [3.11.1]: https://github.com/pa2x2/katari/releases/tag/v3.11.1

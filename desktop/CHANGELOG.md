@@ -1,5 +1,19 @@
 # Desktop Changelog
 
+## [1.9.2] - 2026-12-12
+
+### Changed
+
+- **Video player:** The panels behind the controls are see-through, so the picture shows through them.
+
+### Improved
+
+- **App:** An update installs only when it is signed with Katari's release key.
+
+### Fixed
+
+- **Appearance:** Dividers and card frames show on sheets in the dark *Default* theme.
+
 ## [1.9.1] - 2026-12-12
 
 ### Changed
@@ -837,7 +851,8 @@
 - Cloudflare checks and extension logins open in a built-in web view.
 - The AppImage checks for new desktop releases and updates itself.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.9.1...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.9.2...HEAD
+[1.9.2]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.9.2
 [1.9.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.9.1
 [1.9.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.9.0
 [1.8.3]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.8.3
