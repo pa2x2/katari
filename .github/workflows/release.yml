@@ -16,6 +16,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   get_tag:
     name: Decide what to release
@@ -371,21 +374,18 @@ jobs:
           TAG: ${{ needs.get_tag.outputs.desktop_tag }}
         run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA"
 
-  release_server:
-    name: Create GitHub Release (sync server)
+  # The image is built only when the draft is published, so a failing server must stop the draft here.
+  test_server:
+    name: Test (sync server)
     runs-on: ubuntu-26.04
     needs: get_tag
     if: needs.get_tag.outputs.server_tag != ''
-    permissions:
-      contents: write
-    env:
-      TAG: ${{ needs.get_tag.outputs.server_tag }}
-      VERSION: ${{ needs.get_tag.outputs.server_version }}
-      NOTES: ${{ needs.get_tag.outputs.server_notes }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -398,10 +398,21 @@ jobs:
         with:
           cache-disabled: true
 
-      # The image is built only when the draft is published, so a failing server must stop the draft here.
       - name: Test the server
         run: ./gradlew :features:sync:server:test
 
+  release_server:
+    name: Create GitHub Release (sync server)
+    runs-on: ubuntu-26.04
+    needs: [get_tag, test_server]
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.get_tag.outputs.server_tag }}
+      VERSION: ${{ needs.get_tag.outputs.server_version }}
+      NOTES: ${{ needs.get_tag.outputs.server_notes }}
+
+    steps:
       - name: Write the release notes
         shell: bash
         run: |
