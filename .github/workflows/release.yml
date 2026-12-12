@@ -118,7 +118,7 @@ jobs:
 
       # The PostHog Gradle plugin uploads the R8 mapping with it, so PostHog can deobfuscate the release's crash reports
       - name: Install the PostHog CLI
-        run: npm install --global hog@1.2.0
+        run: npm install --global hog@1.2.1
 
       # The project token is passed here alone, so only a release sends to PostHog
       - name: Build
