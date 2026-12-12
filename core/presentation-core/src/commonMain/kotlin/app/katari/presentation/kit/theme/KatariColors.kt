@@ -106,9 +106,6 @@ class KatariColors internal constructor(
     /** Shade laid over video or page images behind controls. */
     val mediaScrim: Color = MEDIA_DARK.copy(alpha = MEDIA_SCRIM_ALPHA)
 
-    /** The edge of the shade behind a player's controls, which fades out from there. */
-    val mediaControlsShade: Color = MEDIA_DARK.copy(alpha = MEDIA_CONTROLS_SHADE_ALPHA)
-
     /** The darkest shade over video or page images, for a full-screen layer whose text must read over any picture. */
     val mediaScrimEdge: Color = MEDIA_DARK.copy(alpha = MEDIA_SCRIM_EDGE_ALPHA)
 
@@ -118,6 +115,9 @@ class KatariColors internal constructor(
      * the normal surface colours.
      */
     val chrome: Color = scheme.surfaceContainer
+
+    /** A viewer's panels laid over video: the chrome colour, see-through, so the picture shows under the controls. */
+    val videoChrome: Color = chrome.copy(alpha = VIDEO_CHROME_ALPHA)
 
     /** Background behind video and pages. */
     val media: Color = MEDIA_DARK
@@ -236,7 +236,7 @@ private const val DISABLED_CONTAINER_ALPHA = 0.12f
 private const val MEDIA_VARIANT_ALPHA = 0.7f
 private const val MEDIA_SCRIM_ALPHA = 0.6f
 private const val MEDIA_SCRIM_EDGE_ALPHA = 0.8f
-private const val MEDIA_CONTROLS_SHADE_ALPHA = 0.5f
+private const val VIDEO_CHROME_ALPHA = 0.5f
 
 private val MEDIA_LIGHT = Color.White
 private val MEDIA_DARK = Color.Black

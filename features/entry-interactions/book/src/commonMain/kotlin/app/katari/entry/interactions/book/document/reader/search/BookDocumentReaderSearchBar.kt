@@ -10,6 +10,7 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.navigation.SearchToolbar
 import app.katari.presentation.kit.navigation.ViewerPanel
+import app.katari.presentation.kit.navigation.ViewerPanelBackdrop
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
 import app.katari.presentation.kit.surface.OverlayPill
 import tachiyomi.i18n.*
@@ -30,6 +31,7 @@ internal fun BookDocumentReaderSearchBar(
     val matchCount = search.matches.size
     ViewerPanel(
         edge = ViewerPanelEdge.Top,
+        backdrop = ViewerPanelBackdrop.Pages,
         attached = {
             if (query.isNotBlank()) {
                 OverlayPill {

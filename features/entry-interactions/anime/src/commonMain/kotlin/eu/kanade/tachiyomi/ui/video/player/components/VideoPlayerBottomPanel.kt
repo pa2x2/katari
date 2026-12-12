@@ -18,6 +18,7 @@ import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.button.IconButtonSize
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.navigation.ViewerPanel
+import app.katari.presentation.kit.navigation.ViewerPanelBackdrop
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -67,7 +68,7 @@ internal fun VideoPlayerBottomPanel(
             }
         }
     }
-    ViewerPanel(edge = ViewerPanelEdge.Bottom, modifier = modifier) {
+    ViewerPanel(edge = ViewerPanelEdge.Bottom, backdrop = ViewerPanelBackdrop.Video, modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

@@ -22,6 +22,7 @@ import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.button.IconButtonSize
 import app.katari.presentation.kit.navigation.ViewerPanel
+import app.katari.presentation.kit.navigation.ViewerPanelBackdrop
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
 import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.theme.KatariTheme
@@ -44,7 +45,7 @@ internal fun VideoPlayerTopBar(
     onChildWebViewAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ViewerPanel(edge = ViewerPanelEdge.Top, modifier = modifier) {
+    ViewerPanel(edge = ViewerPanelEdge.Top, backdrop = ViewerPanelBackdrop.Video, modifier = modifier) {
         VideoPlayerTopBarRow {
             VideoPlayerHeading(
                 videoTitle = videoTitle,
