@@ -36,8 +36,20 @@
         '{"releases": $distinct($map(releases.version, function($line, $i, $lines) {($match := $match($line, /<remotePackage path="{{{packageName}}}">/); $match and $contains($filter($lines[[$i..($i + 80)]], function($l) { $contains($l, "<channelRef ") })[0], \'"channel-0"\') ? $match[0].groups[0])})).{"version": $}}',
       ],
     },
+    'java-lts': {
+      defaultRegistryUrlTemplate: 'https://api.adoptium.net/v3/info/available_releases',
+      transformTemplates: ['{"releases": available_lts_releases.{"version": $string($)}}'],
+    },
   },
   customManagers: [
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^\\.github/\\.java-version$/', '/^jitpack\\.yml$/'],
+      matchStrings: ['^(?<currentValue>\\d+)\\n', '- openjdk(?<currentValue>\\d+)\\n'],
+      depNameTemplate: 'build JDK',
+      datasourceTemplate: 'custom.java-lts',
+      versioningTemplate: 'loose',
+    },
     {
       customType: 'regex',
       managerFilePatterns: ['/^gradle/katari\\.versions\\.toml$/'],
