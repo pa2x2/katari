@@ -90,7 +90,6 @@ jobs:
     runs-on: ubuntu-26.04
     needs: get_tag
     if: needs.get_tag.outputs.tag != ''
-    # The signing key and the PostHog secrets live in this environment, which gives them only to runs on main.
     environment: release
     permissions:
       contents: read
