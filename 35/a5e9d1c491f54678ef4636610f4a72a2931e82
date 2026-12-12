@@ -1,0 +1,41 @@
+.github/workflows/release.yml
+  s_b9f5b174499323::t_94f22f8e786463 338-391,395,400,403-404,406,410-412,421-423
+app-ui/src/commonMain/kotlin/app/katari/appupdate/ui/AppUpdateText.kt
+  s_b9f5b174499323::t_242f8154929861 27
+app/src/main/java/app/katari/appupdate/mpvaddon/MpvAddonController.kt
+  s_b9f5b174499323::t_2bc5028c925e38 348,350
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_b9f5b174499323::t_c19f8b8a1280fc 3437
+desktop/src/main/kotlin/app/katari/desktop/release/DesktopRelease.kt
+  s_b9f5b174499323::t_39fcf95c78aef7 4-7,17-29
+desktop/src/main/kotlin/app/katari/desktop/release/SignedReleaseManifest.kt
+  s_b9f5b174499323::t_7a4501952b78e1 1-70
+desktop/src/main/kotlin/app/katari/desktop/update/DesktopAppUpdatePlatform.kt
+  s_b9f5b174499323::t_33ac49ac5c0a2e 9,11,18,29-30,37,52-55,71-81,86-88
+desktop/src/test/kotlin/app/katari/desktop/release/SignedReleaseManifestTest.kt
+  s_b9f5b174499323::t_1a8703a2b8a72a 1-71
+features/app-update/src/commonMain/kotlin/app/katari/appupdate/AppUpdateError.kt
+  s_b9f5b174499323::t_67b5ebbdd37633 17,20-22
+features/app-update/src/commonMain/kotlin/app/katari/appupdate/AppUpdatePlatform.kt
+  s_b9f5b174499323::t_058942d519f7d9 35-38
+features/app-update/src/commonMain/kotlin/app/katari/appupdate/check/UpdateAsset.kt
+  s_b9f5b174499323::t_d42050d3a33b89 9
+features/app-update/src/commonMain/kotlin/app/katari/appupdate/download/UpdateDownloader.kt
+  s_b9f5b174499323::t_87bf0860235de8 32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "35a5e9d1c491f54678ef4636610f4a72a2931e82",
+  "prompts": {},
+  "sessions": {
+    "s_b9f5b174499323": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "779348eb-4cf0-4a50-ae34-b1ab9e5ad69c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
