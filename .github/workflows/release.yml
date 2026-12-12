@@ -304,12 +304,13 @@ jobs:
           # A suffixed version (v1.2.0-beta1) is offered in the app only on the Pre-release update channel.
           prerelease: ${{ contains(needs.get_tag.outputs.tag, '-') }}
 
+      # A PATCH that leaves out tag_name gives a draft an untagged-<hash> tag, which publishing then creates instead.
       - name: Title the draft after its tag
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_ID: ${{ steps.draft.outputs.id }}
           TAG: ${{ needs.get_tag.outputs.tag }}
-        run: gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -f name="$TAG" > /dev/null
+        run: gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -f name="$TAG" -f tag_name="$TAG" > /dev/null
 
   build_desktop:
     name: Build (desktop)
@@ -456,12 +457,13 @@ jobs:
           # GitHub's latest release is the Android app's, which the website's download buttons link
           make_latest: false
 
+      # A PATCH that leaves out tag_name gives a draft an untagged-<hash> tag, which publishing then creates instead.
       - name: Title the draft after its tag
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_ID: ${{ steps.draft.outputs.id }}
           TAG: ${{ needs.get_tag.outputs.desktop_tag }}
-        run: gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -f name="$TAG" > /dev/null
+        run: gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -f name="$TAG" -f tag_name="$TAG" > /dev/null
 
   # The image is built only when the draft is published, so a failing server must stop the draft here.
   test_server:
