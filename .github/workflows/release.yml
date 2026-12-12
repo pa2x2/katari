@@ -54,8 +54,10 @@ jobs:
         run: |
           set -euo pipefail
 
-          # A draft has no tag until it is published, and counts as released as well.
-          releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')"
+          # A draft has no tag until it is published. It counts as released once it is titled after its tag, which the
+          # jobs that fill it do last, so a draft a failed or cancelled run left without all its files is filled again.
+          releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false or .name == .tag_name) | .tag_name')"
 
           # release_of APP VERSION_FILE VERSION_PATTERN TAG_PREFIX CHANGELOG
           release_of() {
@@ -275,10 +277,11 @@ jobs:
             katari-foss
 
       - name: Create GitHub Release
+        id: draft
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ needs.get_tag.outputs.tag }}
-          name: ${{ needs.get_tag.outputs.tag }}
+          name: ${{ needs.get_tag.outputs.tag }} (incomplete)
           # The commit GitHub tags when the draft is published.
           target_commitish: ${{ github.sha }}
           body: |
@@ -300,6 +303,13 @@ jobs:
           draft: true
           # A suffixed version (v1.2.0-beta1) is offered in the app only on the Pre-release update channel.
           prerelease: ${{ contains(needs.get_tag.outputs.tag, '-') }}
+
+      - name: Title the draft after its tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ steps.draft.outputs.id }}
+          TAG: ${{ needs.get_tag.outputs.tag }}
+        run: gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -f name="$TAG" > /dev/null
 
   build_desktop:
     name: Build (desktop)
@@ -358,10 +368,11 @@ jobs:
           name: desktop-appimage
 
       - name: Create GitHub Release
+        id: draft
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ needs.get_tag.outputs.desktop_tag }}
-          name: ${{ needs.get_tag.outputs.desktop_tag }}
+          name: ${{ needs.get_tag.outputs.desktop_tag }} (incomplete)
           target_commitish: ${{ github.sha }}
           body: ${{ needs.get_tag.outputs.desktop_notes }}
           files: Katari-${{ needs.get_tag.outputs.desktop_version }}-x86_64.AppImage
@@ -370,6 +381,13 @@ jobs:
           prerelease: ${{ contains(needs.get_tag.outputs.desktop_version, '-') }}
           # GitHub's latest release is the Android app's, which the website's download buttons link
           make_latest: false
+
+      - name: Title the draft after its tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ steps.draft.outputs.id }}
+          TAG: ${{ needs.get_tag.outputs.desktop_tag }}
+        run: gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -f name="$TAG" > /dev/null
 
   # The image is built only when the draft is published, so a failing server must stop the draft here.
   test_server:
