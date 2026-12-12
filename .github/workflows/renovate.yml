@@ -70,6 +70,7 @@ jobs:
           private-key: ${{ secrets.RENOVATE_PRIVATE_KEY }}
 
       - name: Isolate the postUpgradeTasks commands
+        id: isolate
         run: bash .github/renovate/isolate-commands.sh
 
       - name: Run Renovate
@@ -80,4 +81,5 @@ jobs:
           RENOVATE_CONFIG_FILE: .github/renovate/config.js
           RENOVATE_X_STATIC_REPO_CONFIG_FILE: .github/renovate.json5
           LOG_LEVEL: info
-        run: .github/renovate/node_modules/.bin/renovate
+          RENOVATE_PATH: ${{ steps.isolate.outputs.path }}
+        run: PATH="$RENOVATE_PATH" .github/renovate/node_modules/.bin/renovate

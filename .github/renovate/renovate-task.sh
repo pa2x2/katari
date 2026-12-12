@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs one postUpgradeTasks command as the renovate-task user that isolate-commands.sh creates; installed there as
-# /usr/local/bin/renovate-task. The command runs code from the updates it follows, so it works on a copy of Renovate's
+# /opt/renovate-task/renovate-task. The command runs code from the updates it follows, so it works on a copy of Renovate's
 # clone without .git, whose remote URL holds the app's token, and in an environment without the GIT_CONFIG_* settings
 # Renovate passes it, which hold the token too. Its processes end with it. Of what it leaves, only regular files that
 # git doesn't ignore come back, and never git's own files, such as .gitignore.
