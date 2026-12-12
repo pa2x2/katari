@@ -1,6 +1,6 @@
 {
   "uniqueId": "npm:domutils",
-  "artifactVersion": "3.2.2, 4.0.2",
+  "artifactVersion": "3.2.2, 4.1.2",
   "name": "domutils",
   "description": "Utilities for working with htmlparser2's dom",
   "website": "https://github.com/fb55/domutils",
