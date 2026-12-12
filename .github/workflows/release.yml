@@ -357,19 +357,14 @@ jobs:
           name: desktop-appimage
           path: packages
 
+      # DESKTOP_UPDATE_KEY holds one PEM key, or two while a new key replaces the old one.
       - name: Write the signed manifest
         env:
-          KEY: ${{ secrets.DESKTOP_UPDATE_KEY }}
+          KEYS: ${{ secrets.DESKTOP_UPDATE_KEY }}
           VERSION: ${{ needs.get_tag.outputs.desktop_version }}
         shell: bash
         run: |
           set -euo pipefail
-
-          public="$(openssl pkey -in <(printf '%s\n' "$KEY") -pubout -outform DER | base64 -w0)"
-          if ! grep -qF "\"$public\"" source/desktop/src/main/kotlin/app/katari/desktop/release/DesktopRelease.kt; then
-            echo "::error::DESKTOP_UPDATE_KEY isn't one of DesktopRelease.updateKeys, so no installed app would take this release."
-            exit 1
-          fi
 
           manifest="$RUNNER_TEMP/manifest.json"
           for file in packages/*; do
@@ -378,9 +373,29 @@ jobs:
           done | jq -cs --arg version "$VERSION" '{version: $version, files: .}' > "$manifest"
           cat "$manifest"
 
-          signature="$(openssl pkeyutl -sign -rawin -inkey <(printf '%s\n' "$KEY") -in "$manifest" | base64 -w0)"
-          jq -cn --arg manifest "$(base64 -w0 "$manifest")" --arg signature "$signature" \
-            '{manifest: $manifest, signatures: [$signature]}' > "katari-desktop-$VERSION.update.json"
+          trusted="$(awk '/val updateKeys/,/^    }/' source/desktop/src/main/kotlin/app/katari/desktop/release/DesktopRelease.kt \
+            | sed -n 's/^ *"\([A-Za-z0-9+/=]*\)",$/\1/p')"
+          keys="$RUNNER_TEMP/keys"
+          mkdir -m 700 "$keys"
+          printf '%s\n' "$KEYS" | awk -v dir="$keys" '/^-----BEGIN /{n++} n{print > (dir "/" n ".pem")}'
+          signatures=()
+          shopt -s nullglob
+          for key in "$keys"/*.pem; do
+            public="$(openssl pkey -in "$key" -pubout -outform DER | base64 -w0)"
+            if ! grep -qxF "$public" <<< "$trusted"; then
+              echo "::error::DESKTOP_UPDATE_KEY holds a key that isn't in DesktopRelease.updateKeys, so no installed app would trust its signature."
+              exit 1
+            fi
+            signatures+=("$(openssl pkeyutl -sign -rawin -inkey "$key" -in "$manifest" | base64 -w0)")
+          done
+          rm -r "$keys"
+          if (( ${#signatures[@]} == 0 )); then
+            echo "::error::DESKTOP_UPDATE_KEY holds no PEM key."
+            exit 1
+          fi
+
+          jq -cn --arg manifest "$(base64 -w0 "$manifest")" '{manifest: $manifest, signatures: $ARGS.positional}' \
+            --args "${signatures[@]}" > "katari-desktop-$VERSION.update.json"
 
       - name: Upload the signed manifest
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

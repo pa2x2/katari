@@ -16,7 +16,8 @@ internal object DesktopRelease {
 
     /**
      * The keys a release's [SignedReleaseManifest] must be signed with to update the app, as base64 X.509 public keys.
-     * The release workflow refuses to sign with a key whose literal isn't in this file.
+     * The release workflow signs with each key in its `DESKTOP_UPDATE_KEY` secret and refuses one that isn't a line of
+     * this list on its own.
      */
     val updateKeys: List<PublicKey> by lazy {
         listOf(
