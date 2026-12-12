@@ -36,8 +36,20 @@
         '{"releases": $distinct($map(releases.version, function($line, $i, $lines) {($match := $match($line, /<remotePackage path="{{{packageName}}}">/); $match and $contains($filter($lines[[$i..($i + 80)]], function($l) { $contains($l, "<channelRef ") })[0], \'"channel-0"\') ? $match[0].groups[0])})).{"version": $}}',
       ],
     },
+    'java-lts': {
+      defaultRegistryUrlTemplate: 'https://api.adoptium.net/v3/info/available_releases',
+      transformTemplates: ['{"releases": available_lts_releases.{"version": $string($)}}'],
+    },
   },
   customManagers: [
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^\\.github/\\.java-version$/', '/^jitpack\\.yml$/'],
+      matchStrings: ['^(?<currentValue>\\d+)\\n', '- openjdk(?<currentValue>\\d+)\\n'],
+      depNameTemplate: 'build JDK',
+      datasourceTemplate: 'custom.java-lts',
+      versioningTemplate: 'loose',
+    },
     {
       customType: 'regex',
       managerFilePatterns: ['/^gradle/katari\\.versions\\.toml$/'],
@@ -205,6 +217,12 @@
       postUpgradeTasks: {
         commands: ['npm ci --ignore-scripts', 'npm run build'],
         workingDirTemplate: '{{{packageFileDir}}}',
+        fileFilters: [
+          'tools/*/SHA256SUMS',
+          'sources/source-compat/src/commonMain/resources/eu/kanade/tachiyomi/source/lnreader/libs/**',
+          'sources/script-runtime/src/commonMain/resources/app/katari/script/runtime/web/url.js',
+          'app/licences/**',
+        ],
         executionMode: 'update',
       },
     },
@@ -245,9 +263,10 @@
     },
     {
       matchManagers: ['gradle-wrapper'],
-      // Renovate only moves distributionUrl; the wrapper task also brings gradlew and the wrapper jar along.
+      // Renovate only moves distributionUrl.
       postUpgradeTasks: {
-        commands: ['./gradlew --console=plain wrapper --gradle-version {{{newVersion}}}'],
+        commands: ['bash .github/renovate/gradle-wrapper.sh {{{newVersion}}}'],
+        fileFilters: ['gradle/wrapper/**', 'gradlew', 'gradlew.bat'],
         executionMode: 'update',
       },
     },
@@ -288,6 +307,7 @@
       matchDepNames: ['io.github.pa2x2:*', 'app.katari.libmpv:libmpv-android'],
       postUpgradeTasks: {
         commands: ['python3 .github/renovate/release-checksums.py {{{depName}}} {{{newVersion}}}'],
+        fileFilters: ['gradle/verification-metadata.xml'],
         executionMode: 'update',
       },
     },
@@ -296,6 +316,7 @@
       matchPackageNames: ['de.femtopedia.dex2jar:dex-translator'],
       postUpgradeTasks: {
         commands: ['python3 .github/renovate/follow-pom.py asm {{{packageName}}}:{{{newVersion}}} org.ow2.asm'],
+        fileFilters: ['gradle/libs.versions.toml'],
         executionMode: 'update',
       },
     },
@@ -304,6 +325,7 @@
       matchPackageNames: ['com.squareup.okhttp3:okhttp-brotli'],
       postUpgradeTasks: {
         commands: ['python3 .github/renovate/follow-pom.py brotli {{{packageName}}}:{{{newVersion}}} org.brotli:dec'],
+        fileFilters: ['gradle/libs.versions.toml'],
         executionMode: 'update',
       },
     },
@@ -327,6 +349,12 @@
           // The JCEF API and the licences screen's Chromium follow the runtime; the build checks both.
           './gradlew --console=plain :desktop:updateChromiumLicences :sources:web-view:jcef:updateJcefApi',
         ],
+        fileFilters: [
+          'gradle/katari.versions.toml',
+          'gradle/libs.versions.toml',
+          'gradle/verification-metadata.xml',
+          'desktop/licences/**',
+        ],
         executionMode: 'update',
       },
     },
@@ -335,6 +363,7 @@
       groupName: 'AppImage tools',
       postUpgradeTasks: {
         commands: ['bash .github/renovate/pin-checksums.sh {{{replace " " "-" (lowercase depName)}}}'],
+        fileFilters: ['gradle/katari.versions.toml'],
         executionMode: 'update',
       },
     },
@@ -354,6 +383,7 @@
       matchDepNames: ['Temurin JRE'],
       postUpgradeTasks: {
         commands: ['bash .github/renovate/pin-checksums.sh sync-server-runtime'],
+        fileFilters: ['gradle/katari.versions.toml'],
         executionMode: 'update',
       },
     },
