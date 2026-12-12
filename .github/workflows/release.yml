@@ -90,6 +90,8 @@ jobs:
     runs-on: ubuntu-26.04
     needs: get_tag
     if: needs.get_tag.outputs.tag != ''
+    # The signing key and the PostHog secrets live in this environment, which gives them only to runs on main.
+    environment: release
     permissions:
       contents: read
       # hog trades the job's OIDC token for a PostHog token that lives minutes, so GitHub stores no PostHog key. PostHog
@@ -118,7 +120,7 @@ jobs:
 
       # The PostHog Gradle plugin uploads the R8 mapping with it, so PostHog can deobfuscate the release's crash reports
       - name: Install the PostHog CLI
-        run: npm install --global hog@1.2.0
+        run: npm install --global hog@1.2.1
 
       # The project token is passed here alone, so only a release sends to PostHog
       - name: Build
@@ -177,6 +179,7 @@ jobs:
     runs-on: ubuntu-26.04
     needs: get_tag
     if: needs.get_tag.outputs.tag != ''
+    environment: release
 
     steps:
       - name: Checkout
@@ -298,6 +301,7 @@ jobs:
     runs-on: ubuntu-26.04
     needs: get_tag
     if: needs.get_tag.outputs.desktop_tag != ''
+    environment: release
 
     steps:
       - name: Checkout
