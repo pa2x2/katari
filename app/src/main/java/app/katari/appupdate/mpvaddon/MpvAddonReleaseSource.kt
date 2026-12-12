@@ -52,10 +52,9 @@ internal class MpvAddonReleaseSource(
 
     /** What a Katari release needs of the add-on, from its `katari-<tag>-mpv.json`; null when unreadable. */
     suspend fun katariRequirement(url: String): KatariMpvRequirement? = try {
-        json.decodeFromString<KatariMpvRequirement>(releases.fileText(url)).takeIf {
-            it.format ==
-                KatariMpvRequirement.FORMAT
-        }
+        releases.fileText(url)
+            ?.let { json.decodeFromString<KatariMpvRequirement>(it) }
+            ?.takeIf { it.format == KatariMpvRequirement.FORMAT }
     } catch (e: CancellationException) {
         throw e
     } catch (_: SerializationException) {
@@ -68,7 +67,8 @@ internal class MpvAddonReleaseSource(
 
     /** "mpv 0.41.0, FFmpeg 9.0.2" from the release's licence inventory; null when it can't be read. */
     private suspend fun components(url: String): String? = try {
-        val inventory = json.decodeFromString<ComponentInventory>(releases.fileText(url))
+        val inventory = releases.fileText(url)?.let { json.decodeFromString<ComponentInventory>(it) }
+            ?: return null
         listOf("mpv", "FFmpeg")
             .mapNotNull { name ->
                 inventory.components.find { it.name == name }

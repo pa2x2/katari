@@ -72,7 +72,7 @@ class DesktopAppUpdatePlatform(
         val manifest = update.release.assets.find { it.name == SignedReleaseManifest.fileName(update.version) }
             ?: throw AppUpdateException(AppUpdateError.Unsigned)
         val sha256 = SignedReleaseManifest.sha256(
-            text = releases.fileText(manifest.downloadUrl),
+            text = releases.fileText(manifest.downloadUrl) ?: throw AppUpdateException(AppUpdateError.Unsigned),
             version = update.version,
             file = update.asset.name,
             trustedKeys = DesktopRelease.updateKeys,

@@ -47,11 +47,15 @@ class GithubReleaseSource(
         }
     }
 
-    /** The text of a small file of a release, such as a manifest, from its download URL. */
-    suspend fun fileText(url: String): String = call(GET(url, cache = CacheControl.FORCE_NETWORK)).use {
+    /**
+     * The text of a small file of a release, such as a manifest, from its download URL; null when it is over
+     * [MAX_FILE_BYTES]. Whoever publishes a release picks its files' sizes, so a larger one is never read into memory.
+     */
+    suspend fun fileText(url: String): String? = call(GET(url, cache = CacheControl.FORCE_NETWORK)).use {
         if (!it.isSuccessful) throw AppUpdateException(AppUpdateError.GithubStatus(it.code))
         try {
-            it.body.string()
+            val source = it.body.source()
+            if (source.request(MAX_FILE_BYTES + 1)) null else source.buffer.readUtf8()
         } catch (_: IOException) {
             throw AppUpdateException(AppUpdateError.GithubUnreachable)
         }
@@ -63,5 +67,9 @@ class GithubReleaseSource(
         throw e
     } catch (_: IOException) {
         throw AppUpdateException(AppUpdateError.GithubUnreachable)
+    }
+
+    private companion object {
+        const val MAX_FILE_BYTES = 64L * 1024
     }
 }
