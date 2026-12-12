@@ -1,0 +1,35 @@
+.agents/skills/ui-kit/components.md
+  s_41f88ab4058da9::t_0a997d4cfdcda6 17
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/ViewerPanel.kt
+  s_41f88ab4058da9::t_797d0cbd569061 27,36-44,50-51,59,67-71
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/MediaScrim.kt
+  s_41f88ab4058da9::t_a9df67019e0148 30-31,34
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/Surface.kt
+  s_41f88ab4058da9::t_d80ff45593d52f 58-60,227
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/KatariColors.kt
+  s_41f88ab4058da9::t_4d26a3c19959fa 119-121,239
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerBottomPanel.kt
+  s_41f88ab4058da9::t_5deb2d9d580877 21,71
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerTopBar.kt
+  s_41f88ab4058da9::t_32af6273b9d6d0 25,48
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/search/BookDocumentReaderSearchBar.kt
+  s_41f88ab4058da9::t_1133793cdccac9 13,34
+features/entry-viewer-chrome-ui/src/commonMain/kotlin/app/katari/entry/viewer/chrome/ui/bars/ReaderChromeTopBar.kt
+  s_41f88ab4058da9::t_26d389e2daa665 8,20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8b7daaff6e7fd1564bc717c2b74a6196da71bd1b",
+  "prompts": {},
+  "sessions": {
+    "s_41f88ab4058da9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9ca3ce1a-a5c4-4303-baf6-b9c93862b935",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
