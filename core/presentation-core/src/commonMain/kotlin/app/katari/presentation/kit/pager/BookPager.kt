@@ -9,9 +9,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
@@ -24,11 +26,12 @@ import androidx.compose.ui.semantics.pageLeft
 import androidx.compose.ui.semantics.pageRight
 import androidx.compose.ui.semantics.scrollBy
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import app.katari.presentation.kit.content.LocalPagePaper
+import app.katari.presentation.kit.content.LocalPagePaperBounds
 import app.katari.presentation.kit.layout.pageSpreadSplit
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.rememberMotionScope
@@ -50,10 +53,12 @@ enum class PageBinding {
  * it, so a click there turns it, and [PageTurnState.turnTo] turns it by itself. One page alone turns about its
  * [binding] edge; with [spread], two pages show and turn about the split between them, where
  * [app.katari.presentation.kit.layout.PageSpread] splits them. A leaf is the part of its page marked with [pageLeaf],
- * such as a comic's picture, or else the page's whole box, laid on the paper the pages are read on. Unlike a
- * [HorizontalPager], it leaves the wheel and keys to the reader, and it keeps the page on each side composed, to show
- * under a lifted leaf. While [userScrollEnabled] is false, as on an e-ink screen, drags neither slide nor lift pages,
- * and only the reader turns them.
+ * such as a comic's picture, or else the page's whole box, laid on the paper the page marks it with or else on the paper
+ * the pages are read on. Unlike a [HorizontalPager], it leaves the wheel and keys to the reader, and it keeps the page
+ * on each side composed, to show under a lifted leaf. While [userScrollEnabled] is false, as on an e-ink screen, drags
+ * neither slide nor lift pages, and only the reader turns them. A page's number belongs in the page, so it slides with
+ * it and turns with the leaf it lies on, joining a marked leaf it overlaps through [joinsPageLeaf]; one drawn over the
+ * pager stays put while the pages under it move.
  */
 @Composable
 fun BookPager(
@@ -69,35 +74,46 @@ fun BookPager(
 ) {
     val density = LocalDensity.current
     val fold = currentWindowLayout().fold
-    // Where the pager starts in the window, to find the fold within it
-    var left by remember { mutableStateOf<Dp?>(null) }
+    // Where the pager lies in the window, to find the fold and the paper round it
+    var position by remember { mutableStateOf<Offset?>(null) }
+    val paperInWindow = LocalPagePaperBounds.current?.inWindow
     // Taken from where it is placed rather than from a BoxWithConstraints: a pager composed there, in the measure pass
     // after the reader's composition, would look up the reader's new page count with its old keys
     var size by remember { mutableStateOf(IntSize.Zero) }
     val scope = rememberMotionScope()
-    val painter = remember { PageCurlPainter() }
+    val showThrough = rememberGraphicsLayer()
+    val painter = remember(showThrough) { PageCurlPainter(showThrough) }
     val paper = LocalPagePaper.current.takeOrElse { KatariTheme.colors.background }
     val keyOf: (Int) -> Any = key ?: { it }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val pagerBounds = Rect(Offset.Zero, size.toSize())
+    val paperBounds = position?.let { at -> paperInWindow?.translate(-at) }?.let { paper ->
+        Rect(
+            minOf(paper.left, 0f),
+            minOf(paper.top, 0f),
+            maxOf(paper.right, pagerBounds.right),
+            maxOf(paper.bottom, pagerBounds.bottom),
+        )
+    } ?: pagerBounds
     if (leaves && size != IntSize.Zero) {
-        val width = size.width.toFloat()
         val spine = when {
             spread -> with(density) {
-                val split = pageSpreadSplit(size.width.toDp(), left, fold)
+                val split = pageSpreadSplit(size.width.toDp(), position?.x?.toDp(), fold)
                 ((split.leftWidth + split.rightStart) / 2).toPx()
             }
-            binding == PageBinding.Left -> 0f
-            else -> width
+            binding == PageBinding.Left -> paperBounds.left
+            else -> paperBounds.right
         }
         val layout = LeafLayout(
-            width = width,
-            height = size.height.toFloat(),
+            width = pagerBounds.width,
+            height = pagerBounds.height,
+            paper = paperBounds,
             spine = spine,
             spread = spread,
             leafSide = if (binding == PageBinding.Left) 1 else -1,
             reverseLayout = reverseLayout,
             key = keyOf,
-            leafBounds = { page -> state.pages[page]?.leafBounds().orEmpty() },
+            leaves = { page -> state.pages[page]?.markedLeaves().orEmpty() },
             throwVelocity = with(density) { THROW_SPEED.toPx() },
             cornerReach = with(density) { CORNER_REACH.toPx() },
             lift = with(density) { Offset(CORNER_LIFT_ACROSS.toPx(), CORNER_LIFT_DOWN.toPx()) },
@@ -113,21 +129,21 @@ fun BookPager(
         } else {
             Modifier
         }
-        Modifier
-            .clipToBounds()
-            .then(drags)
-            .drawWithContent {
-                drawContent()
-                val pose = state.shown ?: return@drawWithContent
+        // The leaf turns over the paper round the pager too, so only the pages are kept to the pager
+        drags.drawWithContent {
+            clipRect { this@drawWithContent.drawContent() }
+            val pose = state.shown ?: return@drawWithContent
+            clipRect(paperBounds.left, paperBounds.top, paperBounds.right, paperBounds.bottom) {
                 with(painter) { drawLeaf(pose, { page -> state.pages[page]?.layer }, paper) }
             }
+        }
     } else {
         Modifier
     }
     Box(
         modifier = modifier
             .onPlaced {
-                left = with(density) { it.positionInWindow().x.toDp() }
+                position = it.positionInWindow()
                 size = it.size
             }
             .then(turning),

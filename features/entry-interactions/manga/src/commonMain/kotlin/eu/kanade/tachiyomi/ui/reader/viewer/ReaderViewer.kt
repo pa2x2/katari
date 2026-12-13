@@ -35,9 +35,8 @@ internal interface ReaderViewer {
     fun shiftPages() {}
 
     /**
-     * The middles of the left and the right page of the spread that starts with [page], as fractions of the viewer's
-     * width, for their numbers; null unless that spread is laid out now. Read from snapshot state, so it updates as the
-     * pages are laid out.
+     * Whether each page this viewer shows carries its own number, which then moves with it, so the reader draws none
+     * over the pages.
      */
-    fun spreadPageMiddles(page: ReaderPage): Pair<Float, Float>? = null
+    val pagesCarryNumbers: Boolean get() = false
 }

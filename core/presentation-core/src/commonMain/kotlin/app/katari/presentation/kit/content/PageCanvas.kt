@@ -6,7 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -18,6 +22,8 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import app.katari.presentation.kit.control.ChoicePage
 import app.katari.presentation.kit.surface.ContentOn
 import app.katari.presentation.kit.surface.SurfaceContainer
@@ -57,11 +63,10 @@ fun PageCanvas(
         PageBackground.Automatic -> if (darkTheme) PageBackgroundColors.gray else PageBackgroundColors.white
     }
     val filter = remember(grayscale, inverted) { pageColorFilter(grayscale, inverted) }
-    Box(
+    PagePaper(
         modifier = modifier
             .background(color)
             .then(if (filter != null) Modifier.filtered(filter) else Modifier),
-        propagateMinConstraints = true,
     ) {
         KatariTheme(dark = color.luminance() < DARK_LUMINANCE) {
             // Drawn under the filter, which inverts it back to the background
@@ -78,6 +83,30 @@ fun PageCanvas(
  * behind what its page draws.
  */
 internal val LocalPagePaper = staticCompositionLocalOf { Color.Unspecified }
+
+/**
+ * The paper pages are read on, which [content] lays them on: a [app.katari.presentation.kit.pager.BookPager] in it
+ * turns a page that marks no leaf across all of it, so margins the reader keeps round the pages, such as under the
+ * status bar, turn with them.
+ */
+@Composable
+fun PagePaper(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val paper = remember { PagePaperBounds() }
+    Box(
+        modifier = modifier.onGloballyPositioned { paper.inWindow = it.boundsInWindow() },
+        propagateMinConstraints = true,
+    ) {
+        CompositionLocalProvider(LocalPagePaperBounds provides paper, content)
+    }
+}
+
+/** Where a [PagePaper] lies in the window, or null before it is placed. */
+@Stable
+internal class PagePaperBounds {
+    var inWindow by mutableStateOf<Rect?>(null)
+}
+
+internal val LocalPagePaperBounds = staticCompositionLocalOf<PagePaperBounds?> { null }
 
 private fun Modifier.filtered(filter: ColorFilter): Modifier {
     val paint = Paint().apply { colorFilter = filter }

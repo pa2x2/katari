@@ -101,9 +101,10 @@ internal fun PagerPage(
         }
     }
 
-    val background = shown?.background
+    // The page's own paper, which its leaf is laid on too while it turns
+    val background = shown?.background?.brush()
     Box(
-        modifier = modifier.then(if (background != null) Modifier.background(background.brush()) else Modifier),
+        modifier = modifier.then(if (background != null) Modifier.background(background) else Modifier),
         contentAlignment = narrowedAgainst ?: Alignment.Center,
     ) {
         Box(
@@ -122,8 +123,8 @@ internal fun PagerPage(
         ) {
             when {
                 previewImage != null && previewSize != null && previewLayout != null && zoom.isLaidOut ->
-                    ZoomedBox(zoom) { PageBitmap(previewImage, previewSize, previewLayout) }
-                shown != null && zoom.isLaidOut -> ZoomedBox(zoom) {
+                    ZoomedBox(zoom, background) { PageBitmap(previewImage, previewSize, previewLayout) }
+                shown != null && zoom.isLaidOut -> ZoomedBox(zoom, background) {
                     when (val image = shown.image) {
                         // The tile canvas has no size of its own, so it takes the fitted size from the box
                         is PageImage.Still -> Box(propagateMinConstraints = true) {

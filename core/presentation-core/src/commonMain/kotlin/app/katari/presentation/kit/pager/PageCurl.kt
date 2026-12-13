@@ -126,6 +126,17 @@ internal class Affine(
         ty = c * first.tx + d * first.ty + ty,
     )
 
+    /** The map that undoes this one; null for one that flattens the plane, which nothing undoes. */
+    fun inverse(): Affine? {
+        val det = a * d - b * c
+        if (det == 0f) return null
+        val ia = d / det
+        val ib = -b / det
+        val ic = -c / det
+        val id = a / det
+        return Affine(ia, ib, ic, id, -(ia * tx + ib * ty), -(ic * tx + id * ty))
+    }
+
     companion object {
         /**
          * Moves the leaf's material whose distance past [curl]'s axis is from [from] to [to] to where it shows, along a

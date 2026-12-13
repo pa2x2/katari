@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.reader.viewer.pager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
@@ -13,10 +14,10 @@ import kotlin.math.roundToInt
 
 /**
  * Lays the page out at its fitted size and moves it as [zoom] says without laying it out again, so a pinch redraws
- * the tiles it has at a new scale until sharper ones are decoded.
+ * the tiles it has at a new scale until sharper ones are decoded. Turned as a leaf, the page is laid on [paper].
  */
 @Composable
-internal fun ZoomedBox(zoom: PagerPageZoom, content: @Composable () -> Unit) {
+internal fun ZoomedBox(zoom: PagerPageZoom, paper: Brush?, content: @Composable () -> Unit) {
     Box(
         Modifier.layout { measurable, constraints ->
             val width = (zoom.pageSize.width * zoom.fittedScale).roundToInt()
@@ -34,7 +35,7 @@ internal fun ZoomedBox(zoom: PagerPageZoom, content: @Composable () -> Unit) {
             }
         }
             // Inside the zoom: a page turning as a book's leaf turns its picture as zoomed, not the background
-            .pageLeaf(),
+            .pageLeaf(paper),
         // The page fills the fitted size; a Box would otherwise let content without a size of its own collapse
         propagateMinConstraints = true,
     ) {

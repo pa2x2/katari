@@ -63,8 +63,8 @@ internal fun BookDocumentModeViewport(
     chromeVisible: Boolean,
     keys: BookDocumentReaderKeys,
     eInkRefresh: EInkRefreshState,
+    pageFooter: @Composable (BookReaderProgress.Page?) -> Unit,
     modifier: Modifier = Modifier,
-    onPageProgress: (BookReaderProgress.Page?) -> Unit = {},
     onSeekPages: (List<BookDocumentPage>) -> Unit = {},
     onViewportLocation: (BookDocumentViewerLocation<EntryChapter>) -> Unit = {},
 ) {
@@ -141,6 +141,8 @@ internal fun BookDocumentModeViewport(
                     // Vertical columns run to the page's sides, where lines keep a margin at their ends
                     horizontalMargin = if (verticalText) blockInset else 0.dp,
                     verticalMargin = KatariTheme.spacing.m,
+                    // Any page's numbers take the footer's one line
+                    footer = { pageFooter(BookReaderProgress.Page(1, 1)) },
                     pageWidth = spread?.pageWidth,
                 ) { pages, pagePadding ->
                     // The seek slider counts the book's pages, so its numbers match the ones under them
@@ -155,7 +157,7 @@ internal fun BookDocumentModeViewport(
                         onInternalLinkClick,
                         onExternalLinkClick, onScrollStarted, onUserScrollStarted, onReaderTap,
                         onViewportLocation = observeViewport,
-                        onPageProgress = onPageProgress,
+                        pageFooter = pageFooter,
                     )
                 }
             }
