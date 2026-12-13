@@ -1,0 +1,19 @@
+tools/baseline-profile/src/main/kotlin/app/katari/baselineprofile/BaselineProfileGenerator.kt
+  s_fd4972a5b352bf::t_d8bb40c7e86570 27,30,33,38,44-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1b12b46eb62cf01df83103876deba5a0b6a22f6c",
+  "prompts": {},
+  "sessions": {
+    "s_fd4972a5b352bf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b86d004c-cd82-4f74-b3c4-8da872ff674b",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
