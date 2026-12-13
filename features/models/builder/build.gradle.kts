@@ -4,6 +4,7 @@ plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.spotless)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.metro)
 }
 
 kotlin {
@@ -15,6 +16,8 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                api(projects.features.models.artifactStore.api)
+
                 implementation(libs.kaml)
                 implementation(libs.kotlinx.serialization.json)
             }

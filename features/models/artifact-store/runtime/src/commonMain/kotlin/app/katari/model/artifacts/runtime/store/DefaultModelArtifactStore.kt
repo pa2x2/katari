@@ -99,7 +99,9 @@ internal class DefaultModelArtifactStore(
         }
         try {
             storage.begin(descriptor)
-            val requiredBytes = descriptor.sizeBytes - storage.storedBytes(descriptor)
+            // Prepared files are written beside the downloads; they are taken to be no larger than the downloads.
+            val preparedBytes = if (descriptor.preparation != null) descriptor.sizeBytes else 0L
+            val requiredBytes = descriptor.sizeBytes - storage.storedBytes(descriptor) + preparedBytes
             val availableBytes = storage.usableBytes()
             if (requiredBytes > availableBytes) {
                 fail(key, ModelArtifactFailure.InsufficientStorage(requiredBytes, availableBytes))
@@ -119,6 +121,16 @@ internal class DefaultModelArtifactStore(
                         return fail(key, ModelArtifactFailure.Network(result.message))
                     is ModelArtifactFileDownloadResult.StorageFailed ->
                         return fail(key, ModelArtifactFailure.Storage(result.message))
+                }
+            }
+            if (descriptor.preparation != null) {
+                publish(key, ModelArtifactState.Preparing)
+                try {
+                    storage.prepare(descriptor)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    return fail(key, ModelArtifactFailure.Preparation(error.message))
                 }
             }
             storage.commit(descriptor)

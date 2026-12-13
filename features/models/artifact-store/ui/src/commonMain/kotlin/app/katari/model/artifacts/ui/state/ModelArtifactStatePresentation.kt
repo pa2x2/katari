@@ -19,6 +19,7 @@ fun modelArtifactStateLabel(descriptor: ModelArtifactDescriptor, state: ModelArt
         formatModelArtifactSize(state.downloadedBytes),
         formatModelArtifactSize(state.totalBytes),
     )
+    ModelArtifactState.Preparing -> stringResource(MR.strings.model_artifacts_state_preparing)
     is ModelArtifactState.Installed -> stringResource(
         MR.strings.model_artifacts_state_installed,
         formatModelArtifactSize(descriptor.sizeBytes),
@@ -41,6 +42,10 @@ fun modelArtifactFailureLabel(failure: ModelArtifactFailure): String = when (fai
     )
     is ModelArtifactFailure.Storage -> stringResource(
         MR.strings.model_artifacts_failure_storage,
+        failure.message ?: stringResource(MR.strings.model_artifacts_failure_unknown),
+    )
+    is ModelArtifactFailure.Preparation -> stringResource(
+        MR.strings.model_artifacts_failure_preparation,
         failure.message ?: stringResource(MR.strings.model_artifacts_failure_unknown),
     )
 }

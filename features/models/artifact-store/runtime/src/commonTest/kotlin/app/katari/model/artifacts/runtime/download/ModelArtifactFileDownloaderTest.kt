@@ -19,9 +19,9 @@ class ModelArtifactFileDownloaderTest {
     @Test
     fun `interrupted downloads resume from the stored partial content`() = runTest {
         val content = "encoder weights".toByteArray()
-        val file = artifactFile("encoder.onnx", content)
+        val file = artifactFile("encoder.bin", content)
         val target = File(directory, file.name)
-        File(directory, "encoder.onnx.part").writeBytes(content.copyOfRange(0, 8))
+        File(directory, "encoder.bin.part").writeBytes(content.copyOfRange(0, 8))
 
         MockWebServer().apply { start() }.use { server ->
             server.enqueue(
@@ -42,9 +42,9 @@ class ModelArtifactFileDownloaderTest {
     @Test
     fun `a server that ignores the range replaces the partial content`() = runTest {
         val content = "decoder weights".toByteArray()
-        val file = artifactFile("decoder.onnx", content)
+        val file = artifactFile("decoder.bin", content)
         val target = File(directory, file.name)
-        File(directory, "decoder.onnx.part").writeBytes("stale".toByteArray())
+        File(directory, "decoder.bin.part").writeBytes("stale".toByteArray())
 
         MockWebServer().apply { start() }.use { server ->
             server.enqueue(MockResponse.Builder().body(Buffer().write(content)).build())

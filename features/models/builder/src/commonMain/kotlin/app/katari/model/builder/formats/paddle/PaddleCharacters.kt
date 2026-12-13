@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
 import java.io.File
 
 /** A recogniser's output characters, as its `inference.yml` lists them for CTC decoding. */
-fun readPaddleCharacters(file: File): List<String> =
+internal fun readPaddleCharacters(file: File): List<String> =
     yaml.decodeFromString(InferenceConfig.serializer(), file.readText()).postProcess.characters
 
 private val yaml = Yaml(

@@ -3,6 +3,7 @@ package app.katari.model.artifacts.runtime.di
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.model.artifacts.api.ModelArtifactStore
+import app.katari.model.artifacts.api.preparation.ModelArtifactPreparer
 import app.katari.model.artifacts.runtime.download.ModelArtifactFileDownloader
 import app.katari.model.artifacts.runtime.network.ConnectivityModelArtifactNetworkPolicy
 import app.katari.model.artifacts.runtime.network.forModelArtifacts
@@ -28,11 +29,12 @@ object ModelArtifactsBindings {
         directories: AppPrivateDirectories,
         connectivity: NetworkConnectivity,
         networkHelper: Lazy<NetworkHelper>,
+        preparers: Set<ModelArtifactPreparer>,
     ): ModelArtifactStore {
         // Built on the first download: the app's client is still being created off the startup path.
         val httpClient by lazy { networkHelper.value.client.forModelArtifacts() }
         return DefaultModelArtifactStore(
-            storage = ModelArtifactStorage { File(directories.noBackupFiles, STORAGE_DIRECTORY) },
+            storage = ModelArtifactStorage(preparers) { File(directories.noBackupFiles, STORAGE_DIRECTORY) },
             downloader = ModelArtifactFileDownloader { httpClient },
             networkPolicy = ConnectivityModelArtifactNetworkPolicy(connectivity),
             scope = CoroutineScope(SupervisorJob()),

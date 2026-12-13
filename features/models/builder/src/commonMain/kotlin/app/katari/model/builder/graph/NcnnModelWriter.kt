@@ -11,7 +11,7 @@ import java.util.Locale
  * Writes the `.param` text and streams the weights to the `.bin`, one tensor at a time. With [halfPrecision] the
  * storage-flagged weights are stored in fp16.
  */
-fun NcnnGraph.write(graphFile: File, weightsFile: File, halfPrecision: Boolean) {
+internal fun NcnnGraph.write(graphFile: File, weightsFile: File, halfPrecision: Boolean) {
     val written = withSplits()
     graphFile.writeText(paramText(written))
     weightsFile.outputStream().buffered().use { output ->

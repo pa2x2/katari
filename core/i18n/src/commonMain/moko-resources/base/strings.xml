@@ -581,6 +581,7 @@
     <string name="model_artifacts_approval_allow_metered">Allow download on metered networks</string>
     <string name="model_artifacts_state_not_installed">Not downloaded · %s</string>
     <string name="model_artifacts_state_downloading">Downloading · %1$s of %2$s</string>
+    <string name="model_artifacts_state_preparing">Preparing for use</string>
     <string name="model_artifacts_state_installed">Downloaded · %s</string>
     <string name="model_artifacts_free">Free %s</string>
     <string name="model_artifacts_state_partial">Incomplete download · %s</string>
@@ -589,6 +590,7 @@
     <string name="model_artifacts_failure_checksum">A downloaded file was corrupted; download again</string>
     <string name="model_artifacts_failure_network">Download failed: %s</string>
     <string name="model_artifacts_failure_storage">Could not save the model: %s</string>
+    <string name="model_artifacts_failure_preparation">Could not prepare the model: %s</string>
     <string name="model_artifacts_failure_unknown">unknown error</string>
     <!-- Text recognition -->
     <string name="text_recognition_title">Text recognition</string>
@@ -613,6 +615,7 @@
     <string name="text_recognition_languages_models_downloaded">Downloaded</string>
     <string name="text_recognition_languages_models_needed">Needs %s download</string>
     <string name="text_recognition_languages_models_downloading">Downloading models…</string>
+    <string name="text_recognition_languages_models_preparing">Preparing models…</string>
     <string name="text_recognition_languages_removed">Removed your choice for %s</string>
     <string name="text_recognition_models_in_use">In use</string>
     <string name="text_recognition_models_unused">Not used by this profile</string>
@@ -707,6 +710,7 @@
     <string name="reader_text_area_empty">No text found in the selected area</string>
     <string name="reader_text_models_required">Recognizing text needs %s of on-device models</string>
     <string name="reader_text_models_downloading">Downloading models · %1$s of %2$s</string>
+    <string name="reader_text_models_preparing">Preparing models for use</string>
     <string name="reader_text_pipeline_required">Choose how to read %s text</string>
     <string name="reader_text_language_required">Which language is the text in?</string>
     <string name="reader_text_unsupported_language">%s text cannot be recognized yet</string>

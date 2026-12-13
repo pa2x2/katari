@@ -24,7 +24,7 @@ import java.io.File
  * and `out1`, each query's box as centre x, centre y, width and height in [0, 1]. Batch norms are folded into the
  * convolutions and each RepVGG block's 1×1 branch into its 3×3 kernel.
  */
-fun buildRtDetrV2(checkpoint: File, config: File, inputSize: Int): NcnnGraph {
+internal fun buildRtDetrV2(checkpoint: File, config: File, inputSize: Int): NcnnGraph {
     val builder = RtDetrV2Builder(readSafetensors(checkpoint), json.decodeFromString(config.readText()), inputSize)
     builder.graph.input(INPUT)
     builder.decoder(builder.encoder(builder.backbone(INPUT)))

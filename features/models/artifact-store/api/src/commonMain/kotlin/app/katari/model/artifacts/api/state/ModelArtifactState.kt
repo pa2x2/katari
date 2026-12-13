@@ -6,14 +6,20 @@ import java.io.File
 sealed interface ModelArtifactState {
     data object NotInstalled : ModelArtifactState
 
+    /** An install the store is working on, which needs no approval or retry from the user. */
+    sealed interface InProgress : ModelArtifactState
+
     data class Downloading(
         val downloadedBytes: Long,
         val totalBytes: Long,
-    ) : ModelArtifactState {
+    ) : InProgress {
         init {
             require(downloadedBytes in 0..totalBytes)
         }
     }
+
+    /** The downloads are complete and the store is writing the descriptor's prepared files from them. */
+    data object Preparing : InProgress
 
     data class Installed(
         val artifact: InstalledModelArtifact,
@@ -44,15 +50,21 @@ sealed interface ModelArtifactFailure {
     data class Storage(
         val message: String?,
     ) : ModelArtifactFailure
+
+    /** The downloads could not be turned into the prepared files; they stay, so a retry doesn't download again. */
+    data class Preparation(
+        val message: String?,
+    ) : ModelArtifactFailure
 }
 
-/** A verified, completely installed artifact revision. */
+/** A verified, completely installed artifact revision: its downloads, or its prepared files when it has a preparation. */
 data class InstalledModelArtifact(
     val descriptor: ModelArtifactDescriptor,
     private val directory: File,
 ) {
     fun file(name: String): File {
-        require(descriptor.files.any { it.name == name }) {
+        val names = descriptor.preparation?.outputs ?: descriptor.files.map { it.name }
+        require(name in names) {
             "Model artifact ${descriptor.id.value} has no file '$name'"
         }
         return File(directory, name)

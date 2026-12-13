@@ -137,7 +137,7 @@ private fun PlaygroundOutcome(
                     role = TextRole.Body,
                 )
             }
-            if (states.values.none { it is ModelArtifactState.Downloading }) {
+            if (states.values.none { it is ModelArtifactState.InProgress }) {
                 Button(
                     label = stringResource(
                         MR.strings.text_recognition_settings_download_models,

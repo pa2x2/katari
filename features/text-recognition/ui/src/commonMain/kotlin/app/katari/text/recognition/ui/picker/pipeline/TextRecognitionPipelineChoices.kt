@@ -49,7 +49,7 @@ data class TextRecognitionPipelineOption(
 
     val missingModels: List<ModelArtifactDescriptor>
         get() = models.filter { (_, state) ->
-            state !is ModelArtifactState.Installed && state !is ModelArtifactState.Downloading
+            state !is ModelArtifactState.Installed && state !is ModelArtifactState.InProgress
         }.map { it.first }
 
     val downloadingModels: List<ModelArtifactDescriptor>

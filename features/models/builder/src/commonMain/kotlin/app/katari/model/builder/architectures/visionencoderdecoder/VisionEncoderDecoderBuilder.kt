@@ -9,14 +9,14 @@ import app.katari.model.builder.tensor.Tensor
 import kotlinx.serialization.json.Json
 import java.io.File
 
-class VisionEncoderDecoderGraphs(val encoder: NcnnGraph, val decoder: NcnnGraph)
+internal class VisionEncoderDecoderGraphs(val encoder: NcnnGraph, val decoder: NcnnGraph)
 
 /**
  * The graphs of a Hugging Face `VisionEncoderDecoderModel` with a ViT encoder and a BERT decoder
  * (`pytorch_model.bin` and `config.json`), as manga-ocr publishes it. See [vitEncoder] and [bertDecoderStep] for
  * their inputs and outputs.
  */
-fun buildVisionEncoderDecoder(checkpoint: File, config: File): VisionEncoderDecoderGraphs {
+internal fun buildVisionEncoderDecoder(checkpoint: File, config: File): VisionEncoderDecoderGraphs {
     val parsed = json.decodeFromString<VisionEncoderDecoderConfig>(config.readText())
     listOf(parsed.encoder, parsed.decoder).forEach {
         if (it.activation != "gelu") throw UnsupportedModelException("${it.activation} activation")

@@ -19,11 +19,16 @@ internal fun TextRecognitionLanguageModelStatus(
     if (models.isEmpty()) return
     val modelStates = models.map { it to (states[it] ?: ModelArtifactState.NotInstalled) }
     val missing = modelStates.filter { (_, state) ->
-        state !is ModelArtifactState.Installed && state !is ModelArtifactState.Downloading
+        state !is ModelArtifactState.Installed && state !is ModelArtifactState.InProgress
     }
     when {
         modelStates.any { (_, state) -> state is ModelArtifactState.Downloading } -> Text(
             text = stringResource(MR.strings.text_recognition_languages_models_downloading),
+            role = TextRole.Supporting,
+            tone = ContentTone.Primary,
+        )
+        modelStates.any { (_, state) -> state is ModelArtifactState.Preparing } -> Text(
+            text = stringResource(MR.strings.text_recognition_languages_models_preparing),
             role = TextRole.Supporting,
             tone = ContentTone.Primary,
         )

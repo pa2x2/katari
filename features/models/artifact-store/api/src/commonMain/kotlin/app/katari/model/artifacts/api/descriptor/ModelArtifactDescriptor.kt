@@ -17,7 +17,8 @@ value class ModelArtifactId(
  * One immutable revision of a downloadable model.
  *
  * [revision] identifies the exact published content (for example an upstream commit). Changing any file requires a new
- * revision so installed content can never silently diverge from its checksums.
+ * revision so installed content can never silently diverge from its checksums. With a [preparation], consumers load
+ * its outputs instead of the downloaded [files], which are gone once it is installed.
  */
 data class ModelArtifactDescriptor(
     val id: ModelArtifactId,
@@ -26,6 +27,7 @@ data class ModelArtifactDescriptor(
     val files: List<ModelArtifactFile>,
     val license: ModelArtifactLicense,
     val hosting: ModelArtifactHosting,
+    val preparation: ModelArtifactPreparation? = null,
 ) {
     init {
         require(REVISION_PATTERN.matches(revision)) { "Invalid model artifact revision: '$revision'" }
@@ -55,19 +57,36 @@ data class ModelArtifactFile(
     val sha256: String,
 ) {
     init {
-        require(NAME_PATTERN.matches(name) && name.split('/').none { it == "." || it == ".." }) {
-            "Invalid model artifact file name: '$name'"
-        }
+        require(isValidFileName(name)) { "Invalid model artifact file name: '$name'" }
         require(url.startsWith("https://")) { "Model artifact files must be downloaded over HTTPS: '$url'" }
         require(sizeBytes > 0)
         require(SHA256_PATTERN.matches(sha256)) { "Invalid SHA-256 digest for '$name'" }
     }
 
     private companion object {
-        val NAME_PATTERN = Regex("""[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*""")
         val SHA256_PATTERN = Regex("""[0-9a-f]{64}""")
     }
 }
+
+/**
+ * Files the store writes from the downloads on the device, through the registered
+ * [app.katari.model.artifacts.api.preparation.ModelArtifactPreparer] whose id is [preparer].
+ */
+data class ModelArtifactPreparation(
+    val preparer: String,
+    val outputs: List<String>,
+) {
+    init {
+        require(preparer.isNotBlank())
+        require(outputs.isNotEmpty() && outputs.all(::isValidFileName)) { "Invalid prepared file names: $outputs" }
+        require(outputs.toSet().size == outputs.size) { "Duplicate prepared file names: $outputs" }
+    }
+}
+
+private val FILE_NAME_PATTERN = Regex("""[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*""")
+
+private fun isValidFileName(name: String): Boolean =
+    FILE_NAME_PATTERN.matches(name) && name.split('/').none { it == "." || it == ".." }
 
 data class ModelArtifactLicense(
     val name: String,

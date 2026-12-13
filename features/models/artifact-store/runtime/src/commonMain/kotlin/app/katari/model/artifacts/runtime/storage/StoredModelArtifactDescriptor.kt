@@ -5,6 +5,7 @@ import app.katari.model.artifacts.api.descriptor.ModelArtifactFile
 import app.katari.model.artifacts.api.descriptor.ModelArtifactHosting
 import app.katari.model.artifacts.api.descriptor.ModelArtifactId
 import app.katari.model.artifacts.api.descriptor.ModelArtifactLicense
+import app.katari.model.artifacts.api.descriptor.ModelArtifactPreparation
 import kotlinx.serialization.Serializable
 
 /** Persisted form of a [ModelArtifactDescriptor], kept beside the files it describes. */
@@ -18,6 +19,8 @@ internal data class StoredModelArtifactDescriptor(
     val licenseUrl: String,
     val sourceUrl: String,
     val upstreamUrl: String? = null,
+    val preparer: String? = null,
+    val preparedFiles: List<String> = emptyList(),
 ) {
     fun toDescriptor(): ModelArtifactDescriptor = ModelArtifactDescriptor(
         id = ModelArtifactId(id),
@@ -28,6 +31,7 @@ internal data class StoredModelArtifactDescriptor(
         hosting = upstreamUrl
             ?.let { ModelArtifactHosting.Project(sourceUrl = sourceUrl, upstreamUrl = it) }
             ?: ModelArtifactHosting.Upstream(sourceUrl),
+        preparation = preparer?.let { ModelArtifactPreparation(it, preparedFiles) },
     )
 }
 
@@ -48,4 +52,6 @@ internal fun ModelArtifactDescriptor.toStored(): StoredModelArtifactDescriptor =
     licenseUrl = license.url,
     sourceUrl = hosting.sourceUrl,
     upstreamUrl = (hosting as? ModelArtifactHosting.Project)?.upstreamUrl,
+    preparer = preparation?.preparer,
+    preparedFiles = preparation?.outputs.orEmpty(),
 )
