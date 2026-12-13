@@ -1,0 +1,95 @@
+features/models/builder/build.gradle.kts
+  s_e388bbd9b81f72::t_1a0089745ea3f0 1-23
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/UnsupportedModelException.kt
+  s_e388bbd9b81f72::t_aa59304259ed61 1-4
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/rtdetr/HybridEncoder.kt
+  s_e388bbd9b81f72::t_96fb0ac127adab 1-147
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/rtdetr/ResNetVdBackbone.kt
+  s_e388bbd9b81f72::t_99cfc6e85247c4 1-57
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/rtdetr/RtDetrDecoder.kt
+  s_e388bbd9b81f72::t_8919e223a14ce7 1-205
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/rtdetr/RtDetrV2Builder.kt
+  s_e388bbd9b81f72::t_729f4b84c22c79 1-113
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/rtdetr/RtDetrV2Config.kt
+  s_e388bbd9b81f72::t_79a2c1109aaa54 1-34
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/visionencoderdecoder/BertDecoderStep.kt
+  s_e388bbd9b81f72::t_c6a549c7c7b7a5 1-119
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/visionencoderdecoder/VisionEncoderDecoderBuilder.kt
+  s_e388bbd9b81f72::t_14e78f286acc0b 1-38
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/visionencoderdecoder/VisionEncoderDecoderConfig.kt
+  s_e388bbd9b81f72::t_5ea4e4f59c64e6 1-18
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/visionencoderdecoder/VitEncoder.kt
+  s_e388bbd9b81f72::t_f9b0afcbdbf18e 1-75
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/converters/paddle/ConvolutionLowering.kt
+  s_e388bbd9b81f72::t_5f9a9dccf81aa9 1-160
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/converters/paddle/ElementwiseLowering.kt
+  s_e388bbd9b81f72::t_3d30d151e05a1c 1-101
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/converters/paddle/LayoutLowering.kt
+  s_e388bbd9b81f72::t_072636529d596a 1-81
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/converters/paddle/PaddleConverter.kt
+  s_e388bbd9b81f72::t_4a087cb91c2a8e 1-37
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/converters/paddle/PaddleLowering.kt
+  s_e388bbd9b81f72::t_137d748c5e0edc 1-122
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/converters/paddle/ProducerFolding.kt
+  s_e388bbd9b81f72::t_75781a2443b1d6 1-61
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/converters/paddle/ProgramValues.kt
+  s_e388bbd9b81f72::t_0e55afdf80ce06 1-134
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/converters/paddle/SelfAttentionFusion.kt
+  s_e388bbd9b81f72::t_9130a984fd387f 1-62
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/converters/paddle/SequenceLowering.kt
+  s_e388bbd9b81f72::t_253512d25161ad 1-80
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/formats/paddle/PaddleCharacters.kt
+  s_e388bbd9b81f72::t_dc8de3981f9478 1-26
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/formats/paddle/PaddleParameters.kt
+  s_e388bbd9b81f72::t_34d72921c93a90 1-69
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/formats/paddle/PaddleProgram.kt
+  s_e388bbd9b81f72::t_0d4b629394fc81 1-131
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/formats/pytorch/PytorchCheckpoint.kt
+  s_e388bbd9b81f72::t_6fccac1adf26b9 1-35
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/formats/pytorch/StateDictPickle.kt
+  s_e388bbd9b81f72::t_b73b9955a643c2 1-183
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/formats/pytorch/StoredZipEntries.kt
+  s_e388bbd9b81f72::t_7f87f4c178e574 1-51
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/formats/safetensors/Safetensors.kt
+  s_e388bbd9b81f72::t_425dfcea7a9a8a 1-48
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/formats/storage/MappedTensors.kt
+  s_e388bbd9b81f72::t_1cedadb683d829 1-58
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/graph/NcnnGraph.kt
+  s_e388bbd9b81f72::t_9c10f1cba86f0b 1-37
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/graph/NcnnLayer.kt
+  s_e388bbd9b81f72::t_ee87907526a05e 1-19
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/graph/NcnnLayers.kt
+  s_e388bbd9b81f72::t_e3eec6622ec7d1 1-128
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/graph/NcnnModelWriter.kt
+  s_e388bbd9b81f72::t_1be8e5780939a4 1-120
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/graph/NcnnParams.kt
+  s_e388bbd9b81f72::t_e5fbe735a4f345 1-50
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/tensor/Float16.kt
+  s_e388bbd9b81f72::t_5e3146781bc6f0 1-43
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/tensor/FoldedConvolution.kt
+  s_e388bbd9b81f72::t_a7281d5701fc7c 1-25
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/tensor/Tensor.kt
+  s_e388bbd9b81f72::t_0460b10b339039 1-21
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/tensor/TensorTransforms.kt
+  s_e388bbd9b81f72::t_ba69beaa74d9a7 1-82
+gradle/libs.versions.toml
+  s_e388bbd9b81f72::t_2f3a8253bb86e8 61,211
+settings.gradle.kts
+  s_e388bbd9b81f72::t_98b57c4bacaa70 226
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0eb4e922744fab06fbee443c1a0eb595a97f7887",
+  "prompts": {},
+  "sessions": {
+    "s_e388bbd9b81f72": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5bbc316a-c8c4-4017-ae61-6e9dbee20f85",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
