@@ -9,7 +9,9 @@ import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
@@ -43,7 +45,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 /**
  * Composes page content, selection and gestures using the paged navigation owner. With [spread], pages that are spreads
  * lay their two pages out on either side of it; a page alone in a spread takes the first side, and a chapter transition
- * the middle. Each page keeps [pagePadding] around its content.
+ * the middle. Each page keeps [pagePadding] around its content and shows [pageFooter] at its foot with its numbers.
  */
 @Composable
 internal fun BookDocumentPagedViewer(
@@ -72,8 +74,8 @@ internal fun BookDocumentPagedViewer(
     onScrollStarted: () -> Unit,
     onUserScrollStarted: () -> Unit,
     onReaderTap: () -> Unit,
+    pageFooter: @Composable (BookReaderProgress.Page?) -> Unit,
     onViewportLocation: (BookDocumentViewerLocation<EntryChapter>) -> Unit = {},
-    onPageProgress: (BookReaderProgress.Page?) -> Unit = {},
 ) {
     val navigation = rememberBookDocumentPagedNavigation(
         pages, mode, initialLocation, navigationRequest,
@@ -85,7 +87,6 @@ internal fun BookDocumentPagedViewer(
     val pager = navigation.pager
     val vertical = mode == BookDocumentReadingMode.PAGED_VERTICAL
     val rtl = mode == BookDocumentReadingMode.PAGED_RTL
-    BookDocumentPageProgressEffect(pages, pager, rtl, onPageProgress)
     val move = navigation.move
     val tap = { offset: Offset, size: IntSize ->
         when (readerTapRole(tapZones, vertical, tapInversion, offset.x / size.width, offset.y / size.height)) {
@@ -114,44 +115,48 @@ internal fun BookDocumentPagedViewer(
     val pageContent: @Composable (Int) -> Unit = { index ->
         val page = pages[index]
         val chapterId = page.ownerChapter.id
-        BookDocumentChapterSelectionContainer(
-            chapterId = chapterId,
-            ownerIdentity = "book-page:${page.key}",
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(pagePadding)
-                .then(if (verticalText) Modifier.quarterTurned(clockwise = true) else Modifier),
-        ) { selection ->
-            LaunchedEffect(pager.currentPage) {
-                if (pager.currentPage != index) selection.clearSelection()
-            }
-            val content: @Composable (BookDocumentPage) -> Unit = {
-                BookDocumentPageContent(it, loadStates, onAnchorClick, onExternalLinkClick, onTransitionRetry)
-            }
-            Box(
+        Box(modifier = Modifier.fillMaxSize()) {
+            BookDocumentChapterSelectionContainer(
+                chapterId = chapterId,
+                ownerIdentity = "book-page:${page.key}",
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(if (verticalText) Modifier.quarterTurned(clockwise = false) else Modifier)
-                    .pointerInput(page.key) {
-                        detectReaderClicks { offset ->
-                            if (!selection.consumeSelectionTap()) currentTap(offset, size)
-                        }
-                    },
-            ) {
-                val sides = page.singlePages
-                val isContent = page.fragments.first().item is BookDocumentViewerItem.Block
-                if (spread == null || !isContent) {
-                    content(page)
-                } else {
-                    val first: @Composable BoxScope.() -> Unit = { content(sides.first()) }
-                    val second: @Composable BoxScope.() -> Unit = { sides.getOrNull(1)?.let { content(it) } }
-                    spread.Pages(
-                        left = if (rtl) second else first,
-                        right = if (rtl) first else second,
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    .padding(pagePadding)
+                    .then(if (verticalText) Modifier.quarterTurned(clockwise = true) else Modifier),
+            ) { selection ->
+                LaunchedEffect(pager.currentPage) {
+                    if (pager.currentPage != index) selection.clearSelection()
+                }
+                val content: @Composable (BookDocumentPage) -> Unit = {
+                    BookDocumentPageContent(it, loadStates, onAnchorClick, onExternalLinkClick, onTransitionRetry)
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(if (verticalText) Modifier.quarterTurned(clockwise = false) else Modifier)
+                        .pointerInput(page.key) {
+                            detectReaderClicks { offset ->
+                                if (!selection.consumeSelectionTap()) currentTap(offset, size)
+                            }
+                        },
+                ) {
+                    val sides = page.singlePages
+                    val isContent = page.fragments.first().item is BookDocumentViewerItem.Block
+                    if (spread == null || !isContent) {
+                        content(page)
+                    } else {
+                        val first: @Composable BoxScope.() -> Unit = { content(sides.first()) }
+                        val second: @Composable BoxScope.() -> Unit = { sides.getOrNull(1)?.let { content(it) } }
+                        spread.Pages(
+                            left = if (rtl) second else first,
+                            right = if (rtl) first else second,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                 }
             }
+            val progress = remember(pages, index, rtl) { pages.pageProgress(index, rtl) }
+            Box(modifier = Modifier.align(Alignment.BottomCenter)) { pageFooter(progress) }
         }
     }
     if (vertical) {

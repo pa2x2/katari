@@ -98,7 +98,7 @@ internal fun MangaReaderScreen(controller: MangaReaderController, host: MangaRea
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        PageNumber(controller, settings, state, rightToLeft = effectiveReadingMode == ReadingMode.RIGHT_TO_LEFT)
+        PageNumber(controller, settings, state)
         ContentOverlay(settings, state)
         EInkRefreshHost(controller.eInkRefresh)
         AppBars(controller, host, settings, state, effectiveReadingMode, menuBounds)
@@ -178,32 +178,22 @@ private fun ReaderMessages(menuVisible: Boolean, menuBounds: ReaderMenuBounds) {
     )
 }
 
+/** The current page's number over the pages, for a viewer whose pages carry none of their own and never face. */
 @Composable
 private fun PageNumber(
     controller: MangaReaderController,
     settings: MangaReaderSettingsBindings,
     state: ReaderViewModel.State,
-    rightToLeft: Boolean,
 ) {
     val showPageNumber by settings.showPageNumber.state.collectAsState()
     val viewer by controller.viewer.collectAsState()
-    if (state.menuVisible || !showPageNumber.effectiveValue) return
-    // Looked up by the page the numbers show, so they move to a spread's pages only once they show its numbers
-    val shownPage = state.currentChapter?.pages?.getOrNull(state.currentPage - 1)
+    if (state.menuVisible || !showPageNumber.effectiveValue || viewer?.pagesCarryNumbers == true) return
     Box(modifier = Modifier.fillMaxSize()) {
-        val facingPage = state.facingPage
         ReaderUnderPages(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .navigationBarsPadding(),
-            facing = if (facingPage != null) {
-                { ReaderPageIndicator(facingPage, state.totalPages, Modifier.align(Alignment.Center)) }
-            } else {
-                null
-            },
-            rightToLeft = rightToLeft,
-            pageMiddles = shownPage?.let { viewer?.spreadPageMiddles(it) },
         ) {
             ReaderPageIndicator(state.currentPage, state.totalPages, Modifier.align(Alignment.Center))
         }

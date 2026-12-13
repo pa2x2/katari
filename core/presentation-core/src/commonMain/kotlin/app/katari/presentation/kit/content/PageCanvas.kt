@@ -87,7 +87,7 @@ internal val LocalPagePaper = staticCompositionLocalOf { Color.Unspecified }
 /**
  * The paper pages are read on, which [content] lays them on: a [app.katari.presentation.kit.pager.BookPager] in it
  * turns a page that marks no leaf across all of it, so margins the reader keeps round the pages, such as under the
- * status bar or beside a page number, turn with them.
+ * status bar, turn with them.
  */
 @Composable
 fun PagePaper(modifier: Modifier = Modifier, content: @Composable () -> Unit) {

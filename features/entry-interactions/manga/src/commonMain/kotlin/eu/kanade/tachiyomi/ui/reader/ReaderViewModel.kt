@@ -728,7 +728,7 @@ internal class ReaderViewModel(
 
     /** The host replaced the viewer showing the pages, which starts on a single page. */
     fun onViewerChanged() {
-        mutableState.update { it.copy(facingPage = null, showsTwoPages = false) }
+        mutableState.update { it.copy(showsTwoPages = false) }
     }
 
     fun onShowsTwoPagesChanged(showsTwoPages: Boolean) {
@@ -760,7 +760,7 @@ internal class ReaderViewModel(
         selectedChapter.chapter.id?.let { jumpHistory.observe(it, page.index) }
         readAhead.moveTo(lastShown, onlyOverWifi = readerSettings.loadAheadOnlyOverWifi.effectiveValue)
 
-        showChapterPage(selectedChapter, page, facing)
+        showChapterPage(selectedChapter, page)
         recordChapterProgress(selectedChapter, lastShown)
 
         if (selectedChapter == getCurrentChapter()) {
@@ -818,12 +818,10 @@ internal class ReaderViewModel(
         }
     }
 
-    private fun showChapterPage(readerChapter: ReaderChapter, page: Page, facing: Page?) {
+    private fun showChapterPage(readerChapter: ReaderChapter, page: Page) {
         val pageIndex = page.index
 
-        mutableState.update {
-            it.copy(currentPage = pageIndex + 1, facingPage = facing?.let { facing -> facing.index + 1 })
-        }
+        mutableState.update { it.copy(currentPage = pageIndex + 1) }
         readerChapter.requestedPage = pageIndex
         chapterPageIndex = pageIndex
     }
@@ -1388,8 +1386,6 @@ internal class ReaderViewModel(
         val bookmarked: Boolean = false,
         val isLoadingAdjacentChapter: Boolean = false,
         val currentPage: Int = -1,
-        /** The number of the page beside [currentPage] while two show at once, the later one in reading order. */
-        val facingPage: Int? = null,
         /** The pager shows two pages at once where they pair, so pairing can be shifted. */
         val showsTwoPages: Boolean = false,
         val effectiveReadingMode: Int = ReadingMode.RIGHT_TO_LEFT.flagValue,

@@ -28,26 +28,35 @@ import tachiyomi.domain.entry.model.EntryChapter
  * the width of one page of a two-page spread, null when a page takes the viewport. Vertical text is paged in its turned
  * frame, where a line runs down the page and lines stack from its right edge to its left.
  *
- * Pages are filled to fit inside [horizontalMargin] and [verticalMargin] on each side, which [content] gets as the
- * padding each page keeps around its content, while it takes the whole viewport: a page turned as a leaf turns with its
- * margins.
+ * Pages are filled to fit inside [horizontalMargin] and [verticalMargin] on each side and above the row [footer] takes
+ * at the bottom, which [content] gets as the padding each page keeps around its content, while it takes the whole
+ * viewport: a page turned as a leaf turns with its margins and its footer. Every page's footer is as tall as [footer].
  */
 @Composable
 internal fun BookDocumentPaginationLayout(
     items: List<BookDocumentViewerItem<EntryChapter>>,
     horizontalMargin: Dp,
     verticalMargin: Dp,
+    footer: @Composable () -> Unit,
     pageWidth: Dp? = null,
     content: @Composable (pages: List<BookDocumentPage>, pagePadding: PaddingValues) -> Unit,
 ) {
     val textMeasurer = rememberBookDocumentPageTextMeasurer(items)
     val lineLength = bookDocumentLineLength()
     val verticalText = LocalBookDocumentVerticalText.current != null
-    val pagePadding = PaddingValues(horizontal = horizontalMargin, vertical = verticalMargin)
     SubcomposeLayout { constraints ->
+        val footerHeight = subcompose("footer", footer)
+            .maxOfOrNull { it.measure(constraints.copy(minWidth = 0, minHeight = 0)).height } ?: 0
+        val pagePadding = PaddingValues(
+            start = horizontalMargin,
+            top = verticalMargin,
+            end = horizontalMargin,
+            // From whole pixels, as the pages are filled to the height left in them
+            bottom = (verticalMargin.roundToPx() + footerHeight).toDp(),
+        )
         val inside = constraints.offset(
             horizontal = -horizontalMargin.roundToPx() * 2,
-            vertical = -verticalMargin.roundToPx() * 2,
+            vertical = -verticalMargin.roundToPx() * 2 - footerHeight,
         )
         val pageWidthPx = pageWidth?.roundToPx()?.coerceAtMost(inside.maxWidth) ?: inside.maxWidth
         val pageHeight = if (verticalText) pageWidthPx else inside.maxHeight.coerceAtLeast(1)

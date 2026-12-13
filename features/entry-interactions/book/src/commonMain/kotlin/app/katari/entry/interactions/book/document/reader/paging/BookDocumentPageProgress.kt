@@ -1,15 +1,9 @@
 package app.katari.entry.interactions.book.document.reader.paging
 
-import androidx.compose.foundation.pager.PagerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import app.katari.entry.interactions.book.reader.BookReaderProgress
 
 /**
- * Counts content pages in the section the settled page reports progress for, two for each spread, numbering a spread
+ * Counts content pages in the section the page at [index] numbers itself in, two for each spread, numbering a spread
  * by both its pages. Page ownership comes from [BookDocumentPage.ownerChapter], so a transition page inherits the
  * position it leads from without the progress reporter inspecting the transition itself.
  */
@@ -42,25 +36,4 @@ private fun List<BookDocumentPage>.nearestContentPageIndex(index: Int, ownerId: 
         }
     }
     return null
-}
-
-/** Publishes the live displayed page while logical resume observations wait for settlement. */
-@Composable
-internal fun BookDocumentPageProgressEffect(
-    pages: List<BookDocumentPage>,
-    pager: PagerState,
-    rightToLeft: Boolean,
-    onProgress: (BookReaderProgress.Page?) -> Unit,
-) {
-    val currentOnPageProgress by rememberUpdatedState(onProgress)
-    LaunchedEffect(pages, pager, rightToLeft) {
-        snapshotFlow {
-            // The current page follows the gesture before settlement. Use the measured key:
-            // chapter-window rebasing can change indices while old layout data is still visible.
-            pager.layoutInfo.visiblePagesInfo.firstOrNull { it.index == pager.currentPage }?.key
-        }.collect { visibleKey ->
-            val index = pages.indexOfFirst { it.key == visibleKey }
-            if (index >= 0) currentOnPageProgress(pages.pageProgress(index, rightToLeft))
-        }
-    }
 }

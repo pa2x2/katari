@@ -23,7 +23,13 @@ import androidx.compose.ui.node.requireLayoutCoordinates
  * Marks the part of a [BookPager] page that turns as its leaf, such as a comic page's picture, while the background
  * around it stays where it is. A page that marks nothing turns whole; with two pages side by side, each marks its own.
  */
-fun Modifier.pageLeaf(): Modifier = this then PageLeafElement
+fun Modifier.pageLeaf(): Modifier = this then PageLeafElement(joins = false)
+
+/**
+ * Marks a part of a [BookPager] page drawn near its [pageLeaf], such as a comic page's number under its picture, that
+ * turns with the leaf while it overlaps it and stays with the background otherwise, so a turn never cuts it in two.
+ */
+fun Modifier.joinsPageLeaf(): Modifier = this then PageLeafElement(joins = true)
 
 /**
  * A page a [BookPager] records for its leaves to show: what it draws, where it lies, and the parts it marks with
@@ -35,10 +41,16 @@ internal class PageRecording {
     var coordinates: LayoutCoordinates? = null
     val leaves = mutableListOf<PageLeafNode>()
 
-    /** Where each part marked as the leaf lies in the page, cut to the page. */
+    /** Where each part marked as the leaf lies in the page, with the parts that join it there, cut to the page. */
     fun leafBounds(): List<Rect> {
         val page = coordinates?.takeIf { it.isAttached } ?: return emptyList()
-        return leaves.filter { it.isAttached }.map { page.localBoundingBoxOf(it.requireLayoutCoordinates()) }
+        val (joining, marked) = leaves.filter { it.isAttached }.partition { it.joins }
+        val joiningBounds = joining.map { page.localBoundingBoxOf(it.requireLayoutCoordinates()) }
+        return marked.map { leaf ->
+            joiningBounds.fold(page.localBoundingBoxOf(leaf.requireLayoutCoordinates())) { bounds, part ->
+                if (bounds.overlaps(part)) bounds.including(part) else bounds
+            }
+        }
     }
 }
 
@@ -79,13 +91,15 @@ internal fun RecordedPage(state: PageTurnState, key: Any, recording: Boolean, co
 
 private val LocalPageRecording = staticCompositionLocalOf<PageRecording?> { null }
 
-private data object PageLeafElement : ModifierNodeElement<PageLeafNode>() {
-    override fun create() = PageLeafNode()
+private data class PageLeafElement(val joins: Boolean) : ModifierNodeElement<PageLeafNode>() {
+    override fun create() = PageLeafNode(joins)
 
-    override fun update(node: PageLeafNode) = Unit
+    override fun update(node: PageLeafNode) {
+        node.joins = joins
+    }
 }
 
-internal class PageLeafNode :
+internal class PageLeafNode(var joins: Boolean) :
     Modifier.Node(),
     CompositionLocalConsumerModifierNode {
     private var page: PageRecording? = null
@@ -99,3 +113,6 @@ internal class PageLeafNode :
         page = null
     }
 }
+
+private fun Rect.including(other: Rect) =
+    Rect(minOf(left, other.left), minOf(top, other.top), maxOf(right, other.right), maxOf(bottom, other.bottom))

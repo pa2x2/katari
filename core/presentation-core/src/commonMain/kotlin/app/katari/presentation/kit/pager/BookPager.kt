@@ -56,7 +56,9 @@ enum class PageBinding {
  * such as a comic's picture, or else the page's whole box, laid on the paper the pages are read on. Unlike a
  * [HorizontalPager], it leaves the wheel and keys to the reader, and it keeps the page on each side composed, to show
  * under a lifted leaf. While [userScrollEnabled] is false, as on an e-ink screen, drags neither slide nor lift pages,
- * and only the reader turns them.
+ * and only the reader turns them. A page's number belongs in the page, so it slides with it and turns with the leaf it
+ * lies on, joining a marked leaf it overlaps through [joinsPageLeaf]; one drawn over the pager stays put while the
+ * pages under it move.
  */
 @Composable
 fun BookPager(
