@@ -1,0 +1,79 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/textrecognition/presentation/TextRecognitionPlayground.kt
+  s_e388bbd9b81f72::t_10bc47ebca5007 140
+app/build.gradle.kts
+  s_e388bbd9b81f72::t_2d8ad19a1f7d74 297
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_e388bbd9b81f72::t_672967a5fa214f 584,593,618,713
+desktop/build.gradle.kts
+  s_e388bbd9b81f72::t_0e09212456c2c8 103
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/ui/controls/MangaReaderTextToolbar.kt
+  s_e388bbd9b81f72::t_b5c35a4405c2de 260,270,275,285
+features/models/artifact-store/api/src/commonMain/kotlin/app/katari/model/artifacts/api/descriptor/ModelArtifactDescriptor.kt
+  s_e388bbd9b81f72::t_c7cad83ac5010c 20-21,30,60,71-90
+features/models/artifact-store/api/src/commonMain/kotlin/app/katari/model/artifacts/api/state/ModelArtifactState.kt
+  s_e388bbd9b81f72::t_3f38ecac769994 9-11,15,21-23,53-57,60,66-67
+features/models/artifact-store/runtime/src/commonMain/kotlin/app/katari/model/artifacts/runtime/di/ModelArtifactsBindings.kt
+  s_e388bbd9b81f72::t_1fae02634b813f 6,32,37
+features/models/artifact-store/runtime/src/commonMain/kotlin/app/katari/model/artifacts/runtime/storage/StoredModelArtifactDescriptor.kt
+  s_e388bbd9b81f72::t_654cffaac67fe7 8,22-23,34,55-56
+features/models/artifact-store/runtime/src/commonMain/kotlin/app/katari/model/artifacts/runtime/store/DefaultModelArtifactStore.kt
+  s_e388bbd9b81f72::t_19873b28b062b7 102-104,126-135
+features/models/artifact-store/runtime/src/commonTest/kotlin/app/katari/model/artifacts/runtime/ModelArtifactDescriptorFixtures.kt
+  s_e388bbd9b81f72::t_cbe8163a1cbdd2 8-9,13,27,35,38-57
+features/models/artifact-store/runtime/src/commonTest/kotlin/app/katari/model/artifacts/runtime/download/ModelArtifactFileDownloaderTest.kt
+  s_e388bbd9b81f72::t_50bfcb46f03bd0 22,24,45,47
+features/models/artifact-store/runtime/src/commonTest/kotlin/app/katari/model/artifacts/runtime/storage/ModelArtifactStorageTest.kt
+  s_e388bbd9b81f72::t_3b3f1f0ff956d5 4,20,24,39-41,51-67
+features/models/artifact-store/runtime/src/commonTest/kotlin/app/katari/model/artifacts/runtime/store/DefaultModelArtifactStoreTest.kt
+  s_e388bbd9b81f72::t_d709c278d47b82 4,7,19,21,31,46-71,74
+features/models/artifact-store/ui/src/commonMain/kotlin/app/katari/model/artifacts/ui/state/ModelArtifactStatePresentation.kt
+  s_e388bbd9b81f72::t_ab428bec24319a 22,47-50
+features/models/builder/build.gradle.kts
+  s_e388bbd9b81f72::t_cbbf6ee4e05e4c 7,19-20
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/UnsupportedModelException.kt
+  s_e388bbd9b81f72::t_fff9387b97a489 4
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/rtdetr/RtDetrV2Builder.kt
+  s_e388bbd9b81f72::t_1546f9281182de 27
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/visionencoderdecoder/VisionEncoderDecoderBuilder.kt
+  s_e388bbd9b81f72::t_4164954608e333 12,19
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/converters/paddle/PaddleConverter.kt
+  s_e388bbd9b81f72::t_39e42e248815c9 13
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/formats/paddle/PaddleCharacters.kt
+  s_e388bbd9b81f72::t_3cc04d7228bcc4 11
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/graph/NcnnGraph.kt
+  s_e388bbd9b81f72::t_a65d1512f94467 6-7,10,13,21,28,32,36
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/graph/NcnnModelWriter.kt
+  s_e388bbd9b81f72::t_5ca17207297b8b 14
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/preparation/PaddleTextRecognizerPreparer.kt
+  s_e388bbd9b81f72::t_b7f82363926ed5 1-40
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/preparation/VisionEncoderDecoderPreparer.kt
+  s_e388bbd9b81f72::t_3ac965cb87e59f 1-44
+features/text-recognition/ui/src/commonMain/kotlin/app/katari/text/recognition/ui/languages/TextRecognitionLanguageModelStatus.kt
+  s_e388bbd9b81f72::t_4b91355e73a069 22,30-34
+features/text-recognition/ui/src/commonMain/kotlin/app/katari/text/recognition/ui/picker/pipeline/TextRecognitionPipelineChoices.kt
+  s_e388bbd9b81f72::t_f621242c7971bc 52
+features/models/artifact-store/api/src/commonMain/kotlin/app/katari/model/artifacts/api/preparation/ModelArtifactPreparer.kt
+  s_e388bbd9b81f72::t_2c2217769ff943 1-17
+features/models/artifact-store/runtime/src/commonMain/kotlin/app/katari/model/artifacts/runtime/storage/ModelArtifactStorage.kt
+  s_e388bbd9b81f72::t_d62e4415661cfa 6,16-18,22,26,31-32,34-40,42-43,46-49,55-57,65-91,103-106,109-112,145-151,163-164
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/preparation/PaddleTextDetectorPreparer.kt
+  s_e388bbd9b81f72::t_5d02492bf40b97 1-33
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/preparation/RtDetrV2Preparer.kt
+  s_e388bbd9b81f72::t_fc52d5834da924 1-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b9f1137440c7d8a75c74c499dae7192d64528ac5",
+  "prompts": {},
+  "sessions": {
+    "s_e388bbd9b81f72": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5bbc316a-c8c4-4017-ae61-6e9dbee20f85",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
