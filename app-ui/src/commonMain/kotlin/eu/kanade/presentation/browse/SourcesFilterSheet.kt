@@ -1,8 +1,12 @@
 package eu.kanade.presentation.browse
 
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.control.Checkbox
@@ -14,6 +18,7 @@ import app.katari.presentation.kit.list.ToggleRow
 import app.katari.presentation.kit.sheet.SheetSplitList
 import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.ui.choice.MenuSyncMark
+import eu.kanade.domain.source.interactor.nameMatches
 import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.presentation.browse.components.BrowseFilterSheet
 import eu.kanade.presentation.browse.components.ContentTypeFilterSection
@@ -34,6 +39,20 @@ fun SourcesFilterSheet(
     onToggleContentType: (EntryType) -> Unit,
     onToggleUnspecifiedContentType: () -> Unit,
 ) {
+    val context = currentPlatformContext()
+    var query by rememberSaveable { mutableStateOf("") }
+    // A language the query names keeps all its sources; any other keeps the sources whose names match
+    val shownItems = remember(state.items, query, context) {
+        state.items.mapNotNull { (language, sources) ->
+            val shown = if (LocaleHelper.sourceLanguageMatches(language, query, context)) {
+                sources
+            } else {
+                sources.filter { it.nameMatches(query) }
+            }
+            shown.takeIf { it.isNotEmpty() }?.let { language to it }
+        }
+    }
+    val findSource = stringResource(MR.strings.source_find_hint)
     BrowseFilterSheet(
         title = stringResource(MR.strings.source_filter_title),
         onDismissRequest = onDismissRequest,
@@ -60,8 +79,14 @@ fun SourcesFilterSheet(
                         trailing = { MenuSyncMark(MenuSettings.SOURCES) },
                     )
                 }
+                stickySearchField(
+                    key = "sources-search",
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = findSource,
+                )
                 // Each language is a card: its toggle first, then its sources while it is on.
-                state.items.forEach { (language, sources) ->
+                shownItems.forEach { (language, sources) ->
                     val enabled = language in state.enabledLanguages
                     val rowCount = if (enabled) sources.size + 1 else 1
                     item(key = "source-filter-gap-$language") {

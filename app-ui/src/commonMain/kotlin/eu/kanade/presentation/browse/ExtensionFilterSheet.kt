@@ -10,7 +10,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.core.platform.currentPlatformContext
 import app.katari.domain.extension.model.ExtensionStore
-import app.katari.language.api.name.matches
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.chip.FilterChip
@@ -49,14 +48,8 @@ fun ExtensionFilterSheet(
     val languageNames = remember(state.languages, context) {
         state.languages.associateWith { LocaleHelper.getSourceLanguageName(it) }
     }
-    val shownLanguages = remember(state.languages, languageNames, languageQuery, context) {
-        state.languages.filter { language ->
-            languageNames.getValue(language)?.matches(languageQuery)
-                ?: LocaleHelper.getSourceDisplayName(
-                    language,
-                    context,
-                ).contains(languageQuery.trim(), ignoreCase = true)
-        }
+    val shownLanguages = remember(state.languages, languageQuery, context) {
+        state.languages.filter { LocaleHelper.sourceLanguageMatches(it, languageQuery, context) }
     }
     // Each language stays in the group it had when the sheet opened, so a ticked row stays under the finger; it moves
     // to its new group the next time the sheet opens
