@@ -348,7 +348,6 @@ internal fun BookDocumentReaderScreen(
                 } else {
                     null
                 },
-                footerColor = readerPalette.background,
                 // The status bar shows the time and battery already.
                 showTimeAndBattery = showTimeAndBatterySetting.effectiveValue &&
                     !(dependencies.deviceControls.systemBars && showStatusBarSetting.effectiveValue),

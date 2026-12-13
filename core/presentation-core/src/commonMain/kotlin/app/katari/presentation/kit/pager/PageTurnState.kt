@@ -274,8 +274,9 @@ class PageTurnState internal constructor(val pager: PagerState) {
 fun rememberPageTurnState(pager: PagerState): PageTurnState = remember(pager) { PageTurnState(pager) }
 
 /**
- * Where a [BookPager]'s leaves turn, in pixels: a box [width] by [height] whose spine is [spine] from its left. One page
- * alone lies on [leafSide] of its spine, 1 for the right. Pages follow each other to the right unless [reverseLayout],
+ * Where a [BookPager]'s leaves turn, in pixels: a box [width] by [height] whose spine is [spine] from its left, on
+ * [paper] that reaches past it where the reader draws margins round it. One page alone lies on [leafSide] of its
+ * spine, 1 for the right. Pages follow each other to the right unless [reverseLayout],
  * [key] names each page by its index, and [leafBounds] gives where the elements a page marks with [pageLeaf] lie in it.
  * A leaf let go faster than [throwVelocity] pixels a second goes the way it was thrown; a mouse pointer within
  * [cornerReach] of an outer corner lifts it by [lift] toward the spine and the middle.
@@ -283,6 +284,7 @@ fun rememberPageTurnState(pager: PagerState): PageTurnState = remember(pager) { 
 internal class LeafLayout(
     val width: Float,
     val height: Float,
+    val paper: Rect,
     val spine: Float,
     val spread: Boolean,
     val leafSide: Int,
@@ -294,22 +296,29 @@ internal class LeafLayout(
     val lift: Offset,
 ) {
     /**
-     * Where the leaf of the page [key] on [side] of the spine lies: the part of that side the page marks, or all of it.
-     * One page alone turns about the inner edge of the part it marks.
+     * Where the leaf of the page [key] on [side] of the spine lies: the part of that side the page marks, or all of the
+     * paper on it, margins included. One page alone turns about the inner edge of the part it marks.
      */
     private fun space(side: Int, key: Any): LeafSpace {
-        val half = if (side > 0) Rect(spine, 0f, width, height) else Rect(0f, 0f, spine, height)
-        val paper = leafBounds(key).firstOrNull { half.contains(it.center) }?.intersect(half)?.takeUnless { it.isEmpty }
+        val half = if (side > 0) {
+            Rect(spine, paper.top, paper.right, paper.bottom)
+        } else {
+            Rect(paper.left, paper.top, spine, paper.bottom)
+        }
+        val leaf = leafBounds(key).firstOrNull { half.contains(it.center) }?.intersect(half)?.takeUnless { it.isEmpty }
             ?: half
         val leafSpine = when {
             spread -> spine
-            side > 0 -> paper.left
-            else -> paper.right
+            side > 0 -> leaf.left
+            else -> leaf.right
         }
-        val leafWidth = if (side > 0) paper.right - leafSpine else leafSpine - paper.left
-        val maxRadius = MAX_RADIUS_SHARE * minOf(leafWidth, paper.height)
-        return LeafSpace(leafWidth, paper.height, maxRadius, side, leafSpine, paper.top)
+        val leafWidth = if (side > 0) leaf.right - leafSpine else leafSpine - leaf.left
+        val maxRadius = MAX_RADIUS_SHARE * minOf(leafWidth, leaf.height)
+        return LeafSpace(leafWidth, leaf.height, maxRadius, side, leafSpine, leaf.top)
     }
+
+    /** Where a pointer, which is only seen over the pager, comes nearest to [point] on the paper. */
+    fun nearestOnPager(point: Offset): Offset = Offset(point.x.coerceIn(0f, width), point.y.coerceIn(0f, height))
 
     /**
      * The turn from page [from] to its neighbour [toward] it on screen, 1 for the right, or null where there is none.
@@ -350,7 +359,7 @@ internal class LeafLayout(
             val plan = plan(current, side, pageCount)?.takeIf { it.completesTurnedOver } ?: continue
             val space = plan.turn.space
             for (top in listOf(true, false)) {
-                val corner = space.toPager(Offset(space.width, if (top) 0f else space.height))
+                val corner = nearestOnPager(space.toPager(Offset(space.width, if (top) 0f else space.height)))
                 if ((position - corner).getDistance() < cornerReach) return LiftedCorner(this, plan, top)
             }
         }
@@ -374,7 +383,8 @@ internal class LiftedCorner(private val layout: LeafLayout, val plan: LeafPlan, 
         return LeafPose(plan.turn, grab, space.clampHeld(grab, held))
     }
 
-    fun near(position: Offset): Boolean = (position - space.toPager(grab)).getDistance() < layout.cornerReach
+    fun near(position: Offset): Boolean =
+        (position - layout.nearestOnPager(space.toPager(grab))).getDistance() < layout.cornerReach
 
     fun sameAs(other: LiftedCorner): Boolean =
         other.plan.from == plan.from && other.plan.to == plan.to && other.top == top

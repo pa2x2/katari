@@ -1,14 +1,15 @@
 package app.katari.presentation.kit.pager
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositeShader
+import androidx.compose.ui.graphics.LinearGradientShader
 import androidx.compose.ui.graphics.Matrix
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -28,13 +29,18 @@ import kotlin.math.exp
  * pixel of the curve. Pages draw nothing where they have no content, so each face of the leaf is laid on [paper]
  * before anything is printed or shaded on it: a part's paper, print and shade drawn one after another, each through its
  * anti-aliased edge, would let its paper through between it and the part beside it.
+ *
+ * One page alone shows its print faintly through its back: the painter records the print into [showThrough], whose own
+ * alpha fades it as a whole within the page's bounds, as a layer reaching past the pager would be cut to the pager.
  */
-internal class PageCurlPainter {
+internal class PageCurlPainter(private val showThrough: GraphicsLayer) {
     private val path = Path()
     private val shadow = Path()
     private val matrix = Matrix()
-    private val showThrough = Paint().apply { alpha = SHOW_THROUGH }
-    private val layerPaint = Paint()
+
+    init {
+        showThrough.alpha = SHOW_THROUGH
+    }
 
     fun DrawScope.drawLeaf(pose: LeafPose, layers: (Any) -> GraphicsLayer?, paper: Color) {
         val turn = pose.turn
@@ -70,9 +76,7 @@ internal class PageCurlPainter {
         val faceUp = faceUpParts(curl, far)
         layPaper(faceUp, leafRect, toScreen, paper)
         if (leaf != null) faceUp.forEach { part -> print(part, leafRect, toScreen, leaf, fromFront) }
-        faceUp.forEach { part ->
-            if (part.from >= 0f) shade(part, curl, leafRect, toScreen) { past -> frontShade(past / radius) }
-        }
+        shade(faceUp.filter { it.from >= 0f }, curl, leafRect, toScreen) { past -> frontShade(past / radius) }
 
         val faceDown = faceDownParts(curl, far)
         drawFlipShadow(faceDown, curl, leafRect, toScreen, turn.side, far)
@@ -80,28 +84,25 @@ internal class PageCurlPainter {
         if (back != null) {
             faceDown.forEach { part -> print(part, leafRect, toScreen, back, fromBack) }
         } else if (leaf != null) {
-            // The print shows through all of the back at once, so where its parts overlap it doesn't show twice
-            drawContext.canvas.saveLayer(Rect(Offset.Zero, size), showThrough)
-            faceDown.forEach { part -> print(part, leafRect, toScreen, leaf, fromFront) }
-            drawContext.canvas.restore()
+            showThrough.record { drawLayer(leaf) }
+            // Printed edge to edge, as parts reaching under one another would show it twice there
+            faceDown.forEach { part -> print(part, leafRect, toScreen, showThrough, fromFront, reach = false) }
         }
         val backPaper = if (back == null) SHOW_THROUGH_PAPER else 1f
         val turnedOver = HALF_TURN * radius
-        faceDown.forEach { part ->
-            shade(part, curl, leafRect, toScreen) { past ->
-                if (part.from >= turnedOver) faceDownShade(backPaper) else backShade(past / radius, backPaper)
-            }
+        shade(faceDown, curl, leafRect, toScreen) { past ->
+            if (past >= turnedOver) faceDownShade(backPaper) else backShade(past / radius, backPaper)
         }
     }
 
-    /** Lays [paper] under every part of a face of the leaf, reaching under one another, so it lies solid under all. */
+    /** Lays [paper] under a face of the leaf as one shape, so it lies solid under all of it. */
     private fun DrawScope.layPaper(parts: List<LeafPart>, leafRect: List<Offset>, toScreen: Affine, paper: Color) {
-        parts.forEach { part -> if (path.setPart(part, leafRect, toScreen, reach = true)) drawPath(path, paper) }
+        if (path.setFace(parts, leafRect, toScreen)) drawPath(path, paper)
     }
 
     /**
-     * Prints [layer], moved by [fromPage] from its place to the leaf's, on [part], reaching under the next part so the
-     * print lies solid under that one's anti-aliased edge.
+     * Prints [layer], moved by [fromPage] from its place to the leaf's, on [part], reaching under the next part when
+     * [reach] so the print lies solid under that one's anti-aliased edge.
      */
     private fun DrawScope.print(
         part: LeafPart,
@@ -109,8 +110,9 @@ internal class PageCurlPainter {
         toScreen: Affine,
         layer: GraphicsLayer,
         fromPage: Affine,
+        reach: Boolean = true,
     ) {
-        if (!path.setPart(part, leafRect, toScreen, reach = true)) return
+        if (!path.setPart(part, leafRect, toScreen, reach)) return
         val transform = toScreen.after(part.shown).after(fromPage)
         matrix.reset()
         matrix.values[Matrix.ScaleX] = transform.a
@@ -123,25 +125,34 @@ internal class PageCurlPainter {
     }
 
     /**
-     * Shades [part] from its start to its end with the [overlay] its material that far past the axis takes. Parts meet
-     * edge to edge, so no strip is shaded twice.
+     * Shades [parts], which meet edge to edge, with the [overlay] their material takes that far past the axis, through
+     * every part's ends. They are shaded as one shape, as each part's anti-aliased edge shaded on its own would let a
+     * hairline of what lies under it through where they meet, and as the paper under them lies, so the face's outline
+     * is smoothed the same way for both: Android smooths a shape of many parts differently from one of a single part.
      */
     private inline fun DrawScope.shade(
-        part: LeafPart,
+        parts: List<LeafPart>,
         curl: Curl,
         leafRect: List<Offset>,
         toScreen: Affine,
         overlay: (past: Float) -> Color,
     ) {
-        if (!path.setPart(part, leafRect, toScreen, reach = false)) return
-        val startColor = overlay(part.from)
-        val endColor = overlay(part.to)
-        val start = toScreen.map(curl.direction * (curl.axis + curl.shownAt(part.from)))
-        val end = toScreen.map(curl.direction * (curl.axis + curl.shownAt(part.to)))
-        if (startColor == endColor || (end - start).getDistanceSquared() < MIN_GRADIENT_LENGTH) {
-            drawPath(path, startColor)
+        if (!path.setFace(parts, leafRect, toScreen)) return
+        // The shade changes only round the cylinder, so the gradient spans just that: Android draws one of many stops
+        // from a short table of colours along its whole length, which blurs a turn that takes up a sliver of it
+        val turnedOver = HALF_TURN * curl.radius
+        val ends = parts.flatMap { listOf(it.from, it.to) }.map { it.coerceIn(0f, turnedOver) }.distinct()
+            .map { past -> curl.shownAt(past) to overlay(past) }
+            .sortedBy { (shown, _) -> shown }
+        val first = ends.first().first
+        val last = ends.last().first
+        val start = toScreen.map(curl.direction * (curl.axis + first))
+        val end = toScreen.map(curl.direction * (curl.axis + last))
+        if ((end - start).getDistanceSquared() < MIN_GRADIENT_LENGTH) {
+            drawPath(path, ends.first().second)
         } else {
-            drawPath(path, Brush.linearGradient(listOf(startColor, endColor), start, end))
+            val stops = ends.map { (shown, color) -> (shown - first) / (last - first) to color }.toTypedArray()
+            drawPath(path, Brush.linearGradient(*stops, start = start, end = end))
         }
     }
 
@@ -164,36 +175,32 @@ internal class PageCurlPainter {
         val top = rimShift - fade / 2f
         val bottom = space.height + rimShift + fade / 2f
         val rimSpan = listOf(Offset(-far, top), Offset(far, top), Offset(far, bottom), Offset(-far, bottom))
-        val shade = rimSpan.bandOf(curl, rimShown, rimShown + width)
-        if (shade.size < 3) return
-        path.setPolygon(shade, toScreen::map)
+        // It reaches a pixel under the rim, so its own edge doesn't fade the rim's anti-aliased edge a second time
+        val band = rimSpan.bandOf(curl, rimShown - SEAM, rimShown + width)
+        if (band.size < 3) return
+        path.setPolygon(band, toScreen::map)
         val start = toScreen.map(direction * (curl.axis + rimShown))
         val end = toScreen.map(direction * (curl.axis + rimShown + width))
         val height = if (rimPast < quarterTurn) 1f - cos(rimPast / radius) else 1f
         // Darkest at the cylinder, falling off with the square of the distance
-        val stops = Array(CYLINDER_SHADOW_STOPS) { index ->
-            val position = index / (CYLINDER_SHADOW_STOPS - 1f)
+        val stops = List(CYLINDER_SHADOW_STOPS) { index -> index / (CYLINDER_SHADOW_STOPS - 1f) }
+        val colors = stops.map { position ->
             val strength = (1f - position) * (1f - position)
-            position to Color.Black.copy(alpha = CYLINDER_SHADOW * height * strength)
+            Color.Black.copy(alpha = CYLINDER_SHADOW * height * strength)
         }
-        val bounds = path.getBounds().intersect(space.area)
-        if (bounds.isEmpty) return
-        drawContext.canvas.saveLayer(bounds, layerPaint)
-        clipRect(bounds.left, bounds.top, bounds.right, bounds.bottom) {
-            clipPath(path) { drawRect(Brush.linearGradient(*stops, start = start, end = end)) }
-            // Centred on the rim's ends, as a shadow's edge blurs across the edge that casts it
-            val ends = fade / (bottom - top)
-            val endFade = Brush.verticalGradient(
-                0f to Color.Transparent,
-                ends to Color.Black,
-                1f - ends to Color.Black,
-                1f to Color.Transparent,
-                startY = space.top + top,
-                endY = space.top + bottom,
-            )
-            drawRect(endFade, bounds.topLeft, bounds.size, blendMode = BlendMode.DstIn)
-        }
-        drawContext.canvas.restore()
+        // Each end blurs across the rim's end, as a shadow's edge blurs across the edge that casts it
+        val ends = fade / (bottom - top)
+        val endFade = LinearGradientShader(
+            from = Offset(0f, space.top + top),
+            to = Offset(0f, space.top + bottom),
+            colors = listOf(Color.Transparent, Color.Black, Color.Black, Color.Transparent),
+            colorStops = listOf(0f, ends, 1f - ends, 1f),
+        )
+        // Masked in the shader, as a layer reaching past the pager would be cut to it
+        val shade =
+            CompositeShader(dst = LinearGradientShader(start, end, colors, stops), src = endFade, BlendMode.DstIn)
+        val area = space.area
+        clipRect(area.left, area.top, area.right, area.bottom) { drawPath(path, ShaderBrush(shade)) }
     }
 
     /**
@@ -235,6 +242,16 @@ internal class PageCurlPainter {
             if (index == 0) moveTo(screen.x, screen.y) else lineTo(screen.x, screen.y)
         }
         close()
+    }
+
+    /** Sets the path to all of [parts], which meet edge to edge, as one shape; false if they show nowhere. */
+    private fun Path.setFace(parts: List<LeafPart>, leafRect: List<Offset>, toScreen: Affine): Boolean {
+        reset()
+        parts.forEach { part ->
+            val material = leafRect.bandOf(part.curl, part.from, part.to)
+            if (material.size >= 3) addPolygon(material) { toScreen.map(part.shown.map(it)) }
+        }
+        return !isEmpty
     }
 
     /** Sets the path to where [part] shows, reaching under or over the parts beside it when [reach]; false if nowhere. */

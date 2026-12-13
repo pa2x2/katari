@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.book.reader
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -19,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -30,6 +28,7 @@ import app.katari.core.platform.power.PowerSource
 import app.katari.entry.interactions.book.reader.layout.BookReaderRoundedCornerSafeArea
 import app.katari.entry.interactions.book.reader.layout.bookReaderPageInsets
 import app.katari.entry.interactions.book.reader.translation.BookSelectionTranslationController
+import app.katari.presentation.kit.content.PagePaper
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.stableNavigationBars
@@ -46,7 +45,6 @@ import app.katari.translation.ui.presentation.TranslationResultSpeechTarget
 @Composable
 internal fun BookReaderScaffold(
     progress: BookReaderProgress?,
-    footerColor: Color,
     modifier: Modifier = Modifier,
     showTimeAndBattery: Boolean,
     powerSource: PowerSource,
@@ -73,7 +71,8 @@ internal fun BookReaderScaffold(
     }
     val showsFooter = progress.showsFooter(deviceStatus)
 
-    Box(
+    // The reader's paper, which a turning leaf reaches across, the footer's margin included
+    PagePaper(
         modifier = modifier.onGloballyPositioned { coordinates ->
             onRootPositionInWindow(coordinates.positionInWindow())
         },
@@ -102,7 +101,6 @@ internal fun BookReaderScaffold(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(footerColor)
                     .windowInsetsPadding(
                         WindowInsets.stableNavigationBars.only(WindowInsetsSides.Bottom),
                     ),

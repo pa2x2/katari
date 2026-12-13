@@ -280,6 +280,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Where a reader's tap zones are | `TapZoneOverlay` | |
 | What the colours of tap-zone pictures stand for | `TapZoneLegend` | Under `TapZonePicture` tiles |
 | The surface pages are read on | `PageCanvas` | |
+| The paper round a reader's pages, margins included, that a turning leaf reaches across | `PagePaper` | Such as a book reader's whole screen, under the status bar and beside its page number; `PageCanvas` is one already |
 | Marks for recognised text on a page | `PageTextMarks` | |
 | Running text in a readable column | `ReadingColumn` | |
 | Two pages side by side | `PageSpread` | |
