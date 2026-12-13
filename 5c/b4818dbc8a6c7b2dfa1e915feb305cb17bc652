@@ -1,0 +1,19 @@
+.github/workflows/baseline-profiles.yml
+  s_0c57a9db7f0c5e::t_164e14c0677fa6 1-169
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5cb4818dbc8a6c7b2dfa1e915feb305cb17bc652",
+  "prompts": {},
+  "sessions": {
+    "s_0c57a9db7f0c5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "02594c79-55f8-433c-8d6e-8b79a2e92f70",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
