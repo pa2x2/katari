@@ -21,6 +21,23 @@ endif()
 
 add_subdirectory(${NCNN_SOURCE_DIR} ncnn EXCLUDE_FROM_ALL)
 
+if(ANDROID)
+    # ncnn links the NDK's static libomp, which shuts down when the last thread that used it exits and aborts the
+    # app when it starts again. The shared one stays up until it is unloaded, so it ships beside the library.
+    get_target_property(ncnn_link_libraries ncnn INTERFACE_LINK_LIBRARIES)
+    list(REMOVE_ITEM ncnn_link_libraries -static-openmp)
+    set_property(TARGET ncnn PROPERTY INTERFACE_LINK_LIBRARIES ${ncnn_link_libraries})
+    execute_process(
+        COMMAND ${CMAKE_CXX_COMPILER} --target=${CMAKE_CXX_COMPILER_TARGET} -print-file-name=libomp.so
+        OUTPUT_VARIABLE openmp_library
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    if(NOT EXISTS ${openmp_library})
+        message(FATAL_ERROR "The NDK has no shared libomp for ${CMAKE_CXX_COMPILER_TARGET}")
+    endif()
+    configure_file(${openmp_library} ${CMAKE_CURRENT_BINARY_DIR}/libomp.so COPYONLY)
+endif()
+
 add_library(katari_ncnn SHARED
     bindings/java_exceptions.cpp
     bindings/net_bindings.cpp

@@ -50,7 +50,7 @@ abstract class BuildNcnnLibraryTask : DefaultTask() {
     @get:Inject
     abstract val archiveOperations: ArchiveOperations
 
-    /** The folder in [outputDirectory] the library goes in, in the layout its consumer loads it from. */
+    /** The folder in [outputDirectory] the libraries go in, in the layout their consumer loads them from. */
     protected abstract fun libraryFolder(): String
 
     protected abstract fun toolchainArguments(work: File): List<String>
@@ -90,7 +90,10 @@ abstract class BuildNcnnLibraryTask : DefaultTask() {
         )
         run(log, environment, listOf(cmake.resolve("cmake").absolutePath, "--build", build.absolutePath))
         fileSystemOperations.sync {
-            from(build.resolve(LIBRARY)) { into(libraryFolder()) }
+            from(build) {
+                include("*.so")
+                into(libraryFolder())
+            }
             into(outputDirectory)
         }
         work.listFiles()?.filter { it != log }?.forEach(File::deleteRecursively)
@@ -109,9 +112,5 @@ abstract class BuildNcnnLibraryTask : DefaultTask() {
         if (result.exitValue != 0) {
             throw GradleException("${File(command.first()).name} failed for ${outputDirectory.get()}; see $log")
         }
-    }
-
-    internal companion object {
-        const val LIBRARY = "libkatari_ncnn.so"
     }
 }
