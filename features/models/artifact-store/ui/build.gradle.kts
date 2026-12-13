@@ -15,7 +15,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                api(projects.features.modelArtifacts.api)
+                api(projects.features.models.artifactStore.api)
 
                 implementation(projects.core.presentationCore)
                 implementation(libs.compose.multiplatform.runtime)

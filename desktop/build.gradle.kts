@@ -100,7 +100,7 @@ dependencies {
     implementation(projects.sources.sourceLocal)
     implementation(projects.sources.webPages)
     implementation(projects.features.language.runtime)
-    implementation(projects.features.modelArtifacts.runtime)
+    implementation(projects.features.models.artifactStore.runtime)
     implementation(projects.features.textRecognition.runtime)
     implementation(projects.features.textRecognition.providers.onnx)
     implementation(projects.features.textRecognition.ui)

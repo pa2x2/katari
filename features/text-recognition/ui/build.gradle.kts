@@ -16,10 +16,10 @@ kotlin {
         commonMain {
             dependencies {
                 api(projects.features.textRecognition.api)
-                api(projects.features.modelArtifacts.api)
+                api(projects.features.models.artifactStore.api)
 
                 implementation(projects.core.icons.materialSymbols)
-                implementation(projects.features.modelArtifacts.ui)
+                implementation(projects.features.models.artifactStore.ui)
                 implementation(projects.core.presentationCore)
                 implementation(libs.compose.multiplatform.runtime)
                 implementation(libs.compose.multiplatform.foundation)
