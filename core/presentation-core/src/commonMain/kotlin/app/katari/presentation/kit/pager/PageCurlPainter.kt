@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.LinearGradientShader
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -26,7 +27,7 @@ import kotlin.math.exp
  * Draws a leaf part way through a turn from the pages' recorded layers: the pages it uncovers and lies beside, the
  * part of it still flat, the part bent round the cylinder, shaded as it turns from the light, and the part lying face
  * down, with the shadows they cast. The cylinder is drawn as bands, each mapped straight, which keeps them within a
- * pixel of the curve. Pages draw nothing where they have no content, so each face of the leaf is laid on [paper]
+ * pixel of the curve. Pages draw nothing where they have no content, so each face of the leaf is laid on its paper
  * before anything is printed or shaded on it: a part's paper, print and shade drawn one after another, each through its
  * anti-aliased edge, would let its paper through between it and the part beside it.
  *
@@ -42,6 +43,7 @@ internal class PageCurlPainter(private val showThrough: GraphicsLayer) {
         showThrough.alpha = SHOW_THROUGH
     }
 
+    /** Draws [pose], laying its leaf on [paper] where its pages mark none of their own. */
     fun DrawScope.drawLeaf(pose: LeafPose, layers: (Any) -> GraphicsLayer?, paper: Color) {
         val turn = pose.turn
         val space = pose.space
@@ -60,10 +62,11 @@ internal class PageCurlPainter(private val showThrough: GraphicsLayer) {
         val leaf = layers(turn.leaf)
         val back = turn.back?.let(layers)
         val leafRect = space.rect
+        val facePaper = turn.paper ?: SolidColor(paper)
         val curl = space.curlOf(pose.grab, pose.held)
         if (curl == null) {
             clipRect(area.left, area.top, area.right, area.bottom) {
-                drawRect(paper)
+                drawRect(facePaper)
                 leaf?.let(::drawLayer)
             }
             return
@@ -74,13 +77,15 @@ internal class PageCurlPainter(private val showThrough: GraphicsLayer) {
         drawCylinderShadow(curl, space, toScreen, far)
 
         val faceUp = faceUpParts(curl, far)
-        layPaper(faceUp, leafRect, toScreen, paper)
+        layPaper(faceUp, leafRect, toScreen, facePaper, fromFront)
         if (leaf != null) faceUp.forEach { part -> print(part, leafRect, toScreen, leaf, fromFront) }
         shade(faceUp.filter { it.from >= 0f }, curl, leafRect, toScreen) { past -> frontShade(past / radius) }
 
         val faceDown = faceDownParts(curl, far)
         drawFlipShadow(faceDown, curl, leafRect, toScreen, turn.side, far)
-        layPaper(faceDown, leafRect, toScreen, paper)
+        // One page alone shows its own sheet from behind
+        val backFrom = if (turn.back != null) fromBack else fromFront
+        layPaper(faceDown, leafRect, toScreen, turn.backPaper ?: SolidColor(paper), backFrom)
         if (back != null) {
             faceDown.forEach { part -> print(part, leafRect, toScreen, back, fromBack) }
         } else if (leaf != null) {
@@ -95,9 +100,24 @@ internal class PageCurlPainter(private val showThrough: GraphicsLayer) {
         }
     }
 
-    /** Lays [paper] under a face of the leaf as one shape, so it lies solid under all of it. */
-    private fun DrawScope.layPaper(parts: List<LeafPart>, leafRect: List<Offset>, toScreen: Affine, paper: Color) {
-        if (path.setFace(parts, leafRect, toScreen)) drawPath(path, paper)
+    /**
+     * Lays [paper] under a face of the leaf as one shape, so it lies solid under all of it. The paper is placed on the
+     * page, then moved with the page by [fromPage] and the face's first part, so a paper that varies across the page,
+     * such as a gradient, follows the page's flat part exactly and its bands round the cylinder only roughly.
+     */
+    private fun DrawScope.layPaper(
+        parts: List<LeafPart>,
+        leafRect: List<Offset>,
+        toScreen: Affine,
+        paper: Brush,
+        fromPage: Affine,
+    ) {
+        if (!path.setFace(parts, leafRect, toScreen)) return
+        val transform = toScreen.after(parts.first().shown).after(fromPage)
+        val toPage = transform.inverse() ?: return
+        // The shape is moved back to the page and drawn through the move, so the screen sees the same one shape
+        path.transform(matrix.setTo(toPage))
+        withTransform({ transform(matrix.setTo(transform)) }) { drawPath(path, paper) }
     }
 
     /**
@@ -114,14 +134,7 @@ internal class PageCurlPainter(private val showThrough: GraphicsLayer) {
     ) {
         if (!path.setPart(part, leafRect, toScreen, reach)) return
         val transform = toScreen.after(part.shown).after(fromPage)
-        matrix.reset()
-        matrix.values[Matrix.ScaleX] = transform.a
-        matrix.values[Matrix.SkewX] = transform.b
-        matrix.values[Matrix.SkewY] = transform.c
-        matrix.values[Matrix.ScaleY] = transform.d
-        matrix.values[Matrix.TranslateX] = transform.tx
-        matrix.values[Matrix.TranslateY] = transform.ty
-        clipPath(path) { withTransform({ transform(matrix) }) { drawLayer(layer) } }
+        clipPath(path) { withTransform({ transform(matrix.setTo(transform)) }) { drawLayer(layer) } }
     }
 
     /**
@@ -332,11 +345,31 @@ internal class LeafPose(val turn: LeafTurn, val grab: Offset, val held: Offset) 
  * The pages a turn draws, by key: [leaf] is the face of the leaf up where it starts flat, [under] the page it uncovers
  * where the leaf lies, and [still] the page turned from, which stays where it is everywhere else, as the other half of
  * two pages and whatever lies round a leaf smaller than its page. [back] is the page whose other half the leaf's back
- * carries with two pages; one page alone has plain paper behind it.
+ * carries with two pages; one page alone has plain paper behind it. The leaf's face is laid on [paper] and its back on
+ * [backPaper], as the pages mark them; null for the paper the pages are read on.
  */
-internal class LeafTurn(val space: LeafSpace, val leaf: Any, val under: Any, val back: Any?, val still: Any) {
+internal class LeafTurn(
+    val space: LeafSpace,
+    val leaf: Any,
+    val under: Any,
+    val back: Any?,
+    val still: Any,
+    val paper: Brush?,
+    val backPaper: Brush?,
+) {
     /** The side of the spine the leaf lies on, 1 for its right. */
     val side: Int get() = space.side
+}
+
+private fun Matrix.setTo(transform: Affine): Matrix {
+    reset()
+    values[Matrix.ScaleX] = transform.a
+    values[Matrix.SkewX] = transform.b
+    values[Matrix.SkewY] = transform.c
+    values[Matrix.ScaleY] = transform.d
+    values[Matrix.TranslateX] = transform.tx
+    values[Matrix.TranslateY] = transform.ty
+    return this
 }
 
 /** How the leaf's face up is darkened as it rises round the cylinder, [angle] radians from flat. */

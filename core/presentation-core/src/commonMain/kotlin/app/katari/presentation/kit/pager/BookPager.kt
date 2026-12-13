@@ -53,12 +53,12 @@ enum class PageBinding {
  * it, so a click there turns it, and [PageTurnState.turnTo] turns it by itself. One page alone turns about its
  * [binding] edge; with [spread], two pages show and turn about the split between them, where
  * [app.katari.presentation.kit.layout.PageSpread] splits them. A leaf is the part of its page marked with [pageLeaf],
- * such as a comic's picture, or else the page's whole box, laid on the paper the pages are read on. Unlike a
- * [HorizontalPager], it leaves the wheel and keys to the reader, and it keeps the page on each side composed, to show
- * under a lifted leaf. While [userScrollEnabled] is false, as on an e-ink screen, drags neither slide nor lift pages,
- * and only the reader turns them. A page's number belongs in the page, so it slides with it and turns with the leaf it
- * lies on, joining a marked leaf it overlaps through [joinsPageLeaf]; one drawn over the pager stays put while the
- * pages under it move.
+ * such as a comic's picture, or else the page's whole box, laid on the paper the page marks it with or else on the paper
+ * the pages are read on. Unlike a [HorizontalPager], it leaves the wheel and keys to the reader, and it keeps the page
+ * on each side composed, to show under a lifted leaf. While [userScrollEnabled] is false, as on an e-ink screen, drags
+ * neither slide nor lift pages, and only the reader turns them. A page's number belongs in the page, so it slides with
+ * it and turns with the leaf it lies on, joining a marked leaf it overlaps through [joinsPageLeaf]; one drawn over the
+ * pager stays put while the pages under it move.
  */
 @Composable
 fun BookPager(
@@ -113,7 +113,7 @@ fun BookPager(
             leafSide = if (binding == PageBinding.Left) 1 else -1,
             reverseLayout = reverseLayout,
             key = keyOf,
-            leafBounds = { page -> state.pages[page]?.leafBounds().orEmpty() },
+            leaves = { page -> state.pages[page]?.markedLeaves().orEmpty() },
             throwVelocity = with(density) { THROW_SPEED.toPx() },
             cornerReach = with(density) { CORNER_REACH.toPx() },
             lift = with(density) { Offset(CORNER_LIFT_ACROSS.toPx(), CORNER_LIFT_DOWN.toPx()) },
