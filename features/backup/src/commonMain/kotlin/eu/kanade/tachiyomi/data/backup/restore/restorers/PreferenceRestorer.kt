@@ -6,6 +6,7 @@ import app.katari.library.display.legacy.LegacyItemsPerRowConversion
 import app.katari.library.update.legacy.LegacyExcludedSourcesConversion
 import app.katari.library.update.legacy.LegacyUpdateCategoriesConversion
 import app.katari.profiles.core.ProfileStore
+import app.katari.text.recognition.api.configuration.LegacyProviderIdConversion
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.source.service.LegacyMigrationFlagsConversion
 import eu.kanade.domain.source.service.LegacyNsfwSourceConversion
@@ -87,6 +88,7 @@ class PreferenceRestorer(
         LegacyItemsPerRowConversion.convert(store)
         LegacyPageTransitionsConversion.convert(store)
         LegacyEInkFlashConversion.convert(store)
+        LegacyProviderIdConversion.convert(store)
 
         if (includeGlobalRestore) {
             restorePreferences(toRestore = preferences, existing = preferenceStore.getAll()) { preferenceStore }
