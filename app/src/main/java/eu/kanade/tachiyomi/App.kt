@@ -164,7 +164,11 @@ class App :
             .onEach { ImageUtil.hardwareBitmapThreshold = it }
             .launchIn(scope)
 
-        setAppCompatDelegateThemeMode(graph.uiPreferences.themeMode.get())
+        // AppCompat keeps light or dark for the whole process, so it follows the active profile's choice. Set before
+        // the first activity is created, then on each change, another profile opening included.
+        val themeMode = graph.uiPreferences.themeMode
+        setAppCompatDelegateThemeMode(themeMode.get())
+        scope.launch(Dispatchers.Main) { themeMode.changes().collect(::setAppCompatDelegateThemeMode) }
 
         // Updates widget update
         WidgetManager(graph.getUpdates, graph.securityPreferences).apply { init(scope) }

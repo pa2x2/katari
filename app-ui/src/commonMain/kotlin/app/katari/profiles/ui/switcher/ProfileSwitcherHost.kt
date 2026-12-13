@@ -61,7 +61,6 @@ fun ProfileSwitcherHost(
                                 context = context,
                                 profileManager = profileManager,
                                 profileUnlock = graph.profileUnlock,
-                                switchEffects = graph.profileSwitchEffects,
                                 lock = graph.activeProfileLock,
                                 profile = profile,
                                 onBeforeSwitch = {

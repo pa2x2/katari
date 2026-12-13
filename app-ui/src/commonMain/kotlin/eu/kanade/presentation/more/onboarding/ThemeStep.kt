@@ -8,17 +8,13 @@ import app.katari.icons.materialsymbols.rounded.Palette
 import app.katari.presentation.kit.feedback.GuidePageHeading
 import app.katari.presentation.kit.list.RowGroup
 import eu.kanade.domain.ui.UiPreferences
-import eu.kanade.presentation.more.settings.screen.appearance.AppThemeHost
 import eu.kanade.presentation.more.settings.widget.AppThemeModePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.AppThemePreferenceWidget
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
-internal class ThemeStep(
-    private val uiPreferences: UiPreferences,
-    private val themeHost: AppThemeHost,
-) : OnboardingStep {
+internal class ThemeStep(private val uiPreferences: UiPreferences) : OnboardingStep {
 
     @Composable
     override fun heading() = GuidePageHeading(
@@ -45,10 +41,7 @@ internal class ThemeStep(
                 Column {
                     AppThemeModePreferenceWidget(
                         value = themeMode,
-                        onItemClick = {
-                            themeModePref.set(it)
-                            themeHost.applyThemeMode(it)
-                        },
+                        onItemClick = { themeModePref.set(it) },
                     )
 
                     AppThemePreferenceWidget(

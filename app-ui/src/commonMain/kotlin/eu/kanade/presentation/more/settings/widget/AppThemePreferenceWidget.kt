@@ -2,7 +2,6 @@ package eu.kanade.presentation.more.settings.widget
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.list.ThemeChoiceRow
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.domain.ui.model.AppTheme
@@ -13,7 +12,6 @@ fun AppThemePreferenceWidget(
     amoled: Boolean,
     onItemClick: (AppTheme) -> Unit,
 ) {
-    val context = currentPlatformContext()
     val themeHost = LocalAppUiGraph.current.appThemeHost
     val appThemes = remember(themeHost) {
         AppTheme.entries
@@ -23,9 +21,6 @@ fun AppThemePreferenceWidget(
         themes = appThemes,
         selected = value,
         amoled = amoled,
-        onSelect = { appTheme ->
-            onItemClick(appTheme)
-            themeHost.rebuildForTheme(context)
-        },
+        onSelect = onItemClick,
     )
 }

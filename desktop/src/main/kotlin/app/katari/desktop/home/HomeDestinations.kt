@@ -5,7 +5,6 @@ import app.katari.presentation.kit.feedback.AppMessages
 import app.katari.profiles.core.ProfileManager
 import app.katari.profiles.lock.ActiveProfileLock
 import app.katari.profiles.ui.ProfileUnlock
-import app.katari.profiles.ui.switcher.ProfileSwitchEffects
 import app.katari.profiles.ui.switcher.switchToProfile
 import app.katari.sourcemigration.session.SourceMigrationSessionStore
 import cafe.adriel.voyager.navigator.Navigator
@@ -36,7 +35,6 @@ class HomeDestinations(
     private val openWindow: OpenWindow,
     private val profileManager: ProfileManager,
     private val profileUnlock: ProfileUnlock,
-    private val switchEffects: ProfileSwitchEffects,
     private val lock: ActiveProfileLock,
     private val migrationSessions: SourceMigrationSessionStore,
     private val chapterOpener: HomeChapterOpener,
@@ -65,7 +63,7 @@ class HomeDestinations(
             profile == null -> logcat(LogPriority.INFO) { "Not opening $destination: its profile isn't shown" }
             context == null -> logcat(LogPriority.INFO) { "Not opening $destination: no window to switch profiles in" }
             else -> {
-                val _ = switchToProfile(context, profileManager, profileUnlock, switchEffects, lock, profile) {
+                val _ = switchToProfile(context, profileManager, profileUnlock, lock, profile) {
                     waiting = Waiting(profileId, destination)
                 }
             }

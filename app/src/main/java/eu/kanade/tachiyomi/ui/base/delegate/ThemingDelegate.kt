@@ -1,12 +1,23 @@
 package eu.kanade.tachiyomi.ui.base.delegate
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
+import androidx.core.app.ActivityCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import app.katari.android.di.appGraph
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.tachiyomi.R
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 interface ThemingDelegate {
-    fun applyAppTheme(activity: Activity)
+    /**
+     * Gives [activity] the active profile's theme and pure black, which an activity reads only as it is created, so
+     * it is recreated once they change: picked in Settings, or another profile opened with its own.
+     */
+    fun applyAppTheme(activity: ComponentActivity)
 
     companion object {
         fun getThemeResIds(appTheme: AppTheme, isAmoled: Boolean): List<Int> {
@@ -19,10 +30,17 @@ interface ThemingDelegate {
 }
 
 class ThemingDelegateImpl : ThemingDelegate {
-    override fun applyAppTheme(activity: Activity) {
+    override fun applyAppTheme(activity: ComponentActivity) {
         val uiPreferences = activity.appGraph.uiPreferences
-        ThemingDelegate.getThemeResIds(uiPreferences.appTheme.get(), uiPreferences.themeDarkAmoled.get())
-            .forEach(activity::setTheme)
+        val applied = uiPreferences.appTheme.get() to uiPreferences.themeDarkAmoled.get()
+        ThemingDelegate.getThemeResIds(applied.first, applied.second).forEach(activity::setTheme)
+        activity.lifecycleScope.launch {
+            activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(uiPreferences.appTheme.changes(), uiPreferences.themeDarkAmoled.changes(), ::Pair)
+                    .first { it != applied }
+                ActivityCompat.recreate(activity)
+            }
+        }
     }
 }
 

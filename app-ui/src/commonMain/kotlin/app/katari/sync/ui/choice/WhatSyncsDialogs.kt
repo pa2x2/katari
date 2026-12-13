@@ -102,7 +102,6 @@ internal fun ProfileRemovalQuestion(model: WhatSyncsViewModel) {
                             context = context,
                             profileManager = profileManager,
                             profileUnlock = graph.profileUnlock,
-                            switchEffects = graph.profileSwitchEffects,
                             lock = graph.activeProfileLock,
                             profile = target,
                         )
