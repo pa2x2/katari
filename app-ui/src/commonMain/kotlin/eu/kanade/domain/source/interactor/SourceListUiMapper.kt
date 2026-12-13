@@ -16,7 +16,7 @@ object SourceListUiMapper {
         val listed = if (trimmed.isEmpty()) {
             sources
         } else {
-            sources.filter { !it.isUsedLast && it.name.contains(trimmed, ignoreCase = true) }
+            sources.filter { !it.isUsedLast && it.nameMatches(trimmed) }
         }
 
         val map = TreeMap<String, MutableList<Source>> { d1, d2 ->

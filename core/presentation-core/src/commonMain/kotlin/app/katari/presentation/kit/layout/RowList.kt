@@ -14,19 +14,24 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.dialog.DialogScrollEdges
+import app.katari.presentation.kit.field.SearchField
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 import app.katari.presentation.kit.sheet.LocalSheetColumns
 import app.katari.presentation.kit.sheet.LocalSheetForm
 import app.katari.presentation.kit.sheet.SheetForm
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.surface.currentSurfaceContainer
+import app.katari.presentation.kit.theme.KatariTheme
+import kotlinx.coroutines.launch
 import tachiyomi.presentation.core.components.VerticalFastScroller
 import tachiyomi.presentation.core.util.drawVerticalScrollbar
 
@@ -85,7 +90,7 @@ fun RowList(
                     contentPadding = padding,
                     verticalArrangement = verticalArrangement,
                 ) {
-                    RowListScopeImpl(this, columnInset, groupColumns, rowsWidth).content()
+                    RowListScopeImpl(this, state, columnInset, groupColumns, rowsWidth).content()
                 }
             }
         }
@@ -172,15 +177,42 @@ interface RowListScope : LazyListScope {
             Box(Modifier.fillMaxWidth().background(currentSurfaceContainer())) { header() }
         }
     }
+
+    /**
+     * A search field filtering the rows under it, such as a filter sheet's Find a language. It stays at the top of the
+     * list as a [stickyRowGroupHeader] does, and focusing it scrolls it there, so what it finds shows under it while an
+     * on-screen keyboard covers the lower part of the window.
+     */
+    fun stickySearchField(key: Any, query: String, onQueryChange: (String) -> Unit, placeholder: String)
 }
 
 internal class RowListScopeImpl(
     scope: LazyListScope,
+    private val state: LazyListState,
     override val columnInset: PaddingValues,
     override val groupColumns: Int,
     // The width between the list's sides that its rows or cards share
     val rowsWidth: Dp,
-) : RowListScope, LazyListScope by scope
+) : RowListScope, LazyListScope by scope {
+    override fun stickySearchField(key: Any, query: String, onQueryChange: (String) -> Unit, placeholder: String) {
+        stickyRowGroupHeader(key = key) {
+            val scope = rememberCoroutineScope()
+            SearchField(
+                query = query,
+                onQueryChange = onQueryChange,
+                placeholder = placeholder,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.s)
+                    .onFocusChanged { focus ->
+                        if (!focus.isFocused) return@onFocusChanged
+                        val index = state.layoutInfo.visibleItemsInfo.firstOrNull { it.key == key }?.index
+                        if (index != null) scope.launch { state.animateScrollToItem(index) }
+                    },
+            )
+        }
+    }
+}
 
 /** [this] padding widened at the end so the content between the sides is at most [RowListMaxWidth] across [width]. */
 internal fun PaddingValues.inRowColumn(width: Dp, direction: LayoutDirection): PaddingValues {
