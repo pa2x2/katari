@@ -28,9 +28,9 @@ env:
 
 jobs:
   # Only app releases, tagged v<version> or desktop-v<version>, capture: the sync server and SDK releases change nothing
-  # the scenes capture, and the onnxruntime, libarchive and libmpv-desktop releases hold build dependencies. A run builds
-  # both apps from its release's commit, so when both apps release from one commit, only the release published first
-  # captures it, unless its run was cancelled.
+  # the scenes capture, and the libarchive and libmpv-desktop releases hold build dependencies. A run builds both apps
+  # from its release's commit, so when both apps release from one commit, only the release published first captures
+  # it, unless its run was cancelled.
   decide:
     name: Decide whether to capture
     runs-on: ubuntu-26.04
