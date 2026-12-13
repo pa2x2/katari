@@ -1,0 +1,31 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/pager/PageCurlPainter.kt
+  s_7764dcea58462e::t_c408366a1871f7 68,78,148-172,177,179-183,200-202,204-214,216-222,229-232
+  s_fa01e05938d693::t_d8abd47cb5c60a 195,373
+  s_fa01e05938d693::t_552fa0472eab99 196
+  s_fa01e05938d693::t_32e193d27ee7b2 371-372
+  s_7764dcea58462e::t_b007216f73f8a5 5,37,184-194
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9d347aadb1519014de8bed6bfd03738567425297",
+  "prompts": {},
+  "sessions": {
+    "s_7764dcea58462e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1434948-5b46-44b7-a5cb-87fba1ed55bc",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_fa01e05938d693": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60edf927-4835-4d2c-b5be-250cb2595993",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
