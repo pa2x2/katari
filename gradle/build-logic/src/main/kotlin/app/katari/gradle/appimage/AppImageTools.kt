@@ -1,11 +1,11 @@
 package app.katari.gradle.appimage
 
+import app.katari.gradle.download.PinnedFile
+import app.katari.gradle.download.ProvisionPinnedFilesTask
 import app.katari.gradle.extensions.katari
 import org.gradle.api.Project
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.kotlin.dsl.register
-import java.io.File
-import java.io.Serializable
 
 /**
  * The tools that pack the desktop app into an AppImage, pinned in `gradle/katari.versions.toml`: appimagetool, and the
@@ -13,12 +13,9 @@ import java.io.Serializable
  * downloaded once per machine into the Gradle user home, where every build and worktree finds them.
  */
 internal class AppImageTools(
-    val appimagetool: PinnedTool,
-    val runtime: PinnedTool,
+    val appimagetool: PinnedFile,
+    val runtime: PinnedFile,
 )
-
-/** A single file the build downloads by its pin to [file]. */
-data class PinnedTool(val name: String, val url: String, val sha256: String, val file: File) : Serializable
 
 /** Whether this machine builds AppImages: the pinned tools run on x86_64 and pack for it. */
 internal fun isAppImageArchitecture(): Boolean = System.getProperty("os.arch") in setOf("amd64", "x86_64")
@@ -28,14 +25,14 @@ internal fun Project.appImageTools(): AppImageTools {
     val appimagetool = katari.versions.appimagetool
     val runtime = katari.versions.appimage.runtime
     return AppImageTools(
-        appimagetool = PinnedTool(
+        appimagetool = PinnedFile(
             name = "appimagetool",
             url = "https://github.com/AppImage/appimagetool/releases/download/${appimagetool.asProvider().get()}/" +
                 "appimagetool-$ARCHITECTURE.AppImage",
             sha256 = appimagetool.sha256.get(),
             file = cache.resolve("appimagetool-${appimagetool.asProvider().get()}-$ARCHITECTURE.AppImage"),
         ),
-        runtime = PinnedTool(
+        runtime = PinnedFile(
             name = "the AppImage runtime",
             url = "https://github.com/AppImage/type2-runtime/releases/download/${runtime.asProvider().get()}/" +
                 "runtime-$ARCHITECTURE",
@@ -46,11 +43,11 @@ internal fun Project.appImageTools(): AppImageTools {
 }
 
 /** This project's task that makes [tools] ready. */
-internal fun Project.provisionAppImageTools(tools: AppImageTools): TaskProvider<ProvisionAppImageToolsTask> {
+internal fun Project.provisionAppImageTools(tools: AppImageTools): TaskProvider<ProvisionPinnedFilesTask> {
     val offline = gradle.startParameter.isOffline
-    return tasks.register<ProvisionAppImageToolsTask>("provisionAppImageTools") {
+    return tasks.register<ProvisionPinnedFilesTask>("provisionAppImageTools") {
         description = "Downloads and verifies the tools that pack the desktop app into an AppImage."
-        this.tools.set(listOf(tools.appimagetool, tools.runtime))
+        files.set(listOf(tools.appimagetool, tools.runtime))
         this.offline.set(offline)
     }
 }

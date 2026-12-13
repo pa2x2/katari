@@ -1,0 +1,10 @@
+{
+  "uniqueId": "com.tencent:ncnn-glslang",
+  "artifactVersion": "20261020",
+  "name": "glslang",
+  "description": "Built into the desktop app's ncnn, which compiles its GPU shaders with it.",
+  "website": "https://github.com/KhronosGroup/glslang",
+  "licenses": [
+    "ncnn-glslang"
+  ]
+}

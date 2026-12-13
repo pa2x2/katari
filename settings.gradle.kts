@@ -223,6 +223,7 @@ include(
     ":features:models:artifact-store:api",
     ":features:models:artifact-store:runtime",
     ":features:models:artifact-store:ui",
+    ":features:models:engine",
     ":features:presentation-widget",
     ":features:subtitle-search:api",
     ":features:subtitle-search:providers:opensubtitles",

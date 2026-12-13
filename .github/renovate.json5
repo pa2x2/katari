@@ -96,9 +96,10 @@
         'android-sdk-(?<depName>compile) = "(?<currentValue>[^"]+)"',
         'android-sdk-(?<depName>target) = "(?<currentValue>[^"]+)"',
         'android-(?<depName>ndk) = "(?<currentValue>[^"]+)"',
+        'android-(?<depName>cmake) = "(?<currentValue>[^"]+)"',
       ],
-      depNameTemplate: 'Android {{#if (equals depName "ndk")}}NDK{{else}}SDK {{depName}}{{/if}}',
-      packageNameTemplate: '{{#if (equals depName "ndk")}}ndk;([\\d.]+){{else if (equals depName "target")}}platforms;android-(\\d+)(?:\\.\\d+)?{{else}}platforms;android-([\\d.]+){{/if}}',
+      depNameTemplate: 'Android {{#if (equals depName "ndk")}}NDK{{else if (equals depName "cmake")}}CMake{{else}}SDK {{depName}}{{/if}}',
+      packageNameTemplate: '{{#if (equals depName "ndk")}}ndk;([\\d.]+){{else if (equals depName "cmake")}}cmake;([\\d.]+){{else if (equals depName "target")}}platforms;android-(\\d+)(?:\\.\\d+)?{{else}}platforms;android-([\\d.]+){{/if}}',
       datasourceTemplate: 'custom.android-sdk',
       versioningTemplate: 'loose',
     },
@@ -129,6 +130,24 @@
       managerFilePatterns: ['/^\\.github/workflows/[^/]+\\.yml$/'],
       matchStrings: ['npm install --global (?<depName>@?[^@\\s]+)@(?<currentValue>[^\\s]+)'],
       datasourceTemplate: 'npm',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^gradle/katari\\.versions\\.toml$/'],
+      matchStrings: ['\\nncnn = "(?<currentValue>\\d{8})"'],
+      depNameTemplate: 'ncnn',
+      packageNameTemplate: 'Tencent/ncnn',
+      datasourceTemplate: 'github-releases',
+      versioningTemplate: 'regex:^(?<major>\\d{8})$',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^gradle/katari\\.versions\\.toml$/'],
+      matchStrings: ['\\nzig = "(?<currentValue>[^"]+)"'],
+      depNameTemplate: 'zig for the Gradle build',
+      packageNameTemplate: 'ziglang/zig',
+      datasourceTemplate: 'forgejo-tags',
+      registryUrlTemplate: 'https://codeberg.org',
     },
     {
       customType: 'regex',
@@ -349,6 +368,15 @@
           'renovate-task gradle/katari.versions.toml -- bash .github/renovate/pin-checksums.sh jbr',
           // The JCEF API and the licences screen's Chromium follow the runtime; the build checks both.
           'renovate-task gradle/libs.versions.toml gradle/verification-metadata.xml desktop/licences/** -- ./gradlew --console=plain :desktop:updateChromiumLicences :sources:web-view:jcef:updateJcefApi',
+        ],
+        executionMode: 'update',
+      },
+    },
+    {
+      matchDepNames: ['ncnn', 'zig for the Gradle build'],
+      postUpgradeTasks: {
+        commands: [
+          'renovate-task gradle/katari.versions.toml -- bash .github/renovate/pin-checksums.sh {{{replace " .*" "" depName}}}',
         ],
         executionMode: 'update',
       },
