@@ -8,7 +8,7 @@ import java.io.File
 
 /**
  * Converts a Paddle inference program (`inference.json` and its `.pdiparams`) with one input and one output into an
- * ncnn graph whose blobs are `in0` and `out0`.
+ * ncnn graph that reads and writes [PaddleBlobs].
  */
 internal fun convertPaddleModel(program: File, parameters: File): NcnnGraph {
     val ops = readPaddleProgram(program)
@@ -23,11 +23,9 @@ internal fun convertPaddleModel(program: File, parameters: File): NcnnGraph {
     val output = lowering.output ?: throw UnsupportedModelException("program without an output")
     return lowering.graph.apply {
         foldIntoProducers(output)
-        renameBlob(output, OUTPUT)
+        renameBlob(output, PaddleBlobs.OUTPUT)
     }
 }
-
-private const val OUTPUT = "out0"
 
 private fun NcnnGraph.renameBlob(from: String, to: String) {
     layers.forEach { layer ->

@@ -26,12 +26,10 @@ import java.io.File
  */
 internal fun buildRtDetrV2(checkpoint: File, config: File, inputSize: Int): NcnnGraph {
     val builder = RtDetrV2Builder(readSafetensors(checkpoint), json.decodeFromString(config.readText()), inputSize)
-    builder.graph.input(INPUT)
-    builder.decoder(builder.encoder(builder.backbone(INPUT)))
+    builder.graph.input(RtDetrV2Blobs.IMAGE)
+    builder.decoder(builder.encoder(builder.backbone(RtDetrV2Blobs.IMAGE)))
     return builder.graph
 }
-
-private const val INPUT = "in0"
 
 private val json = Json { ignoreUnknownKeys = true }
 

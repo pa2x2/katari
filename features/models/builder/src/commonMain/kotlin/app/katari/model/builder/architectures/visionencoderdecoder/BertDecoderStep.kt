@@ -11,27 +11,20 @@ import app.katari.model.builder.graph.linear
 import app.katari.model.builder.graph.params
 import app.katari.model.builder.tensor.row
 
-/**
- * One decoder step for one token, with ncnn's attention caches.
- *
- * Inputs: `ids` and `pos`, the token and its position (one int each); `enc`, the encoder output, read only while the
- * cross-attention caches are empty; and per layer i the caches `sk<i>`, `sv<i>` (self-attention) and `ck<i>`, `cv<i>`
- * (cross-attention), empty on the first step. Outputs: `logits` over the vocabulary and the grown caches
- * `sk<i>_out`, `sv<i>_out`, `ck<i>_out`, `cv<i>_out` to feed into the next step.
- */
+/** One decoder step for one token, with ncnn's attention caches; reads and writes [VisionEncoderDecoderBlobs]. */
 internal fun Weights.bertDecoderStep(config: TransformerConfig): NcnnGraph {
     val graph = NcnnGraph()
     val epsilon = config.layerNormEpsilon
     val prefix = "decoder.bert"
-    graph.input("ids", "pos", "enc")
-    graph.input(*(0 until config.layers).flatMap { listOf("sk$it", "sv$it", "ck$it", "cv$it") }.toTypedArray())
+    graph.input(VisionEncoderDecoderBlobs.TOKEN, VisionEncoderDecoderBlobs.POSITION, VisionEncoderDecoderBlobs.ENCODED)
+    graph.input(*(0 until config.layers).flatMap(::layerCaches).toTypedArray())
     val words = this["$prefix.embeddings.word_embeddings.weight"]
     val places = this["$prefix.embeddings.position_embeddings.weight"]
     // Every decoder token has token type 0, so its embedding joins the position table as the bias.
     val tokenType = this["$prefix.embeddings.token_type_embeddings.weight"].row(0)
     val word = graph.layer(
         "Embed",
-        listOf("ids"),
+        listOf(VisionEncoderDecoderBlobs.TOKEN),
         params {
             this[0] = config.hiddenSize
             this[1] = words.shape[0]
@@ -42,7 +35,7 @@ internal fun Weights.bertDecoderStep(config: TransformerConfig): NcnnGraph {
     )
     val place = graph.layer(
         "Embed",
-        listOf("pos"),
+        listOf(VisionEncoderDecoderBlobs.POSITION),
         params {
             this[0] = config.hiddenSize
             this[1] = places.shape[0]
@@ -60,14 +53,18 @@ internal fun Weights.bertDecoderStep(config: TransformerConfig): NcnnGraph {
     repeat(config.layers) { index ->
         val name = "$prefix.encoder.layer.$index"
         val selfAttended = graph.attention(
-            inputs = listOf(x, "sk$index", "sv$index"),
+            inputs = listOf(x, VisionEncoderDecoderBlobs.selfKeys(index), VisionEncoderDecoderBlobs.selfValues(index)),
             heads = config.heads,
             query = projection("$name.attention.self.query"),
             key = projection("$name.attention.self.key"),
             value = projection("$name.attention.self.value"),
             output = projection("$name.attention.output.dense"),
             cache = true,
-            outputs = listOf(graph.blob(), "sk${index}_out", "sv${index}_out"),
+            outputs = listOf(
+                graph.blob(),
+                VisionEncoderDecoderBlobs.grown(VisionEncoderDecoderBlobs.selfKeys(index)),
+                VisionEncoderDecoderBlobs.grown(VisionEncoderDecoderBlobs.selfValues(index)),
+            ),
         ).first()
         x =
             graph.layerNorm(
@@ -77,14 +74,23 @@ internal fun Weights.bertDecoderStep(config: TransformerConfig): NcnnGraph {
                 epsilon,
             )
         val crossAttended = graph.attention(
-            inputs = listOf(x, "enc", "ck$index", "cv$index"),
+            inputs = listOf(
+                x,
+                VisionEncoderDecoderBlobs.ENCODED,
+                VisionEncoderDecoderBlobs.crossKeys(index),
+                VisionEncoderDecoderBlobs.crossValues(index),
+            ),
             heads = config.heads,
             query = projection("$name.crossattention.self.query"),
             key = projection("$name.crossattention.self.key"),
             value = projection("$name.crossattention.self.value"),
             output = projection("$name.crossattention.output.dense"),
             cache = true,
-            outputs = listOf(graph.blob(), "ck${index}_out", "cv${index}_out"),
+            outputs = listOf(
+                graph.blob(),
+                VisionEncoderDecoderBlobs.grown(VisionEncoderDecoderBlobs.crossKeys(index)),
+                VisionEncoderDecoderBlobs.grown(VisionEncoderDecoderBlobs.crossValues(index)),
+            ),
         ).first()
         x =
             graph.layerNorm(
@@ -113,7 +119,11 @@ internal fun Weights.bertDecoderStep(config: TransformerConfig): NcnnGraph {
         listOf(x),
         gemmParams(vocabulary.weight.shape[0], vocabulary.weight.shape[1], bias = true),
         listOf(NcnnWeight(vocabulary.weight, true), NcnnWeight(vocabulary.bias, true)),
-        listOf("logits"),
+        listOf(VisionEncoderDecoderBlobs.LOGITS),
     )
     return graph
+}
+
+private fun layerCaches(layer: Int): List<String> = with(VisionEncoderDecoderBlobs) {
+    listOf(selfKeys(layer), selfValues(layer), crossKeys(layer), crossValues(layer))
 }

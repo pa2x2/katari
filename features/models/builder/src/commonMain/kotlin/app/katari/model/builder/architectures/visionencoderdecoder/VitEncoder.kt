@@ -11,17 +11,20 @@ import app.katari.model.builder.graph.linear
 import app.katari.model.builder.graph.params
 import app.katari.model.builder.tensor.row
 
-/**
- * The ViT encoder: input `in0`, the normalized image (3 × image size²); output `out0`, one row of hidden size per
- * token, the class token first.
- */
+/** The ViT encoder, reading [VisionEncoderDecoderBlobs.IMAGE] and writing [VisionEncoderDecoderBlobs.ENCODED]. */
 internal fun Weights.vitEncoder(config: TransformerConfig): NcnnGraph {
     val graph = NcnnGraph()
     val epsilon = config.layerNormEpsilon
-    graph.input("in0")
+    graph.input(VisionEncoderDecoderBlobs.IMAGE)
     val patches = projection("encoder.embeddings.patch_embeddings.projection")
     val grid = config.imageSize / config.patchSize
-    var x = graph.convolution("in0", patches.weight, patches.bias, stride = config.patchSize, padding = 0)
+    var x = graph.convolution(
+        VisionEncoderDecoderBlobs.IMAGE,
+        patches.weight,
+        patches.bias,
+        stride = config.patchSize,
+        padding = 0,
+    )
     x = graph.layer(
         "Reshape",
         listOf(x),
@@ -69,7 +72,7 @@ internal fun Weights.vitEncoder(config: TransformerConfig): NcnnGraph {
             this[2] = 1
         },
         listOf(NcnnWeight(final.weight, false), NcnnWeight(final.bias, false)),
-        listOf("out0"),
+        listOf(VisionEncoderDecoderBlobs.ENCODED),
     )
     return graph
 }

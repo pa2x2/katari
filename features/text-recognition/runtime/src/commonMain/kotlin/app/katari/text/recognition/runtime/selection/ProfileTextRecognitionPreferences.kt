@@ -2,6 +2,7 @@ package app.katari.text.recognition.runtime.selection
 
 import app.katari.language.api.tag.LanguageTag
 import app.katari.text.recognition.api.configuration.TextRecognitionConfiguration
+import app.katari.text.recognition.api.configuration.TextRecognitionPreferenceKeys
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipelineSelection
 import app.katari.text.recognition.api.provider.TextRecognitionProviderId
 import app.katari.text.recognition.runtime.language.recognitionLanguage
@@ -13,7 +14,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
-import tachiyomi.core.common.preference.ProfilePreferenceKeyPattern
 
 /**
  * One profile's recognition configuration: its engine, and per-language overrides indexed by an explicit language set
@@ -23,9 +23,9 @@ internal class ProfileTextRecognitionPreferences(
     private val preferenceStore: PreferenceStore,
 ) {
     private val selections = mutableMapOf<String, Preference<TextRecognitionPipelineSelection?>>()
-    private val provider: Preference<String> = preferenceStore.getString(PROVIDER_KEY, "")
+    private val provider: Preference<String> = preferenceStore.getString(TextRecognitionPreferenceKeys.PROVIDER, "")
     private val overrideLanguages: Preference<Set<String>> = preferenceStore.getStringSet(
-        OVERRIDE_LANGUAGES_KEY,
+        TextRecognitionPreferenceKeys.OVERRIDE_LANGUAGES,
         emptySet(),
     )
 
@@ -63,17 +63,11 @@ internal class ProfileTextRecognitionPreferences(
         synchronized(selections) {
             selections.getOrPut(language) {
                 preferenceStore.getObjectFromString(
-                    key = SELECTION_KEY_FAMILY.key(language),
+                    key = TextRecognitionPreferenceKeys.SELECTION.key(language),
                     defaultValue = null,
                     serializer = TextRecognitionSelectionCodec::encode,
                     deserializer = TextRecognitionSelectionCodec::decode,
                 )
             }
         }
-
-    companion object {
-        val SELECTION_KEY_FAMILY = ProfilePreferenceKeyPattern.Prefix("text_recognition_pipeline_")
-        private const val PROVIDER_KEY = "text_recognition_provider"
-        private const val OVERRIDE_LANGUAGES_KEY = "text_recognition_override_languages"
-    }
 }

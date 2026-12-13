@@ -51,8 +51,8 @@ internal class PaddleLowering(val values: ProgramValues) {
     private fun lower(op: PaddleOp) {
         when (op.kind) {
             "data" -> {
-                inputNames[op.outputs[0]] = INPUT
-                graph.input(INPUT)
+                inputNames[op.outputs[0]] = PaddleBlobs.INPUT
+                graph.input(PaddleBlobs.INPUT)
             }
             "fetch" -> output = blob(op.inputs[0])
             "conv2d" -> convolution(op, depthwise = false)
@@ -116,7 +116,6 @@ internal class PaddleLowering(val values: ProgramValues) {
     }
 
     private companion object {
-        const val INPUT = "in0"
         val flatPreserving = setOf("ReLU", "Sigmoid", "Swish", "HardSwish", "HardSigmoid", "BinaryOp")
     }
 }

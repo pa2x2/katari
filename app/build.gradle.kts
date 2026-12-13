@@ -295,10 +295,11 @@ dependencies {
     implementation(dependencies.project(mapOf("path" to projects.features.presentationWidget.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.language.runtime.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.models.builder.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.models.engine.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.models.artifactStore.runtime.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.models.artifactStore.ui.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.textRecognition.runtime.path)))
-    implementation(dependencies.project(mapOf("path" to projects.features.textRecognition.providers.onnx.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.textRecognition.providers.openModels.path)))
     // ML Kit needs Google Play services, so FOSS builds only list it.
     "fossImplementation"(
         dependencies.project(mapOf("path" to projects.features.textRecognition.providers.mlkit.notIncluded.path)),

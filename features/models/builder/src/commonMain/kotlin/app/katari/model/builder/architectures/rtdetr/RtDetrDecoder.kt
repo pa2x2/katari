@@ -11,9 +11,6 @@ import app.katari.model.builder.tensor.Tensor
 import kotlin.math.ln
 import kotlin.math.pow
 
-private const val CLASS_LOGITS = "out0"
-private const val BOXES = "out1"
-
 internal fun RtDetrV2Builder.decoder(encoded: EncodedLevels) {
     val size = config.decoderSize
     val rows = encoded.maps.zip(encoded.sides).mapIndexed { index, (map, side) ->
@@ -84,7 +81,7 @@ internal fun RtDetrV2Builder.decoder(encoded: EncodedLevels) {
         x = layerNorm(add(x, feedForward), "$name.final_layer_norm")
         val refined = add(mlp(x, "model.decoder.bbox_embed.$layer", 3), inverseSigmoid(reference))
         reference = if (layer == config.decoderLayers - 1) {
-            graph.add("Sigmoid", listOf(refined), outputs = listOf(BOXES)).outputs.single()
+            graph.add("Sigmoid", listOf(refined), outputs = listOf(RtDetrV2Blobs.BOXES)).outputs.single()
         } else {
             graph.layer("Sigmoid", listOf(refined))
         }
@@ -96,7 +93,7 @@ internal fun RtDetrV2Builder.decoder(encoded: EncodedLevels) {
         listOf(x),
         gemmParams(classWeight.shape[0], size, bias = true),
         listOf(NcnnWeight(classWeight, true), NcnnWeight(weight("$last.bias"), true)),
-        listOf(CLASS_LOGITS),
+        listOf(RtDetrV2Blobs.CLASS_LOGITS),
     )
 }
 

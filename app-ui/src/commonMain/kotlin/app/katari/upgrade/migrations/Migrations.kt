@@ -26,4 +26,5 @@ val migrations: List<Migration>
         FeedStatesMigration(),
         PageTurnMigration(),
         EInkScreenMigration(),
+        OpenModelsMigration(),
     )

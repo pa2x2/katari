@@ -238,7 +238,7 @@ include(
     ":features:text-recognition:providers:mlkit",
     ":features:text-recognition:providers:mlkit:catalog",
     ":features:text-recognition:providers:mlkit:not-included",
-    ":features:text-recognition:providers:onnx",
+    ":features:text-recognition:providers:open-models",
     ":features:text-recognition:runtime",
     ":features:text-recognition:spi",
     ":features:text-recognition:ui",
