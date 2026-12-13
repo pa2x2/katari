@@ -1,0 +1,117 @@
+app-ui/src/commonMain/kotlin/app/katari/upgrade/MigrationGraph.kt
+  s_e388bbd9b81f72::t_b18f5747c8fb13 4,50
+app-ui/src/commonMain/kotlin/app/katari/upgrade/migrations/Migrations.kt
+  s_e388bbd9b81f72::t_eb3c753f731314 29
+app-ui/src/commonMain/kotlin/app/katari/upgrade/migrations/OpenModelsMigration.kt
+  s_e388bbd9b81f72::t_c3eb27a1f4cb53 1,3-8,11-13,15-33,35-41,44-46,48-50
+desktop/build.gradle.kts
+  s_e388bbd9b81f72::t_22624e2fadd178 104,107
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/rtdetr/RtDetrDecoder.kt
+  s_e388bbd9b81f72::t_8d4b10e29cb7a1 84,96
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/rtdetr/RtDetrV2Blobs.kt
+  s_e388bbd9b81f72::t_14b1e7f161c799 1-12
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/rtdetr/RtDetrV2Builder.kt
+  s_e388bbd9b81f72::t_21159edf7970c0 29-30
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/visionencoderdecoder/BertDecoderStep.kt
+  s_e388bbd9b81f72::t_adbc1e400c3912 14,19-20,27,38,56,63-67,77-82,89-93,122,126-129
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/visionencoderdecoder/VisionEncoderDecoderBlobs.kt
+  s_e388bbd9b81f72::t_ba6b75a1ef2c3d 1-30
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/architectures/visionencoderdecoder/VitEncoder.kt
+  s_e388bbd9b81f72::t_8c8d5b398cb318 14,18,21-27,75
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/converters/paddle/PaddleBlobs.kt
+  s_e388bbd9b81f72::t_bcac968a045d2a 1-7
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/converters/paddle/PaddleConverter.kt
+  s_e388bbd9b81f72::t_5ef87c532a8da3 11,26
+features/models/builder/src/commonMain/kotlin/app/katari/model/builder/converters/paddle/PaddleLowering.kt
+  s_e388bbd9b81f72::t_f00cc49c7e2275 54-55
+features/text-recognition/api/src/commonMain/kotlin/app/katari/text/recognition/api/configuration/TextRecognitionPreferenceKeys.kt
+  s_e388bbd9b81f72::t_61c64f9cc77f69 1,3,6-7,9-12
+features/text-recognition/providers/mlkit/catalog/src/main/java/app/katari/text/recognition/provider/mlkit/catalog/MlKitTextRecognitionCatalog.kt
+  s_e388bbd9b81f72::t_a1d583972d5348 41-42
+features/text-recognition/providers/open-models/build.gradle.kts
+  s_e388bbd9b81f72::t_e9a7af885f4928 12,23-24
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/OpenModelsTextRecognitionBindings.kt
+  s_e388bbd9b81f72::t_2588ff9b245309 1,3-7,17,20-32
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/catalog/OpenModelsArtifacts.kt
+  s_e388bbd9b81f72::t_265ebec6db15a8 1,8-13,16-18,20-21,23,25-26,28-29,31-37,39,42-43,45-53,55,63-64,66-72,74,79-80,82-87,89,94-118,120-121
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/catalog/OpenModelsTextRecognitionCatalog.kt
+  s_e388bbd9b81f72::t_584daa07037aef 1,14,16,18,28,38,49,63,72
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/detector/ComicTextDetections.kt
+  s_e388bbd9b81f72::t_af409425d1cb40 1,7,11-13,15-16,19,25-28,30-38,40,49-54
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/detector/ComicTextDetector.kt
+  s_e388bbd9b81f72::t_92e543552bbe3c 1,5-8,11-16,22,24,26,28-30,35-40,49-57,63-64
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/paddle/PaddleOcrCtcDecoder.kt
+  s_e388bbd9b81f72::t_f4a2440c60b21b 1
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/paddle/PaddleOcrLineReading.kt
+  s_e388bbd9b81f72::t_fdba54ece0a76c 1
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/paddle/PaddleOcrRecognizer.kt
+  s_e388bbd9b81f72::t_5307c7db492d5e 1,5-9,14-24,41,43,48,50,53-54,65-71,82,99-104,116-119,128,139-144,151
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/paddle/PaddleOcrScript.kt
+  s_e388bbd9b81f72::t_6faced0b2cdb61 1,4,7-8,11-12,17,20-24,29,32-36,39,45-49,52,55-59,62,65-69,77,80-84,89,92-96,99,102-106,109,112-116,120,123-127,130,133-137,140,143-147
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/paddle/lines/CharacterColumns.kt
+  s_e388bbd9b81f72::t_a9c95465d2f0b1 1
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/paddle/lines/DbTextLines.kt
+  s_e388bbd9b81f72::t_ac5ff2dbbe47fc 1
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/paddle/lines/LineCrop.kt
+  s_e388bbd9b81f72::t_e5f48545b3eb9d 1
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/paddle/lines/LineReadingOrder.kt
+  s_e388bbd9b81f72::t_78e2c21e983eb0 1
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/paddle/lines/PerspectiveTransform.kt
+  s_e388bbd9b81f72::t_671410757771b0 1
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/paddle/lines/RotatedRectangle.kt
+  s_e388bbd9b81f72::t_5306eba2a8d47c 1
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/recognizer/MangaOcrBeamSearch.kt
+  s_e388bbd9b81f72::t_6cf0ab62db2939 1,23-24,28-29,32,39,47,62-67
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/recognizer/MangaOcrDecoding.kt
+  s_e388bbd9b81f72::t_0afe558d5d3f0d 1,3-9,12,14-16,18-25,27-43,46-54,57,59-61,63-65,68-69,71-72,74-75
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/recognizer/MangaOcrRecognizer.kt
+  s_e388bbd9b81f72::t_51175654e8757f 1,5-9,12-17,26,28-29,32,44-45,52-70
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/recognizer/MangaOcrVocabulary.kt
+  s_e388bbd9b81f72::t_82b83aa4a3dd1d 1
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/tensor/PixelResampling.kt
+  s_e388bbd9b81f72::t_85364381fed6ef 1
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/tensor/PlanarTensor.kt
+  s_e388bbd9b81f72::t_e2580914000736 1,19,23-24,29-31,34
+features/text-recognition/providers/open-models/src/commonTest/kotlin/app/katari/text/recognition/provider/openmodels/paddle/PaddleOcrCtcDecoderTest.kt
+  s_e388bbd9b81f72::t_cefb4edd5a277d 1
+features/text-recognition/providers/open-models/src/commonTest/kotlin/app/katari/text/recognition/provider/openmodels/paddle/lines/CharacterColumnsTest.kt
+  s_e388bbd9b81f72::t_360f4ca427fa6a 1
+features/text-recognition/providers/open-models/src/commonTest/kotlin/app/katari/text/recognition/provider/openmodels/paddle/lines/DbTextLinesTest.kt
+  s_e388bbd9b81f72::t_075d3f7ac36930 1
+features/text-recognition/providers/open-models/src/commonTest/kotlin/app/katari/text/recognition/provider/openmodels/paddle/lines/LineCropTest.kt
+  s_e388bbd9b81f72::t_73307c9106d0a8 1
+features/text-recognition/providers/open-models/src/commonTest/kotlin/app/katari/text/recognition/provider/openmodels/recognizer/MangaOcrBeamSearchTest.kt
+  s_e388bbd9b81f72::t_ce70eb89340316 1,23-24,39,42
+features/text-recognition/providers/open-models/src/commonTest/kotlin/app/katari/text/recognition/provider/openmodels/recognizer/MangaOcrVocabularyTest.kt
+  s_e388bbd9b81f72::t_51f45f424420b9 1
+features/text-recognition/providers/open-models/src/commonTest/kotlin/app/katari/text/recognition/provider/openmodels/tensor/PixelResamplingTest.kt
+  s_e388bbd9b81f72::t_5250562ada3447 1
+features/text-recognition/runtime/src/commonMain/kotlin/app/katari/text/recognition/runtime/di/TextRecognitionBindings.kt
+  s_e388bbd9b81f72::t_c3a321b07a0f02 6,52
+features/text-recognition/runtime/src/commonMain/kotlin/app/katari/text/recognition/runtime/selection/ProfileTextRecognitionPreferences.kt
+  s_e388bbd9b81f72::t_46f65f7dbece76 5,26,28,66
+features/text-recognition/runtime/src/commonTest/kotlin/app/katari/text/recognition/runtime/TextRecognitionComponentFixtures.kt
+  s_e388bbd9b81f72::t_270fe7a4719218 97
+features/text-recognition/runtime/src/commonTest/kotlin/app/katari/text/recognition/runtime/selection/TextRecognitionSelectionCodecTest.kt
+  s_e388bbd9b81f72::t_68b355232f8726 14,17-18,21,23-24
+settings.gradle.kts
+  s_e388bbd9b81f72::t_84d41118ed9f78 241
+app/build.gradle.kts
+  s_e388bbd9b81f72::t_4e156bc28a86b1 298,302
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "64d7895a3da06e10d379ab104c9e3cbad89fdd0d",
+  "prompts": {},
+  "sessions": {
+    "s_e388bbd9b81f72": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5bbc316a-c8c4-4017-ae61-6e9dbee20f85",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
