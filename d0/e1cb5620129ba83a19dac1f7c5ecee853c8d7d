@@ -1,0 +1,123 @@
+.github/renovate.json5
+  s_e388bbd9b81f72::t_3ad71b1f9f3e84 99,101-102,134-151,375-383
+app/build.gradle.kts
+  s_e388bbd9b81f72::t_f8ba579af9f06b 2,9
+app/licences/libraries/ncnn.json
+  s_e388bbd9b81f72::t_496fa4209ffe88 1-10
+app/licences/licenses/ncnn.json
+  s_e388bbd9b81f72::t_7642ee6e20408e 1-5
+desktop/licences/libraries/ncnn-glslang.json
+  s_e388bbd9b81f72::t_97a0f0b2d74c7a 1-10
+desktop/licences/libraries/ncnn.json
+  s_e388bbd9b81f72::t_e3737f5c124d21 1-10
+desktop/licences/licenses/ncnn-glslang.json
+  s_e388bbd9b81f72::t_774c79f77cae83 1-5
+desktop/licences/licenses/ncnn.json
+  s_e388bbd9b81f72::t_c28c7e3654a8ea 1-5
+features/models/engine/build.gradle.kts
+  s_e388bbd9b81f72::t_95902710b416ff 1-26
+features/models/engine/src/androidMain/kotlin/app/katari/model/engine/ncnn/NcnnLibrary.android.kt
+  s_e388bbd9b81f72::t_2f6c656de12bbd 1-5
+features/models/engine/src/androidMain/kotlin/app/katari/model/engine/nets/NcnnNetMemoryRelease.kt
+  s_e388bbd9b81f72::t_be3f26618f3837 1-25
+features/models/engine/src/androidMain/kotlin/app/katari/model/engine/nets/NcnnNetsBindings.kt
+  s_e388bbd9b81f72::t_b99c7e2a7e667e 1-18
+features/models/engine/src/commonMain/kotlin/app/katari/model/engine/ncnn/NcnnCacheAllocator.kt
+  s_e388bbd9b81f72::t_400efa6fd73151 1-13
+features/models/engine/src/commonMain/kotlin/app/katari/model/engine/ncnn/NcnnExtractor.kt
+  s_e388bbd9b81f72::t_5093d7205b5bc1 1-28
+features/models/engine/src/commonMain/kotlin/app/katari/model/engine/ncnn/NcnnLibrary.kt
+  s_e388bbd9b81f72::t_74379d4c3dbb8b 1-5
+features/models/engine/src/commonMain/kotlin/app/katari/model/engine/ncnn/NcnnModel.kt
+  s_e388bbd9b81f72::t_d6d28097865f02 1-6
+features/models/engine/src/commonMain/kotlin/app/katari/model/engine/ncnn/NcnnNative.kt
+  s_e388bbd9b81f72::t_39b4d862cc558a 1-51
+features/models/engine/src/commonMain/kotlin/app/katari/model/engine/ncnn/NcnnNet.kt
+  s_e388bbd9b81f72::t_0f57612f07ea64 1-25
+features/models/engine/src/commonMain/kotlin/app/katari/model/engine/ncnn/NcnnTensor.kt
+  s_e388bbd9b81f72::t_33cda1954e6f8f 1-15
+features/models/engine/src/commonMain/kotlin/app/katari/model/engine/nets/NcnnNets.kt
+  s_e388bbd9b81f72::t_470dbb44d7b8b2 1-68
+features/models/engine/src/cpp/CMakeLists.txt
+  s_e388bbd9b81f72::t_a9929a3999e645 1-47
+features/models/engine/src/cpp/bindings/cache_allocator_bindings.cpp
+  s_e388bbd9b81f72::t_221e2d84ed6d11 1-12
+features/models/engine/src/cpp/bindings/extractor_bindings.cpp
+  s_e388bbd9b81f72::t_bac7d84261dcba 1-82
+features/models/engine/src/cpp/bindings/native_names.h
+  s_e388bbd9b81f72::t_f208e780fa7cef 1-3
+features/models/engine/src/cpp/bindings/net_bindings.cpp
+  s_e388bbd9b81f72::t_f3ea982a7ff1fb 1-55
+features/models/engine/src/cpp/bindings/tensor_bindings.cpp
+  s_e388bbd9b81f72::t_697fc4c3a638ec 1-44
+features/models/engine/src/cpp/layers/custom_layers.cpp
+  s_e388bbd9b81f72::t_3c8eb62b8ea13b 1-9
+features/models/engine/src/cpp/layers/custom_layers.h
+  s_e388bbd9b81f72::t_414c1458366d0c 1-5
+features/models/engine/src/cpp/layers/multi_scale_deformable_attention.cpp
+  s_e388bbd9b81f72::t_f500f6de90deff 1-83
+features/models/engine/src/cpp/layers/multi_scale_deformable_attention.h
+  s_e388bbd9b81f72::t_b64a84df60a374 1-20
+features/models/engine/src/cpp/layers/top_k_gather.cpp
+  s_e388bbd9b81f72::t_a889973222ca0a 1-42
+features/models/engine/src/cpp/layers/top_k_gather.h
+  s_e388bbd9b81f72::t_76d28b0870955a 1-18
+features/models/engine/src/desktopMain/kotlin/app/katari/model/engine/ncnn/NcnnLibrary.desktop.kt
+  s_e388bbd9b81f72::t_ce10ad3c75d2b0 1-7
+features/models/engine/src/desktopMain/kotlin/app/katari/model/engine/nets/NcnnNetIdleRelease.kt
+  s_e388bbd9b81f72::t_aa995318bdc13d 1-27
+features/models/engine/src/desktopMain/kotlin/app/katari/model/engine/nets/NcnnNetsBindings.kt
+  s_e388bbd9b81f72::t_e3bb9343b8d4ee 1-20
+gradle/build-logic/src/main/kotlin/app/katari/gradle/AndroidAbis.kt
+  s_e388bbd9b81f72::t_723cf0cd2cac61 1-7
+gradle/build-logic/src/main/kotlin/app/katari/gradle/androidsdk/ProvisionAndroidSdkPackagesTask.kt
+  s_e388bbd9b81f72::t_bfcf91635ff9b1 1-62
+gradle/build-logic/src/main/kotlin/app/katari/gradle/appimage/AppImageTools.kt
+  s_e388bbd9b81f72::t_af9c039f296ba0 3-4,16-17,28,35,46,48,50
+gradle/build-logic/src/main/kotlin/app/katari/gradle/download/ProvisionPinnedFilesTask.kt
+  s_e388bbd9b81f72::t_cfcbadeaa98f75 1,11-12,19,23,26,28,34,37-38,48,52,62-64
+gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/BuildAndroidNcnnLibraryTask.kt
+  s_e388bbd9b81f72::t_a67cfc37fa3c23 1-29
+gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/BuildLinuxNcnnLibraryTask.kt
+  s_e388bbd9b81f72::t_8df4283606b6f0 1-77
+gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/NcnnBuildTools.kt
+  s_e388bbd9b81f72::t_506aa3ca92e2e9 1-66
+gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/NcnnLibraries.kt
+  s_e388bbd9b81f72::t_a3cf22ca8fe7ea 1-63
+gradle/katari.versions.toml
+  s_e388bbd9b81f72::t_234f21abd0a420 8-10,39-50
+settings.gradle.kts
+  s_e388bbd9b81f72::t_12e16b5328c93d 226
+.github/renovate/pin-checksums.sh
+  s_e388bbd9b81f72::t_2b964dba5cc05c 3-4,6,58-65
+features/models/engine/src/cpp/bindings/java_exceptions.cpp
+  s_e388bbd9b81f72::t_bd281eb64e24b1 1-14
+features/models/engine/src/cpp/bindings/java_exceptions.h
+  s_e388bbd9b81f72::t_08e7412383ea1c 1-5
+features/models/engine/src/cpp/bindings/java_strings.h
+  s_e388bbd9b81f72::t_fe14e94cd06ec4 1-22
+features/models/engine/src/cpp/bindings/mat_shapes.cpp
+  s_e388bbd9b81f72::t_ac2b616ecc4846 1-22
+features/models/engine/src/cpp/bindings/mat_shapes.h
+  s_e388bbd9b81f72::t_bb3bb9d9ac319e 1-10
+features/models/engine/src/cpp/exports.map
+  s_e388bbd9b81f72::t_558c468d6548a1 1-4
+gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/BuildNcnnLibraryTask.kt
+  s_e388bbd9b81f72::t_8d7bf438a80d68 1-117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d0e1cb5620129ba83a19dac1f7c5ecee853c8d7d",
+  "prompts": {},
+  "sessions": {
+    "s_e388bbd9b81f72": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5bbc316a-c8c4-4017-ae61-6e9dbee20f85",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
