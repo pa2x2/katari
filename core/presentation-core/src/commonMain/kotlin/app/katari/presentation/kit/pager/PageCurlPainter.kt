@@ -2,6 +2,7 @@ package app.katari.presentation.kit.pager
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
@@ -33,6 +34,7 @@ internal class PageCurlPainter {
     private val shadow = Path()
     private val matrix = Matrix()
     private val showThrough = Paint().apply { alpha = SHOW_THROUGH }
+    private val layerPaint = Paint()
 
     fun DrawScope.drawLeaf(pose: LeafPose, layers: (Any) -> GraphicsLayer?, paper: Color) {
         val turn = pose.turn
@@ -63,7 +65,7 @@ internal class PageCurlPainter {
 
         val radius = curl.radius
         val far = 2f * (space.width + space.height)
-        drawCylinderShadow(curl, leafRect, toScreen)
+        drawCylinderShadow(curl, space, toScreen, far)
 
         val faceUp = faceUpParts(curl, far)
         layPaper(faceUp, leafRect, toScreen, paper)
@@ -72,9 +74,8 @@ internal class PageCurlPainter {
             if (part.from >= 0f) shade(part, curl, leafRect, toScreen) { past -> frontShade(past / radius) }
         }
 
-        drawFlipShadow(curl, space, toScreen, turn.side)
-
         val faceDown = faceDownParts(curl, far)
+        drawFlipShadow(faceDown, curl, leafRect, toScreen, turn.side, far)
         layPaper(faceDown, leafRect, toScreen, paper)
         if (back != null) {
             faceDown.forEach { part -> print(part, leafRect, toScreen, back, fromBack) }
@@ -144,43 +145,91 @@ internal class PageCurlPainter {
         }
     }
 
-    /** The shade the cylinder casts on the page it uncovers, fading out from its edge. */
-    private fun DrawScope.drawCylinderShadow(curl: Curl, leafRect: List<Offset>, toScreen: Affine) {
-        val width = curl.radius * CYLINDER_SHADOW_PER_RADIUS + CYLINDER_SHADOW_WIDTH.toPx()
-        val material = leafRect.bandOf(curl, curl.radius, curl.radius + width)
-        if (material.size < 3) return
-        path.setPolygon(material, toScreen::map)
-        val start = toScreen.map(curl.direction * (curl.axis + curl.radius))
-        val end = toScreen.map(curl.direction * (curl.axis + curl.radius + width))
+    /**
+     * The shade the cylinder casts on the page it uncovers, fading out from its rim: the leaf's material a quarter turn
+     * past the axis, or before that its farthest edge, as dark as it stands high. Where the leaf's top and bottom edges
+     * slant across the axis, the rim ends a little along the axis from where its material lay flat, and the shade ends
+     * softly there; toward the leaf's free edge it runs on to the edge of the page, beside the lifted edge.
+     */
+    private fun DrawScope.drawCylinderShadow(curl: Curl, space: LeafSpace, toScreen: Affine, far: Float) {
+        val radius = curl.radius
+        val direction = curl.direction
+        val quarterTurn = HALF_TURN * radius / 2f
+        val farthest = space.rect.maxOf { it.x * direction.x + it.y * direction.y } - curl.axis
+        val rimPast = minOf(quarterTurn, farthest)
+        val rimShown = curl.shownAt(rimPast)
+        val rimShift = (rimShown - rimPast) * direction.y
+        val width = radius * CYLINDER_SHADOW_PER_RADIUS + CYLINDER_SHADOW_WIDTH.toPx()
+        val fade = width * CYLINDER_SHADOW_END_FADE
+        val top = rimShift - fade / 2f
+        val bottom = space.height + rimShift + fade / 2f
+        val rimSpan = listOf(Offset(-far, top), Offset(far, top), Offset(far, bottom), Offset(-far, bottom))
+        val shade = rimSpan.bandOf(curl, rimShown, rimShown + width)
+        if (shade.size < 3) return
+        path.setPolygon(shade, toScreen::map)
+        val start = toScreen.map(direction * (curl.axis + rimShown))
+        val end = toScreen.map(direction * (curl.axis + rimShown + width))
+        val height = if (rimPast < quarterTurn) 1f - cos(rimPast / radius) else 1f
         // Darkest at the cylinder, falling off with the square of the distance
         val stops = Array(CYLINDER_SHADOW_STOPS) { index ->
             val position = index / (CYLINDER_SHADOW_STOPS - 1f)
             val strength = (1f - position) * (1f - position)
-            position to Color.Black.copy(alpha = CYLINDER_SHADOW * strength)
+            position to Color.Black.copy(alpha = CYLINDER_SHADOW * height * strength)
         }
-        clipPath(path) { drawRect(Brush.linearGradient(*stops, start = start, end = end)) }
+        val bounds = path.getBounds().intersect(space.area)
+        if (bounds.isEmpty) return
+        drawContext.canvas.saveLayer(bounds, layerPaint)
+        clipRect(bounds.left, bounds.top, bounds.right, bounds.bottom) {
+            clipPath(path) { drawRect(Brush.linearGradient(*stops, start = start, end = end)) }
+            // Centred on the rim's ends, as a shadow's edge blurs across the edge that casts it
+            val ends = fade / (bottom - top)
+            val endFade = Brush.verticalGradient(
+                0f to Color.Transparent,
+                ends to Color.Black,
+                1f - ends to Color.Black,
+                1f to Color.Transparent,
+                startY = space.top + top,
+                endY = space.top + bottom,
+            )
+            drawRect(endFade, bounds.topLeft, bounds.size, blendMode = BlendMode.DstIn)
+        }
+        drawContext.canvas.restore()
     }
 
     /**
-     * The soft shadow the face-down part casts on what lies under it, a little below and outward as from a light above
-     * the reader, only on the flat side of the axis where nothing of the cylinder covers it.
+     * The soft shadow the leaf's face down, round the cylinder and flat past it, casts on what lies under it, a little
+     * below and outward as from a light above the reader: on the page and on the inside of the cylinder, which shows
+     * where the leaf's edges slant across the axis, and not past the rim, where the cylinder casts its own.
      */
-    private fun DrawScope.drawFlipShadow(curl: Curl, space: LeafSpace, toScreen: Affine, side: Int) {
-        val far = 2f * (space.width + space.height)
-        val material = space.rect.bandOf(curl, HALF_TURN * curl.radius, far)
-        val flatSide = listOf(Offset(-far, -far), Offset(far, -far), Offset(far, far), Offset(-far, far))
-            .clippedTo(curl.direction, curl.axis)
-        if (material.size < 3 || flatSide.size < 3) return
-        val down = Affine.band(curl, HALF_TURN * curl.radius, far)
+    private fun DrawScope.drawFlipShadow(
+        faceDown: List<LeafPart>,
+        curl: Curl,
+        leafRect: List<Offset>,
+        toScreen: Affine,
+        side: Int,
+        far: Float,
+    ) {
+        val underRim = listOf(Offset(-far, -far), Offset(far, -far), Offset(far, far), Offset(-far, far))
+            .clippedTo(curl.direction, curl.axis + curl.radius)
+        if (underRim.size < 3) return
         val offset = Offset(side * FLIP_SHADOW_OFFSET_X.toPx(), FLIP_SHADOW_OFFSET_Y.toPx())
-        shadow.setPolygon(material) { toScreen.map(down.map(it)) + offset }
-        path.setPolygon(flatSide, toScreen::map)
+        shadow.reset()
+        faceDown.forEach { part ->
+            val material = leafRect.bandOf(curl, part.from, part.to)
+            if (material.size >= 3) shadow.addPolygon(material) { toScreen.map(part.shown.map(it)) + offset }
+        }
+        if (shadow.isEmpty) return
+        path.setPolygon(underRim, toScreen::map)
         val blur = 2f * (FLIP_SHADOW_BLUR.toPx() + curl.radius * FLIP_SHADOW_BLUR_PER_RADIUS)
         clipPath(path) { drawBlurredPath(shadow, Color.Black.copy(alpha = FLIP_SHADOW), blur) }
     }
 
     private inline fun Path.setPolygon(points: List<Offset>, toScreen: (Offset) -> Offset) {
         reset()
+        addPolygon(points, toScreen)
+    }
+
+    private inline fun Path.addPolygon(points: List<Offset>, toScreen: (Offset) -> Offset) {
         points.forEachIndexed { index, point ->
             val screen = toScreen(point)
             if (index == 0) moveTo(screen.x, screen.y) else lineTo(screen.x, screen.y)
@@ -318,6 +367,9 @@ private const val CYLINDER_SHADOW = 0.34f
 private const val CYLINDER_SHADOW_PER_RADIUS = 0.9f
 private val CYLINDER_SHADOW_WIDTH = 8.dp
 private const val CYLINDER_SHADOW_STOPS = 5
+
+// The shade's ends blur over this share of its width
+private const val CYLINDER_SHADOW_END_FADE = 0.5f
 
 private const val FLIP_SHADOW = 0.3f
 private val FLIP_SHADOW_BLUR = 3.dp
