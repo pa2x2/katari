@@ -62,12 +62,23 @@ jobs:
           npm ci --ignore-scripts --prefix .github/renovate
           npm rebuild re2 --prefix .github/renovate
 
+      # The permissions Renovate's documentation asks a GitHub App for, so the token stays this narrow whatever else the
+      # app is granted. The repository uses no merge queue and belongs to no organization, which leaves out merge
+      # queues and members.
       - name: Create app token
         id: token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.RENOVATE_CLIENT_ID }}
           private-key: ${{ secrets.RENOVATE_PRIVATE_KEY }}
+          permission-administration: read
+          permission-checks: write
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+          permission-statuses: write
+          permission-vulnerability-alerts: read
+          permission-workflows: write
 
       - name: Isolate the postUpgradeTasks commands
         run: bash .github/renovate/isolate-commands.sh
