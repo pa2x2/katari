@@ -114,12 +114,6 @@ internal class PagedViewer(
     /** A page started or stopped showing an image, so text features look at the pages again. */
     internal fun onTextSurfacesChanged() = controller.onPageTextSurfacesChanged()
 
-    override fun pagesPlacement(): Any = listOf(
-        pagerState.currentPage,
-        pagerState.currentPageOffsetFraction,
-        zooms.values.map { it.scale to it.offset },
-    )
-
     override fun setChapters(chapters: ViewerChapters) {
         // Grouping the pages again while a page turns would jump to another page
         if (pagerState.isScrollInProgress) {

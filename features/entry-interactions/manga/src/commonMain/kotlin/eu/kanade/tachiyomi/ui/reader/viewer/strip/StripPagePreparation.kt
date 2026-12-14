@@ -7,9 +7,9 @@ import androidx.compose.runtime.snapshotFlow
 import app.katari.entry.interactions.manga.reader.image.filter.LocalPageFilters
 import app.katari.entry.interactions.manga.reader.image.filter.PageFilters
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
+import app.katari.entry.interactions.manga.reader.image.render.RenderedPage
+import app.katari.entry.interactions.manga.reader.image.render.decodeAtWidth
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
-import app.katari.entry.interactions.manga.reader.image.strips.PageStrips
-import app.katari.entry.interactions.manga.reader.image.strips.decodeStrips
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ReaderViewerItem
 import eu.kanade.tachiyomi.ui.reader.viewer.key
@@ -70,7 +70,7 @@ internal class StripPagePreparation {
         layout: PageImageLayout,
         width: Int,
         filters: PageFilters,
-    ): PageStrips? {
+    ): RenderedPage? {
         val preparing = prepared.remove(page) ?: return null
         val strips = try {
             preparing.await()
@@ -81,8 +81,8 @@ internal class StripPagePreparation {
             currentCoroutineContext().ensureActive()
             return null
         } ?: return null
-        if (strips.request == PreparedRequest(cropBorders, layout, width, filters)) return strips.strips
-        strips.strips.release()
+        if (strips.request == PreparedRequest(cropBorders, layout, width, filters)) return strips.page
+        strips.page.release()
         return null
     }
 
@@ -93,8 +93,8 @@ internal class StripPagePreparation {
     }
 }
 
-/** [strips] decoded for a page as [request] asked. */
-internal class PreparedStrips(val request: PreparedRequest, val strips: PageStrips)
+/** [page] rendered as [request] asked. */
+internal class PreparedStrips(val request: PreparedRequest, val page: RenderedPage)
 
 /** A page opened with [cropBorders] in [layout], [width] screen pixels wide through [filters]. */
 internal data class PreparedRequest(
@@ -106,7 +106,7 @@ internal data class PreparedRequest(
 
 // A decode cancelled partway frees what it decoded itself
 private fun Deferred<PreparedStrips?>.discard() {
-    if (isCompleted && !isCancelled) getCompleted()?.strips?.release() else cancel()
+    if (isCompleted && !isCancelled) getCompleted()?.page?.release() else cancel()
 }
 
 /**
@@ -191,7 +191,7 @@ private suspend fun StripViewer.prepareStrips(page: ReaderPage, width: Int, filt
         try {
             if (image !is PageImage.Still) return null
             val layout = request.layout(page, image.size)
-            image.decodeStrips(layout, width, filters)?.let {
+            image.decodeAtWidth(layout, width, filters)?.let {
                 PreparedStrips(PreparedRequest(request.cropBorders, layout, width, filters), it)
             }
         } finally {

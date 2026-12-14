@@ -3,9 +3,9 @@ package app.katari.core.image.draw
 import androidx.compose.ui.graphics.RenderEffect
 
 /**
- * Sharpening run over a layer's content as it reaches the screen, at [strength] from 0 (none) to 1 (strongest), or
- * null where it does nothing or [runtimeShadersSupported] is false. Contrast-adaptive: it holds back where a pixel's
- * neighbours already differ, and leaves the layer's outermost pixels as they are.
+ * Sharpening run over a layer's content, at [strength] from 0 (none) to 1 (strongest), or null where it does nothing or
+ * [runtimeShadersSupported] is false. Contrast-adaptive: it holds back where a pixel's neighbours already differ, and
+ * leaves the layer's outermost pixels as they are.
  */
 fun sharpeningEffect(strength: Float): RenderEffect? {
     if (strength <= 0f) return null
