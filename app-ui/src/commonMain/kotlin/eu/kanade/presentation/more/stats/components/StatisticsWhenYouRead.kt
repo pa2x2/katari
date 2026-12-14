@@ -42,14 +42,11 @@ internal fun StatisticsWhenYouReadCard(rhythm: StatsActivityRhythm?, color: Colo
     val formatHour = { hour: Int -> LocalTime.of(hour, 0).format(hourFormatter) }
     val formatDuration = rememberStatisticsDurationFormatter()
     val hourly = rhythm.hourlyDurationMillis
-    val partOfDay = dominantPartOfDay(hourly)
-    // The busiest hour of the part of day the sentence names, so the highlighted bar is the one it speaks of.
-    val peak = hourly.indices
-        .filter { hourly[it] > 0L && (partOfDay == null || StatisticsPartOfDay.of(it) == partOfDay) }
-        .maxByOrNull { hourly[it] }
-    val hoursSentence = when {
-        partOfDay != null && peak != null -> stringResource(partOfDay.mostlyLabel, formatHour(peak))
-        else -> stringResource(MR.strings.statistics_when_you_read)
+    val usual = usualHour(hourly)
+    val hoursSentence = if (usual != null) {
+        stringResource(StatisticsPartOfDay.of(usual).mostlyLabel, formatHour(usual))
+    } else {
+        stringResource(MR.strings.statistics_when_you_read)
     }
     val orderedDays = remember(locale) {
         val first = WeekFields.of(locale).firstDayOfWeek
@@ -62,7 +59,7 @@ internal fun StatisticsWhenYouReadCard(rhythm: StatsActivityRhythm?, color: Colo
         StatisticsRhythmBars(
             values = hourly,
             labels = hourly.indices.map { hour -> formatHour(hour).takeIf { hour % HOUR_LABEL_STEP == 0 } },
-            highlightIndex = peak,
+            highlightIndex = usual,
             color = color,
             description = hourly.indices.filter { hourly[it] > 0L }
                 .joinToString { hour -> "${formatHour(hour)}: ${formatDuration(hourly[hour])}" },
