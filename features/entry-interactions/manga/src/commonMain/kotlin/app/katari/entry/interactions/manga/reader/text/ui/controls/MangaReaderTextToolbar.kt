@@ -30,6 +30,7 @@ import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.state.ModelArtifactState
 import app.katari.model.artifacts.ui.state.formatModelArtifactSize
 import app.katari.model.artifacts.ui.state.modelArtifactFailureLabel
+import app.katari.model.artifacts.ui.state.modelArtifactStateLabel
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
@@ -257,7 +258,10 @@ private fun progressText(
     }
 }
 
-/** Download progress once approved models are downloading or being prepared, otherwise what they would take. */
+/**
+ * Download progress once approved models are downloading, waiting for a network or being prepared, otherwise what
+ * they would take.
+ */
 @Composable
 private fun modelsText(
     models: List<ModelArtifactDescriptor>,
@@ -282,6 +286,8 @@ private fun modelsText(
             formatModelArtifactSize(total),
         )
     }
+    val waiting = states.zip(models).firstOrNull { (state, _) -> state is ModelArtifactState.WaitingForNetwork }
+    if (waiting != null) return modelArtifactStateLabel(waiting.second, waiting.first)
     if (ModelArtifactState.Preparing in states) return stringResource(MR.strings.reader_text_models_preparing)
     return stringResource(
         MR.strings.reader_text_models_required,

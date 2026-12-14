@@ -581,11 +581,12 @@
     <string name="model_artifacts_approval_allow_metered">Allow download on metered networks</string>
     <string name="model_artifacts_state_not_installed">Not downloaded · %s</string>
     <string name="model_artifacts_state_downloading">Downloading · %1$s of %2$s</string>
+    <string name="model_artifacts_state_waiting_network">Waiting for a network</string>
+    <string name="model_artifacts_state_waiting_unmetered">Waiting for a non-metered network</string>
     <string name="model_artifacts_state_preparing">Preparing for use</string>
     <string name="model_artifacts_state_installed">Downloaded · %s</string>
     <string name="model_artifacts_free">Free %s</string>
     <string name="model_artifacts_state_partial">Incomplete download · %s</string>
-    <string name="model_artifacts_failure_metered">Waiting for a non-metered network</string>
     <string name="model_artifacts_failure_storage_space">Not enough storage: %1$s needed, %2$s available</string>
     <string name="model_artifacts_failure_checksum">A downloaded file was corrupted; download again</string>
     <string name="model_artifacts_failure_network">Download failed: %s</string>

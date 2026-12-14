@@ -1,7 +1,10 @@
 package app.katari.model.artifacts.runtime.store
 
+import app.katari.core.platform.network.NetworkConnectivity
+import app.katari.core.platform.network.NetworkState
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
+import app.katari.model.artifacts.api.descriptor.ModelArtifactFile
 import app.katari.model.artifacts.api.descriptor.ModelArtifactId
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.state.InstalledModelArtifact
@@ -10,7 +13,6 @@ import app.katari.model.artifacts.api.state.ModelArtifactState
 import app.katari.model.artifacts.api.state.StoredModelArtifact
 import app.katari.model.artifacts.runtime.download.ModelArtifactFileDownloadResult
 import app.katari.model.artifacts.runtime.download.ModelArtifactFileDownloader
-import app.katari.model.artifacts.runtime.network.ModelArtifactNetworkPolicy
 import app.katari.model.artifacts.runtime.storage.ModelArtifactStorage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -21,8 +23,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -32,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap
 internal class DefaultModelArtifactStore(
     private val storage: ModelArtifactStorage,
     private val downloader: ModelArtifactFileDownloader,
-    private val networkPolicy: ModelArtifactNetworkPolicy,
+    private val network: NetworkConnectivity,
     private val scope: CoroutineScope,
     private val ioDispatcher: CoroutineDispatcher,
 ) : ModelArtifactStore {
@@ -46,6 +50,7 @@ internal class DefaultModelArtifactStore(
         return combine(activity.map { it[key] }.distinctUntilChanged(), storageVersion) { transient, _ ->
             transient ?: storedState(descriptor)
         }
+            .onStart { finishInterruptedInstall(descriptor) }
             .distinctUntilChanged()
             .flowOn(ioDispatcher)
     }
@@ -59,19 +64,35 @@ internal class DefaultModelArtifactStore(
             running?.takeIf(Job::isActive) ?: run {
                 // Before the call returns, so an observer never takes the failure of the attempt before for this one's
                 publish(key, ModelArtifactState.Downloading(0, approval.artifact.sizeBytes))
-                launchInstall(key, approval)
+                launchInstall(key, approval.artifact, approval.allowMeteredNetwork)
             }
         }
     }
 
-    private fun launchInstall(key: RevisionKey, approval: ModelArtifactDownloadApproval): Job =
-        scope.launch(ioDispatcher) {
-            try {
-                install(key, approval)
-            } finally {
-                jobs.remove(key, coroutineContext[Job])
-            }
+    /**
+     * An install the app was closed during, once every file was downloaded, needs neither the network nor a new
+     * approval to finish, so it finishes as soon as anything looks at the artifact. A failure in this run of the app
+     * stays until the user retries.
+     */
+    private fun finishInterruptedInstall(descriptor: ModelArtifactDescriptor) {
+        val key = RevisionKey(descriptor)
+        if (key in activity.value || storage.installed(descriptor) != null || !storage.downloaded(descriptor)) return
+        jobs.compute(key) { _, running ->
+            running?.takeIf(Job::isActive) ?: launchInstall(key, descriptor, allowMeteredNetwork = false)
         }
+    }
+
+    private fun launchInstall(
+        key: RevisionKey,
+        descriptor: ModelArtifactDescriptor,
+        allowMeteredNetwork: Boolean,
+    ): Job = scope.launch(ioDispatcher) {
+        try {
+            install(key, descriptor, allowMeteredNetwork)
+        } finally {
+            jobs.remove(key, coroutineContext[Job])
+        }
+    }
 
     override fun cancel(artifact: ModelArtifactDescriptor) {
         jobs[RevisionKey(artifact)]?.cancel()
@@ -87,14 +108,9 @@ internal class DefaultModelArtifactStore(
     override fun observeStored(): Flow<List<StoredModelArtifact>> =
         storageVersion.map { storage.stored() }.flowOn(ioDispatcher)
 
-    private suspend fun install(key: RevisionKey, approval: ModelArtifactDownloadApproval) {
-        val descriptor = approval.artifact
+    private suspend fun install(key: RevisionKey, descriptor: ModelArtifactDescriptor, allowMeteredNetwork: Boolean) {
         if (storage.installed(descriptor) != null) {
             settle(key)
-            return
-        }
-        if (!approval.allowMeteredNetwork && networkPolicy.isActiveNetworkMetered()) {
-            fail(key, ModelArtifactFailure.MeteredNetwork)
             return
         }
         try {
@@ -110,8 +126,10 @@ internal class DefaultModelArtifactStore(
 
             var completedBytes = 0L
             descriptor.files.forEach { file ->
-                val result = downloader.download(file, storage.target(descriptor, file)) { downloaded ->
-                    publish(key, ModelArtifactState.Downloading(completedBytes + downloaded, descriptor.sizeBytes))
+                val result = if (storage.downloaded(descriptor, file)) {
+                    ModelArtifactFileDownloadResult.Completed
+                } else {
+                    downloadOverAllowedNetwork(key, descriptor, file, completedBytes, allowMeteredNetwork)
                 }
                 when (result) {
                     ModelArtifactFileDownloadResult.Completed -> completedBytes += file.sizeBytes
@@ -144,6 +162,38 @@ internal class DefaultModelArtifactStore(
             fail(key, ModelArtifactFailure.Storage(error.message))
         }
     }
+
+    /**
+     * Downloads [file] while the device is on a network [allowMeteredNetwork] permits, and waits while it isn't. A
+     * transfer that fails because the device left the network waits the same way and goes on from what it stored.
+     */
+    private suspend fun downloadOverAllowedNetwork(
+        key: RevisionKey,
+        descriptor: ModelArtifactDescriptor,
+        file: ModelArtifactFile,
+        completedBytes: Long,
+        allowMeteredNetwork: Boolean,
+    ): ModelArtifactFileDownloadResult {
+        var fileBytes = 0L
+        while (true) {
+            if (!allows(network.state().first(), allowMeteredNetwork)) {
+                publish(key, ModelArtifactState.WaitingForNetwork(unmeteredOnly = !allowMeteredNetwork))
+                network.state().first { allows(it, allowMeteredNetwork) }
+                publish(key, ModelArtifactState.Downloading(completedBytes + fileBytes, descriptor.sizeBytes))
+            }
+            val result = downloader.download(file, storage.target(descriptor, file)) { downloaded ->
+                fileBytes = downloaded
+                publish(key, ModelArtifactState.Downloading(completedBytes + downloaded, descriptor.sizeBytes))
+            }
+            val networkLeft = result is ModelArtifactFileDownloadResult.NetworkFailed &&
+                !allows(network.state().first(), allowMeteredNetwork)
+            if (!networkLeft) return result
+        }
+    }
+
+    // Being on a network is enough to try: some that reach the internet never pass the system's check for it.
+    private fun allows(state: NetworkState, allowMeteredNetwork: Boolean): Boolean =
+        state.hasNetwork && (allowMeteredNetwork || !state.isMetered)
 
     private fun publish(key: RevisionKey, state: ModelArtifactState) {
         activity.update { it + (key to state) }

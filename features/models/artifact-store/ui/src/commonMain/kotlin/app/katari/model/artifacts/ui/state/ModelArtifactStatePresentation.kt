@@ -19,6 +19,13 @@ fun modelArtifactStateLabel(descriptor: ModelArtifactDescriptor, state: ModelArt
         formatModelArtifactSize(state.downloadedBytes),
         formatModelArtifactSize(state.totalBytes),
     )
+    is ModelArtifactState.WaitingForNetwork -> stringResource(
+        if (state.unmeteredOnly) {
+            MR.strings.model_artifacts_state_waiting_unmetered
+        } else {
+            MR.strings.model_artifacts_state_waiting_network
+        },
+    )
     ModelArtifactState.Preparing -> stringResource(MR.strings.model_artifacts_state_preparing)
     is ModelArtifactState.Installed -> stringResource(
         MR.strings.model_artifacts_state_installed,
@@ -29,7 +36,6 @@ fun modelArtifactStateLabel(descriptor: ModelArtifactDescriptor, state: ModelArt
 
 @Composable
 fun modelArtifactFailureLabel(failure: ModelArtifactFailure): String = when (failure) {
-    ModelArtifactFailure.MeteredNetwork -> stringResource(MR.strings.model_artifacts_failure_metered)
     is ModelArtifactFailure.InsufficientStorage -> stringResource(
         MR.strings.model_artifacts_failure_storage_space,
         formatModelArtifactSize(failure.requiredBytes),

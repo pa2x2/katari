@@ -5,7 +5,6 @@ import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.preparation.ModelArtifactPreparer
 import app.katari.model.artifacts.runtime.download.ModelArtifactFileDownloader
-import app.katari.model.artifacts.runtime.network.ConnectivityModelArtifactNetworkPolicy
 import app.katari.model.artifacts.runtime.network.forModelArtifacts
 import app.katari.model.artifacts.runtime.storage.ModelArtifactStorage
 import app.katari.model.artifacts.runtime.store.DefaultModelArtifactStore
@@ -36,7 +35,7 @@ object ModelArtifactsBindings {
         return DefaultModelArtifactStore(
             storage = ModelArtifactStorage(preparers) { File(directories.noBackupFiles, STORAGE_DIRECTORY) },
             downloader = ModelArtifactFileDownloader { httpClient },
-            networkPolicy = ConnectivityModelArtifactNetworkPolicy(connectivity),
+            network = connectivity,
             scope = CoroutineScope(SupervisorJob()),
             ioDispatcher = Dispatchers.IO,
         )

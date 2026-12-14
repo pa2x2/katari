@@ -4,13 +4,17 @@ import androidx.compose.runtime.Composable
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.state.ModelArtifactState
 import app.katari.model.artifacts.ui.state.formatModelArtifactSize
+import app.katari.model.artifacts.ui.state.modelArtifactStateLabel
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** Whether the models a row's pipeline needs are downloaded, downloading, or still missing and how large they are. */
+/**
+ * Whether the models a row's pipeline needs are downloaded, downloading or waiting for a network, or still missing and
+ * how large they are.
+ */
 @Composable
 internal fun TextRecognitionLanguageModelStatus(
     models: List<ModelArtifactDescriptor>,
@@ -21,9 +25,15 @@ internal fun TextRecognitionLanguageModelStatus(
     val missing = modelStates.filter { (_, state) ->
         state !is ModelArtifactState.Installed && state !is ModelArtifactState.InProgress
     }
+    val waiting = modelStates.firstOrNull { (_, state) -> state is ModelArtifactState.WaitingForNetwork }
     when {
         modelStates.any { (_, state) -> state is ModelArtifactState.Downloading } -> Text(
             text = stringResource(MR.strings.text_recognition_languages_models_downloading),
+            role = TextRole.Supporting,
+            tone = ContentTone.Primary,
+        )
+        waiting != null -> Text(
+            text = modelArtifactStateLabel(waiting.first, waiting.second),
             role = TextRole.Supporting,
             tone = ContentTone.Primary,
         )

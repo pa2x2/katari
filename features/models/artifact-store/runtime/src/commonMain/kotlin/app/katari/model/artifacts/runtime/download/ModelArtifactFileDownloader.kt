@@ -24,10 +24,6 @@ internal class ModelArtifactFileDownloader(
         target: File,
         onProgress: (downloadedBytes: Long) -> Unit,
     ): ModelArtifactFileDownloadResult {
-        if (target.isFile && target.length() == file.sizeBytes) {
-            onProgress(file.sizeBytes)
-            return ModelArtifactFileDownloadResult.Completed
-        }
         target.parentFile?.mkdirs()
         val part = File(target.path + PART_SUFFIX)
         if (part.length() > file.sizeBytes) part.delete()

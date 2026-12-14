@@ -33,9 +33,7 @@ internal class ModelArtifactStorage(
         if (readDescriptor(directory) != descriptor) return null
         val preparation = descriptor.preparation
         val complete = if (preparation == null) {
-            descriptor.files.all { file ->
-                File(directory, file.name).let { it.isFile && it.length() == file.sizeBytes }
-            }
+            descriptor.files.all { downloaded(descriptor, it) }
         } else {
             preparation.outputs.all { File(directory, "$PREPARED_DIRECTORY/$it").isFile }
         }
@@ -88,6 +86,15 @@ internal class ModelArtifactStorage(
         prepared.deleteRecursively()
         check(work.renameTo(prepared)) { "Cannot move ${work.path} into place" }
     }
+
+    /** Whether [file] is in place: the downloader moves a file there only once its size and digest match. */
+    fun downloaded(descriptor: ModelArtifactDescriptor, file: ModelArtifactFile): Boolean =
+        target(descriptor, file).let { it.isFile && it.length() == file.sizeBytes }
+
+    /** Whether every file of exactly this descriptor is downloaded, whether or not the install was finished. */
+    fun downloaded(descriptor: ModelArtifactDescriptor): Boolean =
+        readDescriptor(revisionDirectory(descriptor)) == descriptor &&
+            descriptor.files.all { downloaded(descriptor, it) }
 
     fun target(descriptor: ModelArtifactDescriptor, file: ModelArtifactFile): File =
         File(revisionDirectory(descriptor), file.name)

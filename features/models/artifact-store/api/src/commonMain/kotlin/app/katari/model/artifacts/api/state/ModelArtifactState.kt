@@ -18,6 +18,14 @@ sealed interface ModelArtifactState {
         }
     }
 
+    /**
+     * The download waits for a network its approval allows, and goes on by itself once there is one: one that reaches
+     * the internet and, when [unmeteredOnly], one the system doesn't call metered.
+     */
+    data class WaitingForNetwork(
+        val unmeteredOnly: Boolean,
+    ) : InProgress
+
     /** The downloads are complete and the store is writing the descriptor's prepared files from them. */
     data object Preparing : InProgress
 
@@ -31,9 +39,6 @@ sealed interface ModelArtifactState {
 }
 
 sealed interface ModelArtifactFailure {
-    /** The active network is metered and the approval did not allow metered downloads. */
-    data object MeteredNetwork : ModelArtifactFailure
-
     data class InsufficientStorage(
         val requiredBytes: Long,
         val availableBytes: Long,

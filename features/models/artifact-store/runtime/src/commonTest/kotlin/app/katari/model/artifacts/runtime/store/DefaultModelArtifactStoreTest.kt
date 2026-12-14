@@ -1,5 +1,7 @@
 package app.katari.model.artifacts.runtime.store
 
+import app.katari.core.platform.network.NetworkConnectivity
+import app.katari.core.platform.network.NetworkState
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.preparation.ModelArtifactPreparer
 import app.katari.model.artifacts.api.state.ModelArtifactFailure
@@ -9,12 +11,14 @@ import app.katari.model.artifacts.runtime.artifactDescriptor
 import app.katari.model.artifacts.runtime.artifactFile
 import app.katari.model.artifacts.runtime.artifactHttpClient
 import app.katari.model.artifacts.runtime.download.ModelArtifactFileDownloader
-import app.katari.model.artifacts.runtime.network.ModelArtifactNetworkPolicy
 import app.katari.model.artifacts.runtime.storage.ModelArtifactStorage
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -23,6 +27,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class DefaultModelArtifactStoreTest {
 
     @TempDir
@@ -31,15 +36,22 @@ class DefaultModelArtifactStoreTest {
     private val descriptor = artifactDescriptor(artifactFile("encoder.bin", "encoder".toByteArray()))
 
     @Test
-    fun `metered networks are not used unless the approval allows them`() = runTest {
+    fun `a download approved without a network it may use waits for one and then completes`() = runTest {
         MockWebServer().apply { start() }.use { server ->
-            val store = store(server, metered = true)
+            server.enqueue(MockResponse.Builder().body(Buffer().write("encoder".toByteArray())).build())
+            val network = FakeNetwork(OFFLINE)
+            val store = store(server, network)
 
             store.download(ModelArtifactDownloadApproval(descriptor, allowMeteredNetwork = false))
-
-            store.observe(descriptor).first { it is ModelArtifactState.Failed } shouldBe
-                ModelArtifactState.Failed(ModelArtifactFailure.MeteredNetwork)
+            store.observe(descriptor).first { it is ModelArtifactState.WaitingForNetwork } shouldBe
+                ModelArtifactState.WaitingForNetwork(unmeteredOnly = true)
+            network.state.value = OFFLINE.copy(hasNetwork = true, isOnline = true)
+            runCurrent()
             server.requestCount shouldBe 0
+
+            network.state.value = OFFLINE.copy(hasNetwork = true, isOnline = true, isMetered = false)
+            store.observe(descriptor).first { it is ModelArtifactState.Installed }
+            server.requestCount shouldBe 1
         }
     }
 
@@ -50,7 +62,7 @@ class DefaultModelArtifactStoreTest {
             server.enqueue(MockResponse.Builder().body(Buffer().write(content)).build())
             val preparer = ConcatenatingPreparer(listOf("encoder.bin"), failures = 1)
             val prepared = artifactDescriptor(artifactFile("encoder.bin", content), preparation = preparer.preparation)
-            val store = store(server, metered = false, preparers = setOf(preparer))
+            val store = store(server, preparers = setOf(preparer))
             val approval = ModelArtifactDownloadApproval(prepared, allowMeteredNetwork = false)
 
             store.download(approval)
@@ -64,18 +76,53 @@ class DefaultModelArtifactStoreTest {
         }
     }
 
+    @Test
+    fun `an install the app was closed during finishes from its downloads when next observed`() = runTest {
+        MockWebServer().apply { start() }.use { server ->
+            val content = "encoder".toByteArray()
+            server.enqueue(MockResponse.Builder().body(Buffer().write(content)).build())
+            val preparer = ConcatenatingPreparer(listOf("encoder.bin"), failures = 1)
+            val prepared = artifactDescriptor(artifactFile("encoder.bin", content), preparation = preparer.preparation)
+            store(server, preparers = setOf(preparer)).run {
+                download(ModelArtifactDownloadApproval(prepared, allowMeteredNetwork = false))
+                observe(prepared).first { it is ModelArtifactState.Failed }
+            }
+
+            val nextRun = store(server, FakeNetwork(OFFLINE), preparers = setOf(preparer))
+
+            val installed = nextRun.observe(prepared).first { it is ModelArtifactState.Installed }
+            (installed as ModelArtifactState.Installed).artifact.file("prepared.bin").readBytes() shouldBe content
+            server.requestCount shouldBe 1
+        }
+    }
+
     private fun TestScope.store(
         server: MockWebServer,
-        metered: Boolean,
+        network: NetworkConnectivity = FakeNetwork(OFFLINE.copy(hasNetwork = true, isOnline = true, isMetered = false)),
         preparers: Set<ModelArtifactPreparer> = emptySet(),
     ): DefaultModelArtifactStore {
         val dispatcher = StandardTestDispatcher(testScheduler)
         return DefaultModelArtifactStore(
             storage = ModelArtifactStorage(preparers) { root },
             downloader = ModelArtifactFileDownloader { server.artifactHttpClient() },
-            networkPolicy = ModelArtifactNetworkPolicy { metered },
+            network = network,
             scope = backgroundScope,
             ioDispatcher = dispatcher,
         )
+    }
+
+    private class FakeNetwork(initial: NetworkState) : NetworkConnectivity {
+        val state = MutableStateFlow(initial)
+
+        override fun state() = state
+
+        override fun current() = state.value
+
+        override val tellsWifiApart = true
+    }
+
+    private companion object {
+        // As Android reports no network: it calls a missing network metered.
+        val OFFLINE = NetworkState(hasNetwork = false, isOnline = false, isMetered = true, countsAsWifi = false)
     }
 }
