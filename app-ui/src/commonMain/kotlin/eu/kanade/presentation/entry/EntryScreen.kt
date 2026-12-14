@@ -41,10 +41,10 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.core.platform.currentPlatformContext
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.entry.interactions.child.EntryChildProgressLabel
 import app.katari.entry.interactions.child.resolve
 import app.katari.entry.interactions.download.EntryDownloadState
-import app.katari.entry.interactions.translate.EntryTranslateStatus
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.layout.FramedScrollColumn
 import app.katari.presentation.kit.layout.RowList
@@ -1128,13 +1128,13 @@ private fun sharedChapterSelectionActions(
         }?.takeIf {
             selected.fastAny { item ->
                 val status = translation.statuses[item.id]
-                status == null || status is EntryTranslateStatus.Failed
+                status == null || status is EntryChapterWorkStatus.Failed
             }
         },
         onDeleteTranslationClicked = translation?.let { ui ->
             { ui.onAction(selected.toList(), ChapterTranslateAction.DELETE_TRANSLATION) }
         }?.takeIf {
-            selected.fastAny { translation.statuses[it.id] == EntryTranslateStatus.Translated }
+            selected.fastAny { translation.statuses[it.id] == EntryChapterWorkStatus.Done }
         },
         downloadElsewhere = if (onDownloadChapter != null && selected.isNotEmpty()) {
             entryChaptersElsewhere(selected)

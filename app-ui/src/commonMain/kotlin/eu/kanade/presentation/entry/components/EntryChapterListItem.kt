@@ -2,8 +2,8 @@ package eu.kanade.presentation.entry.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.entry.interactions.download.EntryDownloadState
-import app.katari.entry.interactions.translate.EntryTranslateStatus
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.BookmarkAdd
 import app.katari.icons.materialsymbols.rounded.BookmarkRemove
@@ -56,7 +56,7 @@ fun EntryChapterListItem(
     onDownloadClick: ((ChapterDownloadAction) -> Unit)?,
     onChapterSwipe: (LibraryPreferences.ChapterSwipeAction) -> Unit,
     highlightTrigger: Int? = null,
-    translateStatusProvider: () -> EntryTranslateStatus? = { null },
+    translateStatusProvider: () -> EntryChapterWorkStatus? = { null },
     onTranslateClick: ((ChapterTranslateAction) -> Unit)? = null,
     downloadElsewhere: DownloadElsewhereRequest? = null,
     origin: String? = null,

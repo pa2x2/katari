@@ -3,12 +3,12 @@ package eu.kanade.tachiyomi.ui.download.translation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.core.platform.PlatformContext
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkQueueItem
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
 import app.katari.entry.interactions.download.EntryDownloadActionFeature
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.translate.EntryTranslateFeature
-import app.katari.entry.interactions.translate.EntryTranslateQueueItem
-import app.katari.entry.interactions.translate.EntryTranslateWaiting
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.ui.di.AppUiScope
@@ -73,7 +73,7 @@ class TranslationQueueViewModel(
         .mapLatest(::rowsOf)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
-    val waiting: StateFlow<EntryTranslateWaiting?> = feature.waiting
+    val waiting: StateFlow<EntryChapterWorkWaiting?> = feature.waiting
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
     val paused: StateFlow<Boolean> = feature.paused
@@ -101,7 +101,7 @@ class TranslationQueueViewModel(
         translation.run(listOf(chapter), ChapterTranslateAction.RETRY, mapOf(row.chapter.id to row.status))
     }
 
-    private suspend fun rowsOf(queue: List<EntryTranslateQueueItem>): List<TranslationQueueRow> {
+    private suspend fun rowsOf(queue: List<EntryChapterWorkQueueItem>): List<TranslationQueueRow> {
         val entriesById = entries.getEntriesByIds(queue.map { it.entryId }.distinct()).associateBy(Entry::id)
         return queue.mapNotNull { item ->
             val entry = entriesById[item.entryId] ?: return@mapNotNull null

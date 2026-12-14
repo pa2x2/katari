@@ -1,17 +1,17 @@
 package app.katari.entry.interactions.media.session
 
+import app.katari.entry.interactions.chapterwork.ahead.EntryChapterWorkAhead
 import app.katari.entry.interactions.download.EntryDownloadLifecycleEvent
 import app.katari.entry.interactions.download.EntryDownloadLifecycleFeature
 import app.katari.entry.interactions.history.EntryHistoryFeature
 import app.katari.entry.interactions.state.EntryProgressFeature
 import app.katari.entry.interactions.state.EntryProgressRecordingResult
-import app.katari.entry.interactions.translate.ahead.EntryTranslateAhead
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.repository.EntryRepository
 
 /**
  * Applies the shared consequences of a media runtime's event, in order. Progress is recorded first because downloads
- * and history react to a child completing, and translate ahead runs after downloads have queued what they fetch; the
+ * and history react to a child completing, and chapter work ahead runs after downloads have queued what they fetch; the
  * settled listeners hear last, once everything is recorded. An incognito source records no progress or history.
  */
 internal class DefaultEntryMediaSessionFeature(
@@ -21,7 +21,7 @@ internal class DefaultEntryMediaSessionFeature(
     private val progress: () -> EntryProgressFeature,
     private val downloads: () -> EntryDownloadLifecycleFeature,
     private val history: () -> EntryHistoryFeature,
-    private val translateAhead: () -> EntryTranslateAhead,
+    private val workAhead: () -> EntryChapterWorkAhead,
     private val settledListeners: () -> Set<EntryMediaSessionSettledListener>,
 ) : EntryMediaSessionFeature {
     override fun isApplicable(type: EntryType): Boolean = type in types.mediaSession
@@ -37,7 +37,7 @@ internal class DefaultEntryMediaSessionFeature(
             ?.let { progress().recordMediaProgress(it) }
         if (progressed != null && type in types.download) updateDownloads(progressed, recorded)
         if (recording) recordHistory(event, recorded)
-        if (progressed != null && type in types.translateAhead) translateAhead(progressed)
+        if (progressed != null && type in types.workAhead) workAhead(progressed)
         val settled = event is EntryMediaSessionEvent.ActivityRecorded || progressed?.settled == true
         if (recording && settled) settledListeners().forEach { it.onSettled(event.visibleEntry.id) }
         return EntryMediaSessionResult.Handled
@@ -84,9 +84,9 @@ internal class DefaultEntryMediaSessionFeature(
         }
     }
 
-    private suspend fun translateAhead(event: EntryMediaSessionEvent.Progressed) {
+    private suspend fun workAhead(event: EntryMediaSessionEvent.Progressed) {
         val fraction = event.fraction ?: return
-        translateAhead().onProgressed(event.visibleEntry, event.child, fraction, event.deduplicateDownloadByNumber)
+        workAhead().onProgressed(event.visibleEntry, event.child, fraction, event.deduplicateDownloadByNumber)
     }
 }
 
@@ -95,5 +95,5 @@ internal class EntryMediaSessionTypes(
     val mediaSession: Set<EntryType>,
     val progress: Set<EntryType>,
     val download: Set<EntryType>,
-    val translateAhead: Set<EntryType>,
+    val workAhead: Set<EntryType>,
 )

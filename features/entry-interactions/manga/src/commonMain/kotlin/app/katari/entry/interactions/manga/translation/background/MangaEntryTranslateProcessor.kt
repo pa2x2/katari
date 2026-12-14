@@ -1,15 +1,15 @@
 package app.katari.entry.interactions.manga.translation.background
 
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkProgress
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkResult
 import app.katari.entry.interactions.manga.reader.text.session.declaredContentLanguage
 import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslationSetup
 import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslationStore
 import app.katari.entry.interactions.manga.translation.context.mangaWorkContext
 import app.katari.entry.interactions.manga.translation.pages.MangaDownloadedChapterPages
-import app.katari.entry.interactions.translate.EntryTranslateFailure
 import app.katari.entry.interactions.translate.EntryTranslatePreparation
 import app.katari.entry.interactions.translate.EntryTranslateProcessor
-import app.katari.entry.interactions.translate.EntryTranslateProgress
-import app.katari.entry.interactions.translate.EntryTranslateResult
 import app.katari.entry.interactions.translate.EntryTranslateSetup
 import app.katari.entry.interactions.translation.EntryTranslationLanguageChoices
 import app.katari.translation.api.request.ResolvedTranslationRoute
@@ -53,35 +53,35 @@ internal class MangaEntryTranslateProcessor(
         entry: Entry,
         chapter: EntryChapter,
         setup: EntryTranslateSetup,
-        onProgress: (EntryTranslateProgress) -> Unit,
-    ): EntryTranslateResult {
+        onProgress: (EntryChapterWorkProgress) -> Unit,
+    ): EntryChapterWorkResult {
         val chapterSetup = setup.toChapterSetup()
-            ?: return EntryTranslateResult.Failed(EntryTranslateFailure.SetupRequired)
+            ?: return EntryChapterWorkResult.Failed(EntryChapterWorkFailure.SetupRequired)
         // The queue resumes in the background, possibly as the process starts and before the sources have loaded
         sourceManager.awaitInitialized()
         val source = sourceManager.get(entry.source)
-            ?: return EntryTranslateResult.Failed(EntryTranslateFailure.DownloadMissing)
+            ?: return EntryChapterWorkResult.Failed(EntryChapterWorkFailure.DownloadMissing)
         val outcome = pages().use(chapter, entry, source) { chapterPages ->
-            onProgress(EntryTranslateProgress(0, chapterPages.size))
+            onProgress(EntryChapterWorkProgress(0, chapterPages.size))
             translator().translate(
                 chapterPages,
                 chapterSetup,
                 mangaWorkContext(entry.title, entry.description),
             ) { done ->
-                onProgress(EntryTranslateProgress(done, chapterPages.size))
+                onProgress(EntryChapterWorkProgress(done, chapterPages.size))
             }
-        } ?: return EntryTranslateResult.Failed(EntryTranslateFailure.DownloadMissing)
+        } ?: return EntryChapterWorkResult.Failed(EntryChapterWorkFailure.DownloadMissing)
         return when (outcome) {
             is MangaChapterTranslationOutcome.Translated -> {
                 val _ = store().write(chapter, entry, source, outcome.translation)
-                EntryTranslateResult.Translated
+                EntryChapterWorkResult.Done
             }
             MangaChapterTranslationOutcome.SetupRequired ->
-                EntryTranslateResult.Failed(EntryTranslateFailure.SetupRequired)
+                EntryChapterWorkResult.Failed(EntryChapterWorkFailure.SetupRequired)
             is MangaChapterTranslationOutcome.NothingRecognized ->
-                EntryTranslateResult.Failed(EntryTranslateFailure.Error(outcome.reason))
+                EntryChapterWorkResult.Failed(EntryChapterWorkFailure.Error(outcome.reason))
             is MangaChapterTranslationOutcome.TranslationFailed ->
-                EntryTranslateResult.Failed(EntryTranslateFailure.Error(outcome.reason))
+                EntryChapterWorkResult.Failed(EntryChapterWorkFailure.Error(outcome.reason))
         }
     }
 

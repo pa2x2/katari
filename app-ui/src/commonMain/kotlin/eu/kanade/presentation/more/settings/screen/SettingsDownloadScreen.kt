@@ -237,13 +237,13 @@ class SettingsDownloadScreen : SearchableSettings() {
             title = stringResource(MR.strings.pref_category_auto_translate),
             preferenceItems = listOf(
                 Preference.PreferenceItem.SwitchPreference(
-                    preference = translatePreferences.translateNewChapters,
+                    preference = translatePreferences.newChapters,
                     title = stringResource(MR.strings.pref_translate_new),
                     subtitle = stringResource(MR.strings.pref_translate_new_summary),
                     visible = downloadNewItems,
                 ),
                 Preference.PreferenceItem.ListPreference(
-                    preference = translatePreferences.translateAheadWhileReading,
+                    preference = translatePreferences.aheadWhileReading,
                     entries = listOf(0, 2, 3, 5, 10)
                         .associateWith {
                             if (it == 0) {

@@ -1,0 +1,26 @@
+-- Every kind of background work on downloaded chapters shares one queue; translation's queued chapters move into it.
+CREATE TABLE entry_chapter_work_queue(
+    kind TEXT NOT NULL,
+    chapter_id INTEGER NOT NULL,
+    entry_id INTEGER NOT NULL,
+    position INTEGER NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('waiting_for_download', 'queued', 'failed')),
+    failure TEXT,
+    setup TEXT,
+    queued_at INTEGER NOT NULL,
+    PRIMARY KEY(kind, chapter_id),
+    FOREIGN KEY(chapter_id) REFERENCES chapters(_id) ON DELETE CASCADE,
+    FOREIGN KEY(entry_id) REFERENCES entries(_id) ON DELETE CASCADE
+);
+
+CREATE INDEX entry_chapter_work_queue_entry_index ON entry_chapter_work_queue(entry_id);
+
+CREATE INDEX entry_chapter_work_queue_chapter_index ON entry_chapter_work_queue(chapter_id);
+
+INSERT INTO entry_chapter_work_queue(kind, chapter_id, entry_id, position, state, failure, setup, queued_at)
+SELECT 'translation', chapter_id, entry_id, position, state, failure, setup, queued_at
+FROM entry_translation_queue;
+
+DROP INDEX entry_translation_queue_entry_index;
+
+DROP TABLE entry_translation_queue;

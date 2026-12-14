@@ -1,9 +1,11 @@
 package eu.kanade.tachiyomi.ui.download.notification
 
 import app.katari.core.platform.PlatformContext
-import app.katari.entry.interactions.translate.EntryTranslateNotificationChapter
-import app.katari.entry.interactions.translate.EntryTranslateNotificationPresenter
-import app.katari.entry.interactions.translate.EntryTranslateWaiting
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkHold
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkNotificationChapter
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkNotificationPresenter
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
 import app.katari.notification.AppNotificationKind
 import app.katari.platform.presentation.platformPresentation
 import app.katari.ui.notification.AppNotification
@@ -41,16 +43,16 @@ class PostedEntryTranslateNotifications(
     private val context: PlatformContext,
     private val notifications: NotificationPoster,
     private val securityPreferences: SecurityPreferences,
-) : EntryTranslateNotificationPresenter {
-    override fun showProgress(chapter: EntryTranslateNotificationChapter?, waiting: EntryTranslateWaiting?) {
-        notifications.post(PROGRESS, progress(chapter, waiting))
+) : EntryChapterWorkNotificationPresenter {
+    override fun showProgress(chapter: EntryChapterWorkNotificationChapter?, waiting: EntryChapterWorkHold?) {
+        notifications.post(PROGRESS, progress(chapter, waiting?.waiting))
     }
 
     override fun withdrawProgress() {
         notifications.withdraw(PROGRESS)
     }
 
-    override fun showPaused() {
+    override fun showPaused(kind: EntryChapterWorkKind) {
         notifications.post(
             PAUSED,
             AppNotification(
@@ -68,14 +70,14 @@ class PostedEntryTranslateNotifications(
         )
     }
 
-    override fun withdrawPaused() {
+    override fun withdrawPaused(kind: EntryChapterWorkKind) {
         notifications.withdraw(PAUSED)
     }
 
     /** What shows while the translation work starts, until its first progress replaces it under the same key. */
     fun starting() = progress(chapter = null, waiting = null)
 
-    private fun progress(chapter: EntryTranslateNotificationChapter?, waiting: EntryTranslateWaiting?) =
+    private fun progress(chapter: EntryChapterWorkNotificationChapter?, waiting: EntryChapterWorkWaiting?) =
         AppNotification(
             kind = AppNotificationKind.TRANSLATION_PROGRESS,
             title = context.stringResource(MR.strings.translate_notifier_title),
@@ -106,10 +108,10 @@ class PostedEntryTranslateNotifications(
         NotificationResponse.Apply(NotificationCommand.CancelTranslations),
     )
 
-    private val EntryTranslateWaiting.text
+    private val EntryChapterWorkWaiting.text
         get() = when (this) {
-            EntryTranslateWaiting.Charger -> MR.strings.translate_waiting_for_charger
-            EntryTranslateWaiting.Wifi -> platformPresentation.translateWaitsForUnmeteredLabel
+            EntryChapterWorkWaiting.Charger -> MR.strings.translate_waiting_for_charger
+            EntryChapterWorkWaiting.Wifi -> platformPresentation.translateWaitsForUnmeteredLabel
         }
 
     companion object {

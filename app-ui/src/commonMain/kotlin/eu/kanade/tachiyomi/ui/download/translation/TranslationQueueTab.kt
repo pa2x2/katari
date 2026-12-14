@@ -14,9 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.katari.entry.interactions.translate.EntryTranslateFailure
-import app.katari.entry.interactions.translate.EntryTranslateStatus
-import app.katari.entry.interactions.translate.EntryTranslateWaiting
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Cancel
 import app.katari.icons.materialsymbols.rounded.Close
@@ -136,7 +136,7 @@ private fun QueueRow(
     onCancel: () -> Unit,
 ) {
     val status = row.status
-    val statusText = held.takeIf { status == EntryTranslateStatus.Queued } ?: entryTranslateStatusText(status)
+    val statusText = held.takeIf { status == EntryChapterWorkStatus.Queued } ?: entryTranslateStatusText(status)
     SettingsRow(
         title = row.entry.title,
         trailing = {
@@ -146,11 +146,11 @@ private fun QueueRow(
             Text(
                 text = "${row.chapter.name} · $statusText",
                 role = TextRole.Supporting,
-                tone = if (status is EntryTranslateStatus.Failed) ContentTone.Error else ContentTone.Inherit,
+                tone = if (status is EntryChapterWorkStatus.Failed) ContentTone.Error else ContentTone.Inherit,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (status is EntryTranslateStatus.Translating) {
+            if (status is EntryChapterWorkStatus.Working) {
                 val progress = status.progress
                 LinearProgressIndicator(
                     modifier = Modifier.padding(top = KatariTheme.spacing.s),
@@ -167,15 +167,15 @@ private fun QueueRow(
 
 @Composable
 private fun RowActions(
-    status: EntryTranslateStatus,
+    status: EntryChapterWorkStatus,
     onStartNow: () -> Unit,
     onRetry: () -> Unit,
     onCancel: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (status is EntryTranslateStatus.Failed) {
-            val setupRequired = status.failure == EntryTranslateFailure.SetupRequired
+        if (status is EntryChapterWorkStatus.Failed) {
+            val setupRequired = status.failure == EntryChapterWorkFailure.SetupRequired
             Button(
                 label = stringResource(if (setupRequired) MR.strings.action_fix else MR.strings.action_retry),
                 onClick = onRetry,
@@ -189,7 +189,7 @@ private fun RowActions(
                 onClick = { expanded = true },
             )
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                if (status == EntryTranslateStatus.Queued) {
+                if (status == EntryChapterWorkStatus.Queued) {
                     DropdownMenuItem(
                         label = stringResource(MR.strings.action_start_now),
                         onClick = {
@@ -213,7 +213,7 @@ private fun RowActions(
 }
 
 @Composable
-private fun heldText(waiting: EntryTranslateWaiting): String = when (waiting) {
-    EntryTranslateWaiting.Charger -> stringResource(MR.strings.translate_waiting_for_charger)
-    EntryTranslateWaiting.Wifi -> stringResource(platformPresentation.translateWaitsForUnmeteredLabel)
+private fun heldText(waiting: EntryChapterWorkWaiting): String = when (waiting) {
+    EntryChapterWorkWaiting.Charger -> stringResource(MR.strings.translate_waiting_for_charger)
+    EntryChapterWorkWaiting.Wifi -> stringResource(platformPresentation.translateWaitsForUnmeteredLabel)
 }

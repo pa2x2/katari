@@ -1,7 +1,7 @@
 package eu.kanade.presentation.entry.translation
 
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.entry.interactions.download.EntryDownloadState
-import app.katari.entry.interactions.translate.EntryTranslateStatus
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
 
@@ -22,13 +22,13 @@ enum class ChapterTranslateAction(val label: StringResource) {
  */
 fun chapterTranslateActions(
     downloadState: EntryDownloadState,
-    status: EntryTranslateStatus?,
+    status: EntryChapterWorkStatus?,
 ): List<ChapterTranslateAction> {
     val downloaded = downloadState == EntryDownloadState.DOWNLOADED
     val downloading = downloadState == EntryDownloadState.QUEUE || downloadState == EntryDownloadState.DOWNLOADING
     return when (status) {
-        null, EntryTranslateStatus.Translated -> when {
-            downloaded && status == EntryTranslateStatus.Translated -> listOf(
+        null, EntryChapterWorkStatus.Done -> when {
+            downloaded && status == EntryChapterWorkStatus.Done -> listOf(
                 ChapterTranslateAction.TRANSLATE_AGAIN,
                 ChapterTranslateAction.DELETE_TRANSLATION,
             )
@@ -36,9 +36,9 @@ fun chapterTranslateActions(
             downloading -> emptyList()
             else -> listOf(ChapterTranslateAction.DOWNLOAD_AND_TRANSLATE)
         }
-        EntryTranslateStatus.Queued -> listOf(ChapterTranslateAction.TRANSLATE_NOW, ChapterTranslateAction.CANCEL)
-        EntryTranslateStatus.WaitingForDownload, is EntryTranslateStatus.Translating ->
+        EntryChapterWorkStatus.Queued -> listOf(ChapterTranslateAction.TRANSLATE_NOW, ChapterTranslateAction.CANCEL)
+        EntryChapterWorkStatus.WaitingForDownload, is EntryChapterWorkStatus.Working ->
             listOf(ChapterTranslateAction.CANCEL)
-        is EntryTranslateStatus.Failed -> listOf(ChapterTranslateAction.RETRY, ChapterTranslateAction.CANCEL)
+        is EntryChapterWorkStatus.Failed -> listOf(ChapterTranslateAction.RETRY, ChapterTranslateAction.CANCEL)
     }
 }

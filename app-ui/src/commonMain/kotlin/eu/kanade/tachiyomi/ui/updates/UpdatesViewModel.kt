@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.core.platform.PlatformContext
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.entry.interactions.download.EntryDownloadActionAvailability
 import app.katari.entry.interactions.download.EntryDownloadActionFeature
 import app.katari.entry.interactions.download.EntryDownloadActionRequest
@@ -25,7 +26,6 @@ import app.katari.entry.interactions.state.EntryBookmarkTarget
 import app.katari.entry.interactions.state.EntryConsumptionFeature
 import app.katari.entry.interactions.state.EntryConsumptionStatus
 import app.katari.entry.interactions.translate.EntryTranslateFeature
-import app.katari.entry.interactions.translate.EntryTranslateStatus
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.library.update.pause.LibrarySourcePauses
 import app.katari.library.update.pause.PausedLibrarySources
@@ -167,7 +167,7 @@ class UpdatesViewModel(
      * Statuses of listed chapters that are translated, queued or failed. Only downloaded chapters can be translated,
      * so only their entries are looked at for stored translations.
      */
-    val translationStatuses: StateFlow<Map<Long, EntryTranslateStatus>> = mutableState
+    val translationStatuses: StateFlow<Map<Long, EntryChapterWorkStatus>> = mutableState
         .map { state ->
             state.items
                 .filter {

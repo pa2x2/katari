@@ -79,6 +79,7 @@ import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
         DownloadWorkBindings::class,
         TranslationBindings::class,
         TextRecognitionBindings::class,
+        ChapterWorkBindings::class,
         ViewerSettingsBindings::class,
         MigrationBindings::class,
         WebViewBindings::class,

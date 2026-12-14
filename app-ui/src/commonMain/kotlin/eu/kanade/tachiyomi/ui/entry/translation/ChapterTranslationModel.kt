@@ -1,11 +1,11 @@
 package eu.kanade.tachiyomi.ui.entry.translation
 
 import app.katari.core.platform.PlatformContext
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.entry.interactions.download.EntryDownloadState
-import app.katari.entry.interactions.translate.EntryTranslateFailure
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translate.EntryTranslatePreparation
-import app.katari.entry.interactions.translate.EntryTranslateStatus
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
@@ -64,27 +64,27 @@ class ChapterTranslationModel(
     fun isApplicable(type: EntryType): Boolean = feature.isApplicable(type)
 
     /** Statuses of the chapters of [entries] that are translated, queued or failed. */
-    fun statuses(entries: List<Entry>): Flow<Map<Long, EntryTranslateStatus>> {
+    fun statuses(entries: List<Entry>): Flow<Map<Long, EntryChapterWorkStatus>> {
         val flows = entries.filter { isApplicable(it.type) }.map(feature::observeStatuses)
         if (flows.isEmpty()) return flowOf(emptyMap())
         return combine(flows) { maps -> maps.fold(emptyMap()) { all, map -> all + map } }
     }
 
     /** Statuses of every chapter in the translation queue, of any entry. */
-    fun queueStatuses(): Flow<Map<Long, EntryTranslateStatus>> =
+    fun queueStatuses(): Flow<Map<Long, EntryChapterWorkStatus>> =
         feature.queue.map { queue -> queue.associate { it.chapterId to it.status } }
 
     /** Runs [action] on [items]; [statuses] are the statuses they are shown with. */
     fun run(
         items: List<TranslatableChapter>,
         action: ChapterTranslateAction,
-        statuses: Map<Long, EntryTranslateStatus>,
+        statuses: Map<Long, EntryChapterWorkStatus>,
     ) {
         val ids = items.map { it.id }
         when (action) {
             // Chapters already translated or on their way are left alone; failed ones are queued afresh.
             ChapterTranslateAction.TRANSLATE -> queue(
-                items.filter { statuses[it.id].let { it == null || it is EntryTranslateStatus.Failed } },
+                items.filter { statuses[it.id].let { it == null || it is EntryChapterWorkStatus.Failed } },
             )
             ChapterTranslateAction.TRANSLATE_AGAIN, ChapterTranslateAction.DOWNLOAD_AND_TRANSLATE -> queue(items)
             ChapterTranslateAction.TRANSLATE_NOW -> scope.launch { feature.startNow(ids) }
@@ -92,14 +92,15 @@ class ChapterTranslationModel(
             ChapterTranslateAction.RETRY -> {
                 // Chapters that failed for want of setup go through the requirements again, where the user fixes them.
                 val (needSetup, others) = items.partition { item ->
-                    (statuses[item.id] as? EntryTranslateStatus.Failed)?.failure == EntryTranslateFailure.SetupRequired
+                    (statuses[item.id] as? EntryChapterWorkStatus.Failed)?.failure ==
+                        EntryChapterWorkFailure.SetupRequired
                 }
                 if (needSetup.isNotEmpty()) queue(needSetup)
                 if (others.isNotEmpty()) scope.launch { feature.retry(others.map { it.id }) }
             }
             ChapterTranslateAction.DELETE_TRANSLATION -> scope.launch {
                 items.groupBy { it.entry }.forEach { (entry, group) ->
-                    feature.deleteTranslation(entry, group.map { it.chapter })
+                    feature.deleteResults(entry, group.map { it.chapter })
                 }
             }
         }

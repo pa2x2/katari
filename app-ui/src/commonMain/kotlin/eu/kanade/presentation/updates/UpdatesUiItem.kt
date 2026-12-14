@@ -6,7 +6,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import app.katari.entry.interactions.translate.EntryTranslateStatus
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ChapterMarks
 import app.katari.presentation.kit.list.RowGroupHeader
@@ -37,7 +37,7 @@ internal fun LazyListScope.unifiedUpdatesUiItems(
     isOpenApplicable: (UpdatesItem) -> Boolean,
     onClickUpdate: (UpdatesItem) -> Unit,
     onDownloadChapter: (List<UpdatesItem>, ChapterDownloadAction) -> Unit,
-    translateStatusOf: (UpdatesItem) -> EntryTranslateStatus?,
+    translateStatusOf: (UpdatesItem) -> EntryChapterWorkStatus?,
     isTranslateApplicable: (UpdatesItem) -> Boolean,
     onTranslateChapter: (UpdatesItem, ChapterTranslateAction) -> Unit,
 ) {
@@ -132,7 +132,7 @@ internal fun UnifiedUpdatesUiItem(
     isOpenApplicable: (UpdatesItem) -> Boolean,
     onClickUpdate: (UpdatesItem) -> Unit,
     onDownloadChapter: (List<UpdatesItem>, ChapterDownloadAction) -> Unit,
-    translateStatusOf: (UpdatesItem) -> EntryTranslateStatus?,
+    translateStatusOf: (UpdatesItem) -> EntryChapterWorkStatus?,
     isTranslateApplicable: (UpdatesItem) -> Boolean,
     onTranslateChapter: (UpdatesItem, ChapterTranslateAction) -> Unit,
     modifier: Modifier = Modifier,
