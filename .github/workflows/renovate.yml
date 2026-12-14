@@ -50,17 +50,8 @@ jobs:
           java-version-file: .github/.java-version
           distribution: temurin
 
-      - name: Set up Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-
       - name: Install Renovate
-        # No install scripts run but re2's, which fetches or builds the native RE2 that Renovate matches its regexes
-        # with; without it Renovate falls back to JavaScript's backtracking RegExp.
-        run: |
-          npm ci --ignore-scripts --prefix .github/renovate
-          npm rebuild re2 --prefix .github/renovate
+        uses: ./.github/actions/install-renovate
 
       # The permissions Renovate's documentation asks a GitHub App for, so the token stays this narrow whatever else the
       # app is granted. The repository uses no merge queue and belongs to no organization, which leaves out merge
