@@ -212,9 +212,8 @@ internal object MihonSettings {
 
     /** Consent given to Mihon, which isn't consent to Katari (D040). */
     val CONSENT: Map<String, OtherAppSettingLabel> = mapOf(
-        "analytics" to mihon(MR.strings.backup_conversion_mihon_analytics, MR.strings.backup_conversion_mihon_privacy),
-        "crashlytics" to
-            mihon(MR.strings.backup_conversion_mihon_crash_logs, MR.strings.backup_conversion_mihon_privacy),
+        "analytics" to mihon(MR.strings.backup_conversion_mihon_analytics, MR.strings.privacy),
+        "crashlytics" to mihon(MR.strings.backup_conversion_mihon_crash_logs, MR.strings.privacy),
     )
 
     /** Trackers' settings, which Katari has no trackers for, by [key] and the [name] it has without its private mark. */

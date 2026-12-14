@@ -11,7 +11,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 internal fun engineSummary(state: TtsSettingsState): String {
     if (!state.engineInspection.selectionResolved) {
-        return stringResource(MR.strings.tts_settings_engine_status_checking)
+        return stringResource(MR.strings.engine_status_checking)
     }
     if (state.selectedEngine == null) {
         return stringResource(MR.strings.tts_settings_choose_engine)

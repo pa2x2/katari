@@ -35,7 +35,7 @@ internal fun TtsPreviewStatus(
             is TtsPreparation.SystemSetupRequired -> TtsPreviewAction(
                 message = when (val reason = preparation.reason) {
                     TtsSystemSetupReason.ServiceDisabled ->
-                        stringResource(MR.strings.tts_settings_engine_status_setup_required)
+                        stringResource(MR.strings.engine_status_setup_required)
                     TtsSystemSetupReason.VoiceDataRequired ->
                         stringResource(MR.strings.tts_settings_voice_data_required)
                     is TtsSystemSetupReason.ProviderActionRequired -> reason.description

@@ -47,7 +47,7 @@ internal fun downloadingText(progress: Float?): String =
 /** The Check for updates row's subtitle; null when there is nothing to say yet. */
 @Composable
 internal fun AppUpdateStatus.subtitle(update: AvailableUpdate?, lastCheckedAt: Long): String? = when (this) {
-    AppUpdateStatus.Checking -> stringResource(MR.strings.app_update_checking)
+    AppUpdateStatus.Checking -> stringResource(MR.strings.checking)
     AppUpdateStatus.UpToDate -> stringResource(MR.strings.app_update_up_to_date, checkedTime(lastCheckedAt))
     AppUpdateStatus.Available -> update?.let { stringResource(MR.strings.app_update_version_available, it.version) }
     is AppUpdateStatus.Downloading -> downloadingText(progress)

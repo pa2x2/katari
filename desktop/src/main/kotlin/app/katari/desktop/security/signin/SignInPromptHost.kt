@@ -81,7 +81,7 @@ private fun SignInDialog(request: SignInRequest, signIn: SystemSignIn, presence:
     val cancel: () -> Unit = { request.answer.complete(false) }
     val confirm = when {
         state.failed -> DialogAction(stringResource(MR.strings.action_retry), onClick = { tries++ })
-        state.checking -> DialogAction(stringResource(MR.strings.sign_in_check_checking), {
+        state.checking -> DialogAction(stringResource(MR.strings.checking), {
         }, enabled = false, loading = true)
         else -> DialogAction(
             label = request.confirmLabel,

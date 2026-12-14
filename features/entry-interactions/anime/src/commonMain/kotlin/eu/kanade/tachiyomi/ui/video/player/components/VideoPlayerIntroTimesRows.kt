@@ -120,7 +120,7 @@ internal fun introTimesSummary(state: VideoPlayerIntroTimesState): String {
         .map { VideoPlayerChapterName.Marker(it.marker.kind).text() to it.service }
         .distinct()
         .map { (part, service) ->
-            stringResource(MR.strings.anime_intro_times_part_from, part, stringResource(service.label))
+            stringResource(MR.strings.provided_by, part, stringResource(service.label))
         }
     if (parts.isNotEmpty()) return parts.joinToString(" · ")
     val times = listOfNotNull(state.aniSkip, state.theIntroDb, state.introDb)

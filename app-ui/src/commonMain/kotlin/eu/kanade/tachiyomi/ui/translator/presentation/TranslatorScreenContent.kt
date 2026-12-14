@@ -134,7 +134,7 @@ internal fun TranslatorScreenContent(
                 TranslationEngineSelectorRow(
                     engineName = when {
                         !state.engineSelectionResolved ->
-                            stringResource(MR.strings.translation_engine_status_checking)
+                            stringResource(MR.strings.engine_status_checking)
                         selectedEngine != null -> selectedEngine.engine.engineName
                         else -> stringResource(MR.strings.translation_choose_engine)
                     },

@@ -237,7 +237,7 @@ private fun progressText(
     observeModels: (List<ModelArtifactDescriptor>) -> Flow<List<ModelArtifactState>>,
 ): String? = when (progress) {
     MangaReaderTextProgress.Waiting -> stringResource(MR.strings.reader_text_waiting)
-    MangaReaderTextProgress.Recognizing -> stringResource(MR.strings.reader_text_recognizing)
+    MangaReaderTextProgress.Recognizing -> stringResource(MR.strings.recognizing_text)
     MangaReaderTextProgress.Translating -> stringResource(MR.strings.reader_text_translating)
     is MangaReaderTextProgress.TranslationUnavailable, MangaReaderTextProgress.Ready -> null
     MangaReaderTextProgress.NoText -> stringResource(MR.strings.reader_text_no_text)
