@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.manga.reader.text.image
 
 import androidx.compose.ui.unit.IntRect
+import app.katari.entry.interactions.manga.reader.image.model.toModelBitmap
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
 import app.katari.entry.interactions.manga.reader.text.geometry.MangaDisplayedPageGeometry
 import app.katari.model.image.ImageContentKey

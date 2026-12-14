@@ -13,15 +13,15 @@ internal class ImageEnhancementRegistry(
     private val ordered = contributions.sortedWith(
         compareBy(ImageEnhancementProviderContribution::order, { it.provider.id.value }),
     )
-    private val presetsById = ordered.flatMap(ImageEnhancementProviderContribution::presets)
-        .associateBy(ImageEnhancementPreset::id)
+    val presets: List<ImageEnhancementPreset> = ordered.flatMap(ImageEnhancementProviderContribution::presets)
+    private val presetsById = presets.associateBy(ImageEnhancementPreset::id)
     private val stepsById = ordered.flatMap(ImageEnhancementProviderContribution::implementations)
         .associateBy { it.catalogEntry.id }
 
     init {
         requireUnique(ordered.map { it.provider.id.value }, "providers")
         requireUnique(ordered.flatMap { it.steps }.map { it.id.value }, "steps")
-        requireUnique(ordered.flatMap { it.presets }.map { it.id.value }, "presets")
+        requireUnique(presets.map { it.id.value }, "presets")
     }
 
     fun preset(id: ImageEnhancementPresetId): ImageEnhancementPreset? = presetsById[id]

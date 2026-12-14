@@ -53,6 +53,7 @@ internal class MangaReaderSettingsBindings private constructor(
     val keepScreenOn: ViewerSettingBinding<Boolean> get() = binding(definitions.display.keepScreenOn)
     val imageScaling: ViewerSettingBinding<ImageScaling> get() = binding(definitions.display.imageScaling)
     val imageSharpening: ViewerSettingBinding<Int> get() = binding(definitions.display.imageSharpening)
+    val imageEnhancementPreset: ViewerSettingBinding<String> get() = binding(definitions.display.imageEnhancementPreset)
     val showReadingMode: ViewerSettingBinding<Boolean> get() = binding(definitions.display.showReadingMode)
     val showNavigationOverlayOnStart: ViewerSettingBinding<Boolean>
         get() = binding(definitions.display.showNavigationOverlayOnStart)

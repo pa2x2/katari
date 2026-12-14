@@ -1,6 +1,7 @@
 package app.katari.core.image
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.graphics.asImageBitmap as asComposeImageBitmap
@@ -27,4 +28,18 @@ actual fun PlatformBitmap.copyRegion(region: IntRect): PlatformBitmap {
     val pixels = Bitmap.createBitmap(this, region.left, region.top, region.width, region.height)
     if (pixels !== this) return pixels
     return checkNotNull(copy(config ?: Bitmap.Config.ARGB_8888, false))
+}
+
+actual fun stackedBitmap(parts: List<PlatformBitmap>): PlatformBitmap {
+    val first = parts.first()
+    require(parts.all { it.width == first.width }) { "Stacked bitmaps differ in width" }
+    val stacked = Bitmap.createBitmap(first.width, parts.sumOf { it.height }, first.config ?: Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(stacked)
+    var top = 0
+    parts.forEach { part ->
+        canvas.drawBitmap(part, 0f, top.toFloat(), null)
+        top += part.height
+    }
+    stacked.prepareToDraw()
+    return stacked
 }

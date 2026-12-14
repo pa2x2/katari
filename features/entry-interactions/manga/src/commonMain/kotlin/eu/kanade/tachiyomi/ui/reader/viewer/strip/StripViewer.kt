@@ -294,6 +294,7 @@ internal class StripViewer(
         automaticBackground = false,
         backgroundBesidePage = false,
         layout = { _, imageSize -> stripPageLayout(imageSize, settings.bindings) },
+        enhancer = viewModel.pageEnhancer(),
     )
 
     internal fun previewLayout(imageSize: IntSize): PageImageLayout = stripPageLayout(imageSize, settings.bindings)
@@ -311,6 +312,7 @@ internal class StripViewer(
             bindings.dualPageInvertWebtoon.state.collectAsState().value.effectiveValue,
             bindings.dualPageRotateToFitWebtoon.state.collectAsState().value.effectiveValue,
             bindings.dualPageRotateToFitInvertWebtoon.state.collectAsState().value.effectiveValue,
+            bindings.imageEnhancementPreset.state.collectAsState().value.effectiveValue,
         )
     }
 }

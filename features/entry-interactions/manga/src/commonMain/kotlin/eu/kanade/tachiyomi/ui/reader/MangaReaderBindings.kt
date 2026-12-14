@@ -26,6 +26,7 @@ import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.entry.viewer.settings.ViewerSettingBinder
+import app.katari.image.enhancement.api.ImageEnhancementFeature
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.text.recognition.api.TextRecognitionFeature
 import app.katari.text.recognition.api.host.TextRecognitionHostActions
@@ -111,6 +112,7 @@ object MangaReaderBindings {
         newChaptersFeature: EntryNewChaptersFeature,
         ttsFeature: TtsFeature,
         textRecognitionFeature: TextRecognitionFeature,
+        imageEnhancementFeature: ImageEnhancementFeature,
         modelArtifactStore: ModelArtifactStore,
         networkConnectivity: NetworkConnectivity,
         powerSource: PowerSource,
@@ -149,6 +151,7 @@ object MangaReaderBindings {
             newChaptersFeature = newChaptersFeature,
             ttsFeature = ttsFeature,
             textRecognitionFeature = textRecognitionFeature,
+            imageEnhancementFeature = imageEnhancementFeature,
             modelArtifactStore = modelArtifactStore,
             networkConnectivity = networkConnectivity,
             powerSource = powerSource,

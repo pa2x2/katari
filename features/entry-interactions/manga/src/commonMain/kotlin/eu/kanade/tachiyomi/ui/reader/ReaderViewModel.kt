@@ -14,6 +14,8 @@ import app.katari.entry.interactions.manga.download.DownloadCache
 import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.manga.download.model.MangaDownload
 import app.katari.entry.interactions.manga.media.session.MangaMediaSessionProcessor
+import app.katari.entry.interactions.manga.reader.image.enhancement.PageEnhancer
+import app.katari.entry.interactions.manga.reader.image.profile.DisplayProfile
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextSession
 import app.katari.entry.interactions.manga.reader.text.session.MangaTextProcessAheadPolicy
@@ -52,6 +54,8 @@ import app.katari.entry.viewer.settings.ViewerSettingBinding
 import app.katari.entry.viewer.settings.ViewerSettingSource
 import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
 import app.katari.entry.viewer.settings.updateEntry
+import app.katari.image.enhancement.api.ImageEnhancementFeature
+import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.text.recognition.api.TextRecognitionFeature
@@ -85,6 +89,7 @@ import eu.kanade.tachiyomi.ui.reader.navigation.MangaReaderJumpHistory
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupState
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupStep
 import eu.kanade.tachiyomi.ui.reader.startup.toReaderStartupFailure
+import eu.kanade.tachiyomi.ui.reader.viewer.current
 import eu.kanade.tachiyomi.util.lang.byteSize
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -189,6 +194,7 @@ internal class ReaderViewModel(
     newChaptersFeature: EntryNewChaptersFeature,
     ttsFeature: TtsFeature,
     textRecognitionFeature: TextRecognitionFeature,
+    private val imageEnhancementFeature: ImageEnhancementFeature,
     modelArtifactStore: ModelArtifactStore,
     networkConnectivity: NetworkConnectivity,
     powerSource: PowerSource,
@@ -221,6 +227,11 @@ internal class ReaderViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, ReadingMode.fromPreference(state.value.effectiveReadingMode))
 
     val offersPageSaving: Boolean get() = pageImageExport.offersSaving
+
+    /** What enhances pages as they open under the current settings, or null while enhancement is off. */
+    fun pageEnhancer(): PageEnhancer? = readerSettings.imageEnhancementPreset.current.takeIf(String::isNotEmpty)?.let {
+        PageEnhancer(imageEnhancementFeature, ImageEnhancementPresetId(it), DisplayProfile.bytes)
+    }
     val offersPageSharing: Boolean get() = pageImageExport.offersSharing
     val offersPageCopying: Boolean get() = pageImageExport.offersCopying
 

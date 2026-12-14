@@ -20,6 +20,7 @@ class MangaReaderDisplayDefinitions(
     val eInkScreen: ViewerSettingDefinition<Boolean>,
     val imageScaling: ViewerSettingDefinition<ImageScaling>,
     val imageSharpening: ViewerSettingDefinition<Int>,
+    val imageEnhancementPreset: ViewerSettingDefinition<String>,
 ) {
     val all: List<ViewerSettingDefinition<*>> = listOf(
         readerTheme,
@@ -35,5 +36,6 @@ class MangaReaderDisplayDefinitions(
         eInkScreen,
         imageScaling,
         imageSharpening,
+        imageEnhancementPreset,
     )
 }

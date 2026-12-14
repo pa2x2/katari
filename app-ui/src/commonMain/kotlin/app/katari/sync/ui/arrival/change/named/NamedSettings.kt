@@ -1,6 +1,7 @@
 package app.katari.sync.ui.arrival.change.named
 
 import app.katari.entry.interactions.media.EntryViewerSettingsFeature
+import app.katari.image.enhancement.api.ImageEnhancementFeature
 import app.katari.profiles.core.ProfileStore
 import app.katari.translation.api.host.TranslationHostActions
 import app.katari.tts.api.host.TtsHostActions
@@ -17,6 +18,7 @@ class NamedSettings(
     private val viewerSettings: () -> EntryViewerSettingsFeature,
     private val tts: TtsHostActions,
     private val translation: TranslationHostActions,
+    private val imageEnhancement: ImageEnhancementFeature,
 ) {
     private val all: List<NamedSetting> by lazy {
         appearanceNamedSettings +
@@ -24,7 +26,7 @@ class NamedSettings(
             libraryNamedSettings +
             statisticsNamedSettings +
             playerNamedSettings +
-            readerNamedSettings(viewerSettings(), profileStore) +
+            readerNamedSettings(viewerSettings(), profileStore, imageEnhancement) +
             speechNamedSettings(tts, profileStore) +
             translationNamedSettings(translation, profileStore)
     }

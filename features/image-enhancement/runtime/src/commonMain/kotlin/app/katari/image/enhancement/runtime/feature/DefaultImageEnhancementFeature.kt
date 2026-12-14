@@ -33,6 +33,7 @@ import app.katari.model.image.readPixels
 import app.katari.model.image.release
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -50,6 +51,8 @@ internal class DefaultImageEnhancementFeature(
     private val inferenceDispatcher: CoroutineDispatcher,
 ) : ImageEnhancementFeature {
     private val turn = Mutex()
+
+    override val presets: List<ImageEnhancementPreset> get() = registry.presets
 
     override suspend fun prepare(request: ImageEnhancementRequest): ImageEnhancementPreparation {
         val preset = registry.preset(request.preset)
@@ -119,6 +122,8 @@ internal class DefaultImageEnhancementFeature(
                 val width = band.width * scale
                 val pixels = IntArray(width * band.height * scale)
                 band.tiles().forEach { tile ->
+                    // A tile's inference can't be interrupted, so a page that is no longer wanted stops between tiles
+                    ensureActive()
                     val enhanced = chain.enhance(image.decodeWithMargin(tile, chain.margin), models)
                     pixels.paste(width, enhanced, (tile.left - band.left) * scale, (tile.top - band.top) * scale)
                 }

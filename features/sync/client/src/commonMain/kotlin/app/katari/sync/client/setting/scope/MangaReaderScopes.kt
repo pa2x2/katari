@@ -22,6 +22,7 @@ internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
         "crop_borders_webtoon",
         "image_scaling",
         "image_sharpening",
+        "image_enhancement_preset",
         "navigate_pan",
         "landscape_zoom",
         "skip_read",

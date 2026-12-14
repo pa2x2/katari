@@ -130,7 +130,7 @@ internal fun PagerPage(
                         is PageImage.Still -> Box(propagateMinConstraints = true) {
                             TiledPageImage(image, shown.layout, view = {
                                 zoom.tileView()
-                            }, onFailed = contentState::fail)
+                            }, onFailed = contentState::fail, enhancer = shown.enhancer)
                             PageTextLayer(
                                 surface = textSurface,
                                 image = image,

@@ -9,4 +9,5 @@ internal val ImmersivePageRequest = PageRequest(
     automaticBackground = false,
     backgroundBesidePage = false,
     layout = { _, _ -> PageImageLayout.Whole },
+    enhancer = null,
 )

@@ -1473,6 +1473,7 @@
     <string name="image_scaling_standard">Standard</string>
     <!-- AMD FidelityFX Super Resolution 1, a scaling filter's product name -->
     <string name="image_scaling_fsr_1" translatable="false">FSR 1</string>
+    <string name="pref_image_enhancement">Image enhancement</string>
     <string name="pref_custom_brightness">Custom brightness</string>
     <string name="pref_grayscale">Grayscale</string>
     <string name="pref_inverted_colors">Inverted</string>

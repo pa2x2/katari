@@ -1,4 +1,4 @@
-package app.katari.entry.interactions.manga.reader.text.image
+package app.katari.entry.interactions.manga.reader.image.model
 
 import app.katari.core.image.PlatformBitmap
 import app.katari.model.image.ModelBitmap

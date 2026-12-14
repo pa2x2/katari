@@ -41,3 +41,21 @@ actual fun PlatformBitmap.copyRegion(region: IntRect): PlatformBitmap {
     copy.setImmutable()
     return PlatformBitmap(copy)
 }
+
+actual fun stackedBitmap(parts: List<PlatformBitmap>): PlatformBitmap {
+    val first = parts.first().skia
+    require(parts.all { it.skia.width == first.width }) { "Stacked bitmaps differ in width" }
+    val info = first.imageInfo.withWidthHeight(first.width, parts.sumOf { it.skia.height })
+    val pixels = ByteArray(info.minRowBytes * info.height)
+    var offset = 0
+    parts.forEach { part ->
+        val partInfo = info.withWidthHeight(first.width, part.skia.height)
+        val rows = checkNotNull(part.skia.readPixels(partInfo, partInfo.minRowBytes, 0, 0)) { "Part unreadable" }
+        rows.copyInto(pixels, offset)
+        offset += rows.size
+    }
+    val stacked = Bitmap()
+    check(stacked.installPixels(info, pixels, info.minRowBytes)) { "Parts could not be stacked" }
+    stacked.setImmutable()
+    return PlatformBitmap(stacked)
+}

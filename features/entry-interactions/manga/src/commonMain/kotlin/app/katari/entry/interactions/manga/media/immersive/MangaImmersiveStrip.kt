@@ -104,6 +104,7 @@ private fun LazyItemScope.StripSlice(
                     layout = shown.layout,
                     width = width,
                     onFailed = contentState::fail,
+                    enhancer = shown.enhancer,
                     modifier = Modifier.fillMaxSize(),
                 )
                 is PageImage.Animated -> AnimatedPageImage(

@@ -43,6 +43,7 @@ kotlin {
                 implementation(projects.core.platformPresentation)
                 implementation(projects.core.icons.customMaterialSymbols)
                 implementation(projects.core.icons.materialSymbols)
+                implementation(projects.features.imageEnhancement.api)
                 implementation(projects.features.language.api)
                 implementation(projects.features.models.artifactStore.api)
                 implementation(projects.features.models.artifactStore.ui)

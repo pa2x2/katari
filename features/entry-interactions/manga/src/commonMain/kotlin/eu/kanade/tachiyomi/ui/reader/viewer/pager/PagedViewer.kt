@@ -375,6 +375,7 @@ internal class PagedViewer(
         automaticBackground = settings.automaticBackground,
         backgroundBesidePage = landscape,
         layout = ::layoutAndReport,
+        enhancer = viewModel.pageEnhancer(),
     )
 
     private fun layoutAndReport(page: ReaderPage, imageSize: IntSize): PageImageLayout {
@@ -422,6 +423,7 @@ internal class PagedViewer(
             bindings.dualPageInvertPaged.state.collectAsState().value.effectiveValue,
             bindings.dualPageRotateToFit.state.collectAsState().value.effectiveValue,
             bindings.dualPageRotateToFitInvert.state.collectAsState().value.effectiveValue,
+            bindings.imageEnhancementPreset.state.collectAsState().value.effectiveValue,
         )
     }
 

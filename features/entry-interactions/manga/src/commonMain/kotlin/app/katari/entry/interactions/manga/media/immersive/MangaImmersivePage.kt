@@ -135,6 +135,7 @@ internal fun MangaImmersivePage(
                         layout = shown.layout,
                         view = { zoom.tileView() },
                         onFailed = contentState::fail,
+                        enhancer = shown.enhancer,
                     )
                     is PageImage.Animated -> AnimatedPageImage(
                         image = image,
