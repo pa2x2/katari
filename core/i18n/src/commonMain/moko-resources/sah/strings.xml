@@ -30,7 +30,6 @@
     <string name="manga">Маанга</string>
     <string name="categories">Бөлөхтөр</string>
     <string name="information_empty_library">Эн бэбэлэтиэкэн кураанах. Бэбэлэтиэкэҕэ айымньыыларыы көрдөөһүнтэн эп.</string>
-    <string name="information_no_recent_manga">Бүтэһик кэмҥэ тугу да аахпатын</string>
     <string name="information_no_recent">Саҥардыылар суохтар</string>
     <string name="information_no_downloads">Хачаайдааһын суох</string>
     <string name="label_help">Көмө</string>
@@ -39,7 +38,6 @@
     <string name="label_migration">Көһүү</string>
     <string name="label_backup">Хаппаас куопуйа</string>
     <string name="label_sources">Төрүттэр</string>
-    <string name="label_recent_manga">Остуоруйа</string>
     <string name="label_recent_updates">Саҥардыылар</string>
     <string name="label_library">Бэбэлэтиэкэ</string>
     <string name="label_download_queue">Хачаайдааһын уочарата</string>
@@ -204,7 +202,6 @@
     <string name="backup_in_progress">Хаппаас куопуйа оҥоруута туола турар</string>
     <string name="restore_duration">%1$02d мүнүүтэ %2$02d сөкүүндэ</string>
     <string name="restore_completed">Төнүҥнэри бүттэ</string>
-    <string name="backup_restore_missing_sources">Суох төрүттэр:</string>
     <string name="backup_created">Хаппаас куопуйа оҥоһуллунна</string>
     <string name="pref_restore_backup">Хаппаас куопуйаны куолутунан туруоруу</string>
     <string name="pref_create_backup">Хаппаас куопуйаны оҥоруу</string>
@@ -271,7 +268,6 @@
     <string name="show_title">Төрүт аата</string>
     <string name="chapter_paused">Тохтотулунна</string>
     <string name="chapter_error">Сыыһааһын</string>
-    <string name="chapter_downloading_progress">Хачайдааһын (%1$d/%2$d)</string>
     <string name="display_mode_chapter">Түһүмэх %1$s</string>
     <string name="snack_add_to_library">Маанганы Бэбэлэтиэкэҕэ киллэрэбит дуу?</string>
     <string name="source_not_installed">Төрүт туруоруллубатах: %1$s</string>
@@ -284,7 +280,6 @@
     <string name="title">Айымньы аата</string>
     <string name="paused">Тохтотулунна</string>
     <string name="completed">Бүппүт</string>
-    <string name="pref_category_for_this_series">Бу сиэриэҕэ</string>
     <string name="confirm_set_image_as_cover">Бу ойууну тас курдук туттаҕын дуо?</string>
     <string name="decode_image_error">Ойуу кыайан хачайдаммата</string>
     <string name="no_next_chapter">Аныгыскы түһүмэх булуллубата</string>

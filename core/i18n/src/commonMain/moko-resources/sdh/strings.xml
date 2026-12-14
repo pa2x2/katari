@@ -21,7 +21,6 @@
     <string name="label_backup">یەدەگ کردن و گەڕانەوە بۆ باری سەرەکی</string>
     <string name="label_migration">گواستنەوە</string>
     <string name="label_extensions">زیادکراوەکان</string>
-    <string name="label_recent_manga">تۆماری ڕابردوو</string>
     <string name="manga">مانگا</string>
     <string name="chapters">چاپتەرەکان</string>
     <string name="categories">کاتیگۆرییەکان</string>
@@ -46,7 +45,6 @@
     <string name="action_delete">سڕینەوە</string>
     <string name="information_no_recent">هێج نوێکارییەک نییە لەم دواییانەدا</string>
     <string name="label_sources">سەرچاوەکان</string>
-    <string name="information_no_recent_manga">هیچ مانگایەکت لەم دواییانە نەخوێندووەتەوە</string>
     <string name="label_extension_info">زانیاری زیادکراو</string>
     <string name="label_help">یارمەتی</string>
     <string name="information_empty_library">تۆماری ڕابردووەکەت بەتاڵە</string>

@@ -54,7 +54,6 @@
     <string name="chapters">Poglavlja</string>
     <string name="categories">Kategorije</string>
     <string name="information_empty_library">Tvoja je biblioteka prazna</string>
-    <string name="information_no_recent_manga">Ništa nije nedavno čitano</string>
     <string name="information_no_recent">Nema nedavnih aktualiziranja</string>
     <string name="information_no_downloads">Nema preuzimanja</string>
     <string name="label_help">Pomoć</string>
@@ -63,7 +62,6 @@
     <string name="label_migration">Premjesti</string>
     <string name="label_backup">Sigurnosna kopija i obnavljanje</string>
     <string name="label_sources">Izvori</string>
-    <string name="label_recent_manga">Povijest</string>
     <string name="label_recent_updates">Aktualiziranja</string>
     <string name="label_library">Biblioteka</string>
     <string name="label_download_queue">Popis preuzimanja</string>
@@ -213,7 +211,6 @@
     <string name="transition_current">Trenutačno:</string>
     <string name="transition_finished">Završeno:</string>
     <string name="viewer">Modus čitanja</string>
-    <string name="pref_category_for_this_series">Za ovu seriju</string>
     <string name="confirm_set_image_as_cover">Ovu sliku koristiti kao naslovnicu?</string>
     <string name="decode_image_error">Nije bilo moguće učitati sliku</string>
     <string name="no_next_chapter">Sljedeće poglavlje nije pronađeno</string>
@@ -237,7 +234,6 @@
     <string name="show_title">Naslov izvora</string>
     <string name="chapter_paused">Zaustavljeno</string>
     <string name="chapter_error">Greška</string>
-    <string name="chapter_downloading_progress">Preuzimanje (%1$d/%2$d)</string>
     <string name="display_mode_chapter">Poglavlje %1$s</string>
     <string name="snack_add_to_library">Dodati u biblioteku?</string>
     <string name="source_not_installed">Izvor nije instaliran: %1$s</string>
@@ -289,7 +285,6 @@
     <string name="channel_ext_updates">Aktualiziranja proširenja</string>
     <string name="channel_common">Opće</string>
     <string name="download_notifier_download_paused">Preuzimanje zaustavljeno</string>
-    <string name="download_notifier_no_network">Nema mrežne veze</string>
     <string name="download_notifier_unknown_error">Poglavlje nije moguće preuzeti zbog neočekivane pogreške</string>
     <string name="download_notifier_title_error">Greška</string>
     <string name="download_notifier_downloader_title">Preuzimanja</string>
@@ -297,7 +292,6 @@
     <string name="pref_refresh_library_covers">Aktualiziraj naslovnice biblioteke</string>
     <string name="sort_by_upload_date">Po datumu prijenosa</string>
     <string name="label_data">Podaci</string>
-    <string name="backup_restore_missing_sources">Nedostaju izvori:</string>
     <string name="pref_library_update_refresh_metadata_summary">Provjeri nove naslovnice i pojedinosti prilikom aktualiziranja biblioteke</string>
     <string name="pref_library_update_refresh_metadata">Automatski osvježi metapodatke</string>
     <string name="action_migrate">Premjesti</string>
@@ -320,7 +314,6 @@
     <string name="tapping_inverted_none">Ništa</string>
     <string name="unknown_author">Nepoznat autor</string>
     <string name="whats_new">Što je novo</string>
-    <string name="download_insufficient_space">Neuspjelo preuzimanje poglavlja zbog nedovoljne memorije</string>
     <string name="action_global_search_query">Traži „%1$s” globalno</string>
     <string name="pref_category_reading_mode">Modus čitanja</string>
     <string name="pref_category_theme">Tema</string>
@@ -439,7 +432,6 @@
     <string name="label_background_activity">Aktivnost u pozadini</string>
     <string name="pref_hide_threshold">Osjetljivost za skrivanje izbornika pri listanju</string>
     <string name="database_clean">Nema se što raščistiti</string>
-    <string name="privacy_policy">Politika privatnosti</string>
     <string name="extension_api_error">Neuspjelo preuzimanje dostupnih proširenja</string>
     <string name="ext_installer_pref">Instalacijski program</string>
     <string name="ext_installer_legacy">Stari način</string>
@@ -481,12 +473,10 @@
     <string name="theme_tidalwave">Tsunami</string>
     <string name="invalid_location">Nevažeće mjesto: %s</string>
     <string name="label_started">Započeto</string>
-    <string name="label_local">Lokalno</string>
     <string name="action_search_hint">Traži …</string>
     <string name="pref_backup_summary">Ručne i automatske sigurnosne kopije, količina spremišta</string>
     <string name="label_stats">Statistike</string>
     <string name="label_downloaded">Preuzeto</string>
-    <string name="action_display_show_continue_reading_button">Gumb za nastavljanje čitanja</string>
     <string name="pref_browse_summary">Izvori, ekstenzije, globalno pretraživanje</string>
     <string name="pref_reader_summary">Modus čitanja, prikaz, navigacija</string>
     <string name="pref_downloads_summary">Automatsko preuzimanje, preuzimanje unaprijed</string>
@@ -499,9 +489,6 @@
     <string name="pref_reset_viewer_flags">Obnovi postavke čitača serija</string>
     <string name="custom_cover">Prilagođena naslovnica</string>
     <string name="description_placeholder">Nema opisa</string>
-    <string name="label_titles_section">Unosi</string>
-    <string name="label_titles_in_global_update">Globalno aktualiziranje</string>
-    <string name="label_used">Korišteno</string>
     <string name="day_short">%dd</string>
     <string name="seconds_short">%ds</string>
     <string name="empty_screen">Pa, ovo je nezgodno</string>
@@ -509,10 +496,6 @@
     <string name="updates_last_update_info">Zadnje aktualiziranje biblioteke: %s</string>
     <string name="are_you_sure">Sigurno?</string>
     <string name="label_overview_section">Pregled</string>
-    <string name="label_completed_titles">Dovršene stavke</string>
-    <string name="label_read_duration">Trajanje čitanja</string>
-    <string name="label_total_chapters">Ukupno</string>
-    <string name="label_read_chapters">Pročitano</string>
     <string name="not_applicable">--</string>
     <string name="hour_short">%dh</string>
     <string name="minute_short">%dm</string>
@@ -520,7 +503,6 @@
     <string name="update_already_running">Jedno aktualiziranje je već u tijeku</string>
     <string name="pref_reset_viewer_flags_error">Neuspjelo obnavljanje postavki čitača</string>
     <string name="pref_reset_viewer_flags_success">Sve postavke čitača su obnovljene</string>
-    <string name="source_filter_empty_screen">Nije pronađen instalirani izvor</string>
     <string name="pref_reset_viewer_flags_summary">Obnavlja modus čitanja i položaj svih serija</string>
     <string name="error_saving_picture">Pogreška pri spremanju slike</string>
     <string name="crash_screen_restart_application">Ponovno pokretanje aplikacije</string>
@@ -535,7 +517,6 @@
     <string name="information_no_entries_found">Nije pronađen nijedan unos u ovoj kategoriji</string>
     <string name="action_not_now">Ne sada</string>
     <string name="pref_library_update_show_tab_badge">Prikaži broj nepročitanih na ikoni aktualiziranja</string>
-    <string name="information_no_manga_category">Kategorija je prazna</string>
     <string name="copied_to_clipboard_plain">Kopirano u međuspremnik</string>
     <string name="pref_skip_dupe_chapters">Preskoči dupla poglavlja</string>
     <string name="pref_hide_in_library_items">Sakrij unose koji se već nalaze u biblioteci</string>
@@ -632,7 +613,6 @@
     <string name="ext_remove">Ukloni</string>
     <string name="ext_confirm_remove">Ukloniti proširenje?</string>
     <string name="remove_private_extension_message">Stvarno želiš ukloniti proširenje „%s”?</string>
-    <string name="action_display_unread_badge">Nepročitana poglavlja</string>
     <string name="action_notes">Bilješke</string>
     <string name="action_edit_notes">Uredi bilješke</string>
     <string name="theme_catppuccin">Catppuccin</string>

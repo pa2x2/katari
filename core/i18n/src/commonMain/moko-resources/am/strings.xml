@@ -123,7 +123,6 @@
     <string name="manga">ማንጋ</string>
     <string name="categories">ምድቦች</string>
     <string name="information_empty_library">ቤተ-መጽሐፍትዎ ባዶ ነው ተከታታዮችን ከአሰሳ ወደ ቤተ-መጽሐፍትዎ ያክሉ።</string>
-    <string name="information_no_recent_manga">በቅርቡ የተነበበ ነገር የለም</string>
     <string name="information_no_recent">የቅርብ ጊዜ ዝመናዎች የሉም</string>
     <string name="information_no_downloads">ምንም የሚወርድ የለም</string>
     <string name="label_help">እገዛ</string>
@@ -131,7 +130,6 @@
     <string name="label_migration">ፍልሰት</string>
     <string name="label_backup">ምትኬ</string>
     <string name="label_sources">ምንጮች</string>
-    <string name="label_recent_manga">ታሪክ</string>
     <string name="label_recent_updates">ዝመናዎች</string>
     <string name="label_library">ቤተ መጻሕፍት</string>
     <string name="label_download_queue">የሚወርድ ወረፋ</string>
@@ -197,7 +195,6 @@
     <string name="action_sort_alpha">በፊደል ደርድር</string>
     <string name="information_webview_required">ለታቺዮሚ የድር እይታ ያስፈልጋል</string>
     <string name="information_cloudflare_bypass_failure">ክላዉድ ፍሌር ን ማለፍ አልተሳካም</string>
-    <string name="download_notifier_no_network">ምንም የአውታረ መረብ ግንኙነት አይገኝም</string>
     <string name="tapping_inverted_both">ሁለቱም</string>
     <string name="tapping_inverted_vertical">አቀባዊ</string>
     <string name="tapping_inverted_horizontal">አግድም</string>
@@ -237,5 +234,4 @@
     <string name="backup_in_progress">ምትኬ ቀድሞውኑ በሂደት ላይ ነው</string>
     <string name="restore_duration">%1$02d ደቂቃ ፣ %2$02d ሰከንድ</string>
     <string name="restore_completed">እነበረበት መልስ ተጠናቅቋል</string>
-    <string name="backup_restore_missing_sources">የጠፋ ምንጮች:</string>
 </resources>

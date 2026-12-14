@@ -31,7 +31,6 @@
     <string name="label_library">ലൈബ്രറി</string>
     <string name="label_recent_updates">അപ്ഡേറ്റുകൾ</string>
     <string name="label_upcoming">അടുത്തതായി</string>
-    <string name="label_recent_manga">ചരിത്രം</string>
     <string name="label_sources">ഉൽഭവം</string>
     <string name="label_backup">ബാക്കപ്പും റിസ്റ്റോറും</string>
     <string name="manga">ലൈബ്രറി എൻട്രികൾ</string>
@@ -43,7 +42,6 @@
     <string name="label_default">സ്ഥിരസ്ഥിതി</string>
     <string name="label_warning">മുന്നറിയിപ്പ്</string>
     <string name="label_started">ആരംഭിച്ചു</string>
-    <string name="label_local">പ്രാദേശികമായ</string>
     <string name="label_downloaded">ഡൗൺലോഡ് ചെയ്തു</string>
     <string name="unlock_app_title">%s അൺലോക്ക് ചെയ്യുക</string>
     <string name="confirm_lock_change">മാറ്റം സ്ഥിരീകരിക്കാൻ പ്രാമാണീകരിക്കുക</string>
@@ -91,7 +89,6 @@
     <string name="action_display_mode">ഡിസ്പ്ലേ മോഡ്</string>
     <string name="action_oldest">ഏറ്റവും പഴയത്</string>
     <string name="action_cancel">റദ്ദാക്കുക</string>
-    <string name="action_display_show_continue_reading_button">വായന തുടരുക ബട്ടൺ</string>
     <string name="action_display_language_badge">ഭാഷ</string>
     <string name="action_cancel_all">എല്ലാം റദ്ദാക്കുക</string>
     <string name="action_ok">ശരി</string>
@@ -198,7 +195,6 @@
     <string name="migrationListScreenTitle">സ്ഥലാന്തരീകരണം</string>
     <string name="migrationConfigScreen.continueButtonText">തുടരുക</string>
     <string name="migrationConfigScreen.availableHeader">ലഭ്യം</string>
-    <string name="action_display_unread_badge">വായിച്ചിട്ടിലാത്ത അദ്ധ്യായം</string>
     <string name="action_move_to_bottom_all_for_series">പരമ്പര അടിത്തട്ടിലേക്ക് നീക്കുക</string>
     <string name="action_notes">കുറിപ്പുകൾ</string>
     <string name="action_edit_notes">കുറിപ്പുകൾ തിരുത്തുക</string>

@@ -3,7 +3,6 @@
     <string name="channel_ext_updates">עדכונים לתוסף</string>
     <string name="channel_common">נפוץ</string>
     <string name="download_notifier_download_paused">ההורדות מושהות</string>
-    <string name="download_notifier_no_network">אין חיבור רשת זמין</string>
     <string name="download_notifier_unknown_error">לא ניתן להוריד את הפרק בגלל שגיאה בלתי צפויה</string>
     <string name="download_notifier_title_error">שגיאה</string>
     <string name="information_webview_outdated">אנא עדכן את אפליקציית WebView לקבלת תאימות טובה יותר</string>
@@ -50,7 +49,6 @@
     <string name="show_title">כותרת</string>
     <string name="chapter_paused">מושהה</string>
     <string name="chapter_error">שגיאה</string>
-    <string name="chapter_downloading_progress">מוריד (%1$d/%2$d)</string>
     <string name="display_mode_chapter">פרקים %1$s</string>
     <string name="snack_add_to_library">להוסיף לספרייה?</string>
     <string name="source_not_installed">המקור לא הותקן: %1$s</string>
@@ -235,7 +233,6 @@
     <string name="label_migration">העברה</string>
     <string name="label_backup">גיבוי ושחזור</string>
     <string name="label_sources">מקורות</string>
-    <string name="label_recent_manga">היסטוריה</string>
     <string name="label_recent_updates">עדכונים</string>
     <string name="label_library">ספרייה</string>
     <string name="label_download_queue">תור ההורדות</string>
@@ -245,7 +242,6 @@
     <string name="manga">פריטי הספרייה</string>
     <string name="categories">קטגוריות</string>
     <string name="name">שם</string>
-    <string name="information_no_recent_manga">שום דבר לא נקרא לאחרונה</string>
     <string name="information_no_recent">אין עידכונים אחרונים</string>
     <string name="action_filter_bookmarked">בסימניות</string>
     <string name="label_default">ברירת המחדל</string>
@@ -347,7 +343,6 @@
     <string name="pref_remove_bookmarked_chapters">אפשר מחיקת פרקים שסומנו</string>
     <string name="disabled">מנוע</string>
     <string name="pref_create_folder_per_manga_summary">צור תיקיות בהתאם לכותרת הפריטים</string>
-    <string name="backup_restore_missing_sources">מקורות חסרים:</string>
     <string name="clear_database_source_item_count">יש %1$d פריטים שנמצאים במסד הנתונים אבל לא בספרייה</string>
     <string name="tabs_header">לשוניות</string>
     <string name="action_global_search_query">חפש את \"%1$s\" גלובלית</string>
@@ -369,13 +364,11 @@
     <string name="local_source_help_guide">מדריך למנגה מקומית</string>
     <string name="no_pinned_sources">אין מקורות נעוצים</string>
     <string name="chapter_not_found">פרק לא נמצא</string>
-    <string name="pref_category_for_this_series">לסדרה הזאת</string>
     <string name="backup_restore_content_full">מידע מקובץ הגיבוי ישוחזר. \n \nלאחר מכן צריך להתקין הרחבות חסרות כדי להשתמש בהן.</string>
     <string name="restore_miui_warning">יכול להיות שהגיבוי/השחזור לא יעבדו כמו שצריך אם אופטמיזציית MIUI מנועה.</string>
     <string name="creating_backup_error">הגיבוי נכשל</string>
     <string name="restoring_backup_error">שחזור הגיבוי נכשל</string>
     <string name="requires_app_restart">צריך לאתחל את האפליקציה כדי שהשינויים ייכנסו לתוקף</string>
-    <string name="privacy_policy">מדיניות פרטיות</string>
     <string name="add_to_library">הוסף לספרייה</string>
     <string name="copied_to_clipboard">הועתק ללוח: \n%1$s</string>
     <string name="no_chapters_error">לא נמצאו פרקים</string>
@@ -417,7 +410,6 @@
     <string name="empty_screen">אוקיי, זה מביך</string>
     <string name="pref_reset_viewer_flags_success">כל הגדרות מצב הקריאה אופסו</string>
     <string name="exclude">החרגה: %s</string>
-    <string name="source_filter_empty_screen">לא נמצאו מקורות מותקנים</string>
     <string name="information_empty_category_dialog">עדיין אין קטגוריות.</string>
     <string name="pref_clear_history">נקה היסטוריה</string>
     <string name="pref_reset_viewer_flags_error">נכשל איפוס הגדרות מצב הקריאה</string>
@@ -435,7 +427,6 @@
     <string name="ext_installer_shizuku_unavailable_dialog">התקן והפעל את Shizuku כדי להשתמש בShizuku כמתקין ההרחבות.</string>
     <string name="clear_history_confirmation">אתה בטוח? כל ההיסטוריה תמחק.</string>
     <string name="migration_help_guide">מדריך נדידת מקורות</string>
-    <string name="download_insufficient_space">לא ניתן להוריד פרקים כי אין מספיק מקום אחסון</string>
     <string name="local_invalid_format">פורמט פרק לא תקין</string>
     <string name="on_hiatus">בהפסקה</string>
     <string name="delete_category_confirmation">האם למחוק את הקטגוריה \"%s\"?</string>
@@ -458,7 +449,6 @@
     <string name="action_open_random_manga">פתיחת פריט אקראי</string>
     <string name="getting_started_guide">מדריך למתחיל</string>
     <string name="label_stats">סטטיסטיקות</string>
-    <string name="label_local">מקומי</string>
     <string name="internal_error">שגיאה פנימית: בדוק ביומני קריסה למידע נוסף</string>
     <string name="remove_manga">פעולה זו תסיר את \"%s\" מהספרייה</string>
     <string name="label_started">הותחלו</string>
@@ -469,9 +459,7 @@
     <string name="download_notifier_downloader_title">מנהל ההורדות</string>
     <string name="exception_http">HTTP %d, בדוק באתר ב-WebView</string>
     <string name="exception_offline">אין חיבור אינטרנט</string>
-    <string name="information_no_manga_category">קטגוריה ריקה</string>
     <string name="action_update_category">עדכון הקטגוריה</string>
-    <string name="action_display_show_continue_reading_button">כפתור המשך הקריאה</string>
     <string name="pref_browse_summary">מקורות, הרחבות, חיפוש כללי</string>
     <string name="pref_reader_summary">מצב קריאה, תצוגה, ניווט</string>
     <string name="action_copy_to_clipboard">העתקה</string>
@@ -509,8 +497,6 @@
     <string name="source_unsupported">המקור לא נתמך</string>
     <string name="error_no_match">לא נמצאה התאמה</string>
     <string name="not_installed">לא מותקן</string>
-    <string name="label_read_duration">משך קריאה</string>
-    <string name="label_titles_in_global_update">בעדכון כללי</string>
     <string name="not_applicable">N/A</string>
     <string name="exception_unknown_host">לא יכל להשיג את %s</string>
     <string name="pref_page_rotate">סובב עמודים רחבים להתאמה</string>
@@ -519,9 +505,6 @@
     <string name="invalid_location">מיקום לא תקין: %s</string>
     <string name="syncing_library">מסנכרן ספריה</string>
     <string name="last_used_source">שומש לאחרונה</string>
-    <string name="label_completed_titles">פריטים שהושלמו</string>
-    <string name="label_read_chapters">נקראו</string>
-    <string name="label_titles_section">פריטים</string>
     <string name="seconds_short">%d שניות</string>
     <string name="update_already_running">פעולת עדכון כבר פועלת</string>
     <string name="pref_page_rotate_invert">החלף אוריינטציה של עמודים רחבים מסובבים</string>
@@ -532,7 +515,6 @@
     <string name="filter_mode_lighten">להתחמק / להאיר</string>
     <string name="pref_webtoon_side_padding">רפד בצדדים</string>
     <string name="library_sync_complete">סנכרון ספריה הושלם</string>
-    <string name="label_total_chapters">בסך הכל</string>
     <string name="download_ahead_info">עובד רק אם הפרק הנוכחי והפרק הבא כבר הורדו.</string>
     <string name="pref_skip_dupe_chapters">דלג על פרקים כפולים</string>
     <string name="pref_dns_over_https">DNS over HTTPS (DoH)</string>
@@ -554,7 +536,6 @@
     <string name="pref_clear_webview_data">נקה מידע של WebView</string>
     <string name="pref_refresh_library_covers">רענן כריכות ספרייה</string>
     <string name="has_results">בעל תוצאות</string>
-    <string name="label_used">בשימוש</string>
     <string name="minute_short">%d דקות</string>
     <string name="action_copy_link">העתקת הקישור</string>
     <string name="action_move_to_bottom_all_for_series">העבר סדרה לתחתית</string>
@@ -580,7 +561,6 @@
     <string name="onboarding_permission_notifications">הרשאת התראות</string>
     <string name="onboarding_permission_ignore_battery_opts">שימוש בסוללה ברקע</string>
     <string name="onboarding_permission_action_grant">הענק</string>
-    <string name="action_display_unread_badge">כמות הפרקים שלא נקראו‏</string>
     <string name="action_apply">החל</string>
     <string name="onboarding_permission_crash_reports_description">שלח דוחות קריסה אנונימיים למפתחים.</string>
     <string name="onboarding_permission_analytics_description">שלח נתוני שימוש אנונימיים לשיפור תכונות האפליקציה.</string>

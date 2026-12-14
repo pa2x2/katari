@@ -7,7 +7,6 @@
     <string name="label_settings">設定</string>
     <string name="label_download_queue">下載佇列</string>
     <string name="label_library">書櫃</string>
-    <string name="label_recent_manga">記錄</string>
     <string name="label_recent_updates">更新</string>
     <string name="label_backup">備份與還原</string>
     <string name="label_migration">遷移</string>
@@ -122,7 +121,6 @@
     <string name="copy">副本</string>
     <string name="information_no_downloads">尚無下載作業</string>
     <string name="download_notifier_title_error">錯誤</string>
-    <string name="download_notifier_no_network">尚未連接至網路</string>
     <string name="download_notifier_download_paused">下載已暫停</string>
     <string name="pref_crop_borders">邊緣裁剪</string>
     <string name="pref_color_filter_mode">濾鏡融合機制</string>
@@ -162,7 +160,6 @@
     <string name="updating_category">正在更新類別</string>
     <string name="action_global_search_hint">全域搜尋…</string>
     <string name="snack_add_to_library">將作品收藏至書櫃？</string>
-    <string name="information_no_recent_manga">無近期閱讀</string>
     <string name="channel_common">一般</string>
     <string name="pref_clear_database_summary">將未加入書櫃的作品的紀錄刪除</string>
     <string name="clear_database_completed">已刪除項目</string>
@@ -176,7 +173,6 @@
     <string name="remove_from_library">移出書櫃</string>
     <string name="delete_downloads_for_manga">刪除下載的章節？</string>
     <string name="display_mode_chapter">第 %1$s 章</string>
-    <string name="chapter_downloading_progress">正在下載 (%1$d/%2$d)</string>
     <string name="show_title">來源標題</string>
     <string name="show_chapter_number">章節編號</string>
     <string name="sort_by_source">遵循來源</string>
@@ -256,7 +252,6 @@
     <string name="gray_background">灰色</string>
     <string name="pref_category_display">檢視</string>
     <string name="action_display_comfortable_grid">鬆散格狀</string>
-    <string name="pref_category_for_this_series">套用於這部作品</string>
     <string name="pref_category_reading">翻閱</string>
     <string name="manga_info_collapse">較少</string>
     <string name="updating_library">正在更新書櫃</string>
@@ -318,14 +313,12 @@
     <string name="whats_new">更新日誌</string>
     <string name="unknown_author">佚名</string>
     <string name="action_global_search_query">在所有範圍內搜尋「%1$s」</string>
-    <string name="download_insufficient_space">由於儲存空間不足，無法下載章節</string>
     <string name="pref_category_reading_mode">閱讀模式</string>
     <string name="pref_category_theme">主題</string>
     <string name="action_sort_date_added">收藏日期</string>
     <string name="loader_not_implemented_error">找不到來源</string>
     <string name="no_pinned_sources">你尚未釘選任何來源</string>
     <string name="page_list_empty_error">沒有任何頁面</string>
-    <string name="backup_restore_missing_sources">未安裝擴充套件：</string>
     <string name="channel_progress">進度</string>
     <string name="channel_errors">錯誤</string>
     <string name="channel_complete">作業完成</string>
@@ -446,7 +439,6 @@
     <string name="clear_database_source_item_count">資料庫中有 %1$d 部作品未加入書櫃</string>
     <string name="database_clean">無須清理</string>
     <string name="extension_api_error">無法取得可用的擴充套件</string>
-    <string name="privacy_policy">隱私權政策</string>
     <string name="save_chapter_as_cbz">以 CBZ 封存檔格式儲存</string>
     <string name="on_hiatus">休刊中</string>
     <string name="cancelled">已取消</string>
@@ -465,7 +457,6 @@
     <string name="webview_data_deleted">已清除 WebView 資料</string>
     <string name="action_close">關閉</string>
     <string name="source_empty_screen">找不到來源</string>
-    <string name="source_filter_empty_screen">找不到已安裝的來源</string>
     <string name="action_sort_last_manga_update">上次檢查更新</string>
     <string name="action_sort_unread_count">未讀章數</string>
     <string name="pref_reset_viewer_flags">重設個別閱讀器設定</string>
@@ -513,28 +504,18 @@
     <string name="download_notifier_cache_renewal">正在檢查下載</string>
     <string name="action_open_random_manga">開啟隨機作品</string>
     <string name="information_no_entries_found">類別沒有作品</string>
-    <string name="action_display_show_continue_reading_button">繼續閱讀按鈕</string>
     <string name="pref_invalidate_download_cache">重新索引下載</string>
     <string name="pref_invalidate_download_cache_summary">強制重新檢查已下載的章節</string>
     <string name="label_downloaded">已下載</string>
-    <string name="label_completed_titles">閱畢作品</string>
-    <string name="label_titles_section">作品</string>
-    <string name="label_total_chapters">總數</string>
-    <string name="label_read_chapters">已讀</string>
-    <string name="label_used">平臺</string>
     <string name="day_short">%d天</string>
     <string name="label_stats">統計資料</string>
-    <string name="label_local">本機</string>
     <string name="label_overview_section">總覽</string>
     <string name="label_started">開始日</string>
-    <string name="label_titles_in_global_update">適用全域更新</string>
-    <string name="label_read_duration">閱讀歷時</string>
     <string name="not_applicable">不適用</string>
     <string name="hour_short">%d時</string>
     <string name="minute_short">%d 分鐘</string>
     <string name="seconds_short">%d 秒鐘</string>
     <string name="action_not_now">暫時不要</string>
-    <string name="information_no_manga_category">類別尚無作品</string>
     <string name="pref_library_update_show_tab_badge">在「更新」導覽圖示上標記未讀章數</string>
     <string name="copied_to_clipboard_plain">已複製到剪貼簿</string>
     <string name="pref_skip_dupe_chapters">略過重複的章節</string>
@@ -640,7 +621,6 @@
     <string name="author">作者</string>
     <string name="artist">畫家</string>
     <string name="pref_mark_duplicate_read_chapter_read">將重複的已讀章節標記為已讀</string>
-    <string name="action_display_unread_badge">未讀章節</string>
     <string name="pref_behavior">操作</string>
     <string name="pref_mark_duplicate_read_chapter_read_existing">閱讀完一章後</string>
     <string name="pref_mark_duplicate_read_chapter_read_new">獲取新章節後</string>

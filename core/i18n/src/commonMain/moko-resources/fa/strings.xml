@@ -45,7 +45,6 @@
     <string name="show_title">عنوان منبع</string>
     <string name="chapter_paused">متوقف</string>
     <string name="chapter_error">خطا</string>
-    <string name="chapter_downloading_progress">درحال بارگیری (%1$d/%2$d)</string>
     <string name="display_mode_chapter">قسمت %1$s</string>
     <string name="snack_add_to_library">مانگا به کتابخانه اضافه شود؟</string>
     <string name="source_not_installed">منبع نصب نشده است: %1$s</string>
@@ -61,7 +60,6 @@
     <string name="update_12hour">هر ۱۲ ساعت یکبار</string>
     <string name="action_move_category">انتخاب دسته بندی</string>
     <string name="information_empty_library">کتابخانه شما خالی است</string>
-    <string name="information_no_recent_manga">هیچ چیز مانگاای به تازگی خوانده شده</string>
     <string name="information_no_recent">هیچ قسمت جدیدی یافت نشد</string>
     <string name="information_no_downloads">لیست دانلود خالی است</string>
     <string name="label_help">راهنما</string>
@@ -70,7 +68,6 @@
     <string name="label_migration">تغییر منبع</string>
     <string name="label_backup">پشتیبان گیری و بازیابی</string>
     <string name="label_sources">منابع</string>
-    <string name="label_recent_manga">سابقه</string>
     <string name="label_recent_updates">به روز رسانی‌ها</string>
     <string name="label_library">کتابخانه</string>
     <string name="label_download_queue">صف دانلود</string>
@@ -104,7 +101,6 @@
     <string name="pref_remove_after_marked_as_read">بعد از آن‌هایی که به صورت دستی به عنوان خوانده‌شده علامت‌گذاری شده‌اند</string>
     <string name="pref_webtoon_side_padding">فاصله از کنار صفحه</string>
     <string name="pref_category_reading">درحال خواندن</string>
-    <string name="pref_category_for_this_series">برای این مجموعه</string>
     <string name="decode_image_error">بازکردن عکس با خطا مواجه شد</string>
     <string name="scale_type_smart_fit">هم اندازه حالت هوشمند</string>
     <string name="filter_mode_multiply">ضرب کردن</string>
@@ -114,7 +110,6 @@
     <string name="channel_ext_updates">آپدیت افزونه‌ها</string>
     <string name="channel_common">عمومی</string>
     <string name="download_notifier_download_paused">دانلود متوقف شد</string>
-    <string name="download_notifier_no_network">اتصال شبکه در دسترس نیست</string>
     <string name="download_notifier_unknown_error">به علت خطای غیرمنتظره بارگیری این چپتر، ممکن نیست</string>
     <string name="download_notifier_title_error">خطا</string>
     <string name="download_notifier_downloader_title">سیستم دانلود کننده</string>
@@ -278,7 +273,6 @@
     <string name="backup_in_progress">پشتیبان گیری هنوز در حال انجام است</string>
     <string name="restore_duration">%1$02d دقیقه, %2$02d ثانیه</string>
     <string name="restore_completed">بازیابی کامل شد</string>
-    <string name="backup_restore_missing_sources">منابع ناموجود:</string>
     <string name="backup_created">نسخه پشتیبان ایجاد شد</string>
     <string name="action_edit_cover">ویرایش عکس روی جلد</string>
     <string name="action_edit_categories">ویرایش دسته ها</string>
@@ -313,7 +307,6 @@
     <string name="channel_errors">خطاها</string>
     <string name="channel_complete">تکمیل شده</string>
     <string name="channel_progress">پیشرفت</string>
-    <string name="download_insufficient_space">به دلیل فضای کم دیسک امکان دانلود قسمت ها وجود ندارد</string>
     <string name="loader_not_implemented_error">منبع یافت نشد</string>
     <string name="unknown_author">نویسنده ناشناخته</string>
     <string name="no_pinned_sources">شما هیچ منبع پین‌شده‌ای ندارید</string>
@@ -464,10 +457,8 @@
     <string name="pref_library_update_show_tab_badge">نمایش تعداد خوانده نشده در نماد به‌روزرسانی‌ها</string>
     <string name="label_stats">آمار</string>
     <string name="label_started">من شروع کردم</string>
-    <string name="label_local">شیرین شده</string>
     <string name="label_downloaded">دانلود شد</string>
     <string name="action_not_now">الان نه</string>
-    <string name="action_display_show_continue_reading_button">نمایش دکمه ادامه خواندن</string>
     <string name="download_ahead_info">اگر قسمت فعلی و بعدی دانلود شده باشند، تنها برای ورودی‌های کتابخانه کار می‌کند.</string>
     <string name="backup_restore_content_full">ممکن است لازم باشد پس از آن افزونه‌های موجود نبودن را برای استفاده از آن‌ها نصب کنید.</string>
     <string name="pref_skip_dupe_chapters">چپتر های تکراری را رد کن</string>
@@ -593,8 +584,6 @@
     <string name="download_notifier_cache_renewal">بررسی بارگیری‌ها</string>
     <string name="database_clean">چیزی برای پاک‌سازی وجود ندارد</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">ذخیره نشانی اینترنتی فهرست</string>
-    <string name="label_read_chapters">خواندن</string>
-    <string name="source_filter_empty_screen">هیچ منبع نصب‌شده‌ای یافت نشد</string>
     <string name="invalid_backup_file_unknown">فایل پشتیبان آسیب‌دیده است</string>
     <string name="overlay_header">پوشش</string>
     <string name="storage_failed_to_create_download_directory">ایجاد پوشه بارگیری با شکست مواجه شد</string>
@@ -602,7 +591,6 @@
     <string name="pref_flash_style_black">مشکی</string>
     <string name="action_copy_link">رونوشت پیوند</string>
     <string name="cover_saved">جلد ذخیره شد</string>
-    <string name="label_total_chapters">مجموع</string>
     <string name="pref_reset_viewer_flags_summary">حالت مطالعه و جهت‌گیری تمام سری‌ها را بازنشانی می‌کند</string>
     <string name="manga_interval_custom_amount">بسامد به‌روزرسانی سفارشی:</string>
     <string name="copied_to_clipboard_plain">در بریده‌دان رونوشت شد</string>
@@ -623,13 +611,11 @@
     <string name="scanlator">گروه ترجمه غیررسمی</string>
     <string name="pref_flash_duration_summary">%1$s میلی‌ثانیه</string>
     <string name="onboarding_permission_analytics">اجازه دادن به تحلیل‌ها</string>
-    <string name="label_used">استفاده شده</string>
     <string name="unknown_title">عنوان نامشخص</string>
     <string name="migrationConfigScreen.selectPinnedLabel">انتخاب منابع سنجاق‌شده</string>
     <string name="migrationConfigScreen.additionalSearchQuerySupportingText">با افزودن کلمات کلیدی بیشتر، به محدود کردن نتایج جستجو کمک می‌کند</string>
     <string name="not_applicable">ناموجود</string>
     <string name="exception_offline">اتصال اینترنت وجود ندارد</string>
-    <string name="label_completed_titles">عناوین تکمیل شده</string>
     <string name="migrationConfigScreen.hideWithoutUpdatesTitle">پنهان‌سازی موارد فاقد چپترهای جدیدتر</string>
     <string name="library_list">فهرست کتابخانه</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">آیا می‌خواهید فروشگاه افزونه‌های زیر را اضافه کنید؟</string>
@@ -637,12 +623,10 @@
     <string name="pref_download_concurrent_sources">دانلود هم‌زمان از منابع</string>
     <string name="action.addExtensionStore">افزودن فروشگاه افزونه‌ها</string>
     <string name="notification_updating_progress">در حال به‌روزرسانی کتابخانه… (%s)</string>
-    <string name="label_titles_section">عناوین</string>
     <string name="download_cache_invalidated">بازسازی فهرست بارگیری</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">داده‌های قابل انتقال</string>
     <string name="possible_duplicates_summary">موارد مشابهی با این نام در کتابخانه شما وجود دارد.\n\nیک مورد را برای انتقال انتخاب کنید یا آن را به هر حال اضافه نمایید.</string>
     <string name="custom_cover">جلد سفارشی</string>
-    <string name="label_read_duration">مدت زمان مطالعه</string>
     <string name="pref_invalidate_download_cache_summary">اجبار برنامه به بررسی مجدد چپترهای دانلودشده</string>
     <string name="pref_mark_duplicate_read_chapter_read_existing">پس از خواندن یک چپتر</string>
     <string name="remove_manga">شما در حال حذف «%s» از کتابخانه خود هستید</string>
@@ -653,7 +637,6 @@
     <string name="file_null_uri_error">هیچ فایلی انتخاب نشده</string>
     <string name="pref_download_new_unread_chapters_only">صرف‌نظر از بارگیری چپترهای خوانده‌شده‌ تکراری</string>
     <string name="description_placeholder">بدون توضیحات</string>
-    <string name="privacy_policy">سیاست حفظ حریم خصوصی</string>
     <string name="onboarding_permission_crash_reports">ارسال گزارش‌های خرابی</string>
     <string name="error_user_agent_string_invalid">رشتهٔ عامل کاربر نامعتبر است</string>
     <string name="migrationListScreen.migrateNowActionLabel">مهاجرت همین حالا</string>
@@ -670,15 +653,12 @@
     <string name="hour_short">%dساعت</string>
     <string name="migrationConfigScreen.availableHeader">در‌دسترس</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">این فروشگاه افزونه از قبل وجود دارد</string>
-    <string name="action_display_unread_badge">چپتر‌های خوانده‌نشده</string>
     <string name="notes_placeholder">از آن بخشی که خوشم آمد…</string>
     <string name="migrationListScreen.copyNowActionLabel">همین حالا کپی کنید</string>
-    <string name="label_titles_in_global_update">در به‌روزرسانی جهانی</string>
     <string name="migrationListScreen.exitDialog.stopLabel">توقف</string>
     <string name="has_results">دارای نتایج است</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">پنهان کردن موارد بدون مطابقت</string>
     <string name="clear_database_text">شما در شرف حذف ورودی‌ها از پایگاه داده هستید</string>
-    <string name="information_no_manga_category">این دسته‌بندی خالی است</string>
     <string name="manga_cover">جلد</string>
     <string name="migrationConfigScreen.hideWithoutUpdatesSubtitle">تنها در صورتی که عنوان دارای چپترهای اضافی باشد، آن را نمایش بده</string>
     <string name="migrationListScreen.migrateDialog.migrateLabel">مهاجرت</string>

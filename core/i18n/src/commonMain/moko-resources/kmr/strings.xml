@@ -18,7 +18,6 @@
     <string name="label_download_queue">Rêza daxistinê</string>
     <string name="label_library">Pirtûkxane</string>
     <string name="label_upcoming">Yên tên</string>
-    <string name="label_recent_manga">Dîrok</string>
     <string name="label_sources">Çavkanî</string>
     <string name="label_backup">Yedekkirin û vegerandin</string>
     <string name="label_data_storage">Dane û Depo</string>
@@ -30,7 +29,6 @@
     <string name="label_default">Herdemî</string>
     <string name="label_warning">Hişyarî</string>
     <string name="label_started">Dest pê kir</string>
-    <string name="label_local">Heremî</string>
     <string name="label_recent_updates">Beşên Nû</string>
     <string name="label_downloaded">Daxistî</string>
     <string name="unlock_app_title">%s Veke</string>
@@ -93,11 +91,9 @@
     <string name="action_display_list">Lîste</string>
     <string name="action_display_cover_only_grid">Toreya tenê wêneyî</string>
     <string name="action_display_download_badge">Beşên daxistî</string>
-    <string name="action_display_unread_badge">Beşên nexwendî</string>
     <string name="action_display_local_badge">Çavkanîya heremî</string>
     <string name="action_display_language_badge">Ziman</string>
     <string name="action_display_show_number_of_items">Jimara hêmanan nîşan bide</string>
-    <string name="action_display_show_continue_reading_button">Bişkoka berdewamkirinê</string>
     <string name="action_disable">Neçalak bike</string>
     <string name="action_pin">Bicebîne</string>
     <string name="action_unpin">Bicebînê rake</string>

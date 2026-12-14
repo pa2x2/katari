@@ -6,7 +6,6 @@
     <string name="chapters">Fejezetek</string>
     <string name="history">Előzmények</string>
     <string name="label_settings">Beállítások</string>
-    <string name="label_recent_manga">Előzmények</string>
     <string name="label_backup">Biztonsági mentés és visszaállítás</string>
     <string name="action_settings">Beállítások</string>
     <string name="action_search">Keresés</string>
@@ -48,7 +47,6 @@
     <string name="title">Cím</string>
     <string name="chapter_progress">%1$d. oldal</string>
     <string name="no_next_chapter">Nem található a következő fejezet</string>
-    <string name="download_notifier_no_network">A hálózat nem érhető el</string>
     <string name="label_download_queue">Letöltési sor</string>
     <string name="label_library">Könyvtár</string>
     <string name="label_recent_updates">Frissítések</string>
@@ -198,7 +196,6 @@
     <string name="tapping_inverted_both">Mindkettő</string>
     <string name="tapping_inverted_vertical">Függőleges</string>
     <string name="tapping_inverted_horizontal">Vízszintes</string>
-    <string name="information_no_recent_manga">Semmit nem olvasott a közelmúltban</string>
     <string name="nav_zone_right">Jobb</string>
     <string name="nav_zone_left">Bal</string>
     <string name="nav_zone_next">Következő</string>
@@ -373,7 +370,6 @@
     <string name="local_invalid_format">Helytelen fejezet formátum</string>
     <string name="label_network">Hálózat</string>
     <string name="migration_selection_prompt">Válaszon ki egy forrást, ahonnan importálni szeretne</string>
-    <string name="download_insufficient_space">Nem lehetett letölteni kevés tárhely miatt</string>
     <string name="creating_backup">Biztonsági mentés létrehozása</string>
     <string name="creating_backup_error">Biztonsági mentés sikertelen</string>
     <string name="pref_clear_cookies">Sütik törlése</string>
@@ -398,7 +394,6 @@
     <string name="action_sort_unread_count">Olvasatlanok száma</string>
     <string name="action_show_manga">Elem mutatása</string>
     <string name="action_display_cover_only_grid">Kizárólag fedlapok mutatása</string>
-    <string name="backup_restore_missing_sources">Hiányzó források:</string>
     <string name="pref_dns_over_https">DNS a HTTPS mellett (DoH)</string>
     <string name="label_background_activity">Háttér aktivitás</string>
     <string name="local_source_help_guide">Útmutató helyi forráshoz</string>
@@ -432,15 +427,12 @@
     <string name="manga_download">Letöltés</string>
     <string name="publishing_finished">Publikálás befejezve</string>
     <string name="description_placeholder">Nincs leírás</string>
-    <string name="chapter_downloading_progress">Letöltés (%1$d/%2$d)</string>
     <string name="migration_dialog_what_to_include">Válaszon beletartozó adatokat</string>
     <string name="chapter_settings_updated">Fejezet beállításai frissültek</string>
     <string name="download_notifier_downloader_title">Letöltő</string>
-    <string name="source_filter_empty_screen">Nincs telepített forrás</string>
     <string name="migration_help_guide">Forrás imortálási útmutató</string>
     <string name="picture_saved">Kép elmentve</string>
     <string name="decode_image_error">A képet nem lehetett betölteni</string>
-    <string name="pref_category_for_this_series">Ennek a sorozatnak</string>
     <string name="viewer">Olvasó mód</string>
     <string name="transition_finished">Befejezve:</string>
     <string name="transition_current">Jelenlegi:</string>
@@ -477,7 +469,6 @@
     <string name="pref_verbose_logging">Bő feljegyzés</string>
     <string name="pref_verbose_logging_summary">Részletes naplók irása a rendszernaplóba (csökkenti az alkalmazás teljesítményét)</string>
     <string name="whats_new">Újdonságok</string>
-    <string name="privacy_policy">Adatvédelmi irányelvek</string>
     <string name="cancelled">Félbeszakított</string>
     <string name="on_hiatus">Szünetelő</string>
     <string name="show_title">Forrás címe</string>
@@ -494,16 +485,12 @@
     <string name="auto_download_while_reading">Automatikus letöltés olvasás közben</string>
     <string name="label_started">Elkezdett</string>
     <string name="label_downloaded">Letöltött</string>
-    <string name="label_local">Helyi</string>
     <string name="label_stats">Statisztika</string>
     <string name="unknown_title">Ismeretlen cím</string>
     <string name="label_overview_section">Áttekintés</string>
-    <string name="label_total_chapters">Összes</string>
-    <string name="label_read_chapters">Olvasott</string>
     <string name="action_open_random_manga">Véletlenszerű elem megnyitása</string>
     <string name="updates_last_update_info">Könyvtár utoljára frissítve: %s</string>
     <string name="pref_library_update_show_tab_badge">Az olvasatlanok számának megjelenítése a Frissítések ikonon</string>
-    <string name="action_display_show_continue_reading_button">Olvasás folytatása gomb</string>
     <string name="invalid_location">Hibás hely: %s</string>
     <string name="download_ahead_info">Csak akkor működik, ha az aktuális és a következő fejezet már letöltött.</string>
     <string name="download_ahead">Letöltés előre</string>
@@ -517,12 +504,8 @@
     <string name="action_copy_to_clipboard">Másolás a vágólapra</string>
     <string name="action_update_category">Kategória frissítése</string>
     <string name="copied_to_clipboard_plain">Vágólapra másolva</string>
-    <string name="label_completed_titles">Befejezett olvasmányok</string>
     <string name="crash_screen_title">Hoppá!</string>
-    <string name="label_used">Használt</string>
     <string name="are_you_sure">Biztos vagy benne?</string>
-    <string name="information_no_manga_category">Kategória üres</string>
-    <string name="label_read_duration">Olvasási időtartam</string>
     <string name="information_no_entries_found">Nem található elem ebben a kategóriában</string>
     <string name="remove_manga">A/az \"%s\"-t elfogod távolítani a könyvtáradból</string>
     <string name="updates_last_update_info_just_now">Éppen most</string>
@@ -531,7 +514,6 @@
     <string name="popular">Felkapott</string>
     <string name="update_already_running">A frissités már folyamatban van</string>
     <string name="crash_screen_restart_application">Applikáció újrainditása</string>
-    <string name="label_titles_in_global_update">Globális frissítésben</string>
     <string name="pref_skip_dupe_chapters">Duplikált fejezetek átugrása</string>
     <string name="action_filter_interval_custom">Egyedi frissítési időköz</string>
     <string name="pref_hide_in_library_items">Már könyvtári elemek elrejtése</string>
@@ -554,7 +536,6 @@
     <string name="scanlator">Szkennelő-fordító</string>
     <string name="exception_offline">Nincs internet kapcsolat</string>
     <string name="notification_updating_progress">Könyvtár frissítése... (%s)</string>
-    <string name="label_titles_section">Elemek</string>
     <string name="action_bar_up_description">Felnavigálás</string>
     <string name="label_data_storage">Adatok és tárolás</string>
     <string name="file_null_uri_error">Nincs fájl kiválasztva</string>
@@ -643,7 +624,6 @@
     <string name="file_picker_uri_permission_unsupported">Nem sikerült megszerezni a mappához való állandó hozzáférést. Az alkalmazás váratlanul viselkedhet.</string>
     <string name="theme_monochrome">Monokróm</string>
     <string name="remove_private_extension_message">Tényleg el akarja távolítani a(z) \"%s\" bővítményt?</string>
-    <string name="action_display_unread_badge">Olvasatlan fejezetek</string>
     <string name="clear_database_text">Elemeket készül eltávolítani az adatbázisból</string>
     <string name="clear_database_history_warning">Az elolvasott fejezetek és a nem könyvtári bejegyzések előrehaladása elveszik</string>
     <string name="clear_db_exclude_read">Tartsa meg az elolvasott fejezetekkel rendelkező elemeket</string>

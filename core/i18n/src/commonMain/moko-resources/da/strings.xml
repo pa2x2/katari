@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="label_recent_updates">Opdateringer</string>
-    <string name="label_recent_manga">Historik</string>
     <string name="label_extension_info">Udvidelses info</string>
     <string name="label_help">Hjælp</string>
     <string name="label_migration">Migerering</string>
@@ -38,7 +37,6 @@
     <string name="history">Historik</string>
     <string name="label_backup">Backup og gendannelse</string>
     <string name="label_extensions">Udvidelser</string>
-    <string name="information_no_recent_manga">Intet læst for nyligt</string>
     <string name="information_no_downloads">Ingen downloads</string>
     <string name="action_sort_chapter_fetch_date">Dato hentet</string>
     <string name="action_settings">Indstillinger</string>

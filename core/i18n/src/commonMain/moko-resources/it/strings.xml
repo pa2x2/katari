@@ -4,7 +4,6 @@
     <string name="label_settings">Impostazioni</string>
     <string name="label_download_queue">Coda download</string>
     <string name="label_library">Libreria</string>
-    <string name="label_recent_manga">Cronologia</string>
     <string name="label_recent_updates">Novità</string>
     <string name="label_backup">Backup e ripristino</string>
     <string name="action_settings">Impostazioni</string>
@@ -118,7 +117,6 @@
     <string name="licensed">Concesso in licenza</string>
     <string name="remove_from_library">Rimuovi dalla libreria</string>
     <string name="display_mode_chapter">Capitolo %1$s</string>
-    <string name="chapter_downloading_progress">Scaricando (%1$d/%2$d)</string>
     <string name="chapter_error">Errore</string>
     <string name="show_title">Titolo della fonte</string>
     <string name="show_chapter_number">Numero del capitolo</string>
@@ -145,12 +143,10 @@
     <string name="notification_first_add_to_library">Prima di compiere questa azione per favore aggiungi la voce alla libreria</string>
     <string name="information_no_downloads">Nessun download</string>
     <string name="information_no_recent">Nessuna novità recente</string>
-    <string name="information_no_recent_manga">Nessuna lettura recente</string>
     <string name="information_empty_library">La tua libreria è vuota</string>
     <string name="download_notifier_downloader_title">Gestione Download</string>
     <string name="download_notifier_title_error">Errore</string>
     <string name="download_notifier_unknown_error">Impossibile scaricare il capitolo a causa di un errore imprevisto</string>
-    <string name="download_notifier_no_network">Nessuna connessione di rete disponibile</string>
     <string name="categories">Categorie</string>
     <string name="manga">Voci della libreria</string>
     <string name="history">Cronologia</string>
@@ -287,7 +283,6 @@
     <string name="label_downloaded_only">Solo scaricati</string>
     <string name="information_webview_required">WebView è necessaria per il funzionamento dell\'app</string>
     <string name="viewer">Modalità di lettura</string>
-    <string name="pref_category_for_this_series">Per questa serie</string>
     <string name="local_source_help_guide">Guida alle fonti locali</string>
     <string name="last_used_source">Ultimo usato</string>
     <string name="downloaded_only_summary">Filtra tutte le voci nella tua libreria</string>
@@ -299,7 +294,6 @@
     <string name="sort_by_upload_date">Per data di aggiunta</string>
     <string name="tabs_header">Schede</string>
     <string name="label_data">Dati</string>
-    <string name="backup_restore_missing_sources">Fonti mancanti:</string>
     <string name="pref_library_update_refresh_metadata_summary">Controlla nuove copertine e descrizioni durante l\'aggiornamento della libreria</string>
     <string name="pref_library_update_refresh_metadata">Ricarica metadati automaticamente</string>
     <string name="action_display_show_tabs">Mostra schede delle categorie</string>
@@ -321,7 +315,6 @@
     <string name="action_disable">Disabilita</string>
     <string name="action_start">Inizia</string>
     <string name="action_global_search_query">Ricerca «%1$s» globalmente</string>
-    <string name="download_insufficient_space">Impossibile scaricare i capitoli a causa dello spazio di archiviazione insufficiente</string>
     <string name="pref_category_reading_mode">Modalità di lettura</string>
     <string name="pref_category_theme">Tema</string>
     <string name="action_sort_date_added">Data di aggiunta</string>
@@ -446,7 +439,6 @@
     <string name="clear_database_source_item_count">%1$d voci non presenti in libreria nel database</string>
     <string name="database_clean">Niente da Pulire</string>
     <string name="extension_api_error">Impossibile ottenere l\'elenco estensioni</string>
-    <string name="privacy_policy">Politica sulla privacy</string>
     <string name="save_chapter_as_cbz">Salva come archivio CBZ</string>
     <string name="cancelled">Cancellata</string>
     <string name="on_hiatus">In pausa</string>
@@ -464,7 +456,6 @@
     <string name="pref_clear_webview_data">Cancella dati WebView</string>
     <string name="webview_data_deleted">Dati WebView cancellati</string>
     <string name="action_close">Chiudi</string>
-    <string name="source_filter_empty_screen">Nessuna fonte installata trovata</string>
     <string name="source_empty_screen">Nessuna fonte trovata</string>
     <string name="action_sort_unread_count">Conteggio non letti</string>
     <string name="action_sort_last_manga_update">Ultimo aggiornamento</string>
@@ -519,28 +510,18 @@
     <string name="download_notifier_cache_renewal">Controllando i download</string>
     <string name="action_open_random_manga">Apri una voce casuale</string>
     <string name="information_no_entries_found">Nessuna voce trovata in questa categoria</string>
-    <string name="action_display_show_continue_reading_button">Pulsante \"continua a leggere\"</string>
     <string name="pref_invalidate_download_cache">Reindicizza i download</string>
     <string name="pref_invalidate_download_cache_summary">Forza l\'app a ricontrollare i capitoli scaricati</string>
     <string name="label_started">Iniziati</string>
     <string name="label_overview_section">Panoramica</string>
-    <string name="label_titles_section">Voci</string>
     <string name="label_stats">Statistiche</string>
-    <string name="label_completed_titles">Voci completate</string>
-    <string name="label_local">In locale</string>
-    <string name="label_read_duration">Durata lettura</string>
-    <string name="label_used">In uso</string>
     <string name="not_applicable">N/D</string>
     <string name="minute_short">%d min</string>
     <string name="label_downloaded">Scaricati</string>
-    <string name="label_titles_in_global_update">Nell\'aggiornamento globale</string>
-    <string name="label_read_chapters">Letti</string>
     <string name="hour_short">%d o</string>
-    <string name="label_total_chapters">Totale</string>
     <string name="seconds_short">%d s</string>
     <string name="day_short">%d g</string>
     <string name="action_not_now">Non ora</string>
-    <string name="information_no_manga_category">La categoria è vuota</string>
     <string name="pref_library_update_show_tab_badge">Mostra il numero dei capitoli non letti nell\'icona Novità</string>
     <string name="copied_to_clipboard_plain">Copiato negli appunti</string>
     <string name="pref_skip_dupe_chapters">Salta i capitoli duplicati</string>
@@ -656,7 +637,6 @@
     <string name="artist">Artista</string>
     <string name="action_notes">Note</string>
     <string name="action_edit_notes">Modifica note</string>
-    <string name="action_display_unread_badge">Capitoli non letti</string>
     <string name="pref_mark_duplicate_read_chapter_read">Segna capitoli duplicati come letti</string>
     <string name="pref_behavior">Comportamento</string>
     <string name="pref_mark_duplicate_read_chapter_read_existing">Dopo aver letto in capitolo</string>

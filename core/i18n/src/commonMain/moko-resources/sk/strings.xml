@@ -8,7 +8,6 @@
     <string name="label_settings">Nastavenia</string>
     <string name="label_download_queue">Sťahujúce sa</string>
     <string name="label_library">Knižnica</string>
-    <string name="label_recent_manga">Nedávno čítané</string>
     <string name="label_recent_updates">Updaty</string>
     <string name="label_backup">Záloha a obnova</string>
     <string name="label_migration">Migrácia</string>
@@ -181,7 +180,6 @@
     <string name="copied_to_clipboard">Skopírované do schránky: \n%1$s</string>
     <string name="source_not_installed">Zdroj nie je nainštalovaný: %1$s</string>
     <string name="display_mode_chapter">Kapitola %1$s</string>
-    <string name="chapter_downloading_progress">Sťahovanie (%1$d/%2$d)</string>
     <string name="chapter_error">Chyba</string>
     <string name="chapter_paused">Pozastavené</string>
     <string name="show_title">Názov zdroja</string>
@@ -220,12 +218,10 @@
     <string name="notification_first_add_to_library">Predtým, ako to urobíte, pridajte do svojej knižnice mangu</string>
     <string name="information_no_downloads">Žiadne sťahovanie</string>
     <string name="information_no_recent">Žiadne nedávne aktualizácie</string>
-    <string name="information_no_recent_manga">Nič nedávno čítané</string>
     <string name="information_empty_library">Vaša knižnica je prázdna</string>
     <string name="download_notifier_downloader_title">Preberanie</string>
     <string name="download_notifier_title_error">Chyba</string>
     <string name="download_notifier_unknown_error">Kapitolu sa nepodarilo stiahnuť z dôvodu neočakávanej chyby</string>
-    <string name="download_notifier_no_network">Sieťové pripojenie nie je dostupné</string>
     <string name="download_notifier_download_paused">Sťahovanie bolo pozastavené</string>
     <string name="channel_common">Bežný</string>
     <string name="no_results_found">Neboli nájdené žiadne výsledky</string>
@@ -363,7 +359,6 @@
     <string name="clipboard_copy_error">Nepodarilo sa skopírovať do schránky</string>
     <string name="channel_errors">Chyby</string>
     <string name="off">Vyp.</string>
-    <string name="download_insufficient_space">Nepodarilo sa stiahnuť kapitoly z dôvodu nedostatku úložného priestoru</string>
     <string name="action_sort_count">Celkový počet</string>
     <string name="ext_installer_legacy">Pôvodný</string>
     <string name="automatic_background">Automatický</string>
@@ -389,7 +384,6 @@
     <string name="vertical_plus_viewer">Nepretržité vertikálne</string>
     <string name="pref_landscape_zoom">Priblížiť obrázok na šírku</string>
     <string name="pref_category_reading">Čítanie</string>
-    <string name="pref_category_for_this_series">Pre túto sériu</string>
     <string name="pref_webtoon_side_padding">Bočné odsadenie</string>
     <string name="pref_category_auto_download">Automatické sťahovanie</string>
     <string name="source_empty_screen">Nenašiel sa žiadny zdroj</string>
@@ -410,7 +404,6 @@
     <string name="kindlish_nav">Podobné Kindl-u</string>
     <string name="pref_lowest">Najnižšie</string>
     <string name="categorized_display_settings">Nastavenia triedenia a zobrazenia pre jednotlivé kategórie</string>
-    <string name="backup_restore_missing_sources">Chýbajúce zdroje:</string>
     <string name="pref_verbose_logging_summary">Výpis podrobných logov do systémových logov (znižuje výkon aplikácie)</string>
     <string name="network_not_metered">Iba v nemeranej sieti</string>
     <string name="ext_update_all">Aktualizovať všetko</string>
@@ -461,7 +454,6 @@
     <string name="description_placeholder">Bez popisu</string>
     <string name="chapter_settings">Nastavenia kapitoly</string>
     <string name="also_set_chapter_settings_for_library">Taktiež nastaviť pre všetky mangy v mojej knižnici</string>
-    <string name="source_filter_empty_screen">Nenašiel sa žiadny nainštalovaný zdroj</string>
     <string name="pref_navigate_pan">Prejsť na posúvanie</string>
     <string name="downloaded_chapters">Stiahnuté kapitoly</string>
     <string name="migration_help_guide">Príručka k migrácií zdrojov</string>
@@ -490,7 +482,6 @@
     <string name="pref_reader_actions">Akcie</string>
     <string name="custom_cover">Vlastný obal</string>
     <string name="action_move_to_top_all_for_series">Presunúť sériu na začiatok</string>
-    <string name="privacy_policy">Zásady ochrany osobných údajov</string>
     <string name="are_you_sure">Ste si istí?</string>
     <string name="rotation_portrait">Na výšku</string>
     <string name="pref_user_agent_string">Predvolený reťazec pre User-Agent</string>
@@ -499,7 +490,6 @@
     <string name="pref_incognito_mode_summary">Pozastaví históriu čítania</string>
     <string name="pref_skip_filtered_chapters">Preskočiť filtrované kapitoly</string>
     <string name="in_library">V knižnici</string>
-    <string name="label_local">Lokálna</string>
     <string name="label_downloaded">Stiahnuté</string>
     <string name="label_stats">Štatistiky</string>
     <string name="label_started">Začaté</string>
@@ -532,8 +522,6 @@
     <string name="label_upcoming">Nadchádzajúce</string>
     <string name="action_bar_up_description">Navigovať hore</string>
     <string name="action_filter_interval_custom">Vlastná frekvencia aktualizácie</string>
-    <string name="action_display_unread_badge">Neprečítané kapitoly</string>
-    <string name="action_display_show_continue_reading_button">Pokračovať v čítaní tlačidlo</string>
     <string name="action_notes">Poznámky</string>
     <string name="action_edit_notes">Upraviť poznámky</string>
     <string name="action_webview_close_tab">Zatvoriť kartu</string>

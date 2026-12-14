@@ -8,7 +8,6 @@
     <string name="label_settings">設定</string>
     <string name="label_download_queue">ダウンロード キュー</string>
     <string name="label_library">ライブラリ</string>
-    <string name="label_recent_manga">履歴</string>
     <string name="label_recent_updates">新着</string>
     <string name="label_backup">バックアップと復元</string>
     <string name="action_settings">設定</string>
@@ -165,7 +164,6 @@
     <string name="delete_downloads_for_manga">ダウンロードした章を削除してもよろしいですか？</string>
     <string name="copied_to_clipboard">次をクリップボードにコピーしました: \n%1$s</string>
     <string name="display_mode_chapter">第 %1$s 章</string>
-    <string name="chapter_downloading_progress">ダウンロード中 (%1$d/%2$d)</string>
     <string name="chapter_error">エラー</string>
     <string name="chapter_paused">一時停止済み</string>
     <string name="show_title">ソースタイトル</string>
@@ -196,12 +194,10 @@
     <string name="notification_first_add_to_library">まずは項目をライブラリに追加してください</string>
     <string name="information_no_downloads">ダウンロードがありません</string>
     <string name="information_no_recent">最近の更新はありません</string>
-    <string name="information_no_recent_manga">最近は何も読んでいません</string>
     <string name="information_empty_library">ライブラリは空です</string>
     <string name="download_notifier_downloader_title">ダウンロード</string>
     <string name="download_notifier_title_error">エラー</string>
     <string name="download_notifier_unknown_error">予期せぬエラーが発生したため、ダウンロードは失敗しました</string>
-    <string name="download_notifier_no_network">ネットワーク接続が利用できません</string>
     <string name="download_notifier_download_paused">ダウンロードが一時停止されました</string>
     <string name="channel_common">一般設定</string>
     <string name="source_not_installed">未インストールのソース: %1$s</string>
@@ -260,7 +256,6 @@
     <string name="creating_backup_error">バックアップできませんでした</string>
     <string name="backup_in_progress">既にバックアップ中です</string>
     <string name="restore_duration">%1$02d 分 %2$02d 秒</string>
-    <string name="backup_restore_missing_sources">ソースがありません:</string>
     <string name="pref_webtoon_side_padding">余白</string>
     <string name="pref_category_reading">読書中</string>
     <string name="vertical_plus_viewer">ギャップ付き縦長のストリップ</string>
@@ -299,7 +294,6 @@
     <string name="notification_chapters_multiple">第 %1$s 章</string>
     <string name="recent_manga_time">第 %1$s 章 - 第 %2$s 章</string>
     <string name="page_list_empty_error">ページが見つかりません</string>
-    <string name="pref_category_for_this_series">このシリーズでは</string>
     <string name="add_to_library">ライブラリに追加</string>
     <string name="sort_by_upload_date">アップロード日付順</string>
     <string name="manga_info_expand">詳細を表示</string>
@@ -323,7 +317,6 @@
     <string name="pref_category_reading_mode">読み方</string>
     <string name="channel_complete">完了</string>
     <string name="channel_progress">進捗</string>
-    <string name="download_insufficient_space">空き領域不足のため、章をダウンロードできませんでした</string>
     <string name="no_pinned_sources">ピン留めされたソースはありません</string>
     <string name="action_global_search_query">グローバルで「%1$s」を探す</string>
     <string name="pref_category_theme">テーマ</string>
@@ -446,7 +439,6 @@
     <string name="clear_database_source_item_count">データベース内に %1$d 件のライブラリにない項目があります</string>
     <string name="database_clean">消去できるものはありませんでした</string>
     <string name="extension_api_error">利用可能な拡張機能を取得できませんでした</string>
-    <string name="privacy_policy">プライバシー ポリシー</string>
     <string name="save_chapter_as_cbz">CBZ アーカイブとして保存</string>
     <string name="publishing_finished">完結済み</string>
     <string name="cancelled">キャンセル済み</string>
@@ -465,7 +457,6 @@
     <string name="pref_clear_webview_data">WebView のデータを消去</string>
     <string name="webview_data_deleted">WebView のデータを消去しました</string>
     <string name="source_empty_screen">ソースが見つかりません</string>
-    <string name="source_filter_empty_screen">インストール済みのソースが見つかりません</string>
     <string name="action_sort_last_manga_update">前回の更新確認</string>
     <string name="action_sort_unread_count">未読の章数</string>
     <string name="pref_reset_viewer_flags">シリーズごとのリーダー設定をリセット</string>
@@ -513,28 +504,18 @@
     <string name="action_open_random_manga">おまかせ閲覧</string>
     <string name="information_no_entries_found">このカテゴリーには該当する項目が見つかりませんでした</string>
     <string name="download_notifier_cache_renewal">ダウンロード内容を検査しています</string>
-    <string name="action_display_show_continue_reading_button">続きを読むボタン</string>
     <string name="pref_invalidate_download_cache">ダウンロードのインデックスを再作成する</string>
     <string name="pref_invalidate_download_cache_summary">ダウンロードした章の再スキャンを強制</string>
-    <string name="label_local">ローカル</string>
     <string name="label_started">開始済み</string>
-    <string name="label_read_duration">閲覧時間</string>
-    <string name="label_titles_section">作品</string>
-    <string name="label_titles_in_global_update">グローバルアップデート</string>
-    <string name="label_total_chapters">合計</string>
-    <string name="label_read_chapters">閲覧済み</string>
-    <string name="label_used">使用中</string>
     <string name="not_applicable">N/A</string>
     <string name="hour_short">%d 時間</string>
     <string name="minute_short">%d 分</string>
     <string name="seconds_short">%d 秒</string>
     <string name="label_stats">統計情報</string>
     <string name="label_overview_section">概要</string>
-    <string name="label_completed_titles">読み終わった作品</string>
     <string name="label_downloaded">ダウンロード済み</string>
     <string name="day_short">%d 日</string>
     <string name="action_not_now">後で</string>
-    <string name="information_no_manga_category">カテゴリーが空です</string>
     <string name="pref_library_update_show_tab_badge">アップデートアイコンに未読メッセージの件数を表示</string>
     <string name="copied_to_clipboard_plain">クリップボードにコピーしました</string>
     <string name="pref_skip_dupe_chapters">重複の章をスキップ</string>
@@ -645,7 +626,6 @@
     <string name="possible_duplicates_summary">ライブラリに類似した名前の項目が存在します。\n\n移行する項目を選択するか、そのまま追加してください。</string>
     <string name="author">著者</string>
     <string name="artist">アーティスト</string>
-    <string name="action_display_unread_badge">未読の章</string>
     <string name="storage_failed_to_create_download_directory">ダウンロード ディレクトリの作成に失敗しました</string>
     <string name="storage_failed_to_create_directory">ディレクトリの作成に失敗しました: %s</string>
     <string name="clear_database_text">データベースから作品が削除されます</string>

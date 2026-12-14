@@ -9,7 +9,6 @@
     <string name="label_download_queue">გადმოწერის რიგი</string>
     <string name="label_library">ბიბლიოთეკა</string>
     <string name="label_recent_updates">განახლებები</string>
-    <string name="label_recent_manga">ისტორია</string>
     <string name="label_help">დახმარება</string>
     <string name="action_settings">პარამეტრები</string>
     <string name="action_menu">მენიუ</string>
@@ -169,7 +168,6 @@
     <string name="pref_create_backup">რეზერვის შექმნა</string>
     <string name="pref_restore_backup">რეზერვის აღდგენა</string>
     <string name="backup_created">რეზერვი შექმნილია</string>
-    <string name="backup_restore_missing_sources">დაკარგული წყაროები:</string>
     <string name="restore_completed">აღდგენა შესრულებულია</string>
     <string name="restore_duration">%1$02d წთ, %2$02d წმ</string>
     <string name="backup_in_progress">მარქაფი უკვე მიმდინარეობს</string>
@@ -218,7 +216,6 @@
     <string name="source_not_installed">წყარო არ არის დაინსტალირებული: %1$s</string>
     <string name="snack_add_to_library">დავამატო ბიბლიოთეკაში?</string>
     <string name="display_mode_chapter">თავი %1$s</string>
-    <string name="chapter_downloading_progress">მიმდინარეობს გადმოწერა (%1$d/%2$d)</string>
     <string name="chapter_error">შეცდომა</string>
     <string name="chapter_paused">დაპაუზებულია</string>
     <string name="show_title">წყაროს სათაური</string>
@@ -238,7 +235,6 @@
     <string name="chapter_progress">გვერდი: %1$d</string>
     <string name="no_next_chapter">შემდეგი თავი ვერ მოიძებნა</string>
     <string name="decode_image_error">გამოსახულებსი ჩატვირთვის შეცდომა</string>
-    <string name="pref_category_for_this_series">ამ სერიებისთვის</string>
     <string name="viewer">კითხვის რეჟიმი</string>
     <string name="transition_finished">დამთავრებულია:</string>
     <string name="transition_current">მიმდინარე:</string>
@@ -263,7 +259,6 @@
     <string name="information_no_downloads">გადმოწერები არ არის</string>
     <string name="information_no_recent">განახლებები არ არის</string>
     <string name="information_empty_library">თქვენი ბიბლიოთეკა ცარიელია</string>
-    <string name="download_notifier_no_network">ინტერნეტთან კავშირი არ არის ხელმისაწვდომი</string>
     <string name="download_notifier_download_paused">გადმოწერა შეჩერებულია</string>
     <string name="channel_common">საერთო</string>
     <string name="channel_ext_updates">გავრცობის განახლებები</string>
@@ -297,7 +292,6 @@
     <string name="set_as_cover">ყდად დაყენება</string>
     <string name="cover_updated">ყდა განახლდა</string>
     <string name="confirm_set_image_as_cover">გამოვიყენოთ ეს სურათი ყდის ნახატად?</string>
-    <string name="information_no_recent_manga">ბოლო ხანებში არაფერი არ არის წაკითხული</string>
     <string name="information_webview_required">WebView არის აუცილებელი Katari-ს სამუშაოდ</string>
     <string name="information_webview_outdated">გთხოვთ განაახლოთ WebView აპლიკაცია უკეთესი თავსებდობისთვის</string>
     <string name="download_notifier_downloader_title">გადმომწერი</string>
@@ -313,7 +307,6 @@
     <string name="tapping_inverted_vertical">ვერტიკალური</string>
     <string name="tapping_inverted_horizontal">ჰორიზონტალური</string>
     <string name="tapping_inverted_none">არცერთი</string>
-    <string name="download_insufficient_space">შეუძლებელია თავების გადმოწერა დისკზე ადგილის უკმარისობის გამო</string>
     <string name="loader_not_implemented_error">წყარო ვერ მოიძებნა</string>
     <string name="unknown_author">უცნობი ავტორი</string>
     <string name="action_global_search_query">მოიძებნოს \"%1$s\"-თვის გლობალურად</string>

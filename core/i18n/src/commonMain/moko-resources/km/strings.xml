@@ -8,7 +8,6 @@
     <string name="action_sort_last_read">អានចុងក្រោយគេ</string>
     <string name="action_previous_chapter">ភាគមុន</string>
     <string name="label_sources">ប្រភព</string>
-    <string name="label_recent_manga">ប្រវត្តិ</string>
     <string name="action_sort_alpha">តម្រៀបតាមអក្ខរក្រម</string>
     <string name="name">ឈ្មោះ</string>
     <string name="categories">ការតម្រៀបថ្នាក់</string>
@@ -64,7 +63,6 @@
     <string name="action_desc">ចុះ</string>
     <string name="information_no_downloads">មិនមានការទាញយក</string>
     <string name="information_no_recent">មិនមានបច្ចុប្បន្នភាពថ្មីៗ</string>
-    <string name="information_no_recent_manga">អ្នកពុំបានអានអ្វីថ្មីឡើយ</string>
     <string name="label_extension_info">អំពីប្រភពម៊េងហ្គា</string>
     <string name="information_empty_library">បណ្ណាល័យរបស់អ្នកទទេស្អាត</string>
     <string name="manga">បណ្តុំក្នុងបណ្ណាល័យ</string>
@@ -170,7 +168,6 @@
     <string name="action_copy_to_clipboard">ចម្លងទៅក្ដារតម្បៀតខ្ទាស់</string>
     <string name="label_backup">បម្រុងទុក និងស្ដារឡើងវិញ</string>
     <string name="delete_downloaded">លុបអ្វីដែលបានទាញហើយ</string>
-    <string name="label_local">ក្នុងទូរស័ព្ទ</string>
     <string name="on">បើក</string>
     <string name="action_update_category">ធ្វើបច្ចុប្បន្នភាពថ្នាក់ក្រម</string>
     <string name="action_menu_overflow_description">ជម្រើសបន្ថែមទៀត</string>

@@ -70,7 +70,6 @@
     <string name="manga">Mga nilalaman ng aklatan</string>
     <string name="categories">Kategorya</string>
     <string name="information_empty_library">Walang laman ang iyong aklatan</string>
-    <string name="information_no_recent_manga">Walang binasa kamakailan</string>
     <string name="information_no_recent">Walang kamakailang update</string>
     <string name="information_no_downloads">Walang dina-download</string>
     <string name="label_help">Tulong</string>
@@ -79,7 +78,6 @@
     <string name="label_migration">Maglipat</string>
     <string name="label_backup">Pag-backup at Pag-restore</string>
     <string name="label_sources">Mga Source</string>
-    <string name="label_recent_manga">Kasaysayan</string>
     <string name="label_recent_updates">Bago</string>
     <string name="label_library">Aklatan</string>
     <string name="label_download_queue">Pila ng mga download</string>
@@ -203,7 +201,6 @@
     <string name="hide_notification_content">Itago ang laman ng abiso</string>
     <string name="secure_screen_summary">Tinatago ng seguridad sa screen ang laman ng app habang nagpapalit ng app at hinaharangan din nito ang mga screenshot</string>
     <string name="secure_screen">Bantayan ang screen</string>
-    <string name="backup_restore_missing_sources">Nawawalang mga source:</string>
     <string name="backup_created">Nai-backup na</string>
     <string name="pref_restore_backup">I-restore ang backup</string>
     <string name="pref_create_backup">Gumawa ng backup</string>
@@ -221,7 +218,6 @@
     <string name="tapping_inverted_none">Wala</string>
     <string name="channel_common">Pangkaraniwan</string>
     <string name="download_notifier_download_paused">Naka-pause ang mga download</string>
-    <string name="download_notifier_no_network">Walang koneksyon sa Internet</string>
     <string name="download_notifier_unknown_error">Di ma-download ang kabanata dahil sa isang di-inaasahang error</string>
     <string name="download_notifier_title_error">Nagka-error</string>
     <string name="download_notifier_downloader_title">Taga-download</string>
@@ -233,7 +229,6 @@
     <string name="notification_chapters_multiple">Mga kabanata %1$s</string>
     <string name="notification_chapters_single_and_more">Kabanata %1$s at karagdagang %2$d iba pa</string>
     <string name="notification_chapters_single">Kabanata %1$s</string>
-    <string name="download_insufficient_space">Di ma-download ang mga kabanata dahil sa mababang espasyo sa storage</string>
     <string name="copy">Kopyahin</string>
     <string name="migrate">Ilipat</string>
     <string name="migration_selection_prompt">Pumili ng paglilipatang source</string>
@@ -251,7 +246,6 @@
     <string name="transition_current">Kasalukuyan:</string>
     <string name="transition_finished">Natapos:</string>
     <string name="viewer">Mode ng pagbasa</string>
-    <string name="pref_category_for_this_series">Para sa seryeng ito</string>
     <string name="confirm_set_image_as_cover">Gamiting cover art ang larawang ito?</string>
     <string name="decode_image_error">Di mai-load ang larawan</string>
     <string name="no_next_chapter">Di makita ang susunod na kabanata</string>
@@ -276,7 +270,6 @@
     <string name="show_chapter_number">Kabanata</string>
     <string name="chapter_paused">Naka-pause</string>
     <string name="chapter_error">Nagka-error</string>
-    <string name="chapter_downloading_progress">Dina-download (%1$d/%2$d)</string>
     <string name="display_mode_chapter">Kabanata %1$s</string>
     <string name="snack_add_to_library">Idagdag sa Aklatan?</string>
     <string name="source_not_installed">Di naka-install ang source: %1$s</string>
@@ -454,7 +447,6 @@
     <string name="clear_database_source_item_count">%1$d na entry sa database na wala sa aklatan</string>
     <string name="database_clean">Walang malilinis</string>
     <string name="extension_api_error">Bigong makuha ng mga available na extension</string>
-    <string name="privacy_policy">Patakaran sa Pagkapribado</string>
     <string name="save_chapter_as_cbz">I-save bilang CBZ archive</string>
     <string name="publishing_finished">Tapos na ang paglalathala</string>
     <string name="on_hiatus">Naka-hiatus</string>
@@ -472,7 +464,6 @@
     <string name="webview_data_deleted">Nalinis na ang WebView data</string>
     <string name="pref_clear_webview_data">Linisin ang WebView data</string>
     <string name="action_close">Isara</string>
-    <string name="source_filter_empty_screen">Walang nakitang naka-install na source</string>
     <string name="source_empty_screen">Walang nakitang source</string>
     <string name="action_sort_last_manga_update">Huling pag-update</string>
     <string name="action_sort_unread_count">Dami ng di pa nabasa</string>
@@ -531,22 +522,12 @@
     <string name="download_notifier_cache_renewal">Tinitignan ang mga download</string>
     <string name="information_no_entries_found">Walang mga entry ang nahanap sa kategoryang ito</string>
     <string name="action_open_random_manga">Buksan ang random na entry</string>
-    <string name="action_display_show_continue_reading_button">Magpatuloy na bumasa na button</string>
     <string name="pref_invalidate_download_cache">Muling i-index ang mga download</string>
     <string name="pref_invalidate_download_cache_summary">Pilitin ang app na tingnan kung may naka-download na kabanata</string>
-    <string name="label_completed_titles">Mga natapos na entry</string>
     <string name="label_started">Nasimulan</string>
-    <string name="label_local">Lokal</string>
     <string name="label_downloaded">Na-download</string>
-    <string name="label_titles_in_global_update">Sa panlahatang update</string>
-    <string name="label_titles_section">Mga Entry</string>
-    <string name="label_total_chapters">Kabuuang dami</string>
     <string name="label_overview_section">Pangkalahatang-ideya</string>
-    <string name="label_read_chapters">Nabasa</string>
-    <string name="label_used">Nagamit</string>
-    <string name="label_read_duration">Tagal ng binasa</string>
     <string name="pref_library_update_show_tab_badge">Ipakita ang bilang ng di pa nababasa sa Bago na icon</string>
-    <string name="information_no_manga_category">Walang laman ang kategoryang ito</string>
     <string name="action_not_now">Hindi muna ngayon</string>
     <string name="not_applicable">N/A</string>
     <string name="label_stats">Istatistika</string>
@@ -663,7 +644,6 @@
     <string name="library_list">Listahan ng Aklatan</string>
     <string name="theme_monochrome">Monokromatiko</string>
     <string name="pref_mark_duplicate_read_chapter_read">Markahan ang duplikadong nabasang kabanata bilang nabasa na</string>
-    <string name="action_display_unread_badge">Di nabasang kabanata</string>
     <string name="pref_behavior">Pagkilos</string>
     <string name="pref_mark_duplicate_read_chapter_read_existing">Matapos basahin ang kabanata</string>
     <string name="pref_mark_duplicate_read_chapter_read_new">Pagkatapos kumuha ng bagong kabanata</string>

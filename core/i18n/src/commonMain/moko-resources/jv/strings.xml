@@ -79,7 +79,6 @@
     <string name="label_migration">Pindah</string>
     <string name="label_backup">Serep lan mulihake</string>
     <string name="label_sources">Sumber</string>
-    <string name="label_recent_manga">Sejarah</string>
     <string name="label_recent_updates">Nganyari</string>
     <string name="label_library">Perpustakaan</string>
     <string name="label_download_queue">Antrian Donlot</string>
@@ -90,7 +89,6 @@
     <string name="download_notifier_download_paused">Donlotan mandheg</string>
     <string name="download_notifier_downloader_title">Donloder</string>
     <string name="channel_complete">Komplit</string>
-    <string name="information_no_recent_manga">Durung maca Opo-opo</string>
     <string name="action_pause">Jeda</string>
     <string name="action_edit_cover">Nyunting sampul</string>
     <string name="action_move_category">Ngatur kategori</string>
@@ -262,7 +260,6 @@
     <string name="pref_reader_actions">Aksi</string>
     <string name="pref_create_folder_per_manga">Simpen kaca menyang folder sing kapisah</string>
     <string name="label_stats">Statistik</string>
-    <string name="label_local">Lokal</string>
     <string name="label_started">Diwiwiti</string>
     <string name="label_downloaded">Diundhuh</string>
     <string name="action_search_hint">Telusuri…</string>
@@ -282,8 +279,6 @@
     <string name="action_remove_everything">Busek sedaya</string>
     <string name="action_copy_to_clipboard">Santun dhateng blabak klip</string>
     <string name="action_copy_link">Santun link</string>
-    <string name="action_display_unread_badge">Bab durung diwaca</string>
-    <string name="action_display_show_continue_reading_button">Tombol lajengaken maos</string>
     <string name="action_apply">Terapaken</string>
     <string name="action_ok">OK</string>
     <string name="action_move_to_bottom_all_for_series">Pindhah seri ka ngisor</string>

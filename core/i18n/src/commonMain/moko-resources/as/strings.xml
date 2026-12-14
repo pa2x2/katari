@@ -6,7 +6,6 @@
     <string name="label_recent_updates">আপডেটসমূহ</string>
     <string name="label_upcoming">আসন্ন</string>
     <string name="label_started">আৰম্ভ হৈছে</string>
-    <string name="label_local">স্থানীয়</string>
     <string name="label_downloaded">ডাউনলোড কৰা</string>
     <string name="unlock_app_title">%s আনলক কৰক</string>
     <string name="action_webview_forward">সামনলৈ</string>
@@ -63,7 +62,6 @@
     <string name="label_more">অধিক</string>
     <string name="label_settings">ছেটিংছ</string>
     <string name="label_download_queue">ডাউনলোড ক্ৰম</string>
-    <string name="label_recent_manga">ইতিহাস</string>
     <string name="label_sources">উৎসসমূহ</string>
     <string name="label_backup">বেকআপ আৰু পুনৰুদ্ধাৰ</string>
     <string name="label_data_storage">তথ্য আৰু সংৰক্ষণ</string>
@@ -141,7 +139,6 @@
     <string name="action_display_language_badge">ভাষা</string>
     <string name="action_display_show_tabs">শ্ৰেণীৰ টেব দেখুৱাওক</string>
     <string name="action_display_show_number_of_items">আইটেমৰ সংখ্যা দেখুৱাওক</string>
-    <string name="action_display_show_continue_reading_button">পঢ়া অব্যাহত ৰাখক বুটাম</string>
     <string name="action_disable">নিষ্ক্ৰিয় কৰক</string>
     <string name="action_pin">পিন কৰক</string>
     <string name="action_unpin">আনপিন কৰক</string>
@@ -381,7 +378,6 @@
     <string name="backup_created">বেকআপ সৃষ্টি কৰা হৈছে</string>
     <string name="invalid_backup_file_json">JSON বেকআপ সমৰ্থিত নহয়</string>
     <string name="invalid_backup_file_unknown">বেকআপ ফাইল দুৰ্নীতিগ্ৰস্ত</string>
-    <string name="backup_restore_missing_sources">নোহোৱা উৎস:</string>
     <string name="backup_restore_content_full">সিহঁত ব্যৱহাৰ কৰিবলৈ আপুনি পাছত কোনো নোহোৱা এক্সটেনশ্বন ইন্সটল কৰিব লাগিব পাৰে।</string>
     <string name="backup_in_progress">বেকআপ ইতিমধ্যে চলি আছে</string>
     <string name="app_settings">এপ ছেটিংছ</string>
@@ -434,7 +430,6 @@
     <string name="website">ৱেবছাইট</string>
     <string name="version">সংস্কৰণ</string>
     <string name="licenses">মুক্ত উৎস লাইচেন্স</string>
-    <string name="privacy_policy">গোপনীয়তা নীতি</string>
     <string name="check_for_updates">আপডেটৰ বাবে পৰীক্ষা কৰক</string>
     <string name="label_downloaded_only">কেৱল ডাউনলোড কৰা</string>
     <string name="notification_incognito_text">ইনকগনিটো মোড নিষ্ক্ৰিয় কৰক</string>
@@ -489,7 +484,6 @@
     <string name="manga_interval_expected_update">%1$sৰ ভিতৰত নতুন অধ্যায় মুক্তি পাব বুলি অনুমান কৰা হৈছে, প্ৰতি %2$s ত পৰীক্ষা কৰি আছে।</string>
     <string name="manga_interval_expected_update_soon">শীঘ্ৰে</string>
     <string name="manga_interval_custom_amount">কাষ্টম আপডেট কম্পনাংক:</string>
-    <string name="chapter_downloading_progress">ডাউনলোড কৰি আছে (%1$d/%2$d)</string>
     <string name="manga_interval_expected_update_null">এই মাংগা সম্পূৰ্ণ হৈছে, বা কোনো অনুমানিত মুক্তি তাৰিখ নাই।</string>
     <string name="chapter_error">ত্ৰুটি</string>
     <string name="chapter_paused">বিৰাম দিয়া হৈছে</string>
@@ -532,7 +526,6 @@
     <string name="no_next_chapter">পৰৱৰ্তী অধ্যায় পোৱা নগ\'ল</string>
     <string name="decode_image_error">ছবিখন ল\'ড কৰিব পৰা নগ\'ল</string>
     <string name="confirm_set_image_as_cover">এই ছবিখন কভাৰ আর্ট হিচাপে ব্যৱহাৰ কৰিব নেকি?</string>
-    <string name="pref_category_for_this_series">এই শৃংখলাৰ বাবে</string>
     <string name="viewer">পঢ়াৰ মোড</string>
     <string name="transition_finished">সমাপ্ত:</string>
     <string name="transition_current">বৰ্তমান:</string>
@@ -561,7 +554,6 @@
     <string name="migrate">স্থানান্তৰ কৰক</string>
     <string name="copy">নকল</string>
     <string name="empty_screen">ওহো, এইটো অদ্ভুত</string>
-    <string name="source_filter_empty_screen">কোনো ইন্সটল কৰা উৎস পোৱা নগ\'ল</string>
     <string name="migration_help_guide">উৎস স্থানান্তৰ গাইড</string>
     <string name="migration_dialog_what_to_include">অন্তৰ্ভুক্ত কৰিবলগীয়া তথ্য বাছনি কৰক</string>
     <string name="migration_selection_prompt">স্থানান্তৰ কৰিবলৈ এটা উৎস বাছনি কৰক</string>
@@ -569,19 +561,11 @@
     <string name="crash_screen_title">ওপচ্!</string>
     <string name="crash_screen_restart_application">এপ্লিকেশ্বন পুনৰ আৰম্ভ কৰক</string>
     <string name="label_overview_section">সামগ্ৰিক দৃশ্য</string>
-    <string name="label_completed_titles">সম্পূৰ্ণ প্ৰৱিষ্টি</string>
-    <string name="label_read_duration">পঢ়াৰ সময়কাল</string>
-    <string name="label_titles_section">প্ৰৱিষ্টি</string>
-    <string name="label_total_chapters">মুঠ</string>
-    <string name="label_read_chapters">পঢ়া</string>
-    <string name="label_titles_in_global_update">বিশ্বব্যাপী আপডেটত</string>
-    <string name="label_used">ব্যৱহৃত</string>
     <string name="not_applicable">প্ৰযোজ্য নহয়</string>
     <string name="day_short">%dদি</string>
     <string name="hour_short">%dঘ</string>
     <string name="minute_short">%dমি</string>
     <string name="seconds_short">%dছে</string>
-    <string name="download_insufficient_space">সংৰক্ষণ স্থান কম হোৱাৰ বাবে অধ্যায় ডাউনলোড কৰিব পৰা নগ\'ল</string>
     <string name="notification_updating_progress">পুথিভঁৰাল আপডেট কৰি আছে… (%s)</string>
     <string name="notification_chapters_single">অধ্যায় %1$s</string>
     <string name="notification_chapters_single_and_more">অধ্যায় %1$s আৰু %2$d অধিক</string>
@@ -592,9 +576,7 @@
     <string name="file_picker_uri_permission_unsupported">স্থায়ী ফোল্ডাৰ প্ৰৱেশ লাভ কৰিবলৈ বিফল। এপটো অনপেক্ষিতভাৱে আচৰণ কৰিব পাৰে।</string>
     <string name="file_null_uri_error">কোনো ফাইল বাছনি কৰা হোৱা নাই</string>
     <string name="information_no_recent">কোনো সাম্প্ৰতিক আপডেট নাই</string>
-    <string name="information_no_recent_manga">শেহতীয়াকৈ একো পঢ়া হোৱা নাই</string>
     <string name="information_empty_library">আপোনাৰ পুথিভঁৰাল খালী</string>
-    <string name="information_no_manga_category">শ্ৰেণী খালী</string>
     <string name="information_no_entries_found">এই শ্ৰেণীত কোনো প্ৰৱিষ্টি পোৱা নগ\'ল</string>
     <string name="getting_started_guide">আৰম্ভণি গাইড</string>
     <string name="information_empty_category_dialog">আপোনাৰ এতিয়াও কোনো শ্ৰেণী নাই।</string>
@@ -605,7 +587,6 @@
     <string name="download_notifier_downloader_title">ডাউনলোডাৰ</string>
     <string name="download_notifier_title_error">ত্ৰুটি</string>
     <string name="download_notifier_unknown_error">অপ্রত্যাশিত ত্ৰুটিৰ বাবে অধ্যায় ডাউনলোড কৰিব পৰা নগ\'ল</string>
-    <string name="download_notifier_no_network">কোনো নেটৱৰ্ক সংযোগ উপলব্ধ নহয়</string>
     <string name="download_notifier_download_paused">ডাউনলোড বিৰাম দিয়া হৈছে</string>
     <string name="download_notifier_cache_renewal">ডাউনলোড পৰীক্ষা কৰি আছে</string>
     <string name="channel_common">সাধাৰণ</string>
@@ -637,7 +618,6 @@
     <string name="clear_db_exclude_read">পঢ়া অধ্যায় থকা প্ৰৱিষ্টি ৰাখক</string>
     <string name="author">লেখক</string>
     <string name="artist">শিল্পী</string>
-    <string name="action_display_unread_badge">অপঠিত অধ্যায়</string>
     <string name="action_notes">টোকা</string>
     <string name="action_edit_notes">টোকা সম্পাদনা কৰক</string>
     <string name="action_webview_close_tab">টেব বন্ধ কৰক</string>
