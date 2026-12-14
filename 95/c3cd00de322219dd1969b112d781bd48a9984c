@@ -1,0 +1,23 @@
+.github/workflows/build.yml
+  s_8bbaa469f09d72::t_8fcec245350db1 207
+.github/workflows/showcase.yml
+  s_8bbaa469f09d72::t_33b70203071ae9 170,357-358,512,630
+.github/workflows/sync-server-image.yml
+  s_8bbaa469f09d72::t_ff9de8a503af55 63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "95c3cd00de322219dd1969b112d781bd48a9984c",
+  "prompts": {},
+  "sessions": {
+    "s_8bbaa469f09d72": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5922ca4a-504a-4b73-89a9-8b49fd273709",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
