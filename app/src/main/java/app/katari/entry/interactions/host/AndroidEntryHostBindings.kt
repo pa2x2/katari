@@ -15,8 +15,8 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.notification.AndroidNotificationPoster
 import eu.kanade.tachiyomi.ui.base.delegate.ThemingDelegateImpl
+import eu.kanade.tachiyomi.ui.download.notification.PostedChapterWorkNotifications
 import eu.kanade.tachiyomi.ui.download.notification.PostedEntryDownloadNotifications
-import eu.kanade.tachiyomi.ui.download.notification.PostedEntryTranslateNotifications
 import eu.kanade.tachiyomi.util.view.TestTagsAsResourceIds
 
 /**
@@ -54,10 +54,10 @@ object AndroidEntryHostBindings {
     @Provides
     fun chapterWorkForeground(
         poster: AndroidNotificationPoster,
-        notifications: PostedEntryTranslateNotifications,
+        notifications: PostedChapterWorkNotifications,
     ): EntryChapterWorkForeground = EntryChapterWorkForeground {
         poster.foreground(
-            PostedEntryTranslateNotifications.PROGRESS,
+            PostedChapterWorkNotifications.PROGRESS,
             notifications.starting(),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
         )

@@ -2,11 +2,9 @@ package eu.kanade.presentation.entry.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Devices
-import app.katari.icons.materialsymbols.rounded.Translate
 import app.katari.presentation.kit.button.DownloadIndicator
 import app.katari.presentation.kit.button.DownloadIndicatorAction
 import app.katari.presentation.kit.button.DownloadIndicatorMenuItem
@@ -17,9 +15,8 @@ import app.katari.presentation.kit.sheet.rememberPopoverAnchor
 import app.katari.sync.ui.download.DownloadElsewhereRequest
 import app.katari.sync.ui.download.LocalDownloadElsewhere
 import app.katari.sync.ui.download.label
-import eu.kanade.presentation.entry.translation.ChapterTranslateAction
-import eu.kanade.presentation.entry.translation.ChapterTranslationBadge
-import eu.kanade.presentation.entry.translation.chapterTranslateActions
+import eu.kanade.presentation.entry.chapterwork.ChapterRowWork
+import eu.kanade.presentation.entry.chapterwork.chapterWorkActions
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -31,7 +28,7 @@ enum class ChapterDownloadAction {
 }
 
 /**
- * A chapter's or group's download button. Its menu adds translating them when [onTranslateClick] is given, and asking
+ * A chapter's or group's download button. Its menu adds each kind of background [work] on them, and asking
  * another device of the account to download them ([downloadElsewhere]) on a screen that offers it. A group gives
  * [downloadedShareProvider] so that its ring shows each of its chapters.
  */
@@ -42,22 +39,18 @@ fun EntryChapterDownloadIndicator(
     downloadProgressProvider: () -> Int,
     onClick: ((ChapterDownloadAction) -> Unit)?,
     modifier: Modifier = Modifier,
-    translateStatusProvider: () -> EntryChapterWorkStatus? = { null },
-    onTranslateClick: ((ChapterTranslateAction) -> Unit)? = null,
+    work: List<ChapterRowWork> = emptyList(),
     downloadElsewhere: DownloadElsewhereRequest? = null,
     downloadedShareProvider: () -> DownloadedShare? = { null },
 ) {
     if (onClick == null) return
 
-    val translateStatus = translateStatusProvider().takeIf { onTranslateClick != null }
-    val translateMenuItems = if (onTranslateClick != null) {
-        chapterTranslateActions(downloadStateProvider(), translateStatus).map { action ->
-            DownloadIndicatorMenuItem(stringResource(action.label), MaterialSymbols.Rounded.Translate) {
-                onTranslateClick(action)
+    val workMenuItems = work.flatMap { kind ->
+        chapterWorkActions(downloadStateProvider(), kind.status).map { action ->
+            DownloadIndicatorMenuItem(stringResource(kind.presentation.actionLabel(action)), kind.presentation.icon) {
+                kind.onAction(action)
             }
         }
-    } else {
-        emptyList()
     }
     val anchor = rememberPopoverAnchor()
     val elsewhere = LocalDownloadElsewhere.current
@@ -70,11 +63,10 @@ fun EntryChapterDownloadIndicator(
             }
         },
     )
-    val menuItems = translateMenuItems + elsewhereMenuItems
+    val menuItems = workMenuItems + elsewhereMenuItems
     DownloadIndicator(
         enabled = enabled,
         modifier = modifier.popoverAnchor(anchor),
-        badge = translateStatus?.let { status -> { ChapterTranslationBadge(status) } },
         menuItems = menuItems,
         notDownloadedMenuItems = menuItems,
         downloadStateProvider = {

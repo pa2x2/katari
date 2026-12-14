@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.ui.download.translation
+package eu.kanade.tachiyomi.ui.download.chapterwork
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,7 +16,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
-import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Cancel
 import app.katari.icons.materialsymbols.rounded.Close
@@ -24,7 +23,6 @@ import app.katari.icons.materialsymbols.rounded.MoreVert
 import app.katari.icons.materialsymbols.rounded.PlayArrow
 import app.katari.icons.materialsymbols.roundedfilled.Pause
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
-import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.FloatingActionButton
@@ -43,21 +41,21 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.components.TabContent
-import eu.kanade.presentation.entry.translation.EntryTranslateSetupSheet
-import eu.kanade.presentation.entry.translation.entryTranslateStatusText
+import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** The translation queue as a tab of the queue screen, with its own Pause and Cancel all. */
+/** One kind's chapter work queue as a tab of the queue screen, with its own Pause and Cancel all. */
 @Composable
-internal fun translationQueueTab(model: TranslationQueueViewModel): TabContent {
+internal fun chapterWorkQueueTab(model: ChapterWorkQueueViewModel.Tab): TabContent {
     val rows by model.rows.collectAsStateWithLifecycle()
     val waiting by model.waiting.collectAsStateWithLifecycle()
     val paused by model.paused.collectAsStateWithLifecycle()
-    val setup by model.translation.sheet.collectAsStateWithLifecycle()
+    val presentation = model.presentation
     val queue = rows.orEmpty()
     return TabContent(
-        titleRes = MR.strings.label_translations_tab,
+        titleRes = presentation.queueTitle,
         badgeNumber = queue.size.takeIf { it > 0 },
         actions = if (queue.isEmpty()) {
             emptyList()
@@ -74,7 +72,7 @@ internal fun translationQueueTab(model: TranslationQueueViewModel): TabContent {
             Box(modifier = Modifier.fillMaxSize()) {
                 if (rows != null && queue.isEmpty()) {
                     EmptyScreen(
-                        stringRes = MR.strings.information_no_translations,
+                        stringRes = presentation.emptyQueue,
                         reason = EmptyReason.NothingRecent,
                         modifier = Modifier.padding(contentPadding),
                     )
@@ -91,9 +89,10 @@ internal fun translationQueueTab(model: TranslationQueueViewModel): TabContent {
                         rowGroupItems(queue, key = { it.chapter.id }) { row ->
                             QueueRow(
                                 row = row,
+                                presentation = presentation,
                                 held = when {
-                                    paused -> stringResource(MR.strings.chapter_translation_paused)
-                                    else -> waiting?.let { heldText(it) }
+                                    paused -> stringResource(presentation.pausedStatus)
+                                    else -> waiting?.let { stringResource(presentation.waitingLabel(it)) }
                                 },
                                 onStartNow = { model.startNow(row) },
                                 onRetry = { model.retry(row) },
@@ -118,7 +117,7 @@ internal fun translationQueueTab(model: TranslationQueueViewModel): TabContent {
                     )
                 }
             }
-            setup?.let { EntryTranslateSetupSheet(it, model.translation) }
+            model.queueing.Overlay()
         },
     )
 }
@@ -129,18 +128,25 @@ internal fun translationQueueTab(model: TranslationQueueViewModel): TabContent {
  */
 @Composable
 private fun QueueRow(
-    row: TranslationQueueRow,
+    row: ChapterWorkQueueRow,
+    presentation: ChapterWorkPresentation,
     held: String?,
     onStartNow: () -> Unit,
     onRetry: () -> Unit,
     onCancel: () -> Unit,
 ) {
     val status = row.status
-    val statusText = held.takeIf { status == EntryChapterWorkStatus.Queued } ?: entryTranslateStatusText(status)
+    val statusText = held.takeIf { status == EntryChapterWorkStatus.Queued } ?: presentation.statusText(status)
     SettingsRow(
         title = row.entry.title,
         trailing = {
-            RowActions(status = status, onStartNow = onStartNow, onRetry = onRetry, onCancel = onCancel)
+            RowActions(
+                status = status,
+                cancelLabel = stringResource(presentation.actionLabel(ChapterWorkAction.CANCEL)),
+                onStartNow = onStartNow,
+                onRetry = onRetry,
+                onCancel = onCancel,
+            )
         },
         below = {
             Text(
@@ -168,6 +174,7 @@ private fun QueueRow(
 @Composable
 private fun RowActions(
     status: EntryChapterWorkStatus,
+    cancelLabel: String,
     onStartNow: () -> Unit,
     onRetry: () -> Unit,
     onCancel: () -> Unit,
@@ -200,7 +207,7 @@ private fun RowActions(
                     )
                 }
                 DropdownMenuItem(
-                    label = stringResource(MR.strings.action_cancel_translation),
+                    label = cancelLabel,
                     onClick = {
                         expanded = false
                         onCancel()
@@ -210,10 +217,4 @@ private fun RowActions(
             }
         }
     }
-}
-
-@Composable
-private fun heldText(waiting: EntryChapterWorkWaiting): String = when (waiting) {
-    EntryChapterWorkWaiting.Charger -> stringResource(MR.strings.translate_waiting_for_charger)
-    EntryChapterWorkWaiting.Wifi -> stringResource(platformPresentation.translateWaitsForUnmeteredLabel)
 }

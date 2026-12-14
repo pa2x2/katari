@@ -6,10 +6,15 @@ package app.katari.entry.interactions.chapterwork
  */
 interface EntryChapterWorkNotificationPresenter {
     /**
+     * @param kind the kind of the chapter being worked on, or else of the chapters that wait or are next.
      * @param chapter the chapter being worked on; null while none is yet.
-     * @param waiting what the queue waits for, with the kind it holds; null while the rules let the work run.
+     * @param waiting what [kind]'s chapters wait for; null while the rules let them be worked on.
      */
-    fun showProgress(chapter: EntryChapterWorkNotificationChapter?, waiting: EntryChapterWorkHold?)
+    fun showProgress(
+        kind: EntryChapterWorkKind,
+        chapter: EntryChapterWorkNotificationChapter?,
+        waiting: EntryChapterWorkWaiting?,
+    )
 
     /** Takes the progress away, as the run has ended. */
     fun withdrawProgress()
@@ -20,14 +25,7 @@ interface EntryChapterWorkNotificationPresenter {
 }
 
 data class EntryChapterWorkNotificationChapter(
-    val kind: EntryChapterWorkKind,
     val entryTitle: String,
     val chapterName: String,
     val progress: EntryChapterWorkProgress,
-)
-
-/** The [kind] whose queued chapters wait for [waiting]. */
-data class EntryChapterWorkHold(
-    val kind: EntryChapterWorkKind,
-    val waiting: EntryChapterWorkWaiting,
 )

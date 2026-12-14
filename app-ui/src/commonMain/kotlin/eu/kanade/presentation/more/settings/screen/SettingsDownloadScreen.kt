@@ -10,7 +10,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.util.fastMap
 import app.katari.entry.interactions.download.EntryDownloadSetting
-import app.katari.entry.interactions.translate.EntryTranslatePreferences
 import app.katari.platform.presentation.platformPresentation
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.category.visualName
@@ -39,9 +38,10 @@ class SettingsDownloadScreen : SearchableSettings() {
         val downloadPreferences = graph.downloadPreferences
         val downloadSettingsFeature = graph.entryDownloadSettingsFeature
         val specializedSettings = downloadSettingsFeature.availableSettings
-        val translatePreferences = graph.entryTranslatePreferences
-        val translateAvailable = remember(graph) {
-            graph.entryTranslateFeature.let { feature -> EntryType.entries.any(feature::isApplicable) }
+        val chapterWork = remember(graph) {
+            graph.chapterWorkPresentations
+                .filter { work -> EntryType.entries.any(work.feature::isApplicable) }
+                .sortedBy { it.order }
         }
         val downloadNewItems by downloadPreferences.downloadNewEntryChapters.collectAsState()
         return listOfNotNull(
@@ -63,11 +63,7 @@ class SettingsDownloadScreen : SearchableSettings() {
                 allCategories = allCategories,
             ),
             getDownloadAheadGroup(downloadPreferences = downloadPreferences),
-            getAutoTranslateGroup(
-                translatePreferences = translatePreferences,
-                downloadNewItems = downloadNewItems,
-            ).takeIf { translateAvailable },
-        )
+        ) + chapterWork.map { it.downloadSettings(downloadNewItems) }
     }
 
     @Composable
@@ -224,46 +220,6 @@ class SettingsDownloadScreen : SearchableSettings() {
                     title = stringResource(MR.strings.auto_download_while_reading),
                 ),
                 Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.download_ahead_info)),
-            ),
-        )
-    }
-
-    @Composable
-    private fun getAutoTranslateGroup(
-        translatePreferences: EntryTranslatePreferences,
-        downloadNewItems: Boolean,
-    ): Preference.PreferenceGroup {
-        return Preference.PreferenceGroup(
-            title = stringResource(MR.strings.pref_category_auto_translate),
-            preferenceItems = listOf(
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = translatePreferences.newChapters,
-                    title = stringResource(MR.strings.pref_translate_new),
-                    subtitle = stringResource(MR.strings.pref_translate_new_summary),
-                    visible = downloadNewItems,
-                ),
-                Preference.PreferenceItem.ListPreference(
-                    preference = translatePreferences.aheadWhileReading,
-                    entries = listOf(0, 2, 3, 5, 10)
-                        .associateWith {
-                            if (it == 0) {
-                                stringResource(MR.strings.disabled)
-                            } else {
-                                pluralStringResource(MR.plurals.next_unread_chapters, count = it, it)
-                            }
-                        },
-                    title = stringResource(MR.strings.pref_translate_ahead),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = translatePreferences.onlyWhileCharging,
-                    title = stringResource(MR.strings.pref_translate_only_while_charging),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = translatePreferences.onlyOverWifi,
-                    title = stringResource(platformPresentation.translateOnlyOnUnmeteredLabel),
-                    subtitle = stringResource(MR.strings.pref_translate_only_over_wifi_summary),
-                ),
-                Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.pref_translate_info)),
             ),
         )
     }

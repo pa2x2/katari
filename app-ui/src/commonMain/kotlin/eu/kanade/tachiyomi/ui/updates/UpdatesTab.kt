@@ -24,8 +24,8 @@ import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.presentation.entry.chapterwork.ChapterRowWork
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
-import eu.kanade.presentation.entry.translation.EntryTranslateSetupSheet
 import eu.kanade.presentation.library.update.rememberLibraryUpdateStarter
 import eu.kanade.presentation.updates.UpdatesBottomBarConfig
 import eu.kanade.presentation.updates.UpdatesDeleteConfirmationDialog
@@ -84,8 +84,7 @@ data object UpdatesTab : Tab {
         val viewModel = metroViewModel<UpdatesViewModel>()
         val settingsViewModel = metroViewModel<UpdatesSettingsViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        val translationStatuses by viewModel.translationStatuses.collectAsStateWithLifecycle()
-        val translationSetup by viewModel.translation.sheet.collectAsStateWithLifecycle()
+        val workStatuses by viewModel.workStatuses.collectAsStateWithLifecycle()
 
         val categories by settingsViewModel.getCategories.subscribe().collectAsState(initial = emptyList())
         val feed = state.feed
@@ -224,9 +223,15 @@ data object UpdatesTab : Tab {
                     }
                 },
                 onDownloadChapter = viewModel::downloadChapters,
-                translateStatusOf = { translationStatuses[(it.update as? UpdateItem.EntryUpdate)?.update?.chapterId] },
-                isTranslateApplicable = { viewModel.translation.isApplicable(it.update.entryType) },
-                onTranslateChapter = viewModel::translateChapter,
+                workOf = { item ->
+                    val chapterId = (item.update as? UpdateItem.EntryUpdate)?.update?.chapterId
+                    viewModel.chapterWork.applicable(item.update.entryType).map { kind ->
+                        val status = chapterId?.let { workStatuses.of(kind.presentation.feature.kind)[it] }
+                        ChapterRowWork(kind.presentation, status) { action ->
+                            viewModel.runChapterWork(item, kind, action)
+                        }
+                    }
+                },
             )
             updatesFeedFooterItem(
                 hiddenByFilters = feed.hiddenByFilters,
@@ -235,7 +240,7 @@ data object UpdatesTab : Tab {
             )
         }
 
-        translationSetup?.let { EntryTranslateSetupSheet(it, viewModel.translation) }
+        viewModel.chapterWork.Overlays()
 
         val onDismissDialog = { viewModel.setDialog(null) }
         when (val dialog = state.dialog) {

@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.core.platform.PlatformContext
-import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.entry.interactions.download.EntryDownloadActionAvailability
 import app.katari.entry.interactions.download.EntryDownloadActionFeature
 import app.katari.entry.interactions.download.EntryDownloadActionRequest
@@ -25,8 +24,6 @@ import app.katari.entry.interactions.state.EntryBookmarkStatus
 import app.katari.entry.interactions.state.EntryBookmarkTarget
 import app.katari.entry.interactions.state.EntryConsumptionFeature
 import app.katari.entry.interactions.state.EntryConsumptionStatus
-import app.katari.entry.interactions.translate.EntryTranslateFeature
-import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.library.update.pause.LibrarySourcePauses
 import app.katari.library.update.pause.PausedLibrarySources
 import app.katari.presentation.kit.feedback.SnackbarHostState
@@ -40,9 +37,9 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.core.util.addOrRemove
+import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
+import eu.kanade.presentation.entry.chapterwork.ChapterWorkItem
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
-import eu.kanade.presentation.entry.translation.ChapterTranslateAction
-import eu.kanade.presentation.entry.translation.TranslatableChapter
 import eu.kanade.presentation.updates.UpdatesLibraryUpdateStatus
 import eu.kanade.presentation.updates.UpdatesSelectionState
 import eu.kanade.presentation.updates.UpdatesUiModel
@@ -51,8 +48,10 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.visualName
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
 import eu.kanade.tachiyomi.ui.collapseByVisibleEntry
-import eu.kanade.tachiyomi.ui.entry.translation.ChapterTranslationModel
-import eu.kanade.tachiyomi.ui.entry.translation.EntryTranslateSetupHost
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWork
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkStatuses
 import eu.kanade.tachiyomi.ui.library.update.activeProfileState
 import eu.kanade.tachiyomi.ui.library.update.report.NewerOtherDeviceUpdate
 import eu.kanade.tachiyomi.util.lang.toLocalDate
@@ -139,35 +138,33 @@ class UpdatesViewModel(
     reportRepository: LibraryUpdateReportRepository,
     newerOtherDeviceUpdate: NewerOtherDeviceUpdate,
     sourceRepository: SourceRepository,
-    translateFeature: EntryTranslateFeature,
-    translationLanguages: EntryTranslationLanguagesFeature,
-    translationSetupHost: EntryTranslateSetupHost,
+    chapterWorkPresentations: Set<ChapterWorkPresentation>,
 ) : GatedStateViewModel<UpdatesViewModel.State>(State()) {
 
     val snackbarHostState = SnackbarHostState()
 
-    /** Translation of listed chapters; chapters to translate that are not downloaded yet are downloaded. */
-    val translation = ChapterTranslationModel(
-        scope = viewModelScope,
-        context = context,
-        snackbarHostState = snackbarHostState,
-        download = { chapters ->
-            viewModelScope.launch {
-                chapters.groupBy { it.entry }.forEach { (entry, group) ->
-                    val _ = entryDownloadActionFeature.download(entry, group.map { it.chapter }, startNow = false)
+    /** Background work on listed chapters; chapters to work on that are not downloaded yet are downloaded. */
+    val chapterWork = ChapterWork(
+        host = ChapterWorkHost(
+            scope = viewModelScope,
+            context = context,
+            snackbarHostState = snackbarHostState,
+            download = { chapters ->
+                viewModelScope.launch {
+                    chapters.groupBy { it.entry }.forEach { (entry, group) ->
+                        val _ = entryDownloadActionFeature.download(entry, group.map { it.chapter }, startNow = false)
+                    }
                 }
-            }
-        },
-        feature = translateFeature,
-        languages = translationLanguages,
-        setupHost = translationSetupHost,
+            },
+        ),
+        presentations = chapterWorkPresentations,
     )
 
     /**
-     * Statuses of listed chapters that are translated, queued or failed. Only downloaded chapters can be translated,
-     * so only their entries are looked at for stored translations.
+     * Statuses of listed chapters that are done, queued or failed. Only downloaded chapters can be worked on, so only
+     * their entries are looked at for stored results.
      */
-    val translationStatuses: StateFlow<Map<Long, EntryChapterWorkStatus>> = mutableState
+    val workStatuses: StateFlow<ChapterWorkStatuses> = mutableState
         .map { state ->
             state.items
                 .filter {
@@ -180,11 +177,9 @@ class UpdatesViewModel(
         .distinctUntilChanged()
         .mapLatest { entryIds -> entryIds.mapNotNull { getEntry.await(it) } }
         .flatMapLatest { entries ->
-            combine(translation.statuses(entries), translation.queueStatuses()) { translated, queued ->
-                translated + queued
-            }
+            combine(chapterWork.statuses(entries), chapterWork.queueStatuses()) { done, queued -> done + queued }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChapterWorkStatuses.None)
 
     // Each source starts from a value of its own, so the header shows even while one of them, such as another device's
     // update over sync, hasn't answered yet.
@@ -501,15 +496,15 @@ class UpdatesViewModel(
         return entryOpenFeature.open(context, entry, chapter)
     }
 
-    fun translateChapter(item: UpdatesItem, action: ChapterTranslateAction) {
+    fun runChapterWork(item: UpdatesItem, kind: ChapterWork.Kind, action: ChapterWorkAction) {
         val update = item.update as? UpdateItem.EntryUpdate ?: return
         viewModelScope.launch {
             val entry = getEntry.await(update.update.entryId) ?: return@launch
             val chapter = entryChapterRepository.getChapterById(update.update.chapterId) ?: return@launch
-            translation.run(
-                listOf(TranslatableChapter(entry, chapter, item.downloadStateProvider())),
+            kind.run(
+                listOf(ChapterWorkItem(entry, chapter, item.downloadStateProvider())),
                 action,
-                translationStatuses.value,
+                workStatuses.value.of(kind.presentation.feature.kind),
             )
         }
     }

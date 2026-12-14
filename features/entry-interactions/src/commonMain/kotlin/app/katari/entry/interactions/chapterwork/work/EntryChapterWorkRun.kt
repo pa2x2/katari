@@ -1,8 +1,9 @@
 package app.katari.entry.interactions.chapterwork.work
 
-import app.katari.entry.interactions.chapterwork.EntryChapterWorkHold
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkNotificationChapter
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkNotificationPresenter
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.combine
@@ -40,16 +41,18 @@ class EntryChapterWorkRun internal constructor(
     private suspend fun runUntilIdle() = coroutineScope {
         launch {
             combine(runner.active, conditions.holds, runner.queuedKinds) { active, holds, queued ->
-                val chapter = active?.let {
-                    EntryChapterWorkNotificationChapter(it.kind, it.entry.title, it.chapter.name, it.progress)
+                when {
+                    active != null -> Progress(
+                        active.kind,
+                        EntryChapterWorkNotificationChapter(active.entry.title, active.chapter.name, active.progress),
+                        waiting = null,
+                    )
+                    else -> {
+                        val held = queued.firstOrNull { it in holds }
+                        (held ?: queued.firstOrNull())?.let { Progress(it, chapter = null, waiting = holds[held]) }
+                    }
                 }
-                val hold = if (active == null) {
-                    queued.firstNotNullOfOrNull { kind -> holds[kind]?.let { EntryChapterWorkHold(kind, it) } }
-                } else {
-                    null
-                }
-                chapter to hold
-            }.collect { (chapter, hold) -> notifications.showProgress(chapter, hold) }
+            }.filterNotNull().collect { notifications.showProgress(it.kind, it.chapter, it.waiting) }
         }
         val mayRun = combine(runner.queuedKinds, conditions.runnable, conditions.pausedKinds) {
                 queued,
@@ -67,3 +70,9 @@ class EntryChapterWorkRun internal constructor(
         coroutineContext.cancelChildren()
     }
 }
+
+private class Progress(
+    val kind: EntryChapterWorkKind,
+    val chapter: EntryChapterWorkNotificationChapter?,
+    val waiting: EntryChapterWorkWaiting?,
+)

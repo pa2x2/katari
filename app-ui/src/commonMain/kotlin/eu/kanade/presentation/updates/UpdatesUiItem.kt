@@ -6,9 +6,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ChapterMarks
+import app.katari.presentation.kit.list.ChapterWorkMarks
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
@@ -18,11 +18,12 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.entry.InlineEntryTypeIndicator
+import eu.kanade.presentation.entry.chapterwork.ChapterRowWork
+import eu.kanade.presentation.entry.chapterwork.chapterWorkMarks
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.presentation.entry.components.EntryChapterDownloadIndicator
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.entry.partialProgressLabel
-import eu.kanade.presentation.entry.translation.ChapterTranslateAction
 import eu.kanade.tachiyomi.ui.updates.UpdatesItem
 import tachiyomi.domain.updates.model.UpdateItem
 import tachiyomi.presentation.core.i18n.stringResource
@@ -37,9 +38,7 @@ internal fun LazyListScope.unifiedUpdatesUiItems(
     isOpenApplicable: (UpdatesItem) -> Boolean,
     onClickUpdate: (UpdatesItem) -> Unit,
     onDownloadChapter: (List<UpdatesItem>, ChapterDownloadAction) -> Unit,
-    translateStatusOf: (UpdatesItem) -> EntryChapterWorkStatus?,
-    isTranslateApplicable: (UpdatesItem) -> Boolean,
-    onTranslateChapter: (UpdatesItem, ChapterTranslateAction) -> Unit,
+    workOf: (UpdatesItem) -> List<ChapterRowWork>,
 ) {
     val positions = RowGroupPosition.ofRuns(uiModels) { it !is UpdatesUiModel.Header }
     // The group's row names the member only when all its updates come from one; otherwise each update names its own.
@@ -84,9 +83,7 @@ internal fun LazyListScope.unifiedUpdatesUiItems(
                     isOpenApplicable = isOpenApplicable,
                     onClickUpdate = onClickUpdate,
                     onDownloadChapter = onDownloadChapter,
-                    translateStatusOf = translateStatusOf,
-                    isTranslateApplicable = isTranslateApplicable,
-                    onTranslateChapter = onTranslateChapter,
+                    workOf = workOf,
                 )
             }
             is UpdatesUiModel.GroupMember -> RowGroupItem(
@@ -102,9 +99,7 @@ internal fun LazyListScope.unifiedUpdatesUiItems(
                     isOpenApplicable = isOpenApplicable,
                     onClickUpdate = onClickUpdate,
                     onDownloadChapter = onDownloadChapter,
-                    translateStatusOf = translateStatusOf,
-                    isTranslateApplicable = isTranslateApplicable,
-                    onTranslateChapter = onTranslateChapter,
+                    workOf = workOf,
                     nested = true,
                     showMemberTitle = model.group in groupsSpanningMembers,
                 )
@@ -132,14 +127,13 @@ internal fun UnifiedUpdatesUiItem(
     isOpenApplicable: (UpdatesItem) -> Boolean,
     onClickUpdate: (UpdatesItem) -> Unit,
     onDownloadChapter: (List<UpdatesItem>, ChapterDownloadAction) -> Unit,
-    translateStatusOf: (UpdatesItem) -> EntryChapterWorkStatus?,
-    isTranslateApplicable: (UpdatesItem) -> Boolean,
-    onTranslateChapter: (UpdatesItem, ChapterTranslateAction) -> Unit,
+    workOf: (UpdatesItem) -> List<ChapterRowWork>,
     modifier: Modifier = Modifier,
     nested: Boolean = false,
     showMemberTitle: Boolean = true,
 ) {
     val update = item.update
+    val work = workOf(item)
     // A nested row's chapter is the row's only line, so it reads as body text rather than a detail.
     val chapterRole = if (nested) TextRole.Body else TextRole.Supporting
     UpdatesBaseUiItem(
@@ -186,6 +180,7 @@ internal fun UnifiedUpdatesUiItem(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            ChapterWorkMarks(chapterWorkMarks(work), role = chapterRole)
 
             val readProgress = update.update.progressPosition
                 .takeIf { !update.update.read }
@@ -208,9 +203,7 @@ internal fun UnifiedUpdatesUiItem(
                     downloadStateProvider = item.downloadStateProvider,
                     downloadProgressProvider = item.downloadProgressProvider,
                     onClick = { onDownloadChapter(listOf(item), it) },
-                    translateStatusProvider = { translateStatusOf(item) },
-                    onTranslateClick = { action: ChapterTranslateAction -> onTranslateChapter(item, action) }
-                        .takeIf { isTranslateApplicable(item) },
+                    work = work,
                     downloadElsewhere = updatesDownloadElsewhere(listOf(item)),
                 )
             }

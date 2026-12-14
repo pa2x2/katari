@@ -1,8 +1,9 @@
 package eu.kanade.tachiyomi.ui.entry.translation
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.core.platform.PlatformContext
-import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
-import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translate.EntryTranslatePreparation
@@ -11,27 +12,23 @@ import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.state.ModelArtifactState
 import app.katari.presentation.kit.feedback.SnackbarDuration
-import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.text.recognition.api.component.TextRecognitionComponentId
 import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.model.TranslationModelDescriptor
 import app.katari.translation.api.provider.TranslationProviderDisclosure
-import eu.kanade.presentation.entry.translation.ChapterTranslateAction
+import eu.kanade.presentation.entry.chapterwork.ChapterWorkItem
 import eu.kanade.presentation.entry.translation.EntryTranslateSetupActions
+import eu.kanade.presentation.entry.translation.EntryTranslateSetupSheet
 import eu.kanade.presentation.entry.translation.EntryTranslateSetupState
-import eu.kanade.presentation.entry.translation.TranslatableChapter
-import eu.kanade.tachiyomi.source.entry.EntryType
-import kotlinx.coroutines.CoroutineScope
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkQueueing
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.Entry
@@ -40,70 +37,28 @@ import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
 
 /**
- * Translation of the chapters a screen lists: their statuses, the actions their menus offer, and the sheet that
- * settles prerequisites before chapters are queued.
- *
- * @param download queues the downloads of chapters that are translated once downloaded.
+ * Queueing of a screen's chapters for translation, with the sheet that settles prerequisites before chapters are
+ * queued.
  */
 class ChapterTranslationModel(
-    private val scope: CoroutineScope,
-    private val context: PlatformContext,
-    private val snackbarHostState: SnackbarHostState,
-    private val download: (List<TranslatableChapter>) -> Unit,
+    private val host: ChapterWorkHost,
     private val feature: EntryTranslateFeature,
     private val languages: EntryTranslationLanguagesFeature,
     private val setupHost: EntryTranslateSetupHost,
-) : EntryTranslateSetupActions {
+) : ChapterWorkQueueing, EntryTranslateSetupActions {
+    private val scope = host.scope
+
     private val mutableSheet = MutableStateFlow<EntryTranslateSetupState?>(null)
 
     /** The prerequisites sheet, shown while chapters wait for the user to settle what blocks their translation. */
-    val sheet: StateFlow<EntryTranslateSetupState?> = mutableSheet.asStateFlow()
+    private val sheet: StateFlow<EntryTranslateSetupState?> = mutableSheet.asStateFlow()
 
     private var modelWait: Job? = null
 
-    fun isApplicable(type: EntryType): Boolean = feature.isApplicable(type)
-
-    /** Statuses of the chapters of [entries] that are translated, queued or failed. */
-    fun statuses(entries: List<Entry>): Flow<Map<Long, EntryChapterWorkStatus>> {
-        val flows = entries.filter { isApplicable(it.type) }.map(feature::observeStatuses)
-        if (flows.isEmpty()) return flowOf(emptyMap())
-        return combine(flows) { maps -> maps.fold(emptyMap()) { all, map -> all + map } }
-    }
-
-    /** Statuses of every chapter in the translation queue, of any entry. */
-    fun queueStatuses(): Flow<Map<Long, EntryChapterWorkStatus>> =
-        feature.queue.map { queue -> queue.associate { it.chapterId to it.status } }
-
-    /** Runs [action] on [items]; [statuses] are the statuses they are shown with. */
-    fun run(
-        items: List<TranslatableChapter>,
-        action: ChapterTranslateAction,
-        statuses: Map<Long, EntryChapterWorkStatus>,
-    ) {
-        val ids = items.map { it.id }
-        when (action) {
-            // Chapters already translated or on their way are left alone; failed ones are queued afresh.
-            ChapterTranslateAction.TRANSLATE -> queue(
-                items.filter { statuses[it.id].let { it == null || it is EntryChapterWorkStatus.Failed } },
-            )
-            ChapterTranslateAction.TRANSLATE_AGAIN, ChapterTranslateAction.DOWNLOAD_AND_TRANSLATE -> queue(items)
-            ChapterTranslateAction.TRANSLATE_NOW -> scope.launch { feature.startNow(ids) }
-            ChapterTranslateAction.CANCEL -> scope.launch { feature.cancel(ids) }
-            ChapterTranslateAction.RETRY -> {
-                // Chapters that failed for want of setup go through the requirements again, where the user fixes them.
-                val (needSetup, others) = items.partition { item ->
-                    (statuses[item.id] as? EntryChapterWorkStatus.Failed)?.failure ==
-                        EntryChapterWorkFailure.SetupRequired
-                }
-                if (needSetup.isNotEmpty()) queue(needSetup)
-                if (others.isNotEmpty()) scope.launch { feature.retry(others.map { it.id }) }
-            }
-            ChapterTranslateAction.DELETE_TRANSLATION -> scope.launch {
-                items.groupBy { it.entry }.forEach { (entry, group) ->
-                    feature.deleteResults(entry, group.map { it.chapter })
-                }
-            }
-        }
+    @Composable
+    override fun Overlay() {
+        val sheet by sheet.collectAsStateWithLifecycle()
+        sheet?.let { EntryTranslateSetupSheet(it, this) }
     }
 
     override fun dismissSetup() {
@@ -192,7 +147,7 @@ class ChapterTranslationModel(
         }
     }
 
-    private fun queue(items: List<TranslatableChapter>) {
+    override fun queue(items: List<ChapterWorkItem>) {
         if (items.isEmpty()) return
         scope.launch {
             val prepared = prepare(items) ?: return@launch
@@ -205,14 +160,14 @@ class ChapterTranslationModel(
         }
     }
 
-    private suspend fun prepare(items: List<TranslatableChapter>): EntryTranslateSetupState? {
+    private suspend fun prepare(items: List<ChapterWorkItem>): EntryTranslateSetupState? {
         val preparations = items.map { it.entry }.distinctBy { it.id }
             .associateWith { entry -> feature.prepare(entry) ?: return null }
         return EntryTranslateSetupState(items, preparations, working = false)
     }
 
     private suspend fun enqueue(
-        items: List<TranslatableChapter>,
+        items: List<ChapterWorkItem>,
         ready: Map<Entry, EntryTranslatePreparation.Ready>,
     ) {
         items.groupBy { it.entry }.forEach { (entry, group) ->
@@ -220,15 +175,19 @@ class ChapterTranslationModel(
             feature.translate(entry, group.map { it.chapter }, setup, startNow = false)
         }
         // Translation items wait for downloads queued after them, so they see those downloads finish.
-        download(
+        host.download(
             items.filter {
                 it.downloadState == EntryDownloadState.NOT_DOWNLOADED || it.downloadState == EntryDownloadState.ERROR
             },
         )
         scope.launch {
-            val result = snackbarHostState.showSnackbar(
-                message = context.pluralStringResource(MR.plurals.chapter_translation_queued, items.size, items.size),
-                actionLabel = context.stringResource(MR.strings.action_undo),
+            val result = host.snackbarHostState.showSnackbar(
+                message = host.context.pluralStringResource(
+                    MR.plurals.chapter_translation_queued,
+                    items.size,
+                    items.size,
+                ),
+                actionLabel = host.context.stringResource(MR.strings.action_undo),
                 duration = SnackbarDuration.Short,
             )
             if (result == SnackbarResult.ActionPerformed) feature.cancel(items.map { it.id })

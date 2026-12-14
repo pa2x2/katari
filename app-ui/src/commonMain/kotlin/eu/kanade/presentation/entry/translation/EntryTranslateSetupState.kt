@@ -8,6 +8,7 @@ import app.katari.text.recognition.api.component.TextRecognitionComponentId
 import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.model.TranslationModelDescriptor
 import app.katari.translation.api.provider.TranslationProviderDisclosure
+import eu.kanade.presentation.entry.chapterwork.ChapterWorkItem
 import tachiyomi.domain.entry.model.Entry
 
 /**
@@ -17,7 +18,7 @@ import tachiyomi.domain.entry.model.Entry
  * @property working set while a fix the user started, such as a model download, is still running.
  */
 data class EntryTranslateSetupState(
-    val items: List<TranslatableChapter>,
+    val items: List<ChapterWorkItem>,
     val preparations: Map<Entry, EntryTranslatePreparation>,
     val working: Boolean,
 ) {

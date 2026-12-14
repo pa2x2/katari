@@ -82,7 +82,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A choice of fonts, each title drawn in its font | `FontChoiceRow` | |
 | A choice of app themes, each drawn as a small screen | `ThemeChoiceRow` | |
 | Sets a sheet's content to compact rows | `ProvideRowDensity` | Sheets set it; rows never pick density themselves |
-| A chapter, episode or table-of-contents entry, on the entry screen or in a reader or player list | `ChapterRow`, `ChapterMarks` | `progressFraction` adds a watched or read bar; in a list of several titles' copies of one chapter, `copies` ends the row in a chip unfolding the others (each a row at `depth` 1) and `origin` names a copy's title |
+| A chapter, episode or table-of-contents entry, on the entry screen or in a reader or player list | `ChapterRow`, `ChapterMarks`, `ChapterWorkMarks` | `progressFraction` adds a watched or read bar; in a list of several titles' copies of one chapter, `copies` ends the row in a chip unfolding the others (each a row at `depth` 1) and `origin` names a copy's title; `workMarks` follow the details with an icon per kind of background work on the chapter, such as its translation, toned by its state; `ChapterWorkMarks` draws them after other text, such as an Updates row's chapter name |
 | A row led by an entry's cover, such as an update or history item | `CoverRow` | `coverSlot = CoverRowSlot.Wide` when the list mixes landscape and book covers; no `cover` continues the row above. Entries to choose between by their cover, such as a migration's candidates or a title's possible duplicates, go in a `RowList` through `coverChoiceItems`: these rows in a column of rows, cards with large covers where its groups wrap (`CoverChoiceDetail.Brief` many to a line with the cover above, `Full` two to a line with it beside) |
 | A place a search found, with the match highlighted | `SearchResultRow` | |
 | A row with actions on a swipe from either edge | `SwipeActionsRow` | |
@@ -218,7 +218,6 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Progress as a ring or bar | `CircularProgressIndicator`, `LinearProgressIndicator`, `CombinedCircularProgressIndicator` | |
 | Progress of long-running work such as downloads | `WavyProgressIndicator` | |
 | How many parts of a whole are done, as a ring in one piece per part, such as a group of chapters' downloads | `SegmentedRing` | Sized and placed like a Material Symbols circle icon's ring, so an icon drawn over it sits inside |
-| A small mark on a control for work it stands for, such as translation | `ProgressBadge` | |
 | A placeholder for text or a detail still loading | `Modifier.skeleton` | |
 
 ## Text, icons and badges
