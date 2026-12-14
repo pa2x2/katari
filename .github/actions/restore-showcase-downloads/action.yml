@@ -12,10 +12,10 @@ runs:
   using: composite
   steps:
     # Outside the checkout, by an absolute path. The runner context that names the runner's temporary folder is not
-    # available to the job's env.
+    # available to the job's env. The value is the runner's own path, so no input reaches the environment file.
     - name: Locate the showcase cache
       shell: bash
-      run: echo "KATARI_SHOWCASE_CACHE=$RUNNER_TEMP/showcase-cache" >> "$GITHUB_ENV"
+      run: echo "KATARI_SHOWCASE_CACHE=$RUNNER_TEMP/showcase-cache" >> "$GITHUB_ENV" # zizmor: ignore[github-env]
 
     - name: Restore the downloads
       shell: bash

@@ -4,7 +4,8 @@ name: Showcase
 # of its own (a freshly wiped emulator, the desktop app on a private display, a browser), the groups side by side, and
 # proposes the ones that visibly changed, and the removal of any no scene captures any more, as a pull request against
 # the `assets` branch, which the website is built from.
-# It runs apart from the release workflow and never holds a release up.
+# It runs apart from the release workflow and never holds a release up. It restores no Actions cache: a restore unpacks
+# anywhere the runner's user can write, and the captures it proposes reach the website.
 on:
   release:
     types: [published]
@@ -106,15 +107,13 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-          cache-read-only: true
+          cache-disabled: true
 
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
-          cache: npm
-          cache-dependency-path: tools/showcase/package-lock.json
+          package-manager-cache: false
 
       # Upstream sites such as Project Gutenberg go down for hours and Wikimedia limits how often it is asked, so a run
       # starts from what the last run that downloaded anything kept. It is an artifact rather than an Actions cache: a
@@ -168,7 +167,7 @@ jobs:
           mkdir -p "$content"
           cp tools/showcase/extension/build/outputs/apk/showcase/extension-showcase.apk "$content/extension.apk"
           cp "$KATARI_SHOWCASE_CACHE/showcase.tachibk" "$KATARI_SHOWCASE_CACHE/mihon.tachibk" "$content/"
-          cp -r "$KATARI_SHOWCASE_CACHE/served" "$content/"
+          cp -R "$KATARI_SHOWCASE_CACHE/served" "$content/"
 
       - name: Upload what the capture jobs need
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -214,8 +213,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-          cache-read-only: true
+          cache-disabled: true
 
       - name: Build
         run: ./gradlew :app:assembleBenchmark :tools:showcase:capture:assembleShowcase
@@ -266,8 +264,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-          cache-read-only: true
+          cache-disabled: true
 
       # The release, which names itself and its version as people's installs do.
       - name: Build
@@ -331,8 +328,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
-          cache: npm
-          cache-dependency-path: tools/showcase/package-lock.json
+          package-manager-cache: false
 
       - name: Set up the emulator
         if: matrix.phone
@@ -358,8 +354,8 @@ jobs:
               exit 1
             fi
           done
-          tools="$(ls -d "$ANDROID_HOME"/cmdline-tools/latest* | sort -V | tail -n 1)"
-          if ! "$tools/bin/avdmanager" list device -c | grep -qx pixel_9a; then
+          tools="$(find "$ANDROID_HOME/cmdline-tools" -mindepth 1 -maxdepth 1 -name 'latest*' | sort -V | tail -n 1)"
+          if ! grep -qx pixel_9a < <("$tools/bin/avdmanager" list device -c); then
             echo "::error::The Android command-line tools have no pixel_9a device profile."
             exit 1
           fi
@@ -513,7 +509,7 @@ jobs:
           if [[ "$CAPTURED" == success ]]; then
             find "$downloads" -type f -delete
           fi
-          cp -r "$used/." "$downloads/"
+          cp -R "$used/." "$downloads/"
           ls "$downloads" > "$RUNNER_TEMP/kept-downloads"
           if cmp -s "$RUNNER_TEMP/restored-downloads" "$RUNNER_TEMP/kept-downloads"; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -554,8 +550,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
-          cache: npm
-          cache-dependency-path: tools/showcase/package-lock.json
+          package-manager-cache: false
 
       # The comparison reads a clip's format with ffprobe.
       - name: Install ffmpeg
@@ -599,10 +594,11 @@ jobs:
       pull-requests: write
 
     steps:
+      # Keeps the token, which pushes the proposal's branch.
       - name: Checkout published captures
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: assets
+          ref: assets # zizmor: ignore[artipacked]
 
       - name: Download the changed captures
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -632,7 +628,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --create "$branch"
-          cp -r "$RUNNER_TEMP/proposal/files/." .
+          cp -R "$RUNNER_TEMP/proposal/files/." .
           # The website shows only what the scenes capture, so a capture no scene takes any more goes too.
           jq -r '.retired[]' "$result" | while read -r name; do
             git rm --quiet -- "$name"

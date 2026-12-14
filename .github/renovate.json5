@@ -127,12 +127,6 @@
     },
     {
       customType: 'regex',
-      managerFilePatterns: ['/^\\.github/workflows/[^/]+\\.yml$/'],
-      matchStrings: ['npm install --global (?<depName>@?[^@\\s]+)@(?<currentValue>[^\\s]+)'],
-      datasourceTemplate: 'npm',
-    },
-    {
-      customType: 'regex',
       managerFilePatterns: ['/^gradle/katari\\.versions\\.toml$/'],
       matchStrings: ['\\nncnn = "(?<currentValue>\\d{8})"'],
       depNameTemplate: 'ncnn',
@@ -189,7 +183,7 @@
   // only the files named before its --, so those are all Renovate commits.
   packageRules: [
     {
-      matchFileNames: ['.github/workflows/**', '.github/actions/**'],
+      matchFileNames: ['.github/workflows/**', '.github/actions/**', '.github/hog/**'],
       commitMessagePrefix: 'ci:',
       groupName: 'CI',
     },
