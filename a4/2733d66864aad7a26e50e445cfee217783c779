@@ -1,0 +1,31 @@
+website/package-lock.json
+  s_be36dcacbe4c21::t_77021b248f5dda 19-22,27-91,315-355,435-444,723-784,789,800,810,1402,2152,2230-2401,2414-2439,2660-2692,2998-3021,3049-3058,3071-3077,3093-3109,3192-3214,3365-3371,3378-3387,3822-3831,4030-4036,4095-4110,4182-4198,4317,4459-4475,4496-4511,4607-4639,5016-5334,5341-5350,5366-5440
+website/package.json
+  s_be36dcacbe4c21::t_50fc53e52e698e 11,25-28
+website/src/guide/Question.astro
+  s_be36dcacbe4c21::t_d5c91ece71fe00 27
+website/src/guide/Snippet.astro
+  s_be36dcacbe4c21::t_c12de58a0c1f88 8
+website/src/media/PlatformSwitch.astro
+  s_be36dcacbe4c21::t_ec11247424c83c 21
+website/src/pages/docs/index.astro
+  s_be36dcacbe4c21::t_13c588e780faa5 56
+website/src/social/preview-card.ts
+  s_be36dcacbe4c21::t_7bb7cc24cc18e2 89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a42733d66864aad7a26e50e445cfee217783c779",
+  "prompts": {},
+  "sessions": {
+    "s_be36dcacbe4c21": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "39536a1d-c6a0-4d2d-93af-f9afd017ab11",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
