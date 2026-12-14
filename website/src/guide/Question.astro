@@ -24,7 +24,7 @@ const { id, question, open = false, platform } = Astro.props;
   // A link to a question, such as the header's Download, has to show its answer even when the visitor closed it.
   const openQuestion = (hash: string) => {
     const target = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
-    const question = target?.closest("details.question");
+    const question = target?.closest<HTMLDetailsElement>("details.question");
     if (question) question.open = true;
   };
   openQuestion(location.hash);

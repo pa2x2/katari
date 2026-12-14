@@ -86,7 +86,7 @@ const shots = () =>
         phone(capture("library.png"), 230, { left: 825, top: 80 }),
       ];
 
-export async function renderPreviewCard(): Promise<Uint8Array> {
+export async function renderPreviewCard(): Promise<Uint8Array<ArrayBuffer>> {
   const platforms = new Intl.ListFormat("en", { type: "conjunction" }).format(await offeredPlatforms());
   const card = element(
     "div",

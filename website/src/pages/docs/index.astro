@@ -53,7 +53,7 @@ const shortcuts = [
             <p>{shortcut.text}</p>
             <p class="links">
               {shortcut.links.map((link, index) => (
-                <>{index > 0 && ", "}<a href={link.href} {...(link.external ? leavesSite() : {})}>{link.label}</a></>
+                <>{index > 0 && ", "}<a href={link.href} {...("external" in link ? leavesSite() : {})}>{link.label}</a></>
               ))}
             </p>
           </div>
