@@ -2,8 +2,7 @@ package eu.kanade.presentation.more.settings.screen
 
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.entry.interactions.download.EntryDownloadSettingsFeature
-import app.katari.entry.interactions.translate.EntryTranslateFeature
-import app.katari.entry.interactions.translate.EntryTranslatePreferences
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.download.service.DownloadPreferences
 
@@ -12,7 +11,6 @@ interface DownloadSettingsGraph {
     val getCategories: GetCategories
     val downloadPreferences: DownloadPreferences
     val entryDownloadSettingsFeature: EntryDownloadSettingsFeature
-    val entryTranslatePreferences: EntryTranslatePreferences
-    val entryTranslateFeature: EntryTranslateFeature
+    val chapterWorkPresentations: Set<ChapterWorkPresentation>
     val networkConnectivity: NetworkConnectivity
 }

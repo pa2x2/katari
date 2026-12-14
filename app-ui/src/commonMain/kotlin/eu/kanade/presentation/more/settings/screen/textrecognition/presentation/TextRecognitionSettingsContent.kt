@@ -1,16 +1,25 @@
 package eu.kanade.presentation.more.settings.screen.textrecognition.presentation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.state.ModelArtifactState
 import app.katari.model.artifacts.ui.state.formatModelArtifactSize
+import app.katari.model.compute.ui.ModelComputeDialog
+import app.katari.model.compute.ui.ModelComputeViewModel
+import app.katari.model.compute.ui.modelComputeSummary
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.text.recognition.api.host.TextRecognitionHostActions
 import app.katari.text.recognition.ui.models.TextRecognitionStoredModels
 import app.katari.text.recognition.ui.settings.TextRecognitionPlaygroundState
 import app.katari.text.recognition.ui.settings.TextRecognitionSettingsState
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.GuideButton
 import eu.kanade.presentation.more.settings.PreferenceScreen
 import eu.kanade.presentation.more.settings.widget.draft.SettingsDraftSaveBar
@@ -36,7 +45,11 @@ internal fun TextRecognitionSettingsContent(
     observeModels: (List<ModelArtifactDescriptor>) -> Flow<Map<ModelArtifactDescriptor, ModelArtifactState>>,
     onSave: () -> Unit,
     onDiscard: () -> Unit,
+    compute: ModelComputeViewModel = metroViewModel(),
 ) {
+    val computeStatus by compute.status.collectAsState()
+    var choosingCompute by rememberSaveable { mutableStateOf(false) }
+    if (choosingCompute) ModelComputeDialog(onDismissRequest = { choosingCompute = false }, model = compute)
     val navigateUp = rememberSettingsDraftLeaveGuard(
         hasUnsavedChanges = state.hasUnsavedProfileChanges,
         saveEnabled = state.hasUnsavedProfileChanges,
@@ -75,11 +88,13 @@ internal fun TextRecognitionSettingsContent(
                         state.draft.overrides.size,
                     )
                 },
+                compute = computeStatus?.let { modelComputeSummary(it) },
                 storage = storedModels?.let {
                     storageSummary(it)
                 } ?: stringResource(MR.strings.model_artifacts_summary),
                 onChooseEngine = onChooseEngine,
                 onChooseLanguages = onChooseLanguages,
+                onChooseCompute = { choosingCompute = true },
                 onOpenModels = onOpenModels,
                 playground = {
                     TextRecognitionPlayground(

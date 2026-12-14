@@ -32,14 +32,14 @@ class DefaultEntryMediaSessionFeatureTest {
                 mediaSession = types,
                 progress = types,
                 download = types,
-                translateAhead = emptySet(),
+                workAhead = emptySet(),
             ),
             incognitoState = { sourceId -> sourceId == event.visibleEntry.source },
             entryRepository = { repository },
             progress = { progress },
             downloads = { downloads },
             history = { history },
-            translateAhead = { error("Translate ahead does not apply") },
+            workAhead = { error("Chapter work ahead does not apply") },
             settledListeners = { emptySet() },
         )
 

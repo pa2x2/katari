@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.manga.reader.image.strips
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import app.katari.core.image.PlatformBitmap
@@ -12,6 +13,7 @@ import app.katari.entry.interactions.manga.reader.image.layout.PageImagePiece
 import app.katari.entry.interactions.manga.reader.image.layout.displayedSize
 import app.katari.entry.interactions.manga.reader.image.layout.pieces
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
+import app.katari.entry.interactions.manga.reader.image.tiles.APRON_TEXELS
 import app.katari.entry.interactions.manga.reader.image.tiles.DecodedTile
 import app.katari.entry.interactions.manga.reader.image.tiles.PageTile
 import app.katari.entry.interactions.manga.reader.image.tiles.sampleSizeFor
@@ -86,7 +88,7 @@ private suspend fun PageImage.Still.decodeWhole(
 }
 
 // Bands of about BAND_BYTES each, so each takes about as long to upload; each band's region maps its decoded rows
-// back onto the image's own
+// back onto the image's own, and its pixels add the rows around it a draw filter reads
 private fun PlatformBitmap.cutIntoBands(imageSize: IntSize): Map<PageTile, DecodedTile> {
     val bandRows = (BAND_BYTES / (pixelWidth.toLong() * BYTES_PER_PIXEL)).toInt().coerceIn(1, pixelHeight)
     val rowScale = imageSize.height.toFloat() / pixelHeight
@@ -100,7 +102,10 @@ private fun PlatformBitmap.cutIntoBands(imageSize: IntSize): Map<PageTile, Decod
                 right = imageSize.width,
                 bottom = if (bottom == pixelHeight) imageSize.height else (bottom * rowScale).toInt(),
             )
-            bands[PageTile(region, sampleSize = 1)] = DecodedTile(copyRows(top, bottom))
+            val copiedTop = maxOf(0, top - APRON_TEXELS)
+            val copiedBottom = minOf(pixelHeight, bottom + APRON_TEXELS)
+            val covered = Rect(0f, copiedTop * rowScale, imageSize.width.toFloat(), copiedBottom * rowScale)
+            bands[PageTile(region, sampleSize = 1)] = DecodedTile(copyRows(copiedTop, copiedBottom), covered)
         }
     } catch (e: Throwable) {
         bands.values.forEach { it.pixels.release() }

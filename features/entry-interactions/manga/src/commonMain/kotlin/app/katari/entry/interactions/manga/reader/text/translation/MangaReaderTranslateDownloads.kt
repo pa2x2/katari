@@ -52,7 +52,7 @@ internal class MangaReaderTranslateDownloads(
         scope.launch {
             val _ = languages.setTranslateDownloads(entry, enabled)
             offered.value = if (enabled) {
-                translate.untranslatedDownloads(entry).takeIf { it.isNotEmpty() }?.let { Offer(entry, it) }
+                translate.undoneDownloads(entry).takeIf { it.isNotEmpty() }?.let { Offer(entry, it) }
             } else {
                 null
             }
@@ -62,7 +62,7 @@ internal class MangaReaderTranslateDownloads(
     fun acceptOffer() {
         val offer = offered.value ?: return
         offered.value = null
-        scope.launch { translate.translateWithCurrentSettings(offer.entry, offer.chapters) }
+        scope.launch { translate.enqueueWithCurrentSettings(offer.entry, offer.chapters) }
     }
 
     fun declineOffer() {

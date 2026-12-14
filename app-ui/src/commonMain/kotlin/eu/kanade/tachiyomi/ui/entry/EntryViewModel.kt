@@ -23,8 +23,6 @@ import app.katari.entry.interactions.migration.EntryMigrationSubject
 import app.katari.entry.interactions.navigation.EntryContinueFeature
 import app.katari.entry.interactions.navigation.EntryContinueResult
 import app.katari.entry.interactions.navigation.EntryContinueTargetResult
-import app.katari.entry.interactions.translate.EntryTranslateFeature
-import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.Assisted
@@ -47,6 +45,9 @@ import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterSelection
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterVersionRow
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryMergeVersionFailure
 import eu.kanade.tachiyomi.ui.entry.chapters.buildChapterPresentation
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWork
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import eu.kanade.tachiyomi.ui.entry.downloads.EntryChapterDownloads
 import eu.kanade.tachiyomi.ui.entry.library.EntryLibraryModel
 import eu.kanade.tachiyomi.ui.entry.members.EntryMembers
@@ -57,8 +58,6 @@ import eu.kanade.tachiyomi.ui.entry.olderchapters.EntryOlderChapters
 import eu.kanade.tachiyomi.ui.entry.olderchapters.OlderChaptersStatus
 import eu.kanade.tachiyomi.ui.entry.preview.EntryPreviewModel
 import eu.kanade.tachiyomi.ui.entry.refresh.EntrySourceRefresh
-import eu.kanade.tachiyomi.ui.entry.translation.ChapterTranslationModel
-import eu.kanade.tachiyomi.ui.entry.translation.EntryTranslateSetupHost
 import eu.kanade.tachiyomi.util.lang.toStoredDisplayName
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.PersistentList
@@ -144,9 +143,7 @@ class EntryViewModel(
     marksFactory: EntryChapterMarks.Factory,
     downloadsFactory: EntryChapterDownloads.Factory,
     private val olderChapters: EntryOlderChapters,
-    translateFeature: EntryTranslateFeature,
-    translationLanguages: EntryTranslationLanguagesFeature,
-    translationSetupHost: EntryTranslateSetupHost,
+    chapterWorkPresentations: Set<ChapterWorkPresentation>,
 ) : GatedStateViewModel<EntryViewModel.State>(State.Loading) {
 
     @AssistedFactory
@@ -158,18 +155,18 @@ class EntryViewModel(
 
     val snackbarHostState = SnackbarHostState()
 
-    /** Translation of the listed chapters; chapters to translate that are not downloaded yet are downloaded. */
-    val translation = ChapterTranslationModel(
-        scope = viewModelScope,
-        context = context,
-        snackbarHostState = snackbarHostState,
-        download = { chapters ->
-            val ids = chapters.mapTo(HashSet()) { it.id }
-            downloads.start(successState?.chapters.orEmpty().filter { it.id in ids }, startNow = false)
-        },
-        feature = translateFeature,
-        languages = translationLanguages,
-        setupHost = translationSetupHost,
+    /** Background work on the listed chapters; chapters to work on that are not downloaded yet are downloaded. */
+    val chapterWork = ChapterWork(
+        host = ChapterWorkHost(
+            scope = viewModelScope,
+            context = context,
+            snackbarHostState = snackbarHostState,
+            download = { chapters ->
+                val ids = chapters.mapTo(HashSet()) { it.id }
+                downloads.start(successState?.chapters.orEmpty().filter { it.id in ids }, startNow = false)
+            },
+        ),
+        presentations = chapterWorkPresentations,
     )
 
     private val successState: State.Success?

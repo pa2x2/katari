@@ -1,5 +1,7 @@
 package app.katari.entry.interactions.translate
 
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkProgress
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkResult
 import app.katari.entry.interactions.runtime.combinedLatestUnit
 import app.katari.entry.interactions.runtime.requireProcessor
 import app.katari.entry.interactions.translation.EntryTranslationLanguageChoices
@@ -23,8 +25,8 @@ interface EntryTranslateInteraction {
         entry: Entry,
         chapter: EntryChapter,
         setup: EntryTranslateSetup,
-        onProgress: (EntryTranslateProgress) -> Unit,
-    ): EntryTranslateResult
+        onProgress: (EntryChapterWorkProgress) -> Unit,
+    ): EntryChapterWorkResult
 
     suspend fun deleteTranslation(entry: Entry, chapters: List<EntryChapter>)
 }
@@ -46,8 +48,8 @@ internal class EntryTranslateInteractionDispatch(
         entry: Entry,
         chapter: EntryChapter,
         setup: EntryTranslateSetup,
-        onProgress: (EntryTranslateProgress) -> Unit,
-    ): EntryTranslateResult =
+        onProgress: (EntryChapterWorkProgress) -> Unit,
+    ): EntryChapterWorkResult =
         processors.requireProcessor("translate", entry.type).translate(entry, chapter, setup, onProgress)
 
     override suspend fun deleteTranslation(entry: Entry, chapters: List<EntryChapter>) {

@@ -1,13 +1,13 @@
 package app.katari.entry.interactions.media.session
 
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkHandler
+import app.katari.entry.interactions.chapterwork.ahead.EntryChapterWorkAhead
 import app.katari.entry.interactions.download.EntryDownloadLifecycleFeature
 import app.katari.entry.interactions.download.EntryDownloadProcessor
 import app.katari.entry.interactions.history.EntryHistoryFeature
 import app.katari.entry.interactions.media.EntryMediaSessionProcessor
 import app.katari.entry.interactions.state.EntryProgressFeature
 import app.katari.entry.interactions.state.EntryProgressProcessor
-import app.katari.entry.interactions.translate.EntryTranslateProcessor
-import app.katari.entry.interactions.translate.ahead.EntryTranslateAhead
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -33,27 +33,27 @@ object EntryMediaSessionBindings {
         mediaSessionProcessors: Map<EntryType, EntryMediaSessionProcessor>,
         progressProcessors: Map<EntryType, EntryProgressProcessor>,
         downloadProcessors: Map<EntryType, EntryDownloadProcessor>,
-        translateProcessors: Map<EntryType, EntryTranslateProcessor>,
+        workHandlers: Set<EntryChapterWorkHandler>,
         incognitoState: EntryMediaSessionIncognitoState,
         entryRepository: () -> EntryRepository,
         progress: () -> EntryProgressFeature,
         downloads: () -> EntryDownloadLifecycleFeature,
         history: () -> EntryHistoryFeature,
-        translateAhead: () -> EntryTranslateAhead,
+        workAhead: () -> EntryChapterWorkAhead,
         settledListeners: () -> Set<EntryMediaSessionSettledListener>,
     ): EntryMediaSessionFeature = DefaultEntryMediaSessionFeature(
         types = EntryMediaSessionTypes(
             mediaSession = mediaSessionProcessors.keys,
             progress = progressProcessors.keys,
             download = downloadProcessors.keys,
-            translateAhead = translateProcessors.keys intersect downloadProcessors.keys,
+            workAhead = workHandlers.flatMapTo(HashSet()) { it.types } intersect downloadProcessors.keys,
         ),
         incognitoState = incognitoState,
         entryRepository = entryRepository,
         progress = progress,
         downloads = downloads,
         history = history,
-        translateAhead = translateAhead,
+        workAhead = workAhead,
         settledListeners = settledListeners,
     )
 }

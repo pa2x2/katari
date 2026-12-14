@@ -28,12 +28,13 @@ sealed interface NotificationCommand {
     @Serializable
     data object CancelDownloads : NotificationCommand
 
+    /** Pauses one kind of background chapter work, named by its kind's id. */
     @Serializable
-    data object PauseTranslations : NotificationCommand
+    data class PauseChapterWork(val kind: String) : NotificationCommand
 
     @Serializable
-    data object ResumeTranslations : NotificationCommand
+    data class ResumeChapterWork(val kind: String) : NotificationCommand
 
     @Serializable
-    data object CancelTranslations : NotificationCommand
+    data class CancelChapterWork(val kind: String) : NotificationCommand
 }

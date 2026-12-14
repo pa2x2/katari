@@ -87,6 +87,13 @@ internal class StripViewer(
 
     internal val textSurfaces = ViewerTextSurfaces(decorations = { viewModel.textSession.decoration(it) })
 
+    override fun pagesPlacement(): Any = listOf(
+        listState.firstVisibleItemIndex,
+        listState.firstVisibleItemScrollOffset,
+        zoom.scale,
+        zoom.panX,
+    )
+
     override fun visibleTextSurfaces(): List<MangaPageTextSurface> = textSurfaces.visible()
 
     override fun preloadedTextSurfaces(): List<MangaPageTextSurface> = textSurfaces.preloaded()

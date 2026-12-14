@@ -4,12 +4,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import app.katari.core.image.draw.ImageScaling
+import app.katari.core.image.draw.runtimeShadersSupported
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.ReadingMode
+import app.katari.entry.interactions.reader.settings.titleRes
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingDefinition
 import app.katari.entry.viewer.settings.asProfilePreference
@@ -141,6 +144,24 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = settings.profilePreference(settingBinder, settings.display.showPageNumber),
                     title = stringResource(MR.strings.pref_show_page_number),
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = settings.profilePreference(settingBinder, settings.display.imageScaling),
+                    entries = ImageScaling.entries.associateWith { stringResource(it.titleRes) },
+                    title = stringResource(MR.strings.pref_image_scaling_filter),
+                    visible = runtimeShadersSupported,
+                ),
+                Preference.PreferenceItem.SliderPreference(
+                    preference = settings.profilePreference(settingBinder, settings.display.imageSharpening),
+                    valueRange = MangaReaderSettings.IMAGE_SHARPENING_STEPS,
+                    title = stringResource(MR.strings.pref_image_sharpening),
+                    valueText = {
+                        when (it) {
+                            0 -> stringResource(MR.strings.off)
+                            else -> stringResource(MR.strings.percent, it)
+                        }
+                    },
+                    visible = runtimeShadersSupported,
                 ),
             ),
         )

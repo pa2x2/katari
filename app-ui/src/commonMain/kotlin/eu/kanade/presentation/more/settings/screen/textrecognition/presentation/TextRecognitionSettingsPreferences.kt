@@ -2,6 +2,7 @@ package eu.kanade.presentation.more.settings.screen.textrecognition.presentation
 
 import androidx.compose.runtime.Composable
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.more.settings.screen.models.onDeviceModelsGroup
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -13,9 +14,11 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun textRecognitionSettingsPreferences(
     engine: String? = null,
     languages: String? = null,
+    compute: String? = null,
     storage: String? = null,
     onChooseEngine: (() -> Unit)? = null,
     onChooseLanguages: (() -> Unit)? = null,
+    onChooseCompute: (() -> Unit)? = null,
     onOpenModels: (() -> Unit)? = null,
     playground: @Composable () -> Unit = {},
 ): List<Preference> = listOf(
@@ -38,17 +41,7 @@ internal fun textRecognitionSettingsPreferences(
             ),
         ),
     ),
-    Preference.PreferenceGroup(
-        title = stringResource(MR.strings.pref_storage),
-        preferenceItems = listOf(
-            Preference.PreferenceItem.TextPreference(
-                title = stringResource(MR.strings.model_artifacts_title),
-                subtitle = storage,
-                opensPage = true,
-                onClick = onOpenModels,
-            ),
-        ),
-    ),
+    onDeviceModelsGroup(compute, storage, onChooseCompute, onOpenModels),
     Preference.PreferenceGroup(
         title = stringResource(MR.strings.text_recognition_settings_try_it),
         preferenceItems = listOf(

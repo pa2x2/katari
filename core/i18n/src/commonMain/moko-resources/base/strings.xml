@@ -545,6 +545,20 @@
     <string name="model_artifacts_failure_storage">Could not save the model: %s</string>
     <string name="model_artifacts_failure_preparation">Could not prepare the model: %s</string>
     <string name="model_artifacts_failure_unknown">unknown error</string>
+    <string name="on_device_models">On-device models</string>
+    <string name="model_compute_title">Run models on</string>
+    <string name="model_compute_automatic">Automatic</string>
+    <string name="model_compute_automatic_summary">The GPU when a quick check finds it right and faster, else the CPU</string>
+    <string name="model_compute_gpu">GPU</string>
+    <string name="model_compute_gpu_summary">Fastest, but some GPUs give wrong results or stop the app</string>
+    <string name="model_compute_cpu">CPU</string>
+    <string name="model_compute_cpu_summary">Slower, but always works</string>
+    <string name="model_compute_no_gpu">No GPU was found</string>
+    <string name="model_compute_cpu_no_gpu">CPU, because no GPU was found</string>
+    <string name="model_compute_cpu_gpu_check_failed">CPU, because the GPU failed a check</string>
+    <string name="model_compute_cpu_faster">CPU, because it is faster than the GPU</string>
+    <string name="model_compute_cpu_gpu_crashed">CPU, because the GPU stopped the app</string>
+    <string name="model_compute_gpu_crashed_message">On-device models now run on the CPU, because the GPU stopped the app.</string>
     <!-- Text recognition -->
     <string name="text_recognition_title">Text recognition</string>
     <string name="text_recognition_settings_summary">Recognition engine, languages, and downloaded models</string>
@@ -1430,6 +1444,12 @@
     <string name="pref_progressive_image_loading_summary">Display downloaded portions of supported images before the download finishes. Disable this if images fail to render correctly</string>
     <string name="pref_display_profile">Custom display profile</string>
     <string name="pref_crop_borders">Crop borders</string>
+    <string name="pref_image_scaling_filter">Scaling filter</string>
+    <string name="pref_image_sharpening">Sharpening</string>
+    <!-- The scaling filter choice that draws pages as they always were, without a filter -->
+    <string name="image_scaling_standard">Standard</string>
+    <!-- AMD FidelityFX Super Resolution 1, a scaling filter's product name -->
+    <string name="image_scaling_fsr_1" translatable="false">FSR 1</string>
     <string name="pref_custom_brightness">Custom brightness</string>
     <string name="pref_grayscale">Grayscale</string>
     <string name="pref_inverted_colors">Inverted</string>

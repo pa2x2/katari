@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.manga.reader.settings
 
+import app.katari.core.image.draw.ImageScaling
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.PageTurn
@@ -50,6 +51,8 @@ internal class MangaReaderSettingsBindings private constructor(
     val showNavigationBar: ViewerSettingBinding<Boolean> get() = binding(definitions.display.showNavigationBar)
     val drawUnderCutout: ViewerSettingBinding<Boolean> get() = binding(definitions.display.drawUnderCutout)
     val keepScreenOn: ViewerSettingBinding<Boolean> get() = binding(definitions.display.keepScreenOn)
+    val imageScaling: ViewerSettingBinding<ImageScaling> get() = binding(definitions.display.imageScaling)
+    val imageSharpening: ViewerSettingBinding<Int> get() = binding(definitions.display.imageSharpening)
     val showReadingMode: ViewerSettingBinding<Boolean> get() = binding(definitions.display.showReadingMode)
     val showNavigationOverlayOnStart: ViewerSettingBinding<Boolean>
         get() = binding(definitions.display.showNavigationOverlayOnStart)

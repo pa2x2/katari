@@ -1,25 +1,33 @@
 package app.katari.model.engine.ncnn
 
-class NcnnNet private constructor(private val handle: Long) : AutoCloseable {
+import app.katari.model.engine.gpu.GpuRuns
+
+class NcnnNet private constructor(private val handle: Long, private val gpu: GpuRuns?) : AutoCloseable {
 
     /** A net with KV caches needs the [cache] its fed-back tensors came from. */
-    fun <T> extract(cache: NcnnCacheAllocator? = null, block: (NcnnExtractor) -> T): T =
-        NcnnExtractor(NcnnNative.createExtractor(handle, cache?.handle ?: 0L)).use(block)
+    fun <T> extract(cache: NcnnCacheAllocator? = null, block: (NcnnExtractor) -> T): T {
+        val run = { NcnnExtractor(NcnnNative.createExtractor(handle, cache?.handle ?: 0L)).use(block) }
+        return if (gpu == null) run() else gpu.around(run)
+    }
 
     override fun close() {
-        NcnnNative.destroyNet(handle)
+        val destroy = { NcnnNative.destroyNet(handle) }
+        if (gpu == null) destroy() else gpu.around(destroy)
     }
 
     companion object {
-        /** [gpu] runs the net on Vulkan, in fp32, when the system has a device, and on the CPU otherwise. */
-        fun load(model: NcnnModel, threads: Int, gpu: Boolean): NcnnNet = NcnnNet(
-            NcnnNative.createNet(
-                graph = model.graph.absolutePath,
-                weights = model.weights.absolutePath,
-                threads = threads,
-                halfPrecision = model.halfPrecision,
-                gpu = gpu,
-            ),
-        )
+        /** With [gpu], the net runs on Vulkan, in fp32, and its loads and runs count as GPU runs; else on the CPU. */
+        fun load(model: NcnnModel, threads: Int, gpu: GpuRuns?): NcnnNet {
+            val create = {
+                NcnnNative.createNet(
+                    graph = model.graph.absolutePath,
+                    weights = model.weights.absolutePath,
+                    threads = threads,
+                    halfPrecision = model.halfPrecision,
+                    gpu = gpu != null,
+                )
+            }
+            return NcnnNet(if (gpu == null) create() else gpu.around(create), gpu)
+        }
     }
 }

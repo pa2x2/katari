@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import app.katari.core.image.draw.runtimeShadersSupported
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
@@ -33,8 +34,8 @@ private val themes = mapOf(
 )
 
 /**
- * The comic's Appearance tab: the background, how pages are scaled and laid out in the reading mode in use, and the
- * colour filters over them.
+ * The comic's Appearance tab: the background, how pages are scaled and laid out in the reading mode in use, how sharp
+ * they are drawn, and the colour filters over them.
  */
 @Composable
 internal fun ColumnScope.AppearanceSettingsPage(screenModel: ReaderSettingsScreenModel) {
@@ -53,6 +54,11 @@ internal fun ColumnScope.AppearanceSettingsPage(screenModel: ReaderSettingsScree
         StripPageAppearance(screenModel)
     } else {
         PagedPageAppearance(screenModel)
+    }
+
+    if (runtimeShadersSupported) {
+        RowGroupGap()
+        PageSharpnessSettings(settings)
     }
 
     RowGroupGap()
