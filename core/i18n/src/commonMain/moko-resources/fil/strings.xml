@@ -20,7 +20,6 @@
     <string name="action_pin">I-pin</string>
     <string name="action_disable">Di-paganahin</string>
     <string name="action_display_show_tabs">Ipakita ang mga tab ng kategorya</string>
-    <string name="action_display_download_badge">Bilang ng kabanatang na-download</string>
     <string name="action_display_comfortable_grid">Kumportableng grid</string>
     <string name="action_display_list">Listahan</string>
     <string name="action_display_grid">Siksik na grid</string>
@@ -56,9 +55,7 @@
     <string name="action_select_inverse">Baligtarin</string>
     <string name="action_select_all">Piliin lahat</string>
     <string name="action_search">Maghanap</string>
-    <string name="action_sort_latest_chapter">Pinakabagong kabanata</string>
     <string name="action_sort_last_read">Huling binasa</string>
-    <string name="action_sort_total">Dami ng kabanata</string>
     <string name="action_sort_alpha">Pa-alpabeto</string>
     <string name="action_filter_unread">Hindi Nabasa</string>
     <string name="action_filter_bookmarked">Na-bookmark</string>
@@ -100,11 +97,7 @@
     <string name="pref_category_general">Pangkalahatan</string>
     <string name="loading">Naglo-load…</string>
     <string name="app_not_available">Hindi magagamit ang app</string>
-    <string name="second_to_last">Pangalawa sa huling kabanata</string>
-    <string name="last_read_chapter">Huling nabasang kabanata</string>
     <string name="disabled">Di-pinagana</string>
-    <string name="pref_remove_after_marked_as_read">Pagkatapos na manu-manong namarka bilang nabasa na</string>
-    <string name="pref_remove_after_read">Pagkatapos basahin, awtomatikong burahin</string>
     <string name="pref_webtoon_side_padding">Kapal ng gilid</string>
     <string name="pref_category_reading">Pagbabasa</string>
     <string name="color_filter_r_value">Pula</string>
@@ -200,10 +193,6 @@
     <string name="backup_created">Nai-backup na</string>
     <string name="pref_restore_backup">I-restore ang backup</string>
     <string name="pref_create_backup">Gumawa ng backup</string>
-    <string name="pref_download_new">I-download ang mga bagong kabanata</string>
-    <string name="fifth_to_last">Panlima sa huling kabanata</string>
-    <string name="fourth_to_last">Pang-apat sa huling kabanata</string>
-    <string name="third_to_last">Pangatlo sa huling kabanata</string>
     <string name="pref_category_reading_mode">Pagbasa</string>
     <string name="pref_category_theme">Tema</string>
     <string name="action_sort_date_added">Petsa ng pagdagdag</string>
@@ -214,7 +203,6 @@
     <string name="tapping_inverted_none">Wala</string>
     <string name="channel_common">Pangkaraniwan</string>
     <string name="download_notifier_download_paused">Naka-pause ang mga download</string>
-    <string name="download_notifier_unknown_error">Di ma-download ang kabanata dahil sa isang di-inaasahang error</string>
     <string name="download_notifier_downloader_title">Taga-download</string>
     <string name="information_webview_outdated">Paki-update ang WebView app para sa mas mahusay na pagkakatugma</string>
     <string name="information_webview_required">Kinakailangan ng app ang WebView upang gumana ito</string>
@@ -222,7 +210,6 @@
     <string name="notification_first_add_to_library">Maaaring ilagay ang entry sa iyong library bago ito gawin</string>
     <string name="notification_cover_update_failed">Bigong ma-update ang pabalat</string>
     <string name="notification_chapters_multiple">Mga kabanata %1$s</string>
-    <string name="notification_chapters_single_and_more">Kabanata %1$s at karagdagang %2$d iba pa</string>
     <string name="action_copy">Kopyahin</string>
     <string name="migration_selection_prompt">Pumili ng paglilipatang source</string>
     <string name="migration_dialog_what_to_include">Pumili ng data na isama</string>
@@ -246,8 +233,6 @@
     <string name="set_as_cover">Gawin itong pabalat</string>
     <string name="custom_filter">Custom na pansala</string>
     <string name="picture_saved">Na-save na ang larawan</string>
-    <string name="dialog_with_checkbox_reset">I-reset ang lahat ng kabanata sa entry na ito</string>
-    <string name="dialog_with_checkbox_remove_description">Tatanggalin nito ang petsa ng pagbasa sa kabanatang ito. Sigurado ka ba?</string>
     <string name="error_category_exists">Mayroong kapangalan ang kategoryang ito!</string>
     <string name="title">Pamagat</string>
     <string name="paused">Naka-pause</string>
@@ -262,7 +247,6 @@
     <string name="snack_add_to_library">Idagdag sa Aklatan?</string>
     <string name="source_not_installed">Di naka-install ang source: %1$s</string>
     <string name="copied_to_clipboard">Kinopya sa clipboard: \n%1$s</string>
-    <string name="delete_downloads_for_manga">Burahin ang mga na-download na kabanata?</string>
     <string name="manga_info_expand">Palawakin</string>
     <string name="manga_info_collapse">Bawasan</string>
     <string name="remove_from_library">Tanggalin sa Aklatan</string>
@@ -299,7 +283,6 @@
     <string name="pref_clear_database_summary">Burahin ang kasaysasan sa mga entry na hindi naka-save sa iyong aklatan</string>
     <string name="pref_clear_database">Linisin ang database</string>
     <string name="cache_delete_error">Nagka-error habang nililinis</string>
-    <string name="cache_deleted">Nalinisan na ang cache, natanggal ang %1$d na file</string>
     <string name="label_data">Data</string>
     <string name="cookies_cleared">Nalinis na ang mga cookie</string>
     <string name="requires_app_restart">Nangangailangang buksan muli ang app para gumana</string>
@@ -318,8 +301,6 @@
     <string name="channel_complete">Tapos na</string>
     <string name="channel_errors">Mga error</string>
     <string name="channel_progress">Takbo</string>
-    <string name="pref_remove_bookmarked_chapters">Payagan ang pagtanggal ng mga naka-bookmark na kabanata</string>
-    <string name="pref_category_delete_chapters">Magbura ng kabanata</string>
     <string name="no_chapters_error">Walang nakitang kabanata</string>
     <string name="confirm_set_chapter_settings">Gusto mo bang i-save at ipagpaubaya ang pagsasaayos na ito?</string>
     <string name="action_set_as_default">I-set bilang default</string>
@@ -327,7 +308,6 @@
     <string name="share_page_info">%1$s: %2$s, pahina %3$d</string>
     <string name="also_set_chapter_settings_for_library">Ilapat din sa lahat ng mga entry sa aking aklatan</string>
     <string name="chapter_settings">Pagsasaayos ng Kabanata</string>
-    <string name="downloaded_chapters">Bilang ng na-download</string>
     <string name="manga_from_library">Mula sa Aklatan</string>
     <string name="action_search_settings">Maghanap ng setting</string>
     <string name="pref_incognito_mode_summary">Pinapa-pause ang kasaysayan ng pagbabasa</string>
@@ -352,7 +332,6 @@
     <string name="action_display_show_number_of_items">Ipakita ang bilang ng mga aytem</string>
     <string name="pref_dual_page_invert_summary">Kung sakaling hindi sumasakto sa direksyon ng pagbabasa ang paghahati sa malalapad na pahina</string>
     <string name="pref_dual_page_invert">Baligtarin ang paghahati sa pahina</string>
-    <string name="backup_restore_content_full">Kailangan mong i-install muli ang mga nawawalang extension pagkatapos para magamit ang mga ito.</string>
     <string name="pref_dns_over_https">DNS kesa HTTPS (DoH)</string>
     <string name="pref_download_new_categories_details">Ang mga entry sa mga ibinukod na kategorya ay hindi mada-download kahit na sila ay kasama rin sa mga kategoryang kasama.</string>
     <string name="pref_category_auto_download">Awtomatikong pag-download</string>
@@ -364,7 +343,6 @@
     <string name="exclude">Na-ibukod: %s</string>
     <string name="include">Kasali ang: %s</string>
     <string name="none">Wala</string>
-    <string name="action_sort_chapter_fetch_date">Petsa ng pagkuha ng kabanata</string>
     <string name="clipboard_copy_error">Bigong makopya sa clipboard</string>
     <string name="rotation_landscape">Pahiga</string>
     <string name="rotation_portrait">Patayo</string>
@@ -390,7 +368,6 @@
     <string name="manga_cover">Pabalat</string>
     <string name="off">Naka-off</string>
     <string name="on">Naka-on</string>
-    <string name="categorized_display_settings">Mga setting ng bawat kategorya para sa pagbubukod-bukod</string>
     <string name="information_empty_category_dialog">Wala ka pang kategorya.</string>
     <string name="action_start_downloading_now">Simulan ang pag-download ngayon</string>
     <string name="restore_miui_warning">Maaaring hindi gumana nang maayos ang pag-backup/pag-restore kung nakasara ang MIUI optimization.</string>
@@ -416,7 +393,6 @@
     <string name="confirm_lock_change">Patotohanan para makumpirma ang pagbabago</string>
     <string name="label_default">Default</string>
     <string name="getting_started_guide">Gabay sa Pagsisimula</string>
-    <string name="pref_tablet_ui_mode">Pang-tablet na UI</string>
     <string name="pref_remove_exclude_categories">Mga na-ibukod na mga kategorya</string>
     <string name="ext_app_info">Tungkol sa app</string>
     <string name="ext_installer_shizuku_unavailable_dialog">I-Install at buksan ang Shizuku para magamit ito bilang taga-install ng extension.</string>
@@ -431,10 +407,8 @@
     <string name="label_warning">Babala</string>
     <string name="update_72hour">Kada 3 araw</string>
     <string name="ext_update_all">I-update lahat</string>
-    <string name="clear_database_source_item_count">%1$d na entry sa database na wala sa aklatan</string>
     <string name="database_clean">Walang malilinis</string>
     <string name="extension_api_error">Bigong makuha ng mga available na extension</string>
-    <string name="save_chapter_as_cbz">I-save bilang CBZ archive</string>
     <string name="publishing_finished">Tapos na ang paglalathala</string>
     <string name="on_hiatus">Naka-hiatus</string>
     <string name="cancelled">Kinansela</string>
@@ -485,8 +459,6 @@
     <string name="update_already_running">May ina-update sa ngayon</string>
     <string name="theme_tidalwave">Daluyong</string>
     <string name="download_ahead">I-download agad</string>
-    <string name="auto_download_while_reading">Awtomatikong mag-download habang nagbabasa</string>
-    <string name="download_ahead_info">Gumagana lamang sa kasalukuyang kabanata + ang susunod ay na-download na.</string>
     <string name="are_you_sure">Sigurado ka ba?</string>
     <string name="multi_lang">Marami</string>
     <string name="remove_manga">Tatanggalin mo na ang \"%s\" mula sa iyong aklatan</string>
@@ -494,7 +466,6 @@
     <string name="popular">Sikat</string>
     <string name="action_search_hint">Maghanap…</string>
     <string name="pref_reader_summary">Paraan ng pagbasa, pagpapakita, nabigasyon</string>
-    <string name="pref_downloads_summary">Awtomatikong pag-download, i-download nang maaga</string>
     <string name="pref_backup_summary">Mano-mano at awtomatikong pag-backup, espasyo sa storage</string>
     <string name="pref_browse_summary">Mga source, extension, panlahatang paghanap</string>
     <string name="crash_screen_title">Ay Naku!</string>
@@ -504,14 +475,11 @@
     <string name="error_user_agent_string_invalid">Di-wastong string ng user agent</string>
     <string name="updates_last_update_info_just_now">Ngayon lang</string>
     <string name="download_notifier_cache_renewal">Tinitignan ang mga download</string>
-    <string name="information_no_entries_found">Walang mga entry ang nahanap sa kategoryang ito</string>
     <string name="action_open_random_manga">Buksan ang random na entry</string>
     <string name="pref_invalidate_download_cache">Muling i-index ang mga download</string>
-    <string name="pref_invalidate_download_cache_summary">Pilitin ang app na tingnan kung may naka-download na kabanata</string>
     <string name="label_started">Nasimulan</string>
     <string name="label_downloaded">Na-download</string>
     <string name="label_overview_section">Pangkalahatang-ideya</string>
-    <string name="pref_library_update_show_tab_badge">Ipakita ang bilang ng di pa nababasa sa Bago na icon</string>
     <string name="action_not_now">Hindi muna ngayon</string>
     <string name="not_applicable">N/A</string>
     <string name="label_stats">Istatistika</string>
@@ -526,7 +494,6 @@
     <string name="action_update_category">I-update ang kategorya</string>
     <string name="pref_page_rotate">I-rotate ang malalawak na pahina upang magkasya</string>
     <string name="pref_page_rotate_invert">I-flip ang oryentasyon ng mga pinaikot na malalawak na pahina</string>
-    <string name="overlay_header">Nakapatong (Overlay)</string>
     <string name="pref_debug_info">Impormasyon sa pag-debug</string>
     <string name="action_filter_interval_custom">Ma-customize na dalas ng pag-update</string>
     <string name="has_results">May mga resulta</string>
@@ -555,7 +522,6 @@
     <string name="exclude_scanlators">Ibukod ang mga scanlator</string>
     <string name="action_create">Lumikha</string>
     <string name="pref_storage_location">Lokasyon ng storage</string>
-    <string name="pref_storage_location_info">Ginagamit para sa automatikong pag-backup, pag-download ng mga kabanata, at lokal na source.</string>
     <string name="action_menu_overflow_description">Ibang opsiyon</string>
     <string name="selected">Napili</string>
     <string name="not_selected">Di napili</string>
@@ -570,13 +536,11 @@
     <string name="onboarding_storage_selected_folder">Napiling folder: %s</string>
     <string name="onboarding_permission_notifications">Pahintulot sa mga abiso</string>
     <string name="onboarding_permission_install_apps">Pahintulot sa pag-install ng mga app</string>
-    <string name="onboarding_permission_ignore_battery_opts_description">Ma-iwasan ang mga hadlang sa mahahabang pag-update ng aklatan, pag-download, at pag-restore ng mga backup.</string>
     <string name="onboarding_permission_ignore_battery_opts">Paggamit ng baterya sa background</string>
     <string name="onboarding_permission_install_apps_description">Para mag-install ng mga extension ng source.</string>
     <string name="onboarding_permission_notifications_description">Maabisuhan para sa mga update sa aklatan at higit pa.</string>
     <string name="onboarding_permission_action_grant">Payagan</string>
     <string name="manga_interval_expected_update">Mga bagong kabanata na nahulaang ilalabas sa loob ng %1$s, na tumitingin bawat %2$s.</string>
-    <string name="private_settings">Kasali ang mga sensitibong setting (hal., mga login token)</string>
     <string name="onboarding_storage_help_info">Nag-a-update mula sa isang mas lumang bersyon at hindi sigurado kung ano ang pipiliin? Sumangguni sa gabay sa storage para sa higit pang impormasyon.</string>
     <string name="onboarding_storage_help_action">Gabay sa storage</string>
     <string name="manga_interval_custom_amount">Custom na frequency sa pag-update:</string>
@@ -599,10 +563,7 @@
     <string name="pref_flash_style_black">Itim</string>
     <string name="pref_flash_style_white">Puti</string>
     <string name="manga_interval_expected_update_null">Ang manga na ito ay nakumpleto na, o walang nahulaang petsa ng paglabas.</string>
-    <string name="invalid_backup_file_json">Hindi suportado ang JSON backup</string>
-    <string name="invalid_backup_file_unknown">Na-corrupt ang backup file</string>
     <string name="action_copy_link">Kopyahin ang link</string>
-    <string name="pref_download_new_unread_chapters_only">Laktawan ang pag-download ng mga duplikadong mga nabasang kabanata</string>
     <string name="onboarding_permission_crash_reports">Magpadala ang mga crash log</string>
     <string name="onboarding_permission_crash_reports_description">Magpadala ng hindi nagpapakilalang mga crash log sa mga developer.</string>
     <string name="onboarding_permission_analytics">Payagan ang analitiko</string>
@@ -625,22 +586,14 @@
     <string name="export">I-export</string>
     <string name="library_list">Listahan ng Aklatan</string>
     <string name="theme_monochrome">Monokromatiko</string>
-    <string name="pref_mark_duplicate_read_chapter_read">Markahan ang duplikadong nabasang kabanata bilang nabasa na</string>
     <string name="pref_behavior">Pagkilos</string>
-    <string name="pref_mark_duplicate_read_chapter_read_existing">Matapos basahin ang kabanata</string>
-    <string name="pref_mark_duplicate_read_chapter_read_new">Pagkatapos kumuha ng bagong kabanata</string>
     <string name="notes_placeholder">Masaya ang bahagi kung saan…</string>
     <string name="action_notes">Mga note</string>
     <string name="action_edit_notes">I-edit ang mga note</string>
     <string name="possible_duplicates_title">Mga posibleng duplikado</string>
-    <string name="possible_duplicates_summary">Mayroon kang mga entry sa iyong aklatan na may katulad na pangalan.\n\nPumili ng entry na ililipat o idaragdag pa rin.</string>
     <string name="clear_database_text">Aalisin mo na ang mga entry mula sa database</string>
-    <string name="clear_db_exclude_read">Panatilihin ang mga entry na may mga nabasang kabanata</string>
-    <string name="clear_database_history_warning">Mga nabasang kabanata at ang progress ng mga entry na wala sa aklatan ay mawawala</string>
     <string name="storage_failed_to_create_download_directory">Nabigong lumikha ng directory para sa pag-download</string>
     <string name="storage_failed_to_create_directory">Nabigong lumikha ng directory: %s</string>
-    <string name="pref_update_library_manga_titles">I-update ang mga pamagat ng manga upang tumugma sa source</string>
-    <string name="pref_update_library_manga_titles_summary">Babala: kung ang manga ay pinalitan ng pangalan, ito ay aalisin sa pila ng mga download (kung mayroon).</string>
     <string name="migrationConfigScreen.selectedHeader">Napili</string>
     <string name="migrationConfigScreen.selectNoneLabel">Pumili ng wala</string>
     <string name="migrationConfigScreen.selectEnabledLabel">Pumili sa mga pinaganang source</string>
@@ -652,11 +605,8 @@
     <string name="migrationConfigScreen.removeDownloadsTitle">Tanggalin ang mga download ng kasalukuyang entry pagkatapos ng paglipat</string>
     <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Tumutulong na paliitin ang mga resulta ng paghahanap sa pamamagitan ng pagdaragdag ng mga karagdagang keyword</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Itago ang mga entry kung walang katugma</string>
-    <string name="migrationConfigScreen.hideWithoutUpdatesTitle">Itago ang mga entry na walang mas bagong kabanata</string>
-    <string name="migrationConfigScreen.hideWithoutUpdatesSubtitle">Ipakita lamang ang entry kung ang katugma ay may karagdagang kabanata</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">Karagdagan na mode ng paghahanap</string>
     <string name="migrationConfigScreen.deepSearchModeSubtitle">Hinahati-hati ang pamagat sa mga keyword para sa mas malawak na paghahanap</string>
-    <string name="migrationConfigScreen.prioritizeByChaptersTitle">Itugma batay sa numero ng kabanata</string>
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Kung napagana, pipiliin ang tugma na pinakamalayo sa unahan. Kung hindi, pipiliin ang unang tugma ayon sa priyoridad ng source.</string>
     <string name="migrationListScreenTitle">Lumipat</string>
     <string name="migrationListScreen.noMatchFoundText">Walang nahanap na alternatibo</string>
@@ -666,14 +616,11 @@
     <string name="migrationListScreen.migrateNowActionLabel">Lumipat na</string>
     <string name="migrationListScreen.copyNowActionLabel">Kopyahin na</string>
     <string name="migrationListScreen.exitDialogTitle">Ihinto ang paglilipat?</string>
-    <string name="migrationListScreen.matchWithoutChapterToast">Walang nakitang mga kabanata, hindi magagamit ang entry na ito para sa paglipat</string>
     <string name="migrationListScreen.unknownLatestChapter">Di-alam</string>
     <string name="migrationListScreenTitleWithProgress">Lumipat (%1$d/%2$d)</string>
     <string name="action_stop">Ihinto</string>
-    <string name="pref_hide_missing_chapter_indicators">Itago ang mga indikasyon ng nawawalang kabanata</string>
     <string name="pref_display_images_description">I-render ang mga imahe sa mga paglalarawan ng manga</string>
     <string name="pref_disallow_non_ascii_filenames">Di-payagan ang mga non-ASCII na filename</string>
-    <string name="pref_disallow_non_ascii_filenames_details">Tinitiyak ang pagiging tugma sa ilang partikular na storage media na hindi sumusuporta sa Unicode. Kapag napagana ito, kakailanganin mong manu-manong palitan ang pangalan ng source at manga folder sa pamamagitan ng pagpapalit ng mga hindi ASCII na character ng kanilang lowercase na UTF-8 hexadecimal na representasyon. Hindi kailangang palitan ng pangalan ang mga file ng kabanata.</string>
     <string name="pref_download_concurrent_sources">Kasabay na pag-download ng source</string>
     <string name="pref_download_concurrent_pages">Kasabay na pag-download ng pahina</string>
     <string name="pref_download_concurrent_pages_summary">Mga pahina na nai-download nang sabay-sabay kada source</string>

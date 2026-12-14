@@ -17,7 +17,6 @@
     <string name="action_filter_bookmarked">Yer imli</string>
     <string name="action_filter_unread">Okunmamış</string>
     <string name="action_sort_alpha">Alfabetik</string>
-    <string name="action_sort_total">Toplam bölüm</string>
     <string name="action_sort_last_read">Son okunan</string>
     <string name="action_search">Ara</string>
     <string name="action_select_all">Tümünü seç</string>
@@ -46,7 +45,6 @@
     <string name="action_display">Görüntüleme</string>
     <string name="action_display_grid">Sıkışık ızgara</string>
     <string name="action_display_list">Liste</string>
-    <string name="action_display_download_badge">İndirilen bölümler</string>
     <string name="action_cancel">İptal et</string>
     <string name="action_sort">Sırala</string>
     <string name="action_install">Yükle</string>
@@ -122,22 +120,13 @@
     <string name="color_filter_r_value">Kırmızı</string>
     <string name="color_filter_g_value">Yeşil</string>
     <string name="color_filter_b_value">Mavi</string>
-    <string name="pref_remove_after_marked_as_read">Elle okundu olarak işaretlenince</string>
-    <string name="pref_remove_after_read">Okuduktan sonra otomatik sil</string>
     <string name="disabled">Devre dışı</string>
-    <string name="last_read_chapter">Son okunan bölüm</string>
-    <string name="second_to_last">Okunan sondan ikinci bölüm</string>
-    <string name="third_to_last">Okunan sondan üçüncü bölüm</string>
-    <string name="fourth_to_last">Okunan sondan dördüncü bölüm</string>
-    <string name="fifth_to_last">Okunan sondan beşinci bölüm</string>
-    <string name="pref_download_new">Yeni bölümleri indir</string>
     <string name="pref_create_backup">Yedek oluştur</string>
     <string name="pref_restore_backup">Yedeği geri yükle</string>
     <string name="backup_created">Yedek oluşturuldu</string>
     <string name="restore_completed">Geri yükleme tamamlandı</string>
     <string name="restoring_backup">Yedek geri yükleniyor</string>
     <string name="creating_backup">Yedek oluşturuluyor</string>
-    <string name="cache_deleted">Önbellek temizlendi, %1$d dosya silindi</string>
     <string name="cache_delete_error">Temizlenirken sorun oluştu</string>
     <string name="pref_clear_cookies">Çerezleri temizle</string>
     <string name="cookies_cleared">Çerezler temizlendi</string>
@@ -158,7 +147,6 @@
     <string name="unknown">Bilinmeyen</string>
     <string name="licensed">Lisanslı</string>
     <string name="remove_from_library">Kitaplıktan kaldır</string>
-    <string name="delete_downloads_for_manga">İndirilen bölümler silinsin mi?</string>
     <string name="copied_to_clipboard">Panoya kopyalandı: \n%1$s</string>
     <string name="source_not_installed">Kaynak yüklenmedi: %1$s</string>
     <string name="display_mode_chapter">Bölüm %1$s</string>
@@ -171,8 +159,6 @@
     <string name="completed">Tamamlandı</string>
     <string name="title">Başlık</string>
     <string name="error_category_exists">Bu adda bir kategori zaten var!</string>
-    <string name="dialog_with_checkbox_remove_description">Bu, bu bölümün okunma tarihini kaldıracak. Emin misiniz?</string>
-    <string name="dialog_with_checkbox_reset">Bu girdi için tüm bölümleri sıfırla</string>
     <string name="snack_add_to_library">Kitaplığa ekle?</string>
     <string name="picture_saved">Görsel kaydedildi</string>
     <string name="custom_filter">Özel filtre</string>
@@ -190,7 +176,6 @@
     <string name="information_no_recent">Yeni güncelleme yok</string>
     <string name="information_empty_library">Kitaplığınız boş</string>
     <string name="download_notifier_downloader_title">İndirici</string>
-    <string name="download_notifier_unknown_error">Bölüm, beklenmeyen hata sonucu indirilemedi</string>
     <string name="download_notifier_download_paused">İndirmeler duraklatıldı</string>
     <string name="channel_common">Genel</string>
     <string name="transition_finished">Tamamlandı:</string>
@@ -220,7 +205,6 @@
     <string name="pref_date_format">Tarih biçimi</string>
     <string name="paused">Duraklatıldı</string>
     <string name="label_more">Daha Çok</string>
-    <string name="action_sort_latest_chapter">Son bölüm</string>
     <string name="action_view_chapters">Bölümleri görüntüle</string>
     <string name="action_cancel_all">Tümünü iptal et</string>
     <string name="theme_light">Açık</string>
@@ -239,7 +223,6 @@
     <string name="information_webview_outdated">Daha iyi uyumluluk için lütfen WebView uygulamasını güncelleyin</string>
     <string name="secure_screen_summary">Güvenli ekran, uygulamalar arasında geçiş yaparken uygulama içeriğini gizler ve ekran görüntüsü alınmasını engeller</string>
     <string name="pref_category_display">Ekran</string>
-    <string name="notification_chapters_single_and_more">Bölüm %1$s ve %2$d daha</string>
     <string name="notification_chapters_multiple">Bölüm %1$s</string>
     <string name="hide_notification_content">Bildirim içeriğini gizle</string>
     <string name="action_menu">Menü</string>
@@ -310,8 +293,6 @@
     <string name="channel_complete">Tamamlandı</string>
     <string name="channel_progress">İlerleme</string>
     <string name="channel_errors">Hatalar</string>
-    <string name="pref_remove_bookmarked_chapters">Yer imi eklenmiş bölümleri silmeye izin ver</string>
-    <string name="pref_category_delete_chapters">Bölümleri sil</string>
     <string name="no_chapters_error">Bölüm bulunamadı</string>
     <string name="chapter_settings_updated">Varsayılan bölüm ayarları güncellendi</string>
     <string name="action_set_as_default">Varsayılan olarak ayarla</string>
@@ -320,7 +301,6 @@
     <string name="chapter_settings">Bölüm ayarları</string>
     <string name="share_page_info">%1$s: %2$s, sayfa %3$d</string>
     <string name="action_search_settings">Ayarlarda ara</string>
-    <string name="downloaded_chapters">İndirilen bölümler</string>
     <string name="manga_from_library">Kitaplıktan</string>
     <string name="pref_incognito_mode_summary">Okuma geçmişini duraklatır</string>
     <string name="pref_incognito_mode">Gizli mod</string>
@@ -344,7 +324,6 @@
     <string name="pref_dual_page_split">Geniş sayfaları böl</string>
     <string name="pref_dual_page_invert_summary">Bölünmüş geniş sayfaların sırası okuma yönüyle uyuşmuyorsa</string>
     <string name="pref_dual_page_invert">Bölünmüş sayfa sırasını ters çevir</string>
-    <string name="backup_restore_content_full">Daha sonra kullanmak için eksik uzantıları yüklemeniz gerekebilir.</string>
     <string name="nav_zone_right">Sağ</string>
     <string name="nav_zone_left">Sol</string>
     <string name="nav_zone_next">Sonraki</string>
@@ -354,7 +333,6 @@
     <string name="exclude">Hariç tut: %s</string>
     <string name="include">Dahil et: %s</string>
     <string name="none">Hiçbiri</string>
-    <string name="action_sort_chapter_fetch_date">Bölümün alındığı tarih</string>
     <string name="pref_download_new_categories_details">Hariç tutulan kategorilerdeki girdiler, dahil edilen kategorilerde olsa bile indirilmeyecektir.</string>
     <string name="pref_category_auto_download">Otomatik indir</string>
     <string name="clipboard_copy_error">Panoya kopyalanamadı</string>
@@ -382,7 +360,6 @@
     <string name="error_saving_cover">Kapak kaydedilemedi</string>
     <string name="cover_saved">Kapak kaydedildi</string>
     <string name="manga_cover">Kapak</string>
-    <string name="categorized_display_settings">Her kategori için ayrı sıralama ayarları</string>
     <string name="information_empty_category_dialog">Henüz bir kategoriniz yok.</string>
     <string name="action_start_downloading_now">Şimdi indirmeye başla</string>
     <string name="restore_miui_warning">MIUI iyileştirmesi devre dışıysa yedekleme/geri yükleme düzgün çalışmayabilir.</string>
@@ -408,7 +385,6 @@
     <string name="label_default">Varsayılan</string>
     <string name="pref_category_appearance">Görünüm</string>
     <string name="getting_started_guide">Başlangıç kılavuzu</string>
-    <string name="pref_tablet_ui_mode">Tablet arayüzü</string>
     <string name="pref_remove_exclude_categories">Hariç tutulan kategoriler</string>
     <string name="ext_app_info">Uygulama bilgisi</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Uzantı yükleyicisi olarak Shizuku\'yu kullanmak için Shizuku\'yu yükleyin ve başlatın.</string>
@@ -423,10 +399,8 @@
     <string name="pref_verbose_logging_summary">Ayrıntılı günlükleri sistem günlüğüne yaz (uygulama performansını düşürür)</string>
     <string name="update_72hour">3 günde bir</string>
     <string name="ext_update_all">Tümünü güncelle</string>
-    <string name="clear_database_source_item_count">Veri tabanında %1$d kitaplık dışı girdi</string>
     <string name="database_clean">Temizlenecek bir şey yok</string>
     <string name="extension_api_error">Kullanılabilir uzantılar alınamadı</string>
-    <string name="save_chapter_as_cbz">CBZ arşivi olarak kaydet</string>
     <string name="publishing_finished">Yayımı tamamlandı</string>
     <string name="cancelled">İptal edildi</string>
     <string name="on_hiatus">Molada</string>
@@ -468,8 +442,6 @@
     <string name="update_already_running">Bir güncelleme zaten çalışıyor</string>
     <string name="theme_tidalwave">Gelgit Dalgası</string>
     <string name="download_ahead">Önceden indir</string>
-    <string name="auto_download_while_reading">Okurken otomatik indir</string>
-    <string name="download_ahead_info">Yalnızca geçerli bölüm ile bir sonraki bölüm zaten indirildiyse çalışır.</string>
     <string name="are_you_sure">Emin misiniz?</string>
     <string name="remove_manga">\"%s\" girdisini kitaplığınızdan kaldırmak üzeresiniz</string>
     <string name="updates_last_update_info">Son kitaplık güncelleme: %s</string>
@@ -478,7 +450,6 @@
     <string name="action_search_hint">Ara…</string>
     <string name="pref_backup_summary">Elle ve otomatik yedeklemeler, depolama alanı</string>
     <string name="pref_browse_summary">Kaynaklar, uzantılar, genel arama</string>
-    <string name="pref_downloads_summary">Otomatik indirme, önceden indirme</string>
     <string name="pref_reader_summary">Okuma modu, görüntüleme, gezinme</string>
     <string name="crash_screen_restart_application">Uygulamayı yeniden başlat</string>
     <string name="crash_screen_title">Tüh!</string>
@@ -488,9 +459,7 @@
     <string name="updates_last_update_info_just_now">Şimdi</string>
     <string name="download_notifier_cache_renewal">İndirilenler kontrol ediliyor</string>
     <string name="action_open_random_manga">Rastgele girdi aç</string>
-    <string name="information_no_entries_found">Bu kategoride girdi bulunamadı</string>
     <string name="pref_invalidate_download_cache">İndirmeleri tekrar kontrol et</string>
-    <string name="pref_invalidate_download_cache_summary">Uygulamayı indirilen bölümleri yeniden kontrol etmeye zorla</string>
     <string name="label_stats">İstatistikler</string>
     <string name="label_started">Başlandı</string>
     <string name="label_downloaded">İndirilen</string>
@@ -501,13 +470,11 @@
     <string name="minute_short">%ddak</string>
     <string name="seconds_short">%dsn</string>
     <string name="action_not_now">Şimdi değil</string>
-    <string name="pref_library_update_show_tab_badge">Güncellemeler simgesinde okunmayan sayısını göster</string>
     <string name="copied_to_clipboard_plain">Panoya kopyalandı</string>
     <string name="pref_skip_dupe_chapters">Yinelenen bölümleri atla</string>
     <string name="pref_hide_in_library_items">Zaten kitaplıkta bulunan girdileri gizle</string>
     <string name="action_copy_to_clipboard">Panoya kopyala</string>
     <string name="action_update_category">Kategoriyi güncelle</string>
-    <string name="overlay_header">Üstünde göster</string>
     <string name="pref_page_rotate">Geniş sayfaları sığdırmak için döndür</string>
     <string name="pref_page_rotate_invert">Döndürülen geniş sayfaların yönünü ters çevir</string>
     <string name="pref_debug_info">Hata ayıklama bilgisi</string>
@@ -541,7 +508,6 @@
     <string name="action_menu_overflow_description">Daha fazla seçenek</string>
     <string name="selected">Seçili</string>
     <string name="pref_storage_location">Depolama konumu</string>
-    <string name="pref_storage_location_info">Otomatik yedeklemeler, bölüm indirmeleri ve yerel kaynak için kullanılır.</string>
     <string name="action_bar_up_description">Yukarı git</string>
     <string name="onboarding_storage_action_select">Klasör seç</string>
     <string name="pref_onboarding_guide">Başlangıç rehberi</string>
@@ -553,12 +519,10 @@
     <string name="onboarding_storage_selected_folder">Seçilen klasör: %s</string>
     <string name="onboarding_permission_notifications">Bildirim izni</string>
     <string name="onboarding_permission_install_apps">Uygulama yükleme izni</string>
-    <string name="onboarding_permission_ignore_battery_opts_description">Uzun süren kitaplık güncellemelerinin, indirmelerin, yedeklemelerin ve geri yüklemelerinin kesintiye uğramasını önleyin.</string>
     <string name="onboarding_permission_ignore_battery_opts">Arka planda pil kullanımı</string>
     <string name="onboarding_permission_install_apps_description">Kaynak uzantılarını yüklemek için.</string>
     <string name="onboarding_permission_notifications_description">Kitaplık güncellemeleri ve daha fazlası için bildirim alın.</string>
     <string name="onboarding_permission_action_grant">İzin Ver</string>
-    <string name="private_settings">Hassas ayarları dahil et (örn. oturum açma bilgileri)</string>
     <string name="manga_interval_expected_update">Sonraki bölümlerin %1$s içinde yayınlanacağı tahmin ediliyor, her %2$s içinde bir kontrol ediliyor.</string>
     <string name="onboarding_storage_help_action">Depolama kılavuzu</string>
     <string name="manga_interval_custom_amount">Özel güncelleme sıklığı:</string>
@@ -575,8 +539,6 @@
     <string name="pref_flash_duration_summary">%1$s ms</string>
     <string name="pref_display_profile">Özel görünüm profili</string>
     <string name="pref_webtoon_disable_zoom_out">Uzaklaştırmayı devre dışı bırak</string>
-    <string name="invalid_backup_file_json">JSON yedekleri desteklenmiyor</string>
-    <string name="invalid_backup_file_unknown">Yedek dosyası bozuk</string>
     <string name="manga_interval_expected_update_null">Bu manga ya tamamlanmış ya da tahmin edilen yayımlanma tarihi yok.</string>
     <string name="action_add_anyway">Yine de ekle</string>
     <string name="file_picker_uri_permission_unsupported">Stabil klasör erişimi sağlanamadı. Uygulama belirsiz çalışabilir.</string>
@@ -585,7 +547,6 @@
     <string name="upcoming_guide">Yakında Gelecek Rehberi</string>
     <string name="upcoming_calendar_next">Gelecek Ay</string>
     <string name="upcoming_calendar_prev">Önceki Ay</string>
-    <string name="pref_download_new_unread_chapters_only">Yinelenen okunmuş bölümlerin indirilmesini atla</string>
     <string name="onboarding_permission_crash_reports">Çökme kayıtlarını gönder</string>
     <string name="pref_security">Güvenlik</string>
     <string name="onboarding_permission_crash_reports_description">Geliştiricilere anonimleştirilmiş çökme kayıtlarını gönder.</string>
@@ -604,22 +565,14 @@
     <string name="artist">Sanatçı</string>
     <string name="library_list">Kitaplık Listesi</string>
     <string name="export">Dışa Aktar</string>
-    <string name="pref_mark_duplicate_read_chapter_read">Yinelenen okunmuş bölümleri okundu olarak işaretle</string>
     <string name="pref_behavior">Davranış</string>
-    <string name="pref_mark_duplicate_read_chapter_read_existing">Bölümü okuduktan sonra</string>
-    <string name="pref_mark_duplicate_read_chapter_read_new">Yeni bir bölüm geldiğinde</string>
     <string name="action_edit_notes">Notları düzenle</string>
     <string name="action_notes">Notlar</string>
     <string name="notes_placeholder">…olduğu kısmı beğendim.</string>
     <string name="possible_duplicates_title">Muhtemel yinelenenler</string>
-    <string name="possible_duplicates_summary">Kitaplığınızda benzer isimli girdiler var.\n\nTaşımak için bir girdi seçin veya yine de ekleyin.</string>
-    <string name="clear_database_history_warning">Kitaplıkta olmayan girdilerin okunmuş bölümleri ve ilerlemeleri kaybolacaktır</string>
     <string name="clear_database_text">Girdileri veri tabanından kaldırmak üzeresiniz</string>
-    <string name="clear_db_exclude_read">Okunmuş bölümleri olan girdileri koru</string>
     <string name="storage_failed_to_create_download_directory">İndirme dosya konumu oluşturulamadı</string>
     <string name="storage_failed_to_create_directory">Dosya konumu oluşturulamadı: %s</string>
-    <string name="pref_update_library_manga_titles">Kitaplıktaki mangaların başlıklarını kaynakla eşleşecek şekilde güncelle</string>
-    <string name="pref_update_library_manga_titles_summary">Uyarı: Eğer bir manga yeniden adlandırılırsa (eğer mevcutsa) indirme sırasından kaldırılacaktır.</string>
     <string name="theme_catppuccin">Catppuccin</string>
     <string name="migrationConfigScreen.availableHeader">Mevcut</string>
     <string name="migrationConfigScreen.selectEnabledLabel">Etkin kaynakları seç</string>
@@ -635,9 +588,6 @@
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Ek anahter kelimeler (isteğe bağlı)</string>
     <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Arama sorgusunu anahtar kelimeler ekleyerek daraltmaya yardımcı olur</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Eşleşmeyen girdileri gizle</string>
-    <string name="migrationConfigScreen.hideWithoutUpdatesTitle">Daha yeni bölümleri olmayan girdileri gizle</string>
-    <string name="migrationConfigScreen.hideWithoutUpdatesSubtitle">Girdiyi yalnızca eşleşen içerikte daha fazla bölüm varsa göster</string>
-    <string name="migrationConfigScreen.prioritizeByChaptersTitle">Bölüm numarasına göre eşleştir</string>
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Eğer etkinleştirilirse en ileride olan içeriği seçer. Yoksa kaynağın önceliğine göre ilk eşleşen içeriği seçer.</string>
     <string name="migrationListScreenTitle">Taşıma</string>
     <string name="migrationListScreenTitleWithProgress">Taşıma (%1$d/%2$d)</string>
@@ -648,13 +598,10 @@
     <string name="migrationListScreen.skipActionLabel">Taşıma</string>
     <string name="migrationListScreen.migrateNowActionLabel">Şimdi taşı</string>
     <string name="migrationListScreen.copyNowActionLabel">Şimdi kopyala</string>
-    <string name="migrationListScreen.matchWithoutChapterToast">Bölüm bulunamadı, bu girdi taşıma için kullanılamıyor</string>
     <string name="migrationListScreen.exitDialogTitle">Taşımayı durdur?</string>
     <string name="action_stop">Durdur</string>
-    <string name="pref_hide_missing_chapter_indicators">Eksik bölüm göstergelerini gizle</string>
     <string name="pref_display_images_description">Manga açıklamalarında bulunan görselleri göster</string>
     <string name="pref_disallow_non_ascii_filenames">ASCII olmayan dosya isimlerine izin verme</string>
-    <string name="pref_disallow_non_ascii_filenames_details">Unicode desteklemeyen bazı depolama sistemleri için uyumluluk sağlar. Etkinleştirildiğinde kaynak ve manga klasörlerini manuel olarak yeniden adlandırıp ASCII olmayan karakterleri küçük UTF-8 heksadesimal karşılıklarıyla değiştirmeniz gerekir. Bölüm dosyalarının yeniden adlandırılması gerekli değildir.</string>
     <string name="pref_download_concurrent_pages">Tek seferde indirilen sayfa sayısı</string>
     <string name="pref_download_concurrent_pages_summary">Her kaynak için aynı anda indirilen sayfa sayısı</string>
     <string name="pref_download_concurrent_sources">Tek seferde indirilen kaynak sayısı</string>

@@ -30,9 +30,6 @@
     <plurals name="relative_time">
         <item quantity="other">%1$d 天前</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="other">后续 %d 个未读章节</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="other">后续 %d 章</item>
     </plurals>

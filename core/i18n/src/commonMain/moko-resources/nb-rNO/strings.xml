@@ -17,7 +17,6 @@
     <string name="action_filter_bookmarked">Bokmerket</string>
     <string name="action_filter_unread">Ulest</string>
     <string name="action_sort_alpha">Alfabetisk</string>
-    <string name="action_sort_total">Totale kapitler</string>
     <string name="action_sort_last_read">Sist lest</string>
     <string name="action_search">Søk</string>
     <string name="action_select_all">Velg alt</string>
@@ -121,22 +120,13 @@
     <string name="color_filter_r_value">R</string>
     <string name="color_filter_g_value">G</string>
     <string name="color_filter_b_value">B</string>
-    <string name="pref_remove_after_marked_as_read">Etter manuelt markert som lest</string>
-    <string name="pref_remove_after_read">Slett automatisk etter lesing</string>
     <string name="disabled">Avskrudd</string>
-    <string name="last_read_chapter">Sist leste kapittel</string>
-    <string name="second_to_last">Nest sist leste kapittel</string>
-    <string name="third_to_last">Tredje sist leste kapittel</string>
-    <string name="fourth_to_last">Fjerde sist leste kapittel</string>
-    <string name="fifth_to_last">Femte sist leste kapittel</string>
-    <string name="pref_download_new">Last ned nye kapitler</string>
     <string name="pref_create_backup">Opprett sikkerhetskopi</string>
     <string name="pref_restore_backup">Gjenopprett sikkerhetskopi</string>
     <string name="backup_created">Sikkerhetskopi opprettet</string>
     <string name="restore_completed">Gjenoppretting fullført</string>
     <string name="restoring_backup">Gjenoppretter sikkerhetskopi</string>
     <string name="creating_backup">Oppretter sikkerhetskopi</string>
-    <string name="cache_deleted">Hurtigbuffer tømt. %1$d filer slettet</string>
     <string name="cache_delete_error">Feil oppstod under opprensing</string>
     <string name="pref_clear_cookies">Tøm informasjonskapsler</string>
     <string name="cookies_cleared">Informasjonskapsler slettet</string>
@@ -157,7 +147,6 @@
     <string name="unknown">Ukjent</string>
     <string name="licensed">Lisensiert</string>
     <string name="remove_from_library">Fjern fra bibliotek</string>
-    <string name="delete_downloads_for_manga">Slett nedlastede kapitler?</string>
     <string name="copied_to_clipboard">Kopiert til utklippstavle: \n%1$s</string>
     <string name="source_not_installed">Kilde ikke installert: %1$s</string>
     <string name="display_mode_chapter">Kapittel %1$s</string>
@@ -170,8 +159,6 @@
     <string name="completed">Fullført</string>
     <string name="title">Tittel</string>
     <string name="error_category_exists">En kategori ved dette navnet finnes allerede!</string>
-    <string name="dialog_with_checkbox_remove_description">Lesningsdato for dette kapittelet vil bli fjernet. Er du sikker?</string>
-    <string name="dialog_with_checkbox_reset">Tilbakestill alle kapitler for denne oppføringen</string>
     <string name="snack_add_to_library">Legg til i bibliotek?</string>
     <string name="picture_saved">Bilde lagret</string>
     <string name="custom_filter">Egendefinert filter</string>
@@ -194,7 +181,6 @@
     <string name="channel_common">Vanlig</string>
     <string name="filter_mode_screen">Skjerm</string>
     <string name="label_help">Hjelp</string>
-    <string name="action_display_download_badge">Last ned kapitler</string>
     <string name="untrusted_extension_message">Skadelige utvidelser kan lese alle lagrede innloggingsdetaljer eller kjøre vilkårlig kode. \n \nVed å godta denne utvidelsen, aksepterer du disse risikoene.</string>
     <string name="pager_viewer">Sider</string>
     <string name="confirm_set_image_as_cover">Bruk dette bildet som omslag?</string>
@@ -203,7 +189,6 @@
     <string name="information_no_recent">Ingen nylige oppdateringer</string>
     <string name="information_empty_library">Biblioteket ditt er tomt</string>
     <string name="download_notifier_downloader_title">Nedlaster</string>
-    <string name="download_notifier_unknown_error">Kunne ikke laste ned kapittel grunnet uventet feil</string>
     <string name="download_notifier_download_paused">Nedlastinger pauset</string>
     <string name="pref_color_filter_mode">Blandingsmodus for fargefilter</string>
     <string name="filter_mode_overlay">Overlegg</string>
@@ -285,7 +270,6 @@
     <string name="action_disable">deaktivere</string>
     <string name="action_disable_all">deaktiver alle</string>
     <string name="action_enable_all">aktiver alle</string>
-    <string name="action_sort_latest_chapter">Siste kapittel</string>
     <string name="restoring_backup_error">Gjenoppretting av sikkerhetskopi mislyktes</string>
     <string name="backup_in_progress">Sikkerhetskopiering allerede underveis</string>
     <string name="pref_cutout_short">Vis innhold i utklippsområde</string>
@@ -299,11 +283,8 @@
     <string name="pref_show_reading_mode_summary">Sniktitt av nåværende modus når leseren åpnes</string>
     <string name="channel_errors">Feil</string>
     <string name="channel_complete">Fullført</string>
-    <string name="notification_chapters_single_and_more">Kapittel %1$s og %2$d til</string>
     <string name="no_pinned_sources">Du har ingen festede kilder</string>
     <string name="channel_progress">Framdrift</string>
-    <string name="pref_remove_bookmarked_chapters">Tillat sletting av bokmerkede kapitler</string>
-    <string name="pref_category_delete_chapters">Slett kapitler</string>
     <string name="recent_manga_time">Kap. %1$s - %2$s</string>
     <string name="share_page_info">%1$s: %2$s, side %3$d</string>
     <string name="chapter_settings">Kapittelinnstillinger</string>
@@ -327,7 +308,6 @@
     <string name="clear_history_confirmation">Er du sikker? All historikk vil gå tapt.</string>
     <string name="clear_history_completed">Historikken er slettet</string>
     <string name="pref_clear_history">Slett historikk</string>
-    <string name="downloaded_chapters">Nedlastede kapitler</string>
     <string name="manga_from_library">Fra biblioteket</string>
     <string name="pref_incognito_mode_summary">Setter lesehistorikken på pause</string>
     <string name="pref_incognito_mode">Inkognitomodus</string>
@@ -342,7 +322,6 @@
     <string name="pref_dual_page_invert_summary">Hvis plasseringen av sideoppsettet for delte brede sider ikke samsvarer med leseretningen</string>
     <string name="pref_dual_page_invert">Invertert sideoppsett for delte sider</string>
     <string name="pref_dual_page_split">Del brede sider</string>
-    <string name="backup_restore_content_full">Du vil måtte installere manglende utvidelser etterpå for å bruke dem.</string>
     <string name="pref_show_navigation_mode_summary">Vis tap-bare områder når leseren åpnes</string>
     <string name="none">Ingen</string>
     <string name="pref_dns_over_https">DNS over HTTPS (DoH)</string>
@@ -354,7 +333,6 @@
     <string name="action_display_show_number_of_items">Vis antall gjenstander</string>
     <string name="exclude">Eksluder: %s</string>
     <string name="include">Inkluder: %s</string>
-    <string name="action_sort_chapter_fetch_date">Dato hentet</string>
     <string name="pref_download_new_categories_details">Oppføringer i utelukkede kategorier vil ikke bli nedlastet selv om de også er i inkluderte kategorier.</string>
     <string name="pref_category_auto_download">Last ned automatisk</string>
     <string name="clipboard_copy_error">Kunne ikke kopiere til utklippstavlen</string>
@@ -398,9 +376,7 @@
     <string name="confirm_lock_change">Identitetsbekreft for å endre</string>
     <string name="label_default">Standard</string>
     <string name="restore_miui_warning">Sikkerhetskopier/gjenoppretting kan krangle hvis MIUI-optimalisering er avskrudd.</string>
-    <string name="pref_tablet_ui_mode">Nettbrettsgrensesnitt</string>
     <string name="pref_hide_threshold">Følsomhet for å skjule menyen når du ruller</string>
-    <string name="categorized_display_settings">Innstillinger per kategori for sortering</string>
     <string name="theme_yinyang">Yin og yang</string>
     <string name="theme_tealturquoise">Blågrønn og turkis</string>
     <string name="theme_tako">Tako</string>
@@ -426,13 +402,11 @@
     <string name="publishing_finished">Ferdig publisert</string>
     <string name="cancelled">Kansellert</string>
     <string name="on_hiatus">På pause</string>
-    <string name="save_chapter_as_cbz">Lagre som CBZ-arkiv</string>
     <string name="ext_update_all">Oppdater alle</string>
     <string name="database_clean">Ingenting å fjerne</string>
     <string name="action_display_cover_only_grid">Kun omslags-rutenett</string>
     <string name="pref_landscape_zoom">Zoom automatisk inn for brede bilder</string>
     <string name="pref_navigate_pan">Panorer brede bilder</string>
-    <string name="clear_database_source_item_count">%1$d ikke-bibliotek oppføringer i databasen</string>
     <string name="action_move_to_top_all_for_series">Flytt serien til toppen</string>
     <string name="extension_api_error">Klarte ikke å hente tilgjengelige utvidelser</string>
     <string name="rotation_reverse_portrait">Omvendt portrett</string>
@@ -451,7 +425,6 @@
     <string name="pref_reset_viewer_flags_success">Alle leserinnstillinger tilbakestilt</string>
     <string name="unknown_title">Ukjent tittel</string>
     <string name="invalid_location">Ugyldig plassering: %s</string>
-    <string name="download_ahead_info">Fungerer kun hvis det nåværende kapittelet + det neste allerede er lastet ned.</string>
     <string name="crash_screen_restart_application">Start applikasjonen på nytt</string>
     <string name="error_user_agent_string_invalid">Ugyldig streng for brukeragent</string>
     <string name="pref_reset_viewer_flags">Tilbakestill leserinnstillinger per serie</string>
@@ -463,7 +436,6 @@
     <string name="action_sort_last_manga_update">Siste oppdateringssjekk</string>
     <string name="pref_reset_viewer_flags_error">Kunne ikke tilbakestille leserinnstillingene</string>
     <string name="multi_lang">Multi</string>
-    <string name="auto_download_while_reading">Last ned automatisk mens du leser</string>
     <string name="pref_reset_viewer_flags_summary">Tilbakestiller lesemodus og orientering for alle serier</string>
     <string name="action_sort_unread_count">Antall uleste</string>
     <string name="delete_category_confirmation">Ønsker du å slette kategorien \"%s\"?</string>
@@ -479,7 +451,6 @@
     <string name="appwidget_updates_description">Se de nylig oppdaterte biblotekoppføringene dine</string>
     <string name="appwidget_unavailable_locked">Moduler er ikke tilgjengelig når applås er aktivert</string>
     <string name="pref_user_agent_string">Standard streng for brukeragent</string>
-    <string name="pref_downloads_summary">Automatisk nedlasting, last ned i forkant</string>
     <string name="pref_reader_summary">Lesemodus, skjerm, navigasjon</string>
     <string name="update_already_running">En oppdatering kjører allerede</string>
     <string name="updates_last_update_info">Bibliotek sist oppdatert: %s</string>
@@ -487,10 +458,8 @@
     <string name="not_installed">Ikke installert</string>
     <string name="updates_last_update_info_just_now">Akkurat nå</string>
     <string name="download_notifier_cache_renewal">Sjekker nedlastinger</string>
-    <string name="information_no_entries_found">Fant ingen oppføringer i denne kategorien</string>
     <string name="action_open_random_manga">Åpne tilfeldig oppføring</string>
     <string name="pref_invalidate_download_cache">Rydd ut nedlastingsindeksen</string>
-    <string name="pref_invalidate_download_cache_summary">Tving appen til å sjekke nedlastede kapitler på nytt</string>
     <string name="label_started">Startet</string>
     <string name="day_short">%dd</string>
     <string name="hour_short">%dt</string>
@@ -501,13 +470,11 @@
     <string name="label_overview_section">Oversikt</string>
     <string name="not_applicable">I/A</string>
     <string name="action_not_now">Ikke nå</string>
-    <string name="pref_library_update_show_tab_badge">Vis antall uleste på oppdateringsikonet</string>
     <string name="copied_to_clipboard_plain">Kopiert til utklippstavlen</string>
     <string name="pref_skip_dupe_chapters">Hopp over dupliserte kapitler</string>
     <string name="pref_hide_in_library_items">Skjul oppføringer som allerede er i biblioteket</string>
     <string name="action_copy_to_clipboard">Kopier til utklippstavle</string>
     <string name="action_update_category">Oppdater kategori</string>
-    <string name="overlay_header">Elementer</string>
     <string name="pref_page_rotate_invert">Vend orienteringen av roterte brede sider</string>
     <string name="pref_page_rotate">Roter brede sider slik at de passer</string>
     <string name="pref_debug_info">Debug info</string>
@@ -532,7 +499,6 @@
     <string name="pref_storage_location">Lagringsplass</string>
     <string name="action_create">Opprett</string>
     <string name="relative_time_span_never">Aldri</string>
-    <string name="pref_storage_location_info">Brukt for automatiske sikkerhetskopier, nedlastede kapitler og lokal kilde.</string>
     <string name="action_apply">Bruk</string>
     <string name="action_menu_overflow_description">Flere valg</string>
     <string name="selected">Valgt</string>
@@ -555,11 +521,9 @@
     <string name="onboarding_permission_notifications">Tillat varslinger</string>
     <string name="onboarding_permission_install_apps">Tillat å installere apper</string>
     <string name="manga_interval_custom_amount">Egendefinert oppdateringsfrekvens:</string>
-    <string name="onboarding_permission_ignore_battery_opts_description">Unngå avbrudd i langvarige oppdateringer av biblioteket, nedlastinger og gjenoppretting av sikkerhetskopier.</string>
     <string name="onboarding_permission_ignore_battery_opts">Batteribruk i bakgrunnen</string>
     <string name="onboarding_permission_install_apps_description">For å installere kildeutvidelser.</string>
     <string name="onboarding_permission_notifications_description">Få varsler for oppdateringer i biblioteket og mer.</string>
-    <string name="private_settings">Inkluder sensitive innstillinger (f.eks., innloggingstoken)</string>
     <string name="onboarding_permission_action_grant">Tillat</string>
     <string name="onboarding_storage_help_info">Oppdaterer du fra en eldre versjon og er usikker på hva du skal velge? Sjekk lagringsguiden for mer informasjon.</string>
     <string name="onboarding_storage_help_action">Lagringsguiden</string>

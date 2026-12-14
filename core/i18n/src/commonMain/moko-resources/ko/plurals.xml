@@ -30,9 +30,6 @@
     <plurals name="notification_chapters_multiple_and_more">
         <item quantity="other">%1$s화와 그 외 %2$d화</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="other">읽지 않은 다음 %d 회차</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="other">다음 %d화</item>
     </plurals>

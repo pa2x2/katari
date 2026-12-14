@@ -60,11 +60,6 @@
         <item quantity="one">Nākošā %d nodaļa</item>
         <item quantity="other">Nākošās %d nodaļās</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="zero">Nākamā nelasītā nodaļa</item>
-        <item quantity="one">Nākamā nelasītā nodaļa</item>
-        <item quantity="other">Nākamās %d nelasītas nodaļas</item>
-    </plurals>
     <plurals name="day">
         <item quantity="zero">%d dienas</item>
         <item quantity="one">%d diena</item>

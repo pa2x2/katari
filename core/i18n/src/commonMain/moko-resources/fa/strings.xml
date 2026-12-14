@@ -3,7 +3,6 @@
     <string name="notification_first_add_to_library">لطفا قبل این کار مانگای موردنظر را به کتابخانه اضافه کنید</string>
     <string name="notification_cover_update_failed">آپدیت عکس روی جلد با خطا مواجه شد</string>
     <string name="notification_chapters_multiple">قسمت های %1$s</string>
-    <string name="notification_chapters_single_and_more">قسمت %1$s و %2$d قسمت دیگر</string>
     <string name="action_copy">کپی</string>
     <string name="migration_selection_prompt">منبعی که میخواهید به آن منتقل شود را انتخاب کنید</string>
     <string name="migration_dialog_what_to_include">اطلاعاتی که می‌خواهید منتقل شود را انتخاب کنید</string>
@@ -25,8 +24,6 @@
     <string name="set_as_cover">تنظیم به عنوان عکس روی جلد</string>
     <string name="custom_filter">فیلتر سفارشی</string>
     <string name="picture_saved">عکس ذخیره شد</string>
-    <string name="dialog_with_checkbox_reset">ریست اطلاعات همه قسمت های این مانگا</string>
-    <string name="dialog_with_checkbox_remove_description">با این کار تاریخ خواندن این قسمت حذف می شود. مطمئنید؟</string>
     <string name="error_category_exists">دسته بندی با این نام قبلا ساخته شده است!</string>
     <string name="title">عنوان</string>
     <string name="paused">متوقف شده(Paused)</string>
@@ -42,7 +39,6 @@
     <string name="snack_add_to_library">مانگا به کتابخانه اضافه شود؟</string>
     <string name="source_not_installed">منبع نصب نشده است: %1$s</string>
     <string name="copied_to_clipboard">کپی شد: \n%1$s</string>
-    <string name="delete_downloads_for_manga">قسمتهای بارگیری شده را نیز حذف شوند؟</string>
     <string name="manga_info_collapse">نمایش اطلاعات کمتر</string>
     <string name="manga_info_expand">نمایش اطلاعات بیشتر</string>
     <string name="remove_from_library">حذف از کتابخانه</string>
@@ -83,15 +79,7 @@
     <string name="tabs_header">تب ها</string>
     <string name="pref_restore_backup">برگرداندن نسخه پشتیبان</string>
     <string name="pref_create_backup">تهیه نسخه پشتیبان</string>
-    <string name="pref_download_new">دانلود قسمت‌های جدید</string>
-    <string name="fifth_to_last">پنجم به آخرین قسمت خوانده‌شده</string>
-    <string name="fourth_to_last">چهارم به آخرین قسمت خوانده‌شده</string>
-    <string name="third_to_last">سوم به آخرین قسمت خوانده‌شده</string>
-    <string name="second_to_last">دوم به آخرین قسمت خوانده‌شده</string>
-    <string name="last_read_chapter">آخرین قسمت خوانده شده</string>
     <string name="disabled">غیرفعال شده</string>
-    <string name="pref_remove_after_read">بعد از خواندن به‌صورت خودکار پاک کن</string>
-    <string name="pref_remove_after_marked_as_read">بعد از آن‌هایی که به صورت دستی به عنوان خوانده‌شده علامت‌گذاری شده‌اند</string>
     <string name="pref_webtoon_side_padding">فاصله از کنار صفحه</string>
     <string name="pref_category_reading">درحال خواندن</string>
     <string name="decode_image_error">بازکردن عکس با خطا مواجه شد</string>
@@ -102,7 +90,6 @@
     <string name="channel_ext_updates">آپدیت افزونه‌ها</string>
     <string name="channel_common">عمومی</string>
     <string name="download_notifier_download_paused">دانلود متوقف شد</string>
-    <string name="download_notifier_unknown_error">به علت خطای غیرمنتظره بارگیری این چپتر، ممکن نیست</string>
     <string name="download_notifier_downloader_title">سیستم دانلود کننده</string>
     <string name="information_webview_outdated">لطفا برنامه وب نما را برای سازگاری بهتر آپدیت کنید</string>
     <string name="information_webview_required">وب نما برای تاچیومی مورد نیاز است</string>
@@ -217,7 +204,6 @@
     <string name="action_unpin">برداشتن پین</string>
     <string name="action_pin">پین</string>
     <string name="action_display_show_tabs">نمایش برگه های دسته بندی</string>
-    <string name="action_display_download_badge">قسمت‌های دانلود شده</string>
     <string name="action_display_comfortable_grid">چشم نواز</string>
     <string name="action_display_list">لیست</string>
     <string name="action_display_grid">فشرده</string>
@@ -251,7 +237,6 @@
     <string name="cookies_cleared">کوکی ها پاک شدند</string>
     <string name="pref_clear_cookies">پاک کردن کوکی ها</string>
     <string name="cache_delete_error">هنگام پاک کردن حافظه نهان خطایی روی داد</string>
-    <string name="cache_deleted">حافظه نهان پاک شد. %1$d فایل پاک شدند</string>
     <string name="label_data">اطلاعات</string>
     <string name="restoring_backup_canceled">بازیابی لغو شده</string>
     <string name="restoring_backup_error">بازیابی نسخه پشتیبان ناموفق بود</string>
@@ -280,9 +265,7 @@
     <string name="action_select_inverse">معکوس کردن انتخاب شده</string>
     <string name="action_select_all">انتخاب همه</string>
     <string name="action_search">جست و جو</string>
-    <string name="action_sort_latest_chapter">اخرین قسمت</string>
     <string name="action_sort_last_read">آخرین خوانده ‌شده</string>
-    <string name="action_sort_total">کل قسمت‌ها</string>
     <string name="action_sort_alpha">الفبا</string>
     <string name="action_filter_unread">خوانده ‌نشده</string>
     <string name="action_filter_bookmarked">بوک مارک شده</string>
@@ -307,7 +290,6 @@
     <string name="action_disable">غیرفعال کردن</string>
     <string name="action_sort_date_added">تاریخ اضافه شدن</string>
     <string name="action_search_settings">جست و جوی تنضیمات</string>
-    <string name="downloaded_chapters">قسمت های دانلود شده</string>
     <string name="manga_from_library">مانگاهای کتابخانه</string>
     <string name="pref_incognito_mode_summary">متوقف کردن تاریخچه خواندن</string>
     <string name="pref_incognito_mode">حالت ناشناس</string>
@@ -317,8 +299,6 @@
     <string name="action_set_as_default">تنظیم به عنوان پیشفرض</string>
     <string name="also_set_chapter_settings_for_library">همچنین برای تمام مانگاهای موجود در کتابخانه من اعمال شود</string>
     <string name="confirm_set_chapter_settings">آیا مطمئن هستید که می خواهید این تنظیمات را به صورت پیش فرض ذخیره کنید؟</string>
-    <string name="pref_remove_bookmarked_chapters">اجازه‌ی پاک‌کردن قسمت‌های نشانک‌گذاری شده را بده</string>
-    <string name="pref_category_delete_chapters">حذف قسمت ها</string>
     <string name="action_next_page">صفحه بعدی</string>
     <string name="action_previous_page">صفحه قبلی</string>
     <string name="tapping_inverted_both">هر دو</string>
@@ -357,7 +337,6 @@
     <string name="action_display_show_number_of_items">نمایش تعداد موارد</string>
     <string name="action_desc">نزولی</string>
     <string name="pref_category_appearance">ظاهر</string>
-    <string name="action_sort_chapter_fetch_date">تاریخ گرفتن قسمت</string>
     <string name="action_order_by_upload_date">بر اساس تاریخ آپلود</string>
     <string name="action_order_by_chapter_number">بر اساس شماره‌ی قسمت</string>
     <string name="action_asc">صعودی</string>
@@ -380,7 +359,6 @@
     <string name="restrictions">محدودیت‌ها: %s</string>
     <string name="today">امروز</string>
     <string name="update_72hour">هر 3 روز</string>
-    <string name="categorized_display_settings">تنظیمات بر اساس دسته‌بندی برای ترتیب و نمایش</string>
     <string name="ext_app_info">اطلاعات برنامه</string>
     <string name="pref_dual_page_invert">معکوس کردن جای دو صفحه‌ی تقسیم شده</string>
     <string name="nav_zone_next">بعدی</string>
@@ -417,7 +395,6 @@
     <string name="none">هیچ‌کدام</string>
     <string name="include">شامل: %s</string>
     <string name="exclude">بدون: %s</string>
-    <string name="save_chapter_as_cbz">ذخیره به عنوان فایل آرشیو CBZ</string>
     <string name="publishing_finished">انتشار به پایان رسید</string>
     <string name="local_invalid_format">قالب فصل نامعتبر است</string>
     <string name="cancelled">لغو شد</string>
@@ -431,21 +408,16 @@
     <string name="delete_category_confirmation">آیا می خواهید دسته \"%s\" را حذف کنید؟</string>
     <string name="delete_category">حذف دسته</string>
     <string name="download_ahead">بارگیری شود</string>
-    <string name="auto_download_while_reading">دانلود خودکار در حین خواندن</string>
     <string name="action_search_hint">جستجو…</string>
     <string name="action_open_random_manga">باز کردن ورودی تصادفی</string>
     <string name="action_remove_everything">حذف همه‌چیز</string>
     <string name="internal_error">خطای داخلی: برای اطلاعات بیشتر گزارش خطا را بررسی کنید</string>
-    <string name="pref_downloads_summary">دانلود خودکار، دانلود از قبل</string>
     <string name="pref_browse_summary">منابع، برنامه های افزودنی، جستجوی سراسری</string>
     <string name="pref_backup_summary">پشتیبان گیری دستی و خودکار</string>
-    <string name="pref_library_update_show_tab_badge">نمایش تعداد خوانده نشده در نماد به‌روزرسانی‌ها</string>
     <string name="label_stats">آمار</string>
     <string name="label_started">من شروع کردم</string>
     <string name="label_downloaded">دانلود شد</string>
     <string name="action_not_now">الان نه</string>
-    <string name="download_ahead_info">اگر قسمت فعلی و بعدی دانلود شده باشند، تنها برای ورودی‌های کتابخانه کار می‌کند.</string>
-    <string name="backup_restore_content_full">ممکن است لازم باشد پس از آن افزونه‌های موجود نبودن را برای استفاده از آن‌ها نصب کنید.</string>
     <string name="pref_skip_dupe_chapters">چپتر های تکراری را رد کن</string>
     <string name="empty_backup_error">هیچ داده کتابخانه ای نیست که پشتیبانی شود</string>
     <string name="restore_miui_warning">اگر قابلیت «بهینه‌سازی MIUI» غیرفعال باشد، ممکن است عملیات پشتیبان‌گیری/بازیابی به‌درستی کار نکند.</string>
@@ -472,7 +444,6 @@
     <string name="onboarding_permission_notifications">دسترسی اعلان ها</string>
     <string name="onboarding_permission_notifications_description">برای به روز رسانی های کتابخانه و بیشتر مطلع شوید.</string>
     <string name="onboarding_permission_ignore_battery_opts">استفاده از باطری</string>
-    <string name="onboarding_permission_ignore_battery_opts_description">از وقفه در به روز رسانی های کتاب خانه، بارگیری و پشتیبان گیری های طولانی اجتناب کنید.</string>
     <string name="onboarding_permission_action_grant">اعطا کردن</string>
     <string name="pref_relative_format">زمان بندی های نسبی</string>
     <string name="ext_revoke_trust">لغو اعتماد افزونه های ناشناخته</string>
@@ -488,10 +459,8 @@
     <string name="action_create">ایجاد کردن</string>
     <string name="app_settings">تنظیمات برنامه</string>
     <string name="source_settings">تنظیمات منبع</string>
-    <string name="private_settings">حاوی تنظیمات حساس (به عنوان مثال توکن‌های ورود)</string>
     <string name="create_backup_file_error">فایل پشتیبانی ایجاد نشد</string>
     <string name="syncing_library">درحال همگام سازی کتاب خانه</string>
-    <string name="pref_storage_location_info">قابل استفاده برای به روز رسانی خودکار، بارگیری قسمت ها، و منابع محلی.</string>
     <string name="pref_dns_over_https">DNS بیش از HTTPS (DoH)</string>
     <string name="library_sync_complete">همگام سازی کتاب خانه کامل شد</string>
     <string name="ext_confirm_remove">افزونه حذف شود؟</string>
@@ -499,7 +468,6 @@
     <string name="upcoming_guide">راهنمای پیش‌رو</string>
     <string name="crash_screen_title">اوه!</string>
     <string name="library_exported">کتابخانه صادر شد</string>
-    <string name="information_no_entries_found">هیچ موردی در این دسته‌بندی یافت نشد</string>
     <string name="remove_private_extension_message">آیا واقعاً می‌خواهید افزونه «%s» را حذف کنید؟</string>
     <string name="label_overview_section">نمای کلی</string>
     <string name="relative_time_span_never">هرگز</string>
@@ -513,7 +481,6 @@
     <string name="pref_telemetry">تحلیل‌ها و گزارش‌های خرابی</string>
     <string name="pref_onboarding_guide">راهنمای آشناسازی</string>
     <string name="telemetry_summary">ارسال گزارش‌های خرابی و داده‌های تحلیلی به ما امکان می‌دهد تا مشکلات را شناسایی و برطرف کنیم، عملکرد را بهبود بخشیم و به‌روزرسانی‌های آینده را متناسب‌تر با نیازهای شما ارائه دهیم</string>
-    <string name="pref_disallow_non_ascii_filenames_details">این قابلیت سازگاری با برخی رسانه‌های ذخیره‌سازی را که از یونیکد پشتیبانی نمی‌کنند، تضمین می‌کند. با فعال‌سازی این گزینه، باید نام پوشه‌های منبع و مانگا را به‌صورت دستی تغییر دهید و کاراکترهای غیر-ASCII را با معادل‌های هگزادسیمال UTF-8 آن‌ها (به‌صورت حروف کوچک) جایگزین کنید. نیازی به تغییر نام فایل‌های فصل‌ها نیست.</string>
     <string name="updates_last_update_info_just_now">همین الان</string>
     <string name="possible_duplicates_title">موارد تکراری احتمالی</string>
     <string name="pref_invalidate_download_cache">بازنمایه‌سازی بارگیری‌ها</string>
@@ -522,7 +489,6 @@
     <string name="pref_flash_style_white">سفید</string>
     <string name="appwidget_unavailable_locked">هنگامی که قفل برنامه فعال است، ابزارک در دسترس نیست</string>
     <string name="theme_monochrome">تک‌رنگ</string>
-    <string name="migrationConfigScreen.prioritizeByChaptersTitle">تطبیق بر اساس شماره چپتر</string>
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">در صورت فعال بودن، عنوانی را انتخاب می‌کند که در دورترین فاصله در پیش‌رو قرار دارد. در غیر این صورت، بر اساس اولویت منبع، اولین مورد منطبق را انتخاب می‌کند.</string>
     <string name="file_picker_uri_permission_unsupported">دسترسی پایدار به پوشه برقرار نشد. ممکن است برنامه رفتار غیرمنتظره‌ای داشته باشد.</string>
     <string name="extensionStores">فروشگاه‌های افزونه</string>
@@ -534,7 +500,6 @@
     <string name="action_add_anyway">به هر حال اضافه کن</string>
     <string name="upcoming_calendar_next">ماه آینده</string>
     <string name="pref_security">امنیت</string>
-    <string name="clear_database_history_warning">اطلاعات مربوط به چپترهای خوانده‌شده و میزان پیشرفت در موارد خارج از کتابخانه، از دست خواهد رفت</string>
     <string name="action_sort_random">تصادفی</string>
     <string name="date">تاریخ</string>
     <string name="error_sharing_cover">خطا در اشتراک‌گذاری جلد</string>
@@ -544,7 +509,6 @@
     <string name="pref_download_concurrent_pages">بارگیری همزمان صفحات</string>
     <string name="migrationListScreen.latestChapterLabel">جدیدترین‌ها: %1$s</string>
     <string name="pref_incognito_mode_extension_summary">توقف ثبت تاریخچه مطالعه برای افزونه</string>
-    <string name="pref_hide_missing_chapter_indicators">پنهان‌سازی نشانگرهای چپترهای مفقود</string>
     <string name="onboarding_permission_crash_reports_description">گزارش‌های خرابیِ ناشناس‌سازی‌شده را برای توسعه‌دهندگان ارسال کنید.</string>
     <string name="day_short">%dروز</string>
     <string name="download_bookmarked">نشان‌گذاری شد</string>
@@ -559,17 +523,13 @@
     <string name="migrationListScreen.searchManuallyActionLabel">جستجوی دستی</string>
     <string name="export">صادرات</string>
     <string name="notification_incognito_text">غیرفعال کردن حالت ناشناس</string>
-    <string name="clear_db_exclude_read">عناوین دارای چپترهای خوانده‌شده را نگه دارید</string>
     <string name="manga_interval_expected_update_soon">به‌زودی</string>
     <string name="migrationConfigScreen.selectEnabledLabel">انتخاب منابع فعال</string>
     <string name="local_filter_order_by">مرتب‌سازی بر اساس</string>
     <string name="label_upcoming">آینده</string>
-    <string name="invalid_backup_file_json">پشتیبان‌گیری JSON پشتیبانی نمی‌شود</string>
     <string name="download_notifier_cache_renewal">بررسی بارگیری‌ها</string>
     <string name="database_clean">چیزی برای پاک‌سازی وجود ندارد</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">ذخیره نشانی اینترنتی فهرست</string>
-    <string name="invalid_backup_file_unknown">فایل پشتیبان آسیب‌دیده است</string>
-    <string name="overlay_header">پوشش</string>
     <string name="storage_failed_to_create_download_directory">ایجاد پوشه بارگیری با شکست مواجه شد</string>
     <string name="update_already_running">یک به‌روزرسانی از قبل در حال اجراست</string>
     <string name="pref_flash_style_black">مشکی</string>
@@ -586,7 +546,6 @@
     <string name="migrationConfigScreen.removeDownloadsTitle">حذف فایل‌های دانلودی مورد جاری پس از انتقال</string>
     <string name="pref_flash_style_white_black">سفید و سیاه</string>
     <string name="migrationListScreenTitleWithProgress">مهاجرت (%1$d/%2$d)</string>
-    <string name="clear_database_source_item_count">%1$d ورودی غیرکتابخانه‌ای در پایگاه داده</string>
     <string name="source_empty_screen">هیچ منبعی یافت نشد</string>
     <string name="action_webview_close_tab">بستن زبانه</string>
     <string name="pref_user_agent_string">رشته عامل کاربر پیش‌فرض</string>
@@ -600,7 +559,6 @@
     <string name="migrationConfigScreen.additionalSearchQuerySupportingText">با افزودن کلمات کلیدی بیشتر، به محدود کردن نتایج جستجو کمک می‌کند</string>
     <string name="not_applicable">ناموجود</string>
     <string name="exception_offline">اتصال اینترنت وجود ندارد</string>
-    <string name="migrationConfigScreen.hideWithoutUpdatesTitle">پنهان‌سازی موارد فاقد چپترهای جدیدتر</string>
     <string name="library_list">فهرست کتابخانه</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">آیا می‌خواهید فروشگاه افزونه‌های زیر را اضافه کنید؟</string>
     <string name="pref_reset_user_agent_string">بازنشانی رشته عامل کاربر پیش‌فرض</string>
@@ -609,26 +567,18 @@
     <string name="notification_updating_progress">در حال به‌روزرسانی کتابخانه… (%s)</string>
     <string name="download_cache_invalidated">بازسازی فهرست بارگیری</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">داده‌های قابل انتقال</string>
-    <string name="possible_duplicates_summary">موارد مشابهی با این نام در کتابخانه شما وجود دارد.\n\nیک مورد را برای انتقال انتخاب کنید یا آن را به هر حال اضافه نمایید.</string>
     <string name="custom_cover">جلد سفارشی</string>
-    <string name="pref_invalidate_download_cache_summary">اجبار برنامه به بررسی مجدد چپترهای دانلودشده</string>
-    <string name="pref_mark_duplicate_read_chapter_read_existing">پس از خواندن یک چپتر</string>
     <string name="remove_manga">شما در حال حذف «%s» از کتابخانه خود هستید</string>
     <string name="pref_verbose_logging_summary">چاپ گزارش‌های مشروح در گزارش سیستم (عملکرد برنامه را کاهش می‌دهد)</string>
     <string name="artist">هنرمند</string>
     <string name="pref_webtoon_vertical_navigator_on_left">ناوبر عمودی را در سمت چپ قرار دهید</string>
     <string name="extensionStoresScreen.deleteStore.title">حذف فروشگاه افزونه‌ها</string>
     <string name="file_null_uri_error">هیچ فایلی انتخاب نشده</string>
-    <string name="pref_download_new_unread_chapters_only">صرف‌نظر از بارگیری چپترهای خوانده‌شده‌ تکراری</string>
     <string name="description_placeholder">بدون توضیحات</string>
     <string name="onboarding_permission_crash_reports">ارسال گزارش‌های خرابی</string>
     <string name="error_user_agent_string_invalid">رشتهٔ عامل کاربر نامعتبر است</string>
     <string name="migrationListScreen.migrateNowActionLabel">مهاجرت همین حالا</string>
-    <string name="migrationListScreen.matchWithoutChapterToast">هیچ چپتری یافت نشد؛ از این عنوان نمی‌توان برای انتقال استفاده کرد</string>
-    <string name="pref_tablet_ui_mode">رابط کاربری تبلت</string>
     <string name="pref_disallow_non_ascii_filenames">عدم مجاز دانستن نام‌فایل‌های غیر ASCII</string>
-    <string name="pref_mark_duplicate_read_chapter_read_new">پس از دریافت چپتر جدید</string>
-    <string name="pref_update_library_manga_titles_summary">هشدار: اگر نام یک مانگا تغییر کند، آن مانگا از صف بارگیر (در صورت وجود) حذف خواهد شد.</string>
     <string name="pref_reset_viewer_flags_success">تمام تنظیمات خواندن بازنشانی شدند</string>
     <string name="theme_tokyonight">شبِ توکیو</string>
     <string name="pref_verbose_logging">گزارش‌گیری طولانی</string>
@@ -642,7 +592,6 @@
     <string name="migrationConfigScreen.hideUnmatchedTitle">پنهان کردن موارد بدون مطابقت</string>
     <string name="clear_database_text">شما در شرف حذف ورودی‌ها از پایگاه داده هستید</string>
     <string name="manga_cover">جلد</string>
-    <string name="migrationConfigScreen.hideWithoutUpdatesSubtitle">تنها در صورتی که عنوان دارای چپترهای اضافی باشد، آن را نمایش بده</string>
     <string name="migrationListScreen.skipActionLabel">مهاجرت نکنید</string>
     <string name="theme_catppuccin">کت‌پاچین</string>
     <string name="storage_failed_to_create_directory">ایجاد دایرکتوری ناموفق بود: %s</string>
@@ -661,7 +610,6 @@
     <string name="pref_flash_with">فلاش با</string>
     <string name="exception_http">HTTP %d، وب‌سایت را در نمای‌وب بررسی کنید</string>
     <string name="non_library_settings">همهٔ موارد خوانده‌شده</string>
-    <string name="pref_mark_duplicate_read_chapter_read">علامت‌گذاری چپتر تکراری خوانده شده به عنوان خوانده شده</string>
     <string name="migrationConfigScreen.selectedHeader">انتخاب‌شده</string>
     <string name="exception_unknown_host">امکان ارتباط با %s وجود نداشت</string>
     <string name="clipboard_copy_error">رونوشت بریده‌دان شکست خورد</string>
@@ -670,7 +618,6 @@
     <string name="action_continue">ادامه</string>
     <string name="error_saving_picture">خطا در ذخیره تصویر</string>
     <string name="migrationListScreenTitle">مهاجرت</string>
-    <string name="pref_update_library_manga_titles">به‌روزرسانی عناوین مانگای کتابخانه برای مطابقت با منبع</string>
     <string name="extensionStoresScreen.emptyLabel">هنوز فروشگاه افزونه‌ای اضافه نکرده‌اید</string>
     <string name="crash_screen_restart_application">راه‌اندازی مجدد برنامه</string>
     <string name="manga_interval_expected_update_null">این مانگا یا به پایان رسیده است و یا تاریخ انتشار مشخصی برای آن پیش‌بینی نشده است.</string>

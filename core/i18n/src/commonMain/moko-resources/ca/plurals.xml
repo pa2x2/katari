@@ -50,11 +50,6 @@
         <item quantity="many">Fa %1$d de dies</item>
         <item quantity="other">Fa %1$d dies</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">El següent capítol no llegit</item>
-        <item quantity="many">Els següents %d de capítols no llegits</item>
-        <item quantity="other">Els següents %d capítols no llegits</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">El següent capítol</item>
         <item quantity="many">Els següents %d de capítols</item>

@@ -40,10 +40,6 @@
         <item quantity="one">Вчера</item>
         <item quantity="other">Преди %1$d дни</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Следващата непрочетена глава</item>
-        <item quantity="other">Следващите %d непрочетени глави</item>
-    </plurals>
     <plurals name="day">
         <item quantity="one">1 ден</item>
         <item quantity="other">%d дни</item>

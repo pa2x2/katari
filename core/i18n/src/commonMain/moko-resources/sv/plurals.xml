@@ -40,10 +40,6 @@
         <item quantity="one">Igår</item>
         <item quantity="other">För %1$d dagar sedan</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Nästa olästa kapitel</item>
-        <item quantity="other">Nästa %d olästa kapitel</item>
-    </plurals>
     <plurals name="missing_chapters">
         <item quantity="one">Saknar %1$s kapitel</item>
         <item quantity="other">Saknar %1$s kapitel</item>

@@ -40,10 +40,6 @@
         <item quantity="one">Ӗнер</item>
         <item quantity="other">%1$d кун кайалла</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Тепӗр вуламан сыпӑк</item>
-        <item quantity="other">Тепӗр %d вуламан сыпӑк</item>
-    </plurals>
     <plurals name="day">
         <item quantity="one">1 кун</item>
         <item quantity="other">%d кун</item>

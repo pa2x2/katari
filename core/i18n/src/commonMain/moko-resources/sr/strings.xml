@@ -18,7 +18,6 @@
     <string name="action_filter_bookmarked">Забележено</string>
     <string name="action_filter_unread">Непрочитано</string>
     <string name="action_sort_alpha">Алфабетно</string>
-    <string name="action_sort_total">Укупно поглавља</string>
     <string name="action_sort_last_read">Последње читано</string>
     <string name="action_search">Претражи</string>
     <string name="action_select_all">Изабери све</string>
@@ -47,7 +46,6 @@
     <string name="action_display">Екран</string>
     <string name="action_display_grid">Збијена мрежа</string>
     <string name="action_display_list">Листа</string>
-    <string name="action_display_download_badge">Преузета поглавља</string>
     <string name="action_cancel">Откажи</string>
     <string name="action_sort">Сортирај</string>
     <string name="action_install">Инсталирај</string>
@@ -123,22 +121,13 @@
     <string name="color_filter_r_value">R</string>
     <string name="color_filter_g_value">G</string>
     <string name="color_filter_b_value">B</string>
-    <string name="pref_remove_after_marked_as_read">Када су означена као прочитана</string>
-    <string name="pref_remove_after_read">Аутоматски обриши након читања</string>
     <string name="disabled">Онемогућено</string>
-    <string name="last_read_chapter">Последње прочитано поглавље</string>
-    <string name="second_to_last">Претпоследње прочитано поглавље</string>
-    <string name="third_to_last">Претпретпоследње прочитано поглавље</string>
-    <string name="fourth_to_last">Четири пре прочитаног поглавља</string>
-    <string name="fifth_to_last">Пет пре прочитаног поглавља</string>
-    <string name="pref_download_new">Преузми нова поглавља</string>
     <string name="pref_create_backup">Направи резервну копију</string>
     <string name="pref_restore_backup">Врати се на резервну копију</string>
     <string name="backup_created">Направљена је резервна копија</string>
     <string name="restore_completed">Враћање је завршено</string>
     <string name="restoring_backup">Враћа се на резервну копију</string>
     <string name="creating_backup">Прави се резервна копија</string>
-    <string name="cache_deleted">Кеш је испражњен. Уклоњених фајлова: %1$d</string>
     <string name="cache_delete_error">Дошло је до грешке приликом брисања</string>
     <string name="pref_clear_cookies">Избриши колачиће</string>
     <string name="cookies_cleared">Колачићи су избрисани</string>
@@ -159,7 +148,6 @@
     <string name="unknown">Непознато</string>
     <string name="licensed">Лиценсирано</string>
     <string name="remove_from_library">Обриши из колекције</string>
-    <string name="delete_downloads_for_manga">Обриши преузета поглавља?</string>
     <string name="copied_to_clipboard">Копирано: \n%1$s</string>
     <string name="source_not_installed">Извор није инсталиран: %1$s</string>
     <string name="display_mode_chapter">Поглавље %1$s</string>
@@ -181,7 +169,6 @@
     <string name="obsolete_extension_message">Овај додатак није више доступан. Можда неће исправно функционисати и може изазвати проблеме са апликацијом. Препоручује се деинсталирање.</string>
     <string name="pref_date_format">Формат датума</string>
     <string name="label_more">Више</string>
-    <string name="action_sort_latest_chapter">Последње поглавље</string>
     <string name="action_view_chapters">Погледај поглавља</string>
     <string name="action_cancel_all">Откажи све</string>
     <string name="theme_light">Светла</string>
@@ -213,7 +200,6 @@
     <string name="action_menu">Мени</string>
     <string name="label_downloaded_only">Само преузето</string>
     <string name="notification_chapters_multiple">Поглавља %1$s</string>
-    <string name="notification_chapters_single_and_more">Поглавље %1$s и још %2$d</string>
     <string name="action_copy">Копирај</string>
     <string name="migration_selection_prompt">Одаберите извор са којег ћете мигрирати</string>
     <string name="migration_dialog_what_to_include">Изаберите податке које желите да укључите</string>
@@ -233,8 +219,6 @@
     <string name="chapter_progress">Страница: %1$d</string>
     <string name="custom_filter">Подесиви филтер</string>
     <string name="picture_saved">Слика је сачувана</string>
-    <string name="dialog_with_checkbox_reset">Ресетуј сва поглавља овог наслова</string>
-    <string name="dialog_with_checkbox_remove_description">Ово ће уклонити датум читања овог поглавља. Да ли сте сигурни да то желите?</string>
     <string name="error_category_exists">Категорија са овим именом већ постоји!</string>
     <string name="title">Наслов</string>
     <string name="paused">Паузирано</string>
@@ -284,7 +268,6 @@
     <string name="label_warning">Упозорење</string>
     <string name="confirm_lock_change">Оверите да бисте потврдили промене</string>
     <string name="action_sort_count">Укупно наслова</string>
-    <string name="action_sort_chapter_fetch_date">Датум преузимања</string>
     <string name="action_order_by_upload_date">По датуму постављања</string>
     <string name="language">Језик</string>
     <string name="action_order_by_chapter_number">По броју поглавља</string>
@@ -310,7 +293,6 @@
     <string name="pref_category_auto_download">Аутоматско преузимање</string>
     <string name="restore_miui_warning">Резервна копија/враћање можда неће радити исправно ако није омогућена MIUI оптимизација.</string>
     <string name="pref_dns_over_https">DNS преко HTTPS-а (DoH)</string>
-    <string name="pref_tablet_ui_mode">Изглед за таблет</string>
     <string name="requires_app_restart">Захтева поновно покретање апликације</string>
     <string name="pref_dump_crash_logs_summary">Чува евиденцију грешака у датотеку за дељење са програмерима</string>
     <string name="label_background_activity">Активност у позадини</string>
@@ -327,13 +309,11 @@
     <string name="tabs_header">Картице</string>
     <string name="local_filter_order_by">Поређај по</string>
     <string name="label_network">Мрежа</string>
-    <string name="backup_restore_content_full">Подаци из датотеке резервне копије ће бити враћени. \n \nМораћете после тога да инсталирате све додатке које недостају да бисте их користили.</string>
     <string name="pref_verbose_logging_summary">Исписуј детаљне извештаје у системски дневник (смањује перформансе апликације)</string>
     <string name="pref_refresh_library_covers">Освежи омоте у колекцији</string>
     <string name="whats_new">Шта је ново</string>
     <string name="notification_incognito_text">Деактивирај инкогнито мод</string>
     <string name="manga_from_library">Из колекције</string>
-    <string name="downloaded_chapters">Преузета поглавља</string>
     <string name="action_global_search_query">Претражи „%1$s” глобално</string>
     <string name="no_pinned_sources">Немате закачених извора</string>
     <string name="chapter_not_found">Поглавље није пронађено</string>
@@ -353,7 +333,6 @@
     <string name="channel_complete">Завршено</string>
     <string name="getting_started_guide">Почетни водич</string>
     <string name="chapter_settings_updated">Ажурирана су подразумевана подешаваља поглавља</string>
-    <string name="download_notifier_unknown_error">Није могуће преузети поглавље због неочекиване грешке</string>
     <string name="channel_common">Опште</string>
     <string name="download_notifier_download_paused">Преузимања су заустављена</string>
     <string name="channel_ext_updates">Ажурирања додатака</string>
@@ -380,7 +359,6 @@
     <string name="ext_app_info">Информације о апликацији</string>
     <string name="update_72hour">Свака 3 дана</string>
     <string name="restrictions">Ограничења: %s</string>
-    <string name="categorized_display_settings">Поставке за сортирање одвојено за сваку категорију</string>
     <string name="include">Укључи: %s</string>
     <string name="exclude">Искључи: %s</string>
     <string name="ext_install_service_notif">Инсталирање додатка…</string>
@@ -409,8 +387,6 @@
     <string name="pref_high">Висока</string>
     <string name="pref_low">Ниска</string>
     <string name="pref_lowest">Најнижа</string>
-    <string name="pref_category_delete_chapters">Избриши поглавља</string>
-    <string name="pref_remove_bookmarked_chapters">Дозволи брисање забележених поглавља</string>
     <string name="pref_remove_exclude_categories">Искључене категорије</string>
     <string name="pref_download_new_categories_details">Наслови у искљученим категоријама неће се преузимати иако су такође у укљученим категоријама.</string>
     <string name="label_data">Подаци</string>
@@ -424,7 +400,6 @@
     <string name="clear_history_confirmation">Да ли сте сигурни? Цела историја ће бити изгубљена.</string>
     <string name="migration_help_guide">Водич за миграцију извора</string>
     <string name="ext_update_all">Ажурирај све</string>
-    <string name="clear_database_source_item_count">Број наслова у бази података које нису у колекцији: %1$d</string>
     <string name="extension_api_error">Преузимање листе додатака није успело</string>
     <string name="database_clean">Нема ништа за чишћење</string>
     <string name="cancelled">Отказано</string>
@@ -434,7 +409,6 @@
     <string name="action_display_cover_only_grid">Мрежа насловница</string>
     <string name="pref_navigate_pan">Померај широке слике</string>
     <string name="pref_landscape_zoom">Аутоматски зумирај слике у пејзажном облику</string>
-    <string name="save_chapter_as_cbz">Сачувај као CBZ архиву</string>
     <string name="rotation_reverse_portrait">Обрнути портрет</string>
     <string name="publishing_finished">Издавање завршено</string>
     <string name="disabled_nav">Onesposobljen</string>
@@ -445,16 +419,12 @@
     <string name="pref_clear_webview_data">Обриши податке WebView-a</string>
     <string name="webview_data_deleted">Подаци WebView-a су обрисани</string>
     <string name="pref_reader_summary">Режим читања, дисплеј, навигација</string>
-    <string name="pref_downloads_summary">Аутоматско преузимање, преузимање унапред</string>
     <string name="pref_browse_summary">Извори, додаци, глобална претрага</string>
     <string name="pref_backup_summary">Ручне и аутоматске резервне копије</string>
-    <string name="auto_download_while_reading">Преузми аутоматски током читања</string>
     <string name="copied_to_clipboard_plain">Копирано</string>
     <string name="pref_reset_viewer_flags_success">Сва подешавања читача су ресетована</string>
-    <string name="pref_invalidate_download_cache_summary">Присили апликацију да поново провери преузета поглавља</string>
     <string name="not_installed">Није инсталирано</string>
     <string name="appwidget_unavailable_locked">Виџет није доступан када је омогућено закључавање апликације</string>
-    <string name="pref_library_update_show_tab_badge">Прокажи број непрочитаних на икони ажурирања</string>
     <string name="updates_last_update_info">Последње ажурирање колекције било је: %s</string>
     <string name="updates_last_update_info_just_now">Управо сада</string>
     <string name="update_already_running">Ажурирање је већ у току</string>
@@ -497,8 +467,6 @@
     <string name="download_notifier_cache_renewal">Провера преузимања</string>
     <string name="action_not_now">Не сада</string>
     <string name="action_open_random_manga">Отвори насумични наслов</string>
-    <string name="download_ahead_info">Ради само ако је тренутно и следеће поглавље већ преузето.</string>
-    <string name="information_no_entries_found">Нема наслова у овој категорији</string>
     <string name="pref_reset_user_agent_string">Ресетуј подразумевани низ корисничког агента</string>
     <string name="custom_cover">Персонализовани омот</string>
     <string name="pref_reset_viewer_flags">Ресетуј подешавања читача по наслову</string>
@@ -507,7 +475,6 @@
     <string name="pref_user_agent_string">Подразумеван низ корисничког агента</string>
     <string name="action_update_category">Ажурирај категорију</string>
     <string name="pref_hide_in_library_items">Сакри уносе који се већ налазе у колекцији</string>
-    <string name="overlay_header">Прекривање</string>
     <string name="action_copy_to_clipboard">Копирај</string>
     <string name="pref_page_rotate_invert">Окрени положај широких страница</string>
     <string name="pref_page_rotate">Прилагоди широке странице ротирањем</string>
@@ -527,14 +494,12 @@
     <string name="pref_relative_format">Релативне временске ознаке</string>
     <string name="pref_relative_format_summary">„%1$s” уместо „%2$s”</string>
     <string name="pref_storage_location">Место складиштења</string>
-    <string name="pref_storage_location_info">Користи се за аутоматске резервне копије, преузимаље поглавља и локални извор.</string>
     <string name="ext_revoke_trust">Опозови поверење непознатим екстензијама</string>
     <string name="scanlator">Аматерски преводилац</string>
     <string name="no_scanlators_found">Ниједан аматерски преводилац није пронађен</string>
     <string name="exclude_scanlators">Не укључуј аматерске преводиоце</string>
     <string name="manga_interval_expected_update">Предвиђа се да ће нова поглавља изаћи за %1$s, проверава се сваких %2$s.</string>
     <string name="manga_interval_expected_update_soon">Ускоро</string>
-    <string name="private_settings">Укључи и осетљива подешавања (нпр. токени за пријаву)</string>
     <string name="onboarding_storage_action_select">Изабери путању</string>
     <string name="onboarding_action_finish">Започни</string>
     <string name="onboarding_permission_notifications">Дозвола за обавештења</string>
@@ -545,7 +510,6 @@
     <string name="onboarding_permission_notifications_description">За примање обавештења о ажурурању библиотеке и др.</string>
     <string name="onboarding_permission_action_grant">Одобри</string>
     <string name="pref_onboarding_guide">Водич за прво покретање</string>
-    <string name="onboarding_permission_ignore_battery_opts_description">Избегни прекиде при дуготрајном ажурирању колекције, преузимању и обнављању резервне копије</string>
     <string name="onboarding_permission_ignore_battery_opts">Коришћење батерије у позадини</string>
     <string name="no_location_set">Није постављена локација за складиштење</string>
     <string name="onboarding_storage_folder_info">Одабери путању у коју ће %1$s чувати преузимања поглавља, резервне копије и друго. \n \nПрепоручујемо коришћење засебне путање</string>

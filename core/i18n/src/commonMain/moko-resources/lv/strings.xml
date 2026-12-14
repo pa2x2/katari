@@ -13,7 +13,6 @@
     <string name="action_filter_bookmarked">Ar grāmatzīmēm</string>
     <string name="action_filter_unread">Neizlasītie</string>
     <string name="action_sort_alpha">Alfabētiski</string>
-    <string name="action_sort_total">Nodaļu daudzums</string>
     <string name="action_sort_last_read">Pēdēji izlasīti</string>
     <string name="action_search">Meklēt</string>
     <string name="action_select_all">Atlasīt visus</string>
@@ -58,7 +57,6 @@
     <string name="pref_category_advanced">Papildu iestatījumi</string>
     <string name="pref_category_about">Par programmu</string>
     <string name="channel_common">Biežs</string>
-    <string name="download_notifier_unknown_error">Nevarēja lejupielādēt nodaļu neparedzētas kļūdas dēļ</string>
     <string name="download_notifier_downloader_title">Lejupielādētājs</string>
     <string name="information_webview_outdated">Lai uzlabotu saderību, lūdzu, atjauniniet WebView lietotni</string>
     <string name="information_webview_required">Lai aplikācija strādātu ir nepieciešams WebView</string>
@@ -92,7 +90,6 @@
     <string name="action_enable_all">Iespējot visu</string>
     <string name="action_select_inverse">Atlasiet apgrieztu</string>
     <string name="action_sort_date_added">Pievienošanas datums</string>
-    <string name="action_sort_latest_chapter">Jaunākā nodaļa</string>
     <string name="action_menu">Izvēlne</string>
     <string name="information_empty_library">Jūsu bibliotēka ir tukša</string>
     <string name="information_no_recent">Nekas nesen lasīts</string>
@@ -123,7 +120,6 @@
     <string name="action_move_to_bottom">Pārvietot uz leju</string>
     <string name="action_move_to_top">Pārvietot uz augšu</string>
     <string name="action_oldest">Vecākais</string>
-    <string name="action_display_download_badge">Lejuplādēt nodaļas</string>
     <string name="action_desc">Dilstoši</string>
     <string name="action_asc">Augoši</string>
     <string name="action_order_by_chapter_number">Pēc nodaļas numura</string>
@@ -136,10 +132,8 @@
     <string name="unknown">Nezināms</string>
     <string name="ongoing">Vēl turpinās</string>
     <string name="title">Nosaukums</string>
-    <string name="pref_category_delete_chapters">Izdzēst nodaļas</string>
     <string name="pref_category_auto_download">Automātiska lejupielāde</string>
     <string name="pref_restore_backup">Atjaunot dublējumu</string>
-    <string name="backup_restore_content_full">Dublējuma faila dati tiks atjaunoti. \n \nJums pēc tam būs jāinstalē visi trūkstošie paplašinājumi, lai tos izmantotu.</string>
     <string name="unread">Neizlasītie</string>
     <string name="all">Visi</string>
     <string name="action_update">Atjauninājums</string>
@@ -166,7 +160,6 @@
     <string name="cancel_all_for_series">Atcelt visu šai sērijai</string>
     <string name="action_order_by_upload_date">Pēc augšupielādes datuma</string>
     <string name="language">Valoda</string>
-    <string name="action_sort_chapter_fetch_date">Nodaļas ieneses datums</string>
     <string name="action_close">Aizvērt</string>
     <string name="today">Šodien</string>
     <string name="pref_library_update_interval">Automātiskie atjauninājumi</string>
@@ -204,7 +197,6 @@
     <string name="pref_dark_theme_pure_black">Pilnīgi melns tumšais režīms</string>
     <string name="pref_app_language">Aplikācijas valoda</string>
     <string name="default_category_summary">Vienmēr jautāt</string>
-    <string name="categorized_display_settings">Kategorijas iestatījumi kārtošanai</string>
     <string name="none">Neviens</string>
     <string name="include">Iekļaut: %s</string>
     <string name="ext_update_all">Atjaunināt visu</string>
@@ -232,10 +224,6 @@
     <string name="zoom_start_left">Pa kreisi</string>
     <string name="zoom_start_right">Pa labi</string>
     <string name="double_tap_anim_speed_normal">Normāls</string>
-    <string name="pref_remove_bookmarked_chapters">Atļaut dzēst ar grāmatzīmēm atzīmētās nodaļas</string>
-    <string name="last_read_chapter">Pēdējā lasītā nodaļa</string>
-    <string name="second_to_last">Pirmspēdējā nodaļa</string>
-    <string name="pref_download_new">Lejupielādē jaunās nodaļas</string>
     <string name="rotation_reverse_portrait">Pretējs portrets</string>
     <string name="black_background">Melns</string>
     <string name="label_default">Noklusējums</string>
@@ -246,8 +234,6 @@
     <string name="pref_hide_threshold">Jutīgums, lai ritinājumā paslēptu izvēlni</string>
     <string name="rotation_force_landscape">Aizslēgts ainavas režīmā</string>
     <string name="pref_lowest">Zemākais</string>
-    <string name="pref_remove_after_marked_as_read">Pēc manuālas atzīmēšanas kā lasītu</string>
-    <string name="save_chapter_as_cbz">Saglabāt kā CBZ arhīvu</string>
     <string name="nav_zone_next">Nākamais</string>
     <string name="l_nav">L formas</string>
     <string name="gray_background">Pelēks</string>
@@ -296,7 +282,6 @@
     <string name="scale_type_smart_fit">Viedā ietilpšana</string>
     <string name="pref_zoom_start">Tālummaiņas sākuma pozīcija</string>
     <string name="pref_low">Zems</string>
-    <string name="pref_remove_after_read">Pēc lasīšanas automātiski izdzēst nodaļas</string>
     <string name="disabled">Atspējots</string>
     <string name="pref_download_new_categories_details">Izslēgto kategorijas ieraksti netiks lejupielādēti pat tad, ja tie ir iekļautajās kategorijās.</string>
     <string name="pref_read_with_volume_keys">Skaļuma regulēšanas taustiņi</string>
@@ -308,7 +293,6 @@
     <string name="empty_backup_error">Nav bibliotēkas ierakstu, ko dublēt</string>
     <string name="restoring_backup_canceled">Atjaunošana atcelta</string>
     <string name="restore_miui_warning">Dublēšana/atjaunošana var nedarboties pareizi, ja ir atspējota MIUI Optimization.</string>
-    <string name="clear_database_source_item_count">%1$d ierakstu, kas nav bibliotēkas, ir datu bāzē</string>
     <string name="label_network">Tīkls</string>
     <string name="label_data">Dati</string>
     <string name="database_clean">Nav ko tīrīt</string>
@@ -320,7 +304,6 @@
     <string name="pref_clear_database_summary">Dzēst vēsturi ierakstiem, kas nav saglabāti jūsu bibliotēkā</string>
     <string name="pref_reset_viewer_flags">Atiestatīt atsevišķu sēriju lasītāja iestatījumus</string>
     <string name="pref_reset_viewer_flags_summary">Atiestatīt katras sērijas lasīšanas režīmu un orientāciju</string>
-    <string name="pref_tablet_ui_mode">Planšetdatora lietotāja interfeiss</string>
     <string name="pref_verbose_logging">Verbose reģistrēšana</string>
     <string name="website">Tīmekļa vietne</string>
     <string name="version">Versija</string>
@@ -334,7 +317,6 @@
     <string name="pref_reset_viewer_flags_success">Visi lasītāja iestatījumi atiestatīti</string>
     <string name="pref_reset_viewer_flags_error">Nevarēja atiestatīt lasītāja iestatījumus</string>
     <string name="requires_app_restart">Lai stātos spēkā, ir nepieciešama lietotnes restartēšana</string>
-    <string name="cache_deleted">Kešatmiņa nodzēsta. %1$d faili ir izdzēsti</string>
     <string name="action_display_cover_only_grid">Tikai vāka režģis</string>
     <string name="username">Lietotājvārds</string>
     <string name="password">Parole</string>
@@ -347,7 +329,6 @@
     <string name="action_global_search_query">Meklēt \"%1$s\" globāli</string>
     <string name="latest">Jaunākais</string>
     <string name="pref_category_reading">Šobrīd lasa</string>
-    <string name="third_to_last">Trešā pirmspēdējā izlasītā nodaļa</string>
     <string name="pager_viewer">Lapaspušu skats</string>
     <string name="pinned_sources">Piesprausts</string>
     <string name="other_source">Citi</string>
@@ -358,12 +339,9 @@
     <string name="no_pinned_sources">Jums nav piespraustu avotu</string>
     <string name="chapter_not_found">Nodaļa nav atrasta</string>
     <string name="unknown_error">Nezināma kļūda</string>
-    <string name="fourth_to_last">Ceturtā pirmspēdējā izlasītā nodaļa</string>
     <string name="label_downloaded_only">Tikai lejupielādētie</string>
-    <string name="downloaded_chapters">Lejupielādētās nodaļas</string>
     <string name="notification_incognito_text">Izslēgt inkognito režīmu</string>
     <string name="updating_category">Atjaunina kategoriju</string>
-    <string name="fifth_to_last">Piektā pirmspēdējā izlasītā nodaļa</string>
     <string name="action_global_search_hint">Globālā meklēšana…</string>
     <string name="information_cloudflare_bypass_failure">Neizdevās apiet Cloudflare</string>
     <string name="error">Kļūda</string>
@@ -385,12 +363,10 @@
     <string name="snack_add_to_library">Pievienot bibliotēkai?</string>
     <string name="show_title">Avota nosaukums</string>
     <string name="manga_cover">Vāks</string>
-    <string name="dialog_with_checkbox_reset">Atiestatīt visas šī ieraksta nodaļas</string>
     <string name="publishing_finished">Publicēšana pabeigta</string>
     <string name="notification_cover_update_failed">Neizdevās atjaunināt vāku</string>
     <string name="channel_complete">Pabeigts</string>
     <string name="channel_errors">Kļūdas</string>
-    <string name="dialog_with_checkbox_remove_description">Tiks noņemts šīs nodaļas lasīšanas datums. Vai esi pārliecināts?</string>
     <string name="no_next_chapter">Nākošā nodaļa nav atrasta</string>
     <string name="empty_screen">Nu, šis ir neveikli</string>
     <string name="update_check_open">Atvērt vietnē GitHub</string>
@@ -421,14 +397,12 @@
     <string name="copied_to_clipboard">Kopēts uz starpliktuvi: \n%1$s</string>
     <string name="error_saving_cover">Kļūda saglabājot vāku</string>
     <string name="notification_chapters_multiple">Nodaļas %1$s</string>
-    <string name="notification_chapters_single_and_more">Nodaļa %1$s un vēl %2$d</string>
     <string name="file_picker_error">Nav atrasta failu atlases programma</string>
     <string name="notification_first_add_to_library">Lūdzu, pievienojiet ierakstu savai bibliotēkai, pirms to darāt</string>
     <string name="chapter_settings_updated">Atjaunināti noklusējuma nodaļu iestatījumi</string>
     <string name="pref_landscape_zoom">Automātiski tuvināt ainavas attēlus</string>
     <string name="action_next_page">Nākošā lapa</string>
     <string name="pref_navigate_pan">Izplest platus attēlus</string>
-    <string name="delete_downloads_for_manga">Vai dzēst lejupielādētās nodaļas?</string>
     <string name="date">Datums</string>
     <string name="on_hiatus">Pārtraukumā</string>
     <string name="display_mode_chapter">Nodaļa %1$s</string>
@@ -465,7 +439,6 @@
     <string name="theme_tidalwave">Paisuma vilnis</string>
     <string name="multi_lang">Vairāku</string>
     <string name="download_ahead">Lejupielādēt uz priekšu</string>
-    <string name="download_ahead_info">Darbojas tikai ja pašreizējā nodaļa + nākošā nodaļa ir jau lejupielādēta.</string>
     <string name="pref_invalidate_download_cache">Nederīgs lejupielāžu indekss</string>
     <string name="label_overview_section">Pārskats</string>
     <string name="label_stats">Statistika</string>
@@ -483,14 +456,10 @@
     <string name="action_update_category">Atjaunināt kategoriju</string>
     <string name="action_open_random_manga">Atvērt nejaušu ierakstu</string>
     <string name="action_remove_everything">Noņemt visu</string>
-    <string name="auto_download_while_reading">Automātiska lejupielāde lasīšanas laikā</string>
     <string name="copied_to_clipboard_plain">Kopēts starpliktuvē</string>
     <string name="updates_last_update_info">Bibliotēka pēdējo reizi atjaunināta: %s</string>
-    <string name="overlay_header">Pārklājums</string>
     <string name="action_copy_to_clipboard">Kopēt starpliktuvē</string>
-    <string name="pref_downloads_summary">Automātiskā lejupielāde, lejupielādes rinda</string>
     <string name="pref_browse_summary">Avoti, paplašinājumi, globālā meklēšana</string>
-    <string name="pref_library_update_show_tab_badge">Rādīt nelasīto skaitu uz atjauninājumu ikonas</string>
     <string name="appwidget_unavailable_locked">Logrīks nav pieejams, ja ir iespējota lietotņu bloķēšana</string>
     <string name="hour_short">%dh</string>
     <string name="internal_error">InternalError: Par plašāku informāciju skatiet avārijas žurnālu</string>
@@ -504,10 +473,8 @@
     <string name="action_not_now">Ne tagad</string>
     <string name="action_search_hint">Meklē…</string>
     <string name="download_notifier_cache_renewal">Pārbauda lejupielādes</string>
-    <string name="information_no_entries_found">Šajā kategorijā nav atrasts neviens ieraksts</string>
     <string name="pref_user_agent_string">Noklusējuma lietotāja agent virkne</string>
     <string name="pref_reset_user_agent_string">Atiestatīt noklusējuma lietotāja agent virkni</string>
-    <string name="pref_invalidate_download_cache_summary">Piespiediet lietotni atkārtoti pārbaudīt lejupielādētās nodaļas</string>
     <string name="crash_screen_title">Ak nē!</string>
     <string name="crash_screen_restart_application">Restartējiet lietotni</string>
     <string name="create_backup_file_error">Nevarēja izveidot dublējuma failu</string>
@@ -527,7 +494,6 @@
     <string name="pref_storage_location">Krātuves atrašanās vieta</string>
     <string name="action_create">Izveidot</string>
     <string name="relative_time_span_never">Nekad</string>
-    <string name="pref_storage_location_info">Izmanto automātiskajām dublējumkopijām, nodaļu lejupielādei un vietējam avotam.</string>
     <string name="action_apply">Pieteikties</string>
     <string name="action_menu_overflow_description">Vairāk iespēju</string>
     <string name="selected">Atlasīts</string>

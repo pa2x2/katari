@@ -14,7 +14,6 @@
     <string name="action_filter_bookmarked">पृष्ठ स्मृति करा हुआ</string>
     <string name="action_filter_unread">अपठित</string>
     <string name="action_sort_alpha">वर्णक्रमानुसार</string>
-    <string name="action_sort_total">कुल अध्याय</string>
     <string name="action_sort_last_read">आखिर में पढ़ा हुआ</string>
     <string name="action_search">खोज</string>
     <string name="action_select_all">सभी का चयन करे</string>
@@ -43,7 +42,6 @@
     <string name="action_display">प्रदर्शन</string>
     <string name="action_display_grid">कॉम्पैक्ट ग्रिड</string>
     <string name="action_display_list">सूची</string>
-    <string name="action_display_download_badge">डाउनलोड किए गए अध्याय</string>
     <string name="action_cancel">रद्द करें</string>
     <string name="action_sort">श्रेणी के अनुसार रखना</string>
     <string name="action_install">स्थापित करें</string>
@@ -105,22 +103,13 @@
     <string name="color_filter_r_value">लाल</string>
     <string name="color_filter_g_value">हरा</string>
     <string name="color_filter_b_value">नीला</string>
-    <string name="pref_remove_after_marked_as_read">\'पढ़ें\' के रूप में खुद से चिह्नित करने के बाद</string>
-    <string name="pref_remove_after_read">पढ़ने के बाद स्वचालित रूप से हटाएं</string>
     <string name="disabled">बंद करें</string>
-    <string name="last_read_chapter">अंतिम पढ़ा अध्याय</string>
-    <string name="second_to_last">दूसरा से अंतिम पढ़ा गया अध्याय</string>
-    <string name="third_to_last">तीसरा से अंतिम पढ़ा गया अध्याय</string>
-    <string name="fourth_to_last">चौथे से अंतिम पढ़ा गया अध्याय</string>
-    <string name="fifth_to_last">पाचवे से अंतिम पढ़ा गया अध्याय</string>
-    <string name="pref_download_new">नए अध्याय डाउनलोड करें</string>
     <string name="pref_create_backup">बैकअप बनाये</string>
     <string name="pref_restore_backup">बैकअप पुनर्स्थापित करे</string>
     <string name="backup_created">बैकअप बनाया गया है</string>
     <string name="restore_completed">पुनर्स्थापना पूर्ण हुआ</string>
     <string name="restoring_backup">बैकअप को पुनर्स्थापित करना</string>
     <string name="creating_backup">बैकअप बनाना</string>
-    <string name="cache_deleted">कैश साफ़ किया गया %1$d फ़ाइलों को हटा दिया गया है</string>
     <string name="cache_delete_error">साफ़ करने के दौरान त्रुटि हुई</string>
     <string name="pref_clear_cookies">कुकीज़ को साफ़ करें</string>
     <string name="cookies_cleared">कुकीज़ को साफ़ किया हुआ</string>
@@ -141,7 +130,6 @@
     <string name="unknown">अज्ञात</string>
     <string name="licensed">लाइसेंस प्राप्त</string>
     <string name="remove_from_library">लाइब्रेरी से निकालें</string>
-    <string name="delete_downloads_for_manga">डाउनलोड किए गए अध्याय हटाएं?</string>
     <string name="display_mode_chapter">अध्याय %1$s</string>
     <string name="error">त्रुटि</string>
     <string name="show_title">स्रोत शीर्षक</string>
@@ -152,8 +140,6 @@
     <string name="completed">समाप्त</string>
     <string name="title">शीर्षक</string>
     <string name="error_category_exists">इस नाम के साथ एक श्रेणी पहले से मौजूद है!</string>
-    <string name="dialog_with_checkbox_remove_description">यह इस अध्याय की पठन तिथि को निकाल देगा क्या आप निश्चित है?</string>
-    <string name="dialog_with_checkbox_reset">इस प्रविष्टि के लिए सभी अध्यायों को रीसेट करें</string>
     <string name="snack_add_to_library">पुस्तकालय में जोड़ें?</string>
     <string name="picture_saved">चित्र सहेजा गया</string>
     <string name="custom_filter">इच्छा अनुसार फिल्टर</string>
@@ -169,7 +155,6 @@
     <string name="information_no_recent">कोई हालिया अपडेट नहीं</string>
     <string name="information_empty_library">आपका पुस्तकालय खाली है़ें। स्रोतों से अपने पुस्तकालय में श्रृंखला जोड़ें</string>
     <string name="download_notifier_downloader_title">डाउनलोडर</string>
-    <string name="download_notifier_unknown_error">अनपेक्षित त्रुटि के कारण अध्याय डाउनलोड नहीं किया जा सका</string>
     <string name="download_notifier_download_paused">डाउनलोड रोक दिया है</string>
     <string name="channel_common">सामान्य</string>
     <string name="label_migration">प्रवास</string>
@@ -220,7 +205,6 @@
     <string name="pref_date_format">दिनांक स्वरूप</string>
     <string name="paused">रोका हुआ</string>
     <string name="label_more">अन्य</string>
-    <string name="action_sort_latest_chapter">नवीनतम अध्याय</string>
     <string name="action_view_chapters">अध्याय देखें</string>
     <string name="action_cancel_all">सब रद्द करो</string>
     <string name="theme_light">बंद</string>
@@ -239,7 +223,6 @@
     <string name="information_webview_outdated">बेहतर संगतता के लिए कृपया WebView ऐप को अपडेट करें</string>
     <string name="secure_screen_summary">सुरक्षित स्क्रीन एप्लिकेशन स्विच करते समय एप्लिकेशन सामग्री छिपाता हैं और स्क्रीनशॉट ब्लॉक करता हैं</string>
     <string name="pref_category_display">प्रदर्शन</string>
-    <string name="notification_chapters_single_and_more">अध्याय %1$s और %2$d अधिक</string>
     <string name="notification_chapters_multiple">अध्याय %1$s</string>
     <string name="hide_notification_content">अधिसूचना सामग्री छुपाएं</string>
     <string name="action_menu">मेन्यू</string>
@@ -310,8 +293,6 @@
     <string name="channel_complete">पूर्ण</string>
     <string name="channel_progress">प्रगती</string>
     <string name="channel_errors">त्रुटियाँ</string>
-    <string name="pref_remove_bookmarked_chapters">बुकमार्क किए गए अध्यायों को हटाने की अनुमति दें</string>
-    <string name="pref_category_delete_chapters">अध्यायों को हटाएं</string>
     <string name="chapter_settings_updated">अपडेट किए गए डिफ़ॉल्ट अध्याय सेटिंग्स</string>
     <string name="no_chapters_error">कोई अध्याय नहीं मिला</string>
     <string name="action_set_as_default">डिफ़ॉल्ट के रूप में सेट करें</string>
@@ -319,7 +300,6 @@
     <string name="confirm_set_chapter_settings">क्या आप वाकई इन सेटिंग्स को डिफ़ॉल्ट के रूप में सहेजना चाहते हैं?</string>
     <string name="chapter_settings">अध्याय सेटिंग्स</string>
     <string name="share_page_info">%1$s: %2$s, पृष्ठ %3$d</string>
-    <string name="downloaded_chapters">डाउनलोड किए गए अध्याय</string>
     <string name="manga_from_library">पुस्तकालय से</string>
     <string name="action_search_settings">खोज सेंटिंग</string>
     <string name="pref_incognito_mode_summary">इतिहास पढ़ने से रोक देता है</string>
@@ -341,7 +321,6 @@
     <string name="action_order_by_chapter_number">अध्याय संख्या से</string>
     <string name="action_order_by_upload_date">अपलोड तिथि से</string>
     <string name="action_display_show_number_of_items">वस्तुओं की संख्या दिखाएं</string>
-    <string name="backup_restore_content_full">आपको उन्हें उपयोग करने के लिए बाद में किसी भी गायब एक्सटेंशनों को स्थापित करने की आवश्यकता हो सकती है।</string>
     <string name="pref_dual_page_invert_summary">यदि स्प्लिट वाइड पेजों का प्लेसमेंट पढ़ने की दिशा से मेल नहीं खाता है</string>
     <string name="pref_dual_page_invert">स्प्लिट पेज प्लेसमेंट को उल्टा करें</string>
     <string name="pref_dual_page_split">चौड़े पृष्ठ को दो भागों में बांट दे</string>
@@ -363,7 +342,6 @@
     <string name="off">बंद</string>
     <string name="on">चालू</string>
     <string name="pref_high">उच्च</string>
-    <string name="pref_tablet_ui_mode">टैबलेट यूआई</string>
     <string name="pref_reader_actions">कार्रवाई</string>
     <string name="label_default">डिफॉल्ट</string>
     <string name="source_unsupported">स्रोत समर्थित नहीं है</string>
@@ -403,7 +381,6 @@
     <string name="error_no_match">कोई मेल नहीं मिला</string>
     <string name="information_empty_category_dialog">आपके पास अभी तक कोई श्रेणी नहीं है।</string>
     <string name="confirm_lock_change">परिवर्तन की पुष्टि करने के लिए प्रमाणित करें</string>
-    <string name="action_sort_chapter_fetch_date">अध्याय लाई की तिथि</string>
     <string name="ext_installer_shizuku_unavailable_dialog">शिज़ुकु को एक्सटेंशन इंस्टॉलर के रूप में उपयोग करने के लिए शिज़ुकु को इंस्टॉल और प्रारंभ करें।</string>
     <string name="date">दिनांक</string>
     <string name="manga_cover">कवर पृष्ठ</string>
@@ -418,14 +395,11 @@
     <string name="error_sharing_cover">कवर पेज साझा करने में त्रुटि</string>
     <string name="getting_started_guide">प्रारंभिक मार्गदर्शन</string>
     <string name="pref_show_navigation_mode_summary">रीडर खोले जाने पर थोड़ी देर दिखाएं</string>
-    <string name="categorized_display_settings">सॉर्ट और डिस्प्ले के लिए प्रति-श्रेणी सेटिंग्स</string>
     <string name="ext_update_all">सभी अद्यतन करें</string>
     <string name="label_warning">चेतावनी</string>
     <string name="language">भाषा</string>
     <string name="update_72hour">हर 3 दिन</string>
-    <string name="clear_database_source_item_count">डेटाबेस में %1$d गैर-पुस्तकालय आइटम</string>
     <string name="database_clean">साफ़ करने के लिए कुछ नहीं है</string>
-    <string name="save_chapter_as_cbz">CBZ आर्कैव के रूप में सहेजें</string>
     <string name="extension_api_error">एक्सटेंशन सूची प्राप्त करने में विफल</string>
     <string name="cancelled">रद्द किया गया</string>
     <string name="on_hiatus">अंतराल पर है</string>
@@ -461,11 +435,9 @@
     <string name="network_not_metered">केवल अनमीटर्ड कनेक्शन पर</string>
     <string name="updates_last_update_info">पुस्तकालय पिछली बार अपडेट किया गया: %s</string>
     <string name="appwidget_updates_description">अपनी हाल ही में अपडेट की गई पुस्तकालय एन्ट्री देखें</string>
-    <string name="download_ahead_info">केवल तभी काम करता है जब वर्तमान अध्याय + अगला पहले से ही डाउनलोड किया गया हो।</string>
     <string name="custom_cover">कस्टम कवर</string>
     <string name="pref_user_agent_string">चूक यूजर एजेंट स्ट्रिंग (User agent string)</string>
     <string name="download_ahead">आगे डाउनलोड करें</string>
-    <string name="auto_download_while_reading">पढ़ते समय ऑटो डाउनलोड करे</string>
     <string name="action_remove_everything">सब कुछ हटा दें</string>
     <string name="popular">लोकप्रिय</string>
     <string name="theme_tidalwave">टाइडल वेव्ह</string>
@@ -486,8 +458,6 @@
     <string name="pref_browse_summary">स्रोत, विस्तार, वैश्विक खोज</string>
     <string name="invalid_location">अवैध स्थान: %s</string>
     <string name="action_update_category">श्रेणी अपडेट करें</string>
-    <string name="pref_downloads_summary">स्वचालित डाउनलोड, आगे डाउनलोड करें</string>
-    <string name="pref_library_update_show_tab_badge">नए अपडेट आइकन पर अपठित संख्या दिखाएं</string>
     <string name="pref_hide_in_library_items">पुस्तकालय में पहले से ही रही आइटम को छिपाएँ</string>
     <string name="pref_page_rotate">फिट होने के लिए चौड़े पृष्ठों को घुमाएं</string>
     <string name="pref_backup_summary">मैनुअल और स्वचालित बैकअप</string>
@@ -516,9 +486,6 @@
     <string name="onboarding_storage_help_info">पुराने संस्करण से अपडेट कर रहे हैं और नहीं समझ पा रहे कि क्या चुनें? अधिक जानकारी के लिए स्टोरेज गाइड देखें।</string>
     <string name="onboarding_storage_help_action">संग्रहण मार्गदर्शिका</string>
     <string name="pref_behavior">व्यवहार</string>
-    <string name="pref_mark_duplicate_read_chapter_read_existing">एक अध्याय पढ़ने के बाद</string>
-    <string name="pref_mark_duplicate_read_chapter_read_new">नया अध्याय प्राप्त करने के बाद</string>
-    <string name="pref_mark_duplicate_read_chapter_read">डुप्लिकेट पढ़े गए अध्याय को पढ़ा हुआ मार्क करें</string>
     <string name="action_notes">टिप्पणियाँ</string>
     <string name="action_edit_notes">टिप्पणियाँ संपादित करें</string>
     <string name="remove_private_extension_message">क्या आप वाकई \"%s\" एक्सटेंशन को हटाना चाहते हैं?</string>
@@ -527,7 +494,6 @@
     <string name="onboarding_action_finish">शुरू करें</string>
     <string name="onboarding_action_skip">छोड़ें</string>
     <string name="onboarding_storage_action_select">एक फ़ोल्डर चुनें</string>
-    <string name="possible_duplicates_summary">आपकी पुस्तकालय में एक समान नाम वाली प्रविष्टियाँ हैं।\n\nस्थानांतरित करने के लिए एक प्रविष्टि चुनें या फिर भी जोड़ें।</string>
     <string name="onboarding_storage_folder_info">%1$s अध्याय डाउनलोड, बैकअप और अन्य चीज़ों को संग्रहित करने के लिए एक फ़ोल्डर चुनें।\n\nएक समर्पित फ़ोल्डर उपयुक्त रहेगा।</string>
     <string name="onboarding_storage_selected_folder">चयनित फ़ोल्डर: %s</string>
     <string name="onboarding_permission_install_apps">अनुप्रयोग संस्थापित करने की अनुमति</string>
@@ -535,7 +501,6 @@
     <string name="onboarding_permission_notifications">अधिसूचना अनुमति</string>
     <string name="onboarding_permission_notifications_description">पुस्तकालय अपडेट और बाकी की सूचनाएँ पाएँ।</string>
     <string name="onboarding_permission_ignore_battery_opts">पृष्ठभूमि में बैटरी का उपयोग</string>
-    <string name="onboarding_permission_ignore_battery_opts_description">लंबे समय तक चलने वाले पुस्तकालय अपडेट, डाउनलोड और बैकअप बहाली में रुकावट से बचें।</string>
     <string name="onboarding_permission_crash_reports">क्रैश लॉग भेजें</string>
     <string name="onboarding_permission_crash_reports_description">डेवलपर्स को गुमनाम क्रैश लॉग भेजें।</string>
     <string name="onboarding_permission_analytics">डाटा विश्लेषण की अनुमति दें</string>
@@ -551,7 +516,6 @@
     <string name="pref_security">सुरक्षा</string>
     <string name="pref_telemetry">एनालिटिक्स और क्रैश लॉग्स</string>
     <string name="telemetry_summary">क्रैश लॉग्स और एनालिटिक्स भेजने से हम समस्याएँ पहचानकर ठीक कर पाएँगे, प्रदर्शन सुधार पाएँगे, और भविष्य के अपडेट आपकी ज़रूरतों के अनुसार बना पाएँगे</string>
-    <string name="pref_hide_missing_chapter_indicators">गुम हुए अध्याय के संकेत छुपाएँ</string>
     <string name="ext_revoke_trust">विश्वसनीय अज्ञात एक्सटेंशन्स रद्द करें</string>
     <string name="pref_page_rotate_invert">घुमाए गए चौड़े पृष्ठों की ओरिएंटेशन उलटें</string>
     <string name="pref_flash_duration">फ्लैश की अवधि</string>
@@ -565,15 +529,10 @@
     <string name="no_location_set">कोई स्टोरेज स्थान सेट नहीं किया गया है</string>
     <string name="storage_failed_to_create_download_directory">डाउनलोड डायरेक्टरी बनाने में विफल</string>
     <string name="storage_failed_to_create_directory">डायरेक्टरी बनाने में विफल: %s</string>
-    <string name="pref_download_new_unread_chapters_only">दोहरे पढ़े गए अध्याय डाउनलोड करना छोड़ें</string>
     <string name="pref_storage_location">स्टोरेज स्थान</string>
-    <string name="pref_storage_location_info">स्वचालित बैकअप, अध्याय डाउनलोड और स्थानीय स्रोत के लिए उपयोग किया जाता है।</string>
     <string name="action_create">बनाएँ</string>
-    <string name="invalid_backup_file_json">JSON बैकअप समर्थित नहीं है</string>
-    <string name="invalid_backup_file_unknown">बैकअप फ़ाइल भ्रष्ट हो गई है</string>
     <string name="app_settings">ऐप सेटिंग्स</string>
     <string name="source_settings">स्रोत सेटिंग्स</string>
-    <string name="private_settings">संवेदनशील सेटिंग्स शामिल करें (जैसे, लॉगिन टोकन)</string>
     <string name="non_library_settings">सभी पढ़ी गई प्रविष्टियाँ</string>
     <string name="create_backup_file_error">बैकअप फ़ाइल बनाने में असमर्थ</string>
     <string name="export">निर्यात करें</string>
@@ -581,14 +540,8 @@
     <string name="library_exported">पुस्तकालय निर्यातित हो गया</string>
     <string name="syncing_library">पुस्तकालय सिंक हो रहा है</string>
     <string name="error_user_agent_string_invalid">अमान्य यूज़र एजेंट स्ट्रिंग</string>
-    <string name="pref_invalidate_download_cache_summary">ऐप को डाउनलोड किए गए अध्याय फिर से जांचने के लिए मजबूर करें</string>
     <string name="clear_database_text">आप डेटाबेस से प्रविष्टियाँ हटाने वाले हैं</string>
-    <string name="clear_database_history_warning">पढ़े गए अध्याय और गैर-पुस्तकालय प्रविष्टियों की प्रगति खो जाएगी</string>
-    <string name="clear_db_exclude_read">पढ़े गए अध्याय वाली प्रविष्टियाँ रखें</string>
-    <string name="pref_update_library_manga_titles">पुस्तकालय मंगा शीर्षक स्रोत से मेल खाने के लिए अपडेट करें</string>
-    <string name="pref_update_library_manga_titles_summary">चेतावनी: यदि किसी मंगा का नाम बदला जाता है, तो वह डाउनलोड कतार से हटा दिया जाएगा (यदि मौजूद हो)।</string>
     <string name="pref_incognito_mode_extension_summary">एक्सटेंशन के लिए पढ़ने के इतिहास को रोकें</string>
-    <string name="overlay_header">ओवरले</string>
     <string name="has_results">परिणाम हैं</string>
     <string name="author">लेखक</string>
     <string name="artist">कलाकार</string>
@@ -617,7 +570,6 @@
     <string name="notification_updating_progress">लाइब्रेरी अपडेट हो रही है… (%s)</string>
     <string name="file_picker_uri_permission_unsupported">स्थायी फ़ोल्डर एक्सेस प्राप्त करने में विफल। ऐप असामान्य रूप से काम कर सकता है।</string>
     <string name="file_null_uri_error">कोई फ़ाइल चयनित नहीं</string>
-    <string name="information_no_entries_found">इस श्रेणी में कोई प्रविष्टियाँ नहीं मिलीं</string>
     <string name="download_notifier_cache_renewal">डाउनलोड जांच रहे हैं</string>
     <string name="exception_http">HTTP %d, वेबसाइट WebView में जांचें</string>
     <string name="exception_offline">इंटरनेट कनेक्शन नहीं है</string>
@@ -634,12 +586,9 @@
     <string name="migrationConfigScreen.additionalSearchQueryLabel">अतिरिक्त कीवर्ड (वैकल्पिक)</string>
     <string name="migrationConfigScreen.additionalSearchQuerySupportingText">अतिरिक्त कीवर्ड जोड़कर खोज परिणामों को सीमित करने में मदद करता है</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">मेल न खाने वाली प्रविष्टियाँ छुपाएं</string>
-    <string name="migrationConfigScreen.hideWithoutUpdatesTitle">नए अध्याय नहीं वाले प्रविष्टियाँ छुपाएं</string>
-    <string name="migrationConfigScreen.hideWithoutUpdatesSubtitle">केवल तब प्रविष्टि दिखाएं जब मैच में अतिरिक्त अध्याय हों</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">ये विकल्प धीमे और जोखिम भरे हैं और स्रोतों से प्रतिबंधों का कारण बन सकते हैं</string>
     <string name="migrationConfigScreen.deepSearchModeTitle">उन्नत खोज मोड</string>
     <string name="migrationConfigScreen.deepSearchModeSubtitle">विस्तृत खोज के लिए शीर्षक को कीवर्ड में विभाजित करता है</string>
-    <string name="migrationConfigScreen.prioritizeByChaptersTitle">अध्याय संख्या के आधार पर मिलान करें</string>
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">यदि सक्षम है, तो सबसे आगे वाले मिलान को चुनता है। अन्यथा, स्रोत प्राथमिकता के अनुसार पहला मिलान चुनता है।</string>
     <string name="migrationListScreenTitle">स्थानांतरण</string>
     <string name="migrationListScreenTitleWithProgress">स्थानांतरण (%1$d/%2$d)</string>
@@ -652,9 +601,7 @@
     <string name="migrationListScreen.copyNowActionLabel">अभी कॉपी करें</string>
     <string name="migrationListScreen.exitDialogTitle">स्थानांतरण रोकें?</string>
     <string name="action_stop">रोकें</string>
-    <string name="migrationListScreen.matchWithoutChapterToast">कोई अध्याय नहीं मिला, इस प्रविष्टि का उपयोग स्थानांतरण के लिए नहीं किया जा सकता</string>
     <string name="pref_disallow_non_ascii_filenames">ग़ैर-ASCII फ़ाइल नामों की अनुमति न दें</string>
-    <string name="pref_disallow_non_ascii_filenames_details">यह उन स्टोरेज मीडिया के साथ संगतता सुनिश्चित करता है जो यूनिकोड का समर्थन नहीं करते, और सक्षम होने पर स्रोत व मंगा फ़ोल्डरों के गैर-ASCII अक्षरों को उनके छोटे अक्षरों वाले UTF-8 हेक्साडेसिमल रूप में मैन्युअली बदलना आवश्यक होता है, जबकि चैप्टर फ़ाइलों के नाम बदलने की आवश्यकता नहीं होती।</string>
     <string name="action_webview_close_tab">टैब बंद करें</string>
     <string name="pref_download_concurrent_sources">एक साथ स्रोत डाउनलोड</string>
     <string name="pref_download_concurrent_pages">एक साथ पेज डाउनलोड</string>

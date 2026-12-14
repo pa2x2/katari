@@ -48,10 +48,6 @@
         <item quantity="one">Mankas %1$s ĉapitro</item>
         <item quantity="other">Mankas %1$s ĉapitroj</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Sekva nelegita ĉapitro</item>
-        <item quantity="other">Sekvaj %d nelegitaj ĉapitroj</item>
-    </plurals>
     <plurals name="num_repos">
         <item quantity="one">%d etendaĵejo</item>
         <item quantity="other">%d etendaĵejoj</item>

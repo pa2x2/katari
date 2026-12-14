@@ -40,10 +40,6 @@
         <item quantity="one">Gisteren</item>
         <item quantity="other">%1$d dagen geleden</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Volgend ongelezen hoofdstuk</item>
-        <item quantity="other">Volgende %d ongelezen hoofdstukken</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">Volgend hoofdstuk</item>
         <item quantity="other">Volgende %d hoofdstukken</item>

@@ -50,11 +50,6 @@
         <item quantity="many">%1$d giorni fa</item>
         <item quantity="other">%1$d giorni fa</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Il prossimo capitolo non letto</item>
-        <item quantity="many">I prossimi %d capitoli non letti</item>
-        <item quantity="other">I prossimi %d capitoli non letti</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">Prossimo capitolo</item>
         <item quantity="many">Prossimo %d capitoli</item>

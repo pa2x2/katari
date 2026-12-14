@@ -40,10 +40,6 @@
         <item quantity="one">%1$s fejezet és még 1</item>
         <item quantity="other">%1$s fejezet és még %2$d</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Következő olvasatlan fejezet</item>
-        <item quantity="other">Következő %d olvasatlan fejezet</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">Következő fejezet</item>
         <item quantity="other">Következő %d fejezet</item>

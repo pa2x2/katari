@@ -3,7 +3,6 @@
     <string name="channel_ext_updates">עדכונים לתוסף</string>
     <string name="channel_common">נפוץ</string>
     <string name="download_notifier_download_paused">ההורדות מושהות</string>
-    <string name="download_notifier_unknown_error">לא ניתן להוריד את הפרק בגלל שגיאה בלתי צפויה</string>
     <string name="information_webview_outdated">אנא עדכן את אפליקציית WebView לקבלת תאימות טובה יותר</string>
     <string name="information_cloudflare_bypass_failure">עקיפה של Cloudflare נכשלה</string>
     <string name="information_empty_library">הספרייה שלך ריקה</string>
@@ -11,7 +10,6 @@
     <string name="notification_first_add_to_library">אנא הוסף את הפריט לספרייה שלך לפני שתעשה זאת</string>
     <string name="notification_cover_update_failed">עדכון הכריכה נכשל</string>
     <string name="notification_chapters_multiple">פרקים %1$s</string>
-    <string name="notification_chapters_single_and_more">פרק %1$s ו-%2$d נוספים</string>
     <string name="action_copy">הוספה כעותק</string>
     <string name="migration_selection_prompt">בחר מקור שברצונך להעביר ממנו</string>
     <string name="migration_dialog_what_to_include">בחר נתונים כדי לכלול</string>
@@ -32,8 +30,6 @@
     <string name="cover_updated">הכריכה עודכנה</string>
     <string name="custom_filter">סנן מותאם אישית</string>
     <string name="picture_saved">התמונה נשמרה</string>
-    <string name="dialog_with_checkbox_reset">אפס את כל הפרקים לפריט זה</string>
-    <string name="dialog_with_checkbox_remove_description">פעולה זו תסיר את התאריך הקריאה של פרק זה. האם אתה בטוח?</string>
     <string name="error_category_exists">קטגוריה עם שם זה כבר קיימת!</string>
     <string name="title">כותרת</string>
     <string name="paused">מושהה</string>
@@ -47,7 +43,6 @@
     <string name="display_mode_chapter">פרקים %1$s</string>
     <string name="snack_add_to_library">להוסיף לספרייה?</string>
     <string name="source_not_installed">המקור לא הותקן: %1$s</string>
-    <string name="delete_downloads_for_manga">למחוק פרקים שירדו?</string>
     <string name="remove_from_library">הסר מהספרייה</string>
     <string name="unknown">לא ידוע</string>
     <string name="ongoing">נמשך</string>
@@ -115,7 +110,6 @@
     <string name="action_display">תצוגה</string>
     <string name="label_more">עוד</string>
     <string name="action_cancel">ביטול</string>
-    <string name="action_display_download_badge">כמות הפרקים שהורדו</string>
     <string name="action_display_list">רשימה</string>
     <string name="action_display_grid">רשת צפופה</string>
     <string name="action_display_mode">סגנון תצוגה</string>
@@ -139,21 +133,12 @@
     <string name="cookies_cleared">עוגיות נוקו</string>
     <string name="pref_clear_cookies">נקה עוגיות</string>
     <string name="cache_delete_error">אירעה שגיאה במהלך הניקוי</string>
-    <string name="cache_deleted">זיכרון המטמון נוקה. %1$d קבצים נמחקו</string>
     <string name="creating_backup">מייצר גיבוי</string>
     <string name="restoring_backup">משחזר גיבוי</string>
     <string name="restore_completed">השחזור הושלם</string>
     <string name="backup_created">גיבוי נוצר</string>
     <string name="pref_restore_backup">שחזור גיבוי</string>
     <string name="pref_create_backup">צור גיבוי</string>
-    <string name="pref_download_new">הורד פרקים חדשים</string>
-    <string name="fifth_to_last">הפרק החמישי מהסוף שנקרא</string>
-    <string name="fourth_to_last">הפרק הרביעי מהסוף שנקרא</string>
-    <string name="third_to_last">הפרק השלישי מהסוף שנקרא</string>
-    <string name="second_to_last">הפרק השני מהסוף שנקרא</string>
-    <string name="last_read_chapter">פרק שנקרא בפעם האחרונה</string>
-    <string name="pref_remove_after_read">אוטומטי לאחר סיום הקריאה</string>
-    <string name="pref_remove_after_marked_as_read">אחרי שמסומן ידנית כנקרא</string>
     <string name="color_filter_b_value">כחול</string>
     <string name="color_filter_g_value">ירוק</string>
     <string name="color_filter_r_value">אדום</string>
@@ -211,9 +196,7 @@
     <string name="action_mark_as_read">סימון כ\'נקרא\'</string>
     <string name="action_select_all">בחירת הכול</string>
     <string name="action_search">חיפוש</string>
-    <string name="action_sort_latest_chapter">תאריך הוספת הפרק במקור</string>
     <string name="action_sort_last_read">נקראו לאחרונה</string>
-    <string name="action_sort_total">כמות הפרקים הכוללת</string>
     <string name="action_sort_alpha">אלפביתי</string>
     <string name="action_filter_unread">לא נקראו</string>
     <string name="action_filter">סינון</string>
@@ -277,7 +260,6 @@
     <string name="theme_tako">טאקו</string>
     <string name="pref_library_update_refresh_metadata">רענן נתונים באופן אוטומטי</string>
     <string name="action_sort_date_added">תאריך הוספת הסדרה לספרייה</string>
-    <string name="action_sort_chapter_fetch_date">תאריך שליפת הפרק מהמקור</string>
     <string name="theme_monet">דינמי</string>
     <string name="action_show_manga">הצגת הפריט</string>
     <string name="action_move_to_top_all_for_series">העבר סדרה לראש</string>
@@ -310,10 +292,8 @@
     <string name="pref_high">גבוה</string>
     <string name="pref_low">נמוך</string>
     <string name="pref_lowest">הכי נמוך</string>
-    <string name="pref_category_delete_chapters">מחק פרקים</string>
     <string name="pref_remove_exclude_categories">קטגוריות מוחרגות</string>
     <string name="pref_download_new_categories_details">פריט הנמצא בקטגוריית מנועי ההורדות לא יעודכן גם אם הוא נכלל בקטגוריה אחרת שכן נכללת (בהורדות).</string>
-    <string name="save_chapter_as_cbz">שמור כארכיון CBZ</string>
     <string name="edge_nav">גבול</string>
     <string name="l_nav">עשוי בצורת L</string>
     <string name="nav_zone_left">שמאל</string>
@@ -330,10 +310,8 @@
     <string name="tapping_inverted_both">שניהם</string>
     <string name="pref_reader_actions">פעולות</string>
     <string name="automatic_background">אוטומטי</string>
-    <string name="pref_remove_bookmarked_chapters">אפשר מחיקת פרקים שסומנו</string>
     <string name="disabled">מנוע</string>
     <string name="pref_create_folder_per_manga_summary">צור תיקיות בהתאם לכותרת הפריטים</string>
-    <string name="clear_database_source_item_count">יש %1$d פריטים שנמצאים במסד הנתונים אבל לא בספרייה</string>
     <string name="tabs_header">לשוניות</string>
     <string name="action_global_search_query">חפש את \"%1$s\" גלובלית</string>
     <string name="licensed">מורשה, בעל רישיון</string>
@@ -344,7 +322,6 @@
     <string name="error_sharing_cover">שגיאה בשיתוף הכריכה</string>
     <string name="action_set_as_default">קבע כברירת המחדל</string>
     <string name="manga_from_library">מהספרייה</string>
-    <string name="downloaded_chapters">פרקים שירדו</string>
     <string name="manga_cover">כריכה</string>
     <string name="manga_info_expand">יותר</string>
     <string name="manga_info_collapse">פחות</string>
@@ -352,7 +329,6 @@
     <string name="local_source_help_guide">מדריך למנגה מקומית</string>
     <string name="no_pinned_sources">אין מקורות נעוצים</string>
     <string name="chapter_not_found">פרק לא נמצא</string>
-    <string name="backup_restore_content_full">מידע מקובץ הגיבוי ישוחזר. \n \nלאחר מכן צריך להתקין הרחבות חסרות כדי להשתמש בהן.</string>
     <string name="restore_miui_warning">יכול להיות שהגיבוי/השחזור לא יעבדו כמו שצריך אם אופטמיזציית MIUI מנועה.</string>
     <string name="creating_backup_error">הגיבוי נכשל</string>
     <string name="restoring_backup_error">שחזור הגיבוי נכשל</string>
@@ -402,7 +378,6 @@
     <string name="pref_reset_viewer_flags_error">נכשל איפוס הגדרות מצב הקריאה</string>
     <string name="action_sort_last_manga_update">נבדקו לעדכונים לאחרונה</string>
     <string name="action_sort_unread_count">כמות הפרקים שלא נקראו</string>
-    <string name="categorized_display_settings">הגדרות מיון לכל קטגוריה בנפרד</string>
     <string name="source_empty_screen">מקור לא נמצא</string>
     <string name="information_webview_required">WebView נצרך ל-Katari</string>
     <string name="action_display_cover_only_grid">רשת כריכות בלבד</string>
@@ -454,9 +429,7 @@
     <string name="delete_downloaded">מחיקת פרקים שהורדו</string>
     <string name="theme_lavender">לבנדר</string>
     <string name="appwidget_updates_description">צפה בפריטי הספריה העדכניים ביותר</string>
-    <string name="pref_downloads_summary">הורדה אוטומטית, הורד את הבאים</string>
     <string name="pref_backup_summary">מדריך וגיבויים אוטומטיים</string>
-    <string name="information_no_entries_found">לא נמצאו פריטים בקטגוריה זו</string>
     <string name="action_ok">בסדר</string>
     <string name="updates_last_update_info">ספריה עודכנה לאחרונה ב: %s</string>
     <string name="pref_navigate_pan">שטח תמונה רחבה</string>
@@ -467,11 +440,9 @@
     <string name="pref_reset_user_agent_string">איפוס מחרוזת משתמש דיפולטית</string>
     <string name="pref_verbose_logging">לוג מפורט</string>
     <string name="pref_verbose_logging_summary">הדפס דוחות שגיאה מפורטים ליומן המערכת (מוריד ביצועים לאפליקציה)</string>
-    <string name="overlay_header">תוספות לתצוגת הפריט</string>
     <string name="day_short">%d ימים</string>
     <string name="update_check_open">פתח ב-GitHub</string>
     <string name="pref_invalidate_download_cache">בטל תוקף של אינדקס ההורדות</string>
-    <string name="pref_library_update_show_tab_badge">הצג כמות פרקים שלא נקראו בסמל העדכונים</string>
     <string name="pref_dump_crash_logs_summary">שומר דוח שגיאות לקובץ עבור שיתוף עם המפתחים</string>
     <string name="custom_cover">כריכה מותאמת אישית</string>
     <string name="download_ahead">הורד הלאה</string>
@@ -486,21 +457,18 @@
     <string name="exception_unknown_host">לא יכל להשיג את %s</string>
     <string name="pref_page_rotate">סובב עמודים רחבים להתאמה</string>
     <string name="updates_last_update_info_just_now">ממש עכשיו</string>
-    <string name="auto_download_while_reading">הורד אוטומטית בזמן קריאה</string>
     <string name="invalid_location">מיקום לא תקין: %s</string>
     <string name="syncing_library">מסנכרן ספריה</string>
     <string name="last_used_source">שומש לאחרונה</string>
     <string name="seconds_short">%d שניות</string>
     <string name="update_already_running">פעולת עדכון כבר פועלת</string>
     <string name="pref_page_rotate_invert">החלף אוריינטציה של עמודים רחבים מסובבים</string>
-    <string name="pref_tablet_ui_mode">ממשק משתמש טאבלט</string>
     <string name="also_set_chapter_settings_for_library">קבע גם עבור כל הפריטים בספריה</string>
     <string name="network_not_metered">רק ברשת בלתי מוגבלת</string>
     <string name="multi_lang">רבים</string>
     <string name="filter_mode_lighten">להתחמק / להאיר</string>
     <string name="pref_webtoon_side_padding">רפד בצדדים</string>
     <string name="library_sync_complete">סנכרון ספריה הושלם</string>
-    <string name="download_ahead_info">עובד רק אם הפרק הנוכחי והפרק הבא כבר הורדו.</string>
     <string name="pref_skip_dupe_chapters">דלג על פרקים כפולים</string>
     <string name="pref_dns_over_https">DNS over HTTPS (DoH)</string>
     <string name="download_cache_invalidated">תוקף אינדקס ההורדות בוטל</string>
@@ -517,7 +485,6 @@
     <string name="recent_manga_time">פרקים %1$s-%2$s</string>
     <string name="label_overview_section">סקירה</string>
     <string name="appwidget_unavailable_locked">יישומון לא זמין כשנעילת האפליקציה מופעלת</string>
-    <string name="pref_invalidate_download_cache_summary">הכרח את האפליקציה לבדוק מחדש פרקים שהורדו</string>
     <string name="pref_clear_webview_data">נקה מידע של WebView</string>
     <string name="pref_refresh_library_covers">רענן כריכות ספרייה</string>
     <string name="has_results">בעל תוצאות</string>
@@ -537,7 +504,6 @@
     <string name="action_edit_notes">ערוך הערות</string>
     <string name="action_notes">הערות</string>
     <string name="theme_nord">נורד</string>
-    <string name="pref_mark_duplicate_read_chapter_read_existing">לאחר קריאה של אחד מהפרקים הכפולים</string>
     <string name="selected">נבחרים</string>
     <string name="not_selected">לא נבחר</string>
     <string name="action_menu_overflow_description">אפשרויות נוספות</string>
@@ -563,8 +529,6 @@
     <string name="pref_filter_upcoming_categories_details">פריטים בקטגוריות מוחרגות לא יוצגו, גם אם הם מופיעים בקטגוריות נבחרות.</string>
     <string name="unlock_app_title">פתיחת %s</string>
     <string name="clear_database_text">פעולה זו תסיר פריטים ממסד הנתונים</string>
-    <string name="pref_mark_duplicate_read_chapter_read">סימון פרקים כפולים כ\'נקרא\'</string>
-    <string name="pref_mark_duplicate_read_chapter_read_new">בעת שליפת פרק כפול מהמקור</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">מאגר תוספים זה כבר קיים במערכת</string>
     <string name="migrationListScreen.copyNowActionLabel">הוספה כעותק כעת</string>
 </resources>

@@ -80,14 +80,6 @@
         <item quantity="many">منذ %1$d يوم</item>
         <item quantity="other">منذ %1$d يوم</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="zero">لا يوجد فصل تالٍ لم يُقرأ</item>
-        <item quantity="one">الفصل غير المقروء التالي</item>
-        <item quantity="two">الفصلان غير المقروءين التاليان</item>
-        <item quantity="few">%d فصول تالية لم تُقرأ</item>
-        <item quantity="many">%d فصلًا تاليًا لم يُقرأ</item>
-        <item quantity="other">%d فصل تالٍ لم يُقرأ</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="zero">نهاية الفصول</item>
         <item quantity="one">الفصل التالي</item>

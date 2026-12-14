@@ -18,12 +18,6 @@
         <item quantity="many">%1$d дзён таму</item>
         <item quantity="other">%1$d дзён таму</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Наступны непрачытаная раздзел</item>
-        <item quantity="few">Наступныя %d непрачытаныя раздзелы</item>
-        <item quantity="many">Наступныя %d непрачытаных раздзелаў</item>
-        <item quantity="other">Наступныя %d непрачытаных раздзелаў</item>
-    </plurals>
     <plurals name="upcoming_relative_time">
         <item quantity="one">Заўтра</item>
         <item quantity="few">Праз %1$d дні</item>
