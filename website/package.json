@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
+    "check": "astro check",
     "preview": "astro preview",
     "sync": "node scripts/sync-captures.ts"
   },
@@ -21,5 +22,9 @@
     "pagefind": "^1.6.0",
     "satori": "^0.64.0",
     "shiki": "^4.6.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
   }
 }
