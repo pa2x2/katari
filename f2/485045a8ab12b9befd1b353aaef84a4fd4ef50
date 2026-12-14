@@ -1,0 +1,40 @@
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/ui/controls/MangaReaderTextToolbar.kt
+  s_e388bbd9b81f72::t_ee598c6f1b37a6 33,261-264,289-290
+features/models/artifact-store/runtime/src/commonTest/kotlin/app/katari/model/artifacts/runtime/store/DefaultModelArtifactStoreTest.kt
+  s_e388bbd9b81f72::t_96b63635a54c85 3-4,16-17,21,30,39,41-43,46-49,51-54,65,79-98,101,108,113-127
+features/models/artifact-store/runtime/src/commonMain/kotlin/app/katari/model/artifacts/runtime/store/DefaultModelArtifactStore.kt
+  s_e388bbd9b81f72::t_8a9de415c51d03 3-4,7,26,29,39,53,67,72-93,95,111,129-132,166-196
+  s_e388bbd9b81f72::t_28716e002a6172 197
+features/models/artifact-store/runtime/src/commonMain/kotlin/app/katari/model/artifacts/runtime/di/ModelArtifactsBindings.kt
+  s_e388bbd9b81f72::t_0ebd9575e4960b 38
+features/models/artifact-store/runtime/src/commonMain/kotlin/app/katari/model/artifacts/runtime/storage/ModelArtifactStorage.kt
+  s_e388bbd9b81f72::t_43e6b7aa46dab3 36,90-97
+  s_e388bbd9b81f72::t_6d1baad64744ef 98
+features/text-recognition/ui/src/commonMain/kotlin/app/katari/text/recognition/ui/picker/pipeline/TextRecognitionPipelineChoices.kt
+  s_e388bbd9b81f72::t_219efea73ef8a1 56-58
+features/models/artifact-store/ui/src/commonMain/kotlin/app/katari/model/artifacts/ui/state/ModelArtifactStatePresentation.kt
+  s_e388bbd9b81f72::t_b4f3b01c1e3c7a 22-28
+features/models/artifact-store/api/src/commonMain/kotlin/app/katari/model/artifacts/api/state/ModelArtifactState.kt
+  s_e388bbd9b81f72::t_43d2b63c910817 21-28
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_e388bbd9b81f72::t_36368af2e809e4 584-585
+features/text-recognition/ui/src/commonMain/kotlin/app/katari/text/recognition/ui/languages/TextRecognitionLanguageModelStatus.kt
+  s_e388bbd9b81f72::t_4f9666555fc38f 7,14-17,28,35-36
+  s_e388bbd9b81f72::t_504f0f651f0679 37-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f2485045a8ab12b9befd1b353aaef84a4fd4ef50",
+  "prompts": {},
+  "sessions": {
+    "s_e388bbd9b81f72": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5bbc316a-c8c4-4017-ae61-6e9dbee20f85",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
