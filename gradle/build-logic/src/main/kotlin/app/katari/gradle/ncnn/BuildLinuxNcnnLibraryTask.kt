@@ -45,9 +45,11 @@ abstract class BuildLinuxNcnnLibraryTask : BuildNcnnLibraryTask() {
         }
         val target = "x86_64-linux-gnu.${glibcFloor.get()}"
         val toolchain = work.resolve("toolchain").apply { mkdirs() }
+        // zig emits debug info unless told not to, and with it clang 22 needs over 10 GB for glslang's
+        // SPIRV/doc.cpp. -g0 comes before the build's own flags, so a build that asks for -g still gets it.
         val wrappers = mapOf(
-            "cc" to "cc -target $target",
-            "c++" to "c++ -target $target",
+            "cc" to "cc -target $target -g0",
+            "c++" to "c++ -target $target -g0",
             "ar" to "ar",
             "ranlib" to "ranlib",
         ).mapValues { (name, command) ->
