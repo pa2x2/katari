@@ -471,7 +471,7 @@
         <item quantity="other">Updates for %d entries</item>
     </plurals>
     <plurals name="library_updates_choices_note">
-        <item quantity="one">Picking a choice applies it to the entry</item>
+        <item quantity="one">Choices differ where nothing is picked. Picking one applies it to all %d.</item>
         <item quantity="other">Choices differ where nothing is picked. Picking one applies it to all %d.</item>
     </plurals>
     <plurals name="updates_hidden">

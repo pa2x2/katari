@@ -415,9 +415,9 @@ data object LibraryTab : Tab {
                     newChapters = dialog.newChapters,
                     downloadSetNote = dialog.downloadSetNote,
                     workTitle = viewModel::newChaptersTitle,
-                    onUpdateModeSelected = { viewModel.setUpdateMode(dialog, it) },
-                    onNewChapterModeSelected = { action, mode -> viewModel.setNewChapterMode(dialog, action, mode) },
-                    onDismissRequest = { viewModel.closeUpdatesDialog(dialog) },
+                    onUpdateModeSelected = viewModel::setUpdateMode,
+                    onNewChapterModeSelected = viewModel::setNewChapterMode,
+                    onDismissRequest = viewModel::closeUpdatesDialog,
                 )
             }
             is LibraryViewModel.Dialog.MoveProfile -> {

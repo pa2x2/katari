@@ -44,6 +44,7 @@ internal fun ownNewChapterChoicesRow(action: EntryNewChapterAction): Preference.
             never.takeIf { it > 0 }?.let { pluralStringResource(MR.plurals.own_choice_never, it, it) },
         ).joinToString(" · "),
         visible = modes.isNotEmpty(),
+        opensPage = true,
         onClick = {
             graph.libraryPreferences.filterOwnNewChapterChoice.set(TriState.ENABLED_IS)
             scope.launch {

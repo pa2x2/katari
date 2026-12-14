@@ -3,6 +3,7 @@ package eu.kanade.presentation.entry.updates
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.newchapters.choiceDescription
 import app.katari.entry.interactions.newchapters.choiceLabel
 import app.katari.presentation.kit.control.SegmentedButtons
 import app.katari.presentation.kit.list.ControlRow
@@ -28,6 +29,7 @@ internal fun EntryRuleModeRow(
             selected = mode,
             onSelect = { it?.let(onSelect) },
             label = { option -> option?.let { stringResource(it.choiceLabel) }.orEmpty() },
+            description = { option -> option?.let { stringResource(it.choiceDescription) }.orEmpty() },
             modifier = Modifier.fillMaxWidth(),
         )
     }

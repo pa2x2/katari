@@ -830,14 +830,16 @@ class LibraryViewModel(
         }
     }
 
-    fun setUpdateMode(dialog: Dialog.Updates, mode: EntryRuleMode) {
+    fun setUpdateMode(mode: EntryRuleMode) {
+        val dialog = mutableState.value.dialog as? Dialog.Updates ?: return
         viewModelScope.launchIO {
             updateRulesRepository.setEntryMode(dialog.entries.map(Entry::id), mode)
             showUpdatesDialog(updatesDialog(dialog.entries, changed = true, downloadSetNote = dialog.downloadSetNote))
         }
     }
 
-    fun setNewChapterMode(dialog: Dialog.Updates, action: EntryNewChapterAction, mode: EntryRuleMode) {
+    fun setNewChapterMode(action: EntryNewChapterAction, mode: EntryRuleMode) {
+        val dialog = mutableState.value.dialog as? Dialog.Updates ?: return
         viewModelScope.launchIO {
             val downloadSet = newChaptersFeature.setMode(dialog.entries, action, mode).isNotEmpty()
             val note = (action as? EntryNewChapterAction.Work)?.takeIf { downloadSet }?.let { work ->
@@ -856,9 +858,10 @@ class LibraryViewModel(
         chapterWorkPresentations.firstOrNull { it.feature.kind == kind }?.newChaptersTitle
 
     /** Closes the dialog, and the selection with it once the dialog changed the selected entries. */
-    fun closeUpdatesDialog(dialog: Dialog.Updates) {
+    fun closeUpdatesDialog() {
+        val changed = (mutableState.value.dialog as? Dialog.Updates)?.changed == true
         closeDialog()
-        if (dialog.changed) clearSelection()
+        if (changed) clearSelection()
     }
 
     private suspend fun updatesDialog(

@@ -1133,6 +1133,7 @@
     <string name="entry_updates_source_paused">%s is paused for library updates</string>
     <string name="entry_updates_source_paused_until">%1$s is paused for library updates until %2$s</string>
     <string name="entry_rule_mode_follow">Library rules</string>
+    <string name="entry_rule_mode_follow_short">Library</string>
     <string name="entry_updates_check_choice">Check for updates</string>
     <string name="entry_new_chapters_header">When it gets new chapters</string>
     <string name="entry_new_episodes_header">When it gets new episodes</string>
@@ -1154,7 +1155,7 @@
     <string name="chapter_work_new_off_by_default">None, as Settings choose</string>
     <string name="chapter_work_new_not_downloaded">None: new chapters aren\'t downloaded</string>
     <string name="chapter_work_new_never">None in the background</string>
-    <string name="chapter_work_new_only_yours">New chapters aren\'t downloaded, so only chapters you download</string>
+    <string name="chapter_work_new_only_yours">Only chapters you download: new chapters aren\'t downloaded</string>
     <string name="entry_updates_fetch_once">Its source checks it only once. Always check overrides that.</string>
     <string name="entry_updates_release_estimate">Release estimate</string>
     <string name="entry_updates_label_failing">Failing</string>

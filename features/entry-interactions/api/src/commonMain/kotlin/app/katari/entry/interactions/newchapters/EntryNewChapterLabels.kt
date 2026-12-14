@@ -4,11 +4,19 @@ import dev.icerock.moko.resources.StringResource
 import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.i18n.*
 
+/** The mode as a segment of a choice between the three, which on a phone has no room for "Library rules". */
 val EntryRuleMode.choiceLabel: StringResource
     get() = when (this) {
-        EntryRuleMode.FOLLOW_RULES -> MR.strings.entry_rule_mode_follow
+        EntryRuleMode.FOLLOW_RULES -> MR.strings.entry_rule_mode_follow_short
         EntryRuleMode.ALWAYS -> MR.strings.always
         EntryRuleMode.NEVER -> MR.strings.lock_never
+    }
+
+/** What a screen reader says for [choiceLabel]'s segment. */
+val EntryRuleMode.choiceDescription: StringResource
+    get() = when (this) {
+        EntryRuleMode.FOLLOW_RULES -> MR.strings.entry_rule_mode_follow
+        EntryRuleMode.ALWAYS, EntryRuleMode.NEVER -> choiceLabel
     }
 
 /** Which new chapters the kind works on, given whether they download. */

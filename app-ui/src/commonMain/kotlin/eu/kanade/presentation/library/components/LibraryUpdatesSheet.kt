@@ -68,7 +68,11 @@ fun LibraryUpdatesSheet(
                         }
                     }
                 }
-                RowGroupNote(pluralStringResource(MR.plurals.library_updates_choices_note, entries.size, entries.size))
+                if (updateMode == null || newChapters.any { it.mode == null }) {
+                    RowGroupNote(
+                        pluralStringResource(MR.plurals.library_updates_choices_note, entries.size, entries.size),
+                    )
+                }
                 RowGroupGap()
             }
         }

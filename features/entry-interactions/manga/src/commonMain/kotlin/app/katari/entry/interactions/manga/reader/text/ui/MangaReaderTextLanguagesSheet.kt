@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextState
 import app.katari.entry.interactions.newchapters.EntryNewChapterWork
+import app.katari.entry.interactions.newchapters.choiceDescription
 import app.katari.entry.interactions.newchapters.choiceLabel
 import app.katari.entry.interactions.newchapters.statusLabel
 import app.katari.entry.interactions.newchapters.statusWarns
@@ -75,6 +76,7 @@ internal fun MangaReaderTextLanguagesSheet(
                                 selected = translateNewChapters.mode,
                                 onSelect = onTranslateNewChaptersChange,
                                 label = { stringResource(it.choiceLabel) },
+                                description = { stringResource(it.choiceDescription) },
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
