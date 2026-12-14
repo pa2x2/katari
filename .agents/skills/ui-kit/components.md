@@ -187,9 +187,9 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A sheet that explains one item, such as an engine or a library | `DetailsSheet`, `DetailsSection` | Drawn in the pane beside the list when given as a `ListWithDetails`' details |
 | A list to pick from with the details of one item, such as the translation engines and what one does with text | `ListWithDetails` | The details beside the list in a two-column sheet, showing the picked item's before any is asked for; elsewhere its `DetailsSheet` opens over the list when asked |
 | What a source says about one chapter or episode | `ChapterSheet` | |
-| A dialog | `Dialog`, `DialogActions` | |
+| A dialog | `Dialog`, `DialogActions` | `learnMore` for Learn more under the content, opening the website docs that say in full what the content says in short, such as what stopping sync keeps |
 | One or more options picked from a list in a dialog, such as a setting's values or the categories an entry goes in | `ChoiceDialog` | A filter field above 20 or more options; options too many for the window's height widen it into a panel where they run across, then down |
-| Confirm one action | `ConfirmDialog` | |
+| Confirm one action | `ConfirmDialog` | `learnMore` as on `Dialog` |
 | A dialog's scrolling content, marked where more lies past an edge | `DialogScrollEdges` | |
 | Block the screen while work the user waits for runs | `ProgressDialog` | |
 | A window over the whole screen for a viewer | `FullScreenDialog` | |

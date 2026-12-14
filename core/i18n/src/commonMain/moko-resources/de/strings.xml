@@ -221,7 +221,6 @@
     <string name="action_webview_forward">Vorwärts</string>
     <string name="action_refresh">Aktualisieren</string>
     <string name="ext_obsolete">Verwaist</string>
-    <string name="obsolete_extension_message">Diese Erweiterung ist mit keinem Store verknüpft. Sie erhält keine Updates, funktioniert möglicherweise nicht mehr ordnungsgemäß und kann Probleme mit der App verursachen. Es wird empfohlen, sie zu deinstallieren.</string>
     <string name="pref_date_format">Datumsformat</string>
     <string name="paused">Pausiert</string>
     <string name="label_more">Mehr</string>
@@ -579,7 +578,6 @@
     <string name="pref_allowed_content_warnings">Erlaubte Inhaltswarnungen</string>
     <string name="pref_apply_content_warnings_to_installed">Auch auf installierte Erweiterungen anwenden</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Wenn deaktiviert, werden bereits installierte Erweiterungen unabhängig von ihren Warnungen weiterhin geladen und aktualisiert</string>
-    <string name="content_warnings_info">Installierte Erweiterungen, die nicht geladen sind, bleiben ohne ihre Quellen gelistet; nicht installierte Erweiterungen bleiben versteckt. Dies verhindert nicht, dass inoffizielle oder potentiell falsch markierte Erweiterungen Ü18-Inhalte in der App anzeigen.</string>
     <string name="ext_confirm_remove">Erweiterung entfernen?</string>
     <string name="remove_private_extension_message">Möchtest du die Erweiterung „%s“ wirklich entfernen?</string>
     <string name="non_library_settings">Alle gelesenen Einträge</string>

@@ -209,7 +209,6 @@
     <string name="action_webview_forward">Endavant</string>
     <string name="action_refresh">Actualitza</string>
     <string name="ext_obsolete">Òrfena</string>
-    <string name="obsolete_extension_message">Aquesta extensió no està associada a cap magatzem. No rebrà actualitzacions, és possible que no funcioni correctament i pot causar problemes a l’aplicació. És recomanable que la desinstal·leu.</string>
     <string name="pref_date_format">Format de data</string>
     <string name="paused">Pausat</string>
     <string name="label_more">Més</string>
@@ -572,7 +571,6 @@
     <string name="pref_allowed_content_warnings">Advertències de contingut permeses</string>
     <string name="pref_apply_content_warnings_to_installed">Aplica-ho també a les extensions instal·lades</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Quan està desactivat, les extensions que ja havíeu instal·lat es continuaran carregant i actualitzant independentment de les advertències</string>
-    <string name="content_warnings_info">Les extensions instal·lades que no s’han carregat continuaran llistades sense les fonts; les que no hàgiu instal·lat s’amagaran. Això no evita que les extensions no oficials o potencialment mal etiquetades mostrin contingut +18 a l’aplicació.</string>
     <string name="pref_incognito_mode_extension_summary">Pausa l’historial de lectura per a aquesta extensió</string>
     <string name="ext_confirm_remove">Voleu eliminar l’extensió?</string>
     <string name="remove_private_extension_message">Segur que voleu eliminar l’extensió «%s»?</string>

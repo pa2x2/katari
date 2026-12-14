@@ -207,7 +207,6 @@
     <string name="action_webview_forward">Avançar</string>
     <string name="action_refresh">Recarregar</string>
     <string name="ext_obsolete">Órfão</string>
-    <string name="obsolete_extension_message">Esta extensão não está associada com nenhuma loja. Ela não receberá atualizações, podendo não funcionar corretamente e pode causar problemas no aplicativo. É recomendado desinstalá-la.</string>
     <string name="no_results_found">Nenhum resultado encontrado</string>
     <string name="migration_selection_prompt">Selecione uma fonte da qual migrar</string>
     <string name="pref_date_format">Formato de data</string>
@@ -581,7 +580,6 @@
     <string name="pref_allowed_content_warnings">Avisos de conteúdo habilitados</string>
     <string name="pref_apply_content_warnings_to_installed">Aplicar também às extensões instaladas</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Quando desligado, extensões que você já instalou continuarão a carregar e atualizar apesar do aviso</string>
-    <string name="content_warnings_info">As extensões instaladas que não forem carregadas continuarão listadas sem suas fontes; as que você não instalou serão ocultadas. Isso não impede que extensões não oficiais ou rotuladas incorretamente exibam conteúdo adulto (18+) no aplicativo.</string>
     <string name="pref_behavior">Comportamento</string>
     <string name="remove_private_extension_message">Você realmente deseja remover a extensão \"%s\"?</string>
     <string name="export">Exportar</string>

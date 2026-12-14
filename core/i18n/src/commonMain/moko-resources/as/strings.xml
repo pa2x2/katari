@@ -240,7 +240,6 @@
     <string name="action_uninstall">আনইন্সটল কৰক</string>
     <string name="ext_app_info">এপ তথ্য</string>
     <string name="untrusted_extension">অবিশ্বাসিত এক্সটেনশ্বন</string>
-    <string name="obsolete_extension_message">এই এক্সটেনশ্বন আৰু উপলব্ধ নহয়। ই সঠিকভাৱে কাম নকৰিব পাৰে আৰু এপৰ সৈতে সমস্যা সৃষ্টি কৰিব পাৰে। ইয়াক আনইন্সটল কৰাৰ পৰামৰ্শ দিয়া হয়।</string>
     <string name="extension_api_error">উপলব্ধ এক্সটেনশ্বন অনাত বিফল</string>
     <string name="untrusted_extension_message">দুৰ্ভাৱপূৰ্ণ এক্সটেনশ্বনে সংৰক্ষিত যিকোনো লগইন প্ৰমাণপত্ৰ পঢ়িব পাৰে বা ইচ্ছামত কোড কাৰ্যকৰী কৰিব পাৰে।\n\nএই এক্সটেনশ্বন বিশ্বাস কৰি, আপুনি এই বিপদসমূহ গ্ৰহণ কৰে।</string>
     <string name="ext_install_service_notif">এক্সটেনশ্বন ইন্সটল কৰি আছে…</string>

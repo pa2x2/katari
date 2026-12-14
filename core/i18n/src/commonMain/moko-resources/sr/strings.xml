@@ -166,7 +166,6 @@
     <string name="action_back">Назад</string>
     <string name="action_webview_forward">Напред</string>
     <string name="action_refresh">Освежи</string>
-    <string name="obsolete_extension_message">Овај додатак није више доступан. Можда неће исправно функционисати и може изазвати проблеме са апликацијом. Препоручује се деинсталирање.</string>
     <string name="pref_date_format">Формат датума</string>
     <string name="label_more">Више</string>
     <string name="action_view_chapters">Погледај поглавља</string>

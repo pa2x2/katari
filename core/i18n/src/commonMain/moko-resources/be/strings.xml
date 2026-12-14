@@ -151,7 +151,6 @@
     <string name="pref_dual_page_invert">Інвертаваць размяшчэнне палоў падзеленай старонкі</string>
     <string name="pref_dual_page_split">Падзяляць шырокія старонкі напалову</string>
     <string name="pref_show_navigation_mode_summary">Кароткачасова паказваць пры адкрыцці чытанкі</string>
-    <string name="obsolete_extension_message">Гэта пашырэнне больш недаступнае. Яно можа працаваць некарэктна і выклікаць праблемы ў праграме. Рэкамендуецца яго дэінсталяваць.</string>
     <string name="untrusted_extension_message">Шкодныя пашырэнні могуць счытваць любыя захаваныя ўліковыя даныя або выконваць адвольны код.\n\nДавяраючы гэтаму пашырэнню, вы прымаеце гэтыя рызыкі.</string>
     <string name="untrusted_extension">Ненадзейнае пашырэнне</string>
     <string name="pager_viewer">Пастаронкава</string>

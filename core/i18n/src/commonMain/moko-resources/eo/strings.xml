@@ -146,7 +146,6 @@
     <string name="pref_crop_borders">Stuci borderojn</string>
     <string name="pref_show_reading_mode">Montri legadan reĝimon</string>
     <string name="pref_show_page_number">Montri paĝan nombron</string>
-    <string name="obsolete_extension_message">Ĉi tiu etendaĵo estas ligita al neniu etendaĵejo. Ĝi ne ricevos ĝisdatigojn, eble ne funkcios ĝuste kaj povas kaŭzi problemojn pri la apo. Malinstalado de ĝi estas rekomendata.</string>
     <string name="all">Ĉio</string>
     <string name="update_48hour">Ĉiun 2-an tagon</string>
     <string name="update_12hour">Ĉiun 12-an horon</string>
@@ -431,7 +430,6 @@
     <string name="telemetry_summary">Sendado de prikolapsaj protokoloj kaj analitikoj eblos al ni identigi kaj ripari problemojn, plibonigi rendimenton kaj igi estontajn ĝisdatigojn pli rilataj al viaj bezonoj</string>
     <string name="pref_apply_content_warnings_to_installed">Ankaŭ apliki al instalitaj etendaĵoj</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Kiam malŝaltita, etendaĵoj kiuj vi jam instalis daŭras ŝargi kaj ĝisdatigi malgraŭ iliaj avertoj</string>
-    <string name="content_warnings_info">Instalitaj etendaĵoj kiuj ne estas ŝargitaj restas listitaj sen iliaj fontoj; tiuj kiujn vi ne instalis estas kaŝitaj. Ĉi tio ne preventas neoficialajn aŭ eventuale malprave markitajn etendaĵojn montri 18+-enhavon ene de la apo.</string>
     <string name="ext_filtered">Filtrita</string>
     <string name="ext_not_loaded_dialog">Ne ŝargeblis</string>
     <string name="ext_not_loaded_details">Kial ĝi ne estas ŝargita</string>

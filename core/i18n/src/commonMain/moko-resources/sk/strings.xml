@@ -145,7 +145,6 @@
     <string name="action_webview_forward">Vpred</string>
     <string name="action_refresh">Obnoviť</string>
     <string name="ext_obsolete">Zastaraný</string>
-    <string name="obsolete_extension_message">Toto rozšírenie už nie je k dispozícii.</string>
     <string name="clear_database_completed">Záznamy boli odstránené</string>
     <string name="version">Verzia</string>
     <string name="username">Užívateľské meno</string>

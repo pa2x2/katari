@@ -201,7 +201,6 @@
     <string name="action_webview_forward">下一頁</string>
     <string name="action_refresh">重新整理</string>
     <string name="ext_obsolete">無來源</string>
-    <string name="obsolete_extension_message">此擴充套件未與任何商店關聯，將無法取得更新。其可能無法正常運作，甚至導致應用程式發生問題，建議解除安裝。</string>
     <string name="theme_light">淺色</string>
     <string name="theme_system">系統</string>
     <string name="theme_dark">深色</string>
@@ -628,7 +627,6 @@
     <string name="pref_allowed_content_warnings">允許的內容警告</string>
     <string name="pref_apply_content_warnings_to_installed">同時套用於已安裝的擴充套件</string>
     <string name="pref_apply_content_warnings_to_installed_summary">關閉時，已安裝的擴充套件將繼續載入及更新，不受其內容警告影響</string>
-    <string name="content_warnings_info">已安裝但未載入的擴充套件仍會顯示於清單中，但無法使用其來源；未安裝的擴充套件將被隱藏。這無法防止非官方或可能標記錯誤的擴充套件在應用程式內顯示 18+ 內容。</string>
     <string name="ext_filtered">已過濾</string>
     <string name="ext_not_loaded">未載入</string>
     <string name="ext_not_loaded_dialog">無法載入</string>

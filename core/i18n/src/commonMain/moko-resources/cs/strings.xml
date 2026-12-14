@@ -201,7 +201,6 @@
     <string name="action_webview_forward">Vpřed</string>
     <string name="action_refresh">Obnovit</string>
     <string name="ext_obsolete">Opuštěný</string>
-    <string name="obsolete_extension_message">Toto rozšíření není spojeno s žádným obchodem. Nebude dostávat aktualizace, nemusí fungovat správně a může způsobit problémy s aplikací. Doporučujeme jej odinstalovat.</string>
     <string name="pref_date_format">Formát data</string>
     <string name="paused">Pozastaveno</string>
     <string name="label_more">Více</string>
@@ -628,7 +627,6 @@
     <string name="pref_allowed_content_warnings">Povolená varování o obsahu</string>
     <string name="pref_apply_content_warnings_to_installed">Použít také na nainstalovaná rozšíření</string>
     <string name="pref_apply_content_warnings_to_installed_summary">I když je funkce vypnutá, již nainstalovaná rozšíření se nadále načítají a aktualizují bez ohledu na jejich varování</string>
-    <string name="content_warnings_info">Nainstalovaná rozšíření, která nejsou načtena, zůstávají v seznamu uvedena bez odkazu na zdroj; ta, která jste nenainstalovali, jsou skrytá. To však nezabrání tomu, aby neoficiální nebo potenciálně nesprávně označená rozšíření zobrazovala v aplikaci obsah pro osoby starší 18 let.</string>
     <string name="ext_filtered">Filtrováno</string>
     <string name="ext_not_loaded">Nenačteno</string>
     <string name="ext_not_loaded_dialog">Nepodařilo se načíst</string>

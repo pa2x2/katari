@@ -201,7 +201,6 @@
     <string name="action_webview_forward">Fram</string>
     <string name="action_refresh">Gjenoppfrisk</string>
     <string name="ext_obsolete">Foreldet</string>
-    <string name="obsolete_extension_message">Denne utvidelsen er ikke lengre tilgjengelig. Den fungerer kankje ikke som den skal og kan forårsake problemer med appen. Avinstallering anbefales.</string>
     <string name="pref_date_format">Datoformat</string>
     <string name="paused">Pauset</string>
     <string name="label_more">Mer</string>

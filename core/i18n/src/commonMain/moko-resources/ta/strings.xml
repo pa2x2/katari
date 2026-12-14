@@ -261,7 +261,6 @@
     <string name="ext_confirm_remove">நீட்டிப்பை அகற்றவா?</string>
     <string name="ext_app_info">பயன்பாட்டு செய்தி</string>
     <string name="untrusted_extension">நம்பத்தகாத நீட்டிப்பு</string>
-    <string name="obsolete_extension_message">இந்த நீட்டிப்பு இனி கிடைக்காது. இது சரியாக செயல்படாது மற்றும் பயன்பாட்டில் சிக்கல்களை ஏற்படுத்தக்கூடும். அதை நிறுவல் நீக்க பரிந்துரைக்கப்படுகிறது.</string>
     <string name="remove_private_extension_message">\"%s\" நீட்டிப்பை அகற்ற விரும்புகிறீர்களா?</string>
     <string name="extension_api_error">கிடைக்கக்கூடிய நீட்டிப்புகளைப் பெறத் தவறிவிட்டது</string>
     <string name="ext_install_service_notif">நீட்டிப்பை நிறுவுதல்…</string>

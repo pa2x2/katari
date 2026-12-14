@@ -201,7 +201,6 @@
     <string name="action_webview_forward">Напред</string>
     <string name="action_refresh">Обнови</string>
     <string name="ext_obsolete">Остарял</string>
-    <string name="obsolete_extension_message">Това разширение вече не е достъпно.</string>
     <string name="pref_date_format">Формат на датата</string>
     <string name="paused">На пауза</string>
     <string name="secure_screen">Сигурност</string>

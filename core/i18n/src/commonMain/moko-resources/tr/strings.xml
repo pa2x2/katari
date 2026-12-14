@@ -201,7 +201,6 @@
     <string name="action_webview_forward">İleri</string>
     <string name="action_refresh">Yenile</string>
     <string name="ext_obsolete">Kullanılamıyor</string>
-    <string name="obsolete_extension_message">Bu uzantı herhangi bir mağazaya bağlı değil. Yeni güncellemeler almayacak, beklendiği gibi çalışmayabilir ve uygulama içerisinde sorunlara sebep olabilir. Kaldırmanız önerilir.</string>
     <string name="pref_date_format">Tarih biçimi</string>
     <string name="paused">Duraklatıldı</string>
     <string name="label_more">Daha Çok</string>
@@ -628,7 +627,6 @@
     <string name="pref_allowed_content_warnings">İzin verilen içerik uyarıları</string>
     <string name="pref_apply_content_warnings_to_installed">Yüklenmiş uzantılar için de uygula</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Devre dışı olduğunda yüklediğiniz uzantılar, uyarılara bakılmaksızın çalışmaya ve güncellenmeye devam eder</string>
-    <string name="content_warnings_info">Yüklenmiş ama çalışmayan uzantılar, kaynakları gösterilmeden listelenmeye devam eder. Yüklemediğiniz uzantılar gizlenir. Resmî olmayan veya yanlış işaretlenmiş uzantılar yine de uygulama içinde 18+ içerik gösterebilir.</string>
     <string name="ext_filtered">Filtrelenmiş</string>
     <string name="ext_not_loaded">Çalışmıyor</string>
     <string name="ext_not_loaded_dialog">Çalıştırılamadı</string>

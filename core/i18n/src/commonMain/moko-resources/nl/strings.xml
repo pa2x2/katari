@@ -201,7 +201,6 @@
     <string name="action_webview_forward">Vooruit</string>
     <string name="action_refresh">Vernieuwen</string>
     <string name="ext_obsolete">Verweesd</string>
-    <string name="obsolete_extension_message">Deze extensie is niet gekoppeld aan een winkel. Er zullen geen updates meer voor komen, zal mogelijk niet meer naar behoren functioneren, en kan problemen binnen de app veroorzaken. Het wordt aangeraden de extensie te verwijderen.</string>
     <string name="pref_date_format">Datumformaat</string>
     <string name="paused">Gepauzeerd</string>
     <string name="label_more">Meer</string>

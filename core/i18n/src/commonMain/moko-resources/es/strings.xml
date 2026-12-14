@@ -201,7 +201,6 @@
     <string name="action_webview_forward">Adelante</string>
     <string name="action_refresh">Actualizar</string>
     <string name="ext_obsolete">Obsoleto</string>
-    <string name="obsolete_extension_message">Esta extensión ya no está disponible para descargar y ya no se actualizará. Puede que no funcione bien y te cause problemas con el resto de la aplicación, te recomendamos desinstalarla.</string>
     <string name="pref_date_format">Formato de fecha</string>
     <string name="paused">Pausado</string>
     <string name="label_more">Más</string>

@@ -204,7 +204,6 @@
     <string name="ext_installed">Instalēts</string>
     <string name="ext_trust">Uzticams</string>
     <string name="ext_untrusted">Neuzticams</string>
-    <string name="obsolete_extension_message">Šis paplašinājums vairs nav pieejams. Tas var nedarboties pareizi un var radīt problēmas ar lietotni. Ieteicams to atinstalēt.</string>
     <string name="pref_dual_page_split">Sadalīt platas lapas</string>
     <string name="pref_dual_page_invert">Apvērst dalītās lapas izvietojumu</string>
     <string name="pref_cutout_short">Rādīt saturu izgriezuma apgabalā</string>

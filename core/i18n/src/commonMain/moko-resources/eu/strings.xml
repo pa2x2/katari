@@ -52,7 +52,6 @@
     <string name="restore_completed">Berreskuratu egin da</string>
     <string name="cookies_cleared">Cookieak garbitu dira</string>
     <string name="untrusted_extension">Fidagarria ez den luzapena</string>
-    <string name="obsolete_extension_message">Luzapen hau jada ez dago eskuragarri.</string>
     <string name="disabled">Desgaitua</string>
     <string name="label_backup">Babeskopia egin eta leheneratu</string>
     <string name="label_migration">Migratu</string>

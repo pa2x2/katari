@@ -359,7 +359,6 @@
     <string name="information_webview_required">Katari 앱의 기능을 사용하려면 WebView가 필요합니다</string>
     <string name="information_webview_outdated">호환성을 위해 WebView 어플리케이션을 업데이트 해 주세요</string>
     <string name="pref_navigate_pan">넓은 이미지 이동</string>
-    <string name="obsolete_extension_message">이 확장 프로그램은 어떤 스토어와도 연결되어 있지 않습니다. 업데이트되지 않으며, 제대로 작동하지 않을 수 있고, 앱에 문제가 발생할 수 있습니다. 제거하는 것을 권장합니다.</string>
     <string name="ext_install_service_notif">확장 앱 설치 중…</string>
     <string name="ext_installer_legacy">레거시</string>
     <string name="pref_refresh_library_covers">서재 표지 새로고침</string>
@@ -566,7 +565,6 @@
     <string name="pref_allowed_content_warnings">허용 컨텐츠 등급</string>
     <string name="pref_apply_content_warnings_to_installed">설치된 확장 앱에도 적용</string>
     <string name="pref_apply_content_warnings_to_installed_summary">비활성화하면 이미 설치한 확장 앱은 등급과 무관하게 컨텐츠를 불러오고 업데이트합니다</string>
-    <string name="content_warnings_info">허용하지 않은 등급의 확장 앱은 이미 설치된 경우 목록에 남지만 소스는 표시되지 않으며, 설치하지 않은 경우 목록에서 숨겨집니다. 이 설정으로도 비공식 확장 앱이나 등급이 잘못 지정된 확장 앱이 앱에 18+ 콘텐츠를 표시하는 것을 완전히 막을 수는 없습니다.</string>
     <string name="pref_behavior">행동</string>
     <string name="ext_confirm_remove">확장 앱을 제거하시겠습니까?</string>
     <string name="remove_private_extension_message">정말로 \"%s\" 확장 앱을 제거하시겠습니까?</string>

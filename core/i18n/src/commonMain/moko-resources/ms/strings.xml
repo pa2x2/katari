@@ -201,7 +201,6 @@
     <string name="action_webview_forward">Ke depan</string>
     <string name="action_refresh">Segar semula</string>
     <string name="ext_obsolete">Yatim</string>
-    <string name="obsolete_extension_message">Sambungan ini tidak dikaitkan dengan sebarang gudang. Ia tidak akan menerima kemas kini, berfungsi dengan betul, dan boleh menyebabkan masalah dengan aplikasi. Mengenyahpasang adalah disarankan.</string>
     <string name="pref_date_format">Format tarikh</string>
     <string name="paused">Dijeda</string>
     <string name="label_more">Lain-lain</string>

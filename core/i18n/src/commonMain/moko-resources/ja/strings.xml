@@ -196,7 +196,6 @@
     <string name="action_webview_forward">次へ</string>
     <string name="action_refresh">更新</string>
     <string name="ext_obsolete">孤立した</string>
-    <string name="obsolete_extension_message">この拡張機能はどのストアにも関連付けられていません。アップデートは提供されず、正常に動作しない可能性があり、アプリに問題を引き起こす可能性があります。アンインストールすることをお勧めします。</string>
     <string name="pref_date_format">日付形式</string>
     <string name="paused">一時停止</string>
     <string name="other_source">その他</string>
@@ -628,7 +627,6 @@
     <string name="pref_allowed_content_warnings">許可されているコンテンツ警告</string>
     <string name="pref_apply_content_warnings_to_installed">インストール済みの拡張機能にも適用</string>
     <string name="pref_apply_content_warnings_to_installed_summary">オフにすると、すでにインストール済みの拡張機能は、警告が表示されていても読み込みや更新が継続されます</string>
-    <string name="content_warnings_info">インストール済みであっても読み込まれていない拡張機能は、ソース情報なしで一覧表示されます。インストールしていない拡張機能は非表示になります。ただし、これは非公式の拡張機能や、誤ってフラグ付けされた可能性のある拡張機能がアプリ内で 18 歳以上向けコンテンツを表示することを防ぐものではありません。</string>
     <string name="ext_content_warning_safe">Safe</string>
     <string name="ext_content_warning_mixed">Mixed</string>
     <string name="ext_content_warning_nsfw">18 歳以上</string>

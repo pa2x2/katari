@@ -18,6 +18,8 @@ import app.katari.profiles.core.ProfileConstants
 import app.katari.profiles.ui.switcher.switchToProfile
 import app.katari.sync.client.firstsync.SettingsWinner
 import app.katari.sync.client.part.ProfileSync
+import app.katari.sync.ui.guide.SyncGuide
+import app.katari.sync.ui.guide.rememberOpenSyncGuide
 import app.katari.ui.di.LocalAppUiGraph
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -57,6 +59,7 @@ internal fun RemoveProfileDialog(
     onDismissRequest: () -> Unit,
 ) {
     val text = stringResource(MR.strings.sync_profile_remove_text, profile.name)
+    val openGuide = rememberOpenSyncGuide()
     ConfirmDialog(
         title = stringResource(MR.strings.sync_profile_remove_title, profile.name),
         text = switchTo?.let { "$text ${stringResource(MR.strings.sync_profile_remove_open, it.name)}" } ?: text,
@@ -64,6 +67,7 @@ internal fun RemoveProfileDialog(
         destructive = true,
         onConfirm = onConfirm,
         onDismissRequest = onDismissRequest,
+        learnMore = { openGuide("${SyncGuide.SYNC}#what-syncs") },
     )
 }
 

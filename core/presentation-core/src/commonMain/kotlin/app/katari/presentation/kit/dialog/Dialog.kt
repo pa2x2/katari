@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.content.LinkText
 import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.ApartFromScreen
@@ -68,7 +69,9 @@ class DialogAction(
  * when the content is a single message, and [ChoiceDialog] when it is a list of options. Rows in [content] drop their
  * side inset and row groups their card, since the dialog already insets and frames its content; choice rows fill while
  * selected instead. [titleAction] sits at the
- * title's end, such as a button that opens the guide. With an [icon] the title is centred under it.
+ * title's end, such as a button that opens the guide. With an [icon] the title is centred under it. [learnMore] opens
+ * the website's docs on what the content explains only in short, such as what stopping sync keeps; Learn more then
+ * follows the content.
  */
 @Composable
 fun Dialog(
@@ -80,6 +83,7 @@ fun Dialog(
     neutral: DialogAction? = null,
     icon: ImageVector? = null,
     titleAction: (@Composable () -> Unit)? = null,
+    learnMore: (() -> Unit)? = null,
     properties: DialogProperties = DialogProperties(),
     content: (@Composable () -> Unit)? = null,
 ) {
@@ -93,6 +97,7 @@ fun Dialog(
         neutral = neutral,
         icon = icon,
         titleAction = titleAction,
+        learnMore = learnMore,
         properties = properties,
         content = content,
     )
@@ -111,6 +116,7 @@ internal fun Dialog(
     neutral: DialogAction? = null,
     icon: ImageVector? = null,
     titleAction: (@Composable () -> Unit)? = null,
+    learnMore: (() -> Unit)? = null,
     properties: DialogProperties = DialogProperties(),
     content: (@Composable () -> Unit)? = null,
 ) {
@@ -126,6 +132,7 @@ internal fun Dialog(
                     neutral = neutral,
                     icon = icon,
                     titleAction = titleAction,
+                    learnMore = learnMore,
                     content = content,
                 )
             }
@@ -178,6 +185,7 @@ private fun DialogPanel(
     neutral: DialogAction?,
     icon: ImageVector?,
     titleAction: (@Composable () -> Unit)?,
+    learnMore: (() -> Unit)?,
     content: (@Composable () -> Unit)?,
 ) {
     val spacing = KatariTheme.spacing
@@ -214,6 +222,13 @@ private fun DialogPanel(
                     }
                 }
             }
+            if (learnMore != null) {
+                LinkText(
+                    text = stringResource(MR.strings.action_learn_more),
+                    onClick = learnMore,
+                    modifier = Modifier.padding(top = spacing.m),
+                )
+            }
             if (confirm != null || dismiss != null || neutral != null) {
                 DialogActions(
                     confirm = confirm,
@@ -229,7 +244,10 @@ private fun DialogPanel(
 /** The space less a margin on each side, up to [maxWidth]. */
 private fun dialogWidth(available: Dp, maxWidth: Dp): Dp = minOf(available - DialogMargin * 2, maxWidth)
 
-/** Asks to confirm one action. [destructive] marks an action that deletes or discards something. */
+/**
+ * Asks to confirm one action. [destructive] marks an action that deletes or discards something; [learnMore] is as
+ * [Dialog]'s.
+ */
 @Composable
 fun ConfirmDialog(
     title: String,
@@ -242,6 +260,7 @@ fun ConfirmDialog(
     confirmEnabled: Boolean = true,
     dismissLabel: String = stringResource(MR.strings.action_cancel),
     icon: ImageVector? = null,
+    learnMore: (() -> Unit)? = null,
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -250,6 +269,7 @@ fun ConfirmDialog(
         modifier = modifier,
         dismiss = DialogAction(dismissLabel, onDismissRequest),
         icon = icon,
+        learnMore = learnMore,
         content = text?.let { { Text(it) } },
     )
 }

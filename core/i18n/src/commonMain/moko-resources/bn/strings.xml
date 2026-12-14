@@ -201,7 +201,6 @@
     <string name="action_webview_forward">অগ্রবর্তী</string>
     <string name="action_refresh">রিফ্রেশ</string>
     <string name="ext_obsolete">অচল</string>
-    <string name="obsolete_extension_message">এই এক্সটেনশন আর উপলব্ধ নয়।</string>
     <string name="in_library">লাইব্রেরিতে আছে</string>
     <string name="add_to_library">লাইব্রেরিতে যুক্ত করুন</string>
     <string name="manga_info_expand">আরও</string>

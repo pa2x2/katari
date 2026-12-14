@@ -556,8 +556,8 @@
         <item quantity="other">%d synced changes couldn’t be applied on this device. They’re set aside and tried again once Katari is updated; everything else syncs as usual.</item>
     </plurals>
     <plurals name="sync_held_ahead">
-        <item quantity="one">%d synced change is dated ahead of this device\'s clock, so a device\'s clock is off. It\'s applied once the clocks agree; setting the time automatically on every device fixes it.</item>
-        <item quantity="other">%d synced changes are dated ahead of this device\'s clock, so a device\'s clock is off. They\'re applied once the clocks agree; setting the time automatically on every device fixes it.</item>
+        <item quantity="one">%d synced change is dated ahead of this device\'s clock. It\'s applied once the clocks agree; set every device\'s time automatically to fix it.</item>
+        <item quantity="other">%d synced changes are dated ahead of this device\'s clock. They\'re applied once the clocks agree; set every device\'s time automatically to fix it.</item>
     </plurals>
     <plurals name="sync_status_held_ahead">
         <item quantity="one">%d synced change waits: a device\'s clock is off</item>

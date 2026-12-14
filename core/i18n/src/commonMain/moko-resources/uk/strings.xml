@@ -201,7 +201,6 @@
     <string name="action_webview_forward">Вперед</string>
     <string name="action_refresh">Оновити</string>
     <string name="ext_obsolete">Застарілий</string>
-    <string name="obsolete_extension_message">Це розширення більше не доступне. Воно може працювати невірно, а також викликати проблеми із застосунком. Рекомендується його видалити.</string>
     <string name="pref_date_format">Формат дати</string>
     <string name="paused">Призупинено</string>
     <string name="label_more">Ще</string>

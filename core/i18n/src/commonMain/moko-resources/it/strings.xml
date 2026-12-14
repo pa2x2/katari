@@ -201,7 +201,6 @@
     <string name="action_webview_forward">Avanti</string>
     <string name="action_refresh">Aggiorna</string>
     <string name="ext_obsolete">Orfana</string>
-    <string name="obsolete_extension_message">Questa estensione non è più disponibile. Potrebbe non funzionare correttamente e causare problemi con l\'app. Si consiglia di disinstallarla.</string>
     <string name="pref_date_format">Formato data</string>
     <string name="paused">In pausa</string>
     <string name="label_more">Altro</string>
@@ -561,7 +560,6 @@
     <string name="pref_telemetry">Analitica e registri di crash</string>
     <string name="telemetry_summary">L\'invio dei registri dei crash e delle analitiche ci consentirà di identificare e risolvere i problemi, migliorare le prestazioni e rendere gli aggiornamenti futuri più pertinenti alle tue esigenze</string>
     <string name="pref_allowed_content_warnings">Avvisi sui contenuti consentiti</string>
-    <string name="content_warnings_info">Le estensioni installate ma non caricate restano nell\'elenco senza le loro sorgenti; quelle non installate vengono nascoste. Questo non impedisce che estensioni non ufficiali o segnalate in modo errato mostrino contenuti 18+ nell\'app.</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Quando è disattivata, le estensioni già installate continuano a caricarsi e ad aggiornarsi a prescindere dal loro avviso</string>
     <string name="app_migrating_title">Completamento dell\'aggiornamento</string>
     <string name="app_migrating_summary">Stiamo completando i preparativi dopo l\'aggiornamento. Può richiedere qualche minuto, quindi tieni l\'app aperta.</string>

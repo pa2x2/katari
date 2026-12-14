@@ -201,7 +201,6 @@
     <string name="action_webview_forward">Eteenpäin</string>
     <string name="action_refresh">Päivitä</string>
     <string name="ext_obsolete">Vanhentunut</string>
-    <string name="obsolete_extension_message">Tämä laajennos ei ole enää saatavilla. Se ei välttämättä toimi oikein ja voi aiheuttaa ongelmia Katarin kanssa. Laajennoksen poistoa suositellaan.</string>
     <string name="pref_date_format">Päivämäärän muoto</string>
     <string name="paused">Pysäytetty</string>
     <string name="label_more">Lisää</string>

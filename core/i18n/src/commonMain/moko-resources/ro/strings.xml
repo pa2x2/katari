@@ -201,7 +201,6 @@
     <string name="action_webview_forward">Înainte</string>
     <string name="action_refresh">Actualizați</string>
     <string name="ext_obsolete">Învechit</string>
-    <string name="obsolete_extension_message">Această extensie nu mai este disponibilă. Este posibil să nu funcționeze corect și poate cauza probleme cu aplicația. Se recomandă dezinstalarea acesteia.</string>
     <string name="pref_date_format">Formatul datei</string>
     <string name="paused">Întrerupt</string>
     <string name="label_more">Mai multe</string>

@@ -199,7 +199,6 @@
     <string name="action_webview_forward">Teruskan</string>
     <string name="action_refresh">Muat ulang</string>
     <string name="ext_obsolete">Terputus</string>
-    <string name="obsolete_extension_message">Ekstensi ini tidak terikat dengan toko apa pun. Ekstensi ini tidak akan menerima pembaruan, mungkin tidak berfungsi sebagaimana mestinya, dan dapat menyebabkan masalah pada aplikasi. Menghapus pemasangannya sangat disarankan.</string>
     <string name="pref_date_format">Format tanggal</string>
     <string name="action_view_chapters">Lihat bab</string>
     <string name="action_cancel_all">Batalkan semua</string>
@@ -623,7 +622,6 @@
     <string name="pref_allowed_content_warnings">Peringatan konten yang diizinkan</string>
     <string name="pref_apply_content_warnings_to_installed">Berlaku juga untuk ekstensi yang terpasang</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Saat dimatikan, ekstensi yang sudah Anda instal akan terus memuat dan memperbarui terlepas dari peringatan yang diberikan</string>
-    <string name="content_warnings_info">Ekstensi terpasang yang tidak dimuat tetap tercantum tanpa sumbernya; yang belum Anda instal disembunyikan. Ini tidak mencegah ekstensi yang tidak resmi atau yang berpotensi ditandai salah untuk memunculkan konten 18+ di dalam aplikasi.</string>
     <string name="ext_filtered">Tersaring</string>
     <string name="ext_not_loaded">Tidak dimuat</string>
     <string name="ext_not_loaded_dialog">Tidak dapat dimuat</string>

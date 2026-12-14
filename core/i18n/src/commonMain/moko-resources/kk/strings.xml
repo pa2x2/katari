@@ -156,7 +156,6 @@
     <string name="action_uninstall">Жою</string>
     <string name="action_update">Жаңарту</string>
     <string name="ext_pending">Күтілуде</string>
-    <string name="obsolete_extension_message">Бұл кеңейту енді қолжетімсіз. Ол дұрыс жұмыс істемеуі немесе қолданбада ақаулық тудыруы мүмкін. Оны жойып тастауға кеңес береміз.</string>
     <string name="ext_installer_pref">Орнатушы</string>
     <string name="ext_installer_legacy">Әдепкі қалпы</string>
     <string name="ext_installer_shizuku_stopped">Shizuku қосылмаған</string>

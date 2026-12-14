@@ -222,7 +222,6 @@
     <string name="pref_category_reading">اعدادات القرآءة</string>
     <string name="pref_skip_filtered_chapters">تخطي الفصول المُرشحة</string>
     <string name="pref_cutout_short">إظهار المحتوى في المناطق المقطوعة</string>
-    <string name="obsolete_extension_message">هذه الإضافة لم تعد متوفرة. قد لا تعمل بشكل صحيح ويمكن أن تسبب بمشاكل في التطبيق. يوصى بإلغاء تثبيتها.</string>
     <string name="ext_obsolete">قديم جدًا</string>
     <string name="ext_updates_pending">التحديثات معلقة</string>
     <string name="pref_category_display">العرض</string>
@@ -612,7 +611,6 @@
     <string name="pref_allowed_content_warnings">تحذيرات المحتوى المسموح بها</string>
     <string name="pref_apply_content_warnings_to_installed">يُطبَّق أيضاً على الإضافات المُثبَّتة</string>
     <string name="pref_apply_content_warnings_to_installed_summary">عند إيقاف التشغيل، تستمر الإضافات التي قمت بتثبيتها مسبقاً في التحميل والتحديث، بغض النظر عن التحذير المتعلق بها.</string>
-    <string name="content_warnings_info">تظل الإضافات المُثبَّتة التي لم يتم تحميلها مدرجةً دون الإشارة إلى مصادرها، بينما تظل الإضافات التي لم تُثبِّتها مخفية. ومع ذلك، لا يمنع هذا ظهور محتوى مخصص للبالغين (18+) داخل التطبيق، سواء كان ذلك عبر إضافات غير رسمية أو إضافات قد تكون صُنِّفت بشكل خاطئ.</string>
     <string name="ext_filtered">مصفى</string>
     <string name="ext_not_loaded">لم يتم التحميل</string>
     <string name="ext_not_loaded_dialog">تعذّر التحميل</string>
