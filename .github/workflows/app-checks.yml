@@ -1,25 +1,12 @@
-name: Build & Test
+name: App checks
+
+# The checks of everything Gradle builds. checks.yml calls it for each push to upcoming and pull request that changes
+# something Gradle reads.
 on:
   workflow_call:
     secrets:
       GRADLE_ENCRYPTION_KEY:
         required: false
-  push:
-    branches:
-      - upcoming
-    paths:
-      - '**'
-      - '!**.md'
-      - '!fastlane/**'
-      - '!website/**'
-      - '!core/i18n/src/commonMain/moko-resources/**/strings.xml'
-      - '!core/i18n/src/commonMain/moko-resources/**/plurals.xml'
-      - 'core/i18n/src/commonMain/moko-resources/base/strings.xml'
-      - 'core/i18n/src/commonMain/moko-resources/base/plurals.xml'
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -30,10 +17,13 @@ jobs:
   checks:
     name: Checks
     runs-on: 'ubuntu-26.04'
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Gradle
         uses: ./.github/actions/setup-gradle
@@ -61,10 +51,13 @@ jobs:
   tests:
     name: Tests
     runs-on: 'ubuntu-26.04'
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Gradle
         uses: ./.github/actions/setup-gradle
@@ -85,10 +78,13 @@ jobs:
   release:
     name: Release build
     runs-on: 'ubuntu-26.04'
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Gradle
         uses: ./.github/actions/setup-gradle
@@ -115,10 +111,13 @@ jobs:
   desktop_release:
     name: Desktop release build
     runs-on: 'ubuntu-26.04'
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Gradle
         uses: ./.github/actions/setup-gradle
@@ -140,6 +139,7 @@ jobs:
   sync_server_image:
     name: Sync server image
     runs-on: 'ubuntu-26.04'
+    timeout-minutes: 60
     env:
       IMAGE: katari-sync-server:check
       CONTAINER: katari-sync-server-check
@@ -147,6 +147,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Gradle
         uses: ./.github/actions/setup-gradle
@@ -204,7 +206,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          if ! docker logs "$CONTAINER" 2>&1 | grep -q 'create the admin account with the setup code'; then
+          if ! grep -q 'create the admin account with the setup code' < <(docker logs "$CONTAINER" 2>&1); then
             echo "::error::The server's log has no setup code"
             exit 1
           fi

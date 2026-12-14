@@ -60,7 +60,7 @@ jobs:
           if [[ "$version" != *-* ]]; then
             tags+=",$image:${version%.*},$image:latest"
           # :latest follows pre-releases until the first stable version, so the setup commands work from the start.
-          elif ! git ls-remote --tags origin 'refs/tags/sync-server-v*' | sed 's#.*refs/tags/sync-server-v##; s#\^{}$##' | grep -qv -- -; then
+          elif ! grep -qv -- - < <(git ls-remote --tags origin 'refs/tags/sync-server-v*' | sed 's#.*refs/tags/sync-server-v##; s#\^{}$##'); then
             tags+=",$image:latest"
           fi
           echo "tags=$tags" >> "$GITHUB_OUTPUT"
