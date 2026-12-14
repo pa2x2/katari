@@ -1,27 +1,11 @@
 #include <jni.h>
 #include <net.h>
 
-#if NCNN_VULKAN
-#include <gpu.h>
-#endif
-
-#include <mutex>
-
 #include "bindings/java_exceptions.h"
 #include "bindings/java_strings.h"
 #include "bindings/native_names.h"
+#include "nets/net_options.h"
 #include "layers/custom_layers.h"
-
-static bool gpuAvailable() {
-#if NCNN_VULKAN
-    static std::once_flag created;
-    static bool available = false;
-    std::call_once(created, [] { available = ncnn::create_gpu_instance() == 0 && ncnn::get_gpu_count() > 0; });
-    return available;
-#else
-    return false;
-#endif
-}
 
 extern "C" JNIEXPORT jlong JNICALL NCNN_NATIVE(createNet)(JNIEnv* env, jclass, jstring param, jstring weights,
                                                           jint threads, jboolean halfPrecision, jboolean gpu) {
@@ -29,13 +13,7 @@ extern "C" JNIEXPORT jlong JNICALL NCNN_NATIVE(createNet)(JNIEnv* env, jclass, j
     Utf8String weightsPath(env, weights);
     if (paramPath.get() == nullptr || weightsPath.get() == nullptr) return 0;
     auto* net = new ncnn::Net();
-    net->opt.num_threads = threads;
-    net->opt.use_vulkan_compute = gpu && gpuAvailable();
-    // fp16 on Vulkan lost 10 of r50vd's 17 detections on a test page; fp32 there still beats the CPU twofold.
-    const bool half = halfPrecision && !net->opt.use_vulkan_compute;
-    net->opt.use_fp16_packed = half;
-    net->opt.use_fp16_storage = half;
-    net->opt.use_fp16_arithmetic = half;
+    configureNet(net->opt, threads, halfPrecision, gpu);
     registerCustomLayers(*net);
     if (net->load_param(paramPath.get()) != 0) {
         delete net;

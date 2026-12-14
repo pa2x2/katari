@@ -11,10 +11,8 @@ set(NCNN_BUILD_BENCHMARK OFF CACHE BOOL "" FORCE)
 set(NCNN_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(NCNN_INSTALL_SDK OFF CACHE BOOL "" FORCE)
 set(NCNN_SHARED_LIB OFF CACHE BOOL "" FORCE)
-if(ANDROID)
-    set(NCNN_VULKAN OFF CACHE BOOL "" FORCE)
-else()
-    set(NCNN_VULKAN ON CACHE BOOL "" FORCE)
+set(NCNN_VULKAN ON CACHE BOOL "" FORCE)
+if(NOT ANDROID)
     # Without it the library needs the system's libgomp.
     set(NCNN_SIMPLEOMP ON CACHE BOOL "" FORCE)
 endif()
@@ -40,11 +38,17 @@ endif()
 
 add_library(katari_ncnn SHARED
     bindings/java_exceptions.cpp
+    bindings/gpu_bindings.cpp
     bindings/net_bindings.cpp
     bindings/extractor_bindings.cpp
     bindings/tensor_bindings.cpp
     bindings/mat_shapes.cpp
     bindings/cache_allocator_bindings.cpp
+    gpu/gpu_check.cpp
+    gpu/gpu_instance.cpp
+    gpu/gpu_speed.cpp
+    gpu/probe_net.cpp
+    nets/net_options.cpp
     layers/custom_layers.cpp
     layers/top_k_gather.cpp
     layers/multi_scale_deformable_attention.cpp

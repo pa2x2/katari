@@ -1,17 +1,18 @@
 package app.katari.model.engine.nets
 
+import app.katari.model.engine.compute.ModelComputePolicy
 import app.katari.model.engine.ncnn.NcnnModel
 import app.katari.model.engine.ncnn.NcnnNet
 
 /**
  * Loading a model takes far longer than one run, so nets stay loaded once used until [releaseAll]. A different model
- * for the same slot (a new revision) replaces the previous net. A replaced or released net closes once the last run
- * leasing it has finished.
+ * for the same slot (a new revision), or a move between the CPU and the GPU, replaces the previous net. A replaced or
+ * released net closes once the last run leasing it has finished.
  *
  * [onInUseChanged] hears when the first lease is taken and when the last one is returned, under the nets' lock.
  */
 class NcnnNets(
-    private val gpu: Boolean,
+    private val compute: ModelComputePolicy,
     private val onInUseChanged: (inUse: Boolean) -> Unit = {},
 ) {
     private val nets = mutableMapOf<String, LoadedNet>()
@@ -19,8 +20,10 @@ class NcnnNets(
 
     @Synchronized
     fun lease(slot: String, model: NcnnModel): Lease {
-        val loaded = nets[slot]?.takeIf { it.model == model }
-            ?: LoadedNet(model, NcnnNet.load(model, INFERENCE_THREADS, gpu)).also { nets.put(slot, it)?.retire() }
+        val gpu = compute.gpuRuns()
+        val loaded = nets[slot]?.takeIf { it.model == model && it.onGpu == (gpu != null) }
+            ?: LoadedNet(model, gpu != null, NcnnNet.load(model, INFERENCE_THREADS, gpu))
+                .also { nets.put(slot, it)?.retire() }
         loaded.leases++
         if (leased++ == 0) onInUseChanged(true)
         return Lease(loaded)
@@ -47,7 +50,7 @@ class NcnnNets(
         }
     }
 
-    internal class LoadedNet(val model: NcnnModel, val net: NcnnNet) {
+    internal class LoadedNet(val model: NcnnModel, val onGpu: Boolean, val net: NcnnNet) {
         var leases = 0
         private var retired = false
 
@@ -61,7 +64,7 @@ class NcnnNets(
         }
     }
 
-    private companion object {
+    internal companion object {
         /** Leaves cores free for decoding and rendering the page being read. */
         val INFERENCE_THREADS = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
     }

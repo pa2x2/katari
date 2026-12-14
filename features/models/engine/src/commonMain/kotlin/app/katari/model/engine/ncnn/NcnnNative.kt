@@ -11,6 +11,14 @@ internal object NcnnNative {
     @JvmStatic
     external fun destroyNet(net: Long)
 
+    /** A [GpuCheck] ordinal. */
+    @JvmStatic
+    external fun checkGpu(threads: Int): Int
+
+    /** The default GPU's name and identity, or null without a usable GPU. */
+    @JvmStatic
+    external fun gpuDevice(): Array<String>?
+
     /** [cacheAllocator] is 0 for a net without KV caches. */
     @JvmStatic
     external fun createExtractor(net: Long, cacheAllocator: Long): Long
