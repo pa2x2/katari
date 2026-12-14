@@ -64,7 +64,8 @@ describe what it does.
 
 ## Verify
 
-1. Run `npm run build` in `website/` and fix every error and warning it reports.
+1. Run `npm run check` and `npm run build` in `website/`, as pull requests do, and fix every error and warning they
+   report.
 2. Serve the build and screenshot each changed section at 1440, 1100, 820 and 390 px. Read every image, and confirm no
    page scrolls sideways (`scrollWidth` against `clientWidth`) at any width.
 3. Do not commit. Report the pages changed, the outcomes reviewed that needed no change, and any captures the
