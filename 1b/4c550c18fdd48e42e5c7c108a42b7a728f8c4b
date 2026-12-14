@@ -1,0 +1,861 @@
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/page/SyncServerUseRows.kt
+  s_7796436b966657::t_57af1f44dfa8a8 85
+  s_7796436b966657::t_6c9d3b3936fd0c 32
+  s_7796436b966657::t_4bdba10d382457 31
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/child/EntryChildListModels.kt
+  s_7796436b966657::t_d1d2bff36de646 30-37
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/ui/MangaReaderTextLayer.kt
+  s_7796436b966657::t_54d4df13e1585e 134,142
+app-ui/src/commonMain/kotlin/app/katari/backupconversion/BringOverScreen.kt
+  s_7796436b966657::t_a84993acba49cd 386
+  s_7796436b966657::t_4421e1dbf86f94 364
+  s_7796436b966657::t_657f1a2220e2e4 289
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/components/LibraryToolbar.kt
+  s_7796436b966657::t_18084f7b99de2c 93
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_7796436b966657::t_0a4d163b07f9ee 266,334,3069,3403,3914
+  s_7796436b966657::t_9edc7450544706 280,412,435,484,679,896,948,1485-1486,1614-1615,2388,2700,2893,3218-3219,3281,3666-3667
+  s_7796436b966657::t_b0276d0f50f1ea 413-416,421,425,427,430-431,433,505,595,601,3102
+  s_7796436b966657::t_c65d0b94050475 558,807,822,824,843,859-860,988,1073-1076,1081,1450,1460,1635,1654,2000,2158,2222,2474,2564,3808,3814,3911-3913,3941
+  s_7796436b966657::t_1cbe18397f49fe 172,174,271,536,739,943-944,962,1049,1067,1247,2061,2159,2267,2460,2509,2511,2715,2859,3108,3338,3392,3758,3850
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerHeading.kt
+  s_7796436b966657::t_3645478249777d 42,55
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/EntryScreen.kt
+  s_7796436b966657::t_456c7077baa203 43,45,1262
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/download/DownloadElsewhereRequest.kt
+  s_7796436b966657::t_7aec1d8f3bf080 57
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/page/SyncLinkedRows.kt
+  s_7796436b966657::t_655539e9afc30f 144
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/translation/series/SeriesTranslationLanguagesContent.kt
+  s_7796436b966657::t_1f7157f5adcf98 132
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/RestoreBackupScreen.kt
+  s_7796436b966657::t_22878373679785 358
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/child/MangaChildListProcessor.kt
+  s_7796436b966657::t_f46a62be439d59 100
+features/entry-interactions/book/src/desktopMain/kotlin/app/katari/entry/interactions/book/reader/window/DesktopBookReader.kt
+  s_7796436b966657::t_62bf7978b22244 173
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/data/library/LibraryUpdateProgressLabel.kt
+  s_7796436b966657::t_0876cd0bed0e49 25
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/ChangePart.kt
+  s_7796436b966657::t_e294f35231e966 59
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderScreen.kt
+  s_7796436b966657::t_f8b3f4afefd867 480,482
+  s_7796436b966657::t_ed6d842b1d75d6 464
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/source/browse/filter/change/FilterChangeText.kt
+  s_7796436b966657::t_02881d4e9c7779 13,17
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/status/SyncHeadlineText.kt
+  s_7796436b966657::t_bd02c0835c0095 69,74,88,109
+features/entry-interactions/manga/src/desktopMain/kotlin/eu/kanade/tachiyomi/ui/reader/window/DesktopMangaReader.kt
+  s_7796436b966657::t_4f63002504a2fa 123
+desktop/src/main/kotlin/app/katari/desktop/window/KatariWindow.kt
+  s_7796436b966657::t_ee1939bf569ff6 80
+app-ui/src/commonMain/kotlin/app/katari/missingextensions/ui/MissingExtensionsSheet.kt
+  s_7796436b966657::t_2065e601512e2d 208,231,235,264
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/presentation/content/TranslationSuccessContent.kt
+  s_7796436b966657::t_04c14787adeb7d 58
+  s_7796436b966657::t_f38a88c341ee63 159
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/automatic/AutomaticBackupsSummary.kt
+  s_7796436b966657::t_41f713647a14b7 48
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/history/components/HistoryItem.kt
+  s_7796436b966657::t_6a852b9e49f649 117
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/ChapterCountSummary.kt
+  s_7796436b966657::t_bada4ad55c2566 22
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/recap/page/RecapPeriodPages.kt
+  s_7796436b966657::t_5bdf88524bc495 163
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/choice/AreaSyncRows.kt
+  s_7796436b966657::t_8c12f80bf665b7 90-91
+  s_7796436b966657::t_eaaf32304a67d0 83,85
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/child/BookChildListProcessor.kt
+  s_7796436b966657::t_20266c32475c71 53,57
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerEpisodesDrawer.kt
+  s_7796436b966657::t_32d9544eb1bf52 196
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadModels.kt
+  s_7796436b966657::t_6b207ccb64bb9c 202,205
+  s_7796436b966657::t_c36e2a14da2730 209
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/activity/EntryActivitySheet.kt
+  s_7796436b966657::t_1ded0837b499ed 180
+  s_7796436b966657::t_04a5e6e14007d3 161
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/source/browse/filter/date/DateYearGrid.kt
+  s_7796436b966657::t_6d90a61a00c5f5 61
+  s_7796436b966657::t_e5f97864f49018 101
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/translation/EntryTranslateSetupSheet.kt
+  s_7796436b966657::t_627d6206f6826b 110
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/source/browse/filter/validation/FilterValidationBar.kt
+  s_7796436b966657::t_bff558fabde793 48,51
+  s_7796436b966657::t_cbb93d570a3d5c 57
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/question/NotesQuestion.kt
+  s_7796436b966657::t_a1f535b1b81c4c 48
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/child/EntryChildProgressLabelText.kt
+  s_7796436b966657::t_41f7c91890223b 1-9
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/menu/LibraryMenuChanges.kt
+  s_7796436b966657::t_59c40f118e66fa 25,27-31,35
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/reader/navigation/EntryReaderNavigationSheet.kt
+  s_7796436b966657::t_f492cbd85223ae 8,10,71
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ReorderHandle.kt
+  s_7796436b966657::t_c47b2445c3c36f 194,205
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/page/SyncDeviceRows.kt
+  s_7796436b966657::t_f58053a6ccc80d 75
+  s_7796436b966657::t_16f6435fe4f78f 85
+features/text-recognition/ui/src/commonMain/kotlin/app/katari/text/recognition/ui/language/TextRecognitionLanguageNames.kt
+  s_7796436b966657::t_7c6357f78b0cc4 16
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/choice/SettingsSyncView.kt
+  s_7796436b966657::t_33a5918935854d 98
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/refresh/EntrySourceRefresh.kt
+  s_7796436b966657::t_ffed9eb0a2e075 216
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/menu/SourcesMenuChanges.kt
+  s_7796436b966657::t_964065fe30c26b 83
+  s_7796436b966657::t_a67a3681cae17f 25,36,52
+app-ui/src/commonMain/kotlin/app/katari/backupconversion/ConversionReportRows.kt
+  s_7796436b966657::t_a9bfb4ad4937e7 249
+  s_7796436b966657::t_0caad0eafb5cf2 253-254,258-261
+  s_7796436b966657::t_ccb77c1540eb7c 256
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerSettingsRows.kt
+  s_7796436b966657::t_e7e7f4dd377b72 162
+  s_7796436b966657::t_2827b44d1fce3d 112
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/firstsync/FirstSyncScreen.kt
+  s_7796436b966657::t_d1bc7b775e26a5 160
+  s_7796436b966657::t_11d2b6fd73472e 172
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/conversion/KatariDefaultCategory.kt
+  s_7796436b966657::t_e6182861cac005 29
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryChapterHeader.kt
+  s_7796436b966657::t_85255423a69d83 78
+features/tts/ui/src/commonMain/kotlin/app/katari/tts/ui/picker/voice/TtsVoicePickerList.kt
+  s_7796436b966657::t_a0a91fef81282c 186
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/picture/VideoPictureFramingLabels.kt
+  s_7796436b966657::t_4e242642fbf356 22
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/child/AnimeChildListProcessor.kt
+  s_7796436b966657::t_7cdcd77b79d24a 66,68
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerMatchTimesCard.kt
+  s_7796436b966657::t_6aa36860295013 76-78
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerWatchScreen.kt
+  s_7796436b966657::t_0cc291fe21fca5 624
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/presentation/content/TranslationPreparationMessages.kt
+  s_7796436b966657::t_e773422f89ab8e 18
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/tts/presentation/TtsSpeechSettingSummaries.kt
+  s_7796436b966657::t_914858df33d448 33-34
+  s_7796436b966657::t_dc3c62ec0db3f7 14
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/notice/SyncNotifications.kt
+  s_7796436b966657::t_fa247ce3c5523b 115
+  s_7796436b966657::t_27ceeb82c49ebc 72
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/named/SpeechNamedSettings.kt
+  s_7796436b966657::t_870c511bd5ff69 17
+features/text-recognition/ui/src/commonMain/kotlin/app/katari/text/recognition/ui/picker/engine/TextRecognitionEngineCard.kt
+  s_7796436b966657::t_345e6f4a1a87f4 98
+  s_7796436b966657::t_195df6c730af60 80
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/ArrivedChanges.kt
+  s_7796436b966657::t_ea9524926cb274 60
+app-ui/src/androidMain/kotlin/app/katari/sync/ui/link/ScanCodeScreen.kt
+  s_7796436b966657::t_545bcafd537171 86
+app-ui/src/commonMain/kotlin/app/katari/appupdate/ui/AppUpdateSheet.kt
+  s_7796436b966657::t_064019b732fd4f 160
+app-ui/src/commonMain/kotlin/app/katari/backup/googledrive/page/GoogleDriveBackupPage.kt
+  s_7796436b966657::t_ba135a10ed5996 92,103,123
+app-ui/src/commonMain/kotlin/app/katari/backup/googledrive/setup/SignInCodeDialog.kt
+  s_7796436b966657::t_66c785b9085f11 57
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/config/MigrationConfigScreen.kt
+  s_7796436b966657::t_3a2eb81064211d 140,166
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/config/MigrationConfigScreenSheet.kt
+  s_7796436b966657::t_5e2efc486aaef0 162
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/dialog/MigrateEntryDialog.kt
+  s_7796436b966657::t_1f1c1c7b0c8955 67,72
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/list/MigrationListScreenContent.kt
+  s_7796436b966657::t_b67c0142116a26 69,79
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/list/components/MigrationEntryDialog.kt
+  s_7796436b966657::t_cf848fac036f8e 38,40,46
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/list/components/MigrationExitDialog.kt
+  s_7796436b966657::t_fe7c167a0b36fb 18,23
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/list/components/MigrationProgressDialog.kt
+  s_7796436b966657::t_f5feafd8fc5af9 27
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/components/SourceMigrationDiscardDialog.kt
+  s_7796436b966657::t_09c3345b2cae2b 18
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/SettingArrivalNotices.kt
+  s_7796436b966657::t_077cb3b182e84a 51
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/menu/ChapterListDefaultChanges.kt
+  s_7796436b966657::t_bdcc189ccefccc 68-69
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/link/EnterCodeScreen.kt
+  s_7796436b966657::t_7249a1aaf5b5e0 103
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/link/LinkCodeEntry.kt
+  s_7796436b966657::t_4f36d9085275fb 22
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/signin/SyncSignInScreen.kt
+  s_7796436b966657::t_6b2f8f023c4f9f 106
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/ExtensionDetailsHeader.kt
+  s_7796436b966657::t_1310607434abc6 113
+  s_7796436b966657::t_5557bec1073f9d 93,96,101
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/ExtensionItemActions.kt
+  s_7796436b966657::t_94d45043610463 75,91,115,137
+  s_7796436b966657::t_41217b82e41e8d 84
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/ExtensionNotLoadedDialog.kt
+  s_7796436b966657::t_ca3888c5550622 37
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/ExtensionReplaceDialog.kt
+  s_7796436b966657::t_3fb32819786c4c 37
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/ExtensionTrustDialog.kt
+  s_7796436b966657::t_111d8fcf3f0f3e 20
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/EntryChapterSettingsDialog.kt
+  s_7796436b966657::t_cdc1842dbafcbe 239
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/ChapterListSectionHeaders.kt
+  s_7796436b966657::t_079fdaba27924e 66
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryChapterDownloadIndicator.kt
+  s_7796436b966657::t_8d417c194b70a6 91
+  s_7796436b966657::t_ee8a951d827f73 92
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryToolbar.kt
+  s_7796436b966657::t_2c18b38d0a0e9a 102
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergeEditorSheet.kt
+  s_7796436b966657::t_39150d15511ea9 458
+  s_7796436b966657::t_14e6134b24e5d8 475
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/updates/EntryUpdatesPopover.kt
+  s_7796436b966657::t_50fc9d2198ebd0 76
+  s_7796436b966657::t_0f83b1d95c5642 161
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/components/LibraryBottomActionMenu.kt
+  s_7796436b966657::t_6c145244203142 133,160
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/search/LibrarySearchResults.kt
+  s_7796436b966657::t_de34c4a9e85cc6 275
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/LibraryUpdateReportContent.kt
+  s_7796436b966657::t_56f023cad9cf48 129,135,195,290,292
+  s_7796436b966657::t_6739a43fdcd1ab 111,188
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/components/ReportActionChips.kt
+  s_7796436b966657::t_f0dfa091938882 30
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/onboarding/OnboardingScreen.kt
+  s_7796436b966657::t_724932fbbc8242 76
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/animeplayer/SettingsOnlineSubtitlesScreen.kt
+  s_7796436b966657::t_862e5ecd3308b4 153,157,196
+  s_7796436b966657::t_f31b5605f74a7e 99
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/browse/components/ExtensionStoresDialogs.kt
+  s_7796436b966657::t_582825c406eadf 48,123
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/browse/components/ExtensionStoresScreen.kt
+  s_7796436b966657::t_ed4ef4d437c0b5 42
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/navigation/HomeNavigationEditorScreen.kt
+  s_7796436b966657::t_63608a17beaf85 106
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/textrecognition/languages/TextRecognitionOverrideLanguageScreen.kt
+  s_7796436b966657::t_c629c5687c3f46 30
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/tts/presentation/TtsPreviewStatus.kt
+  s_7796436b966657::t_d38e7ff86ae8e8 43
+  s_7796436b966657::t_761b831a297267 38
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/tts/voice/TtsLanguageOverridePickerScreen.kt
+  s_7796436b966657::t_279c8e24fe9608 32
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/tts/voice/TtsVoicePickerScaffold.kt
+  s_7796436b966657::t_221fd326ae0735 46
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/widget/draft/SettingsDraftLeaveGuard.kt
+  s_7796436b966657::t_08384f417d239d 63
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/components/StatisticsTopTitles.kt
+  s_7796436b966657::t_9dd125282ce08c 25
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/webview/WebViewTopBar.kt
+  s_7796436b966657::t_30802164c216b7 75,88,168
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/extension/ExtensionsTab.kt
+  s_7796436b966657::t_c75dab516db948 68,203
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/manage/ManageFeedsSheet.kt
+  s_7796436b966657::t_6cb32b5a4f5ebd 194
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/switcher/FeedSwitcher.kt
+  s_7796436b966657::t_8dbe2b367efe77 161
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/immersive/EntryImmersiveActions.kt
+  s_7796436b966657::t_1df761eb11e11c 67
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/migration/entry/MigrateEntriesScreen.kt
+  s_7796436b966657::t_fd389d4554054d 140
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/source/browse/filter/control/FilterOrderingRows.kt
+  s_7796436b966657::t_c6e3b3e220db68 150
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/home/navigation/HomeNavigation.kt
+  s_7796436b966657::t_c53374ccbb2bbe 109,250,265
+  s_7796436b966657::t_0a7240a00f459b 215
+app/src/main/java/app/katari/appupdate/mpvaddon/ui/MpvAddonRestartDialog.kt
+  s_7796436b966657::t_885dad93d2b9b3 14
+app/src/main/java/app/katari/appupdate/mpvaddon/ui/MpvAddonUpdateSheet.kt
+  s_7796436b966657::t_3ebb4a7c0b37d9 59
+  s_7796436b966657::t_27f1e113108c0a 62
+app/src/main/java/eu/kanade/presentation/more/settings/screen/animeplayer/MpvAddonSettingsRow.kt
+  s_7796436b966657::t_f45a4b06147702 161
+  s_7796436b966657::t_abbb763ea6e1fb 126,160
+core/i18n/src/commonMain/moko-resources/ar/strings.xml
+  s_7796436b966657::t_f988aca4970aec 178,185,195,215,217,318,330-331,550,631,654
+  s_7796436b966657::t_53ac0a1a7cbaf6 58,77,80
+  s_7796436b966657::t_a62c7727a0dd97 145,229,403,416
+core/i18n/src/commonMain/moko-resources/as/strings.xml
+  s_7796436b966657::t_a5360e36dffd2c 12-13,166,242,250,495,542,581,585,638,661
+  s_7796436b966657::t_badf50079954b0 189,288,297
+  s_7796436b966657::t_5b8f7117dca21d 137,217,222,481
+core/i18n/src/commonMain/moko-resources/be/strings.xml
+  s_7796436b966657::t_79e16adf765a7a 82,90,142,144,315,537,589,624-625,638,661
+  s_7796436b966657::t_503ac4653ee2e0 136,181,191
+  s_7796436b966657::t_ddee9c4ce51ed4 115,226,275,522
+core/i18n/src/commonMain/moko-resources/bg/strings.xml
+  s_7796436b966657::t_82309c57a376d6 178,185,193,215,217,398,406-407,523,576
+  s_7796436b966657::t_7c11581b98892a 51,66,68
+  s_7796436b966657::t_2d764b41bdce8b 121,259,408-409
+core/i18n/src/commonMain/moko-resources/bn/strings.xml
+  s_7796436b966657::t_fb40afd73d7edc 178,185,193,215,217,263,331-332,481,523
+  s_7796436b966657::t_2da5c125803d3a 59,78,81
+  s_7796436b966657::t_60bf8989ccc8f8 146,234,392,424
+core/i18n/src/commonMain/moko-resources/ca/strings.xml
+  s_7796436b966657::t_dee1723f3ed5cf 76,91,202,223,225,325,338-339,563,654,677
+  s_7796436b966657::t_d15f4967343c34 62,99,102
+  s_7796436b966657::t_38cca835de3658 173,241,400,410
+core/i18n/src/commonMain/moko-resources/cs/strings.xml
+  s_7796436b966657::t_795921eeb828a0 48,55,105,215,217,225-226,238,543,633,646
+  s_7796436b966657::t_9478ab0c8f60f3 42,61,183
+  s_7796436b966657::t_f3e6ebbd61d109 85,229,405,421
+core/i18n/src/commonMain/moko-resources/cv/strings.xml
+  s_7796436b966657::t_274dcea10068dd 29,33,55,57,220,318,330-331,441
+  s_7796436b966657::t_28324dd4f55375 26,52,189
+  s_7796436b966657::t_ddbe41c9c1efb7 131,252,378,396
+core/i18n/src/commonMain/moko-resources/de/strings.xml
+  s_7796436b966657::t_7f51274527bb22 178,183,189,235,237,337,350-351,571,651,678
+  s_7796436b966657::t_f2028a89cd3814 57,76,79
+  s_7796436b966657::t_bb0a754bc44ac9 140,253,425,442
+core/i18n/src/commonMain/moko-resources/el/strings.xml
+  s_7796436b966657::t_cc85f9903b1f4f 76,83,194,215,217,317,330-331,549,624,632
+  s_7796436b966657::t_da1f259a29ee30 62,91,94
+  s_7796436b966657::t_8d3fa2f3d0b1da 165,258,405,422
+core/i18n/src/commonMain/moko-resources/eo/strings.xml
+  s_7796436b966657::t_354210c0aa7daf 84,91,180-181,187,209,278,280,386,654,677
+  s_7796436b966657::t_9ab3ba21d73781 61,112,144
+  s_7796436b966657::t_913973385ad5a8 52,216,272,371
+core/i18n/src/commonMain/moko-resources/es/strings.xml
+  s_7796436b966657::t_d7c64b0378c983 178,185,193,215,217,317,330-331,550,623,647
+  s_7796436b966657::t_a3a8dc3b62e8a3 38,51,53
+  s_7796436b966657::t_baeaec44c6987c 96,233,407,423
+core/i18n/src/commonMain/moko-resources/eu/strings.xml
+  s_7796436b966657::t_0f6c18cdd64af8 121,140,142,154,172,336,372,374,455
+  s_7796436b966657::t_17f0dfef3c6d5e 132,171,380
+  s_7796436b966657::t_964692556389bd 264,320,322,382
+core/i18n/src/commonMain/moko-resources/fa/strings.xml
+  s_7796436b966657::t_6d97004230852d 7,158,166,201,203,317,322-323,470,640,670
+  s_7796436b966657::t_0f91a68fa020e9 140,143,196
+  s_7796436b966657::t_3ee89e61b17018 40,185,364,381
+core/i18n/src/commonMain/moko-resources/fi/strings.xml
+  s_7796436b966657::t_85ef1b5ef26858 38,103,110,215,217,317,330-331
+  s_7796436b966657::t_9d4d6410ef6829 89,119,122
+  s_7796436b966657::t_3827a4a816c7ea 183,232,395,399
+core/i18n/src/commonMain/moko-resources/fil/strings.xml
+  s_7796436b966657::t_39519f9b1f1308 3,5,165,181,226,325,339-340,567,647,672
+  s_7796436b966657::t_1356b77535572b 98,142,145
+  s_7796436b966657::t_a3bbf06c8ae71a 87,260,413,430
+core/i18n/src/commonMain/moko-resources/fr/strings.xml
+  s_7796436b966657::t_73190442492023 176,181,203,217,219,319,330-331,538,635,654
+  s_7796436b966657::t_7c25b05dc3ab01 50,65,67
+  s_7796436b966657::t_68f20c2c78e67a 117,233,405,422
+core/i18n/src/commonMain/moko-resources/gl/strings.xml
+  s_7796436b966657::t_f0895f317ce5e2 75,82,121,123,305,423,485,489,518
+  s_7796436b966657::t_d6b25bb0976f90 51,54,116
+  s_7796436b966657::t_0e22de4f6e8de9 102,213,360,427
+core/i18n/src/commonMain/moko-resources/he/strings.xml
+  s_7796436b966657::t_72c60b4464af5e 15,64,70,100,102,345,395-396,554
+  s_7796436b966657::t_c2a1f946a18046 96,186,189
+  s_7796436b966657::t_89db29ec0a4a8f 46,86,248,262
+core/i18n/src/commonMain/moko-resources/hi/strings.xml
+  s_7796436b966657::t_cfcba93299ad89 178,185,193,215,217,317,330-331,526,631,654
+  s_7796436b966657::t_e415da7161ffa6 59,78,81
+  s_7796436b966657::t_5c3176863d9d7b 146,233,389,424
+core/i18n/src/commonMain/moko-resources/hr/strings.xml
+  s_7796436b966657::t_76695d7fcd0d99 8,16,48,50,194,318,330-331,551,635,639
+  s_7796436b966657::t_b629c49cc3ed1f 43,184,187
+  s_7796436b966657::t_da9b03b5d8c0a1 4,226,396,405
+core/i18n/src/commonMain/moko-resources/hu/strings.xml
+  s_7796436b966657::t_b112c33cf0f395 97,99,112,114,172,183,197,345,538
+  s_7796436b966657::t_02181365514a84 23,39,42
+  s_7796436b966657::t_79c5cb5bd329cc 142,173,253,331
+core/i18n/src/commonMain/moko-resources/in/strings.xml
+  s_7796436b966657::t_2c10cec97b0afa 176,183,191,213,215,315,328-329,553,631,654
+  s_7796436b966657::t_c9c3800d6ef20b 58,75,78
+  s_7796436b966657::t_af733b60dd71d1 139,235,403,423
+core/i18n/src/commonMain/moko-resources/it/strings.xml
+  s_7796436b966657::t_81559c557b90b3 173,180,194,215,217,318,330-331,549,636,676
+  s_7796436b966657::t_51479f1871b254 48,63,65
+  s_7796436b966657::t_24cc576bb9906a 118,233,394,422
+core/i18n/src/commonMain/moko-resources/ja/strings.xml
+  s_7796436b966657::t_c3e95240829bea 69,76,185,210,212,318,330-331,550,636,661
+  s_7796436b966657::t_deefead7d89c79 55,81,84
+  s_7796436b966657::t_7282cc4d7da484 164,229,404,421
+core/i18n/src/commonMain/moko-resources/kk/strings.xml
+  s_7796436b966657::t_d292719ab658af 139,141,161-162,447-448,459,480
+  s_7796436b966657::t_c2a3194c4caef8 50,225,276
+  s_7796436b966657::t_7293db2f1fbed4 62,114,151,424
+core/i18n/src/commonMain/moko-resources/ko/strings.xml
+  s_7796436b966657::t_222b7037b4d5f3 74,98,217,280,347,401,415,445,554,658,681
+  s_7796436b966657::t_07f2cc53ec5184 57,192-193
+  s_7796436b966657::t_97b98b85fc6e2b 159,322,324,340
+core/i18n/src/commonMain/moko-resources/lt/strings.xml
+  s_7796436b966657::t_40ccf074491a85 72,74,162,170,299,352,383,441
+  s_7796436b966657::t_a4bea06d2f6e0b 65,190,211
+  s_7796436b966657::t_c3c46150ad0d9f 38,43,246,313
+core/i18n/src/commonMain/moko-resources/lv/strings.xml
+  s_7796436b966657::t_df10bc5d0ee702 120,122,145,178,378,400-401,429
+  s_7796436b966657::t_10a250a877fc00 57,290,293
+  s_7796436b966657::t_1d3f60eada5c9e 110,168,171,369
+core/i18n/src/commonMain/moko-resources/ms/strings.xml
+  s_7796436b966657::t_05f564f1be3a30 179,186,205,215,217,317,330-331,534,631,654
+  s_7796436b966657::t_a782c76962101b 58,77,80
+  s_7796436b966657::t_bdca58c6d28437 145,233,405,423
+core/i18n/src/commonMain/moko-resources/nb-rNO/strings.xml
+  s_7796436b966657::t_384beddc21816b 73,80,192,215,217,310,323-324,550
+  s_7796436b966657::t_a252c0774f14cd 61,84,94
+  s_7796436b966657::t_179f3cac0c65c7 164,232,392,420
+core/i18n/src/commonMain/moko-resources/ne/strings.xml
+  s_7796436b966657::t_3d3fe2a6409afb 13,15,150,157,382,390,427,435,539,631,656
+  s_7796436b966657::t_b7fcca509a7c79 8,174,179
+  s_7796436b966657::t_fa1318b79f03aa 115,120,203,410
+core/i18n/src/commonMain/moko-resources/nl/strings.xml
+  s_7796436b966657::t_e502badb93ad41 178,185,203,215,217,317,330-331,570,623,646
+  s_7796436b966657::t_926ed2d991069c 54,70,142
+  s_7796436b966657::t_ee688cb4099360 113,233,408,415
+core/i18n/src/commonMain/moko-resources/pl/strings.xml
+  s_7796436b966657::t_8289320df9222f 180,186,188,212,217,310-311,319,534,614
+  s_7796436b966657::t_de38d6a9d3446a 55,101,138
+  s_7796436b966657::t_2f8a71b5656efc 60,232,411,421
+core/i18n/src/commonMain/moko-resources/pt-rBR/strings.xml
+  s_7796436b966657::t_d9146a04261202 178,193,201,221,223,325,338-339,572,638,661
+  s_7796436b966657::t_d554a58daa3e9e 58,77,80
+  s_7796436b966657::t_27f6df040174eb 141,241,413,430
+core/i18n/src/commonMain/moko-resources/pt/strings.xml
+  s_7796436b966657::t_1e539cef792e0f 145,150,201,215,217,320,330-331,560,638,661
+  s_7796436b966657::t_56791d2f0f41b6 38,52,54
+  s_7796436b966657::t_e6de1dcb39bf89 103,233,399,405
+core/i18n/src/commonMain/moko-resources/ro/strings.xml
+  s_7796436b966657::t_87043d73bc01d1 75,82,194,215,217,318,330-331,546,631,654
+  s_7796436b966657::t_d1e70070f74308 61,91,94
+  s_7796436b966657::t_187c88e71a3489 165,233,376,405
+core/i18n/src/commonMain/moko-resources/ru/strings.xml
+  s_7796436b966657::t_0e2ada3e0c3cdb 178,192,200,223,225,325,338-339,563,653,675
+  s_7796436b966657::t_bcd54779e69c28 91,105-106
+  s_7796436b966657::t_046eb5082bc097 45,241,413,430
+core/i18n/src/commonMain/moko-resources/sa/strings.xml
+  s_7796436b966657::t_a78ed3fb0f1416 97,114,168,170,318,326-327,382
+  s_7796436b966657::t_27cc3ac3b332d6 102,196,204
+  s_7796436b966657::t_63d77d795a1675 82,126,133,296
+core/i18n/src/commonMain/moko-resources/sc/strings.xml
+  s_7796436b966657::t_4a6f31b7900d80 76,83,194,215,217,317,330-331,557,629
+  s_7796436b966657::t_5dadcfc312ee0e 62,91,94
+  s_7796436b966657::t_b62bec4ddf231b 165,233,405,423
+core/i18n/src/commonMain/moko-resources/sk/strings.xml
+  s_7796436b966657::t_eabb90069a5215 78,85,155,157,208,297,380,426,490
+  s_7796436b966657::t_8897e5c83f7044 64,100,103
+  s_7796436b966657::t_d759da934ec123 179,257,285,287
+core/i18n/src/commonMain/moko-resources/sq/strings.xml
+  s_7796436b966657::t_50ab393b8e55f6 24,57,71-72,112,238,383,447
+  s_7796436b966657::t_6d8aa5f70bd37d 119,222,247
+  s_7796436b966657::t_5c02929633b3dd 39,43,93,437
+core/i18n/src/commonMain/moko-resources/sr/strings.xml
+  s_7796436b966657::t_0849a147478895 77,84,178,180,217,346,360-361,543
+  s_7796436b966657::t_41457a9ee61f9d 63,92,95
+  s_7796436b966657::t_5537955d9be002 166,193,289,377
+core/i18n/src/commonMain/moko-resources/sv/strings.xml
+  s_7796436b966657::t_d3d84b2065b0f3 76,83,194,215,217,319,330-331,550,638,661
+  s_7796436b966657::t_166f1bac4f6586 62,91,94
+  s_7796436b966657::t_40ae1ba7135650 165,233,405,423
+core/i18n/src/commonMain/moko-resources/ta/strings.xml
+  s_7796436b966657::t_81e8dc296e2eab 169,171,179,265,274,517,562,598-599,617,632
+  s_7796436b966657::t_6c975a873e7924 210,320,329
+  s_7796436b966657::t_764a34bc0563ec 59,233,246,503
+core/i18n/src/commonMain/moko-resources/th/strings.xml
+  s_7796436b966657::t_fa8b7d14302337 55,88,202,265,267,316,361,385,554
+  s_7796436b966657::t_2c74a7fd1f43a4 60-61,82
+  s_7796436b966657::t_2710f13abcf536 166,255,372,421
+core/i18n/src/commonMain/moko-resources/tr/strings.xml
+  s_7796436b966657::t_5cdb85f84af3ec 76,83,186,215,217,317,330-331,550,627,653
+  s_7796436b966657::t_49ec17fc14adfd 62,91,94
+  s_7796436b966657::t_0c57b973f6e607 165,233,405,421
+core/i18n/src/commonMain/moko-resources/uk/strings.xml
+  s_7796436b966657::t_3580cec0de8c2e 76,83,194,215,217,318,330-331,563
+  s_7796436b966657::t_05e085fc13b30d 62,91,94
+  s_7796436b966657::t_8ff0801083a110 165,233,405,424
+core/i18n/src/commonMain/moko-resources/vi/strings.xml
+  s_7796436b966657::t_3180fa29742b9a 163,170,202,237,239,289-290,303,541,621,652
+  s_7796436b966657::t_bd4b6c7bee7e3e 51,66,68
+  s_7796436b966657::t_b4dedaa64cd6de 121,228,411,420
+core/i18n/src/commonMain/moko-resources/zh-rCN/strings.xml
+  s_7796436b966657::t_4836234914f413 76,91,202,223,225,325,338-339,559,644,666
+  s_7796436b966657::t_210c0e10d16bb5 62,99,102
+  s_7796436b966657::t_0c9ca801085bf4 173,240,413,431
+core/i18n/src/commonMain/moko-resources/zh-rTW/strings.xml
+  s_7796436b966657::t_15dbf15806f99e 77,82,116,215,217,321,330-331,550,629,653
+  s_7796436b966657::t_b483e87d91cc90 63,126,129
+  s_7796436b966657::t_fe05b9e69c72f6 112,232,408,420
+desktop/src/main/kotlin/app/katari/desktop/filechooser/toolkit/ReplaceConfirmingFileChooser.kt
+  s_7796436b966657::t_c66e678dcb4246 5,26
+desktop/src/main/kotlin/app/katari/desktop/window/WindowShortcuts.kt
+  s_7796436b966657::t_ed92e4c35f312f 45,67
+features/backup/google-drive/src/commonMain/kotlin/app/katari/backup/googledrive/GoogleDriveDestination.kt
+  s_7796436b966657::t_ab2842bdf67a73 27,57
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/presentation/AnimeEntryTypePresentationProvider.kt
+  s_7796436b966657::t_8a464af0bffe10 50
+  s_7796436b966657::t_0aa64b0eff09fb 31,65
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerIntroTimesRows.kt
+  s_7796436b966657::t_3e399d89caa360 74,90
+  s_7796436b966657::t_91773356d133f7 123
+  s_7796436b966657::t_4f2b052529c7b4 172
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerOnlineSubtitlesPage.kt
+  s_7796436b966657::t_3b990ab7fcdd15 150,253,302
+  s_7796436b966657::t_92862bb9d2db10 157
+  s_7796436b966657::t_ec87a054284ef9 381,457
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerProblemFrame.kt
+  s_7796436b966657::t_0c69b7b9323772 122
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerSubtitleAccountPage.kt
+  s_7796436b966657::t_ad8705bb0f8371 50,63
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerTimelineToolbar.kt
+  s_7796436b966657::t_053ae819e313db 124
+  s_7796436b966657::t_38e32b1aa755e7 76
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/gesture/VideoPlayerShortcuts.kt
+  s_7796436b966657::t_fd75315fa1f442 202,211
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerStatusOverlays.kt
+  s_7796436b966657::t_a1edff2dc13841 198,312
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/presentation/EntryTypePresentationFeature.kt
+  s_7796436b966657::t_fffd76abe8ed43 162
+  s_7796436b966657::t_b6db20e3393023 143,177
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentChapterSelectionContainer.kt
+  s_7796436b966657::t_928cb68d1d5f59 71,76
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderDialogs.kt
+  s_7796436b966657::t_49e595c7805e20 23
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/navigation/BookDocumentPositionDialog.kt
+  s_7796436b966657::t_7701091b360255 39,44
+  s_7796436b966657::t_d52bdfc5043722 54,56
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/rules/BookDocumentHideTextDialog.kt
+  s_7796436b966657::t_0804c6a250b0f3 54
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderTextSizeSettings.kt
+  s_7796436b966657::t_9ff98dd60cd4d9 35-37
+  s_7796436b966657::t_ecf24b45e64935 28
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/presentation/BookEntryTypePresentationProvider.kt
+  s_7796436b966657::t_23396638450a77 50
+  s_7796436b966657::t_f563ae15f6bcb9 31,65
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/reader/BookProcessorChooserDialog.kt
+  s_7796436b966657::t_67bbda03883b38 38,41
+features/entry-interactions/book/src/desktopMain/kotlin/app/katari/entry/interactions/book/reader/window/BookReaderKeys.kt
+  s_7796436b966657::t_43cd3d6695efa7 66,69
+features/entry-interactions/manga/src/androidMain/res/xml/s_pen_actions.xml
+  s_7796436b966657::t_71b0af5707d8ae 7,18,29
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/presentation/MangaEntryTypePresentationProvider.kt
+  s_7796436b966657::t_a744d665c3da4b 51
+  s_7796436b966657::t_af581261c2c5f0 32,66
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/ui/controls/MangaPageTranslationIssueRow.kt
+  s_7796436b966657::t_4ee96921ccdc15 89-90,95,97,101
+  s_7796436b966657::t_69c7080f3c745c 93,103
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/ui/controls/MangaReaderTextToolbar.kt
+  s_7796436b966657::t_ff816f2a0dda02 165,168
+  s_7796436b966657::t_b034792850e202 240
+features/entry-interactions/manga/src/desktopMain/kotlin/eu/kanade/tachiyomi/ui/reader/window/MangaReaderKeys.kt
+  s_7796436b966657::t_8c28c6cea8a26e 41-42,48-49
+features/entry-viewer-chrome-ui/src/commonMain/kotlin/app/katari/entry/viewer/chrome/ui/window/ViewerFullScreen.kt
+  s_7796436b966657::t_d9a7d2b3460051 95
+features/translation/providers/libretranslate/src/androidMain/kotlin/app/katari/translation/provider/libretranslate/offline/setup/OfflineTranslatorSetupActivity.kt
+  s_7796436b966657::t_db999252dabd8f 41,181
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/setup/ServerSetupScreen.kt
+  s_7796436b966657::t_c70fd228a5458e 45,226
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/picker/engine/TranslationEngineCard.kt
+  s_7796436b966657::t_292f9f0787f3fa 70,83-84
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/presentation/TranslationWorkbench.kt
+  s_7796436b966657::t_df1b6c105f45f1 231
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/presentation/content/TranslationCompactSuccessContent.kt
+  s_7796436b966657::t_49c430e7c39f6c 159
+features/tts/ui/src/commonMain/kotlin/app/katari/tts/ui/picker/engine/TtsEngineCard.kt
+  s_7796436b966657::t_19477c750bdfb9 67,80-81
+sources/web-view/jcef/src/main/kotlin/app/katari/webview/jcef/surface/PageContextMenu.kt
+  s_7796436b966657::t_4f12e943e1ca6e 78,87
+app-ui/src/commonMain/kotlin/app/katari/appupdate/ui/AppUpdateText.kt
+  s_7796436b966657::t_52516607713485 50
+  s_7796436b966657::t_f5cb38c121e7ff 56
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/textrecognition/presentation/TextRecognitionPlayground.kt
+  s_7796436b966657::t_07b8819150c98e 126
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/textrecognition/presentation/TextRecognitionSelectionLabels.kt
+  s_7796436b966657::t_7eef9974037f69 29
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/translation/presentation/TranslationPlaygroundCard.kt
+  s_7796436b966657::t_df05691cd601a3 79,100
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/translator/presentation/TranslatorScreenContent.kt
+  s_7796436b966657::t_cdb2ddddb598b3 137
+app/src/main/java/eu/kanade/presentation/more/settings/screen/animeplayer/MpvAddonUpdateCheckRow.kt
+  s_7796436b966657::t_845d02c1391e49 29
+desktop/src/main/kotlin/app/katari/desktop/security/signin/SignInPromptHost.kt
+  s_7796436b966657::t_59d36d85125b01 84
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderController.kt
+  s_7796436b966657::t_c4193b62b9858d 594,598
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/reader/translation/BookAutomaticTranslationSettingsProvider.kt
+  s_7796436b966657::t_034dc6f2fbb561 27-28,84,92
+features/text-recognition/ui/src/commonMain/kotlin/app/katari/text/recognition/ui/picker/engine/TextRecognitionEngineDetailsSheet.kt
+  s_7796436b966657::t_3672bd7510ef96 38
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/picker/engine/TranslationEngineDetailsSheet.kt
+  s_7796436b966657::t_91a367638dad2e 28,43,47,49
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/picker/engine/TranslationEngineStatusPill.kt
+  s_7796436b966657::t_8f6e42830636bd 18-20,22,31
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/picker/engine/TranslationMissingEngineCard.kt
+  s_7796436b966657::t_c955ffd51a1536 27
+features/tts/ui/src/commonMain/kotlin/app/katari/tts/ui/picker/engine/TtsEngineDetailsSheet.kt
+  s_7796436b966657::t_a4fe474f785740 28,40,44,46,49
+features/tts/ui/src/commonMain/kotlin/app/katari/tts/ui/picker/engine/TtsEngineStatusPill.kt
+  s_7796436b966657::t_b3334d576cdda9 15-18,20
+features/tts/ui/src/commonMain/kotlin/app/katari/tts/ui/picker/engine/TtsMissingEngineCard.kt
+  s_7796436b966657::t_54498206275657 27
+app-ui/src/commonMain/kotlin/app/katari/backupconversion/KatariSettingNames.kt
+  s_7796436b966657::t_0b10fc59e2a33a 57,145,167,203-205,209,251,270,278,282,322,365,385
+  s_7796436b966657::t_f10f5c658e6b96 72-73
+app-ui/src/commonMain/kotlin/app/katari/profiles/ui/management/ProfileListPreferences.kt
+  s_7796436b966657::t_8fe6cf40150b71 51
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/menu/DefaultSubtitleLookChanges.kt
+  s_7796436b966657::t_6460e823221f0c 37
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/named/ReaderNamedSettings.kt
+  s_7796436b966657::t_b102a005c5259c 62
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/named/TranslationNamedSettings.kt
+  s_7796436b966657::t_49d3122c545f87 25
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/choice/SyncChoiceNames.kt
+  s_7796436b966657::t_12133ae7b9c8cf 36,39,42,73-74,81-82
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/choice/WhatSyncsRows.kt
+  s_7796436b966657::t_bdd1f420abb9a2 86,94,156,184
+  s_7796436b966657::t_7a9fc7b9071ac9 139
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/choice/WhatSyncsSummary.kt
+  s_7796436b966657::t_075277a77e8cea 34
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/CatalogContent.kt
+  s_7796436b966657::t_9c0b5c3d5b9ad4 128
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/ExtensionFilterSheet.kt
+  s_7796436b966657::t_8004a3ce2d3208 113
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/preview/EntryPreviewSection.kt
+  s_7796436b966657::t_efb5e71ac7a605 60
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/onboarding/StorageStep.kt
+  s_7796436b966657::t_4baee51ca9d1bf 37
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/onboarding/ThemeStep.kt
+  s_7796436b966657::t_f2e80c3298d4e3 22
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/DuplicateDetectionSettingsScreen.kt
+  s_7796436b966657::t_d9b28ad490ab0c 65
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsBookDocumentReaderScreen.kt
+  s_7796436b966657::t_a72e67fcd5b4b6 48,198,225
+  s_7796436b966657::t_68c29cbec2812f 336
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsBrowseScreen.kt
+  s_7796436b966657::t_c2593ecc1b507a 97,185,217,226-229
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsDownloadScreen.kt
+  s_7796436b966657::t_0ba83fd139ef6d 31
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsLibraryScreen.kt
+  s_7796436b966657::t_f3e7cb02514ed5 49
+  s_7796436b966657::t_17c65b3068f65d 220,224,232
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsLibraryUpdatesScreen.kt
+  s_7796436b966657::t_0dbcf75a17871a 58
+  s_7796436b966657::t_2c985fa85eb7a3 122
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsMainScreen.kt
+  s_7796436b966657::t_e223bf696b937e 271,277,283
+  s_7796436b966657::t_c0b2d09ff0cc63 315
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsMangaReaderScreen.kt
+  s_7796436b966657::t_83ab11048fa559 120,392
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsNotificationsScreen.kt
+  s_7796436b966657::t_5e52d162fa5161 75
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsProfilesScreen.kt
+  s_7796436b966657::t_8720cb78cbc536 59
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsTranslationScreen.kt
+  s_7796436b966657::t_72a96f14f12232 75
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/browse/longpress/BrowseLongPressActionTitle.kt
+  s_7796436b966657::t_9988d896ce24f5 10
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/contents/AutomaticContentsSummary.kt
+  s_7796436b966657::t_3264b951691c73 17
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/BackupDestinationScreen.kt
+  s_7796436b966657::t_435dd6508b302f 85,88
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/navigation/HomeNavigationEditorContent.kt
+  s_7796436b966657::t_350e0059e88726 185
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/navigation/HomeNavigationEditorDestinations.kt
+  s_7796436b966657::t_93f4183c4476b7 152
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/textrecognition/languages/TextRecognitionLanguagesScreen.kt
+  s_7796436b966657::t_7251b031c7599b 59
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/textrecognition/presentation/TextRecognitionSettingsPreferences.kt
+  s_7796436b966657::t_17cca34417ea15 33,42
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogToolbar.kt
+  s_7796436b966657::t_f0cda6d6fb2a04 75
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/download/DownloadQueueDownloadsTab.kt
+  s_7796436b966657::t_d7ae38a1272465 39
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/home/navigation/HomeSidebar.kt
+  s_7796436b966657::t_e3748acbb3b1ca 120
+app/src/main/java/eu/kanade/tachiyomi/data/notification/Notifications.kt
+  s_7796436b966657::t_629f01998bdbd1 164
+core/platform-presentation/src/desktopMain/kotlin/app/katari/platform/presentation/PlatformPresentation.desktop.kt
+  s_7796436b966657::t_dce8960d234ac1 79
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/layout/CoverSizeLabel.kt
+  s_7796436b966657::t_299cf0dd58670f 10-13
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/sheet/ViewerSettingsPanel.kt
+  s_7796436b966657::t_605806646c29f2 179
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/shortcut/KeyboardShortcutsSheet.kt
+  s_7796436b966657::t_c36a864023652d 54
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/conversion/CustomInfo.kt
+  s_7796436b966657::t_b703b4f8e8a00f 35
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/conversion/aniyomi/settings/AniyomiSettingLabels.kt
+  s_7796436b966657::t_329b8582147f83 16,21,26,28,32,34,38,40,44,46,50,56,62,68,74,80,86,92,98,104,110,116,122,128,134,140,151,157,163,169,175,181,187,193,199,205,211,217,223-224,228-229,233-234,242,244,251,258,265,272,279,286,293,300,307,312,314,320,325,330,335,347,352,357,392,397,402,413,526,531,535,540,545,549,554,558,635,640,645,650,655
+  s_7796436b966657::t_1f106a3752e24c 496,503
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/conversion/aniyomi/settings/AniyomiSubtitleSettings.kt
+  s_7796436b966657::t_5f83a8f2d9f1a3 86
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/conversion/lnreader/settings/LnReaderSettingLabels.kt
+  s_7796436b966657::t_5e947e74f2e552 17,19,59,81,91,108-109,132
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/conversion/mihon/MihonSettings.kt
+  s_7796436b966657::t_d14cbd488e23c2 205,215-216
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/download/AnimeDownloadProcessor.kt
+  s_7796436b966657::t_11881f20048e22 435
+  s_7796436b966657::t_b704c3e99c988f 419
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/media/immersive/AnimeImmersiveRenderer.kt
+  s_7796436b966657::t_7ff6f49ad3390f 168
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerEngineRow.kt
+  s_7796436b966657::t_99a350af7d54ee 31
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerMatchEpisodePick.kt
+  s_7796436b966657::t_1cd315a43d6caa 114,191
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerSettingsContent.kt
+  s_7796436b966657::t_8f22bae8f5d355 58-59,372
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoSubtitleLookRows.kt
+  s_7796436b966657::t_ae965d425356d4 60
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/reader/settings/BookDocumentReaderTheme.kt
+  s_7796436b966657::t_bb366e2dcb13d6 67
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/reader/settings/BookDocumentReaderTypography.kt
+  s_7796436b966657::t_78a84aa9915a55 14,43-45,51-53
+features/entry-interactions/book/src/androidMain/kotlin/app/katari/entry/interactions/book/reader/BookReaderHostActivity.kt
+  s_7796436b966657::t_792e3d81b4ceda 31
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderColorsDialog.kt
+  s_7796436b966657::t_4b9ce7fc7aa231 80
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderFontSettings.kt
+  s_7796436b966657::t_5528cbcaa48b14 42,82
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderSettingsPages.kt
+  s_7796436b966657::t_26ed778998a2b8 82,105,112,126
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderThemeSettings.kt
+  s_7796436b966657::t_168064cc945200 43
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReadingModeShortcut.kt
+  s_7796436b966657::t_ee58a258d56ab9 28
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/appbars/ReaderBottomBarActions.kt
+  s_7796436b966657::t_bf8513df1da4d5 50,99
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/settings/AppearanceSettingsPage.kt
+  s_7796436b966657::t_c5db95f2464450 44
+features/entry-interactions/manga/src/desktopMain/kotlin/eu/kanade/tachiyomi/ui/reader/window/MangaReaderInputGuide.kt
+  s_7796436b966657::t_718c3042259e64 40
+  s_7796436b966657::t_b90d44b8600c22 49,57
+features/entry-viewer-settings-ui/src/commonMain/kotlin/app/katari/entry/viewer/settings/ui/ReaderSettingsPanel.kt
+  s_7796436b966657::t_e64a694d9e5d10 131-135
+features/subtitle-search/ui/src/commonMain/kotlin/app/katari/subtitlesearch/ui/language/SubtitleLanguagesDialog.kt
+  s_7796436b966657::t_7cd4d3d1cea953 30
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/picker/language/TranslationLanguageDefaultOptions.kt
+  s_7796436b966657::t_bef286446c3378 18
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/presentation/content/TranslationPreparationContent.kt
+  s_7796436b966657::t_4ad242be36b07c 95
+app-ui/src/commonMain/kotlin/app/katari/missingextensions/ui/InstallStepText.kt
+  s_7796436b966657::t_18b64082efe508 16
+app-ui/src/commonMain/kotlin/app/katari/profiles/ui/switcher/ProfileSwitcherPopover.kt
+  s_7796436b966657::t_b8893faa95bbc3 82
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/components/SourceMigrationProgress.kt
+  s_7796436b966657::t_0fe697c16b01d1 49
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/components/SourceMigrationReviewFilters.kt
+  s_7796436b966657::t_4dd821d77aab88 66
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/components/SourceMigrationStatusPills.kt
+  s_7796436b966657::t_e0456582f2331e 28
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/work/SourceMigrationNotifier.kt
+  s_7796436b966657::t_17ac8d0bc4a57e 21-22,48,50
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/ArrivalNames.kt
+  s_7796436b966657::t_7d9dcbed6b0158 14
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/menu/SavedFeedChanges.kt
+  s_7796436b966657::t_5c20774df49c0a 23
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/named/StatisticsNamedSettings.kt
+  s_7796436b966657::t_36e6e1f4f6abec 29
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/backup/SyncServerBackupPage.kt
+  s_7796436b966657::t_6cb0cf1937bf54 27
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/choice/SettingSyncPopover.kt
+  s_7796436b966657::t_ffb2b41793f1e0 56
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/question/MadeOnText.kt
+  s_7796436b966657::t_f2e6d244f880b9 10
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/ExtensionItem.kt
+  s_7796436b966657::t_c469e493b5aa0f 130
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/DuplicateEntrySheet.kt
+  s_7796436b966657::t_44621cfe3cb014 249-253
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryActionRow.kt
+  s_7796436b966657::t_d60e69f0c3cc7f 51
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryCoverDialog.kt
+  s_7796436b966657::t_d6d0ef3861837c 163
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/preview/EntryPreviewGrid.kt
+  s_7796436b966657::t_2610958067da25 204
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/updates/EntryUpdatesLabel.kt
+  s_7796436b966657::t_36411a43afcfe9 41
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/settings/LibraryDisplayPage.kt
+  s_7796436b966657::t_32a298f0623e50 50,52,60
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/EntryUpdateDecisionReasonLabels.kt
+  s_7796436b966657::t_217df79efdef9e 14
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/components/FailingSourceGroup.kt
+  s_7796436b966657::t_11cd68261742f7 50
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/components/PausedSourceGroup.kt
+  s_7796436b966657::t_105870be9050b6 124
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsGeneralScreen.kt
+  s_7796436b966657::t_d7293d0c6c2d61 92
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsSecurityScreen.kt
+  s_7796436b966657::t_d83bcadce1861b 79,144
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/browse/longpress/LongPressActionsOverview.kt
+  s_7796436b966657::t_0e90025ea59fc3 123
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/BackupReadAmount.kt
+  s_7796436b966657::t_697ceb85fb4d36 12
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/backups/StoredBackupRow.kt
+  s_7796436b966657::t_7aaa6bc133e2af 25
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/data/destination/backups/StoredBackupSet.kt
+  s_7796436b966657::t_ed71006bb1ce6e 21
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/libraryupdates/LibraryUpdateIntervals.kt
+  s_7796436b966657::t_2ab5ada9cdc389 22
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/textrules/BookTextRulesScreen.kt
+  s_7796436b966657::t_04e81acafe6997 124
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/components/StatisticsActivityCard.kt
+  s_7796436b966657::t_55847da07b361d 236
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/components/StatisticsLibraryCard.kt
+  s_7796436b966657::t_a1613507281a67 91
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/components/StatisticsLibraryInsights.kt
+  s_7796436b966657::t_a518a484c6f2f3 61,76,80
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/components/StatisticsPeriodRow.kt
+  s_7796436b966657::t_429f02eec3ca98 25
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/layout/StatisticsLayoutEditor.kt
+  s_7796436b966657::t_5acb6d9d3b15f5 184
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsTab.kt
+  s_7796436b966657::t_f71f057413d25c 109
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/switcher/FeedNavigationBar.kt
+  s_7796436b966657::t_a3142502ba1c86 66
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/switcher/FeedPickerPopover.kt
+  s_7796436b966657::t_d68f463ee6f115 57
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/source/browse/filter/FilterPresetRepairItem.kt
+  s_7796436b966657::t_bd265a9b16ef3f 96,100-101
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/source/browse/filter/group/GroupFilterTools.kt
+  s_7796436b966657::t_343bae3d0de831 36
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/download/notification/PostedEntryDownloadNotifications.kt
+  s_7796436b966657::t_79a31d22667a9b 37,129
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/home/navigation/HomeSidebarMenu.kt
+  s_7796436b966657::t_3c752278d8a950 79
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/util/lang/DateExtensions.kt
+  s_7796436b966657::t_471202cfe7cc2d 40
+app/src/main/java/eu/kanade/tachiyomi/data/notification/NotificationReceiver.kt
+  s_7796436b966657::t_bda058356bc4f2 68
+core/i18n/src/desktopMain/moko-resources/base/strings.xml
+  s_7796436b966657::t_eb1b54c40edfa6 7,10
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/GuideScreen.kt
+  s_7796436b966657::t_cb6e1f4eaa0e76 123
+desktop/src/main/kotlin/app/katari/desktop/home/HomeDestinations.kt
+  s_7796436b966657::t_2f06c31f34e062 20,101
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerAddonProblemOverlay.kt
+  s_7796436b966657::t_62c8d51ef11774 77
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/download/AnimeDownloadEntryMapping.kt
+  s_7796436b966657::t_bed472e3ec706b 94
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerProblem.kt
+  s_7796436b966657::t_1a8565910620dd 55,57
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerSourceRows.kt
+  s_7796436b966657::t_6a92cb8493e480 141,143-144,147,153,179
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerTimeline.kt
+  s_7796436b966657::t_8177be8d2d7a81 70,145
+features/entry-interactions/anime/src/desktopMain/kotlin/eu/kanade/tachiyomi/ui/video/player/gesture/DesktopVideoPlayerGuide.kt
+  s_7796436b966657::t_27ce6e97f072c6 37,45
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/reader/settings/ChapterTransitionMode.kt
+  s_7796436b966657::t_d66d8d716f7f44 15
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/search/BookDocumentReaderSearchBar.kt
+  s_7796436b966657::t_bd426c7f7ef8b3 56
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/settings/BookDocumentReaderProgressSettings.kt
+  s_7796436b966657::t_07f567b6a77229 40
+features/entry-interactions/book/src/desktopMain/kotlin/app/katari/entry/interactions/book/reader/window/BookReaderInputGuide.kt
+  s_7796436b966657::t_a8c0ede915613a 54
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/ReaderPageActionsDialog.kt
+  s_7796436b966657::t_a60248f3079e47 39
+features/entry-interactions/spi/src/androidMain/kotlin/app/katari/entry/interactions/reader/image/export/SavedImageNotifier.kt
+  s_7796436b966657::t_39bfe59473d37b 65
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/library/DefaultEntryLibraryUpdateNotificationFeature.kt
+  s_7796436b966657::t_9871a259f364f0 129
+features/models/artifact-store/ui/src/commonMain/kotlin/app/katari/model/artifacts/ui/state/ModelArtifactStatePresentation.kt
+  s_7796436b966657::t_2287ea4d578220 18
+AGENTS.md
+  s_7796436b966657::t_371112f1415707 26-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1b4c550c18fdd48e42e5c7c108a42b7a728f8c4b",
+  "prompts": {},
+  "sessions": {
+    "s_7796436b966657": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "95883b10-7a59-4342-afb4-712615ca6cd2",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
