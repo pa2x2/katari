@@ -473,6 +473,15 @@ deleteEntryUpdateMode:
 DELETE FROM entry_update_modes
 WHERE entry_id = :entryId;
 
+upsertEntryNewChapterMode:
+INSERT INTO entry_new_chapter_modes(entry_id, action, mode)
+VALUES (:entryId, :action, :mode)
+ON CONFLICT(entry_id, action) DO UPDATE SET mode = excluded.mode;
+
+deleteEntryNewChapterMode:
+DELETE FROM entry_new_chapter_modes
+WHERE entry_id = :entryId AND action = :action;
+
 excludedScanlatorExists:
 SELECT count(*) > 0
 FROM excluded_scanlators
@@ -522,17 +531,14 @@ DELETE FROM download_preferences
 WHERE entry_id = :entryId;
 
 upsertTranslationLanguages:
-INSERT INTO entry_translation_languages(
-    entry_id, content_language, target_language, translate_downloads, updated_at
-)
+INSERT INTO entry_translation_languages(entry_id, content_language, target_language, updated_at)
 VALUES (
-    :entryId, :contentLanguage, :targetLanguage, :translateDownloads,
+    :entryId, :contentLanguage, :targetLanguage,
     CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER)
 )
 ON CONFLICT(entry_id) DO UPDATE SET
     content_language = excluded.content_language,
     target_language = excluded.target_language,
-    translate_downloads = excluded.translate_downloads,
     updated_at = excluded.updated_at;
 
 deleteTranslationLanguages:

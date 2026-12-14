@@ -53,6 +53,7 @@ private val KINDS: Map<String, Pair<ActivityArea, String>> = mapOf(
     "statistics.epoch" to (ActivityArea.Statistics to "statistics restarts"),
     "statistics.year-recap-opened" to (ActivityArea.Statistics to "year recaps opened"),
     "entry.update-mode" to (ActivityArea.TitleSettings to "update modes"),
+    "entry.new-chapter-mode" to (ActivityArea.TitleSettings to "new chapter choices"),
     "entry.excluded-scanlator" to (ActivityArea.TitleSettings to "excluded scanlators"),
     "entry.viewer-setting" to (ActivityArea.TitleSettings to "viewer settings"),
     "entry.download-preferences" to (ActivityArea.TitleSettings to "download preferences"),

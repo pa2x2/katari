@@ -1,9 +1,13 @@
 package app.katari.entry.interactions.manga.reader.text.translation
 
+import app.katari.entry.interactions.newchapters.EntryNewChapterAction
+import app.katari.entry.interactions.newchapters.EntryNewChapterWork
+import app.katari.entry.interactions.newchapters.EntryNewChaptersFeature
 import app.katari.entry.interactions.translate.EntryTranslateFeature
-import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -13,29 +17,33 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.library.model.EntryRuleMode
 
 /**
- * The series' "Translate downloads" setting as the reader's languages sheet shows it, and the offer to translate the
- * chapters that were downloaded before it was turned on.
+ * The series' "Translate new chapters" choice as the reader's languages sheet shows it, and the offer to translate the
+ * chapters that were downloaded before it was set to always.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class MangaReaderTranslateDownloads(
+internal class MangaReaderTranslateNewChapters(
     private val scope: CoroutineScope,
     private val series: StateFlow<Entry?>,
-    private val languages: EntryTranslationLanguagesFeature,
+    private val newChapters: EntryNewChaptersFeature,
     private val translate: EntryTranslateFeature,
 ) {
-    /** Whether the series translates its downloads; null when its chapters cannot be translated in the background. */
-    val enabled: StateFlow<Boolean?> = series
+    /** Null when the series' chapters cannot be translated in the background. */
+    val choice: StateFlow<EntryNewChapterWork?> = series
         .filterNotNull()
         .distinctUntilChangedBy(Entry::id)
         .flatMapLatest { entry ->
             if (translate.isApplicable(entry.type)) {
-                languages.observe(entry).map { it.translateDownloads }
+                newChapters.observe(entry).map { chapters ->
+                    chapters?.work?.firstOrNull { it.kind == EntryTranslateFeature.KIND }
+                }
             } else {
                 flowOf(null)
             }
@@ -44,14 +52,20 @@ internal class MangaReaderTranslateDownloads(
 
     private val offered = MutableStateFlow<Offer?>(null)
 
-    /** Downloaded chapters that are not translated, offered right after the setting is turned on. */
+    /** Downloaded chapters that are not translated, offered right after the choice is set to always. */
     val offer: StateFlow<Offer?> = offered.asStateFlow()
 
-    fun setEnabled(enabled: Boolean) {
+    private val downloadSet = Channel<Unit>(Channel.CONFLATED)
+
+    /** Emits when setting always also set the series' new chapters to download, which the sheet says. */
+    val downloadSetToAlways: Flow<Unit> = downloadSet.receiveAsFlow()
+
+    fun setMode(mode: EntryRuleMode) {
         val entry = series.value ?: return
         scope.launch {
-            val _ = languages.setTranslateDownloads(entry, enabled)
-            offered.value = if (enabled) {
+            val set = newChapters.setMode(listOf(entry), EntryNewChapterAction.Work(EntryTranslateFeature.KIND), mode)
+            if (set.isNotEmpty()) downloadSet.trySend(Unit)
+            offered.value = if (mode == EntryRuleMode.ALWAYS) {
                 translate.undoneDownloads(entry).takeIf { it.isNotEmpty() }?.let { Offer(entry, it) }
             } else {
                 null

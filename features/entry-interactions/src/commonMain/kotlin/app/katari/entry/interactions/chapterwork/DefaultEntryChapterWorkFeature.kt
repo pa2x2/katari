@@ -19,7 +19,9 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.QueuedChapterWork
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryChapterWorkQueueRepository
+import tachiyomi.domain.entry.repository.EntryNewChapterModesRepository
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.library.model.EntryRuleMode
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class DefaultEntryChapterWorkFeature(
@@ -32,11 +34,25 @@ internal class DefaultEntryChapterWorkFeature(
     private val runner: EntryChapterWorkRunner,
     private val work: EntryChapterWorkController,
     conditions: EntryChapterWorkConditions,
+    private val modes: EntryNewChapterModesRepository,
     private val clock: () -> Long = System::currentTimeMillis,
 ) : EntryChapterWorkFeature {
     override val kind: EntryChapterWorkKind = handler.kind
 
     override fun isApplicable(type: EntryType): Boolean = type in applicableTypes
+
+    /** What [entry] chose for this kind's work on its new chapters. */
+    suspend fun mode(entry: Entry): EntryRuleMode = modes.getByEntryId(entry.id)[kind.id] ?: EntryRuleMode.FOLLOW_RULES
+
+    /** Whether this kind works on the new chapters automatic download fetches for [entry]. */
+    suspend fun worksOnNewChapters(entry: Entry): Boolean = isApplicable(entry.type) && worksOn(mode(entry))
+
+    /** Whether this kind works on new chapters of an entry that chose [mode]. */
+    fun worksOn(mode: EntryRuleMode): Boolean = when (mode) {
+        EntryRuleMode.ALWAYS -> true
+        EntryRuleMode.NEVER -> false
+        EntryRuleMode.FOLLOW_RULES -> handler.preferences.newChapters.get()
+    }
 
     override val waiting: Flow<EntryChapterWorkWaiting?> = conditions.waiting(kind)
 

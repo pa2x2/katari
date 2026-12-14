@@ -5,5 +5,7 @@ internal class EntryChapterWorkFeatures(val all: List<DefaultEntryChapterWorkFea
     private val byKind = all.associateBy { it.kind }
 
     fun of(kind: EntryChapterWorkKind): DefaultEntryChapterWorkFeature =
-        byKind[kind] ?: error("No chapter work handler is registered for ${kind.id}")
+        find(kind) ?: error("No chapter work handler is registered for ${kind.id}")
+
+    fun find(kind: EntryChapterWorkKind): DefaultEntryChapterWorkFeature? = byKind[kind]
 }

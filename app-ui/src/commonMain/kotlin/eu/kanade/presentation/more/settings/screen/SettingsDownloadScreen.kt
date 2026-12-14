@@ -10,10 +10,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.util.fastMap
 import app.katari.entry.interactions.download.EntryDownloadSetting
+import app.katari.entry.interactions.newchapters.EntryNewChapterAction
 import app.katari.platform.presentation.platformPresentation
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.more.settings.screen.download.ownNewChapterChoicesRow
 import eu.kanade.presentation.more.settings.widget.TriStateListDialog
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.category.model.Category
@@ -43,7 +45,6 @@ class SettingsDownloadScreen : SearchableSettings() {
                 .filter { work -> EntryType.entries.any(work.feature::isApplicable) }
                 .sortedBy { it.order }
         }
-        val downloadNewItems by downloadPreferences.downloadNewEntryChapters.collectAsState()
         return listOfNotNull(
             Preference.PreferenceItem.SwitchPreference(
                 preference = downloadPreferences.downloadOnlyOverWifi,
@@ -63,7 +64,9 @@ class SettingsDownloadScreen : SearchableSettings() {
                 allCategories = allCategories,
             ),
             getDownloadAheadGroup(downloadPreferences = downloadPreferences),
-        ) + chapterWork.map { it.downloadSettings(downloadNewItems) }
+        ) + chapterWork.map {
+            it.downloadSettings(ownNewChapterChoicesRow(EntryNewChapterAction.Work(it.feature.kind)))
+        }
     }
 
     @Composable
@@ -180,11 +183,11 @@ class SettingsDownloadScreen : SearchableSettings() {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = downloadNewEntryChaptersPref,
                     title = stringResource(MR.strings.pref_download_new),
+                    subtitle = stringResource(MR.strings.pref_new_chapters_default_summary),
                 ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = downloadNewUnreadEntryChaptersOnlyPref,
                     title = stringResource(MR.strings.pref_download_new_unread_chapters_only),
-                    visible = downloadNewEntryChapters,
                 ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.categories),
@@ -196,6 +199,7 @@ class SettingsDownloadScreen : SearchableSettings() {
                     visible = downloadNewEntryChapters,
                     onClick = { showDialog = true },
                 ),
+                ownNewChapterChoicesRow(EntryNewChapterAction.Download),
             ),
         )
     }

@@ -38,7 +38,7 @@ import tachiyomi.domain.history.model.activity.HistoryCompletionCause
 import tachiyomi.domain.history.model.activity.HistoryCompletionSnapshot
 import tachiyomi.domain.history.repository.HistoryActivityBackupRepository
 import tachiyomi.domain.history.repository.HistoryRepository
-import tachiyomi.domain.library.update.model.EntryUpdateMode
+import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.domain.library.update.repository.LibraryUpdateRulesRepository
 import java.util.Date
 import kotlin.math.max
@@ -139,7 +139,7 @@ class EntryRestorer(
         restoreHistory(entry, backupEntry.history)
         restoreActivity(profileId, entry, backupEntry)
         backupEntry.updateMode?.let { mode ->
-            updateRulesRepository.setEntryMode(listOf(entry.id), EntryUpdateMode.valueOf(mode.uppercase()))
+            updateRulesRepository.setEntryMode(listOf(entry.id), EntryRuleMode.valueOf(mode.uppercase()))
         }
         if (backupEntry.mergeMemberExpanded) {
             mergedMemberExpansionRepository.setExpanded(entry.id, expanded = true)

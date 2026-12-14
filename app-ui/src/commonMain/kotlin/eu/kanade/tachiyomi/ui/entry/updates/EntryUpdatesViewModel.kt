@@ -3,8 +3,13 @@ package eu.kanade.tachiyomi.ui.entry.updates
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
+import app.katari.entry.interactions.newchapters.EntryNewChapterAction
+import app.katari.entry.interactions.newchapters.EntryNewChapters
+import app.katari.entry.interactions.newchapters.EntryNewChaptersFeature
 import app.katari.library.update.pause.LibrarySourcePauses
 import app.katari.ui.di.AppUiScope
+import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -13,28 +18,33 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.tachiyomi.source.visualName
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.category.repository.CategoryRepository
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.domain.library.service.LibraryPreferences
-import tachiyomi.domain.library.update.model.EntryUpdateMode
 import tachiyomi.domain.library.update.model.EntryUpdateStatus
 import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
 import tachiyomi.domain.library.update.repository.LibraryUpdateRulesRepository
 import tachiyomi.domain.source.service.SourceManager
 
 /**
- * How library updates treat one entry, and what the latest update that considered it decided.
+ * How library updates treat one entry, what the latest update that considered it decided, and what happens to its new
+ * chapters.
  *
  * @param memberIds the entry's merged members, or the entry alone, whose sources may be paused.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @AssistedInject
 class EntryUpdatesViewModel(
     @Assisted private val entryId: Long,
@@ -42,9 +52,11 @@ class EntryUpdatesViewModel(
     private val rulesRepository: LibraryUpdateRulesRepository,
     reportRepository: LibraryUpdateReportRepository,
     categoryRepository: CategoryRepository,
-    entryRepository: EntryRepository,
+    private val entryRepository: EntryRepository,
     libraryPreferences: LibraryPreferences,
     sourceManager: SourceManager,
+    private val newChaptersFeature: EntryNewChaptersFeature,
+    private val chapterWorkPresentations: Set<ChapterWorkPresentation>,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -80,13 +92,42 @@ class EntryUpdatesViewModel(
                     },
                 )
             }
-                .collectLatest { newState -> state.value = newState }
+                .collectLatest { newState ->
+                    state.update { newState.copy(newChapters = it.newChapters, downloadSetNote = it.downloadSetNote) }
+                }
+        }
+        viewModelScope.launch {
+            entryRepository.getEntryByIdAsFlow(entryId)
+                .flatMapLatest(newChaptersFeature::observe)
+                .collectLatest { newChapters -> state.update { it.copy(newChapters = newChapters) } }
         }
     }
 
-    fun setMode(mode: EntryUpdateMode) {
+    fun setMode(mode: EntryRuleMode) {
         viewModelScope.launch { rulesRepository.setEntryMode(listOf(entryId), mode) }
     }
+
+    fun setNewChapterMode(action: EntryNewChapterAction, mode: EntryRuleMode) {
+        viewModelScope.launch {
+            val entry = entryRepository.getEntryById(entryId) ?: return@launch
+            val downloadSet = newChaptersFeature.setMode(listOf(entry), action, mode).isNotEmpty()
+            val note = (action as? EntryNewChapterAction.Work)?.takeIf { downloadSet }?.let { work ->
+                chapterWorkPresentations.firstOrNull { it.feature.kind == work.kind }?.downloadSetForNewChapters
+            }
+            state.update { current ->
+                current.copy(
+                    downloadSetNote = when {
+                        note != null -> note
+                        action == EntryNewChapterAction.Download -> null
+                        else -> current.downloadSetNote
+                    },
+                )
+            }
+        }
+    }
+
+    fun newChaptersTitle(kind: EntryChapterWorkKind): StringResource? =
+        chapterWorkPresentations.firstOrNull { it.feature.kind == kind }?.newChaptersTitle
 
     fun resumeSource(sourceId: Long) {
         sourcePauses.resume(listOf(sourceId))
@@ -97,11 +138,15 @@ class EntryUpdatesViewModel(
 
     @Immutable
     data class State(
-        val mode: EntryUpdateMode = EntryUpdateMode.FOLLOW_RULES,
+        val mode: EntryRuleMode = EntryRuleMode.FOLLOW_RULES,
         /** Null until a library update has considered the entry. */
         val status: EntryUpdateStatus? = null,
         /** For naming the category a decision came from. */
         val categories: Map<Long, Category> = emptyMap(),
         val pausedSources: List<PausedSource> = emptyList(),
+        /** Null while loading and for an entry whose type has no automatic download. */
+        val newChapters: EntryNewChapters? = null,
+        /** Says the download choice was set to always so a kind of chapter work could work on new chapters. */
+        val downloadSetNote: StringResource? = null,
     )
 }

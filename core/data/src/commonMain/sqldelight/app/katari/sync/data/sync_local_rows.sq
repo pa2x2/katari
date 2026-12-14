@@ -184,9 +184,14 @@ FROM download_preferences
 WHERE entry_id = :entryId;
 
 translationLanguagesRow:
-SELECT entry_id, content_language, target_language, translate_downloads
+SELECT entry_id, content_language, target_language
 FROM entry_translation_languages
 WHERE entry_id = :entryId;
+
+entryNewChapterModeRow:
+SELECT entry_id, action, mode
+FROM entry_new_chapter_modes
+WHERE entry_id = :entryId AND action = :action;
 
 -- Automatic matches are each device's own; only a pick the user made syncs.
 introTimesPickRow:

@@ -21,7 +21,7 @@ import app.katari.entry.interactions.manga.reader.text.session.declaredContentLa
 import app.katari.entry.interactions.manga.reader.text.speech.MangaTranslationSpeechController
 import app.katari.entry.interactions.manga.reader.text.stored.MangaReaderStoredTranslations
 import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslator
-import app.katari.entry.interactions.manga.reader.text.translation.MangaReaderTranslateDownloads
+import app.katari.entry.interactions.manga.reader.text.translation.MangaReaderTranslateNewChapters
 import app.katari.entry.interactions.manga.reader.text.translation.MangaTextTranslationController
 import app.katari.entry.interactions.manga.reader.text.translation.MangaTranslationLanguageStore
 import app.katari.entry.interactions.manga.state.mangaProgressState
@@ -32,6 +32,7 @@ import app.katari.entry.interactions.media.handoff.EntryProgressOffers
 import app.katari.entry.interactions.media.session.EntryMediaSessionActivitySession
 import app.katari.entry.interactions.media.session.EntryMediaSessionEvent
 import app.katari.entry.interactions.media.session.ReadingClock
+import app.katari.entry.interactions.newchapters.EntryNewChaptersFeature
 import app.katari.entry.interactions.reader.image.export.ReaderImageExport
 import app.katari.entry.interactions.reader.navigation.EntryReaderNavigationPresentation
 import app.katari.entry.interactions.reader.navigation.EntryReaderNavigationPresenter
@@ -185,6 +186,7 @@ internal class ReaderViewModel(
     translationFeature: TranslationFeature,
     translationLanguagesFeature: EntryTranslationLanguagesFeature,
     translateFeature: EntryTranslateFeature,
+    newChaptersFeature: EntryNewChaptersFeature,
     ttsFeature: TtsFeature,
     textRecognitionFeature: TextRecognitionFeature,
     modelArtifactStore: ModelArtifactStore,
@@ -250,11 +252,11 @@ internal class ReaderViewModel(
         onFailure = { eventChannel.trySend(Event.TranslationSpeechFailed(it)) },
     )
 
-    /** Whether the series' downloads are translated in the background, as the languages sheet sets it. */
-    val translateDownloads = MangaReaderTranslateDownloads(
+    /** Whether the series' new chapters are translated in the background, as the languages sheet sets it. */
+    val translateNewChapters = MangaReaderTranslateNewChapters(
         scope = viewModelScope,
         series = series,
-        languages = translationLanguagesFeature,
+        newChapters = newChaptersFeature,
         translate = translateFeature,
     )
 

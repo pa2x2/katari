@@ -96,5 +96,13 @@ internal fun LibraryFilterPage(
                 )
             }
         }
+        row {
+            val filterOwnNewChapterChoice by viewModel.libraryPreferences.filterOwnNewChapterChoice.collectAsState()
+            TriStateRow(
+                title = stringResource(MR.strings.action_filter_own_new_chapter_choice),
+                state = filterOwnNewChapterChoice,
+                onStateChange = { viewModel.toggleFilter(LibraryPreferences::filterOwnNewChapterChoice) },
+            )
+        }
     }
 }

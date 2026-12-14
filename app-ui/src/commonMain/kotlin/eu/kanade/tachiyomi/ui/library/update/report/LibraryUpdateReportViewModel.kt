@@ -35,9 +35,9 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.service.LibraryUpdateQueue
-import tachiyomi.domain.library.update.model.EntryUpdateMode
 import tachiyomi.domain.library.update.model.LibraryUpdateRunSummary
 import tachiyomi.domain.library.update.model.LibraryUpdateStart
 import tachiyomi.domain.library.update.model.LibraryUpdateState
@@ -86,7 +86,7 @@ class LibraryUpdateReportViewModel(
                 resolve(LibraryUpdateReport.build(run, statuses, entries, pausedSourceIds))
             }
         val pausedEntryIds = rulesRepository.subscribeEntryModes()
-            .map { modes -> modes.filterValues { it == EntryUpdateMode.NEVER }.keys }
+            .map { modes -> modes.filterValues { it == EntryRuleMode.NEVER }.keys }
         // Rechecks started from the report fold into it without starting a run of their own.
         val update = libraryUpdateQueue.activeProfileState(activeProfileProvider)
         val otherDevice = combine(newerOtherDeviceUpdate.subscribe(), reportRepository.subscribeLatestSummary()) {
@@ -173,7 +173,7 @@ class LibraryUpdateReportViewModel(
 
     /** Pausing leaves the entry out of every library update until its mode is changed back. */
     fun setEntryPaused(entry: Entry, paused: Boolean) {
-        val mode = if (paused) EntryUpdateMode.NEVER else EntryUpdateMode.FOLLOW_RULES
+        val mode = if (paused) EntryRuleMode.NEVER else EntryRuleMode.FOLLOW_RULES
         viewModelScope.launch { rulesRepository.setEntryMode(listOf(entry.id), mode) }
     }
 

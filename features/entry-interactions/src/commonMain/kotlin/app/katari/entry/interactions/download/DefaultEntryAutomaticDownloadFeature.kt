@@ -1,11 +1,15 @@
 package app.katari.entry.interactions.download
 
+import app.katari.entry.interactions.newchapters.EntryNewChapterAction
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.repository.EntryNewChapterModesRepository
+import tachiyomi.domain.library.model.EntryRuleMode
 import java.util.concurrent.atomic.AtomicBoolean
 
 internal interface EntryAutomaticDownloadCoordinator : EntryAutomaticDownloadFeature {
@@ -30,6 +34,8 @@ internal class DefaultEntryAutomaticDownloadFeature(
     private val applicableTypes: Set<EntryType>,
     private val interaction: EntryDownloadInteraction,
     private val sharedPolicy: EntryAutomaticDownloadPolicy,
+    private val modes: EntryNewChapterModesRepository,
+    private val getCategories: GetCategories,
 ) : EntryAutomaticDownloadCoordinator {
     private val mutableScheduled = MutableSharedFlow<EntryAutomaticDownloadScheduled>(extraBufferCapacity = 64)
 
@@ -77,7 +83,9 @@ internal class DefaultEntryAutomaticDownloadFeature(
             return SelectedCandidates.Empty(EntryAutomaticDownloadResult.Inapplicable(entry.type))
         }
 
-        val decision = sharedPolicy.evaluate(entry, newChapters)
+        val mode = modes.getByEntryId(entry.id)[EntryNewChapterAction.Download.id] ?: EntryRuleMode.FOLLOW_RULES
+        val categories = getCategories.await(entry.id, entry.profileId)
+        val decision = sharedPolicy.evaluate(entry, mode, categories, newChapters)
         val blocker = decision.blocker
         return if (blocker != null) {
             SelectedCandidates.Empty(EntryAutomaticDownloadResult.Blocked(setOf(blocker)))

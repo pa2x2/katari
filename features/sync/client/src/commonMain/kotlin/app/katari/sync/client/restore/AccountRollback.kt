@@ -33,6 +33,7 @@ class AccountRollback(private val handler: DatabaseHandler) {
             deleteViewerSettings(profileIds)
             deleteDownloadPreferences(profileIds)
             deleteTranslationLanguages(profileIds)
+            deleteNewChapterModes(profileIds)
             deletePlaybackPreferences(profileIds)
             deleteIntroTimesPicks(profileIds)
             deleteMediaMatchPicks(profileIds)

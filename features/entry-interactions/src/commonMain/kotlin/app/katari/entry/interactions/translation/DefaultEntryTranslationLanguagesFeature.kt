@@ -44,12 +44,6 @@ internal class DefaultEntryTranslationLanguagesFeature(
         return EntryTranslationLanguagesWriteResult.Applied
     }
 
-    override suspend fun setTranslateDownloads(entry: Entry, enabled: Boolean): EntryTranslationLanguagesWriteResult {
-        if (!isApplicable(entry.type)) return EntryTranslationLanguagesWriteResult.Inapplicable(entry.type)
-        repository.setTranslateDownloads(entry.id, enabled, clock())
-        return EntryTranslationLanguagesWriteResult.Applied
-    }
-
     /** The result for each of [entries] by entry id. */
     suspend fun snapshot(entries: List<Entry>): Map<Long, EntryTranslationLanguagesSnapshotResult> {
         val storedByEntry = repository.getByEntryIds(entries.filter { isApplicable(it.type) }.map(Entry::id))
@@ -62,7 +56,6 @@ internal class DefaultEntryTranslationLanguagesFeature(
                             contentLanguage = stored.contentLanguage,
                             targetLanguage = stored.targetLanguage,
                             updatedAt = stored.updatedAt,
-                            translateDownloads = stored.translateDownloads,
                         ),
                     )
                 } ?: EntryTranslationLanguagesSnapshotResult.NoLanguages
@@ -78,14 +71,13 @@ internal class DefaultEntryTranslationLanguagesFeature(
         if (!isApplicable(entry.type)) return EntryTranslationLanguagesWriteResult.Inapplicable(entry.type)
         val contentLanguage = snapshot.contentLanguage?.let(LanguageTag::parse)
         val targetLanguage = snapshot.targetLanguage?.let(LanguageTag::parse)
-        if (contentLanguage != null || targetLanguage != null || snapshot.translateDownloads) {
+        if (contentLanguage != null || targetLanguage != null) {
             repository.upsert(
                 EntryTranslationLanguages(
                     entryId = entry.id,
                     contentLanguage = contentLanguage?.value,
                     targetLanguage = targetLanguage?.value,
                     updatedAt = snapshot.updatedAt,
-                    translateDownloads = snapshot.translateDownloads,
                 ),
             )
         }
@@ -102,13 +94,10 @@ internal class DefaultEntryTranslationLanguagesFeature(
             return EntryTranslationLanguagesMigrationPreparation.Inapplicable(inapplicableTypes)
         }
         val stored = repository.getByEntryId(source.id)
-        val carried = MigrationTranslationChoices(
-            targetLanguage = stored?.targetLanguage?.let(LanguageTag::parse)?.value,
-            translateDownloads = stored?.translateDownloads == true,
-        )
+        val carried = MigrationTranslationChoices(stored?.targetLanguage?.let(LanguageTag::parse)?.value)
         if (!carried.carriesAnything) return EntryTranslationLanguagesMigrationPreparation.NothingToCarry
         return EntryTranslationLanguagesMigrationPreparation.Prepared(
-            EntryTranslationLanguagesMigrationPayload(target, carried.targetLanguage, carried.translateDownloads),
+            EntryTranslationLanguagesMigrationPayload(target, carried.targetLanguage),
         )
     }
 
@@ -116,26 +105,14 @@ internal class DefaultEntryTranslationLanguagesFeature(
         payload: EntryTranslationLanguagesMigrationPayload,
     ): EntryTranslationLanguagesWriteResult {
         val stored = repository.getByEntryId(payload.target.id)
-        val current = MigrationTranslationChoices(stored?.targetLanguage, stored?.translateDownloads == true)
-        val migrated = MigrationTranslationChoices(
-            payload.targetLanguage,
-            payload.translateDownloads,
-        ).appliedTo(current)
-        if (migrated.targetLanguage != current.targetLanguage) {
-            val result = setTargetLanguage(payload.target, migrated.targetLanguage?.let(LanguageTag::parse))
-            if (result != EntryTranslationLanguagesWriteResult.Applied) return result
-        }
-        if (migrated.translateDownloads ==
-            current.translateDownloads
-        ) {
-            return EntryTranslationLanguagesWriteResult.Applied
-        }
-        return setTranslateDownloads(payload.target, migrated.translateDownloads)
+        val current = MigrationTranslationChoices(stored?.targetLanguage)
+        val migrated = MigrationTranslationChoices(payload.targetLanguage).appliedTo(current)
+        if (migrated.targetLanguage == current.targetLanguage) return EntryTranslationLanguagesWriteResult.Applied
+        return setTargetLanguage(payload.target, migrated.targetLanguage?.let(LanguageTag::parse))
     }
 }
 
 private fun EntryTranslationLanguages.toChoices() = EntryTranslationLanguageChoices(
     contentLanguage = contentLanguage?.let(LanguageTag::parse),
     targetLanguage = targetLanguage?.let(LanguageTag::parse),
-    translateDownloads = translateDownloads,
 )

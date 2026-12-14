@@ -34,7 +34,8 @@ internal class DefaultEntryLibraryFilterFeature(
                     notStartedFilter.matches(target.hasStarted?.not()) &&
                     bookmarkFilter.matches(target.hasBookmarks) &&
                     policy.completed.matches(target.isCompleted) &&
-                    releasePeriodFilter.matchesReleasePeriod(target, types.releasePeriod)
+                    releasePeriodFilter.matchesReleasePeriod(target, types.releasePeriod) &&
+                    policy.ownNewChapterChoice.matches(target.hasOwnNewChapterChoice)
             }
         }
 
@@ -47,6 +48,7 @@ internal class DefaultEntryLibraryFilterFeature(
                 bookmarkFilter,
                 policy.completed,
                 releasePeriodFilter,
+                policy.ownNewChapterChoice,
             ).any { it != TriState.DISABLED },
             availability = availability,
         )

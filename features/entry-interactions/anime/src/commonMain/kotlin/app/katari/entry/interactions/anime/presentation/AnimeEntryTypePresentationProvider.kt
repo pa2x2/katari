@@ -53,6 +53,8 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         settingsUpdatedLabel = MR.strings.episode_settings_updated,
         downloadAmountPlural = MR.plurals.download_amount_episodes,
         downloadUnconsumedLabel = MR.strings.download_unwatched,
+        newChildrenHeaderLabel = MR.strings.entry_new_episodes_header,
+        downloadNewChildrenLabel = MR.strings.download_new_episodes,
         downloadNumberSortLabel = MR.strings.action_order_by_episode_number,
         intervalExpectedUpdateLabel = MR.strings.anime_interval_expected_update,
         intervalExpectedUpdateNullLabel = MR.strings.anime_interval_expected_update_null,

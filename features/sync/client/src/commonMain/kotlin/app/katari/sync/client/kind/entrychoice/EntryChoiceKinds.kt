@@ -281,19 +281,24 @@ object DownloadPreferencesKind : SyncedKind<DownloadPreferencesPayload>(
     override fun entryKeyOf(payload: DownloadPreferencesPayload) = payload.entryKey
 }
 
-/** Local ref: `[entry_id]`. */
+/**
+ * Local ref: `[entry_id]`. Version 1 also held whether the entry's downloads were translated, which is now its
+ * translation's [EntryNewChapterModeKind]; that field of its records stays unread.
+ */
 object TranslationLanguagesKind : SyncedKind<TranslationLanguagesPayload>(
     "entry.translation-languages",
-    1,
+    2,
     TranslationLanguagesPayload.serializer(),
     Absence.TOMBSTONE,
 ) {
+    override val oldestReadableVersion = 1
+
     override val dataGroup = DataGroup.TITLE_CHOICES
 
     override val capture = triggers(
         "entry_translation_languages",
         listOf("entry_id"),
-        listOf(Field(2, "content_language"), Field(3, "target_language"), Field(4, "translate_downloads")),
+        listOf(Field(2, "content_language"), Field(3, "target_language")),
     )
 
     override suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<TranslationLanguagesPayload> {
@@ -303,7 +308,6 @@ object TranslationLanguagesKind : SyncedKind<TranslationLanguagesPayload>(
                 entryKey = entryKey,
                 contentLanguage = stamps.field(2, row.content_language, previous?.contentLanguage),
                 targetLanguage = stamps.field(3, row.target_language, previous?.targetLanguage),
-                translateDownloads = stamps.field(4, row.translate_downloads, previous?.translateDownloads),
             )
         }
     }
@@ -311,17 +315,17 @@ object TranslationLanguagesKind : SyncedKind<TranslationLanguagesPayload>(
     override fun merge(local: TranslationLanguagesPayload, incoming: TranslationLanguagesPayload) = local.copy(
         contentLanguage = latest(local.contentLanguage, incoming.contentLanguage),
         targetLanguage = latest(local.targetLanguage, incoming.targetLanguage),
-        translateDownloads = latest(local.translateDownloads, incoming.translateDownloads),
     )
 
     override suspend fun apply(writes: LocalWrites, key: String, payload: TranslationLanguagesPayload): ApplyOutcome {
         val entryId = writes.entryId(payload.entryKey).idOr { return it }
-        writes.database.sync_applyQueries.upsertTranslationLanguages(
-            entryId = entryId,
-            contentLanguage = payload.contentLanguage.value,
-            targetLanguage = payload.targetLanguage.value,
-            translateDownloads = payload.translateDownloads.value,
-        )
+        val contentLanguage = payload.contentLanguage.value
+        val targetLanguage = payload.targetLanguage.value
+        if (contentLanguage == null && targetLanguage == null) {
+            writes.database.sync_applyQueries.deleteTranslationLanguages(entryId)
+        } else {
+            writes.database.sync_applyQueries.upsertTranslationLanguages(entryId, contentLanguage, targetLanguage)
+        }
         return ApplyOutcome.Applied(LocalRef.of(entryId))
     }
 
@@ -331,6 +335,43 @@ object TranslationLanguagesKind : SyncedKind<TranslationLanguagesPayload>(
     }
 
     override fun entryKeyOf(payload: TranslationLanguagesPayload) = payload.entryKey
+}
+
+/** Local ref: `[entry_id, action]`. */
+object EntryNewChapterModeKind : SyncedKind<EntryNewChapterModePayload>(
+    "entry.new-chapter-mode",
+    1,
+    EntryNewChapterModePayload.serializer(),
+    Absence.TOMBSTONE,
+) {
+    override val dataGroup = DataGroup.TITLE_CHOICES
+
+    override val capture = triggers("entry_new_chapter_modes", listOf("entry_id", "action"), listOf(Field(3, "mode")))
+
+    override suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<EntryNewChapterModePayload> {
+        val row = reads.database.sync_local_rowsQueries.entryNewChapterModeRow(ref.long(0), ref.text(1))
+            .awaitAsOneOrNull()
+        return entryChoice(reads, ref.long(0), row, ref.text(1)) { entryKey, row, previous, stamps ->
+            EntryNewChapterModePayload(entryKey, row.action, stamps.field(3, row.mode, previous?.mode))
+        }
+    }
+
+    override fun merge(local: EntryNewChapterModePayload, incoming: EntryNewChapterModePayload) = local.copy(
+        mode = latest(local.mode, incoming.mode),
+    )
+
+    override suspend fun apply(writes: LocalWrites, key: String, payload: EntryNewChapterModePayload): ApplyOutcome {
+        val entryId = writes.entryId(payload.entryKey).idOr { return it }
+        writes.database.sync_applyQueries.upsertEntryNewChapterMode(entryId, payload.action, payload.mode.value)
+        return ApplyOutcome.Applied(LocalRef.of(entryId, payload.action))
+    }
+
+    override suspend fun applyDeletion(writes: LocalWrites, key: String, ref: LocalRef?): ApplyOutcome {
+        ref?.let { writes.database.sync_applyQueries.deleteEntryNewChapterMode(it.long(0), it.text(1)) }
+        return ApplyOutcome.Applied(null)
+    }
+
+    override fun entryKeyOf(payload: EntryNewChapterModePayload) = payload.entryKey
 }
 
 /**

@@ -27,7 +27,7 @@ import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.MergedMemberExpansionRepository
 import tachiyomi.domain.history.model.activity.HistoryActivitySnapshot
 import tachiyomi.domain.history.repository.HistoryActivityBackupRepository
-import tachiyomi.domain.library.update.model.EntryUpdateMode
+import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.domain.library.update.repository.LibraryUpdateRulesRepository
 
 @Inject
@@ -77,7 +77,7 @@ class EntryBackupCreator(
         entries: List<Entry>,
         options: BackupOptions,
         statisticsEpoch: Long?,
-        updateModes: Map<Long, EntryUpdateMode>,
+        updateModes: Map<Long, EntryRuleMode>,
     ): List<BackupEntry> {
         val entryIds = entries.map(Entry::id)
         val expandedIds = mergedMemberExpansionRepository.getExpanded(entryIds)
@@ -140,7 +140,7 @@ class EntryBackupCreator(
         entry: Entry,
         options: BackupOptions,
         statisticsEpoch: Long?,
-        updateMode: EntryUpdateMode?,
+        updateMode: EntryRuleMode?,
         expanded: Boolean,
         expandedGroups: List<ChapterGroupId>,
         featureStates: List<EntryFeatureStateEnvelope>,
@@ -152,7 +152,7 @@ class EntryBackupCreator(
     ): BackupEntry {
         val entryObject = entry.toBackupEntry()
         entryObject.updateMode = updateMode
-            ?.takeIf { it != EntryUpdateMode.FOLLOW_RULES }
+            ?.takeIf { it != EntryRuleMode.FOLLOW_RULES }
             ?.name
             ?.lowercase()
         entryObject.mergeMemberExpanded = expanded

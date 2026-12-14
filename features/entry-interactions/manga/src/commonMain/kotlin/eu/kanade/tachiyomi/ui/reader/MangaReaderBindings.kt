@@ -17,6 +17,7 @@ import app.katari.entry.interactions.manga.page.MangaPageStore
 import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquisitionCoordinator
 import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslationStore
 import app.katari.entry.interactions.media.handoff.EntryProgressOffers
+import app.katari.entry.interactions.newchapters.EntryNewChaptersFeature
 import app.katari.entry.interactions.reader.image.export.ReaderImageExport
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
@@ -107,6 +108,7 @@ object MangaReaderBindings {
         translationFeature: TranslationFeature,
         translationLanguagesFeature: EntryTranslationLanguagesFeature,
         translateFeature: EntryTranslateFeature,
+        newChaptersFeature: EntryNewChaptersFeature,
         ttsFeature: TtsFeature,
         textRecognitionFeature: TextRecognitionFeature,
         modelArtifactStore: ModelArtifactStore,
@@ -144,6 +146,7 @@ object MangaReaderBindings {
             translationFeature = translationFeature,
             translationLanguagesFeature = translationLanguagesFeature,
             translateFeature = translateFeature,
+            newChaptersFeature = newChaptersFeature,
             ttsFeature = ttsFeature,
             textRecognitionFeature = textRecognitionFeature,
             modelArtifactStore = modelArtifactStore,

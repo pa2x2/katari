@@ -13,11 +13,12 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryChapterWorkQueueRepository
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.library.model.EntryRuleMode
 
 /**
- * Queues downloads for each kind as its rules ask: every chapter newly queued for download of a series that has the
- * kind work on its downloads, and every chapter automatic download fetches while the kind works on new chapters. The
- * series setting applies to downloads the category rules skip; chapters already queued for a kind keep their item.
+ * Queues work for each kind as its rules ask: every chapter automatic download fetches for a series the kind works on
+ * new chapters of, by the series' own choice or the kind's setting, and every chapter queued for download by hand for
+ * a series that chose the kind always. Chapters already queued for a kind keep their item.
  *
  * Only chapters added to the download queue count, so pausing or restarting downloads does not bring back work the
  * user cancelled. Both rules are handled one event at a time so neither queues a chapter twice.
@@ -39,7 +40,7 @@ internal class EntryChapterWorkDownloadRules(
                     is Queued.ForDownload -> onQueuedForDownload(queued.entryId, queued.chapterIds)
                     is Queued.Automatically ->
                         features
-                            .filter { it.handler.preferences.newChapters.get() }
+                            .filter { it.worksOnNewChapters(queued.entry) }
                             .forEach { enqueue(it, queued.entry, queued.chapters) }
                 }
             }
@@ -61,10 +62,10 @@ internal class EntryChapterWorkDownloadRules(
 
     private suspend fun onQueuedForDownload(entryId: Long, chapterIds: List<Long>) {
         val entry = entries.getEntryById(entryId) ?: return
-        val worksOnDownloads = features.filter { it.handler.worksOnDownloads(entry).first() }
-        if (worksOnDownloads.isEmpty()) return
+        val byHand = features.filter { it.isApplicable(entry.type) && it.mode(entry) == EntryRuleMode.ALWAYS }
+        if (byHand.isEmpty()) return
         val queued = chapterIds.mapNotNull { chapters.getChapterById(it) }
-        worksOnDownloads.forEach { enqueue(it, entry, queued) }
+        byHand.forEach { enqueue(it, entry, queued) }
     }
 
     private suspend fun enqueue(feature: DefaultEntryChapterWorkFeature, entry: Entry, chapters: List<EntryChapter>) {

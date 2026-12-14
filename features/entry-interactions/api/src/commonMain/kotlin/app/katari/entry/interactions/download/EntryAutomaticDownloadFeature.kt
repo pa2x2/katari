@@ -34,6 +34,7 @@ enum class EntryAutomaticDownloadBlocker {
     EMPTY_SELECTION,
     DISABLED,
     ENTRY_NOT_IN_LIBRARY,
+    ENTRY_NEVER,
     CATEGORY_POLICY_REJECTED,
     NO_UNREAD_CANDIDATES,
 }

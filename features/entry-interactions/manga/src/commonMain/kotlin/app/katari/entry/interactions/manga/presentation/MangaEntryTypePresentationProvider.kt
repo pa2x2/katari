@@ -54,6 +54,8 @@ internal object MangaEntryTypePresentationProvider : EntryTypePresentationProvid
         settingsUpdatedLabel = MR.strings.chapter_settings_updated,
         downloadAmountPlural = MR.plurals.download_amount,
         downloadUnconsumedLabel = MR.strings.download_unread,
+        newChildrenHeaderLabel = MR.strings.entry_new_chapters_header,
+        downloadNewChildrenLabel = MR.strings.download_new_chapters,
         downloadNumberSortLabel = MR.strings.action_order_by_chapter_number,
         intervalExpectedUpdateLabel = MR.strings.manga_interval_expected_update,
         intervalExpectedUpdateNullLabel = MR.strings.manga_interval_expected_update_null,

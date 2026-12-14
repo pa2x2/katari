@@ -44,6 +44,13 @@ interface ChapterWorkPresentation {
     /** Queueing for one screen, which settles with the user what blocks the work first. */
     fun queueing(host: ChapterWorkHost): ChapterWorkQueueing
 
+    /** Titles the entry's own choice of whether this kind works on its new chapters, such as Translate new chapters. */
+    val newChaptersTitle: StringResource
+
+    /** Says the entry's new chapters were set to download so this kind can work on them. */
+    val downloadSetForNewChapters: StringResource
+
+    /** [ownChoices] counts the series that chose for themselves whether this kind works on their new chapters. */
     @Composable
-    fun downloadSettings(downloadNewItems: Boolean): Preference.PreferenceGroup
+    fun downloadSettings(ownChoices: Preference.PreferenceItem.TextPreference): Preference.PreferenceGroup
 }
