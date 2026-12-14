@@ -16,6 +16,8 @@ import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.list.TrailingControlsLayout
+import app.katari.presentation.kit.mascot.Pon
+import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.theme.ContentTone
@@ -28,6 +30,7 @@ import app.katari.presentation.kit.theme.KatariTheme
  * Its end holds the [actionLabel] action, such as cancelling the update, and, when [onClick] opens the work's details,
  * the arrow that says so. They keep their place whatever the [lines] say: the lines wrap beside them, and only a window
  * too narrow for a word beside them moves them under the lines. [progress] (0..1) adds a bar under the lines.
+ * [mascot] leads the lines with Pon making that face, for a state worth one, such as an update that is checking.
  */
 @Composable
 fun StatusLine(
@@ -36,11 +39,12 @@ fun StatusLine(
     progress: (() -> Float)? = null,
     actionLabel: String? = null,
     onAction: () -> Unit = {},
+    mascot: PonFace? = null,
     lines: @Composable ColumnScope.() -> Unit,
 ) {
     val spacing = KatariTheme.spacing
     TrailingControlsLayout(
-        leading = {},
+        leading = { mascot?.let { Pon(it) } },
         words = { Column(content = lines) },
         trailing = {
             if (actionLabel != null || onClick != null) {
@@ -63,7 +67,7 @@ fun StatusLine(
                 }
             }
         },
-        leadingGap = KatariTheme.sizes.none,
+        leadingGap = spacing.m,
         trailingGap = spacing.s,
         below = {
             if (progress != null) {

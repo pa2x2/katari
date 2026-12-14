@@ -10,6 +10,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.content.TonedText
 import app.katari.presentation.kit.feedback.StatusLine
+import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.sync.client.libraryupdate.OtherDeviceLibraryUpdate
@@ -72,12 +73,18 @@ internal fun UpdatesLibraryUpdateHeader(
 ) {
     val update = status.update
     val progress = (update as? LibraryUpdateState.Running)?.progress
+    val latestFailed = status.otherDevice?.summary?.failed ?: status.failed
     StatusLine(
         onClick = onClick,
         modifier = modifier,
         progress = progress?.let { { if (it.total > 0) it.completed.toFloat() / it.total else 0f } },
         actionLabel = update?.let { stringResource(MR.strings.action_cancel) },
         onAction = onCancel,
+        mascot = when {
+            update is LibraryUpdateState.Running -> PonFace.LookingHard
+            update == null && latestFailed > 0 -> PonFace.Worried
+            else -> null
+        },
     ) {
         when (update) {
             is LibraryUpdateState.Running -> RunningUpdateText(update, status.resultsSoFar)
@@ -85,7 +92,7 @@ internal fun UpdatesLibraryUpdateHeader(
                 text = stringResource(MR.strings.library_update_waiting, update.runningProfileName),
                 role = TextRole.Supporting,
             )
-            null -> LatestUpdateText(status)
+            null -> LatestUpdateText(status, latestFailed)
         }
         if (status.pausedSources.isNotEmpty()) {
             Text(text = pausedSourcesText(status.pausedSources), role = TextRole.Supporting)
@@ -117,14 +124,13 @@ private fun RunningUpdateText(update: LibraryUpdateState.Running, results: Libra
 }
 
 @Composable
-private fun LatestUpdateText(status: UpdatesLibraryUpdateStatus) {
+private fun LatestUpdateText(status: UpdatesLibraryUpdateStatus, failed: Int) {
     val otherDevice = status.otherDevice
     val updatedAt = if (otherDevice != null) {
         libraryUpdateTimeOn(relativeTimeSpanString(otherDevice.summary.run.endedAt), otherDevice.deviceName)
     } else {
         relativeTimeSpanString(status.lastUpdated)
     }
-    val failed = otherDevice?.summary?.failed ?: status.failed
     TonedText(
         spans = listOfNotNull(
             TonedSpan(stringResource(MR.strings.updates_last_update_info, updatedAt)),

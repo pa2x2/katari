@@ -3,6 +3,7 @@ package app.katari.presentation.kit.mascot
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameMillis
@@ -24,14 +25,18 @@ internal fun rememberPonPainter(drawing: PonDrawing, moving: Boolean): VectorPai
     val vector = drawing.vector
     val motions = remember(vector) { vector.root.motions() }
     val clock = if (moving && motions.isNotEmpty()) rememberPonClock(motions) else null
-    return rememberVectorPainter(
-        defaultWidth = vector.defaultWidth,
-        defaultHeight = vector.defaultHeight,
-        viewportWidth = vector.viewportWidth,
-        viewportHeight = vector.viewportHeight,
-        name = vector.name,
-        autoMirror = false,
-    ) { _, _ -> PonGroup(vector.root, clock, alpha = 1f) }
+    // Each drawing gets its own painter: a vector's tree can't change shape in place, since Compose's vector group
+    // overwrites a child where a new one is inserted, so a face changed in place would lose parts of the new one.
+    return key(vector) {
+        rememberVectorPainter(
+            defaultWidth = vector.defaultWidth,
+            defaultHeight = vector.defaultHeight,
+            viewportWidth = vector.viewportWidth,
+            viewportHeight = vector.viewportHeight,
+            name = vector.name,
+            autoMirror = false,
+        ) { _, _ -> PonGroup(vector.root, clock, alpha = 1f) }
+    }
 }
 
 // Milliseconds since Pon started moving, a frame at a time while a part moves. While none does, as between blinks, it
