@@ -5,14 +5,18 @@ import androidx.compose.ui.graphics.RenderEffect
 /**
  * Sharpening run over a layer's content as it reaches the screen, at [strength] from 0 (none) to 1 (strongest), or
  * null where it does nothing or [runtimeShadersSupported] is false. Contrast-adaptive: it holds back where a pixel's
- * neighbours already differ, so edges don't ring, and leaves the layer's outermost pixels as they are.
+ * neighbours already differ, and leaves the layer's outermost pixels as they are.
  */
 fun sharpeningEffect(strength: Float): RenderEffect? {
     if (strength <= 0f) return null
     val program = runtimeShaderProgram(RCAS_SOURCE) ?: return null
-    program.setFloat("strength", strength.coerceAtMost(1f))
+    program.setFloat("strength", strength.coerceAtMost(1f) * STRONGEST_OVER_RCAS)
     return program.effect("content")
 }
+
+// RCAS at AMD's limit only shows on a page enlarged several times; past it, edges ring a little but the change shows at
+// reading size
+private const val STRONGEST_OVER_RCAS = 2f
 
 private val RCAS_SOURCE = """
     // FidelityFX Super Resolution 1.0 RCAS, ported from AMD's ffx_fsr1.h
@@ -48,8 +52,9 @@ private val RCAS_SOURCE = """
         float3 hitMin = min(mn4, e.rgb) / (4.0 * mx4 + 0.00001);
         float3 hitMax = (1.0 - max(mx4, e.rgb)) / (4.0 * mn4 - 4.0 - 0.00001);
         float3 lobeRGB = max(-hitMin, hitMax);
-        float lobe = max(-0.1875, min(max(max(lobeRGB.r, lobeRGB.g), lobeRGB.b), 0.0)) * strength;
+        float lobe = max(-0.1875, min(max(max(lobeRGB.r, lobeRGB.g), lobeRGB.b), 0.0));
         float3 c = (lobe * (b.rgb + d.rgb + f.rgb + h.rgb) + e.rgb) / (4.0 * lobe + 1.0);
-        return half4(c, e.a);
+        // Katari: strength scales the change linearly and may exceed 1, so the result is clamped to the pixel's alpha
+        return half4(clamp(mix(e.rgb, c, strength), 0.0, e.a), e.a);
     }
 """.trimIndent()
