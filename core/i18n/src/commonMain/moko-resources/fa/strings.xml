@@ -279,7 +279,6 @@
     <string name="restore_duration">%1$02d دقیقه, %2$02d ثانیه</string>
     <string name="restore_completed">بازیابی کامل شد</string>
     <string name="backup_restore_missing_sources">منابع ناموجود:</string>
-    <string name="invalid_backup_file">فایل پشتیبان نامعتبر است:</string>
     <string name="backup_created">نسخه پشتیبان ایجاد شد</string>
     <string name="action_edit_cover">ویرایش عکس روی جلد</string>
     <string name="action_edit_categories">ویرایش دسته ها</string>
@@ -511,7 +510,6 @@
     <string name="onboarding_storage_help_action">راهنمای زخیره سازی</string>
     <string name="onboarding_permission_install_apps">مجوز نصب برنامه ها</string>
     <string name="action_create">ایجاد کردن</string>
-    <string name="invalid_backup_file_error">خطای کامل:</string>
     <string name="app_settings">تنظیمات برنامه</string>
     <string name="source_settings">تنظیمات منبع</string>
     <string name="private_settings">حاوی تنظیمات حساس (به عنوان مثال توکن‌های ورود)</string>

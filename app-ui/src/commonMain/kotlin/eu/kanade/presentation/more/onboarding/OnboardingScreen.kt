@@ -39,7 +39,7 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                 OnboardingStart.Backup -> RestoreStep()
                 OnboardingStart.OtherApp -> OtherAppStep()
             },
-            ThemeStep(graph.uiPreferences, graph.appThemeHost).takeIf { start != OnboardingStart.OtherDevice },
+            ThemeStep(graph.uiPreferences).takeIf { start != OnboardingStart.OtherDevice },
             StorageStep(graph.storagePreferences),
             PermissionStep(
                 permissions = graph.onboardingPermissions,

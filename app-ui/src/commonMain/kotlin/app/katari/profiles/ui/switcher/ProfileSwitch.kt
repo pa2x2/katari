@@ -11,7 +11,6 @@ suspend fun switchToProfile(
     context: PlatformContext,
     profileManager: ProfileManager,
     profileUnlock: ProfileUnlock,
-    switchEffects: ProfileSwitchEffects,
     lock: ActiveProfileLock,
     profile: Profile,
     onBeforeSwitch: () -> Unit = {},
@@ -22,6 +21,5 @@ suspend fun switchToProfile(
     }
     onBeforeSwitch()
     profileManager.setActiveProfile(profile.id)
-    switchEffects.switched()
     return true
 }

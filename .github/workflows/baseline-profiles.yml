@@ -1,0 +1,170 @@
+name: Baseline profiles
+
+# Regenerates the app's baseline and startup profiles (app/src/main/baselineProfiles) from upcoming on an emulator, and
+# proposes them as a pull request when they changed. Nothing in the build regenerates them: without this run they fall
+# behind the code, keeping rules for classes that are gone and missing the code that replaced them.
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+# Each run replaces the proposal of the one before, so they take turns.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  generate:
+    name: Generate
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A scheduled run starts from main, while the profiles are proposed to upcoming, where the code goes first.
+          ref: upcoming
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          cache-read-only: true
+
+      # The managed device downloads its system image itself, which needs the SDK's licences accepted, and boots too
+      # slowly to finish without hardware acceleration.
+      - name: Set up the emulator
+        run: |
+          set -euo pipefail
+
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+          # Fed from a process substitution rather than a pipe: the runner ignores SIGPIPE, so once sdkmanager stops
+          # reading, `yes` fails with a broken pipe, which pipefail would turn into the step's failure.
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses < <(yes 2> /dev/null) > /dev/null
+
+      # The runner has no GPU for the emulator to render with.
+      - name: Generate the profiles
+        run: >-
+          ./gradlew :app:generateBaselineProfile
+          -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
+
+      - name: Check the profiles
+        id: check
+        run: |
+          set -euo pipefail
+
+          profiles=app/src/main/baselineProfiles
+          # Collection has picked up only the startup generator's rules before, writing them to both files.
+          if cmp -s "$profiles/baseline-prof.txt" "$profiles/startup-prof.txt"; then
+            echo "::error::The baseline profile holds only the startup profile's rules."
+            exit 1
+          fi
+
+          if git diff --quiet -- "$profiles"; then
+            echo "::notice::The profiles did not change."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+          proposal="$RUNNER_TEMP/proposal"
+          mkdir -p "$proposal"
+          cp "$profiles"/*.txt "$proposal/"
+          # The rule counts before and after, so a review sees a generator that walked less of the app than before.
+          {
+            echo "Generated from \`upcoming\` at $(git rev-parse --short HEAD)."
+            echo
+            echo "| Profile | Rules before | Rules after |"
+            echo "| --- | --- | --- |"
+            for file in baseline-prof.txt startup-prof.txt; do
+              before="$(git show "HEAD:$profiles/$file" | wc -l)"
+              after="$(wc -l < "$profiles/$file")"
+              echo "| \`$file\` | $before | $after |"
+            done
+          } > "$proposal/body.md"
+
+      - name: Upload the profiles
+        if: steps.check.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: baseline-profiles
+          path: ${{ runner.temp }}/proposal
+          if-no-files-found: error
+          overwrite: true
+
+      # The generators' logcat and screen recordings show where a run that failed stopped.
+      - name: Upload what the failed run left
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: baseline-profiles-failure
+          path: tools/baseline-profile/build/outputs
+          if-no-files-found: ignore
+
+  propose:
+    name: Propose the profiles
+    needs: generate
+    if: needs.generate.outputs.changed == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      # Keeps the token, which pushes the proposal's branch.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: upcoming # zizmor: ignore[artipacked]
+
+      - name: Download the profiles
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: baseline-profiles
+          path: ${{ runner.temp }}/proposal
+
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: baseline-profiles/regenerate
+          REVIEWER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+
+          proposal="$RUNNER_TEMP/proposal"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # A proposal nobody has merged yet is replaced, so only the latest profiles wait for review. Its branch gets
+          # one commit on top of upcoming, whatever an earlier run pushed there.
+          git switch --create "$BRANCH"
+          cp "$proposal/baseline-prof.txt" "$proposal/startup-prof.txt" app/src/main/baselineProfiles/
+          git add app/src/main/baselineProfiles
+          title="baseline profiles: regenerate from upcoming"
+          git commit --message "$title"
+          git push --force origin "$BRANCH"
+
+          number="$(gh pr list --base upcoming --head "$BRANCH" --state open --json number --jq 'first // empty | .number')"
+          if [[ -n "$number" ]]; then
+            gh pr edit "$number" --title "$title" --body-file "$proposal/body.md" --add-assignee "$REVIEWER"
+          else
+            gh pr create --base upcoming --head "$BRANCH" --title "$title" --body-file "$proposal/body.md" \
+              --assignee "$REVIEWER"
+          fi

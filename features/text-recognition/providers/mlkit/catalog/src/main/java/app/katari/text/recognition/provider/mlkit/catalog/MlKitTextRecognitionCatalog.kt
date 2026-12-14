@@ -38,8 +38,8 @@ object MlKitTextRecognitionCatalog {
         scripts = MlKitTextRecognitionScript.entries.map { TextRecognitionScript(it.displayName, it.languages) },
     )
 
-    /** Uses the bubble detector of the on-device engine to find the regions ML Kit reads. */
-    private val comicTextDetector = TextRecognitionComponentId("onnx.comic-text-and-bubble-detector")
+    /** Uses the open models' bubble detector to find the regions ML Kit reads. */
+    private val comicTextDetector = TextRecognitionComponentId("open-models.comic-text-and-bubble-detector")
 
     val presets = listOf(
         TextRecognitionPreset(

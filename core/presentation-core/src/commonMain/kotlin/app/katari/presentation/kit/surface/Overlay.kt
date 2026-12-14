@@ -1,6 +1,7 @@
 package app.katari.presentation.kit.surface
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
@@ -12,7 +13,10 @@ enum class OverlayStyle {
     /** The app's own full-screen views, such as the reader or a cover viewer: on the chrome colour. */
     Chrome,
 
-    /** Video under the app's own controls, such as the player's panels: on the chrome colour, see-through. */
+    /**
+     * Video under the app's own controls, such as the player's panels: on the chrome colour, see-through, with a soft
+     * rim of the opaque chrome colour around each control and line of text, so they stand out from the picture.
+     */
     VideoChrome,
 
     /** Media such as a video or artwork: on a translucent shade, with media content colours. */
@@ -98,6 +102,12 @@ private fun Overlay(
             OverlayStyle.Raised -> SurfaceContainer.High
         }
     }
+    val rim = if (container == SurfaceContainer.VideoChrome) KatariTheme.colors.chrome else null
+    val rimmed: @Composable () -> Unit = if (rim == null) {
+        content
+    } else {
+        { Box(modifier = Modifier.contentRim(rim), propagateMinConstraints = true) { content() } }
+    }
     val shadow = style == OverlayStyle.Raised && !eInk
     val edged = if (eInk) modifier.border(KatariTheme.sizes.border, KatariTheme.colors.onSurface, shape) else modifier
     if (onClick != null) {
@@ -108,11 +118,11 @@ private fun Overlay(
             shape = shape,
             shadow = shadow,
             enabled = enabled,
-            content = content,
+            content = rimmed,
         )
     } else if (clipsContent) {
-        Surface(modifier = edged, container = container, shape = shape, shadow = shadow, content = content)
+        Surface(modifier = edged, container = container, shape = shape, shadow = shadow, content = rimmed)
     } else {
-        UnclippedSurface(modifier = edged, container = container, shape = shape, content = content)
+        UnclippedSurface(modifier = edged, container = container, shape = shape, content = rimmed)
     }
 }

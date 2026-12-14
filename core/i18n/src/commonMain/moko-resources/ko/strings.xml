@@ -268,7 +268,6 @@
     <string name="restoring_backup_canceled">복원 취소</string>
     <string name="creating_backup_error">백업 실패</string>
     <string name="restore_duration">%1$02d분 %2$02d초</string>
-    <string name="invalid_backup_file">잘못된 백업 파일:</string>
     <string name="pref_category_auto_download">자동 다운로드</string>
     <string name="pref_remove_bookmarked_chapters">북마크 표시된 회차 삭제 허용</string>
     <string name="pref_category_delete_chapters">회차 지우기</string>
@@ -582,7 +581,6 @@
     <string name="app_settings">앱 설정</string>
     <string name="onboarding_permission_install_apps_description">확장 앱 설치를 위해 필요합니다.</string>
     <string name="onboarding_permission_notifications_description">서재 업데이트 등의 알림을 보냅니다.</string>
-    <string name="invalid_backup_file_error">오류 전체 보기:</string>
     <string name="private_settings">민감한 설정 포함(예시: 로그인 토큰)</string>
     <string name="manga_interval_expected_update">새 회차는 약 %1$s 후에 출시될 것으로 예상되며, 매 %2$s마다 확인됩니다.</string>
     <string name="no_scanlators_found">스캔레이터가 발견되지 않았습니다</string>

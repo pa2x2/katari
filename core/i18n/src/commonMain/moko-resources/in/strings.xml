@@ -298,7 +298,6 @@
     <string name="action_migrate">Pindah</string>
     <string name="label_data">Data</string>
     <string name="backup_restore_missing_sources">Sumber yang hilang:</string>
-    <string name="invalid_backup_file">File cadangan tidak valid:</string>
     <string name="sort_by_upload_date">Menurut tanggal pengunggahan</string>
     <string name="action_display_comfortable_grid">Grid nyaman</string>
     <string name="tabs_header">Tab</string>
@@ -595,7 +594,6 @@
     <string name="onboarding_storage_selected_folder">Direktori yang dipilih: %s</string>
     <string name="onboarding_storage_help_action">Panduan penyimpanan</string>
     <string name="onboarding_storage_help_info">Memperbarui dari versi lama dan tak yakin harus pilih mana? lihat panduan penyimpanan untuk informasi lebih lanjut.</string>
-    <string name="invalid_backup_file_error">Kesalahan penuh:</string>
     <string name="private_settings">Sertakan pengaturan sensitif (contohnya, token login)</string>
     <string name="manga_interval_expected_update">Bab baru diperkirakan akan dirils sekitar %1$s, diperiksa setiap sekitar %2$s.</string>
     <string name="manga_interval_custom_amount">Frekuensi pembaruan khusus:</string>

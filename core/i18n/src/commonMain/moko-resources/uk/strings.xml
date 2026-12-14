@@ -299,7 +299,6 @@
     <string name="backup_in_progress">Резервне копіювання вже виконується</string>
     <string name="restore_duration">%1$02d хв, %2$02d сек</string>
     <string name="backup_restore_missing_sources">Відсутні джерела:</string>
-    <string name="invalid_backup_file">Невірний файл резервної копії:</string>
     <string name="action_display_show_tabs">Показувати вкладки категорій</string>
     <string name="action_display_comfortable_grid">Зручна сітка</string>
     <string name="recent_manga_time">Розд. %1$s - %2$s</string>
@@ -574,7 +573,6 @@
     <string name="exclude_scanlators">Виключити перекладачів</string>
     <string name="onboarding_permission_install_apps_description">Щоб встановити джерело розширеннь.</string>
     <string name="onboarding_permission_install_apps">Встановити дозволи додатка</string>
-    <string name="invalid_backup_file_error">Повна помилка:</string>
     <string name="private_settings">Включати конфіденційні налаштування (наприклад, токени для входу)</string>
     <string name="onboarding_permission_ignore_battery_opts">Використання батареї на фоні</string>
     <string name="onboarding_permission_notifications">Дозвіл на сповіщення</string>

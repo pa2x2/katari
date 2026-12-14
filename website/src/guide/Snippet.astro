@@ -5,7 +5,7 @@ import { diffLines } from "./diff-lines.ts";
 
 interface Props {
   code: string;
-  lang: CodeLanguage;
+  lang: Extract<CodeLanguage, string>;
   /** The file the code belongs in, such as `build.gradle.kts`, shown above it instead of the language. */
   file?: string;
   /** The code is a change, written as diff-lines.ts reads it; Copy then takes only the code after the change. */

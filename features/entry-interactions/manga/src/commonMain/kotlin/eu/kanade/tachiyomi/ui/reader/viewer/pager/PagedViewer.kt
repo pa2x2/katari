@@ -2,10 +2,12 @@ package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
@@ -93,7 +95,6 @@ internal class PagedViewer(
     private var laidOut = false
     private var currentItem: ReaderViewerItem? = null
     private val zooms = mutableMapOf<ReaderPage, PagerPageZoom>()
-    private val spreads = mutableStateMapOf<ReaderPage, SpreadPlacements>()
 
     private val currentIndex: Int get() = pagerState.currentPage
 
@@ -350,15 +351,14 @@ internal class PagedViewer(
         return true
     }
 
-    internal fun registerSpread(page: ReaderPage, spread: SpreadPlacements) {
-        spreads[page] = spread
-    }
+    override val pagesCarryNumbers: Boolean get() = true
 
-    internal fun unregisterSpread(page: ReaderPage, spread: SpreadPlacements) {
-        if (spreads[page] === spread) spreads.remove(page)
+    /** Whether the reader's menu shows over the pages, as state that changes only when it opens or closes. */
+    @Composable
+    internal fun menuVisibleState(): State<Boolean> {
+        val state = viewModel.state.collectAsState()
+        return remember(state) { derivedStateOf { state.value.menuVisible } }
     }
-
-    override fun spreadPageMiddles(page: ReaderPage): Pair<Float, Float>? = spreads[page]?.middles
 
     internal fun requestTransitionChapterLoad(chapter: ReaderChapter) = controller.requestTransitionChapterLoad(chapter)
 

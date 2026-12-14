@@ -96,9 +96,10 @@
         'android-sdk-(?<depName>compile) = "(?<currentValue>[^"]+)"',
         'android-sdk-(?<depName>target) = "(?<currentValue>[^"]+)"',
         'android-(?<depName>ndk) = "(?<currentValue>[^"]+)"',
+        'android-(?<depName>cmake) = "(?<currentValue>[^"]+)"',
       ],
-      depNameTemplate: 'Android {{#if (equals depName "ndk")}}NDK{{else}}SDK {{depName}}{{/if}}',
-      packageNameTemplate: '{{#if (equals depName "ndk")}}ndk;([\\d.]+){{else if (equals depName "target")}}platforms;android-(\\d+)(?:\\.\\d+)?{{else}}platforms;android-([\\d.]+){{/if}}',
+      depNameTemplate: 'Android {{#if (equals depName "ndk")}}NDK{{else if (equals depName "cmake")}}CMake{{else}}SDK {{depName}}{{/if}}',
+      packageNameTemplate: '{{#if (equals depName "ndk")}}ndk;([\\d.]+){{else if (equals depName "cmake")}}cmake;([\\d.]+){{else if (equals depName "target")}}platforms;android-(\\d+)(?:\\.\\d+)?{{else}}platforms;android-([\\d.]+){{/if}}',
       datasourceTemplate: 'custom.android-sdk',
       versioningTemplate: 'loose',
     },
@@ -126,9 +127,21 @@
     },
     {
       customType: 'regex',
-      managerFilePatterns: ['/^\\.github/workflows/[^/]+\\.yml$/'],
-      matchStrings: ['npm install --global (?<depName>@?[^@\\s]+)@(?<currentValue>[^\\s]+)'],
-      datasourceTemplate: 'npm',
+      managerFilePatterns: ['/^gradle/katari\\.versions\\.toml$/'],
+      matchStrings: ['\\nncnn = "(?<currentValue>\\d{8})"'],
+      depNameTemplate: 'ncnn',
+      packageNameTemplate: 'Tencent/ncnn',
+      datasourceTemplate: 'github-releases',
+      versioningTemplate: 'regex:^(?<major>\\d{8})$',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^gradle/katari\\.versions\\.toml$/'],
+      matchStrings: ['\\nzig = "(?<currentValue>[^"]+)"'],
+      depNameTemplate: 'zig for the Gradle build',
+      packageNameTemplate: 'ziglang/zig',
+      datasourceTemplate: 'forgejo-tags',
+      registryUrlTemplate: 'https://codeberg.org',
     },
     {
       customType: 'regex',
@@ -165,29 +178,12 @@
       currentValueTemplate: 'main',
       autoReplaceStringTemplate: '"EGL-Registry {{{newDigest}}} https://github.com/KhronosGroup/EGL-Registry/archive/{{{newDigest}}}.tar.gz',
     },
-    {
-      customType: 'regex',
-      managerFilePatterns: ['/^gradle/libs\\.versions\\.toml$/'],
-      matchStrings: ['\\nonnxruntime = "(?<currentValue>\\d+\\.\\d+\\.\\d+)-\\d+"'],
-      depNameTemplate: 'ONNX Runtime',
-      // Microsoft's own Java package, released with every ONNX Runtime version.
-      packageNameTemplate: 'com.microsoft.onnxruntime:onnxruntime',
-      datasourceTemplate: 'maven',
-      // A new ONNX Runtime starts again at its first build of it.
-      autoReplaceStringTemplate: '\nonnxruntime = "{{{newValue}}}-1"',
-    },
-    {
-      customType: 'regex',
-      managerFilePatterns: ['/^tools/onnxruntime/linux/Dockerfile$/'],
-      matchStrings: ['(?<depName>[a-z][\\w-]*)==(?<currentValue>\\d[^\\s\\\\]*)'],
-      datasourceTemplate: 'pypi',
-    },
   ],
   // Each postUpgradeTasks command runs through renovate-task (.github/renovate/renovate-task.sh), which brings back
   // only the files named before its --, so those are all Renovate commits.
   packageRules: [
     {
-      matchFileNames: ['.github/workflows/**', '.github/actions/**'],
+      matchFileNames: ['.github/workflows/**', '.github/actions/**', '.github/hog/**'],
       commitMessagePrefix: 'ci:',
       groupName: 'CI',
     },
@@ -354,6 +350,15 @@
       },
     },
     {
+      matchDepNames: ['ncnn', 'zig for the Gradle build'],
+      postUpgradeTasks: {
+        commands: [
+          'renovate-task gradle/katari.versions.toml -- bash .github/renovate/pin-checksums.sh {{{replace " .*" "" depName}}}',
+        ],
+        executionMode: 'update',
+      },
+    },
+    {
       matchDepNames: ['appimagetool', 'AppImage runtime'],
       groupName: 'AppImage tools',
       postUpgradeTasks: {
@@ -386,15 +391,8 @@
       // A build input of a library Katari downloads from its own GitHub release. Moving one means building the library,
       // checking the new download against its project's published checksum, and publishing a new release, so these
       // wait on the Dependency Dashboard and a pull request only starts that work.
-      matchFileNames: ['tools/libarchive/**', 'tools/libmpv/**', 'tools/onnxruntime/**'],
+      matchFileNames: ['tools/libarchive/**', 'tools/libmpv/**'],
       dependencyDashboardApproval: true,
-    },
-    {
-      matchDepNames: ['ONNX Runtime'],
-      dependencyDashboardApproval: true,
-      prBodyNotes: [
-        'Finish this with `tools/onnxruntime/upgrade.sh` on this branch: it moves `ORT_COMMIT`, builds both libraries and records their checksums. Publish the release before merging.',
-      ],
     },
     {
       matchFileNames: ['tools/libarchive/**'],
@@ -416,14 +414,6 @@
       matchDepNames: ['app.katari.libmpv:libmpv-android'],
       dependencyDashboardApproval: true,
       groupName: 'libmpv',
-    },
-    {
-      matchFileNames: ['tools/onnxruntime/**'],
-      matchDepNames: ['!ONNX Runtime'],
-      groupName: 'ONNX Runtime build image',
-      prBodyNotes: [
-        '**Rebuild the reduced ONNX Runtime on this branch before merging.** This only moves what `tools/onnxruntime` builds with; the published libraries still come from the old one. The header comment of `tools/onnxruntime/upgrade.sh` describes each step.\n\n1. Run `tools/onnxruntime/upgrade.sh` without a version. It moves `onnxruntime` in `gradle/libs.versions.toml` to the next `-<n>` rebuild, then builds and verifies both libraries and pins them in `gradle/verification-metadata.xml`. It needs Docker, an arm64 device that runs 32-bit code and an x86_64 emulator.\n2. Try the Android and the desktop app with `-PlocalOnnxRuntime`.\n3. Run `tools/onnxruntime/publish-release.sh`, then commit and push. Push only once the release exists, as the pinned libraries download from it.',
-      ],
     },
     {
       matchDepNames: ['libdrm'],

@@ -1,6 +1,7 @@
 package app.katari.upgrade
 
 import app.katari.domain.extension.repository.ExtensionStoreRepository
+import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.profiles.core.ProfileStore
 import eu.kanade.domain.base.InstallationPreferences
@@ -46,4 +47,5 @@ interface MigrationGraph {
     val statisticsRecapSchedule: StatisticsRecapSchedule
     val statisticsRecapRepository: StatisticsRecapRepository
     val feedStateRepository: FeedStateRepository
+    val modelArtifactStore: ModelArtifactStore
 }

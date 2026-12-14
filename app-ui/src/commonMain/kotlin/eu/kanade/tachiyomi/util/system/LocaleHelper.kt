@@ -4,6 +4,7 @@ import app.katari.core.platform.PlatformContext
 import app.katari.language.api.name.LanguageName
 import app.katari.language.api.name.languageName
 import app.katari.language.api.name.languageNameOrder
+import app.katari.language.api.name.matches
 import app.katari.language.api.tag.LanguageTag
 import eu.kanade.domain.source.interactor.SourceListState
 import eu.kanade.domain.source.language.sourceLanguageKey
@@ -49,6 +50,11 @@ object LocaleHelper {
         "all", "other", SourceListState.PINNED_KEY, SourceListState.LAST_USED_KEY -> null
         else -> LanguageTag.parse(sourceLanguageKey(lang))?.languageName()
     }
+
+    /** Whether [query] finds [lang] by its names or tag, or, for a key that is no language, by its display name. */
+    fun sourceLanguageMatches(lang: String, query: String, context: PlatformContext): Boolean =
+        getSourceLanguageName(lang)?.matches(query)
+            ?: getSourceDisplayName(lang, context).contains(query.trim(), ignoreCase = true)
 
     fun getShortDisplayName(lang: String?, uppercase: Boolean = false): String {
         return when (lang) {

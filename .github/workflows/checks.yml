@@ -1,0 +1,257 @@
+name: Checks
+
+# Every push to upcoming and every pull request runs the checks of the areas its changes touch. "PR checks" is the
+# check the branch rules require, so it passes when a check the changes don't need is skipped.
+on:
+  push:
+    branches:
+      - upcoming
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Determine required checks
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    outputs:
+      gradle: ${{ steps.filter.outputs.gradle }}
+      workflows: ${{ steps.filter.outputs.workflows }}
+      renovate: ${{ steps.filter.outputs.renovate }}
+      showcase: ${{ steps.filter.outputs.showcase }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Anything not known to be outside what Gradle reads runs the app checks.
+      - name: Sort the changed paths into areas
+        id: filter
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+
+          gradle=false
+          workflows=false
+          renovate=false
+          showcase=false
+
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            paths="$(git diff --name-only "$BASE_SHA...$HEAD_SHA")"
+          # A new branch or a force push has no earlier commit to compare with.
+          elif git cat-file -e "$BEFORE_SHA^{commit}" 2> /dev/null; then
+            paths="$(git diff --name-only "$BEFORE_SHA..$GITHUB_SHA")"
+          else
+            echo "::notice::$BEFORE_SHA is not in the history, so every check runs."
+            paths=""
+            gradle=true
+            workflows=true
+            renovate=true
+            showcase=true
+          fi
+
+          while IFS= read -r path; do
+            case "$path" in
+              "") ;;
+              # Read by the app checks from outside any module: the README's extension table, the ui-kit skill's component
+              # index and the JDK version.
+              README.md | .agents/skills/ui-kit/components.md | .github/.java-version)
+                gradle=true
+                ;;
+              .github/workflows/checks.yml | .github/workflows/app-checks.yml | .github/actions/setup-gradle/*)
+                gradle=true
+                workflows=true
+                ;;
+              .github/actions/install-renovate/*)
+                workflows=true
+                renovate=true
+                ;;
+              .github/workflows/* | .github/actions/* | .github/actionlint.yaml | .github/zizmor.yml)
+                workflows=true
+                ;;
+              .github/renovate.json5 | .github/renovate/*)
+                renovate=true
+                ;;
+              # The capture pipeline; the scenes beside it are Gradle modules.
+              tools/showcase/*.ts | tools/showcase/package.json | tools/showcase/package-lock.json | tools/showcase/tsconfig.json)
+                showcase=true
+                ;;
+              website/* | .agents/* | .github/ISSUE_TEMPLATE/* | .github/CODEOWNERS | .github/assets/* | .github/hog/*)
+                ;;
+              # Scripts run by hand. What they make reaches Gradle as a release the catalog pins or as files in a module.
+              tools/libarchive/* | tools/libmpv/* | tools/hyphenation-patterns/*)
+                ;;
+              # Resources of a module, whatever their type.
+              */src/*)
+                gradle=true
+                ;;
+              *.md)
+                ;;
+              *)
+                gradle=true
+                ;;
+            esac
+          done <<< "$paths"
+
+          {
+            echo "gradle=$gradle"
+            echo "workflows=$workflows"
+            echo "renovate=$renovate"
+            echo "showcase=$showcase"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  # The action can't leave out a manifest, so it only reports and the next step decides. Renovate's own install never
+  # ships, and Dependabot already dismisses its alerts.
+  dependencies:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    needs: changes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Dependency Review
+        id: dependency-review
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          warn-only: true
+
+      - name: Fail on vulnerable dependencies
+        env:
+          VULNERABLE_CHANGES: ${{ steps.dependency-review.outputs.vulnerable-changes }}
+        run: |
+          shipped=$(jq '[.[] | select(.manifest != ".github/renovate/package-lock.json")]' <<< "${VULNERABLE_CHANGES:-[]}")
+          if [ "$(jq length <<< "$shipped")" -gt 0 ]; then
+            jq -r '.[] | .manifest as $m | .name as $n | .version as $v | .vulnerabilities[] | "::error file=\($m)::\($n)@\($v): \(.advisory_summary) (\(.severity), \(.advisory_url))"' <<< "$shipped"
+            exit 1
+          fi
+
+  # Every time, as the site also reads files outside website/: the changelogs, the SDK's version in the catalog, the
+  # extension compatibility table and Pon's drawings.
+  website:
+    name: Website
+    needs: changes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build
+        uses: ./.github/actions/build-website
+
+  app:
+    name: App checks
+    if: needs.changes.outputs.gradle == 'true'
+    needs: changes
+    uses: ./.github/workflows/app-checks.yml
+    secrets:
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+  workflows:
+    name: Workflow lint
+    if: needs.changes.outputs.workflows == 'true'
+    needs: changes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: actionlint
+        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+        with:
+          args: -color
+
+      # The online audits look up the actions' tags and advisories.
+      - name: zizmor
+        uses: docker://ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          args: --format github --min-severity low .
+
+  renovate:
+    name: Renovate config
+    if: needs.changes.outputs.renovate == 'true'
+    needs: changes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Renovate
+        uses: ./.github/actions/install-renovate
+
+      # Without file arguments it reads .github/renovate.json5 as the repository's config and the file below as the
+      # global one, as renovate.yml runs them.
+      - name: Validate the config
+        env:
+          RENOVATE_CONFIG_FILE: .github/renovate/config.js
+        run: .github/renovate/node_modules/.bin/renovate-config-validator --strict
+
+  showcase:
+    name: Showcase pipeline
+    if: needs.changes.outputs.showcase == 'true'
+    needs: changes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      # Type checking needs none of the packages' native builds.
+      - name: Install
+        working-directory: tools/showcase
+        run: npm ci --ignore-scripts
+
+      - name: Check types
+        working-directory: tools/showcase
+        run: npm run typecheck
+
+  gate:
+    name: PR checks
+    if: ${{ always() && !github.event.pull_request.draft }}
+    needs: [changes, dependencies, website, app, workflows, renovate, showcase]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Verify required checks
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "::error::A required check failed or was cancelled."
+          exit 1

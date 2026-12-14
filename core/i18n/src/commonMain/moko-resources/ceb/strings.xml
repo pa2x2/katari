@@ -291,12 +291,10 @@
     <string name="third_to_last">Ikatulo hangtod sa kataposang pagbasa sa kapitulo</string>
     <string name="fourth_to_last">Ika-upat hangtod sa kataposang pagbasa sa kapitulo</string>
     <string name="pref_download_new">Pag-download sa bag-ong mga kapitulo</string>
-    <string name="split_tall_images_summary">Nagpauswag sa pasundayag sa magbabasa pinaagi sa pagbahin sa taas nga na-download nga mga imahe.</string>
     <string name="pref_create_backup">Paghimo og backup</string>
     <string name="pref_image_scale_type">Uri sa sukdanan sa hulagway</string>
     <string name="pref_restore_backup">Ibalik ang backup</string>
     <string name="backup_created">Gihimo ang backup</string>
-    <string name="invalid_backup_file">Dili balido nga backup file</string>
     <string name="backup_restore_missing_sources">Nawala nga mga tinubdan:</string>
     <string name="empty_backup_error">Walay mga entri sa library nga i-back up</string>
     <string name="restore_miui_warning">Ang pag-backup/pagpasig-uli mahimong dili molihok sa husto kung ang MIUI Optimization gi-disable.</string>

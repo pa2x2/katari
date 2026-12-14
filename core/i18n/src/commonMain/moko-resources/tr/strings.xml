@@ -298,7 +298,6 @@
     <string name="sort_by_upload_date">Yükleme tarihine göre</string>
     <string name="label_data">Veri</string>
     <string name="backup_restore_missing_sources">Eksik kaynaklar:</string>
-    <string name="invalid_backup_file">Geçersiz yedekleme dosyası:</string>
     <string name="pref_library_update_refresh_metadata_summary">Kitaplığı güncellerken yeni kapak ve ayrıntılar için kontrol et</string>
     <string name="pref_library_update_refresh_metadata">Üst veriyi otomatik yenile</string>
     <string name="action_migrate">Taşı</string>
@@ -595,7 +594,6 @@
     <string name="onboarding_permission_action_grant">İzin Ver</string>
     <string name="private_settings">Hassas ayarları dahil et (örn. oturum açma bilgileri)</string>
     <string name="manga_interval_expected_update">Sonraki bölümlerin %1$s içinde yayınlanacağı tahmin ediliyor, her %2$s içinde bir kontrol ediliyor.</string>
-    <string name="invalid_backup_file_error">Tüm hata:</string>
     <string name="onboarding_storage_help_action">Depolama kılavuzu</string>
     <string name="manga_interval_custom_amount">Özel güncelleme sıklığı:</string>
     <string name="onboarding_storage_help_info">Eski bir sürümden güncelleme yapıyorsunuz ve neyi seçeceğinizden emin değil misiniz? Daha fazla bilgi için depolama kılavuzuna bakın.</string>

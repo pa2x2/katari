@@ -11,7 +11,6 @@ import app.katari.core.common.homeScreenContentTabOrder
 import app.katari.core.common.navigation.resolveHomeNavigationConfiguration
 import app.katari.core.common.resolveHomeScreenTab
 import app.katari.core.common.toHomeScreenTabs
-import app.katari.core.platform.currentPlatformContext
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -51,9 +50,6 @@ class SettingsAppearanceScreen : SearchableSettings() {
     private fun getThemeGroup(
         uiPreferences: UiPreferences,
     ): Preference.PreferenceGroup {
-        val context = currentPlatformContext()
-        val themeHost = LocalAppUiGraph.current.appThemeHost
-
         val themeModePref = uiPreferences.themeMode
         val themeMode by themeModePref.collectAsState()
 
@@ -73,10 +69,7 @@ class SettingsAppearanceScreen : SearchableSettings() {
                     Column {
                         AppThemeModePreferenceWidget(
                             value = themeMode,
-                            onItemClick = {
-                                themeModePref.set(it)
-                                themeHost.applyThemeMode(it)
-                            },
+                            onItemClick = { themeModePref.set(it) },
                         )
 
                         AppThemePreferenceWidget(
@@ -90,10 +83,6 @@ class SettingsAppearanceScreen : SearchableSettings() {
                     preference = amoledPref,
                     title = stringResource(MR.strings.pref_dark_theme_pure_black),
                     visible = themeMode != ThemeMode.LIGHT,
-                    onValueChanged = {
-                        themeHost.rebuildForTheme(context)
-                        true
-                    },
                 ),
             ),
         )

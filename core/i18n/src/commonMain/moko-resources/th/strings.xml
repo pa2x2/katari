@@ -370,7 +370,6 @@
     <string name="restore_duration">%1$02d นาที %2$02d วินาที</string>
     <string name="backup_restore_content_full">คุณจะต้องติดตั้งส่วนขยายที่ขาดหายไปในภายหลังจึงจะสามารถใช้งานได้</string>
     <string name="backup_restore_missing_sources">แหล่งที่มาที่หายไป:</string>
-    <string name="invalid_backup_file">ข้อมูลสำรองไม่ถูกต้อง:</string>
     <string name="pref_download_new_categories_details">รายการในหมวดหมู่ที่ยกเว้นไว้จะไม่ถูกดาวน์โหลดแม้ว่าจะอยู่ในหมวดหมู่ที่รวมอยู่ด้วยก็ตาม</string>
     <string name="pref_category_auto_download">ดาวน์โหลดอัตโนมัติ</string>
     <string name="download_insufficient_space">ไม่สามารถดาวน์โหลดตอนได้เนื่องจากพื้นที่จัดเก็บเหลือน้อย</string>
@@ -584,7 +583,6 @@
     <string name="manga_interval_expected_update">ตอนใหม่คาดว่าจะออกในอีกประมาณ %1$s จะตรวจสอบทุก ๆ %2$s</string>
     <string name="onboarding_permission_notifications">สิทธิ์ในการแจ้งเตือน</string>
     <string name="onboarding_permission_install_apps">สิทธิ์ในการติดตั้งแอป</string>
-    <string name="invalid_backup_file_error">ข้อผิดพลาดเต็ม:</string>
     <string name="onboarding_action_skip">ข้าม</string>
     <string name="onboarding_permission_ignore_battery_opts_description">เพื่อหลีกเลี่ยงการหยุดชะงักใน การอัปเดตไลบรารี ดาวน์โหลด และการสำรองข้อมูลที่ใช้เวลานาน</string>
     <string name="onboarding_action_next">ถัดไป</string>

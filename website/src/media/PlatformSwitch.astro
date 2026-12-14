@@ -18,7 +18,7 @@ const platforms: Platform[] = ["Android", "Linux"];
 <div class="platforms" role="group" aria-label="Device" data-pagefind-ignore>
   {
     platforms.map((platform) => (
-      <button type="button" value={platform} aria-pressed={String(platform === "Android")}>
+      <button type="button" value={platform} aria-pressed={platform === "Android" ? "true" : "false"}>
         {labels[platform]}
       </button>
     ))

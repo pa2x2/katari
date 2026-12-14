@@ -1,10 +1,12 @@
 import app.katari.gradle.Config
+import app.katari.gradle.emulatorAbis
 import app.katari.gradle.getCurrentTime
 import app.katari.gradle.getLatestCommitCount
 import app.katari.gradle.getLatestCommitSha
 import app.katari.gradle.getLatestCommitTime
 import app.katari.gradle.licences.GenerateLibmpvLicencesTask
 import app.katari.gradle.platformparity.exposeAndroidPlatformApiLibraries
+import app.katari.gradle.releasedAbis
 import app.katari.gradle.tasks.CheckApkNativeLibrariesTask
 import app.katari.gradle.tasks.ReplaceShortcutsPlaceholderTask
 import com.android.build.api.artifact.SingleArtifact
@@ -48,12 +50,6 @@ if (Config.includeTelemetry) {
 }
 
 val keystorePropertiesFile = layout.settingsDirectory.file("keystore.properties").asFile
-
-/** ABIs of the published APKs; the in-app updater keeps its own copy in ReleaseApkSelection. */
-val releasedAbis = listOf("armeabi-v7a", "arm64-v8a")
-
-/** Development builds also include x86_64 so they run natively on emulators. */
-val emulatorAbis = listOf("x86_64")
 
 /** Build types whose APKs are published. */
 val releasedBuildTypes = setOf("release", "foss")
@@ -298,10 +294,12 @@ dependencies {
     implementation(dependencies.project(mapOf("path" to projects.core.presentationCore.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.presentationWidget.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.language.runtime.path)))
-    implementation(dependencies.project(mapOf("path" to projects.features.modelArtifacts.runtime.path)))
-    implementation(dependencies.project(mapOf("path" to projects.features.modelArtifacts.ui.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.models.builder.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.models.engine.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.models.artifactStore.runtime.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.models.artifactStore.ui.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.textRecognition.runtime.path)))
-    implementation(dependencies.project(mapOf("path" to projects.features.textRecognition.providers.onnx.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.textRecognition.providers.openModels.path)))
     // ML Kit needs Google Play services, so FOSS builds only list it.
     "fossImplementation"(
         dependencies.project(mapOf("path" to projects.features.textRecognition.providers.mlkit.notIncluded.path)),

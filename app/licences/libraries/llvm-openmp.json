@@ -1,0 +1,10 @@
+{
+  "uniqueId": "org.llvm:openmp",
+  "artifactVersion": "21.0.0 (NDK 30.0.16248370)",
+  "name": "LLVM OpenMP runtime",
+  "description": "Spreads the on-device models' work across the processor's cores.",
+  "website": "https://openmp.llvm.org",
+  "licenses": [
+    "llvm-openmp"
+  ]
+}

@@ -25,27 +25,6 @@ dependencyResolutionManagement {
     @Suppress("UnstableApiUsage")
     repositories {
         exclusiveContent {
-            // Reduced ONNX Runtime builds, the Android AAR and the desktop app's Linux jar, published together
-            // as a GitHub release by the scripts in tools/onnxruntime and checked against
-            // gradle/verification-metadata.xml. -PlocalOnnxRuntime reads the copies build.sh stages instead, to
-            // try them before publishing.
-            forRepository {
-                ivy {
-                    name = "KatariOnnxRuntime"
-                    url = if (providers.gradleProperty("localOnnxRuntime").orNull.toBoolean()) {
-                        val work = providers.environmentVariable("ONNXRUNTIME_BUILD_DIR")
-                            .orElse("${System.getProperty("user.home")}/.cache/katari-onnxruntime")
-                        file("${work.get()}/release").toURI()
-                    } else {
-                        uri("https://github.com/pa2x2/katari/releases/download")
-                    }
-                    patternLayout { artifact("onnxruntime-[revision]/[artifact]-[revision].[ext]") }
-                    metadataSources { artifact() }
-                }
-            }
-            filter { includeGroup("app.katari.onnxruntime") }
-        }
-        exclusiveContent {
             // libarchive for the desktop app on x86_64 Linux, with its compression libraries built in, published as a
             // GitHub release by the scripts in tools/libarchive and checked against gradle/verification-metadata.xml.
             // -PlocalLibarchive=true reads the copy build-jar.sh stages instead, to try it before publishing.
@@ -220,9 +199,11 @@ include(
     ":features:language:api",
     ":features:language:runtime",
     ":features:library-update",
-    ":features:model-artifacts:api",
-    ":features:model-artifacts:runtime",
-    ":features:model-artifacts:ui",
+    ":features:models:artifact-store:api",
+    ":features:models:artifact-store:runtime",
+    ":features:models:artifact-store:ui",
+    ":features:models:builder",
+    ":features:models:engine",
     ":features:presentation-widget",
     ":features:subtitle-search:api",
     ":features:subtitle-search:providers:opensubtitles",
@@ -236,7 +217,7 @@ include(
     ":features:text-recognition:providers:mlkit",
     ":features:text-recognition:providers:mlkit:catalog",
     ":features:text-recognition:providers:mlkit:not-included",
-    ":features:text-recognition:providers:onnx",
+    ":features:text-recognition:providers:open-models",
     ":features:text-recognition:runtime",
     ":features:text-recognition:spi",
     ":features:text-recognition:ui",

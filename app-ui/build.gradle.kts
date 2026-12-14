@@ -56,7 +56,7 @@ kotlin {
                 implementation(projects.core.icons.customMaterialSymbols)
                 implementation(projects.core.icons.materialSymbols)
                 implementation(projects.core.icons.simpleIcons)
-                implementation(projects.features.modelArtifacts.ui)
+                implementation(projects.features.models.artifactStore.ui)
                 // A source's settings screen shows the preference tree the source settings host reads.
                 implementation(projects.sources.sourceCompat)
                 implementation(projects.features.sync.client)

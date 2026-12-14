@@ -5,6 +5,9 @@ android-sdk-min = "29"
 android-sdk-compile = "37.2"
 android-sdk-target = "37"
 android-ndk = "30.0.16248370"
+# The SDK's CMake package, which carries Ninja. Used in
+# [/gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/NcnnBuildTools.kt].
+android-cmake = "4.1.2"
 java = "17"
 # The JetBrains Runtime with JCEF (the jbr_jcef archives of https://github.com/JetBrains/JetBrainsRuntime/releases) that
 # :desktop:run and the extension harness run on, with the SHA-512 sum JetBrains publishes beside each archive. Its JCEF
@@ -33,6 +36,18 @@ appimagetool = "1.9.1"
 appimagetool-sha256 = "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
 appimage-runtime = "20251108"
 appimage-runtime-sha256 = "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d"
+# ncnn (https://github.com/Tencent/ncnn/releases), compiled into features/models/engine from its full-source zip, with
+# GitHub's SHA-256 digest of that file. Used in
+# [/gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/NcnnBuildTools.kt].
+ncnn = "20261020"
+ncnn-sha256 = "699d9acc67489eee0993a551ca1ebc247bbf0f4e33babe1dec810e6a9a52b988"
+# zig (https://ziglang.org/download/) compiles native code for x86_64 Linux, with the SHA-256 sum of its x86_64 Linux
+# archive. Used in [/gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/NcnnBuildTools.kt].
+zig = "0.17.1"
+zig-linux-x64-sha256 = "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
+# The oldest glibc native code for the desktop app may need. The JetBrains Runtime the AppImage ships needs 2.28, so a
+# lower floor gains nothing and a higher one would drop distributions the app runs on today.
+desktop-glibc-floor = "2.28"
 
 [plugins]
 artifact-sanitizer = { id = "app.katari.plugins.artifact.sanitizer" }

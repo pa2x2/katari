@@ -298,7 +298,6 @@
     <string name="sort_by_upload_date">Pro data de carrigamentu</string>
     <string name="label_data">Datos</string>
     <string name="backup_restore_missing_sources">Fontes chi mancant:</string>
-    <string name="invalid_backup_file">Documentu de sa còpia de seguresa non vàlidu:</string>
     <string name="pref_library_update_refresh_metadata_summary">Verìfica si b\'est una cobertedda noa o bi sunt detàllios noos cando agiornas sa biblioteca</string>
     <string name="pref_library_update_refresh_metadata">Annoa automaticamente sos metadatos</string>
     <string name="action_migrate">Tràmuda</string>
@@ -587,7 +586,6 @@
     <string name="pref_flash_style_black">Nieddu</string>
     <string name="pref_flash_style_white">Biancu</string>
     <string name="pref_flash_style_white_black">Biancu e nieddu</string>
-    <string name="invalid_backup_file_error">Errore intreu:</string>
     <string name="upcoming_guide">Ghia a sas atualizatziones imbenientes</string>
     <string name="pref_onboarding_guide">Ghia de introdutzione</string>
     <string name="onboarding_action_next">Imbeniente</string>

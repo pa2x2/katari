@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Records the checksums gradle/katari.versions.toml pins beside a download, after Renovate has moved the download's
-# version: the sums JetBrains and Adoptium publish beside their archives, and for the AppImage tools, whose projects
-# publish none, the SHA-256 of the release files themselves, which is the digest GitHub shows for them.
+# version: the sums JetBrains and Adoptium publish beside their archives, and for the other downloads the SHA-256 of the
+# files themselves.
 #
-#     pin-checksums.sh jbr | sync-server-runtime | appimagetool | appimage-runtime
+#     pin-checksums.sh jbr | sync-server-runtime | appimagetool | appimage-runtime | ncnn | zig
 set -euo pipefail
 
 versions=gradle/katari.versions.toml
@@ -54,6 +54,14 @@ appimagetool)
 appimage-runtime)
     release=https://github.com/AppImage/type2-runtime/releases/download/$(value appimage-runtime)
     record appimage-runtime-sha256 "$(hashed "$release/runtime-x86_64")"
+    ;;
+ncnn)
+    version=$(value ncnn)
+    record ncnn-sha256 "$(hashed "https://github.com/Tencent/ncnn/releases/download/$version/ncnn-$version-full-source.zip")"
+    ;;
+zig)
+    version=$(value zig)
+    record zig-linux-x64-sha256 "$(hashed "https://ziglang.org/download/$version/zig-x86_64-linux-$version.tar.xz")"
     ;;
 *)
     sed -n 's/^#     //p' "$0" >&2

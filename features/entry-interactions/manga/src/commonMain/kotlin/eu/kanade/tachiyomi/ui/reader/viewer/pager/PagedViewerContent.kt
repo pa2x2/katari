@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.VerticalPager
@@ -27,17 +29,22 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntSize
 import app.katari.entry.interactions.reader.eink.collectScreenOn
 import app.katari.entry.interactions.reader.eink.eInkSwipeTurns
+import app.katari.entry.interactions.viewer.EntryChildDirection
+import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
+import app.katari.entry.viewer.chrome.ui.position.ReaderUnderPages
 import app.katari.entry.viewer.chrome.ui.tap.readerTapRole
 import app.katari.presentation.kit.gesture.TapZoneRole
 import app.katari.presentation.kit.layout.PageSpread
 import app.katari.presentation.kit.pager.BookPager
 import app.katari.presentation.kit.pager.PageBinding
+import app.katari.presentation.kit.pager.joinsPageLeaf
 import app.katari.presentation.kit.pager.rememberPageTurnState
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.rememberMotionScope
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.presentation.reader.ChapterTransitionPlacement
 import eu.kanade.presentation.reader.ViewerChapterTransition
+import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ReaderViewerItem
 import eu.kanade.tachiyomi.ui.reader.viewer.gesture.detectReaderTaps
@@ -197,13 +204,16 @@ private fun PagedViewer.Slot(item: ReaderViewerItem, onPagePlaced: (ReaderPage, 
         is ReaderViewerItem.Page -> {
             val facing = item.facing
             if (facing == null) {
-                PagerPage(
-                    page = item.page,
-                    viewer = this,
-                    narrowedAgainst = null,
-                    onPlaced = { onPagePlaced(item.page, it) },
-                    modifier = Modifier.fillMaxSize(),
-                )
+                Box(Modifier.fillMaxSize()) {
+                    PagerPage(
+                        page = item.page,
+                        viewer = this@Slot,
+                        narrowedAgainst = null,
+                        onPlaced = { onPagePlaced(item.page, it) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    PageNumbers(item.page, facing = null, pageMiddles = null, Modifier.align(Alignment.BottomCenter))
+                }
             } else {
                 FacingPages(item, facing, onPagePlaced)
             }
@@ -218,6 +228,14 @@ private fun PagedViewer.Slot(item: ReaderViewerItem, onPagePlaced: (ReaderPage, 
                     onRetry = ::requestTransitionChapterLoad,
                 )
             }
+            // A transition carries the number of the page it borders in the chapter being read
+            val from by item.transition.from.stateFlow.collectAsState()
+            val pages = (from as? ReaderChapter.State.Loaded)?.pages
+            val bordered = when (item.transition.direction) {
+                EntryChildDirection.PREVIOUS -> pages?.firstOrNull()
+                EntryChildDirection.NEXT -> pages?.lastOrNull()
+            }
+            bordered?.let { PageNumbers(it, facing = null, pageMiddles = null, Modifier.align(Alignment.BottomCenter)) }
         }
     }
 }
@@ -240,39 +258,70 @@ private fun PagedViewer.FacingPages(
     val rightToLeft = direction == PagerDirection.RightToLeft
     val (leftPage, rightPage) = if (rightToLeft) facing to item.page else item.page to facing
     val spread = remember(item) { SpreadPlacements() }
-    DisposableEffect(item, spread) {
-        registerSpread(item.page, spread)
-        onDispose { unregisterSpread(item.page, spread) }
+    Box(Modifier.fillMaxSize()) {
+        PageSpread(Modifier.fillMaxSize().onGloballyPositioned { spread.spread = it }) {
+            Pages(
+                left = {
+                    PagerPage(
+                        page = leftPage,
+                        viewer = this@FacingPages,
+                        narrowedAgainst = if (narrow) AbsoluteAlignment.CenterRight else null,
+                        onPlaced = {
+                            onPagePlaced(leftPage, it)
+                            spread.left = it
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                },
+                right = {
+                    PagerPage(
+                        page = rightPage,
+                        viewer = this@FacingPages,
+                        narrowedAgainst = if (narrow) AbsoluteAlignment.CenterLeft else null,
+                        onPlaced = {
+                            onPagePlaced(rightPage, it)
+                            spread.right = it
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                },
+                modifier = Modifier.fillMaxSize(),
+                meetAtSplit = true,
+            )
+        }
+        PageNumbers(item.page, facing, spread.middles, Modifier.align(Alignment.BottomCenter))
     }
-    PageSpread(Modifier.fillMaxSize().onGloballyPositioned { spread.spread = it }) {
-        Pages(
-            left = {
-                PagerPage(
-                    page = leftPage,
-                    viewer = this@FacingPages,
-                    narrowedAgainst = if (narrow) AbsoluteAlignment.CenterRight else null,
-                    onPlaced = {
-                        onPagePlaced(leftPage, it)
-                        spread.left = it
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            },
-            right = {
-                PagerPage(
-                    page = rightPage,
-                    viewer = this@FacingPages,
-                    narrowedAgainst = if (narrow) AbsoluteAlignment.CenterLeft else null,
-                    onPlaced = {
-                        onPagePlaced(rightPage, it)
-                        spread.right = it
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            },
-            modifier = Modifier.fillMaxSize(),
-            meetAtSplit = true,
-        )
+}
+
+/**
+ * The numbers of [page] and the [facing] page beside it at the bottom of their slot, which carries them, so they slide
+ * with it and turn with its picture while they lie on it; none while the setting hides them or the menu shows. Facing
+ * pages narrower than their halves give [pageMiddles], so each number sits under its own page.
+ */
+@Composable
+private fun PagedViewer.PageNumbers(
+    page: ReaderPage,
+    facing: ReaderPage?,
+    pageMiddles: Pair<Float, Float>?,
+    modifier: Modifier = Modifier,
+) {
+    val showPageNumber by settings.bindings.showPageNumber.state.collectAsState()
+    val menuVisible by menuVisibleState()
+    if (!showPageNumber.effectiveValue || menuVisible) return
+    // Collected, as the chapter's pages are not snapshot state and load apart from the slots showing them
+    val chapter by page.chapter.stateFlow.collectAsState()
+    val totalPages = (chapter as? ReaderChapter.State.Loaded)?.pages?.size ?: return
+    ReaderUnderPages(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding(),
+        facing = facing?.let {
+            { ReaderPageIndicator(it.index + 1, totalPages, Modifier.align(Alignment.Center).joinsPageLeaf()) }
+        },
+        rightToLeft = direction == PagerDirection.RightToLeft,
+        pageMiddles = pageMiddles,
+    ) {
+        ReaderPageIndicator(page.index + 1, totalPages, Modifier.align(Alignment.Center).joinsPageLeaf())
     }
 }
 
@@ -282,8 +331,11 @@ private class PagerPlacements {
     val pages = mutableMapOf<ReaderPage, LayoutCoordinates>()
 }
 
-/** Where two facing pages sit in their spread, to report the middle of each as a fraction of its width. */
-internal class SpreadPlacements {
+/**
+ * Where two facing pages sit in their spread, to report the middle of each as a fraction of its width for their
+ * numbers.
+ */
+private class SpreadPlacements {
     var spread: LayoutCoordinates? = null
         set(value) {
             field = value

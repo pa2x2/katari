@@ -1,0 +1,39 @@
+name: Build the website
+description: Type-checks and builds the website from the checked-out repository, with the captures on the `assets` branch, into website/dist
+
+runs:
+  using: composite
+  steps:
+    # Not into assets/, which holds the repository's own files the site reads, such as Pon's drawings.
+    - name: Checkout published captures
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: assets
+        path: published
+        persist-credentials: false
+
+    # No npm cache: a restore unpacks anywhere the runner's user can write, and the deployed site is built here.
+    - name: Set up Node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 26
+
+    - name: Install
+      shell: bash
+      working-directory: website
+      run: |
+        npm ci
+        npm run sync -- --from ../published
+
+    - name: Check types
+      shell: bash
+      working-directory: website
+      run: npm run check
+
+    # The download buttons link the newest release's APKs, which the build reads from GitHub.
+    - name: Build
+      shell: bash
+      working-directory: website
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: npm run build

@@ -68,6 +68,7 @@ import app.katari.entry.interactions.book.document.reader.transition.LocalBookDo
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.book.document.reader.vertical.rememberBookDocumentUprightGlyphs
 import app.katari.entry.interactions.book.reader.BookReaderDependencies
+import app.katari.entry.interactions.book.reader.BookReaderFooterRow
 import app.katari.entry.interactions.book.reader.BookReaderProgress
 import app.katari.entry.interactions.book.reader.BookReaderScaffold
 import app.katari.entry.interactions.book.reader.layout.bookReaderPageInsets
@@ -175,11 +176,11 @@ internal fun BookDocumentReaderScreen(
     val showTimeAndBatterySetting by settingBindings.showTimeAndBattery.state.collectAsState()
     val showStatusBarSetting by settingBindings.showStatusBar.state.collectAsState()
     val readingModeSetting by settingBindings.readingMode.state.collectAsState()
-    // Paged modes share the same pager and pages. Keep its last observation when only
-    // the paging direction changes, because the visible page need not emit again.
-    var pageProgress by remember(readingModeSetting.effectiveValue == BookDocumentReadingMode.SCROLL) {
-        mutableStateOf<BookReaderProgress.Page?>(BookReaderProgress.Page(1, 1))
-    }
+    val paged = readingModeSetting.effectiveValue != BookDocumentReadingMode.SCROLL
+    val showsProgress = showReadingProgressSetting.effectiveValue
+    // The status bar shows the time and battery already.
+    val showsTimeAndBattery = showTimeAndBatterySetting.effectiveValue &&
+        !(dependencies.deviceControls.systemBars && showStatusBarSetting.effectiveValue)
     val readingProgressStyleSetting by settingBindings.readingProgressStyle.state.collectAsState()
     val readerPalette = bookDocumentReaderPalette(themeSetting.effectiveValue)
     val authoredStyling = remember(readerPalette, publisherStylesSetting.effectiveValue) {
@@ -332,26 +333,18 @@ internal fun BookDocumentReaderScreen(
             palette = readerPalette.takeUnless { themeSetting.effectiveValue == BookDocumentReaderTheme.App },
         ) {
             BookReaderScaffold(
-                progress = if (showReadingProgressSetting.effectiveValue) {
-                    if (readingModeSetting.effectiveValue !=
-                        BookDocumentReadingMode.SCROLL
-                    ) {
-                        pageProgress ?: BookReaderProgress.Page(1, 1)
-                    } else {
-                        BookReaderProgress.Chapter(
-                            value = visualChapterProgression,
-                            style = readingProgressStyleSetting.effectiveValue,
-                            activeColor = readerPalette.progress,
-                            trackColor = readerPalette.fill,
-                        )
-                    }
+                progress = if (showsProgress && !paged) {
+                    BookReaderProgress.Chapter(
+                        value = visualChapterProgression,
+                        style = readingProgressStyleSetting.effectiveValue,
+                        activeColor = readerPalette.progress,
+                        trackColor = readerPalette.fill,
+                    )
                 } else {
                     null
                 },
-                footerColor = readerPalette.background,
-                // The status bar shows the time and battery already.
-                showTimeAndBattery = showTimeAndBatterySetting.effectiveValue &&
-                    !(dependencies.deviceControls.systemBars && showStatusBarSetting.effectiveValue),
+                pagesCarryFooter = paged,
+                showTimeAndBattery = showsTimeAndBattery,
                 powerSource = dependencies.powerSource,
                 translationController = selectionCoordinator?.translationController,
                 textClipboard = dependencies.textClipboard,
@@ -369,7 +362,14 @@ internal fun BookDocumentReaderScreen(
                 content = {
                     BookDocumentReaderViewport(
                         settings = settingBindings,
-                        onPageProgress = { pageProgress = it },
+                        pageFooter = { progress ->
+                            BookReaderFooterRow(
+                                progress = progress.takeIf { showsProgress },
+                                showsTimeAndBattery = showsTimeAndBattery,
+                                powerSource = dependencies.powerSource,
+                                modifier = Modifier.hiddenUnderChrome(state.chromeVisible),
+                            )
+                        },
                         onSeekPages = seekState::updatePages,
                         onViewportLocation = {
                             seekState.observe(it)
@@ -422,10 +422,7 @@ internal fun BookDocumentReaderScreen(
                         retainBars = true,
                         modifier = Modifier.fillMaxSize(),
                         persistentBottomContent = {
-                            Box(
-                                Modifier.graphicsLayer { alpha = if (state.chromeVisible) 0f else 1f }
-                                    .then(if (state.chromeVisible) Modifier.clearAndSetSemantics { } else Modifier),
-                            ) {
+                            Box(Modifier.hiddenUnderChrome(state.chromeVisible)) {
                                 progressIndicator()
                             }
                         },
@@ -471,8 +468,8 @@ internal fun BookDocumentReaderScreen(
                             }
                         },
                     )
-                    // Over the chrome, whose footer shows the progress: the whole panel is flashed, as the device's own
-                    // full refresh redraws the whole window
+                    // Over the chrome and the footer: the whole panel is flashed, as the device's own full refresh
+                    // redraws the whole window
                     EInkRefreshHost(eInkRefresh)
                     BookDocumentTextSizePill(textSizeZoom, Modifier.align(Alignment.Center))
                     // Under the controls while they show, which cover where it sits
@@ -622,3 +619,11 @@ private val BookSettingsSections = setOf(
     ReaderSettingsSection.Controls,
     ReaderSettingsSection.Screen,
 )
+
+/**
+ * Hides the footer while the chrome's bottom bar, which shows the progress itself, covers it. It keeps its size, so the
+ * pages that make room for it stay as they are.
+ */
+private fun Modifier.hiddenUnderChrome(chromeVisible: Boolean): Modifier =
+    graphicsLayer { alpha = if (chromeVisible) 0f else 1f }
+        .then(if (chromeVisible) Modifier.clearAndSetSemantics { } else Modifier)

@@ -16,7 +16,7 @@ kotlin {
     dependencies {
         api(projects.core.common)
         api(projects.features.language.api)
-        api(projects.features.modelArtifacts.api)
+        api(projects.features.models.artifactStore.api)
         api(libs.kotlinx.coroutines.core)
     }
 

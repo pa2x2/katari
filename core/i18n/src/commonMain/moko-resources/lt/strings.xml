@@ -278,7 +278,6 @@
     <string name="pref_lowest">Mažiausias</string>
     <string name="pref_remove_after_marked_as_read">Rankinių būdu pažymėtas, kaip skaitytas</string>
     <string name="pref_remove_after_read">Perskaičius automatiškai naikinti</string>
-    <string name="invalid_backup_file">Netinkamas atsarginės kopijos failas</string>
     <string name="pref_highest">Aukščiausias</string>
     <string name="pref_create_backup">Kurti atsarginę kopiją</string>
     <string name="pref_restore_backup">Atkurti atsarginę kopiją</string>
@@ -347,7 +346,6 @@
     <string name="internal_error">InternalError: Patikrinkite klaidų žurnalus, kad gautumėte daugiau informacijos</string>
     <string name="network_not_metered">Kai duomenys neapmokestinami</string>
     <string name="action_move_to_top_all_for_series">Perkelti seriją į viršų</string>
-    <string name="split_tall_images_summary">Pagerina skaitytuvo našumą</string>
     <string name="ext_info_language">Kalba</string>
     <string name="rotation_reverse_portrait">Apverstas portretas</string>
     <string name="edge_nav">Kraštas</string>
@@ -398,7 +396,6 @@
     <string name="database_clean">Nėra ką išvalyti</string>
     <string name="webview_data_deleted">„WebView“ duomenys išvalyti</string>
     <string name="getting_started_guide">Darbo pradžios vadovas</string>
-    <string name="download_notifier_split_page_not_found">Puslapis %d nerastas skaidant</string>
     <string name="channel_common">Bendras</string>
     <string name="channel_complete">Baigtas</string>
     <string name="download_notifier_download_paused">Atsisiuntimas pristabdytas</string>

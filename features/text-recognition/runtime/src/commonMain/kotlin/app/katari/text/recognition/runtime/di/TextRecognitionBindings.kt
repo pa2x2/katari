@@ -3,6 +3,7 @@ package app.katari.text.recognition.runtime.di
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.text.recognition.api.TextRecognitionFeature
+import app.katari.text.recognition.api.configuration.TextRecognitionPreferenceKeys
 import app.katari.text.recognition.api.host.TextRecognitionHostActions
 import app.katari.text.recognition.runtime.cache.TextDetectionCache
 import app.katari.text.recognition.runtime.cache.TextRecognitionResultCache
@@ -48,7 +49,7 @@ object TextRecognitionBindings {
         owners: ProfilePreferenceOwnerInstaller,
     ): InstalledProfilePreferenceOwner<ProfileTextRecognitionPreferences> = owners.register(
         id = ProfilePreferenceOwnerId("text-recognition"),
-        keyPatterns = setOf(ProfileTextRecognitionPreferences.SELECTION_KEY_FAMILY),
+        keyPatterns = setOf(TextRecognitionPreferenceKeys.SELECTION),
         factory = ::ProfileTextRecognitionPreferences,
     )
 

@@ -9,6 +9,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.layer.CompositingStrategy
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
@@ -22,8 +24,17 @@ import androidx.compose.ui.node.requireLayoutCoordinates
 /**
  * Marks the part of a [BookPager] page that turns as its leaf, such as a comic page's picture, while the background
  * around it stays where it is. A page that marks nothing turns whole; with two pages side by side, each marks its own.
+ * The leaf is laid on [paper], filling the page's box as a background does, where the page draws nothing and on its
+ * back, such as the colour a comic reader picks from the page's own margins; null lays it on the paper the pages are
+ * read on.
  */
-fun Modifier.pageLeaf(): Modifier = this then PageLeafElement
+fun Modifier.pageLeaf(paper: Brush? = null): Modifier = this then PageLeafElement(joins = false, paper)
+
+/**
+ * Marks a part of a [BookPager] page drawn near its [pageLeaf], such as a comic page's number under its picture, that
+ * turns with the leaf while it overlaps it and stays with the background otherwise, so a turn never cuts it in two.
+ */
+fun Modifier.joinsPageLeaf(): Modifier = this then PageLeafElement(joins = true, paper = null)
 
 /**
  * A page a [BookPager] records for its leaves to show: what it draws, where it lies, and the parts it marks with
@@ -35,10 +46,17 @@ internal class PageRecording {
     var coordinates: LayoutCoordinates? = null
     val leaves = mutableListOf<PageLeafNode>()
 
-    /** Where each part marked as the leaf lies in the page, cut to the page. */
-    fun leafBounds(): List<Rect> {
+    /** Each part marked as the leaf, where it lies with the parts that join it there. */
+    fun markedLeaves(): List<MarkedLeaf> {
         val page = coordinates?.takeIf { it.isAttached } ?: return emptyList()
-        return leaves.filter { it.isAttached }.map { page.localBoundingBoxOf(it.requireLayoutCoordinates()) }
+        val (joining, marked) = leaves.filter { it.isAttached }.partition { it.joins }
+        val joiningBounds = joining.map { page.localBoundingBoxOf(it.requireLayoutCoordinates()) }
+        return marked.map { leaf ->
+            val bounds = joiningBounds.fold(page.localBoundingBoxOf(leaf.requireLayoutCoordinates())) { bounds, part ->
+                if (bounds.overlaps(part)) bounds.including(part) else bounds
+            }
+            MarkedLeaf(bounds, leaf.paper)
+        }
     }
 }
 
@@ -61,6 +79,11 @@ internal fun RecordedPage(state: PageTurnState, key: Any, recording: Boolean, co
             }
         }
         Modifier.drawWithContent {
+            // A leaf prints the page through a clip round each band. Composited first, the page prints as one picture;
+            // played back draw by draw, each draw would be clipped on its own, and a background the page draws under
+            // its content would show through along every clip's anti-aliased edge. At rest it is drawn as it is, as a
+            // composited page would cost a texture of its own and redraw it whenever its content changes
+            layer.compositingStrategy = if (state.covers) CompositingStrategy.Offscreen else CompositingStrategy.Auto
             layer.record { this@drawWithContent.drawContent() }
             if (!state.covers) drawLayer(layer)
         }
@@ -79,13 +102,22 @@ internal fun RecordedPage(state: PageTurnState, key: Any, recording: Boolean, co
 
 private val LocalPageRecording = staticCompositionLocalOf<PageRecording?> { null }
 
-private data object PageLeafElement : ModifierNodeElement<PageLeafNode>() {
-    override fun create() = PageLeafNode()
+/**
+ * A part of a page marked with [pageLeaf]: where it lies in the page with the parts that join it there, cut to the page,
+ * and the paper it is laid on.
+ */
+internal class MarkedLeaf(val bounds: Rect, val paper: Brush?)
 
-    override fun update(node: PageLeafNode) = Unit
+private data class PageLeafElement(val joins: Boolean, val paper: Brush?) : ModifierNodeElement<PageLeafNode>() {
+    override fun create() = PageLeafNode(joins, paper)
+
+    override fun update(node: PageLeafNode) {
+        node.joins = joins
+        node.paper = paper
+    }
 }
 
-internal class PageLeafNode :
+internal class PageLeafNode(var joins: Boolean, var paper: Brush?) :
     Modifier.Node(),
     CompositionLocalConsumerModifierNode {
     private var page: PageRecording? = null
@@ -99,3 +131,6 @@ internal class PageLeafNode :
         page = null
     }
 }
+
+private fun Rect.including(other: Rect) =
+    Rect(minOf(left, other.left), minOf(top, other.top), maxOf(right, other.right), maxOf(bottom, other.bottom))

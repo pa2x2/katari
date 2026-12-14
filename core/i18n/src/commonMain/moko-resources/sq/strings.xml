@@ -77,7 +77,6 @@
     <string name="spen_previous_page">Faqja e meparshme</string>
     <string name="channel_ext_updates">Përditësimet shtesë</string>
     <string name="download_notifier_cache_renewal">Shkarkimet e indeksimit</string>
-    <string name="download_notifier_split_page_not_found">Faqja %d nuk u gjet gjatë ndarjes</string>
     <string name="download_notifier_downloader_title">Shkarkues</string>
     <string name="information_webview_outdated">Përditësoni aplikacionin WebView për përputhshmëri më të mirë</string>
     <string name="label_default">E paracaktuar</string>
@@ -332,7 +331,6 @@
     <string name="fifth_to_last">Kapitulli i pestë deri tek i fundit i lexuar</string>
     <string name="pref_download_new_categories_details">Elementet në kategoritë e përjashtuara nuk do të shkarkohen edhe nëse janë gjithashtu në kategoritë e përfshira.</string>
     <string name="download_ahead_info">Punon vetëm në hyrjet në bibliotekë dhe nëse kapitulli aktual plus kapitulli tjetër janë shkarkuar tashmë</string>
-    <string name="split_tall_images_summary">Përmirëson performancën e lexuesit</string>
     <string name="action_filter_bookmarked">Faqeshënuar</string>
     <string name="webtoon_viewer">Webtoon</string>
     <string name="disabled">I çaktivizuar</string>
@@ -499,7 +497,6 @@
     <string name="chapter_settings_updated">Cilësimet e kapitullit të parazgjedhur të përditësuara</string>
     <string name="theme_midnightdusk">Perëndim Mesnate</string>
     <string name="backup_restore_content_full">Të dhënat nga skedari rezervë do të rikthehen. \n \n Do t\'ju duhet më pas të instaloni çdo shtesë që mungon për t\'i përdorur ato.</string>
-    <string name="invalid_backup_file">Skedar rezervë i pavlefshëm</string>
     <string name="pref_user_agent_string">Varg i parazgjedhur i agjentit të përdoruesit</string>
     <string name="pref_clear_database_summary">Fshi historikun për elementet që nuk janë ruajtur në bibliotekën tënde</string>
     <string name="webview_data_deleted">Të dhënat e WebView u pastruan</string>

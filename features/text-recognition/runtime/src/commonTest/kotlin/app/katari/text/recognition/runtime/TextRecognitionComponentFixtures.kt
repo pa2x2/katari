@@ -94,7 +94,7 @@ internal fun model(id: String) = ModelArtifactDescriptor(
     id = ModelArtifactId(id),
     revision = "r1",
     displayName = id,
-    files = listOf(ModelArtifactFile("model.onnx", "https://models.example/$id", 1, "0".repeat(64))),
+    files = listOf(ModelArtifactFile("model.bin", "https://models.example/$id", 1, "0".repeat(64))),
     license = ModelArtifactLicense("Apache-2.0", "https://license.example"),
     hosting = ModelArtifactHosting.Upstream("https://models.example"),
 )

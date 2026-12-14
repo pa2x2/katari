@@ -127,8 +127,8 @@ internal fun MangaImmersivePage(
     ) {
         when {
             previewImage != null && previewSize != null && zoom.isLaidOut ->
-                ZoomedBox(zoom) { PageBitmap(previewImage, previewSize, PageImageLayout.Whole) }
-            shown != null && zoom.isLaidOut -> ZoomedBox(zoom) {
+                ZoomedBox(zoom, paper = null) { PageBitmap(previewImage, previewSize, PageImageLayout.Whole) }
+            shown != null && zoom.isLaidOut -> ZoomedBox(zoom, paper = null) {
                 when (val image = shown.image) {
                     is PageImage.Still -> TiledPageImage(image, shown.layout, view = { zoom.tileView() })
                     is PageImage.Animated -> AnimatedPageImage(

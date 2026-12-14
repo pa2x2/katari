@@ -46,7 +46,6 @@ import app.katari.sourcemigration.work.SourceMigrationNavigation
 import app.katari.ui.host.HomeHost
 import app.katari.ui.host.HomeLaunchState
 import cafe.adriel.voyager.navigator.Navigator
-import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
 import eu.kanade.presentation.components.DownloadedOnlyBannerTone
 import eu.kanade.presentation.components.IncognitoModeBannerTone
 import eu.kanade.presentation.components.IndexingBannerTone
@@ -72,7 +71,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 class MainActivity : BaseActivity() {
 
-    private val uiPreferences by lazy { appGraph.uiPreferences }
     private val securityPreferences by lazy { appGraph.securityPreferences }
     private val profileManager by lazy { appGraph.profileManager }
     private val profilePendingIntent by lazy { appGraph.profilePendingIntent }
@@ -199,7 +197,6 @@ class MainActivity : BaseActivity() {
         suspend fun completeStartupProfileSelection(profileId: Long) {
             allowAppUnlockPrompt = true
             profileManager.setActiveProfile(profileId)
-            setAppCompatDelegateThemeMode(uiPreferences.themeMode.get())
             activity.intent = Intent(activity.intent).apply {
                 action = Intent.ACTION_MAIN
                 data = null
@@ -233,7 +230,6 @@ class MainActivity : BaseActivity() {
             val startupSnapshot = profileManager.loadStartupSnapshot()
             val initialProfile = startupSnapshot.initialProfile
             startupProfiles = startupSnapshot.visibleProfiles
-            setAppCompatDelegateThemeMode(uiPreferences.themeMode.get())
 
             val requiresProfileUnlock = initialProfile?.let { activeProfileLock.requiresUnlock(it.id) } == true
             val shouldSkipProfileAuth = shouldSkipStartupProfileAuth()
@@ -271,9 +267,6 @@ class MainActivity : BaseActivity() {
                 )
                 allowAppUnlockPrompt = startupDecision.allowAppUnlockPrompt
                 pendingAuthProfileId = startupDecision.pendingAuthProfile?.id
-                if (startupDecision.state == ProfileStartupGateState.Ready) {
-                    setAppCompatDelegateThemeMode(uiPreferences.themeMode.get())
-                }
                 startupGateState = startupDecision.state
                 if (profile != null && requiresProfileUnlock && shouldSkipProfileAuth) {
                     activity.requestAppUnlock()
