@@ -78,7 +78,7 @@ import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
         StatisticsBindings::class,
         DownloadWorkBindings::class,
         TranslationBindings::class,
-        TextRecognitionBindings::class,
+        PickedImageBindings::class,
         ChapterWorkBindings::class,
         ViewerSettingsBindings::class,
         MigrationBindings::class,

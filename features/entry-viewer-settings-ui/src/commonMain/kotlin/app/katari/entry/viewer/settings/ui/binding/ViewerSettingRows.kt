@@ -41,7 +41,8 @@ fun ViewerSettingToggleRow(
 
 /**
  * Chips for [values] of [binding] in a viewer's settings, where a pick is the open entry's own value. The chip of the
- * value without one is tagged "default".
+ * value without one is tagged "default". A value [enabled] turns down can't be picked, such as a filter this device
+ * can't run, which [supportingText] then explains.
  */
 @Composable
 fun <T> ViewerSettingChipsRow(
@@ -50,6 +51,7 @@ fun <T> ViewerSettingChipsRow(
     values: List<T>,
     label: @Composable (T) -> String,
     supportingText: String? = null,
+    enabled: (T) -> Boolean = { true },
 ) {
     val state by binding.state.collectAsState()
     val scope = rememberCoroutineScope()
@@ -59,6 +61,7 @@ fun <T> ViewerSettingChipsRow(
                 label = label(value),
                 selected = state.effectiveValue == value,
                 onClick = { scope.launch { binding.updateEntry(value) } },
+                enabled = enabled(value),
                 tag = state.defaultTag(value),
             )
         }

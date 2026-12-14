@@ -83,7 +83,7 @@ private fun mangaReader(
             profileStore.booleanPreference(colorFilter.invertedColors.profilePreference),
         ),
         valueSetting(
-            MR.strings.pref_image_enhancement,
+            MR.strings.pref_image_upscaling,
             profileStore.stringPreference(manga.display.imageEnhancementPreset.profilePreference),
         ) { id ->
             // A preset of a provider this build lacks is named by its id, as nothing here knows its name

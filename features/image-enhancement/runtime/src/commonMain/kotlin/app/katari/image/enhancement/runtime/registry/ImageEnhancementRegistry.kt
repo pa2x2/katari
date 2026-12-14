@@ -2,17 +2,19 @@ package app.katari.image.enhancement.runtime.registry
 
 import app.katari.image.enhancement.api.preset.ImageEnhancementPreset
 import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
+import app.katari.image.enhancement.api.provider.KnownImageEnhancementProvider
 import app.katari.image.enhancement.api.step.ImageEnhancementStepId
 import app.katari.image.enhancement.spi.contribution.ImageEnhancementProviderContribution
 import app.katari.image.enhancement.spi.step.ImageEnhancementStep
 
-/** Providers, their steps, and their presets in this build. */
+/** Providers in the catalog, their steps and their presets. */
 internal class ImageEnhancementRegistry(
     contributions: List<ImageEnhancementProviderContribution>,
 ) {
     private val ordered = contributions.sortedWith(
         compareBy(ImageEnhancementProviderContribution::order, { it.provider.id.value }),
     )
+    val providers: List<KnownImageEnhancementProvider> = ordered.map(ImageEnhancementProviderContribution::provider)
     val presets: List<ImageEnhancementPreset> = ordered.flatMap(ImageEnhancementProviderContribution::presets)
     private val presetsById = presets.associateBy(ImageEnhancementPreset::id)
     private val stepsById = ordered.flatMap(ImageEnhancementProviderContribution::implementations)

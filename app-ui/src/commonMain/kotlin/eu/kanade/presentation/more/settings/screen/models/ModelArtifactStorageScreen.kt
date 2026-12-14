@@ -1,4 +1,4 @@
-package eu.kanade.presentation.more.settings.screen.textrecognition.models
+package eu.kanade.presentation.more.settings.screen.models
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,6 +18,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.model.artifacts.api.state.StoredModelArtifact
 import app.katari.model.artifacts.ui.state.formatModelArtifactSize
+import app.katari.model.artifacts.ui.usage.StoredModels
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
@@ -36,8 +37,6 @@ import app.katari.presentation.kit.surface.GroupCard
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
-import app.katari.text.recognition.ui.language.shortDisplayNames
-import app.katari.text.recognition.ui.models.TextRecognitionStoredModels
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.icerock.moko.resources.StringResource
@@ -48,8 +47,8 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Lists every stored model revision, complete or partial, by what the profile reads with it, and lets the user
- * reclaim storage. Deleting a model the profile still reads with asks first.
+ * Lists every stored model revision, complete or partial, by what the profile's features use it for, and lets the
+ * user reclaim storage. Deleting a model a setting still uses asks first.
  */
 internal class ModelArtifactStorageScreen : Screen() {
 
@@ -58,7 +57,7 @@ internal class ModelArtifactStorageScreen : Screen() {
         val navigator = LocalNavigator.currentOrThrow
         val model = metroViewModel<ModelArtifactStorageViewModel>()
         val stored by model.stored.collectAsState()
-        var confirming by remember { mutableStateOf<TextRecognitionStoredModels.InUse?>(null) }
+        var confirming by remember { mutableStateOf<StoredModels.InUse?>(null) }
 
         Scaffold(
             topBar = {
@@ -79,19 +78,19 @@ internal class ModelArtifactStorageScreen : Screen() {
                     item(key = "summary") { StorageSummary(models, onFree = model::deleteObsolete) }
                     section(
                         key = "in-use",
-                        title = MR.strings.text_recognition_models_in_use,
+                        title = MR.strings.model_artifacts_in_use,
                         artifacts = models.inUse.map { it.artifact },
                     ) { artifact ->
                         val use = models.inUse.first { it.artifact == artifact }
-                        StoredModelRow(artifact, usage = use.usageLabel(), onDelete = { confirming = use })
+                        StoredModelRow(artifact, usage = use.use.label(), onDelete = { confirming = use })
                     }
-                    section("unused", MR.strings.text_recognition_models_unused, models.unused) { artifact ->
+                    section("unused", MR.strings.model_artifacts_unused, models.unused) { artifact ->
                         StoredModelRow(artifact, usage = null, onDelete = { model.delete(artifact.descriptor.id) })
                     }
-                    section("obsolete", MR.strings.text_recognition_models_obsolete, models.obsolete) { artifact ->
+                    section("obsolete", MR.strings.model_artifacts_obsolete, models.obsolete) { artifact ->
                         StoredModelRow(
                             artifact = artifact,
-                            usage = stringResource(MR.strings.text_recognition_models_obsolete_reason),
+                            usage = stringResource(MR.strings.model_artifacts_obsolete_reason),
                             onDelete = { model.delete(artifact.descriptor.id) },
                         )
                     }
@@ -102,18 +101,10 @@ internal class ModelArtifactStorageScreen : Screen() {
             val size = formatModelArtifactSize(use.artifact.descriptor.sizeBytes)
             ConfirmDialog(
                 title = stringResource(
-                    MR.strings.text_recognition_models_delete_title,
+                    MR.strings.model_artifacts_delete_title,
                     use.artifact.descriptor.displayName,
                 ),
-                text = if (use.everyLanguage) {
-                    stringResource(MR.strings.text_recognition_models_delete_message_every_language, size)
-                } else {
-                    stringResource(
-                        MR.strings.text_recognition_models_delete_message,
-                        use.languages.shortDisplayNames(),
-                        size,
-                    )
-                },
+                text = use.use.deleteMessage(size),
                 confirmLabel = stringResource(MR.strings.action_delete),
                 onConfirm = {
                     confirming = null
@@ -140,8 +131,8 @@ private fun LazyListScope.section(
 }
 
 @Composable
-private fun StorageSummary(models: TextRecognitionStoredModels, onFree: () -> Unit) {
-    val count = models.inUse.size + models.unused.size + models.obsolete.size
+private fun StorageSummary(models: StoredModels, onFree: () -> Unit) {
+    val count = models.count
     GroupCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -194,11 +185,3 @@ private fun StoredModelRow(artifact: StoredModelArtifact, usage: String?, onDele
         },
     )
 }
-
-@Composable
-private fun TextRecognitionStoredModels.InUse.usageLabel(): String =
-    if (everyLanguage) {
-        stringResource(MR.strings.text_recognition_models_used_for_every_language)
-    } else {
-        stringResource(MR.strings.text_recognition_models_used_for, languages.shortDisplayNames())
-    }

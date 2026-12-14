@@ -14,8 +14,7 @@ import app.katari.entry.interactions.manga.download.DownloadCache
 import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.manga.download.model.MangaDownload
 import app.katari.entry.interactions.manga.media.session.MangaMediaSessionProcessor
-import app.katari.entry.interactions.manga.reader.image.enhancement.PageEnhancer
-import app.katari.entry.interactions.manga.reader.image.profile.DisplayProfile
+import app.katari.entry.interactions.manga.reader.image.enhancement.ReaderPageEnhancement
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextSession
 import app.katari.entry.interactions.manga.reader.text.session.MangaTextProcessAheadPolicy
@@ -55,7 +54,6 @@ import app.katari.entry.viewer.settings.ViewerSettingSource
 import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.image.enhancement.api.ImageEnhancementFeature
-import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.text.recognition.api.TextRecognitionFeature
@@ -194,7 +192,7 @@ internal class ReaderViewModel(
     newChaptersFeature: EntryNewChaptersFeature,
     ttsFeature: TtsFeature,
     textRecognitionFeature: TextRecognitionFeature,
-    private val imageEnhancementFeature: ImageEnhancementFeature,
+    imageEnhancementFeature: ImageEnhancementFeature,
     modelArtifactStore: ModelArtifactStore,
     networkConnectivity: NetworkConnectivity,
     powerSource: PowerSource,
@@ -228,10 +226,12 @@ internal class ReaderViewModel(
 
     val offersPageSaving: Boolean get() = pageImageExport.offersSaving
 
-    /** What enhances pages as they open under the current settings, or null while enhancement is off. */
-    fun pageEnhancer(): PageEnhancer? = readerSettings.imageEnhancementPreset.current.takeIf(String::isNotEmpty)?.let {
-        PageEnhancer(imageEnhancementFeature, ImageEnhancementPresetId(it), DisplayProfile.bytes)
-    }
+    val pageEnhancement = ReaderPageEnhancement(
+        feature = imageEnhancementFeature,
+        store = modelArtifactStore,
+        settings = settingsBindings,
+        scope = viewModelScope,
+    )
     val offersPageSharing: Boolean get() = pageImageExport.offersSharing
     val offersPageCopying: Boolean get() = pageImageExport.offersCopying
 
@@ -1265,6 +1265,13 @@ internal class ReaderViewModel(
         mutableState.update { it.copy(dialog = Dialog.Settings(section)) }
     }
 
+    /** Opens the settings at the Appearance tab's image enhancement, as the reader bar's upscaling button does. */
+    fun openImageEnhancementSettings() {
+        mutableState.update {
+            it.copy(dialog = Dialog.Settings(ReaderSettingsSection.Appearance, showsImageEnhancement = true))
+        }
+    }
+
     fun closeDialog() {
         mutableState.update { it.copy(dialog = null) }
     }
@@ -1444,7 +1451,12 @@ internal class ReaderViewModel(
 
     sealed interface Dialog {
         data object Loading : Dialog
-        data class Settings(val section: ReaderSettingsSection?) : Dialog
+
+        /** The settings at [section]; with [showsImageEnhancement], scrolled to the image enhancement there. */
+        data class Settings(
+            val section: ReaderSettingsSection?,
+            val showsImageEnhancement: Boolean = false,
+        ) : Dialog
 
         /** [page]'s actions, as a menu at [menuAt], a point of the window, or as a sheet when it is null. */
         data class PageActions(val page: ReaderPage, val menuAt: Offset? = null) : Dialog

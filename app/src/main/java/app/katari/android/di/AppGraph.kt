@@ -61,7 +61,7 @@ import eu.kanade.tachiyomi.widget.WidgetGraph
         DisplayBindings::class,
         LanguageBindings::class,
         ViewerSettingsBindings::class,
-        TextRecognitionSettingsBindings::class,
+        PickedImageBindings::class,
         AuthenticationBindings::class,
         ExtensionBindings::class,
         AdvancedSettingsBindings::class,

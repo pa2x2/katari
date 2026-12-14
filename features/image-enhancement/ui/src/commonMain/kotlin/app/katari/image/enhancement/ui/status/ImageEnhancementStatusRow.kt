@@ -1,0 +1,80 @@
+package app.katari.image.enhancement.ui.status
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
+import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
+import app.katari.model.artifacts.api.state.ModelArtifactState
+import app.katari.model.artifacts.ui.approval.ModelArtifactDownloadApprovalDialog
+import app.katari.model.artifacts.ui.state.modelArtifactFailureLabel
+import app.katari.model.artifacts.ui.state.modelArtifactStateLabel
+import app.katari.model.artifacts.ui.state.modelArtifactsSummary
+import app.katari.presentation.kit.button.Button
+import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.feedback.MessageRow
+import app.katari.presentation.kit.progress.LoadingIndicator
+import app.katari.presentation.kit.theme.KatariTheme
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
+
+/**
+ * What keeps the upscaling a setting picks from running, with the download that resolves it, or [enhancing], which
+ * says what is being enhanced while it is. Shows nothing while upscaling is off or runs with nothing to say.
+ */
+@Composable
+fun ImageEnhancementStatusRow(
+    status: ImageEnhancementPresetStatus,
+    enhancing: String?,
+    onDownload: (List<ModelArtifactDownloadApproval>) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var approving by rememberSaveable { mutableStateOf(false) }
+    val models = status as? ImageEnhancementPresetStatus.Models
+    if (approving && models != null) {
+        ModelArtifactDownloadApprovalDialog(
+            artifacts = models.toDownload,
+            onApprove = {
+                approving = false
+                onDownload(it)
+            },
+            onDismiss = { approving = false },
+        )
+    }
+    val message = when {
+        status is ImageEnhancementPresetStatus.Unavailable ->
+            stringResource(MR.strings.image_enhancement_model_missing)
+        models == null -> return
+        !models.ready -> models.failure?.let { modelArtifactFailureLabel(it) }
+            ?: models.models.firstNotNullOfOrNull { model ->
+                (models.states[model] as? ModelArtifactState.Downloading)?.let { modelArtifactStateLabel(model, it) }
+            }
+            ?: modelArtifactsSummary(models.models, models.states)?.text
+            ?: return
+        enhancing != null -> enhancing
+        else -> return
+    }
+    val action = when {
+        models == null || models.ready || models.toDownload.isEmpty() -> null
+        models.failure != null -> stringResource(MR.strings.action_retry)
+        else -> stringResource(MR.strings.action_download)
+    }
+    MessageRow(
+        message = { Text(message) },
+        modifier = modifier.fillMaxWidth(),
+        leading = {
+            if (models != null && models.ready) {
+                LoadingIndicator(modifier = Modifier.size(KatariTheme.sizes.iconSmall))
+            }
+        },
+        controls = action?.let { label ->
+            { Button(label = label, onClick = { approving = true }, style = ButtonStyle.Text) }
+        },
+    )
+}

@@ -1,0 +1,51 @@
+package eu.kanade.presentation.reader.settings
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.manga.reader.image.enhancement.ReaderPageEnhancement
+import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
+import app.katari.image.enhancement.api.provider.runs
+import app.katari.image.enhancement.ui.status.ImageEnhancementStatusRow
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
+
+/**
+ * The series' upscaling, with what it waits for. With [bringIntoView], as the reader bar's upscaling button opens it,
+ * the panel scrolls to it.
+ */
+@Composable
+internal fun ImageEnhancementSettings(
+    settings: MangaReaderSettingsBindings,
+    enhancement: ReaderPageEnhancement,
+    bringIntoView: Boolean,
+) {
+    val feature = enhancement.feature
+    val status by enhancement.status.collectAsState()
+    val enhancingPage by enhancement.enhancingPage.collectAsState()
+    val requester = remember { BringIntoViewRequester() }
+    if (bringIntoView) LaunchedEffect(Unit) { requester.bringIntoView() }
+
+    val presets = remember(feature) { feature.presets.filter { feature.runs(it) } }
+    val off = stringResource(MR.strings.off)
+    Column(Modifier.bringIntoViewRequester(requester)) {
+        ViewerSettingChipsRow(
+            title = stringResource(MR.strings.pref_image_upscaling),
+            binding = settings.imageEnhancementPreset,
+            values = listOf("") + presets.map { it.id.value },
+            label = { id -> presets.firstOrNull { it.id.value == id }?.displayName ?: off },
+        )
+        ImageEnhancementStatusRow(
+            status = status,
+            enhancing = if (enhancingPage) stringResource(MR.strings.image_enhancement_enhancing_page) else null,
+            onDownload = enhancement::download,
+        )
+    }
+}

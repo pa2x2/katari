@@ -4,10 +4,13 @@ import app.katari.image.enhancement.api.preparation.ImageEnhancementPreparation
 import app.katari.model.image.ImageContentKey
 import app.katari.model.image.ImageSize
 import java.io.InputStream
+import kotlin.time.Duration
 
 sealed interface ImageEnhancementExecution {
+    /** @property took how long enhancing [image] took, or null when it was enhanced earlier and kept. */
     data class Success(
         val image: EnhancedImage,
+        val took: Duration?,
     ) : ImageEnhancementExecution
 
     /** A prerequisite changed after preparation, for example a model was deleted. */

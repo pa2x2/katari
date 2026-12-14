@@ -1,7 +1,6 @@
 package app.katari.entry.interactions.book.document.reader.navigation
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -21,6 +20,7 @@ import app.katari.entry.interactions.book.document.reader.BookDocumentReaderStat
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBar
+import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBarScope
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageNavigatorType
 import app.katari.entry.viewer.chrome.ui.position.ReaderPositionNavigator
 import app.katari.entry.viewer.chrome.ui.position.ReaderReturnPositionBar
@@ -47,7 +47,7 @@ internal fun BookDocumentSeekControls(
     jumpHistory: BookDocumentJumpHistory,
     onNavigate: (BookDocumentNavigationTarget) -> Unit,
     onReturn: () -> Unit,
-    actions: @Composable RowScope.() -> Unit,
+    actions: @Composable ReaderChromeBottomBarScope.() -> Unit,
 ) {
     val snapshot = seekState.snapshot?.takeIf { it.paged == (mode != BookDocumentReadingMode.SCROLL) }
     if (snapshot == null) {

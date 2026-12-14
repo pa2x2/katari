@@ -546,6 +546,16 @@
     <string name="model_artifacts_failure_storage">Could not save the model: %s</string>
     <string name="model_artifacts_failure_preparation">Could not prepare the model: %s</string>
     <string name="model_artifacts_failure_unknown">unknown error</string>
+    <string name="model_artifacts_downloaded">Downloaded</string>
+    <string name="model_artifacts_needed">Needs %s download</string>
+    <string name="model_artifacts_downloading">Downloading models…</string>
+    <string name="model_artifacts_preparing">Preparing models…</string>
+    <string name="model_artifacts_in_use">In use</string>
+    <string name="model_artifacts_unused">Not used by this profile</string>
+    <string name="model_artifacts_obsolete">No longer used</string>
+    <string name="model_artifacts_obsolete_reason">Not needed by anything in this build</string>
+    <string name="model_artifacts_delete_title">Delete %s?</string>
+    <string name="model_artifacts_storage_summary">%1$s · %2$s no longer used</string>
     <string name="on_device_models">On-device models</string>
     <string name="model_compute_title">Run models on</string>
     <string name="model_compute_automatic">Automatic</string>
@@ -565,7 +575,7 @@
     <string name="text_recognition_settings_summary">Recognition engine, languages, and downloaded models</string>
     <string name="text_recognition_settings_playground">Recognition playground</string>
     <string name="text_recognition_settings_group_recognition">Recognition</string>
-    <string name="text_recognition_settings_try_it">Try it</string>
+    <string name="settings_try_it">Try it</string>
     <string name="text_recognition_settings_try_it_summary">Recognizes an image with the settings above, including changes you haven\'t saved.</string>
     <string name="text_recognition_settings_read_with">Read with %s</string>
     <string name="text_recognition_settings_engine">Recognition engine</string>
@@ -578,21 +588,11 @@
     <string name="text_recognition_languages_choice_required">Needs a choice</string>
     <string name="text_recognition_languages_choose_pipeline">Choose how to read this language</string>
     <string name="text_recognition_languages_unavailable">Not available in this build</string>
-    <string name="text_recognition_languages_models_downloaded">Downloaded</string>
-    <string name="text_recognition_languages_models_needed">Needs %s download</string>
-    <string name="text_recognition_languages_models_downloading">Downloading models…</string>
-    <string name="text_recognition_languages_models_preparing">Preparing models…</string>
     <string name="text_recognition_languages_removed">Removed your choice for %s</string>
-    <string name="text_recognition_models_in_use">In use</string>
-    <string name="text_recognition_models_unused">Not used by this profile</string>
-    <string name="text_recognition_models_obsolete">No longer used</string>
-    <string name="text_recognition_models_obsolete_reason">Not needed by any engine in this build</string>
     <string name="text_recognition_models_used_for">Used for %s</string>
     <string name="text_recognition_models_used_for_every_language">Used for every language</string>
-    <string name="text_recognition_models_delete_title">Delete %s?</string>
     <string name="text_recognition_models_delete_message">%1$s pages will ask to download it again (%2$s) before their text can be recognized.</string>
     <string name="text_recognition_models_delete_message_every_language">Every language will ask to download it again (%s) before its text can be recognized.</string>
-    <string name="text_recognition_models_storage_summary">%1$s · %2$s no longer used</string>
     <string name="text_recognition_settings_choose_engine">Choose recognition engine</string>
     <string name="text_recognition_settings_pipeline_for">%s recognition</string>
     <string name="text_recognition_settings_use_pipeline_for">Use for %s</string>
@@ -605,13 +605,13 @@
     <string name="text_recognition_settings_models_ready">All models downloaded</string>
     <string name="text_recognition_settings_download_models">Download %s</string>
     <string name="text_recognition_settings_text_language">Text language</string>
-    <string name="text_recognition_settings_choose_image">Choose an image</string>
+    <string name="action_choose_image">Choose an image</string>
     <string name="recognizing_text">Recognizing text…</string>
     <string name="text_recognition_settings_no_text">No text found in this image</string>
     <string name="text_recognition_settings_unsupported">%s text cannot be recognized with these settings</string>
     <string name="text_recognition_settings_failed">Recognition failed: %s</string>
     <string name="text_recognition_settings_failed_unknown">Recognition failed. Try again.</string>
-    <string name="text_recognition_settings_duration">%.1f s</string>
+    <string name="duration_seconds_tenths">%.1f s</string>
     <string name="provided_by">%1$s from %2$s</string>
     <string name="text_recognition_engine_best_for">Best for: %s</string>
     <string name="text_recognition_engine_more_scripts">+%d more</string>
@@ -1473,7 +1473,26 @@
     <string name="image_scaling_standard">Standard</string>
     <!-- AMD FidelityFX Super Resolution 1, a scaling filter's product name -->
     <string name="image_scaling_fsr_1" translatable="false">FSR 1</string>
-    <string name="pref_image_enhancement">Image enhancement</string>
+    <string name="pref_image_upscaling">Upscaling</string>
+    <string name="image_enhancement_title">Image enhancement</string>
+    <string name="image_enhancement_settings_summary">Upscaling and downloaded models</string>
+    <string name="image_enhancement_reader_pages">Pages in the reader</string>
+    <string name="image_enhancement_reader_pages_info">Every series starts with this. A series can change it in the reader\'s Appearance tab.</string>
+    <!-- A series' upscaling names a model this device doesn't have, such as one imported on another device -->
+    <string name="image_enhancement_model_missing">Uses a model that isn\'t on this device</string>
+    <!-- Takes the download's size -->
+    <string name="image_enhancement_needs_download">Upscaling needs a %1$s download</string>
+    <string name="image_enhancement_enhancing_page">Enhancing this page…</string>
+    <string name="image_enhancement_enhancing_picture">Enhancing the picture…</string>
+    <string name="image_enhancement_failed">Couldn\'t enhance the picture</string>
+    <string name="image_enhancement_compare">Compare on a picture</string>
+    <string name="image_enhancement_compare_summary">Shows a picture before and after, with the time it took</string>
+    <!-- Labels the unchanged half of a picture compared before and after enhancement -->
+    <string name="image_compare_before">Before</string>
+    <!-- Labels the enhanced half of a picture compared before and after enhancement -->
+    <string name="image_compare_after">After</string>
+    <string name="image_enhancement_models_used">Used for upscaling</string>
+    <string name="image_enhancement_models_delete_message">Upscaling will ask to download it again (%s) before it enhances pages.</string>
     <string name="pref_custom_brightness">Custom brightness</string>
     <string name="pref_grayscale">Grayscale</string>
     <string name="pref_inverted_colors">Inverted</string>

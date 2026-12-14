@@ -4,19 +4,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.ModelArtifactStore
+import app.katari.model.artifacts.ui.usage.ModelArtifactUser
+import app.katari.model.artifacts.ui.usage.StoredModels
+import app.katari.model.artifacts.ui.usage.observeStoredModels
 import app.katari.text.recognition.api.TextRecognitionFeature
 import app.katari.text.recognition.api.host.TextRecognitionHostActions
-import app.katari.text.recognition.ui.models.TextRecognitionStoredModels
-import app.katari.text.recognition.ui.models.observeStoredModels
 import app.katari.text.recognition.ui.settings.TextRecognitionSettingsController
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import eu.kanade.presentation.more.settings.screen.models.PickedImageDecoder
 import eu.kanade.presentation.more.settings.screen.textrecognition.language.LibrarySeriesLanguages
 import eu.kanade.presentation.more.settings.screen.textrecognition.language.textRecognitionSuggestedLanguages
-import eu.kanade.presentation.more.settings.screen.textrecognition.playground.TextRecognitionPlaygroundImageDecoder
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
@@ -35,9 +36,10 @@ class TextRecognitionSettingsViewModel(
     feature: TextRecognitionFeature,
     val hostActions: TextRecognitionHostActions,
     modelStore: ModelArtifactStore,
-    private val playgroundImages: TextRecognitionPlaygroundImageDecoder,
+    private val playgroundImages: PickedImageDecoder,
     preferenceStore: PreferenceStore,
     seriesLanguages: LibrarySeriesLanguages,
+    modelUsers: Set<ModelArtifactUser>,
 ) : ViewModel() {
     /** The playground language last chosen, so trying another image does not start from the device language. */
     private val playgroundLanguage = preferenceStore.getString(Preference.appStateKey(PLAYGROUND_LANGUAGE_KEY), "")
@@ -52,7 +54,7 @@ class TextRecognitionSettingsViewModel(
     val state = controller.state
 
     /** Downloaded model revisions by what they are for, for the storage summary. */
-    val storedModels: StateFlow<TextRecognitionStoredModels?> = hostActions.observeStoredModels(modelStore)
+    val storedModels: StateFlow<StoredModels?> = modelStore.observeStoredModels(modelUsers)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setPlaygroundLanguage(language: LanguageTag) {
@@ -70,7 +72,7 @@ class TextRecognitionSettingsViewModel(
     fun tryImage(uri: DocumentUri) {
         viewModelScope.launch {
             val image = withIOContext { playgroundImages.decode(uri) } ?: return@launch
-            controller.runPlayground(image.preview, image.recognition)
+            controller.runPlayground(image.preview, image.pixels)
         }
     }
 

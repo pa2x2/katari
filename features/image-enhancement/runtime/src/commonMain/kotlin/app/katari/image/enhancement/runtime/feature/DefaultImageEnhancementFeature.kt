@@ -7,8 +7,9 @@ import app.katari.image.enhancement.api.preparation.ImageEnhancementRequirement
 import app.katari.image.enhancement.api.preparation.ReadyImageEnhancement
 import app.katari.image.enhancement.api.preset.ImageColouring
 import app.katari.image.enhancement.api.preset.ImageEnhancementPreset
+import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
+import app.katari.image.enhancement.api.provider.KnownImageEnhancementProvider
 import app.katari.image.enhancement.api.request.ImageEnhancementRequest
-import app.katari.image.enhancement.api.result.EnhancedImage
 import app.katari.image.enhancement.api.result.ImageEnhancementExecution
 import app.katari.image.enhancement.api.step.ImageEnhancementStepId
 import app.katari.image.enhancement.runtime.cache.EnhancedImageCache
@@ -23,6 +24,7 @@ import app.katari.image.enhancement.runtime.tiling.toGrey
 import app.katari.image.enhancement.spi.step.ImageEnhancementStep
 import app.katari.image.enhancement.spi.step.ImageEnhancementStepAvailability
 import app.katari.model.artifacts.api.ModelArtifactStore
+import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.state.InstalledModelArtifact
 import app.katari.model.artifacts.api.state.InstalledModelArtifacts
 import app.katari.model.image.ArgbPixels
@@ -38,6 +40,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import kotlin.time.TimeSource
 
 /**
  * Serves enhanced images from the cache and otherwise enhances one image at a time: model inference saturates the
@@ -52,7 +55,16 @@ internal class DefaultImageEnhancementFeature(
 ) : ImageEnhancementFeature {
     private val turn = Mutex()
 
+    override val providers: List<KnownImageEnhancementProvider> get() = registry.providers
+
     override val presets: List<ImageEnhancementPreset> get() = registry.presets
+
+    override fun models(preset: ImageEnhancementPresetId): List<ModelArtifactDescriptor> {
+        val known = registry.preset(preset) ?: return emptyList()
+        return (known.greySteps + known.colourSteps).distinct()
+            .flatMap { registry.step(it)?.models.orEmpty() }
+            .distinct()
+    }
 
     override suspend fun prepare(request: ImageEnhancementRequest): ImageEnhancementPreparation {
         val preset = registry.preset(request.preset)
@@ -94,11 +106,9 @@ internal class DefaultImageEnhancementFeature(
             val colouring = withContext(inferenceDispatcher) { image.colouring() }
             val chain = prepared.preset.steps(colouring).map(prepared.steps::getValue)
             val key = cacheKey(image, prepared.preset, colouring, chain, installed)
-            val enhanced = cached(key, image) ?: turn.withLock {
+            cached(key, image) ?: turn.withLock {
                 cached(key, image) ?: run(key, image, colouring, StepChain(chain), InstalledModelArtifacts(installed))
             }
-            enhanced?.let(ImageEnhancementExecution::Success)
-                ?: ImageEnhancementExecution.Failed("The enhanced image could not be stored")
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -106,8 +116,9 @@ internal class DefaultImageEnhancementFeature(
         }
     }
 
-    private suspend fun cached(key: EnhancementCacheKey, image: ModelImage): EnhancedImage? =
+    private suspend fun cached(key: EnhancementCacheKey, image: ModelImage): ImageEnhancementExecution.Success? =
         withContext(ioDispatcher) { cache.read(key, image.key) }
+            ?.let { ImageEnhancementExecution.Success(it, took = null) }
 
     private suspend fun run(
         key: EnhancementCacheKey,
@@ -115,7 +126,8 @@ internal class DefaultImageEnhancementFeature(
         colouring: ImageColouring,
         chain: StepChain,
         models: InstalledModelArtifacts,
-    ): EnhancedImage? {
+    ): ImageEnhancementExecution {
+        val started = TimeSource.Monotonic.markNow()
         val scale = chain.scale
         val bands = withContext(inferenceDispatcher) {
             bands(image.size, scale).map { band ->
@@ -132,10 +144,13 @@ internal class DefaultImageEnhancementFeature(
                 band.top * scale until band.bottom * scale to png.toByteArray()
             }
         }
-        return withContext(ioDispatcher) {
-            val stored = cache.write(key, image.size.width * scale, image.size.height * scale, scale, bands)
-            if (stored) cache.read(key, image.key) else null
+        val took = started.elapsedNow()
+        val stored = withContext(ioDispatcher) {
+            val written = cache.write(key, image.size.width * scale, image.size.height * scale, scale, bands)
+            if (written) cache.read(key, image.key) else null
         }
+        return stored?.let { ImageEnhancementExecution.Success(it, took) }
+            ?: ImageEnhancementExecution.Failed("The enhanced image could not be stored")
     }
 
     private fun cacheKey(

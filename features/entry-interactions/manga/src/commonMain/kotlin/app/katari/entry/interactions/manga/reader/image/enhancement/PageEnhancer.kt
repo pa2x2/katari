@@ -8,18 +8,21 @@ import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.image.enhancement.api.request.ImageEnhancementRequest
 import app.katari.image.enhancement.api.result.ImageEnhancementExecution
 import app.katari.model.image.ImageSize
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import kotlin.math.ceil
 
 /**
  * Enhances shown pages with [preset] and draws them from the result. [displayProfile] is the screen's ICC profile, as
- * pages open with it.
+ * pages open with it. [enhancing] counts the pages being enhanced now.
  */
 internal class PageEnhancer(
     private val feature: ImageEnhancementFeature,
     private val preset: ImageEnhancementPresetId,
     private val displayProfile: ByteArray?,
+    private val enhancing: MutableStateFlow<Int>,
 ) {
     /**
      * Enhances [image], laid out at [fittedScale] screen pixels per image pixel, unless it is shown at or below its own
@@ -32,7 +35,7 @@ internal class PageEnhancer(
             val shown =
                 ImageSize(ceil(file.size.width * fittedScale).toInt(), ceil(file.size.height * fittedScale).toInt())
             when (val preparation = feature.prepare(ImageEnhancementRequest(file, preset, shown))) {
-                is ImageEnhancementPreparation.Ready -> when (val result = feature.enhance(preparation.enhancement)) {
+                is ImageEnhancementPreparation.Ready -> when (val result = enhance(preparation)) {
                     is ImageEnhancementExecution.Success ->
                         image.showEnhanced(EnhancedPageSource(result.image, image.bounds, displayProfile))
                     is ImageEnhancementExecution.PreparationChanged, is ImageEnhancementExecution.Failed ->
@@ -42,6 +45,15 @@ internal class PageEnhancer(
                 // Shown in the series' enhancement setup, which resolves it; the page shows as it is meanwhile
                 is ImageEnhancementRequirement -> logcat { "Page not enhanced with ${preset.value}: $preparation" }
             }
+        }
+    }
+
+    private suspend fun enhance(ready: ImageEnhancementPreparation.Ready): ImageEnhancementExecution {
+        enhancing.update { it + 1 }
+        try {
+            return feature.enhance(ready.enhancement)
+        } finally {
+            enhancing.update { it - 1 }
         }
     }
 }

@@ -9,8 +9,8 @@ import app.katari.image.enhancement.spi.step.ImageEnhancementStep
 /**
  * Everything one provider contributes: its catalog entry, its steps, and its presets.
  *
- * A provider excluded from the build contributes its catalog without [implementations], so hosts can list it and
- * explain why it cannot be chosen.
+ * A provider excluded from the build, or that can't run where the app runs, contributes its catalog without
+ * [implementations], so hosts can list it and explain why it cannot be chosen.
  */
 data class ImageEnhancementProviderContribution(
     val provider: KnownImageEnhancementProvider,

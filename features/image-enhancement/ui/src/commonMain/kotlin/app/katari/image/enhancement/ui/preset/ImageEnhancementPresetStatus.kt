@@ -1,0 +1,63 @@
+package app.katari.image.enhancement.ui.preset
+
+import app.katari.image.enhancement.api.ImageEnhancementFeature
+import app.katari.image.enhancement.api.preset.ImageEnhancementPreset
+import app.katari.image.enhancement.api.provider.runs
+import app.katari.model.artifacts.api.ModelArtifactStore
+import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
+import app.katari.model.artifacts.api.observe
+import app.katari.model.artifacts.api.state.ModelArtifactFailure
+import app.katari.model.artifacts.api.state.ModelArtifactState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+
+/** Whether the upscaling a setting picks can run on this device, and what it waits for until it can. */
+sealed interface ImageEnhancementPresetStatus {
+    data object Off : ImageEnhancementPresetStatus
+
+    /**
+     * The setting names a preset this device can't run, such as an imported one picked on another device, or one whose
+     * provider this build or device leaves out.
+     */
+    data object Unavailable : ImageEnhancementPresetStatus
+
+    data class Models(
+        val preset: ImageEnhancementPreset,
+        val models: List<ModelArtifactDescriptor>,
+        val states: Map<ModelArtifactDescriptor, ModelArtifactState>,
+    ) : ImageEnhancementPresetStatus {
+        val ready: Boolean
+            get() = models.all { states[it] is ModelArtifactState.Installed }
+
+        /** The models a download has to be approved for: those neither downloaded nor on their way. */
+        val toDownload: List<ModelArtifactDescriptor>
+            get() = models.filter { model ->
+                states[model].let {
+                    it == null || it == ModelArtifactState.NotInstalled ||
+                        it is ModelArtifactState.Failed
+                }
+            }
+
+        val failure: ModelArtifactFailure?
+            get() = models.firstNotNullOfOrNull { (states[it] as? ModelArtifactState.Failed)?.failure }
+    }
+}
+
+/** Where the upscaling setting's [preset] stands, following its models' downloads; empty is off. */
+fun ImageEnhancementFeature.observePresetStatus(
+    store: ModelArtifactStore,
+    preset: String,
+): Flow<ImageEnhancementPresetStatus> {
+    if (preset.isEmpty()) return flowOf(ImageEnhancementPresetStatus.Off)
+    val known = presets.firstOrNull { it.id.value == preset && runs(it) }
+        ?: return flowOf(ImageEnhancementPresetStatus.Unavailable)
+    val models = models(known.id)
+    return store.observe(models).map { ImageEnhancementPresetStatus.Models(known, models, it) }
+}
+
+/** The states of every preset's models, for a list of the presets to choose from. */
+fun ImageEnhancementFeature.observePresetModels(
+    store: ModelArtifactStore,
+): Flow<Map<ModelArtifactDescriptor, ModelArtifactState>> =
+    store.observe(presets.flatMap { models(it.id) }.distinct())

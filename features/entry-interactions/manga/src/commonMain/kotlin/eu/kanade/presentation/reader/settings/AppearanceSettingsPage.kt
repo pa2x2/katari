@@ -35,10 +35,14 @@ private val themes = mapOf(
 
 /**
  * The comic's Appearance tab: the background, how pages are scaled and laid out in the reading mode in use, how sharp
- * they are drawn, and the colour filters over them.
+ * they are drawn, how they are upscaled, and the colour filters over them. With [showsImageEnhancement] it scrolls to the
+ * upscaling.
  */
 @Composable
-internal fun ColumnScope.AppearanceSettingsPage(screenModel: ReaderSettingsScreenModel) {
+internal fun ColumnScope.AppearanceSettingsPage(
+    screenModel: ReaderSettingsScreenModel,
+    showsImageEnhancement: Boolean,
+) {
     val settings = screenModel.settings
     val scope = rememberCoroutineScope()
     ViewerSettingTiles(
@@ -60,6 +64,9 @@ internal fun ColumnScope.AppearanceSettingsPage(screenModel: ReaderSettingsScree
         RowGroupGap()
         PageSharpnessSettings(settings)
     }
+
+    RowGroupGap()
+    ImageEnhancementSettings(settings, screenModel.pageEnhancement, bringIntoView = showsImageEnhancement)
 
     RowGroupGap()
     ColorFilterSettings(screenModel)

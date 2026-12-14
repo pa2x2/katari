@@ -200,6 +200,7 @@ include(
     ":features:image-enhancement:providers:on-device",
     ":features:image-enhancement:runtime",
     ":features:image-enhancement:spi",
+    ":features:image-enhancement:ui",
     ":features:language:api",
     ":features:language:runtime",
     ":features:library-update",

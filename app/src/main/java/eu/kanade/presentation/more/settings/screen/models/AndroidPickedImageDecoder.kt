@@ -1,4 +1,4 @@
-package eu.kanade.presentation.more.settings.screen.textrecognition.playground
+package eu.kanade.presentation.more.settings.screen.models
 
 import android.app.Application
 import android.graphics.Bitmap
@@ -11,18 +11,18 @@ import app.katari.text.recognition.ui.playground.BitmapModelImage
 import dev.zacsweers.metro.Inject
 import tachiyomi.domain.storage.DocumentUri
 
-/** Reads the picked content once for its key and decodes it into a software bitmap, which recognition reads whole. */
+/** Reads the picked content once for its key and decodes it into a software bitmap, which models read whole. */
 @Inject
-class AndroidTextRecognitionPlaygroundImageDecoder(
+class AndroidPickedImageDecoder(
     private val application: Application,
-) : TextRecognitionPlaygroundImageDecoder {
-    override fun decode(uri: DocumentUri): TextRecognitionPlaygroundImage? {
+) : PickedImageDecoder {
+    override fun decode(uri: DocumentUri): PickedImage? {
         val contentUri = uri.value.toUri()
         val key = application.contentResolver.openInputStream(contentUri)?.use(ImageContentKey::sha256) ?: return null
         val bitmap = decodeBitmap(contentUri)
-        return TextRecognitionPlaygroundImage(
+        return PickedImage(
             preview = bitmap.asImageBitmap(),
-            recognition = BitmapModelImage(bitmap, key),
+            pixels = BitmapModelImage(bitmap, key),
         )
     }
 
@@ -37,7 +37,7 @@ class AndroidTextRecognitionPlaygroundImageDecoder(
         }
 
     private companion object {
-        /** Keeps a tried image legible for recognition without holding a camera-sized bitmap. */
+        /** Keeps a tried image legible for models without holding a camera-sized bitmap. */
         const val MAXIMUM_EDGE = 2400
     }
 }

@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ChromeReaderMode
 import app.katari.icons.materialsymbols.rounded.AccountCircle
+import app.katari.icons.materialsymbols.rounded.AutoAwesome
 import app.katari.icons.materialsymbols.rounded.CloudSync
 import app.katari.icons.materialsymbols.rounded.Code
 import app.katari.icons.materialsymbols.rounded.CollectionsBookmark
@@ -261,6 +262,12 @@ private fun itemGroups() = listOf(
                 subtitleRes = MR.strings.text_recognition_settings_summary,
                 icon = MaterialSymbols.Rounded.DocumentScanner,
                 screen = SettingsTextRecognitionScreen(),
+            ),
+            Item(
+                titleRes = MR.strings.image_enhancement_title,
+                subtitleRes = MR.strings.image_enhancement_settings_summary,
+                icon = MaterialSymbols.Rounded.AutoAwesome,
+                screen = SettingsImageEnhancementScreen(),
             ),
         ),
     ),

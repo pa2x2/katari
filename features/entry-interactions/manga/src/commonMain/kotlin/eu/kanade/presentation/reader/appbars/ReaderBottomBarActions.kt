@@ -1,6 +1,5 @@
 package eu.kanade.presentation.reader.appbars
 
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
@@ -9,10 +8,12 @@ import app.katari.entry.interactions.manga.reader.text.ui.MangaReaderTextShortcu
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBarAction
+import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBarScope
 import app.katari.icons.custommaterialsymbols.CustomMaterialSymbols
 import app.katari.icons.custommaterialsymbols.rounded.CropOff
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ViewList
+import app.katari.icons.materialsymbols.rounded.AutoAwesome
 import app.katari.icons.materialsymbols.rounded.Crop
 import app.katari.icons.materialsymbols.rounded.PlayArrow
 import app.katari.icons.materialsymbols.rounded.Settings
@@ -27,7 +28,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * asks for, so the button would do nothing.
  */
 @Composable
-fun RowScope.ReaderBottomBarActions(
+fun ReaderChromeBottomBarScope.ReaderBottomBarActions(
     readingMode: ReadingMode,
     onClickReadingMode: () -> Unit,
     orientation: ReaderOrientation,
@@ -42,6 +43,8 @@ fun RowScope.ReaderBottomBarActions(
     textTranslationActive: Boolean,
     /** Null where the platform has no text features, which leaves out their button. */
     onClickTextTranslation: (() -> Unit)?,
+    upscalingActive: Boolean,
+    onClickUpscaling: () -> Unit,
     onClickSettings: () -> Unit,
 ) {
     val readingModeDescription = stringResource(readingMode.stringRes)
@@ -93,6 +96,17 @@ fun RowScope.ReaderBottomBarActions(
             shortcut = MangaReaderTextShortcuts.Translate,
         )
     }
+
+    val upscalingState = stringResource(if (upscalingActive) MR.strings.on else MR.strings.off)
+    ReaderChromeBottomBarAction(
+        icon = MaterialSymbols.Rounded.AutoAwesome,
+        contentDescription = stringResource(MR.strings.pref_image_upscaling),
+        onClick = onClickUpscaling,
+        modifier = Modifier.semantics { stateDescription = upscalingState },
+        tone = if (upscalingActive) ContentTone.Primary else ContentTone.Inherit,
+        // The Appearance tab has it too, so a crowded row leaves it out
+        optional = true,
+    )
 
     ReaderChromeBottomBarAction(
         icon = MaterialSymbols.Rounded.Settings,

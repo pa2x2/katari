@@ -1,0 +1,80 @@
+package app.katari.entry.interactions.manga.reader.image.enhancement
+
+import app.katari.entry.interactions.manga.reader.image.profile.DisplayProfile
+import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
+import app.katari.image.enhancement.api.ImageEnhancementFeature
+import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
+import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
+import app.katari.image.enhancement.ui.preset.observePresetStatus
+import app.katari.model.artifacts.api.ModelArtifactStore
+import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
+import eu.kanade.tachiyomi.ui.reader.viewer.current
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.take
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * The reader's upscaling: what enhances pages under the open series' settings, where its models stand, and the
+ * series whose models are missing, which the reader tells about once per series while the app runs.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal class ReaderPageEnhancement(
+    val feature: ImageEnhancementFeature,
+    private val store: ModelArtifactStore,
+    private val settings: StateFlow<MangaReaderSettingsBindings?>,
+    scope: CoroutineScope,
+) {
+    private val pagesEnhancing = MutableStateFlow(0)
+
+    /** Whether a page the viewer shows is being enhanced now. */
+    val enhancingPage: StateFlow<Boolean> = pagesEnhancing.map { it > 0 }
+        .stateIn(scope, SharingStarted.Eagerly, false)
+
+    private val seriesStatus = settings.filterNotNull().flatMapLatest { bindings ->
+        val preset = bindings.imageEnhancementPreset
+        preset.state.map { it.effectiveValue }.distinctUntilChanged()
+            .flatMapLatest { feature.observePresetStatus(store, it) }
+            .map { SeriesStatus(preset.entryId, it) }
+    }.shareIn(scope, SharingStarted.Eagerly, replay = 1)
+
+    val status: StateFlow<ImageEnhancementPresetStatus> = seriesStatus.map { it.status }
+        .stateIn(scope, SharingStarted.Eagerly, ImageEnhancementPresetStatus.Off)
+
+    /** A series opened with models its upscaling still has to download, the first time it opens while the app runs. */
+    val missingModels: Flow<ImageEnhancementPresetStatus.Models> = settings.filterNotNull().flatMapLatest {
+        seriesStatus.take(1)
+    }
+        .filter { (series, status) ->
+            status is ImageEnhancementPresetStatus.Models && status.toDownload.isNotEmpty() &&
+                (series == null || announcedSeries.add(series))
+        }
+        .map { it.status }
+        .filterIsInstance()
+
+    /** What enhances pages as they open under the current settings, or null while upscaling is off. */
+    fun enhancer(): PageEnhancer? = settings.value?.imageEnhancementPreset?.current?.takeIf(String::isNotEmpty)?.let {
+        PageEnhancer(feature, ImageEnhancementPresetId(it), DisplayProfile.bytes, pagesEnhancing)
+    }
+
+    fun download(approvals: List<ModelArtifactDownloadApproval>) = approvals.forEach(store::download)
+
+    private data class SeriesStatus(val series: Long?, val status: ImageEnhancementPresetStatus)
+
+    private companion object {
+        // Series told about since the app started, so reopening one doesn't tell again until the next launch
+        val announcedSeries: MutableSet<Long> = ConcurrentHashMap.newKeySet()
+    }
+}

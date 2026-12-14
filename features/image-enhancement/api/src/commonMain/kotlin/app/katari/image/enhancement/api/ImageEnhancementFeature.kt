@@ -3,8 +3,11 @@ package app.katari.image.enhancement.api
 import app.katari.image.enhancement.api.preparation.ImageEnhancementPreparation
 import app.katari.image.enhancement.api.preparation.ReadyImageEnhancement
 import app.katari.image.enhancement.api.preset.ImageEnhancementPreset
+import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
+import app.katari.image.enhancement.api.provider.KnownImageEnhancementProvider
 import app.katari.image.enhancement.api.request.ImageEnhancementRequest
 import app.katari.image.enhancement.api.result.ImageEnhancementExecution
+import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 
 /**
  * Domain-agnostic enhancement of still images by a preset's steps.
@@ -13,8 +16,14 @@ import app.katari.image.enhancement.api.result.ImageEnhancementExecution
  * and whether the image needs enhancing at all.
  */
 interface ImageEnhancementFeature {
-    /** The presets of the providers in this build, in the providers' order. */
+    /** Every provider in the catalog, including those this build or device can't run, with the reason. */
+    val providers: List<KnownImageEnhancementProvider>
+
+    /** The presets of the providers in the catalog, in the providers' order. */
     val presets: List<ImageEnhancementPreset>
+
+    /** The models [preset]'s steps need, for grey and colour images alike; empty when its provider isn't included. */
+    fun models(preset: ImageEnhancementPresetId): List<ModelArtifactDescriptor>
 
     suspend fun prepare(request: ImageEnhancementRequest): ImageEnhancementPreparation
 
