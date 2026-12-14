@@ -3,19 +3,12 @@ package eu.kanade.tachiyomi.ui.reader.viewer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
-import app.katari.core.image.draw.sharpeningEffect
-import app.katari.entry.interactions.manga.reader.image.filter.LocalPageDrawFilter
+import app.katari.entry.interactions.manga.reader.image.filter.LocalPageFilters
+import app.katari.entry.interactions.manga.reader.image.filter.PageFilters
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.presentation.kit.content.PageBackground
@@ -26,8 +19,6 @@ import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagedViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerDirection
 import eu.kanade.tachiyomi.ui.reader.viewer.strip.Content
 import eu.kanade.tachiyomi.ui.reader.viewer.strip.StripViewer
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
 
 /**
  * The viewer for [mode], a resolved reading mode, showing the pages for [controller]. [openPageInWebView] opens a
@@ -61,23 +52,14 @@ internal fun ReaderPages(
     val inverted by settings.invertedColors.state.collectAsState()
     val scaling by settings.imageScaling.state.collectAsState()
     val sharpening by settings.imageSharpening.state.collectAsState()
-    val drawFilter = remember(scaling.effectiveValue) { scaling.effectiveValue.filter() }
-    val sharpened = remember(sharpening.effectiveValue) { sharpeningEffect(sharpening.effectiveValue / MAX_SHARPENING) }
-    val still = rememberPagesStill(viewer)
-    val stillFilter = remember(drawFilter, still) { { drawFilter.takeIf { still.value } } }
+    val filters = PageFilters(scaling.effectiveValue, sharpening.effectiveValue / MAX_SHARPENING)
     PageCanvas(
         background = pageBackground(theme.effectiveValue),
         grayscale = grayscale.effectiveValue,
         inverted = inverted.effectiveValue,
-        modifier = modifier.fillMaxSize().graphicsLayer {
-            val filtered = still.value && (sharpened != null || drawFilter != null)
-            // Over the zoomed pages rather than in them, so it sharpens screen pixels however far a page is zoomed
-            renderEffect = sharpened.takeIf { still.value }
-            // Kept between frames while the pages hold still, so what moves over them doesn't filter them again
-            compositingStrategy = if (filtered) CompositingStrategy.Offscreen else CompositingStrategy.Auto
-        },
+        modifier = modifier.fillMaxSize(),
     ) {
-        CompositionLocalProvider(LocalPageDrawFilter provides stillFilter) {
+        CompositionLocalProvider(LocalPageFilters provides filters) {
             // A viewer replacing one of the same class (left to right after right to left, say) must not inherit its
             // composition: effects keyed on the window, such as the one telling the paged viewer it has two panes,
             // would not run again for it
@@ -90,21 +72,6 @@ internal fun ReaderPages(
             }
         }
     }
-}
-
-// Filtering runs only once the pages hold still: run every frame of a scroll over the whole screen, it takes a phone's
-// GPU longer than the frame has
-@Composable
-private fun rememberPagesStill(viewer: ReaderViewer): State<Boolean> {
-    val still = remember(viewer) { mutableStateOf(false) }
-    LaunchedEffect(viewer) {
-        snapshotFlow { viewer.pagesPlacement() }.collectLatest {
-            still.value = false
-            delay(SETTLE_MILLIS)
-            still.value = true
-        }
-    }
-    return still
 }
 
 /** Whether the reader theme follows each page's own margins, which the viewers then read from the page. */
@@ -125,9 +92,6 @@ internal fun pageBackground(readerTheme: Int): PageBackground = when (readerThem
 }
 
 private const val AUTOMATIC_THEME = 3
-
-// Long enough to outlast the gap between a fling's frames, short enough to sharpen soon after the pages stop
-private const val SETTLE_MILLIS = 150L
 
 // The sharpening setting's strongest, which runs the sharpening at its full strength
 private const val MAX_SHARPENING = 100f
