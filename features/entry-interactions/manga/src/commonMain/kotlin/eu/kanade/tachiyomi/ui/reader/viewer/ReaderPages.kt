@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import app.katari.core.image.draw.sharpeningEffect
 import app.katari.entry.interactions.manga.reader.image.filter.LocalPageDrawFilter
+import app.katari.entry.interactions.manga.reader.image.filter.LocalPageFilters
+import app.katari.entry.interactions.manga.reader.image.filter.PageFilters
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.presentation.kit.content.PageBackground
@@ -61,8 +63,15 @@ internal fun ReaderPages(
     val inverted by settings.invertedColors.state.collectAsState()
     val scaling by settings.imageScaling.state.collectAsState()
     val sharpening by settings.imageSharpening.state.collectAsState()
-    val drawFilter = remember(scaling.effectiveValue) { scaling.effectiveValue.filter() }
-    val sharpened = remember(sharpening.effectiveValue) { sharpeningEffect(sharpening.effectiveValue / MAX_SHARPENING) }
+    val filters = PageFilters(scaling.effectiveValue, sharpening.effectiveValue / MAX_SHARPENING)
+    // The long strip renders its pages through the filters as it decodes them
+    val drawnFilters = viewer is PagedViewer
+    val drawFilter = remember(scaling.effectiveValue, drawnFilters) {
+        scaling.effectiveValue.filter().takeIf { drawnFilters }
+    }
+    val sharpened = remember(sharpening.effectiveValue, drawnFilters) {
+        sharpeningEffect(filters.sharpening).takeIf { drawnFilters }
+    }
     val still = rememberPagesStill(viewer)
     val stillFilter = remember(drawFilter, still) { { drawFilter.takeIf { still.value } } }
     PageCanvas(
@@ -77,7 +86,7 @@ internal fun ReaderPages(
             compositingStrategy = if (filtered) CompositingStrategy.Offscreen else CompositingStrategy.Auto
         },
     ) {
-        CompositionLocalProvider(LocalPageDrawFilter provides stillFilter) {
+        CompositionLocalProvider(LocalPageDrawFilter provides stillFilter, LocalPageFilters provides filters) {
             // A viewer replacing one of the same class (left to right after right to left, say) must not inherit its
             // composition: effects keyed on the window, such as the one telling the paged viewer it has two panes,
             // would not run again for it

@@ -94,9 +94,10 @@ internal fun StripPage(
                         layout = shown.layout,
                         width = width,
                         onFailed = contentState::fail,
-                        magnification = { viewer.zoom.scale },
                         modifier = Modifier.fillMaxSize(),
-                        prepared = { viewer.preparation.take(page, shown.cropBorders, shown.layout, width) },
+                        prepared = { filters ->
+                            viewer.preparation.take(page, shown.cropBorders, shown.layout, width, filters)
+                        },
                     )
                     PageTextLayer(
                         surface = textSurface,

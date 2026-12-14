@@ -15,13 +15,13 @@ import androidx.compose.ui.unit.IntOffset
  * that meet at a fractional pixel partly covered, a line of the backdrop between them; without it, each pixel along
  * the shared edge belongs to exactly one of them.
  */
-@Composable
-internal fun rememberPageImagePaint(): Paint = remember {
-    Paint().apply {
-        isAntiAlias = false
-        filterQuality = FilterQuality.Medium
-    }
+internal fun pageImagePaint(): Paint = Paint().apply {
+    isAntiAlias = false
+    filterQuality = FilterQuality.Medium
 }
+
+@Composable
+internal fun rememberPageImagePaint(): Paint = remember { pageImagePaint() }
 
 /** Draws [block] in [piece]'s own coordinates, the image's pixels from the piece's top-left corner. */
 internal inline fun DrawScope.inPiece(piece: PageImagePiece, crossinline block: DrawScope.() -> Unit) {
