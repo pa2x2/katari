@@ -39,18 +39,17 @@ internal fun LnReaderSettings.convertAppSettings(settings: LnReaderAppSettings) 
     settings.refreshNovelMetadata?.let { write("auto_update_metadata", BooleanPreferenceValue(it)) }
     settings.defaultChapterSort?.let(::convertDefaultChapterSort)
     leaveBehindHeld(
-        settings.disableHapticFeedback to LnReaderSettingLabels.DISABLE_HAPTIC_FEEDBACK,
-        settings.disableLoadingAnimations to LnReaderSettingLabels.DISABLE_LOADING_ANIMATIONS,
-        settings.chapterDownloadCooldownMs to LnReaderSettingLabels.CHAPTER_DOWNLOAD_COOLDOWN,
-        settings.timeTrackingEnabled to LnReaderSettingLabels.ENABLE_TIME_TRACKING,
-        settings.inactivityTimeoutMs to LnReaderSettingLabels.INACTIVITY_TIMEOUT,
-        settings.showLabelsInNav to LnReaderSettingLabels.ALWAYS_SHOW_NAV_LABELS,
-        settings.useFabForContinueReading to LnReaderSettingLabels.USE_FAB,
-        settings.hideBackdrop to LnReaderSettingLabels.HIDE_BACKDROP,
-        settings.useLibraryFAB to LnReaderSettingLabels.LIBRARY_RESUME_BUTTON,
-        settings.updateLibraryOnLaunch to LnReaderSettingLabels.UPDATE_LIBRARY_ON_LAUNCH,
-        settings.automaticBackupDirectoryUri?.takeIf(String::isNotEmpty) to
-            LnReaderSettingLabels.AUTOMATIC_BACKUP_LOCATION,
+        settings.disableHapticFeedback to "disableHapticFeedback",
+        settings.disableLoadingAnimations to "disableLoadingAnimations",
+        settings.chapterDownloadCooldownMs to "chapterDownloadCooldownMs",
+        settings.timeTrackingEnabled to "timeTrackingEnabled",
+        settings.inactivityTimeoutMs to "inactivityTimeoutMs",
+        settings.showLabelsInNav to "showLabelsInNav",
+        settings.useFabForContinueReading to "useFabForContinueReading",
+        settings.hideBackdrop to "hideBackdrop",
+        settings.useLibraryFAB to "useLibraryFAB",
+        settings.updateLibraryOnLaunch to "updateLibraryOnLaunch",
+        settings.automaticBackupDirectoryUri?.takeIf(String::isNotEmpty) to "automaticBackupDirectoryUri",
     )
 }
 

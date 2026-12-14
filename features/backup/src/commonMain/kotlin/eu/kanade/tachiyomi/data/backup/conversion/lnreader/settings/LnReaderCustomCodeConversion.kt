@@ -15,12 +15,13 @@ import java.util.UUID
  */
 internal fun LnReaderSettings.convertCustomCode(settings: LnReaderChapterReaderSettings, sources: List<BackupSource>) {
     convertTextRules(settings, sources)
-    if (!settings.customCSS.isNullOrBlank() || !settings.codeSnippetsCSS.isNullOrEmpty()) {
-        leaveBehind(LnReaderSettingLabels.CSS_SNIPPETS, MR.strings.backup_conversion_lnreader_custom_code)
-    }
-    if (!settings.customJS.isNullOrBlank() || !settings.codeSnippetsJS.isNullOrEmpty()) {
-        leaveBehind(LnReaderSettingLabels.JS_SNIPPETS, MR.strings.backup_conversion_lnreader_custom_code)
-    }
+    val code = listOf(
+        "customCSS" to !settings.customCSS.isNullOrBlank(),
+        "codeSnippetsCSS" to !settings.codeSnippetsCSS.isNullOrEmpty(),
+        "customJS" to !settings.customJS.isNullOrBlank(),
+        "codeSnippetsJS" to !settings.codeSnippetsJS.isNullOrEmpty(),
+    )
+    code.forEach { (field, held) -> if (held) leaveBehind(field, MR.strings.backup_conversion_lnreader_custom_code) }
 }
 
 private fun LnReaderSettings.convertTextRules(settings: LnReaderChapterReaderSettings, sources: List<BackupSource>) {
@@ -30,7 +31,12 @@ private fun LnReaderSettings.convertTextRules(settings: LnReaderChapterReaderSet
     }.map { (find, replaceWith) -> TextRule(find, replaceWith) }
     if (rules.isEmpty()) return
     if (sources.isEmpty()) {
-        leaveBehind(LnReaderSettingLabels.TEXT_RULES, MR.strings.backup_conversion_lnreader_text_rules_no_source)
+        val fields = listOf("removeText" to settings.removeText, "replaceText" to settings.replaceText?.keys)
+        fields.forEach { (field, finds) ->
+            if (finds.orEmpty().any(String::isNotBlank)) {
+                leaveBehind(field, MR.strings.backup_conversion_lnreader_text_rules_no_source)
+            }
+        }
         return
     }
     val katariRules = sources.flatMap { source ->

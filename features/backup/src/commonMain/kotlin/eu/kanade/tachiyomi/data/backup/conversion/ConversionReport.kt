@@ -41,17 +41,11 @@ data class ConversionReport(val rows: List<Row>) {
     data class Note(val text: StringResource, val args: List<String> = emptyList())
 
     sealed interface Name {
-        /** As the backup has it: a title, a store's name, an address. */
+        /** As the backup has it: a title, a store's name, an address, the other app's key for a setting. */
         data class Text(val text: String) : Name
 
         /** A Katari setting by its key, which the report names with Katari's title and where it is (D043, D053). */
         data class Setting(val key: String) : Name
-
-        /**
-         * A setting of the [app] the backup came from that Katari has nothing for: its [label] in that app and the
-         * [place] it is kept there, such as Mihon's Privacy settings (D053, D055).
-         */
-        data class OtherAppSetting(val app: String, val place: List<StringResource>, val label: StringResource) : Name
 
         /**
          * A part of the backup that has no name of its own, such as a server's settings, or an entry that couldn't be

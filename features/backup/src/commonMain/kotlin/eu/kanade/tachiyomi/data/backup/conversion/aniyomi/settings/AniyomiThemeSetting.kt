@@ -1,8 +1,8 @@
 package eu.kanade.tachiyomi.data.backup.conversion.aniyomi.settings
 
 import eu.kanade.tachiyomi.data.backup.conversion.ConversionReport.Item
+import eu.kanade.tachiyomi.data.backup.conversion.ConversionReport.Name
 import eu.kanade.tachiyomi.data.backup.conversion.ConversionReport.Note
-import eu.kanade.tachiyomi.data.backup.conversion.OtherAppSettingLabel
 import eu.kanade.tachiyomi.data.backup.models.StringPreferenceValue
 import tachiyomi.i18n.*
 
@@ -14,10 +14,8 @@ internal fun AniyomiSettings.convertTheme() {
     val theme = (peek(THEME_KEY) as? StringPreferenceValue)?.value ?: return
     val name = ANIYOMI_THEMES[theme] ?: return
     val _ = take(THEME_KEY)
-    leaveBehind(Item(THEME_LABEL.nameIn(app), Note(MR.strings.backup_conversion_aniyomi_theme, listOf(name))))
+    leaveBehind(Item(Name.Text(THEME_KEY), Note(MR.strings.backup_conversion_aniyomi_theme, listOf(name))))
 }
-
-private val THEME_LABEL = OtherAppSettingLabel(MR.strings.pref_app_theme, listOf(MR.strings.pref_category_appearance))
 
 private const val THEME_KEY = "pref_app_theme"
 

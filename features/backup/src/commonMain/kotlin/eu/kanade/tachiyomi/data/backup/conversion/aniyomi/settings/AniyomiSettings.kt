@@ -4,7 +4,6 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.data.backup.conversion.ConversionReport.Item
 import eu.kanade.tachiyomi.data.backup.conversion.ConversionReport.Name
 import eu.kanade.tachiyomi.data.backup.conversion.ConvertedSettings
-import eu.kanade.tachiyomi.data.backup.conversion.OtherAppSettingLabel
 import eu.kanade.tachiyomi.data.backup.conversion.mihon.convertMihonSettings
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
 import eu.kanade.tachiyomi.data.backup.models.PreferenceValue
@@ -13,18 +12,16 @@ import tachiyomi.i18n.*
 /**
  * An Aniyomi-family backup's app settings as Katari's. Aniyomi keeps Mihon's settings and adds its own: those it adds
  * become Katari's, or Mihon's where Katari's restore or Mihon's conversion takes it from there; the ones Katari has
- * nothing for are listed with Aniyomi's names (D075). Only what the backup holds is written (D074).
+ * nothing for are listed by their keys. Only what the backup holds is written (D074).
  *
- * @param app the app the report names for a setting Katari has nothing for.
  * @param animeCategoryId the converted backup's id for an anime category's id; null for one the backup doesn't list.
  * @param animeSourceKey the converted backup's key for an anime source's id.
  */
 internal fun convertAniyomiSettings(
     backedUp: List<BackupPreference>,
-    app: String,
     animeCategoryId: (Long) -> Long?,
     animeSourceKey: (Long) -> Long,
-): ConvertedSettings = AniyomiSettings(backedUp, app).run {
+): ConvertedSettings = AniyomiSettings(backedUp).run {
     convertLibrarySettings(animeCategoryId)
     convertSourceSettings(animeSourceKey)
     convertTheme()
@@ -34,7 +31,7 @@ internal fun convertAniyomiSettings(
 }
 
 /** The settings being converted: what is still to convert and what has come of the rest. */
-internal class AniyomiSettings(backedUp: List<BackupPreference>, val app: String) {
+internal class AniyomiSettings(backedUp: List<BackupPreference>) {
     private val remaining = backedUp.associateByTo(linkedMapOf()) { it.key }
 
     /** Aniyomi's settings as Mihon keeps them, which Mihon's conversion turns into Katari's. */
@@ -68,11 +65,6 @@ internal class AniyomiSettings(backedUp: List<BackupPreference>, val app: String
         leftBehind += item
     }
 
-    /** Lists the Aniyomi setting at [key], which Katari has nothing for, as left behind. */
-    fun leaveBehindUnmatched(key: String) {
-        leftBehind += Item(label(key).nameIn(app), MR.strings.backup_conversion_no_counterpart)
-    }
-
     /**
      * Where Katari keeps one setting for both of Aniyomi's kinds, the anime one is kept (D062): [toMihon] gives the
      * anime value as Mihon keeps the manga one at [mangaKey], or null when Katari can't hold it, which the caller
@@ -85,7 +77,7 @@ internal class AniyomiSettings(backedUp: List<BackupPreference>, val app: String
         val manga = take(mangaKey)
         if (manga != null && manga != converted) {
             // Mihon's conversion knows what Katari calls the manga setting
-            convertMihonSettings(listOf(BackupPreference(mangaKey, manga)), app).carried.forEach {
+            convertMihonSettings(listOf(BackupPreference(mangaKey, manga))).carried.forEach {
                 leftBehind += Item(it.name, MR.strings.backup_conversion_aniyomi_manga_value)
             }
         }
@@ -96,23 +88,19 @@ internal class AniyomiSettings(backedUp: List<BackupPreference>, val app: String
         remaining.values.forEach { preference ->
             val key = preference.key
             when {
-                key in AniyomiSettingLabels.IGNORED -> Unit
-                key in AniyomiSettingLabels.NO_COUNTERPART -> leaveBehindUnmatched(key)
-                key.startsWith(AniyomiSettingLabels.ANIME_LIBRARY_TRACKED_FILTER_PREFIX) ->
-                    leftBehind += Item(
-                        AniyomiSettingLabels.ANIME_LIBRARY_TRACKED_FILTER.nameIn(app),
-                        MR.strings.backup_conversion_no_trackers,
-                    )
+                key in AniyomiSettingKeys.IGNORED -> Unit
+                key in AniyomiSettingKeys.NO_COUNTERPART ->
+                    leftBehind += Item(key, MR.strings.backup_conversion_no_counterpart)
+                key.startsWith(AniyomiSettingKeys.ANIME_LIBRARY_TRACKED_FILTER_PREFIX) ->
+                    leftBehind += Item(key, MR.strings.backup_conversion_no_trackers)
                 else -> asMihon += preference
             }
         }
-        val mihon = convertMihonSettings(asMihon, app)
+        val mihon = convertMihonSettings(asMihon)
         return ConvertedSettings(
             preferences = mihon.preferences + preferences,
             carried = mihon.carried + carried,
             leftBehind = mihon.leftBehind + leftBehind,
         )
     }
-
-    private fun label(key: String): OtherAppSettingLabel = AniyomiSettingLabels.NO_COUNTERPART.getValue(key)
 }

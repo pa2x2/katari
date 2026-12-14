@@ -11,43 +11,38 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.i18n.*
 
 /**
- * Mihon's app settings as Katari's, as the Mihon family and the Aniyomi family keep them; [app] is the app the report
- * names for a setting Katari has nothing for. Only what the backup holds is written: a setting it lacks takes Katari's
- * default, not Mihon's (D041).
+ * Mihon's app settings as Katari's, as the Mihon family and the Aniyomi family keep them. Only what the backup holds is
+ * written: a setting it lacks takes Katari's default, not Mihon's (D041). A setting Katari has nothing for is listed by
+ * its key without its private mark.
  */
-internal fun convertMihonSettings(backedUp: List<BackupPreference>, app: String): ConvertedSettings {
+internal fun convertMihonSettings(backedUp: List<BackupPreference>): ConvertedSettings {
     val preferences = mutableListOf<BackupPreference>()
     val carried = mutableListOf<Item>()
     val leftBehind = mutableListOf<Item>()
-    fun leaveBehind(name: Name, reason: StringResource) {
-        leftBehind += Item(name, reason)
+    fun leaveBehind(key: String, reason: StringResource) {
+        leftBehind += Item(key, reason)
     }
 
     backedUp.forEach { preference ->
         val key = preference.key
         // A private setting has the same meaning as the one of the same name
         val name = Preference.stripPrivateKey(key)
-        val tracker = MihonSettings.trackerSetting(key, name)
-        val noCounterpart = MihonSettings.NO_COUNTERPART[name] ?: ForkSettings.NO_COUNTERPART[name]
         when {
             Preference.isAppState(key) || key in MihonSettings.IGNORED -> Unit
-            key in MihonSettings.CONSENT ->
-                leaveBehind(
-                    MihonSettings.CONSENT.getValue(key).nameIn(app),
-                    MR.strings.backup_conversion_consent_not_carried,
-                )
-            tracker != null -> leaveBehind(tracker.nameIn(app), MR.strings.backup_conversion_no_trackers)
+            key in MihonSettings.CONSENT -> leaveBehind(key, MR.strings.backup_conversion_consent_not_carried)
+            MihonSettings.isTrackerSetting(key, name) -> leaveBehind(name, MR.strings.backup_conversion_no_trackers)
             name in MihonSettings.CARRIED -> {
                 preferences += preference
                 carried += Item(Name.Setting(name))
             }
             name in MihonSettings.CARRIED_UNLISTED -> preferences += preference
-            noCounterpart != null -> leaveBehind(noCounterpart.nameIn(app), MR.strings.backup_conversion_no_counterpart)
+            name in MihonSettings.NO_COUNTERPART || name in ForkSettings.NO_COUNTERPART ->
+                leaveBehind(name, MR.strings.backup_conversion_no_counterpart)
             else -> {
                 val renamed = MihonSettings.renamed(preference)
                 if (renamed == null) {
                     // A key no table knows, named by its key (D048, D118)
-                    leaveBehind(Name.Text(key), MR.strings.backup_conversion_unknown_setting)
+                    leaveBehind(key, MR.strings.backup_conversion_unknown_setting)
                 } else {
                     preferences += renamed
                     val note = preference.tabletUiModeNote()

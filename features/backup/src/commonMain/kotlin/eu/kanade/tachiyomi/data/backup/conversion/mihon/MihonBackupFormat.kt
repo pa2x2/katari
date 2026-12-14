@@ -97,7 +97,7 @@ class MihonBackupFormat(
                 writeEntry(entry)
             }
         }
-        val settings = convertMihonSettings(backup.preferences, app)
+        val settings = convertMihonSettings(backup.preferences)
         val sourceNames = backup.sources.associate { it.sourceId to it.name }
         val savedSearches =
             convertSavedSearches(backup.savedSearches, backup.syFeeds + backup.komikkuFeeds, sourceNames, json)

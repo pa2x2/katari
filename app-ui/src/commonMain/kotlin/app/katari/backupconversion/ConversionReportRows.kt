@@ -199,14 +199,13 @@ private fun ConversionReport.Row.amount(): String {
 private fun ConversionReport.Note.shown(): String = stringResource(text, *args.toTypedArray())
 
 /**
- * What the report calls a thing: its own name, a Katari setting by Katari's title (D043), a setting of the other app
- * by that app's name for it (D055), or a part the tool names. A key the table doesn't name shows as it is.
+ * What the report calls a thing: its own name, a Katari setting by Katari's title (D043), or a part the tool names. A
+ * key the table doesn't name shows as it is.
  */
 @Composable
 internal fun ConversionReport.Name.label(): String = when (this) {
     is ConversionReport.Name.Text -> text
     is ConversionReport.Name.Setting -> katariSettingNames[key]?.let { stringResource(it.title) } ?: key
-    is ConversionReport.Name.OtherAppSetting -> stringResource(label)
     is ConversionReport.Name.Part -> stringResource(label, *args.toTypedArray())
     is ConversionReport.Name.Source -> text ?: stringResource(MR.strings.backup_source_unnamed)
     is ConversionReport.Name.NewerPart -> newerPartLabel()
@@ -236,13 +235,11 @@ private fun ConversionReport.Name.NewerPart.newerPartLabel(): String {
 private val CATEGORY_LISTS = setOf("categories", "mangaCategories", "animeCategories")
 
 /**
- * Where a setting is: in Katari for one that comes over, in the other app for one left behind (D053); an unnamed
- * source's number.
+ * Where a Katari setting is (D053); an unnamed source's number.
  */
 @Composable
 private fun ConversionReport.Name.place(): String? = when (this) {
     is ConversionReport.Name.Setting -> katariSettingNames[key]?.place?.map { stringResource(it) }
-    is ConversionReport.Name.OtherAppSetting -> listOf(app) + place.map { stringResource(it) }
     // An unnamed source by its number, so two of them can be told apart (D114)
     is ConversionReport.Name.Source -> listOf(identity.externalId.toString()).takeIf { text == null }
     is ConversionReport.Name.Text, is ConversionReport.Name.Part, is ConversionReport.Name.NewerPart -> null

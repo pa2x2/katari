@@ -116,7 +116,6 @@ class AniyomiBackupFormat(
         )
         val settings = convertAniyomiSettings(
             backup.preferences,
-            app,
             animeCategoryId = { mergedCategories.idOf(ANIME_LIST, it) },
             animeSourceKey = sourceKeys::animeKey,
         )
