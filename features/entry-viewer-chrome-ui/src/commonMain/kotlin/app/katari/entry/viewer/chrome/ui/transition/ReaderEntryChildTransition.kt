@@ -25,7 +25,6 @@ import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.icons.materialsymbols.rounded.Info
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.roundedfilled.CheckCircle
-import app.katari.icons.materialsymbols.roundedfilled.Warning
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.ProblemAction
@@ -33,6 +32,7 @@ import app.katari.presentation.kit.feedback.ProblemCard
 import app.katari.presentation.kit.list.MarkerLine
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonCut
+import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.mascot.PonPose
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.Card
@@ -77,6 +77,8 @@ data class ReaderEntryChildTransitionUiModel(
     val destinationGroupTitle: String? = null,
     val destinationLoadState: ReaderEntryChildTransitionLoadState,
     val destinationSlot: ReaderEntryChildTransitionDestinationSlot,
+    /** The entry is completed, so past its last child there is nothing more to wait for. */
+    val entryCompleted: Boolean,
 )
 
 /**
@@ -114,9 +116,9 @@ fun ReaderEntryChildTransition(
                 }
                 TransitionChild(header = model.bottomLabel, child = child, prominent = true)
             } ?: run {
-                // Past the last child there is nothing more to read yet: Pon dozes over it
+                // Past the last child: Pon dozes until more comes, or is delighted at a completed entry read to its end
                 if (model.destinationSlot == ReaderEntryChildTransitionDestinationSlot.BOTTOM) {
-                    Pon(PonPose.Asleep, PonCut.SmallBust)
+                    if (model.entryCompleted) Pon(PonFace.Delighted) else Pon(PonPose.Asleep, PonCut.SmallBust)
                 }
                 NoChildNotification(text = model.fallbackLabel)
             }
@@ -168,7 +170,7 @@ private fun NoChildNotification(text: String) {
 @Composable
 private fun ChildGapWarning(gapCount: Int) {
     OutlinedNoticeRow {
-        Icon(MaterialSymbols.RoundedFilled.Warning, contentDescription = null, tone = ContentTone.Error)
+        Pon(PonFace.Puzzled)
         Text(
             text = pluralStringResource(MR.plurals.missing_chapters_warning, count = gapCount, gapCount),
             role = TextRole.Body,

@@ -1,13 +1,16 @@
 package eu.kanade.presentation.history
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -23,6 +26,9 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.mascot.Pon
+import app.katari.presentation.kit.mascot.PonCut
+import app.katari.presentation.kit.mascot.PonPose
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.Scaffold
@@ -30,6 +36,7 @@ import app.katari.presentation.kit.navigation.SearchAppBar
 import app.katari.presentation.kit.selection.SelectableItems
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariPreviewTheme
+import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.profiles.ui.switcher.ActiveProfileButton
 import eu.kanade.presentation.components.relativeDateText
@@ -100,6 +107,7 @@ fun HistoryScreen(
             } else {
                 HistoryScreenContent(
                     history = it,
+                    showsAll = state.searchQuery.isNullOrEmpty(),
                     dayDurations = dayDurations,
                     contentPadding = contentPadding,
                     onClickDay = onClickDay,
@@ -117,6 +125,8 @@ fun HistoryScreen(
 @Composable
 private fun HistoryScreenContent(
     history: List<HistoryUiModel>,
+    /** The list is all of history, not a search's matches, so its end is where reading here began. */
+    showsAll: Boolean,
     dayDurations: Map<LocalDate, Long>,
     contentPadding: PaddingValues,
     onClickDay: (LocalDate) -> Unit,
@@ -178,6 +188,16 @@ private fun HistoryScreenContent(
                             },
                             onClickDelete = { onClickDelete(item.item.historyItem) },
                         )
+                    }
+                }
+            }
+            if (showsAll) {
+                item(key = "history-start") {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = KatariTheme.spacing.l).animateItem(),
+                    ) {
+                        Pon(PonPose.Read, PonCut.SmallBust)
                     }
                 }
             }

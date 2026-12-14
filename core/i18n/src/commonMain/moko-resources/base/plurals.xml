@@ -394,6 +394,11 @@
         <item quantity="one">%d new chapter</item>
         <item quantity="other">%d new chapters</item>
     </plurals>
+    <!-- How many of the sources a search asked have answered, such as "12 of 30 sources answered" -->
+    <plurals name="search_sources_answered">
+        <item quantity="one">%1$d of %2$d source answered</item>
+        <item quantity="other">%1$d of %2$d sources answered</item>
+    </plurals>
     <plurals name="library_updates_failed">
         <item quantity="one">%d failed</item>
         <item quantity="other">%d failed</item>

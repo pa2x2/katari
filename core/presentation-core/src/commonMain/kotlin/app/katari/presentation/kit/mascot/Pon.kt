@@ -21,6 +21,7 @@ import app.katari.icons.mascot.Delighted
 import app.katari.icons.mascot.Empty
 import app.katari.icons.mascot.Error
 import app.katari.icons.mascot.Hello
+import app.katari.icons.mascot.LookingHard
 import app.katari.icons.mascot.PleasedWithItself
 import app.katari.icons.mascot.PonBust
 import app.katari.icons.mascot.PonDrawing
@@ -28,8 +29,11 @@ import app.katari.icons.mascot.PonFaceTones
 import app.katari.icons.mascot.PonFull
 import app.katari.icons.mascot.PonHead
 import app.katari.icons.mascot.PonTones
+import app.katari.icons.mascot.Puzzled
 import app.katari.icons.mascot.Read
 import app.katari.icons.mascot.Search
+import app.katari.icons.mascot.Surprised
+import app.katari.icons.mascot.Worried
 import app.katari.presentation.kit.theme.KatariTheme
 import kotlin.math.roundToInt
 
@@ -76,6 +80,18 @@ enum class PonFace(internal val tones: PonFaceTones) {
 
     /** Beaming: something to celebrate, such as a reading goal met or a year's recap waiting to be opened. */
     Delighted(PonHead.Delighted),
+
+    /** Squinting at something: work is checking, such as a running library update or a search still waiting on sources. */
+    LookingHard(PonHead.LookingHard),
+
+    /** Brows knit: some of the work failed, such as entries a library update couldn't check. */
+    Worried(PonHead.Worried),
+
+    /** One brow up, mouth askew: something is missing, such as chapters skipped between two. */
+    Puzzled(PonHead.Puzzled),
+
+    /** Eyes wide: Pon is being pulled down to refresh. */
+    Surprised(PonHead.Surprised),
 }
 
 /**

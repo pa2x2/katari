@@ -18,8 +18,11 @@ import eu.kanade.presentation.browse.components.GlobalSearchResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchToolbar
 import eu.kanade.presentation.browse.components.NOTHING_FOUND_KEY
 import eu.kanade.presentation.browse.components.NothingFoundScreen
+import eu.kanade.presentation.browse.components.SEARCH_PROGRESS_KEY
 import eu.kanade.presentation.browse.components.catalogShowsTypeBadge
 import eu.kanade.presentation.browse.components.nothingFoundHeader
+import eu.kanade.presentation.browse.components.searchProgressLine
+import eu.kanade.presentation.browse.components.searchingSources
 import eu.kanade.presentation.browse.components.sourceOrigin
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchItemResult
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchViewModel
@@ -50,8 +53,6 @@ fun MigrateSearchScreen(
         topBar = {
             GlobalSearchToolbar(
                 searchQuery = state.searchQuery,
-                progress = state.progress,
-                total = state.total,
                 navigateUp = navigateUp,
                 onChangeSearchQuery = onChangeSearchQuery,
                 onSearch = onSearch,
@@ -70,6 +71,8 @@ fun MigrateSearchScreen(
             fromSourceId = fromSourceId,
             items = state.filteredItems,
             nothingFound = state.nothingFound,
+            answered = state.progress,
+            total = state.total,
             contentPadding = paddingValues,
             getEntryState = getEntryState,
             onClickSource = onClickSource,
@@ -83,6 +86,8 @@ fun MigrateSearchScreen(
 internal fun MigrateSearchContent(
     items: Map<EntryCatalogueSourceInfo, SearchItemResult>,
     nothingFound: Boolean,
+    answered: Int,
+    total: Int,
     contentPadding: PaddingValues,
     getEntryState: @Composable (Entry) -> State<Entry>,
     onClickSource: (EntryCatalogueSourceInfo) -> Unit,
@@ -99,9 +104,14 @@ internal fun MigrateSearchContent(
         return
     }
     CardFlow(
-        firstItemKey = if (nothingFound) NOTHING_FOUND_KEY else shown.keys.firstOrNull()?.id,
+        firstItemKey = when {
+            searchingSources(answered, total) -> SEARCH_PROGRESS_KEY
+            nothingFound -> NOTHING_FOUND_KEY
+            else -> shown.keys.firstOrNull()?.id
+        },
         contentPadding = contentPadding + PaddingValues(top = KatariTheme.spacing.s),
     ) {
+        if (searchingSources(answered, total)) searchProgressLine(answered, total)
         if (nothingFound) nothingFoundHeader(onSearchAllSources = null)
         shown.forEach { (source, result) ->
             item(key = source.id) {

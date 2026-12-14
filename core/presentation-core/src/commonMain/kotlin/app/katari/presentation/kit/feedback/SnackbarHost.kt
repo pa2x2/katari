@@ -1,5 +1,7 @@
 package app.katari.presentation.kit.feedback
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -9,16 +11,19 @@ import androidx.compose.material3.SnackbarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Close
+import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Material's own `Snackbar(snackbarData)` with a Material Symbols close button that indefinite snackbars always get, so
- * it has to restate that overload's margin and action color, which the slot-based `Snackbar` leaves out.
+ * it has to restate that overload's margin and action color, which the slot-based `Snackbar` leaves out. A
+ * [MascotSnackbarVisuals] opens its message with Pon's face.
  */
 @Composable
 fun SnackbarHost(
@@ -60,7 +65,18 @@ fun SnackbarHost(
                 null
             },
         ) {
-            Text(text = snackbarData.visuals.message)
+            val mascot = (snackbarData.visuals as? MascotSnackbarVisuals)?.mascot
+            if (mascot != null) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Pon(mascot)
+                    Text(text = snackbarData.visuals.message)
+                }
+            } else {
+                Text(text = snackbarData.visuals.message)
+            }
         }
     }
 }

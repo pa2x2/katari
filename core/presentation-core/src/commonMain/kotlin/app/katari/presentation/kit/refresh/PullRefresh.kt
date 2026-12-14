@@ -1,8 +1,10 @@
 package app.katari.presentation.kit.refresh
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.pullToRefresh
@@ -19,8 +21,12 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.mascot.Pon
+import app.katari.presentation.kit.mascot.PonFace
 
 /**
+ * The pull brings down Pon's head on a disc: surprised while pulled, looking hard while the refresh runs.
+ *
  * The pull is a touch gesture only. Every screen that offers it also shows a [RefreshButton] or [refreshAppBarAction]
  * running the same refresh, which is how a mouse or keyboard reaches it and what owns F5.
  *
@@ -63,17 +69,24 @@ fun PullRefresh(
     ) {
         content()
 
-        PullToRefreshDefaults.Indicator(
+        PullToRefreshDefaults.IndicatorBox(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(indicatorPadding),
+                .padding(indicatorPadding)
+                .size(INDICATOR_SIZE),
             isRefreshing = refreshing,
             state = state,
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        ) {
+            Crossfade(targetState = refreshing) { refreshing ->
+                Pon(if (refreshing) PonFace.LookingHard else PonFace.Surprised)
+            }
+        }
     }
 }
+
+// Round enough for Pon's 48 dp head, which is wider than Material's 40 dp disc
+private val INDICATOR_SIZE = 56.dp
 
 /**
  * Material's pull settles only in `onPreFling`, and Compose never flings after a mouse wheel or touchpad scroll, so a
