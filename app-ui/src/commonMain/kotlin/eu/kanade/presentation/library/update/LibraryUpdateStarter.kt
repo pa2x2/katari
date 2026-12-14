@@ -11,9 +11,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.currentPlatformContext
+import app.katari.presentation.kit.feedback.MascotSnackbarVisuals
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.feedback.SnackbarResult
+import app.katari.presentation.kit.mascot.PonFace
 import app.katari.ui.di.LocalAppUiGraph
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -148,17 +150,26 @@ private fun LibraryUpdateResultSnackbar(
             .filterNotNull()
             .first { it.run.startedAt >= requestedAt && !it.isRunning }
         val result = snackbarHostState.showSnackbar(
-            message = context.libraryUpdateResultMessage(summary),
-            actionLabel = context.stringResource(MR.strings.library_update_check_skipped).takeIf {
-                summary.skipped > 0
-            },
-            withDismissAction = true,
-            duration = SnackbarDuration.Long,
+            MascotSnackbarVisuals(
+                message = context.libraryUpdateResultMessage(summary),
+                mascot = summary.resultFace(),
+                actionLabel = context.stringResource(MR.strings.library_update_check_skipped).takeIf {
+                    summary.skipped > 0
+                },
+                withDismissAction = true,
+                duration = SnackbarDuration.Long,
+            ),
         )
         // Clearing the request restarts this effect, so it has to wait until the snackbar is done.
         currentOnShown()
         if (result == SnackbarResult.ActionPerformed) currentOnCheckSkipped()
     }
+}
+
+private fun LibraryUpdateRunSummary.resultFace(): PonFace = when {
+    failed > 0 -> PonFace.Worried
+    newChapters > 0 -> PonFace.Delighted
+    else -> PonFace.Asleep
 }
 
 private fun PlatformContext.libraryUpdateResultMessage(summary: LibraryUpdateRunSummary): String {
