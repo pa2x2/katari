@@ -1,0 +1,39 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/updates/EntryRuleModeRow.kt
+  s_ec40a0f48ce620::t_9e28e420c3eab0 6,32
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/components/LibraryUpdatesSheet.kt
+  s_ec40a0f48ce620::t_460af628d0887b 71-75
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/download/OwnNewChapterChoicesRow.kt
+  s_ec40a0f48ce620::t_0b248fbd7680ad 47
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/library/LibraryTab.kt
+  s_ec40a0f48ce620::t_9c4bf464449faf 418-420
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/library/LibraryViewModel.kt
+  s_ec40a0f48ce620::t_79e324109f2ff2 833-834,841-842,861-862,864
+core/i18n/src/commonMain/moko-resources/base/plurals.xml
+  s_ec40a0f48ce620::t_7f73d3ed915f41 474
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_ec40a0f48ce620::t_7e3ec15673ce96 1136,1158
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/ConnectedToggles.kt
+  s_ec40a0f48ce620::t_33ab4654b89ac1 10,20,22,67-68,100-101,109-111,124,126,140,143-145,153-175
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/SegmentedButtons.kt
+  s_ec40a0f48ce620::t_53f22f8b6d6602 24-25,46-47,56-57,119,122
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/newchapters/EntryNewChapterLabels.kt
+  s_ec40a0f48ce620::t_97e646dba23a8d 7,10,15-21
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/ui/MangaReaderTextLanguagesSheet.kt
+  s_ec40a0f48ce620::t_e2866e561ab825 9,79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dca67806679c263fa99c4849260fac10f19179ee",
+  "prompts": {},
+  "sessions": {
+    "s_ec40a0f48ce620": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b5033a95-770a-424f-af08-a0c6e47befa2",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
