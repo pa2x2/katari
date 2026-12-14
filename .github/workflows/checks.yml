@@ -91,7 +91,7 @@ jobs:
               tools/showcase/*.ts | tools/showcase/package.json | tools/showcase/package-lock.json | tools/showcase/tsconfig.json)
                 showcase=true
                 ;;
-              website/* | .agents/* | .github/ISSUE_TEMPLATE/* | .github/CODEOWNERS | .github/assets/*)
+              website/* | .agents/* | .github/ISSUE_TEMPLATE/* | .github/CODEOWNERS | .github/assets/* | .github/hog/*)
                 ;;
               # Scripts run by hand. What they make reaches Gradle as a release the catalog pins or as files in a module.
               tools/libarchive/* | tools/libmpv/* | tools/onnxruntime/* | tools/hyphenation-patterns/*)

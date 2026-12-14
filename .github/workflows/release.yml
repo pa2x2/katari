@@ -136,13 +136,16 @@ jobs:
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
 
-      # The PostHog Gradle plugin uploads the R8 mapping with it, so PostHog can deobfuscate the release's crash reports
+      # The PostHog Gradle plugin uploads the R8 mapping with it, so PostHog can deobfuscate the release's crash reports.
+      # The package has no install scripts.
       - name: Install the PostHog CLI
-        run: npm install --global hog@1.2.1
+        run: npm ci --ignore-scripts --prefix .github/hog
 
-      # The project token is passed here alone, so only a release sends to PostHog
+      # The project token is passed here alone, so only a release sends to PostHog. The plugin finds hog on the PATH.
       - name: Build
-        run: ./gradlew assembleRelease verifyExtensionRuntimeAbi -Pinclude-telemetry -Pposthog-project-token="$POSTHOG_PROJECT_TOKEN"
+        run: |
+          PATH="$GITHUB_WORKSPACE/.github/hog/node_modules/.bin:$PATH" \
+            ./gradlew assembleRelease verifyExtensionRuntimeAbi -Pinclude-telemetry -Pposthog-project-token="$POSTHOG_PROJECT_TOKEN"
         env:
           POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
           # Signs with the keystore below; the desktop job has none, so the app's build script must not ask for it.
