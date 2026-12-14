@@ -2,7 +2,6 @@ package eu.kanade.presentation.browse.components
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +16,6 @@ import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.control.ConnectedToggleGroup
 import app.katari.presentation.kit.navigation.AppBarExtension
 import app.katari.presentation.kit.navigation.SearchToolbar
-import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SourceFilter
 import tachiyomi.i18n.*
@@ -26,8 +24,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 fun GlobalSearchToolbar(
     searchQuery: String?,
-    progress: Int,
-    total: Int,
     navigateUp: () -> Unit,
     onChangeSearchQuery: (String?) -> Unit,
     onSearch: (String) -> Unit,
@@ -39,23 +35,13 @@ fun GlobalSearchToolbar(
     entryTypeChip: (@Composable () -> Unit)?,
 ) {
     Column {
-        Box {
-            SearchToolbar(
-                searchQuery = searchQuery,
-                onChangeSearchQuery = onChangeSearchQuery,
-                onSearch = onSearch,
-                onClickCloseSearch = navigateUp,
-                navigateUp = navigateUp,
-            )
-            if (progress in 1..<total) {
-                LinearProgressIndicator(
-                    progress = { progress / total.toFloat() },
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .fillMaxWidth(),
-                )
-            }
-        }
+        SearchToolbar(
+            searchQuery = searchQuery,
+            onChangeSearchQuery = onChangeSearchQuery,
+            onSearch = onSearch,
+            onClickCloseSearch = navigateUp,
+            navigateUp = navigateUp,
+        )
 
         AppBarExtension {
             Row(
