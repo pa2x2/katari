@@ -20,7 +20,7 @@ internal fun BookDocumentExternalLinkDialog(
         confirmLabel = stringResource(MR.strings.book_document_external_link_open),
         onConfirm = onOpen,
         onDismissRequest = onDismiss,
-        dismissLabel = stringResource(MR.strings.book_document_external_link_cancel),
+        dismissLabel = stringResource(MR.strings.action_cancel),
     )
 }
 

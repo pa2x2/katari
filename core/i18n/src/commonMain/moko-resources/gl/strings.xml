@@ -72,15 +72,14 @@
     <string name="untrusted_extension_message">Unha extensión maliciosa podería ler calquera credencial de inicio de sesión gardada en Katari ou executar calquera tipo de código. \n \nSe confías nesta extensión, aceptas estes riscos.</string>
     <string name="untrusted_extension">Extensión non confiable</string>
     <string name="ext_untrusted">Non confiable</string>
-    <string name="ext_uninstall">Desinstalar</string>
+    <string name="action_uninstall">Desinstalar</string>
     <string name="ext_trust">De confianza</string>
     <string name="ext_installed">Instaladas</string>
     <string name="ext_installing">Instalando</string>
     <string name="ext_downloading">Descargando</string>
     <string name="ext_pending">Pendentes</string>
-    <string name="ext_install">Instalar</string>
     <string name="ext_obsolete">Obsoletas</string>
-    <string name="ext_update">Actualizar</string>
+    <string name="action_update">Actualizar</string>
     <string name="ext_updates_pending">Actualizacións pendentes</string>
     <string name="all">Todas</string>
     <string name="default_category_summary">Preguntar sempre</string>
@@ -121,9 +120,9 @@
     <string name="pref_category_general">Xeral</string>
     <string name="app_not_available">Aplicación non dispoñible</string>
     <string name="loading">Cargando…</string>
-    <string name="action_webview_refresh">Recargar</string>
+    <string name="action_refresh">Recargar</string>
     <string name="action_webview_forward">Adiante</string>
-    <string name="action_webview_back">Atrás</string>
+    <string name="action_back">Atrás</string>
     <string name="action_restore">Restaurar</string>
     <string name="action_undo">Desfacer</string>
     <string name="action_reset">Resetear</string>
@@ -307,7 +306,7 @@
     <string name="pref_reset_viewer_flags_success">Restableceuse a configuración do lector</string>
     <string name="publishing_finished">Publicación rematada</string>
     <string name="cancelled">Cancelada</string>
-    <string name="set_chapter_settings_as_default">Establecer por defecto</string>
+    <string name="action_set_as_default">Establecer por defecto</string>
     <string name="none">Ningún</string>
     <string name="second_to_last">Penúltimo capítulo lido</string>
     <string name="pref_category_auto_download">Descarga automática</string>
@@ -419,8 +418,6 @@
     <string name="also_set_chapter_settings_for_library">Aplicar tamén a tódolos elementos da miña biblioteca</string>
     <string name="chapter_paused">En pausa</string>
     <string name="show_title">Título da fonte</string>
-    <string name="sort_by_number">Por número de capítulo</string>
-    <string name="manga_download">Descargar</string>
     <string name="decode_image_error">Non se puido cargar a imaxe</string>
     <string name="transition_no_previous">Non hai ningún capítulo anterior</string>
     <string name="page_list_empty_error">Non se atopou ningunha páxina</string>
@@ -431,8 +428,7 @@
     <string name="appwidget_unavailable_locked">O widget non está dispoñible cando está activo o bloqueo da aplicación</string>
     <string name="update_already_running">Xa se está a actualizar</string>
     <string name="download_unread">Non lidos</string>
-    <string name="spen_next_page">Páxina seguinte</string>
-    <string name="migrate">Migrar</string>
+    <string name="action_next_page">Páxina seguinte</string>
     <string name="manga_info_expand">Máis</string>
     <string name="copied_to_clipboard_plain">Copiado ao portapapeis</string>
     <string name="display_mode_chapter">Capítulo %1$s</string>
@@ -488,7 +484,6 @@
     <string name="set_as_cover">Usar como portada</string>
     <string name="cover_updated">Portada actualizada</string>
     <string name="share_page_info">%1$s: %2$s, páxina %3$d</string>
-    <string name="sort_by_upload_date">Por data de subida</string>
     <string name="minute_short">%dmin</string>
     <string name="pref_clear_history">Eliminar o historial</string>
     <string name="clear_history_completed">Eliminouse o historial</string>
@@ -496,11 +491,11 @@
     <string name="migration_help_guide">Guía de migración de fontes</string>
     <string name="migration_dialog_what_to_include">Escoller os datos a incluír</string>
     <string name="migration_selection_prompt">Escoller unha fonte da que migrar</string>
-    <string name="copy">Copiar</string>
+    <string name="action_copy">Copiar</string>
     <string name="empty_screen">Houston, temos un problema</string>
     <string name="not_installed">Non instalado</string>
     <string name="information_empty_category_dialog">Aínda non tes categorías.</string>
-    <string name="spen_previous_page">Páxina anterior</string>
+    <string name="action_previous_page">Páxina anterior</string>
     <string name="are_you_sure">Estás seguro?</string>
     <string name="other_source">Outros</string>
     <string name="source_not_installed">Fonte non instalada: %1$s</string>
@@ -530,7 +525,7 @@
     <string name="not_selected">Non seleccionado</string>
     <string name="exception_unknown_host">Non se puido acceder a %s</string>
     <string name="exception_offline">Sen conexión a Internet</string>
-    <string name="onboarding_action_next">Seguinte</string>
+    <string name="action_next">Seguinte</string>
     <string name="onboarding_storage_help_action">Guía de almacenamento</string>
     <string name="onboarding_storage_help_info">Actualizaches dende unha versión máis antiga e non sabes que elixir? Bótalle unha ollada á guía de almacenamento.</string>
     <string name="theme_nord">Nórdico</string>
@@ -612,7 +607,6 @@
     <string name="telemetry_summary">O envío de rexistros de erros e estatísticas de uso permitirannos identificar e arranxar problemas, mellorar o rendemento e que futuras actualizacións poidan adaptarse mellor as túas necesidades</string>
     <string name="pref_flash_with">Escintilar con</string>
     <string name="file_picker_uri_permission_unsupported">Non se puido obter un acceso continuo ao cartafol. É posible que a aplicación se comporte de xeito imprevisto.</string>
-    <string name="ext_remove">Eliminar</string>
     <string name="pref_flash_duration">Duración do flash</string>
     <string name="theme_monochrome">Monocromo</string>
     <string name="pref_mark_duplicate_read_chapter_read_existing">Ao rematar de ler un capítulo</string>

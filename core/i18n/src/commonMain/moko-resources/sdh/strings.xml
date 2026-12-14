@@ -73,9 +73,9 @@
     <string name="action_reset">دووبارە سازکردنەوە</string>
     <string name="action_undo">پەشیمان بوونەوە</string>
     <string name="action_restore">گەڕاندنەوە</string>
-    <string name="action_webview_back">گەڕانەوە</string>
+    <string name="action_back">گەڕانەوە</string>
     <string name="action_webview_forward">بەرەو پێشەوە</string>
-    <string name="action_webview_refresh">فرێشکردنەوە</string>
+    <string name="action_refresh">فرێشکردنەوە</string>
     <string name="action_start_downloading_now">ئێستا دەست بکە بە داونلۆد کردن</string>
     <string name="action_desc">بە پلە نزم بوونەوە</string>
     <string name="action_move_category">دیاریکردنی کاتیگۆرییەکان</string>

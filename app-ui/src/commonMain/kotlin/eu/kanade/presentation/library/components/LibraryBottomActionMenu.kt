@@ -130,7 +130,7 @@ fun librarySelectionActions(
         if (onCheckForUpdatesClicked != null) {
             add(
                 ItemAction(
-                    label = stringResource(MR.strings.action_check_for_updates),
+                    label = stringResource(MR.strings.check_for_updates),
                     icon = MaterialSymbols.Rounded.Refresh,
                     onClick = onCheckForUpdatesClicked,
                 ),
@@ -157,7 +157,7 @@ fun librarySelectionActions(
         if (onMigrateClicked != null) {
             add(
                 ItemAction(
-                    label = stringResource(MR.strings.migrate),
+                    label = stringResource(MR.strings.action_migrate),
                     icon = MaterialSymbols.Rounded.SwapHoriz,
                     onClick = onMigrateClicked,
                 ),

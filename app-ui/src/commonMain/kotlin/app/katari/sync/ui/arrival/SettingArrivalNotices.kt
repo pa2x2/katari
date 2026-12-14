@@ -48,7 +48,7 @@ fun SettingArrivalNotices(onOpenAll: () -> Unit, graph: SyncUiGraph = LocalAppUi
     }
     val told = arrived ?: return
     val text = arrivalText(told, graph.changeLookups)
-    val review = stringResource(MR.strings.sync_arrived_review)
+    val review = stringResource(MR.strings.action_review)
     LaunchedEffect(told) {
         if (text != null) {
             val ids = told.map { it.id }.toLongArray()

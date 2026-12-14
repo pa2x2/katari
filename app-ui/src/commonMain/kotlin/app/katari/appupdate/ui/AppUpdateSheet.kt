@@ -157,7 +157,7 @@ private fun Actions(
     when (status) {
         is AppUpdateStatus.Downloading -> SheetActions(
             confirm = null,
-            dismiss = DialogAction(stringResource(MR.strings.app_update_cancel_download), onCancelDownload),
+            dismiss = DialogAction(stringResource(MR.strings.action_cancel_download), onCancelDownload),
         )
         AppUpdateStatus.Installing -> SheetActions(
             confirm = DialogAction(stringResource(MR.strings.app_update_installing), onClick = {}, enabled = false),

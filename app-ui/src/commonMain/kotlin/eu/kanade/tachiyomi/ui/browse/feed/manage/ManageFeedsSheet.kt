@@ -191,7 +191,7 @@ private fun ManageFeedMenuItems(
     position: ReorderPosition,
 ) {
     DropdownMenuItem(
-        label = stringResource(MR.strings.browse_feed_rename),
+        label = stringResource(MR.strings.action_rename),
         icon = MaterialSymbols.Rounded.Edit,
         onClick = {
             close()

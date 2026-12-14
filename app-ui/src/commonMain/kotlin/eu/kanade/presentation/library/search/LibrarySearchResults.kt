@@ -272,7 +272,7 @@ private fun LibrarySearchSectionHeader(
     val seeAll: (@Composable RowScope.() -> Unit)? = onSeeAll?.let {
         {
             Button(
-                label = stringResource(MR.strings.library_search_see_all),
+                label = stringResource(MR.strings.action_see_all),
                 onClick = it,
                 style = ButtonStyle.Text,
             )

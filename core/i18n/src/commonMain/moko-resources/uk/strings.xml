@@ -75,15 +75,14 @@
     <string name="charging">Коли заряджається</string>
     <string name="default_category">Типова категорія</string>
     <string name="default_category_summary">Завжди запитувати</string>
-    <string name="ext_update">Оновлення</string>
-    <string name="ext_install">Встановити</string>
+    <string name="action_update">Оновлення</string>
     <string name="ext_pending">Очікується</string>
     <string name="ext_downloading">Завантажується</string>
     <string name="ext_installing">Встановлюється</string>
     <string name="ext_installed">Встановлено</string>
     <string name="ext_trust">Довірений</string>
     <string name="ext_untrusted">Ненадійне</string>
-    <string name="ext_uninstall">Видалити</string>
+    <string name="action_uninstall">Видалити</string>
     <string name="untrusted_extension">Ненадійне розширення</string>
     <string name="untrusted_extension_message">Шкідливе розширення може зчитувати будь-які збережені облікові дані для входу або виконати довільний код. \n \nДовіряючи цьому розширенню, ви приймаєте ці ризики.</string>
     <string name="pref_show_page_number">Показувати номер сторінки</string>
@@ -170,8 +169,6 @@
     <string name="show_title">Назва джерела</string>
     <string name="show_chapter_number">Номер розділу</string>
     <string name="sort_by_source">За каталогом</string>
-    <string name="sort_by_number">За номером розділу</string>
-    <string name="manga_download">Завантажити</string>
     <string name="download_unread">Непрочитані</string>
     <string name="confirm_delete_chapters">Ви впевнені, що бажаєте видалити вибрані розділи?</string>
     <string name="completed">Завершене</string>
@@ -197,8 +194,7 @@
     <string name="transition_pages_loading">Завантаження сторінок…</string>
     <string name="transition_pages_error">Не вдалось завантажити сторінки %1$s</string>
     <string name="migration_dialog_what_to_include">Виберіть включені дані</string>
-    <string name="migrate">Мігрувати</string>
-    <string name="copy">Копіювати</string>
+    <string name="action_copy">Копіювати</string>
     <string name="notification_cover_update_failed">Не вдалось оновити обкладинку</string>
     <string name="notification_first_add_to_library">Будь ласка, додайте запис до своєї бібліотеки перед тим як робити це</string>
     <string name="information_no_downloads">Завантажень немає</string>
@@ -220,9 +216,9 @@
     <string name="label_help">Допомога</string>
     <string name="no_results_found">Нічого не знайдено</string>
     <string name="migration_selection_prompt">Виберіть джерело, з якого потрібно мігрувати</string>
-    <string name="action_webview_back">Назад</string>
+    <string name="action_back">Назад</string>
     <string name="action_webview_forward">Вперед</string>
-    <string name="action_webview_refresh">Оновити</string>
+    <string name="action_refresh">Оновити</string>
     <string name="pref_category_library">Бібліотека</string>
     <string name="ext_obsolete">Застарілий</string>
     <string name="obsolete_extension_message">Це розширення більше не доступне. Воно може працювати невірно, а також викликати проблеми із застосунком. Рекомендується його видалити.</string>
@@ -280,7 +276,6 @@
     <string name="pref_library_update_refresh_metadata_summary">Перевірити наявність нової обкладинки та подробиць при оновленні бібліотеки</string>
     <string name="pref_library_update_refresh_metadata">Автоматично оновлювати метадані</string>
     <string name="action_migrate">Мігрувати</string>
-    <string name="sort_by_upload_date">За датою завантаження</string>
     <string name="local_source_help_guide">Посібник місцевого джерела</string>
     <string name="last_used_source">Останній використаний</string>
     <string name="tabs_header">Вкладки</string>
@@ -327,7 +322,7 @@
     <string name="no_chapters_error">Немає розділів</string>
     <string name="chapter_settings_updated">Налаштування розділу оновлено</string>
     <string name="share_page_info">%1$s: %2$s, сторінка %3$d</string>
-    <string name="set_chapter_settings_as_default">Зберегти налаштування</string>
+    <string name="action_set_as_default">Зберегти налаштування</string>
     <string name="also_set_chapter_settings_for_library">Також застосувати для усіх записів в моїй бібліотеці</string>
     <string name="confirm_set_chapter_settings">Ви впевнені, що бажаєте зберегти ці налаштування як основні?</string>
     <string name="chapter_settings">Налаштування розділу</string>
@@ -339,8 +334,8 @@
     <string name="pref_clear_history">Очистити історію</string>
     <string name="clear_history_confirmation">Ви впевнені? Всю історію буде втрачено.</string>
     <string name="clear_history_completed">Історію видалено</string>
-    <string name="spen_next_page">Наступна сторінка</string>
-    <string name="spen_previous_page">Попередня сторінка</string>
+    <string name="action_next_page">Наступна сторінка</string>
+    <string name="action_previous_page">Попередня сторінка</string>
     <string name="migration_help_guide">Гайд по міграції джерел</string>
     <string name="file_picker_error">Застосунок вибору файлів не знайдено</string>
     <string name="pref_dump_crash_logs_summary">Зберігає логи помилок до файлу для надсилання розробникам</string>
@@ -575,7 +570,7 @@
     <string name="action_bar_up_description">Навігація вгору</string>
     <string name="onboarding_permission_ignore_battery_opts_description">Уникати переривань для довготривалих оновлень бібліотек, завантажень, та бекапів.</string>
     <string name="onboarding_storage_action_select">Оберіть папку</string>
-    <string name="onboarding_action_next">Далі</string>
+    <string name="action_next">Далі</string>
     <string name="onboarding_action_skip">Пропустити</string>
     <string name="onboarding_storage_folder_info">Оберіть папку де %1$s буде зберігати збережені розділи, бекапи, та інше. \n \nРекомендуємо обрати окрему папку.</string>
     <string name="onboarding_storage_selected_folder">Обрана папка: %s</string>
@@ -600,7 +595,6 @@
     <string name="pref_security">Безпека</string>
     <string name="telemetry_summary">Надсилання звітів про помилки та аналітику дозволить нам ідентифікувати та виправити недоліки, покращити працездатність та зробити майбутні оновлення більш актуальними для ваших потреб</string>
     <string name="ext_confirm_remove">Видалити Розширення?</string>
-    <string name="ext_remove">Видалити</string>
     <string name="remove_private_extension_message">Дійсно видалити \"%s\"?</string>
     <string name="pref_download_new_unread_chapters_only">Пропустити завантаження копій прочитаних розділів</string>
     <string name="theme_monochrome">Монохромний режим</string>

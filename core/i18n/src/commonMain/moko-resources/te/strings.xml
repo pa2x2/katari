@@ -62,7 +62,7 @@
     <string name="confirm_lock_change">మార్పును నిర్ధారించడానికి ప్రమాణీకరించండి</string>
     <string name="action_open_in_browser">జాలసంచారకములో తెరువుము</string>
     <string name="action_newest">నూతనమైనది</string>
-    <string name="action_webview_refresh">నవీకరించుము</string>
+    <string name="action_refresh">నవీకరించుము</string>
     <string name="pref_category_reader">పాఠకము</string>
     <string name="action_start_downloading_now">దిగుమతిని ఇప్పుడు ప్రారంభించుము</string>
     <string name="action_display_comfortable_grid">తేలికపాటి వరుస</string>
@@ -93,7 +93,7 @@
     <string name="action_save">భద్రపరుచుము</string>
     <string name="action_reset">పునః స్థాపించుము</string>
     <string name="action_restore">పునఃస్థాపనను చేయుము</string>
-    <string name="action_webview_back">వెనుకకు</string>
+    <string name="action_back">వెనుకకు</string>
     <string name="action_webview_forward">ముందుకు</string>
     <string name="loading">లోడ్ అవుతుంది…</string>
     <string name="app_not_available">అనువర్తనము అందుబాటులో లేదు</string>

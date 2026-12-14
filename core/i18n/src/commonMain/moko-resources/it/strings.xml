@@ -121,8 +121,6 @@
     <string name="show_title">Titolo della fonte</string>
     <string name="show_chapter_number">Numero del capitolo</string>
     <string name="sort_by_source">Per fonte</string>
-    <string name="sort_by_number">Per numero di capitolo</string>
-    <string name="manga_download">Scarica</string>
     <string name="download_unread">Non letti</string>
     <string name="confirm_delete_chapters">Sei sicuro di voler eliminare i capitoli selezionati?</string>
     <string name="completed">Completato</string>
@@ -176,15 +174,14 @@
     <string name="label_extension_info">Informazioni estensione</string>
     <string name="action_display_download_badge">Capitoli scaricati</string>
     <string name="action_reset">Reimposta</string>
-    <string name="ext_update">Aggiorna</string>
-    <string name="ext_install">Installa</string>
+    <string name="action_update">Aggiorna</string>
     <string name="ext_pending">In coda</string>
     <string name="ext_downloading">Scaricamento in corso</string>
     <string name="ext_installing">Installazione in corso</string>
     <string name="ext_installed">Installato</string>
     <string name="ext_trust">Attendibile</string>
     <string name="ext_untrusted">Non attendibile</string>
-    <string name="ext_uninstall">Disinstalla</string>
+    <string name="action_uninstall">Disinstalla</string>
     <string name="untrusted_extension">Estensione non attendibile</string>
     <string name="untrusted_extension_message">Le estensioni dannose possono leggere le credenziali di accesso memorizzate o eseguire codice arbitrario. \n \nFidandoti di questa estensione, accetti questi rischi.</string>
     <string name="pager_viewer">Per pagina</string>
@@ -198,8 +195,7 @@
     <string name="copied_to_clipboard">Copiato negli appunti: \n%1$s</string>
     <string name="source_not_installed">Fonte non installata: %1$s</string>
     <string name="migration_dialog_what_to_include">Seleziona i dati da includere</string>
-    <string name="migrate">Migra</string>
-    <string name="copy">Copia</string>
+    <string name="action_copy">Copia</string>
     <string name="channel_common">Comune</string>
     <string name="transition_finished">Finito:</string>
     <string name="transition_current">Corrente:</string>
@@ -220,9 +216,9 @@
     <string name="label_help">Aiuto</string>
     <string name="no_results_found">Nessun risultato trovato</string>
     <string name="migration_selection_prompt">Seleziona una fonte da cui migrare</string>
-    <string name="action_webview_back">Indietro</string>
+    <string name="action_back">Indietro</string>
     <string name="action_webview_forward">Avanti</string>
-    <string name="action_webview_refresh">Aggiorna</string>
+    <string name="action_refresh">Aggiorna</string>
     <string name="pref_category_library">Libreria</string>
     <string name="ext_obsolete">Orfana</string>
     <string name="obsolete_extension_message">Questa estensione non è più disponibile. Potrebbe non funzionare correttamente e causare problemi con l\'app. Si consiglia di disinstallarla.</string>
@@ -291,7 +287,6 @@
     <string name="restore_duration">%1$02d minuti, %2$02d secondi</string>
     <string name="gray_background">Grigio</string>
     <string name="page_list_empty_error">Nessuna pagina trovata</string>
-    <string name="sort_by_upload_date">Per data di aggiunta</string>
     <string name="tabs_header">Schede</string>
     <string name="label_data">Dati</string>
     <string name="pref_library_update_refresh_metadata_summary">Controlla nuove copertine e descrizioni durante l\'aggiornamento della libreria</string>
@@ -327,7 +322,7 @@
     <string name="no_chapters_error">Nessun capitolo trovato</string>
     <string name="chapter_settings_updated">Impostazioni predefinite dei capitoli aggiornate</string>
     <string name="share_page_info">%1$s: %2$s, pagina %3$d</string>
-    <string name="set_chapter_settings_as_default">Imposta come predefinito</string>
+    <string name="action_set_as_default">Imposta come predefinito</string>
     <string name="also_set_chapter_settings_for_library">Applica anche a tutte le voci nella mia libreria</string>
     <string name="confirm_set_chapter_settings">Sei sicuro di voler salvare queste impostazioni come predefinite?</string>
     <string name="chapter_settings">Impostazioni del capitolo</string>
@@ -339,8 +334,8 @@
     <string name="pref_clear_history">Svuota cronologia</string>
     <string name="clear_history_confirmation">Sei sicuro? Tutta la cronologia verrà persa.</string>
     <string name="clear_history_completed">Cronologia cancellata</string>
-    <string name="spen_next_page">Pagina successiva</string>
-    <string name="spen_previous_page">Pagina precedente</string>
+    <string name="action_next_page">Pagina successiva</string>
+    <string name="action_previous_page">Pagina precedente</string>
     <string name="migration_help_guide">Guida alla migrazione delle fonti</string>
     <string name="file_picker_error">Nessuna app per la selezione dei file trovata</string>
     <string name="edge_nav">Bordo</string>
@@ -562,7 +557,7 @@
     <string name="not_selected">Non selezionato</string>
     <string name="scanlator">Traduttore</string>
     <string name="onboarding_action_skip">Salta</string>
-    <string name="onboarding_action_next">Prossimo</string>
+    <string name="action_next">Prossimo</string>
     <string name="onboarding_permission_ignore_battery_opts">Uso della batteria in secondo piano</string>
     <string name="onboarding_permission_install_apps_description">Per installare le estensioni delle fonti.</string>
     <string name="action_bar_up_description">Navigare su</string>
@@ -625,7 +620,6 @@
     <string name="ext_not_loaded_dialog">Impossibile da caricare</string>
     <string name="ext_not_loaded_details">Perché non è caricata</string>
     <string name="ext_copy_stacktrace">Copia traccia di stack</string>
-    <string name="ext_remove">Rimuovi</string>
     <string name="ext_confirm_remove">Rimuovere l\'estensione?</string>
     <string name="remove_private_extension_message">Vuoi davvero rimuovere l\'estensione \"%s\"?</string>
     <string name="invalid_backup_file_json">Backup JSON non supportato</string>
@@ -651,9 +645,8 @@
     <string name="migrationConfigScreen.selectNoneLabel">Annulla selezione</string>
     <string name="migrationConfigScreen.selectEnabledLabel">Seleziona fonti attive</string>
     <string name="migrationConfigScreen.selectPinnedLabel">Seleziona fonti fissate</string>
-    <string name="migrationConfigScreen.continueButtonText">Continua</string>
+    <string name="action_continue">Continua</string>
     <string name="migrationConfigScreen.availableHeader">Disponibile</string>
-    <string name="migrationConfigScreen.selectAllLabel">Seleziona tutto</string>
     <string name="migrationConfigScreen.selectedHeader">Selezionato</string>
     <string name="clear_database_history_warning">I capitoli letti e i progressi di lettura di entità non in libreria andranno persi</string>
     <string name="clear_db_exclude_read">Mantieni entità con capitoli letti</string>
@@ -684,8 +677,6 @@
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Se abilitato, sceglie l\'ultima corrispondenza. Altrimenti, sceglie la prima corrispondenza in base alla priorità della fonte.</string>
     <string name="migrationListScreenTitle">Migrazione</string>
     <string name="migrationListScreenTitleWithProgress">Migrazione (%1$d/%2$d)</string>
-    <string name="migrationListScreen.copyActionLabel">Copia</string>
-    <string name="migrationListScreen.migrateActionLabel">Migra</string>
     <string name="migrationListScreen.noMatchFoundText">Nessuna alternativa trovata</string>
     <string name="migrationListScreen.latestChapterLabel">Ultimo: %1$s</string>
     <string name="migrationListScreen.unknownLatestChapter">Sconosciuto</string>
@@ -694,12 +685,7 @@
     <string name="migrationListScreen.migrateNowActionLabel">Migra ora</string>
     <string name="migrationListScreen.copyNowActionLabel">Copia ora</string>
     <string name="migrationListScreen.exitDialogTitle">Interrompere la migrazione?</string>
-    <string name="migrationListScreen.exitDialog.stopLabel">Interrompi</string>
-    <string name="migrationListScreen.exitDialog.cancelLabel">Annulla</string>
-    <string name="migrationListScreen.migrateDialog.copyLabel">Copia</string>
-    <string name="migrationListScreen.migrateDialog.migrateLabel">Migra</string>
-    <string name="migrationListScreen.migrateDialog.cancelLabel">Annulla</string>
-    <string name="migrationListScreen.progressDialog.cancelLabel">Annulla</string>
+    <string name="action_stop">Interrompi</string>
     <string name="migrationListScreen.matchWithoutChapterToast">Nessun capitolo trovato, questa voce non può essere utilizzata per la migrazione</string>
     <string name="download_bookmarked">Segnato</string>
     <string name="downloading_with_progress">Scaricamento… (%d%%)</string>

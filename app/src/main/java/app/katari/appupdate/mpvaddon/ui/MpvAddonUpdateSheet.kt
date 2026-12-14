@@ -56,7 +56,7 @@ internal fun MpvAddonUpdateSheet(
             when (status) {
                 is MpvAddonInstallStatus.Downloading -> SheetActions(
                     confirm = null,
-                    dismiss = DialogAction(stringResource(MR.strings.app_update_cancel_download), onCancelDownload),
+                    dismiss = DialogAction(stringResource(MR.strings.action_cancel_download), onCancelDownload),
                 )
                 MpvAddonInstallStatus.LookingUp -> SheetActions(
                     confirm = DialogAction(stringResource(MR.strings.app_update_checking), {}, enabled = false),

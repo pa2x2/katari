@@ -71,7 +71,7 @@ private fun <M> ServiceRow(
         return
     }
     val change: @Composable () -> Unit = {
-        VideoPlayerRowButton(stringResource(MR.strings.anime_intro_times_change)) { onChange(service) }
+        VideoPlayerRowButton(stringResource(MR.strings.action_change)) { onChange(service) }
     }
     val inUse = used.any { it.service == service }
     SettingsRow(
@@ -87,7 +87,7 @@ private fun <M> ServiceRow(
                 { VideoPlayerRowButton(stringResource(MR.strings.anime_intro_times_find)) { onChange(service) } }
             }
             is IntroTimesResult.NoSuchEpisode -> {
-                { VideoPlayerRowButton(stringResource(MR.strings.anime_intro_times_fix)) { onChange(service) } }
+                { VideoPlayerRowButton(stringResource(MR.strings.action_fix)) { onChange(service) } }
             }
             is IntroTimesResult.Failed -> {
                 { VideoPlayerRowButton(stringResource(MR.strings.action_retry)) { onRetry(service) } }

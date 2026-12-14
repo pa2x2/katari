@@ -89,7 +89,7 @@ private fun accountItem(account: String, onSignOut: () -> Unit) =
             subtitle = account,
             widget = {
                 Button(
-                    label = stringResource(MR.strings.google_drive_action_sign_out),
+                    label = stringResource(MR.strings.action_sign_out),
                     onClick = { confirming = true },
                     style = ButtonStyle.Tonal,
                     size = ButtonSize.Small,
@@ -100,7 +100,7 @@ private fun accountItem(account: String, onSignOut: () -> Unit) =
             ConfirmDialog(
                 title = stringResource(MR.strings.google_drive_sign_out_title),
                 text = stringResource(MR.strings.google_drive_sign_out_text),
-                confirmLabel = stringResource(MR.strings.google_drive_action_sign_out),
+                confirmLabel = stringResource(MR.strings.action_sign_out),
                 onConfirm = {
                     confirming = false
                     onSignOut()
@@ -120,7 +120,7 @@ private fun accessRemovedItem(account: String, openSetup: () -> Unit) =
             subtitle = account,
             widget = {
                 Button(
-                    label = stringResource(MR.strings.google_drive_action_sign_in),
+                    label = stringResource(MR.strings.action_sign_in),
                     onClick = openSetup,
                     style = ButtonStyle.Tonal,
                     size = ButtonSize.Small,

@@ -121,7 +121,7 @@ internal fun VideoPlayerTimelineToolbar(
                         if (fullScreen) {
                             MR.strings.action_exit_full_screen
                         } else {
-                            MR.strings.action_enter_full_screen
+                            MR.strings.full_screen
                         },
                     ),
                     onClick = onToggleFullScreen,

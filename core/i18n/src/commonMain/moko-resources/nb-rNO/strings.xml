@@ -72,15 +72,14 @@
     <string name="charging">Lading</string>
     <string name="default_category">Standard kategori</string>
     <string name="default_category_summary">Alltid spør</string>
-    <string name="ext_update">Oppdater</string>
-    <string name="ext_install">Installer</string>
+    <string name="action_update">Oppdater</string>
     <string name="ext_pending">Ventende</string>
     <string name="ext_downloading">Laster ned</string>
     <string name="ext_installing">Installerer</string>
     <string name="ext_installed">Installert</string>
     <string name="ext_trust">Tillit</string>
     <string name="ext_untrusted">Ubetrodd</string>
-    <string name="ext_uninstall">Avinstaller</string>
+    <string name="action_uninstall">Avinstaller</string>
     <string name="untrusted_extension">Ubetrodd utvidelse</string>
     <string name="pref_show_page_number">Vis sidenummer</string>
     <string name="pref_keep_screen_on">Behold skjerm på</string>
@@ -169,8 +168,6 @@
     <string name="show_title">Kildetittel</string>
     <string name="show_chapter_number">Kapittelnummer</string>
     <string name="sort_by_source">Etter kilde</string>
-    <string name="sort_by_number">Etter kapittelnummer</string>
-    <string name="manga_download">Last ned</string>
     <string name="download_unread">Ulest</string>
     <string name="confirm_delete_chapters">Er du sikker på at du vil slette de valgte kapitlene?</string>
     <string name="completed">Fullført</string>
@@ -195,8 +192,7 @@
     <string name="transition_pages_loading">Laster inn sider…</string>
     <string name="transition_pages_error">Klarte ikke å laste inn sider: %1$s</string>
     <string name="migration_dialog_what_to_include">Velg data å inkludere</string>
-    <string name="migrate">Flytt</string>
-    <string name="copy">Kopier</string>
+    <string name="action_copy">Kopier</string>
     <string name="notification_cover_update_failed">Klarte ikke å oppdatere omslag</string>
     <string name="channel_common">Vanlig</string>
     <string name="filter_mode_screen">Skjerm</string>
@@ -220,9 +216,9 @@
     <string name="filter_mode_darken">Brenn / mørkere</string>
     <string name="no_results_found">Resultatløst</string>
     <string name="migration_selection_prompt">Velg en kilde å flytte fra</string>
-    <string name="action_webview_back">Tilbake</string>
+    <string name="action_back">Tilbake</string>
     <string name="action_webview_forward">Fram</string>
-    <string name="action_webview_refresh">Gjenoppfrisk</string>
+    <string name="action_refresh">Gjenoppfrisk</string>
     <string name="pref_category_library">Bibliotek</string>
     <string name="ext_obsolete">Foreldet</string>
     <string name="obsolete_extension_message">Denne utvidelsen er ikke lengre tilgjengelig. Den fungerer kankje ikke som den skal og kan forårsake problemer med appen. Avinstallering anbefales.</string>
@@ -270,7 +266,6 @@
     <string name="information_cloudflare_bypass_failure">Klarte ikke bypassere Cloudflare</string>
     <string name="updating_library">Oppdaterer bibliotek</string>
     <string name="page_list_empty_error">Fant ingen sider</string>
-    <string name="sort_by_upload_date">Etter opplastingsdato</string>
     <string name="last_used_source">Sist brukt</string>
     <string name="tabs_header">Faner</string>
     <string name="restore_duration">%1$02d min, %2$02d sek</string>
@@ -319,7 +314,7 @@
     <string name="recent_manga_time">Kap. %1$s - %2$s</string>
     <string name="share_page_info">%1$s: %2$s, side %3$d</string>
     <string name="chapter_settings">Kapittelinnstillinger</string>
-    <string name="set_chapter_settings_as_default">Sett som standard</string>
+    <string name="action_set_as_default">Sett som standard</string>
     <string name="no_chapters_error">Fant ingen kapitler</string>
     <string name="information_webview_outdated">Oppdater WebView-programmet for bedre kompatibilitet</string>
     <string name="chapter_settings_updated">Oppdaterte standard kapittelinnstillinger</string>
@@ -332,8 +327,8 @@
     <string name="whats_new">Hva er nytt</string>
     <string name="pref_refresh_library_covers">Gjenoppfrisk mangaomslag i biblioteket</string>
     <string name="pref_webtoon_side_padding">Sidepolstring</string>
-    <string name="spen_next_page">Neste side</string>
-    <string name="spen_previous_page">Forrige side</string>
+    <string name="action_next_page">Neste side</string>
+    <string name="action_previous_page">Forrige side</string>
     <string name="file_picker_error">Ingen app for filvelging funnet</string>
     <string name="migration_help_guide">Veiledning for kilde-flytting</string>
     <string name="clear_history_confirmation">Er du sikker? All historikk vil gå tapt.</string>
@@ -562,7 +557,7 @@
     <string name="pref_onboarding_guide">Introduksjonsguide</string>
     <string name="onboarding_action_finish">Kom i gang</string>
     <string name="onboarding_action_skip">Hopp over</string>
-    <string name="onboarding_action_next">Neste</string>
+    <string name="action_next">Neste</string>
     <string name="no_location_set">Ingen lagringsplassering angitt</string>
     <string name="onboarding_storage_folder_info">Velg en mappe der %1$s vil lagre kapittelnedlastinger, sikkerhetskopier og mer. \n \nEn dedikert mappe anbefales.</string>
     <string name="onboarding_storage_selected_folder">Valgt mappe: %s</string>

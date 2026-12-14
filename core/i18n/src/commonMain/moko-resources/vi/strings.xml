@@ -125,8 +125,6 @@
     <string name="show_title">Tiêu đề nguồn</string>
     <string name="show_chapter_number">Số chương</string>
     <string name="sort_by_source">Theo nguồn truyện</string>
-    <string name="sort_by_number">Theo số chương</string>
-    <string name="manga_download">Tải xuống</string>
     <string name="download_unread">Chưa đọc</string>
     <string name="confirm_delete_chapters">Bạn có chắc muốn xóa các chương đã chọn?</string>
     <string name="completed">Đã hoàn thành</string>
@@ -166,15 +164,14 @@
     <string name="update_weekly">Mỗi tuần</string>
     <string name="default_category">Danh mục mặc định</string>
     <string name="default_category_summary">Luôn hỏi</string>
-    <string name="ext_update">Cập nhật</string>
-    <string name="ext_install">Cài đặt</string>
+    <string name="action_update">Cập nhật</string>
     <string name="ext_pending">Đang chờ</string>
     <string name="ext_downloading">Đang tải xuống</string>
     <string name="ext_installing">Đang cài</string>
     <string name="ext_installed">Đã cài vào máy</string>
     <string name="ext_trust">Tin cậy</string>
     <string name="ext_untrusted">Không tin cậy</string>
-    <string name="ext_uninstall">Gỡ cài đặt</string>
+    <string name="action_uninstall">Gỡ cài đặt</string>
     <string name="untrusted_extension">Tiện ích mở rộng không tin cậy</string>
     <string name="untrusted_extension_message">Các tiện ích mở rộng độc hại có thể đọc các thông tin đăng nhập được lưu trữ hoặc thực thi phần mềm tùy ý. \n \nBằng việc tin tưởng tiện ích mở rộng này, bạn chấp nhận những rủi ro trên.</string>
     <string name="pref_crop_borders">Cắt viền</string>
@@ -206,8 +203,7 @@
     <string name="transition_pages_loading">Đang tải trang…</string>
     <string name="transition_pages_error">Tải trang thất bại: %1$s</string>
     <string name="migration_dialog_what_to_include">Chọn dữ liệu để bao gồm</string>
-    <string name="migrate">Chuyển nguồn</string>
-    <string name="copy">Sao chép</string>
+    <string name="action_copy">Sao chép</string>
     <string name="channel_common">Thường gặp</string>
     <string name="action_open_in_web_view">Mở bằng WebView</string>
     <string name="pref_skip_read_chapters">Bỏ qua Chương đã đọc</string>
@@ -244,9 +240,9 @@
     <string name="theme_dark">Tối</string>
     <string name="theme_light">Sáng</string>
     <string name="pref_category_library">Thư viện</string>
-    <string name="action_webview_refresh">Làm mới</string>
+    <string name="action_refresh">Làm mới</string>
     <string name="action_webview_forward">Tiến lên</string>
-    <string name="action_webview_back">Quay lại</string>
+    <string name="action_back">Quay lại</string>
     <string name="action_move_to_bottom">Di chuyển xuống cuối</string>
     <string name="action_move_to_top">Di chuyển lên đầu</string>
     <string name="action_oldest">Cũ nhất</string>
@@ -296,8 +292,8 @@
     <string name="pref_dump_crash_logs_summary">Lưu ghi chép lỗi vào file để chia sẻ với nhà phát triển</string>
     <string name="pref_incognito_mode_summary">Dừng lưu giữ lịch sử đọc</string>
     <string name="file_picker_error">Không tìm thấy ứng dụng chọn tệp</string>
-    <string name="spen_previous_page">Trang trước</string>
-    <string name="spen_next_page">Trang sau</string>
+    <string name="action_previous_page">Trang trước</string>
+    <string name="action_next_page">Trang sau</string>
     <string name="chapter_settings_updated">Đã cập nhật tuỳ chỉnh mặc định cho chương</string>
     <string name="channel_errors">Lỗi</string>
     <string name="channel_complete">Hoàn thành</string>
@@ -311,11 +307,10 @@
     <string name="viewer">Chế độ đọc</string>
     <string name="share_page_info">%1$s:%2$s,trang %3$d</string>
     <string name="no_chapters_error">Không tìm thấy chương</string>
-    <string name="set_chapter_settings_as_default">Đặt làm mặc định</string>
+    <string name="action_set_as_default">Đặt làm mặc định</string>
     <string name="also_set_chapter_settings_for_library">Cũng có hiệu lực với tất cả truyện trong thư viện</string>
     <string name="confirm_set_chapter_settings">Bạn có chắc chắn muốn lưu lại tuỳ chỉnh này thành mặc định không?</string>
     <string name="chapter_settings">Tuỳ chỉnh chương</string>
-    <string name="sort_by_upload_date">Theo ngày đăng</string>
     <string name="clipboard_copy_error">Sao chép vào bảng tạm thất bại</string>
     <string name="manga_info_collapse">Bớt</string>
     <string name="manga_info_expand">Thêm</string>
@@ -553,7 +548,7 @@
     <string name="onboarding_action_skip">Bỏ qua</string>
     <string name="onboarding_permission_ignore_battery_opts_description">Tránh gián đoạn quá trình cập nhật thư viện, tải xuống và khôi phục bản sao lưu trong thời gian dài.</string>
     <string name="exception_offline">Mất kết nối mạng</string>
-    <string name="onboarding_action_next">Tiếp</string>
+    <string name="action_next">Tiếp</string>
     <string name="onboarding_permission_ignore_battery_opts">Sử dụng pin nền</string>
     <string name="onboarding_permission_install_apps_description">Để cài đặt nguồn mở rộng.</string>
     <string name="notification_updating_progress">Đang cập nhật thư viện… (%s)</string>
@@ -610,7 +605,6 @@
     <string name="onboarding_permission_crash_reports_description">Gửi ghi chép sự cố ẩn danh tới nhà phát triển.</string>
     <string name="ext_confirm_remove">Gỡ bỏ tiện ích mở rộng?</string>
     <string name="non_library_settings">Tất cả truyện đã đọc</string>
-    <string name="ext_remove">Gỡ bỏ</string>
     <string name="remove_private_extension_message">Bạn có thật sự muốn gỡ tiện ích mở rộng \"%s\"?</string>
     <string name="pref_incognito_mode_extension_summary">Tạm dừng lịch sử đọc của phần mở rộng</string>
     <string name="pref_behavior">Hành vi</string>
@@ -623,7 +617,6 @@
     <string name="action_notes">Ghi chú</string>
     <string name="storage_failed_to_create_download_directory">Không tạo được thư mục tải xuống</string>
     <string name="pref_update_library_manga_titles">Cập nhật các tiêu đề truyện trong thư viện để khớp với nguồn</string>
-    <string name="migrationConfigScreen.selectAllLabel">Chọn tất cả</string>
     <string name="theme_catppuccin">Catppuccin</string>
     <string name="storage_failed_to_create_directory">Không tạo được thư mục: %s</string>
     <string name="library_list">Danh sách thư viện</string>
@@ -635,7 +628,7 @@
     <string name="migrationConfigScreen.selectNoneLabel">Bỏ chọn</string>
     <string name="migrationConfigScreen.selectEnabledLabel">Chọn Nguồn được kích hoạt</string>
     <string name="migrationConfigScreen.selectPinnedLabel">Chọn các nguồn được ghim</string>
-    <string name="migrationConfigScreen.continueButtonText">Tiếp tục</string>
+    <string name="action_continue">Tiếp tục</string>
     <string name="export">Xuất</string>
     <string name="author">Tác giả</string>
     <string name="clear_database_text">Bạn sắp xóa các truyện khỏi cơ sở dữ liệu</string>
@@ -658,8 +651,6 @@
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Nếu được bật, sẽ chọn kết quả khớp xa nhất. Nếu không, sẽ chọn kết quả khớp đầu tiên theo thứ tự ưu tiên nguồn.</string>
     <string name="migrationListScreenTitle">Chuyển nguồn</string>
     <string name="migrationListScreenTitleWithProgress">Chuyển nguồn (%1$d/%2$d)</string>
-    <string name="migrationListScreen.copyActionLabel">Sao chép</string>
-    <string name="migrationListScreen.migrateActionLabel">Chuyển nguồn</string>
     <string name="migrationListScreen.noMatchFoundText">Không tìm thấy lựa chọn thay thế</string>
     <string name="migrationListScreen.latestChapterLabel">Mới nhất: %1$s</string>
     <string name="migrationListScreen.unknownLatestChapter">Không rõ</string>
@@ -668,12 +659,7 @@
     <string name="migrationListScreen.migrateNowActionLabel">Chuyển nguồn ngay</string>
     <string name="migrationListScreen.copyNowActionLabel">Sao chép ngay</string>
     <string name="migrationListScreen.exitDialogTitle">Dừng chuyển nguồn?</string>
-    <string name="migrationListScreen.exitDialog.stopLabel">Dừng lại</string>
-    <string name="migrationListScreen.exitDialog.cancelLabel">Hủy bỏ</string>
-    <string name="migrationListScreen.migrateDialog.copyLabel">Sao chép</string>
-    <string name="migrationListScreen.migrateDialog.migrateLabel">Chuyển nguồn</string>
-    <string name="migrationListScreen.migrateDialog.cancelLabel">Hủy bỏ</string>
-    <string name="migrationListScreen.progressDialog.cancelLabel">Hủy bỏ</string>
+    <string name="action_stop">Dừng lại</string>
     <string name="migrationListScreen.matchWithoutChapterToast">Không tìm thấy chương nào, truyện này không thể được sử dụng để chuyển nguồn</string>
     <string name="pref_display_images_description">Hiển thị hình ảnh trong mô tả manga</string>
     <string name="pref_disallow_non_ascii_filenames">Không cho phép tên tệp không phải định dạng ASCII</string>
@@ -685,7 +671,6 @@
     <string name="download_bookmarked">Đã đánh dấu</string>
     <string name="action.addExtensionStore">Thêm cửa hành tiện ích mở rộng</string>
     <string name="extensionStoresScreen.emptyLabel">Bạn chưa thêm cửa hàng tiện ích mở rộng</string>
-    <string name="extensionStoresScreen.addStore.title">Thêm cửa hàng tiện ích mở rộng</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">Cửa hàng tiện ích mở rộng này đã tồn tại</string>
     <string name="extensionStoresScreen.addStore.processing">Đang xử lý…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Lưu URL chỉ mục</string>

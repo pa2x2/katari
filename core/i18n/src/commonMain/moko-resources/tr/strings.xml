@@ -75,15 +75,14 @@
     <string name="charging">Şarj olurken</string>
     <string name="default_category">Varsayılan kategori</string>
     <string name="default_category_summary">Her zaman sor</string>
-    <string name="ext_update">Güncelle</string>
-    <string name="ext_install">Yükle</string>
+    <string name="action_update">Güncelle</string>
     <string name="ext_pending">Beklemede</string>
     <string name="ext_downloading">İndiriliyor</string>
     <string name="ext_installing">Yükleniyor</string>
     <string name="ext_installed">Yüklendi</string>
     <string name="ext_trust">Güven</string>
     <string name="ext_untrusted">Güvenilmeyen</string>
-    <string name="ext_uninstall">Kaldır</string>
+    <string name="action_uninstall">Kaldır</string>
     <string name="untrusted_extension">Güvenilmeyen uzantı</string>
     <string name="untrusted_extension_message">Kötü niyetli uzantılar, oturum açma bilgilerini okuyabilir veya güvenilmeyen kodlar çalıştırabilir. \n \nBu uzantıya güvenerek bu riskleri kabul etmiş olursunuz.</string>
     <string name="pref_show_page_number">Sayfa numarası göster</string>
@@ -170,8 +169,6 @@
     <string name="show_title">Kaynak başlığı</string>
     <string name="show_chapter_number">Bölüm numarası</string>
     <string name="sort_by_source">Kaynağa göre</string>
-    <string name="sort_by_number">Bölüm numarasına göre</string>
-    <string name="manga_download">İndir</string>
     <string name="download_unread">Okunmamış</string>
     <string name="confirm_delete_chapters">Seçilen bölümleri silmek istediğinize emin misiniz?</string>
     <string name="completed">Tamamlandı</string>
@@ -189,8 +186,7 @@
     <string name="decode_image_error">Bu görsel yüklenemedi</string>
     <string name="confirm_set_image_as_cover">Bu görsel kapak resmi olarak kullanılsın mı?</string>
     <string name="migration_dialog_what_to_include">Dahil edilecek veri seç</string>
-    <string name="migrate">Taşı</string>
-    <string name="copy">Kopyala</string>
+    <string name="action_copy">Kopyala</string>
     <string name="notification_cover_update_failed">Kapak güncellenemedi</string>
     <string name="notification_first_add_to_library">Lütfen bunu yapmadan önce girdiyi kitaplığınıza ekleyin</string>
     <string name="information_no_downloads">İndirme yok</string>
@@ -220,9 +216,9 @@
     <string name="label_help">Yardım</string>
     <string name="no_results_found">Sonuç bulunmadı</string>
     <string name="migration_selection_prompt">Taşımak için bir kaynak seçin</string>
-    <string name="action_webview_back">Geri</string>
+    <string name="action_back">Geri</string>
     <string name="action_webview_forward">İleri</string>
-    <string name="action_webview_refresh">Yenile</string>
+    <string name="action_refresh">Yenile</string>
     <string name="pref_category_library">Kitaplık</string>
     <string name="ext_obsolete">Kullanılamıyor</string>
     <string name="obsolete_extension_message">Bu uzantı herhangi bir mağazaya bağlı değil. Yeni güncellemeler almayacak, beklendiği gibi çalışmayabilir ve uygulama içerisinde sorunlara sebep olabilir. Kaldırmanız önerilir.</string>
@@ -290,7 +286,6 @@
     <string name="gray_background">Gri</string>
     <string name="viewer">Okuma modu</string>
     <string name="pref_refresh_library_covers">Kitaplıktakilerin kapaklarını yenile</string>
-    <string name="sort_by_upload_date">Yükleme tarihine göre</string>
     <string name="label_data">Veri</string>
     <string name="pref_library_update_refresh_metadata_summary">Kitaplığı güncellerken yeni kapak ve ayrıntılar için kontrol et</string>
     <string name="pref_library_update_refresh_metadata">Üst veriyi otomatik yenile</string>
@@ -326,7 +321,7 @@
     <string name="pref_category_delete_chapters">Bölümleri sil</string>
     <string name="no_chapters_error">Bölüm bulunamadı</string>
     <string name="chapter_settings_updated">Varsayılan bölüm ayarları güncellendi</string>
-    <string name="set_chapter_settings_as_default">Varsayılan olarak ayarla</string>
+    <string name="action_set_as_default">Varsayılan olarak ayarla</string>
     <string name="also_set_chapter_settings_for_library">Ayrıca kitaplığımdaki tüm girdilere uygula</string>
     <string name="confirm_set_chapter_settings">Bu ayarları varsayılan olarak kaydetmek istediğinizden emin misiniz?</string>
     <string name="chapter_settings">Bölüm ayarları</string>
@@ -339,8 +334,8 @@
     <string name="pref_clear_history">Geçmişi temizle</string>
     <string name="clear_history_confirmation">Emin misiniz? Tüm geçmiş kaybolacak.</string>
     <string name="clear_history_completed">Geçmiş temizlendi</string>
-    <string name="spen_next_page">Sonraki sayfa</string>
-    <string name="spen_previous_page">Önceki sayfa</string>
+    <string name="action_next_page">Sonraki sayfa</string>
+    <string name="action_previous_page">Önceki sayfa</string>
     <string name="migration_help_guide">Kaynak taşıma kılavuzu</string>
     <string name="file_picker_error">Dosya seçme uygulaması bulunamadı</string>
     <string name="edge_nav">Kenar</string>
@@ -562,7 +557,7 @@
     <string name="pref_onboarding_guide">Başlangıç rehberi</string>
     <string name="onboarding_action_finish">Başlayın</string>
     <string name="onboarding_action_skip">Atla</string>
-    <string name="onboarding_action_next">Sonraki</string>
+    <string name="action_next">Sonraki</string>
     <string name="no_location_set">Depolama konumu ayarlanmadı</string>
     <string name="onboarding_storage_folder_info">%1$s\'un bölüm indirmelerini, yedeklemeleri ve daha fazlasını kaydedeceği bir klasör seçin. \n \nYalnızca buna ait bir klasör tavsiye edilir.</string>
     <string name="onboarding_storage_selected_folder">Seçilen klasör: %s</string>
@@ -609,7 +604,6 @@
     <string name="onboarding_permission_analytics_description">Uygulama özelliklerini geliştirmek için anonimleştirilmiş kullanım verileri gönder.</string>
     <string name="pref_telemetry">Kullanım İstatistikleri ve Çökme Kayıtları</string>
     <string name="action_sort_random">Rastgele</string>
-    <string name="ext_remove">Kaldır</string>
     <string name="remove_private_extension_message">\"%s\" uzantısını kaldırmak istediğinize emin misiniz?</string>
     <string name="ext_confirm_remove">Uzantıyı Kaldır?</string>
     <string name="non_library_settings">Tüm okunmuş girdiler</string>
@@ -640,8 +634,7 @@
     <string name="migrationConfigScreen.availableHeader">Mevcut</string>
     <string name="migrationConfigScreen.selectEnabledLabel">Etkin kaynakları seç</string>
     <string name="migrationConfigScreen.selectPinnedLabel">Sabitlenmiş kaynakları seç</string>
-    <string name="migrationConfigScreen.continueButtonText">Devam Et</string>
-    <string name="migrationConfigScreen.selectAllLabel">Tümünü seç</string>
+    <string name="action_continue">Devam Et</string>
     <string name="migrationConfigScreen.selectNoneLabel">Seçimleri kaldır</string>
     <string name="migrationConfigScreen.selectedHeader">Seçilen</string>
     <string name="migrationConfigScreen.deepSearchModeSubtitle">Daha geniş bir arama için başlığı anahtar kelimelere ayırır</string>
@@ -658,8 +651,6 @@
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Eğer etkinleştirilirse en ileride olan içeriği seçer. Yoksa kaynağın önceliğine göre ilk eşleşen içeriği seçer.</string>
     <string name="migrationListScreenTitle">Taşıma</string>
     <string name="migrationListScreenTitleWithProgress">Taşıma (%1$d/%2$d)</string>
-    <string name="migrationListScreen.copyActionLabel">Kopyala</string>
-    <string name="migrationListScreen.migrateActionLabel">Taşı</string>
     <string name="migrationListScreen.noMatchFoundText">Alternatif bulunamadı</string>
     <string name="migrationListScreen.latestChapterLabel">En son: %1$s</string>
     <string name="migrationListScreen.unknownLatestChapter">Bilinmeyen</string>
@@ -667,14 +658,9 @@
     <string name="migrationListScreen.skipActionLabel">Taşıma</string>
     <string name="migrationListScreen.migrateNowActionLabel">Şimdi taşı</string>
     <string name="migrationListScreen.copyNowActionLabel">Şimdi kopyala</string>
-    <string name="migrationListScreen.exitDialog.cancelLabel">İptal Et</string>
-    <string name="migrationListScreen.migrateDialog.copyLabel">Kopyala</string>
-    <string name="migrationListScreen.migrateDialog.migrateLabel">Taşı</string>
-    <string name="migrationListScreen.migrateDialog.cancelLabel">İptal Et</string>
-    <string name="migrationListScreen.progressDialog.cancelLabel">İptal Et</string>
     <string name="migrationListScreen.matchWithoutChapterToast">Bölüm bulunamadı, bu girdi taşıma için kullanılamıyor</string>
     <string name="migrationListScreen.exitDialogTitle">Taşımayı durdur?</string>
-    <string name="migrationListScreen.exitDialog.stopLabel">Durdur</string>
+    <string name="action_stop">Durdur</string>
     <string name="pref_hide_missing_chapter_indicators">Eksik bölüm göstergelerini gizle</string>
     <string name="pref_display_images_description">Manga açıklamalarında bulunan görselleri göster</string>
     <string name="pref_disallow_non_ascii_filenames">ASCII olmayan dosya isimlerine izin verme</string>
@@ -687,7 +673,6 @@
     <string name="extensionStores">Uzantı mağazaları</string>
     <string name="action.addExtensionStore">Uzantı mağazası ekle</string>
     <string name="extensionStoresScreen.emptyLabel">Henüz uzantı mağazası eklemediniz</string>
-    <string name="extensionStoresScreen.addStore.title">Uzantı mağazası ekle</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">Bu uzantı mağazası zaten mevcut</string>
     <string name="extensionStoresScreen.addStore.processing">İşleniyor…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Mağaza dizini bağlantısı</string>

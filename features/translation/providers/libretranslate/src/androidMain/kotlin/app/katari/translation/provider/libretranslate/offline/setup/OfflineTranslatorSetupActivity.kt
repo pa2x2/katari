@@ -38,7 +38,7 @@ import app.katari.translation.provider.server.setup.components.ProviderSetupStat
 import app.katari.translation.provider.server.setup.components.ProviderSetupStatusPanel
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.MR
-import tachiyomi.i18n.translation_provider_done
+import tachiyomi.i18n.action_done
 import tachiyomi.i18n.translation_provider_status_failure
 import tachiyomi.i18n.translation_provider_status_success
 import tachiyomi.i18n.translation_provider_status_testing
@@ -178,7 +178,7 @@ private fun OfflineTranslatorSetupScreen(
         }
         if (status is ProviderSetupStatus.Success) {
             Button(
-                label = stringResource(MR.strings.translation_provider_done),
+                label = stringResource(MR.strings.action_done),
                 onClick = onDone,
                 modifier = Modifier.fillMaxWidth(),
             )

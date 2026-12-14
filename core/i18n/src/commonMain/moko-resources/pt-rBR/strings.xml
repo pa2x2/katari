@@ -145,8 +145,6 @@
     <string name="show_title">Título da fonte</string>
     <string name="show_chapter_number">Número do capítulo</string>
     <string name="sort_by_source">Pela fonte</string>
-    <string name="sort_by_number">Pelo número do capítulo</string>
-    <string name="manga_download">Fazer download</string>
     <string name="download_unread">Não lidos</string>
     <string name="confirm_delete_chapters">Você tem certeza que quer excluir os capítulos selecionados?</string>
     <string name="completed">Concluído</string>
@@ -181,8 +179,7 @@
     <string name="label_migration">Migrar</string>
     <string name="label_extensions">Extensões</string>
     <string name="label_extension_info">Informações da extensão</string>
-    <string name="ext_update">Atualizar</string>
-    <string name="ext_install">Instalar</string>
+    <string name="action_update">Atualizar</string>
     <string name="ext_pending">Pendente</string>
     <string name="ext_downloading">Fazendo download</string>
     <string name="ext_installing">Instalando</string>
@@ -197,7 +194,7 @@
     <string name="ext_unsigned_message">Essa extensão não foi assinada, portanto não há como verificar a assinatura.</string>
     <string name="ext_malformed_message">Faltam informações nesta extensão para que o aplicativo consiga carregá-la.</string>
     <string name="ext_load_failed_message">Essa extensão gerou um erro ao carregar, portanto nenhuma de suas fontes estão disponíveis.</string>
-    <string name="ext_uninstall">Desinstalar</string>
+    <string name="action_uninstall">Desinstalar</string>
     <string name="untrusted_extension">Extensão não confiável</string>
     <string name="untrusted_extension_message">Extensões maliciosas podem ler quaisquer credenciais de login armazenadas ou executar códigos arbitrários. \n \nAo confiar nessa extensão, você estará aceitando estes riscos.</string>
     <string name="double_tap_anim_speed_0">Sem animação</string>
@@ -205,8 +202,7 @@
     <string name="double_tap_anim_speed_fast">Rápida</string>
     <string name="copied_to_clipboard">Copiado para a área de transferência: \n%1$s</string>
     <string name="migration_dialog_what_to_include">Selecione os dados para incluir</string>
-    <string name="migrate">Migrar</string>
-    <string name="copy">Copiar</string>
+    <string name="action_copy">Copiar</string>
     <string name="source_not_installed">Fonte não instalada: %1$s</string>
     <string name="pager_viewer">Paginação</string>
     <string name="transition_finished">Concluído:</string>
@@ -226,9 +222,9 @@
     <string name="filter_mode_multiply">Multiplicação</string>
     <string name="filter_mode_lighten">Clarear</string>
     <string name="filter_mode_darken">Escurecer</string>
-    <string name="action_webview_back">Voltar</string>
+    <string name="action_back">Voltar</string>
     <string name="action_webview_forward">Avançar</string>
-    <string name="action_webview_refresh">Recarregar</string>
+    <string name="action_refresh">Recarregar</string>
     <string name="pref_category_library">Biblioteca</string>
     <string name="ext_obsolete">Órfão</string>
     <string name="obsolete_extension_message">Esta extensão não está associada com nenhuma loja. Ela não receberá atualizações, podendo não funcionar corretamente e pode causar problemas no aplicativo. É recomendado desinstalá-la.</string>
@@ -298,7 +294,6 @@
     <string name="gray_background">Cinza</string>
     <string name="viewer">Modo de leitura</string>
     <string name="pref_refresh_library_covers">Atualizar as capas da biblioteca</string>
-    <string name="sort_by_upload_date">Pela data de envio</string>
     <string name="label_data">Dados</string>
     <string name="pref_library_update_refresh_metadata_summary">Verifica por novas capas e detalhes durante a atualização da biblioteca</string>
     <string name="pref_library_update_refresh_metadata">Atualizar os metadados automaticamente</string>
@@ -334,7 +329,7 @@
     <string name="pref_category_delete_chapters">Excluir capítulos</string>
     <string name="no_chapters_error">Nenhum capítulo encontrado</string>
     <string name="chapter_settings_updated">Configurações padrões de capítulo atualizadas</string>
-    <string name="set_chapter_settings_as_default">Definir como padrão</string>
+    <string name="action_set_as_default">Definir como padrão</string>
     <string name="also_set_chapter_settings_for_library">Também aplicar a todos os itens na minha biblioteca</string>
     <string name="confirm_set_chapter_settings">Você tem certeza que quer salvar como padrão essas configurações?</string>
     <string name="chapter_settings">Configurações de capítulo</string>
@@ -347,8 +342,8 @@
     <string name="pref_clear_history">Limpar o histórico</string>
     <string name="clear_history_confirmation">Você tem certeza? Todo o histórico será perdido.</string>
     <string name="clear_history_completed">Histórico excluído</string>
-    <string name="spen_next_page">Próxima página</string>
-    <string name="spen_previous_page">Página anterior</string>
+    <string name="action_next_page">Próxima página</string>
+    <string name="action_previous_page">Página anterior</string>
     <string name="migration_help_guide">Guia sobre a migração de fonte</string>
     <string name="file_picker_error">Nenhum aplicativo de seleção de arquivos encontrado</string>
     <string name="edge_nav">Borda</string>
@@ -585,7 +580,7 @@
     <string name="pref_onboarding_guide">Guia de introdução</string>
     <string name="onboarding_action_finish">Começar</string>
     <string name="onboarding_action_skip">Pular</string>
-    <string name="onboarding_action_next">Próximo</string>
+    <string name="action_next">Próximo</string>
     <string name="no_location_set">Local de armazenamento não definido</string>
     <string name="onboarding_storage_folder_info">Escolha uma pasta onde o %1$s irá armazenar os downloads de capítulos, backups e mais. \n \nUma pasta dedicada é recomendada.</string>
     <string name="onboarding_storage_selected_folder">Pasta selecionada: %s</string>
@@ -631,7 +626,6 @@
     <string name="onboarding_permission_crash_reports">Enviar logs de falhas</string>
     <string name="pref_security">Segurança</string>
     <string name="onboarding_permission_analytics">Permitir análise</string>
-    <string name="ext_remove">Remover</string>
     <string name="pref_mark_duplicate_read_chapter_read_existing">Depois de ler um capítulo</string>
     <string name="ext_confirm_remove">Remover extensão?</string>
     <string name="telemetry_summary">O envio de logs de falhas e análises nos permitirá identificar e corrigir problemas, melhorar o desempenho e tornar as atualizações futuras mais relevantes para suas necessidades</string>
@@ -652,13 +646,8 @@
     <string name="library_exported">Biblioteca Exportada</string>
     <string name="author">Autor</string>
     <string name="artist">Artista</string>
-    <string name="migrationListScreen.migrateDialog.cancelLabel">Cancelar</string>
-    <string name="migrationListScreen.migrateDialog.migrateLabel">Migrar</string>
     <string name="migrationListScreen.matchWithoutChapterToast">Nenhum capítulo encontrado, esta entrada não pode ser usada para migração</string>
-    <string name="migrationListScreen.progressDialog.cancelLabel">Cancelar</string>
-    <string name="migrationListScreen.migrateDialog.copyLabel">Copiar</string>
-    <string name="migrationListScreen.exitDialog.cancelLabel">Cancelar</string>
-    <string name="migrationListScreen.exitDialog.stopLabel">Parar</string>
+    <string name="action_stop">Parar</string>
     <string name="migrationListScreen.exitDialogTitle">Parar migração?</string>
     <string name="migrationListScreen.copyNowActionLabel">Copiar agora</string>
     <string name="migrationListScreen.migrateNowActionLabel">Migrar agora</string>
@@ -667,8 +656,6 @@
     <string name="migrationListScreen.unknownLatestChapter">Desconhecido</string>
     <string name="migrationListScreen.latestChapterLabel">Mais recente: %1$s</string>
     <string name="migrationListScreen.noMatchFoundText">Nenhuma alternativa encontrada</string>
-    <string name="migrationListScreen.migrateActionLabel">Migrar</string>
-    <string name="migrationListScreen.copyActionLabel">Copiar</string>
     <string name="migrationListScreenTitleWithProgress">Migração (%1$d/%2$d)</string>
     <string name="migrationListScreenTitle">Migração</string>
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Se ativado, escolhe a correspondência mais avançada. Caso contrário, seleciona a primeira correspondência pela prioridade da fonte.</string>
@@ -683,11 +670,10 @@
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Palavras-chave adicionais (opcional)</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Excluir downloads da entrada atual após a migração</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">Dados para migrar</string>
-    <string name="migrationConfigScreen.continueButtonText">Contiunar</string>
+    <string name="action_continue">Contiunar</string>
     <string name="migrationConfigScreen.selectPinnedLabel">Selecionar fontes fixadas</string>
     <string name="migrationConfigScreen.selectEnabledLabel">Selecionar fontes habilitadas</string>
     <string name="migrationConfigScreen.selectNoneLabel">Selecionar nenhum</string>
-    <string name="migrationConfigScreen.selectAllLabel">Selecionar todos</string>
     <string name="migrationConfigScreen.availableHeader">Disponível</string>
     <string name="migrationConfigScreen.selectedHeader">Selecionado</string>
     <string name="notes_placeholder">Gostou da parte onde…</string>
@@ -715,7 +701,6 @@
     <string name="extensionStores">Loja de extensões</string>
     <string name="action.addExtensionStore">Adicionar loja de extensões</string>
     <string name="extensionStoresScreen.emptyLabel">Você não adicionou uma loja de extensões ainda</string>
-    <string name="extensionStoresScreen.addStore.title">Adicionar loja de extensões</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">Essa loja de extensões já existe</string>
     <string name="extensionStoresScreen.addStore.processing">Processando…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">URL do índice de loja</string>

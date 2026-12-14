@@ -24,7 +24,7 @@ fun MigrationProgressDialog(
         message = stringResource(MR.strings.sourceMigration_migrating),
         progress = { progressAnimated },
         cancel = DialogAction(
-            label = stringResource(MR.strings.migrationListScreen_progressDialog_cancelLabel),
+            label = stringResource(MR.strings.action_cancel),
             onClick = exitMigration,
         ),
     )

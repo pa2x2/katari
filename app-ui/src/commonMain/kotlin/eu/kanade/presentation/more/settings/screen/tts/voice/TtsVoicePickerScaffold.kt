@@ -43,7 +43,7 @@ internal fun TtsVoicePickerScaffold(
             is TtsVoiceCatalogState.Available -> content(catalog, contentPadding)
             is TtsVoiceCatalogState.VoiceDataRequired -> TtsVoiceCatalogMessage(
                 message = catalog.reason ?: stringResource(MR.strings.tts_settings_voice_data_required),
-                action = stringResource(MR.strings.tts_settings_engine_manage),
+                action = stringResource(MR.strings.action_manage),
                 onAction = onInstallVoiceData,
                 contentPadding = contentPadding,
             )

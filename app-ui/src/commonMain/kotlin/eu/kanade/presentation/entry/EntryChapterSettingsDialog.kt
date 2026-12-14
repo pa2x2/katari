@@ -236,7 +236,7 @@ private fun ColumnScope.SortPage(
     val options = listOf(
         MR.strings.sort_by_source to Entry.CHAPTER_SORTING_SOURCE,
         presentation.downloadNumberSortLabel to Entry.CHAPTER_SORTING_NUMBER,
-        MR.strings.sort_by_upload_date to Entry.CHAPTER_SORTING_UPLOAD_DATE,
+        MR.strings.action_order_by_upload_date to Entry.CHAPTER_SORTING_UPLOAD_DATE,
         MR.strings.action_sort_alpha to Entry.CHAPTER_SORTING_ALPHABET,
     )
     RowGroup {

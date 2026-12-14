@@ -64,7 +64,7 @@ internal fun TtsEngineCard(
                 )
             }
             Button(
-                label = stringResource(MR.strings.tts_settings_engine_details),
+                label = stringResource(MR.strings.action_details),
                 onClick = onOpenDetails,
                 style = ButtonStyle.Text,
             )
@@ -77,8 +77,8 @@ private fun TtsEngineAction.label(): String {
     return stringResource(
         when (this) {
             TtsEngineAction.Install -> MR.strings.action_install
-            TtsEngineAction.Configure -> MR.strings.tts_settings_engine_configure
-            TtsEngineAction.SetupVoiceData -> MR.strings.tts_settings_engine_manage
+            TtsEngineAction.Configure -> MR.strings.action_configure
+            TtsEngineAction.SetupVoiceData -> MR.strings.action_manage
         },
     )
 }

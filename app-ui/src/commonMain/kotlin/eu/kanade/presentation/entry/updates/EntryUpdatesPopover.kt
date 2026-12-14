@@ -73,7 +73,7 @@ fun EntryUpdatesPopover(
                             text = pausedSourceText(source),
                             tone = NoticeTone.Info,
                             icon = MaterialSymbols.Rounded.PauseCircle,
-                            actionLabel = stringResource(MR.strings.library_update_report_resume),
+                            actionLabel = stringResource(MR.strings.action_resume),
                             onAction = { onResumeSource(source.id) },
                         )
                     }

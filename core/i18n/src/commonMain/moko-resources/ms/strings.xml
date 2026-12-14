@@ -149,8 +149,6 @@
     <string name="show_title">Tajuk sumber</string>
     <string name="show_chapter_number">Nombor bab</string>
     <string name="sort_by_source">Mengikut sumber</string>
-    <string name="sort_by_number">Mengikut nombor bab</string>
-    <string name="manga_download">Muat turun</string>
     <string name="download_unread">Belum dibaca</string>
     <string name="confirm_delete_chapters">Adakah anda pasti ingin memadamkan bab yang dipilih?</string>
     <string name="completed">Selesai</string>
@@ -182,15 +180,14 @@
     <string name="label_extensions">Sambungan</string>
     <string name="label_extension_info">Info sambungan</string>
     <string name="action_open_in_web_view">Buka dalam WebView</string>
-    <string name="ext_update">Kemas kini</string>
-    <string name="ext_install">Pasang</string>
+    <string name="action_update">Kemas kini</string>
     <string name="ext_pending">Masih menunggu</string>
     <string name="ext_downloading">Memuat turun</string>
     <string name="ext_installing">Memasang</string>
     <string name="ext_installed">Dipasang</string>
     <string name="ext_trust">Dipercayai</string>
     <string name="ext_untrusted">Tidak dipercayai</string>
-    <string name="ext_uninstall">Nyahpasang</string>
+    <string name="action_uninstall">Nyahpasang</string>
     <string name="untrusted_extension">Sambungan tak dipercayai</string>
     <string name="untrusted_extension_message">Sambungan yang berniat jahat boleh membaca sebarang maklumat log masuk yang disimpan atau menjalankan kod secara sesuka hati. \n \nDengan mempercayai sambungan ini, anda menerima risiko tersebut.</string>
     <string name="pref_skip_read_chapters">Langkau bab yang sudah dibaca</string>
@@ -209,8 +206,7 @@
     <string name="transition_pages_loading">Memuatkan muka surat…</string>
     <string name="transition_pages_error">Gagal untuk memuatkan muka surat: %1$s</string>
     <string name="migration_dialog_what_to_include">Pilih data untuk disertakan</string>
-    <string name="migrate">Beralih</string>
-    <string name="copy">Salin</string>
+    <string name="action_copy">Salin</string>
     <string name="pref_color_filter_mode">Mod turas warna campuran</string>
     <string name="label_help">Bantuan</string>
     <string name="filter_mode_overlay">Lapisan atas</string>
@@ -220,9 +216,9 @@
     <string name="filter_mode_darken">Burn / Menggelapkan</string>
     <string name="no_results_found">Tiada hasil dijumpai</string>
     <string name="migration_selection_prompt">Pilih sumber untuk ditukar</string>
-    <string name="action_webview_back">Ke belakang</string>
+    <string name="action_back">Ke belakang</string>
     <string name="action_webview_forward">Ke depan</string>
-    <string name="action_webview_refresh">Segar semula</string>
+    <string name="action_refresh">Segar semula</string>
     <string name="pref_category_library">Pustaka</string>
     <string name="ext_obsolete">Yatim</string>
     <string name="obsolete_extension_message">Sambungan ini tidak dikaitkan dengan sebarang gudang. Ia tidak akan menerima kemas kini, berfungsi dengan betul, dan boleh menyebabkan masalah dengan aplikasi. Mengenyahpasang adalah disarankan.</string>
@@ -290,7 +286,6 @@
     <string name="gray_background">Kelabu</string>
     <string name="viewer">Mod membaca</string>
     <string name="pref_refresh_library_covers">Segar semula muka hadapan pustaka</string>
-    <string name="sort_by_upload_date">Mengikut tarikh muat naik</string>
     <string name="label_data">Data</string>
     <string name="pref_library_update_refresh_metadata_summary">Semak muka hadapan dan butiran baharu semasa mengemaskini pustaka</string>
     <string name="pref_library_update_refresh_metadata">Segar semula metadata secara automatik</string>
@@ -326,7 +321,7 @@
     <string name="pref_category_delete_chapters">Padam bab</string>
     <string name="no_chapters_error">Tiada bab dijumpai</string>
     <string name="chapter_settings_updated">Tetapan bab lalai dikemas kini</string>
-    <string name="set_chapter_settings_as_default">Tetapkan sebagai lalai</string>
+    <string name="action_set_as_default">Tetapkan sebagai lalai</string>
     <string name="also_set_chapter_settings_for_library">Gunakan juga untuk semua entri dalam pustaka</string>
     <string name="confirm_set_chapter_settings">Adakah anda pasti ingin simpan tetapan ini sebagai lalai?</string>
     <string name="chapter_settings">Tetapan bab</string>
@@ -339,8 +334,8 @@
     <string name="pref_clear_history">Padamkan sejarah</string>
     <string name="clear_history_confirmation">Anda pasti? Semua sejarah akan hilang.</string>
     <string name="clear_history_completed">Sejarah dipadamkan</string>
-    <string name="spen_next_page">Muka surat seterusnya</string>
-    <string name="spen_previous_page">Muka surat terdahulu</string>
+    <string name="action_next_page">Muka surat seterusnya</string>
+    <string name="action_previous_page">Muka surat terdahulu</string>
     <string name="migration_help_guide">Panduan memindahkan sumber</string>
     <string name="file_picker_error">Tiada aplikasi memilih fail</string>
     <string name="edge_nav">Sisi</string>
@@ -546,7 +541,7 @@
     <string name="selected">Dipilih</string>
     <string name="onboarding_storage_action_select">Pilih folder</string>
     <string name="pref_onboarding_guide">Panduan pertama penggunaan</string>
-    <string name="onboarding_action_next">Seterusnya</string>
+    <string name="action_next">Seterusnya</string>
     <string name="onboarding_action_finish">Mari memulakan</string>
     <string name="onboarding_action_skip">Langkau</string>
     <string name="onboarding_storage_folder_info">Pilih folder dimana %1$s akan menyimpan bab yang dimuat turun, sandaran, dan banyak lagi. \n \nFolder khas amat digalakkan.</string>
@@ -608,7 +603,6 @@
     <string name="pref_mark_duplicate_read_chapter_read_existing">Selepas membaca satu bab</string>
     <string name="pref_mark_duplicate_read_chapter_read_new">Selepas mengambil bab baru</string>
     <string name="pref_hide_missing_chapter_indicators">Sembunyikan penunjuk bab yang hilang</string>
-    <string name="ext_remove">Alih keluar</string>
     <string name="ext_confirm_remove">Alih keluar Sambungan?</string>
     <string name="remove_private_extension_message">Adakah anda benar mahu membuang sambungan \"%s\"?</string>
     <string name="pref_flash_duration">Tempoh kilat</string>
@@ -641,11 +635,10 @@
     <string name="notes_placeholder">Menikmati bahagian di mana…</string>
     <string name="migrationConfigScreen.selectedHeader">Dipilih</string>
     <string name="migrationConfigScreen.availableHeader">Terdapat</string>
-    <string name="migrationConfigScreen.selectAllLabel">Pilih Semua</string>
     <string name="migrationConfigScreen.selectNoneLabel">Pilih Tiada</string>
     <string name="migrationConfigScreen.selectEnabledLabel">Pilih sumber yang diaktifkan</string>
     <string name="migrationConfigScreen.selectPinnedLabel">Pilih sumber yang disematkan</string>
-    <string name="migrationConfigScreen.continueButtonText">Teruskan</string>
+    <string name="action_continue">Teruskan</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">Data untuk berhijrah</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Padamkan muat turun entri semasa selepas penghijrahan</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Kata kunci tambahan (pilihan)</string>
@@ -660,8 +653,6 @@
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Jika diaktifkan, pilih perlawanan yang paling jauh ke depan. Jika tidak, pilih perlawanan pertama dengan keutamaan sumber.</string>
     <string name="migrationListScreenTitle">Penghijrahan</string>
     <string name="migrationListScreenTitleWithProgress">Penghijrahan (%1$d/%2$d)</string>
-    <string name="migrationListScreen.copyActionLabel">Salin</string>
-    <string name="migrationListScreen.migrateActionLabel">Berhijrah</string>
     <string name="migrationListScreen.noMatchFoundText">Tiada alternatif yang dijumpai</string>
     <string name="migrationListScreen.latestChapterLabel">Terkini: %1$s</string>
     <string name="migrationListScreen.unknownLatestChapter">Tidak diketahui</string>
@@ -670,12 +661,7 @@
     <string name="migrationListScreen.migrateNowActionLabel">Hijrah sekarang</string>
     <string name="migrationListScreen.copyNowActionLabel">Salin sekarang</string>
     <string name="migrationListScreen.exitDialogTitle">Berhenti berhijrah?</string>
-    <string name="migrationListScreen.exitDialog.stopLabel">Berhenti</string>
-    <string name="migrationListScreen.exitDialog.cancelLabel">Batalkan</string>
-    <string name="migrationListScreen.migrateDialog.copyLabel">Salin</string>
-    <string name="migrationListScreen.migrateDialog.migrateLabel">Berhijrah</string>
-    <string name="migrationListScreen.migrateDialog.cancelLabel">Batalkan</string>
-    <string name="migrationListScreen.progressDialog.cancelLabel">Batal</string>
+    <string name="action_stop">Berhenti</string>
     <string name="migrationListScreen.matchWithoutChapterToast">Tidak ada bab yang dijumpai, entri ini tidak dapat digunakan untuk penghijrahan</string>
     <string name="pref_disallow_non_ascii_filenames">Tidak benarkan nama fail bukan ASCII</string>
     <string name="pref_disallow_non_ascii_filenames_details">Memastikan keserasian dengan media penyimpanan tertentu yang tidak menyokong Unicode. Apabila ini diaktifkan, anda perlu menamakan semula folder sumber dan manga secara manual dengan menggantikan aksara bukan-ASCII dengan representasi heksadesimal UTF-8 huruf kecil mereka. Fail bab tidak perlu dinamakan semula.</string>
@@ -687,7 +673,6 @@
     <string name="extensionStores">Gudang sambungan</string>
     <string name="action.addExtensionStore">Tambah gudang sambungan</string>
     <string name="extensionStoresScreen.emptyLabel">Anda belum menambah gudang sambungan lagi</string>
-    <string name="extensionStoresScreen.addStore.title">Tambah gudang sambungan</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">Gudang sambungan ini sudah wujud</string>
     <string name="extensionStoresScreen.addStore.processing">Memproses…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">URL indeks gudang</string>

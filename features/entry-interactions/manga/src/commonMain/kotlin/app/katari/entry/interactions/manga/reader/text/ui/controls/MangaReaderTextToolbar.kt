@@ -162,10 +162,10 @@ private fun blockerFix(
         },
     )
     is MangaReaderTextBlocker.PipelineChoiceRequired -> BlockerFix(
-        BlockerAction(stringResource(MR.strings.reader_text_choose_pipeline)) { onChoosePipeline(blocker.language) },
+        BlockerAction(stringResource(MR.strings.action_choose)) { onChoosePipeline(blocker.language) },
     )
     is MangaReaderTextBlocker.LanguageRequired ->
-        BlockerFix(BlockerAction(stringResource(MR.strings.reader_text_choose_language), onChooseLanguage))
+        BlockerFix(BlockerAction(stringResource(MR.strings.action_choose_language), onChooseLanguage))
     is MangaReaderTextBlocker.UnsupportedLanguage, is MangaReaderTextBlocker.Unavailable, null -> null
 }
 

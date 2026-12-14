@@ -150,11 +150,11 @@ private fun serviceRows(
             widget = when (state) {
                 SubtitleAccountState.Unavailable -> null
                 SubtitleAccountState.SignedOut -> {
-                    { accountButton(stringResource(MR.strings.subtitle_search_sign_in), onSignIn) }
+                    { accountButton(stringResource(MR.strings.action_sign_in), onSignIn) }
                 }
                 is SubtitleAccountState.SignedIn -> {
                     {
-                        accountButton(stringResource(MR.strings.subtitle_search_sign_out)) {
+                        accountButton(stringResource(MR.strings.action_sign_out)) {
                             scope.launch { account.signOut() }
                         }
                     }
@@ -193,7 +193,7 @@ private fun SignInDialog(service: SubtitleService, onDismissRequest: () -> Unit)
         onDismissRequest = onDismissRequest,
         title = stringResource(MR.strings.subtitle_search_sign_in_title, service.name),
         confirm = DialogAction(
-            label = stringResource(MR.strings.subtitle_search_sign_in),
+            label = stringResource(MR.strings.action_sign_in),
             onClick = { signIn.signIn(username.text.toString().trim(), password.text.toString()) },
             enabled = !signIn.working && signInFilled(username, password),
             loading = signIn.working,

@@ -158,7 +158,7 @@ private fun mpvAddonRow(
         is MpvAddonState.Installed -> when {
             addonState.restartNeeded -> RowContent(
                 stringResource(MR.strings.mpv_addon_restart_needed, addonState.versionName),
-                RowAction.Labelled(stringResource(MR.strings.mpv_addon_restart), onRestart),
+                RowAction.Labelled(stringResource(MR.strings.action_restart), onRestart),
             )
             addonState.problem == MpvAddonProblem.ForeignSigner -> RowContent(
                 stringResource(MR.strings.mpv_addon_foreign_signer),

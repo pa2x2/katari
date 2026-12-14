@@ -92,7 +92,7 @@ fun ViewerFullScreen(
 val ViewerFullScreenShortcut: KeyboardShortcut
     @Composable get() = KeyboardShortcut(
         id = "viewer.fullScreen",
-        label = stringResource(MR.strings.keyboard_shortcut_full_screen),
+        label = stringResource(MR.strings.full_screen),
         keys = listOf(ShortcutKeys.Chord(Key.F, "F")),
         group = ShortcutGroup.CurrentScreen,
         whileTyping = false,

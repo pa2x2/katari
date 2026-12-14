@@ -147,7 +147,7 @@ internal fun videoPlayerOnlineSubtitlesPage(
                         stringResource(MR.strings.subtitle_search_none_left_sign_in).takeIf { canSignIn },
                     ).joinToString(" "),
                     tone = NoticeTone.Warning,
-                    actionLabel = stringResource(MR.strings.subtitle_search_sign_in).takeIf { canSignIn },
+                    actionLabel = stringResource(MR.strings.action_sign_in).takeIf { canSignIn },
                     onAction = { actions.onAccount(service) },
                 )
             }
@@ -250,7 +250,7 @@ private fun MatchRow(
                     is SubtitleTarget.Matched -> searchedFor
                 },
                 trailing = {
-                    VideoPlayerRowButton(stringResource(MR.strings.anime_intro_times_change), actions.onChangeMatch)
+                    VideoPlayerRowButton(stringResource(MR.strings.action_change), actions.onChangeMatch)
                 },
             )
             else -> SettingsRow(
@@ -299,7 +299,7 @@ private fun QuotaRow(
                 SubtitleAccountState.Unavailable -> null
                 SubtitleAccountState.SignedOut -> {
                     {
-                        VideoPlayerRowButton(stringResource(MR.strings.subtitle_search_sign_in)) {
+                        VideoPlayerRowButton(stringResource(MR.strings.action_sign_in)) {
                             actions.onAccount(service)
                         }
                     }

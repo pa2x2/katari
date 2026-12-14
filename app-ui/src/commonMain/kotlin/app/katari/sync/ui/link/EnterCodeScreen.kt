@@ -100,7 +100,7 @@ class EnterCodeScreen(private val givenAddress: String? = null, private val give
         Scaffold(
             topBar = {
                 AppBar(
-                    title = stringResource(MR.strings.sync_enter_code_title),
+                    title = stringResource(MR.strings.sync_enter_code),
                     navigateUp = navigator::pop,
                 )
             },

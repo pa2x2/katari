@@ -40,7 +40,7 @@ internal fun TtsPreviewStatus(
                         stringResource(MR.strings.tts_settings_voice_data_required)
                     is TtsSystemSetupReason.ProviderActionRequired -> reason.description
                 },
-                action = stringResource(MR.strings.tts_settings_engine_manage),
+                action = stringResource(MR.strings.action_manage),
                 onClick = onOpenSetup,
             )
             else -> TtsPreviewAction(

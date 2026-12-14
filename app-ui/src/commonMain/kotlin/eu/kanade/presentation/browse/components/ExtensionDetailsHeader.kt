@@ -110,7 +110,7 @@ internal fun ExtensionDetailsHeader(
             horizontalArrangement = Arrangement.spacedBy(spacing.s),
         ) {
             Button(
-                label = stringResource(MR.strings.ext_uninstall),
+                label = stringResource(MR.strings.action_uninstall),
                 onClick = onClickUninstall,
                 modifier = Modifier.weight(1f),
                 style = ButtonStyle.Tonal,

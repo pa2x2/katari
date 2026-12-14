@@ -98,7 +98,7 @@ internal fun DateYearGrid(
                     keyboardActions = KeyboardActions(onGo = { if (jumpYear != null) jump() }),
                 )
                 Button(
-                    label = stringResource(MR.strings.filter_jump_go),
+                    label = stringResource(MR.strings.action_go),
                     onClick = jump,
                     style = ButtonStyle.Text,
                     enabled = jumpYear != null,

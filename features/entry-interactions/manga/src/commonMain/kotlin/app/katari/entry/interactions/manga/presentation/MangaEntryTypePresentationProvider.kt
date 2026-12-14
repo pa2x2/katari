@@ -48,7 +48,7 @@ internal object MangaEntryTypePresentationProvider : EntryTypePresentationProvid
         noNextChildLabel = MR.strings.no_next_chapter,
         viewerUnavailableLabel = MR.strings.viewer_unavailable_reading,
         settingsTitle = MR.strings.chapter_settings,
-        setSettingsAsDefaultLabel = MR.strings.set_chapter_settings_as_default,
+        setSettingsAsDefaultLabel = MR.strings.action_set_as_default,
         confirmSetSettingsAsDefaultLabel = MR.strings.confirm_set_chapter_settings,
         alsoSetSettingsForLibraryLabel = MR.strings.also_set_chapter_settings_for_library,
         settingsUpdatedLabel = MR.strings.chapter_settings_updated,

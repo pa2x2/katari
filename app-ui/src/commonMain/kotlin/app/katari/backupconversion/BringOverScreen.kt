@@ -361,7 +361,7 @@ private fun AppRow(state: BringOverViewModel.State, onChangeApp: () -> Unit) {
         },
         trailing = {
             Button(
-                label = stringResource(MR.strings.backup_conversion_change),
+                label = stringResource(MR.strings.action_change),
                 onClick = onChangeApp,
                 style = ButtonStyle.Text,
             )

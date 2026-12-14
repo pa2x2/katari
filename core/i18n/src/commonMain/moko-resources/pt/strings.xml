@@ -106,8 +106,6 @@
     <string name="show_title">Título da fonte</string>
     <string name="show_chapter_number">Número do capítulo</string>
     <string name="sort_by_source">Por fonte</string>
-    <string name="sort_by_number">Por número de capítulo</string>
-    <string name="manga_download">Transferir</string>
     <string name="download_unread">Não lidos</string>
     <string name="confirm_delete_chapters">Tem certeza de que deseja eliminar os capítulos selecionados?</string>
     <string name="completed">Completo</string>
@@ -147,13 +145,12 @@
     <string name="app_not_available">App não disponível</string>
     <string name="default_category">Categoria padrão</string>
     <string name="default_category_summary">Perguntar sempre</string>
-    <string name="ext_update">Atualizar</string>
-    <string name="ext_install">Instalar</string>
+    <string name="action_update">Atualizar</string>
     <string name="ext_pending">Pendente</string>
     <string name="ext_downloading">A transferir</string>
     <string name="ext_installing">A instalar</string>
     <string name="ext_installed">Instalado</string>
-    <string name="ext_uninstall">Desinstalar</string>
+    <string name="action_uninstall">Desinstalar</string>
     <string name="untrusted_extension">Extensão não confiável</string>
     <string name="untrusted_extension_message">Esta extensão maliciosa pode ler qualquer credenciais de sessão guardadas ou executar código arbitrário. \n \nAo confiar neste extensão, você aceita estes riscos.</string>
     <string name="pref_crop_borders">Cortar bordas</string>
@@ -205,8 +202,7 @@
     <string name="transition_pages_loading">A carregar páginas…</string>
     <string name="transition_pages_error">Falha ao carregar páginas: %1$s</string>
     <string name="migration_dialog_what_to_include">Selecione dados para incluir</string>
-    <string name="migrate">Migrar</string>
-    <string name="copy">Copiar</string>
+    <string name="action_copy">Copiar</string>
     <string name="notification_cover_update_failed">Falha ao atualizar a capa</string>
     <string name="download_notifier_downloader_title">Gestor de transferências</string>
     <string name="download_notifier_download_paused">Transferências em pausa</string>
@@ -220,9 +216,9 @@
     <string name="label_help">Ajuda</string>
     <string name="no_results_found">Nenhum resultado encontrado</string>
     <string name="migration_selection_prompt">Selecione uma fonte da qual migrar</string>
-    <string name="action_webview_back">Voltar</string>
+    <string name="action_back">Voltar</string>
     <string name="action_webview_forward">Avançar</string>
-    <string name="action_webview_refresh">Recarregar</string>
+    <string name="action_refresh">Recarregar</string>
     <string name="pref_category_library">Biblioteca</string>
     <string name="ext_obsolete">Obsoleto</string>
     <string name="obsolete_extension_message">Esta extensão não está mais disponível. Ela pode não funcionar corretamente e pode causar problemas na app. É recomendado desinstalá-la.</string>
@@ -292,7 +288,6 @@
     <string name="pref_refresh_library_covers">Atualizar capas da biblioteca</string>
     <string name="pref_show_reading_mode_summary">Mostra brevemente o modo atual quando o leitor é aberto</string>
     <string name="page_list_empty_error">Nenhuma página encontrada</string>
-    <string name="sort_by_upload_date">Por data de envio</string>
     <string name="tabs_header">Abas</string>
     <string name="label_data">Dados</string>
     <string name="pref_show_reading_mode">Mostrar modo de leitura</string>
@@ -329,7 +324,7 @@
     <string name="confirm_set_chapter_settings">Tem certeza de que quer guardar estas definições como padrão?</string>
     <string name="chapter_settings">Definições dos capítulos</string>
     <string name="share_page_info">%1$s: %2$s, página %3$d</string>
-    <string name="set_chapter_settings_as_default">Definir como padrão</string>
+    <string name="action_set_as_default">Definir como padrão</string>
     <string name="also_set_chapter_settings_for_library">Também aplicar a todos os itens na minha biblioteca</string>
     <string name="action_search_settings">Definições de pesquisa</string>
     <string name="downloaded_chapters">Capítulos descarregados</string>
@@ -339,8 +334,8 @@
     <string name="pref_clear_history">Eliminar histórico</string>
     <string name="clear_history_confirmation">Tem a certeza? Todo o histórico será perdido.</string>
     <string name="clear_history_completed">Histórico eliminado</string>
-    <string name="spen_next_page">Página seguinte</string>
-    <string name="spen_previous_page">Página anterior</string>
+    <string name="action_next_page">Página seguinte</string>
+    <string name="action_previous_page">Página anterior</string>
     <string name="migration_help_guide">Guia de migração de fonte</string>
     <string name="file_picker_error">Não foi encontrada nenhuma app de seleção de ficheiros</string>
     <string name="kindlish_nav">Estilo Kindle</string>
@@ -572,7 +567,7 @@
     <string name="upcoming_guide">Guia de próximos lançamentos</string>
     <string name="upcoming_calendar_next">Próximo mês</string>
     <string name="upcoming_calendar_prev">Mês anterior</string>
-    <string name="onboarding_action_next">Próximo</string>
+    <string name="action_next">Próximo</string>
     <string name="onboarding_action_finish">Começar</string>
     <string name="onboarding_storage_folder_info">Escolha uma pasta onde o %1$s irá armazenar as descargas de capítulos, backups e mais. \n \nUma pasta dedicada é recomendada.</string>
     <string name="onboarding_storage_selected_folder">Pasta selecionada: %s</string>
@@ -606,7 +601,6 @@
     <string name="pref_security">Segurança</string>
     <string name="pref_flash_duration_summary">%1$s ms</string>
     <string name="pref_flash_style_white_black">Branco e Preto</string>
-    <string name="ext_remove">Remover</string>
     <string name="ext_confirm_remove">Remover Extensão?</string>
     <string name="remove_private_extension_message">Queres mesmo remover a extensão: \"%s\"?</string>
     <string name="pref_download_new_unread_chapters_only">Ignorar a transferência dos capítulos lidos duplicados</string>
@@ -648,11 +642,10 @@
     <string name="notes_placeholder">Gostou da parte onde…</string>
     <string name="migrationConfigScreen.selectedHeader">Selecionado</string>
     <string name="migrationConfigScreen.availableHeader">Disponível</string>
-    <string name="migrationConfigScreen.selectAllLabel">Selecionar todos</string>
     <string name="migrationConfigScreen.selectNoneLabel">Selecionar nenhum</string>
     <string name="migrationConfigScreen.selectEnabledLabel">Selecionar fontes ativadas</string>
     <string name="migrationConfigScreen.selectPinnedLabel">Selecionar fontes fixadas</string>
-    <string name="migrationConfigScreen.continueButtonText">Contiunar</string>
+    <string name="action_continue">Contiunar</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">Dados para migrar</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Apagar descargas da entrada atual após a migração</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Palavras-chave adicionais (opcional)</string>
@@ -667,8 +660,6 @@
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Se ativado, escolhe a correspondência mais avançada. Caso contrário, seleciona a primeira correspondência pela prioridade da fonte.</string>
     <string name="migrationListScreenTitle">Migração</string>
     <string name="migrationListScreenTitleWithProgress">Migração (%1$d/%2$d)</string>
-    <string name="migrationListScreen.copyActionLabel">Copiar</string>
-    <string name="migrationListScreen.migrateActionLabel">Migrar</string>
     <string name="migrationListScreen.noMatchFoundText">Nenhuma alternativa encontrada</string>
     <string name="migrationListScreen.latestChapterLabel">Mais recente: %1$s</string>
     <string name="migrationListScreen.unknownLatestChapter">Desconhecido</string>
@@ -677,12 +668,7 @@
     <string name="migrationListScreen.migrateNowActionLabel">Migrar agora</string>
     <string name="migrationListScreen.copyNowActionLabel">Copiar agora</string>
     <string name="migrationListScreen.exitDialogTitle">Parar migração?</string>
-    <string name="migrationListScreen.exitDialog.stopLabel">Parar</string>
-    <string name="migrationListScreen.exitDialog.cancelLabel">Cancelar</string>
-    <string name="migrationListScreen.migrateDialog.copyLabel">Copiar</string>
-    <string name="migrationListScreen.migrateDialog.migrateLabel">Migrar</string>
-    <string name="migrationListScreen.migrateDialog.cancelLabel">Cancelar</string>
-    <string name="migrationListScreen.progressDialog.cancelLabel">Cancelar</string>
+    <string name="action_stop">Parar</string>
     <string name="migrationListScreen.matchWithoutChapterToast">Nenhum capítulo encontrado, esta entrada não pode ser usada para migração</string>
     <string name="pref_hardware_bitmap_threshold">Limite de bitmap de hardware personalizado</string>
     <string name="pref_hardware_bitmap_threshold_default">Padrão (%d)</string>

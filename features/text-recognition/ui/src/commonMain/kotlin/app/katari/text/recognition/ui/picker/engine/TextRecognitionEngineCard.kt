@@ -77,7 +77,7 @@ internal fun TextRecognitionEngineCard(
             )
         }
         Button(
-            label = stringResource(MR.strings.text_recognition_engine_details),
+            label = stringResource(MR.strings.action_details),
             onClick = onOpenDetails,
             style = ButtonStyle.Text,
         )

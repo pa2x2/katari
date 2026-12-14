@@ -51,7 +51,7 @@ internal fun BookDocumentHideTextDialog(
         title = stringResource(MR.strings.book_reader_text_rule_title),
         confirm = DialogAction(
             stringResource(
-                if (replacing) MR.strings.book_reader_text_rule_replace else MR.strings.book_reader_text_rule_hide,
+                if (replacing) MR.strings.action_replace else MR.strings.book_reader_text_rule_hide,
             ),
             {
                 val scope = if (wholeSource) source else series

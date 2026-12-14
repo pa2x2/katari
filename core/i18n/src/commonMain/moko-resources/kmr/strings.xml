@@ -120,14 +120,14 @@
     <string name="action_undo">Vegerîne</string>
     <string name="action_close">Bigire</string>
     <string name="action_restore">Vegerîne</string>
-    <string name="action_webview_back">Paş</string>
+    <string name="action_back">Paş</string>
     <string name="action_webview_forward">Pêş</string>
-    <string name="action_webview_refresh">Nû bike</string>
+    <string name="action_refresh">Nû bike</string>
     <string name="action_webview_close_tab">Baskê bigire</string>
     <string name="action_start_downloading_now">Niha dest bi daxistinê bike</string>
     <string name="action_not_now">Ne niha</string>
     <string name="action_add_anyway">Dîsa jî têxa</string>
-    <string name="onboarding_action_next">Pêşve</string>
+    <string name="action_next">Pêşve</string>
     <string name="onboarding_action_finish">Dest pê bike</string>
     <string name="onboarding_action_skip">Derbas bike</string>
     <string name="onboarding_storage_folder_info">Peldankekê hilbijêre ku %1$s daxistinên beşan, yedekan û her weha li wir bihewîne.\n\nPeldankeke taybet tê pêşniyarkirin.</string>

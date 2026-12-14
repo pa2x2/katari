@@ -143,8 +143,6 @@
     <string name="show_title">Judul</string>
     <string name="show_chapter_number">Nomor bab</string>
     <string name="sort_by_source">Sumber</string>
-    <string name="sort_by_number">Nomor bab</string>
-    <string name="manga_download">Unduh</string>
     <string name="download_unread">Belum dibaca</string>
     <string name="confirm_delete_chapters">Yakin ingin menghapus bab yang dipilih?</string>
     <string name="completed">Selesai</string>
@@ -179,15 +177,14 @@
     <string name="label_migration">Migrasi</string>
     <string name="label_extensions">Ekstensi</string>
     <string name="label_extension_info">Info Ekstensi</string>
-    <string name="ext_update">Perbarui</string>
-    <string name="ext_install">Pasang</string>
+    <string name="action_update">Perbarui</string>
     <string name="ext_pending">Tertunda</string>
     <string name="ext_downloading">Mengunduh</string>
     <string name="ext_installing">Memasang</string>
     <string name="ext_installed">Terpasang</string>
     <string name="ext_trust">Percaya</string>
     <string name="ext_untrusted">Tidak terpercaya</string>
-    <string name="ext_uninstall">Lepas</string>
+    <string name="action_uninstall">Lepas</string>
     <string name="untrusted_extension">Ekstensi tidak terpercaya</string>
     <string name="untrusted_extension_message">Ekstensi berbahaya dapat membaca semua kredensial login yang disimpan atau menjalankan kode berbahaya. \n \nDengan mempercayai sertifikat ekstensi ini, Anda menerima risiko ini.</string>
     <string name="double_tap_anim_speed_0">Tanpa animasi</string>
@@ -195,8 +192,7 @@
     <string name="double_tap_anim_speed_fast">Cepat</string>
     <string name="copied_to_clipboard">Tersalin ke papan klip: \n%1$s</string>
     <string name="migration_dialog_what_to_include">Pilih data yang ikut dipindah</string>
-    <string name="migrate">Pindah</string>
-    <string name="copy">Salin</string>
+    <string name="action_copy">Salin</string>
     <string name="pager_viewer">Halaman</string>
     <string name="source_not_installed">Sumber tidak terpasang: %1$s</string>
     <string name="transition_finished">Selesai:</string>
@@ -218,9 +214,9 @@
     <string name="label_help">Bantuan</string>
     <string name="no_results_found">Hasil tidak ditemukan</string>
     <string name="migration_selection_prompt">Pilih sumber yang akan dipindah</string>
-    <string name="action_webview_back">Kembali</string>
+    <string name="action_back">Kembali</string>
     <string name="action_webview_forward">Teruskan</string>
-    <string name="action_webview_refresh">Muat ulang</string>
+    <string name="action_refresh">Muat ulang</string>
     <string name="pref_category_library">Pustaka</string>
     <string name="ext_obsolete">Terputus</string>
     <string name="obsolete_extension_message">Ekstensi ini tidak terikat dengan toko apa pun. Ekstensi ini tidak akan menerima pembaruan, mungkin tidak berfungsi sebagaimana mestinya, dan dapat menyebabkan masalah pada aplikasi. Menghapus pemasangannya sangat disarankan.</string>
@@ -292,7 +288,6 @@
     <string name="pref_library_update_refresh_metadata">Segarkan metadata secara otomatis</string>
     <string name="action_migrate">Pindah</string>
     <string name="label_data">Data</string>
-    <string name="sort_by_upload_date">Menurut tanggal pengunggahan</string>
     <string name="action_display_comfortable_grid">Grid nyaman</string>
     <string name="tabs_header">Tab</string>
     <string name="action_display_show_tabs">Tampilkan tab kategori</string>
@@ -324,7 +319,7 @@
     <string name="pref_category_delete_chapters">Hapus chapter</string>
     <string name="no_chapters_error">Tidak ada bab yang ditemukan</string>
     <string name="chapter_settings_updated">Pengaturan bab bawaan diperbarui</string>
-    <string name="set_chapter_settings_as_default">Terapkan sebagai bawaan</string>
+    <string name="action_set_as_default">Terapkan sebagai bawaan</string>
     <string name="also_set_chapter_settings_for_library">Terapkan pula untuk semua entri di pustaka saya</string>
     <string name="confirm_set_chapter_settings">Apakah anda yakin ingin menyimpan pengaturan ini sebagai bawaan?</string>
     <string name="chapter_settings">Pengaturan bab</string>
@@ -337,8 +332,8 @@
     <string name="pref_clear_history">Hapus riwayat</string>
     <string name="clear_history_confirmation">Apakah anda yakin? Semua riwayat akan terhapus.</string>
     <string name="clear_history_completed">Riwayat telah dihapus</string>
-    <string name="spen_next_page">Halaman selanjutnya</string>
-    <string name="spen_previous_page">Halaman sebelumnya</string>
+    <string name="action_next_page">Halaman selanjutnya</string>
+    <string name="action_previous_page">Halaman sebelumnya</string>
     <string name="migration_help_guide">Petunjuk migrasi</string>
     <string name="file_picker_error">Tidak ada aplikasi pemilih berkas yang ditemukan</string>
     <string name="edge_nav">Tepi</string>
@@ -565,7 +560,7 @@
     <string name="onboarding_permission_install_apps">Izin pasang aplikasi</string>
     <string name="onboarding_action_skip">Lewati</string>
     <string name="onboarding_permission_ignore_battery_opts_description">Hindari gangguan pada pembaruan pustaka, pengunduhan, dan pemulihan cadangan yang berlangsung lama.</string>
-    <string name="onboarding_action_next">Selanjutnya</string>
+    <string name="action_next">Selanjutnya</string>
     <string name="onboarding_permission_ignore_battery_opts">Penggunaan baterai di latar belakang</string>
     <string name="onboarding_permission_install_apps_description">Untuk memasang ekstensi.</string>
     <string name="no_location_set">Lokasi penyimpanan belum ditentukan</string>
@@ -611,7 +606,6 @@
     <string name="pref_security">Keamanan</string>
     <string name="non_library_settings">Semua entri yang sudah dibaca</string>
     <string name="remove_private_extension_message">Apa anda yakin ingin menghapus ekstensi \"%s\"?</string>
-    <string name="ext_remove">Hapus</string>
     <string name="ext_confirm_remove">Hapus Ekstensi?</string>
     <string name="pref_incognito_mode_extension_summary">Jeda riwayat membaca untuk ekstensi</string>
     <string name="pref_mark_duplicate_read_chapter_read">Tandai bab duplikat yang telah dibaca sebagai telah dibaca</string>
@@ -641,11 +635,10 @@
     <string name="notes_placeholder">Suka bagian di mana…</string>
     <string name="migrationConfigScreen.selectedHeader">Dipilih</string>
     <string name="migrationConfigScreen.availableHeader">Tersedia</string>
-    <string name="migrationConfigScreen.selectAllLabel">Pilih semua</string>
     <string name="migrationConfigScreen.selectNoneLabel">Tidak memilh</string>
     <string name="migrationConfigScreen.selectEnabledLabel">Pilih sumber yang diaktifkan</string>
     <string name="migrationConfigScreen.selectPinnedLabel">Pilih sumber yang disematkan</string>
-    <string name="migrationConfigScreen.continueButtonText">Lanjutkan</string>
+    <string name="action_continue">Lanjutkan</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">Data yang akan dipindahkan</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Hapus unduhan entri saat ini setelah migrasi</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Kata kunci tambahan (opsional)</string>
@@ -660,8 +653,6 @@
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Jika diaktifkan, memilih pertandingan yang paling jauh di depan. Jika tidak, memilih pertandingan pertama berdasarkan prioritas sumber.</string>
     <string name="migrationListScreenTitle">Migrasi</string>
     <string name="migrationListScreenTitleWithProgress">Migrasi (%1$d/%2$d)</string>
-    <string name="migrationListScreen.copyActionLabel">Salin</string>
-    <string name="migrationListScreen.migrateActionLabel">Migrasi</string>
     <string name="migrationListScreen.noMatchFoundText">Alternatif tidak ditemukan</string>
     <string name="migrationListScreen.latestChapterLabel">Terbaru: %1$s</string>
     <string name="migrationListScreen.unknownLatestChapter">Tidak Diketahui</string>
@@ -670,12 +661,7 @@
     <string name="migrationListScreen.migrateNowActionLabel">Migrasi sekarang</string>
     <string name="migrationListScreen.copyNowActionLabel">Salin sekarang</string>
     <string name="migrationListScreen.exitDialogTitle">Berhenti bermigrasi?</string>
-    <string name="migrationListScreen.exitDialog.stopLabel">Berhenti</string>
-    <string name="migrationListScreen.exitDialog.cancelLabel">Batal</string>
-    <string name="migrationListScreen.migrateDialog.copyLabel">Salin</string>
-    <string name="migrationListScreen.migrateDialog.migrateLabel">Migrasi</string>
-    <string name="migrationListScreen.migrateDialog.cancelLabel">Batal</string>
-    <string name="migrationListScreen.progressDialog.cancelLabel">Batal</string>
+    <string name="action_stop">Berhenti</string>
     <string name="migrationListScreen.matchWithoutChapterToast">Tidak ditemukan bab, entri ini tidak dapat digunakan untuk migrasi</string>
     <string name="pref_disallow_non_ascii_filenames">Jangan izinkan nama file non-ASCII</string>
     <string name="pref_disallow_non_ascii_filenames_details">Memastikan kompatibilitas dengan beberapa media penyimpanan yang tidak mendukung Unicode. Jika opsi ini diaktifkan, Anda harus mengganti nama folder sumber dan manga secara manual dengan mengganti karakter non-ASCII menjadi representasi heksadesimal UTF-8 huruf kecil. File chapter tidak perlu diganti namanya.</string>
@@ -686,7 +672,6 @@
     <string name="extensionStores">Tempat ekstensi</string>
     <string name="action.addExtensionStore">Tambah toko ekstensi</string>
     <string name="extensionStoresScreen.emptyLabel">Anda belum menambahkan ekstensi</string>
-    <string name="extensionStoresScreen.addStore.title">Tambah ekstensi</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">Ekstensi ini sudah ditambahkan</string>
     <string name="extensionStoresScreen.addStore.processing">Memproses…</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Apakah Anda ingin menambahkan ekstensi di bawah ini?</string>

@@ -14,8 +14,7 @@
     <string name="notification_chapters_multiple">פרקים %1$s</string>
     <string name="notification_chapters_single_and_more">פרק %1$s ו-%2$d נוספים</string>
     <string name="notification_chapters_single">פרק %1$s</string>
-    <string name="copy">הוספה כעותק</string>
-    <string name="migrate">העברה</string>
+    <string name="action_copy">הוספה כעותק</string>
     <string name="migration_selection_prompt">בחר מקור שברצונך להעביר ממנו</string>
     <string name="migration_dialog_what_to_include">בחר נתונים כדי לכלול</string>
     <string name="updating_library">מעדכן ספרייה</string>
@@ -43,7 +42,6 @@
     <string name="completed">הושלם</string>
     <string name="confirm_delete_chapters">האם ברצונך למחוק את הפרקים שנבחרו?</string>
     <string name="download_unread">לא נקרא</string>
-    <string name="sort_by_number">לפי מספר פרק</string>
     <string name="sort_by_source">לפי מקור</string>
     <string name="show_chapter_number">מספר פרק</string>
     <string name="show_title">כותרת</string>
@@ -66,14 +64,13 @@
     <string name="password">סיסמה</string>
     <string name="username">שם משתמש</string>
     <string name="untrusted_extension_message">תוספים זדוניים יכולים לקרוא פרטי התחברות שמורים או להריץ קוד שרירותי.\n\nמתן אמון בתוסף זה פירושו קבלת סיכונים אלה.</string>
-    <string name="ext_uninstall">הסר התקנה</string>
+    <string name="action_uninstall">הסר התקנה</string>
     <string name="ext_untrusted">לא מאומת</string>
     <string name="ext_installed">הותקן</string>
     <string name="ext_installing">מתקין</string>
     <string name="ext_downloading">מוריד</string>
     <string name="ext_pending">ממתין</string>
-    <string name="ext_install">התקן</string>
-    <string name="ext_update">עדכון</string>
+    <string name="action_update">עדכון</string>
     <string name="ext_updates_pending">עדכונים ממתינים</string>
     <string name="all">הכל</string>
     <string name="default_category_summary">שאל תמיד</string>
@@ -105,9 +102,9 @@
     <string name="pref_category_general">כללי</string>
     <string name="app_not_available">האפליקציה אינה זמינה</string>
     <string name="loading">טוען…</string>
-    <string name="action_webview_refresh">רענון</string>
+    <string name="action_refresh">רענון</string>
     <string name="action_webview_forward">קדימה</string>
-    <string name="action_webview_back">חזרה</string>
+    <string name="action_back">חזרה</string>
     <string name="action_restore">שיחזור</string>
     <string name="action_undo">בטל פעולה אחרונה</string>
     <string name="action_reset">איפוס</string>
@@ -349,11 +346,10 @@
     <string name="licensed">מורשה, בעל רישיון</string>
     <string name="publishing_finished">הפרסום הסתיים</string>
     <string name="clipboard_copy_error">ההעתקה נכשלה</string>
-    <string name="sort_by_upload_date">לפי תאריך העלאה</string>
     <string name="cover_saved">הכריכה נשמרה</string>
     <string name="error_saving_cover">שגיאה בשמירת הכריכה</string>
     <string name="error_sharing_cover">שגיאה בשיתוף הכריכה</string>
-    <string name="set_chapter_settings_as_default">קבע כברירת המחדל</string>
+    <string name="action_set_as_default">קבע כברירת המחדל</string>
     <string name="viewer">מצב קריאה</string>
     <string name="manga_from_library">מהספרייה</string>
     <string name="downloaded_chapters">פרקים שירדו</string>
@@ -392,7 +388,6 @@
     <string name="share_page_info">%1$s: %2$s עמוד %3$d</string>
     <string name="pref_incognito_mode_summary">עוצר את קריאת ההיסטוריה</string>
     <string name="notification_incognito_text">ביטול מצב פרטי</string>
-    <string name="manga_download">הורדה</string>
     <string name="label_network">רשת</string>
     <string name="cancelled">בוטל/ה</string>
     <string name="in_library">בתוך הספרייה</string>
@@ -405,8 +400,8 @@
     <string name="ext_installer_pref">מתקין</string>
     <string name="channel_progress">התקדמות</string>
     <string name="channel_complete">הושלם</string>
-    <string name="spen_previous_page">הדף הקודם</string>
-    <string name="spen_next_page">הדף הבא</string>
+    <string name="action_previous_page">הדף הקודם</string>
+    <string name="action_next_page">הדף הבא</string>
     <string name="empty_screen">אוקיי, זה מביך</string>
     <string name="pref_reset_viewer_flags_success">כל הגדרות מצב הקריאה אופסו</string>
     <string name="exclude">החרגה: %s</string>
@@ -553,7 +548,6 @@
     <string name="action_notes">הערות</string>
     <string name="theme_nord">נורד</string>
     <string name="pref_mark_duplicate_read_chapter_read_existing">לאחר קריאה של אחד מהפרקים הכפולים</string>
-    <string name="ext_remove">הסר</string>
     <string name="selected">נבחרים</string>
     <string name="not_selected">לא נבחר</string>
     <string name="action_menu_overflow_description">אפשרויות נוספות</string>
@@ -567,7 +561,7 @@
     <string name="onboarding_storage_action_select">בחר תיקייה</string>
     <string name="onboarding_permission_analytics">אפשר ניתוח נתונים</string>
     <string name="onboarding_action_skip">דלג</string>
-    <string name="onboarding_action_next">הבא</string>
+    <string name="action_next">הבא</string>
     <string name="onboarding_permission_crash_reports">שלח דוחות קריסה</string>
     <string name="scanlator">קבוצת תרגום</string>
     <string name="migrationConfigScreen.selectedHeader">נבחרים</string>
@@ -582,7 +576,5 @@
     <string name="pref_mark_duplicate_read_chapter_read">סימון פרקים כפולים כ\'נקרא\'</string>
     <string name="pref_mark_duplicate_read_chapter_read_new">בעת שליפת פרק כפול מהמקור</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">מאגר תוספים זה כבר קיים במערכת</string>
-    <string name="migrationListScreen.copyActionLabel">הוספה כעותק</string>
-    <string name="migrationListScreen.migrateDialog.copyLabel">הוספה כעותק</string>
     <string name="migrationListScreen.copyNowActionLabel">הוספה כעותק כעת</string>
 </resources>

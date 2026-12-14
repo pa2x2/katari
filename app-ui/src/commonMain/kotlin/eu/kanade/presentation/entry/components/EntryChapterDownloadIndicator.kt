@@ -88,7 +88,7 @@ fun EntryChapterDownloadIndicator(
         },
         downloadProgressProvider = downloadProgressProvider,
         downloadedShareProvider = downloadedShareProvider,
-        startContentDescription = stringResource(MR.strings.manga_download),
+        startContentDescription = stringResource(MR.strings.action_download),
         errorContentDescription = stringResource(MR.strings.chapter_error),
         queuedContentDescription = stringResource(MR.strings.download_state_queued),
         downloadingContentDescription = stringResource(MR.strings.download_state_downloading),

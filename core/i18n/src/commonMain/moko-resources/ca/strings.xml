@@ -75,8 +75,7 @@
     <string name="charging">Quan s’estigui carregant</string>
     <string name="default_category">Categoria per defecte</string>
     <string name="default_category_summary">Demana-ho sempre</string>
-    <string name="ext_update">Actualitza</string>
-    <string name="ext_install">Instal·la</string>
+    <string name="action_update">Actualitza</string>
     <string name="ext_pending">Pendent</string>
     <string name="ext_downloading">S’està baixant</string>
     <string name="ext_installing">S’està instal·lant</string>
@@ -91,7 +90,7 @@
     <string name="ext_unsigned_message">Aquesta extensió no està signada, de manera que no se’n pot comprovar la signatura.</string>
     <string name="ext_malformed_message">A aquesta extensió li manca informació necessària perquè l’aplicació la pugui carregar.</string>
     <string name="ext_load_failed_message">Aquesta extensió ha provocat un error en carregar-la, de manera que cap de les seves fonts està disponible.</string>
-    <string name="ext_uninstall">Desinstal·la</string>
+    <string name="action_uninstall">Desinstal·la</string>
     <string name="untrusted_extension">Extensió que no és de confiança</string>
     <string name="untrusted_extension_message">Les extensions malicioses poden llegir qualsevol credencial d’inici de sessió desada o executar codi arbitrari.\n\nSi confieu en aquesta extensió, accepteu aquests riscos.</string>
     <string name="pref_show_page_number">Mostra el número de pàgina</string>
@@ -178,8 +177,6 @@
     <string name="show_title">Títol de la font</string>
     <string name="show_chapter_number">Número de capítol</string>
     <string name="sort_by_source">Per font</string>
-    <string name="sort_by_number">Per número de capítol</string>
-    <string name="manga_download">Baixa</string>
     <string name="download_unread">Els no llegits</string>
     <string name="confirm_delete_chapters">Esteu segur que voleu suprimir els capítols seleccionats?</string>
     <string name="completed">Completats</string>
@@ -205,8 +202,7 @@
     <string name="transition_pages_loading">S’estan carregant les pàgines…</string>
     <string name="transition_pages_error">No s’han pogut carregar les pàgines: %1$s</string>
     <string name="migration_dialog_what_to_include">Seleccioneu les dades a incloure</string>
-    <string name="migrate">Migra</string>
-    <string name="copy">Copia</string>
+    <string name="action_copy">Copia</string>
     <string name="notification_cover_update_failed">No s’ha pogut actualitzar la portada</string>
     <string name="notification_first_add_to_library">Afegiu l’element a la vostra biblioteca abans de fer això</string>
     <string name="information_no_downloads">No hi ha baixades</string>
@@ -228,9 +224,9 @@
     <string name="label_help">Ajuda</string>
     <string name="no_results_found">No s’ha trobat cap resultat</string>
     <string name="migration_selection_prompt">Seleccioneu una font a migrar</string>
-    <string name="action_webview_back">Endarrere</string>
+    <string name="action_back">Endarrere</string>
     <string name="action_webview_forward">Endavant</string>
-    <string name="action_webview_refresh">Actualitza</string>
+    <string name="action_refresh">Actualitza</string>
     <string name="pref_category_library">Biblioteca</string>
     <string name="ext_obsolete">Òrfena</string>
     <string name="obsolete_extension_message">Aquesta extensió no està associada a cap magatzem. No rebrà actualitzacions, és possible que no funcioni correctament i pot causar problemes a l’aplicació. És recomanable que la desinstal·leu.</string>
@@ -298,7 +294,6 @@
     <string name="gray_background">Gris</string>
     <string name="viewer">Mode de lectura</string>
     <string name="pref_refresh_library_covers">Refresca les portades de la biblioteca</string>
-    <string name="sort_by_upload_date">Per data de pujada</string>
     <string name="label_data">Dades</string>
     <string name="pref_library_update_refresh_metadata_summary">Comprova si hi ha noves portades o detalls en actualitzar la biblioteca</string>
     <string name="pref_library_update_refresh_metadata">Refresca les metadades automàticament</string>
@@ -334,7 +329,7 @@
     <string name="pref_category_delete_chapters">Suprimeix capítols</string>
     <string name="no_chapters_error">No s’ha trobat cap capítol</string>
     <string name="chapter_settings_updated">S’ha actualitzat la configuració per defecte dels capítols</string>
-    <string name="set_chapter_settings_as_default">Estableix com a per defecte</string>
+    <string name="action_set_as_default">Estableix com a per defecte</string>
     <string name="also_set_chapter_settings_for_library">Aplica-ho també a tots els elements de la biblioteca</string>
     <string name="confirm_set_chapter_settings">Esteu segur que voleu desar aquesta configuració com a configuració per defecte?</string>
     <string name="chapter_settings">Configuració dels capítols</string>
@@ -347,8 +342,8 @@
     <string name="pref_incognito_mode">Mode d’incògnit</string>
     <string name="pref_clear_history">Suprimeix l’historial</string>
     <string name="clear_history_completed">S’ha buidat l’historial</string>
-    <string name="spen_next_page">Pàgina següent</string>
-    <string name="spen_previous_page">Pàgina anterior</string>
+    <string name="action_next_page">Pàgina següent</string>
+    <string name="action_previous_page">Pàgina anterior</string>
     <string name="migration_help_guide">Guia de migració de fonts</string>
     <string name="file_picker_error">No s’ha trobat cap aplicació de selecció de fitxers</string>
     <string name="pref_dump_crash_logs_summary">Desa els registres d’errors en un fitxer perquè el pugueu compartir amb els desenvolupadors</string>
@@ -576,7 +571,7 @@
     <string name="pref_onboarding_guide">Guia de benvinguda</string>
     <string name="onboarding_action_finish">Comença</string>
     <string name="onboarding_action_skip">Omet</string>
-    <string name="onboarding_action_next">Següent</string>
+    <string name="action_next">Següent</string>
     <string name="no_location_set">No s’ha definit una ubicació d’emmagatzematge</string>
     <string name="onboarding_storage_folder_info">Seleccioneu una carpeta on el %1$s emmagatzemarà les baixades dels capítols, les còpies de seguretat i més.\n\nÉs recomanable fer servir una carpeta dedicada.</string>
     <string name="onboarding_storage_selected_folder">Carpeta seleccionada: %s</string>
@@ -630,7 +625,6 @@
     <string name="pref_apply_content_warnings_to_installed_summary">Quan està desactivat, les extensions que ja havíeu instal·lat es continuaran carregant i actualitzant independentment de les advertències</string>
     <string name="content_warnings_info">Les extensions instal·lades que no s’han carregat continuaran llistades sense les fonts; les que no hàgiu instal·lat s’amagaran. Això no evita que les extensions no oficials o potencialment mal etiquetades mostrin contingut +18 a l’aplicació.</string>
     <string name="pref_incognito_mode_extension_summary">Pausa l’historial de lectura per a aquesta extensió</string>
-    <string name="ext_remove">Elimina</string>
     <string name="ext_confirm_remove">Voleu eliminar l’extensió?</string>
     <string name="remove_private_extension_message">Segur que voleu eliminar l’extensió «%s»?</string>
     <string name="export">Exporta</string>
@@ -666,11 +660,10 @@
     <string name="notes_placeholder">M’ha agradat la part en què…</string>
     <string name="migrationConfigScreen.selectedHeader">Seleccionats</string>
     <string name="migrationConfigScreen.availableHeader">Disponibles</string>
-    <string name="migrationConfigScreen.selectAllLabel">Selecciona-ho tot</string>
     <string name="migrationConfigScreen.selectNoneLabel">No seleccionis res</string>
     <string name="migrationConfigScreen.selectEnabledLabel">Selecciona les fonts activades</string>
     <string name="migrationConfigScreen.selectPinnedLabel">Selecciona les fonts fixades</string>
-    <string name="migrationConfigScreen.continueButtonText">Continua</string>
+    <string name="action_continue">Continua</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">Dades que es migraran</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Suprimeix les baixades de l’element actual després de la migració</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Paraules clau addicionals (opcional)</string>
@@ -685,8 +678,6 @@
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Si ho activeu, cerca la coincidència de més endavant. En cas contrari, agafa la primera coincidència per prioritat de les fonts.</string>
     <string name="migrationListScreenTitle">Migració</string>
     <string name="migrationListScreenTitleWithProgress">S’està migrant (%1$d/%2$d)</string>
-    <string name="migrationListScreen.copyActionLabel">Copia</string>
-    <string name="migrationListScreen.migrateActionLabel">Migra</string>
     <string name="migrationListScreen.noMatchFoundText">No s’ha trobat cap alternativa</string>
     <string name="migrationListScreen.latestChapterLabel">Darrer: %1$s</string>
     <string name="migrationListScreen.unknownLatestChapter">Desconegut</string>
@@ -695,19 +686,13 @@
     <string name="migrationListScreen.migrateNowActionLabel">Migra ara</string>
     <string name="migrationListScreen.copyNowActionLabel">Copia ara</string>
     <string name="migrationListScreen.exitDialogTitle">Voleu aturar la migració?</string>
-    <string name="migrationListScreen.exitDialog.stopLabel">Atura</string>
-    <string name="migrationListScreen.exitDialog.cancelLabel">Cancel·la</string>
-    <string name="migrationListScreen.migrateDialog.copyLabel">Copia</string>
-    <string name="migrationListScreen.migrateDialog.migrateLabel">Migra</string>
-    <string name="migrationListScreen.migrateDialog.cancelLabel">Cancel·la</string>
-    <string name="migrationListScreen.progressDialog.cancelLabel">Cancel·la</string>
+    <string name="action_stop">Atura</string>
     <string name="migrationListScreen.matchWithoutChapterToast">No s’ha trobat cap capítol, aquest element no es pot utilitzar per a migrar</string>
     <string name="theme_tokyonight">Nit a Tòquio</string>
     <string name="downloading_with_progress">S’està baixant… (%d%%)</string>
     <string name="extensionStores">Magatzems d’extensions</string>
     <string name="action.addExtensionStore">Afegeix un magatzem d’extensions</string>
     <string name="extensionStoresScreen.emptyLabel">Encara no heu afegit cap magatzem d’extensions</string>
-    <string name="extensionStoresScreen.addStore.title">Afegeix un magatzem d’extensions</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">Aquest magatzem d’extensions ja existeix</string>
     <string name="extensionStoresScreen.addStore.processing">S’està processant…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">URL de l’índex del magatzem</string>

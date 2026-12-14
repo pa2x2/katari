@@ -36,8 +36,7 @@
     <string name="transition_pages_loading">Ladataan sivuja…</string>
     <string name="transition_pages_error">Sivujen lataus epäonnistui: %1$s</string>
     <string name="migration_dialog_what_to_include">Valitse sisällytettävä tieto</string>
-    <string name="migrate">Vaihda</string>
-    <string name="copy">Kopioi</string>
+    <string name="action_copy">Kopioi</string>
     <string name="notification_cover_update_failed">Kansikuvan päivitys epäonnistui</string>
     <string name="notification_first_add_to_library">Lisää sarja kirjastoosi ensin</string>
     <string name="information_no_downloads">Ei latauksia</string>
@@ -104,15 +103,14 @@
     <string name="charging">Latauksessa</string>
     <string name="default_category">Oletus kategoria</string>
     <string name="default_category_summary">Kysy aina</string>
-    <string name="ext_update">Päivitä</string>
-    <string name="ext_install">Asenna</string>
+    <string name="action_update">Päivitä</string>
     <string name="ext_pending">Odotetaan</string>
     <string name="ext_downloading">Ladataan</string>
     <string name="ext_installing">Asennetaan</string>
     <string name="ext_installed">Asennettu</string>
     <string name="ext_trust">Luota</string>
     <string name="ext_untrusted">Luottamaton</string>
-    <string name="ext_uninstall">Poista asennus</string>
+    <string name="action_uninstall">Poista asennus</string>
     <string name="untrusted_extension">Luottamattomat laajennokset</string>
     <string name="untrusted_extension_message">Haitallinen laajennus voi lukea tallennetut kirjautumistiedot Katarista tai suorittaa luvatonta koodia. \n \nLuottamalla tähän laajennokseen hyväksyt nämä riskit.</string>
     <string name="pref_show_page_number">Näytä sivunumero</string>
@@ -190,8 +188,6 @@
     <string name="show_title">Nimike</string>
     <string name="show_chapter_number">Luvun numero</string>
     <string name="sort_by_source">Lähteen mukaan</string>
-    <string name="sort_by_number">Luvun numeron mukaan</string>
-    <string name="manga_download">Lataa</string>
     <string name="confirm_delete_chapters">Oletko varma että haluat poistaa valitut luvut?</string>
     <string name="completed">Päättynyt</string>
     <string name="title">Nimike</string>
@@ -220,9 +216,9 @@
     <string name="label_help">Apu</string>
     <string name="no_results_found">Ei tuloksia</string>
     <string name="migration_selection_prompt">Valitse lähde josta vaihdetaan</string>
-    <string name="action_webview_back">Takaisin</string>
+    <string name="action_back">Takaisin</string>
     <string name="action_webview_forward">Eteenpäin</string>
-    <string name="action_webview_refresh">Päivitä</string>
+    <string name="action_refresh">Päivitä</string>
     <string name="pref_category_library">Kirjasto</string>
     <string name="ext_obsolete">Vanhentunut</string>
     <string name="obsolete_extension_message">Tämä laajennos ei ole enää saatavilla. Se ei välttämättä toimi oikein ja voi aiheuttaa ongelmia Katarin kanssa. Laajennoksen poistoa suositellaan.</string>
@@ -290,7 +286,6 @@
     <string name="gray_background">Harmaa</string>
     <string name="viewer">Lukutila</string>
     <string name="pref_refresh_library_covers">Päivitä kirjaston manga-kannet</string>
-    <string name="sort_by_upload_date">Latauspäivämäärän mukaan</string>
     <string name="label_data">Tiedot</string>
     <string name="pref_library_update_refresh_metadata_summary">Tarkista uusi kansi ja tiedot päivitettäessä kirjastoa</string>
     <string name="pref_library_update_refresh_metadata">Päivitä metatiedot automaattisesti</string>
@@ -326,7 +321,7 @@
     <string name="pref_category_delete_chapters">Poista luvut</string>
     <string name="no_chapters_error">Lukuja ei löytynyt</string>
     <string name="chapter_settings_updated">Päivitetyt luvun oletusasetukset</string>
-    <string name="set_chapter_settings_as_default">Aseta oletukseksi</string>
+    <string name="action_set_as_default">Aseta oletukseksi</string>
     <string name="also_set_chapter_settings_for_library">Koskee myös kaikkia kirjastoni mangoja</string>
     <string name="confirm_set_chapter_settings">Haluatko varmasti tallentaa nämä asetukset oletuksena?</string>
     <string name="chapter_settings">Luvun asetukset</string>
@@ -339,8 +334,8 @@
     <string name="pref_clear_history">Tyhjennä historia</string>
     <string name="clear_history_confirmation">Oletko varma? Koko historia menetetään.</string>
     <string name="clear_history_completed">Historia poistettu</string>
-    <string name="spen_next_page">Seuraava sivu</string>
-    <string name="spen_previous_page">Edellinen sivu</string>
+    <string name="action_next_page">Seuraava sivu</string>
+    <string name="action_previous_page">Edellinen sivu</string>
     <string name="migration_help_guide">Lähteen siirto-opas</string>
     <string name="file_picker_error">Tiedostonvalitsinsovellusta ei löytynyt</string>
     <string name="edge_nav">Reuna</string>

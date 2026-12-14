@@ -96,7 +96,7 @@
     <string name="action_reset">पुनःस्थापयतु</string>
     <string name="action_undo">अपाकरोतु</string>
     <string name="action_restore">समाददातु</string>
-    <string name="action_webview_refresh">नवीकरोतु</string>
+    <string name="action_refresh">नवीकरोतु</string>
     <string name="action_start_downloading_now">अवारोपणम् अधुना आरभताम्</string>
     <string name="loading">आरोपयति…</string>
     <string name="app_not_available">अनुप्रयोगः न उपलभ्यः</string>
@@ -114,7 +114,7 @@
     <string name="theme_tealturquoise">टील्-शैली</string>
     <string name="theme_yinyang">यिन् याङ्ग् च</string>
     <string name="pref_dark_theme_pure_black">सम्पूर्णकृष्णवर्णीया असितदशा</string>
-    <string name="action_webview_back">प्रतिगच्छतु</string>
+    <string name="action_back">प्रतिगच्छतु</string>
     <string name="action_webview_forward">अग्रे गच्छतु</string>
     <string name="pref_category_general">सामान्यः</string>
     <string name="pref_category_reader">प्रदर्शकम्</string>
@@ -169,10 +169,9 @@
     <string name="obsolete_extension_message">अयं विस्तारः इतःपरं न उपलभ्यः।</string>
     <string name="ext_trust">विश्वासः</string>
     <string name="ext_update_all">सर्वाणि नवीकरोतु</string>
-    <string name="ext_update">नवीकरोतु</string>
-    <string name="ext_install">प्रतिस्थायतु</string>
+    <string name="action_update">नवीकरोतु</string>
     <string name="ext_pending">अपूर्णम्</string>
-    <string name="ext_uninstall">निष्कासयतु</string>
+    <string name="action_uninstall">निष्कासयतु</string>
     <string name="ext_installer_shizuku_stopped">शिज़ुकुः न चलति</string>
     <string name="ext_installer_pref">प्रतिष्ठापनसहायकम्</string>
     <string name="ext_installer_shizuku_unavailable_dialog">शिजुकुं विस्तारप्रतिष्ठापनसहायकम् इव उपयोगं कर्तुं शिजुकुं प्रतिष्ठापयित्वा आरभताम्।</string>
@@ -314,7 +313,6 @@
     <string name="ongoing">चलत्</string>
     <string name="unknown">अज्ञातम्</string>
     <string name="licensed">अधिकारि</string>
-    <string name="manga_download">अवतारयतु</string>
     <string name="password">गुप्तपदम्</string>
     <string name="transition_finished">समाप्तम् -</string>
     <string name="transition_current">वर्तमानम् -</string>
@@ -322,8 +320,7 @@
     <string name="transition_previous">पूर्वम् -</string>
     <string name="unread">अपठितम्</string>
     <string name="completed">समापितम्</string>
-    <string name="migrate">स्थानान्तरगमनम्</string>
-    <string name="copy">प्रतिलेखं करोतु</string>
+    <string name="action_copy">प्रतिलेखं करोतु</string>
     <string name="local_source_help_guide">स्थानीयमूलमार्गदर्शनम्</string>
     <string name="action_global_search_hint">सार्वत्रिकान्वेषणम्…</string>
     <string name="chapter_not_found">अध्यायः न लभ्यः</string>
@@ -332,8 +329,8 @@
     <string name="display_mode_chapter">अध्यायः %1$s</string>
     <string name="sort_by_source">मूलेन</string>
     <string name="download_notifier_title_error">दोषः</string>
-    <string name="spen_previous_page">पूर्वपुटः</string>
-    <string name="spen_next_page">अग्रिमपुटः</string>
+    <string name="action_previous_page">पूर्वपुटः</string>
+    <string name="action_next_page">अग्रिमपुटः</string>
     <string name="pref_clear_database">दत्तनिधिं मार्जयतु</string>
     <string name="database_clean">दत्तनिधिः मार्जितः</string>
     <string name="label_background_activity">पृष्ठभूमिकार्यक्रमम्</string>
@@ -390,16 +387,14 @@
     <string name="action_display_cover_only_grid">केवलं मुखचित्रेण इष्टिकाविन्यासः</string>
     <string name="licenses">अपावृतप्रभावकानि अनुज्ञापत्राणि</string>
     <string name="delete_downloads_for_manga">अवारोपिताध्यायान् नाशयानि किम्</string>
-    <string name="set_chapter_settings_as_default">प्राथमिकमिव स्थापयतु</string>
+    <string name="action_set_as_default">प्राथमिकमिव स्थापयतु</string>
     <string name="no_chapters_error">काः अपि अध्यायाः न लभ्याः</string>
     <string name="set_as_cover">मुखचित्रम् इव स्थापयतु</string>
     <string name="pref_navigate_pan">पुटान्तरे प्लवतु</string>
     <string name="pref_landscape_zoom">अनुप्रस्थचित्रं सर्पकं करोतु</string>
     <string name="pref_refresh_library_covers">ग्रन्थालयमाङ्गामुखचित्राणि नवीकरोतु</string>
-    <string name="sort_by_upload_date">उपारोपिततिथ्या</string>
     <string name="error_saving_cover">मुखचित्ररक्षणे दोषः</string>
     <string name="error_sharing_cover">मुखचित्रप्रसारणे दोषः</string>
-    <string name="sort_by_number">अध्यायसङ्ख्यया</string>
     <string name="pref_incognito_mode_summary">पठनचरित्रं विरमिष्यति</string>
     <string name="error_no_match">समः न लभ्यः</string>
     <string name="migration_help_guide">मूलस्य सङ्क्रमणमार्गदर्शनम्</string>

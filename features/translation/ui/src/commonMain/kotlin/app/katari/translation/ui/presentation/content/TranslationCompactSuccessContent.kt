@@ -156,7 +156,7 @@ internal fun TranslationCompactSuccessContent(
             if (showCopy) {
                 EdgeIconButton(
                     icon = MaterialSymbols.Rounded.ContentCopy,
-                    contentDescription = stringResource(MR.strings.copy),
+                    contentDescription = stringResource(MR.strings.action_copy),
                     onClick = { onCopy(result.translatedText) },
                 )
             }

@@ -32,9 +32,9 @@ internal fun BookDocumentReaderTextSizeSettings(
         kind = StepperKind.TextSize,
         valueFormatter = { "$it%" },
         inputSuffix = "%",
-        decreaseContentDescription = stringResource(MR.strings.book_document_reader_decrease_text_size),
-        increaseContentDescription = stringResource(MR.strings.book_document_reader_increase_text_size),
-        editContentDescription = stringResource(MR.strings.book_document_reader_edit_text_size),
+        decreaseContentDescription = stringResource(MR.strings.action_decrease_text_size),
+        increaseContentDescription = stringResource(MR.strings.action_increase_text_size),
+        editContentDescription = stringResource(MR.strings.action_edit_text_size),
         onValueChange = ::updateValue,
         setting = binding.definition.profilePreference,
     )

@@ -54,7 +54,7 @@ internal fun FilterValidationBar(validation: FilterValidation, onShow: () -> Uni
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Button(label = stringResource(MR.strings.filter_problem_show), onClick = onShow, style = ButtonStyle.Text)
+            Button(label = stringResource(MR.strings.action_show), onClick = onShow, style = ButtonStyle.Text)
         }
     }
 }

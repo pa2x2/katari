@@ -81,7 +81,6 @@
     <string name="left_to_right_viewer">Постранично (Слева направо)</string>
     <string name="licensed">Лицензировано</string>
     <string name="loading">Загрузка…</string>
-    <string name="manga_download">Загрузить</string>
     <string name="name">Название</string>
     <string name="no_next_chapter">Следующая глава не найдена</string>
     <string name="notification_cover_update_failed">Не удалось обновить обложку</string>
@@ -129,7 +128,6 @@
     <string name="show_chapter_number">Номер главы</string>
     <string name="show_title">Название источника</string>
     <string name="snack_add_to_library">Добавить в библиотеку?</string>
-    <string name="sort_by_number">Номер главы</string>
     <string name="sort_by_source">Источник</string>
     <string name="third_to_last">Третья от прочитанной главы</string>
     <string name="title">Название</string>
@@ -181,8 +179,7 @@
     <string name="label_migration">Перенос</string>
     <string name="label_extensions">Расширения</string>
     <string name="label_extension_info">Информация о расширении</string>
-    <string name="ext_update">Обновить</string>
-    <string name="ext_install">Установить</string>
+    <string name="action_update">Обновить</string>
     <string name="ext_pending">Ожидается</string>
     <string name="ext_downloading">Загружается</string>
     <string name="ext_installing">Устанавливается</string>
@@ -196,7 +193,7 @@
     <string name="ext_unsigned_message">Это расширение не подписано, из-за этого проверить подлинность невозможно.</string>
     <string name="ext_malformed_message">Это расширение не имеет необходимой информации, чтобы приложение его загрузило.</string>
     <string name="ext_load_failed_message">При загрузке этого расширения возникла ошибка, поэтому его содержимое недоступно.</string>
-    <string name="ext_uninstall">Удалить</string>
+    <string name="action_uninstall">Удалить</string>
     <string name="untrusted_extension">Ненадёжное расширение</string>
     <string name="untrusted_extension_message">Вредоносные расширения могут считывать любые хранящиеся учётные данные для входа или выполнять произвольный код. \n \nДоверяя этому расширению, вы принимаете эти риски.</string>
     <string name="double_tap_anim_speed_0">Без анимации</string>
@@ -204,8 +201,7 @@
     <string name="double_tap_anim_speed_fast">Быстрая</string>
     <string name="copied_to_clipboard">Скопировано в буфер обмена: \n%1$s</string>
     <string name="migration_dialog_what_to_include">Какие данные перенести</string>
-    <string name="migrate">Перенести</string>
-    <string name="copy">Копировать</string>
+    <string name="action_copy">Копировать</string>
     <string name="ext_trust">Надёжное</string>
     <string name="pager_viewer">Постранично</string>
     <string name="source_not_installed">Источник не установлен: %1$s</string>
@@ -228,9 +224,9 @@
     <string name="label_help">Помощь</string>
     <string name="no_results_found">Нет результатов</string>
     <string name="migration_selection_prompt">Выберите источник переноса</string>
-    <string name="action_webview_back">Назад</string>
+    <string name="action_back">Назад</string>
     <string name="action_webview_forward">Вперед</string>
-    <string name="action_webview_refresh">Обновить</string>
+    <string name="action_refresh">Обновить</string>
     <string name="pref_category_library">Библиотека</string>
     <string name="ext_obsolete">Неиспользумое</string>
     <string name="obsolete_extension_message">Это расширение больше не находится ни в одном из хранилищ и не будет получать обновления. Оно может работать неправильно, а также вызывать проблемы с приложением. Рекомендуется его удалить.</string>
@@ -298,7 +294,6 @@
     <string name="viewer">Режим чтения</string>
     <string name="gray_background">Серый</string>
     <string name="pref_refresh_library_covers">Обновить обложки серий</string>
-    <string name="sort_by_upload_date">Дата добавления</string>
     <string name="label_data">Данные</string>
     <string name="pref_library_update_refresh_metadata_summary">При обновлении библиотеки проверять наличие новой обложки и сведений</string>
     <string name="pref_library_update_refresh_metadata">Обновлять метаданные</string>
@@ -334,7 +329,7 @@
     <string name="pref_category_delete_chapters">Удаление глав</string>
     <string name="no_chapters_error">Нет глав</string>
     <string name="chapter_settings_updated">Настройки главы по умолчанию были обновлены</string>
-    <string name="set_chapter_settings_as_default">Установить по умолчанию</string>
+    <string name="action_set_as_default">Установить по умолчанию</string>
     <string name="also_set_chapter_settings_for_library">Также применить ко всем сериям в моей библиотеке</string>
     <string name="confirm_set_chapter_settings">Вы уверены, что хотите сохранить эти настройки по умолчанию?</string>
     <string name="chapter_settings">Настройки главы</string>
@@ -347,8 +342,8 @@
     <string name="pref_clear_history">Очистить историю</string>
     <string name="clear_history_confirmation">Вы уверены? Вся история будет удалена.</string>
     <string name="clear_history_completed">История удалена</string>
-    <string name="spen_next_page">Следующая страница</string>
-    <string name="spen_previous_page">Предыдущая страница</string>
+    <string name="action_next_page">Следующая страница</string>
+    <string name="action_previous_page">Предыдущая страница</string>
     <string name="migration_help_guide">Руководство по переносу источников</string>
     <string name="file_picker_error">Приложение для выбора файлов не найдено</string>
     <string name="edge_nav">По краям</string>
@@ -576,7 +571,7 @@
     <string name="pref_onboarding_guide">Руководство для начинающих</string>
     <string name="onboarding_action_finish">Начать</string>
     <string name="onboarding_action_skip">Пропустить</string>
-    <string name="onboarding_action_next">Следующее</string>
+    <string name="action_next">Следующее</string>
     <string name="no_location_set">Не указан путь хранилища</string>
     <string name="onboarding_storage_folder_info">Выберите папку где %1$s будет хранить загруженные главы, резервные копии и другое. \n \nРекомендуется использовать выделенную папку.</string>
     <string name="onboarding_storage_selected_folder">Выбранная папка: %s</string>
@@ -637,7 +632,6 @@
     <string name="onboarding_permission_analytics_description">Отправить анонимно данные об использовании для улучшения функций приложения.</string>
     <string name="pref_security">Безопасность</string>
     <string name="action_sort_random">Случайно</string>
-    <string name="ext_remove">Удалить</string>
     <string name="ext_confirm_remove">Удалить расширение?</string>
     <string name="remove_private_extension_message">Вы действительно хотите удалить расширение \"%s\"?</string>
     <string name="non_library_settings">Все прочитанные серии</string>
@@ -666,10 +660,9 @@
     <string name="pref_update_library_manga_titles_summary">Внимание: Если серия была переименована, она будет удалена из очереди загрузок (если присутствует).</string>
     <string name="migrationConfigScreen.selectedHeader">Выбрано</string>
     <string name="migrationConfigScreen.availableHeader">Доступно</string>
-    <string name="migrationConfigScreen.selectAllLabel">Выбрать всё</string>
     <string name="migrationConfigScreen.selectEnabledLabel">Выбрать включенные источники</string>
     <string name="migrationConfigScreen.selectPinnedLabel">Выбрать закреплённые источники</string>
-    <string name="migrationConfigScreen.continueButtonText">Продолжить</string>
+    <string name="action_continue">Продолжить</string>
     <string name="migrationConfigScreen.selectNoneLabel">Ничего не выбирать</string>
     <string name="theme_catppuccin">Котопуссин</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Эти настройки медленные и опасные, а также могут привести к ограничениям источников</string>
@@ -686,23 +679,16 @@
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Если включено, выбирает соответствие находящиеся дальше всех. В противном случает, выбирает первое соответствие по приоритету источника.</string>
     <string name="migrationListScreenTitle">Перенос</string>
     <string name="migrationListScreenTitleWithProgress">Перенос (%1$d/%2$d)</string>
-    <string name="migrationListScreen.copyActionLabel">Копировать</string>
-    <string name="migrationListScreen.migrateActionLabel">Перенести</string>
     <string name="migrationListScreen.noMatchFoundText">Не найдено других вариантов</string>
     <string name="migrationListScreen.latestChapterLabel">Последняя: %1$s</string>
     <string name="migrationListScreen.unknownLatestChapter">Неизвестно</string>
     <string name="migrationListScreen.skipActionLabel">Не переносить</string>
     <string name="migrationListScreen.exitDialogTitle">Остановить перенос?</string>
-    <string name="migrationListScreen.exitDialog.stopLabel">Остановить</string>
-    <string name="migrationListScreen.exitDialog.cancelLabel">Отменить</string>
-    <string name="migrationListScreen.migrateDialog.copyLabel">Копировать</string>
-    <string name="migrationListScreen.migrateDialog.migrateLabel">Перенести</string>
-    <string name="migrationListScreen.progressDialog.cancelLabel">Отменить</string>
+    <string name="action_stop">Остановить</string>
     <string name="migrationListScreen.matchWithoutChapterToast">Не найдено глав, эта серия не может быть использована для переноса</string>
     <string name="migrationListScreen.copyNowActionLabel">Копировать сейчас</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Искать вручную</string>
     <string name="migrationListScreen.migrateNowActionLabel">Перенести сейчас</string>
-    <string name="migrationListScreen.migrateDialog.cancelLabel">Отменить</string>
     <string name="pref_hide_missing_chapter_indicators">Скрывать индикаторы отсутствующих глав</string>
     <string name="pref_display_images_description">Отрисововать изображения в описаниях серий</string>
     <string name="pref_disallow_non_ascii_filenames">Не позволять наименования файлов в виде non-ASCII</string>
@@ -715,7 +701,6 @@
     <string name="extensionStores">Хранилище расширений</string>
     <string name="action.addExtensionStore">Добавить хранилище расширений</string>
     <string name="extensionStoresScreen.emptyLabel">Вы ещё не добавляли хранилище расширений</string>
-    <string name="extensionStoresScreen.addStore.title">Добавить хранилище расширений</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">Это хранилище расширений уже существует</string>
     <string name="extensionStoresScreen.addStore.processing">В процессе…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Хранить индекс URL-адреса</string>

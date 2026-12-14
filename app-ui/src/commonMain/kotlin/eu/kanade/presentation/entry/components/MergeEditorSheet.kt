@@ -455,7 +455,7 @@ private fun TakenEntryRow(
                 )
                 if (onOpenHolder != null) {
                     DropdownMenuItem(
-                        label = stringResource(MR.strings.action_open_title, taken.holderTitle),
+                        label = stringResource(MR.strings.action_open_named, taken.holderTitle),
                         onClick = { onOpenHolder(taken.holderId) },
                         icon = MaterialSymbols.AutoMirroredRounded.OpenInNew,
                     )

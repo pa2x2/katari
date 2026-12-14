@@ -47,7 +47,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         noNextChildLabel = MR.strings.no_next_episode,
         viewerUnavailableLabel = MR.strings.viewer_unavailable_watching,
         settingsTitle = MR.strings.episode_settings,
-        setSettingsAsDefaultLabel = MR.strings.set_episode_settings_as_default,
+        setSettingsAsDefaultLabel = MR.strings.action_set_as_default,
         confirmSetSettingsAsDefaultLabel = MR.strings.confirm_set_episode_settings,
         alsoSetSettingsForLibraryLabel = MR.strings.also_set_episode_settings_for_library,
         settingsUpdatedLabel = MR.strings.episode_settings_updated,

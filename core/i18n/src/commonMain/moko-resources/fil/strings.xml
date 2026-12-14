@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="action_webview_refresh">I-refresh</string>
+    <string name="action_refresh">I-refresh</string>
     <string name="action_webview_forward">Sumulong</string>
-    <string name="action_webview_back">Bumalik</string>
+    <string name="action_back">Bumalik</string>
     <string name="action_restore">I-restore</string>
     <string name="action_undo">I-undo</string>
     <string name="action_reset">I-reset</string>
@@ -164,7 +164,7 @@
     <string name="obsolete_extension_message">Ang extension na ito ay walang kaugnayan sa anumang store. Hindi ito makatatanggap ng mga update, maaaring hindi gumana nang maayos, at pwedeng magdulot ng problema sa app. Inirerekomendang i-uninstall ito.</string>
     <string name="untrusted_extension_message">Maaaring basahin ng mga mapanganib na extension ang anumang nakatagong kredensyal sa pag-log in o magsagawa ng arbitrary code. \n \nSa pamamagitan ng pagtitiwala sa extension na ito, tinatanggap mo ang mga panganib na ito.</string>
     <string name="untrusted_extension">Di-pinagkakatiwalaang extension</string>
-    <string name="ext_uninstall">I-uninstall</string>
+    <string name="action_uninstall">I-uninstall</string>
     <string name="ext_trust">Itiwala</string>
     <string name="ext_untrusted">Di pinagkakatiwalaan</string>
     <string name="ext_filtered">Nasala</string>
@@ -179,9 +179,8 @@
     <string name="ext_installing">Ini-install</string>
     <string name="ext_downloading">Dina-download</string>
     <string name="ext_pending">Nakabinbin</string>
-    <string name="ext_install">I-install</string>
     <string name="ext_obsolete">Naulila</string>
-    <string name="ext_update">I-update</string>
+    <string name="action_update">I-update</string>
     <string name="ext_updates_pending">Nakabinbin ang mga update</string>
     <string name="all">Lahat</string>
     <string name="default_category_summary">Palaging tanungin</string>
@@ -229,8 +228,7 @@
     <string name="notification_chapters_multiple">Mga kabanata %1$s</string>
     <string name="notification_chapters_single_and_more">Kabanata %1$s at karagdagang %2$d iba pa</string>
     <string name="notification_chapters_single">Kabanata %1$s</string>
-    <string name="copy">Kopyahin</string>
-    <string name="migrate">Ilipat</string>
+    <string name="action_copy">Kopyahin</string>
     <string name="migration_selection_prompt">Pumili ng paglilipatang source</string>
     <string name="migration_dialog_what_to_include">Pumili ng data na isama</string>
     <string name="recent_manga_time">Kab. %1$s - %2$s</string>
@@ -262,9 +260,6 @@
     <string name="completed">Kumpleto</string>
     <string name="confirm_delete_chapters">Sigurado ka bang gusto mong burahin ang mga napiling kabanata?</string>
     <string name="download_unread">Babasahin</string>
-    <string name="manga_download">I-download</string>
-    <string name="sort_by_upload_date">Base sa petsa ng pag-upload</string>
-    <string name="sort_by_number">Base sa bilang</string>
     <string name="sort_by_source">Base sa source</string>
     <string name="show_title">Pangalan ng source</string>
     <string name="show_chapter_number">Kabanata</string>
@@ -334,7 +329,7 @@
     <string name="pref_category_delete_chapters">Magbura ng kabanata</string>
     <string name="no_chapters_error">Walang nakitang kabanata</string>
     <string name="confirm_set_chapter_settings">Gusto mo bang i-save at ipagpaubaya ang pagsasaayos na ito?</string>
-    <string name="set_chapter_settings_as_default">I-set bilang default</string>
+    <string name="action_set_as_default">I-set bilang default</string>
     <string name="chapter_settings_updated">Ini-update na ang Ipagpaubaya</string>
     <string name="share_page_info">%1$s: %2$s, pahina %3$d</string>
     <string name="also_set_chapter_settings_for_library">Ilapat din sa lahat ng mga entry sa aking aklatan</string>
@@ -348,8 +343,8 @@
     <string name="clear_history_completed">Nabura ang kasaysayan</string>
     <string name="clear_history_confirmation">Sigurado ka ba talaga? Mawawala ang buong kasaysayan.</string>
     <string name="migration_help_guide">Gabay sa Paglipat ng source</string>
-    <string name="spen_next_page">Susunod na pahina</string>
-    <string name="spen_previous_page">Balik</string>
+    <string name="action_next_page">Susunod na pahina</string>
+    <string name="action_previous_page">Balik</string>
     <string name="file_picker_error">Walang nakitang file picker app</string>
     <string name="pref_dump_crash_logs_summary">Sine-save ang mga error log sa isang file para maibahagi sa mga developer</string>
     <string name="edge_nav">Sulok</string>
@@ -580,7 +575,7 @@
     <string name="pref_onboarding_guide">Gabay sa onboarding</string>
     <string name="onboarding_action_finish">Magsimula</string>
     <string name="onboarding_action_skip">Laktawan</string>
-    <string name="onboarding_action_next">Susunod</string>
+    <string name="action_next">Susunod</string>
     <string name="no_location_set">Walang nakatakdang lokasyon ng storage</string>
     <string name="onboarding_storage_folder_info">Pumili ng folder kung saan mag-imbak ang %1$s ng mga na-download ng kabanata, mga backup, at higit pa. \n \nInirerekomenda ang isang nakalaang folder.</string>
     <string name="onboarding_storage_selected_folder">Napiling folder: %s</string>
@@ -633,7 +628,6 @@
     <string name="onboarding_permission_analytics_description">Magpadala ng hindi nakikilalang data ng paggamit para mapahusay ang mga feature ng app.</string>
     <string name="non_library_settings">Lahat ng nabasang entry</string>
     <string name="action_sort_random">Random</string>
-    <string name="ext_remove">Tanggalin</string>
     <string name="ext_confirm_remove">Alisin ang Extension?</string>
     <string name="remove_private_extension_message">Gusto mo ba talagang tanggalin ang \"%s\" na extension?</string>
     <string name="pref_incognito_mode_extension_summary">Pinapa-pause ang kasaysayan ng pagbabasa para sa extension</string>
@@ -660,10 +654,9 @@
     <string name="pref_update_library_manga_titles">I-update ang mga pamagat ng manga upang tumugma sa source</string>
     <string name="pref_update_library_manga_titles_summary">Babala: kung ang manga ay pinalitan ng pangalan, ito ay aalisin sa pila ng mga download (kung mayroon).</string>
     <string name="migrationConfigScreen.selectedHeader">Napili</string>
-    <string name="migrationConfigScreen.selectAllLabel">Piliin lahat</string>
     <string name="migrationConfigScreen.selectNoneLabel">Pumili ng wala</string>
     <string name="migrationConfigScreen.selectEnabledLabel">Pumili sa mga pinaganang source</string>
-    <string name="migrationConfigScreen.continueButtonText">Magpatuloy</string>
+    <string name="action_continue">Magpatuloy</string>
     <string name="migrationConfigScreen.selectPinnedLabel">Pumili mula sa naka-pin na mga source</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Karagdagang mga keyword (opsyonal)</string>
     <string name="migrationConfigScreen.enhancedOptionsWarning">Ang mga opsyong ito ay mabagal at mapanganib at maaaring humantong sa mga paghihigpit mula sa mga source</string>
@@ -678,7 +671,6 @@
     <string name="migrationConfigScreen.prioritizeByChaptersTitle">Itugma batay sa numero ng kabanata</string>
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Kung napagana, pipiliin ang tugma na pinakamalayo sa unahan. Kung hindi, pipiliin ang unang tugma ayon sa priyoridad ng source.</string>
     <string name="migrationListScreenTitle">Lumipat</string>
-    <string name="migrationListScreen.migrateActionLabel">Ilipat</string>
     <string name="migrationListScreen.noMatchFoundText">Walang nahanap na alternatibo</string>
     <string name="migrationListScreen.latestChapterLabel">Pinakabago: %1$s</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Manu-manong maghanap</string>
@@ -686,16 +678,10 @@
     <string name="migrationListScreen.migrateNowActionLabel">Lumipat na</string>
     <string name="migrationListScreen.copyNowActionLabel">Kopyahin na</string>
     <string name="migrationListScreen.exitDialogTitle">Ihinto ang paglilipat?</string>
-    <string name="migrationListScreen.migrateDialog.migrateLabel">Ilipat</string>
-    <string name="migrationListScreen.migrateDialog.cancelLabel">Kaselahin</string>
-    <string name="migrationListScreen.progressDialog.cancelLabel">Kanselahin</string>
     <string name="migrationListScreen.matchWithoutChapterToast">Walang nakitang mga kabanata, hindi magagamit ang entry na ito para sa paglipat</string>
-    <string name="migrationListScreen.exitDialog.cancelLabel">Kanselahin</string>
     <string name="migrationListScreen.unknownLatestChapter">Di-alam</string>
-    <string name="migrationListScreen.copyActionLabel">Kopyahin</string>
     <string name="migrationListScreenTitleWithProgress">Lumipat (%1$d/%2$d)</string>
-    <string name="migrationListScreen.migrateDialog.copyLabel">Kopyahin</string>
-    <string name="migrationListScreen.exitDialog.stopLabel">Ihinto</string>
+    <string name="action_stop">Ihinto</string>
     <string name="pref_hide_missing_chapter_indicators">Itago ang mga indikasyon ng nawawalang kabanata</string>
     <string name="pref_display_images_description">I-render ang mga imahe sa mga paglalarawan ng manga</string>
     <string name="pref_disallow_non_ascii_filenames">Di-payagan ang mga non-ASCII na filename</string>
@@ -710,7 +696,6 @@
     <string name="extensionStores">Mga Extension store</string>
     <string name="action.addExtensionStore">Magdagdag ng extension store</string>
     <string name="extensionStoresScreen.emptyLabel">Wala ka pang idinagdag na extension store</string>
-    <string name="extensionStoresScreen.addStore.title">Idagdag ang extension store</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">Ang extension store na ito ay umiiral na</string>
     <string name="extensionStoresScreen.addStore.processing">Nagpoproseso…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">URL ng Store index</string>

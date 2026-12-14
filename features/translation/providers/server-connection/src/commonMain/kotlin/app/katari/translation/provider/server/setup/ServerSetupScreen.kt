@@ -42,13 +42,13 @@ import app.katari.translation.provider.server.setup.components.ProviderSetupStat
 import app.katari.translation.provider.server.setup.components.ProviderSetupStatusPanel
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.action_done
 import tachiyomi.i18n.server_connection_endpoint
 import tachiyomi.i18n.server_connection_invalid_endpoint
 import tachiyomi.i18n.server_connection_ready
 import tachiyomi.i18n.server_connection_save_and_test
 import tachiyomi.i18n.server_connection_save_failed
 import tachiyomi.i18n.server_connection_security_title
-import tachiyomi.i18n.translation_provider_done
 import tachiyomi.i18n.translation_provider_hide_api_key
 import tachiyomi.i18n.translation_provider_show_api_key
 import tachiyomi.i18n.translation_provider_status_failure
@@ -223,7 +223,7 @@ private fun ServerSetupScreen(
         }
         if (status is ProviderSetupStatus.Success) {
             Button(
-                label = stringResource(MR.strings.translation_provider_done),
+                label = stringResource(MR.strings.action_done),
                 onClick = onDone,
                 modifier = Modifier.fillMaxWidth(),
             )

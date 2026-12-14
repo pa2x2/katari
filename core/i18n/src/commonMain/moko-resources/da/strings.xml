@@ -99,8 +99,8 @@
     <string name="action_newest">Nyeste</string>
     <string name="action_desc">Faldende</string>
     <string name="action_restore">Gendan</string>
-    <string name="action_webview_back">Tilbage</string>
-    <string name="action_webview_refresh">Genindlæs</string>
+    <string name="action_back">Tilbage</string>
+    <string name="action_refresh">Genindlæs</string>
     <string name="action_start_downloading_now">Start download nu</string>
     <string name="loading">Loader…</string>
     <string name="app_not_available">App ikke tilgængelig</string>
@@ -188,7 +188,6 @@
     <string name="pref_reader_theme">Baggrundsfarve</string>
     <string name="ext_info_language">Sprog</string>
     <string name="pref_viewer_type">Standardlæsetilstand</string>
-    <string name="ext_install">Installér</string>
     <string name="on">Til</string>
     <string name="disabled_nav">Deaktiveret</string>
     <string name="action_search_hint">Søg…</string>
@@ -204,7 +203,7 @@
     <string name="pref_backup_summary">Manuel og automatisk sikkerhedskopiering, lagerplads</string>
     <string name="action_move_to_bottom_all_for_series">Flyt serie til bunden</string>
     <string name="scanlator">Scanlator</string>
-    <string name="ext_update">Opdater</string>
+    <string name="action_update">Opdater</string>
     <string name="tapping_inverted_both">Begge</string>
     <string name="tapping_inverted_horizontal">Vandret</string>
     <string name="label_data_storage">Data og lagring</string>
@@ -212,7 +211,7 @@
     <string name="nav_zone_right">Højre</string>
     <string name="nav_zone_prev">Forrige</string>
     <string name="ext_downloading">Henter ned</string>
-    <string name="ext_uninstall">Afinstallér</string>
+    <string name="action_uninstall">Afinstallér</string>
     <string name="action_not_now">Ikke nu</string>
     <string name="ext_install_service_notif">Installerer udvidelse…</string>
     <string name="pref_show_page_number">Vis sidetal</string>
@@ -246,7 +245,7 @@
     <string name="restore_completed">Gendannelse fuldført</string>
     <string name="pref_remove_exclude_categories">Udelukkede kategorier</string>
     <string name="fifth_to_last">Femtesidst læste kapitel</string>
-    <string name="spen_next_page">Næste side</string>
+    <string name="action_next_page">Næste side</string>
     <string name="exception_offline">Ingen internetforbindelse</string>
     <string name="label_data">Data</string>
     <string name="pref_category_reading_mode">Læsetilstand</string>
@@ -262,7 +261,7 @@
     <string name="last_read_chapter">Senest læste kapitel</string>
     <string name="restore_duration">%1$02d min, %2$02d sek</string>
     <string name="pref_high">Høj</string>
-    <string name="spen_previous_page">Forrige side</string>
+    <string name="action_previous_page">Forrige side</string>
     <string name="third_to_last">Tredjesidst læste kapitel</string>
     <string name="invalid_location">Ugyldig placering: %s</string>
     <string name="exception_http">HTTP %d, tjek websiden i WebView</string>

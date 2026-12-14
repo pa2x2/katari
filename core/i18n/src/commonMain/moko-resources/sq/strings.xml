@@ -21,7 +21,7 @@
     <string name="action_undo">Zhbëj</string>
     <string name="action_restore">Rivendos</string>
     <string name="action_webview_forward">Përpara</string>
-    <string name="action_webview_refresh">Rifresko</string>
+    <string name="action_refresh">Rifresko</string>
     <string name="app_not_available">Aplikacioni i padisponueshem</string>
     <string name="pref_downloads_summary">Shkarkim automatik, shkarko përpara</string>
     <string name="theme_dark">Errët</string>
@@ -55,7 +55,7 @@
     <string name="include">Përfshi: %s</string>
     <string name="exclude">Përjashtoni: %s</string>
     <string name="multi_lang">Shumë</string>
-    <string name="ext_update">Përditëso</string>
+    <string name="action_update">Përditëso</string>
     <string name="ext_obsolete">I vjetëruar</string>
     <string name="channel_progress">Përparim</string>
     <string name="download_notifier_title_error">Gabim</string>
@@ -70,8 +70,8 @@
     <string name="channel_errors">Gabimet</string>
     <string name="channel_complete">E plotësuar</string>
     <string name="channel_common">I përbashkët</string>
-    <string name="spen_next_page">Faqja tjetër</string>
-    <string name="spen_previous_page">Faqja e meparshme</string>
+    <string name="action_next_page">Faqja tjetër</string>
+    <string name="action_previous_page">Faqja e meparshme</string>
     <string name="channel_ext_updates">Përditësimet shtesë</string>
     <string name="download_notifier_cache_renewal">Shkarkimet e indeksimit</string>
     <string name="download_notifier_downloader_title">Shkarkues</string>
@@ -113,7 +113,7 @@
     <string name="action_save">Ruaj</string>
     <string name="action_reset">Rivendos</string>
     <string name="action_share">Shpërndaje</string>
-    <string name="action_webview_back">Mbrapa</string>
+    <string name="action_back">Mbrapa</string>
     <string name="action_start_downloading_now">Fillo shkarkimin tani</string>
     <string name="internal_error">Gabim i brendshëm: Kontrolloni regjistrat e përplasjeve për informacione të mëtejshme</string>
     <string name="theme_tealturquoise">Blu në Jeshile</string>
@@ -144,7 +144,6 @@
     <string name="update_48hour">Çdo 2 ditë</string>
     <string name="pref_library_update_refresh_metadata">Rifresko automatikisht të dhënat meta</string>
     <string name="default_category_summary">Gjithmonë pyesni</string>
-    <string name="ext_install">Instaloni</string>
     <string name="categorized_display_settings">Cilësimet sipas kategorisë për renditjen dhe shfaqjen</string>
     <string name="ext_update_all">Përditëso të gjitha</string>
     <string name="ext_updates_pending">Përditësimet në pritje</string>
@@ -242,7 +241,7 @@
     <string name="ext_installed">Instaluar</string>
     <string name="ext_trust">Besim</string>
     <string name="ext_downloading">Po shkarkohet</string>
-    <string name="ext_uninstall">Çinstaloni</string>
+    <string name="action_uninstall">Çinstaloni</string>
     <string name="ext_installer_legacy">Trashëgimia</string>
     <string name="untrusted_extension_message">Kjo shtesë u nënshkrua me një certifikatë të pabesueshme dhe nuk u aktivizua. \n \n Një shtesë me qëllim të keq mund të lexojë çdo kredencial identifikimi të ruajtur në Katari ose të ekzekutojë kod arbitrar. \n \n Duke i besuar kësaj certifikate ju i pranoni këto rreziqe.</string>
     <string name="obsolete_extension_message">Kjo shtesë nuk është më e disponueshme. Mund të mos funksionojë siç duhet dhe mund të shkaktojë probleme me aplikacionin. Rekomandohet ta çinstaloni.</string>
@@ -341,8 +340,6 @@
     <string name="delete_downloads_for_manga">Të fshihen kapitujt e shkarkuar?</string>
     <string name="clipboard_copy_error">Kopjimi në kujtesën e fragmenteve dështoi</string>
     <string name="source_not_installed">Burimi nuk është i instaluar: %1$s</string>
-    <string name="sort_by_upload_date">Sipas datës së ngarkimit</string>
-    <string name="manga_download">Shkarko</string>
     <string name="unread">Të palexuara</string>
     <string name="error_category_exists">Një kategori me këtë emër ekziston tashmë!</string>
     <string name="error_no_match">Nuk u gjet asnjë përputhje</string>
@@ -391,7 +388,7 @@
     <string name="clear_history_confirmation">A je i sigurt? E gjithë historia do të humbasë.</string>
     <string name="empty_screen">Epo, kjo është e sikletshme</string>
     <string name="not_installed">Nuk është instaluar</string>
-    <string name="copy">Kopjo</string>
+    <string name="action_copy">Kopjo</string>
     <string name="notification_chapters_single_and_more">Kapitulli %1$s dhe %2$d më shumë</string>
     <string name="notification_chapters_multiple">Kapitujt %1$s</string>
     <string name="notification_chapters_single">Kapitulli %1$s</string>
@@ -450,7 +447,6 @@
     <string name="chapter_paused">Ndaloi</string>
     <string name="show_title">Titulli i burimit</string>
     <string name="sort_by_source">Sipas burimit</string>
-    <string name="sort_by_number">Sipas numrit të kapitullit</string>
     <string name="download_unread">Të palexuara</string>
     <string name="custom_cover">Kopertine e personalizuar</string>
     <string name="manga_cover">Kopertina</string>
@@ -458,7 +454,7 @@
     <string name="error_sharing_cover">Gabim në ndarjen e kopertinës</string>
     <string name="confirm_delete_chapters">Jeni i sigurt që dëshironi të fshini kapitujt e zgjedhur?</string>
     <string name="also_set_chapter_settings_for_library">Aplikoni gjithashtu për të gjitha elementet në bibliotekën time</string>
-    <string name="set_chapter_settings_as_default">Vendose si parësore</string>
+    <string name="action_set_as_default">Vendose si parësore</string>
     <string name="no_chapters_error">Nuk u gjet asnjë kapitull</string>
     <string name="are_you_sure">A je i sigurt?</string>
     <string name="completed">E përfunduar</string>
@@ -481,7 +477,6 @@
     <string name="source_empty_screen">Nuk u gjet asnjë burim</string>
     <string name="migration_help_guide">Udhëzuesi i migrimit të burimit</string>
     <string name="migration_selection_prompt">Zgjidhni një burim për të migruar</string>
-    <string name="migrate">Migroni</string>
     <string name="crash_screen_restart_application">Rinisni aplikacionin</string>
     <string name="notification_cover_update_failed">Përditësimi i kopertinës dështoi</string>
     <string name="chapter_settings_updated">Cilësimet e kapitullit të parazgjedhur të përditësuara</string>

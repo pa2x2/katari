@@ -63,7 +63,7 @@ internal fun MergedMemberHeader(
             if (failure != null) TitleFailureActions(memberId, title, actions)
             IconButton(
                 icon = MaterialSymbols.AutoMirroredRounded.OpenInNew,
-                contentDescription = stringResource(MR.strings.action_open_title, title),
+                contentDescription = stringResource(MR.strings.action_open_named, title),
                 onClick = onOpen,
             )
         },

@@ -66,7 +66,7 @@ fun MigrationListScreenContent(
                     AppBarActions(
                         listOf(
                             AppBar.Action(
-                                title = stringResource(MR.strings.migrationListScreen_copyActionLabel),
+                                title = stringResource(MR.strings.action_copy),
                                 icon = if (items.size == 1) {
                                     MaterialSymbols.Rounded.ContentCopy
                                 } else {
@@ -76,7 +76,7 @@ fun MigrationListScreenContent(
                                 enabled = migrationComplete,
                             ),
                             AppBar.Action(
-                                title = stringResource(MR.strings.migrationListScreen_migrateActionLabel),
+                                title = stringResource(MR.strings.action_migrate),
                                 icon = if (items.size == 1) {
                                     MaterialSymbols.Rounded.Check
                                 } else {

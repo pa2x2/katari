@@ -96,10 +96,9 @@
     <string name="label_migration">Áttelepítés</string>
     <string name="label_extensions">Bővítmények</string>
     <string name="ext_untrusted">Nem megbízható</string>
-    <string name="ext_uninstall">Eltávolítás</string>
+    <string name="action_uninstall">Eltávolítás</string>
     <string name="label_extension_info">Bővítmény információ</string>
-    <string name="ext_update">Frissítés</string>
-    <string name="ext_install">Telepítés</string>
+    <string name="action_update">Frissítés</string>
     <string name="ext_pending">Függőben</string>
     <string name="ext_downloading">Letöltés</string>
     <string name="ext_installing">Telepítés</string>
@@ -113,9 +112,9 @@
     <string name="theme_dark">Sötét</string>
     <string name="theme_light">Világos</string>
     <string name="pref_category_library">Könyvtár</string>
-    <string name="action_webview_refresh">Frissítés</string>
+    <string name="action_refresh">Frissítés</string>
     <string name="action_webview_forward">Előre</string>
-    <string name="action_webview_back">Vissza</string>
+    <string name="action_back">Vissza</string>
     <string name="action_oldest">Legrégebbi</string>
     <string name="action_newest">Legújabb</string>
     <string name="action_sort_latest_chapter">Legújabb fejezet</string>
@@ -174,7 +173,7 @@
     <string name="other_source">Egyéb</string>
     <string name="copied_to_clipboard">Vágólapra másolva: \n%1$s</string>
     <string name="delete_downloads_for_manga">Törli a kijelölt fejezeteket?</string>
-    <string name="spen_previous_page">Előző oldal</string>
+    <string name="action_previous_page">Előző oldal</string>
     <string name="chapter_error">Hiba</string>
     <string name="website">Weboldal</string>
     <string name="check_for_updates">Frissítések keresése</string>
@@ -186,7 +185,7 @@
     <string name="cover_updated">Borító frissítve</string>
     <string name="set_as_cover">Beállítás borítóként</string>
     <string name="custom_filter">Egyedi szűrő</string>
-    <string name="spen_next_page">Következő oldal</string>
+    <string name="action_next_page">Következő oldal</string>
     <string name="channel_errors">Hibák</string>
     <string name="channel_complete">Befejezve</string>
     <string name="channel_progress">Előrehaladás</string>
@@ -200,8 +199,7 @@
     <string name="nav_zone_left">Bal</string>
     <string name="nav_zone_next">Következő</string>
     <string name="right_and_left_nav">Jobb és bal</string>
-    <string name="copy">Másolás</string>
-    <string name="migrate">Áttelepítés</string>
+    <string name="action_copy">Másolás</string>
     <string name="display_mode_chapter">%1$s. fejezet</string>
     <string name="information_webview_required">A Katari működéséhez WebView szükséges</string>
     <string name="notification_chapters_multiple">%1$s fejezet</string>
@@ -351,13 +349,12 @@
     <string name="delete_category">Kategória törlése</string>
     <string name="pref_app_language">Alkalmazás nyelve</string>
     <string name="unread">Olvasatlan</string>
-    <string name="set_chapter_settings_as_default">Beállítás alapértelmezettként</string>
+    <string name="action_set_as_default">Beállítás alapértelmezettként</string>
     <string name="pref_tablet_ui_mode">Tablet mód</string>
     <string name="action_move_to_top_all_for_series">Lista elejére</string>
     <string name="action_global_search_query">Globális keresés erre: \"%1$s\"</string>
     <string name="no_results_found">Nincs találat</string>
     <string name="action_global_search_hint">Globális keresés…</string>
-    <string name="sort_by_upload_date">Feltöltési dátum szerint</string>
     <string name="dialog_with_checkbox_remove_description">Ez eltávolítja a fejezet olvasási dátumát. Biztos benne?</string>
     <string name="delete_category_confirmation">Törölni akarja a %s kategóriát ?</string>
     <string name="internal_error">InternalError: Nézze meg a hibaüzenetet további információért</string>
@@ -424,7 +421,6 @@
     <string name="pref_clear_webview_data">WebView adatok törlése</string>
     <string name="pref_dump_crash_logs_summary">Feljegyzi a hibát egy fájlba, hogy meg lehessen osztani a fejlesztővel</string>
     <string name="restoring_backup_canceled">Megszakított helyreállítás</string>
-    <string name="manga_download">Letöltés</string>
     <string name="publishing_finished">Publikálás befejezve</string>
     <string name="description_placeholder">Nincs leírás</string>
     <string name="migration_dialog_what_to_include">Válaszon beletartozó adatokat</string>
@@ -473,7 +469,6 @@
     <string name="on_hiatus">Szünetelő</string>
     <string name="show_title">Forrás címe</string>
     <string name="sort_by_source">Forrás szerint</string>
-    <string name="sort_by_number">Fejezetek száma szerint</string>
     <string name="confirm_set_image_as_cover">Ez a kép legyen a fedlap?</string>
     <string name="pref_user_agent_string">Alap hálózati kliens szöveg</string>
     <string name="pref_reset_user_agent_string">Alap hálózati kliens szöveg visszaállítása</string>
@@ -550,7 +545,7 @@
     <string name="exclude_scanlators">Szkennelő-fordítók tiltása</string>
     <string name="action_apply">Alkalmazás</string>
     <string name="pref_onboarding_guide">Bevezetési útmutató</string>
-    <string name="onboarding_action_next">Következő</string>
+    <string name="action_next">Következő</string>
     <string name="onboarding_action_finish">Kezdjünk hozzá</string>
     <string name="onboarding_action_skip">Kihagyás</string>
     <string name="onboarding_storage_folder_info">Válasszon ki egy mappát, ahol a(z) %1$s a fejezetek letöltéseit, biztonsági mentéseket és egyebeket tárolja. \n \nAjánlott egy külön mappa használata.</string>
@@ -618,7 +613,6 @@
     <string name="pref_flash_style_black">Fekete</string>
     <string name="export">Exportálás</string>
     <string name="manga_interval_expected_update_null">Ez a manga vagy befejeződött, vagy nincs megjósolt megjelenési dátum.</string>
-    <string name="ext_remove">Eltávolítás</string>
     <string name="ext_confirm_remove">Bővítmény eltávolítása?</string>
     <string name="pref_download_new_unread_chapters_only">Duplikált fejezetek letöltésének kihagyása</string>
     <string name="file_picker_uri_permission_unsupported">Nem sikerült megszerezni a mappához való állandó hozzáférést. Az alkalmazás váratlanul viselkedhet.</string>

@@ -156,7 +156,7 @@ internal fun SuccessContent(
                 if (showCopy) {
                     IconButton(
                         icon = MaterialSymbols.Rounded.ContentCopy,
-                        contentDescription = stringResource(MR.strings.copy),
+                        contentDescription = stringResource(MR.strings.action_copy),
                         onClick = { onCopy(result.translatedText) },
                     )
                 }

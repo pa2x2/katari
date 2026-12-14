@@ -75,7 +75,7 @@ internal fun BoxScope.PageContextMenu(
         }
         if (request.linkUrl == null && !request.editable && !request.hasSelection) {
             DropdownMenuItem(
-                label = stringResource(MR.strings.action_webview_back),
+                label = stringResource(MR.strings.action_back),
                 onClick = page::goBack,
                 enabled = page.canGoBack,
             )
@@ -84,7 +84,7 @@ internal fun BoxScope.PageContextMenu(
                 onClick = page::goForward,
                 enabled = page.canGoForward,
             )
-            DropdownMenuItem(label = stringResource(MR.strings.action_webview_refresh), onClick = page::reload)
+            DropdownMenuItem(label = stringResource(MR.strings.action_refresh), onClick = page::reload)
         }
     }
 }

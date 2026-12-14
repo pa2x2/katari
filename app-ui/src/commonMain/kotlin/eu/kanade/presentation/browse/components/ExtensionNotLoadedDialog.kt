@@ -34,7 +34,7 @@ internal fun ExtensionNotLoadedDialog(
             },
         ),
         confirm = DialogAction(stringResource(MR.strings.action_ok), onDismissRequest),
-        dismiss = DialogAction(stringResource(MR.strings.ext_uninstall), onClickUninstall),
+        dismiss = DialogAction(stringResource(MR.strings.action_uninstall), onClickUninstall),
         neutral = when (reason) {
             is Extension.NotLoaded.Reason.UnsupportedLibVersion ->
                 DialogAction(stringResource(MR.strings.ext_compatibility_action), onShowCompatibility)
