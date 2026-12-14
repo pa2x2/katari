@@ -58,6 +58,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 
@@ -520,6 +521,7 @@ internal class BookDocumentReaderController(
                 .filter(EntryChapter::bookmark)
                 .mapTo(mutableSetOf(), EntryChapter::id),
             chapterGroupTitles = chapterGroupTitles,
+            entryCompleted = session.entry.status == EntryStatus.COMPLETED,
             loadedSections = mapOf(session.chapter.id to sections),
             publicationNavigation = mapOf(session.chapter.id to session.preparedPublication.publication.navigation),
         )

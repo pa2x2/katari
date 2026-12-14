@@ -23,6 +23,7 @@ internal data class BookDocumentReaderState(
     val bookmarkedChapterIds: Set<Long> = emptySet(),
     /** Titles of the groups the chapters belong to, which transitions into another group name. */
     val chapterGroupTitles: Map<ChapterGroupId, String> = emptyMap(),
+    val entryCompleted: Boolean,
     val loadedSections: Map<Long, BookDocumentPublicationSections<EntryChapter>>,
     val publicationNavigation: Map<Long, List<BookNavigationItem>> = emptyMap(),
     val navigationLocator: BookLocator? = null,
