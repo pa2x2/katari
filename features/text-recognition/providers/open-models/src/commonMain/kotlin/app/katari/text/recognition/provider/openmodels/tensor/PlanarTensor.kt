@@ -1,6 +1,6 @@
 package app.katari.text.recognition.provider.openmodels.tensor
 
-import app.katari.text.recognition.api.image.ArgbPixels
+import app.katari.model.image.ArgbPixels
 
 /**
  * Resizes [image] to [width]×[height] and writes it as a planar (channel, row, column) float tensor. [channel]

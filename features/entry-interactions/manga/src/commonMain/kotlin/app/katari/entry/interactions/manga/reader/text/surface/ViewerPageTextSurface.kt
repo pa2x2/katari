@@ -19,8 +19,8 @@ import app.katari.entry.interactions.manga.reader.image.layout.sourcePoint
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
 import app.katari.entry.interactions.manga.reader.text.image.DisplayedPageImage
 import app.katari.entry.interactions.manga.reader.text.image.MangaDisplayedPageImage
-import app.katari.text.recognition.api.image.ImageRect
-import app.katari.text.recognition.api.image.ImageSize
+import app.katari.model.image.ImageRect
+import app.katari.model.image.ImageSize
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import kotlin.math.roundToInt
 

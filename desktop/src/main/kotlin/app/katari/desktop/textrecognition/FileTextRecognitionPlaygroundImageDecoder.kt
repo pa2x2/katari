@@ -6,9 +6,9 @@ import app.katari.core.image.asImageBitmap
 import app.katari.core.image.decode.ImageRegionDecoder
 import app.katari.core.image.pixelHeight
 import app.katari.core.image.pixelWidth
-import app.katari.text.recognition.api.image.ArgbPixels
-import app.katari.text.recognition.api.image.ImageContentKey
-import app.katari.text.recognition.ui.playground.PixelsTextRecognitionImage
+import app.katari.model.image.ArgbPixels
+import app.katari.model.image.ImageContentKey
+import app.katari.text.recognition.ui.playground.PixelsModelImage
 import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.more.settings.screen.textrecognition.playground.TextRecognitionPlaygroundImage
 import eu.kanade.presentation.more.settings.screen.textrecognition.playground.TextRecognitionPlaygroundImageDecoder
@@ -34,7 +34,7 @@ class FileTextRecognitionPlaygroundImageDecoder : TextRecognitionPlaygroundImage
         val pixels = ArgbPixels(bitmap.pixelWidth, bitmap.pixelHeight, bitmap.argbPixels())
         return TextRecognitionPlaygroundImage(
             preview = bitmap.asImageBitmap(),
-            recognition = PixelsTextRecognitionImage(pixels, key),
+            recognition = PixelsModelImage(pixels, key),
         )
     }
 

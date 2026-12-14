@@ -34,7 +34,7 @@ class Waifu2xCunetPreparer : ModelArtifactPreparer {
         private const val ID = "waifu2x-cunet-x2"
 
         // waifu2x-ncnn-vulkan pads each tile by 18 pixels for CUNet; odd sides lose their last pixel.
-        private val FORMAT =
+        val FORMAT =
             UpscalerFormat(scale = 2, inputChannels = 3, outputChannels = 3, sideMultiple = 2, border = 18)
 
         val preparation = ModelArtifactPreparation(ID, UpscalerFiles.all)

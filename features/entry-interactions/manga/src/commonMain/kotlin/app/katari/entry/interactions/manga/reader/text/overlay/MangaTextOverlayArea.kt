@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.manga.reader.text.overlay
 
-import app.katari.text.recognition.api.image.ImageRect
+import app.katari.model.image.ImageRect
 import app.katari.text.recognition.api.result.RecognizedTextRegion
 
 /**

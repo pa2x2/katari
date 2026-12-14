@@ -1,6 +1,6 @@
 package app.katari.text.recognition.runtime.geometry
 
-import app.katari.text.recognition.api.image.ImageRect
+import app.katari.model.image.ImageRect
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe

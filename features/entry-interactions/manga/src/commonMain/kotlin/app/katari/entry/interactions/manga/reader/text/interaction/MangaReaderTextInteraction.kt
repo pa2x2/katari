@@ -4,7 +4,7 @@ import androidx.compose.ui.geometry.Rect
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextSession
 import app.katari.entry.interactions.manga.reader.text.surface.MangaPageTextSurface
 import app.katari.entry.interactions.manga.reader.text.translation.MangaTextTranslationController
-import app.katari.text.recognition.api.image.ImageRect
+import app.katari.model.image.ImageRect
 import app.katari.text.recognition.api.result.RecognizedTextRegion
 import app.katari.text.recognition.api.result.TextRecognitionResult
 import app.katari.translation.ui.session.TranslationSelectionAnchor

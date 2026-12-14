@@ -3,13 +3,13 @@ package app.katari.text.recognition.provider.mlkit
 import android.graphics.Bitmap
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
+import app.katari.model.artifacts.api.state.InstalledModelArtifacts
 import app.katari.text.recognition.provider.mlkit.catalog.MlKitTextRecognitionCatalog
 import app.katari.text.recognition.provider.mlkit.catalog.MlKitTextRecognitionScript
 import app.katari.text.recognition.spi.component.RecognizedCropText
 import app.katari.text.recognition.spi.component.TextRecognitionComponentAvailability
 import app.katari.text.recognition.spi.component.TextRecognitionPlatformModelsInstallation
 import app.katari.text.recognition.spi.component.TextRecognizer
-import app.katari.text.recognition.spi.model.TextRecognitionModels
 import com.google.mlkit.vision.common.InputImage
 import kotlinx.coroutines.tasks.await
 
@@ -39,7 +39,7 @@ internal class MlKitRecognizer(
     override suspend fun recognize(
         crop: Bitmap,
         language: LanguageTag,
-        models: TextRecognitionModels,
+        models: InstalledModelArtifacts,
     ): RecognizedCropText? {
         val script = MlKitTextRecognitionScript.forLanguage(language) ?: return null
         val scale = (MINIMUM_EDGE.toFloat() / maxOf(crop.width, crop.height)).coerceIn(1f, MAXIMUM_UPSCALE)

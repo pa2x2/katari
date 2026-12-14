@@ -2,12 +2,13 @@ package app.katari.text.recognition.provider.openmodels.detector
 
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
+import app.katari.model.artifacts.api.state.InstalledModelArtifacts
 import app.katari.model.builder.architectures.rtdetr.RtDetrV2Blobs
 import app.katari.model.builder.preparation.RtDetrV2Preparer
 import app.katari.model.engine.ncnn.NcnnModel
 import app.katari.model.engine.nets.NcnnNets
-import app.katari.text.recognition.api.image.TextRecognitionBitmap
-import app.katari.text.recognition.api.image.readPixels
+import app.katari.model.image.ModelBitmap
+import app.katari.model.image.readPixels
 import app.katari.text.recognition.provider.openmodels.catalog.OpenModelsArtifacts
 import app.katari.text.recognition.provider.openmodels.catalog.OpenModelsTextRecognitionCatalog
 import app.katari.text.recognition.provider.openmodels.tensor.blue
@@ -17,7 +18,6 @@ import app.katari.text.recognition.provider.openmodels.tensor.red
 import app.katari.text.recognition.spi.component.DetectedTextRegion
 import app.katari.text.recognition.spi.component.TextDetector
 import app.katari.text.recognition.spi.component.TextRecognitionComponentAvailability
-import app.katari.text.recognition.spi.model.TextRecognitionModels
 
 /** RT-DETR v2 detector for speech bubbles and text, reading tiles stretched to a square. */
 internal class ComicTextDetector(
@@ -31,7 +31,7 @@ internal class ComicTextDetector(
 
     override suspend fun inspectDevice(language: LanguageTag) = TextRecognitionComponentAvailability.Available
 
-    override suspend fun detect(tile: TextRecognitionBitmap, models: TextRecognitionModels): List<DetectedTextRegion> {
+    override suspend fun detect(tile: ModelBitmap, models: InstalledModelArtifacts): List<DetectedTextRegion> {
         val installed = models[OpenModelsArtifacts.comicTextDetector]
         val model = NcnnModel(
             graph = installed.file(RtDetrV2Preparer.GRAPH),

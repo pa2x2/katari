@@ -2,11 +2,11 @@ package app.katari.text.recognition.spi.component
 
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
+import app.katari.model.artifacts.api.state.InstalledModelArtifacts
+import app.katari.model.image.ImageRect
+import app.katari.model.image.ModelBitmap
 import app.katari.text.recognition.api.component.KnownTextRecognitionComponent
-import app.katari.text.recognition.api.image.ImageRect
-import app.katari.text.recognition.api.image.TextRecognitionBitmap
 import app.katari.text.recognition.api.result.TextOrientation
-import app.katari.text.recognition.spi.model.TextRecognitionModels
 
 /**
  * Internal provider adapter for one pipeline stage. Coordinates exchanged with components are pixels of the bitmap
@@ -83,7 +83,7 @@ interface TextDetector : TextRecognitionComponent {
      */
     val inputEdge: Int
 
-    suspend fun detect(tile: TextRecognitionBitmap, models: TextRecognitionModels): List<DetectedTextRegion>
+    suspend fun detect(tile: ModelBitmap, models: InstalledModelArtifacts): List<DetectedTextRegion>
 }
 
 data class DetectedTextRegion(
@@ -108,9 +108,9 @@ interface TextRecognizer : TextRecognitionComponent {
     val inputEdge: Int
 
     suspend fun recognize(
-        crop: TextRecognitionBitmap,
+        crop: ModelBitmap,
         language: LanguageTag,
-        models: TextRecognitionModels,
+        models: InstalledModelArtifacts,
     ): RecognizedCropText?
 }
 

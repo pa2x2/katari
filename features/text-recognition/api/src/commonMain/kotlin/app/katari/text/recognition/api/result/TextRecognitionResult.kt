@@ -1,9 +1,9 @@
 package app.katari.text.recognition.api.result
 
 import app.katari.language.api.tag.LanguageTag
-import app.katari.text.recognition.api.image.ImageContentKey
-import app.katari.text.recognition.api.image.ImageRect
-import app.katari.text.recognition.api.image.ImageSize
+import app.katari.model.image.ImageContentKey
+import app.katari.model.image.ImageRect
+import app.katari.model.image.ImageSize
 import app.katari.text.recognition.api.preparation.TextRecognitionPreparation
 
 sealed interface TextRecognitionExecution {

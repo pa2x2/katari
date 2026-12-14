@@ -4,8 +4,8 @@ import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTran
 import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslationSetup
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
+import app.katari.model.image.ImageRect
 import app.katari.text.recognition.api.component.TextRecognitionComponentId
-import app.katari.text.recognition.api.image.ImageRect
 import app.katari.text.recognition.api.result.TextRecognitionResult
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 

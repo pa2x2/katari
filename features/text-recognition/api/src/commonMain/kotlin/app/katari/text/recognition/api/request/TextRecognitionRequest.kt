@@ -1,8 +1,8 @@
 package app.katari.text.recognition.api.request
 
 import app.katari.language.api.tag.LanguageTag
-import app.katari.text.recognition.api.image.ImageRect
-import app.katari.text.recognition.api.image.TextRecognitionImage
+import app.katari.model.image.ImageRect
+import app.katari.model.image.ModelImage
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipeline
 
 /**
@@ -12,7 +12,7 @@ import app.katari.text.recognition.api.pipeline.TextRecognitionPipeline
  * @property priority decides which waiting request runs next when recognition is busy.
  */
 data class TextRecognitionRequest(
-    val image: TextRecognitionImage,
+    val image: ModelImage,
     val language: LanguageTag?,
     val scope: TextRecognitionScope = TextRecognitionScope.WholeImage,
     val pipeline: TextRecognitionPipeline? = null,

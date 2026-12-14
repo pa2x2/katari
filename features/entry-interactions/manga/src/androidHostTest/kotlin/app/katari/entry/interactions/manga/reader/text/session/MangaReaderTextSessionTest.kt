@@ -3,8 +3,8 @@ package app.katari.entry.interactions.manga.reader.text.session
 import android.graphics.Color
 import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslator
 import app.katari.language.api.tag.LanguageTag
+import app.katari.model.image.ImageContentKey
 import app.katari.text.recognition.api.host.TextRecognitionPlatformModelsResult
-import app.katari.text.recognition.api.image.ImageContentKey
 import app.katari.translation.ui.session.language.TranslationLanguageContext
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.toReaderChapter

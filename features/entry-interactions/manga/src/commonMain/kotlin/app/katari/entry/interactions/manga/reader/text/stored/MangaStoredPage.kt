@@ -3,7 +3,7 @@ package app.katari.entry.interactions.manga.reader.text.stored
 import app.katari.entry.interactions.manga.reader.text.image.DisplayedPageImage
 import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslation
 import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslationSetup
-import app.katari.text.recognition.api.image.ImageRect
+import app.katari.model.image.ImageRect
 import app.katari.text.recognition.api.result.TextRecognitionResult
 
 /**

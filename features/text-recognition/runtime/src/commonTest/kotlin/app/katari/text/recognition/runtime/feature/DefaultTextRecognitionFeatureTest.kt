@@ -7,8 +7,8 @@ import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.state.InstalledModelArtifact
 import app.katari.model.artifacts.api.state.ModelArtifactState
 import app.katari.model.artifacts.api.state.StoredModelArtifact
-import app.katari.text.recognition.api.image.ImageRect
-import app.katari.text.recognition.api.image.ImageSize
+import app.katari.model.image.ImageRect
+import app.katari.model.image.ImageSize
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipeline
 import app.katari.text.recognition.api.preparation.TextRecognitionPreparation
 import app.katari.text.recognition.api.request.TextRecognitionRequest

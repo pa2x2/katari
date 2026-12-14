@@ -5,7 +5,7 @@ import androidx.compose.ui.unit.IntSize
 import app.katari.core.image.PlatformBitmap
 import app.katari.core.image.decode.ImageRegionDecoder
 import app.katari.core.image.decode.detectImageType
-import app.katari.text.recognition.api.image.ImageContentKey
+import app.katari.model.image.ImageContentKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async

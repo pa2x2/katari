@@ -3,10 +3,10 @@ package app.katari.entry.interactions.manga.reader.text.image
 import androidx.compose.ui.unit.IntRect
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
 import app.katari.entry.interactions.manga.reader.text.geometry.MangaDisplayedPageGeometry
-import app.katari.text.recognition.api.image.ImageContentKey
-import app.katari.text.recognition.api.image.ImageRect
-import app.katari.text.recognition.api.image.ImageSize
-import app.katari.text.recognition.api.image.TextRecognitionBitmap
+import app.katari.model.image.ImageContentKey
+import app.katari.model.image.ImageRect
+import app.katari.model.image.ImageSize
+import app.katari.model.image.ModelBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -31,11 +31,11 @@ internal class MangaDisplayedPageImage private constructor(
         shown = share.bounds.let { ImageRect(it.left, it.top, it.right, it.bottom) },
     )
 
-    override suspend fun decodeRegion(region: ImageRect, sampleSize: Int): TextRecognitionBitmap =
+    override suspend fun decodeRegion(region: ImageRect, sampleSize: Int): ModelBitmap =
         withContext(Dispatchers.Default) {
             val decoded = share.decode(IntRect(region.left, region.top, region.right, region.bottom), sampleSize)
                 ?: error("Page region $region could not be decoded")
-            decoded.toTextRecognitionBitmap()
+            decoded.toModelBitmap()
         }
 
     override fun close() = share.close()

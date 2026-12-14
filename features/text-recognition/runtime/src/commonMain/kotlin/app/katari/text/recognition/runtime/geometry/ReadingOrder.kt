@@ -1,6 +1,6 @@
 package app.katari.text.recognition.runtime.geometry
 
-import app.katari.text.recognition.api.image.ImageRect
+import app.katari.model.image.ImageRect
 
 /**
  * Orders page elements the way a reader scans panels: the page is cut recursively along empty gaps, first into

@@ -6,8 +6,8 @@ import android.graphics.ImageDecoder
 import android.net.Uri
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.net.toUri
-import app.katari.text.recognition.api.image.ImageContentKey
-import app.katari.text.recognition.ui.playground.BitmapTextRecognitionImage
+import app.katari.model.image.ImageContentKey
+import app.katari.text.recognition.ui.playground.BitmapModelImage
 import dev.zacsweers.metro.Inject
 import tachiyomi.domain.storage.DocumentUri
 
@@ -22,7 +22,7 @@ class AndroidTextRecognitionPlaygroundImageDecoder(
         val bitmap = decodeBitmap(contentUri)
         return TextRecognitionPlaygroundImage(
             preview = bitmap.asImageBitmap(),
-            recognition = BitmapTextRecognitionImage(bitmap, key),
+            recognition = BitmapModelImage(bitmap, key),
         )
     }
 

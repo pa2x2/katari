@@ -1,6 +1,6 @@
 package app.katari.text.recognition.runtime.cache
 
-import app.katari.text.recognition.api.image.ImageRect
+import app.katari.model.image.ImageRect
 import app.katari.text.recognition.api.result.RecognizedTextRegion
 import app.katari.text.recognition.api.result.TextOrientation
 import app.katari.text.recognition.api.result.TextRegionKind
