@@ -2,9 +2,19 @@ package eu.kanade.tachiyomi.ui.entry.chapterwork
 
 import androidx.compose.runtime.Composable
 import app.katari.core.platform.PlatformContext
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkFeature
+import app.katari.entry.interactions.download.EntryDownloadState
+import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.feedback.SnackbarResult
+import dev.icerock.moko.resources.PluralsResource
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkItem
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import tachiyomi.i18n.*
+import tachiyomi.i18n.platform.pluralStringResource
+import tachiyomi.i18n.platform.stringResource
 
 /** How one kind queues a screen's chapters: it resolves their setup, asking the user where something blocks it. */
 interface ChapterWorkQueueing {
@@ -25,5 +35,27 @@ class ChapterWorkHost(
     val scope: CoroutineScope,
     val context: PlatformContext,
     val snackbarHostState: SnackbarHostState,
-    val download: (List<ChapterWorkItem>) -> Unit,
-)
+    private val download: (List<ChapterWorkItem>) -> Unit,
+) {
+    /** Downloads those of [items] that aren't downloaded, now that [feature] queued them, and offers to undo it. */
+    fun queued(items: List<ChapterWorkItem>, feature: EntryChapterWorkFeature, message: PluralsResource) {
+        // Queued chapters wait for downloads queued after them, so they see those downloads finish.
+        download(
+            items.filter {
+                it.downloadState == EntryDownloadState.NOT_DOWNLOADED || it.downloadState == EntryDownloadState.ERROR
+            },
+        )
+        scope.launch {
+            val result = snackbarHostState.showSnackbar(
+                message = context.pluralStringResource(message, items.size, items.size),
+                actionLabel = context.stringResource(MR.strings.action_undo),
+                duration = SnackbarDuration.Short,
+            )
+            if (result == SnackbarResult.ActionPerformed) feature.cancel(items.map { it.id })
+        }
+    }
+
+    fun showMessage(message: StringResource) {
+        scope.launch { snackbarHostState.showSnackbar(context.stringResource(message)) }
+    }
+}

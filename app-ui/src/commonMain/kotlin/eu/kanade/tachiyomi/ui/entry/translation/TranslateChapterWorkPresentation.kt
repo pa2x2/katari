@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.entry.translation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
-import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translate.EntryTranslatePreferences
@@ -15,7 +14,6 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoSet
 import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
-import eu.kanade.presentation.entry.translation.entryTranslateStatusText
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
@@ -41,7 +39,7 @@ class TranslateChapterWorkPresentation(
 
     override val emptyQueue = MR.strings.information_no_translations
 
-    override val pausedStatus = MR.strings.chapter_translation_paused
+    override val pausedStatus = MR.strings.chapter_work_paused
 
     override val progressTitle = MR.strings.translate_notifier_title
 
@@ -50,6 +48,14 @@ class TranslateChapterWorkPresentation(
     override val newChaptersTitle = MR.strings.translate_new_chapters
 
     override val downloadSetForNewChapters = MR.strings.entry_download_set_for_translate
+
+    override val doneStatus = MR.strings.chapter_translation_translated
+
+    override val queuedStatus = MR.strings.chapter_translation_queued
+
+    override val workingStatus = MR.strings.chapter_translation_translating
+
+    override val failedReason = MR.strings.chapter_translation_failed
 
     override fun actionLabel(action: ChapterWorkAction): StringResource = when (action) {
         ChapterWorkAction.START -> MR.strings.action_translate
@@ -62,12 +68,9 @@ class TranslateChapterWorkPresentation(
     }
 
     override fun waitingLabel(waiting: EntryChapterWorkWaiting): StringResource = when (waiting) {
-        EntryChapterWorkWaiting.Charger -> MR.strings.translate_waiting_for_charger
+        EntryChapterWorkWaiting.Charger -> MR.strings.chapter_work_waiting_for_charger
         EntryChapterWorkWaiting.Wifi -> platformPresentation.translateWaitsForUnmeteredLabel
     }
-
-    @Composable
-    override fun statusText(status: EntryChapterWorkStatus): String = entryTranslateStatusText(status)
 
     override fun queueing(host: ChapterWorkHost): ChapterWorkQueueing =
         ChapterTranslationModel(host, feature, languages, setupHost)
@@ -105,7 +108,7 @@ class TranslateChapterWorkPresentation(
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = preferences.onlyWhileCharging,
-                title = stringResource(MR.strings.pref_translate_only_while_charging),
+                title = stringResource(MR.strings.pref_chapter_work_only_while_charging),
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = preferences.onlyOverWifi,

@@ -12,6 +12,7 @@ import app.katari.entry.interactions.child.EntryChildListFeature
 import app.katari.entry.interactions.manga.download.DownloadCache
 import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.manga.download.DownloadProvider
+import app.katari.entry.interactions.manga.enhancement.artifact.MangaChapterEnhancementStore
 import app.katari.entry.interactions.manga.media.session.MangaMediaSessionProcessor
 import app.katari.entry.interactions.manga.page.MangaPageStore
 import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquisitionCoordinator
@@ -104,6 +105,7 @@ object MangaReaderBindings {
         downloadCache: DownloadCache,
         pageSessionLoader: ReaderPageSessionLoader,
         chapterTranslationStore: MangaChapterTranslationStore,
+        chapterEnhancementStore: MangaChapterEnhancementStore,
         translationHostActions: TranslationHostActions,
         textRecognitionHostActions: TextRecognitionHostActions,
         translationFeature: TranslationFeature,
@@ -143,6 +145,7 @@ object MangaReaderBindings {
             downloadCache = downloadCache,
             pageSessionLoader = pageSessionLoader,
             chapterTranslationStore = chapterTranslationStore,
+            chapterEnhancementStore = chapterEnhancementStore,
             translationHostActions = translationHostActions,
             textRecognitionHostActions = textRecognitionHostActions,
             translationFeature = translationFeature,

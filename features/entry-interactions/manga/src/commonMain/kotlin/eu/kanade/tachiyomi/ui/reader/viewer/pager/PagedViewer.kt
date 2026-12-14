@@ -375,7 +375,7 @@ internal class PagedViewer(
         automaticBackground = settings.automaticBackground,
         backgroundBesidePage = landscape,
         layout = ::layoutAndReport,
-        enhancer = viewModel.pageEnhancement.enhancer(),
+        enhancer = viewModel.pageEnhancement::enhancer,
     )
 
     private fun layoutAndReport(page: ReaderPage, imageSize: IntSize): PageImageLayout {

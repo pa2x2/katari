@@ -1,0 +1,110 @@
+package eu.kanade.tachiyomi.ui.entry.enhancement
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
+import app.katari.entry.interactions.enhance.EntryEnhanceFeature
+import app.katari.entry.interactions.enhance.EntryEnhancePreferences
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.AutoAwesome
+import dev.icerock.moko.resources.StringResource
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoSet
+import dev.zacsweers.metro.Inject
+import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
+import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkQueueing
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
+import tachiyomi.presentation.core.i18n.stringResource
+
+@Inject
+@ContributesIntoSet(AppScope::class)
+class EnhanceChapterWorkPresentation(
+    override val feature: EntryEnhanceFeature,
+    private val preferences: EntryEnhancePreferences,
+) : ChapterWorkPresentation {
+    override val order = 1
+
+    override val icon: ImageVector = MaterialSymbols.Rounded.AutoAwesome
+
+    override val queueTitle = MR.strings.label_enhancements_tab
+
+    override val emptyQueue = MR.strings.information_no_enhancements
+
+    override val pausedStatus = MR.strings.chapter_work_paused
+
+    override val progressTitle = MR.strings.enhance_notifier_title
+
+    override val pausedTitle = MR.strings.enhance_notifier_paused
+
+    override val newChaptersTitle = MR.strings.enhance_new_chapters
+
+    override val downloadSetForNewChapters = MR.strings.entry_download_set_for_enhance
+
+    override val doneStatus = MR.strings.chapter_enhancement_enhanced
+
+    override val queuedStatus = MR.strings.chapter_enhancement_queued
+
+    override val workingStatus = MR.strings.chapter_enhancement_enhancing
+
+    override val failedReason = MR.strings.chapter_enhancement_failed
+
+    override fun actionLabel(action: ChapterWorkAction): StringResource = when (action) {
+        ChapterWorkAction.START -> MR.strings.action_enhance
+        ChapterWorkAction.START_AGAIN -> MR.strings.action_enhance_again
+        ChapterWorkAction.DOWNLOAD_AND_START -> MR.strings.action_download_and_enhance
+        ChapterWorkAction.START_NOW -> MR.strings.action_start_enhancing_now
+        ChapterWorkAction.CANCEL -> MR.strings.action_cancel_enhancement
+        ChapterWorkAction.RETRY -> MR.strings.action_retry_enhancement
+        ChapterWorkAction.DELETE_RESULTS -> MR.strings.action_delete_enhancement
+    }
+
+    // Enhancing never waits for Wi-Fi, so the charger is all it waits for
+    override fun waitingLabel(
+        waiting: EntryChapterWorkWaiting,
+    ): StringResource = MR.strings.chapter_work_waiting_for_charger
+
+    override fun queueing(host: ChapterWorkHost): ChapterWorkQueueing = ChapterEnhancementQueueing(host, feature)
+
+    @Composable
+    override fun downloadSettings(
+        ownChoices: Preference.PreferenceItem.TextPreference,
+    ): Preference.PreferenceGroup = Preference.PreferenceGroup(
+        title = stringResource(MR.strings.pref_category_auto_enhance),
+        preferenceItems = listOf(
+            Preference.PreferenceItem.SwitchPreference(
+                preference = preferences.newChapters,
+                title = stringResource(MR.strings.pref_enhance_new),
+                subtitle = stringResource(MR.strings.pref_new_chapters_default_summary),
+            ),
+            ownChoices,
+            Preference.PreferenceItem.ListPreference(
+                preference = preferences.aheadWhileReading,
+                entries = listOf(0, 2, 3, 5, 10)
+                    .associateWith {
+                        if (it == 0) {
+                            stringResource(MR.strings.disabled)
+                        } else {
+                            pluralStringResource(MR.plurals.next_unread_chapters, count = it, it)
+                        }
+                    },
+                title = stringResource(MR.strings.pref_enhance_ahead),
+                subtitleProvider = { value, entries ->
+                    if (value == 0) {
+                        entries[value]
+                    } else {
+                        stringResource(MR.strings.pref_enhance_ahead_summary, entries[value].orEmpty())
+                    }
+                },
+            ),
+            Preference.PreferenceItem.SwitchPreference(
+                preference = preferences.onlyWhileCharging,
+                title = stringResource(MR.strings.pref_chapter_work_only_while_charging),
+            ),
+            Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.pref_enhance_info)),
+        ),
+    )
+}

@@ -13,14 +13,15 @@ import app.katari.entry.interactions.child.EntryChildListFeature
 import app.katari.entry.interactions.manga.download.DownloadCache
 import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.manga.download.model.MangaDownload
+import app.katari.entry.interactions.manga.enhancement.artifact.MangaChapterEnhancementStore
 import app.katari.entry.interactions.manga.media.session.MangaMediaSessionProcessor
 import app.katari.entry.interactions.manga.reader.image.enhancement.ReaderPageEnhancement
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
+import app.katari.entry.interactions.manga.reader.stored.MangaReaderStoredResults
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextSession
 import app.katari.entry.interactions.manga.reader.text.session.MangaTextProcessAheadPolicy
 import app.katari.entry.interactions.manga.reader.text.session.declaredContentLanguage
 import app.katari.entry.interactions.manga.reader.text.speech.MangaTranslationSpeechController
-import app.katari.entry.interactions.manga.reader.text.stored.MangaReaderStoredTranslations
 import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslator
 import app.katari.entry.interactions.manga.reader.text.translation.MangaReaderTranslateNewChapters
 import app.katari.entry.interactions.manga.reader.text.translation.MangaTextTranslationController
@@ -183,7 +184,8 @@ internal class ReaderViewModel(
     val downloadManager: DownloadManager,
     private val downloadCache: DownloadCache,
     private val pageSessionLoader: ReaderPageSessionLoader,
-    chapterTranslationStore: MangaChapterTranslationStore,
+    private val chapterTranslationStore: MangaChapterTranslationStore,
+    chapterEnhancementStore: MangaChapterEnhancementStore,
     private val translationHostActions: TranslationHostActions,
     private val textRecognitionHostActions: TextRecognitionHostActions,
     translationFeature: TranslationFeature,
@@ -226,10 +228,18 @@ internal class ReaderViewModel(
 
     val offersPageSaving: Boolean get() = pageImageExport.offersSaving
 
+    private val keptEnhancements = MangaReaderStoredResults(
+        downloadManager = downloadManager,
+        sourceManager = sourceManager,
+        series = { series.value },
+        read = chapterEnhancementStore::read,
+    )
+
     val pageEnhancement = ReaderPageEnhancement(
         feature = imageEnhancementFeature,
         store = modelArtifactStore,
         settings = settingsBindings,
+        kept = keptEnhancements::of,
         scope = viewModelScope,
     )
     val offersPageSharing: Boolean get() = pageImageExport.offersSharing
@@ -271,11 +281,11 @@ internal class ReaderViewModel(
         translate = translateFeature,
     )
 
-    private val storedTranslations = MangaReaderStoredTranslations(
-        store = chapterTranslationStore,
+    private val storedTranslations = MangaReaderStoredResults(
         downloadManager = downloadManager,
         sourceManager = sourceManager,
         series = { series.value },
+        read = chapterTranslationStore::read,
     )
 
     /** Recognizes page text while the reader's translate mode is on. */
@@ -1207,7 +1217,7 @@ internal class ReaderViewModel(
     fun deleteStoredTranslation() {
         val chapter = getCurrentChapter() ?: return
         viewModelScope.launchIO {
-            storedTranslations.delete(chapter)
+            storedTranslations.delete(chapter, chapterTranslationStore::delete)
             withUIContext { textSession.reloadStoredPages() }
         }
     }

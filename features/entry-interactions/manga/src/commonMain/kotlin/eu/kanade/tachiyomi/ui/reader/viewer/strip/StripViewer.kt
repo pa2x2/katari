@@ -294,7 +294,7 @@ internal class StripViewer(
         automaticBackground = false,
         backgroundBesidePage = false,
         layout = { _, imageSize -> stripPageLayout(imageSize, settings.bindings) },
-        enhancer = viewModel.pageEnhancement.enhancer(),
+        enhancer = viewModel.pageEnhancement::enhancer,
     )
 
     internal fun previewLayout(imageSize: IntSize): PageImageLayout = stripPageLayout(imageSize, settings.bindings)

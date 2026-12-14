@@ -178,8 +178,7 @@ internal sealed interface PageImage : AutoCloseable {
  */
 internal suspend fun openPageImage(bytes: ByteArray, cropBorders: Boolean, displayProfile: ByteArray?): PageImage? =
     withContext(Dispatchers.Default) {
-        val isAnimated = detectImageType(bytes.copyOf(minOf(bytes.size, TYPE_HEADER_BYTES)))?.isAnimated == true
-        if (isAnimated) {
+        if (isAnimatedPage(bytes)) {
             val decoder = ImageRegionDecoder.open(bytes.inputStream()) ?: return@withContext null
             val size = IntSize(decoder.width, decoder.height)
             decoder.close()
@@ -200,6 +199,10 @@ internal suspend fun openStillImage(
 ): PageImage.Still? = withContext(Dispatchers.Default) {
     ImageRegionDecoder.open(bytes.inputStream(), cropBorders, displayProfile)?.let { PageImage.Still(it, bytes) }
 }
+
+/** Whether the page file [bytes] is an animation, which opens as [PageImage.Animated] and is never enhanced. */
+internal fun isAnimatedPage(bytes: ByteArray): Boolean =
+    detectImageType(bytes.copyOf(minOf(bytes.size, TYPE_HEADER_BYTES)))?.isAnimated == true
 
 /** Enough of the file for the decoder to tell its format and whether it is animated. */
 internal const val TYPE_HEADER_BYTES = 64 * 1024

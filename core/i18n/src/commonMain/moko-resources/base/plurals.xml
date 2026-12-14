@@ -60,6 +60,10 @@
         <item quantity="one">%d chapter queued for translation</item>
         <item quantity="other">%d chapters queued for translation</item>
     </plurals>
+    <plurals name="chapter_enhancement_queued">
+        <item quantity="one">%d chapter queued for enhancement</item>
+        <item quantity="other">%d chapters queued for enhancement</item>
+    </plurals>
     <plurals name="text_recognition_settings_languages_choices">
         <item quantity="one">%d language uses your choice</item>
         <item quantity="other">%d languages use your choice</item>

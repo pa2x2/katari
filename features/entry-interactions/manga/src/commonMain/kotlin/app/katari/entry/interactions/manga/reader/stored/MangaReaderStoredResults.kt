@@ -1,8 +1,6 @@
-package app.katari.entry.interactions.manga.reader.text.stored
+package app.katari.entry.interactions.manga.reader.stored
 
 import app.katari.entry.interactions.manga.download.DownloadManager
-import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslation
-import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslationStore
 import eu.kanade.tachiyomi.data.database.models.toDomainChapter
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
@@ -13,35 +11,38 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.source.service.SourceManager
 
-/** Stored translations of the chapters a reader opens, read once per chapter. */
-internal class MangaReaderStoredTranslations(
-    private val store: MangaChapterTranslationStore,
+/**
+ * Results kept beside the downloads of the chapters a reader opens, such as stored translations, read once per
+ * chapter with [read].
+ */
+internal class MangaReaderStoredResults<T : Any>(
     private val downloadManager: DownloadManager,
     private val sourceManager: SourceManager,
     private val series: () -> Entry?,
+    private val read: suspend (EntryChapter, Entry, UnifiedSource) -> T?,
 ) {
     private val mutex = Mutex()
-    private val read = mutableMapOf<Long, MangaChapterTranslation?>()
+    private val results = mutableMapOf<Long, T?>()
 
-    /** The stored translation of [chapter], or `null` when it is not downloaded or has none. */
-    suspend fun of(chapter: ReaderChapter): MangaChapterTranslation? {
+    /** The result kept for [chapter], or `null` when it is not downloaded or has none. */
+    suspend fun of(chapter: ReaderChapter): T? {
         val id = chapter.chapter.id ?: return null
         return mutex.withLock {
-            if (id in read) return@withLock read[id]
-            load(chapter).also { read[id] = it }
+            if (id in results) return@withLock results[id]
+            load(chapter).also { results[id] = it }
         }
     }
 
-    /** Deletes the stored translation of [chapter] and keeps its download. */
-    suspend fun delete(chapter: ReaderChapter) {
+    /** Deletes the result kept for [chapter] with [delete] and keeps its download. */
+    suspend fun delete(chapter: ReaderChapter, delete: suspend (EntryChapter, Entry, UnifiedSource) -> Unit) {
         val id = chapter.chapter.id ?: return
         mutex.withLock {
-            located(chapter)?.let { (entryChapter, entry, source) -> store.delete(entryChapter, entry, source) }
-            read[id] = null
+            located(chapter)?.let { (entryChapter, entry, source) -> delete(entryChapter, entry, source) }
+            results[id] = null
         }
     }
 
-    private suspend fun load(chapter: ReaderChapter): MangaChapterTranslation? {
+    private suspend fun load(chapter: ReaderChapter): T? {
         val (entryChapter, entry, source) = located(chapter) ?: return null
         val downloaded = downloadManager.isChapterDownloaded(
             entryChapter.name,
@@ -50,7 +51,7 @@ internal class MangaReaderStoredTranslations(
             entry.downloadFolderTitle,
             entry.source,
         )
-        return if (downloaded) store.read(entryChapter, entry, source) else null
+        return if (downloaded) read(entryChapter, entry, source) else null
     }
 
     private fun located(chapter: ReaderChapter): Located? {

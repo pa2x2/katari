@@ -4,15 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.core.platform.PlatformContext
-import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translate.EntryTranslatePreparation
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.state.ModelArtifactState
-import app.katari.presentation.kit.feedback.SnackbarDuration
-import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.text.recognition.api.component.TextRecognitionComponentId
 import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.model.TranslationModelDescriptor
@@ -33,8 +30,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
-import tachiyomi.i18n.platform.pluralStringResource
-import tachiyomi.i18n.platform.stringResource
 
 /**
  * Queueing of a screen's chapters for translation, with the sheet that settles prerequisites before chapters are
@@ -174,23 +169,6 @@ class ChapterTranslationModel(
             val setup = ready.getValue(entry).setup
             feature.translate(entry, group.map { it.chapter }, setup, startNow = false)
         }
-        // Translation items wait for downloads queued after them, so they see those downloads finish.
-        host.download(
-            items.filter {
-                it.downloadState == EntryDownloadState.NOT_DOWNLOADED || it.downloadState == EntryDownloadState.ERROR
-            },
-        )
-        scope.launch {
-            val result = host.snackbarHostState.showSnackbar(
-                message = host.context.pluralStringResource(
-                    MR.plurals.chapter_translation_queued,
-                    items.size,
-                    items.size,
-                ),
-                actionLabel = host.context.stringResource(MR.strings.action_undo),
-                duration = SnackbarDuration.Short,
-            )
-            if (result == SnackbarResult.ActionPerformed) feature.cancel(items.map { it.id })
-        }
+        host.queued(items, feature, MR.plurals.chapter_translation_queued)
     }
 }

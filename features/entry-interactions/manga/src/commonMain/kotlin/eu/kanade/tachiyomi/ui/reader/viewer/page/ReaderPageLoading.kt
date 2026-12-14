@@ -9,6 +9,7 @@ import app.katari.entry.interactions.manga.reader.image.profile.DisplayProfile
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
 import app.katari.entry.interactions.manga.reader.image.source.openPageImage
 import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collectLatest
@@ -47,8 +48,8 @@ internal class PageRequest(
     val backgroundBesidePage: Boolean,
     /** Decides the page's layout from its image size, and tells the viewer what that means for the pages around it. */
     val layout: (ReaderPage, imageSize: IntSize) -> PageImageLayout,
-    /** Enhances the page once shown; null while enhancement is off. */
-    val enhancer: PageEnhancer?,
+    /** What enhances a chapter's pages once shown; null while enhancement is off. */
+    val enhancer: (ReaderChapter) -> PageEnhancer?,
 )
 
 /**
@@ -97,7 +98,7 @@ private suspend fun openShown(page: ReaderPage, request: PageRequest): PageConte
             layout,
             background,
             request.cropBorders,
-            request.enhancer.takeIf {
+            request.enhancer(page.chapter).takeIf {
                 image is PageImage.Still
             },
         )

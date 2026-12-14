@@ -1,8 +1,9 @@
 package app.katari.sync.client.setting.scope
 
 /**
- * `MangaReaderPreferences`. How pages read syncs. What depends on the screen or the device's keys stays unless the
- * person syncs it; its network and power, its storage, e-ink refreshes and one-off hints stay.
+ * `MangaReaderPreferences` and `EntryEnhancePreferences`. How pages read syncs. What depends on the screen or the
+ * device's keys stays unless the person syncs it; its network and power, its storage, e-ink refreshes and one-off
+ * hints stay.
  */
 internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
     person(
@@ -106,4 +107,9 @@ internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
     device(DeviceBound.NETWORK, "reader_prepare_next_chapter")
     devicePrefix(DeviceBound.NETWORK, "reader_prepare_next_chapter:")
     device(DeviceBound.APP, "reader_prepare_next_chapter_migrated_surfaces")
+
+    // EntryEnhancePreferences, in the store all profiles share: what to enhance syncs, as Translate's does
+    person("enhance_new_chapters", "enhance_ahead_while_reading")
+    device(DeviceBound.NETWORK, "enhance_only_while_charging")
+    device(DeviceBound.APP, "enhance_queue_paused")
 }

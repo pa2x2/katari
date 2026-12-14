@@ -7,6 +7,7 @@ import app.katari.image.enhancement.api.preparation.ImageEnhancementRequirement
 import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.image.enhancement.api.request.ImageEnhancementRequest
 import app.katari.image.enhancement.api.result.ImageEnhancementExecution
+import app.katari.image.enhancement.api.result.KeptEnhancedImages
 import app.katari.model.image.ImageSize
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -15,14 +16,16 @@ import tachiyomi.core.common.util.system.logcat
 import kotlin.math.ceil
 
 /**
- * Enhances shown pages with [preset] and draws them from the result. [displayProfile] is the screen's ICC profile, as
- * pages open with it. [enhancing] counts the pages being enhanced now.
+ * Enhances one chapter's shown pages with [preset] and draws them from the result. [displayProfile] is the screen's ICC
+ * profile, as pages open with it. [enhancing] counts the pages being enhanced now. [kept] is the chapter's pages
+ * enhanced ahead, null when it has none.
  */
 internal class PageEnhancer(
     private val feature: ImageEnhancementFeature,
     private val preset: ImageEnhancementPresetId,
     private val displayProfile: ByteArray?,
     private val enhancing: MutableStateFlow<Int>,
+    private val kept: suspend () -> KeptEnhancedImages?,
 ) {
     /**
      * Enhances [image], laid out at [fittedScale] screen pixels per image pixel, unless it is shown at or below its own
@@ -35,7 +38,7 @@ internal class PageEnhancer(
             val shown =
                 ImageSize(ceil(file.size.width * fittedScale).toInt(), ceil(file.size.height * fittedScale).toInt())
             when (val preparation = feature.prepare(ImageEnhancementRequest(file, preset, shown))) {
-                is ImageEnhancementPreparation.Ready -> when (val result = enhance(preparation)) {
+                is ImageEnhancementPreparation.Ready -> when (val result = enhance(preparation, kept())) {
                     is ImageEnhancementExecution.Success ->
                         image.showEnhanced(EnhancedPageSource(result.image, image.bounds, displayProfile))
                     is ImageEnhancementExecution.PreparationChanged, is ImageEnhancementExecution.Failed ->
@@ -48,10 +51,13 @@ internal class PageEnhancer(
         }
     }
 
-    private suspend fun enhance(ready: ImageEnhancementPreparation.Ready): ImageEnhancementExecution {
+    private suspend fun enhance(
+        ready: ImageEnhancementPreparation.Ready,
+        kept: KeptEnhancedImages?,
+    ): ImageEnhancementExecution {
         enhancing.update { it + 1 }
         try {
-            return feature.enhance(ready.enhancement)
+            return feature.enhance(ready.enhancement, kept)
         } finally {
             enhancing.update { it - 1 }
         }

@@ -7,6 +7,7 @@ import app.katari.presentation.kit.list.ChapterWorkMark
 import app.katari.presentation.kit.list.ChapterWorkMarkState
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.chapterwork.statusText
 
 /** How the entry screen shows and changes its chapters' background work, one [ChapterWorkKindUi] per kind it offers. */
 @Immutable

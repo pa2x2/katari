@@ -632,18 +632,34 @@
     <string name="action_set_up">Set up</string>
     <string name="action_choose">Choose</string>
     <string name="chapter_translation_translated">Translated</string>
-    <string name="chapter_translation_waiting">Waiting for download</string>
+    <string name="chapter_work_waiting_for_download">Waiting for download</string>
     <string name="chapter_translation_queued">Queued for translation</string>
     <string name="chapter_translation_translating">Translating %1$d/%2$d</string>
     <string name="chapter_translation_failed">Translation failed</string>
-    <string name="chapter_translation_failed_reason">Failed · %1$s</string>
-    <string name="chapter_translation_failure_download_failed">Download failed</string>
-    <string name="chapter_translation_failure_download_missing">Download is missing</string>
-    <string name="chapter_translation_failure_setup_required">Needs setting up</string>
-    <string name="chapter_translation_paused">Paused</string>
+    <string name="chapter_work_failed_reason">Failed · %1$s</string>
+    <string name="chapter_work_failure_download_failed">Download failed</string>
+    <string name="chapter_work_failure_download_missing">Download is missing</string>
+    <string name="chapter_work_failure_setup_required">Needs setting up</string>
+    <string name="chapter_work_paused">Paused</string>
     <string name="action_fix">Fix</string>
     <string name="action_start_now">Start now</string>
     <string name="label_translations_tab">Translations</string>
+    <!-- Chapter enhancement -->
+    <string name="action_enhance">Enhance</string>
+    <string name="action_enhance_again">Enhance again</string>
+    <string name="action_download_and_enhance">Download and enhance</string>
+    <string name="action_start_enhancing_now">Start enhancing now</string>
+    <string name="action_cancel_enhancement">Cancel enhancement</string>
+    <string name="action_retry_enhancement">Retry enhancement</string>
+    <string name="action_delete_enhancement">Delete enhanced pages</string>
+    <string name="chapter_enhancement_enhanced">Enhanced</string>
+    <string name="chapter_enhancement_queued">Queued for enhancement</string>
+    <string name="chapter_enhancement_enhancing">Enhancing %1$d/%2$d</string>
+    <string name="chapter_enhancement_failed">Enhancement failed</string>
+    <string name="chapter_enhancement_upscaling_off">Choose upscaling for the series in the reader\'s Appearance tab first.</string>
+    <string name="chapter_enhancement_setup_required">The series\' upscaling needs models this device doesn\'t have. Check it in the reader\'s Appearance tab.</string>
+    <string name="label_enhancements_tab">Enhancements</string>
+    <string name="information_no_enhancements">No chapters are queued for enhancement</string>
     <string name="information_no_translations">No chapters are queued for translation</string>
     <string name="chapter_translation_setup_title">Before translating</string>
     <string name="chapter_translation_setup_uses">Translates %1$s with %2$s</string>
@@ -1005,7 +1021,7 @@
     <string name="pref_library_summary_unified">Categories, display, cover badges, chapters</string>
     <string name="pref_reader_summary">Reading mode, display, navigation</string>
     <string name="pref_player_summary">Picture-in-Picture, seek preview, skipping intros</string>
-    <string name="pref_downloads_summary">Automatic download, download ahead, auto-translate</string>
+    <string name="pref_downloads_summary">Automatic download, download ahead, auto-translate, auto-enhance</string>
     <string name="pref_browse_summary">Sources, extensions, global search</string>
     <string name="pref_backup_summary">Manual &amp; automatic backups, storage space</string>
     <string name="pref_advanced_logs_network_summary">Crash logs, network, extensions</string>
@@ -1141,6 +1157,7 @@
     <string name="download_new_chapters">Download new chapters</string>
     <string name="download_new_episodes">Download new episodes</string>
     <string name="translate_new_chapters">Translate new chapters</string>
+    <string name="enhance_new_chapters">Enhance new chapters</string>
     <string name="entry_download_new_always">Downloaded whatever its categories</string>
     <string name="entry_download_new_never">Never downloaded automatically</string>
     <string name="entry_download_new_switched_off">Not downloaded: Download new items is off in Settings</string>
@@ -1150,6 +1167,7 @@
     <string name="entry_download_new_not_included">Not downloaded: none of its categories is one auto-download includes</string>
     <string name="entry_download_new_not_in_library">Downloaded only once it\'s in your library</string>
     <string name="entry_download_set_for_translate">Download new chapters is set to Always so they can be translated</string>
+    <string name="entry_download_set_for_enhance">Download new chapters is set to Always so they can be enhanced</string>
     <string name="chapter_work_new_always">New chapters and chapters you download</string>
     <string name="chapter_work_new_by_default">New chapters, as Settings choose</string>
     <string name="chapter_work_new_off_by_default">None, as Settings choose</string>
@@ -1636,9 +1654,15 @@
     <string name="pref_translate_ahead">Translate ahead while viewing</string>
     <!-- %s is how far ahead, such as "Next 3 unseen items" -->
     <string name="pref_translate_ahead_summary">%s, in series that translate</string>
-    <string name="pref_translate_only_while_charging">Only while charging</string>
+    <string name="pref_chapter_work_only_while_charging">Only while charging</string>
     <string name="pref_translate_only_over_wifi_summary">For engines that send text over the network</string>
     <string name="pref_translate_info">Items are translated with their series\' languages and the default translation engine. Only downloaded items or items being downloaded are translated.</string>
+    <string name="pref_category_auto_enhance">Auto-enhance</string>
+    <string name="pref_enhance_new">Enhance new items</string>
+    <string name="pref_enhance_ahead">Enhance ahead while viewing</string>
+    <!-- %s is how far ahead, such as "Next 3 unseen items" -->
+    <string name="pref_enhance_ahead_summary">%s, in series that enhance</string>
+    <string name="pref_enhance_info">Items are enhanced with their series\' upscaling, and series with upscaling off are skipped. Only downloaded items or items being downloaded are enhanced.</string>
     <string name="save_chapter_as_cbz">Save items as CBZ archive</string>
     <string name="pref_download_concurrent_sources">Concurrent source downloads</string>
     <string name="pref_download_concurrent_pages">Concurrent page downloads</string>
@@ -3016,8 +3040,10 @@
     <!-- Download Notification -->
     <string name="download_notifier_downloader_title">Downloader</string>
     <string name="translate_notifier_title">Translating chapters</string>
-    <string name="translate_waiting_for_charger">Waiting for charger</string>
+    <string name="chapter_work_waiting_for_charger">Waiting for charger</string>
     <string name="translate_notifier_paused">Translations paused</string>
+    <string name="enhance_notifier_title">Enhancing chapters</string>
+    <string name="enhance_notifier_paused">Enhancements paused</string>
     <string name="download_notifier_unknown_error">Could not download item due to unexpected error</string>
     <string name="download_notifier_unknown_error_cause">Could not download item due to unexpected error: %1$s</string>
     <string name="download_notifier_download_paused">Downloads paused</string>
@@ -3047,6 +3073,7 @@
     <string name="channel_progress">Progress</string>
     <string name="channel_complete">Complete</string>
     <string name="channel_errors">Errors</string>
+    <string name="channel_download_processing">Processing downloads</string>
     <string name="channel_library_updates_profile">Library updates · %s</string>
     <string name="channel_ext_updates">Extension updates</string>
     <string name="channel_video_playback">Video playback</string>

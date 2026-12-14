@@ -202,7 +202,33 @@ internal class DownloadProvider(
 
     /** Returns the name a stored translation of [chapterArtifact] is written under before it replaces the last one. */
     fun getChapterTranslationTemporaryFileName(chapterArtifact: StorageFile): String =
-        getChapterTranslationFileName(chapterArtifact) + ".tmp"
+        getChapterTranslationTemporaryFileName(checkNotNull(chapterArtifact.name) { "Chapter artifact has no name" })
+
+    private fun getChapterTranslationTemporaryFileName(chapterArtifactName: String): String =
+        getChapterTranslationFileName(chapterArtifactName) + ".tmp"
+
+    /**
+     * Returns the name of the folder of enhanced pages of the downloaded chapter named [chapterArtifactName], hidden and
+     * of fixed length as its translation's name is.
+     */
+    fun getChapterEnhancementDirName(chapterArtifactName: String): String =
+        ".enhanced-" + md5(chapterArtifactName.removeSuffix(".cbz"))
+
+    /** Returns the name the enhanced pages' folder has until every page of the chapter is enhanced. */
+    fun getChapterEnhancementPartialDirName(chapterArtifactName: String): String =
+        getChapterEnhancementDirName(chapterArtifactName) + ".partial"
+
+    /** Returns the names of the finished results kept beside the downloaded chapter named [chapterArtifactName]. */
+    fun getChapterResultNames(chapterArtifactName: String): List<String> = listOf(
+        getChapterTranslationFileName(chapterArtifactName),
+        getChapterEnhancementDirName(chapterArtifactName),
+    )
+
+    /** Returns the names of results still being written beside the downloaded chapter named [chapterArtifactName]. */
+    fun getChapterUnfinishedResultNames(chapterArtifactName: String): List<String> = listOf(
+        getChapterTranslationTemporaryFileName(chapterArtifactName),
+        getChapterEnhancementPartialDirName(chapterArtifactName),
+    )
 
     /**
      * `<name> (<LANG>)`, as Mihon names it, so the downloads in a Mihon storage folder are found. Katari 1.15 and

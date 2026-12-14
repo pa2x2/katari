@@ -60,7 +60,7 @@ class PostedChapterWorkNotifications(
         notifications.post(
             paused(kind),
             AppNotification(
-                kind = AppNotificationKind.TRANSLATION_PROGRESS,
+                kind = AppNotificationKind.DOWNLOAD_PROCESSING,
                 title = context.stringResource(presentation.pausedTitle),
                 onClick = NotificationResponse.Open(HomeDestination.DownloadQueue),
                 actions = listOf(
@@ -89,7 +89,7 @@ class PostedChapterWorkNotifications(
         chapter: EntryChapterWorkNotificationChapter?,
         waiting: EntryChapterWorkWaiting?,
     ) = AppNotification(
-        kind = AppNotificationKind.TRANSLATION_PROGRESS,
+        kind = AppNotificationKind.DOWNLOAD_PROCESSING,
         title = context.stringResource(presentation.progressTitle),
         body = when {
             waiting != null -> context.stringResource(presentation.waitingLabel(waiting))

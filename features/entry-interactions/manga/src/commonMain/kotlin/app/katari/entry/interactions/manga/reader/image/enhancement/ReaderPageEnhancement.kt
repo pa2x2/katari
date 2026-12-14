@@ -4,10 +4,12 @@ import app.katari.entry.interactions.manga.reader.image.profile.DisplayProfile
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.image.enhancement.api.ImageEnhancementFeature
 import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
+import app.katari.image.enhancement.api.result.KeptEnhancedImages
 import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
 import app.katari.image.enhancement.ui.preset.observePresetStatus
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
+import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.viewer.current
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,13 +30,15 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The reader's upscaling: what enhances pages under the open series' settings, where its models stand, and the
- * series whose models are missing, which the reader tells about once per series while the app runs.
+ * series whose models are missing, which the reader tells about once per series while the app runs. [kept] is a
+ * chapter's pages enhanced ahead beside its download, which pages are read from before they are enhanced live.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class ReaderPageEnhancement(
     val feature: ImageEnhancementFeature,
     private val store: ModelArtifactStore,
     private val settings: StateFlow<MangaReaderSettingsBindings?>,
+    private val kept: suspend (ReaderChapter) -> KeptEnhancedImages?,
     scope: CoroutineScope,
 ) {
     private val pagesEnhancing = MutableStateFlow(0)
@@ -64,10 +68,11 @@ internal class ReaderPageEnhancement(
         .map { it.status }
         .filterIsInstance()
 
-    /** What enhances pages as they open under the current settings, or null while upscaling is off. */
-    fun enhancer(): PageEnhancer? = settings.value?.imageEnhancementPreset?.current?.takeIf(String::isNotEmpty)?.let {
-        PageEnhancer(feature, ImageEnhancementPresetId(it), DisplayProfile.bytes, pagesEnhancing)
-    }
+    /** What enhances [chapter]'s pages as they open under the current settings, or null while upscaling is off. */
+    fun enhancer(chapter: ReaderChapter): PageEnhancer? =
+        settings.value?.imageEnhancementPreset?.current?.takeIf(String::isNotEmpty)?.let {
+            PageEnhancer(feature, ImageEnhancementPresetId(it), DisplayProfile.bytes, pagesEnhancing) { kept(chapter) }
+        }
 
     fun download(approvals: List<ModelArtifactDownloadApproval>) = approvals.forEach(store::download)
 

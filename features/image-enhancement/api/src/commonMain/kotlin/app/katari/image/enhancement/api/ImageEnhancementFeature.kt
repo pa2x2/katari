@@ -7,6 +7,7 @@ import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.image.enhancement.api.provider.KnownImageEnhancementProvider
 import app.katari.image.enhancement.api.request.ImageEnhancementRequest
 import app.katari.image.enhancement.api.result.ImageEnhancementExecution
+import app.katari.image.enhancement.api.result.KeptEnhancedImages
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 
 /**
@@ -27,5 +28,12 @@ interface ImageEnhancementFeature {
 
     suspend fun prepare(request: ImageEnhancementRequest): ImageEnhancementPreparation
 
-    suspend fun enhance(ready: ReadyImageEnhancement): ImageEnhancementExecution
+    /** Enhances the prepared image, or reads it from [kept] or the shared cache when it was enhanced before. */
+    suspend fun enhance(ready: ReadyImageEnhancement, kept: KeptEnhancedImages? = null): ImageEnhancementExecution
+
+    /**
+     * Makes sure [kept] holds the prepared image enhanced: it is copied from the shared cache when it is there, and
+     * enhanced otherwise.
+     */
+    suspend fun keep(ready: ReadyImageEnhancement, kept: KeptEnhancedImages): ImageEnhancementExecution
 }
