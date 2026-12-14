@@ -299,7 +299,6 @@
     <string name="sort_by_upload_date">Par date de téléversement</string>
     <string name="label_data">Donnée</string>
     <string name="backup_restore_missing_sources">Sources manquantes :</string>
-    <string name="invalid_backup_file">Fichier de sauvegarde invalide :</string>
     <string name="pref_library_update_refresh_metadata">Actualiser automatiquement les métadonnées</string>
     <string name="action_migrate">Migrer</string>
     <string name="action_display_comfortable_grid">Grille espacée</string>
@@ -592,7 +591,6 @@
     <string name="no_scanlators_found">Aucune team de scantrad trouvé</string>
     <string name="relative_time_span_never">Jamais</string>
     <string name="manga_interval_custom_amount">Fréquence de mise à jour personnalisé :</string>
-    <string name="invalid_backup_file_error">Erreur complète :</string>
     <string name="ext_revoke_trust">Révoquer les extensions provenant d\'un répertoire additionnel</string>
     <string name="manga_interval_expected_update_soon">Bientôt</string>
     <string name="theme_nord">Nord</string>

@@ -285,7 +285,6 @@
     <string name="backup_in_progress">ব্যাকআপ ইতিমধ্যেই চলছে</string>
     <string name="restore_duration">%1$02d মিনিট, %2$02d সেকেন্ড</string>
     <string name="backup_restore_missing_sources">উৎস অনুপলব্ধ:</string>
-    <string name="invalid_backup_file">ব্যাকআপ ফাইল গ্রহণযোগ্য নয়:</string>
     <string name="pref_remove_bookmarked_chapters">বুকমার্ক করা অধ্যায়গুলি মুছে ফেলার অনুমতি দিন</string>
     <string name="pref_category_delete_chapters">অধ্যায় মুছুন</string>
     <string name="pref_webtoon_side_padding">পার্শ্ব প্যাডিং</string>
@@ -613,7 +612,6 @@
     <string name="pref_storage_location">স্টোরেজের ঠিকানা</string>
     <string name="pref_storage_location_info">অটোমেটিক ব্যাকআপ এর জন্য, চ্যাপ্টার ডাউনলোড ও লোকাল সোর্স এর জন্য ব্যবহার হয়।</string>
     <string name="action_create">তৈরি</string>
-    <string name="invalid_backup_file_error">ফুল ইরর:</string>
     <string name="invalid_backup_file_json">JSON ব্যাকআপ সমর্থিত নয়</string>
     <string name="invalid_backup_file_unknown">ব্যাকআপ ফাইলটি নষ্ট হয়েছে</string>
     <string name="app_settings">অ্যাপ সেটিংস</string>

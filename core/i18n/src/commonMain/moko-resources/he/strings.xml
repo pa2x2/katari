@@ -348,7 +348,6 @@
     <string name="disabled">מנוע</string>
     <string name="pref_create_folder_per_manga_summary">צור תיקיות בהתאם לכותרת הפריטים</string>
     <string name="backup_restore_missing_sources">מקורות חסרים:</string>
-    <string name="invalid_backup_file">קובץ גיבוי לא תקין:</string>
     <string name="clear_database_source_item_count">יש %1$d פריטים שנמצאים במסד הנתונים אבל לא בספרייה</string>
     <string name="tabs_header">לשוניות</string>
     <string name="action_global_search_query">חפש את \"%1$s\" גלובלית</string>
@@ -429,7 +428,6 @@
     <string name="information_webview_required">WebView נצרך ל-Katari</string>
     <string name="action_display_cover_only_grid">רשת כריכות בלבד</string>
     <string name="pref_landscape_zoom">בצע קירוב לתמונות אופקיות באופן אוטומטי</string>
-    <string name="split_tall_images_summary">משפר את ביצועי מצב הקריאה</string>
     <string name="action_close">סגור</string>
     <string name="channel_errors">שגיאות</string>
     <string name="pref_reset_viewer_flags">אפס את הגדרות מצב הקריאה של כל סדרה בנפרד</string>
@@ -482,7 +480,6 @@
     <string name="download_notifier_cache_renewal">בודק הורדות</string>
     <string name="delete_downloaded">מחיקת פרקים שהורדו</string>
     <string name="theme_lavender">לבנדר</string>
-    <string name="download_notifier_split_page_not_found">עמוד %d לא נמצא בעת פיצול</string>
     <string name="appwidget_updates_description">צפה בפריטי הספריה העדכניים ביותר</string>
     <string name="pref_downloads_summary">הורדה אוטומטית, הורד את הבאים</string>
     <string name="pref_backup_summary">מדריך וגיבויים אוטומטיים</string>
@@ -502,7 +499,6 @@
     <string name="update_check_open">פתח ב-GitHub</string>
     <string name="pref_invalidate_download_cache">בטל תוקף של אינדקס ההורדות</string>
     <string name="pref_library_update_show_tab_badge">הצג כמות פרקים שלא נקראו בסמל העדכונים</string>
-    <string name="split_tall_images">פצל תמונה מוארכת</string>
     <string name="pref_dump_crash_logs_summary">שומר דוח שגיאות לקובץ עבור שיתוף עם המפתחים</string>
     <string name="custom_cover">כריכה מותאמת אישית</string>
     <string name="download_ahead">הורד הלאה</string>

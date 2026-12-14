@@ -298,7 +298,6 @@
     <string name="sort_by_upload_date">Po dacie dodania</string>
     <string name="label_data">Dane</string>
     <string name="backup_restore_missing_sources">Brakujące źródła:</string>
-    <string name="invalid_backup_file">Nieprawidłowy plik kopii zapasowej:</string>
     <string name="pref_library_update_refresh_metadata_summary">Sprawdź, czy są nowe okładki i opisy podczas aktualizowania biblioteki</string>
     <string name="pref_library_update_refresh_metadata">Automatycznie odświeżaj metadane</string>
     <string name="action_display_comfortable_grid">Wygodna siatka</string>
@@ -596,7 +595,6 @@
     <string name="no_location_set">Brak ustawionej ścieżki pamięci</string>
     <string name="pref_storage_location">Miejsce przechowywania danych</string>
     <string name="pref_storage_location_info">Używane do automatycznych kopii zapasowych, pobierania rozdziałów i lokalnych źródeł.</string>
-    <string name="invalid_backup_file_error">Pełny błąd:</string>
     <string name="action_create">Utwórz</string>
     <string name="private_settings">Dołącz wrażliwe ustawienia (np. tokeny logowania)</string>
     <string name="has_results">Ma wyniki</string>

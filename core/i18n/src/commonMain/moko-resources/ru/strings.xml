@@ -306,7 +306,6 @@
     <string name="sort_by_upload_date">Дата добавления</string>
     <string name="label_data">Данные</string>
     <string name="backup_restore_missing_sources">Отсутствующие источники:</string>
-    <string name="invalid_backup_file">Неверный файл резервной копии:</string>
     <string name="pref_library_update_refresh_metadata_summary">При обновлении библиотеки проверять наличие новой обложки и сведений</string>
     <string name="pref_library_update_refresh_metadata">Обновлять метаданные</string>
     <string name="action_display_comfortable_grid">Удобная сетка</string>
@@ -608,7 +607,6 @@
     <string name="onboarding_permission_notifications_description">Получать уведомления об обновлениях библиотеки и т.д.</string>
     <string name="onboarding_permission_action_grant">Предоставить</string>
     <string name="private_settings">Включать конфиденциальные настройки (например, токены для входа)</string>
-    <string name="invalid_backup_file_error">Полная ошибка:</string>
     <string name="manga_interval_expected_update">Выход новых глав ожидается примерно через %1$s, следующая проверка будет через %2$s.</string>
     <string name="manga_interval_custom_amount">Настраиваемая частота обновления:</string>
     <string name="onboarding_storage_help_action">Руководство по хранению</string>

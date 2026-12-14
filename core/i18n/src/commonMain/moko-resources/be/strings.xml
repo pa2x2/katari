@@ -406,8 +406,6 @@
     <string name="pref_restore_backup">Аднавіць з рэзервоўкі</string>
     <string name="action_create">Стварыць</string>
     <string name="backup_created">Рэзервоўка створана</string>
-    <string name="invalid_backup_file">Няправільны файл рэзервоўкі:</string>
-    <string name="invalid_backup_file_error">Поўная памылка:</string>
     <string name="invalid_backup_file_json">JSON-фармат рэзервовак не падтрымліваецца</string>
     <string name="invalid_backup_file_unknown">Файл рэзервоўкі пашкоджаны</string>
     <string name="backup_restore_missing_sources">Адсутныя крыніцы:</string>

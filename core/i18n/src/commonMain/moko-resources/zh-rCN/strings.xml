@@ -306,7 +306,6 @@
     <string name="sort_by_upload_date">按上传日期</string>
     <string name="label_data">数据</string>
     <string name="backup_restore_missing_sources">图源缺失：</string>
-    <string name="invalid_backup_file">备份文件无效：</string>
     <string name="pref_library_update_refresh_metadata_summary">更新书架时一并检查封面和简介的变动</string>
     <string name="pref_library_update_refresh_metadata">自动刷新作品信息</string>
     <string name="action_migrate">迁移</string>
@@ -597,7 +596,6 @@
     <string name="onboarding_permission_ignore_battery_opts_description">避免需要长时间运行的书架更新、下载、备份恢复任务受到中断。</string>
     <string name="onboarding_permission_action_grant">允许</string>
     <string name="no_location_set">未设置存储位置</string>
-    <string name="invalid_backup_file_error">完整错误信息：</string>
     <string name="onboarding_permission_ignore_battery_opts">后台运行权限</string>
     <string name="private_settings">包含敏感设置（例如账号登录信息）</string>
     <string name="pref_storage_location_info">用于自动备份、章节下载、本地图源。</string>

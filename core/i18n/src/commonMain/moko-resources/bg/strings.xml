@@ -304,7 +304,6 @@
     <string name="requires_app_restart">Изисква рестартиране, за да влезе в сила</string>
     <string name="label_network">Мрежа</string>
     <string name="backup_restore_missing_sources">Липсващи източници:</string>
-    <string name="invalid_backup_file">Невалиден резервен файл</string>
     <string name="pref_show_reading_mode_summary">Накратко показване на текущия режим при отваряне на четеца</string>
     <string name="pref_show_reading_mode">Покажи режим на четене</string>
     <string name="pref_library_update_refresh_metadata_summary">Провери за нова корица и подробности при актуализиране на библиотеката</string>
@@ -532,7 +531,6 @@
     <string name="possible_duplicates_title">Възможни дубликати</string>
     <string name="action_add_anyway">Добави все пак</string>
     <string name="action_create">Създай</string>
-    <string name="invalid_backup_file_error">Пълна грешка:</string>
     <string name="updates_last_update_info_just_now">Току що</string>
     <string name="label_overview_section">Общ преглед</string>
     <string name="label_read_chapters">Прочетено</string>

@@ -298,7 +298,6 @@
     <string name="sort_by_upload_date">अपलोड तिथि द्वारा</string>
     <string name="label_data">डेटा</string>
     <string name="backup_restore_missing_sources">अनुपलब्ध स्रोत:</string>
-    <string name="invalid_backup_file">अमान्य बैकअप फ़ाइल:</string>
     <string name="pref_library_update_refresh_metadata_summary">लाइब्रेरी को अपडेट करते समय नए कवर और विवरण की जांच करें</string>
     <string name="pref_library_update_refresh_metadata">मेटाडेटा को स्वचालित रूप से ताज़ा करें</string>
     <string name="action_migrate">प्रवास</string>
@@ -598,7 +597,6 @@
     <string name="pref_storage_location">स्टोरेज स्थान</string>
     <string name="pref_storage_location_info">स्वचालित बैकअप, अध्याय डाउनलोड और स्थानीय स्रोत के लिए उपयोग किया जाता है।</string>
     <string name="action_create">बनाएँ</string>
-    <string name="invalid_backup_file_error">पूर्ण त्रुटि:</string>
     <string name="invalid_backup_file_json">JSON बैकअप समर्थित नहीं है</string>
     <string name="invalid_backup_file_unknown">बैकअप फ़ाइल भ्रष्ट हो गई है</string>
     <string name="app_settings">ऐप सेटिंग्स</string>

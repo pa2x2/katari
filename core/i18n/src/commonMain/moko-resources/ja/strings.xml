@@ -261,7 +261,6 @@
     <string name="backup_in_progress">既にバックアップ中です</string>
     <string name="restore_duration">%1$02d 分 %2$02d 秒</string>
     <string name="backup_restore_missing_sources">ソースがありません:</string>
-    <string name="invalid_backup_file">無効なバックアップファイル：</string>
     <string name="pref_webtoon_side_padding">余白</string>
     <string name="pref_category_reading">読書中</string>
     <string name="vertical_plus_viewer">ギャップ付き縦長のストリップ</string>
@@ -594,7 +593,6 @@
     <string name="onboarding_permission_notifications_description">ライブラリ更新などの通知を送信します。</string>
     <string name="onboarding_permission_action_grant">許可</string>
     <string name="manga_interval_expected_update">新しい章はおよそ %1$s 後に公開されると予測されており、およそ %2$s ごとにチェックされます。</string>
-    <string name="invalid_backup_file_error">詳細なエラー情報：</string>
     <string name="manga_interval_custom_amount">カスタム更新頻度：</string>
     <string name="onboarding_storage_help_action">ストレージ ガイド</string>
     <string name="private_settings">ログイントークンなどの機密性の高い情報を含む</string>

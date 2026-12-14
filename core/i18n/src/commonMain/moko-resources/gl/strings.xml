@@ -319,7 +319,6 @@
     <string name="pref_create_backup">Crear unha copia de seguridade</string>
     <string name="creating_backup_error">Non se puido facer a copia de seguridade</string>
     <string name="pref_refresh_library_covers">Actualizar as portadas da biblioteca</string>
-    <string name="invalid_backup_file">O arquivo da copia de seguridade non é válido:</string>
     <string name="pref_dns_over_https">DNS por HTTPS (DoH)</string>
     <string name="update_72hour">Cada 3 días</string>
     <string name="downloaded_only_summary">Filtra tódolos elementos da túa biblioteca</string>
@@ -587,7 +586,6 @@
     <string name="app_settings">Axustes da aplicación</string>
     <string name="source_settings">Axustes da fonte</string>
     <string name="action_create">Crear</string>
-    <string name="invalid_backup_file_error">Erro completo:</string>
     <string name="create_backup_file_error">Non se puido crear unha copia de seguridade</string>
     <string name="download_cache_invalidated">Invalidouse o índice de descargas</string>
     <string name="has_results">Ten resultados</string>

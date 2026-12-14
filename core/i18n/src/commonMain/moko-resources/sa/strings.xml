@@ -290,7 +290,6 @@
     <string name="restore_completed">प्रतिसंस्कारं समापितम्</string>
     <string name="restore_miui_warning">यदि MIUI वृद्धिकरणम् अशक्तं कृतं तर्हि प्रतिलेखनम्/प्रतिसंस्कारः क्रियां युक्तं न कुर्यात्।</string>
     <string name="backup_created">प्रतिलेखनं निर्मितम्</string>
-    <string name="invalid_backup_file">अनाप्ता प्रतिलेखनसञ्चिका</string>
     <string name="backup_restore_missing_sources">मूलानि विहीनानि -</string>
     <string name="creating_backup">प्रतिलेखनं निर्माति</string>
     <string name="label_network">जालम्</string>

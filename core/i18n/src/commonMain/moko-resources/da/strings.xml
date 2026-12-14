@@ -248,7 +248,6 @@
     <string name="restore_completed">Gendannelse fuldført</string>
     <string name="pref_remove_exclude_categories">Udelukkede kategorier</string>
     <string name="fifth_to_last">Femtesidst læste kapitel</string>
-    <string name="invalid_backup_file">Ugyldig sikkerhedskopieringsfil</string>
     <string name="spen_next_page">Næste side</string>
     <string name="exception_offline">Ingen internetforbindelse</string>
     <string name="label_data">Data</string>
@@ -261,7 +260,6 @@
     <string name="fourth_to_last">Fjerdesidst læste kapitel</string>
     <string name="rotation_landscape">Liggende</string>
     <string name="requires_app_restart">Kræver genstart af appen for at træde i kraft</string>
-    <string name="split_tall_images">Opdel høje billeder</string>
     <string name="disabled">Deaktiveret</string>
     <string name="last_read_chapter">Senest læste kapitel</string>
     <string name="restore_duration">%1$02d min, %2$02d sek</string>
