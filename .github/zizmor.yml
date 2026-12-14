@@ -1,0 +1,4 @@
+rules:
+  # A `./` action loads from the checkout, and each workflow here checks out a commit as trusted as its own.
+  self-repository:
+    disable: true

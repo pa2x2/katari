@@ -81,7 +81,7 @@ jobs:
                 workflows=true
                 renovate=true
                 ;;
-              .github/workflows/* | .github/actions/* | .github/actionlint.yaml)
+              .github/workflows/* | .github/actions/* | .github/actionlint.yaml | .github/zizmor.yml)
                 workflows=true
                 ;;
               .github/renovate.json5 | .github/renovate/*)
@@ -190,7 +190,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          args: --format github --min-severity medium .
+          args: --format github --min-severity low .
 
   renovate:
     name: Renovate config
