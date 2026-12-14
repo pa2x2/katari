@@ -9,7 +9,6 @@ data class EntryTranslationLanguagesSnapshot(
     val contentLanguage: String? = null,
     val targetLanguage: String? = null,
     val updatedAt: Long = 0L,
-    val translateDownloads: Boolean = false,
 )
 
 /** What the Migration source carries over, captured so durable retry never rereads it. */
@@ -17,5 +16,4 @@ data class EntryTranslationLanguagesSnapshot(
 data class EntryTranslationLanguagesMigrationPayload(
     val target: Entry,
     val targetLanguage: String? = null,
-    val translateDownloads: Boolean = false,
 )

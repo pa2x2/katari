@@ -50,6 +50,7 @@ class EntryLibraryFilterFeatureTest {
             hasBookmarks = bookmarked,
             isCompleted = completed,
             isOutsideReleasePeriod = outsideReleasePeriod,
+            hasOwnNewChapterChoice = false,
         )
     }
 
@@ -72,6 +73,7 @@ class EntryLibraryFilterFeatureTest {
             completed = completed,
             outsideReleasePeriod = outsideReleasePeriod,
             outsideReleasePeriodEnabled = outsideReleasePeriodEnabled,
+            ownNewChapterChoice = TriState.DISABLED,
         )
     }
 }

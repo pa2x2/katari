@@ -4,9 +4,9 @@ import app.katari.library.update.pause.LibrarySourcePauses
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.update.model.CategoryUpdateRules
-import tachiyomi.domain.library.update.model.EntryUpdateMode
 import tachiyomi.domain.library.update.model.LibraryUpdateSkipRules
 import tachiyomi.domain.library.update.repository.LibraryUpdateRulesRepository
 
@@ -20,8 +20,8 @@ data class LibraryUpdateSettings(
     val excludedEntryTypes: Set<EntryType>,
     /** Categories whose rules differ from the default. */
     val categoryRules: Map<Long, CategoryUpdateRules>,
-    /** Entries whose mode is not [EntryUpdateMode.FOLLOW_RULES]. */
-    val entryModes: Map<Long, EntryUpdateMode>,
+    /** Entries whose mode is not [EntryRuleMode.FOLLOW_RULES]. */
+    val entryModes: Map<Long, EntryRuleMode>,
 ) {
     /**
      * How often the automatic update has to run so every category is checked at its own interval, or null when nothing
@@ -56,7 +56,7 @@ data class LibraryUpdateSettings(
         private fun read(
             now: Long,
             categoryRules: Map<Long, CategoryUpdateRules>,
-            entryModes: Map<Long, EntryUpdateMode>,
+            entryModes: Map<Long, EntryRuleMode>,
         ) = LibraryUpdateSettings(
             skipRules = LibraryPreferences.skipRulesOf(libraryPreferences.updateSkipRules.get()),
             intervalHours = libraryPreferences.autoUpdateInterval.get(),

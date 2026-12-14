@@ -198,8 +198,11 @@ class ChangeCaptureTest {
             expect("download preferences", "entry.download-preferences") {
                 db.download_preferencesQueries.upsertInsert(1, "dub", null, null, null, null, "balanced", 0)
             }
+            expect("new chapter mode", "entry.new-chapter-mode") {
+                db.entry_new_chapter_modesQueries.upsert(1, "download", "always")
+            }
             expect("translation languages", "entry.translation-languages") {
-                db.entry_translation_languagesQueries.upsert(1, "ja", "en", false, 0)
+                db.entry_translation_languagesQueries.upsert(1, "ja", "en", 0)
             }
             expect("intro times pick", "entry.intro-times-pick") {
                 db.intro_times_matchesQueries.upsert(1, "", 5, null, "Show", 2020, true, 0, null, null)

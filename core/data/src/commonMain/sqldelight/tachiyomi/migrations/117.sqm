@@ -1,0 +1,32 @@
+-- A series chooses for itself whether its new chapters are downloaded and worked on by each kind of chapter work;
+-- a series that translated its downloads now translates them always.
+CREATE TABLE entry_new_chapter_modes(
+    entry_id INTEGER NOT NULL,
+    action TEXT NOT NULL,
+    mode TEXT NOT NULL CHECK(mode IN ('always', 'never')),
+    PRIMARY KEY(entry_id, action),
+    FOREIGN KEY(entry_id) REFERENCES entries(_id) ON DELETE CASCADE
+);
+
+INSERT INTO entry_new_chapter_modes(entry_id, action, mode)
+SELECT entry_id, 'translation', 'always'
+FROM entry_translation_languages
+WHERE translate_downloads = 1;
+
+CREATE TABLE entry_translation_languages_new(
+    entry_id INTEGER NOT NULL PRIMARY KEY,
+    content_language TEXT CHECK(length(content_language) BETWEEN 1 AND 64),
+    target_language TEXT CHECK(length(target_language) BETWEEN 1 AND 64),
+    updated_at INTEGER NOT NULL,
+    FOREIGN KEY(entry_id) REFERENCES entries(_id) ON DELETE CASCADE,
+    CHECK(content_language IS NOT NULL OR target_language IS NOT NULL)
+);
+
+INSERT INTO entry_translation_languages_new(entry_id, content_language, target_language, updated_at)
+SELECT entry_id, content_language, target_language, updated_at
+FROM entry_translation_languages
+WHERE content_language IS NOT NULL OR target_language IS NOT NULL;
+
+DROP TABLE entry_translation_languages;
+
+ALTER TABLE entry_translation_languages_new RENAME TO entry_translation_languages;

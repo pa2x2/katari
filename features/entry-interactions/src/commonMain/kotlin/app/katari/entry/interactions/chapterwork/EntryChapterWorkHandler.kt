@@ -23,9 +23,6 @@ internal interface EntryChapterWorkHandler {
     /** What [entry]'s chapters would be worked on with now. */
     suspend fun currentSetup(entry: Entry): EntryChapterWorkSetup
 
-    /** Whether [entry]'s chapters are worked on as they are queued for download; false for kinds without that rule. */
-    fun worksOnDownloads(entry: Entry): Flow<Boolean>
-
     /** Whether work with [setup] sends data over the network, which the Wi-Fi rule holds. */
     fun usesNetwork(setup: String): Boolean
 

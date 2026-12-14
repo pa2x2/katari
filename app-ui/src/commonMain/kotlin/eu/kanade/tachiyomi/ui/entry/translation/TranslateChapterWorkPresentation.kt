@@ -47,6 +47,10 @@ class TranslateChapterWorkPresentation(
 
     override val pausedTitle = MR.strings.translate_notifier_paused
 
+    override val newChaptersTitle = MR.strings.translate_new_chapters
+
+    override val downloadSetForNewChapters = MR.strings.entry_download_set_for_translate
+
     override fun actionLabel(action: ChapterWorkAction): StringResource = when (action) {
         ChapterWorkAction.START -> MR.strings.action_translate
         ChapterWorkAction.START_AGAIN -> MR.strings.action_translate_again
@@ -69,15 +73,17 @@ class TranslateChapterWorkPresentation(
         ChapterTranslationModel(host, feature, languages, setupHost)
 
     @Composable
-    override fun downloadSettings(downloadNewItems: Boolean): Preference.PreferenceGroup = Preference.PreferenceGroup(
+    override fun downloadSettings(
+        ownChoices: Preference.PreferenceItem.TextPreference,
+    ): Preference.PreferenceGroup = Preference.PreferenceGroup(
         title = stringResource(MR.strings.pref_category_auto_translate),
         preferenceItems = listOf(
             Preference.PreferenceItem.SwitchPreference(
                 preference = preferences.newChapters,
                 title = stringResource(MR.strings.pref_translate_new),
-                subtitle = stringResource(MR.strings.pref_translate_new_summary),
-                visible = downloadNewItems,
+                subtitle = stringResource(MR.strings.pref_new_chapters_default_summary),
             ),
+            ownChoices,
             Preference.PreferenceItem.ListPreference(
                 preference = preferences.aheadWhileReading,
                 entries = listOf(0, 2, 3, 5, 10)
@@ -89,6 +95,13 @@ class TranslateChapterWorkPresentation(
                         }
                     },
                 title = stringResource(MR.strings.pref_translate_ahead),
+                subtitleProvider = { value, entries ->
+                    if (value == 0) {
+                        entries[value]
+                    } else {
+                        stringResource(MR.strings.pref_translate_ahead_summary, entries[value].orEmpty())
+                    }
+                },
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = preferences.onlyWhileCharging,

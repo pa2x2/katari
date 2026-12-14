@@ -21,6 +21,7 @@ data class EntryLibraryFilterTarget(
     val hasBookmarks: Boolean?,
     val isCompleted: Boolean,
     val isOutsideReleasePeriod: Boolean,
+    val hasOwnNewChapterChoice: Boolean,
 )
 
 data class EntryLibraryFilterPolicy(
@@ -32,6 +33,7 @@ data class EntryLibraryFilterPolicy(
     val completed: TriState,
     val outsideReleasePeriod: TriState,
     val outsideReleasePeriodEnabled: Boolean,
+    val ownNewChapterChoice: TriState,
 )
 
 data class EntryLibraryFilterResult(

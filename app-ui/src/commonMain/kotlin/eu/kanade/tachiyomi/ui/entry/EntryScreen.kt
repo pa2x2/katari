@@ -262,7 +262,11 @@ class EntryScreen(
                     nextUpdate = successState.entry.expectedNextUpdate,
                     entryType = successState.entry.type,
                 ),
+                newChapters = updatesState.newChapters,
+                downloadSetNote = updatesState.downloadSetNote,
+                newChaptersWorkTitle = updatesViewModel::newChaptersTitle,
                 onModeSelected = updatesViewModel::setMode,
+                onNewChapterModeSelected = updatesViewModel::setNewChapterMode,
                 onResumeSource = updatesViewModel::resumeSource,
                 onReleaseEstimateClicked = {
                     showUpdatesSheet = false

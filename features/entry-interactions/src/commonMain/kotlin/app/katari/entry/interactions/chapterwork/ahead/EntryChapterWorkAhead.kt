@@ -13,8 +13,9 @@ import tachiyomi.domain.entry.repository.EntryRepository
 
 /**
  * Works on the next unread chapters ahead of the reader once a quarter of the current one is read, as download ahead
- * downloads them, for each kind as far ahead as it is set to. Only chapters that are downloaded or queued for download
- * can be worked on; chapters a kind already did or queued are left alone.
+ * downloads them, for each kind as far ahead as it is set to, in series the kind works on new chapters of. Only
+ * chapters that are downloaded or queued for download can be worked on; chapters a kind already did or queued are left
+ * alone.
  */
 internal class EntryChapterWorkAhead(
     private val features: Collection<DefaultEntryChapterWorkFeature>,
@@ -52,7 +53,7 @@ internal class EntryChapterWorkAhead(
                     .groupBy(EntryChapter::entryId)
                     .forEach { (entryId, upcoming) ->
                         val entry = entries.getEntryById(entryId) ?: return@forEach
-                        if (!feature.isApplicable(entry.type)) return@forEach
+                        if (!feature.worksOnNewChapters(entry)) return@forEach
                         val statuses = feature.observeStatuses(entry).first()
                         val chapters = upcoming.filter { chapter ->
                             chapter.id !in statuses &&

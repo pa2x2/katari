@@ -1,32 +1,41 @@
 package app.katari.entry.interactions.manga.reader.text.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextState
+import app.katari.entry.interactions.newchapters.EntryNewChapterWork
+import app.katari.entry.interactions.newchapters.choiceLabel
+import app.katari.entry.interactions.newchapters.statusLabel
+import app.katari.entry.interactions.newchapters.statusWarns
 import app.katari.language.api.name.displayName
+import app.katari.presentation.kit.control.SegmentedButtons
 import app.katari.presentation.kit.layout.ScreenFrame
+import app.katari.presentation.kit.list.ControlRow
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.SettingsRow
-import app.katari.presentation.kit.list.ToggleRow
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
+import app.katari.presentation.kit.theme.ContentTone
+import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The languages translate mode uses for the series, each opening its picker, and whether the series' downloads are
- * translated in the background; [translateDownloads] is null when they cannot be.
+ * The languages translate mode uses for the series, each opening its picker, and whether the series' new chapters are
+ * translated in the background; [translateNewChapters] is null when they cannot be.
  */
 @Composable
 internal fun MangaReaderTextLanguagesSheet(
     pageLanguage: String,
     target: String?,
-    translateDownloads: Boolean?,
+    translateNewChapters: EntryNewChapterWork?,
     onChoosePageLanguage: () -> Unit,
     onChooseTarget: () -> Unit,
-    onTranslateDownloadsChange: (Boolean) -> Unit,
+    onTranslateNewChaptersChange: (EntryRuleMode) -> Unit,
     onDismiss: () -> Unit,
 ) {
     Sheet(onDismissRequest = onDismiss, frame = ScreenFrame.Wide) {
@@ -49,15 +58,26 @@ internal fun MangaReaderTextLanguagesSheet(
                 }
             }
             RowGroupNote(stringResource(MR.strings.reader_text_page_language_rereads))
-            if (translateDownloads != null) {
+            if (translateNewChapters != null) {
                 RowGroup {
                     row {
-                        ToggleRow(
-                            title = stringResource(MR.strings.reader_text_translate_downloads),
-                            subtitle = stringResource(MR.strings.reader_text_translate_downloads_summary),
-                            checked = translateDownloads,
-                            onCheckedChange = onTranslateDownloadsChange,
-                        )
+                        ControlRow(
+                            title = stringResource(MR.strings.translate_new_chapters),
+                            supportingText = stringResource(translateNewChapters.statusLabel),
+                            supportingTone = if (translateNewChapters.statusWarns) {
+                                ContentTone.Warning
+                            } else {
+                                ContentTone.Secondary
+                            },
+                        ) {
+                            SegmentedButtons(
+                                options = EntryRuleMode.entries,
+                                selected = translateNewChapters.mode,
+                                onSelect = onTranslateNewChaptersChange,
+                                label = { stringResource(it.choiceLabel) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
                 }
             }

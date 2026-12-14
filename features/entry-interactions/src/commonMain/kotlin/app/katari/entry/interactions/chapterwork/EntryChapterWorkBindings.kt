@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryChapterWorkQueueRepository
+import tachiyomi.domain.entry.repository.EntryNewChapterModesRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 
 @ContributesTo(AppScope::class)
@@ -83,6 +84,7 @@ object EntryChapterWorkBindings {
         runner: EntryChapterWorkRunner,
         work: EntryChapterWorkController,
         conditions: EntryChapterWorkConditions,
+        modes: EntryNewChapterModesRepository,
     ): EntryChapterWorkFeatures = EntryChapterWorkFeatures(
         handlers.map { handler ->
             DefaultEntryChapterWorkFeature(
@@ -95,6 +97,7 @@ object EntryChapterWorkBindings {
                 runner = runner,
                 work = work,
                 conditions = conditions,
+                modes = modes,
             )
         },
     )

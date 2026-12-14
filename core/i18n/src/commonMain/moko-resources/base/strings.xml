@@ -60,6 +60,7 @@
     <string name="action_filter_unwatched">Unwatched</string>
     <string name="action_filter_unseen">Unseen</string>
     <string name="action_filter_interval_custom">Customized update frequency</string>
+    <string name="action_filter_own_new_chapter_choice">Own download or translate choice</string>
     <!-- reserved for #4048 -->
     <string name="action_sort_alpha">Alphabetically</string>
     <string name="action_sort_count">Total entries</string>
@@ -698,8 +699,6 @@
     <string name="reader_text_page_language_from_source">%1$s · from the source</string>
     <string name="reader_text_page_language_follow_source">From the source</string>
     <string name="reader_text_page_language_rereads">Changing the page language reads the pages again.</string>
-    <string name="reader_text_translate_downloads">Translate downloads</string>
-    <string name="reader_text_translate_downloads_summary">Chapters of this series are translated in the background once downloaded</string>
     <string name="reader_text_translate_downloads_offer_title">Translate downloaded chapters?</string>
     <string name="pref_page_text_translation">Page translation</string>
     <string name="pref_page_text_translation_overlay">Show translations on the page</string>
@@ -1133,6 +1132,29 @@
     <string name="entry_updates_why_checked">Last checked %s</string>
     <string name="entry_updates_source_paused">%s is paused for library updates</string>
     <string name="entry_updates_source_paused_until">%1$s is paused for library updates until %2$s</string>
+    <string name="entry_rule_mode_follow">Library rules</string>
+    <string name="entry_updates_check_choice">Check for updates</string>
+    <string name="entry_new_chapters_header">When it gets new chapters</string>
+    <string name="entry_new_episodes_header">When it gets new episodes</string>
+    <string name="entry_new_items_header">When it gets new items</string>
+    <string name="download_new_chapters">Download new chapters</string>
+    <string name="download_new_episodes">Download new episodes</string>
+    <string name="translate_new_chapters">Translate new chapters</string>
+    <string name="entry_download_new_always">Downloaded whatever its categories</string>
+    <string name="entry_download_new_never">Never downloaded automatically</string>
+    <string name="entry_download_new_switched_off">Not downloaded: Download new items is off in Settings</string>
+    <string name="entry_download_new_all">Downloaded: Download new items is on in Settings</string>
+    <string name="entry_download_new_included">Downloaded: it\'s in %s, which auto-download includes</string>
+    <string name="entry_download_new_excluded">Not downloaded: it\'s in %s, which auto-download excludes</string>
+    <string name="entry_download_new_not_included">Not downloaded: none of its categories is one auto-download includes</string>
+    <string name="entry_download_new_not_in_library">Downloaded only once it\'s in your library</string>
+    <string name="entry_download_set_for_translate">Download new chapters is set to Always so they can be translated</string>
+    <string name="chapter_work_new_always">New chapters and chapters you download</string>
+    <string name="chapter_work_new_by_default">New chapters, as Settings choose</string>
+    <string name="chapter_work_new_off_by_default">None, as Settings choose</string>
+    <string name="chapter_work_new_not_downloaded">None: new chapters aren\'t downloaded</string>
+    <string name="chapter_work_new_never">None in the background</string>
+    <string name="chapter_work_new_only_yours">New chapters aren\'t downloaded, so only chapters you download</string>
     <string name="entry_updates_fetch_once">Its source checks it only once. Always check overrides that.</string>
     <string name="entry_updates_release_estimate">Release estimate</string>
     <string name="entry_updates_label_failing">Failing</string>
@@ -1581,6 +1603,8 @@
     <string name="fifth_to_last">Fifth to last seen item</string>
     <string name="pref_category_auto_download">Auto-download</string>
     <string name="pref_download_new">Download new items</string>
+    <string name="pref_new_chapters_default_summary">For series that follow library rules</string>
+    <string name="pref_own_new_chapter_choices">Series with their own choice</string>
     <string name="pref_download_new_unread_chapters_only">Skip downloading duplicate seen items</string>
     <string name="pref_download_new_categories_details">Entries in excluded categories will not be downloaded even if they are also in included categories.</string>
     <string name="download_ahead">Download ahead</string>
@@ -1588,8 +1612,9 @@
     <string name="download_ahead_info">Only works if the current item and the next one are already downloaded.</string>
     <string name="pref_category_auto_translate">Auto-translate</string>
     <string name="pref_translate_new">Translate new items</string>
-    <string name="pref_translate_new_summary">Items downloaded automatically are translated as well</string>
     <string name="pref_translate_ahead">Translate ahead while viewing</string>
+    <!-- %s is how far ahead, such as "Next 3 unseen items" -->
+    <string name="pref_translate_ahead_summary">%s, in series that translate</string>
     <string name="pref_translate_only_while_charging">Only while charging</string>
     <string name="pref_translate_only_over_wifi_summary">For engines that send text over the network</string>
     <string name="pref_translate_info">Items are translated with their series\' languages and the default translation engine. Only downloaded items or items being downloaded are translated.</string>
@@ -2468,7 +2493,7 @@
     <string name="updating_group">Updating group</string>
     <string name="updating_selection">Updating selection</string>
     <string name="updating_named">Updating %s</string>
-    <string name="action_update_mode">Update mode…</string>
+    <string name="action_updates_choices">Updates…</string>
     <string name="library_update_done">Update done</string>
     <string name="library_update_nothing_checked">Nothing was checked</string>
     <string name="library_update_check_skipped">Check skipped</string>

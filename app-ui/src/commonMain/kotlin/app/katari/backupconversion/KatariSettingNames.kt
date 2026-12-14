@@ -95,6 +95,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "pref_filter_library_completed_v2" to MR.strings.completed,
         "pref_filter_library_downloaded_v2" to MR.strings.label_downloaded,
         "pref_filter_library_interval_custom" to MR.strings.action_filter_interval_custom,
+        "pref_filter_library_own_new_chapter_choice" to MR.strings.action_filter_own_new_chapter_choice,
         "pref_filter_library_unread_v2" to MR.strings.action_filter_unread,
         "pref_filter_library_not_started" to MR.strings.label_not_started,
     )

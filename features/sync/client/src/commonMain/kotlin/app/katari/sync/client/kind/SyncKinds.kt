@@ -11,6 +11,7 @@ import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.kind.devicechoice.DeviceChoicesKind
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.entrychoice.DownloadPreferencesKind
+import app.katari.sync.client.kind.entrychoice.EntryNewChapterModeKind
 import app.katari.sync.client.kind.entrychoice.EntryUpdateModeKind
 import app.katari.sync.client.kind.entrychoice.ExcludedScanlatorKind
 import app.katari.sync.client.kind.entrychoice.IntroTimesPickKind
@@ -61,6 +62,7 @@ object SyncKinds {
         CategoryMembershipKind,
         CategoryUpdateRulesKind,
         EntryUpdateModeKind,
+        EntryNewChapterModeKind,
         ExcludedScanlatorKind,
         ViewerSettingKind,
         DownloadPreferencesKind,

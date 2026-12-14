@@ -63,6 +63,9 @@ data class EntryTypePresentation(
     val settingsUpdatedLabel: StringResource,
     val downloadAmountPlural: PluralsResource,
     val downloadUnconsumedLabel: StringResource,
+    /** Heads an entry's choices about what happens when it gets new children, such as whether they download. */
+    val newChildrenHeaderLabel: StringResource,
+    val downloadNewChildrenLabel: StringResource,
     val downloadNumberSortLabel: StringResource,
     val intervalExpectedUpdateLabel: StringResource,
     val intervalExpectedUpdateNullLabel: StringResource,
@@ -165,6 +168,8 @@ val genericEntryTypePresentation = EntryTypePresentation(
     settingsUpdatedLabel = MR.strings.item_settings_updated,
     downloadAmountPlural = MR.plurals.download_amount_items,
     downloadUnconsumedLabel = MR.strings.download_unseen,
+    newChildrenHeaderLabel = MR.strings.entry_new_items_header,
+    downloadNewChildrenLabel = MR.strings.pref_download_new,
     downloadNumberSortLabel = MR.strings.action_order_by_item_number,
     intervalExpectedUpdateLabel = MR.strings.item_interval_expected_update,
     intervalExpectedUpdateNullLabel = MR.strings.item_interval_expected_update_null,

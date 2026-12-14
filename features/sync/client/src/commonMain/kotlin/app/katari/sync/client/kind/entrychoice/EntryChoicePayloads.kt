@@ -11,6 +11,17 @@ data class EntryUpdateModePayload(
     @ProtoNumber(2) val mode: Stamped<String>,
 )
 
+/**
+ * What the entry chose for its new chapters, for one action: `download` or a kind of chapter work's id, done for it
+ * `always` or `never`.
+ */
+@Serializable
+data class EntryNewChapterModePayload(
+    @ProtoNumber(1) val entryKey: String,
+    @ProtoNumber(2) val action: String,
+    @ProtoNumber(3) val mode: Stamped<String>,
+)
+
 /** A scanlator whose chapters the entry hides. */
 @Serializable
 data class ExcludedScanlatorPayload(
@@ -44,7 +55,6 @@ data class TranslationLanguagesPayload(
     @ProtoNumber(1) val entryKey: String,
     @ProtoNumber(2) val contentLanguage: Stamped<String?>,
     @ProtoNumber(3) val targetLanguage: Stamped<String?>,
-    @ProtoNumber(4) val translateDownloads: Stamped<Boolean>,
 )
 
 /** The AniList or MyAnimeList series the person picked for a season group's intro and outro times. */

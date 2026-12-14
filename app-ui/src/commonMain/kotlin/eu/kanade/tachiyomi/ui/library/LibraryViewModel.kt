@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.core.common.utils.mutate
 import app.katari.core.platform.PlatformContext
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
 import app.katari.entry.interactions.download.EntryBulkDownloadAction
 import app.katari.entry.interactions.download.EntryBulkDownloadRequest
 import app.katari.entry.interactions.download.EntryBulkDownloadResolutionResult
@@ -37,6 +38,9 @@ import app.katari.entry.interactions.migration.EntryMigrationSelectionResult
 import app.katari.entry.interactions.migration.EntryMigrationSubject
 import app.katari.entry.interactions.navigation.EntryContinueFeature
 import app.katari.entry.interactions.navigation.EntryContinueResult
+import app.katari.entry.interactions.newchapters.EntryNewChapterAction
+import app.katari.entry.interactions.newchapters.EntryNewChapterSharedChoice
+import app.katari.entry.interactions.newchapters.EntryNewChaptersFeature
 import app.katari.entry.interactions.presentation.EntryTypePresentationFeature
 import app.katari.entry.interactions.state.EntryConsumptionFeature
 import app.katari.library.search.LibrarySearchMatcher
@@ -47,6 +51,7 @@ import app.katari.profiles.core.ProfileScopedStateEvent
 import app.katari.profiles.core.ProfileStore
 import app.katari.profiles.core.observeProfileScopedState
 import app.katari.ui.di.AppUiScope
+import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -64,6 +69,7 @@ import eu.kanade.presentation.library.offersDownloadedItemsRemoval
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEdit
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEdits
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithFlow
@@ -106,6 +112,8 @@ import tachiyomi.domain.entry.interactor.SetLibraryPinned
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.repository.EntryChapterRepository
+import tachiyomi.domain.entry.repository.EntryNewChapterModesRepository
+import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryGrouping
 import tachiyomi.domain.library.model.LibraryItem
@@ -119,7 +127,6 @@ import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.service.LibrarySortKey
 import tachiyomi.domain.library.service.LibraryUpdateQueue
 import tachiyomi.domain.library.service.librarySortComparator
-import tachiyomi.domain.library.update.model.EntryUpdateMode
 import tachiyomi.domain.library.update.model.LibraryUpdateState
 import tachiyomi.domain.library.update.repository.LibraryUpdateRulesRepository
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
@@ -145,6 +152,9 @@ class LibraryViewModel(
     private val entryChapterRepository: EntryChapterRepository,
     private val libraryPreferences: LibraryPreferences,
     private val updateRulesRepository: LibraryUpdateRulesRepository,
+    private val newChapterModes: EntryNewChapterModesRepository,
+    private val newChaptersFeature: EntryNewChaptersFeature,
+    private val chapterWorkPresentations: Set<ChapterWorkPresentation>,
     private val sourceManager: SourceManager,
     private val sourceNames: SourceInfoNames,
     private val entryTypePresentationFeature: EntryTypePresentationFeature,
@@ -235,7 +245,8 @@ class LibraryViewModel(
                     getCategories.subscribeForProfile(profileId),
                     getLibraryItemsFlow(profileId),
                     observeLibraryFilterPreferences(scopedLibraryPreferences),
-                ) { searchQuery, categories, favorites, itemPreferences ->
+                    newChapterModes.subscribeLibraryByProfile(profileId).map { it.keys }.distinctUntilChanged(),
+                ) { searchQuery, categories, favorites, itemPreferences, ownNewChapterChoices ->
                     val showSystemCategory = favorites.any { it.categories.contains(0L) }
                     val categoryNamesById = categories.associate { it.id to it.name }
                     val searchMatcher = searchQuery?.let { query ->
@@ -244,7 +255,7 @@ class LibraryViewModel(
                             categoryNamesById = categoryNamesById,
                         )
                     }
-                    val filterResult = favorites.applyFilters(itemPreferences)
+                    val filterResult = favorites.applyFilters(itemPreferences, ownNewChapterChoices)
                     val filteredFavorites = filterResult.items
                         .let {
                             if (searchMatcher == null) {
@@ -400,6 +411,7 @@ class LibraryViewModel(
 
     private fun List<LibraryItem>.applyFilters(
         preferences: LibraryFilterPreferences,
+        ownNewChapterChoices: Set<Long>,
     ): AppliedLibraryFilters {
         val targets = map { item ->
             EntryLibraryFilterTarget(
@@ -410,6 +422,7 @@ class LibraryViewModel(
                 hasBookmarks = item.hasBookmarks,
                 isCompleted = item.entry.status == EntryStatus.COMPLETED,
                 isOutsideReleasePeriod = item.entry.fetchInterval < 0,
+                hasOwnNewChapterChoice = item.entry.id in ownNewChapterChoices,
             )
         }
         val result = entryLibraryFilterFeature.filter(
@@ -424,6 +437,7 @@ class LibraryViewModel(
                     completed = preferences.filterCompleted,
                     outsideReleasePeriod = preferences.filterIntervalCustom,
                     outsideReleasePeriodEnabled = releasePeriodFilter.isOffered && preferences.skipOutsideReleasePeriod,
+                    ownNewChapterChoice = preferences.filterOwnNewChapterChoice,
                 ),
             ),
         )
@@ -808,21 +822,62 @@ class LibraryViewModel(
         }
     }
 
-    fun openUpdateModeDialog() {
-        val entryIds = mutableState.value.selectedLibraryItems.map { it.entry.id }.distinct()
+    fun openUpdatesDialog() {
+        val entries = mutableState.value.selectedLibraryItems.map { it.entry }.distinctBy(Entry::id)
         viewModelScope.launchIO {
-            val modes = updateRulesRepository.getEntryModes()
-            val currentMode = entryIds
-                .map { modes[it] ?: EntryUpdateMode.FOLLOW_RULES }
-                .distinct()
-                .singleOrNull()
-            mutableState.update { it.copy(dialog = Dialog.UpdateMode(entryIds, currentMode)) }
+            val dialog = updatesDialog(entries, changed = false, downloadSetNote = null)
+            mutableState.update { it.copy(dialog = dialog) }
         }
     }
 
-    fun setUpdateMode(entryIds: List<Long>, mode: EntryUpdateMode) {
-        clearSelection()
-        viewModelScope.launchIO { updateRulesRepository.setEntryMode(entryIds, mode) }
+    fun setUpdateMode(dialog: Dialog.Updates, mode: EntryRuleMode) {
+        viewModelScope.launchIO {
+            updateRulesRepository.setEntryMode(dialog.entries.map(Entry::id), mode)
+            showUpdatesDialog(updatesDialog(dialog.entries, changed = true, downloadSetNote = dialog.downloadSetNote))
+        }
+    }
+
+    fun setNewChapterMode(dialog: Dialog.Updates, action: EntryNewChapterAction, mode: EntryRuleMode) {
+        viewModelScope.launchIO {
+            val downloadSet = newChaptersFeature.setMode(dialog.entries, action, mode).isNotEmpty()
+            val note = (action as? EntryNewChapterAction.Work)?.takeIf { downloadSet }?.let { work ->
+                chapterWorkPresentations.firstOrNull { it.feature.kind == work.kind }?.downloadSetForNewChapters
+            }
+            val downloadSetNote = when {
+                note != null -> note
+                action == EntryNewChapterAction.Download -> null
+                else -> dialog.downloadSetNote
+            }
+            showUpdatesDialog(updatesDialog(dialog.entries, changed = true, downloadSetNote = downloadSetNote))
+        }
+    }
+
+    fun newChaptersTitle(kind: EntryChapterWorkKind): StringResource? =
+        chapterWorkPresentations.firstOrNull { it.feature.kind == kind }?.newChaptersTitle
+
+    /** Closes the dialog, and the selection with it once the dialog changed the selected entries. */
+    fun closeUpdatesDialog(dialog: Dialog.Updates) {
+        closeDialog()
+        if (dialog.changed) clearSelection()
+    }
+
+    private suspend fun updatesDialog(
+        entries: List<Entry>,
+        changed: Boolean,
+        downloadSetNote: StringResource?,
+    ): Dialog.Updates {
+        val modes = updateRulesRepository.getEntryModes()
+        return Dialog.Updates(
+            entries = entries,
+            updateMode = entries.map { modes[it.id] ?: EntryRuleMode.FOLLOW_RULES }.distinct().singleOrNull(),
+            newChapters = newChaptersFeature.sharedChoices(entries),
+            changed = changed,
+            downloadSetNote = downloadSetNote,
+        )
+    }
+
+    private fun showUpdatesDialog(dialog: Dialog.Updates) {
+        mutableState.update { state -> if (state.dialog is Dialog.Updates) state.copy(dialog = dialog) else state }
     }
 
     /** The selected entries to check for updates, clearing the selection as the check takes over. */
@@ -1018,8 +1073,18 @@ class LibraryViewModel(
         ) : Dialog
         data class MoveProfile(val profiles: List<Profile>) : Dialog
 
-        /** @param currentMode the mode every selected entry shares, or null when they differ. */
-        data class UpdateMode(val entryIds: List<Long>, val currentMode: EntryUpdateMode?) : Dialog
+        /**
+         * @param updateMode the update mode every selected entry shares, or null when they differ.
+         * @param changed whether a choice was made, which ends the selection when the dialog closes.
+         * @param downloadSetNote says picking a kind of chapter work also set new chapters to download.
+         */
+        data class Updates(
+            val entries: List<Entry>,
+            val updateMode: EntryRuleMode?,
+            val newChapters: List<EntryNewChapterSharedChoice>,
+            val changed: Boolean,
+            val downloadSetNote: StringResource?,
+        ) : Dialog
         data class MoveCategory(val profile: Profile, val categories: List<Category>) : Dialog
         data class MoveConflict(
             val profile: Profile,

@@ -71,7 +71,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A setting on a slider, its value in a pill | `SliderRow` | |
 | A value stepped one meaningful step at a time | `StepperRow` | `StepperKind` says what it adjusts (A− A+ for a text size, − + otherwise); `StepperInput` types a decimal value, such as a speed |
 | A labelled field opening a menu of options | `SelectRow` | |
-| A row whose body the caller lays out, such as a segmented choice or a pair of buttons | `ControlRow` | |
+| A row whose body the caller lays out, such as a segmented choice or a pair of buttons | `ControlRow` | `supportingText` under the body says what the choice does, with a tone for a warning |
 | Chips under a group header, such as quick filters in a sheet | `ChipsRow` | Without a title, chips lined up with the cards on their own, such as a view switch under a status line |
 | An explanation or note in a sheet or dialog | `InfoRow` | |
 | How much of one kind of data came over from elsewhere, such as a row of what another app's backup brings over | `CoverageRow` | A mark for all, part or none, an amount line and a bar; `details` opens under it, such as the lists of what came over and what didn't |

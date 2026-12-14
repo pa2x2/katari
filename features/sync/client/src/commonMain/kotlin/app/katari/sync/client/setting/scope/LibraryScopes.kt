@@ -34,6 +34,7 @@ internal val LibraryScopes = PreferenceScopeTable(SettingsArea.LIBRARY) {
             "pref_filter_library_completed_v2",
             "pref_filter_library_not_started",
             "pref_filter_library_interval_custom",
+            "pref_filter_library_own_new_chapter_choice",
         )
     }
     // The cover size fits the screen.

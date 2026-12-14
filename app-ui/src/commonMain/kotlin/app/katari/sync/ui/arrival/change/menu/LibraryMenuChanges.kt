@@ -48,6 +48,7 @@ internal fun libraryFilterChanges(changes: List<KeyChange>): List<ChangePart> {
         MR.strings.action_filter_bookmarked to LibraryPreferences::filterBookmarked,
         MR.strings.completed to LibraryPreferences::filterCompleted,
         MR.strings.action_filter_interval_custom to LibraryPreferences::filterIntervalCustom,
+        MR.strings.action_filter_own_new_chapter_choice to LibraryPreferences::filterOwnNewChapterChoice,
     )
     val changed = changes.flatMap { change ->
         filters.mapNotNull { (label, filter) ->

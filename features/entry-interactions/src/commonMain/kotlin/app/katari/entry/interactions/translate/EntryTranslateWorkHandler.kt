@@ -12,7 +12,6 @@ import app.katari.translation.api.engine.KnownTranslationEngine
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
@@ -42,9 +41,6 @@ internal class EntryTranslateWorkHandler(
         )
         is EntryTranslatePreparation.Blocked -> EntryChapterWorkSetup.NeedsUser
     }
-
-    override fun worksOnDownloads(entry: Entry): Flow<Boolean> =
-        languages.observe(entry).map { it.translateDownloads }
 
     override fun usesNetwork(setup: String): Boolean {
         val engine = EntryTranslateSetupCodec.decode(setup)?.engine ?: return false

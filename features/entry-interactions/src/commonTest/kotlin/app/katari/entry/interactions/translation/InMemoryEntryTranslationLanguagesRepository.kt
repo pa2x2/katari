@@ -22,7 +22,7 @@ internal class InMemoryEntryTranslationLanguagesRepository : EntryTranslationLan
         error("Profile listing needs entry ownership, which this fake does not model")
 
     override suspend fun upsert(languages: EntryTranslationLanguages) {
-        require(languages.contentLanguage != null || languages.targetLanguage != null || languages.translateDownloads)
+        require(languages.contentLanguage != null || languages.targetLanguage != null)
         records.update { it + (languages.entryId to languages) }
     }
 
@@ -32,19 +32,16 @@ internal class InMemoryEntryTranslationLanguagesRepository : EntryTranslationLan
     override suspend fun setTargetLanguage(entryId: Long, language: String?, updatedAt: Long) =
         write(entryId) { it.copy(targetLanguage = language, updatedAt = updatedAt) }
 
-    override suspend fun setTranslateDownloads(entryId: Long, enabled: Boolean, updatedAt: Long) =
-        write(entryId) { it.copy(translateDownloads = enabled, updatedAt = updatedAt) }
+    override suspend fun clearLanguages(entryId: Long) =
+        write(entryId) { it.copy(contentLanguage = null, targetLanguage = null) }
 
-    override suspend fun clearLanguages(entryId: Long, updatedAt: Long) =
-        write(entryId) { it.copy(contentLanguage = null, targetLanguage = null, updatedAt = updatedAt) }
-
-    override suspend fun clearLanguagesByProfile(profileId: Long, updatedAt: Long) =
+    override suspend fun clearLanguagesByProfile(profileId: Long) =
         error("Profile listing needs entry ownership, which this fake does not model")
 
     private fun write(entryId: Long, change: (EntryTranslationLanguages) -> EntryTranslationLanguages) {
         records.update { current ->
             val updated = change(current[entryId] ?: EntryTranslationLanguages(entryId, null, null, 0L))
-            if (updated.contentLanguage == null && updated.targetLanguage == null && !updated.translateDownloads) {
+            if (updated.contentLanguage == null && updated.targetLanguage == null) {
                 current - entryId
             } else {
                 current + (entryId to updated)
