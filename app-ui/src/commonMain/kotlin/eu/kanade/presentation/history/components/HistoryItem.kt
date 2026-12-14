@@ -114,7 +114,7 @@ fun HistoryListItem(
             )
             readOn?.let { device ->
                 Text(
-                    text = stringResource(MR.strings.history_read_on_device, device),
+                    text = "• $device",
                     role = TextRole.Supporting,
                     tone = ContentTone.Disabled,
                     maxLines = 1,

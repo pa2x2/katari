@@ -55,7 +55,7 @@ internal fun SuccessContent(
 ) {
     val showOverflowAction = showExpand && !expanded
     val languagePair = stringResource(
-        MR.strings.translation_language_pair,
+        MR.strings.from_to,
         result.sourceLanguage.displayName(),
         result.targetLanguage.displayName(),
     )

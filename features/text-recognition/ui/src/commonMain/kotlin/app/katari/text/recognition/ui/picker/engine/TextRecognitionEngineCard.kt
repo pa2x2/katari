@@ -95,11 +95,7 @@ private fun engineLanguageLabels(components: List<KnownTextRecognitionComponent>
     val ungrouped = components.flatMap { it.languages }.distinct().filterNot { it in grouped }
     return scripts.map { script ->
         script.languages.singleOrNull()?.displayName()
-            ?: stringResource(
-                MR.strings.text_recognition_engine_script_languages,
-                script.displayName,
-                script.languages.size,
-            )
+            ?: "${script.displayName} · ${script.languages.size}"
     } + ungrouped.map { it.displayName() }
 }
 

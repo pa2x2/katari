@@ -621,7 +621,7 @@ internal fun VideoPlayerWatchScreen(
             ProgressOfferNote(
                 deviceName = offer.deviceName,
                 place = stringResource(
-                    MR.strings.sync_handoff_position_time,
+                    MR.strings.list_pair,
                     offer.episodeName,
                     formatPlaybackTimestamp(offer.positionMs),
                 ),

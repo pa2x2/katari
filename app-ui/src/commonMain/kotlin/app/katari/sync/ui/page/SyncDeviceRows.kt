@@ -72,7 +72,7 @@ internal fun deviceSummary(device: AccountDevice): String {
         device.device.lastSeenMillis > 0 -> relativeTimeSpanString(device.device.lastSeenMillis)
         else -> stringResource(MR.strings.sync_device_not_synced)
     }
-    return stringResource(MR.strings.sync_device_summary, description.platform, description.appVersion, lastSynced)
+    return "${description.platform} · ${description.appVersion} · $lastSynced"
 }
 
 @Composable
@@ -82,7 +82,7 @@ private fun DeviceRow(device: AccountDevice, actions: SyncPageActions) {
     TextPreferenceWidget(
         title = description.name,
         subtitle = if (device.isThisDevice) {
-            stringResource(MR.strings.sync_status_with_note, stringResource(MR.strings.sync_this_device), summary)
+            "${stringResource(MR.strings.sync_this_device)} · $summary"
         } else {
             summary
         },

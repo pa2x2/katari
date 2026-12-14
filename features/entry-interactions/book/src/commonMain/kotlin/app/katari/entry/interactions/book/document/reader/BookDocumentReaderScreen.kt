@@ -477,9 +477,9 @@ internal fun BookDocumentReaderScreen(
                         ProgressOfferNote(
                             deviceName = progressOffer.deviceName,
                             place = stringResource(
-                                MR.strings.sync_handoff_position_percent,
+                                MR.strings.list_pair,
                                 progressOffer.chapter.name,
-                                progressOffer.percent,
+                                stringResource(MR.strings.percent, progressOffer.percent),
                             ),
                             onGoThere = onGoToProgressOffer,
                             onDismiss = onDismissProgressOffer,

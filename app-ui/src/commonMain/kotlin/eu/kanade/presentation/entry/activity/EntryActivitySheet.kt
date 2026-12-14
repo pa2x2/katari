@@ -177,7 +177,7 @@ private fun activityFacts(
         summary.lastRead?.let { lastRead ->
             Figure(
                 value = stringResource(
-                    MR.strings.entry_activity_last_opened_detail,
+                    MR.strings.list_pair,
                     lastRead.chapterName,
                     relativeTimeSpanString(lastRead.atEpochMillis),
                 ),

@@ -40,7 +40,9 @@ import androidx.compose.ui.util.fastMap
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.child.EntryChildProgressLabel
+import app.katari.entry.interactions.child.resolve
 import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.translate.EntryTranslateStatus
 import app.katari.presentation.kit.feedback.SnackbarHostState
@@ -1257,7 +1259,7 @@ private fun LazyListScope.sharedChapterItems(
                     title = entryChapterTitle(entry, item.chapter),
                     date = entryChapterDate(item.chapter),
                     readProgress = childProgressLabels[item.chapter.id]
-                        ?.let { stringResource(it.resource, *it.args.toTypedArray()) },
+                        ?.resolve(currentPlatformContext()),
                     duration = readChapterDurations[item.chapter.id]
                         ?.takeIf { item.chapter.read }
                         ?.let(formatDuration),

@@ -19,7 +19,7 @@ internal fun chapterCountSummary(sourceName: String?, childCount: Int, unreadCou
         pluralStringResource(presentation.childCountPlural, childCount, childCount),
         unreadCount.takeIf { it > 0 }?.let {
             stringResource(
-                MR.strings.entry_unconsumed_count,
+                MR.strings.name_value,
                 stringResource(presentation.filterUnconsumedLabel),
                 it,
             )

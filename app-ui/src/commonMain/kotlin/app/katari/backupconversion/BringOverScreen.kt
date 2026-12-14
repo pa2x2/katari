@@ -383,7 +383,7 @@ private fun WorkingLine(step: String, progress: BackupReadProgress?, entries: Bo
             Text(
                 text = if (entries) {
                     val soFar = pluralStringResource(MR.plurals.backup_conversion_entries_so_far, count, count)
-                    stringResource(MR.strings.backup_conversion_converting_amount, amount, soFar)
+                    "$amount · $soFar"
                 } else {
                     amount
                 },

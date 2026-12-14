@@ -82,7 +82,7 @@ internal fun notSyncingPreferences(
                     else -> if (headline is SyncHeadline.NotSyncing && headline.backsUp) {
                         account
                     } else {
-                        stringResource(MR.strings.sync_account_on_server, account, link.server.host)
+                        "$account · ${link.server.host}"
                     }
                 },
                 icon = headline?.icon(),

@@ -80,7 +80,7 @@ private fun sourceNames(sources: Set<String>, lookups: ChangeLookups): Map<Strin
         val language = source.toLongOrNull()?.let(lookups::sourceLanguage)
         if (name in shared && language != null) {
             stringResource(
-                MR.strings.sync_arrived_source_language,
+                MR.strings.name_with_note,
                 name,
                 LocaleHelper.getSourceDisplayName(language, context),
             )

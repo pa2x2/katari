@@ -170,7 +170,7 @@ internal class DesktopBookReader(
             )
             ReportScreenTitle(
                 controller.readerState?.let { state ->
-                    stringResource(MR.strings.reader_window_title, state.entryTitle, state.window.current.name)
+                    "${state.entryTitle} · ${state.window.current.name}"
                 },
             )
             val state = controller.readerState

@@ -112,7 +112,7 @@ class SyncNotifications(private val context: PlatformContext, private val notifi
             title = context.stringResource(title),
             body = when {
                 server != null && percent != null ->
-                    context.stringResource(MR.strings.sync_long_run_progress, server, percent)
+                    "$server · ${context.stringResource(MR.strings.percent, percent)}"
                 else -> server
             },
             progress = NotificationProgress(percent ?: 0, if (percent != null) PERCENT else 0),

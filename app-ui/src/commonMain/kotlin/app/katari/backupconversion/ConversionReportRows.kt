@@ -246,7 +246,7 @@ private fun ConversionReport.Name.place(): String? = when (this) {
     // An unnamed source by its number, so two of them can be told apart (D114)
     is ConversionReport.Name.Source -> listOf(identity.externalId.toString()).takeIf { text == null }
     is ConversionReport.Name.Text, is ConversionReport.Name.Part, is ConversionReport.Name.NewerPart -> null
-}?.reduceOrNull { outer, inner -> stringResource(MR.strings.backup_conversion_place, outer, inner) }
+}?.takeIf { it.isNotEmpty() }?.joinToString(" › ")
 
 private val Kind.title: StringResource
     get() = when (this) {

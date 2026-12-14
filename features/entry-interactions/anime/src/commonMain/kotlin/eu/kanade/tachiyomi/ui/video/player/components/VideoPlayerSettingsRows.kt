@@ -159,7 +159,7 @@ internal fun AudioTimingRow(state: AudioTimingState, onAdjust: () -> Unit) {
     val delay = timingLabel(state.delayMs)
     TimingSettingsRow(
         timing = VideoPlayerTiming.Audio,
-        value = state.output?.name?.let { stringResource(MR.strings.anime_audio_timing_on_output, delay, it) } ?: delay,
+        value = state.output?.name?.let { "$delay · $it" } ?: delay,
         onAdjust = onAdjust,
     )
 }

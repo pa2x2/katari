@@ -58,11 +58,7 @@ internal fun DateYearGrid(
     Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(
-                    MR.strings.filter_year_page,
-                    state.yearPageStart,
-                    (state.yearPageStart + 11).coerceAtMost(9999),
-                ),
+                "${state.yearPageStart}–${(state.yearPageStart + 11).coerceAtMost(9999)}",
                 modifier = Modifier.weight(1f),
                 role = TextRole.Label,
             )

@@ -73,9 +73,6 @@ internal fun VideoPlayerMatchTimesCard(
 
 /** A kind of times and where it is in the episode, such as "Credits 22:22 – 23:40". */
 @Composable
-internal fun markerRange(marker: PlaybackMarker): String = stringResource(
-    MR.strings.anime_intro_times_marker_range,
-    VideoPlayerChapterName.Marker(marker.kind).text(),
-    formatPlaybackTimestamp(marker.startMs),
-    formatPlaybackTimestamp(marker.endMs),
-)
+internal fun markerRange(marker: PlaybackMarker): String =
+    "${VideoPlayerChapterName.Marker(marker.kind).text()} " +
+        "${formatPlaybackTimestamp(marker.startMs)} – ${formatPlaybackTimestamp(marker.endMs)}"

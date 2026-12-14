@@ -57,6 +57,6 @@ internal fun List<ChangePart>.line(rowTitle: String?): String = map { part ->
     if (part.readsAlone || part.name == rowTitle) {
         part.text
     } else {
-        stringResource(MR.strings.sync_arrived_change_named, part.name, part.text)
+        stringResource(MR.strings.name_value, part.name, part.text)
     }
 }.joinToString(" · ")

@@ -22,14 +22,17 @@ internal fun librarySortChanges(changes: List<KeyChange>): List<ChangePart> = ch
 @Composable
 private fun sortText(sort: LibrarySort): String = if (sort.type == LibrarySort.Type.Random) {
     stringResource(
-        MR.strings.sync_arrived_random_sort,
+        MR.strings.list_pair,
         stringResource(sort.type.label),
-        stringResource(MR.strings.library_reshuffle),
-        stringResource(sort.reshuffle.label),
+        stringResource(
+            MR.strings.name_value,
+            stringResource(MR.strings.library_reshuffle),
+            stringResource(sort.reshuffle.label),
+        ),
     )
 } else {
     stringResource(
-        MR.strings.sync_arrived_sort,
+        MR.strings.list_pair,
         stringResource(sort.type.label),
         stringResource(if (sort.isAscending) MR.strings.action_asc else MR.strings.action_desc),
     )

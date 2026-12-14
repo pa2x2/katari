@@ -157,7 +157,7 @@ private fun ProfileRow(
             titles
         } else {
             val pairs = if (paired) MR.strings.sync_first_sync_paired else MR.strings.sync_first_sync_add_new
-            stringResource(MR.strings.sync_first_sync_profile_line, stringResource(pairs), titles)
+            "${stringResource(pairs)} · $titles"
         },
         leading = profile?.let { { ProfileAvatar(colorSeed = it.colorSeed, size = AvatarSize.Row) } },
         below = if (joins.size > 1) {

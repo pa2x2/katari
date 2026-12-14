@@ -87,10 +87,8 @@ internal fun areaSyncPreferences(
 }
 
 /** A row's line from its parts, such as where it is and whether it syncs. */
-@Composable
-internal fun detail(vararg parts: String?): String? = parts.filterNotNull().reduceOrNull { detail, part ->
-    stringResource(MR.strings.sync_choice_setting_detail, detail, part)
-}
+internal fun detail(vararg parts: String?): String? =
+    parts.filterNotNull().takeIf { it.isNotEmpty() }?.joinToString(" · ")
 
 private fun settingRow(
     setting: AreaSetting,

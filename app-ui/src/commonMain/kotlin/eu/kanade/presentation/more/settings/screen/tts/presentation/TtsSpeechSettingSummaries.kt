@@ -30,12 +30,8 @@ internal fun defaultVoiceSummary(state: TtsSettingsState): String {
             voice.language.displayName(),
             voice.processing.label(),
         )
-        is TtsDefaultVoiceSelection.Explicit -> stringResource(
-            MR.strings.tts_settings_voice_value,
-            voice.name,
-            voice.language.displayName(),
-            voice.processing.label(),
-        )
+        is TtsDefaultVoiceSelection.Explicit ->
+            listOf(voice.name, voice.language.displayName(), voice.processing.label()).joinToString(" · ")
     }
 }
 

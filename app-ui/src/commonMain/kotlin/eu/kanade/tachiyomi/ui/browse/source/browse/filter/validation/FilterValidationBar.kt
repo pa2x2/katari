@@ -45,11 +45,10 @@ internal fun FilterValidationBar(validation: FilterValidation, onShow: () -> Uni
             Icon(MaterialSymbols.Rounded.Error, contentDescription = null)
             ProvideTextRole(TextRole.Supporting) {
                 Text(
-                    text = stringResource(
-                        MR.strings.filter_problem_summary,
+                    text = listOf(
                         pluralStringResource(MR.plurals.filter_problem_count, count, count),
                         first.displayMessage(),
-                    ),
+                    ).joinToString(" · "),
                     modifier = Modifier.weight(1f),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
