@@ -24,22 +24,25 @@ class BaselineProfileGenerator {
             pressHome()
             startActivityAndWait()
 
-            device.waitAndClick(By.text("Updates"))
+            device.waitAndClick(homeTab("updates"))
             device.waitForIdle()
 
-            device.waitAndClick(By.text("History"))
+            device.waitAndClick(homeTab("history"))
             device.waitForIdle()
 
-            device.waitAndClick(By.text("Browse"))
+            device.waitAndClick(homeTab("browse"))
             device.waitForIdle()
             device.waitAndClick(By.text("Extensions"))
             device.waitForIdle()
 
-            device.waitAndClick(By.text("More"))
+            device.waitAndClick(homeTab("more"))
             device.waitForIdle()
         }
     }
 }
+
+// The dock labels only the selected tab, so the others are found by the test tag HomeNavigation gives each tab.
+private fun homeTab(name: String): BySelector = By.res("home_tab_$name")
 
 private fun UiDevice.waitAndClick(by: BySelector) {
     wait(Until.findObject(by), 60_000).click()
