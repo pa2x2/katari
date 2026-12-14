@@ -76,7 +76,7 @@ internal fun SidebarScope.HomeSidebarMenu(
             )
         }
         DropdownMenuItem(
-            label = stringResource(MR.strings.profiles_manage_title),
+            label = stringResource(MR.strings.profiles_manage),
             onClick = {
                 endSelection()
                 switcher.manage()

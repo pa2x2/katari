@@ -108,7 +108,7 @@ fun LibraryUpdateReportContent(
                             pluralStringResource(
                                 MR.plurals.library_update_report_failed_in_a_row,
                                 item.status.consecutiveFailures,
-                                item.status.error ?: stringResource(MR.strings.library_update_report_unknown_error),
+                                item.status.error ?: stringResource(MR.strings.unknown_error),
                                 item.status.consecutiveFailures,
                             ),
                         ),
@@ -185,7 +185,7 @@ fun LibraryUpdateReportContent(
                         title = item.entry.title,
                         sourceName = sourceNameOf(item.entry),
                         subtitle = item.withRecheck(
-                            item.status.error ?: stringResource(MR.strings.library_update_report_unknown_error),
+                            item.status.error ?: stringResource(MR.strings.unknown_error),
                         ),
                         isError = true,
                         onClick = { actions.onClickEntry(item.entry) },

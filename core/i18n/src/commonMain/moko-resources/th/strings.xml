@@ -81,7 +81,6 @@
     <string name="app_not_available">แอพไม่พร้อมใช้งาน</string>
     <string name="downloads">การดาวน์โหลด</string>
     <string name="pref_library_update_interval">การอัปเดตอัตโนมัติ</string>
-    <string name="update_never">ปิด</string>
     <string name="pref_library_update_restriction">อัปเดตข้อจำกัดของอุปกรณ์โดยอัตโนมัติ</string>
     <string name="default_category">หมวดหมู่เริ่มต้น</string>
     <string name="ext_trust">เชื่อถือได้</string>
@@ -164,8 +163,7 @@
     <string name="copied_to_clipboard">คัดลอกไปยังคลิปบอร์ดแล้ว: \n%1$s</string>
     <string name="source_not_installed">ไม่ได้ติดตั้งแหลงที่มา: %1$s</string>
     <string name="display_mode_chapter">ตอนที่ %1$s</string>
-    <string name="chapter_error">เกิดข้อผิดพลาด</string>
-    <string name="chapter_paused">หยุดชั่วคราว</string>
+    <string name="error">เกิดข้อผิดพลาด</string>
     <string name="show_title">ชื่อตามแหล่งที่มา</string>
     <string name="show_chapter_number">หมายเลขตอน</string>
     <string name="sort_by_source">ตามแหล่งที่มา</string>
@@ -208,7 +206,6 @@
     <string name="information_no_recent">ไม่มีอัปเดตล่าสุด</string>
     <string name="information_empty_library">คลังว่างเปล่า</string>
     <string name="download_notifier_downloader_title">ตัวดาวน์โหลด</string>
-    <string name="download_notifier_title_error">เกิดข้อผิดพลาด</string>
     <string name="download_notifier_unknown_error">ไม่สามารถดาวน์โหลดตอนได้เนื่องจากข้อผิดพลาดที่ไม่คาดคิด</string>
     <string name="download_notifier_download_paused">การดาวน์โหลดหยุดชั่วคราว</string>
     <string name="channel_common">ทั่วไป</string>
@@ -255,7 +252,7 @@
     <string name="secure_screen_summary">หน้าจอปลอดภัยจะซ่อนเนื้อหาของแอปเมื่อสลับแอปและกันไม่ให้ถ่ายภาพหน้าจอ</string>
     <string name="secure_screen">หน้าจอความปลอดภัย</string>
     <string name="lock_never">ไม่เลย</string>
-    <string name="lock_always">ตลอด</string>
+    <string name="always">ตลอด</string>
     <string name="lock_when_idle">ล็อกเมื่อไม่ได้ใช้งาน</string>
     <string name="lock_with_biometrics">จำเป็นต้องปลดล็อก</string>
     <string name="pref_category_security">ความปลอดภัยและความเป็นส่วนตัว</string>
@@ -361,7 +358,6 @@
     <string name="file_picker_error">ไม่พบแอปเลือกแฟ้ม</string>
     <string name="notification_chapters_multiple">ตอนที่ %1$s</string>
     <string name="notification_chapters_single_and_more">ตอนที่ %1$s และอีก %2$d ตอน</string>
-    <string name="notification_chapters_single">ตอนที่ %1$s</string>
     <string name="action_previous_page">หน้าก่อน</string>
     <string name="channel_ext_updates">การอัปเดตส่วนขยาย</string>
     <string name="channel_errors">ข้อผิดพลาด</string>
@@ -373,7 +369,7 @@
     <string name="information_cloudflare_bypass_failure">ไม่สามารถเลี่ยงผ่าน Cloudflare ได้</string>
     <string name="information_empty_category_dialog">คุณยังไม่มีหมวดหมู่</string>
     <string name="confirm_lock_change">ยืนยันการเปลี่ยนแปลง</string>
-    <string name="relative_time_today">วันนี้</string>
+    <string name="today">วันนี้</string>
     <string name="off">ปิด</string>
     <string name="on">เปิด</string>
     <string name="save_chapter_as_cbz">บันทึกเป็นแฟ้ม CBZ</string>
@@ -422,8 +418,7 @@
     <string name="ext_app_info">ข้อมูลแอพ</string>
     <string name="extension_api_error">เกิดข้อผิดพลาดในการดึงรายการส่วนขยายที่พร้อมใช้งาน</string>
     <string name="label_warning">คำเตือน</string>
-    <string name="action_display_local_badge">แหล่งที่มาในเครื่อง</string>
-    <string name="action_display_language_badge">ภาษา</string>
+    <string name="language">ภาษา</string>
     <string name="theme_strawberrydaiquiri">สตรอว์เบอร์รีแด๊กเคอรี่</string>
     <string name="theme_tako">ทาโกะ</string>
     <string name="theme_tealturquoise">ทีลและเทอร์ควอยซ์</string>
@@ -456,8 +451,6 @@
     <string name="pref_reset_viewer_flags_success">รีเซ็ตค่ากำหนดตัวอ่านทั้งหมดแล้ว</string>
     <string name="pref_reset_viewer_flags_error">ไม่สามารถรีเซ็ตค่ากำหนดตัวอ่าน</string>
     <string name="empty_screen">เอ่อ นี้มันงี่เง่าชะมัด</string>
-    <string name="ext_info_version">เวอร์ชัน</string>
-    <string name="ext_info_language">ภาษา</string>
     <string name="network_not_metered">เฉพาะบนเครือข่ายที่ไม่ได้ตรวจสอบ</string>
     <string name="custom_cover">กำหนดปกเอง</string>
     <string name="not_installed">ยังไม่ถูกติดตั้ง</string>

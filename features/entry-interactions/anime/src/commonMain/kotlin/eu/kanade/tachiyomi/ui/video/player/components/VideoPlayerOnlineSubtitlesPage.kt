@@ -378,7 +378,7 @@ private fun RowListScope.results(
                     subtitle = if (failure.reached) {
                         stringResource(MR.strings.subtitle_search_service_failing_summary)
                     } else {
-                        stringResource(MR.strings.subtitle_search_unreachable_summary)
+                        stringResource(MR.strings.check_connection_and_retry)
                     },
                     trailing = { VideoPlayerRowButton(stringResource(MR.strings.action_retry), actions.onRetry) },
                 )
@@ -454,7 +454,7 @@ private fun ResultRow(
     SettingsRow(
         title = wrappingRelease(subtitle.release),
         subtitle = when (pick) {
-            VideoPlayerSubtitlePick.Downloading -> stringResource(MR.strings.subtitle_search_downloading)
+            VideoPlayerSubtitlePick.Downloading -> stringResource(MR.strings.download_state_downloading)
             is VideoPlayerSubtitlePick.Failed -> if (pick.reached) {
                 stringResource(MR.strings.subtitle_search_download_failed)
             } else {

@@ -54,14 +54,14 @@
     <string name="update_24hour">Күн аайы</string>
     <string name="update_12hour">Уон икки чаас аайы</string>
     <string name="update_6hour">Алта чаас аайы</string>
-    <string name="update_never">Илиинэн</string>
+    <string name="off">Илиинэн</string>
     <string name="pref_library_update_interval">Саҥардыы түргэнэ</string>
     <string name="pref_category_display">Көрдөр</string>
     <string name="hide_notification_content">Биллэрии иһин кистээ</string>
     <string name="secure_screen_summary">Атын эбиликкэ көһөргөр, скриншоту сабаргар, эбилик иһин кистээ</string>
     <string name="secure_screen">Көмүскэл экрана</string>
     <string name="lock_never">Хаһан да</string>
-    <string name="lock_always">Наар</string>
+    <string name="always">Наар</string>
     <string name="lock_when_idle">Күүтү эрэһиимигэр сап</string>
     <string name="lock_with_biometrics">Арыйыыны ирдээ</string>
     <string name="pref_category_security">Көмүскэл</string>
@@ -260,8 +260,7 @@
     <string name="sort_by_source">Төрүттэринэн</string>
     <string name="show_chapter_number">Түһүмэх нүөмэрэ</string>
     <string name="show_title">Төрүт аата</string>
-    <string name="chapter_paused">Тохтотулунна</string>
-    <string name="chapter_error">Сыыһааһын</string>
+    <string name="error">Сыыһааһын</string>
     <string name="display_mode_chapter">Түһүмэх %1$s</string>
     <string name="snack_add_to_library">Маанганы Бэбэлэтиэкэҕэ киллэрэбит дуу?</string>
     <string name="source_not_installed">Төрүт туруоруллубатах: %1$s</string>

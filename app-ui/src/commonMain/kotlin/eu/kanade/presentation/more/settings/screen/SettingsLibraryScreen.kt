@@ -217,11 +217,11 @@ class SettingsLibraryScreen : SearchableSettings() {
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = libraryPreferences.localBadge,
-                title = stringResource(MR.strings.action_display_local_badge),
+                title = stringResource(MR.strings.local_source),
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = libraryPreferences.languageBadge,
-                title = stringResource(MR.strings.action_display_language_badge),
+                title = stringResource(MR.strings.language),
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = libraryPreferences.entryTypeBadge,
@@ -229,7 +229,7 @@ class SettingsLibraryScreen : SearchableSettings() {
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = libraryPreferences.mergedBadge,
-                title = stringResource(MR.strings.action_display_merged_badge),
+                title = stringResource(MR.strings.merged_entries),
             ),
         ),
     )

@@ -5,7 +5,7 @@
     <string name="secure_screen_summary">ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ಬದಲಾಯಿಸುವಾಗ ಮತ್ತು ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳನ್ನು ನಿರ್ಬಂಧಿಸುವಾಗ ಅಪ್ಲಿಕೇಶನ್ ವಿಷಯಗಳನ್ನು ಮರೆಮಾಡಿ</string>
     <string name="secure_screen">ಸುರಕ್ಷಿತ ಪುಟ</string>
     <string name="lock_never">ಎಂದಿಗೂ ಇಲ್ಲ</string>
-    <string name="lock_always">ಯಾವಾಗಲೂ</string>
+    <string name="always">ಯಾವಾಗಲೂ</string>
     <string name="lock_when_idle">ನಿಷ್ಕ್ರಿಯವಾಗಿದ್ದಾಗ ಲಾಕ್ ಮಾಡಿ</string>
     <string name="lock_with_biometrics">ಅನ್ ಲಾಕ್ ಅಗತ್ಯವಿದೆ</string>
     <string name="pref_category_security">ಭದ್ರತೆ</string>
@@ -186,13 +186,11 @@
     <string name="update_24hour">ಪ್ರತಿದಿನ</string>
     <string name="update_12hour">ಪ್ರತಿ 12 ಗಂಟೆಗಳಿಗೊಮ್ಮೆ</string>
     <string name="update_6hour">ಪ್ರತಿ 6 ಗಂಟೆಗಳಿಗೊಮ್ಮೆ</string>
-    <string name="update_never">ಸ್ವಂತ ಮಾಡು</string>
     <string name="pref_library_update_interval">ನವೀಕರಣ ಆವರ್ತನ</string>
     <string name="channel_ext_updates">ವಿಸ್ತರಣೆ ನವೀಕರಣಗಳು</string>
     <string name="channel_common">ಸಾಮಾನ್ಯ</string>
     <string name="download_notifier_download_paused">ಡೌನ್‌ಲೋಡ್ ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ</string>
     <string name="download_notifier_unknown_error">ಅನಿರೀಕ್ಷಿತ ದೋಷದಿಂದಾಗಿ ಅಧ್ಯಾಯವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</string>
-    <string name="download_notifier_title_error">ದೋಷ</string>
     <string name="download_notifier_downloader_title">ಡೌನ್‌ಲೋಡರ್</string>
     <string name="information_webview_outdated">ಉತ್ತಮ ಹೊಂದಾಣಿಕೆಗಾಗಿ ದಯವಿಟ್ಟು ವೆಬ್‌ವೀಕ್ಷಣೆ ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ನವೀಕರಿಸಿ</string>
     <string name="information_webview_required">ತಚಿಯೋಮಿಗೆ ವೆಬ್‌ವೀಕ್ಷಣೆ ಅಗತ್ಯವಿದೆ</string>
@@ -201,7 +199,6 @@
     <string name="notification_cover_update_failed">ಕವರ್ ನವೀಕರಿಸಲು ವಿಫಲವಾಗಿದೆ</string>
     <string name="notification_chapters_multiple">ಅಧ್ಯಾಯಗಳು %1$s</string>
     <string name="notification_chapters_single_and_more">ಅಧ್ಯಾಯ %1$s ಮತ್ತು %2$d ಹೆಚ್ಚು</string>
-    <string name="notification_chapters_single">ಅಧ್ಯಾಯ %1$s</string>
     <string name="action_copy">ನಕಲಿಸಿ</string>
     <string name="migration_selection_prompt">ಮಾಂಗಾ ಸ್ಥಳಾಂತರಗೊಳಿಸಲು ಮೂಲವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ</string>
     <string name="migration_dialog_what_to_include">ಸೇರಿಸಲು ಡೇಟಾವನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
@@ -234,8 +231,7 @@
     <string name="sort_by_source">ಮೂಲದ ಪ್ರಕಾರ</string>
     <string name="show_chapter_number">ಅಧ್ಯಾಯ ಸಂಖ್ಯೆ</string>
     <string name="show_title">ಮೂಲ ಶೀರ್ಷಿಕೆ</string>
-    <string name="chapter_paused">ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ</string>
-    <string name="chapter_error">ದೋಷ</string>
+    <string name="error">ದೋಷ</string>
     <string name="display_mode_chapter">ಅಧ್ಯಾಯ %1$s</string>
     <string name="snack_add_to_library">ಮಾಂಗಾವನ್ನು ಗ್ರಂಥಾಲಯಕ್ಕೆ ಸೇರಿಸುವುದೇ?</string>
     <string name="source_not_installed">ಮೂಲವನ್ನು ಸ್ಥಾಪಿಸಲಾಗಿಲ್ಲ: %1$s</string>
@@ -362,7 +358,6 @@
     <string name="include">ಸೇರಿಸಿ: %s</string>
     <string name="none">ಯಾವುದು ಅಲ್ಲ</string>
     <string name="cancel_all_for_series">ಈ ಸರಣಿಯ ಎಲ್ಲವನ್ನೂ ರದ್ದುಮಾಡಿ</string>
-    <string name="action_display_local_badge">ಸ್ಥಳೀಯ ಬ್ಯಾಡ್ಜ್ ಗಳು</string>
     <string name="information_empty_category_dialog">ನೀವು ಇನ್ನೂ ಯಾವುದೇ ವರ್ಗಗಳನ್ನು ಹೊಂದಿಲ್ಲ.</string>
     <string name="error_no_match">ಯಾವುದೇ ಹೋಲಿಕೆ ಕಂಡುಬಂದಿಲ್ಲ</string>
     <string name="source_unsupported">ಮೂಲವನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ</string>

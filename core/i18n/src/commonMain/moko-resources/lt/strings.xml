@@ -33,15 +33,14 @@
     <string name="update_24hour">Kasdien</string>
     <string name="update_12hour">Kas 12 valandų</string>
     <string name="update_6hour">Kas 6 valandas</string>
-    <string name="update_never">Išjungti</string>
     <string name="pref_library_update_interval">Automatiniai atnaujinimai</string>
     <string name="pref_category_display">Rodinys</string>
-    <string name="relative_time_today">Šiandien</string>
+    <string name="today">Šiandien</string>
     <string name="hide_notification_content">Slėpti pranešimo turinį</string>
     <string name="secure_screen_summary">Slėpti programos turinį, kai įjungiama kita programa ir neleisti daryti ekrano nuotraukų</string>
     <string name="secure_screen">Saugus užraktas</string>
     <string name="lock_never">Niekada</string>
-    <string name="lock_always">Visada</string>
+    <string name="always">Visada</string>
     <string name="lock_when_idle">Užrakinti kai neveiksnus</string>
     <string name="lock_with_biometrics">Reikalauti atrakinimo</string>
     <string name="pref_category_security">Sauga</string>
@@ -96,7 +95,6 @@
     <string name="action_disable">Išjungti</string>
     <string name="action_display_show_number_of_items">Rodyti įrašų skaičių</string>
     <string name="action_display_show_tabs">Rodyti kategorijų korteles</string>
-    <string name="action_display_local_badge">Vietinis šaltinis</string>
     <string name="action_display_download_badge">Atsisiųsti skyriai</string>
     <string name="action_display_list">Sąrašas</string>
     <string name="action_display_comfortable_grid">Patogus tinklelis</string>
@@ -245,7 +243,7 @@
     <string name="rotation_force_portrait">Fiksuoti vertikaliai</string>
     <string name="rotation_force_landscape">Fiksuoti horizontaliai</string>
     <string name="color_filter_r_value">R</string>
-    <string name="action_display_language_badge">Kalba</string>
+    <string name="language">Kalba</string>
     <string name="extension_api_error">Nepavyko gauti papildinių sąrašo</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instaliuoti ir paleisti Shizuku, kad galėtumėte naudoti Shizuku kaip papildinių instaliuotoją.</string>
     <string name="label_warning">Įspėjimas</string>
@@ -283,7 +281,6 @@
     <string name="recent_manga_time">Sk. %1$s - %2$s</string>
     <string name="updating_library">Atnaujinama biblioteka</string>
     <string name="information_webview_outdated">Atnaujinkite „WebView“ programą dėl geresnio suderinamumo</string>
-    <string name="notification_chapters_single">Skyrius %1$s</string>
     <string name="clear_history_completed">Istorija ištrinta</string>
     <string name="decode_image_error">Nepavyko pakrauti paveikslėlio</string>
     <string name="page_list_empty_error">Puslapių nerasta</string>
@@ -310,11 +307,10 @@
     <string name="dialog_with_checkbox_reset">Iš naujo nustatyti visus šio įrašo skyrius</string>
     <string name="cover_updated">Atnaujintas viršelis</string>
     <string name="set_as_cover">Nustatyti kaip viršelį</string>
-    <string name="chapter_paused">Pristabdyta</string>
     <string name="source_not_installed">Šaltinis neįdiegtas: %1$s</string>
     <string name="snack_add_to_library">Pridėti į biblioteką?</string>
     <string name="display_mode_chapter">Skyrius %1$s</string>
-    <string name="chapter_error">Klaida</string>
+    <string name="error">Klaida</string>
     <string name="unknown_error">Nežinoma klaida</string>
     <string name="downloaded_chapters">Atsisiųsti skyriai</string>
     <string name="copied_to_clipboard">Nukopijuota į iškarpinę: \n%1$s</string>
@@ -335,13 +331,11 @@
     <string name="internal_error">InternalError: Patikrinkite klaidų žurnalus, kad gautumėte daugiau informacijos</string>
     <string name="network_not_metered">Kai duomenys neapmokestinami</string>
     <string name="action_move_to_top_all_for_series">Perkelti seriją į viršų</string>
-    <string name="ext_info_language">Kalba</string>
     <string name="rotation_reverse_portrait">Apverstas portretas</string>
     <string name="edge_nav">Kraštas</string>
     <string name="disabled_nav">Išjungtas</string>
     <string name="pref_navigate_pan">Bakstelėdami slinkti plačius vaizdus</string>
     <string name="pref_landscape_zoom">Priartinti horizontalų vaizdą</string>
-    <string name="ext_info_version">Versija</string>
     <string name="pref_webtoon_side_padding">Šoninis spaudinėjimas</string>
     <string name="empty_backup_error">Nėra bibliotekos įrašų, kurių atsargines kopijas būtų galima sukurti</string>
     <string name="pref_dump_crash_logs_summary">Įrašyti strigčių žurnalus į failą, kad būtų galima juos bendrinti su kūrėjais</string>
@@ -376,7 +370,6 @@
     <string name="not_installed">Neįdiegtas</string>
     <string name="chapter_settings_updated">Atnaujinti numatytus skyrių nustatymus</string>
     <string name="download_notifier_downloader_title">Parsisiuntėjas</string>
-    <string name="download_notifier_title_error">Klaida</string>
     <string name="channel_progress">Progresas</string>
     <string name="backup_in_progress">Atsarginė kopija jau kuriama</string>
     <string name="restore_completed">Atkūrimas baigtas</string>

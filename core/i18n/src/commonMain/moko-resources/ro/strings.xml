@@ -62,7 +62,6 @@
     <string name="pref_category_advanced">Avansat</string>
     <string name="pref_category_about">Despre</string>
     <string name="pref_library_update_interval">Actualizări automate</string>
-    <string name="update_never">Oprit</string>
     <string name="update_6hour">La fiecare 6 ore</string>
     <string name="update_12hour">La fiecare 12 ore</string>
     <string name="update_24hour">Zilnic</string>
@@ -163,8 +162,7 @@
     <string name="copied_to_clipboard">Copiat în clipboard: \n%1$s</string>
     <string name="source_not_installed">Sursa nu este instalată:%1$s</string>
     <string name="display_mode_chapter">Capitolul %1$s</string>
-    <string name="chapter_error">Eroare</string>
-    <string name="chapter_paused">Întrerupt</string>
+    <string name="error">Eroare</string>
     <string name="show_title">Titlul sursei</string>
     <string name="show_chapter_number">Numărul capitolului</string>
     <string name="sort_by_source">După sursă</string>
@@ -200,7 +198,6 @@
     <string name="information_no_recent">Nu există actualizări recente</string>
     <string name="information_empty_library">Biblioteca este goală</string>
     <string name="download_notifier_downloader_title">Client de descărcare</string>
-    <string name="download_notifier_title_error">Eroare</string>
     <string name="download_notifier_unknown_error">Nu s-a putut descărca capitolul din cauza unei erori neașteptate</string>
     <string name="download_notifier_download_paused">Descărcare întreruptă</string>
     <string name="channel_common">General</string>
@@ -233,7 +230,7 @@
     <string name="lock_with_biometrics">Necesită deblocare</string>
     <string name="action_sort_latest_chapter">Cel mai recent capitol</string>
     <string name="lock_when_idle">Blocați când este inactiv</string>
-    <string name="lock_always">Întotdeauna</string>
+    <string name="always">Întotdeauna</string>
     <string name="lock_never">Niciodată</string>
     <string name="secure_screen">Securizează ecran</string>
     <string name="ext_updates_pending">Actualizări în așteptare</string>
@@ -242,7 +239,6 @@
     <string name="information_webview_outdated">Actualizați aplicația WebView pentru o compatibilitate mai bună</string>
     <string name="secure_screen_summary">Ecranul securizat ascunde conținutul aplicațiilor la schimbarea aplicațiilor și blochează capturile de ecran</string>
     <string name="pref_category_display">Afișare</string>
-    <string name="notification_chapters_single">Capitolul %1$s</string>
     <string name="notification_chapters_single_and_more">Capitolul %1$s și %2$d în plus</string>
     <string name="notification_chapters_multiple">Capitolele %1$s</string>
     <string name="hide_notification_content">Ascunde conținutul notificării</string>
@@ -373,12 +369,11 @@
     <string name="label_default">Implicit</string>
     <string name="theme_midnightdusk">Amurg de Miazănoapte</string>
     <string name="theme_tealturquoise">Teal și turcoaz</string>
-    <string name="action_display_local_badge">Sursă locală</string>
     <string name="pref_category_appearance">Aspect</string>
     <string name="pref_app_theme">Tematică Aplicație</string>
     <string name="theme_greenapple">Măr Verde</string>
     <string name="cancel_all_for_series">Anulează totul pentru această serie</string>
-    <string name="action_display_language_badge">Limbă</string>
+    <string name="language">Limbă</string>
     <string name="confirm_lock_change">Autentifică-te pentru a confirma schimbările</string>
     <string name="label_warning">Avertizare</string>
     <string name="theme_strawberrydaiquiri">Daiquiri de căpșuni</string>
@@ -407,7 +402,7 @@
     <string name="theme_lavender">Lavandă</string>
     <string name="pref_dark_theme_pure_black">Mod întunecat negru pur</string>
     <string name="action_close">Închide</string>
-    <string name="relative_time_today">Azi</string>
+    <string name="today">Azi</string>
     <string name="action_display_cover_only_grid">Acoperire tip grilaj</string>
     <string name="action_move_to_top_all_for_series">Mutați seria pe prima poziție</string>
     <string name="ext_installer_shizuku_stopped">Shizuku nu rulează</string>
@@ -431,8 +426,6 @@
     <string name="rotation_type">Tip de rotație</string>
     <string name="rotation_portrait">Portret</string>
     <string name="auto_download_while_reading">Descărcă automat în timp ce citiți</string>
-    <string name="ext_info_version">Versiune</string>
-    <string name="ext_info_language">Limbă</string>
     <string name="save_chapter_as_cbz">Salvează ca arhivă CBZ</string>
     <string name="action_sort_last_manga_update">Ultima verificare a actualizării</string>
     <string name="local_filter_order_by">Ordonează după</string>

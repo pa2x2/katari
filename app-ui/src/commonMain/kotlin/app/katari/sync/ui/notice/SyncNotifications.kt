@@ -69,7 +69,7 @@ class SyncNotifications(private val context: PlatformContext, private val notifi
 
     /** A test message came from the device named [from], null when the account didn't list it. */
     fun showTestMessage(from: String?) {
-        val device = from ?: context.stringResource(MR.strings.sync_test_message_unknown_device)
+        val device = from ?: context.stringResource(MR.strings.sync_unknown_device)
         notifications.post(
             TEST_MESSAGE,
             AppNotification(

@@ -60,7 +60,6 @@
     <string name="pref_category_advanced">विकसित</string>
     <string name="pref_category_about">संबंध में</string>
     <string name="pref_library_update_interval">स्वचालित अद्यतन</string>
-    <string name="update_never">ऑफ़</string>
     <string name="update_6hour">हर ६ घंटे</string>
     <string name="update_12hour">हर १२ घंटे</string>
     <string name="update_24hour">हर रोज़</string>
@@ -144,8 +143,7 @@
     <string name="remove_from_library">लाइब्रेरी से निकालें</string>
     <string name="delete_downloads_for_manga">डाउनलोड किए गए अध्याय हटाएं?</string>
     <string name="display_mode_chapter">अध्याय %1$s</string>
-    <string name="chapter_error">त्रुटि</string>
-    <string name="chapter_paused">रोके गए</string>
+    <string name="error">त्रुटि</string>
     <string name="show_title">स्रोत शीर्षक</string>
     <string name="show_chapter_number">अध्याय संख्या</string>
     <string name="sort_by_source">स्रोत से</string>
@@ -171,7 +169,6 @@
     <string name="information_no_recent">कोई हालिया अपडेट नहीं</string>
     <string name="information_empty_library">आपका पुस्तकालय खाली है़ें। स्रोतों से अपने पुस्तकालय में श्रृंखला जोड़ें</string>
     <string name="download_notifier_downloader_title">डाउनलोडर</string>
-    <string name="download_notifier_title_error">त्रुटि</string>
     <string name="download_notifier_unknown_error">अनपेक्षित त्रुटि के कारण अध्याय डाउनलोड नहीं किया जा सका</string>
     <string name="download_notifier_download_paused">डाउनलोड रोक दिया है</string>
     <string name="channel_common">सामान्य</string>
@@ -233,7 +230,7 @@
     <string name="pref_category_security">सुरक्षा और गोपनीयता</string>
     <string name="lock_with_biometrics">खोलने की आवश्यकता है</string>
     <string name="lock_when_idle">निष्क्रिय होने पर लॉक करें</string>
-    <string name="lock_always">हमेशा</string>
+    <string name="always">हमेशा</string>
     <string name="lock_never">कभी नहीँ</string>
     <string name="secure_screen">स्क्रीन सुरक्षित करें</string>
     <string name="ext_updates_pending">अपडेट लंबित हैं</string>
@@ -242,7 +239,6 @@
     <string name="information_webview_outdated">बेहतर संगतता के लिए कृपया WebView ऐप को अपडेट करें</string>
     <string name="secure_screen_summary">सुरक्षित स्क्रीन एप्लिकेशन स्विच करते समय एप्लिकेशन सामग्री छिपाता हैं और स्क्रीनशॉट ब्लॉक करता हैं</string>
     <string name="pref_category_display">प्रदर्शन</string>
-    <string name="notification_chapters_single">अध्याय %1$s</string>
     <string name="notification_chapters_single_and_more">अध्याय %1$s और %2$d अधिक</string>
     <string name="notification_chapters_multiple">अध्याय %1$s</string>
     <string name="hide_notification_content">अधिसूचना सामग्री छुपाएं</string>
@@ -351,7 +347,6 @@
     <string name="pref_dual_page_split">चौड़े पृष्ठ को दो भागों में बांट दे</string>
     <string name="action_start_downloading_now">अभी डाउनलोड करना शुरू करें</string>
     <string name="cancel_all_for_series">इस श्रृंखला के लिए सभी रद्द करें</string>
-    <string name="action_display_local_badge">स्थानीय स्रोत</string>
     <string name="pref_dark_theme_pure_black">पूरा काला मोड़</string>
     <string name="theme_tako">टाको</string>
     <string name="theme_strawberrydaiquiri">स्ट्रॉबेरी</string>
@@ -391,7 +386,7 @@
     <string name="rotation_landscape">परिदृश्य</string>
     <string name="action_sort_count">कुल आइटम</string>
     <string name="theme_midnightdusk">मिडनाइट डस्क</string>
-    <string name="relative_time_today">आज</string>
+    <string name="today">आज</string>
     <string name="include">शामिल करें: %s</string>
     <string name="ext_app_info">ऐप की जानकारी</string>
     <string name="ext_installer_shizuku_stopped">शिज़ुकु नहीं चल रहा है</string>
@@ -426,7 +421,7 @@
     <string name="categorized_display_settings">सॉर्ट और डिस्प्ले के लिए प्रति-श्रेणी सेटिंग्स</string>
     <string name="ext_update_all">सभी अद्यतन करें</string>
     <string name="label_warning">चेतावनी</string>
-    <string name="action_display_language_badge">भाषा</string>
+    <string name="language">भाषा</string>
     <string name="update_72hour">हर 3 दिन</string>
     <string name="clear_database_source_item_count">डेटाबेस में %1$d गैर-पुस्तकालय आइटम</string>
     <string name="database_clean">साफ़ करने के लिए कुछ नहीं है</string>
@@ -451,8 +446,6 @@
     <string name="action_close">बंद करे</string>
     <string name="pref_clear_webview_data">WebView डाटा साफ करें</string>
     <string name="empty_backup_error">बैकअप करने के लिए कोई पुस्तकालय प्रविष्टि नहीं</string>
-    <string name="ext_info_version">संस्करण</string>
-    <string name="ext_info_language">भाषा</string>
     <string name="theme_lavender">लैवेंडर</string>
     <string name="pref_app_language">ऐप की भाषा</string>
     <string name="delete_category">श्रेणी हटाएँ</string>

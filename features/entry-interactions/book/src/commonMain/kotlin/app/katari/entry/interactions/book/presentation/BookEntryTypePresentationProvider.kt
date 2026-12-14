@@ -28,7 +28,7 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
         childCountPlural = MR.plurals.manga_num_chapters,
         completedChildCountPlural = MR.plurals.activity_completed_chapters,
         missingChildCountPlural = MR.plurals.missing_chapters,
-        childCountReasonLabel = MR.strings.possible_duplicates_reason_chapter_count,
+        childCountReasonLabel = MR.strings.chapters,
         mergeTargetsNoteLabel = MR.strings.merge_targets_note_book,
         mergeTargetsAllLabel = MR.strings.merge_targets_all_book,
         noPinnedSourcesLabel = MR.strings.no_pinned_sources_book,
@@ -62,7 +62,7 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
         partialProgress = EntryPartialProgressPresentation.Fixed(MR.strings.label_started),
         updateNotification = EntryUpdateNotificationVocabulary(
             childGeneric = MR.plurals.notification_chapters_generic,
-            childSingle = MR.strings.notification_chapters_single,
+            childSingle = MR.strings.display_mode_chapter,
             childSingleAndMore = MR.strings.notification_chapters_single_and_more,
             childMultiple = MR.strings.notification_chapters_multiple,
             childMultipleAndMore = MR.plurals.notification_chapters_multiple_and_more,

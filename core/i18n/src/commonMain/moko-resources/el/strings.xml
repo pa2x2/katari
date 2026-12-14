@@ -63,7 +63,6 @@
     <string name="pref_category_advanced">Για προχωρημένους</string>
     <string name="pref_category_about">Περί</string>
     <string name="pref_library_update_interval">Αυτόματες ενημερώσεις</string>
-    <string name="update_never">Απενεργοποιημένο</string>
     <string name="update_6hour">Κάθε 6 ώρες</string>
     <string name="update_12hour">Κάθε 12 ώρες</string>
     <string name="update_24hour">Καθημερινά</string>
@@ -163,8 +162,7 @@
     <string name="copied_to_clipboard">Αντιγράφηκε στο πρόχειρο: \n%1$s</string>
     <string name="source_not_installed">Η πηγή δεν είναι εγκατεστημένη: %1$s</string>
     <string name="display_mode_chapter">Κεφάλαιο %1$s</string>
-    <string name="chapter_error">Σφάλμα</string>
-    <string name="chapter_paused">Παύση</string>
+    <string name="error">Σφάλμα</string>
     <string name="show_title">Τίτλος πηγής</string>
     <string name="show_chapter_number">Αριθμός κεφαλαίου</string>
     <string name="sort_by_source">Με βάση την πηγή</string>
@@ -200,7 +198,6 @@
     <string name="information_no_recent">Δεν υπάρχουν πρόσφατες ενημερώσεις</string>
     <string name="information_empty_library">Η βιβλιοθήκη σας είναι κενή</string>
     <string name="download_notifier_downloader_title">Πρόγραμμα λήψης</string>
-    <string name="download_notifier_title_error">Σφάλμα</string>
     <string name="download_notifier_unknown_error">Το κεφάλαιο δεν μπορούσε να ληφθεί λόγο μη αναμενόμενου σφάλματος</string>
     <string name="download_notifier_download_paused">Λήψεις σε παύση</string>
     <string name="channel_common">Κοινό</string>
@@ -230,7 +227,6 @@
     <string name="information_webview_required">Το WebView απαιτείται για τη λειτουργία της εφαρμογής</string>
     <string name="notification_chapters_single_and_more">Κεφάλαιο %1$s και %2$d ακόμη</string>
     <string name="notification_chapters_multiple">Κεφάλαια %1$s</string>
-    <string name="notification_chapters_single">Κεφάλαιο %1$s</string>
     <string name="recent_manga_time">Κεφ. %1$s - %2$s</string>
     <string name="updating_library">Ενημέρωση βιβλιοθήκης</string>
     <string name="paused">Σε παύση</string>
@@ -259,7 +255,7 @@
     <string name="secure_screen_summary">Η ασφαλής οθόνη αποκρύπτει τα περιεχόμενα εφαρμογών κατά την εναλλαγή εφαρμογών και εμποδίζει τα στιγμιότυπα οθόνης</string>
     <string name="secure_screen">Ασφάλισε την οθόνη</string>
     <string name="lock_never">Ποτέ</string>
-    <string name="lock_always">Πάντα</string>
+    <string name="always">Πάντα</string>
     <string name="lock_when_idle">Κλείδωμα όταν είναι αδρανής</string>
     <string name="lock_with_biometrics">Απαιτείται ξεκλείδωμα</string>
     <string name="pref_category_security">Ασφάλεια και ιδιωτικότητα</string>
@@ -380,7 +376,6 @@
     <string name="local_invalid_format">Μη έγκυρη μορφή κεφαλαίου</string>
     <string name="chapter_not_found">Το κεφάλαιο δε βρέθηκε</string>
     <string name="restrictions">Περιορισμοί: %s</string>
-    <string name="action_display_local_badge">Τοπική πηγή</string>
     <string name="off">Απενεργοποιημένο</string>
     <string name="on">Ενεργοποιημένο</string>
     <string name="error_sharing_cover">Σφάλμα κοινής χρήσης του εξωφύλλου</string>
@@ -407,7 +402,7 @@
     <string name="pref_high">Υψηλή</string>
     <string name="pref_hide_threshold">Ευαισθησία για την απόκρυψη του μενού κατά την κύλιση</string>
     <string name="pref_inverted_colors">Αντεστραμμένο</string>
-    <string name="relative_time_today">Σήμερα</string>
+    <string name="today">Σήμερα</string>
     <string name="theme_tealturquoise">Teal &amp; Τιρκουάζ</string>
     <string name="confirm_lock_change">Έλεγχος ταυτότητας για επιβεβαίωση αλλαγής</string>
     <string name="label_default">Προεπιλογή</string>
@@ -424,7 +419,7 @@
     <string name="action_sort_count">Σύνολο καταχωρήσεων</string>
     <string name="pref_verbose_logging">Λεπτομερής καταγραφή</string>
     <string name="pref_verbose_logging_summary">Εκτύπωση λεπτομερών αρχείων καταγραφής στο αρχείο καταγραφής συστήματος (μειώνει την απόδοση της εφαρμογής)</string>
-    <string name="action_display_language_badge">Γλώσσα</string>
+    <string name="language">Γλώσσα</string>
     <string name="label_warning">Προειδοποίηση</string>
     <string name="update_72hour">Κάθε 3 ημέρες</string>
     <string name="ext_update_all">Ενημέρωση όλων</string>
@@ -456,8 +451,6 @@
     <string name="pref_reset_viewer_flags_error">Δεν ήταν δυνατή η επαναφορά των ρυθμίσεων του προγράμματος ανάγνωσης</string>
     <string name="pref_reset_viewer_flags_success">Επαναφορά όλων των ρυθμίσεων προγράμματος ανάγνωσης</string>
     <string name="empty_screen">Λοιπόν, αυτό είναι άβολο</string>
-    <string name="ext_info_version">Έκδοση</string>
-    <string name="ext_info_language">Γλώσσα</string>
     <string name="network_not_metered">Μόνο σε δίκτυο χωρίς μετρήσεις</string>
     <string name="custom_cover">Προσαρμοσμένο εξώφυλλο</string>
     <string name="not_installed">Δεν έχει εγκατασταθεί</string>

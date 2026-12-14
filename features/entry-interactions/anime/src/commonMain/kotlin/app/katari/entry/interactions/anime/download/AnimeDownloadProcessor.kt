@@ -416,7 +416,7 @@ private fun entryDownloadOptions(
             ),
             EntryDownloadOptionGroup(
                 key = OPTION_SERVER,
-                label = context.stringResource(MR.strings.anime_playback_server),
+                label = context.stringResource(MR.strings.server),
                 options = serverOptions,
                 selectedKey = preferences.serverKey,
                 defaultLabel = context.stringResource(MR.strings.anime_download_automatic),

@@ -42,7 +42,6 @@
     <string name="information_no_recent">Ei viimeisimpiä päivityksiä</string>
     <string name="information_empty_library">Kirjastosi on tyhjä</string>
     <string name="download_notifier_downloader_title">Lataaja</string>
-    <string name="download_notifier_title_error">Virhe</string>
     <string name="download_notifier_unknown_error">Lukua ei voitu ladata odottamattoman virheen vuoksi</string>
     <string name="download_notifier_download_paused">Lataus pysäytetty</string>
     <string name="channel_common">Tavallinen</string>
@@ -91,7 +90,6 @@
     <string name="pref_category_advanced">Kehittyneet</string>
     <string name="pref_category_about">Tietoja</string>
     <string name="pref_library_update_interval">Automaattinen päivitys</string>
-    <string name="update_never">Pois</string>
     <string name="update_6hour">Kuuden tunnin välein</string>
     <string name="update_12hour">12 tunnin välein</string>
     <string name="update_24hour">Päivittäin</string>
@@ -182,8 +180,7 @@
     <string name="copied_to_clipboard">Kopioitu leikepöydälle \n%1$s</string>
     <string name="source_not_installed">Lähdettä ei ole asennettu: %1$s</string>
     <string name="display_mode_chapter">Luku %1$s</string>
-    <string name="chapter_error">Virhe</string>
-    <string name="chapter_paused">Pysäytetty</string>
+    <string name="error">Virhe</string>
     <string name="show_title">Nimike</string>
     <string name="show_chapter_number">Luvun numero</string>
     <string name="sort_by_source">Lähteen mukaan</string>
@@ -232,13 +229,12 @@
     <string name="pref_manage_notifications">Hallitse ilmoituksia</string>
     <string name="pref_category_security">Turvallisuus</string>
     <string name="lock_with_biometrics">Vaadi lukituksen avaaminen</string>
-    <string name="lock_always">Aina</string>
+    <string name="always">Aina</string>
     <string name="lock_never">Ei koskaan</string>
     <string name="information_cloudflare_bypass_failure">Cloudflaren ohittaminen epäonnistui</string>
     <string name="pref_category_display">Näyttö</string>
     <string name="ext_updates_pending">Päivitettävät</string>
     <string name="information_webview_outdated">Päivitä WebView-sovellus yhteensopivuuden parantamiseksi</string>
-    <string name="notification_chapters_single">Luku %1$s</string>
     <string name="notification_chapters_single_and_more">Luku %1$s ja %2$d lisää</string>
     <string name="notification_chapters_multiple">Luvut %1$s</string>
     <string name="hide_notification_content">Piilota ilmoitusten sisältö</string>
@@ -387,7 +383,6 @@
     <string name="theme_monet">Dynaaminen</string>
     <string name="theme_greenapple">Vihreä omena</string>
     <string name="label_default">Oletus</string>
-    <string name="action_display_local_badge">Laitteelle tallennettu manga</string>
     <string name="action_sort_count">Yhteenlaskettu manga</string>
     <string name="action_start_downloading_now">Aloita lataaminen nyt</string>
     <string name="theme_yinyang">Ying ja Yang</string>
@@ -397,11 +392,11 @@
     <string name="theme_tealturquoise">Sinivihreä ja turkoosi</string>
     <string name="theme_yotsuba">Yotsuba</string>
     <string name="pref_dark_theme_pure_black">Täysin musta pimeätila</string>
-    <string name="relative_time_today">Tänään</string>
+    <string name="today">Tänään</string>
     <string name="pref_app_theme">Sovelluksen teema</string>
     <string name="label_warning">Varoitus</string>
     <string name="confirm_lock_change">Tunnistaudu vahvistaaksesi muutokset</string>
-    <string name="action_display_language_badge">Kieli</string>
+    <string name="language">Kieli</string>
     <string name="action_move_to_top_all_for_series">Siirrä sarja päällimmäiseksi</string>
     <string name="theme_tako">Tako</string>
     <string name="update_72hour">Joka 3. Päivä</string>
@@ -430,11 +425,9 @@
     <string name="save_chapter_as_cbz">Tallenna CBZ-arkistona</string>
     <string name="pref_landscape_zoom">Zoomaa vaakasuuntaisiin kuviin</string>
     <string name="pref_highest">Korkein</string>
-    <string name="ext_info_language">Kieli</string>
     <string name="action_search_hint">Haku…</string>
     <string name="theme_lavender">Laventeli</string>
     <string name="pref_app_language">Sovelluksen kieli</string>
-    <string name="ext_info_version">Versio</string>
     <string name="action_close">Sulje</string>
     <string name="theme_tidalwave">Vuorovesiaalto</string>
     <string name="pref_high">Korkea</string>

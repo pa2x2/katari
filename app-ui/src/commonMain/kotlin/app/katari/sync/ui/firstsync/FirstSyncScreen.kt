@@ -169,7 +169,7 @@ private fun ProfileRow(
                             FirstSyncViewModel.Join.PAIRED ->
                                 stringResource(MR.strings.sync_first_sync_same_as, accountProfile?.name.orEmpty())
                             FirstSyncViewModel.Join.NEW -> stringResource(MR.strings.sync_first_sync_add_new)
-                            FirstSyncViewModel.Join.ONLY_HERE -> stringResource(MR.strings.sync_profile_only_here)
+                            FirstSyncViewModel.Join.ONLY_HERE -> stringResource(MR.strings.only_on_this_device)
                         }
                     },
                     onSelect = { onJoinChange(joins[it]) },

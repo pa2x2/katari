@@ -59,7 +59,6 @@
     <string name="pref_category_about">Par programmu</string>
     <string name="channel_common">Biežs</string>
     <string name="download_notifier_unknown_error">Nevarēja lejupielādēt nodaļu neparedzētas kļūdas dēļ</string>
-    <string name="download_notifier_title_error">Kļūda</string>
     <string name="download_notifier_downloader_title">Lejupielādētājs</string>
     <string name="information_webview_outdated">Lai uzlabotu saderību, lūdzu, atjauniniet WebView lietotni</string>
     <string name="information_webview_required">Lai aplikācija strādātu ir nepieciešams WebView</string>
@@ -108,7 +107,7 @@
     <string name="secure_screen_summary">Drošs ekrāns paslēpj saturu mainot lietotnes, un bloķē ekrānuzņēmumus</string>
     <string name="secure_screen">Drošs ekrāns</string>
     <string name="lock_never">Nekad</string>
-    <string name="lock_always">Vienmēr</string>
+    <string name="always">Vienmēr</string>
     <string name="lock_when_idle">Bloķēt, ja dīkstāvē</string>
     <string name="lock_with_biometrics">Vajadzīgs atbloķēt</string>
     <string name="pref_category_security">Drošība un privātums</string>
@@ -156,8 +155,6 @@
     <string name="pref_library_update_refresh_metadata_summary">Atjauninot bibliotēku, meklēt jaunu vāku un kopsavilkumu</string>
     <string name="network_not_metered">Tikai nemērītā tīklā</string>
     <string name="charging">Uzlādējot</string>
-    <string name="ext_info_version">Versija</string>
-    <string name="ext_info_language">Valoda</string>
     <string name="action_sort_last_manga_update">Pēdējā atjauninājuma pārbaude</string>
     <string name="action_sort_unread_count">Neizlasītais skaits</string>
     <string name="action_show_manga">Rādīt ierakstu</string>
@@ -168,11 +165,10 @@
     <string name="action_sort_count">Visi ieraksti</string>
     <string name="cancel_all_for_series">Atcelt visu šai sērijai</string>
     <string name="action_order_by_upload_date">Pēc augšupielādes datuma</string>
-    <string name="update_never">Izslēgts</string>
-    <string name="action_display_language_badge">Valoda</string>
+    <string name="language">Valoda</string>
     <string name="action_sort_chapter_fetch_date">Nodaļas ieneses datums</string>
     <string name="action_close">Aizvērt</string>
-    <string name="relative_time_today">Šodien</string>
+    <string name="today">Šodien</string>
     <string name="pref_library_update_interval">Automātiskie atjauninājumi</string>
     <string name="update_weekly">Katru nedēļu</string>
     <string name="pref_library_update_restriction">Automātiskās atjaunināšanas ierīču ierobežojumi</string>
@@ -260,7 +256,6 @@
     <string name="vertical_plus_viewer">Garā strīpā ar pārtraukumu</string>
     <string name="pref_webtoon_side_padding">Sānu platums</string>
     <string name="pref_remove_exclude_categories">Izslēgtās kategorijas</string>
-    <string name="action_display_local_badge">Lokālais avots</string>
     <string name="pref_create_folder_per_manga">Saglabāt lappuses atsevišķās mapēs</string>
     <string name="nav_zone_prev">Iepriekšējais</string>
     <string name="pref_viewer_type">Noklusējuma lasīšanas režīms</string>
@@ -371,8 +366,7 @@
     <string name="fifth_to_last">Piektā pirmspēdējā izlasītā nodaļa</string>
     <string name="action_global_search_hint">Globālā meklēšana…</string>
     <string name="information_cloudflare_bypass_failure">Neizdevās apiet Cloudflare</string>
-    <string name="chapter_error">Kļūda</string>
-    <string name="chapter_paused">Pārtraukts</string>
+    <string name="error">Kļūda</string>
     <string name="transition_current">Pašreizējais:</string>
     <string name="page_list_empty_error">Lapas nav atrastas</string>
     <string name="unknown_author">Nezināms autors</string>
@@ -430,7 +424,6 @@
     <string name="notification_chapters_single_and_more">Nodaļa %1$s un vēl %2$d</string>
     <string name="file_picker_error">Nav atrasta failu atlases programma</string>
     <string name="notification_first_add_to_library">Lūdzu, pievienojiet ierakstu savai bibliotēkai, pirms to darāt</string>
-    <string name="notification_chapters_single">Nodaļa %1$s</string>
     <string name="chapter_settings_updated">Atjaunināti noklusējuma nodaļu iestatījumi</string>
     <string name="pref_landscape_zoom">Automātiski tuvināt ainavas attēlus</string>
     <string name="action_next_page">Nākošā lapa</string>

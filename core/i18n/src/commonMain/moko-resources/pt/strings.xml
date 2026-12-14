@@ -39,7 +39,6 @@
     <string name="pref_category_advanced">Avançado</string>
     <string name="pref_category_about">Sobre</string>
     <string name="pref_library_update_interval">Atualizações automáticas</string>
-    <string name="update_never">Desligado</string>
     <string name="update_6hour">A cada 6 horas</string>
     <string name="update_12hour">A cada 12 horas</string>
     <string name="update_24hour">Diariamente</string>
@@ -101,7 +100,7 @@
     <string name="licensed">Licenciado</string>
     <string name="remove_from_library">Remover da biblioteca</string>
     <string name="display_mode_chapter">Capítulo %1$s</string>
-    <string name="chapter_error">Erro</string>
+    <string name="error">Erro</string>
     <string name="show_title">Título da fonte</string>
     <string name="show_chapter_number">Número do capítulo</string>
     <string name="sort_by_source">Por fonte</string>
@@ -119,7 +118,6 @@
     <string name="information_no_downloads">Sem transferências</string>
     <string name="information_no_recent">Sem atualizações recentes</string>
     <string name="information_empty_library">A sua biblioteca está vazia</string>
-    <string name="download_notifier_title_error">Erro</string>
     <string name="download_notifier_unknown_error">Não foi possível transferir o capítulo devido a um erro inesperado</string>
     <string name="categories">Categorias</string>
     <string name="manga">Entradas da biblioteca</string>
@@ -184,7 +182,6 @@
     <string name="delete_downloads_for_manga">Eliminar capítulos descarregados?</string>
     <string name="copied_to_clipboard">Copiado para área de transferência: \n%1$s</string>
     <string name="source_not_installed">Fonte não instalada: %1$s</string>
-    <string name="chapter_paused">Pausado</string>
     <string name="error_category_exists">Já existe uma categoria com este nome!</string>
     <string name="snack_add_to_library">Adicionar à biblioteca?</string>
     <string name="picture_saved">Imagem guardada</string>
@@ -233,7 +230,7 @@
     <string name="pref_category_security">Segurança e privacidade</string>
     <string name="lock_with_biometrics">Requerer desbloqueio</string>
     <string name="lock_when_idle">Bloquear quando inativo</string>
-    <string name="lock_always">Sempre</string>
+    <string name="always">Sempre</string>
     <string name="lock_never">Nunca</string>
     <string name="secure_screen">Ecrã seguro</string>
     <string name="ext_updates_pending">Atualizações pendentes</string>
@@ -250,7 +247,6 @@
     <string name="action_oldest">Mais antigos</string>
     <string name="action_move_to_top">Mover para o topo</string>
     <string name="action_move_to_bottom">Mover para o final</string>
-    <string name="notification_chapters_single">Capítulo %1$s</string>
     <string name="channel_ext_updates">Atualizações de extensão</string>
     <string name="updating_library">Atualizando biblioteca</string>
     <string name="pinned_sources">Fixado</string>
@@ -395,19 +391,18 @@
     <string name="restrictions">Restrições: %s</string>
     <string name="pref_dark_theme_pure_black">Modo escuro preto puro</string>
     <string name="theme_yotsuba">Yotsuba</string>
-    <string name="action_display_local_badge">Fonte local</string>
     <string name="information_empty_category_dialog">Ainda não tens nenhuma categoria.</string>
     <string name="error_no_match">Nenhuma correspondência encontrada</string>
     <string name="source_unsupported">Fonte não é suportada</string>
     <string name="getting_started_guide">Guia de introdução</string>
     <string name="theme_tealturquoise">Azul-petróleo e Turquesa</string>
-    <string name="relative_time_today">Hoje</string>
+    <string name="today">Hoje</string>
     <string name="theme_monet">Dinâmico</string>
     <string name="label_warning">Aviso</string>
     <string name="confirm_lock_change">Autenticar para confirmar a alteração</string>
     <string name="label_default">Predefinição</string>
     <string name="action_sort_count">Total de entradas</string>
-    <string name="action_display_language_badge">Idioma</string>
+    <string name="language">Idioma</string>
     <string name="pref_category_appearance">Aparência</string>
     <string name="update_72hour">A cada 3 dias</string>
     <string name="ext_update_all">Atualizar tudo</string>
@@ -468,8 +463,6 @@
     <string name="download_ahead_info">Funciona apenas se o capítulo atual, mais o próximo, já estiverem transferidos.</string>
     <string name="theme_tidalwave">Maremoto</string>
     <string name="pref_app_language">Idioma da aplicação</string>
-    <string name="ext_info_version">Versão</string>
-    <string name="ext_info_language">Idioma</string>
     <string name="description_placeholder">Sem descrição</string>
     <string name="update_already_running">Uma atualização já está a correr</string>
     <string name="appwidget_unavailable_locked">Widget não disponível quando o bloqueio de aplicações está ativo</string>

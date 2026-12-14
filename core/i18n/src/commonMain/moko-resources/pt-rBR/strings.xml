@@ -59,7 +59,6 @@
     <string name="pref_category_advanced">Avançado</string>
     <string name="pref_category_about">Sobre</string>
     <string name="pref_library_update_interval">Atualizações automáticas</string>
-    <string name="update_never">Desligado</string>
     <string name="update_6hour">A cada 6 horas</string>
     <string name="update_12hour">A cada 12 horas</string>
     <string name="update_24hour">Diariamente</string>
@@ -139,8 +138,7 @@
     <string name="remove_from_library">Remover da biblioteca</string>
     <string name="delete_downloads_for_manga">Excluir os capítulos disponíveis offline?</string>
     <string name="display_mode_chapter">Capítulo %1$s</string>
-    <string name="chapter_error">Erro</string>
-    <string name="chapter_paused">Pausado</string>
+    <string name="error">Erro</string>
     <string name="show_title">Título da fonte</string>
     <string name="show_chapter_number">Número do capítulo</string>
     <string name="sort_by_source">Pela fonte</string>
@@ -166,7 +164,6 @@
     <string name="information_no_recent">Sem atualizações recentes</string>
     <string name="information_empty_library">A sua biblioteca está vazia</string>
     <string name="download_notifier_downloader_title">Gerenciador de downloads</string>
-    <string name="download_notifier_title_error">Erro</string>
     <string name="download_notifier_unknown_error">Não foi possível realizar o download do capítulo devido a um erro inesperado</string>
     <string name="download_notifier_download_paused">Downloads pausados</string>
     <string name="other_source">Outras</string>
@@ -241,7 +238,7 @@
     <string name="pref_category_security">Segurança e privacidade</string>
     <string name="lock_with_biometrics">Exigir desbloqueio</string>
     <string name="lock_when_idle">Bloquear quando ocioso</string>
-    <string name="lock_always">Sempre</string>
+    <string name="always">Sempre</string>
     <string name="lock_never">Nunca</string>
     <string name="secure_screen">Tela segura</string>
     <string name="ext_updates_pending">Atualizações pendentes</string>
@@ -250,7 +247,6 @@
     <string name="information_webview_outdated">Por favor, atualize o aplicativo de WebView para uma melhor compatibilidade</string>
     <string name="secure_screen_summary">A tela segura oculta os conteúdos do aplicativo durante a troca de aplicativos e impede capturas de tela</string>
     <string name="pref_category_display">Visualização</string>
-    <string name="notification_chapters_single">Capítulo %1$s</string>
     <string name="notification_chapters_single_and_more">Capítulo %1$s e mais %2$d</string>
     <string name="notification_chapters_multiple">Capítulos %1$s</string>
     <string name="hide_notification_content">Ocultar conteúdo da notificação</string>
@@ -388,7 +384,6 @@
     <string name="local_invalid_format">Formato de capítulo inválido</string>
     <string name="chapter_not_found">Capítulo não encontrado</string>
     <string name="restrictions">Restrições: %s</string>
-    <string name="action_display_local_badge">Fonte local</string>
     <string name="off">Desligado</string>
     <string name="on">Ligado</string>
     <string name="error_sharing_cover">Erro ao compartilhar a capa</string>
@@ -415,7 +410,7 @@
     <string name="pref_highest">Mais alta</string>
     <string name="pref_hide_threshold">Sensibilidade para ocultar o menu na rolagem</string>
     <string name="pref_inverted_colors">Invertido</string>
-    <string name="relative_time_today">Hoje</string>
+    <string name="today">Hoje</string>
     <string name="theme_tealturquoise">Azul-petróleo &amp; Turquesa</string>
     <string name="confirm_lock_change">Autentique-se para confirmar a mudança</string>
     <string name="label_default">Padrão</string>
@@ -432,7 +427,7 @@
     <string name="action_sort_count">Total de itens</string>
     <string name="pref_verbose_logging_summary">Imprime registros detalhados no registro de eventos do sistema (reduz o desempenho do aplicativo)</string>
     <string name="pref_verbose_logging">Registro de eventos detalhado</string>
-    <string name="action_display_language_badge">Idioma</string>
+    <string name="language">Idioma</string>
     <string name="label_warning">Aviso</string>
     <string name="update_72hour">A cada 3 dias</string>
     <string name="ext_update_all">Atualizar tudo</string>
@@ -464,9 +459,6 @@
     <string name="pref_reset_viewer_flags_error">Não foi possível redefinir as configurações do leitor</string>
     <string name="pref_reset_viewer_flags">Redefinir as configurações do leitor em cada série</string>
     <string name="empty_screen">Bem, isso é esquisito</string>
-    <string name="ext_info_version">Versão</string>
-    <string name="ext_info_language">Idioma</string>
-    <string name="ext_info_warning">Aviso</string>
     <string name="ext_content_warning_safe">Seguro</string>
     <string name="ext_content_warning_mixed">Misto</string>
     <string name="ext_content_warning_nsfw">18+</string>

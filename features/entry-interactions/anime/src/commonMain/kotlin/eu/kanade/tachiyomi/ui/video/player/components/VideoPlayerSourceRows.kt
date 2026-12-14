@@ -138,19 +138,19 @@ internal fun VideoSourceRowsColumn(
     }
     if (rows.showServers) {
         when {
-            rows.serversLoading -> LoadingPlaybackOptionRow(titleRes = MR.strings.anime_playback_server)
+            rows.serversLoading -> LoadingPlaybackOptionRow(titleRes = MR.strings.server)
             rows.previewNotOffered && !rows.dubMatchesCurrent -> UnlistedPlaybackOptionRow(
-                titleRes = MR.strings.anime_playback_server,
-                message = MR.strings.anime_playback_options_not_offered,
+                titleRes = MR.strings.server,
+                message = MR.strings.not_offered_for_episode,
             )
             rows.previewFailed && !rows.dubMatchesCurrent -> UnlistedPlaybackOptionRow(
-                titleRes = MR.strings.anime_playback_server,
+                titleRes = MR.strings.server,
                 message = MR.strings.anime_playback_options_failed,
                 onRetry = onRetryPreview,
             )
             else -> PlaybackOptionRow(
                 options = rows.servers,
-                titleRes = MR.strings.anime_playback_server,
+                titleRes = MR.strings.server,
                 selectedKey = draft.serverKey,
                 enabled = enabled,
                 // Failures are the current dub's; another dub lists its own servers.
@@ -176,7 +176,7 @@ internal fun VideoSourceRowsColumn(
             // A drafted server's qualities; a drafted dub's failure shows on its server row.
             rows.previewNotOffered && rows.dubMatchesCurrent -> UnlistedPlaybackOptionRow(
                 titleRes = MR.strings.anime_playback_source_quality,
-                message = MR.strings.anime_playback_options_not_offered,
+                message = MR.strings.not_offered_for_episode,
             )
             rows.previewFailed && rows.dubMatchesCurrent -> UnlistedPlaybackOptionRow(
                 titleRes = MR.strings.anime_playback_source_quality,

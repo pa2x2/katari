@@ -52,7 +52,6 @@
     <string name="pref_category_advanced">Nâng cao</string>
     <string name="pref_category_about">Giới thiệu</string>
     <string name="pref_library_update_interval">Cập nhật tự động</string>
-    <string name="update_never">Tắt</string>
     <string name="update_6hour">Mỗi 6 tiếng</string>
     <string name="update_12hour">Mỗi 12 tiếng</string>
     <string name="update_24hour">Mỗi ngày</string>
@@ -119,8 +118,7 @@
     <string name="licensed">Đã được mua bản quyền</string>
     <string name="remove_from_library">Gỡ bỏ khỏi thư viện</string>
     <string name="display_mode_chapter">Chương %1$s</string>
-    <string name="chapter_error">Lỗi</string>
-    <string name="chapter_paused">Đã tạm dừng</string>
+    <string name="error">Lỗi</string>
     <string name="show_title">Tiêu đề nguồn</string>
     <string name="show_chapter_number">Số chương</string>
     <string name="sort_by_source">Theo nguồn truyện</string>
@@ -147,7 +145,6 @@
     <string name="information_no_recent">Không có cập nhật mới</string>
     <string name="information_empty_library">Thư viện trống</string>
     <string name="download_notifier_downloader_title">Trình tải xuống</string>
-    <string name="download_notifier_title_error">Lỗi</string>
     <string name="download_notifier_unknown_error">Đã xảy ra lỗi khi tải xuống chương này</string>
     <string name="download_notifier_download_paused">Tải xuống đã tạm dừng</string>
     <string name="categories">Hạng mục</string>
@@ -215,7 +212,6 @@
     <string name="channel_ext_updates">Cập nhật tiện ích mở rộng</string>
     <string name="information_webview_outdated">Vui lòng cập nhật ứng dụng WebView để tương thích tốt hơn</string>
     <string name="information_cloudflare_bypass_failure">Bỏ qua Cloudflare thất bại</string>
-    <string name="notification_chapters_single">Chương %1$s</string>
     <string name="updating_library">Đang cập nhật thư viện</string>
     <string name="paused">Đã tạm ngưng</string>
     <string name="pref_category_reading">Đang đọc</string>
@@ -229,7 +225,7 @@
     <string name="secure_screen_summary">Màn hình bảo vệ sẽ ẩn nội dung ứng dụng khi chuyển đổi ứng dụng và chặn chụp màn hình</string>
     <string name="secure_screen">Màn hình bảo vệ</string>
     <string name="lock_never">Không bao giờ</string>
-    <string name="lock_always">Luôn luôn</string>
+    <string name="always">Luôn luôn</string>
     <string name="lock_when_idle">Khóa khi chạy nền</string>
     <string name="lock_with_biometrics">Yêu cầu mở khóa</string>
     <string name="pref_category_security">Bảo mật và quyền riêng tư</string>
@@ -371,7 +367,6 @@
     <string name="action_order_by_upload_date">Theo ngày đăng</string>
     <string name="action_sort_chapter_fetch_date">Ngày nhập chương</string>
     <string name="cancel_all_for_series">Hủy bỏ tất cả cho phần truyền này</string>
-    <string name="action_display_local_badge">Truyện cục bộ</string>
     <string name="error_no_match">Không tìm thấy</string>
     <string name="source_unsupported">Nguồn không được hỗ trợ</string>
     <string name="unread">Chưa đọc</string>
@@ -413,7 +408,7 @@
     <string name="pref_high">Cao</string>
     <string name="pref_highest">Cao nhất</string>
     <string name="pref_inverted_colors">Đảo màu</string>
-    <string name="relative_time_today">Hôm nay</string>
+    <string name="today">Hôm nay</string>
     <string name="ext_app_info">Thông tin ứng dụng</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Cài và chạy Shizuku để sử dụng Shizuku như một trình cài đặt tiện ích mở rộng.</string>
     <string name="action_sort_count">Tổng số truyện</string>
@@ -422,7 +417,7 @@
     <string name="ext_installer_shizuku_stopped">Shizuku đang không chạy</string>
     <string name="ext_installer_legacy">Cũ</string>
     <string name="pref_verbose_logging">Ghi chép chi tiết</string>
-    <string name="action_display_language_badge">Ngôn ngữ</string>
+    <string name="language">Ngôn ngữ</string>
     <string name="pref_verbose_logging_summary">In các ghi chép chi tiết vào ghi chép hệ thống ( giảm hiệu suất ứng dụng )</string>
     <string name="ext_install_service_notif">Đang cài đặt tiện ích mở rộng…</string>
     <string name="update_72hour">Mỗi 3 ngày</string>
@@ -458,8 +453,6 @@
     <string name="internal_error">Lỗi nội bộ: Kiểm tra ghi chép sự cố để biết thêm thông tin</string>
     <string name="theme_lavender">Oải Hương</string>
     <string name="pref_app_language">Ngôn ngữ ứng dụng</string>
-    <string name="ext_info_version">Phiên bản</string>
-    <string name="ext_info_language">Ngôn ngữ</string>
     <string name="pref_reset_viewer_flags_summary">Đặt lại chế độ đọc và điều hướng của tất cả các bộ truyện</string>
     <string name="pref_reset_viewer_flags">Đặt lại cài đặt trình đọc của từng bộ truyện</string>
     <string name="empty_screen">Ờ thì, nó lạ lắm</string>

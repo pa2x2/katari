@@ -61,7 +61,6 @@
     <string name="downloads">Nedlastinger</string>
     <string name="pref_category_advanced">Avansert</string>
     <string name="pref_category_about">Om</string>
-    <string name="update_never">Av</string>
     <string name="update_6hour">Hver sjette time</string>
     <string name="update_12hour">Hver tolvte time</string>
     <string name="update_24hour">Daglig</string>
@@ -162,8 +161,7 @@
     <string name="copied_to_clipboard">Kopiert til utklippstavle: \n%1$s</string>
     <string name="source_not_installed">Kilde ikke installert: %1$s</string>
     <string name="display_mode_chapter">Kapittel %1$s</string>
-    <string name="chapter_error">Feil</string>
-    <string name="chapter_paused">Pauset</string>
+    <string name="error">Feil</string>
     <string name="show_title">Kildetittel</string>
     <string name="show_chapter_number">Kapittelnummer</string>
     <string name="sort_by_source">Etter kilde</string>
@@ -205,7 +203,6 @@
     <string name="information_no_recent">Ingen nylige oppdateringer</string>
     <string name="information_empty_library">Biblioteket ditt er tomt</string>
     <string name="download_notifier_downloader_title">Nedlaster</string>
-    <string name="download_notifier_title_error">Feil</string>
     <string name="download_notifier_unknown_error">Kunne ikke laste ned kapittel grunnet uventet feil</string>
     <string name="download_notifier_download_paused">Nedlastinger pauset</string>
     <string name="pref_color_filter_mode">Blandingsmodus for fargefilter</string>
@@ -232,10 +229,9 @@
     <string name="pref_category_security">Sikkerhet og personvern</string>
     <string name="lock_with_biometrics">Krev opplåsning</string>
     <string name="lock_when_idle">Lås ved lediggang</string>
-    <string name="lock_always">Alltid</string>
+    <string name="always">Alltid</string>
     <string name="lock_never">Aldri</string>
     <string name="secure_screen">Sikker skjerm</string>
-    <string name="notification_chapters_single">Kapittel %1$s</string>
     <string name="in_library">I biblioteket</string>
     <string name="add_to_library">Legg til i bibliotek</string>
     <string name="action_move_to_bottom">Flytt til bunnen</string>
@@ -393,7 +389,7 @@
     <string name="off">Av</string>
     <string name="on">På</string>
     <string name="restrictions">Begrensninger: %s</string>
-    <string name="relative_time_today">I dag</string>
+    <string name="today">I dag</string>
     <string name="theme_monet">Dynamisk</string>
     <string name="pref_app_theme">Programdrakt</string>
     <string name="pref_category_appearance">Utseende</string>
@@ -411,7 +407,6 @@
     <string name="theme_strawberrydaiquiri">Jordbær-Daiquiri</string>
     <string name="theme_midnightdusk">Midnattsskumring</string>
     <string name="theme_greenapple">Grønt eple</string>
-    <string name="action_display_local_badge">Lokal kilde</string>
     <string name="error_no_match">Ingen treff funnet</string>
     <string name="notification_incognito_text">Skru av inkognito-modus</string>
     <string name="theme_yotsuba">Yotsuba</string>
@@ -422,7 +417,7 @@
     <string name="ext_install_service_notif">Installerer utvidelse …</string>
     <string name="ext_app_info">Programinfo</string>
     <string name="action_sort_count">Totalt antall oppføringer</string>
-    <string name="action_display_language_badge">Språk</string>
+    <string name="language">Språk</string>
     <string name="pref_verbose_logging">Sirlig loggføring</string>
     <string name="pref_verbose_logging_summary">Skriv utfyllende logg til systemloggen (reduserer programytelse)</string>
     <string name="label_warning">Advarsel</string>
@@ -453,7 +448,6 @@
     <string name="pref_backup_summary">Manuelle &amp; automatiske sikkerhetskopier</string>
     <string name="theme_lavender">Lavendel</string>
     <string name="network_not_metered">Bare på nettverk uten datamåling</string>
-    <string name="ext_info_language">Språk</string>
     <string name="pref_reset_viewer_flags_success">Alle leserinnstillinger tilbakestilt</string>
     <string name="unknown_title">Ukjent tittel</string>
     <string name="invalid_location">Ugyldig plassering: %s</string>
@@ -480,7 +474,6 @@
     <string name="description_placeholder">Ingen beskrivelse</string>
     <string name="action_search_hint">Søk…</string>
     <string name="action_remove_everything">Fjern alt</string>
-    <string name="ext_info_version">Versjon</string>
     <string name="custom_cover">Egendefinert omslag</string>
     <string name="popular">Populært</string>
     <string name="appwidget_updates_description">Se de nylig oppdaterte biblotekoppføringene dine</string>

@@ -82,8 +82,7 @@
     <string name="delete_downloads_for_manga">Smazat stažené kapitoly?</string>
     <string name="source_not_installed">Zdroj není nainstalován: %1$s</string>
     <string name="display_mode_chapter">Kapitola %1$s</string>
-    <string name="chapter_error">Chyba</string>
-    <string name="chapter_paused">Pozastaveno</string>
+    <string name="error">Chyba</string>
     <string name="sort_by_source">Podle zdroje</string>
     <string name="download_unread">Stáhnout nepřečtené</string>
     <string name="confirm_delete_chapters">Opravdu chcete smazat vybrané kapitoly?</string>
@@ -105,7 +104,6 @@
     <string name="transition_pages_loading">Načítání stránek…</string>
     <string name="action_copy">Kopírovat</string>
     <string name="information_no_recent">Žádné nedávné aktualizace</string>
-    <string name="download_notifier_title_error">Chyba</string>
     <string name="download_notifier_unknown_error">Při stahování kapitoly došlo k neznámé chybě</string>
     <string name="download_notifier_download_paused">Stahování pozastaveno</string>
     <string name="label_download_queue">Stahovací fronta</string>
@@ -130,7 +128,6 @@
     <string name="pref_category_advanced">Pokročilé</string>
     <string name="pref_category_about">O aplikaci</string>
     <string name="pref_library_update_interval">Automatické aktualizace</string>
-    <string name="update_never">Vyp.</string>
     <string name="all">Vše</string>
     <string name="charging">Při nabíjení</string>
     <string name="default_category">Výchozí kategorie</string>
@@ -229,7 +226,7 @@
     <string name="action_next_page">Následující stránka</string>
     <string name="hide_notification_content">Skrýt obsah oznámení</string>
     <string name="lock_never">Nikdy</string>
-    <string name="lock_always">Vždy</string>
+    <string name="always">Vždy</string>
     <string name="lock_when_idle">Uzamknout při nečinnosti</string>
     <string name="pref_category_security">Bezpečnost a soukromí</string>
     <string name="pref_manage_notifications">Spravovat oznámení</string>
@@ -313,7 +310,6 @@
     <string name="information_cloudflare_bypass_failure">Nastala chyba při obcházení služby Cloudflare</string>
     <string name="notification_chapters_multiple">Kapitoly %1$s</string>
     <string name="notification_chapters_single_and_more">Kapitola %1$s a %2$d dalších</string>
-    <string name="notification_chapters_single">Kapitola %1$s</string>
     <string name="migration_help_guide">Návod k přesunu zdrojů</string>
     <string name="clear_history_confirmation">Jste si jistý/á? Všechna historie bude navždy ztracena.</string>
     <string name="pref_clear_history">Vymazat historii</string>
@@ -379,7 +375,6 @@
     <string name="local_invalid_format">Neplatný formát kapitoly</string>
     <string name="chapter_not_found">Kapitola nenalezena</string>
     <string name="restrictions">Omezení: %s</string>
-    <string name="action_display_local_badge">Lokální zdroj</string>
     <string name="error_sharing_cover">Při sdílení přebalu došlo k chybě</string>
     <string name="error_saving_cover">Při ukládání přebalu došlo k chybě</string>
     <string name="cover_saved">Přebal uložen</string>
@@ -407,7 +402,7 @@
     <string name="pref_highest">Nejvyšší</string>
     <string name="getting_started_guide">Příručka Začínáme</string>
     <string name="pref_tablet_ui_mode">Uživatelské rozhraní tabletu</string>
-    <string name="relative_time_today">Dnes</string>
+    <string name="today">Dnes</string>
     <string name="theme_tealturquoise">Modrozelená a Tyrkysová</string>
     <string name="pref_category_appearance">Vzhled</string>
     <string name="confirm_lock_change">Potvrďte změnu ověřením</string>
@@ -423,7 +418,7 @@
     <string name="label_warning">Varování</string>
     <string name="action_sort_count">Celkem položek</string>
     <string name="action_select_inverse">Vybrat obráceně</string>
-    <string name="action_display_language_badge">Jazyk</string>
+    <string name="language">Jazyk</string>
     <string name="update_72hour">Každé 3 dny</string>
     <string name="pref_verbose_logging">Podrobné protokolování</string>
     <string name="ext_update_all">Aktualizovat vše</string>
@@ -452,8 +447,6 @@
     <string name="pref_reset_viewer_flags_success">Všechna nastavení čtečky byla resetována</string>
     <string name="pref_reset_viewer_flags_summary">Resetuje režim čtení a orientaci všech sérií</string>
     <string name="pref_reset_viewer_flags">Resetování nastavení čtečky pro jednotlivé série</string>
-    <string name="ext_info_language">Jazyk</string>
-    <string name="ext_info_version">Verze</string>
     <string name="pref_reset_viewer_flags_error">Nastavení čtečky se nepodařilo resetovat</string>
     <string name="empty_screen">No, tohle je trapné</string>
     <string name="pref_navigate_pan">Posunutí širokých snímků</string>
@@ -698,7 +691,6 @@
     <string name="ext_unsigned_message">Toto rozšíření není podepsané, takže neexistuje žádný podpis, proti kterému by se dalo ověřit.</string>
     <string name="ext_malformed_message">V tomto rozšíření chybí informace, které aplikace potřebuje k jeho načtení.</string>
     <string name="ext_load_failed_message">Toto rozšíření vyhodilo při načítání chybu, takže nejsou k dispozici žádné jeho zdrojové kódy.</string>
-    <string name="ext_info_warning">Varování</string>
     <string name="ext_content_warning_safe">Bezpečné</string>
     <string name="ext_content_warning_mixed">Smíšené</string>
     <string name="ext_content_warning_nsfw">18+</string>

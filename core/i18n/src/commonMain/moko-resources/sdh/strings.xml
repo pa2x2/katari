@@ -85,8 +85,8 @@
     <string name="action_retry">دووبارەکردنەوە</string>
     <string name="action_display">پیشاندان</string>
     <string name="action_display_list">لیست</string>
-    <string name="action_display_local_badge">مانگای ناوخۆیی</string>
-    <string name="action_display_language_badge">زمان</string>
+    <string name="local_source">مانگای ناوخۆیی</string>
+    <string name="language">زمان</string>
     <string name="action_display_show_tabs">پیشاندانی خشتەبەندی کاتیگۆرییەکان</string>
     <string name="action_order_by_chapter_number">بە پێی ژمارەی چاپتەر</string>
     <string name="action_move_to_top">گواستنەوە بۆ سەرەوە</string>
@@ -144,12 +144,12 @@
     <string name="pref_category_security">سازکاری پارێزراوی</string>
     <string name="lock_with_biometrics">پێویست بە کردنەوە دەکات</string>
     <string name="lock_when_idle">قوفڵکردن لە کاتی ناچالاکیدا</string>
-    <string name="lock_always">هەمیشە</string>
+    <string name="always">هەمیشە</string>
     <string name="lock_never">هەرگیز</string>
     <string name="secure_screen">شاشە پارێزراو کردن</string>
     <string name="hide_notification_content">شاردنەوەی ناوەرۆکی ئاگانامە</string>
     <string name="secure_screen_summary">سکرین شۆت بلۆکردن و شاردنەوەی ناوەڕۆک، لە کاتی گۆڕین و دەرچوون لە بەرنامە</string>
-    <string name="relative_time_today">ئەمڕۆ</string>
+    <string name="today">ئەمڕۆ</string>
     <string name="pref_category_display">شێوازی پیشاندان</string>
     <string name="tapping_inverted_none">هیچ</string>
     <string name="tapping_inverted_vertical">ستوونی</string>

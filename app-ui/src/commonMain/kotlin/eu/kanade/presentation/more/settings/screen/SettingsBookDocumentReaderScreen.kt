@@ -333,7 +333,7 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                             BookDocumentReaderProgressStyle.BOTTOM_HAIRLINE to
                                 stringResource(MR.strings.book_document_reader_progress_bottom_hairline),
                             BookDocumentReaderProgressStyle.PERCENTAGE to
-                                stringResource(MR.strings.book_document_reader_progress_percentage),
+                                stringResource(MR.strings.percentage),
                         ),
                         title = stringResource(MR.strings.pref_book_document_reader_reading_progress_style),
                         visible = readingProgressVisible,

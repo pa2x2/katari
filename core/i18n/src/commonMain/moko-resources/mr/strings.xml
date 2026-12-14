@@ -78,7 +78,7 @@
     <string name="secure_screen_summary">अ‍ॅप्स स्विच करताना अॅप मधील सामग्री लपवा व स्क्रीनशॉट अवरोधित करा</string>
     <string name="secure_screen">स्क्रीन सुरक्षित करा</string>
     <string name="lock_never">कधीही नाही</string>
-    <string name="lock_always">नेहमी</string>
+    <string name="always">नेहमी</string>
     <string name="lock_when_idle">निष्क्रिय झाल्यावर लॉक करा</string>
     <string name="lock_with_biometrics">बिॉमेट्रिकस सह लॉक करा</string>
     <string name="pref_category_security">सुरक्षा</string>
@@ -160,7 +160,6 @@
     <string name="update_24hour">दररोज</string>
     <string name="update_12hour">दर १२ तासाला</string>
     <string name="update_6hour">दर ६ तासाला</string>
-    <string name="update_never">स्वतः करा</string>
     <string name="pref_library_update_interval">लायब्ररी अद्यतन वारंवारता</string>
     <string name="pref_category_display">दाखवा</string>
     <string name="hide_notification_content">सूचना सामग्री लपवा</string>

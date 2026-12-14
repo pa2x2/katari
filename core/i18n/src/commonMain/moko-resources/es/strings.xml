@@ -39,7 +39,6 @@
     <string name="pref_category_advanced">Avanzado</string>
     <string name="pref_category_about">Acerca de</string>
     <string name="pref_library_update_interval">Actualizaciones automáticas</string>
-    <string name="update_never">No</string>
     <string name="update_6hour">Cada 6 horas</string>
     <string name="update_12hour">Cada 12 horas</string>
     <string name="update_24hour">Diarias</string>
@@ -94,7 +93,7 @@
     <string name="licensed">Con licencia</string>
     <string name="remove_from_library">Eliminar de biblioteca</string>
     <string name="display_mode_chapter">Capítulo %1$s</string>
-    <string name="chapter_error">Error</string>
+    <string name="error">Error</string>
     <string name="show_title">Título de la fuente</string>
     <string name="show_chapter_number">Número de capítulo</string>
     <string name="sort_by_source">Por fuente</string>
@@ -112,7 +111,6 @@
     <string name="information_no_downloads">No hay descargas</string>
     <string name="information_no_recent">No hay actualizaciones recientes</string>
     <string name="information_empty_library">Tu biblioteca está vacía</string>
-    <string name="download_notifier_title_error">Error</string>
     <string name="download_notifier_unknown_error">No se ha podido descargar el capítulo debido a un error inesperado</string>
     <string name="categories">Categorías</string>
     <string name="manga">Contenido de la biblioteca</string>
@@ -160,7 +158,6 @@
     <string name="creating_backup">Creando copia de seguridad</string>
     <string name="local_source">Fuente local</string>
     <string name="delete_downloads_for_manga">¿Quieres borrar los capítulos descargados?</string>
-    <string name="chapter_paused">Pausado</string>
     <string name="error_category_exists">¡Ya existe una categoría con este nombre!</string>
     <string name="snack_add_to_library">¿Añadir manga a la biblioteca?</string>
     <string name="picture_saved">Imagen guardada</string>
@@ -233,7 +230,7 @@
     <string name="pref_category_security">Seguridad y privacidad</string>
     <string name="lock_with_biometrics">Desbloqueo biométrico</string>
     <string name="lock_when_idle">Bloquear por inactividad</string>
-    <string name="lock_always">Siempre</string>
+    <string name="always">Siempre</string>
     <string name="lock_never">Nunca</string>
     <string name="secure_screen">Pantalla segura</string>
     <string name="ext_updates_pending">Actualizaciones pendientes</string>
@@ -242,7 +239,6 @@
     <string name="information_webview_outdated">Actualiza la aplicación WebView para mejorar la compatibilidad</string>
     <string name="secure_screen_summary">Activando «pantalla segura» ocultas la vista previa del contenido de la ventana al cambiar de aplicación y se bloquean las capturas de pantalla</string>
     <string name="pref_category_display">Visualización</string>
-    <string name="notification_chapters_single">Capítulo %1$s</string>
     <string name="notification_chapters_single_and_more">Capítulo %1$s y %2$d más</string>
     <string name="notification_chapters_multiple">Capítulos %1$s</string>
     <string name="hide_notification_content">Ocultar el contenido de las notificaciones</string>
@@ -382,7 +378,6 @@
     <string name="pref_app_theme">Esquema de colores</string>
     <string name="action_start_downloading_now">Empezar la descarga</string>
     <string name="cancel_all_for_series">Cancelar todo para esta serie</string>
-    <string name="action_display_local_badge">Contenido local</string>
     <string name="information_empty_category_dialog">Todavía no existen categorías.</string>
     <string name="error_no_match">No se han encontrado coincidencias</string>
     <string name="source_unsupported">Fuente no soportada</string>
@@ -409,7 +404,7 @@
     <string name="pref_highest">Más alta</string>
     <string name="pref_hide_threshold">Sensibilidad para ocultar automáticamente el menú al desplazarse</string>
     <string name="pref_inverted_colors">Invertir colores</string>
-    <string name="relative_time_today">Hoy</string>
+    <string name="today">Hoy</string>
     <string name="theme_tealturquoise">Azul marino y turquesa</string>
     <string name="pref_category_appearance">Apariencia</string>
     <string name="confirm_lock_change">Identifícate para confirmar el cambio</string>
@@ -425,7 +420,7 @@
     <string name="pref_verbose_logging">Registro detallado</string>
     <string name="pref_verbose_logging_summary">Mostrar registros detallados en el registro del sistema (reduce el rendimiento de la aplicación)</string>
     <string name="label_warning">Advertencia</string>
-    <string name="action_display_language_badge">Idioma</string>
+    <string name="language">Idioma</string>
     <string name="update_72hour">Cada 3 días</string>
     <string name="ext_update_all">Actualizar todas</string>
     <string name="database_clean">Base de datos limpia</string>
@@ -456,8 +451,6 @@
     <string name="pref_reset_viewer_flags">Restablecer los ajustes del visor en cada serie</string>
     <string name="pref_reset_viewer_flags_error">No se pudieron restablecer los ajustes del visor</string>
     <string name="empty_screen">Houston, tenemos un problema</string>
-    <string name="ext_info_version">Versión</string>
-    <string name="ext_info_language">Idioma</string>
     <string name="network_not_metered">Solo en conexiones no medidas</string>
     <string name="custom_cover">Portada personalizada</string>
     <string name="not_installed">Sin instalar</string>

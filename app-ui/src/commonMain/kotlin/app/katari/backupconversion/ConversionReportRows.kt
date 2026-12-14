@@ -253,7 +253,7 @@ private val Kind.title: StringResource
         Kind.LIBRARY -> MR.strings.label_library
         Kind.CATEGORIES -> MR.strings.categories
         Kind.PROGRESS_AND_HISTORY -> MR.strings.backup_conversion_kind_progress
-        Kind.MERGED_ENTRIES -> MR.strings.backup_conversion_kind_merged
+        Kind.MERGED_ENTRIES -> MR.strings.merged_entries
         Kind.CUSTOM_INFO -> MR.strings.backup_conversion_kind_custom_info
         Kind.APP_SETTINGS -> MR.strings.app_settings
         Kind.EXTENSION_SETTINGS -> MR.strings.extension_settings

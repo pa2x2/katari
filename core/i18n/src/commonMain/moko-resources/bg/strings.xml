@@ -52,7 +52,6 @@
     <string name="pref_category_advanced">Разширени настройки</string>
     <string name="pref_category_about">За приложението</string>
     <string name="pref_library_update_interval">Автоматини ъпдейти</string>
-    <string name="update_never">Изключено</string>
     <string name="update_6hour">На всеки 6 часа</string>
     <string name="update_12hour">На всеки 12 часа</string>
     <string name="update_24hour">Ежедневно</string>
@@ -119,7 +118,7 @@
     <string name="licensed">Лицензирана</string>
     <string name="remove_from_library">Премахни от библиотеката</string>
     <string name="display_mode_chapter">Глава %1$s</string>
-    <string name="chapter_error">Грешка</string>
+    <string name="error">Грешка</string>
     <string name="show_title">Оригинално заглавие</string>
     <string name="show_chapter_number">Номер на главата</string>
     <string name="sort_by_source">По източник</string>
@@ -146,7 +145,6 @@
     <string name="information_no_recent">Нямате нови глави</string>
     <string name="information_empty_library">Библиотеката Ви е празна</string>
     <string name="download_notifier_downloader_title">Изтегли</string>
-    <string name="download_notifier_title_error">Грешка</string>
     <string name="download_notifier_unknown_error">Получи се неочаквана грешка при изтеглянето на главата</string>
     <string name="categories">Категории</string>
     <string name="manga">Манга</string>
@@ -167,7 +165,6 @@
     <string name="creating_backup">Създаване на резервно копие</string>
     <string name="local_source">Локални</string>
     <string name="delete_downloads_for_manga">Да се изтрият ли изтеглените глави?</string>
-    <string name="chapter_paused">На пауза</string>
     <string name="download_notifier_download_paused">Изтеглянето спряно</string>
     <string name="other_source">Други</string>
     <string name="action_global_search_hint">Глобално търсене…</string>
@@ -229,7 +226,6 @@
     <string name="information_cloudflare_bypass_failure">Грешка при минаването през Cloudflare</string>
     <string name="notification_chapters_multiple">Глави %1$s</string>
     <string name="notification_chapters_single_and_more">Глава %1$s и %2$d още</string>
-    <string name="notification_chapters_single">Глава %1$s</string>
     <string name="recent_manga_time">Гл. %1$s - %2$s</string>
     <string name="updating_library">Обновяване на библиотеката</string>
     <string name="manga_info_collapse">По-малко</string>
@@ -260,7 +256,7 @@
     <string name="hide_notification_content">Скривай съдържанието на уведомленията</string>
     <string name="secure_screen_summary">Скрий съдържанието на приложението и блокирай снимките на екрана</string>
     <string name="lock_never">Никога</string>
-    <string name="lock_always">Винаги</string>
+    <string name="always">Винаги</string>
     <string name="lock_when_idle">Заключи при неактивност</string>
     <string name="lock_with_biometrics">Изискване на отключване</string>
     <string name="pref_category_security">Сигурност</string>
@@ -356,7 +352,6 @@
     <string name="pref_dns_over_https">DNS пред HTTPS</string>
     <string name="action_sort_count">Общ брой манга</string>
     <string name="action_sort_chapter_fetch_date">Дата на получаване</string>
-    <string name="action_display_local_badge">Локална манга</string>
     <string name="pref_hide_threshold">Чувствителност за скриване на менюто при превъртане</string>
     <string name="pref_highest">Най-висока</string>
     <string name="unread">Непрочетена</string>
@@ -410,8 +405,8 @@
     <string name="chapter_settings_updated">Стандартните настройки на главите бяха обновени</string>
     <string name="action_previous_page">Предишна страница</string>
     <string name="action_next_page">Следваща страница</string>
-    <string name="action_display_language_badge">Език</string>
-    <string name="relative_time_today">Днес</string>
+    <string name="language">Език</string>
+    <string name="today">Днес</string>
     <string name="ext_app_info">Информация</string>
     <string name="pref_show_navigation_mode_summary">Покажи зони за натискане, когато четецът се отвори</string>
     <string name="pref_dual_page_invert">Обърни позициите на разделените широки страници</string>
@@ -439,7 +434,6 @@
     <string name="update_already_running">Обновява се</string>
     <string name="not_installed">Не е инсталиран</string>
     <string name="rotation_reverse_portrait">Обърнат портрет</string>
-    <string name="ext_info_language">Език</string>
     <string name="crash_screen_title">Опаа!</string>
     <string name="auto_download_while_reading">Автоматично изтегляне при четене</string>
     <string name="description_placeholder">Няма описание</string>
@@ -474,7 +468,6 @@
     <string name="webview_data_deleted">Данните на WebView изчистени</string>
     <string name="pref_reset_viewer_flags_error">Настройките на четеца не можаха да бъдат нулирани</string>
     <string name="action_remove_everything">Премахни всичко</string>
-    <string name="ext_info_version">Версия</string>
     <string name="on_hiatus">Прекъсната за неопределен период</string>
     <string name="custom_cover">Корица по избор</string>
     <string name="action_search_hint">Търсене…</string>

@@ -93,14 +93,13 @@
     <string name="update_24hour">Diariamente</string>
     <string name="update_12hour">Cada 12 horas</string>
     <string name="update_6hour">Cada 6 horas</string>
-    <string name="update_never">Desactivadas</string>
     <string name="pref_library_update_interval">Actualizacións automáticas</string>
     <string name="pref_category_display">Amosar</string>
     <string name="hide_notification_content">Esconder o contido das notificacións</string>
     <string name="secure_screen_summary">O modo discreto esconde o contido da aplicación ao cambiar entre aplicacións e bloquea as capturas de pantalla</string>
     <string name="secure_screen">Modo discreto</string>
     <string name="lock_never">Nunca</string>
-    <string name="lock_always">Sempre</string>
+    <string name="always">Sempre</string>
     <string name="lock_when_idle">Bloquear por inactividade</string>
     <string name="lock_with_biometrics">Requerir desbloqueo</string>
     <string name="file_picker_error">Non se atopou unha aplicación para seleccionar ficheiros</string>
@@ -211,8 +210,7 @@
     <string name="pref_app_theme">Tema da aplicación</string>
     <string name="pref_browse_summary">Fontes, extensións, procura global</string>
     <string name="theme_tidalwave">Maremoto</string>
-    <string name="relative_time_today">Hoxe</string>
-    <string name="ext_info_version">Versión</string>
+    <string name="today">Hoxe</string>
     <string name="ext_install_service_notif">Instalando a extensión…</string>
     <string name="ext_installer_legacy">Clásico</string>
     <string name="pref_grayscale">Escala de grises</string>
@@ -328,7 +326,6 @@
     <string name="action_sort_chapter_fetch_date">Data de obtención dos capítulos</string>
     <string name="label_warning">Advertencia</string>
     <string name="confirm_lock_change">Identifícate para confirmar o cambio</string>
-    <string name="action_display_local_badge">Fonte local</string>
     <string name="action_remove_everything">Quitar todo</string>
     <string name="theme_lavender">Lavanda</string>
     <string name="nav_zone_right">Dereita</string>
@@ -360,7 +357,7 @@
     <string name="local_filter_order_by">Ordenar por</string>
     <string name="no_results_found">Non se atoparon resultados</string>
     <string name="action_search_hint">Procurar…</string>
-    <string name="action_display_language_badge">Idioma</string>
+    <string name="language">Idioma</string>
     <string name="action_display_cover_only_grid">Cuadrícula con só portadas</string>
     <string name="date">Data</string>
     <string name="popular">Popular</string>
@@ -368,7 +365,6 @@
     <string name="nav_zone_next">Seguinte</string>
     <string name="rotation_type">Tipo de rotación</string>
     <string name="pref_lowest">A máis baixa</string>
-    <string name="ext_info_language">Idioma</string>
     <string name="ext_installer_pref">Instalador</string>
     <string name="on">Activado</string>
     <string name="off">Desactivado</string>
@@ -414,12 +410,10 @@
     <string name="updating_category">Actualizando a categoría</string>
     <string name="unknown_error">Erro descoñecido</string>
     <string name="also_set_chapter_settings_for_library">Aplicar tamén a tódolos elementos da miña biblioteca</string>
-    <string name="chapter_paused">En pausa</string>
     <string name="show_title">Título da fonte</string>
     <string name="decode_image_error">Non se puido cargar a imaxe</string>
     <string name="transition_no_previous">Non hai ningún capítulo anterior</string>
     <string name="page_list_empty_error">Non se atopou ningunha páxina</string>
-    <string name="notification_chapters_single">Capítulo %1$s</string>
     <string name="information_webview_outdated">Actualiza a aplicación de WebView para mellorar a compatibilidade</string>
     <string name="getting_started_guide">Guía de introdución</string>
     <string name="information_cloudflare_bypass_failure">Non se puido evitar Cloudflare</string>
@@ -430,7 +424,7 @@
     <string name="manga_info_expand">Máis</string>
     <string name="copied_to_clipboard_plain">Copiado ao portapapeis</string>
     <string name="display_mode_chapter">Capítulo %1$s</string>
-    <string name="chapter_error">Erro</string>
+    <string name="error">Erro</string>
     <string name="custom_filter">Filtro personalizado</string>
     <string name="not_applicable">Non dispoñible</string>
     <string name="notification_first_add_to_library">Engade o elemento a túa biblioteca antes de facer isto</string>
@@ -450,7 +444,6 @@
     <string name="crash_screen_restart_application">Reinicia a aplicación</string>
     <string name="update_check_open">Abrir no GitHub</string>
     <string name="download_notifier_downloader_title">Xestor de descargas</string>
-    <string name="download_notifier_title_error">Erro</string>
     <string name="download_notifier_download_paused">Descargas en pausa</string>
     <string name="channel_progress">Progreso</string>
     <string name="manga_info_collapse">Menos</string>

@@ -59,7 +59,6 @@
     <string name="pref_category_advanced">Lanjutan</string>
     <string name="pref_category_about">Tentang</string>
     <string name="pref_library_update_interval">Pembaruan otomatis</string>
-    <string name="update_never">Matikan</string>
     <string name="update_6hour">Tiap 6 jam</string>
     <string name="update_12hour">Tiap 12 jam</string>
     <string name="update_24hour">Tiap hari</string>
@@ -137,8 +136,7 @@
     <string name="remove_from_library">Hapus dari pustaka</string>
     <string name="delete_downloads_for_manga">Hapus bab terunduh?</string>
     <string name="display_mode_chapter">Bab %1$s</string>
-    <string name="chapter_error">Kesalahan</string>
-    <string name="chapter_paused">Jeda</string>
+    <string name="error">Kesalahan</string>
     <string name="show_title">Judul</string>
     <string name="show_chapter_number">Nomor bab</string>
     <string name="sort_by_source">Sumber</string>
@@ -164,7 +162,6 @@
     <string name="information_no_recent">Tidak ada pembaruan terkini</string>
     <string name="information_empty_library">Pustaka Anda kosong</string>
     <string name="download_notifier_downloader_title">Pengunduh</string>
-    <string name="download_notifier_title_error">Gagal</string>
     <string name="download_notifier_unknown_error">Terjadi kesalahan saat mengunduh bab</string>
     <string name="download_notifier_download_paused">Unduhan dijeda</string>
     <string name="action_display_download_badge">Diunduh</string>
@@ -235,7 +232,7 @@
     <string name="label_more">Lainnya</string>
     <string name="lock_with_biometrics">Memerlukan buka kunci</string>
     <string name="lock_when_idle">Kunci saat diam</string>
-    <string name="lock_always">Selalu</string>
+    <string name="always">Selalu</string>
     <string name="lock_never">Tidak pernah</string>
     <string name="ext_updates_pending">Pembaruan tertunda</string>
     <string name="pref_cutout_short">Tampilkan konten di area yang terpotong</string>
@@ -246,7 +243,6 @@
     <string name="information_webview_outdated">Harap perbarui aplikasi WebView untuk kompatibilitas yang lebih baik</string>
     <string name="secure_screen">Amankan layar</string>
     <string name="pref_category_display">Tampilan</string>
-    <string name="notification_chapters_single">Bab %1$s</string>
     <string name="notification_chapters_single_and_more">Bab %1$s dan %2$d lainnya</string>
     <string name="notification_chapters_multiple">Bab %1$s</string>
     <string name="label_sources">Sumber</string>
@@ -378,7 +374,6 @@
     <string name="pref_dual_page_invert">Balikkan penempatan halaman pemisah</string>
     <string name="pref_show_navigation_mode_summary">Tunjukkan secara singkat saat pembaca dibuka</string>
     <string name="restrictions">Batasan: %s</string>
-    <string name="action_display_local_badge">Sumber lokal</string>
     <string name="error_sharing_cover">Gagal berbagi sampul</string>
     <string name="error_saving_cover">Gagal menyimpan sampul</string>
     <string name="cover_saved">Sampul disimpan</string>
@@ -405,7 +400,7 @@
     <string name="pref_high">Tinggi</string>
     <string name="pref_highest">Tertinggi</string>
     <string name="pref_inverted_colors">Terbalik</string>
-    <string name="relative_time_today">Hari Ini</string>
+    <string name="today">Hari Ini</string>
     <string name="getting_started_guide">Panduan awal mulai</string>
     <string name="theme_tealturquoise">Teal &amp; Pirus</string>
     <string name="pref_category_appearance">Tampilan</string>
@@ -425,7 +420,7 @@
     <string name="pref_verbose_logging">Pencatatan berlebihan</string>
     <string name="pref_custom_color_filter">Filter warna kustom</string>
     <string name="pref_custom_brightness">Atur kecerahan</string>
-    <string name="action_display_language_badge">Bahasa</string>
+    <string name="language">Bahasa</string>
     <string name="update_72hour">Tiap 3 hari</string>
     <string name="ext_update_all">Perbarui semuanya</string>
     <string name="database_clean">Tidak ada yang perlu dibersihkan</string>
@@ -456,8 +451,6 @@
     <string name="pref_reset_viewer_flags_summary">Atur ulang mode dan orientasi dari semua seri</string>
     <string name="empty_screen">Yah, ini aneh</string>
     <string name="pref_reset_viewer_flags_error">Tidak bisa mengatur ulang setelan pembaca</string>
-    <string name="ext_info_version">Versi</string>
-    <string name="ext_info_language">Bahasa</string>
     <string name="network_not_metered">Hanya di jaringan tanpa batasan</string>
     <string name="custom_cover">Sampul kustom</string>
     <string name="not_installed">Tidak terinstall</string>
@@ -693,7 +686,6 @@
     <string name="ext_unsigned_message">Ekstensi ini tidak ditandatangani, sehingga tidak ada tanda tangan yang dapat dicocokkan.</string>
     <string name="ext_malformed_message">Ekstensi ini kehilangan informasi yang dibutuhkan aplikasi untuk memuatnya.</string>
     <string name="ext_load_failed_message">Ekstensi ini mengalami kesalahan saat memuat, sehingga tidak ada sumbernya yang tersedia.</string>
-    <string name="ext_info_warning">Peringatan</string>
     <string name="ext_content_warning_safe">Aman</string>
     <string name="ext_content_warning_mixed">Campuran</string>
     <string name="ext_content_warning_mixed_description">Sumber dari ekstensi ini mungkin berisi konten aman maupun 18+.</string>

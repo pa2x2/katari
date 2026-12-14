@@ -53,7 +53,7 @@ internal fun SettingSyncMarkButton(mark: SyncMark, role: TextRole, open: Boolean
     InlineIconButton(
         imageVector = if (mark.synced) MaterialSymbols.Rounded.CloudSync else platformPresentation.thisDeviceIcon,
         contentDescription = stringResource(
-            if (mark.synced) MR.strings.sync_mark_synced else MR.strings.sync_mark_this_device,
+            if (mark.synced) MR.strings.sync_choice_synced else MR.strings.sync_mark_this_device,
         ),
         role = role,
         tone = ContentTone.Secondary,

@@ -28,7 +28,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         childCountPlural = MR.plurals.anime_num_episodes,
         completedChildCountPlural = MR.plurals.activity_completed_episodes,
         missingChildCountPlural = MR.plurals.missing_episodes,
-        childCountReasonLabel = MR.strings.possible_duplicates_reason_episode_count,
+        childCountReasonLabel = MR.strings.episodes,
         mergeTargetsNoteLabel = MR.strings.merge_targets_note_anime,
         mergeTargetsAllLabel = MR.strings.merge_targets_all_anime,
         noPinnedSourcesLabel = MR.strings.no_pinned_sources_anime,
@@ -62,7 +62,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         partialProgress = EntryPartialProgressPresentation.Fixed(MR.strings.label_started),
         updateNotification = EntryUpdateNotificationVocabulary(
             childGeneric = MR.plurals.notification_episodes_generic,
-            childSingle = MR.strings.notification_episodes_single,
+            childSingle = MR.strings.display_mode_episode,
             childSingleAndMore = MR.strings.notification_episodes_single_and_more,
             childMultiple = MR.strings.notification_episodes_multiple,
             childMultipleAndMore = MR.plurals.notification_episodes_multiple_and_more,

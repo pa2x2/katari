@@ -65,7 +65,6 @@
     <string name="pref_category_advanced">Rozšírené</string>
     <string name="pref_category_about">O Aplikácii</string>
     <string name="pref_library_update_interval">Automatické aktualizácie</string>
-    <string name="update_never">Vyp.</string>
     <string name="update_6hour">Každých 6 hodín</string>
     <string name="update_12hour">Každých 12 hodín</string>
     <string name="update_24hour">Raz za deň</string>
@@ -177,8 +176,7 @@
     <string name="copied_to_clipboard">Skopírované do schránky: \n%1$s</string>
     <string name="source_not_installed">Zdroj nie je nainštalovaný: %1$s</string>
     <string name="display_mode_chapter">Kapitola %1$s</string>
-    <string name="chapter_error">Chyba</string>
-    <string name="chapter_paused">Pozastavené</string>
+    <string name="error">Chyba</string>
     <string name="show_title">Názov zdroja</string>
     <string name="show_chapter_number">Číslo kapitoly</string>
     <string name="sort_by_source">Podľa zdroja</string>
@@ -214,7 +212,6 @@
     <string name="information_no_recent">Žiadne nedávne aktualizácie</string>
     <string name="information_empty_library">Vaša knižnica je prázdna</string>
     <string name="download_notifier_downloader_title">Preberanie</string>
-    <string name="download_notifier_title_error">Chyba</string>
     <string name="download_notifier_unknown_error">Kapitolu sa nepodarilo stiahnuť z dôvodu neočakávanej chyby</string>
     <string name="download_notifier_download_paused">Sťahovanie bolo pozastavené</string>
     <string name="channel_common">Bežný</string>
@@ -244,7 +241,6 @@
     <string name="label_more">Viac</string>
     <string name="notification_chapters_multiple">Kapitoly %1$s</string>
     <string name="notification_chapters_single_and_more">Kapitola %1$s a %2$d ďalšie</string>
-    <string name="notification_chapters_single">Kapitola %1$s</string>
     <string name="secure_screen">Zabezpečená obrazovka</string>
     <string name="theme_system">Podľa systému</string>
     <string name="theme_tako">Tako</string>
@@ -258,8 +254,7 @@
     <string name="action_order_by_upload_date">Podľa dátumu nahratia</string>
     <string name="action_start">Začať</string>
     <string name="action_display_cover_only_grid">Mriežka len s obalmi</string>
-    <string name="action_display_local_badge">Lokálny zdroj</string>
-    <string name="action_display_language_badge">Jazyk</string>
+    <string name="language">Jazyk</string>
     <string name="action_pin">Pripnúť</string>
     <string name="cancel_all_for_series">Zrušiť všetko pre túto sériu</string>
     <string name="action_order_by_chapter_number">Podľa čísla kapitoly</string>
@@ -287,9 +282,9 @@
     <string name="pref_category_security">Bezpečnosť</string>
     <string name="lock_with_biometrics">Vyžaduje odomknutie</string>
     <string name="lock_when_idle">Uzamknúť pri nečinnosti</string>
-    <string name="lock_always">Vždy</string>
+    <string name="always">Vždy</string>
     <string name="lock_never">Nikdy</string>
-    <string name="relative_time_today">Dnes</string>
+    <string name="today">Dnes</string>
     <string name="restrictions">Obmedzenia: %s</string>
     <string name="pref_library_update_refresh_metadata">Automatický obnoviť metadata</string>
     <string name="pref_library_update_refresh_metadata_summary">Pri aktualizácii knižnice skontrolujte nový obal a podrobnosti</string>
@@ -367,7 +362,6 @@
     <string name="pref_remove_bookmarked_chapters">Povoliť odstraňovanie kapitol so záložkami</string>
     <string name="channel_ext_updates">Aktualizácie rozšírení</string>
     <string name="pref_app_language">Jazyk aplikácie</string>
-    <string name="ext_info_language">Jazyk</string>
     <string name="ext_installer_pref">Inštalátor</string>
     <string name="ext_installer_shizuku_stopped">Shizuku nebeží</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Nainštalujte a spustite Shizuku, aby ste mohli používať Shizuku ako inštalátor rozšírení.</string>
@@ -416,7 +410,6 @@
     <string name="multi_lang">Viacjazyčné</string>
     <string name="no_chapters_error">Nenašli sa žiadne kapitoly</string>
     <string name="ext_app_info">Informácie o aplikácii</string>
-    <string name="ext_info_version">Verzia</string>
     <string name="pref_cutout_short">Zobraziť obsah v oblasti výrezu</string>
     <string name="tapping_inverted_horizontal">Horizontálne</string>
     <string name="disabled_nav">Zakázané</string>

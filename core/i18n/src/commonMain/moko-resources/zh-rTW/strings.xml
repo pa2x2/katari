@@ -64,7 +64,6 @@
     <string name="pref_category_advanced">進階</string>
     <string name="pref_category_about">關於</string>
     <string name="pref_library_update_interval">自動更新</string>
-    <string name="update_never">關閉</string>
     <string name="update_6hour">每 6 小時</string>
     <string name="update_12hour">每 12 小時</string>
     <string name="update_24hour">每天</string>
@@ -110,14 +109,12 @@
     <string name="password">密碼</string>
     <string name="copied_to_clipboard">已複製到剪貼簿： \n「%1$s」</string>
     <string name="source_not_installed">來源未安裝：%1$s</string>
-    <string name="chapter_error">錯誤</string>
-    <string name="chapter_paused">已暫停</string>
+    <string name="error">錯誤</string>
     <string name="picture_saved">圖片已儲存</string>
     <string name="set_as_cover">設為封面</string>
     <string name="cover_updated">已更新封面</string>
     <string name="action_copy">副本</string>
     <string name="information_no_downloads">尚無下載作業</string>
-    <string name="download_notifier_title_error">錯誤</string>
     <string name="download_notifier_download_paused">下載已暫停</string>
     <string name="pref_crop_borders">邊緣裁剪</string>
     <string name="pref_color_filter_mode">濾鏡融合機制</string>
@@ -232,7 +229,7 @@
     <string name="label_more">其他</string>
     <string name="manga_info_expand">更多</string>
     <string name="lock_never">永不</string>
-    <string name="lock_always">立即</string>
+    <string name="always">立即</string>
     <string name="lock_when_idle">閒置時鎖定</string>
     <string name="lock_with_biometrics">上鎖應用程式</string>
     <string name="secure_screen_summary">在切換應用程式時隱藏預覽，並禁止擷取螢幕畫面</string>
@@ -299,7 +296,6 @@
     <string name="tapping_inverted_none">無</string>
     <string name="restore_duration">%1$02d 分， %2$02d 秒</string>
     <string name="recent_manga_time">第 %1$s 章 - %2$s</string>
-    <string name="notification_chapters_single">第 %1$s 章</string>
     <string name="notification_chapters_multiple">第 %1$s 章</string>
     <string name="notification_chapters_single_and_more">第 %1$s 章以及另外 %2$d 章</string>
     <string name="whats_new">更新日誌</string>
@@ -382,7 +378,6 @@
     <string name="restrictions">限制：%s</string>
     <string name="local_filter_order_by">排序</string>
     <string name="local_invalid_format">無效的章節格式</string>
-    <string name="action_display_local_badge">本機來源</string>
     <string name="information_empty_category_dialog">你目前沒有任何類別</string>
     <string name="error_sharing_cover">分享封面時發生錯誤</string>
     <string name="error_saving_cover">儲存封面時發生錯誤</string>
@@ -410,7 +405,7 @@
     <string name="theme_tealturquoise">綠松色</string>
     <string name="confirm_lock_change">驗證以確認變更</string>
     <string name="pref_category_appearance">外觀</string>
-    <string name="relative_time_today">今天</string>
+    <string name="today">今天</string>
     <string name="label_default">預設</string>
     <string name="pref_tablet_ui_mode">平板電腦介面</string>
     <string name="getting_started_guide">入門指南</string>
@@ -422,7 +417,7 @@
     <string name="ext_installer_pref">套件安裝程式</string>
     <string name="ext_install_service_notif">正在安裝擴充套件…</string>
     <string name="action_sort_count">作品總數</string>
-    <string name="action_display_language_badge">語言</string>
+    <string name="language">語言</string>
     <string name="label_warning">警告</string>
     <string name="pref_verbose_logging">錄製詳細記錄</string>
     <string name="pref_verbose_logging_summary">傾印詳細記錄至系統日誌 (將降低應用程式效能)</string>
@@ -456,8 +451,6 @@
     <string name="pref_reset_viewer_flags_success">已重設所有閱讀器設定</string>
     <string name="pref_reset_viewer_flags_error">無法重設閱讀器設定</string>
     <string name="empty_screen">呃…尷尬了</string>
-    <string name="ext_info_version">版本</string>
-    <string name="ext_info_language">語言</string>
     <string name="network_not_metered">僅透過吃到飽網路</string>
     <string name="custom_cover">自訂封面</string>
     <string name="not_installed">未安裝</string>
@@ -698,7 +691,6 @@
     <string name="ext_unsigned_message">此擴充套件未經簽署，因此沒有可供核對的簽章。</string>
     <string name="ext_malformed_message">此擴充套件缺少應用程式載入所需的資訊。</string>
     <string name="ext_load_failed_message">此擴充套件在載入時發生錯誤，因此其所有來源皆無法使用。</string>
-    <string name="ext_info_warning">警告</string>
     <string name="ext_content_warning_safe">安全</string>
     <string name="ext_content_warning_mixed">混合</string>
     <string name="ext_content_warning_nsfw">18+</string>

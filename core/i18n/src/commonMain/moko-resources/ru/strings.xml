@@ -42,7 +42,7 @@
     <string name="black_background">Чёрный</string>
     <string name="cache_delete_error">Возникла ошибка при очистке</string>
     <string name="cache_deleted">Кэш очищен, %1$d файлов удалено</string>
-    <string name="chapter_error">Ошибка</string>
+    <string name="error">Ошибка</string>
     <string name="chapter_progress">Страница: %1$d</string>
     <string name="chapters">Главы</string>
     <string name="charging">Когда заряжается</string>
@@ -62,7 +62,6 @@
     <string name="disabled">Отключено</string>
     <string name="display_mode_chapter">Глава %1$s</string>
     <string name="download_notifier_downloader_title">Загрузчик</string>
-    <string name="download_notifier_title_error">Ошибка</string>
     <string name="download_notifier_unknown_error">Невозможно скачать главу из-за непредвиденной ошибки</string>
     <string name="download_unread">Непрочитанные главы</string>
     <string name="error_category_exists">Категория с таким названием уже существует!</string>
@@ -136,7 +135,6 @@
     <string name="update_24hour">Ежедневно</string>
     <string name="update_48hour">Каждые 2 дня</string>
     <string name="update_6hour">Каждые 6 часов</string>
-    <string name="update_never">Выключено</string>
     <string name="updating_category">Обновление категории</string>
     <string name="username">Имя пользователя</string>
     <string name="version">Версия</string>
@@ -151,7 +149,6 @@
     <string name="action_undo">Отменить</string>
     <string name="backup_created">Резервная копия создана</string>
     <string name="categories">Категории</string>
-    <string name="chapter_paused">Пауза</string>
     <string name="creating_backup">Создание резервной копии</string>
     <string name="default_category">Основная категория</string>
     <string name="default_category_summary">Спрашивать</string>
@@ -241,7 +238,7 @@
     <string name="pref_category_security">Безопасность и конфиденциальность</string>
     <string name="lock_with_biometrics">Блокировка биометрией</string>
     <string name="lock_when_idle">Блокировать при бездействии</string>
-    <string name="lock_always">Всегда</string>
+    <string name="always">Всегда</string>
     <string name="lock_never">Никогда</string>
     <string name="secure_screen">Защита экрана приложения</string>
     <string name="ext_updates_pending">Доступны обновления</string>
@@ -250,7 +247,6 @@
     <string name="information_webview_outdated">Пожалуйста, обновите WebView для лучшей совместимости</string>
     <string name="notification_chapters_single_and_more">Глава %1$s и ещё %2$d</string>
     <string name="notification_chapters_multiple">Главы %1$s</string>
-    <string name="notification_chapters_single">Глава %1$s</string>
     <string name="pref_category_display">Отображение</string>
     <string name="updating_library">Обновление библиотеки</string>
     <string name="hide_notification_content">Скрыть содержимое уведомлений</string>
@@ -388,7 +384,6 @@
     <string name="local_invalid_format">Недопустимый формат глав</string>
     <string name="chapter_not_found">Глава не найдена</string>
     <string name="restrictions">Ограничения: %s</string>
-    <string name="action_display_local_badge">Источник на устройстве</string>
     <string name="off">Выключено</string>
     <string name="on">Включено</string>
     <string name="error_sharing_cover">Ошибка отправки обложки</string>
@@ -415,7 +410,7 @@
     <string name="pref_highest">Самая высокая</string>
     <string name="pref_hide_threshold">Чувствительность скрытия меню при прокрутке</string>
     <string name="pref_inverted_colors">Цвета наоборот</string>
-    <string name="relative_time_today">Сегодня</string>
+    <string name="today">Сегодня</string>
     <string name="theme_tealturquoise">Бирюзовая</string>
     <string name="confirm_lock_change">Выполните аутентификацию, чтобы подтвердить изменение</string>
     <string name="label_default">По умолчанию</string>
@@ -432,7 +427,7 @@
     <string name="action_sort_count">Всего серий</string>
     <string name="pref_verbose_logging">Подробное ведение журнала</string>
     <string name="pref_verbose_logging_summary">Записывать подробный журнал в системный журнал (Снижает производительность приложения)</string>
-    <string name="action_display_language_badge">Язык</string>
+    <string name="language">Язык</string>
     <string name="label_warning">Предупреждение</string>
     <string name="update_72hour">Каждые 3 дня</string>
     <string name="ext_update_all">Обновить все</string>
@@ -464,9 +459,6 @@
     <string name="pref_reset_viewer_flags_success">Все настройки читалки сброшены</string>
     <string name="pref_reset_viewer_flags_error">Не удалось сбросить настройки читалки</string>
     <string name="empty_screen">Упс, ошибочка вышла</string>
-    <string name="ext_info_version">Версия</string>
-    <string name="ext_info_language">Язык</string>
-    <string name="ext_info_warning">Предупреждение</string>
     <string name="ext_content_warning_safe">Безопасное</string>
     <string name="ext_content_warning_mixed">Смешанное</string>
     <string name="ext_content_warning_nsfw">Для взрослых (18+)</string>

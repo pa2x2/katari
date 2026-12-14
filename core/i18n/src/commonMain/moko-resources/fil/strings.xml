@@ -84,7 +84,7 @@
     <string name="label_more">Higit pa</string>
     <string name="name">Pangalan</string>
     <string name="lock_never">Hindi</string>
-    <string name="lock_always">Palagi</string>
+    <string name="always">Palagi</string>
     <string name="lock_when_idle">Isara kung nakatambay</string>
     <string name="lock_with_biometrics">Nangangailangang i-unlock</string>
     <string name="pref_manage_notifications">Pamahalaan ang mga abiso</string>
@@ -192,7 +192,6 @@
     <string name="update_24hour">Araw-araw</string>
     <string name="update_12hour">Kada 12 oras</string>
     <string name="update_6hour">Kada 6 na oras</string>
-    <string name="update_never">Nakapatay</string>
     <string name="pref_library_update_interval">Awtomatikong pag-update</string>
     <string name="pref_category_display">Pagpapakita</string>
     <string name="hide_notification_content">Itago ang laman ng abiso</string>
@@ -216,7 +215,6 @@
     <string name="channel_common">Pangkaraniwan</string>
     <string name="download_notifier_download_paused">Naka-pause ang mga download</string>
     <string name="download_notifier_unknown_error">Di ma-download ang kabanata dahil sa isang di-inaasahang error</string>
-    <string name="download_notifier_title_error">Nagka-error</string>
     <string name="download_notifier_downloader_title">Taga-download</string>
     <string name="information_webview_outdated">Paki-update ang WebView app para sa mas mahusay na pagkakatugma</string>
     <string name="information_webview_required">Kinakailangan ng app ang WebView upang gumana ito</string>
@@ -225,7 +223,6 @@
     <string name="notification_cover_update_failed">Bigong ma-update ang pabalat</string>
     <string name="notification_chapters_multiple">Mga kabanata %1$s</string>
     <string name="notification_chapters_single_and_more">Kabanata %1$s at karagdagang %2$d iba pa</string>
-    <string name="notification_chapters_single">Kabanata %1$s</string>
     <string name="action_copy">Kopyahin</string>
     <string name="migration_selection_prompt">Pumili ng paglilipatang source</string>
     <string name="migration_dialog_what_to_include">Pumili ng data na isama</string>
@@ -260,8 +257,7 @@
     <string name="sort_by_source">Base sa source</string>
     <string name="show_title">Pangalan ng source</string>
     <string name="show_chapter_number">Kabanata</string>
-    <string name="chapter_paused">Naka-pause</string>
-    <string name="chapter_error">Nagka-error</string>
+    <string name="error">Nagka-error</string>
     <string name="display_mode_chapter">Kabanata %1$s</string>
     <string name="snack_add_to_library">Idagdag sa Aklatan?</string>
     <string name="source_not_installed">Di naka-install ang source: %1$s</string>
@@ -394,7 +390,6 @@
     <string name="manga_cover">Pabalat</string>
     <string name="off">Naka-off</string>
     <string name="on">Naka-on</string>
-    <string name="action_display_local_badge">Lokal na source</string>
     <string name="categorized_display_settings">Mga setting ng bawat kategorya para sa pagbubukod-bukod</string>
     <string name="information_empty_category_dialog">Wala ka pang kategorya.</string>
     <string name="action_start_downloading_now">Simulan ang pag-download ngayon</string>
@@ -415,7 +410,7 @@
     <string name="pref_highest">Pinakamataas</string>
     <string name="pref_hide_threshold">Sensitivity para sa pagtatago ng menu sa scroll</string>
     <string name="pref_inverted_colors">Baligtad</string>
-    <string name="relative_time_today">Ngayon</string>
+    <string name="today">Ngayon</string>
     <string name="theme_tealturquoise">Teal at Turquoise</string>
     <string name="pref_category_appearance">Hitsura</string>
     <string name="confirm_lock_change">Patotohanan para makumpirma ang pagbabago</string>
@@ -432,7 +427,7 @@
     <string name="action_sort_count">Dami ng entry</string>
     <string name="pref_verbose_logging">Verbose na pagla-log</string>
     <string name="pref_verbose_logging_summary">I-print ang detalyadong mga log sa system log (nakakabawas sa performance ng app)</string>
-    <string name="action_display_language_badge">Wika</string>
+    <string name="language">Wika</string>
     <string name="label_warning">Babala</string>
     <string name="update_72hour">Kada 3 araw</string>
     <string name="ext_update_all">I-update lahat</string>
@@ -464,9 +459,6 @@
     <string name="pref_reset_viewer_flags_success">Na-reset na ang lahat ng setting sa reader</string>
     <string name="pref_reset_viewer_flags">I-reset ang pagsasaayos sa reader kada serye</string>
     <string name="pref_reset_viewer_flags_summary">Rine-reset ang paraan ng pagbasa at orientation para sa lahat ng mga serye</string>
-    <string name="ext_info_version">Bersyon</string>
-    <string name="ext_info_language">Wika</string>
-    <string name="ext_info_warning">Babala</string>
     <string name="ext_content_warning_safe">Ligtas</string>
     <string name="ext_content_warning_mixed">Halo</string>
     <string name="ext_content_warning_nsfw">18+</string>

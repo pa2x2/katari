@@ -110,15 +110,14 @@
     <string name="update_24hour">दैनिक</string>
     <string name="update_12hour">प्रत्येक १२ घण्टा</string>
     <string name="update_6hour">प्रत्येक ६ घण्टा</string>
-    <string name="update_never">अफ</string>
     <string name="pref_library_update_interval">स्वचालित अपडेट्स</string>
     <string name="pref_category_display">प्रदर्शन</string>
-    <string name="relative_time_today">आज</string>
+    <string name="today">आज</string>
     <string name="hide_notification_content">सूचना को सामग्री लुकाउनुहोस्</string>
     <string name="secure_screen_summary">एपहरू स्विच गर्दा \"स्क्रिन सुरक्षित गर्नुहोस्\" ले एप सामग्रीहरू लुकाउँछ र स्क्रिनसटहरू रोक्छ</string>
     <string name="secure_screen">स्क्रिन सुरक्षित गर्नुहोस्</string>
     <string name="lock_never">कहिल्यै हैन</string>
-    <string name="lock_always">सधैं</string>
+    <string name="always">सधैं</string>
     <string name="lock_when_idle">निष्क्रिय रहेमा लक होस्</string>
     <string name="lock_with_biometrics">अनलक गर्न आवश्यक छ</string>
     <string name="pref_category_security">सुरक्षा र गोपनीयता</string>
@@ -139,7 +138,6 @@
     <string name="action_start_downloading_now">अहिले डाउनलोड गर्न सुरु गर्नुहोस्</string>
     <string name="action_sort">क्रमबद्ध</string>
     <string name="cancel_all_for_series">यी श्रृङ्खलाका सबै रद्द गर्नुहोस्</string>
-    <string name="action_display_local_badge">लोकल स्रोत</string>
     <string name="action_open_in_web_view">WebView मा खोल्नुहोस्</string>
     <string name="confirm_lock_change">परिवर्तन पुष्टि गर्न प्रमाणित गर्नुहोस्</string>
     <string name="label_default">पूर्वनिर्धारित</string>
@@ -202,7 +200,7 @@
     <string name="pref_create_folder_per_manga_summary">इन्ट्रीहरूको शीर्षक अनुसार फोल्डरहरू सिर्जना गर्दछ</string>
     <string name="action_sort_count">कुल इन्ट्रीहरू</string>
     <string name="label_warning">सावधान</string>
-    <string name="action_display_language_badge">भाषा</string>
+    <string name="language">भाषा</string>
     <string name="default_category">पूर्वनिर्धारित वर्ग</string>
     <string name="categorized_display_settings">क्रमबद्धका लागि प्रति-वर्ग सेटिंग्स</string>
     <string name="include">समावेश गर्नुहोस्: %s</string>
@@ -274,7 +272,6 @@
     <string name="pref_highest">सबैभन्दा उच्च</string>
     <string name="disabled">असक्षम</string>
     <string name="restoring_backup_canceled">रिस्टोर रद्द गरियो</string>
-    <string name="download_notifier_title_error">त्रुटि</string>
     <string name="scale_type_stretch">तन्काउनुहोस्</string>
     <string name="scale_type_smart_fit">स्मार्ट फिट</string>
     <string name="zoom_start_automatic">स्वचालित</string>
@@ -301,7 +298,6 @@
     <string name="label_data">डेटा</string>
     <string name="cache_delete_error">खाली गर्दा त्रुटि भयो</string>
     <string name="download_notifier_unknown_error">अप्रत्याशित त्रुटिका कारण अध्याय डाउनलोड गर्न सकिएन</string>
-    <string name="notification_chapters_single">अध्याय %1$s</string>
     <string name="scale_type_original_size">मूल आकार</string>
     <string name="pref_zoom_start">जूम सुरु स्थिति</string>
     <string name="information_webview_outdated">राम्रो संगतताको लागि कृपया WebView एप अपडेट गर्नुहोस्</string>
@@ -376,7 +372,6 @@
     <string name="clear_history_confirmation">के तपाईँ निश्चित हुनुहुन्छ? सबै इतिहास हराउनेछ।</string>
     <string name="transition_pages_error">पृष्ठहरू लोड हुन असफल भयो: %1$s</string>
     <string name="source_not_installed">स्रोत स्थापना गरिएको छैन: %1$s</string>
-    <string name="chapter_paused">रोकिएको</string>
     <string name="migration_help_guide">स्रोत स्थानान्तरण गाइड</string>
     <string name="migration_selection_prompt">स्थानान्तरण गर्नको लागि स्रोत चयन गर्नुहोस्</string>
     <string name="error_saving_cover">आवरण सेभ गर्दा त्रुटि भयो</string>
@@ -412,7 +407,7 @@
     <string name="paused">रोकिएको</string>
     <string name="transition_no_next">अर्को अध्याय छैन</string>
     <string name="manga_cover">आवरण</string>
-    <string name="chapter_error">त्रुटि</string>
+    <string name="error">त्रुटि</string>
     <string name="show_title">स्रोत शीर्षक</string>
     <string name="sort_by_source">स्रोत द्वारा</string>
     <string name="transition_current">हालको:</string>
@@ -466,8 +461,6 @@
     <string name="download_ahead">अगाडि डाउनलोड गर्नुहोस्</string>
     <string name="download_ahead_info">हालको अध्याय + अर्को पहिले नै डाउनलोड गरिएमा मात्र काम गर्दछ।</string>
     <string name="theme_tidalwave">समुन्द्री लहर</string>
-    <string name="ext_info_version">संस्करण</string>
-    <string name="ext_info_language">भाषा</string>
     <string name="action_not_now">अहिले हैन</string>
     <string name="action_open_random_manga">जुनसुकै इन्ट्री खोल्नुहोस्</string>
     <string name="updates_last_update_info">पुस्तकालय पछिल्लो पटक अपडेट गरिएको: %s</string>

@@ -62,7 +62,6 @@
     <string name="label_extension_info">확장 앱 정보</string>
     <string name="action_pause">일시중지</string>
     <string name="pref_library_update_interval">자동 업데이트</string>
-    <string name="update_never">끄기</string>
     <string name="update_6hour">6시간</string>
     <string name="update_12hour">12시간</string>
     <string name="update_24hour">1일</string>
@@ -90,7 +89,6 @@
     <string name="ext_unsigned_message">이 확장 앱은 서명되지 않았으므로 확인할 서명이 없습니다.</string>
     <string name="ext_malformed_message">이 확장 앱을 불러오는 데 필요한 정보가 없습니다.</string>
     <string name="ext_load_failed_message">이 확장 앱을 불러오는 중 오류가 발생하여 소스를 사용할 수 없습니다.</string>
-    <string name="ext_info_warning">경고</string>
     <string name="ext_content_warning_safe">안전</string>
     <string name="ext_content_warning_mixed">혼합</string>
     <string name="ext_content_warning_nsfw">18+</string>
@@ -158,8 +156,7 @@
     <string name="delete_downloads_for_manga">다운로드된 회차를 삭제하시겠습니까?</string>
     <string name="source_not_installed">소스 미설치: %1$s</string>
     <string name="display_mode_chapter">%1$s화</string>
-    <string name="chapter_error">오류</string>
-    <string name="chapter_paused">일시정지</string>
+    <string name="error">오류</string>
     <string name="show_chapter_number">회차 번호</string>
     <string name="sort_by_source">소스 기준</string>
     <string name="download_unread">읽지 않은 회차</string>
@@ -188,7 +185,6 @@
     <string name="information_no_downloads">다운로드 없음</string>
     <string name="information_no_recent">최근 업데이트 없음</string>
     <string name="download_notifier_downloader_title">다운로더</string>
-    <string name="download_notifier_title_error">오류</string>
     <string name="download_notifier_unknown_error">다운로드 중에 예기치 않은 오류가 발생하였습니다</string>
     <string name="download_notifier_download_paused">다운로드 일시중지됨</string>
     <string name="action_display_download_badge">다운로드한 챕터</string>
@@ -323,9 +319,9 @@
     <string name="secure_screen">화면 보안</string>
     <string name="lock_with_biometrics">잠금 해제 필요</string>
     <string name="pref_category_appearance">모양</string>
-    <string name="relative_time_today">오늘</string>
+    <string name="today">오늘</string>
     <string name="pref_category_security">보안 및 개인정보 보호</string>
-    <string name="lock_always">항상</string>
+    <string name="always">항상</string>
     <string name="lock_never">끄기</string>
     <string name="lock_when_idle">자동 잠금</string>
     <string name="hide_notification_content">알림 내용 숨기기</string>
@@ -341,7 +337,7 @@
     <string name="pref_hide_threshold">스크롤 시 메뉴 숨기기 민감도</string>
     <string name="pref_low">낮음</string>
     <string name="pref_reader_actions">조작</string>
-    <string name="action_display_language_badge">언어</string>
+    <string name="language">언어</string>
     <string name="pref_show_reading_mode_summary">뷰어가 켜질 때 현재 읽기 모드를 표시합니다</string>
     <string name="pref_show_navigation_mode_summary">뷰어가 열렸을 때 간략히 표시</string>
     <string name="pref_category_display">디스플레이</string>
@@ -381,7 +377,6 @@
     <string name="page_list_empty_error">페이지를 찾을 수 없습니다</string>
     <string name="pref_clear_history">내역 삭제</string>
     <string name="clear_history_completed">기록이 삭제되었습니다</string>
-    <string name="notification_chapters_single">%1$s화</string>
     <string name="information_cloudflare_bypass_failure">Cloudflare를 통과하지 못했습니다</string>
     <string name="information_webview_required">Katari 앱의 기능을 사용하려면 WebView가 필요합니다</string>
     <string name="information_webview_outdated">호환성을 위해 WebView 어플리케이션을 업데이트 해 주세요</string>
@@ -438,7 +433,6 @@
     <string name="pref_create_folder_per_manga_summary">항목 제목에 따라 폴더 생성</string>
     <string name="migration_help_guide">소스 이전 설명서</string>
     <string name="migration_selection_prompt">원본 소스를 선택하세요</string>
-    <string name="action_display_local_badge">로컬 소스</string>
     <string name="action_display_show_number_of_items">항목 수 보이기</string>
     <string name="action_disable">끄기</string>
     <string name="action_pin">고정</string>
@@ -469,8 +463,6 @@
     <string name="action_close">닫기</string>
     <string name="pref_clear_webview_data">WebView 데이터 지우기</string>
     <string name="webview_data_deleted">WebView 데이터 삭제됨</string>
-    <string name="ext_info_version">버전</string>
-    <string name="ext_info_language">언어</string>
     <string name="pref_reset_viewer_flags_summary">모든 시리즈의 읽기 모드와 화면 방향 초기화</string>
     <string name="pref_app_language">앱 언어</string>
     <string name="not_installed">설치되지 않음</string>

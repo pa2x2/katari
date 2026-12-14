@@ -4,7 +4,6 @@
     <string name="notification_cover_update_failed">آپدیت عکس روی جلد با خطا مواجه شد</string>
     <string name="notification_chapters_multiple">قسمت های %1$s</string>
     <string name="notification_chapters_single_and_more">قسمت %1$s و %2$d قسمت دیگر</string>
-    <string name="notification_chapters_single">قسمت %1$s</string>
     <string name="action_copy">کپی</string>
     <string name="migration_selection_prompt">منبعی که میخواهید به آن منتقل شود را انتخاب کنید</string>
     <string name="migration_dialog_what_to_include">اطلاعاتی که می‌خواهید منتقل شود را انتخاب کنید</string>
@@ -38,8 +37,7 @@
     <string name="sort_by_source">بر اساس عنوان منبع</string>
     <string name="show_chapter_number">شماره قسمت</string>
     <string name="show_title">عنوان منبع</string>
-    <string name="chapter_paused">متوقف</string>
-    <string name="chapter_error">خطا</string>
+    <string name="error">خطا</string>
     <string name="display_mode_chapter">قسمت %1$s</string>
     <string name="snack_add_to_library">مانگا به کتابخانه اضافه شود؟</string>
     <string name="source_not_installed">منبع نصب نشده است: %1$s</string>
@@ -105,7 +103,6 @@
     <string name="channel_common">عمومی</string>
     <string name="download_notifier_download_paused">دانلود متوقف شد</string>
     <string name="download_notifier_unknown_error">به علت خطای غیرمنتظره بارگیری این چپتر، ممکن نیست</string>
-    <string name="download_notifier_title_error">خطا</string>
     <string name="download_notifier_downloader_title">سیستم دانلود کننده</string>
     <string name="information_webview_outdated">لطفا برنامه وب نما را برای سازگاری بهتر آپدیت کنید</string>
     <string name="information_webview_required">وب نما برای تاچیومی مورد نیاز است</string>
@@ -179,14 +176,13 @@
     <string name="update_48hour">هر ۴۸ ساعت یکبار</string>
     <string name="update_24hour">هر ۲۴ ساعت یکبار</string>
     <string name="update_6hour">هر ۶ ساعت یکبار</string>
-    <string name="update_never">خاموش</string>
     <string name="pref_library_update_interval">به‌روزرسانی‌های خودکار</string>
     <string name="pref_category_display">نمایش</string>
     <string name="hide_notification_content">مخفی کردن اعلان‌ها</string>
     <string name="secure_screen_summary">\"صفحه نمایش امن\" محتویات برنامه را هنگام عوض کردن برنامه‌ها مخفی می‌کند و همچنین اسکرین‌شات را مسدود می‌کند</string>
     <string name="secure_screen">صفحه نمایش امن</string>
     <string name="lock_never">هرگز</string>
-    <string name="lock_always">همیشه</string>
+    <string name="always">همیشه</string>
     <string name="lock_when_idle">قفل صفحه هنگام بیکاری</string>
     <string name="lock_with_biometrics">نیاز به باز کردن قفل</string>
     <string name="pref_category_security">امنیت و حریم خصوصی</string>
@@ -358,7 +354,6 @@
     <string name="pref_landscape_zoom">بزرگنمایی تصویر چشم انداز</string>
     <string name="action_sort_last_manga_update">بررسی آخرین به روزرسانی</string>
     <string name="action_sort_unread_count">تعداد نخوانده‌ها</string>
-    <string name="action_display_local_badge">منبع محلی</string>
     <string name="action_display_show_number_of_items">نمایش تعداد موارد</string>
     <string name="action_desc">نزولی</string>
     <string name="pref_category_appearance">ظاهر</string>
@@ -366,7 +361,7 @@
     <string name="action_order_by_upload_date">بر اساس تاریخ آپلود</string>
     <string name="action_order_by_chapter_number">بر اساس شماره‌ی قسمت</string>
     <string name="action_asc">صعودی</string>
-    <string name="action_display_language_badge">زبان</string>
+    <string name="language">زبان</string>
     <string name="action_show_manga">نمایش ورودی</string>
     <string name="cancel_all_for_series">لغو همه برای این سری</string>
     <string name="pref_dark_theme_pure_black">حالت تاریک مشکی خالص</string>
@@ -383,7 +378,7 @@
     <string name="action_start_downloading_now">همین الان شروع به دانلود کن</string>
     <string name="network_not_metered">فقط روی شبکه‌ی نامحدود</string>
     <string name="restrictions">محدودیت‌ها: %s</string>
-    <string name="relative_time_today">امروز</string>
+    <string name="today">امروز</string>
     <string name="update_72hour">هر 3 روز</string>
     <string name="categorized_display_settings">تنظیمات بر اساس دسته‌بندی برای ترتیب و نمایش</string>
     <string name="ext_app_info">اطلاعات برنامه</string>
@@ -391,8 +386,6 @@
     <string name="nav_zone_next">بعدی</string>
     <string name="ext_installer_shizuku_stopped">Shizuku در حال اجرا نمی‌باشد</string>
     <string name="pref_show_navigation_mode_summary">یک لحظه هنگام باز شدن متن‌خوان نمایش بده</string>
-    <string name="ext_info_version">نسخه</string>
-    <string name="ext_info_language">زبان</string>
     <string name="kindlish_nav">شبیه Kindle</string>
     <string name="rotation_landscape">افقی</string>
     <string name="rotation_reverse_portrait">عمودی معکوس</string>

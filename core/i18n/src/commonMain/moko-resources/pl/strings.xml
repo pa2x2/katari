@@ -57,8 +57,7 @@
     <string name="pref_category_about">O aplikacji</string>
     <string name="remove_from_library">Usuń z biblioteki</string>
     <string name="display_mode_chapter">Rozdział %1$s</string>
-    <string name="chapter_error">Błąd</string>
-    <string name="chapter_paused">Wstrzymane</string>
+    <string name="error">Błąd</string>
     <string name="download_unread">Pobierz nieprzeczytane</string>
     <string name="confirm_delete_chapters">Czy na pewno chcesz usunąć wybrane rozdziały?</string>
     <string name="completed">Ukończone</string>
@@ -70,7 +69,6 @@
     <string name="chapter_progress">Strona: %1$d</string>
     <string name="no_next_chapter">Nie znaleziono następnego rozdziału</string>
     <string name="information_empty_library">Twoja biblioteka jest pusta</string>
-    <string name="download_notifier_title_error">Błąd</string>
     <string name="download_notifier_unknown_error">Podczas pobierania rozdziału wystąpił nieoczekiwany błąd</string>
     <string name="download_notifier_download_paused">Wstrzymano pobieranie</string>
     <string name="action_sort_alpha">Alfabetycznie</string>
@@ -83,7 +81,6 @@
     <string name="show_title">Tytuł</string>
     <string name="show_chapter_number">Numer rozdziału</string>
     <string name="pref_library_update_interval">Automatyczne aktualizacje</string>
-    <string name="update_never">Wyłączone</string>
     <string name="update_6hour">Co 6 godzin</string>
     <string name="update_12hour">Co 12 godzin</string>
     <string name="update_24hour">Co 1 dzień</string>
@@ -232,7 +229,7 @@
     <string name="label_more">Więcej</string>
     <string name="secure_screen_summary">Ukrywa zawartość ekranu przy przełączaniu między aplikacjami i blokuj zrzuty ekranu</string>
     <string name="lock_never">Nigdy</string>
-    <string name="lock_always">Zawsze</string>
+    <string name="always">Zawsze</string>
     <string name="lock_with_biometrics">Wymagaj odblokowania</string>
     <string name="pref_category_security">Bezpieczeństwo i prywatność</string>
     <string name="pref_manage_notifications">Zarządzaj powiadomieniami</string>
@@ -248,7 +245,6 @@
     <string name="action_sort_latest_chapter">Ostatni rozdział</string>
     <string name="action_menu">Menu</string>
     <string name="label_sources">Źródła</string>
-    <string name="notification_chapters_single">Rozdział %1$s</string>
     <string name="updating_library">Aktualizowanie biblioteki</string>
     <string name="manga_info_collapse">Mniej</string>
     <string name="add_to_library">Dodaj do biblioteki</string>
@@ -386,7 +382,6 @@
     <string name="off">Wyłączone</string>
     <string name="on">Włączone</string>
     <string name="categorized_display_settings">Ustawienia sortowania dla każdej kategorii</string>
-    <string name="action_display_local_badge">Lokalne źródło</string>
     <string name="information_empty_category_dialog">Nie masz jeszcze żadnych kategorii.</string>
     <string name="restrictions">Ograniczenia: %s</string>
     <string name="action_start_downloading_now">Zacznij pobierać teraz</string>
@@ -413,7 +408,7 @@
     <string name="pref_highest">Najwyższy</string>
     <string name="pref_inverted_colors">Odwrócone</string>
     <string name="ext_app_info">Informacje o aplikacji</string>
-    <string name="relative_time_today">Dzisiaj</string>
+    <string name="today">Dzisiaj</string>
     <string name="theme_tealturquoise">Błękitny &amp; Turkusowy</string>
     <string name="theme_midnightdusk">Zmierzch północy</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Zainstaluj i uruchom Shizuku, aby używać go jako instalatora rozszerzeń.</string>
@@ -423,7 +418,7 @@
     <string name="ext_installer_shizuku_stopped">Shizuku nie jest aktywne</string>
     <string name="pref_verbose_logging_summary">Zapisuje szczegółowe logi w logu systemu (obniża wydajność aplikacji)</string>
     <string name="action_sort_count">Ilość wejść</string>
-    <string name="action_display_language_badge">Język</string>
+    <string name="language">Język</string>
     <string name="label_warning">Ostrzeżenie</string>
     <string name="update_72hour">Co 3 dni</string>
     <string name="ext_update_all">Zaktualizuj wszystko</string>
@@ -444,7 +439,6 @@
     <string name="action_sort_unread_count">Ilość nieprzeczytanych</string>
     <string name="update_check_open">Otwórz na GitHubie</string>
     <string name="pref_reset_viewer_flags_success">Reset wszystkich ustawień czytnika</string>
-    <string name="ext_info_version">Wersja</string>
     <string name="not_installed">Niezainstalowane</string>
     <string name="theme_lavender">Lawenda</string>
     <string name="pref_app_language">Język aplikacji</string>
@@ -458,7 +452,6 @@
     <string name="description_placeholder">Brak opisu</string>
     <string name="source_empty_screen">Nie znaleziono źródła</string>
     <string name="empty_screen">Cóż, to troszkę niezręczne</string>
-    <string name="ext_info_language">Język</string>
     <string name="custom_cover">Niestandardowa okładka</string>
     <string name="network_not_metered">Tylko na nielimitowanych połączeniach</string>
     <string name="pref_reset_viewer_flags">Resetowanie ustawień czytników serii</string>

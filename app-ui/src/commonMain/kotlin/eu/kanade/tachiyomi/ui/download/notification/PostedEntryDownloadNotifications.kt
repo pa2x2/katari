@@ -31,10 +31,10 @@ import tachiyomi.i18n.action_cancel_all
 import tachiyomi.i18n.action_pause
 import tachiyomi.i18n.action_resume
 import tachiyomi.i18n.action_show_manga
-import tachiyomi.i18n.chapter_paused
 import tachiyomi.i18n.download_notifier_download_paused
 import tachiyomi.i18n.download_notifier_downloader_title
 import tachiyomi.i18n.download_notifier_unknown_error
+import tachiyomi.i18n.paused
 import tachiyomi.i18n.platform.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
@@ -126,7 +126,7 @@ class PostedEntryDownloadNotifications(
             PAUSED,
             AppNotification(
                 kind = AppNotificationKind.DOWNLOAD_PROGRESS,
-                title = context.stringResource(MR.strings.chapter_paused),
+                title = context.stringResource(MR.strings.paused),
                 body = context.stringResource(MR.strings.download_notifier_download_paused),
                 onClick = NotificationResponse.Open(HomeDestination.DownloadQueue),
                 actions = listOf(

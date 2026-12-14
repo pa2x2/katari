@@ -24,7 +24,7 @@ class SyncServerBackupPage : BackupDestinationPage {
     @Composable
     override fun placeItems(place: BackupDestinationPlace?) = listOf(
         placeItem(
-            MR.strings.backup_place_server,
+            MR.strings.server,
             place,
             MR.strings.backup_open_on_web,
             opensPage = true,

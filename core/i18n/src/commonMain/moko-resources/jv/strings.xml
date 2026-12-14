@@ -129,7 +129,7 @@
     <string name="action_pin">Pin</string>
     <string name="action_display_show_number_of_items">Tampilaken jumlah item</string>
     <string name="action_display_show_tabs">Tampilaken tab kategori</string>
-    <string name="action_display_local_badge">Lokal manga</string>
+    <string name="local_source">Lokal manga</string>
     <string name="action_display_download_badge">Chapter downloadan</string>
     <string name="action_display_comfortable_grid">Kothak penak</string>
     <string name="action_display_grid">Kothak kompak</string>
@@ -144,7 +144,7 @@
     <string name="label_default">Default</string>
     <string name="action_show_manga">Nampilno manga</string>
     <string name="label_warning">Awas</string>
-    <string name="action_display_language_badge">basa</string>
+    <string name="language">basa</string>
     <string name="action_close">Tutup</string>
     <string name="restrictions">Batesan: %s</string>
     <string name="action_display_cover_only_grid">Kothak sampul</string>
@@ -152,10 +152,9 @@
     <string name="pref_app_theme">Tema aplikasi</string>
     <string name="theme_monet">Dinamis</string>
     <string name="theme_greenapple">Ijo apel</string>
-    <string name="relative_time_today">Dinten puniki</string>
-    <string name="update_never">Mati</string>
+    <string name="today">Dinten puniki</string>
     <string name="pref_category_security">Kaamanan</string>
-    <string name="lock_always">Tansah</string>
+    <string name="always">Tansah</string>
     <string name="pref_manage_notifications">Kelola notifikasi</string>
     <string name="secure_screen_summary">Amanaken layar sembunikan konten aplikasi wektu ngaleh aplikasi lan blokir tangkapan layar</string>
     <string name="theme_midnightdusk">Surup wengi</string>
@@ -215,8 +214,6 @@
     <string name="ext_downloading">Ndownload</string>
     <string name="none">Ora ono</string>
     <string name="ext_pending">Ketunda</string>
-    <string name="ext_info_version">Versine</string>
-    <string name="ext_info_language">Bohoso</string>
     <string name="ext_app_info">Infone aplikasi</string>
     <string name="pref_show_navigation_mode_summary">Tampilake kanthi ringkes nalika maca dibukak</string>
     <string name="pref_dual_page_split">Pamisahan kaca kaping pindho</string>

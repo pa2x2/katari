@@ -36,13 +36,12 @@
     <string name="pref_category_security">Siguria dhe privatësia</string>
     <string name="lock_with_biometrics">Kërkohet shkyçja</string>
     <string name="lock_when_idle">Kyç kur është i papunë</string>
-    <string name="lock_always">Gjithmonë</string>
+    <string name="always">Gjithmonë</string>
     <string name="lock_never">Kurrë</string>
     <string name="hide_notification_content">Fshih përmbajtjen e njoftimit</string>
     <string name="secure_screen">Ekran i sigurt</string>
-    <string name="relative_time_today">Sot</string>
+    <string name="today">Sot</string>
     <string name="pref_category_display">Shfaqja</string>
-    <string name="update_never">Joaktiv</string>
     <string name="update_12hour">Çdo 12 orë</string>
     <string name="update_24hour">Ditore</string>
     <string name="update_weekly">Javore</string>
@@ -58,7 +57,6 @@
     <string name="action_update">Përditëso</string>
     <string name="ext_obsolete">I vjetëruar</string>
     <string name="channel_progress">Përparim</string>
-    <string name="download_notifier_title_error">Gabim</string>
     <string name="information_empty_library">Biblioteka juaj është bosh</string>
     <string name="getting_started_guide">Udhëzues për fillimin</string>
     <string name="information_no_entries_found">Nuk u gjet asnjë element në këtë kategori</string>
@@ -88,12 +86,11 @@
     <string name="action_filter">Filter</string>
     <string name="action_order_by_chapter_number">Sipas numrit të kapitullit</string>
     <string name="action_display_download_badge">Kapitujt e shkarkuar</string>
-    <string name="action_display_local_badge">Burimi lokal</string>
     <string name="action_display_comfortable_grid">Rrjetë e rehatshme</string>
     <string name="action_display_show_tabs">Shfaq skedat e kategorive</string>
     <string name="action_display_list">Lista</string>
     <string name="action_display_cover_only_grid">Rrjetë vetëm me mbulesë</string>
-    <string name="action_display_language_badge">Gjuha</string>
+    <string name="language">Gjuha</string>
     <string name="action_display_show_number_of_items">Trego numrin e artikujve</string>
     <string name="action_pin">Gozhdo</string>
     <string name="action_newest">Më të rejat</string>
@@ -205,7 +202,6 @@
     <string name="ext_app_info">Informacioni i aplikacionit</string>
     <string name="untrusted_extension">Shtesë pabesueshme</string>
     <string name="extension_api_error">Marrja e listës së shtesave dështoi</string>
-    <string name="ext_info_version">Versioni</string>
     <string name="ext_install_service_notif">Po instalon shtesën…</string>
     <string name="ext_installer_pref">Instalues</string>
     <string name="pref_show_navigation_mode_summary">Trego shkurtimisht kur hapet lexuesi</string>
@@ -243,7 +239,6 @@
     <string name="ext_installer_legacy">Trashëgimia</string>
     <string name="untrusted_extension_message">Kjo shtesë u nënshkrua me një certifikatë të pabesueshme dhe nuk u aktivizua. \n \n Një shtesë me qëllim të keq mund të lexojë çdo kredencial identifikimi të ruajtur në Katari ose të ekzekutojë kod arbitrar. \n \n Duke i besuar kësaj certifikate ju i pranoni këto rreziqe.</string>
     <string name="obsolete_extension_message">Kjo shtesë nuk është më e disponueshme. Mund të mos funksionojë siç duhet dhe mund të shkaktojë probleme me aplikacionin. Rekomandohet ta çinstaloni.</string>
-    <string name="ext_info_language">Gjuha</string>
     <string name="pref_read_with_volume_keys">Çelsat e volumit</string>
     <string name="ext_installer_shizuku_stopped">Shizuku nuk po kandidon</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instaloni dhe filloni Shizuku për të përdorur Shizuku si instalues shtesë.</string>
@@ -388,7 +383,6 @@
     <string name="action_copy">Kopjo</string>
     <string name="notification_chapters_single_and_more">Kapitulli %1$s dhe %2$d më shumë</string>
     <string name="notification_chapters_multiple">Kapitujt %1$s</string>
-    <string name="notification_chapters_single">Kapitulli %1$s</string>
     <string name="pref_create_backup">Krijo kopje rezervë</string>
     <string name="pref_restore_backup">Rivendos kopjen rezervë</string>
     <string name="backup_created">U krijua një kopje rezervë</string>
@@ -440,8 +434,7 @@
     <string name="copied_to_clipboard">Kopjuar në kujtesën e fragmenteve: \n %1$s</string>
     <string name="snack_add_to_library">Të shtohet në bibliotekë?</string>
     <string name="display_mode_chapter">Kapitulli %1$s</string>
-    <string name="chapter_error">Gabim</string>
-    <string name="chapter_paused">Ndaloi</string>
+    <string name="error">Gabim</string>
     <string name="show_title">Titulli i burimit</string>
     <string name="sort_by_source">Sipas burimit</string>
     <string name="download_unread">Të palexuara</string>

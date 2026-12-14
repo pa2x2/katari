@@ -493,14 +493,14 @@ internal object AniyomiSettingLabels {
             MR.strings.filter_mode_overlay,
         ),
         "default_season_local_overlay" to aniyomi(
-            MR.strings.action_display_local_badge,
+            MR.strings.local_source,
             MR.strings.backup_conversion_aniyomi_place_anime_page,
             MR.strings.backup_conversion_aniyomi_place_season_settings,
             MR.strings.action_display,
             MR.strings.filter_mode_overlay,
         ),
         "default_season_lang_overlay" to aniyomi(
-            MR.strings.action_display_language_badge,
+            MR.strings.language,
             MR.strings.backup_conversion_aniyomi_place_anime_page,
             MR.strings.backup_conversion_aniyomi_place_season_settings,
             MR.strings.action_display,

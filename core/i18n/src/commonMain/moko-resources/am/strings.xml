@@ -25,14 +25,14 @@
     <string name="update_24hour">በየቀኑ</string>
     <string name="update_12hour">በየ 12 ሰዓቱ</string>
     <string name="update_6hour">በየ 6 ሰዓቱ</string>
-    <string name="update_never">መመሪያ</string>
+    <string name="off">መመሪያ</string>
     <string name="pref_library_update_interval">የቤተ-መጽሐፍት ማዘመኛ ድግግሞሽ</string>
     <string name="pref_category_display">ማሳያ</string>
     <string name="hide_notification_content">የማሳወቂያ ይዘትን ደብቅ</string>
     <string name="secure_screen_summary">መተግበሪያዎችን ሲቀይሩ የመተግበሪያ ይዘቶችን ደብቅ እና ቅጽበታዊ ገጽ እይታዎችን ያግዳል</string>
     <string name="secure_screen">ደህንነቱ የተጠበቀ ማያ ገጽ</string>
     <string name="lock_never">በጭራሽ</string>
-    <string name="lock_always">ሁል ጊዜ</string>
+    <string name="always">ሁል ጊዜ</string>
     <string name="lock_when_idle">ስራ ሲፈታ ቆልፍ</string>
     <string name="lock_with_biometrics">በባዮሜትሪክስ ቆልፍ</string>
     <string name="pref_category_security">ደህንነት</string>
@@ -216,7 +216,7 @@
     <string name="last_read_chapter">ለመጨረሻ ጊዜ የተነበበው ምዕራፍ</string>
     <string name="disabled">ተሰናክሏል</string>
     <string name="download_notifier_unknown_error">ባልተጠበቀ ስህተት ምክንያት ምዕራፍ ማውረድ አልተቻለም</string>
-    <string name="download_notifier_title_error">ስህተት</string>
+    <string name="error">ስህተት</string>
     <string name="download_notifier_downloader_title">አውራጅ</string>
     <string name="chapter_settings_updated">ነባሪ የምዕራፍ ቅንጅቶች ተዘምነዋል</string>
     <string name="information_webview_outdated">ለተሻለ ተኳኋኝነት እባክዎ የድር እይታን መተግበሪያውን ያዘምኑ</string>

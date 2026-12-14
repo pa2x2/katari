@@ -286,7 +286,7 @@ private fun LazyListScope.fileItems(
             WorkingLine(stringResource(MR.strings.backup_conversion_reading), state.progress, entries = false)
         }
         state.conversion == Conversion.Running -> item(key = "working") {
-            WorkingLine(stringResource(MR.strings.backup_conversion_converting), state.progress, entries = true)
+            WorkingLine(stringResource(MR.strings.converting), state.progress, entries = true)
         }
         finding == Finding.Katari -> item(key = "katari") {
             NoticeCard(stringResource(MR.strings.backup_conversion_is_katari), NoticeTone.Info)

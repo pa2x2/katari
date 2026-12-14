@@ -4,7 +4,6 @@
     <string name="channel_common">נפוץ</string>
     <string name="download_notifier_download_paused">ההורדות מושהות</string>
     <string name="download_notifier_unknown_error">לא ניתן להוריד את הפרק בגלל שגיאה בלתי צפויה</string>
-    <string name="download_notifier_title_error">שגיאה</string>
     <string name="information_webview_outdated">אנא עדכן את אפליקציית WebView לקבלת תאימות טובה יותר</string>
     <string name="information_cloudflare_bypass_failure">עקיפה של Cloudflare נכשלה</string>
     <string name="information_empty_library">הספרייה שלך ריקה</string>
@@ -13,7 +12,6 @@
     <string name="notification_cover_update_failed">עדכון הכריכה נכשל</string>
     <string name="notification_chapters_multiple">פרקים %1$s</string>
     <string name="notification_chapters_single_and_more">פרק %1$s ו-%2$d נוספים</string>
-    <string name="notification_chapters_single">פרק %1$s</string>
     <string name="action_copy">הוספה כעותק</string>
     <string name="migration_selection_prompt">בחר מקור שברצונך להעביר ממנו</string>
     <string name="migration_dialog_what_to_include">בחר נתונים כדי לכלול</string>
@@ -45,8 +43,7 @@
     <string name="sort_by_source">לפי מקור</string>
     <string name="show_chapter_number">מספר פרק</string>
     <string name="show_title">כותרת</string>
-    <string name="chapter_paused">מושהה</string>
-    <string name="chapter_error">שגיאה</string>
+    <string name="error">שגיאה</string>
     <string name="display_mode_chapter">פרקים %1$s</string>
     <string name="snack_add_to_library">להוסיף לספרייה?</string>
     <string name="source_not_installed">המקור לא הותקן: %1$s</string>
@@ -82,12 +79,11 @@
     <string name="update_24hour">פעם ביום</string>
     <string name="update_12hour">כל 12 שעות</string>
     <string name="update_6hour">כל 6 שעות</string>
-    <string name="update_never">כבוי</string>
     <string name="pref_library_update_interval">עדכונים אוטומטיים</string>
     <string name="hide_notification_content">הסתר תוכן התראות</string>
     <string name="secure_screen_summary">מסך מאובטח מסתיר את תוכן האפליקציה בעת החלפת אפליקציות וחוסם צילומי מסך</string>
     <string name="lock_never">לעולם לא</string>
-    <string name="lock_always">תמיד</string>
+    <string name="always">תמיד</string>
     <string name="lock_when_idle">נעילה כאשר אינו פעיל</string>
     <string name="lock_with_biometrics">ביטול נעילה דרוש</string>
     <string name="pref_category_security">אבטחה ופרטיות</string>
@@ -249,7 +245,7 @@
     <string name="action_sort_count">כמות הפריטים הכוללת</string>
     <string name="action_search_settings">חיפוש בהגדרות</string>
     <string name="action_select_inverse">היפוך הבחירה</string>
-    <string name="action_display_language_badge">שפה</string>
+    <string name="language">שפה</string>
     <string name="action_display_show_tabs">הצגת לשוניות קטגוריה</string>
     <string name="action_display_show_number_of_items">הצגת כמות פריטי הקטגוריה</string>
     <string name="action_disable">השבתה</string>
@@ -263,14 +259,13 @@
     <string name="confirm_lock_change">נדרש אימות לאישור השינוי</string>
     <string name="pref_category_reader">מצב קריאה</string>
     <string name="pref_category_theme">ערכת נושא</string>
-    <string name="relative_time_today">היום</string>
+    <string name="today">היום</string>
     <string name="pref_category_display">תצוגה</string>
     <string name="action_enable_all">הפעלת הכול</string>
     <string name="action_disable_all">כיבוי הכול</string>
     <string name="action_start">התחלה</string>
     <string name="action_migrate">העברה</string>
     <string name="action_display_comfortable_grid">רשת מרווחת</string>
-    <string name="action_display_local_badge">מקור מקומי</string>
     <string name="theme_tealturquoise">טורקיז צהבהב</string>
     <string name="pref_dark_theme_pure_black">מצב שחור כהה טהור</string>
     <string name="theme_greenapple">ירוק תפוח</string>
@@ -424,9 +419,7 @@
     <string name="delete_category_confirmation">האם למחוק את הקטגוריה \"%s\"?</string>
     <string name="pref_dual_page_split">פצל עמודים רחבים</string>
     <string name="kindlish_nav">כמו ספר אלקטרוני</string>
-    <string name="ext_info_version">גרסה</string>
     <string name="filter_mode_overlay">כיסוי</string>
-    <string name="ext_info_language">שפה</string>
     <string name="pref_color_filter_mode">פילטר צבע משתלב</string>
     <string name="filter_mode_multiply">להכפיל</string>
     <string name="delete_category">מחיקת קטגוריה</string>

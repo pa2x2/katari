@@ -20,7 +20,7 @@ internal fun savedFeedChanges(changes: List<KeyChange>, lookups: ChangeLookups):
     val feeds = changes.firstNotNullOfOrNull { change -> change.of { lookups.sourcePreferences(it).savedFeeds } }
     return listOfNotNull(
         feeds?.let { (before, after) ->
-            byId(stringResource(MR.strings.sync_arrived_feeds), before, after, { it.id }) { feed ->
+            byId(stringResource(MR.strings.feeds), before, after, { it.id }) { feed ->
                 feed.title?.takeIf(String::isNotBlank)
                     ?: known[feed.presetId]?.displayName()
                     ?: lookups.sourceName(feed.sourceId)

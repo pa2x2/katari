@@ -66,7 +66,6 @@
     <string name="action_display_grid">सुसम्बद्धा ग्रिड्-शैली</string>
     <string name="action_display_list">सूची</string>
     <string name="action_display_download_badge">अवारोपिताः अध्यायाः</string>
-    <string name="action_display_local_badge">स्थानीयाः माङ्गाः</string>
     <string name="action_display_show_tabs">वर्गीयाः पीठिकाः दर्शयतु</string>
     <string name="action_disable">अशक्तं करोतु</string>
     <string name="action_pin">उपरि उद्वर्णयतु</string>
@@ -80,7 +79,7 @@
     <string name="information_no_recent">सद्यः नवीकरणानि न सन्ति</string>
     <string name="action_display_mode">प्रदर्शनस्य अवस्था</string>
     <string name="action_display_comfortable_grid">सुसुखा ग्रिड्-शैली</string>
-    <string name="action_display_language_badge">भाषा</string>
+    <string name="language">भाषा</string>
     <string name="action_display_show_number_of_items">वस्तूनां सङ्ख्यां दर्शयतु</string>
     <string name="cancel_all_for_series">अस्य धारावाहिकस्य कृते सर्वाणि लुम्पतु</string>
     <string name="action_order_by_upload_date">उपारोपणदिनाङ्केन</string>
@@ -124,17 +123,16 @@
     <string name="pref_manage_notifications">आवेदनानि निर्वहतु</string>
     <string name="pref_category_security">संरक्षणम्</string>
     <string name="lock_with_biometrics">उद्घाटनम् आवश्यकम्</string>
-    <string name="lock_always">सदा</string>
+    <string name="always">सदा</string>
     <string name="lock_never">न कदापि</string>
     <string name="secure_screen">पटलम् अभिरक्षतु</string>
     <string name="hide_notification_content">आवेदनवस्तु वृणोतु</string>
     <string name="pref_date_format">तिथिसंरूपम्</string>
     <string name="lock_when_idle">कार्याभावे अपिदधातु</string>
     <string name="secure_screen_summary">अभिरक्षणपटलम् अनुप्रयोगाणां परिवर्तने अनुप्रयोगवस्तु वृणोति पटलप्रतिकृतीनां च सृष्टिं निवारयति॥</string>
-    <string name="relative_time_today">अद्य</string>
+    <string name="today">अद्य</string>
     <string name="pref_category_display">प्रदर्शनम्</string>
     <string name="pref_library_update_interval">स्वयङ्कृतनवीकरणानि</string>
-    <string name="update_never">न कदापि</string>
     <string name="update_6hour">प्रतिषष्ठघण्टा</string>
     <string name="update_24hour">प्रतिदिनम्</string>
     <string name="update_48hour">प्रतिदिनद्वयम्</string>
@@ -295,8 +293,7 @@
     <string name="cancelled">अलोप्यत</string>
     <string name="manga_info_expand">अधिकम्</string>
     <string name="manga_info_collapse">न्यूनम्</string>
-    <string name="chapter_error">दोषः</string>
-    <string name="chapter_paused">विरमितम्</string>
+    <string name="error">दोषः</string>
     <string name="download_unread">अपठितम्</string>
     <string name="manga_cover">मुखचित्रम्</string>
     <string name="title">शीर्षकम्</string>
@@ -326,7 +323,6 @@
     <string name="add_to_library">ग्रन्थालये योजयतु</string>
     <string name="display_mode_chapter">अध्यायः %1$s</string>
     <string name="sort_by_source">मूलेन</string>
-    <string name="download_notifier_title_error">दोषः</string>
     <string name="action_previous_page">पूर्वपुटः</string>
     <string name="action_next_page">अग्रिमपुटः</string>
     <string name="pref_clear_database">दत्तनिधिं मार्जयतु</string>
@@ -371,7 +367,6 @@
     <string name="cover_updated">मुखचित्रं नवीकृतम्</string>
     <string name="chapter_progress">पुटः - %1$d</string>
     <string name="clear_history_completed">चरित्रं नाशितम्</string>
-    <string name="notification_chapters_single">अध्यायः %1$s</string>
     <string name="notification_chapters_multiple">अध्यायाः %1$s</string>
     <string name="channel_complete">पूर्णम्</string>
     <string name="channel_ext_updates">विस्तारनवीकरणानि</string>

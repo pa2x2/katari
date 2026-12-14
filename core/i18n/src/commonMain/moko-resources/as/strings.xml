@@ -134,8 +134,7 @@
     <string name="action_display_list">তালিকা</string>
     <string name="action_display_cover_only_grid">কেৱল কভাৰ গ্ৰিড</string>
     <string name="action_display_download_badge">ডাউনলোড কৰা অধ্যায়</string>
-    <string name="action_display_local_badge">স্থানীয় উৎস</string>
-    <string name="action_display_language_badge">ভাষা</string>
+    <string name="language">ভাষা</string>
     <string name="action_display_show_tabs">শ্ৰেণীৰ টেব দেখুৱাওক</string>
     <string name="action_display_show_number_of_items">আইটেমৰ সংখ্যা দেখুৱাওক</string>
     <string name="action_disable">নিষ্ক্ৰিয় কৰক</string>
@@ -215,15 +214,14 @@
     <string name="pref_manage_notifications">অধিসূচনা পৰিচালনা কৰক</string>
     <string name="pref_app_language">এপ ভাষা</string>
     <string name="pref_category_security">নিৰাপত্তা আৰু গোপনীয়তা</string>
-    <string name="lock_always">সদায়</string>
+    <string name="always">সদায়</string>
     <string name="lock_never">কেতিয়াও নহয়</string>
     <string name="hide_notification_content">অধিসূচনাৰ বিষয়বস্তু লুকুৱাওক</string>
     <string name="secure_screen">সুৰক্ষিত স্ক্ৰীন</string>
     <string name="secure_screen_summary">সুৰক্ষিত স্ক্ৰীনে এপ সলনি কৰোঁতে এপৰ বিষয়বস্তু লুকুৱায় আৰু স্ক্ৰীনশ্বট ব্লক কৰে</string>
-    <string name="relative_time_today">আজি</string>
+    <string name="today">আজি</string>
     <string name="pref_category_display">প্ৰদৰ্শন</string>
     <string name="pref_library_update_interval">স্বয়ংক্ৰিয় আপডেট</string>
-    <string name="update_never">বন্ধ</string>
     <string name="update_12hour">প্ৰতি ১২ ঘণ্টা</string>
     <string name="update_6hour">প্ৰতি ৬ ঘণ্টা</string>
     <string name="update_24hour">দৈনিক</string>
@@ -255,8 +253,6 @@
     <string name="obsolete_extension_message">এই এক্সটেনশ্বন আৰু উপলব্ধ নহয়। ই সঠিকভাৱে কাম নকৰিব পাৰে আৰু এপৰ সৈতে সমস্যা সৃষ্টি কৰিব পাৰে। ইয়াক আনইন্সটল কৰাৰ পৰামৰ্শ দিয়া হয়।</string>
     <string name="extension_api_error">উপলব্ধ এক্সটেনশ্বন অনাত বিফল</string>
     <string name="untrusted_extension_message">দুৰ্ভাৱপূৰ্ণ এক্সটেনশ্বনে সংৰক্ষিত যিকোনো লগইন প্ৰমাণপত্ৰ পঢ়িব পাৰে বা ইচ্ছামত কোড কাৰ্যকৰী কৰিব পাৰে।\n\nএই এক্সটেনশ্বন বিশ্বাস কৰি, আপুনি এই বিপদসমূহ গ্ৰহণ কৰে।</string>
-    <string name="ext_info_version">সংস্কৰণ</string>
-    <string name="ext_info_language">ভাষা</string>
     <string name="ext_install_service_notif">এক্সটেনশ্বন ইন্সটল কৰি আছে…</string>
     <string name="ext_installer_shizuku_stopped">Shizuku চলি থকা নাই</string>
     <string name="ext_revoke_trust">বিশ্বাসিত অজ্ঞাত এক্সটেনশ্বনৰ বিশ্বাস বাতিল কৰক</string>
@@ -482,8 +478,7 @@
     <string name="manga_interval_expected_update_soon">শীঘ্ৰে</string>
     <string name="manga_interval_custom_amount">কাষ্টম আপডেট কম্পনাংক:</string>
     <string name="manga_interval_expected_update_null">এই মাংগা সম্পূৰ্ণ হৈছে, বা কোনো অনুমানিত মুক্তি তাৰিখ নাই।</string>
-    <string name="chapter_error">ত্ৰুটি</string>
-    <string name="chapter_paused">বিৰাম দিয়া হৈছে</string>
+    <string name="error">ত্ৰুটি</string>
     <string name="show_title">উৎস শিৰোনাম</string>
     <string name="show_chapter_number">অধ্যায় নম্বৰ</string>
     <string name="sort_by_source">উৎস অনুসৰি</string>
@@ -559,7 +554,6 @@
     <string name="minute_short">%dমি</string>
     <string name="seconds_short">%dছে</string>
     <string name="notification_updating_progress">পুথিভঁৰাল আপডেট কৰি আছে… (%s)</string>
-    <string name="notification_chapters_single">অধ্যায় %1$s</string>
     <string name="notification_chapters_single_and_more">অধ্যায় %1$s আৰু %2$d অধিক</string>
     <string name="notification_chapters_multiple">অধ্যায়সমূহ %1$s</string>
     <string name="notification_cover_update_failed">কভাৰ আপডেট কৰিবলৈ বিফল</string>
@@ -577,7 +571,6 @@
     <string name="information_webview_outdated">উন্নত সুসংগততাৰ বাবে অনুগ্ৰহ কৰি WebView এপ আপডেট কৰক</string>
     <string name="chapter_settings_updated">ডিফল্ট অধ্যায় ছেটিং আপডেট কৰা হৈছে</string>
     <string name="download_notifier_downloader_title">ডাউনলোডাৰ</string>
-    <string name="download_notifier_title_error">ত্ৰুটি</string>
     <string name="download_notifier_unknown_error">অপ্রত্যাশিত ত্ৰুটিৰ বাবে অধ্যায় ডাউনলোড কৰিব পৰা নগ\'ল</string>
     <string name="download_notifier_download_paused">ডাউনলোড বিৰাম দিয়া হৈছে</string>
     <string name="download_notifier_cache_renewal">ডাউনলোড পৰীক্ষা কৰি আছে</string>

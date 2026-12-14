@@ -69,8 +69,8 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
     put(
         listOf(library, MR.strings.overlay_header),
         "display_download_badge" to MR.strings.action_display_download_badge,
-        "display_language_badge" to MR.strings.action_display_language_badge,
-        "display_local_badge" to MR.strings.action_display_local_badge,
+        "display_language_badge" to MR.strings.language,
+        "display_local_badge" to MR.strings.local_source,
         "display_unread_badge" to MR.strings.action_display_unseen_badge,
     )
     put(

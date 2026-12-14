@@ -56,8 +56,7 @@
     <string name="action_display_list">பட்டியல்</string>
     <string name="action_display_cover_only_grid">கவர்-மட்டும் கட்டம்</string>
     <string name="action_display_download_badge">பதிவிறக்கம் செய்யப்பட்ட அத்தியாயங்கள்</string>
-    <string name="action_display_local_badge">உள்ளக மூல</string>
-    <string name="action_display_language_badge">மொழி</string>
+    <string name="language">மொழி</string>
     <string name="pref_category_advanced">மேம்பட்ட</string>
     <string name="pref_remove_bookmarked_chapters">புக்மார்க்கு செய்யப்பட்ட அத்தியாயங்களை நீக்க அனுமதிக்கவும்</string>
     <string name="pref_remove_exclude_categories">விலக்கப்பட்ட பிரிவுகள்</string>
@@ -231,10 +230,9 @@
     <string name="secure_screen">பாதுகாப்பான திரை</string>
     <string name="secure_screen_summary">பயன்பாடுகளை மாற்றும்போது பயன்பாட்டு உள்ளடக்கத்தை பாதுகாப்பான திரை மறைக்கவும், திரை சாட்களைத் தடுக்கவும்</string>
     <string name="telemetry_summary">செயலிழப்பு பதிவுகள் மற்றும் பகுப்பாய்வுகளை அனுப்புவது சிக்கல்களைக் கண்டறிந்து சரிசெய்யவும், செயல்திறனை மேம்படுத்தவும், எதிர்கால புதுப்பிப்புகளை உங்கள் தேவைகளுக்கு மிகவும் பொருத்தமானதாக மாற்றவும் அனுமதிக்கும்</string>
-    <string name="relative_time_today">இன்று</string>
+    <string name="today">இன்று</string>
     <string name="pref_category_display">காட்சி</string>
     <string name="pref_library_update_interval">தானியங்கி புதுப்பிப்புகள்</string>
-    <string name="update_never">அணை</string>
     <string name="update_6hour">ஒவ்வொரு 6 மணி நேரமும்</string>
     <string name="update_12hour">ஒவ்வொரு 12 மணி நேரமும்</string>
     <string name="update_24hour">நாள்தோறும்</string>
@@ -245,7 +243,7 @@
     <string name="pref_telemetry">பகுப்பாய்வு மற்றும் செயலிழப்பு பதிவுகள்</string>
     <string name="lock_with_biometrics">திறத்தல் தேவை</string>
     <string name="lock_when_idle">சும்மா இருக்கும்போது பூட்டு</string>
-    <string name="lock_always">எப்போதும்</string>
+    <string name="always">எப்போதும்</string>
     <string name="lock_never">ஒருபோதும்</string>
     <string name="hide_notification_content">அறிவிப்பு உள்ளடக்கத்தை மறைக்கவும்</string>
     <string name="pref_library_update_restriction">தானியங்கி புதுப்பிப்புகள் சாதன கட்டுப்பாடுகள்</string>
@@ -280,8 +278,6 @@
     <string name="obsolete_extension_message">இந்த நீட்டிப்பு இனி கிடைக்காது. இது சரியாக செயல்படாது மற்றும் பயன்பாட்டில் சிக்கல்களை ஏற்படுத்தக்கூடும். அதை நிறுவல் நீக்க பரிந்துரைக்கப்படுகிறது.</string>
     <string name="remove_private_extension_message">\"%s\" நீட்டிப்பை அகற்ற விரும்புகிறீர்களா?</string>
     <string name="extension_api_error">கிடைக்கக்கூடிய நீட்டிப்புகளைப் பெறத் தவறிவிட்டது</string>
-    <string name="ext_info_version">பதிப்பு</string>
-    <string name="ext_info_language">மொழி</string>
     <string name="ext_install_service_notif">நீட்டிப்பை நிறுவுதல்…</string>
     <string name="ext_installer_pref">நிறுவி</string>
     <string name="ext_installer_legacy">மரபு</string>
@@ -504,8 +500,7 @@
     <string name="manga_interval_expected_update_null">இந்த மங்கா முடிந்தது, அல்லது கணிக்கப்பட்ட வெளியீட்டு தேதி இல்லை.</string>
     <string name="manga_interval_expected_update_soon">விரைவில்</string>
     <string name="manga_interval_custom_amount">தனிப்பயன் புதுப்பிப்பு அதிர்வெண்:</string>
-    <string name="chapter_error">பிழை</string>
-    <string name="chapter_paused">இடைநிறுத்தப்பட்டது</string>
+    <string name="error">பிழை</string>
     <string name="show_title">மூல தலைப்பு</string>
     <string name="show_chapter_number">அத்தியாயம் எண்</string>
     <string name="sort_by_source">மூலத்தால்</string>
@@ -573,7 +568,6 @@
     <string name="hour_short">%d.எச்</string>
     <string name="minute_short">%d.எம்</string>
     <string name="seconds_short">%d.எச்</string>
-    <string name="notification_chapters_single">அத்தியாயம் %1$s</string>
     <string name="notification_chapters_single_and_more">அத்தியாயம் %1$s மற்றும் %2$d மேலும்</string>
     <string name="notification_chapters_multiple">அத்தியாயங்கள் %1$s</string>
     <string name="notification_cover_update_failed">அட்டையைப் புதுப்பிக்கத் தவறிவிட்டது</string>
@@ -593,7 +587,6 @@
     <string name="information_webview_outdated">சிறந்த இணக்கத்தன்மைக்கு வெப்வியூ பயன்பாட்டைப் புதுப்பிக்கவும்</string>
     <string name="chapter_settings_updated">புதுப்பிக்கப்பட்ட இயல்புநிலை அத்தியாய அமைப்புகள்</string>
     <string name="download_notifier_downloader_title">பதிவிறக்குபவர்</string>
-    <string name="download_notifier_title_error">பிழை</string>
     <string name="download_notifier_unknown_error">எதிர்பாராத பிழை காரணமாக அத்தியாயத்தைப் பதிவிறக்க முடியவில்லை</string>
     <string name="download_notifier_download_paused">பதிவிறக்கங்கள் இடைநிறுத்தப்பட்டன</string>
     <string name="download_notifier_cache_renewal">பதிவிறக்கங்களை சரிபார்க்கிறது</string>

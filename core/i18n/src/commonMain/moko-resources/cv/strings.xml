@@ -111,8 +111,6 @@
     <string name="information_empty_library">Санӑн вулавӑш пушӑ</string>
     <string name="label_download_queue">Тийев черечӗ</string>
     <string name="name">Йат</string>
-    <string name="download_notifier_title_error">Йӑнӑш</string>
-    <string name="notification_chapters_single">%1$s-мӗш сыпӑк</string>
     <string name="information_no_recent">Пӗр ҫӗнетӳ те ҫук</string>
     <string name="information_no_downloads">Пӗр тийев те ҫук</string>
     <string name="label_help">Пулӑшу</string>
@@ -127,11 +125,10 @@
     <string name="action_display_comfortable_grid">Меллӗ сетке</string>
     <string name="action_display_grid">Ҫӑтӑ сетке</string>
     <string name="action_select_inverse">Хирӗҫле суйла</string>
-    <string name="update_never">Сӳнтернӗ</string>
     <string name="secure_screen_summary">Ыкран сыхлавӗ тепӗр апсем ҫине куҫнӑ чух ку апӑн мӗн пуррине пытарать тата ыкрана сӑн ҫапма чарать</string>
     <string name="hide_notification_content">Систерӳсенче мӗн ҫырнине пытарни</string>
     <string name="lock_never">Нихӑҫан</string>
-    <string name="lock_always">Йаланах</string>
+    <string name="always">Йаланах</string>
     <string name="action_reset">Тасат</string>
     <string name="action_sort">Уйӑр</string>
     <string name="theme_system">Ҫиҫтемри пекех</string>
@@ -252,8 +249,7 @@
     <string name="sort_by_source">Ҫӑл куҫпа</string>
     <string name="show_chapter_number">Сыпӑк шучӗ</string>
     <string name="show_title">Ҫӑл куҫ ячӗ</string>
-    <string name="chapter_paused">Вӑхӑтлӑха чарнӑ</string>
-    <string name="chapter_error">Йӑнӑш</string>
+    <string name="error">Йӑнӑш</string>
     <string name="snack_add_to_library">Манкка вулавăша хушмалла-и?</string>
     <string name="source_not_installed">Ҫӑл куҫа лартман: %1$s</string>
     <string name="copied_to_clipboard">Пайлашу буфере ӑтавланӑ: \n%1$s</string>
@@ -374,13 +370,12 @@
     <string name="action_remove_everything">Пурне те катерт</string>
     <string name="delete_category_confirmation">«%s» пухмӑша катертесшӗн-и?</string>
     <string name="delete_category">Пухмӑша катерт</string>
-    <string name="action_display_local_badge">Вырӑнти ҫӑл куҫран</string>
     <string name="label_warning">Асӑрхаттару</string>
     <string name="action_display_cover_only_grid">Йатсӑр сетке</string>
     <string name="action_move_to_top_all_for_series">Хайлава пуҫа куҫар</string>
     <string name="confirm_lock_change">Улшӑнӑва ҫирӗплетме есӗлӗхе ҫирӗплет</string>
     <string name="action_show_manga">Хайлава кӑтарт</string>
-    <string name="action_display_language_badge">Чӗлхе</string>
+    <string name="language">Чӗлхе</string>
     <string name="action_search_hint">Шыра…</string>
     <string name="action_close">Хуп</string>
     <string name="action_start_downloading_now">Тийеве халех пуҫла</string>
@@ -398,7 +393,7 @@
     <string name="label_downloaded">Тийесе илнӗ</string>
     <string name="theme_tidalwave">Шыв хӑпарнин хумӗ</string>
     <string name="pref_app_theme">Ап темми</string>
-    <string name="relative_time_today">Пайан</string>
+    <string name="today">Пайан</string>
     <string name="theme_lavender">Лавантӑ</string>
     <string name="theme_yinyang">Ин тата Йан</string>
     <string name="pref_browse_summary">Ҫӑл куҫсем, хушмасем, пӗтӗмӗшле шырав</string>
@@ -424,9 +419,7 @@
     <string name="extension_api_error">Хушмасен йат-йышне илесси пулаймарӗ</string>
     <string name="categorized_display_settings">Кашни пухмӑшӑн хӑйӗн ала ӗнерӗвӗсем</string>
     <string name="ext_app_info">Ап ҫинчен</string>
-    <string name="ext_info_language">Чӗлхе</string>
     <string name="pref_navigate_pan">Пуснӑ чухне анлӑ сӑнсене сарӑмлатни</string>
-    <string name="ext_info_version">Верҫҫи</string>
     <string name="ext_update_all">Пурне те ҫӗнет</string>
     <string name="delete_downloaded">Тийесе илнисене катерт</string>
     <string name="ext_installer_pref">Ларткӑч</string>

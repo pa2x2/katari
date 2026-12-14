@@ -246,11 +246,11 @@ private fun Long.countLabel(entryType: EntryType): String {
 internal fun DuplicateMatchReason.label(entryType: EntryType): String {
     return when (this) {
         DuplicateMatchReason.DESCRIPTION -> stringResource(MR.strings.possible_duplicates_reason_description)
-        DuplicateMatchReason.TITLE -> stringResource(MR.strings.possible_duplicates_reason_title)
-        DuplicateMatchReason.AUTHOR -> stringResource(MR.strings.possible_duplicates_reason_author)
-        DuplicateMatchReason.ARTIST -> stringResource(MR.strings.possible_duplicates_reason_artist)
-        DuplicateMatchReason.COVER -> stringResource(MR.strings.possible_duplicates_reason_cover)
-        DuplicateMatchReason.STATUS -> stringResource(MR.strings.possible_duplicates_reason_status)
+        DuplicateMatchReason.TITLE -> stringResource(MR.strings.title)
+        DuplicateMatchReason.AUTHOR -> stringResource(MR.strings.author)
+        DuplicateMatchReason.ARTIST -> stringResource(MR.strings.artist)
+        DuplicateMatchReason.COVER -> stringResource(MR.strings.manga_cover)
+        DuplicateMatchReason.STATUS -> stringResource(MR.strings.status)
         DuplicateMatchReason.GENRE -> stringResource(MR.strings.possible_duplicates_reason_genre)
         DuplicateMatchReason.CHAPTER_COUNT -> stringResource(entryType.entryTypePresentation().childCountReasonLabel)
     }

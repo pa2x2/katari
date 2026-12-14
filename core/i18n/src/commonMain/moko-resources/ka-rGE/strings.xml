@@ -80,13 +80,13 @@
     <string name="pref_category_security">უსაფრთხოება და კონფიდენციალობა</string>
     <string name="lock_with_biometrics">განბლოკვის მოთხოვნა</string>
     <string name="lock_when_idle">ბლოკირება უმოქმედობის დროს</string>
-    <string name="lock_always">ყოველთვის</string>
+    <string name="always">ყოველთვის</string>
     <string name="lock_never">არასდროს</string>
     <string name="secure_screen">უსაფრთხოების ფანჯარა</string>
     <string name="hide_notification_content">შეტყობინების შიგთავსის დამალვა</string>
     <string name="pref_category_display">დისპლეი</string>
     <string name="pref_library_update_interval">ბიბლიოთეკის განახლების სიხშირე</string>
-    <string name="update_never">ხელით</string>
+    <string name="off">ხელით</string>
     <string name="update_6hour">ყოველ 6 საათში</string>
     <string name="update_12hour">ყოველ 12 საათში</string>
     <string name="update_24hour">ყოველდღე</string>
@@ -213,8 +213,7 @@
     <string name="source_not_installed">წყარო არ არის დაინსტალირებული: %1$s</string>
     <string name="snack_add_to_library">დავამატო ბიბლიოთეკაში?</string>
     <string name="display_mode_chapter">თავი %1$s</string>
-    <string name="chapter_error">შეცდომა</string>
-    <string name="chapter_paused">დაპაუზებულია</string>
+    <string name="error">შეცდომა</string>
     <string name="show_title">წყაროს სათაური</string>
     <string name="show_chapter_number">თავის ნომერი</string>
     <string name="sort_by_source">წყაროს მიხედვით</string>
@@ -245,7 +244,6 @@
     <string name="migration_dialog_what_to_include">ამოირჩიე მონაცემები შესაყვანად</string>
     <string name="migration_selection_prompt">ამოირჩიე წყარო საიდანაც გინდა მიგრაცია</string>
     <string name="action_copy">კოპირება</string>
-    <string name="notification_chapters_single">თავი %1$s</string>
     <string name="notification_chapters_single_and_more">თავი %1$s და %2$d მეტი</string>
     <string name="notification_chapters_multiple">თავები %1$s</string>
     <string name="notification_cover_update_failed">ვერ მოხერხდა ყდის განახლება</string>
@@ -289,7 +287,6 @@
     <string name="information_webview_required">WebView არის აუცილებელი Katari-ს სამუშაოდ</string>
     <string name="information_webview_outdated">გთხოვთ განაახლოთ WebView აპლიკაცია უკეთესი თავსებდობისთვის</string>
     <string name="download_notifier_downloader_title">გადმომწერი</string>
-    <string name="download_notifier_title_error">შეცდომა</string>
     <string name="download_notifier_unknown_error">გაუთვალისწინებელი შეცდომის გამო თავის გადმოწერა ვერ მოხერხდა</string>
     <string name="action_enable_all">ჩართე ყველა</string>
     <string name="action_disable_all">გამორთე ყველა</string>

@@ -80,9 +80,9 @@ internal fun areaSyncPreferences(
         areaRow,
         Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_choice_area_off_note))
             .takeUnless { synced },
-        group(stringResource(MR.strings.sync_choice_group_synced), syncedRows + menuRows),
+        group(stringResource(MR.strings.sync_what_syncs_title), syncedRows + menuRows),
         group(stringResource(MR.strings.sync_choice_group_device_default), chosenRows),
-        group(stringResource(MR.strings.sync_choice_group_device_only), deviceRows),
+        group(stringResource(MR.strings.only_on_this_device), deviceRows),
     )
 }
 

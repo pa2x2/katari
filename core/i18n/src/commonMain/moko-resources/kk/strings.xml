@@ -59,8 +59,7 @@
     <string name="theme_tealturquoise">Қызғылт пен жасыл</string>
     <string name="pref_dark_theme_pure_black">Қап-қараңғы режим</string>
     <string name="theme_yinyang">Инь мен Йянь</string>
-    <string name="relative_time_today">Бүгін</string>
-    <string name="update_never">Өшірулі</string>
+    <string name="today">Бүгін</string>
     <string name="update_6hour">Әр 6 сағат сайын</string>
     <string name="update_12hour">Әр 12 сағат сайын</string>
     <string name="update_24hour">Күн сайын</string>
@@ -112,8 +111,7 @@
     <string name="action_open_in_web_view">WebView-де ашу</string>
     <string name="action_migrate">Көшу</string>
     <string name="action_display_mode">Бейнебет режимі</string>
-    <string name="action_display_local_badge">Локалды дереккөз</string>
-    <string name="action_display_language_badge">Тіл</string>
+    <string name="language">Тіл</string>
     <string name="action_display_show_tabs">Санат қойындыларын көрсету</string>
     <string name="action_display_show_number_of_items">Элементтер санын көрсету</string>
     <string name="action_disable">Өшіру</string>
@@ -150,7 +148,7 @@
     <string name="pref_category_security">Қауіпсіздік пен құпиялық</string>
     <string name="lock_with_biometrics">Құлыпты ашуды талап етеді</string>
     <string name="lock_when_idle">Әрекетсіз болғанда бұғаттау</string>
-    <string name="lock_always">Әрдайым</string>
+    <string name="always">Әрдайым</string>
     <string name="lock_never">Ешқашан</string>
     <string name="hide_notification_content">Хабарландыру мазмұнын жасыру</string>
     <string name="pref_category_display">Көрсету</string>
@@ -177,8 +175,6 @@
     <string name="pref_inverted_colors">Төңкерілген</string>
     <string name="pref_custom_color_filter">Өзгермелі түс фильтрі</string>
     <string name="network_not_metered">Тек шексіз желіде</string>
-    <string name="ext_info_version">Нұсқа</string>
-    <string name="ext_info_language">Тіл</string>
     <string name="action_display_comfortable_grid">Ыңғайлы кесте</string>
     <string name="action_display_cover_only_grid">Атаусыз кесте</string>
     <string name="pref_library_update_refresh_metadata">Метадеректерді автоматты түрде жаңарту</string>
@@ -213,7 +209,6 @@
     <string name="completed">Аяқталған</string>
     <string name="remove_from_library">Кітапханадан жою</string>
     <string name="pref_clear_history">Тарихты тазалау</string>
-    <string name="download_notifier_title_error">Қателік</string>
     <string name="pref_category_reading">Оқылуда</string>
     <string name="recent_manga_time">Тарау %1$s - %2$s</string>
     <string name="pref_skip_read_chapters">Оқылды деп белгіленген тарауларды өткізіп жіберу</string>
@@ -426,8 +421,7 @@
     <string name="channel_progress">Прогресс</string>
     <string name="also_set_chapter_settings_for_library">Сонымен қоса кітапханадағы жазбаларға қолдану</string>
     <string name="chapter_settings">Тарау баптауы</string>
-    <string name="chapter_error">Қателік</string>
-    <string name="chapter_paused">Тоқтатылды</string>
+    <string name="error">Қателік</string>
     <string name="migration_dialog_what_to_include">Қай деректі тасымалдау керек</string>
     <string name="not_installed">Орнатылмады</string>
     <string name="notification_chapters_multiple">%1$s Тарау</string>
@@ -476,7 +470,6 @@
     <string name="download_notifier_download_paused">Жүктеулер тоқтатылды</string>
     <string name="appwidget_unavailable_locked">Биометриялық бұғаттау қосылып тұрғанда виджет қолжетімді емес</string>
     <string name="custom_filter">Жеке сүзгі</string>
-    <string name="notification_chapters_single">%1$s-Тарау</string>
     <string name="pref_downloads_summary">Автоматты жүктеу, алдын ала жүктеу</string>
     <string name="manga_info_expand">Көбірек</string>
     <string name="delete_downloads_for_manga">Жүктелген тарауларды жоямыз ба?</string>

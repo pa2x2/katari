@@ -76,7 +76,7 @@ class SettingsSecurityScreen : SearchableSettings() {
                         .associateWith {
                             when (it) {
                                 SecurityPreferences.LOCK_NEVER -> stringResource(MR.strings.lock_never)
-                                SecurityPreferences.LOCK_ALWAYS -> stringResource(MR.strings.lock_always)
+                                SecurityPreferences.LOCK_ALWAYS -> stringResource(MR.strings.always)
                                 else -> pluralStringResource(MR.plurals.lock_after_mins, count = it, it)
                             }
                         },
@@ -141,7 +141,7 @@ private val LockAfterValues = listOf(
 
 private val SecurityPreferences.SecureScreenMode.titleRes: StringResource
     get() = when (this) {
-        SecurityPreferences.SecureScreenMode.ALWAYS -> MR.strings.lock_always
+        SecurityPreferences.SecureScreenMode.ALWAYS -> MR.strings.always
         SecurityPreferences.SecureScreenMode.INCOGNITO -> MR.strings.pref_incognito_mode
         SecurityPreferences.SecureScreenMode.NEVER -> MR.strings.lock_never
     }

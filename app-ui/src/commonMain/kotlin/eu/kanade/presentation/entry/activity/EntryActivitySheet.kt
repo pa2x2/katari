@@ -158,7 +158,7 @@ private fun ConsumedProgress(progress: EntryChapterProgress, consumedUnitLabel: 
         FactLines(
             listOf(
                 Figure(
-                    value = stringResource(MR.strings.entry_activity_progress, consumed, progress.totalCount),
+                    value = stringResource(MR.strings.position_of_count, consumed, progress.totalCount),
                     label = stringResource(consumedUnitLabel),
                 ),
             ),

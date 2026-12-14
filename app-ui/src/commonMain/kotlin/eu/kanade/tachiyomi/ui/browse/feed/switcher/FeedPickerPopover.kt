@@ -54,7 +54,7 @@ internal fun FeedPickerPopover(
 ) {
     Popover(anchor = anchor, onDismissRequest = onDismissRequest) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            SheetHeader(title = stringResource(MR.strings.browse_feeds))
+            SheetHeader(title = stringResource(MR.strings.feeds))
             RowGroup {
                 row {
                     SettingsRow(

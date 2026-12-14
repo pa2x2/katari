@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lock_never">Nikada</string>
-    <string name="lock_always">Uvijek</string>
+    <string name="always">Uvijek</string>
     <string name="obsolete_extension_message">Ovo proširenje više nije dostupno. Možda neće ispravno funkcionirati i može izazvati probleme s aplikacijom. Preporučuje se deinstalirati proširenje.</string>
     <string name="untrusted_extension_message">Zlonamjerno proširenje može pročitati sve spremljene podatke za prijavu ili izvršiti proizvoljni kod. \n \nVjerujući ovom certifikatu, prihvaćaš te rizike.</string>
     <string name="untrusted_extension">Nepovjerljivo proširenje</string>
@@ -25,7 +25,6 @@
     <string name="update_24hour">Dnevno</string>
     <string name="update_12hour">Svakih 12 sati</string>
     <string name="update_6hour">Svakih 6 sati</string>
-    <string name="update_never">Isključeno</string>
     <string name="pref_library_update_interval">Automatska aktualiziranja</string>
     <string name="pref_category_display">Prikaz</string>
     <string name="hide_notification_content">Sakrij sadržaj obavijesti</string>
@@ -192,7 +191,6 @@
     <string name="notification_cover_update_failed">Neuspjelo aktualiziranje naslovnice</string>
     <string name="notification_chapters_multiple">Poglavlja %1$s</string>
     <string name="notification_chapters_single_and_more">Poglavlje %1$s i još %2$d</string>
-    <string name="notification_chapters_single">Poglavlje %1$s</string>
     <string name="action_copy">Kopiraj</string>
     <string name="migration_selection_prompt">Odaberi izvor iz kojeg se migrira</string>
     <string name="migration_dialog_what_to_include">Odaberi podatke koje želiš uključiti</string>
@@ -225,8 +223,7 @@
     <string name="sort_by_source">Po izvoru</string>
     <string name="show_chapter_number">Broj poglavlja</string>
     <string name="show_title">Naslov izvora</string>
-    <string name="chapter_paused">Zaustavljeno</string>
-    <string name="chapter_error">Greška</string>
+    <string name="error">Greška</string>
     <string name="display_mode_chapter">Poglavlje %1$s</string>
     <string name="snack_add_to_library">Dodati u biblioteku?</string>
     <string name="source_not_installed">Izvor nije instaliran: %1$s</string>
@@ -279,7 +276,6 @@
     <string name="channel_common">Opće</string>
     <string name="download_notifier_download_paused">Preuzimanje zaustavljeno</string>
     <string name="download_notifier_unknown_error">Poglavlje nije moguće preuzeti zbog neočekivane pogreške</string>
-    <string name="download_notifier_title_error">Greška</string>
     <string name="download_notifier_downloader_title">Preuzimanja</string>
     <string name="information_webview_outdated">Za bolju kompatibilnost, aktualiziraj WebView</string>
     <string name="pref_refresh_library_covers">Aktualiziraj naslovnice biblioteke</string>
@@ -374,7 +370,6 @@
     <string name="cancel_all_for_series">Prekini sve za ovu seriju</string>
     <string name="chapter_not_found">Poglavlje nije pronađeno</string>
     <string name="unread">Nepročitano</string>
-    <string name="action_display_local_badge">Lokalni izvor</string>
     <string name="error_sharing_cover">Greška tijekom dijeljenja naslovnice</string>
     <string name="error_saving_cover">Greška tijekom spremanja naslovnice</string>
     <string name="cover_saved">Naslovnica spremljena</string>
@@ -398,7 +393,7 @@
     <string name="theme_yotsuba">Yotsuba</string>
     <string name="theme_yinyang">Jin i Jang</string>
     <string name="pref_inverted_colors">Invertirano</string>
-    <string name="relative_time_today">Danas</string>
+    <string name="today">Danas</string>
     <string name="pref_dark_theme_pure_black">Potpuno crna tamna tema</string>
     <string name="theme_strawberrydaiquiri">Daiquiri jagoda</string>
     <string name="pref_category_appearance">Izgled</string>
@@ -407,7 +402,7 @@
     <string name="label_default">Standardno</string>
     <string name="restore_miui_warning">Spremanje sigurnosne kopije i obnavljanje možda neće ispravno raditi, ako MIUI optimizacija nije aktivirana.</string>
     <string name="action_sort_count">Ukupan broj unosa</string>
-    <string name="action_display_language_badge">Jezik</string>
+    <string name="language">Jezik</string>
     <string name="label_warning">Upozorenje</string>
     <string name="ext_installer_shizuku_stopped">Shizuku ne radi</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instaliraj i pokreni Shizuku za korištenje Shizukua kao instalacijskog programa za proširenja.</string>
@@ -457,8 +452,6 @@
     <string name="action_close">Zatvori</string>
     <string name="action_remove_everything">Ukloni sve</string>
     <string name="theme_lavender">Lavanda</string>
-    <string name="ext_info_language">Jezik</string>
-    <string name="ext_info_version">Verzija</string>
     <string name="popular">Popularni</string>
     <string name="download_ahead">Preuzmi unaprijed</string>
     <string name="multi_lang">Višejezičnost</string>

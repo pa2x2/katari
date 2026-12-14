@@ -115,7 +115,6 @@
     <string name="unknown_author">Egile ezezaguna</string>
     <string name="delete_downloads_for_manga">Deskargatutako kapituluak ezabatu nahi dituzu?</string>
     <string name="copied_to_clipboard">Arbelean kopiatu da: \n%1$s</string>
-    <string name="chapter_paused">Gelditurik</string>
     <string name="show_chapter_number">Kapituluaren zenbakia</string>
     <string name="download_unread">Irakurri gabea</string>
     <string name="manga_cover">Azala</string>
@@ -128,7 +127,6 @@
     <string name="transition_previous">Aurrekoa:</string>
     <string name="page_list_empty_error">Ez dira orrialderik aurkitu</string>
     <string name="loader_not_implemented_error">Ez da iturria aurkitu</string>
-    <string name="download_notifier_title_error">Errorea</string>
     <string name="ext_installer_legacy">Ondare</string>
     <string name="off">Itzali</string>
     <string name="navigation">Nabigazioa</string>
@@ -252,7 +250,6 @@
     <string name="action_display_show_tabs">Erakutsi kategorien fitxak</string>
     <string name="pref_category_about">Honi buruz</string>
     <string name="pref_category_theme">Gaia</string>
-    <string name="notification_chapters_single">%1$s Kapitulua</string>
     <string name="notification_chapters_multiple">%1$s Kapituluak</string>
     <string name="pref_keep_screen_on">Mantendu pantaila piztuta</string>
     <string name="pref_skip_read_chapters">Saltatu irakurriak bezala markatutako kapituluak</string>
@@ -264,7 +261,7 @@
     <string name="whats_new">Zer dago berri</string>
     <string name="pref_create_backup">Sortu babeskopia</string>
     <string name="backup_restore_content_full">Babeskopia fitxategiko datuak berreskuratu egingo dira. \n \nFalta diren luzapenak instalatu beharko dituzu ondoren horiek erabiltzeko.</string>
-    <string name="chapter_error">Errorea</string>
+    <string name="error">Errorea</string>
     <string name="also_set_chapter_settings_for_library">Nire liburutegiko manga guztietan ere aplikatu</string>
     <string name="manga_info_collapse">Gutxiago</string>
     <string name="source_not_installed">Iturria ez dago instalatuta: %1$s</string>
@@ -320,9 +317,9 @@
     <string name="pref_date_format">Dataren formatua</string>
     <string name="pref_manage_notifications">Kudeatu jakinarazpenak</string>
     <string name="pref_category_security">Segurtasuna</string>
-    <string name="lock_always">Beti</string>
+    <string name="always">Beti</string>
     <string name="secure_screen_summary">Pantaila seguruak aplikazioaren edukia ezkutatzen du aplikazioak aldatzean, eta pantaila-argazkiak blokeatzen ditu</string>
-    <string name="relative_time_today">Gaur</string>
+    <string name="today">Gaur</string>
     <string name="pref_category_display">Bistaratu</string>
     <string name="pref_library_update_interval">Eguneratze automatikoak</string>
     <string name="include">Sartu: %s</string>
@@ -382,14 +379,13 @@
     <string name="pref_category_reader">Irakurgailua</string>
     <string name="downloads">Deskargak</string>
     <string name="pref_category_advanced">Aurreratua</string>
-    <string name="action_display_language_badge">Hizkuntza</string>
+    <string name="language">Hizkuntza</string>
     <string name="theme_strawberrydaiquiri">Marrubi Daiquiri-a</string>
     <string name="theme_tako">Tako</string>
     <string name="theme_tealturquoise">Urdin-berdea eta turkesa</string>
     <string name="theme_yinyang">Yin eta Yang</string>
     <string name="theme_yotsuba">Yotsuba</string>
     <string name="pref_dark_theme_pure_black">Beltz hutseko modu iluna</string>
-    <string name="update_never">Itzali</string>
     <string name="update_6hour">6 orduro</string>
     <string name="update_12hour">12 orduro</string>
     <string name="update_24hour">Egunero</string>
@@ -426,7 +422,6 @@
     <string name="pref_download_new_categories_details">Baztertutako kategorietako mangak ez dira deskargatuko, sarturiko kategorietan egon arren.</string>
     <string name="cancelled">Bertan behera utzia</string>
     <string name="on_hiatus">Etenaldian</string>
-    <string name="action_display_local_badge">Manga lokala</string>
     <string name="notification_chapters_single_and_more">%1$s kapitulua eta %2$d gehiago</string>
     <string name="pref_show_navigation_mode_summary">Erakutsi ukipen-zonak irakurgailua irekitzen denean</string>
     <string name="pref_clear_database_summary">Ezabatu zure liburutegian gordeta ez dauden mangen historia</string>
@@ -436,12 +431,10 @@
     <string name="pref_dual_page_invert_summary">Orrialde bikoitzeko zatiketaren kokapena irakurketa noranzkoarekin bat ez badator</string>
     <string name="pref_library_update_restriction">Eguneraketa automatikoentzako gailuaren murrizketak</string>
     <string name="action_show_manga">Manga erakutsi</string>
-    <string name="ext_info_version">Bertsioa</string>
     <string name="multi_lang">Multi</string>
     <string name="delete_category">Ezabatu kategoria</string>
     <string name="action_close">Itxi</string>
     <string name="pref_app_language">App hizkuntza</string>
-    <string name="ext_info_language">Hizkuntza</string>
     <string name="action_search_hint">Bilatu…</string>
     <string name="delete_category_confirmation">\"%s\" kategoria ezabatu nahi duzu?</string>
     <string name="action_remove_everything">Guztia kendu</string>

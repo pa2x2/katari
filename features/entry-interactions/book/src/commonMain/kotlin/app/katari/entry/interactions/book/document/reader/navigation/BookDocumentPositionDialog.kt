@@ -51,9 +51,9 @@ internal fun BookDocumentPositionDialog(
                 onValueChange = { input = it },
                 label = stringResource(
                     if (snapshot.paged) {
-                        MR.strings.book_navigation_page
+                        MR.strings.page
                     } else {
-                        MR.strings.book_navigation_percentage
+                        MR.strings.percentage
                     },
                 ),
                 supportingText = stringResource(MR.strings.book_navigation_range, min, max),

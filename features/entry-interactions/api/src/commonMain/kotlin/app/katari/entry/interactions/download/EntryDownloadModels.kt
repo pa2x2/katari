@@ -206,5 +206,5 @@ fun EntryDownloadPresentation.description(): EntryDownloadMessage? = when (phase
     }
     EntryDownloadPhase.FINALIZING -> EntryDownloadMessage.Resource(MR.strings.download_state_finalizing)
     EntryDownloadPhase.COMPLETED -> EntryDownloadMessage.Resource(MR.strings.label_downloaded)
-    EntryDownloadPhase.FAILED -> failure ?: EntryDownloadMessage.Resource(MR.strings.chapter_error)
+    EntryDownloadPhase.FAILED -> failure ?: EntryDownloadMessage.Resource(MR.strings.error)
 }

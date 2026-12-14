@@ -59,7 +59,6 @@
     <string name="pref_category_advanced">اﻹعدادات المتقدمة</string>
     <string name="pref_category_about">حول التطبيق</string>
     <string name="pref_library_update_interval">التحديثات التلقائية</string>
-    <string name="update_never">إيقاف</string>
     <string name="update_6hour">كل ٦ ساعات</string>
     <string name="update_12hour">كل 12 ساعة</string>
     <string name="update_24hour">يومياً</string>
@@ -143,8 +142,7 @@
     <string name="remove_from_library">أزل من المكتبة</string>
     <string name="delete_downloads_for_manga">حذف الفصول المنزلة؟</string>
     <string name="display_mode_chapter">الفصل %1$s</string>
-    <string name="chapter_error">خطأ</string>
-    <string name="chapter_paused">متوقّف</string>
+    <string name="error">خطأ</string>
     <string name="show_title">عنوان المصدر</string>
     <string name="show_chapter_number">رقم الفصل</string>
     <string name="sort_by_source">حسب المصدر</string>
@@ -170,7 +168,6 @@
     <string name="information_no_recent">لا توجد تحديثات جديدة</string>
     <string name="information_empty_library">مكتبتك فارغة</string>
     <string name="download_notifier_downloader_title">مدير التنزيل</string>
-    <string name="download_notifier_title_error">خطأ</string>
     <string name="download_notifier_unknown_error">فشل تنزيل الفصل بسبب حدوث خطأ غير متوقع</string>
     <string name="download_notifier_download_paused">توقفت التنزيلات</string>
     <string name="channel_common">عام</string>
@@ -229,7 +226,7 @@
     <string name="label_sources">المصادر</string>
     <string name="action_move_to_bottom">نقل إلى الأسفل</string>
     <string name="lock_never">أبدًا</string>
-    <string name="lock_always">دائماً</string>
+    <string name="always">دائماً</string>
     <string name="lock_when_idle">أوصد في حالة السكون</string>
     <string name="lock_with_biometrics">اطلب فتح القفل</string>
     <string name="pref_category_security">الأمان و الخصوصية</string>
@@ -267,7 +264,6 @@
     <string name="information_cloudflare_bypass_failure">فشل في تجاوز Cloudflare</string>
     <string name="notification_chapters_multiple">الفصول %1$s</string>
     <string name="notification_chapters_single_and_more">الفصل %1$s و%2$d فصول أخرى</string>
-    <string name="notification_chapters_single">الفصل %1$s</string>
     <string name="recent_manga_time">الفصل %1$s - %2$s</string>
     <string name="updating_library">تَحديثُ المكتبة</string>
     <string name="paused">متوقِّفة</string>
@@ -387,7 +383,6 @@
     <string name="local_invalid_format">تنسيق الفصل غير صالح</string>
     <string name="categorized_display_settings">إعدادات فرز كل صنف</string>
     <string name="cancel_all_for_series">إلغاء الكل لهذه السلسلة</string>
-    <string name="action_display_local_badge">مصدر محلّي</string>
     <string name="information_empty_category_dialog">ليس لديك اي قوائم بعد.</string>
     <string name="action_start_downloading_now">ابدأ التحميل الآن</string>
     <string name="theme_strawberrydaiquiri">أحمر</string>
@@ -405,7 +400,7 @@
     <string name="theme_tako">تاكو</string>
     <string name="theme_monet">ديناميكي</string>
     <string name="restore_miui_warning">قد لا يعمل النسخ الاحتياطيُّ أو الاستعادة إن عطِّلت أمثَلَة MIUI.</string>
-    <string name="relative_time_today">اليوم</string>
+    <string name="today">اليوم</string>
     <string name="confirm_lock_change">قم بالمصادقة للتأكيد</string>
     <string name="label_default">الافتراضي</string>
     <string name="label_background_activity">الأنشطة التي تعمل في الخلفية</string>
@@ -418,7 +413,7 @@
     <string name="ext_installer_pref">المثبِّت</string>
     <string name="action_sort_count">إجمالي المدخلات</string>
     <string name="label_warning">تحذير</string>
-    <string name="action_display_language_badge">اللغة</string>
+    <string name="language">اللغة</string>
     <string name="pref_verbose_logging">التسجيل المطول</string>
     <string name="ext_app_info">معلومات التطبيق</string>
     <string name="ext_install_service_notif">جارٍ تثبيت الإضافة …</string>
@@ -453,8 +448,6 @@
     <string name="action_sort_last_manga_update">آخر فحص للتحديث</string>
     <string name="pref_reset_viewer_flags_success">اعادة تعيين جميع اعدادات القارئ</string>
     <string name="pref_reset_viewer_flags_summary">إعادة تعيين اعدادات القراءه لكل القصص</string>
-    <string name="ext_info_language">اللغة</string>
-    <string name="ext_info_version">الإصدار</string>
     <string name="pref_reset_viewer_flags_error">لم يمكن إعادة تعيين إعدادات القارئ</string>
     <string name="empty_screen">هذا محرج</string>
     <string name="network_not_metered">على الشبكات غير المحدودة فقط</string>
@@ -682,7 +675,6 @@
     <string name="ext_unsigned_message">هذه الإضافة غير مُوقَّعة، لذا لا يوجد توقيع يمكن التحقق منها من خلاله.</string>
     <string name="ext_malformed_message">يفتقر هذه الإضافة إلى معلومات يحتاجها التطبيق لتحميله.</string>
     <string name="ext_load_failed_message">تسببت هذه الإضافة في حدوث خطأ أثناء التحميل، لذا فإن أياً من مصادرها غير متاح.</string>
-    <string name="ext_info_warning">تحذير</string>
     <string name="ext_content_warning_safe">آمن</string>
     <string name="ext_content_warning_mixed">مختلط</string>
     <string name="ext_content_warning_nsfw">18+</string>

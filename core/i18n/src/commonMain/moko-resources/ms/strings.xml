@@ -59,7 +59,6 @@
     <string name="pref_category_advanced">Lanjutan</string>
     <string name="pref_category_about">Tentang</string>
     <string name="pref_library_update_interval">Kemas kini automatik</string>
-    <string name="update_never">Mati</string>
     <string name="update_6hour">Setiap 6 jam</string>
     <string name="update_12hour">Setiap 12 jam</string>
     <string name="update_24hour">Setiap hari</string>
@@ -143,8 +142,7 @@
     <string name="remove_from_library">Keluarkan daripada pustaka</string>
     <string name="delete_downloads_for_manga">Padam bab-bab yang dimuat turun?</string>
     <string name="display_mode_chapter">Bab %1$s</string>
-    <string name="chapter_error">Ralat</string>
-    <string name="chapter_paused">Dijeda</string>
+    <string name="error">Ralat</string>
     <string name="show_title">Tajuk sumber</string>
     <string name="show_chapter_number">Nombor bab</string>
     <string name="sort_by_source">Mengikut sumber</string>
@@ -171,7 +169,6 @@
     <string name="information_no_recent">Tiada kemas kini terkini</string>
     <string name="information_empty_library">Pustaka kosong</string>
     <string name="download_notifier_downloader_title">Pemuat turun</string>
-    <string name="download_notifier_title_error">Ralat</string>
     <string name="download_notifier_unknown_error">Ralat tidak diketahui ketika memuat turun bab</string>
     <string name="download_notifier_download_paused">Muat turun dijeda</string>
     <string name="channel_common">Biasa</string>
@@ -233,7 +230,7 @@
     <string name="pref_category_security">Keselamatan dan privasi</string>
     <string name="lock_with_biometrics">Memerlukan buka kunci</string>
     <string name="lock_when_idle">Kunci apabila terbiar</string>
-    <string name="lock_always">Selalu</string>
+    <string name="always">Selalu</string>
     <string name="lock_never">Tidak akan</string>
     <string name="secure_screen">Skrin keselamatan</string>
     <string name="ext_updates_pending">Kemas kini baharu</string>
@@ -242,7 +239,6 @@
     <string name="information_webview_outdated">Sila kemas kini aplikasi WebView untuk keserasian yang lebih baik</string>
     <string name="secure_screen_summary">Skrin keselamatan menyembunyikan kandungan aplikasi apabila menukar aplikasi dan menyekat tangkapan skrin</string>
     <string name="pref_category_display">Paparan</string>
-    <string name="notification_chapters_single">Bab %1$s</string>
     <string name="notification_chapters_single_and_more">Bab %1$s dan %2$d lagi</string>
     <string name="notification_chapters_multiple">Bab %1$s</string>
     <string name="hide_notification_content">Sembunyikan kandungan pemberitahuan</string>
@@ -380,7 +376,6 @@
     <string name="local_invalid_format">Format bab tidak sah</string>
     <string name="chapter_not_found">Bab tidak dijumpai</string>
     <string name="restrictions">Sekatan: %s</string>
-    <string name="action_display_local_badge">Sumber lokal</string>
     <string name="off">Mati</string>
     <string name="on">Hidup</string>
     <string name="error_sharing_cover">Ralat berkongsi muka hadapan</string>
@@ -407,7 +402,7 @@
     <string name="pref_hide_threshold">Sensitiviti menyembunyikan menu apabila skrol</string>
     <string name="label_background_activity">Aktiviti latar belakang</string>
     <string name="pref_inverted_colors">Songsang</string>
-    <string name="relative_time_today">Hari ini</string>
+    <string name="today">Hari ini</string>
     <string name="theme_tealturquoise">Teal &amp; Turquoise</string>
     <string name="confirm_lock_change">Sahkan untuk mengesahkan perubahan</string>
     <string name="label_default">Lalai</string>
@@ -425,7 +420,7 @@
     <string name="pref_verbose_logging">Pengelogan berjela-jela</string>
     <string name="pref_verbose_logging_summary">Cetak log berjela ke log sistem (mengurangkan prestasi aplikasi)</string>
     <string name="label_warning">Amaran</string>
-    <string name="action_display_language_badge">Bahasa</string>
+    <string name="language">Bahasa</string>
     <string name="update_72hour">Setiap 3 hari</string>
     <string name="ext_update_all">Kemas kini semua</string>
     <string name="database_clean">Tiada apa untuk dibersihkan</string>
@@ -456,8 +451,6 @@
     <string name="pref_reset_viewer_flags">Set semula tetapan pembaca setiap siri</string>
     <string name="empty_screen">Hmm, ini agak menjanggalkan</string>
     <string name="pref_reset_viewer_flags_error">Tidak dapat set semula tetapan pembaca</string>
-    <string name="ext_info_version">Versi</string>
-    <string name="ext_info_language">Bahasa</string>
     <string name="network_not_metered">Hanya pada rangkaian tidak bermeter</string>
     <string name="custom_cover">Muka hadapan tersuai</string>
     <string name="not_installed">Tidak dipasang</string>

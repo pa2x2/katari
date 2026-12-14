@@ -472,7 +472,7 @@ private fun TakenEntryRow(
         )
         Text(
             text = when {
-                !movingHere -> stringResource(MR.strings.merge_editor_taken, taken.holderTitle)
+                !movingHere -> stringResource(MR.strings.in_entry, taken.holderTitle)
                 taken.holderDissolves -> stringResource(MR.strings.merge_editor_moving_here_last, taken.holderTitle)
                 else -> stringResource(MR.strings.merge_editor_moving_here, taken.holderTitle)
             },

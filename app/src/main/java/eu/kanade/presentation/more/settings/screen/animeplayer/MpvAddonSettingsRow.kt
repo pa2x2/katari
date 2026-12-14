@@ -123,7 +123,7 @@ private fun mpvAddonRow(
             val progress = status.progress
             val subtitle = if (progress != null && total > 0) {
                 stringResource(
-                    MR.strings.mpv_addon_downloading,
+                    MR.strings.downloading_amount_of_total,
                     Formatter.formatShortFileSize(context, (progress * total).toLong()),
                     Formatter.formatShortFileSize(context, total),
                 )
@@ -157,7 +157,7 @@ private fun mpvAddonRow(
         )
         is MpvAddonState.Installed -> when {
             addonState.restartNeeded -> RowContent(
-                stringResource(MR.strings.mpv_addon_restart_needed, addonState.versionName),
+                stringResource(MR.strings.update_restart_needed, addonState.versionName),
                 RowAction.Labelled(stringResource(MR.strings.action_restart), onRestart),
             )
             addonState.problem == MpvAddonProblem.ForeignSigner -> RowContent(

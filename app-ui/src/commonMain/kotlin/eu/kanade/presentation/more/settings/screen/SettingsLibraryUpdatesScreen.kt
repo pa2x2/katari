@@ -119,7 +119,7 @@ class SettingsLibraryUpdatesScreen : SearchableSettings() {
             preferenceItems = listOfNotNull(
                 Preference.PreferenceItem.ListPreference(
                     preference = libraryPreferences.autoUpdateInterval,
-                    entries = mapOf(0 to stringResource(MR.strings.update_never)) + libraryUpdateIntervals(),
+                    entries = mapOf(0 to stringResource(MR.strings.off)) + libraryUpdateIntervals(),
                     title = stringResource(MR.strings.pref_library_update_interval),
                     onValueChanged = {
                         viewModel.setInterval(it)

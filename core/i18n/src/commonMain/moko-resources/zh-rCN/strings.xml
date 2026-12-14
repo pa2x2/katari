@@ -63,7 +63,6 @@
     <string name="pref_category_advanced">高级</string>
     <string name="pref_category_about">关于</string>
     <string name="pref_library_update_interval">自动更新</string>
-    <string name="update_never">关闭</string>
     <string name="update_6hour">每 6 小时</string>
     <string name="update_12hour">每 12 小时</string>
     <string name="update_24hour">每天</string>
@@ -171,8 +170,7 @@
     <string name="copied_to_clipboard">已复制到剪贴板： \n「%1$s」</string>
     <string name="source_not_installed">未安装图源：%1$s</string>
     <string name="display_mode_chapter">第 %1$s 章</string>
-    <string name="chapter_error">出错</string>
-    <string name="chapter_paused">已暂停</string>
+    <string name="error">出错</string>
     <string name="show_title">图源标题</string>
     <string name="show_chapter_number">章节编号</string>
     <string name="sort_by_source">按图源</string>
@@ -208,7 +206,6 @@
     <string name="information_no_recent">最近没有更新</string>
     <string name="information_empty_library">书架为空</string>
     <string name="download_notifier_downloader_title">下载</string>
-    <string name="download_notifier_title_error">出错</string>
     <string name="download_notifier_unknown_error">下载时发生意外错误</string>
     <string name="download_notifier_download_paused">下载已暂停</string>
     <string name="channel_common">通用</string>
@@ -240,7 +237,7 @@
     <string name="pref_manage_notifications">通知管理</string>
     <string name="pref_category_security">隐私</string>
     <string name="lock_when_idle">切后台时锁定</string>
-    <string name="lock_always">始终开启</string>
+    <string name="always">始终开启</string>
     <string name="lock_never">关闭</string>
     <string name="secure_screen">隐私界面</string>
     <string name="ext_updates_pending">待更新</string>
@@ -251,7 +248,6 @@
     <string name="hide_notification_content">隐藏通知内容</string>
     <string name="lock_with_biometrics">应用锁</string>
     <string name="pref_cutout_short">在屏幕刘海区域显示内容</string>
-    <string name="notification_chapters_single">第 %1$s 章</string>
     <string name="notification_chapters_single_and_more">第 %1$s 章及另外 %2$d 章</string>
     <string name="notification_chapters_multiple">第 %1$s 章</string>
     <string name="action_menu">菜单</string>
@@ -388,7 +384,6 @@
     <string name="local_invalid_format">章节格式无效</string>
     <string name="chapter_not_found">未找到章节</string>
     <string name="restrictions">限制：%s</string>
-    <string name="action_display_local_badge">本地图源</string>
     <string name="off">关闭</string>
     <string name="on">开启</string>
     <string name="error_sharing_cover">分享封面时出错</string>
@@ -415,7 +410,7 @@
     <string name="pref_highest">最高</string>
     <string name="pref_hide_threshold">滑动时隐藏菜单的灵敏度</string>
     <string name="pref_inverted_colors">反色</string>
-    <string name="relative_time_today">今天</string>
+    <string name="today">今天</string>
     <string name="theme_tealturquoise">青绿</string>
     <string name="confirm_lock_change">验证后完成修改</string>
     <string name="label_default">默认</string>
@@ -433,7 +428,7 @@
     <string name="pref_verbose_logging_summary">将详细日志打印到系统日志（会降低应用性能）</string>
     <string name="pref_verbose_logging">详细日志记录</string>
     <string name="label_warning">警告</string>
-    <string name="action_display_language_badge">语言</string>
+    <string name="language">语言</string>
     <string name="update_72hour">每 3 天</string>
     <string name="ext_update_all">全部更新</string>
     <string name="database_clean">无需清理</string>
@@ -464,9 +459,6 @@
     <string name="pref_reset_viewer_flags_success">已重置所有阅读器设置</string>
     <string name="pref_reset_viewer_flags_error">重置阅读器设置失败</string>
     <string name="empty_screen">呃…尴尬了</string>
-    <string name="ext_info_version">版本</string>
-    <string name="ext_info_language">语言</string>
-    <string name="ext_info_warning">警告</string>
     <string name="ext_content_warning_safe">安全</string>
     <string name="ext_content_warning_mixed">混合</string>
     <string name="ext_content_warning_nsfw">18+</string>

@@ -47,7 +47,7 @@ internal fun FailingSourceGroup(
                 name ?: stringResource(MR.strings.library_update_report_unknown_source),
                 source.items.size,
             ),
-            subtitle = source.error ?: stringResource(MR.strings.library_update_report_unknown_error),
+            subtitle = source.error ?: stringResource(MR.strings.unknown_error),
             isError = true,
             onClick = { expanded = !expanded },
             actions = {

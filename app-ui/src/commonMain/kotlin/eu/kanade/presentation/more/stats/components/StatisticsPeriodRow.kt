@@ -22,7 +22,7 @@ internal fun StatisticsPeriodRow(
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(text = period, modifier = Modifier.weight(1f), role = TextRole.Supporting)
         if (showToday) {
-            Button(label = stringResource(MR.strings.statistics_today), onClick = onToday, style = ButtonStyle.Text)
+            Button(label = stringResource(MR.strings.today), onClick = onToday, style = ButtonStyle.Text)
         }
     }
 }

@@ -169,7 +169,7 @@ private fun <M> stateLines(
                 MR.strings.anime_intro_times_service_failing,
                 result.failure.service,
             )
-            else -> stringResource(MR.strings.anime_intro_times_unreachable_summary)
+            else -> stringResource(MR.strings.check_connection_and_retry)
         },
     )
 }

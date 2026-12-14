@@ -54,7 +54,6 @@
     <string name="downloads">Downloads</string>
     <string name="pref_category_advanced">Geavanceerd</string>
     <string name="pref_library_update_interval">Automatisch bijwerken</string>
-    <string name="update_never">Uit</string>
     <string name="update_6hour">Iedere 6 uur</string>
     <string name="update_12hour">Iedere 12 uur</string>
     <string name="update_24hour">Dagelijks</string>
@@ -111,8 +110,7 @@
     <string name="unknown">Onbekend</string>
     <string name="remove_from_library">Verwijderen uit bibliotheek</string>
     <string name="display_mode_chapter">Hoofdstuk %1$s</string>
-    <string name="chapter_error">Fout</string>
-    <string name="chapter_paused">Gepauzeerd</string>
+    <string name="error">Fout</string>
     <string name="show_title">Brontitel</string>
     <string name="show_chapter_number">Hoofdstuknummer</string>
     <string name="sort_by_source">Op bron</string>
@@ -135,7 +133,6 @@
     <string name="information_no_recent">Geen recente updates</string>
     <string name="information_empty_library">Je bibliotheek is leeg</string>
     <string name="download_notifier_downloader_title">Downloader</string>
-    <string name="download_notifier_title_error">Fout</string>
     <string name="download_notifier_download_paused">Download gepauzeerd</string>
     <string name="label_recent_updates">Updates</string>
     <string name="action_sort_total">Aantal hoofdstukken</string>
@@ -233,7 +230,7 @@
     <string name="pref_category_security">Beveiliging en privacy</string>
     <string name="lock_with_biometrics">Vereis ontgrendeling</string>
     <string name="lock_when_idle">Vergrendelen indien niet in gebruik</string>
-    <string name="lock_always">Altijd</string>
+    <string name="always">Altijd</string>
     <string name="lock_never">Nooit</string>
     <string name="secure_screen">Scherm beveiligen</string>
     <string name="ext_updates_pending">Updates in de wachtrij</string>
@@ -255,7 +252,6 @@
     <string name="information_webview_required">WebView is vereist voor Katari</string>
     <string name="notification_chapters_multiple">Hoofdstukken %1$s</string>
     <string name="notification_chapters_single_and_more">Hoofdstuk %1$s en %2$d meer</string>
-    <string name="notification_chapters_single">Hoofdstuk %1$s</string>
     <string name="recent_manga_time">Hfst. %1$s - %2$s</string>
     <string name="updating_library">Bibliotheek bijwerken</string>
     <string name="manga_info_collapse">Minder</string>
@@ -387,7 +383,6 @@
     <string name="off">Uit</string>
     <string name="on">Aan</string>
     <string name="categorized_display_settings">Instellingen per categorie voor sorteren en weergeven</string>
-    <string name="action_display_local_badge">Lokale bron</string>
     <string name="information_empty_category_dialog">Er zijn nog geen categorieën.</string>
     <string name="action_start_downloading_now">Begin nu met downloaden</string>
     <string name="restore_miui_warning">Backup/herstellen werkt waarschijnlijk niet goed als de MIUI Optimalisatie is uitgeschakeld.</string>
@@ -410,14 +405,14 @@
     <string name="pref_highest">Hoogste</string>
     <string name="pref_hide_threshold">Sensitiviteit voor het verbergen van het menu tijdens scrollen</string>
     <string name="pref_inverted_colors">Omgekeerd</string>
-    <string name="relative_time_today">Vandaag</string>
+    <string name="today">Vandaag</string>
     <string name="theme_tealturquoise">Blauwgroen &amp; Turkoois</string>
     <string name="pref_category_appearance">Uiterlijk</string>
     <string name="confirm_lock_change">Authenticeer om de wijziging te bevestigen</string>
     <string name="label_default">Standaard</string>
     <string name="ext_app_info">App-informatie</string>
     <string name="ext_install_service_notif">Extensies installeren…</string>
-    <string name="action_display_language_badge">Taal</string>
+    <string name="language">Taal</string>
     <string name="label_warning">Waarschuwing</string>
     <string name="ext_installer_legacy">Verouderd</string>
     <string name="ext_installer_shizuku_stopped">Shizuku wordt niet uitgevoerd</string>
@@ -455,9 +450,7 @@
     <string name="disabled_nav">Uitgeschakeld</string>
     <string name="network_not_metered">Alleen op ongelimiteerd netwerk</string>
     <string name="auto_download_while_reading">Automatisch downloaden tijdens het lezen</string>
-    <string name="ext_info_language">Taal</string>
     <string name="multi_lang">Meerdere</string>
-    <string name="ext_info_version">Versie</string>
     <string name="pref_app_language">Taal van de applicatie</string>
     <string name="empty_backup_error">Geen bibliotheek inzendingen om te backuppen</string>
     <string name="action_sort_unread_count">Ongelezen aantal</string>

@@ -49,7 +49,7 @@
     <string name="information_empty_library">Via biblioteko malplenas</string>
     <string name="hide_notification_content">Kaŝi enhavon de sciigoj</string>
     <string name="lock_never">Neniam</string>
-    <string name="lock_always">Ĉiam</string>
+    <string name="always">Ĉiam</string>
     <string name="pref_category_security">Sekureco kaj privateco</string>
     <string name="pref_manage_notifications">Administri sciigojn</string>
     <string name="pref_date_format">Data formo</string>
@@ -156,7 +156,6 @@
     <string name="update_48hour">Ĉiun 2-an tagon</string>
     <string name="update_12hour">Ĉiun 12-an horon</string>
     <string name="update_6hour">Ĉiun 6-an horon</string>
-    <string name="update_never">Malŝaltitaj</string>
     <string name="pref_library_update_interval">Aŭtomataj ĝisdatigoj</string>
     <string name="pref_category_display">Montrado</string>
     <string name="pref_category_general">Ĝeneralaj</string>
@@ -183,10 +182,8 @@
     <string name="channel_errors">Eraroj</string>
     <string name="channel_complete">Finitaj</string>
     <string name="channel_progress">Progreso</string>
-    <string name="download_notifier_title_error">Eraro</string>
     <string name="notification_chapters_multiple">Ĉapitroj %1$s</string>
     <string name="notification_chapters_single_and_more">Ĉapitro %1$s kaj %2$d pli</string>
-    <string name="notification_chapters_single">Ĉapitro %1$s</string>
     <string name="action_copy">Kopii</string>
     <string name="clear_history_confirmation">Ĉu vi certas? La tuta historio estos forigota.</string>
     <string name="clear_history_completed">Historio viŝita</string>
@@ -216,8 +213,7 @@
     <string name="sort_by_source">Laŭ fonto</string>
     <string name="show_chapter_number">Ĉapitra numero</string>
     <string name="show_title">Fonta titolo</string>
-    <string name="chapter_paused">Paŭzigita</string>
-    <string name="chapter_error">Eraro</string>
+    <string name="error">Eraro</string>
     <string name="display_mode_chapter">Ĉapitro %1$s</string>
     <string name="snack_add_to_library">Ĉu aldoni mangaon al biblioteko?</string>
     <string name="source_not_installed">Fonto ne instalita: %1$s</string>
@@ -273,7 +269,7 @@
     <string name="pref_custom_color_filter">Propra kolorfiltrilo</string>
     <string name="off">Malŝaltita</string>
     <string name="on">Ŝaltita</string>
-    <string name="relative_time_today">Hodiaŭ</string>
+    <string name="today">Hodiaŭ</string>
     <string name="theme_yinyang">Jino kaj jango</string>
     <string name="theme_greenapple">Verda pomo</string>
     <string name="pref_app_theme">Apa etoso</string>
@@ -337,7 +333,6 @@
     <string name="theme_tealturquoise">Bluverda k verdblua</string>
     <string name="theme_strawberrydaiquiri">Fraga dajkirio</string>
     <string name="theme_monet">Dinamika</string>
-    <string name="action_display_local_badge">Loka fonto</string>
     <string name="action_sort_chapter_fetch_date">Ĉapitra elŝuta dato</string>
     <string name="pref_cutout_short">Montri enhavon en fortondareo</string>
     <string name="pref_library_update_restriction">Aparataj limigoj por aŭtomataj ĝisdatigoj</string>
@@ -373,7 +368,7 @@
     <string name="onboarding_storage_folder_info">Elektu dosierujon kie %1$s konservos ĉapitrajn elŝutojn, savkopiojn, kaj aliajn. \n\nDediĉita dosierujo estas rekomendata.</string>
     <string name="onboarding_storage_selected_folder">Elektita dosierujo: %s</string>
     <string name="action_not_now">Ne nun</string>
-    <string name="action_display_language_badge">Lingvo</string>
+    <string name="language">Lingvo</string>
     <string name="onboarding_storage_action_select">Elekti dosierujon</string>
     <string name="action_search_hint">Serĉi…</string>
     <string name="delete_category_confirmation">Ĉu vi volas forigi la kategorion \"%s\"?</string>
@@ -398,8 +393,6 @@
     <string name="pref_relative_format_summary">\"%1$s\" anstataŭ \"%2$s\"</string>
     <string name="pref_app_language">Apa lingvo</string>
     <string name="ext_update_all">Ĝisdatigi ĉiujn</string>
-    <string name="ext_info_version">Versio</string>
-    <string name="ext_info_language">Lingvo</string>
     <string name="ext_installer_pref">Instalilo</string>
     <string name="ext_installer_legacy">Malmoderna</string>
     <string name="popular">Popularaj</string>
@@ -472,7 +465,6 @@
     <string name="ext_content_warning_nsfw_description">Fontoj de ĉi tiu etendaĵo estas ĉefe koncentrita pri 18+-enhavo.</string>
     <string name="information_webview_crashed">WebView ĉesis funkcii kaj la paĝo estis fermita</string>
     <string name="ext_malformed_message">Al ĉi tiu etendaĵo mankas informo, kiun la apo bezonas por ŝargi ĝin.</string>
-    <string name="ext_info_warning">Averto</string>
     <string name="pref_time_format">Tempa formo</string>
     <string name="follow_system">Laŭ sistemo</string>
     <string name="follow_language">Laŭ lingvo</string>

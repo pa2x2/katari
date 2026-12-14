@@ -52,9 +52,9 @@ internal data class VideoPlayerProblem(
             MR.strings.anime_problem_unplayable_explanation,
             switchHelps = true,
         ),
-        NotFound(MR.strings.anime_problem_not_found, MR.strings.anime_problem_not_found_explanation),
+        NotFound(MR.strings.episode_not_found, MR.strings.anime_problem_not_found_explanation),
         NotOffered(
-            MR.strings.anime_problem_not_offered,
+            MR.strings.not_offered_for_episode,
             MR.strings.anime_problem_not_offered_explanation,
             switchHelps = true,
         ),

@@ -312,7 +312,7 @@ private fun itemGroups() = listOf(
             ),
             Item(
                 titleRes = MR.strings.profiles_title,
-                subtitleRes = MR.strings.profiles_summary,
+                subtitleRes = MR.strings.profiles_manage,
                 icon = MaterialSymbols.Rounded.AccountCircle,
                 screen = SettingsProfilesScreen(),
             ),

@@ -82,7 +82,7 @@ private fun DeviceRow(device: AccountDevice, actions: SyncPageActions) {
     TextPreferenceWidget(
         title = description.name,
         subtitle = if (device.isThisDevice) {
-            "${stringResource(MR.strings.sync_this_device)} · $summary"
+            "${stringResource(MR.strings.this_device)} · $summary"
         } else {
             summary
         },

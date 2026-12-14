@@ -136,7 +136,7 @@ private fun profilesGroup(
                 profile.isDefault && onlyOneHere -> MR.strings.sync_profile_only_one
                 profile.isDefault -> MR.strings.sync_profile_default
                 profile.state == ProfileSyncState.ASKING -> MR.strings.sync_profile_asking
-                profile.state == ProfileSyncState.OFF && profile.isHere -> MR.strings.sync_profile_only_here
+                profile.state == ProfileSyncState.OFF && profile.isHere -> MR.strings.only_on_this_device
                 profile.state == ProfileSyncState.OFF -> MR.strings.sync_profile_not_here
                 else -> MR.strings.sync_choice_synced
             },

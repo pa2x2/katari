@@ -24,7 +24,6 @@
     <string name="pref_category_advanced">Speciális</string>
     <string name="pref_category_about">Névjegy</string>
     <string name="pref_library_update_interval">Frissítések gyakorisága</string>
-    <string name="update_never">Ki</string>
     <string name="update_6hour">6 óránként</string>
     <string name="update_12hour">12 óránként</string>
     <string name="update_24hour">Naponta</string>
@@ -131,7 +130,6 @@
     <string name="channel_common">Gyakori</string>
     <string name="download_notifier_download_paused">Letöltés szüneteltetve</string>
     <string name="download_notifier_unknown_error">Egy váratlan hiba miatt nem sikerült letölteni a fejezetet</string>
-    <string name="download_notifier_title_error">Hiba</string>
     <string name="information_webview_outdated">A jobb kompatibilitás érdekében kérlek, frissítsd a WebView alkalmazást</string>
     <string name="show_chapter_number">Fejezetszám</string>
     <string name="scale_type_original_size">Eredeti méret</string>
@@ -141,7 +139,7 @@
     <string name="manga_info_collapse">Kevesebb</string>
     <string name="hide_notification_content">Értesítés tartalmának elrejtése</string>
     <string name="secure_screen_summary">Az alkalmazás tartalmának elrejtése az alkalmazások közötti váltáskor és a képernyőképek készítésének blokkolása</string>
-    <string name="lock_always">Mindig</string>
+    <string name="always">Mindig</string>
     <string name="pref_category_security">Biztonság</string>
     <string name="pref_manage_notifications">Értesítések kezelése</string>
     <string name="theme_system">Rendszer</string>
@@ -172,14 +170,13 @@
     <string name="copied_to_clipboard">Vágólapra másolva: \n%1$s</string>
     <string name="delete_downloads_for_manga">Törli a kijelölt fejezeteket?</string>
     <string name="action_previous_page">Előző oldal</string>
-    <string name="chapter_error">Hiba</string>
+    <string name="error">Hiba</string>
     <string name="website">Weboldal</string>
     <string name="check_for_updates">Frissítések keresése</string>
     <string name="licenses">Nyílt forráskódú licenc</string>
     <string name="tabs_header">Lapok</string>
     <string name="manga_from_library">Manga a könyvtárból</string>
     <string name="nav_zone_prev">Előző</string>
-    <string name="notification_chapters_single">%1$s. fejezet</string>
     <string name="cover_updated">Borító frissítve</string>
     <string name="set_as_cover">Beállítás borítóként</string>
     <string name="custom_filter">Egyedi szűrő</string>
@@ -205,7 +202,6 @@
     <string name="share_page_info">%1$s:%2$s, %3$d. oldal</string>
     <string name="confirm_delete_chapters">Biztosan törölni akarja a kijelölt fejezeteket?</string>
     <string name="download_unread">Olvasatlan</string>
-    <string name="chapter_paused">Szünetel</string>
     <string name="snack_add_to_library">Manga könyvtárhoz adása?</string>
     <string name="source_not_installed">Forrás nincs telepítve: %1$s</string>
     <string name="ongoing">Folyamatban van</string>
@@ -254,7 +250,7 @@
     <string name="categorized_display_settings">Kategóriakénti beállítások rendezéshez</string>
     <string name="theme_tako">Polip</string>
     <string name="theme_strawberrydaiquiri">Eper koktél</string>
-    <string name="relative_time_today">Ma</string>
+    <string name="today">Ma</string>
     <string name="pref_dark_theme_pure_black">Teljesen fekete sötét mód</string>
     <string name="theme_yotsuba">Yotsuba</string>
     <string name="theme_yinyang">Jin és Jang</string>
@@ -265,7 +261,6 @@
     <string name="pref_app_theme">Alkalmazás témája</string>
     <string name="pref_category_appearance">Kinézet</string>
     <string name="action_start_downloading_now">Letöltés elkezdése most</string>
-    <string name="action_display_local_badge">Helyi forrás</string>
     <string name="confirm_lock_change">Hitelesítsd magad a változtatás elfogadásához</string>
     <string name="label_default">Alapértelmezett</string>
     <string name="pref_download_new">Új fejezetek letöltése</string>
@@ -333,7 +328,7 @@
     <string name="ext_install_service_notif">Bővítmény telepítése…</string>
     <string name="action_sort_count">Összes elem</string>
     <string name="ext_update_all">Az összes frissítése</string>
-    <string name="action_display_language_badge">Nyelv</string>
+    <string name="language">Nyelv</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Telepítsd és indítsd el a Shizukut, hogy kiegészítő telepítőként használd.</string>
     <string name="label_warning">Figyelmeztetés</string>
     <string name="ext_installer_shizuku_stopped">A Shizuku nem fut</string>
@@ -381,8 +376,6 @@
     <string name="pref_reset_viewer_flags">Sorozat beállításainak visszaállítása</string>
     <string name="pref_incognito_mode_summary">Olvasási előzmények rögzítésének szüneteltetése</string>
     <string name="manga_cover">Fedlap</string>
-    <string name="ext_info_version">Verzió</string>
-    <string name="ext_info_language">Nyelv</string>
     <string name="pref_reset_viewer_flags_success">Minden olvasói beállítás visszaállítva</string>
     <string name="loader_not_implemented_error">A forrás nem található</string>
     <string name="action_sort_last_manga_update">Utolsó frissítés megtekintése</string>
