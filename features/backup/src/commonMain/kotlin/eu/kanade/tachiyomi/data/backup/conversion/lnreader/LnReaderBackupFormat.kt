@@ -116,7 +116,6 @@ class LnReaderBackupFormat(private val context: PlatformContext, private val jso
         val sources = plugins.backupSources(pluginIds)
         val convertedSettings = convertLnReaderSettings(
             stored,
-            app,
             categoryIds = categories.backupCategories.mapTo(hashSetOf()) { it.id },
             sources = sources,
             sourceKey = plugins::sourceKey,

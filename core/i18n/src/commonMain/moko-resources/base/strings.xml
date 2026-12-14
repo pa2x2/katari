@@ -177,7 +177,6 @@
     <string name="action_display_show_extension_tabs">Show extension tabs</string>
     <string name="action_display_show_group_tabs">Show group tabs</string>
     <string name="action_display_show_number_of_items">Show number of items</string>
-    <string name="action_display_show_continue_watching_button">Continue watching button</string>
     <string name="action_display_unseen_badge">Unread count</string>
     <string name="action_display_show_continue_button">Continue button</string>
     <string name="action_disable">Disable</string>
@@ -452,7 +451,7 @@
     <string name="deepl_server_setup_title">DeepL-compatible server setup</string>
     <string name="deepl_server_setup_description">Translation through DeepL, or through a server of your own that speaks the DeepL API. It reads the surrounding text to translate in context.</string>
     <string name="deepl_server_api_key">API key (optional for your own server)</string>
-    <string name="deepl_server_connection_failed">Katari could not validate this server. Check the URL and the API key, and that the server lists its languages the way the DeepL API does.</string>
+    <string name="deepl_server_connection_failed">Katari couldn\'t validate this server. Check the URL, the API key, and that it lists languages as the DeepL API does.</string>
     <string name="deepl_server_suggestion_free">DeepL API Free</string>
     <string name="deepl_server_suggestion_pro">DeepL API Pro</string>
     <string name="libretranslate_server_setup_title">LibreTranslate Server setup</string>
@@ -782,7 +781,7 @@
     <string name="onboarding_permission_analytics_description">Send anonymized usage data to improve app features.</string>
     <string name="onboarding_permission_action_grant">Grant</string>
     <string name="onboarding_other_app_title">Coming from another app</string>
-    <string name="onboarding_other_app_subtitle">Make a backup in the app you\'re coming from, then bring it over here. It\'s turned into a %1$s backup and restored in the background while you finish setting up.</string>
+    <string name="onboarding_other_app_subtitle">Make a backup in the app you\'re coming from and bring it over. It\'s restored as a %1$s backup while you finish setting up.</string>
 
     <!-- Preferences -->
       <!-- Groups of the settings list -->
@@ -950,7 +949,7 @@
     <string name="book_navigation_next_section">Next section</string>
     <string name="pref_book_text_rules">Text rules</string>
     <string name="pref_book_text_rules_summary">Hide or replace text that repeats in chapters</string>
-    <string name="book_text_rules_help">Rules hide or replace text that repeats in a source\'s chapters, such as a site\'s notice. They apply when a chapter opens. To add one for a series, select the text in the book reader and choose “Hide text”.</string>
+    <string name="book_text_rules_help">Rules hide or replace text a source repeats in its chapters. Add one by selecting the text in the book reader and choosing “Hide text”.</string>
     <string name="book_text_rules_empty">No text rules yet</string>
     <string name="book_text_rule_add">Add text rule</string>
     <string name="book_text_rule_edit">Edit text rule</string>
@@ -1062,7 +1061,7 @@
     <string name="pref_allowed_content_warnings">Allowed content warnings</string>
     <string name="pref_apply_content_warnings_to_installed">Also apply to installed extensions</string>
     <string name="pref_apply_content_warnings_to_installed_summary">When off, extensions you already installed keep loading and updating regardless of their warning</string>
-    <string name="content_warnings_info">Installed extensions that aren\'t loaded stay listed without their sources; ones you haven\'t installed are hidden. This does not prevent unofficial or potentially incorrectly flagged extensions from surfacing 18+ content within the app.</string>
+    <string name="content_warnings_info">Installed extensions this blocks stay listed without their sources; others are hidden. Unofficial or wrongly flagged extensions can still show 18+ content.</string>
 
     <string name="today">Today</string>
 
@@ -1215,7 +1214,7 @@
 
     <string name="pref_hide_missing_chapter_indicators">Hide gaps in numbering</string>
     <string name="pref_disallow_non_ascii_filenames">Disallow non-ASCII filenames</string>
-    <string name="pref_disallow_non_ascii_filenames_details">Ensures compatibility with certain storage media that don't support Unicode. When this is enabled, you'll need to manually rename source and entry folders by replacing non-ASCII characters with their lowercase UTF-8 hexadecimal representations. Downloaded files don't need to be renamed.</string>
+    <string name="pref_disallow_non_ascii_filenames_details">For storage that doesn\'t support Unicode. Existing source and entry folders must then be renamed by hand, with non-ASCII characters as lowercase UTF-8 hex.</string>
     <string name="pref_download_name_hash">Add a unique code to download names</string>
     <string name="pref_download_name_hash_summary">Keeps downloaded chapters and episodes with identical names apart. When disabled, one named like an existing download can\'t be downloaded.</string>
     <string name="action_group">Group</string>
@@ -1254,7 +1253,7 @@
     <string name="ext_reinstall">Reinstall</string>
     <string name="missing_source_title">%1$s isn\'t installed</string>
     <string name="missing_source_listed">This entry\'s source comes from an extension that isn\'t installed.</string>
-    <string name="missing_source_unlisted">This entry\'s source comes from an extension that isn\'t installed, and none of your extension stores lists it. Add a store that does, or migrate the entry.</string>
+    <string name="missing_source_unlisted">This entry\'s extension isn\'t installed, and none of your extension stores lists it. Add a store that does, or migrate the entry.</string>
     <string name="missing_source_install">Install %1$s</string>
     <string name="missing_source_install_from">From %1$s · %2$s</string>
     <string name="missing_source_migrate">Migrate to another source</string>
@@ -1344,7 +1343,7 @@
     <string name="ext_app_info">App info</string>
     <string name="untrusted_extension">Untrusted extension</string>
     <string name="untrusted_extension_message">Malicious extensions can read any stored login credentials or execute arbitrary code.\n\nBy trusting this extension, you accept these risks.</string>
-    <string name="obsolete_extension_message">This extension is not associated with any store. It will not receive updates, may not function properly, and can cause issues with the app. Uninstalling it is recommended.</string>
+    <string name="obsolete_extension_message">No store lists this extension, so it won\'t get updates and may break or cause problems. Uninstalling it is recommended.</string>
     <string name="action_clear_data">Clear data</string>
     <string name="extension_clear_data_title">Clear %1$s’s data?</string>
     <string name="extension_clear_data_text">Its settings, stored logins and saved data in the profile %1$s are deleted. Other profiles keep theirs.</string>
@@ -1390,7 +1389,7 @@
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Store index URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Do you wish to add the extension store below?</string>
     <string name="extensionStoresScreen.addUnsignedStore.title">Add %1$s?</string>
-    <string name="extensionStoresScreen.addUnsignedStore.body">This store doesn\'t sign its extensions. Katari runs each one in a sandbox with time and memory limits, and keeps the file you installed unchanged until you update it.\n\nAn extension can still use your logins on sites you opened in Katari\'s WebView, and send what you type into its settings anywhere. Only add stores you trust.</string>
+    <string name="extensionStoresScreen.addUnsignedStore.body">This store doesn\'t sign its extensions. Katari sandboxes them, but they can still use your site logins, so only add stores you trust.</string>
     <string name="extensionStoresScreen.deleteStore.title">Remove extension store</string>
     <string name="extensionStoresScreen.deleteStore.body">Do you wish to remove the extension store \"%1$s\" (%2$s)?</string>
 
@@ -1670,7 +1669,7 @@
     <string name="restore_set_uploaded">Uploaded</string>
     <string name="restore_set_this_device">%1$s · this device</string>
     <string name="restore_set_removed_device">%1$s · removed from your account</string>
-    <string name="backup_sync_server_note">While this device syncs, a backup waits until it has every change from the server, so it never holds an older state. Backups stay on the server if this device is removed, until you delete them here or on the server\'s page.</string>
+    <string name="backup_sync_server_note">While syncing, a backup waits for every change from the server. Backups stay there after this device is removed, until you delete them.</string>
     <string name="invalid_backup_file_cant_restore">Can\'t restore %1$s</string>
     <string name="invalid_backup_file_cant_restore_unnamed">Can\'t restore this file</string>
     <string name="invalid_backup_file_empty">This file is empty</string>
@@ -1689,10 +1688,10 @@
     <string name="backup_conversion_which_app_text">It reads as a backup of %1$s.</string>
     <string name="backup_conversion_or">%1$s or %2$s</string>
     <string name="backup_conversion_bring_over_from">Bring over from %1$s</string>
-    <string name="restore_other_app_backup">This backup is from %1$s. Katari restores its own backups: bringing this one over turns it into a Katari backup and shows what comes over first.</string>
-    <string name="restore_unknown_backup">This isn\'t a Katari backup. Bringing it over lets you say which app made it, turns it into a Katari backup and shows what comes over first.</string>
+    <string name="restore_other_app_backup">This backup is from %1$s. Katari restores only its own, so bring it over to convert it and see what comes over first.</string>
+    <string name="restore_unknown_backup">This isn\'t a Katari backup. Bring it over to pick the app that made it and see what comes over before restoring.</string>
     <string name="backup_conversion_is_katari">This is already a Katari backup, so it restores as it is.</string>
-    <string name="backup_conversion_unsupported">No app Katari reads wrote this file. If you know which app did, pick it with Change. If Katari should read this app, ask for it on GitHub.</string>
+    <string name="backup_conversion_unsupported">No app Katari reads wrote this file. Pick the app with Change if you know it, or ask on GitHub for Katari to read it.</string>
     <string name="backup_conversion_convert">Convert</string>
     <string name="backup_conversion_reading">Reading the file</string>
     <string name="backup_conversion_reading_why">To tell which app made it</string>
@@ -1734,7 +1733,7 @@
     <string name="backup_conversion_newer_entry">Made by a newer %1$s than this Katari reads</string>
     <!-- An entry whose title couldn't be read either, by its place among the backup's entries -->
     <string name="backup_conversion_entry_in_backup">Entry %1$s in the backup</string>
-    <string name="backup_conversion_newer_notice">Parts of this backup come from a newer %1$s than this Katari reads, so they stay behind. Reporting it on GitHub helps a later Katari bring them over.</string>
+    <string name="backup_conversion_newer_notice">Parts of this backup from a newer %1$s than Katari reads stay behind. Reporting it on GitHub helps a later Katari bring them over.</string>
     <string name="backup_conversion_newer_backup">This backup was made by a newer %1$s than this Katari reads, so nothing could be brought over.</string>
     <string name="backup_conversion_report">Report</string>
     <string name="backup_conversion_ask">Ask</string>
@@ -1786,232 +1785,6 @@
     <string name="backup_conversion_setting_migration_order">Migration source order</string>
     <string name="backup_conversion_setting_brightness_level">Custom brightness level</string>
     <string name="backup_conversion_setting_page_actions">Show page actions when a page is held</string>
-    <!-- Mihon's names for its settings Katari has nothing for, and the places it keeps them, as the report lists them -->
-    <string name="backup_conversion_mihon_high_quality_renderer">Use high quality renderer</string>
-    <string name="backup_conversion_mihon_high_quality_renderer_group">High quality renderer</string>
-    <string name="backup_conversion_mihon_dual_page_view">Dual page view</string>
-    <string name="backup_conversion_mihon_transition_animation">Transition animation</string>
-    <string name="backup_conversion_mihon_transition_animation_dual">Transition animation (dual)</string>
-    <string name="backup_conversion_mihon_cutout_mode">Display cutout mode</string>
-    <string name="backup_conversion_mihon_cutout_mode_dual">Display cutout mode (dual)</string>
-    <string name="backup_conversion_mihon_minimum_width">Minimum width</string>
-    <string name="backup_conversion_mihon_gap">Gap</string>
-    <string name="backup_conversion_mihon_disable_tiles">Disable tiles</string>
-    <string name="backup_conversion_mihon_all_tiles_together">Show all tiles together</string>
-    <string name="backup_conversion_mihon_crop_instead_of_zoom">Crop instead of zoom</string>
-    <string name="backup_conversion_mihon_zoom_gestures_off">Turn off zoom gestures</string>
-    <string name="backup_conversion_mihon_image_filters">Image filters</string>
-    <string name="backup_conversion_mihon_tile_filters">Tile filters</string>
-    <string name="backup_conversion_mihon_upscaler">Upscaler</string>
-    <string name="backup_conversion_mihon_downscaler">Downscaler</string>
-    <string name="backup_conversion_mihon_hide_excluded_scanlators">Hide excluded scanlators</string>
-    <string name="backup_conversion_mihon_landscape_columns">Items per row in landscape</string>
-    <string name="backup_conversion_mihon_long_strip_navigator">Vertical chapter navigator in long strip</string>
-    <string name="backup_conversion_mihon_long_strip_navigator_left">Vertical navigator on the left in long strip</string>
-    <string name="backup_conversion_sy_autoscroll">Autoscroll</string>
-    <string name="backup_conversion_sy_autoscroll_gestures">Autoscroll gestures</string>
-    <string name="backup_conversion_sy_autoscroll_gesture_toasts">Autoscroll gesture toasts</string>
-    <string name="backup_conversion_anikku_place_connections">Connections</string>
-    <string name="backup_conversion_anikku_place_discord">Discord</string>
-    <string name="backup_conversion_anikku_discord_rpc">Enable Discord Rich Presence</string>
-    <string name="backup_conversion_anikku_discord_status">Discord status</string>
-    <string name="backup_conversion_anikku_discord_incognito">Discord incognito mode</string>
-    <string name="backup_conversion_anikku_discord_incognito_categories">Categories kept out of Discord</string>
-    <string name="backup_conversion_anikku_discord_episode_titles">Show episode titles</string>
-    <string name="backup_conversion_anikku_discord_custom_message">Custom message</string>
-    <string name="backup_conversion_anikku_discord_show_progress">Show progress</string>
-    <string name="backup_conversion_anikku_discord_show_time">Show time</string>
-    <string name="backup_conversion_anikku_discord_show_buttons">Show buttons</string>
-    <string name="backup_conversion_anikku_discord_download_button">Show download button</string>
-    <string name="backup_conversion_anikku_discord_discord_button">Show Discord button</string>
-    <string name="backup_conversion_mihon_tracking">Tracking</string>
-    <string name="backup_conversion_mihon_anilist_score">AniList score format</string>
-    <string name="backup_conversion_mihon_kitsu_score">Kitsu score format</string>
-    <string name="backup_conversion_mihon_mangabaka_score">MangaBaka score format</string>
-    <string name="backup_conversion_mihon_update_progress_after_reading">Update progress after reading</string>
-    <string name="backup_conversion_mihon_update_progress_marked_read">Update progress when marked as read</string>
-    <string name="backup_conversion_mihon_tracked">Tracked</string>
-    <string name="backup_conversion_mihon_tracker_sign_ins">Tracker sign-ins</string>
-    <!-- Aniyomi's names for its settings Katari has nothing for, and the places it keeps them, as the report lists them -->
-    <string name="backup_conversion_aniyomi_pref_preserve_watching_position">Preserve watch position on seen episodes</string>
-    <string name="backup_conversion_aniyomi_place_pref_player_internal">Internal player</string>
-    <string name="backup_conversion_aniyomi_pref_progress_mark_as_seen">At what point to mark the episode as seen</string>
-    <string name="backup_conversion_aniyomi_pref_controls_allow_gestures_in_panels">Allow gesture in panels</string>
-    <string name="backup_conversion_aniyomi_pref_controls_show_loading">Show loading circle</string>
-    <string name="backup_conversion_aniyomi_pref_controls_show_chapter_indicator">Show current chapter indicator</string>
-    <string name="backup_conversion_aniyomi_pref_remember_volume">Remember and switch to the last used volume</string>
-    <string name="backup_conversion_aniyomi_pref_hosters_show_failure">Display failed hosters</string>
-    <string name="backup_conversion_aniyomi_place_pref_hosters">Hosters</string>
-    <string name="backup_conversion_aniyomi_pref_hosters_show_empty">Display empty hosters</string>
-    <string name="backup_conversion_aniyomi_pref_player_fullscreen">Show content in display cutout</string>
-    <string name="backup_conversion_aniyomi_pref_player_hide_controls">Hide player controls when opening the player</string>
-    <string name="backup_conversion_aniyomi_pref_controls_display_volume_percentage">Display volume as percentage</string>
-    <string name="backup_conversion_aniyomi_pref_show_system_bar">Show system status bar with controls</string>
-    <string name="backup_conversion_aniyomi_pref_reduce_motion">Reduce player animation</string>
-    <string name="backup_conversion_aniyomi_pref_player_time_to_disappear">Hide player controls time</string>
-    <string name="backup_conversion_aniyomi_pref_panel_opacity">Panel opacity</string>
-    <string name="backup_conversion_aniyomi_pref_waiting_time_aniskip">Button timeout</string>
-    <string name="backup_conversion_aniyomi_place_pref_category_intro_skip">Intro skip</string>
-    <string name="backup_conversion_aniyomi_pref_disable_aniskip_chapter">Disable AniSkip if video already contains chapters</string>
-    <string name="backup_conversion_aniyomi_pref_enable_pip">Enable the use of PiP mode</string>
-    <string name="backup_conversion_aniyomi_place_pref_category_pip">Picture-in-Picture (PiP)</string>
-    <string name="backup_conversion_aniyomi_pref_pip_episode_toasts">Show episode toasts when switching episodes in PiP mode</string>
-    <string name="backup_conversion_aniyomi_pref_pip_replace_with_previous">Replaces the \"Skip 10 seconds\" option with \"Previous episode\"</string>
-    <string name="backup_conversion_aniyomi_pref_always_use_external_player">Always use external player</string>
-    <string name="backup_conversion_aniyomi_place_pref_category_external_player">External player</string>
-    <string name="backup_conversion_aniyomi_pref_external_player_preference">External player preference</string>
-    <string name="backup_conversion_aniyomi_default_speed_presets">Speed presets</string>
-    <string name="backup_conversion_aniyomi_place_video_player">Video player</string>
-    <string name="backup_conversion_aniyomi_enable_volume_brightness_gestures">Enable Volume and Brightness Gestures</string>
-    <string name="backup_conversion_aniyomi_place_pref_category_player_sliders">Sliders</string>
-    <string name="backup_conversion_aniyomi_pref_controls_swap_vol_brightness">Swap volume and brightness slider</string>
-    <string name="backup_conversion_aniyomi_enable_horizontal_seek_gesture">Enable Horizontal Seek Gesture</string>
-    <string name="backup_conversion_aniyomi_place_pref_category_player_seeking">Seeking</string>
-    <string name="backup_conversion_aniyomi_pref_show_seekbar">Show seekbar when seeking</string>
-    <string name="backup_conversion_aniyomi_pref_default_intro_length">Default skip intro length</string>
-    <string name="backup_conversion_aniyomi_pref_player_smooth_seek">Enable precise seeking</string>
-    <string name="backup_conversion_aniyomi_pref_left_double_tap">Double tap (left)</string>
-    <string name="backup_conversion_aniyomi_place_pref_category_double_tap">Double tap</string>
-    <string name="backup_conversion_aniyomi_pref_center_double_tap">Double tap (center)</string>
-    <string name="backup_conversion_aniyomi_pref_right_double_tap">Double tap (right)</string>
-    <string name="backup_conversion_aniyomi_place_pref_category_media_controls">Media controls</string>
-    <string name="backup_conversion_aniyomi_pref_media_playpause">Play/Pause</string>
-    <string name="backup_conversion_aniyomi_preferred_languages">Preferred languages</string>
-    <string name="backup_conversion_aniyomi_pref_player_subtitle_whitelist">Whitelist</string>
-    <string name="backup_conversion_aniyomi_pref_player_subtitle_blacklist">Blacklist</string>
-    <string name="backup_conversion_aniyomi_screenshot_show_subs">Include Subtitles</string>
-    <string name="backup_conversion_aniyomi_place_screenshot">Screenshot</string>
-    <string name="backup_conversion_aniyomi_place_player_sheets_subtitles_settings_title">Subtitles settings</string>
-    <string name="backup_conversion_aniyomi_place_player_sheets_sub_typography_title">Typography</string>
-    <string name="backup_conversion_aniyomi_player_sheets_sub_scale">Scale</string>
-    <string name="backup_conversion_aniyomi_place_player_sheets_sub_misc_title">Miscellaneous</string>
-    <string name="backup_conversion_aniyomi_player_sheets_sub_typography_border_size">Border size</string>
-    <string name="backup_conversion_aniyomi_pref_bold_subtitles">Bold</string>
-    <string name="backup_conversion_aniyomi_pref_italic_subtitles">Italic</string>
-    <string name="backup_conversion_aniyomi_player_sheets_subtitles_color_border">Border</string>
-    <string name="backup_conversion_aniyomi_place_player_sheets_sub_colors_title">Colors</string>
-    <string name="backup_conversion_aniyomi_player_sheets_subtitles_shadow_offset">Shadow offset</string>
-    <string name="backup_conversion_aniyomi_pref_sub_justify">Alignment</string>
-    <string name="backup_conversion_aniyomi_player_sheets_sub_override_ass">Override ASS/SSA subtitles</string>
-    <string name="backup_conversion_aniyomi_player_sheets_sub_delay_delay">Delay</string>
-    <string name="backup_conversion_aniyomi_place_player_sheets_sub_delay_title">Subtitle delay</string>
-    <string name="backup_conversion_aniyomi_pref_player_audio_pitch_correction">Enable audio pitch correction</string>
-    <string name="backup_conversion_aniyomi_pref_player_audio_channels">Audio channels</string>
-    <string name="backup_conversion_aniyomi_pref_player_audio_boost_cap">Volume boost cap</string>
-    <string name="backup_conversion_aniyomi_place_player_sheets_audio_delay_title">Audio delay</string>
-    <string name="backup_conversion_aniyomi_place_pref_player_decoder">Decoder</string>
-    <string name="backup_conversion_aniyomi_pref_gpu_next_title">Enable gpu-next</string>
-    <string name="backup_conversion_aniyomi_pref_debanding_title">Debanding</string>
-    <string name="backup_conversion_aniyomi_pref_use_yuv420p_title">Use YUV420P pixel format</string>
-    <string name="backup_conversion_aniyomi_player_sheets_filters_saturation">Saturation</string>
-    <string name="backup_conversion_aniyomi_player_sheets_filters_contrast">Contrast</string>
-    <string name="backup_conversion_aniyomi_player_sheets_filters_gamma">Gamma</string>
-    <string name="backup_conversion_aniyomi_player_sheets_filters_hue">Hue</string>
-    <string name="backup_conversion_aniyomi_pref_mpv_user_files">Use user MPV files</string>
-    <string name="backup_conversion_aniyomi_pref_mpv_conf">Edit MPV configuration file for further player settings</string>
-    <string name="backup_conversion_aniyomi_pref_mpv_input">Edit MPV input file for keyboard mapping configuration</string>
-    <string name="backup_conversion_aniyomi_place_anime_library">Anime library</string>
-    <string name="backup_conversion_aniyomi_pref_category_hide_hidden">Hide hidden categories from categories and storage screen</string>
-    <string name="backup_conversion_aniyomi_show_episode_summaries">Episode summaries</string>
-    <string name="backup_conversion_aniyomi_place_anime_page">Anime page</string>
-    <string name="backup_conversion_aniyomi_place_season_settings">Season settings</string>
-    <string name="backup_conversion_aniyomi_action_filter_fillermarked">Fillermarked</string>
-    <string name="backup_conversion_aniyomi_default_season_sort_by_source_or_number">By source or by season number</string>
-    <string name="backup_conversion_aniyomi_default_season_sort_by_ascending_or_descending">Sort direction</string>
-    <string name="backup_conversion_aniyomi_default_season_grid_display_size">Items per row</string>
-    <string name="backup_conversion_aniyomi_action_display_download_badge_anime">Downloaded episodes</string>
-    <string name="backup_conversion_aniyomi_action_display_unseen_badge">Unseen episodes</string>
-    <string name="backup_conversion_aniyomi_default_season_display_mode">Source title or season number</string>
-    <string name="backup_conversion_aniyomi_place_action_display_grid_mode">Grid display mode</string>
-    <string name="backup_conversion_aniyomi_pref_update_seasons_refresh">Update seasons with episodes on refresh</string>
-    <string name="backup_conversion_aniyomi_pref_update_seasons_update">Update seasons with episodes on library update</string>
-    <string name="backup_conversion_aniyomi_pref_use_external_downloader">Always use external downloader for anime</string>
-    <string name="backup_conversion_aniyomi_place_pref_category_external_downloader">External downloader</string>
-    <string name="backup_conversion_aniyomi_pref_external_downloader_selection">Downloader app preference</string>
-    <string name="backup_conversion_aniyomi_split_tall_images">Split tall images</string>
-    <string name="backup_conversion_aniyomi_pref_download_fillermarked_items">Allow downloading of fillermarked episodes</string>
-    <string name="backup_conversion_aniyomi_place_pref_category_delete_chapters">Delete chapters/episodes</string>
-    <string name="backup_conversion_aniyomi_pref_download_slots">Maximum downloads</string>
-    <string name="backup_conversion_aniyomi_download_speed_limit">Chapter download speed limit</string>
-    <string name="backup_conversion_aniyomi_data_saver">Data Saver</string>
-    <string name="backup_conversion_aniyomi_data_saver_ignore_jpeg">Ignore Jpeg Images</string>
-    <string name="backup_conversion_aniyomi_data_saver_ignore_gif">Ignore Gif Animations</string>
-    <string name="backup_conversion_aniyomi_data_saver_image_quality">Image Quality</string>
-    <string name="backup_conversion_aniyomi_data_saver_image_format">Compress to Jpeg</string>
-    <string name="backup_conversion_aniyomi_bandwidth_data_saver_server">Bandwidth Hero Proxy Server</string>
-    <string name="backup_conversion_aniyomi_data_saver_color_bw">Convert to Black And White</string>
-    <string name="backup_conversion_aniyomi_data_saver_excluded">Exclude from data saver</string>
-    <string name="backup_conversion_aniyomi_place_manga_sources">Manga sources</string>
-    <string name="backup_conversion_aniyomi_data_saver_downloader">Use data saver in the downloader</string>
-    <string name="backup_conversion_aniyomi_pref_track_on_add_library">Open track menu on adding to library</string>
-    <string name="backup_conversion_aniyomi_pref_show_next_episode_airing_time">Show next episode\'s airing time</string>
-    <string name="backup_conversion_aniyomi_pref_start_screen">Start Screen</string>
-    <string name="backup_conversion_aniyomi_bottom_rail_nav_style">Navigation style</string>
-    <string name="backup_conversion_aniyomi_pref_always_decode_long_strip_with_ssiv_2">Use legacy decoder for long strip reader</string>
-    <string name="backup_conversion_aniyomi_pref_preserve_reading_position">Preserve reading position on read chapters</string>
-    <string name="backup_conversion_aniyomi_pref_player_torrents_enable">Enable TorrServer</string>
-    <string name="backup_conversion_aniyomi_place_pref_player_torrents">Torrent</string>
-    <string name="backup_conversion_aniyomi_pref_player_torrents_port">TorrServer port</string>
-    <string name="backup_conversion_aniyomi_pref_player_torrents_trackers">Torrent trackers</string>
-    <string name="backup_conversion_aniyomi_pref_player_torrents_proxy_mode">Proxy mode</string>
-    <string name="backup_conversion_aniyomi_pref_player_torrents_proxy_url">Proxy url</string>
-    <string name="backup_conversion_aniyomi_player_sheets_sub_typography_border_style">Border style</string>
-    <!-- LNReader's names for its settings Katari has nothing for, and the places it keeps them, as the report lists them -->
-    <string name="backup_conversion_lnreader_place_time_tracking">Time Tracking</string>
-    <string name="backup_conversion_lnreader_place_navbar">Navbar</string>
-    <string name="backup_conversion_lnreader_place_novel_info">Novel info</string>
-    <string name="backup_conversion_lnreader_place_global_update">Global update</string>
-    <string name="backup_conversion_lnreader_place_backup">Backup</string>
-    <string name="backup_conversion_lnreader_place_local_backup">Local Backup</string>
-    <string name="backup_conversion_lnreader_place_browse_settings">Browse Settings</string>
-    <string name="backup_conversion_lnreader_place_discover">Discover</string>
-    <string name="backup_conversion_lnreader_place_global_search">Global search</string>
-    <string name="backup_conversion_lnreader_place_accessibility">Accessibility</string>
-    <string name="backup_conversion_lnreader_place_tts">TTS</string>
-    <string name="backup_conversion_lnreader_place_custom_code">Custom Code</string>
-    <string name="backup_conversion_lnreader_place_export_epub">Export Novel as EPUB</string>
-    <string name="backup_conversion_lnreader_disable_haptic_feedback">Disable haptic feedback</string>
-    <string name="backup_conversion_lnreader_disable_loading_animations">Disable loading animations</string>
-    <string name="backup_conversion_lnreader_chapter_download_cooldown">Chapter download cooldown</string>
-    <string name="backup_conversion_lnreader_enable_time_tracking">Enable time tracking</string>
-    <string name="backup_conversion_lnreader_inactivity_timeout">Inactivity Timeout</string>
-    <string name="backup_conversion_lnreader_always_show_nav_labels">Always show nav labels</string>
-    <string name="backup_conversion_lnreader_use_fab">Use FAB instead of button</string>
-    <string name="backup_conversion_lnreader_hide_backdrop">Hide backdrop</string>
-    <string name="backup_conversion_lnreader_library_resume_button">Show library resume button</string>
-    <string name="backup_conversion_lnreader_update_library_on_launch">Update library on launch</string>
-    <string name="backup_conversion_lnreader_automatic_backup_location">Automatic backup location</string>
-    <string name="backup_conversion_lnreader_show_anilist">Show AniList</string>
-    <string name="backup_conversion_lnreader_show_my_anime_list">Show MyAnimeList</string>
-    <string name="backup_conversion_lnreader_concurrent_searches">Concurrent Source Searches</string>
-    <string name="backup_conversion_lnreader_user_agent">User Agent</string>
-    <string name="backup_conversion_lnreader_swipe_between_chapters">Swipe between chapters</string>
-    <string name="backup_conversion_lnreader_volume_button_offset">Volume button scroll offset (screen heights)</string>
-    <string name="backup_conversion_lnreader_auto_scroll_interval">Scroll interval (seconds)</string>
-    <string name="backup_conversion_lnreader_auto_scroll_offset">Scroll offset (screen heights)</string>
-    <string name="backup_conversion_lnreader_vertical_seekbar">Vertical seekbar</string>
-    <string name="backup_conversion_lnreader_tap_to_scroll">Tap to scroll</string>
-    <string name="backup_conversion_lnreader_bionic_reading">Bionic reading</string>
-    <string name="backup_conversion_lnreader_font_style">Font style</string>
-    <string name="backup_conversion_lnreader_remove_extra_spacing">Remove extra spacing</string>
-    <string name="backup_conversion_lnreader_enable_tts">Enable TTS</string>
-    <string name="backup_conversion_lnreader_tts_engine">Engine</string>
-    <string name="backup_conversion_lnreader_tts_voice">Voice</string>
-    <string name="speed">Speed</string>
-    <string name="backup_conversion_lnreader_tts_auto_page_advance">Auto Page Advance</string>
-    <string name="backup_conversion_lnreader_tts_scroll_to_top">Scroll to Top</string>
-    <string name="backup_conversion_lnreader_css_snippets">CSS Snippets</string>
-    <string name="backup_conversion_lnreader_js_snippets">JavaScript Snippets</string>
-    <string name="backup_conversion_lnreader_text_rules">Text Rules</string>
-    <string name="backup_conversion_lnreader_epub_directory">Directory</string>
-    <string name="backup_conversion_lnreader_epub_apply_reader_theme">Apply reader theme to EPUB</string>
-    <string name="backup_conversion_lnreader_epub_include_css">Include Custom CSS</string>
-    <string name="backup_conversion_lnreader_epub_include_js">Include Custom JS</string>
-    <string name="backup_conversion_lnreader_epub_include_chapter_number">Include chapter number in chapter titles</string>
-    <string name="backup_conversion_lnreader_accent_color">Accent Color</string>
-    <string name="backup_conversion_lnreader_show_last_update_time">Show last update time</string>
-    <string name="backup_conversion_lnreader_genre_taxonomy">Genre taxonomy</string>
-    <string name="backup_conversion_lnreader_syntax_highlighting">Syntax highlighting</string>
     <string name="backup_conversion_category_shared_order">Shares its place with %1$s in the backup, so it can\'t tell their entries apart: they\'re in both</string>
     <string name="backup_conversion_hidden_category">Hidden in the other app, shown in Katari</string>
     <string name="backup_conversion_manual_category_sort">Sorted by hand in the other app. Katari has no manual sort, so it uses the default</string>
@@ -2161,7 +1934,7 @@
     <string name="sidebar_open_profile_menu">Open profile menu</string>
     <string name="profiles_choose_on_launch">Choose profile on launch</string>
     <string name="profiles_info_title">Profile-specific data</string>
-    <string name="profiles_info_description">Each profile has its own library data and profile-specific settings. This includes categories, library display and update behavior, source preferences, reader settings, appearance settings, security settings, and the startup screen preference. Global app settings such as downloads, backups, networking, privacy, storage, and extension repository management stay shared across all profiles.</string>
+    <string name="profiles_info_description">Each profile has its own library, categories and most settings. Downloads, backups, network, privacy, storage and extension stores are shared by every profile.</string>
     <string name="profile_specific_chip">Profile</string>
     <string name="settings_draft_unsaved_changes">Unsaved changes</string>
     <string name="settings_draft_leave_title">Save changes?</string>
@@ -2345,7 +2118,6 @@
     <string name="anime_playback_subtitle_position_bottom_left">Bottom left</string>
     <string name="anime_playback_subtitle_position_bottom_center">Bottom center</string>
     <string name="anime_playback_subtitle_position_bottom_right">Bottom right</string>
-    <string name="anime_playback_brightness">Brightness</string>
     <string name="anime_playback_next_episode">Next episode</string>
     <string name="anime_playback_back_to_player">Back to the player</string>
     <string name="anime_playback_up_next">Up next</string>
@@ -2581,7 +2353,7 @@
     <string name="pref_anime_intro_times_aniskip_summary">Anime. Sends series titles to AniList and episode numbers to AniSkip.</string>
     <string name="pref_anime_intro_times_theintrodb_summary">Anime, series and films. Sends series titles to Wikidata and TVmaze, and their ids and episode numbers to TheIntroDB.</string>
     <string name="pref_anime_intro_times_introdb_summary">Anime, series and films. Sends series titles to Wikidata and TVmaze, and their ids and episode numbers to IntroDB.</string>
-    <string name="subtitle_search_opensubtitles_summary">Anime, series and films. Sends series titles to Wikidata and TVmaze, and their ids and episode numbers, or the title when no series is matched, to OpenSubtitles.</string>
+    <string name="subtitle_search_opensubtitles_summary">Anime, series and films. Sends series titles to Wikidata and TVmaze, then their ids and episode numbers, or the title if unmatched, to OpenSubtitles.</string>
     <string name="subtitle_search_find_online">Find online</string>
     <string name="pref_subtitle_search_finding">Finding subtitles</string>
     <string name="pref_subtitle_search_find_online">Find subtitles online</string>
@@ -2782,7 +2554,7 @@
     <string name="remove_from_library">Remove from library</string>
     <string name="unknown_title">Unknown title</string>
     <string name="possible_duplicates_title">Possible duplicates</string>
-    <string name="possible_duplicates_summary">These titles in your library may be the same work. Merge to read them as one entry, migrate to move your library entry to this source, or add this one anyway.</string>
+    <string name="possible_duplicates_summary">These titles in your library may be the same work. Merge them into one entry, migrate yours to this source, or add this one anyway.</string>
     <string name="possible_duplicates_score">Score: %1$d%%</string>
     <string name="possible_duplicates_strong_match">Strong match</string>
     <string name="possible_duplicates_reason_description">Description</string>
@@ -2806,7 +2578,7 @@
     <string name="pref_enable_extended_duplicate_detection_summary">Uses richer multi-signal matching. When disabled, duplicate detection falls back to legacy title-based logic.</string>
     <string name="pref_duplicate_detection_minimum_score">Minimum match score</string>
     <string name="pref_duplicate_detection_minimum_score_summary">Candidates below this score are ignored.</string>
-    <string name="pref_duplicate_detection_matching_info">Weights contribute to confidence, but score alone is not always enough. Duplicate detection also checks for convincing title, description, creator, genre, or item-count evidence before showing a match.</string>
+    <string name="pref_duplicate_detection_matching_info">Weights add to a match\'s confidence, but it\'s only shown with convincing title, description, creator, genre or item-count evidence too.</string>
     <string name="pref_duplicate_detection_unused_budget">Unused confidence budget: %1$d / %2$d</string>
     <string name="pref_duplicate_detection_weight_summary_description">Helps when titles differ. Allocated: %1$d / Max: %2$d</string>
     <string name="pref_duplicate_detection_weight_summary_author">Confirms matching creators. Allocated: %1$d / Max: %2$d</string>
@@ -3126,7 +2898,7 @@
     <string name="app_update_error_install">The update couldn\'t be installed.</string>
     <string name="app_update_error_install_detail">The update couldn\'t be installed: %1$s</string>
     <string name="app_update_error_unsigned">This update isn\'t signed with Katari\'s release key, so Katari won\'t install it.</string>
-    <string name="app_update_error_not_replaceable">Katari can\'t replace its AppImage at %1$s. Move the AppImage to a folder you can write to, or download the new version from its release page.</string>
+    <string name="app_update_error_not_replaceable">Katari can\'t replace its AppImage at %1$s. Move it to a folder you can write to, or download the update from its release page.</string>
     <!-- mpv add-on -->
     <string name="mpv_addon">mpv add-on</string>
     <string name="mpv_addon_section">Add-on</string>
@@ -3280,10 +3052,10 @@
     <string name="migrationListScreen.exitDialogTitle">Stop migrating?</string>
     <string name="action_stop">Stop</string>
     <string name="migrationListScreen.migrateDialog.copyMergedExplanation">Copying keeps selected members and matches in their current merged entries.</string>
-    <string name="migrationListScreen.migrateDialog.replaceRootExplanation">Each selected root is replaced by its match, which becomes the new root. Members you added stay with the new root; those that came from the old source leave with the old one.</string>
+    <string name="migrationListScreen.migrateDialog.replaceRootExplanation">Each selected root is replaced by its match as the new root. Members you added stay; the old source\'s members leave with the old root.</string>
     <string name="migrationListScreen.migrateDialog.replaceMemberExplanation">Each selected member is replaced in place. Its root and the other members remain.</string>
-    <string name="migrationListScreen.migrateDialog.sameGroupTargetExplanation">A match already belongs to the same merged entry. Replacing it removes the selected duplicate, and a merged entry left with one title stops being merged.</string>
-    <string name="migrationListScreen.migrateDialog.otherGroupTargetExplanation">A match belongs to another merged entry. It moves into the selected title’s merged entry, and the one it leaves stops being merged if only one title is left.</string>
+    <string name="migrationListScreen.migrateDialog.sameGroupTargetExplanation">A match already belongs to the same merged entry. Replacing removes the selected duplicate; an entry left with one title stops being merged.</string>
+    <string name="migrationListScreen.migrateDialog.otherGroupTargetExplanation">A match belongs to another merged entry and moves into the selected title\'s. A merged entry left with one title stops being merged.</string>
     <string name="migrationListScreen.migrateDialog.standaloneToMergedExplanation">A match for a standalone entry already belongs to a merged entry. It remains in that merged entry.</string>
     <string name="migrationListScreen.matchWithoutChapterToast">No items found, this entry cannot be used for migration</string>
     <string name="sourceMigrationReview.title">Review replacements</string>
@@ -3584,7 +3356,7 @@
     <string name="sync_use_sync_on">Your library, progress and settings stay the same on all your devices</string>
     <string name="sync_use_sync_off">Turning it on starts with a first sync</string>
     <string name="sync_stop_title">Stop syncing?</string>
-    <string name="sync_stop_text">This device keeps its library and settings as they are and stops getting changes from your other devices. Turning sync on again starts with a first sync. To stop only for a while, pause syncing instead: it carries on where it left off.</string>
+    <string name="sync_stop_text">This device keeps its library and settings and stops getting changes; turning sync on again starts with a first sync. To stop briefly, pause instead.</string>
     <string name="sync_action_stop_syncing">Stop syncing</string>
     <string name="sync_nothing_uses_title">Disconnect from %1$s?</string>
     <string name="sync_nothing_uses_text">This device no longer syncs or keeps backups there. Its backups stay on the server.</string>
@@ -3657,7 +3429,7 @@
     <string name="sync_kind_newer">data from a newer version</string>
 
     <!-- Sync: before setup -->
-    <string name="sync_intro">Keep your library, reading progress, history and settings the same on all your devices, through a server you run yourself. Each device keeps its own full copy and works offline.</string>
+    <string name="sync_intro">Keep your library, progress, history and settings the same on every device through your own server. Each device keeps a full copy and works offline.</string>
     <string name="sync_what_syncs_title">Synced</string>
     <string name="sync_what_syncs">Library, categories, read state, progress, history, statistics, your settings, custom covers, fonts and added subtitles</string>
     <string name="sync_what_stays_title">Stays on this device</string>
@@ -3665,7 +3437,7 @@
     <string name="sync_action_sign_in_with_address">Sign in with server address</string>
     <string name="sync_scan_code">Scan a code</string>
     <string name="sync_enter_code">Enter a code</string>
-    <string name="sync_no_keyring">No keyring found. Sync keeps this device\'s sign-in in the desktop\'s keyring (Secret Service), and none is running. Start one, such as GNOME Keyring or KWallet, then sign in.</string>
+    <string name="sync_no_keyring">No keyring found. Sync keeps its sign-in in the desktop keyring (Secret Service); start one, such as GNOME Keyring or KWallet, then sign in.</string>
 
     <!-- Sync: signing in -->
     <string name="sync_sign_in_title">Sign in to sync</string>
@@ -3676,7 +3448,7 @@
     <!-- %1$s is the server's address -->
     <string name="sync_server_needs_setup">This server has no accounts yet. Open %1$s in a browser to create the admin account, then sign in here.</string>
     <!-- %1$s is the server's address -->
-    <string name="sync_server_reset_needs_setup">This server was reset and has no accounts yet. Whoever runs it creates the admin account again by opening %1$s in a browser; then sign in here. This device still has your library.</string>
+    <string name="sync_server_reset_needs_setup">This server was reset and has no accounts. Whoever runs it sets it up again at %1$s; then sign in here.</string>
     <string name="sync_server_malformed">That isn\'t a server address.</string>
     <string name="sync_server_unreachable">Can\'t reach this server. Check the address and your connection.</string>
     <string name="sync_server_not_sync">Something answered at this address, but it isn\'t a Katari sync server.</string>
@@ -3685,7 +3457,7 @@
     <string name="sync_refused_credentials">The username or password is wrong.</string>
     <string name="sync_forgot_password_hint">Forgot your password? Only your server\'s admin can reset it: ask them for a reset code and use it below.</string>
     <string name="sync_refused_link_code">This code doesn\'t work. It may have expired or been used; show a new one on the linked device.</string>
-    <string name="sync_refused_code">This code doesn\'t work. It may have expired or been used: a linked device\'s code lasts 2 minutes, an invite or a reset code a day.</string>
+    <string name="sync_refused_code">This code doesn\'t work; it may have expired or been used. A linked device\'s code lasts 2 minutes, an invite or reset code a day.</string>
     <string name="sync_refused_credentials_rules">The server doesn\'t accept this username or password. Change them to fit the rules under the fields.</string>
     <string name="sync_refused_invite">This invite code doesn\'t work. It may have expired or been used.</string>
     <string name="sync_refused_reset_code">This reset code doesn\'t work. It may have expired or been used; ask your server\'s admin for a new one.</string>
@@ -3702,8 +3474,8 @@
     <string name="sync_live_not_working">Live updates aren\'t working</string>
     <string name="sync_files_too_large">Covers or fonts too large for the server</string>
     <string name="sync_files_missing_title">Covers or fonts not on the server</string>
-    <string name="sync_files_missing_text">The device that added them couldn\'t upload them, as when the server or a proxy in front of it refuses them for their size, or the server lost them. Katari asks for them again a day later.</string>
-    <string name="sync_files_too_large_text">The server, or a proxy in front of it, refused them for their size. Their titles synced without them, and Katari offers them again a day later. Raising the server\'s or the proxy\'s upload limit lets them through.</string>
+    <string name="sync_files_missing_text">The device that added them couldn\'t upload them, or the server lost them. Katari asks for them again a day later.</string>
+    <string name="sync_files_too_large_text">The server or its proxy refused these as too large. Katari offers them again daily, so raising the upload limit lets them through.</string>
     <string name="sync_live_not_working_text">Changes from other devices come when you open the app and every few minutes. The server may need to let WebSockets through.</string>
     <string name="sync_not_a_code">This QR code isn\'t a Katari code.</string>
     <string name="sync_create_account_title">Create your account</string>
@@ -3721,7 +3493,7 @@
     <!-- Sync: codes from a linked device -->
     <string name="sync_scan_hint">Scan a code from a linked device\'s Sync → Link a device or your account\'s web page, or an invite from your server\'s admin.</string>
     <string name="sync_action_enter_code_instead">Enter the code instead</string>
-    <string name="sync_enter_code_hint">Type the server address and a code: from a linked device\'s Sync → Link a device or your account\'s web page, or an invite from your server\'s admin.</string>
+    <string name="sync_enter_code_hint">Type the server address and a code from a linked device\'s Sync → Link a device, your account\'s web page, or your server\'s admin.</string>
     <string name="sync_link_code">Code</string>
     <string name="sync_camera_needed">Katari needs the camera to scan the code.</string>
     <string name="sync_action_allow_camera">Allow camera</string>
@@ -3803,7 +3575,7 @@
     <string name="sync_choice_history_summary">When you last read or watched each chapter</string>
     <string name="sync_choice_statistics_summary">Reading time, sessions, completions and goals, with their settings</string>
     <string name="sync_choice_title_choices">Title choices</string>
-    <string name="sync_choice_title_choices_summary">Reader, player, download and translation choices made for one title, and the subtitles added to its episodes. A title\'s reader or player value syncs only while its setting does.</string>
+    <string name="sync_choice_title_choices_summary">Reader, player, download and translation choices for one title, and subtitles added to its episodes. Reader and player values sync only while their setting does.</string>
     <string name="sync_choice_repositories">Extension repositories</string>
     <string name="installed_extensions">Installed extensions</string>
     <string name="sync_choice_installed_extensions_summary">Offers to install or uninstall what you did on your other devices</string>
@@ -3857,7 +3629,7 @@
     <!-- %1$s is the profile's name -->
     <string name="sync_profile_remove_title">Remove %1$s from this device?</string>
     <!-- %1$s is the profile's name -->
-    <string name="sync_profile_remove_text">It is deleted from this device with its downloads and anything kept only here, such as settings that stay on this device. %1$s stays in your account and on your other devices, and syncing it here again brings back what syncs, but not those.</string>
+    <string name="sync_profile_remove_text">Its downloads and the settings kept only here are deleted. %1$s stays in your account and on your other devices.</string>
     <!-- %1$s is the profile to switch to -->
     <string name="sync_profile_remove_open">Katari switches to %1$s first.</string>
     <!-- %1$s is a profile made on another device -->
@@ -3878,7 +3650,7 @@
     <string name="sync_setting_switch">Sync this setting</string>
     <string name="sync_menu_switch">Sync %1$s</string>
     <string name="sync_arrived_title">Changed on other devices</string>
-    <string name="sync_arrived_note">Settings your other devices changed on this one. Keep mine puts back what this device had: only on this device, which stops syncing that setting here, or on every device.</string>
+    <string name="sync_arrived_note">Settings your other devices changed here. Keep mine puts back this device\'s value, either only here, which stops syncing that setting, or on every device.</string>
     <!-- Opens what one sync changed on this device, from the message that tells of it -->
     <string name="sync_arrived_see_all">See all changes</string>
     <!-- Read by screen readers for the dot on sync's status icon -->
@@ -3966,10 +3738,10 @@
     <string name="sync_action_open_account_page">Open the web page</string>
     <string name="sync_disconnect_title">Disconnect this device?</string>
     <!-- %1$s is the server's address -->
-    <string name="sync_disconnect_text">This device stops syncing with %1$s. Your library, history and settings stay here, and the app works on its own again. Your account and other devices are not affected; deleting the account or its data is done on the server\'s web page.</string>
+    <string name="sync_disconnect_text">This device stops syncing with %1$s and keeps its library, history and settings. Your account and other devices stay as they are.</string>
     <string name="sync_disconnect_unsent_paused">Resume syncing to send them first.</string>
     <string name="sync_action_disconnect">Disconnect</string>
-    <string name="sync_server_address_text">If your server moved, such as to a new IP address or domain, enter where it is now. This device stays signed in when the same server answers there.</string>
+    <string name="sync_server_address_text">If your server moved to a new address or domain, enter where it is now. This device stays signed in if the same server answers.</string>
     <string name="sync_server_other">Another sync server answers at this address, not the one this device syncs with. To sync with it, disconnect this device and sign in there.</string>
     <string name="sync_removed_title">This device was removed from your account</string>
     <string name="sync_account_disabled_title">Your sync account was disabled</string>
@@ -3977,14 +3749,14 @@
     <!-- %1$s is the server's address -->
     <string name="sync_ended_text">It no longer syncs with %1$s. Everything stays on this device, which works on its own again.</string>
     <string name="sync_action_sign_in_again">Sign in again</string>
-    <string name="sync_server_reset_text">Your account is gone from it. Once whoever runs it has set it up again, sign in with the account they make for you, or with an invite from them. This device keeps your library and fills the server in again.</string>
+    <string name="sync_server_reset_text">Your account is gone from it. Sign in with the account or invite its admin gives you, and this device fills the server in again.</string>
     <string name="sync_server_too_old_text">Whoever runs it updates it, and syncing resumes by itself. Until then, everything stays on this device.</string>
     <string name="sync_action_continue_choosing">Continue setting up</string>
     <string name="sync_action_answer_questions">Review and answer</string>
 
     <!-- Sync: first sync of a device with data -->
     <string name="sync_first_sync_title">Before the first sync</string>
-    <string name="sync_first_sync_intro">This device and your account both have data. Your libraries, read state, history and progress will be merged. This device\'s data counts as older than any change in the account: it fills in what the account lacks, and where they differ, the account\'s change wins, a removal included.</string>
+    <string name="sync_first_sync_intro">This device\'s libraries, read state, history and progress fill in what your account lacks. Where they differ, the account\'s change wins, removals included.</string>
     <string name="sync_first_sync_profiles">Profiles on this device</string>
     <string name="sync_first_sync_paired">Paired automatically</string>
     <!-- %1$s is the account profile's name -->
@@ -4035,13 +3807,13 @@
     <string name="sync_restore_reach">How far the restore reaches</string>
     <string name="sync_restore_here">Restore on this device</string>
     <!-- %1$s is the backup's date -->
-    <string name="sync_restore_here_text">Fills in what\'s missing or older, and your other devices get it too. Changes made after %1$s are kept, on this device as on the others, so the restore doesn\'t bring back what was removed since.</string>
+    <string name="sync_restore_here_text">Fills in what\'s missing or older, and your other devices get it too. Changes made after %1$s are kept, removals included.</string>
     <string name="sync_restore_rollback">Roll back the whole account</string>
     <!-- %1$s is the backup's date -->
     <string name="sync_restore_rollback_text">Every device returns to this backup. Changes made anywhere after %1$s are lost.</string>
     <string name="sync_rollback_confirm_title">Roll back the whole account?</string>
     <!-- %1$s is the backup's date -->
-    <string name="sync_rollback_confirm_text">This device is emptied and restored from the backup, and every device in your account follows: libraries, progress, history and settings changed anywhere after %1$s are lost. Profiles the backup doesn\'t have, downloads and reading statistics stay as they are.</string>
+    <string name="sync_rollback_confirm_text">Every device in your account returns to this backup. Libraries, progress, history and settings changed anywhere after %1$s are lost.</string>
     <string name="sync_action_roll_back">Roll back</string>
     <string name="sync_rollback_needs_everything">Rolling back restores everything in the backup.</string>
     <!-- Stands in for the backup's date in the restore texts when an old backup doesn\'t say when it was made -->

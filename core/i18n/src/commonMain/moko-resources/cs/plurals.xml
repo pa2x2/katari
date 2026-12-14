@@ -60,12 +60,6 @@
         <item quantity="many">Před %1$d dny</item>
         <item quantity="other">Před %1$d dny</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Další nepřečtená kapitola</item>
-        <item quantity="few">Další %d nepřečtené kapitoly</item>
-        <item quantity="many">Dalších %d nepřečtených kapitol</item>
-        <item quantity="other">Dalších %d nepřečtených kapitol</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">Další kapitola</item>
         <item quantity="few">Další %d kapitoly</item>

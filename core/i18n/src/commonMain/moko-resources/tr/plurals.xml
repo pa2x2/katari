@@ -40,10 +40,6 @@
         <item quantity="one">Dün</item>
         <item quantity="other">%1$d gün önce</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Sonraki okunmayan bölüm</item>
-        <item quantity="other">Sonraki %d okunmayan bölüm</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">Sonraki bölüm</item>
         <item quantity="other">Sonraki %d bölüm</item>

@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.input.KeyboardType
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Delete
@@ -22,6 +23,7 @@ import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.field.TextField
 import app.katari.presentation.kit.theme.KatariTheme
+import tachiyomi.core.common.Constants
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -100,12 +102,14 @@ fun ExtensionStoreUnsignedDialog(
     onAdd: () -> Unit,
     storeName: String,
 ) {
+    val uriHandler = LocalUriHandler.current
     ConfirmDialog(
         title = stringResource(MR.strings.extensionStoresScreen_addUnsignedStore_title, storeName),
         text = stringResource(MR.strings.extensionStoresScreen_addUnsignedStore_body),
         confirmLabel = stringResource(MR.strings.action_add),
         onConfirm = onAdd,
         onDismissRequest = onDismissRequest,
+        learnMore = { uriHandler.openUri("${Constants.URL_DOCS}extension-compatibility/#not-signed") },
     )
 }
 

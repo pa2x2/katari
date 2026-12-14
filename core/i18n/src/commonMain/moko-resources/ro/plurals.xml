@@ -50,11 +50,6 @@
         <item quantity="few">Acum %1$d zile</item>
         <item quantity="other">Acum %1$d de zile</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Următorul capitol necitit</item>
-        <item quantity="few">Următoarele %d capitole necitite</item>
-        <item quantity="other">Următoarele %d de capitole necitite</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">Următorul capitol</item>
         <item quantity="few">Următoarele %d capitole</item>

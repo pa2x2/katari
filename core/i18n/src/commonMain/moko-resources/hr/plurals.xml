@@ -50,11 +50,6 @@
         <item quantity="few">Prije %1$d dana</item>
         <item quantity="other">Prije %1$d dana</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Sljedeće nepročitano poglavlje</item>
-        <item quantity="few">Sljedeća %d nepročitana poglavlja</item>
-        <item quantity="other">Sljedećih %d nepročitanih poglavlja</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">Sljedeće poglavlje</item>
         <item quantity="few">Sljedeća %d poglavlja</item>

@@ -30,9 +30,6 @@
     <plurals name="relative_time">
         <item quantity="other">%1$d ngày trước</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="other">%d chương chưa đọc tiếp</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="other">%d Chương tiếp theo</item>
     </plurals>

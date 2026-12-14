@@ -40,10 +40,6 @@
         <item quantity="one">Kahapon</item>
         <item quantity="other">%1$d na araw ang nakakalipas</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Susunod na hindi pa nababasang kabanata</item>
-        <item quantity="other">Susunod na %d hindi pa nababasang kabanata</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">Sunod %d na kabanata</item>
         <item quantity="other">Susunod na %d mga kabanata</item>

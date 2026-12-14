@@ -40,10 +40,6 @@
         <item quantity="one">গতকাল</item>
         <item quantity="other">%1$d দিন আগে</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">পরবর্তী অপঠিত অধ্যায়</item>
-        <item quantity="other">পরবর্তী %d টি অপঠিত অধ্যায়</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">পরবর্তী অধ্যায়</item>
         <item quantity="other">পরবর্তী %d অধ্যায়</item>

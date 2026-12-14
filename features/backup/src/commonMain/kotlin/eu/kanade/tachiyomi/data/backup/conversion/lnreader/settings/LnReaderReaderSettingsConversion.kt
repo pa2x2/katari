@@ -32,16 +32,16 @@ internal fun LnReaderSettings.convertChapterGeneralSettings(settings: LnReaderCh
     settings.useVolumeButtons?.let { write(VOLUME_KEYS_KEY, BooleanPreferenceValue(it)) }
     settings.showBatteryAndTime?.let { write(SHOW_TIME_AND_BATTERY_KEY, BooleanPreferenceValue(it)) }
     leaveBehindHeld(
-        settings.swipeGestures to LnReaderSettingLabels.SWIPE_BETWEEN_CHAPTERS,
-        settings.volumeButtonsOffset to LnReaderSettingLabels.VOLUME_BUTTON_OFFSET,
-        settings.autoScroll to LnReaderSettingLabels.AUTO_SCROLL,
-        settings.autoScrollInterval to LnReaderSettingLabels.AUTO_SCROLL_INTERVAL,
-        settings.autoScrollOffset to LnReaderSettingLabels.AUTO_SCROLL_OFFSET,
-        settings.verticalSeekbar to LnReaderSettingLabels.VERTICAL_SEEKBAR,
-        settings.tapToScroll to LnReaderSettingLabels.TAP_TO_SCROLL,
-        settings.bionicReading to LnReaderSettingLabels.BIONIC_READING,
-        settings.removeExtraParagraphSpacing to LnReaderSettingLabels.REMOVE_EXTRA_SPACING,
-        settings.ttsEnabled to LnReaderSettingLabels.ENABLE_TTS,
+        settings.swipeGestures to "swipeGestures",
+        settings.volumeButtonsOffset to "volumeButtonsOffset",
+        settings.autoScroll to "autoScroll",
+        settings.autoScrollInterval to "autoScrollInterval",
+        settings.autoScrollOffset to "autoScrollOffset",
+        settings.verticalSeekbar to "verticalSeekbar",
+        settings.tapToScroll to "tapToScroll",
+        settings.bionicReading to "bionicReading",
+        settings.removeExtraParagraphSpacing to "removeExtraParagraphSpacing",
+        settings.ttsEnabled to "TTSEnable",
     )
 }
 
@@ -109,10 +109,7 @@ private fun LnReaderSettings.convertTextAlignment(align: String) {
 
 private fun LnReaderSettings.convertFont(family: String) {
     when (family) {
-        OPEN_DYSLEXIC -> leaveBehind(
-            LnReaderSettingLabels.FONT_STYLE,
-            MR.strings.backup_conversion_lnreader_font_missing,
-        )
+        OPEN_DYSLEXIC -> leaveBehind("fontFamily", MR.strings.backup_conversion_lnreader_font_missing)
         else -> {
             val font = FONTS[family]
             if (font == null) {

@@ -30,9 +30,6 @@
     <plurals name="relative_time">
         <item quantity="other">%1$d วันที่ผ่านมา</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="other">%d ตอนที่ยังไม่ได้อ่านถัดไป</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="other">%d ตอนถัดไป</item>
     </plurals>

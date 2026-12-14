@@ -40,10 +40,6 @@
         <item quantity="one">Εχθές</item>
         <item quantity="other">%1$d μέρες πριν</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Επόμενο αδιάβαστο κεφάλαιο</item>
-        <item quantity="other">Επόμενα %d αδιάβαστα κεφάλαια</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">Επόμενο κεφάλαιο</item>
         <item quantity="other">Επόμενα %d κεφάλαια</item>

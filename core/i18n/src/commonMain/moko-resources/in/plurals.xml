@@ -30,9 +30,6 @@
     <plurals name="relative_time">
         <item quantity="other">%1$d hari yang lalu</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="other">Selanjutnya chapter %d yang belum dibaca</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="other">berikutnya %d chapter</item>
     </plurals>

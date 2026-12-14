@@ -40,10 +40,6 @@
         <item quantity="one">I går</item>
         <item quantity="other">%1$d dager siden</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Neste uleste kapittel</item>
-        <item quantity="other">Neste %d uleste kapitler</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">Neste kapittel</item>
         <item quantity="other">Neste %d kapitler</item>

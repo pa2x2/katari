@@ -44,10 +44,6 @@
         <item quantity="one">श्वः</item>
         <item quantity="other">%1$d दिनेषु</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">अगला अपठितः अध्यायः</item>
-        <item quantity="other">अगले %d अपठिताः अध्यायाः</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">अगला अध्यायः</item>
         <item quantity="other">अगले %d अध्यायाः</item>

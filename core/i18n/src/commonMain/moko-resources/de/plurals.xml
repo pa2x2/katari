@@ -40,10 +40,6 @@
         <item quantity="one">Gestern</item>
         <item quantity="other">Vor %1$d Tagen</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Nächstes ungelesenes Kapitel</item>
-        <item quantity="other">Nächste %d ungelesene Kapitel</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">Nächstes Kapitel</item>
         <item quantity="other">Nächste %d Kapitel</item>

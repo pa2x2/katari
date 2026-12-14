@@ -24,10 +24,6 @@
         <item quantity="one">%d শিতান</item>
         <item quantity="other">%d শিতানসমূহ</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">পৰৱৰ্তী অপঠিত অধ্যায়</item>
-        <item quantity="other">পৰৱৰ্তী %d অপঠিত অধ্যায়সমূহ</item>
-    </plurals>
     <plurals name="restore_completed_message">
         <item quantity="one">%1$sত %2$s ত্ৰুটি সৈতে সমাপ্ত</item>
         <item quantity="other">%1$sত %2$s ত্ৰুটিৰ সৈতে সমাপ্ত</item>

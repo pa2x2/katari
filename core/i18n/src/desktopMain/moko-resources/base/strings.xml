@@ -59,9 +59,9 @@
     <string name="sign_in_check_refused">Wrong password. Too many wrong tries can lock your account on this computer for a while.</string>
     <string name="tts_speech_dispatcher_processing">Speech Dispatcher\'s voices run on this computer.</string>
     <string name="pref_dump_crash_logs">Save crash logs</string>
-    <string name="sync_failed_help">Something on this device stopped the last sync, not the connection. Sync now tries again; if it keeps failing, updating Katari may fix it. Save crash logs in Settings › Advanced to report it.</string>
+    <string name="sync_failed_help">This device, not the connection, stopped the last sync. If retrying fails, update Katari, or save crash logs from Settings › Advanced to report it.</string>
     <string name="sync_status_token_unreadable">Can\'t read this device\'s sync sign-in · unlock the keyring</string>
-    <string name="sync_token_unreadable_help">Katari keeps this device\'s sync sign-in in the desktop\'s keyring, such as GNOME Keyring or KWallet, which is locked or isn\'t running. Sync carries on by itself, without asking again, once the keyring is unlocked or started.</string>
+    <string name="sync_token_unreadable_help">Katari\'s sync sign-in is in the desktop keyring, which is locked or not running. Sync carries on by itself once it\'s unlocked or started.</string>
     <string name="sync_action_unlock_keyring">Unlock the keyring</string>
     <string name="pref_security_summary">App lock</string>
     <string name="statistics_monthly_recap_summary">A notification after each month with its recap</string>
@@ -82,8 +82,8 @@
     <string name="natural_scrolling_as_system_on">As the system sets it: on</string>
     <string name="natural_scrolling_as_system_off">As the system sets it: off</string>
     <string name="natural_scrolling_as_system_unknown">As the system sets it: not found, so off</string>
-    <string name="pref_natural_scrolling_info">With natural scrolling, lists and pages move the way your fingers go, as on a touch screen. Volume and seek swipes in the player follow your fingers either way.</string>
-    <string name="pref_natural_scrolling_unknown_info">Katari can\'t read this desktop\'s touchpad setting, so choose the one your system uses. Lists and pages keep scrolling the way the system scrolls them, and volume and seek swipes follow your fingers.</string>
+    <string name="pref_natural_scrolling_info">With natural scrolling, lists and pages move the way your fingers go. The player\'s volume and seek swipes follow your fingers either way.</string>
+    <string name="pref_natural_scrolling_unknown_info">Katari can\'t read this desktop\'s touchpad setting, so pick the one your system uses. The player\'s volume and seek swipes then follow your fingers.</string>
     <string name="tray_open_app">Open %s</string>
     <string name="pref_keep_running_in_tray">Keep running in the tray</string>
     <string name="pref_keep_running_in_tray_summary">Closing the window leaves Katari running, with its icon in the tray. Quit from the icon\'s menu.</string>

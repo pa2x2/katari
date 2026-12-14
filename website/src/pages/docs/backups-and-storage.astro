@@ -64,7 +64,11 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     </p>
     <ul>
       <li><strong>Storage location</strong>, the <code>autobackup/</code> folder of the storage folder. It's on until you turn it off.</li>
-      <li><strong>Sync server</strong>, the <a href="/docs/sync-server/">server</a> this device signed in to.</li>
+      <li>
+        <strong>Sync server</strong>, the <a href="/docs/sync-server/">server</a> this device signed in to. While the device syncs, a
+        backup waits until it has every change from the server, so it never holds an older state. Its backups stay on the server after
+        the device is removed, until you delete them here or on the server's page.
+      </li>
       <li><strong>Google Drive</strong>, a folder in your Drive, once you <a href="#google-drive">set it up</a>.</li>
     </ul>
     <p>

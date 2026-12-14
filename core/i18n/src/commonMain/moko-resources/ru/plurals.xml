@@ -60,12 +60,6 @@
         <item quantity="many">%1$d дней назад</item>
         <item quantity="other">%1$d дней назад</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Следующая непрочитанная глава</item>
-        <item quantity="few">Следующие %d непрочитанные главы</item>
-        <item quantity="many">Следующие %d непрочитанных глав</item>
-        <item quantity="other">Следующие %d непрочитанных глав</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">Следующая глава</item>
         <item quantity="few">Следующие %d главы</item>

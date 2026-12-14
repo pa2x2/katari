@@ -30,9 +30,6 @@
     <plurals name="relative_time">
         <item quantity="other">%1$d 日前</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="other">次の未読の %d 章</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="other">次の %d 章</item>
     </plurals>

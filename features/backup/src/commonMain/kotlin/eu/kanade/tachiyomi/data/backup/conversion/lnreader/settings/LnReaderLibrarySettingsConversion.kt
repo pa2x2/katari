@@ -57,10 +57,7 @@ private fun LnReaderSettings.convertDefaultCategory(settings: LnReaderLibrarySet
             write(LibraryPreferences.DEFAULT_CATEGORY_PREF_KEY, IntPreferenceValue(ALWAYS_ASK))
         id != null && id in categoryIds ->
             write(LibraryPreferences.DEFAULT_CATEGORY_PREF_KEY, IntPreferenceValue(id.toInt()))
-        else -> leaveBehind(
-            LnReaderSettingLabels.DEFAULT_CATEGORY,
-            MR.strings.backup_conversion_lnreader_default_category_built_in,
-        )
+        else -> leaveBehind("defaultCategoryId", MR.strings.backup_conversion_lnreader_default_category_built_in)
     }
 }
 

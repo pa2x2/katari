@@ -40,10 +40,6 @@
         <item quantity="one">Eris</item>
         <item quantity="other">%1$d dies a oe</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Su capìtulu non lèghidu imbeniente</item>
-        <item quantity="other">Sos %d capìtulos non lèghidos imbenientes</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">Su capìtulu imbeniente</item>
         <item quantity="other">Sos %d capìtulos imbenientes</item>

@@ -50,11 +50,6 @@
         <item quantity="many">Hace %1$d días</item>
         <item quantity="other">Hace %1$d días</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Siguiente capítulo sin leer</item>
-        <item quantity="many">Siguientes %d capítulos sin leer</item>
-        <item quantity="other">Siguientes %d capítulos sin leer</item>
-    </plurals>
     <plurals name="download_amount">
         <item quantity="one">Siguiente capítulo</item>
         <item quantity="many">Siguientes %d capítulos</item>

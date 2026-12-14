@@ -4,7 +4,6 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.data.backup.conversion.ConversionReport.Item
 import eu.kanade.tachiyomi.data.backup.conversion.ConversionReport.Name
 import eu.kanade.tachiyomi.data.backup.conversion.ConvertedSettings
-import eu.kanade.tachiyomi.data.backup.conversion.OtherAppSettingLabel
 import eu.kanade.tachiyomi.data.backup.conversion.lnreader.settings.LnReaderStoredSettings.Companion.APP_SETTINGS
 import eu.kanade.tachiyomi.data.backup.conversion.lnreader.settings.LnReaderStoredSettings.Companion.BROWSE_SETTINGS
 import eu.kanade.tachiyomi.data.backup.conversion.lnreader.settings.LnReaderStoredSettings.Companion.CHAPTER_GENERAL_SETTINGS
@@ -19,21 +18,19 @@ import tachiyomi.i18n.*
 
 /**
  * An LNReader backup's app settings as Katari's (D081-D091). Only what the backup holds is written; the settings Katari
- * has nothing for are listed with LNReader's names. Per-novel chapter lists and tracker links belong to the novels and
+ * has nothing for are listed by their keys. Per-novel chapter lists and tracker links belong to the novels and
  * are converted with them.
  *
- * @param app the app the report names for a setting Katari has nothing for.
  * @param categoryIds the ids of the categories the converted backup holds, which are LNReader's own.
  * @param sources the converted backup's sources, one per plugin its novels come from.
  * @param sourceKey the converted backup's key for a plugin's source.
  */
 internal fun convertLnReaderSettings(
     stored: LnReaderStoredSettings,
-    app: String,
     categoryIds: Set<Long>,
     sources: List<BackupSource>,
     sourceKey: (pluginId: String) -> Long,
-): ConvertedSettings = LnReaderSettings(stored, app).run {
+): ConvertedSettings = LnReaderSettings(stored).run {
     take(APP_SETTINGS, stored.app)?.let(::convertAppSettings)
     convertAppTheme()
     take(LIBRARY_SETTINGS, stored.library)?.let { convertLibrarySettings(it, categoryIds) }
@@ -45,18 +42,18 @@ internal fun convertLnReaderSettings(
         convertCustomCode(reader, sources)
         reader.tts?.let(::convertTtsSettings)
         leaveBehindHeld(
-            reader.epubLocation?.takeIf(String::isNotEmpty) to LnReaderSettingLabels.EPUB_DIRECTORY,
-            reader.epubUseAppTheme to LnReaderSettingLabels.EPUB_APPLY_READER_THEME,
-            reader.epubUseCustomCSS to LnReaderSettingLabels.EPUB_INCLUDE_CSS,
-            reader.epubUseCustomJS to LnReaderSettingLabels.EPUB_INCLUDE_JS,
-            reader.epubIncludeChapterNumber to LnReaderSettingLabels.EPUB_INCLUDE_CHAPTER_NUMBER,
+            reader.epubLocation?.takeIf(String::isNotEmpty) to "epubLocation",
+            reader.epubUseAppTheme to "epubUseAppTheme",
+            reader.epubUseCustomCSS to "epubUseCustomCSS",
+            reader.epubUseCustomJS to "epubUseCustomJS",
+            reader.epubIncludeChapterNumber to "epubIncludeChapterNumber",
         )
     }
     finish()
 }
 
 /** The settings being converted: the keys still to convert and what has come of the rest. */
-internal class LnReaderSettings(val stored: LnReaderStoredSettings, private val app: String) {
+internal class LnReaderSettings(val stored: LnReaderStoredSettings) {
     private val remaining = stored.keys.toMutableSet()
     private val preferences = mutableListOf<BackupPreference>()
     private val carried = mutableListOf<Item>()
@@ -88,24 +85,23 @@ internal class LnReaderSettings(val stored: LnReaderStoredSettings, private val 
         leftBehind += item
     }
 
-    fun leaveBehind(label: OtherAppSettingLabel, note: StringResource = MR.strings.backup_conversion_no_counterpart) {
-        leftBehind += Item(label.nameIn(app), note)
+    /** Lists LNReader's setting at [key], or a settings object's field by its name, as left behind with [note]. */
+    fun leaveBehind(key: String, note: StringResource = MR.strings.backup_conversion_no_counterpart) {
+        leftBehind += Item(key, note)
     }
 
-    /** Lists each setting whose value the backup holds, which Katari has nothing for. */
-    fun leaveBehindHeld(vararg settings: Pair<Any?, OtherAppSettingLabel>) {
-        settings.forEach { (value, label) -> if (value != null) leaveBehind(label) }
+    /** Lists each field whose value the backup holds, by its name, which Katari has nothing for. */
+    fun leaveBehindHeld(vararg fields: Pair<Any?, String>) {
+        fields.forEach { (value, name) -> if (value != null) leaveBehind(name) }
     }
 
     fun finish(): ConvertedSettings {
         remaining.forEach { key ->
             when {
-                key in LnReaderSettingLabels.IGNORED -> Unit
+                key in LnReaderSettingKeys.IGNORED -> Unit
                 HANDLED_WITH_NOVELS.any(key::startsWith) -> Unit
-                LnReaderSettingLabels.IGNORED_PREFIXES.any(key::startsWith) -> Unit
-                key in LnReaderSettingLabels.NO_COUNTERPART -> leaveBehind(
-                    LnReaderSettingLabels.NO_COUNTERPART.getValue(key),
-                )
+                LnReaderSettingKeys.IGNORED_PREFIXES.any(key::startsWith) -> Unit
+                key in LnReaderSettingKeys.NO_COUNTERPART -> leaveBehind(key)
                 // A key of a version the table doesn't know, which the report names by its key (D048)
                 else -> leftBehind += Item(Name.Text(key), MR.strings.backup_conversion_unknown_setting)
             }

@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.data.backup.conversion.aniyomi.settings
 
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import eu.kanade.tachiyomi.data.backup.conversion.ConversionReport.Item
-import eu.kanade.tachiyomi.data.backup.conversion.OtherAppSettingLabel
 import eu.kanade.tachiyomi.data.backup.models.FloatPreferenceValue
 import eu.kanade.tachiyomi.data.backup.models.IntPreferenceValue
 import eu.kanade.tachiyomi.data.backup.models.StringPreferenceValue
@@ -61,13 +60,13 @@ private fun AniyomiSettings.convertTextSize() {
  * size and shadow offset stay listed: Katari draws its own.
  */
 private fun AniyomiSettings.convertTextEdge() {
-    val style = (take("pref_border_style_subtitles") as? StringPreferenceValue)?.value
+    val style = (take(BORDER_STYLE_KEY) as? StringPreferenceValue)?.value
     val borderSize = (peek("pref_sub_border_size") as? IntPreferenceValue)?.value
     val shadowOffset = (peek("sub_shadow_offset") as? IntPreferenceValue)?.value
     if (style == null && borderSize == null && shadowOffset == null) return
     val edge = when (style) {
         "OpaqueBox", "BackgroundBox" -> {
-            leaveBehind(Item(BORDER_STYLE.nameIn(app), MR.strings.backup_conversion_aniyomi_subtitle_box))
+            leaveBehind(Item(BORDER_STYLE_KEY, MR.strings.backup_conversion_aniyomi_subtitle_box))
             SubtitleTextEdge.NONE
         }
         else -> if (borderSize == 0 && (shadowOffset ?: 0) > 0) SubtitleTextEdge.SHADOW else SubtitleTextEdge.OUTLINE
@@ -75,16 +74,7 @@ private fun AniyomiSettings.convertTextEdge() {
     write(AnimePlayerPreferences.DEFAULT_SUBTITLE_TEXT_EDGE_KEY, StringPreferenceValue(edge.name))
 }
 
+private const val BORDER_STYLE_KEY = "pref_border_style_subtitles"
 private const val OPAQUE = 0xFF000000.toInt()
 private const val DEFAULT_FONT_SIZE = 55
 private const val MPV_REFERENCE_HEIGHT = 720f
-
-private val BORDER_STYLE = OtherAppSettingLabel(
-    MR.strings.backup_conversion_aniyomi_player_sheets_sub_typography_border_style,
-    listOf(
-        MR.strings.backup_conversion_aniyomi_place_video_player,
-        MR.strings.pref_anime_subtitles,
-        MR.strings.backup_conversion_aniyomi_place_player_sheets_subtitles_settings_title,
-        MR.strings.backup_conversion_aniyomi_place_player_sheets_sub_typography_title,
-    ),
-)

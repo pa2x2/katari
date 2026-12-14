@@ -40,10 +40,6 @@
         <item quantity="one">कल</item>
         <item quantity="other">%1$d दिन पहले</item>
     </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">अगला अपठित अध्याय</item>
-        <item quantity="other">अगले %d अपठित अध्याय</item>
-    </plurals>
     <plurals name="day">
         <item quantity="one">1 दिन</item>
         <item quantity="other">%d दिन</item>
