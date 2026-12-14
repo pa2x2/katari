@@ -12,6 +12,7 @@ import app.katari.gradle.platformparity.PlatformPlacementCheckTask
 import app.katari.gradle.preferencescope.PreferenceScopeCheckTask
 import app.katari.gradle.tasks.EntryInteractionBoundaryCheckTask
 import app.katari.gradle.tasks.MetroContributionVisibilityCheckTask
+import app.katari.gradle.tasks.TranslationKeysCheckTask
 import app.katari.gradle.tasks.UiKitBoundaryCheckTask
 import app.katari.gradle.tasks.VendoredScriptsCheckTask
 import com.diffplug.gradle.spotless.SpotlessExtension
@@ -166,6 +167,15 @@ class PluginSpotless : Plugin<Project> {
                 group = "verification"
                 manifests.from(fileTree(layout.projectDirectory) { include("tools/*/SHA256SUMS") })
             }
+            val stringFiles = fileTree(layout.projectDirectory.dir("core/i18n/src")) {
+                include("*/moko-resources/*/strings.xml", "*/moko-resources/*/plurals.xml")
+            }
+            val checkTranslationKeys = tasks.register<TranslationKeysCheckTask>("checkTranslationKeys") {
+                description = "Checks that every translated string still has its key in English."
+                group = "verification"
+                repositoryRoot.set(layout.projectDirectory)
+                this.stringFiles.from(stringFiles)
+            }
             tasks.named("spotlessApply") {
                 dependsOn(updateReadmeExtensionTable)
             }
@@ -179,6 +189,7 @@ class PluginSpotless : Plugin<Project> {
                     platformFacilityCheck,
                     checkReadmeExtensionTable,
                     checkVendoredScripts,
+                    checkTranslationKeys,
                 )
             }
         }
