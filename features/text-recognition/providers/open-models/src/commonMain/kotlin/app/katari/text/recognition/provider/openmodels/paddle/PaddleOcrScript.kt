@@ -12,6 +12,8 @@ import app.katari.text.recognition.provider.openmodels.catalog.PinnedFile
  * @property model the repository under `PaddlePaddle` on Hugging Face.
  * @property spaced whether words are separated by spaces, so lines of one region are joined with a space.
  * @property vertical whether the script is also printed in vertical columns, which are read turned on their side.
+ * @property rightToLeft whether the script is written from right to left, which the recognizer, reading every line
+ * from left to right, returns in the order it is displayed.
  */
 internal enum class PaddleOcrScript(
     val key: String,
@@ -24,6 +26,7 @@ internal enum class PaddleOcrScript(
     val settings: PinnedFile,
     val spaced: Boolean = true,
     val vertical: Boolean = false,
+    val rightToLeft: Boolean = false,
 ) {
     English(
         key = "english",
@@ -94,6 +97,7 @@ internal enum class PaddleOcrScript(
         program = PinnedFile(168_414, "adab27210eae2b26c76e90abb8240d33cdf962b50f693e4a0bb3e4836db71f90"),
         parameters = PinnedFile(8_933_978, "ab7a01be7e76cac4b25f52a81a9079856f1b9aa7e4b48370b7efeb77dff63ee7"),
         settings = PinnedFile(1_806, "fd801db0002ff29e8f5908c72a2635eb88d5e744c1aebe0e8d857695a74ae159"),
+        rightToLeft = true,
     ),
     Devanagari(
         key = "hindi",

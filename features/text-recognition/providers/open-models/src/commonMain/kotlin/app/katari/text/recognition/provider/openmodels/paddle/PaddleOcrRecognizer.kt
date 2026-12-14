@@ -45,7 +45,7 @@ internal class PaddleOcrRecognizer(
     /** Regions are split into lines at up to the line detector's resolution, so crops arrive unreduced. */
     override val inputEdge: Int = LINE_DETECTOR_MAXIMUM_EDGE
 
-    override val processingRevision: Int = 1
+    override val processingRevision: Int = 2
 
     private val characterLists = mutableMapOf<File, List<String>>()
 
@@ -76,12 +76,13 @@ internal class PaddleOcrRecognizer(
             ReadableLine(line, vertical = script.vertical && line.height >= line.width * VERTICAL_ASPECT)
         }
         val vertical = lines.count(ReadableLine::vertical) * 2 > lines.size
-        val texts = linesInReadingOrder(lines, { it.bounds }, vertical).mapNotNull { line ->
+        val texts = linesInReadingOrder(lines, { it.bounds }, vertical, script.rightToLeft).mapNotNull { line ->
             currentCoroutineContext().ensureActive()
             val image = cropLine(source, line.shape, turnCounterClockwise = line.vertical) ?: return@mapNotNull null
             readLine(image, recognizerModel, characters)
                 .takeIf { it.confidence >= MINIMUM_LINE_CONFIDENCE }
                 ?.text?.trim()?.takeIf(String::isNotEmpty)
+                ?.let { text -> if (script.rightToLeft) rightToLeftReadingOrder(text) else text }
         }
         if (texts.isEmpty()) return null
         return RecognizedCropText(

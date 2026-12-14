@@ -2,11 +2,17 @@ package app.katari.text.recognition.provider.openmodels.paddle.lines
 
 /**
  * Orders the lines of one text region: vertical columns from right to left, horizontal lines from top to bottom and,
- * within a row, from left to right. Lines share a row when they overlap by at least half the height of the lower one.
+ * within a row, in the script's direction. Lines share a row when they overlap by at least half the height of the
+ * lower one.
  *
  * @param bounds axis-aligned bounds of a line as left, top, right, bottom.
  */
-internal fun <T> linesInReadingOrder(lines: List<T>, bounds: (T) -> DoubleArray, vertical: Boolean): List<T> {
+internal fun <T> linesInReadingOrder(
+    lines: List<T>,
+    bounds: (T) -> DoubleArray,
+    vertical: Boolean,
+    rightToLeft: Boolean,
+): List<T> {
     if (vertical) return lines.sortedByDescending { bounds(it).let { box -> box[0] + box[2] } }
     val rows = mutableListOf<MutableList<T>>()
     lines.sortedBy { bounds(it)[1] }.forEach { line ->
@@ -18,7 +24,9 @@ internal fun <T> linesInReadingOrder(lines: List<T>, bounds: (T) -> DoubleArray,
         }
         if (row != null) row += line else rows += mutableListOf(line)
     }
-    return rows.flatMap { row -> row.sortedBy { bounds(it)[0] } }
+    return rows.flatMap { row ->
+        if (rightToLeft) row.sortedByDescending { bounds(it)[2] } else row.sortedBy { bounds(it)[0] }
+    }
 }
 
 private const val SAME_ROW_OVERLAP = 0.5
