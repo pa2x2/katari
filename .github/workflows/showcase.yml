@@ -167,7 +167,7 @@ jobs:
           mkdir -p "$content"
           cp tools/showcase/extension/build/outputs/apk/showcase/extension-showcase.apk "$content/extension.apk"
           cp "$KATARI_SHOWCASE_CACHE/showcase.tachibk" "$KATARI_SHOWCASE_CACHE/mihon.tachibk" "$content/"
-          cp -r "$KATARI_SHOWCASE_CACHE/served" "$content/"
+          cp -R "$KATARI_SHOWCASE_CACHE/served" "$content/"
 
       - name: Upload what the capture jobs need
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -354,8 +354,8 @@ jobs:
               exit 1
             fi
           done
-          tools="$(ls -d "$ANDROID_HOME"/cmdline-tools/latest* | sort -V | tail -n 1)"
-          if ! "$tools/bin/avdmanager" list device -c | grep -qx pixel_9a; then
+          tools="$(find "$ANDROID_HOME/cmdline-tools" -mindepth 1 -maxdepth 1 -name 'latest*' | sort -V | tail -n 1)"
+          if ! grep -qx pixel_9a < <("$tools/bin/avdmanager" list device -c); then
             echo "::error::The Android command-line tools have no pixel_9a device profile."
             exit 1
           fi
@@ -509,7 +509,7 @@ jobs:
           if [[ "$CAPTURED" == success ]]; then
             find "$downloads" -type f -delete
           fi
-          cp -r "$used/." "$downloads/"
+          cp -R "$used/." "$downloads/"
           ls "$downloads" > "$RUNNER_TEMP/kept-downloads"
           if cmp -s "$RUNNER_TEMP/restored-downloads" "$RUNNER_TEMP/kept-downloads"; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -627,7 +627,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --create "$branch"
-          cp -r "$RUNNER_TEMP/proposal/files/." .
+          cp -R "$RUNNER_TEMP/proposal/files/." .
           # The website shows only what the scenes capture, so a capture no scene takes any more goes too.
           jq -r '.retired[]' "$result" | while read -r name; do
             git rm --quiet -- "$name"
