@@ -4,7 +4,6 @@
     <string name="label_settings">Ajustes</string>
     <string name="label_download_queue">Cola de descargas</string>
     <string name="label_library">Biblioteca</string>
-    <string name="label_recent_manga">Historial</string>
     <string name="label_recent_updates">Actualizaciones</string>
     <string name="label_backup">Copia de seguridad y restauración</string>
     <string name="action_settings">Ajustes</string>
@@ -96,7 +95,6 @@
     <string name="licensed">Con licencia</string>
     <string name="remove_from_library">Eliminar de biblioteca</string>
     <string name="display_mode_chapter">Capítulo %1$s</string>
-    <string name="chapter_downloading_progress">Descargando (%1$d/%2$d)</string>
     <string name="chapter_error">Error</string>
     <string name="show_title">Título de la fuente</string>
     <string name="show_chapter_number">Número de capítulo</string>
@@ -117,7 +115,6 @@
     <string name="notification_first_add_to_library">Primero tienes que añadir el título a tu biblioteca</string>
     <string name="information_no_downloads">No hay descargas</string>
     <string name="information_no_recent">No hay actualizaciones recientes</string>
-    <string name="information_no_recent_manga">No has leído nada últimamente</string>
     <string name="information_empty_library">Tu biblioteca está vacía</string>
     <string name="download_notifier_title_error">Error</string>
     <string name="download_notifier_unknown_error">No se ha podido descargar el capítulo debido a un error inesperado</string>
@@ -131,7 +128,6 @@
     <string name="action_bookmark">Marcar como favorito</string>
     <string name="action_remove_bookmark">Quitar como favorito</string>
     <string name="action_add">Añadir</string>
-    <string name="download_notifier_no_network">No estás conectado a Internet</string>
     <string name="download_notifier_download_paused">Descarga pausada</string>
     <string name="confirm_set_image_as_cover">¿Usar esta imagen como portada?</string>
     <string name="action_display">Apariencia</string>
@@ -293,11 +289,9 @@
     <string name="local_source_help_guide">Guía de fuente local</string>
     <string name="downloaded_only_summary">Filtra todos los elementos de tu biblioteca para ver solo los que estén disponibles sin conexión</string>
     <string name="viewer">Modo de lectura</string>
-    <string name="pref_category_for_this_series">Para esta serie</string>
     <string name="gray_background">Gris</string>
     <string name="pref_refresh_library_covers">Actualizar las portadas de la biblioteca</string>
     <string name="label_data">Datos</string>
-    <string name="backup_restore_missing_sources">Fuentes que faltan:</string>
     <string name="pref_library_update_refresh_metadata_summary">Comprueba si hay una nueva portada, información y descripción al actualizar la biblioteca</string>
     <string name="pref_library_update_refresh_metadata">Actualizar automáticamente los metadatos</string>
     <string name="action_display_comfortable_grid">Cuadrícula amplia</string>
@@ -320,7 +314,6 @@
     <string name="tapping_inverted_none">No invertir</string>
     <string name="unknown_author">Autor desconocido</string>
     <string name="whats_new">Novedades</string>
-    <string name="download_insufficient_space">No se pudo descargar ningún capítulo, queda muy poco espacio</string>
     <string name="action_global_search_query">Buscar por «%1$s» en todas las fuentes</string>
     <string name="pref_category_reading_mode">Modo de lectura</string>
     <string name="pref_category_theme">Esquema de colores</string>
@@ -446,7 +439,6 @@
     <string name="database_clean">Base de datos limpia</string>
     <string name="clear_database_source_item_count">%1$d títulos que no pertenecen a la biblioteca en la base de datos</string>
     <string name="extension_api_error">No se han podido obtener las extensiones disponibles</string>
-    <string name="privacy_policy">Política de privacidad</string>
     <string name="save_chapter_as_cbz">Guardar como archivo CBZ</string>
     <string name="on_hiatus">En pausa</string>
     <string name="publishing_finished">Publicación finalizada</string>
@@ -464,7 +456,6 @@
     <string name="webview_data_deleted">Se han limpiado los datos del WebView</string>
     <string name="pref_clear_webview_data">Limpiar datos del WebView</string>
     <string name="action_close">Cerrar</string>
-    <string name="source_filter_empty_screen">Todavía no se ha instalado ninguna fuente</string>
     <string name="source_empty_screen">No se ha encontrado ninguna fuente</string>
     <string name="action_sort_last_manga_update">Por última comprobación de actualizaciones</string>
     <string name="action_sort_unread_count">Por capítulos restantes</string>
@@ -513,28 +504,18 @@
     <string name="download_notifier_cache_renewal">Reindexando descargas</string>
     <string name="action_open_random_manga">Abrir un elemento al azar</string>
     <string name="information_no_entries_found">Parece que esta categoría está vacía</string>
-    <string name="action_display_show_continue_reading_button">Mostrar el botón de seguir leyendo</string>
     <string name="pref_invalidate_download_cache">Reconstruir el índice de descargas</string>
     <string name="pref_invalidate_download_cache_summary">Forzar a la aplicación a volver a comprobar los capítulos descargados</string>
     <string name="label_started">Empezados</string>
-    <string name="label_local">En el dispositivo</string>
-    <string name="label_completed_titles">Leídos del todo</string>
-    <string name="label_read_duration">Tiempo de lectura</string>
-    <string name="label_read_chapters">Leídos</string>
-    <string name="label_total_chapters">En total</string>
-    <string name="label_titles_in_global_update">Actualizados de forma global</string>
     <string name="day_short">%dd</string>
     <string name="hour_short">%dh</string>
     <string name="minute_short">%dm</string>
-    <string name="label_used">En uso</string>
     <string name="not_applicable">N/D</string>
     <string name="label_downloaded">Descargados</string>
     <string name="label_stats">Estadísticas</string>
     <string name="label_overview_section">Resumen</string>
-    <string name="label_titles_section">Títulos</string>
     <string name="seconds_short">%ds</string>
     <string name="action_not_now">Ahora no</string>
-    <string name="information_no_manga_category">La categoría está vacía</string>
     <string name="pref_library_update_show_tab_badge">Ver número de capítulos por leer en el icono de actualizaciones</string>
     <string name="copied_to_clipboard_plain">Se ha copiado al portapapeles</string>
     <string name="pref_skip_dupe_chapters">Saltarse los capítulos repetidos</string>
@@ -640,7 +621,6 @@
     <string name="author">Autor</string>
     <string name="artist">Artista</string>
     <string name="pref_mark_duplicate_read_chapter_read">Marcar capítulos duplicados como ya leídos</string>
-    <string name="action_display_unread_badge">Capítulos por leer</string>
     <string name="pref_mark_duplicate_read_chapter_read_new">Al obtener capítulos nuevos</string>
     <string name="pref_behavior">Comportamiento</string>
     <string name="pref_mark_duplicate_read_chapter_read_existing">Al terminar de leer un capítulo</string>

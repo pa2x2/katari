@@ -72,7 +72,6 @@
     <string name="label_migration">Перанос</string>
     <string name="label_backup">Рэзервоўка і аднаўленне</string>
     <string name="label_sources">Крыніцы</string>
-    <string name="label_recent_manga">Гісторыя</string>
     <string name="label_recent_updates">Новае</string>
     <string name="label_library">Бібліятэка</string>
     <string name="label_download_queue">Чарга памповак</string>
@@ -235,7 +234,6 @@
     <string name="confirm_lock_change">Аўтэнтыфікуйцеся, каб падтвердзіць змену</string>
     <string name="label_default">Па змаўчанні</string>
     <string name="information_empty_library">Ваша бібліятэка пустая</string>
-    <string name="information_no_recent_manga">Нядаўна прачытанага няма</string>
     <string name="pref_download_new_categories_details">Творы з выключаных катэгорый не будуць спампоўвацца, нават калі яны ёсць у іншых катэгорыях.</string>
     <string name="pref_download_new">Спампоўваць новыя раздзелы</string>
     <string name="pref_category_auto_download">Аўтаспампоўка</string>
@@ -302,7 +300,6 @@
     <string name="delete_downloaded">Выдаліць спампоўкі</string>
     <string name="label_data_storage">Даныя і сховішча</string>
     <string name="label_stats">Статыстыка</string>
-    <string name="label_local">Лакальна</string>
     <string name="action_filter_interval_custom">Наладжваемая частата абнаўлення</string>
     <string name="label_upcoming">Каляндар</string>
     <string name="scanlator">Сканлейтар</string>
@@ -313,8 +310,6 @@
     <string name="action_open_random_manga">Адкрыць выпадковы твор</string>
     <string name="action_copy_to_clipboard">Скапіяваць у буфер абмену</string>
     <string name="action_copy_link">Скапіяваць спасылку</string>
-    <string name="action_display_unread_badge">Непрачытаныя раздзелы</string>
-    <string name="action_display_show_continue_reading_button">Кнопка «Працягнуць чытанне»</string>
     <string name="action_apply">Ужыць</string>
     <string name="action_ok">ОК</string>
     <string name="action_notes">Нататкі</string>
@@ -408,7 +403,6 @@
     <string name="backup_created">Рэзервоўка створана</string>
     <string name="invalid_backup_file_json">JSON-фармат рэзервовак не падтрымліваецца</string>
     <string name="invalid_backup_file_unknown">Файл рэзервоўкі пашкоджаны</string>
-    <string name="backup_restore_missing_sources">Адсутныя крыніцы:</string>
     <string name="backup_restore_content_full">Вам можа спатрэбіцца ўсталяваць адсутныя пашырэнні для іх выкарыстання.</string>
     <string name="restore_completed">Аднаўленне завершана</string>
     <string name="restore_duration">%1$02d хв %2$02d сек</string>
@@ -472,7 +466,6 @@
     <string name="version">Версія</string>
     <string name="whats_new">Што новага</string>
     <string name="licenses">Ліцэнзіі адкрытага кода</string>
-    <string name="privacy_policy">Палітыка прыватнасці</string>
     <string name="check_for_updates">Праверыць абнаўленні</string>
     <string name="label_downloaded_only">Толькі спампаваныя</string>
     <string name="pref_incognito_mode">Рэжым інкогніта</string>
@@ -534,7 +527,6 @@
     <string name="manga_interval_expected_update_null">Гэты твор альбо завершаны, альбо дата яго выхаду невядомая.</string>
     <string name="manga_interval_expected_update_soon">Хутка</string>
     <string name="manga_interval_custom_amount">Наладжаная частата абнаўлення:</string>
-    <string name="chapter_downloading_progress">Спампоўваецца (%1$d/%2$d)</string>
     <string name="chapter_error">Памылка</string>
     <string name="chapter_paused">Прыпынена</string>
     <string name="show_title">Назва крыніцы</string>
@@ -578,7 +570,6 @@
     <string name="no_next_chapter">Наступны раздзел не знойдзены</string>
     <string name="decode_image_error">Не ўдалося загрузіць выяву</string>
     <string name="confirm_set_image_as_cover">Выкарыстаць як вокладку?</string>
-    <string name="pref_category_for_this_series">Для гэтай серыі</string>
     <string name="viewer">Рэжым чытання</string>
     <string name="transition_finished">Скончана:</string>
     <string name="transition_current">Бягучая:</string>
@@ -604,7 +595,6 @@
     <string name="clear_history_completed">Гісторыя выдалена</string>
     <string name="clear_history_confirmation">Вы ўпэўнены? Уся гісторыя будзе выдалена.</string>
     <string name="source_empty_screen">Крыніц не знойдзена</string>
-    <string name="source_filter_empty_screen">Усталяваных крыніц не знойдзена</string>
     <string name="migration_help_guide">Дапаможнік па пераносе крыніц</string>
     <string name="migration_dialog_what_to_include">Абярыце даныя для ўключэння</string>
     <string name="migrationListScreen.exitDialog.cancelLabel">Скасаваць</string>
@@ -619,19 +609,11 @@
     <string name="crash_screen_title">Вой!</string>
     <string name="crash_screen_restart_application">Перазапусціць праграму</string>
     <string name="label_overview_section">Агляд</string>
-    <string name="label_completed_titles">Завершаныя творы</string>
-    <string name="label_read_duration">Працягласць чытання</string>
-    <string name="label_titles_section">Творы</string>
-    <string name="label_titles_in_global_update">У глабальным абнаўленні</string>
-    <string name="label_total_chapters">Усяго</string>
-    <string name="label_read_chapters">Прачытана</string>
-    <string name="label_used">Выкарыстана</string>
     <string name="not_applicable">Н/Д</string>
     <string name="day_short">%dд</string>
     <string name="hour_short">%dг</string>
     <string name="minute_short">%dхв</string>
     <string name="seconds_short">%dс</string>
-    <string name="download_insufficient_space">Не ўдалося спампаваць праз недахоп месца ў сховішчы</string>
     <string name="notification_updating_progress">Абнаўленне бібліятэкі… (%s)</string>
     <string name="notification_chapters_single">Раздзел %1$s</string>
     <string name="notification_chapters_single_and_more">Раздзел %1$s ды яшчэ %2$d</string>
@@ -642,7 +624,6 @@
     <string name="file_picker_uri_permission_unsupported">Не ўдалося атрымаць пастаянны доступ да тэчкі. Праграма можа паводзіць сябе непрадбачана.</string>
     <string name="file_null_uri_error">Файл не выбраны</string>
     <string name="update_check_open">Адкрыць на GitHub</string>
-    <string name="information_no_manga_category">Катэгорыя пустая</string>
     <string name="information_no_entries_found">У гэтай катэгорыі твораў не знойдзена</string>
     <string name="information_empty_category_dialog">У вас яшчэ няма катэгорый.</string>
     <string name="information_cloudflare_bypass_failure">Не ўдалося прайсці Cloudflare</string>
@@ -652,7 +633,6 @@
     <string name="download_notifier_downloader_title">Пампоўшчык</string>
     <string name="download_notifier_title_error">Памылка</string>
     <string name="download_notifier_unknown_error">Не ўдалося спампаваць раздзел праз непрадбачаную памылку</string>
-    <string name="download_notifier_no_network">Няма злучэння з сеткай</string>
     <string name="download_notifier_download_paused">Спампоўванне прыпынена</string>
     <string name="download_notifier_cache_renewal">Праверка спамповак</string>
     <string name="channel_common">Агульнае</string>

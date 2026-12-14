@@ -36,7 +36,6 @@
     <string name="manga">Kutubxona yozuvlari</string>
     <string name="categories">Toifalar</string>
     <string name="information_empty_library">Sizning kutubxonangiz bo\'sh</string>
-    <string name="information_no_recent_manga">Yaqin vaqtda hech narsa o\'qilmagan</string>
     <string name="information_no_recent">Yangilanishlar yo\'q</string>
     <string name="information_no_downloads">Yuklamalar yo\'q</string>
     <string name="label_help">Yordam</string>
@@ -45,7 +44,6 @@
     <string name="label_migration">Kõchish</string>
     <string name="label_backup">Saqlash</string>
     <string name="label_sources">Manbalar</string>
-    <string name="label_recent_manga">Tarix</string>
     <string name="label_recent_updates">Yangilanishlar</string>
     <string name="label_library">Kutubxona</string>
     <string name="label_download_queue">Yuklash navbati</string>
@@ -55,7 +53,6 @@
     <string name="label_stats">Statistika</string>
     <string name="label_default">Standart</string>
     <string name="label_started">Boshlangan</string>
-    <string name="label_local">Foydalanuvchi</string>
     <string name="label_downloaded">Yuklangan</string>
     <string name="off">Oʻchiq</string>
     <string name="action_sort_count">Jami qismlar</string>
@@ -64,7 +61,6 @@
     <string name="label_warning">Ogohlantirish</string>
     <string name="confirm_lock_change">O\'zgartirishni tasdiqlash uchun autentifikatsiya qiling</string>
     <string name="action_display_show_number_of_items">Qismlar sonini ko\'rsatish</string>
-    <string name="action_display_show_continue_reading_button">«Davom ettirish» tugmasi</string>
     <string name="action_pin">Pin</string>
     <string name="action_order_by_upload_date">Yuklab olish sanasi</string>
     <string name="action_oldest">Eng eski</string>

@@ -112,13 +112,10 @@
     <string name="chapters">Сыпӑксем</string>
     <string name="categories">Пухмӑшсем</string>
     <string name="information_empty_library">Санӑн вулавӑш пушӑ</string>
-    <string name="label_recent_manga">Кун-ҫул</string>
     <string name="label_download_queue">Тийев черечӗ</string>
     <string name="name">Йат</string>
-    <string name="download_notifier_no_network">Тетел ҫыхӑну ҫук</string>
     <string name="download_notifier_title_error">Йӑнӑш</string>
     <string name="notification_chapters_single">%1$s-мӗш сыпӑк</string>
-    <string name="information_no_recent_manga">Йулашки вӑхӑтра нимӗн те вуламан</string>
     <string name="information_no_recent">Пӗр ҫӗнетӳ те ҫук</string>
     <string name="information_no_downloads">Пӗр тийев те ҫук</string>
     <string name="label_help">Пулӑшу</string>
@@ -161,7 +158,6 @@
     <string name="ext_untrusted">Шанчӑклӑ мар</string>
     <string name="ext_trust">Шанчӑклӑ</string>
     <string name="ext_pending">Кӗтет</string>
-    <string name="backup_restore_missing_sources">Ҫук ҫӑл куҫсем:</string>
     <string name="fifth_to_last">Вуланӑ сыпӑкран пиллӗкмӗшӗ</string>
     <string name="fourth_to_last">Вуланӑ сыпӑкран тӑваттӑмӗшӗ</string>
     <string name="third_to_last">Вуланӑ сыпӑкран виҫҫӗмӗшӗ</string>
@@ -244,7 +240,6 @@
     <string name="transition_current">Хальхи:</string>
     <string name="transition_finished">Вӗҫленчӗ:</string>
     <string name="viewer">Вулав тытӑмӗ</string>
-    <string name="pref_category_for_this_series">Ҫак серилӗх валли</string>
     <string name="confirm_set_image_as_cover">Ҫак сӑна хуплашка пек усӑ курмалла-и?</string>
     <string name="decode_image_error">Сӑн тийенмерӗ</string>
     <string name="no_next_chapter">Малалли сыпӑк тупӑнман</string>
@@ -267,7 +262,6 @@
     <string name="show_title">Ҫӑл куҫ ячӗ</string>
     <string name="chapter_paused">Вӑхӑтлӑха чарнӑ</string>
     <string name="chapter_error">Йӑнӑш</string>
-    <string name="chapter_downloading_progress">Тиенет (%1$d/%2$d)</string>
     <string name="snack_add_to_library">Манкка вулавăша хушмалла-и?</string>
     <string name="source_not_installed">Ҫӑл куҫа лартман: %1$s</string>
     <string name="copied_to_clipboard">Пайлашу буфере ӑтавланӑ: \n%1$s</string>
@@ -322,7 +316,6 @@
     <string name="whats_new">Мӗн ҫӗнни</string>
     <string name="pref_category_theme">Темӗ</string>
     <string name="action_sort_date_added">Хушни вӑхӑчӗпе</string>
-    <string name="download_insufficient_space">Тиск ҫинче вырӑн ҫитмен пирки сыпӑксем тийенеймерӗҫ</string>
     <string name="action_global_search_query">\"%1$s\" пур ҫӗрте шыра</string>
     <string name="pref_category_reading_mode">Вулав тытӑмӗ</string>
     <string name="no_pinned_sources">Санӑн ҫакнӑ ҫӑл куҫ ҫук</string>
@@ -408,10 +401,8 @@
     <string name="action_open_random_manga">Ӑнсӑрт хайлав уҫ</string>
     <string name="theme_strawberrydaiquiri">Ҫӗр ҫырли тайккирийӗ</string>
     <string name="theme_midnightdusk">Ҫур ҫӗр ӗнтрӗкӗ</string>
-    <string name="action_display_show_continue_reading_button">«Малалла вула» пускӑч</string>
     <string name="restrictions">Чарусем: %s</string>
     <string name="label_started">Пуҫланӑ</string>
-    <string name="label_local">Вырӑнти</string>
     <string name="label_downloaded">Тийесе илнӗ</string>
     <string name="theme_tidalwave">Шыв хӑпарнин хумӗ</string>
     <string name="pref_app_theme">Ап темми</string>
@@ -488,7 +479,6 @@
     <string name="onboarding_storage_selected_folder">Суйланӑ папкӑ: %s</string>
     <string name="onboarding_permission_analytics">Тӗпчевлеме ирӗк</string>
     <string name="action_add_anyway">Пур пӗрех хуш</string>
-    <string name="action_display_unread_badge">Вуламан сыпӑк</string>
     <string name="action_notes">Ҫырчӑк</string>
     <string name="action_edit_notes">Ҫырчӑк улӑштар</string>
     <string name="theme_catppuccin">Кушак пуҫҫин</string>

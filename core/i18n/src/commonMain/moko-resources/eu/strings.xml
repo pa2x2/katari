@@ -65,7 +65,6 @@
     <string name="label_download_queue">Deskarga-ilara</string>
     <string name="label_library">Liburutegia</string>
     <string name="label_recent_updates">Eguneraketak</string>
-    <string name="label_recent_manga">Historiala</string>
     <string name="label_sources">Iturriak</string>
     <string name="error_saving_cover">Errorea azala gordetzean</string>
     <string name="error_sharing_cover">Errorea azala partekatzean</string>
@@ -106,7 +105,6 @@
     <string name="version">Bertsioa</string>
     <string name="website">Webgunea</string>
     <string name="licenses">Open Source lizentziak</string>
-    <string name="privacy_policy">Pribatutasun politika</string>
     <string name="label_downloaded_only">Deskargatuak bakarrik</string>
     <string name="pref_incognito_mode">Ezkutuko modua</string>
     <string name="pref_incognito_mode_summary">Irakurketa historia gelditu egiten du</string>
@@ -141,7 +139,6 @@
     <string name="confirm_delete_chapters">Ziur hautatutako kapituluak ezabatu nahi dituzula?</string>
     <string name="dialog_with_checkbox_remove_description">Honek kapitulu honen irakurketa-data kenduko du. Ziur zaude?</string>
     <string name="transition_next">Hurrengoa:</string>
-    <string name="pref_category_for_this_series">Argitalpen honetarako</string>
     <string name="transition_finished">Bukatua:</string>
     <string name="transition_no_next">Ez dago hurrengo kapitulurik</string>
     <string name="transition_no_previous">Ez dago aurreko kapitulurik</string>
@@ -159,7 +156,6 @@
     <string name="chapter_settings_updated">Kapituluaren ezarpen lehenetsiak eguneratu dira</string>
     <string name="download_notifier_downloader_title">Deskargatzailea</string>
     <string name="download_notifier_unknown_error">Ezin izan da kapitulua deskargatu ustekabeko errore baten ondorioz</string>
-    <string name="download_notifier_no_network">Ez dago sare-konexiorik erabilgarri</string>
     <string name="spen_next_page">Hurrengo orrialdea</string>
     <string name="channel_ext_updates">Luzapenen eguneraketak</string>
     <string name="filter_mode_screen">Pantaila</string>
@@ -229,7 +225,6 @@
     <string name="sort_by_number">Kapitulu zenbakiaren arabera</string>
     <string name="sort_by_upload_date">Igoera dataren arabera</string>
     <string name="confirm_set_image_as_cover">Irudi hau azaleko arte gisa erabili?</string>
-    <string name="download_insufficient_space">Ezin izan dira kapituluak deskargatu memorian leku gutxi dagoelako</string>
     <string name="download_notifier_download_paused">Deskarga pausatu da</string>
     <string name="pref_low">Baxua</string>
     <string name="pref_lowest">Baxuena</string>
@@ -274,9 +269,7 @@
     <string name="pref_read_with_volume_keys">Bolumen-teklak</string>
     <string name="whats_new">Zer dago berri</string>
     <string name="pref_create_backup">Sortu babeskopia</string>
-    <string name="backup_restore_missing_sources">Falta diren iturriak:</string>
     <string name="backup_restore_content_full">Babeskopia fitxategiko datuak berreskuratu egingo dira. \n \nFalta diren luzapenak instalatu beharko dituzu ondoren horiek erabiltzeko.</string>
-    <string name="chapter_downloading_progress">Deskargatzen (%1$d/%2$d)</string>
     <string name="chapter_error">Errorea</string>
     <string name="also_set_chapter_settings_for_library">Nire liburutegiko manga guztietan ere aplikatu</string>
     <string name="manga_info_collapse">Gutxiago</string>
@@ -346,7 +339,6 @@
     <string name="clear_history_confirmation">Ziur zaude? Historia guztia galduko da.</string>
     <string name="migration_help_guide">Iturrien migrazio gida</string>
     <string name="migration_dialog_what_to_include">Hautatu sartu nahi dituzun datuak</string>
-    <string name="information_no_recent_manga">Ez da ezer irakurri azkenaldian</string>
     <string name="information_no_downloads">Deskargarik ez</string>
     <string name="information_no_recent">Ez dago azkenaldiko eguneraketarik</string>
     <string name="information_empty_library">Zure liburutegia hutsik dago</string>
@@ -463,7 +455,6 @@
     <string name="action_remove_everything">Guztia kendu</string>
     <string name="label_stats">Estatistikak</string>
     <string name="label_started">Hasia</string>
-    <string name="label_local">Lokala</string>
     <string name="label_downloaded">Deskargatuak</string>
     <string name="action_copy_to_clipboard">Kopiatu arbelera</string>
     <string name="action_not_now">Orain ez</string>
@@ -478,7 +469,6 @@
     <string name="not_selected">Aukeratu gabeak</string>
     <string name="onboarding_action_next">Hurrengoa</string>
     <string name="action_bar_up_description">Nabigatu gora</string>
-    <string name="action_display_show_continue_reading_button">Jarraitu irakurtzen botoia</string>
     <string name="action_ok">OK</string>
     <string name="label_data_storage">Datu eta memoria</string>
     <string name="action_sort_last_manga_update">Azkenengo egunearatze egiaztapena</string>

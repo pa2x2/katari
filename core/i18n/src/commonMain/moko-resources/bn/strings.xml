@@ -8,7 +8,6 @@
     <string name="label_settings">সেটিংস</string>
     <string name="label_download_queue">ডাউনলোড সারি</string>
     <string name="label_library">লাইব্রেরি</string>
-    <string name="label_recent_manga">ইতিহাস</string>
     <string name="label_recent_updates">আপডেট</string>
     <string name="label_backup">ব্যাকআপ এবং পুনরুদ্ধার</string>
     <string name="action_settings">সেটিংস</string>
@@ -146,7 +145,6 @@
     <string name="remove_from_library">সংগ্রহশালা থেকে অপসারণ করুন</string>
     <string name="delete_downloads_for_manga">ডাউনলোডকৃত অধ্যায়গুলো মুছে ফেলতে চান?</string>
     <string name="display_mode_chapter">অধ্যায় %1$s</string>
-    <string name="chapter_downloading_progress">ডাউনলোড হচ্ছে (%1$d/%2$d)</string>
     <string name="chapter_error">ত্রুটি</string>
     <string name="chapter_paused">থেমে আছে</string>
     <string name="show_title">উৎস শিরোনাম</string>
@@ -174,12 +172,10 @@
     <string name="notification_first_add_to_library">এটা করার আগে দয়া করে মাংগাটি আপনার সংগ্রহশালায় যোগ করুন</string>
     <string name="information_no_downloads">ডাউনলোড নেই</string>
     <string name="information_no_recent">কোন নতুন হালনাগাদ নেই</string>
-    <string name="information_no_recent_manga">সম্প্রতি কিছু পড়া হয়নি</string>
     <string name="information_empty_library">আপনার সংগ্রহশালা খালি</string>
     <string name="download_notifier_downloader_title">ডাউনলোডার</string>
     <string name="download_notifier_title_error">ত্রুটি</string>
     <string name="download_notifier_unknown_error">অপ্রত্যাশিত ত্রুটির কারণে অধ্যায় ডাউনলোড করা যায়নি</string>
-    <string name="download_notifier_no_network">কোন নেটওয়ার্ক সংযোগ খুঁজে পাওয়া যায়নি</string>
     <string name="download_notifier_download_paused">ডাউনলোড বিরতি</string>
     <string name="channel_common">সাধারণ</string>
     <string name="label_migration">মাইগ্রেট</string>
@@ -284,7 +280,6 @@
     <string name="creating_backup_error">ব্যাকআপ ব্যর্থ হয়েছে</string>
     <string name="backup_in_progress">ব্যাকআপ ইতিমধ্যেই চলছে</string>
     <string name="restore_duration">%1$02d মিনিট, %2$02d সেকেন্ড</string>
-    <string name="backup_restore_missing_sources">উৎস অনুপলব্ধ:</string>
     <string name="pref_remove_bookmarked_chapters">বুকমার্ক করা অধ্যায়গুলি মুছে ফেলার অনুমতি দিন</string>
     <string name="pref_category_delete_chapters">অধ্যায় মুছুন</string>
     <string name="pref_webtoon_side_padding">পার্শ্ব প্যাডিং</string>
@@ -313,13 +308,11 @@
     <string name="notification_chapters_multiple">অধ্যায়গুলি %1$s</string>
     <string name="notification_chapters_single_and_more">অধ্যায় %1$s এবং %2$d আরও</string>
     <string name="notification_chapters_single">অধ্যায় %1$s</string>
-    <string name="download_insufficient_space">কম সঞ্চয়স্থানের কারণে অধ্যায়গুলি ডাউনলোড করা যায়নি</string>
     <string name="recent_manga_time">অঃ %1$s - %2$s</string>
     <string name="updating_library">সংগ্রহশালার হালনাগাদ হচ্ছে</string>
     <string name="loader_not_implemented_error">উৎস খুঁজে পাওয়া যায়নি</string>
     <string name="page_list_empty_error">কোনও পৃষ্ঠা পাওয়া যায় নি</string>
     <string name="viewer">পঠন ধরন</string>
-    <string name="pref_category_for_this_series">এই সিরিজের জন্য</string>
     <string name="share_page_info">%1$s: %2$s, পৃষ্ঠা %3$d</string>
     <string name="paused">বিরতি</string>
     <string name="no_chapters_error">কোনও অধ্যায় পাওয়া যায় নি</string>
@@ -445,7 +438,6 @@
     <string name="update_72hour">প্রতি ৩ দিন</string>
     <string name="database_clean">তথ্যশালা পরিষ্কার</string>
     <string name="clear_database_source_item_count">তথ্যশালায় %1$d টি মাঙ্গা যেগুলি লাইব্রেরীতে নেই</string>
-    <string name="privacy_policy">গোপনীয়তা নীতি</string>
     <string name="extension_api_error">এক্সটেনশন তালিকা পেতে ব্যার্থ হলো</string>
     <string name="cancelled">বাতিল করা হয়েছে</string>
     <string name="on_hiatus">বিরতিতে রয়েছে</string>
@@ -470,7 +462,6 @@
     <string name="pref_app_language">অ্যাপ ভাষা</string>
     <string name="pref_reader_summary">পঠনের ধরন, ডিসপ্লে,নেভিগেশন</string>
     <string name="pref_backup_summary">ম্যানুয়াল ও সয়ংক্রিয় ব্যাকআপ</string>
-    <string name="label_local">লোকাল</string>
     <string name="action_copy_to_clipboard">ক্লিপবোর্ডে কপি করুন</string>
     <string name="pref_reset_viewer_flags_success">সমস্ত পাঠক সেটিংস আবার</string>
     <string name="label_stats">পরিসংখ্যান</string>
@@ -479,7 +470,6 @@
     <string name="appwidget_unavailable_locked">অ্যাপ লক চালু থাকলে Widget পাওয়া যায় না</string>
     <string name="action_update_category">ক্যাটাগরি আপডেট</string>
     <string name="action_open_random_manga">যেকোনো র্যান্ডম এন্ট্রি</string>
-    <string name="action_display_show_continue_reading_button">পড়া চালিয়ে যান বোতাম</string>
     <string name="download_notifier_cache_renewal">ডাউনলোড চেক করা হচ্ছে</string>
     <string name="pref_invalidate_download_cache">ডাউনলোড পুনঃসূচিপত্র</string>
     <string name="action_not_now">এখন না</string>
@@ -513,7 +503,6 @@
     <string name="onboarding_storage_help_action">স্টোরেজ গাইড</string>
     <string name="onboarding_storage_help_info">পুরোনো ভার্সন থেকে আপডেট করছেন এবং কী নির্বাচন করবেন তা নিশ্চিত নন? আরও তথ্যের জন্য স্টোরেজ গাইডটি দেখুন।</string>
     <string name="label_upcoming">আসন্ন</string>
-    <string name="action_display_unread_badge">অপঠিত অধ্যায়</string>
     <string name="action_notes">নোটস</string>
     <string name="action_edit_notes">নোট পরিবর্তন</string>
     <string name="action_webview_close_tab">ট্যাব বন্ধ</string>
@@ -578,13 +567,6 @@
     <string name="hour_short">%d ঘণ্টা</string>
     <string name="day_short">%d দিন</string>
     <string name="not_applicable">N/A</string>
-    <string name="label_used">ব্যবহৃত</string>
-    <string name="label_read_chapters">পড়া</string>
-    <string name="label_total_chapters">মোট</string>
-    <string name="label_titles_in_global_update">গ্লোবাল আপডেটে</string>
-    <string name="label_titles_section">এন্ট্রি সমূহ</string>
-    <string name="label_read_duration">পড়ার সময়কাল</string>
-    <string name="label_completed_titles">সম্পন্ন এন্ট্রি</string>
     <string name="label_overview_section">সারসংক্ষেপ</string>
     <string name="crash_screen_restart_application">অ্যাপ রিস্টার্ট করুন</string>
     <string name="crash_screen_title">উফ!</string>

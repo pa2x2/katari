@@ -35,7 +35,6 @@
     <string name="label_migration">Molalin</string>
     <string name="label_extensions">Pagpadako</string>
     <string name="label_extension_info">Impormasyon sa Extension</string>
-    <string name="label_recent_manga">Kasaysayan</string>
     <string name="label_backup">Tabang ug sa Pagpasig-uli</string>
     <string name="action_filter">Pagsala</string>
     <string name="label_help">Tabang</string>
@@ -46,7 +45,6 @@
     <string name="information_no_recent">Walay bag-o nga mga update</string>
     <string name="categorized_display_settings">Matag-kategorya nga mga setting alang sa paghan-ay ug pagpakita</string>
     <string name="information_no_downloads">Walay mga pag-download</string>
-    <string name="information_no_recent_manga">Walay nabasa bag-o lang</string>
     <string name="information_empty_library">Walay sulod ang imong library</string>
     <string name="action_bookmark">Bookmark nga kapitulo</string>
     <string name="action_remove_bookmark">Unbookmark nga kapitulo</string>
@@ -295,7 +293,6 @@
     <string name="pref_image_scale_type">Uri sa sukdanan sa hulagway</string>
     <string name="pref_restore_backup">Ibalik ang backup</string>
     <string name="backup_created">Gihimo ang backup</string>
-    <string name="backup_restore_missing_sources">Nawala nga mga tinubdan:</string>
     <string name="empty_backup_error">Walay mga entri sa library nga i-back up</string>
     <string name="restore_miui_warning">Ang pag-backup/pagpasig-uli mahimong dili molihok sa husto kung ang MIUI Optimization gi-disable.</string>
     <string name="restore_in_progress">Ang pagpasig-uli nagpadayon na</string>
@@ -344,7 +341,6 @@
     <string name="label_background_activity">Kalihokan sa background</string>
     <string name="pref_verbose_logging">Verbose logging</string>
     <string name="whats_new">Unsay bag-o</string>
-    <string name="privacy_policy">Polisiya sa pagkapribado</string>
     <string name="downloaded_only_summary">Pagsala sa tanang manga sa imong library</string>
     <string name="licenses">Mga lisensya sa open source</string>
     <string name="label_downloaded_only">Na-download lang</string>
@@ -356,13 +352,11 @@
     <string name="password">Password</string>
     <string name="unknown_error">Wala mailhi nga sayup</string>
     <string name="username">Username</string>
-    <string name="action_display_show_continue_reading_button">Ipakita ang buton sa pagpadayon sa pagbasa</string>
     <string name="action_search_hint">Pangitaa…</string>
     <string name="action_open_random_manga">Abli nga random ang pagsulod</string>
     <string name="label_stats">Istatistika</string>
     <string name="label_started">Nagsugod</string>
     <string name="label_downloaded">Gi-download</string>
-    <string name="label_local">Lokal</string>
     <string name="action_not_now">Dili karon</string>
     <string name="information_webview_required">Gikinahanlan ang WebView alang sa Katari</string>
     <string name="selected">Napili</string>

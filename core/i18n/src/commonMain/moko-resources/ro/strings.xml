@@ -8,7 +8,6 @@
     <string name="label_settings">Setări</string>
     <string name="label_download_queue">Coadă de descărcări</string>
     <string name="label_library">Bibliotecă</string>
-    <string name="label_recent_manga">Istoric</string>
     <string name="label_recent_updates">Actualizări</string>
     <string name="label_backup">Backup și restaurare</string>
     <string name="label_migration">Migrează</string>
@@ -166,7 +165,6 @@
     <string name="copied_to_clipboard">Copiat în clipboard: \n%1$s</string>
     <string name="source_not_installed">Sursa nu este instalată:%1$s</string>
     <string name="display_mode_chapter">Capitolul %1$s</string>
-    <string name="chapter_downloading_progress">Se descarcă (%1$d/%2$d)</string>
     <string name="chapter_error">Eroare</string>
     <string name="chapter_paused">Întrerupt</string>
     <string name="show_title">Titlul sursei</string>
@@ -205,12 +203,10 @@
     <string name="notification_first_add_to_library">Vă rugăm să adăugați intrarea în biblioteca dumneavoastră înainte de a face acest lucru</string>
     <string name="information_no_downloads">Fără descărcări</string>
     <string name="information_no_recent">Nu există actualizări recente</string>
-    <string name="information_no_recent_manga">Nimic citit recent</string>
     <string name="information_empty_library">Biblioteca este goală</string>
     <string name="download_notifier_downloader_title">Client de descărcare</string>
     <string name="download_notifier_title_error">Eroare</string>
     <string name="download_notifier_unknown_error">Nu s-a putut descărca capitolul din cauza unei erori neașteptate</string>
-    <string name="download_notifier_no_network">Nici o conexiune la internet valabilă</string>
     <string name="download_notifier_download_paused">Descărcare întreruptă</string>
     <string name="channel_common">General</string>
     <string name="action_open_in_web_view">Deschide în WebView</string>
@@ -292,11 +288,9 @@
     <string name="restore_duration">%1$02d minute, %2$02d secunde</string>
     <string name="downloaded_only_summary">Filtrează toate intrările din bibliotecă</string>
     <string name="viewer">Mod de citire</string>
-    <string name="pref_category_for_this_series">Pentru această serie</string>
     <string name="gray_background">Gri</string>
     <string name="pref_refresh_library_covers">Reîmprospătarea coperților bibliotecii</string>
     <string name="sort_by_upload_date">După data încărcării</string>
-    <string name="backup_restore_missing_sources">Surse lipsă:</string>
     <string name="pref_library_update_refresh_metadata_summary">Verifica dacă exista copertă și detalii noi când biblioteca este actualizată</string>
     <string name="pref_library_update_refresh_metadata">Actualizează metadata-ul automat</string>
     <string name="action_display_comfortable_grid">Grilă confortabilă</string>
@@ -320,7 +314,6 @@
     <string name="tapping_inverted_none">Nici unul</string>
     <string name="unknown_author">Autor necunoscut</string>
     <string name="whats_new">Ce este nou</string>
-    <string name="download_insufficient_space">Nu s-au putut descărca capitole din cauza spațiului de stocare redus</string>
     <string name="action_global_search_query">Căutați „%1$s” la nivel global</string>
     <string name="pref_category_reading_mode">Mod citire</string>
     <string name="pref_category_theme">Temă</string>
@@ -445,7 +438,6 @@
     <string name="categorized_display_settings">Setări per categorie pentru sortare și afișare</string>
     <string name="rotation_type">Tip de rotație</string>
     <string name="rotation_portrait">Portret</string>
-    <string name="privacy_policy">Politica de confidențialitate</string>
     <string name="auto_download_while_reading">Descărcă automat în timp ce citiți</string>
     <string name="ext_info_version">Versiune</string>
     <string name="ext_info_language">Limbă</string>
@@ -488,7 +480,6 @@
     <string name="popular">Populare</string>
     <string name="error_no_match">Nimic asemănător nu a fost găsit</string>
     <string name="remove_manga">Sunteți pe cale să eliminați \"%s\" din biblioteca dvs</string>
-    <string name="source_filter_empty_screen">Nici o sursă instalată nu a fost găsită</string>
     <string name="appwidget_updates_description">Vizualizați intrările recent actualizate din bibliotecă</string>
     <string name="pref_reset_viewer_flags_error">Nu am putut reseta setările de citire</string>
     <string name="source_empty_screen">Nici o sursă găsită</string>
@@ -510,7 +501,6 @@
     <string name="crash_screen_title">Ups!</string>
     <string name="crash_screen_restart_application">Reporniți aplicația</string>
     <string name="pref_navigate_pan">Panoramare a imaginii la scară largă la atingere</string>
-    <string name="action_display_show_continue_reading_button">Afișați butonul de continuare a cititului</string>
     <string name="information_no_entries_found">Nu s-au găsit intrări în această categorie</string>
     <string name="pref_invalidate_download_cache">Reindexați descărcările</string>
     <string name="download_notifier_cache_renewal">Descărcări de indexare</string>
@@ -518,24 +508,15 @@
     <string name="pref_invalidate_download_cache_summary">Obligați aplicația să refacă verificarea capitolelor descărcate</string>
     <string name="pref_library_update_show_tab_badge">Afiseaza numarul de notificari necitite pe pictorgrama Actualizari</string>
     <string name="label_stats">Statistici</string>
-    <string name="label_local">Local</string>
     <string name="label_started">Început</string>
     <string name="label_downloaded">Descărcat</string>
     <string name="label_overview_section">Prezentare generală</string>
     <string name="seconds_short">%ds</string>
     <string name="action_not_now">Nu acum</string>
-    <string name="label_completed_titles">Intrari complete</string>
-    <string name="label_read_duration">Durata cutirii</string>
-    <string name="label_titles_section">Intrari</string>
-    <string name="label_titles_in_global_update">In actualizare globala</string>
-    <string name="label_total_chapters">Total</string>
-    <string name="label_read_chapters">Citit</string>
-    <string name="label_used">Utilizat</string>
     <string name="not_applicable">N/A</string>
     <string name="day_short">%dd</string>
     <string name="hour_short">%dh</string>
     <string name="minute_short">%dm</string>
-    <string name="information_no_manga_category">Categorie goala</string>
     <string name="pref_skip_dupe_chapters">Treci peste capitolele duplicae</string>
     <string name="copied_to_clipboard_plain">Copiat in clipboard</string>
     <string name="unlock_app_title">Deblochează %s</string>
@@ -633,7 +614,6 @@
     <string name="ext_confirm_remove">Eliminați extensia?</string>
     <string name="remove_private_extension_message">Chiar doriți să eliminați extensia „%s”?</string>
     <string name="pref_incognito_mode_extension_summary">Întrerupeți istoricul de lectură pentru extensie</string>
-    <string name="action_display_unread_badge">Capitole necitite</string>
     <string name="action_notes">Notițe</string>
     <string name="action_edit_notes">Editează notițe</string>
     <string name="theme_catppuccin">Catppuccino</string>

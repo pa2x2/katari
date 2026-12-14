@@ -7,7 +7,6 @@
     <string name="label_library">Libraria</string>
     <string name="label_recent_updates">Përditësimet</string>
     <string name="information_no_downloads">S\'ka shkarkime</string>
-    <string name="label_recent_manga">Historia</string>
     <string name="label_sources">Burimet</string>
     <string name="label_backup">Ruaj dhe rikthe</string>
     <string name="label_migration">Shpërngulu</string>
@@ -59,7 +58,6 @@
     <string name="ext_update">Përditëso</string>
     <string name="ext_obsolete">I vjetëruar</string>
     <string name="channel_progress">Përparim</string>
-    <string name="information_no_recent_manga">Asgjë e lexuar kohët e fundit</string>
     <string name="download_notifier_title_error">Gabim</string>
     <string name="information_empty_library">Biblioteka juaj është bosh</string>
     <string name="getting_started_guide">Udhëzues për fillimin</string>
@@ -68,7 +66,6 @@
     <string name="information_cloudflare_bypass_failure">Dështoi të anashkalojë Cloudflare</string>
     <string name="information_empty_category_dialog">Nuk ke ende asnjë kategori.</string>
     <string name="download_notifier_download_paused">Shkarkimet u ndërprenë</string>
-    <string name="download_notifier_no_network">Nuk ka lidhje rrjeti të disponueshme</string>
     <string name="download_notifier_unknown_error">Kapitulli nuk mund të shkarkohej për shkak të një gabimi të papritur</string>
     <string name="channel_errors">Gabimet</string>
     <string name="channel_complete">E plotësuar</string>
@@ -98,7 +95,6 @@
     <string name="action_display_list">Lista</string>
     <string name="action_display_cover_only_grid">Rrjetë vetëm me mbulesë</string>
     <string name="action_display_language_badge">Gjuha</string>
-    <string name="action_display_show_continue_reading_button">Shfaq butonin për të vazhduar leximin</string>
     <string name="action_display_show_number_of_items">Trego numrin e artikujve</string>
     <string name="action_pin">Gozhdo</string>
     <string name="action_newest">Më të rejat</string>
@@ -339,7 +335,6 @@
     <string name="restore_miui_warning">Rezervimi/rivendosja mund të mos funksionojë siç duhet nëse Optimizimi MIUI është i çaktivizuar.</string>
     <string name="pref_reset_user_agent_string">Rivendos vargun e parazgjedhur të agjentit të përdoruesit</string>
     <string name="cache_delete_error">Ndodhi një gabim gjatë pastrimit</string>
-    <string name="privacy_policy">Politika e privatësisë</string>
     <string name="chapter_not_found">Kapitulli nuk u gjet</string>
     <string name="local_invalid_format">Format i pavlefshëm i kapitullit</string>
     <string name="licensed">I licencuar</string>
@@ -403,7 +398,6 @@
     <string name="pref_create_backup">Krijo kopje rezervë</string>
     <string name="pref_restore_backup">Rivendos kopjen rezervë</string>
     <string name="backup_created">U krijua një kopje rezervë</string>
-    <string name="backup_restore_missing_sources">Burimet që mungojnë:</string>
     <string name="restore_completed">Rivendosja përfundoi</string>
     <string name="backup_in_progress">Rezervimi është tashmë në proces</string>
     <string name="creating_backup">Duke krijuar rezervë</string>
@@ -452,7 +446,6 @@
     <string name="copied_to_clipboard">Kopjuar në kujtesën e fragmenteve: \n %1$s</string>
     <string name="snack_add_to_library">Të shtohet në bibliotekë?</string>
     <string name="display_mode_chapter">Kapitulli %1$s</string>
-    <string name="chapter_downloading_progress">Po shkarkohet (%1$d/%2$d)</string>
     <string name="chapter_error">Gabim</string>
     <string name="chapter_paused">Ndaloi</string>
     <string name="show_title">Titulli i burimit</string>
@@ -475,7 +468,6 @@
     <string name="error_saving_picture">Gabim gjatë ruajtjes së fotografisë</string>
     <string name="custom_filter">Filtri i personalizuar</string>
     <string name="cover_updated">Kopertina u përditësua</string>
-    <string name="pref_category_for_this_series">Për këtë seri</string>
     <string name="transition_pages_loading">Po ngarkon faqet…</string>
     <string name="transition_pages_error">Ngarkimi i faqeve dështoi: %1$s</string>
     <string name="page_list_empty_error">Nuk u gjet asnjë faqe</string>
@@ -487,12 +479,10 @@
     <string name="recent_manga_time">Ch. %1$s - %2$s</string>
     <string name="clear_history_completed">Historia u fshi</string>
     <string name="source_empty_screen">Nuk u gjet asnjë burim</string>
-    <string name="source_filter_empty_screen">Nuk u gjet asnjë burim i instaluar</string>
     <string name="migration_help_guide">Udhëzuesi i migrimit të burimit</string>
     <string name="migration_selection_prompt">Zgjidhni një burim për të migruar</string>
     <string name="migrate">Migroni</string>
     <string name="crash_screen_restart_application">Rinisni aplikacionin</string>
-    <string name="download_insufficient_space">Kapitujt nuk mund të shkarkoheshin për shkak të hapësirës së ulët të ruajtjes</string>
     <string name="notification_cover_update_failed">Përditësimi i kopertinës dështoi</string>
     <string name="chapter_settings_updated">Cilësimet e kapitullit të parazgjedhur të përditësuara</string>
     <string name="theme_midnightdusk">Perëndim Mesnate</string>
@@ -520,22 +510,13 @@
     <string name="seconds_short">%ds</string>
     <string name="label_stats">Statistikë</string>
     <string name="label_started">Filluar</string>
-    <string name="label_local">Lokale</string>
     <string name="label_downloaded">Shkarkuar</string>
     <string name="pref_invalidate_download_cache_summary">Detyro applikacionin te rikontrolloj kapitujtë e shkarkuar</string>
-    <string name="label_total_chapters">Total</string>
-    <string name="label_used">I përdorur</string>
-    <string name="label_read_chapters">Lexo</string>
     <string name="not_applicable">N/A</string>
     <string name="day_short">%dd</string>
     <string name="action_not_now">Jo tani</string>
-    <string name="label_completed_titles">Elementet të përfunduara</string>
-    <string name="label_read_duration">Koha e të lezuarit</string>
-    <string name="label_titles_section">Elementet</string>
-    <string name="label_titles_in_global_update">Ne përditësimin global</string>
     <string name="hour_short">%do</string>
     <string name="minute_short">%dm</string>
-    <string name="information_no_manga_category">Kategorija është bosh</string>
     <string name="pref_skip_dupe_chapters">Kapërceni kapitujt e kopjuar</string>
     <string name="pref_hide_in_library_items">Fshih elementet tashmë në bibliotekë</string>
     <string name="action_copy_to_clipboard">Kopjo në kujtesën e fragmenteve</string>

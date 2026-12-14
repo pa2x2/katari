@@ -5,7 +5,6 @@
     <string name="label_more">इतोऽपि</string>
     <string name="label_settings">समायोजनानि</string>
     <string name="label_download_queue">अवारोपणश्रेणिः</string>
-    <string name="label_recent_manga">चरित्रम्</string>
     <string name="label_migration">स्थानान्तरगमनम्</string>
     <string name="label_extensions">विस्ताराः</string>
     <string name="label_extension_info">विस्तारस्य विवरणम्</string>
@@ -78,7 +77,6 @@
     <string name="action_sort">विन्यासः</string>
     <string name="action_order_by_chapter_number">अध्यायस्य क्रमसङ्ख्यया</string>
     <string name="action_newest">नविष्ठम्</string>
-    <string name="information_no_recent_manga">सद्यः किमपि न पठितम्</string>
     <string name="information_empty_library">तव ग्रन्थालयः रिक्तम् अस्ति</string>
     <string name="information_no_recent">सद्यः नवीकरणानि न सन्ति</string>
     <string name="action_display_mode">प्रदर्शनस्य अवस्था</string>
@@ -290,7 +288,6 @@
     <string name="restore_completed">प्रतिसंस्कारं समापितम्</string>
     <string name="restore_miui_warning">यदि MIUI वृद्धिकरणम् अशक्तं कृतं तर्हि प्रतिलेखनम्/प्रतिसंस्कारः क्रियां युक्तं न कुर्यात्।</string>
     <string name="backup_created">प्रतिलेखनं निर्मितम्</string>
-    <string name="backup_restore_missing_sources">मूलानि विहीनानि -</string>
     <string name="creating_backup">प्रतिलेखनं निर्माति</string>
     <string name="label_network">जालम्</string>
     <string name="pinned_sources">अग्रिमस्थकृतानि</string>
@@ -333,7 +330,6 @@
     <string name="on_hiatus">भग्नम्</string>
     <string name="add_to_library">ग्रन्थालये योजयतु</string>
     <string name="display_mode_chapter">अध्यायः %1$s</string>
-    <string name="chapter_downloading_progress">अवारोपयति (%1$d/%2$d)</string>
     <string name="sort_by_source">मूलेन</string>
     <string name="download_notifier_title_error">दोषः</string>
     <string name="spen_previous_page">पूर्वपुटः</string>
@@ -392,13 +388,11 @@
     <string name="loader_not_implemented_error">मूलं न लभ्यम्</string>
     <string name="action_show_manga">माङ्गां दर्शयतु</string>
     <string name="action_display_cover_only_grid">केवलं मुखचित्रेण इष्टिकाविन्यासः</string>
-    <string name="privacy_policy">गुप्ततानीतिः</string>
     <string name="licenses">अपावृतप्रभावकानि अनुज्ञापत्राणि</string>
     <string name="delete_downloads_for_manga">अवारोपिताध्यायान् नाशयानि किम्</string>
     <string name="set_chapter_settings_as_default">प्राथमिकमिव स्थापयतु</string>
     <string name="no_chapters_error">काः अपि अध्यायाः न लभ्याः</string>
     <string name="set_as_cover">मुखचित्रम् इव स्थापयतु</string>
-    <string name="pref_category_for_this_series">अस्यै धारावाहिकायै</string>
     <string name="pref_navigate_pan">पुटान्तरे प्लवतु</string>
     <string name="pref_landscape_zoom">अनुप्रस्थचित्रं सर्पकं करोतु</string>
     <string name="pref_refresh_library_covers">ग्रन्थालयमाङ्गामुखचित्राणि नवीकरोतु</string>
@@ -425,7 +419,6 @@
     <string name="decode_image_error">चित्रस्य आरोहणं न अशक्नोत्</string>
     <string name="clipboard_copy_error">अंशफलकान्ते प्रतिलेखनम् अनुत्तीर्णम्</string>
     <string name="transition_pages_error">पुटानाम् आरोहणम् अनुत्तीर्णम् - %1$s</string>
-    <string name="download_notifier_no_network">जालसम्पर्कः न उपलभ्यः</string>
     <string name="copied_to_clipboard">प्रतिलेखः अंशफलकान्ते कृतः - \n%1$s</string>
     <string name="notification_chapters_single_and_more">अध्यायः %1$s च इतोऽपि %2$d च</string>
     <string name="file_picker_error">सञ्चिकाग्राही अनुप्रयोगः न लभ्यः</string>
@@ -433,7 +426,6 @@
     <string name="no_pinned_sources">अग्रिमस्थकृतमूलानि तव न सन्ति</string>
     <string name="information_webview_required">टाचीयोमेः कृते वेब्-व्यू-तन्त्रांशः अपेक्षितः</string>
     <string name="information_cloudflare_bypass_failure">क्लौड्-फ़्लेर्व्यवस्थायाः अतिक्रमणम् अनुत्तीर्णम्</string>
-    <string name="download_insufficient_space">साधनसङ्ग्रहे आवश्यकरिक्तस्थानं न अस्ति इति कारणात् अध्यायानाम् अवारोपणं न शक्नुयात्</string>
     <string name="pref_verbose_logging_summary">संविधावृत्तलेखं प्रति अतिविस्तीर्णवृत्तलेखान् मुद्रयतु (अनुप्रयोगप्रवृत्तिम् अल्पयति)</string>
     <string name="download_notifier_unknown_error">यादृच्छिकदोषकारणात् अध्यायस्य अवारोपणम् न शक्नुयात्</string>
     <string name="also_set_chapter_settings_for_library">अपि मम ग्रन्थालये सर्वाभ्यः माङ्गाभ्यः आचरतु</string>
@@ -455,7 +447,6 @@
     <string name="migration_selection_prompt">यस्मात् स्थानान्तरगमनं करणीयं तत् चिनोतु</string>
     <string name="action_move_to_top_all_for_series">धारावाहिकम् अग्रस्थानं चालयतु</string>
     <string name="rotation_reverse_portrait">विपरीतं लम्बदर्शनम्</string>
-    <string name="label_local">स्थानीयम्</string>
     <string name="label_stats">साङ्ख्यिकी</string>
     <string name="label_started">आरब्धम्</string>
     <string name="delete_downloaded">अवारोपितं नाशयतु</string>

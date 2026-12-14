@@ -15,7 +15,6 @@
     <string name="label_download_queue">ဒေါင်းလုဒ် စာရင်း</string>
     <string name="label_library">စာအုပ်စင်</string>
     <string name="label_recent_updates">အပ်ဒိတ်များ</string>
-    <string name="label_recent_manga">မှတ်တမ်းများ</string>
     <string name="label_sources">ရင်းမြစ်များ</string>
     <string name="label_data_storage">ဒေတာနှင့် သိမ်းဆည်းမှု</string>
     <string name="label_stats">စာရင်းအင်းများ</string>
@@ -25,7 +24,6 @@
     <string name="label_default">ပုံသေ</string>
     <string name="label_warning">သတိပေးချက်</string>
     <string name="label_started">စတင်သည်။</string>
-    <string name="label_local">Local</string>
     <string name="label_downloaded">ဒေါင်းလုဒ်လုပ်ထားသည်။</string>
     <string name="delete_downloaded">ဒေါင်းလုဒ်များ ဖျက်မည်။</string>
     <string name="history">မှတ်တမ်း</string>
@@ -43,7 +41,6 @@
     <string name="action_sort_last_manga_update">နောက်ဆုံး အပ်ဒိတ်အားဖြင့် စီပါ</string>
     <string name="action_edit">တည်းဖြတ်ပါ</string>
     <string name="action_start">စတင်ပါ</string>
-    <string name="action_display_show_continue_reading_button">ဆက်လက်ဖတ်ရှုရန် ခလုတ်ပြသရန်</string>
     <string name="action_disable">မလုပ်ဆောင်ပါ</string>
     <string name="action_pin">ပင်ထောက်မည်။</string>
     <string name="action_unpin">ပင်မထောက်တော့ပါ။</string>

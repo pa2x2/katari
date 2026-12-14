@@ -8,7 +8,6 @@
     <string name="label_settings">सेटिंग्स</string>
     <string name="label_download_queue">डाउनलोड सूची</string>
     <string name="label_library">पुस्तकालय</string>
-    <string name="label_recent_manga">इतिहास</string>
     <string name="label_recent_updates">नए अपडेट</string>
     <string name="label_backup">बैकअप और पुनर्स्थापना</string>
     <string name="action_settings">सेटिंग</string>
@@ -146,7 +145,6 @@
     <string name="remove_from_library">लाइब्रेरी से निकालें</string>
     <string name="delete_downloads_for_manga">डाउनलोड किए गए अध्याय हटाएं?</string>
     <string name="display_mode_chapter">अध्याय %1$s</string>
-    <string name="chapter_downloading_progress">डाउनलोड किया जा रहा है (%1$d/%2$d)</string>
     <string name="chapter_error">त्रुटि</string>
     <string name="chapter_paused">रोके गए</string>
     <string name="show_title">स्रोत शीर्षक</string>
@@ -174,12 +172,10 @@
     <string name="notification_first_add_to_library">कृपया यह करने से पहले प्रविष्टि को पुस्तकालय में जोड़ें</string>
     <string name="information_no_downloads">कोई डाउनलोड नहीं है</string>
     <string name="information_no_recent">कोई हालिया अपडेट नहीं</string>
-    <string name="information_no_recent_manga">हाल ही में कुछ भी नहीं पढ़ा</string>
     <string name="information_empty_library">आपका पुस्तकालय खाली है़ें। स्रोतों से अपने पुस्तकालय में श्रृंखला जोड़ें</string>
     <string name="download_notifier_downloader_title">डाउनलोडर</string>
     <string name="download_notifier_title_error">त्रुटि</string>
     <string name="download_notifier_unknown_error">अनपेक्षित त्रुटि के कारण अध्याय डाउनलोड नहीं किया जा सका</string>
-    <string name="download_notifier_no_network">कोई नेटवर्क कनेक्शन उपलब्ध नहीं है</string>
     <string name="download_notifier_download_paused">डाउनलोड रोक दिया है</string>
     <string name="channel_common">सामान्य</string>
     <string name="label_migration">प्रवास</string>
@@ -292,12 +288,10 @@
     <string name="restore_duration">%1$02d मिनट, %2$02d सेकंड</string>
     <string name="downloaded_only_summary">आपकी पुस्तकालय में सभी आइटम को फ़िल्टर करता है</string>
     <string name="viewer">पढ़न मोड</string>
-    <string name="pref_category_for_this_series">इस श्रृंखला के लिए</string>
     <string name="gray_background">ग्रे</string>
     <string name="pref_refresh_library_covers">रिफ्रेश पुस्तकालय मंगा कवर</string>
     <string name="sort_by_upload_date">अपलोड तिथि द्वारा</string>
     <string name="label_data">डेटा</string>
-    <string name="backup_restore_missing_sources">अनुपलब्ध स्रोत:</string>
     <string name="pref_library_update_refresh_metadata_summary">लाइब्रेरी को अपडेट करते समय नए कवर और विवरण की जांच करें</string>
     <string name="pref_library_update_refresh_metadata">मेटाडेटा को स्वचालित रूप से ताज़ा करें</string>
     <string name="action_migrate">प्रवास</string>
@@ -320,7 +314,6 @@
     <string name="unknown_author">अज्ञात लेखक</string>
     <string name="requires_app_restart">प्रभावी होने के लिए एप्लिकेशन पुनरारंभ की आवश्यकता होती है</string>
     <string name="whats_new">नया क्या है</string>
-    <string name="download_insufficient_space">कम संग्रहण स्थान के कारण अध्याय डाउनलोड नहीं कर सके</string>
     <string name="action_global_search_query">विश्व स्तर पर \"%1$s\" के लिए खोजें</string>
     <string name="pref_category_reading_mode">पढ़न मोड</string>
     <string name="pref_category_theme">थीम</string>
@@ -446,7 +439,6 @@
     <string name="clear_database_source_item_count">डेटाबेस में %1$d गैर-पुस्तकालय आइटम</string>
     <string name="database_clean">साफ़ करने के लिए कुछ नहीं है</string>
     <string name="save_chapter_as_cbz">CBZ आर्कैव के रूप में सहेजें</string>
-    <string name="privacy_policy">गोपनीयता नीति</string>
     <string name="extension_api_error">एक्सटेंशन सूची प्राप्त करने में विफल</string>
     <string name="cancelled">रद्द किया गया</string>
     <string name="on_hiatus">अंतराल पर है</string>
@@ -459,7 +451,6 @@
     <string name="pref_landscape_zoom">ज़ूम लैंडस्केप इमेज</string>
     <string name="action_move_to_top_all_for_series">श्रृंखला को शीर्ष पर ले जाएं</string>
     <string name="source_empty_screen">कोई स्रोत नहीं मिला</string>
-    <string name="source_filter_empty_screen">कोई स्थापित स्रोत नहीं मिला</string>
     <string name="action_sort_last_manga_update">आखिरी आइटम अद्यतन</string>
     <string name="action_sort_unread_count">अपठित गिनती</string>
     <string name="webview_data_deleted">WebView डेटा साफ हो गया</string>
@@ -504,8 +495,6 @@
     <string name="label_downloaded">डाउनलोड किए गए</string>
     <string name="action_copy_to_clipboard">क्लिपबोर्ड पर कॉपी करें</string>
     <string name="action_search_hint">खोजें…</string>
-    <string name="action_display_show_continue_reading_button">पढ़ना जारी रखने वाला बटन</string>
-    <string name="label_local">स्थानीय</string>
     <string name="action_open_random_manga">कोई भी प्रविष्टि खोलें</string>
     <string name="pref_skip_dupe_chapters">डुप्लिकेट अध्याय छोड़ें</string>
     <string name="action_not_now">अभी नहीं</string>
@@ -550,7 +539,6 @@
     <string name="ext_remove">हटाएँ</string>
     <string name="remove_private_extension_message">क्या आप वाकई \"%s\" एक्सटेंशन को हटाना चाहते हैं?</string>
     <string name="ext_confirm_remove">एक्सटेंशन हटाएँ?</string>
-    <string name="action_display_unread_badge">अवांचित अध्याय</string>
     <string name="onboarding_action_next">अगला</string>
     <string name="onboarding_action_finish">शुरू करें</string>
     <string name="onboarding_action_skip">छोड़ें</string>
@@ -637,13 +625,6 @@
     <string name="crash_screen_title">अरे!</string>
     <string name="crash_screen_restart_application">एप्लिकेशन पुनः प्रारंभ करें</string>
     <string name="label_overview_section">समीक्षा</string>
-    <string name="label_completed_titles">पूर्ण किए गए प्रविष्टियाँ</string>
-    <string name="label_read_duration">पढ़ने का समय</string>
-    <string name="label_titles_section">प्रविष्टियाँ</string>
-    <string name="label_titles_in_global_update">वैश्विक अपडेट में</string>
-    <string name="label_total_chapters">कुल</string>
-    <string name="label_read_chapters">पढ़ा</string>
-    <string name="label_used">प्रयुक्त</string>
     <string name="not_applicable">लागू नहीं</string>
     <string name="day_short">%dd</string>
     <string name="hour_short">%dh</string>
@@ -652,7 +633,6 @@
     <string name="notification_updating_progress">लाइब्रेरी अपडेट हो रही है… (%s)</string>
     <string name="file_picker_uri_permission_unsupported">स्थायी फ़ोल्डर एक्सेस प्राप्त करने में विफल। ऐप असामान्य रूप से काम कर सकता है।</string>
     <string name="file_null_uri_error">कोई फ़ाइल चयनित नहीं</string>
-    <string name="information_no_manga_category">श्रेणी खाली है</string>
     <string name="information_no_entries_found">इस श्रेणी में कोई प्रविष्टियाँ नहीं मिलीं</string>
     <string name="download_notifier_cache_renewal">डाउनलोड जांच रहे हैं</string>
     <string name="exception_http">HTTP %d, वेबसाइट WebView में जांचें</string>

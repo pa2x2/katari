@@ -85,7 +85,6 @@
     <string name="manga">ಮಾಂಗಾ</string>
     <string name="categories">ವರ್ಗಗಳು</string>
     <string name="information_empty_library">ನಿಮ್ಮ ಲೈಬ್ರರಿ ಖಾಲಿಯಾಗಿದೆ, ಯಾವುದೇ ಮೂಲದಿಂದ ನಿಮ್ಮ ಲೈಬ್ರರಿಗೆ ಸರಣಿಯನ್ನು ಸೇರಿಸಿ.</string>
-    <string name="information_no_recent_manga">ಇತ್ತೀಚೆಗೆ ಏನೂ ಓದಿಲ್ಲ</string>
     <string name="information_no_recent">ಹೊಸ ನವೀಕರಣಗಳಿಲ್ಲ</string>
     <string name="information_no_downloads">ಡೌನ್‌ಲೋಡ್‌ಗಳಿಲ್ಲ</string>
     <string name="label_help">ಸಹಾಯ</string>
@@ -94,7 +93,6 @@
     <string name="label_migration">ಮೂಲ ಸ್ಥಳಾಂತರ</string>
     <string name="label_backup">ಬ್ಯಾಕಪ್ ಮತ್ತು ಮರುಸ್ಥಾಪನೆ</string>
     <string name="label_sources">ಮೂಲಗಳು</string>
-    <string name="label_recent_manga">ಇತಿಹಾಸ</string>
     <string name="label_recent_updates">ನವೀಕರಣಗಳು</string>
     <string name="label_library">ಗ್ರಂಥಾಲಯ</string>
     <string name="label_download_queue">ಡೌನ್‌ಲೋಡ್ ಸಾಲು</string>
@@ -196,7 +194,6 @@
     <string name="channel_ext_updates">ವಿಸ್ತರಣೆ ನವೀಕರಣಗಳು</string>
     <string name="channel_common">ಸಾಮಾನ್ಯ</string>
     <string name="download_notifier_download_paused">ಡೌನ್‌ಲೋಡ್ ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ</string>
-    <string name="download_notifier_no_network">ಯಾವುದೇ ನೆಟ್‌ವರ್ಕ್ ಸಂಪರ್ಕ ಲಭ್ಯವಿಲ್ಲ</string>
     <string name="download_notifier_unknown_error">ಅನಿರೀಕ್ಷಿತ ದೋಷದಿಂದಾಗಿ ಅಧ್ಯಾಯವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</string>
     <string name="download_notifier_title_error">ದೋಷ</string>
     <string name="download_notifier_downloader_title">ಡೌನ್‌ಲೋಡರ್</string>
@@ -223,7 +220,6 @@
     <string name="transition_current">ಪ್ರಸ್ತುತ:</string>
     <string name="transition_finished">ಮುಗಿದಿದೆ:</string>
     <string name="viewer">ಓದುವಿಕೆ ರೀತಿ</string>
-    <string name="pref_category_for_this_series">ಈ ಸರಣಿಗಾಗಿ</string>
     <string name="confirm_set_image_as_cover">ಈ ಚಿತ್ರವನ್ನು ಕವರ್ ಆರ್ಟ್ ಆಗಿ ಬಳಸುವುದೇ?</string>
     <string name="decode_image_error">ಈ ಚಿತ್ರವನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ</string>
     <string name="no_next_chapter">ಮುಂದಿನ ಅಧ್ಯಾಯ ಕಂಡುಬಂದಿಲ್ಲ</string>
@@ -247,7 +243,6 @@
     <string name="show_title">ಮೂಲ ಶೀರ್ಷಿಕೆ</string>
     <string name="chapter_paused">ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ</string>
     <string name="chapter_error">ದೋಷ</string>
-    <string name="chapter_downloading_progress">ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ (%1$d/%2$d)</string>
     <string name="display_mode_chapter">ಅಧ್ಯಾಯ %1$s</string>
     <string name="snack_add_to_library">ಮಾಂಗಾವನ್ನು ಗ್ರಂಥಾಲಯಕ್ಕೆ ಸೇರಿಸುವುದೇ?</string>
     <string name="source_not_installed">ಮೂಲವನ್ನು ಸ್ಥಾಪಿಸಲಾಗಿಲ್ಲ: %1$s</string>
@@ -297,7 +292,6 @@
     <string name="backup_in_progress">ಬ್ಯಾಕಪ್ ಈಗಾಗಲೇ ಪ್ರಗತಿಯಲ್ಲಿದೆ</string>
     <string name="sort_by_upload_date">ಅಪ್‌ಲೋಡ್ ದಿನಾಂಕದ ಮೂಲಕ</string>
     <string name="label_data">ಡೇಟಾ</string>
-    <string name="backup_restore_missing_sources">ಕಾಣೆಯಾದ ಮೂಲಗಳು:</string>
     <string name="pref_library_update_refresh_metadata_summary">ಗ್ರಂಥಾಲಯವನ್ನು ನವೀಕರಿಸುವಾಗ ಹೊಸ ಕವರ್ ಮತ್ತು ವಿವರಗಳಿಗಾಗಿ ಪರಿಶೀಲಿಸಿ</string>
     <string name="pref_library_update_refresh_metadata">ಮೆಟಾಡೇಟಾವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ರಿಫ್ರೆಶ್ ಮಾಡಿ</string>
     <string name="action_migrate">ಮೂಲ ಸ್ಥಳಾಂತರ</string>
@@ -316,7 +310,6 @@
     <string name="tapping_inverted_vertical">ಉದ್ದದ</string>
     <string name="tapping_inverted_horizontal">ಅಡ್ಡ</string>
     <string name="tapping_inverted_none">ಯಾವುದು ಅಲ್ಲ</string>
-    <string name="download_insufficient_space">ಕಡಿಮೆ ಶೇಖರಣಾ ಸ್ಥಳದ ಕಾರಣ ಅಧ್ಯಾಯಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</string>
     <string name="unknown_author">ಅಜ್ಞಾತ ಲೇಖಕ</string>
     <string name="action_global_search_query">\"%1$s\" ಅನ್ನು ಗ್ಲೋಬಲ್ ಸರ್ಚ್ ಮಾಡಿ</string>
     <string name="whats_new">ಹೊಸತೇನಿದೆ</string>

@@ -6,7 +6,6 @@
     <string name="history">Historie</string>
     <string name="label_settings">Nastavení</string>
     <string name="label_library">Knihovna</string>
-    <string name="label_recent_manga">Historie</string>
     <string name="label_backup">Záloha a obnovení</string>
     <string name="label_migration">Přesunout</string>
     <string name="label_extensions">Rozšíření</string>
@@ -85,7 +84,6 @@
     <string name="delete_downloads_for_manga">Smazat stažené kapitoly?</string>
     <string name="source_not_installed">Zdroj není nainstalován: %1$s</string>
     <string name="display_mode_chapter">Kapitola %1$s</string>
-    <string name="chapter_downloading_progress">Stahování (%1$d/%2$d)</string>
     <string name="chapter_error">Chyba</string>
     <string name="chapter_paused">Pozastaveno</string>
     <string name="sort_by_source">Podle zdroje</string>
@@ -111,10 +109,8 @@
     <string name="migrate">Přesunout</string>
     <string name="copy">Kopírovat</string>
     <string name="information_no_recent">Žádné nedávné aktualizace</string>
-    <string name="information_no_recent_manga">Nic nedávno čtené</string>
     <string name="download_notifier_title_error">Chyba</string>
     <string name="download_notifier_unknown_error">Při stahování kapitoly došlo k neznámé chybě</string>
-    <string name="download_notifier_no_network">Síťové připojení není dostupné</string>
     <string name="download_notifier_download_paused">Stahování pozastaveno</string>
     <string name="label_download_queue">Stahovací fronta</string>
     <string name="name">Název</string>
@@ -285,7 +281,6 @@
     <string name="backup_in_progress">Zálohování již probíhá</string>
     <string name="restore_duration">%1$02d min, %2$02d s</string>
     <string name="backup_restore_content_full">Budeš poté muset doinstalovat jakékoliv chybějící rozšíření pro jejich použití.</string>
-    <string name="backup_restore_missing_sources">Chybějící zdroje:</string>
     <string name="pref_remove_bookmarked_chapters">Povolení mazání kapitol se záložkami</string>
     <string name="pref_category_delete_chapters">Smazat kapitoly</string>
     <string name="pref_category_reading_mode">Režim čtení</string>
@@ -326,7 +321,6 @@
     <string name="notification_chapters_multiple">Kapitoly %1$s</string>
     <string name="notification_chapters_single_and_more">Kapitola %1$s a %2$d dalších</string>
     <string name="notification_chapters_single">Kapitola %1$s</string>
-    <string name="download_insufficient_space">Nelze stáhnout kapitoly kvůli nedostatku místa</string>
     <string name="migration_help_guide">Návod k přesunu zdrojů</string>
     <string name="clear_history_confirmation">Jste si jistý/á? Všechna historie bude navždy ztracena.</string>
     <string name="pref_clear_history">Vymazat historii</string>
@@ -346,7 +340,6 @@
     <string name="action_sort_date_added">Datum přidání</string>
     <string name="viewer">Režim čtení</string>
     <string name="pref_show_reading_mode">Ukazovat režim čtení</string>
-    <string name="pref_category_for_this_series">Pro tuto sérii</string>
     <string name="share_page_info">%1$s: %2$s, strana %3$d</string>
     <string name="also_set_chapter_settings_for_library">Také nastavit pro všechny položky v mé knihovně</string>
     <string name="pref_category_reading">Čtení</string>
@@ -444,7 +437,6 @@
     <string name="ext_update_all">Aktualizovat vše</string>
     <string name="pref_verbose_logging_summary">Vypisovat podrobné informace do systémového protokolu (sníží výkon aplikace)</string>
     <string name="extension_api_error">Chyba v získání seznamu rozšíření</string>
-    <string name="privacy_policy">Zásady ochrany osobních údajů</string>
     <string name="clear_database_source_item_count">%1$d položek v databázi co nejsou v knihovně</string>
     <string name="database_clean">Nic k vyčištění</string>
     <string name="save_chapter_as_cbz">Uložit jako CBZ archiv</string>
@@ -458,7 +450,6 @@
     <string name="empty_backup_error">Žádné záznamy v knihovně k zálohování</string>
     <string name="source_empty_screen">Žádný zdroj nenalezen</string>
     <string name="pref_landscape_zoom">Automatické přiblížení širokých obrázků</string>
-    <string name="source_filter_empty_screen">Žádný nainstalovaný zdroj nenalezen</string>
     <string name="update_check_open">Otevřít na GitHubu</string>
     <string name="error_saving_picture">Chyba při ukládání obrázku</string>
     <string name="action_close">Zavřít</string>
@@ -513,28 +504,18 @@
     <string name="download_notifier_cache_renewal">Kontrola stahování</string>
     <string name="information_no_entries_found">V této kategorii nebyly nalezeny žádné položky</string>
     <string name="action_open_random_manga">Otevřít náhodnou položku</string>
-    <string name="action_display_show_continue_reading_button">Tlačítko Pokračovat ve čtení</string>
     <string name="pref_invalidate_download_cache">Znovu prohledat stažené</string>
     <string name="pref_invalidate_download_cache_summary">Vynutit aplikaci znovu zkontrolovat stažené kapitoly</string>
     <string name="label_started">Započato</string>
-    <string name="label_local">Lokální</string>
     <string name="label_downloaded">Staženo</string>
-    <string name="label_completed_titles">Dokončené položky</string>
-    <string name="label_titles_in_global_update">V globální aktualizaci</string>
-    <string name="label_total_chapters">Celkem</string>
-    <string name="label_read_chapters">Přečteno</string>
-    <string name="label_used">Použité</string>
     <string name="not_applicable">N/A</string>
     <string name="minute_short">%dm</string>
-    <string name="label_titles_section">Položky</string>
     <string name="label_stats">Statistiky</string>
     <string name="label_overview_section">Přehled</string>
-    <string name="label_read_duration">Doba čtení</string>
     <string name="hour_short">%dh</string>
     <string name="day_short">%dd</string>
     <string name="seconds_short">%ds</string>
     <string name="action_not_now">Teď ne</string>
-    <string name="information_no_manga_category">Kategorie je prázdná</string>
     <string name="pref_library_update_show_tab_badge">Zobrazit počet nepřečtených kapitol na ikoně Aktualizace</string>
     <string name="copied_to_clipboard_plain">Zkopírováno do schránky</string>
     <string name="pref_skip_dupe_chapters">Přeskakovat duplicitní kapitoly</string>
@@ -648,7 +629,6 @@
     <string name="action_notes">Poznámky</string>
     <string name="action_edit_notes">Upravit poznámky</string>
     <string name="pref_update_library_manga_titles_summary">Varování: pokud se manga přejmenuje, vymaže se z fronty stahování (pokud existuje).</string>
-    <string name="action_display_unread_badge">Nepřečtené kapitoly</string>
     <string name="possible_duplicates_title">Možné duplikáty</string>
     <string name="possible_duplicates_summary">Existují položky ve knihovně s podobným jménem.\n\nVyber položku pro migraci nebo přesto přidat.</string>
     <string name="storage_failed_to_create_download_directory">Nepodařilo se vytvořit adresář pro stahování</string>

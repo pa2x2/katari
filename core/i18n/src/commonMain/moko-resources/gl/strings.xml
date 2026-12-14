@@ -4,7 +4,6 @@
     <string name="label_more">Máis</string>
     <string name="name">Nome</string>
     <string name="label_sources">Fontes</string>
-    <string name="label_recent_manga">Historial</string>
     <string name="label_recent_updates">Actualizacións</string>
     <string name="label_library">Biblioteca</string>
     <string name="label_download_queue">Cola de descargas</string>
@@ -194,7 +193,6 @@
     <string name="categories">Categorías</string>
     <string name="information_empty_library">A túa biblioteca está vacía</string>
     <string name="browse">Explorar</string>
-    <string name="information_no_recent_manga">Non se leu nada recentemente</string>
     <string name="information_no_recent">Sen actualizacións recentes</string>
     <string name="information_no_downloads">Sen descargas</string>
     <string name="label_help">Axuda</string>
@@ -232,12 +230,10 @@
     <string name="confirm_set_chapter_settings">Estás seguro de querer gardar estes axustes como por defecto?</string>
     <string name="picture_saved">Imaxe gardada</string>
     <string name="pref_restore_backup">Restaurar a copia de seguridade</string>
-    <string name="backup_restore_missing_sources">Fontes faltantes:</string>
     <string name="pref_invalidate_download_cache">Reconstruír o índice de descargas</string>
     <string name="pref_dump_crash_logs_summary">Garda os rexistros de erros nun ficheiro para compartilo cos desenvolvedores</string>
     <string name="check_for_updates">Procurar actualizacións</string>
     <string name="licenses">Licenzas de código aberto</string>
-    <string name="privacy_policy">Política de privacidade</string>
     <string name="notification_incognito_text">Desactivar o modo incógnito</string>
     <string name="downloaded_chapters">Capítulos descargados</string>
     <string name="manga_from_library">Da biblioteca</string>
@@ -287,7 +283,6 @@
     <string name="label_default">Por defecto</string>
     <string name="label_stats">Estatísticas</string>
     <string name="label_started">Comezados</string>
-    <string name="label_local">Local</string>
     <string name="label_downloaded">Descargados</string>
     <string name="pref_app_language">Idioma da aplicación</string>
     <string name="internal_error">ErroInterno: Revisa o rexistro de erros para máis información</string>
@@ -393,7 +388,6 @@
     <string name="unknown_title">Título descoñecido</string>
     <string name="action_close">Pechar</string>
     <string name="pref_category_appearance">Aparencia</string>
-    <string name="action_display_show_continue_reading_button">Botón de seguir lendo</string>
     <string name="action_display_show_number_of_items">Mostrar o número de elementos</string>
     <string name="cancel_all_for_series">Cancelar todo para esta serie</string>
     <string name="action_order_by_upload_date">Por data de subida</string>
@@ -430,15 +424,12 @@
     <string name="decode_image_error">Non se puido cargar a imaxe</string>
     <string name="transition_no_previous">Non hai ningún capítulo anterior</string>
     <string name="page_list_empty_error">Non se atopou ningunha páxina</string>
-    <string name="download_insufficient_space">Non se puideron descargar os capítulos por falta de espazo de almacenamento</string>
     <string name="notification_chapters_single">Capítulo %1$s</string>
     <string name="information_webview_outdated">Actualiza a aplicación de WebView para mellorar a compatibilidade</string>
-    <string name="information_no_manga_category">A categoría está baleira</string>
     <string name="getting_started_guide">Guía de introdución</string>
     <string name="information_cloudflare_bypass_failure">Non se puido evitar Cloudflare</string>
     <string name="appwidget_unavailable_locked">O widget non está dispoñible cando está activo o bloqueo da aplicación</string>
     <string name="update_already_running">Xa se está a actualizar</string>
-    <string name="chapter_downloading_progress">Descargando (%1$d/%2$d)</string>
     <string name="download_unread">Non lidos</string>
     <string name="spen_next_page">Páxina seguinte</string>
     <string name="migrate">Migrar</string>
@@ -447,8 +438,6 @@
     <string name="display_mode_chapter">Capítulo %1$s</string>
     <string name="chapter_error">Erro</string>
     <string name="custom_filter">Filtro personalizado</string>
-    <string name="pref_category_for_this_series">Para esta serie</string>
-    <string name="label_completed_titles">Elementos rematados</string>
     <string name="not_applicable">Non dispoñible</string>
     <string name="notification_first_add_to_library">Engade o elemento a túa biblioteca antes de facer isto</string>
     <string name="download_notifier_unknown_error">Non se puido descargar o capítulo por un erro inesperado</string>
@@ -461,12 +450,10 @@
     <string name="updates_last_update_info_just_now">Agora mesmo</string>
     <string name="information_no_entries_found">Non se atoparon elementos nesta categoría</string>
     <string name="label_overview_section">Resumo</string>
-    <string name="label_titles_section">Elementos</string>
     <string name="hour_short">%dh</string>
     <string name="channel_ext_updates">Actualizacións das extensións</string>
     <string name="local_source">Fonte local</string>
     <string name="crash_screen_restart_application">Reinicia a aplicación</string>
-    <string name="source_filter_empty_screen">Non se atopou ninguna fonte instalada</string>
     <string name="update_check_open">Abrir no GitHub</string>
     <string name="download_notifier_downloader_title">Xestor de descargas</string>
     <string name="download_notifier_title_error">Erro</string>
@@ -478,9 +465,7 @@
     <string name="transition_no_next">Non hai ningún capítulo máis</string>
     <string name="transition_pages_error">Non se puideron cargar as páxinas: %1$s</string>
     <string name="loader_not_implemented_error">Non se atopou a fonte</string>
-    <string name="label_used">En uso</string>
     <string name="day_short">%dd</string>
-    <string name="download_notifier_no_network">Non hai ningunha conexión de rede dispoñible</string>
     <string name="remove_from_library">Eliminar da biblioteca</string>
     <string name="chapter_settings_updated">Actualizáronse os axustes por defecto dos capítulos</string>
     <string name="appwidget_updates_description">Ver os elementos da biblioteca actualizados recentemente</string>
@@ -514,9 +499,6 @@
     <string name="copy">Copiar</string>
     <string name="empty_screen">Houston, temos un problema</string>
     <string name="not_installed">Non instalado</string>
-    <string name="label_read_duration">Tempo de lectura</string>
-    <string name="label_titles_in_global_update">Na actualización global</string>
-    <string name="label_total_chapters">Totais</string>
     <string name="information_empty_category_dialog">Aínda non tes categorías.</string>
     <string name="spen_previous_page">Páxina anterior</string>
     <string name="are_you_sure">Estás seguro?</string>
@@ -532,7 +514,6 @@
     <string name="updates_last_update_info">Última actualización da biblioteca: %s</string>
     <string name="recent_manga_time">Cap. %1$s - %2$s</string>
     <string name="clear_history_confirmation">Estás seguro? Perderás o historial.</string>
-    <string name="label_read_chapters">Lidos</string>
     <string name="seconds_short">%dseg</string>
     <string name="notification_chapters_single_and_more">Capítulo %1$s e %2$d máis</string>
     <string name="notification_chapters_multiple">Capítulos %1$s</string>
@@ -650,7 +631,6 @@
     <string name="library_list">Lista da biblioteca</string>
     <string name="library_exported">Exportouse a biblioteca</string>
     <string name="artist">Artista</string>
-    <string name="action_display_unread_badge">Capítulos sen ler</string>
     <string name="storage_failed_to_create_download_directory">Non se puido crear o cartafol de descarga</string>
     <string name="storage_failed_to_create_directory">Non se puido crear o cartafol:%s</string>
     <string name="clear_database_text">Estás a piques de borrar elementos da túa base de datos</string>
