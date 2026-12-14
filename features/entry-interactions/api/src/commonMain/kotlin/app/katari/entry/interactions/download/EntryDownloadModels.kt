@@ -199,15 +199,12 @@ fun EntryDownloadPresentation.description(): EntryDownloadMessage? = when (phase
     EntryDownloadPhase.TRANSFERRING -> when (val progress = progress) {
         EntryDownloadProgress.None -> EntryDownloadMessage.Resource(MR.strings.download_state_downloading)
         is EntryDownloadProgress.Percent -> EntryDownloadMessage.Resource(
-            MR.strings.download_progress_percent,
+            MR.strings.percent,
             listOf(progress.value),
         )
-        is EntryDownloadProgress.Units -> EntryDownloadMessage.Resource(
-            MR.strings.download_progress_units,
-            listOf(progress.completed, progress.total),
-        )
+        is EntryDownloadProgress.Units -> EntryDownloadMessage.Text("${progress.completed}/${progress.total}")
     }
     EntryDownloadPhase.FINALIZING -> EntryDownloadMessage.Resource(MR.strings.download_state_finalizing)
     EntryDownloadPhase.COMPLETED -> EntryDownloadMessage.Resource(MR.strings.label_downloaded)
-    EntryDownloadPhase.FAILED -> failure ?: EntryDownloadMessage.Resource(MR.strings.chapter_error)
+    EntryDownloadPhase.FAILED -> failure ?: EntryDownloadMessage.Resource(MR.strings.error)
 }

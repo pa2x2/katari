@@ -33,7 +33,6 @@
     <string name="label_downloaded">Daxistî</string>
     <string name="unlock_app_title">%s Veke</string>
     <string name="confirm_lock_change">Ji bo guhertinê nasnameyê piştrast bike</string>
-    <string name="action_settings">Mîheng</string>
     <string name="action_menu">Menu</string>
     <string name="action_filter">Fîltre</string>
     <string name="action_filter_bookmarked">Nîşankirî</string>
@@ -91,8 +90,8 @@
     <string name="action_display_list">Lîste</string>
     <string name="action_display_cover_only_grid">Toreya tenê wêneyî</string>
     <string name="action_display_download_badge">Beşên daxistî</string>
-    <string name="action_display_local_badge">Çavkanîya heremî</string>
-    <string name="action_display_language_badge">Ziman</string>
+    <string name="local_source">Çavkanîya heremî</string>
+    <string name="language">Ziman</string>
     <string name="action_display_show_number_of_items">Jimara hêmanan nîşan bide</string>
     <string name="action_disable">Neçalak bike</string>
     <string name="action_pin">Bicebîne</string>
@@ -120,14 +119,14 @@
     <string name="action_undo">Vegerîne</string>
     <string name="action_close">Bigire</string>
     <string name="action_restore">Vegerîne</string>
-    <string name="action_webview_back">Paş</string>
+    <string name="action_back">Paş</string>
     <string name="action_webview_forward">Pêş</string>
-    <string name="action_webview_refresh">Nû bike</string>
+    <string name="action_refresh">Nû bike</string>
     <string name="action_webview_close_tab">Baskê bigire</string>
     <string name="action_start_downloading_now">Niha dest bi daxistinê bike</string>
     <string name="action_not_now">Ne niha</string>
     <string name="action_add_anyway">Dîsa jî têxa</string>
-    <string name="onboarding_action_next">Pêşve</string>
+    <string name="action_next">Pêşve</string>
     <string name="onboarding_action_finish">Dest pê bike</string>
     <string name="onboarding_action_skip">Derbas bike</string>
     <string name="onboarding_storage_folder_info">Peldankekê hilbijêre ku %1$s daxistinên beşan, yedekan û her weha li wir bihewîne.\n\nPeldankeke taybet tê pêşniyarkirin.</string>
@@ -148,9 +147,8 @@
     <string name="onboarding_permission_action_grant">Destûrê bide</string>
     <string name="pref_category_general">Giştî</string>
     <string name="pref_category_appearance">Rûkar</string>
-    <string name="pref_category_library">Pirtûkxane</string>
     <string name="pref_category_reader">Xwîner</string>
-    <string name="pref_category_downloads">Daxistin</string>
+    <string name="downloads">Daxistin</string>
     <string name="pref_category_advanced">Pêşketî</string>
     <string name="pref_category_about">Agahî</string>
     <string name="action_display_show_tabs">Baskên koman nîşan bide</string>
@@ -178,7 +176,7 @@
     <string name="theme_tidalwave">Feyezan</string>
     <string name="pref_dark_theme_pure_black">Tarîya ziftî</string>
     <string name="pref_relative_format">Demnîşanên rêjeyî</string>
-    <string name="relative_time_today">Îro</string>
+    <string name="today">Îro</string>
     <string name="pref_relative_format_summary">\"%1$s\" ji dêvla \"%2$s\"</string>
     <string name="action_sort_last_manga_update">Nûkirina dawî</string>
     <string name="action_sort_date_added">Dîroka texistinê</string>
@@ -193,7 +191,7 @@
     <string name="pref_telemetry">Amar û rojaneyên têketinê</string>
     <string name="lock_with_biometrics">Kilîtvekirinê bixwaze</string>
     <string name="lock_when_idle">Dema bêkar e kilît bikê</string>
-    <string name="lock_always">Herdem</string>
+    <string name="always">Herdem</string>
     <string name="lock_never">Tu carî</string>
     <string name="action_open_random_manga">Babeta ketober veke</string>
     <string name="pref_create_folder_per_manga_summary">Li gorî sernavê babeta peldanka çedikê</string>
@@ -206,7 +204,6 @@
     <string name="theme_strawberrydaiquiri">Daiquiriya Çîlekan</string>
     <string name="pref_category_display">Ekran</string>
     <string name="pref_library_update_interval">Nûkirina xwekar</string>
-    <string name="update_never">Girtî</string>
     <string name="update_6hour">Her 6 saetan</string>
     <string name="update_12hour">Her 12 saetan</string>
     <string name="update_24hour">Rojane</string>

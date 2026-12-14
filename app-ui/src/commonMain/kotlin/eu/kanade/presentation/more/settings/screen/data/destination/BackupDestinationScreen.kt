@@ -82,10 +82,10 @@ class BackupDestinationScreen(private val destinationId: String) : Screen(), Bac
                     if (state.isSetUp) {
                         add(
                             Preference.PreferenceItem.CustomPreference(
-                                title = stringResource(MR.strings.backup_backups),
+                                title = stringResource(MR.strings.backups),
                             ) {
                                 DestinationBackupsRow(
-                                    title = stringResource(MR.strings.backup_backups),
+                                    title = stringResource(MR.strings.backups),
                                     icon = MaterialSymbols.Rounded.SettingsBackupRestore,
                                     place = state.place,
                                     load = loads[destinationId],

@@ -24,10 +24,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.action_sign_in
 import tachiyomi.i18n.backup_destination_google_drive
 import tachiyomi.i18n.backup_destination_not_set_up
 import tachiyomi.i18n.google_drive_access_removed
-import tachiyomi.i18n.google_drive_action_sign_in
 import java.io.IOException
 import java.time.Instant
 
@@ -54,7 +54,7 @@ class GoogleDriveDestination(
             is GoogleDriveState.AccessRemoved -> BackupDestinationPlace.NeedsSetup(
                 MR.strings.google_drive_access_removed,
                 isProblem = true,
-                action = MR.strings.google_drive_action_sign_in,
+                action = MR.strings.action_sign_in,
             )
             is GoogleDriveState.SignedIn -> BackupDestinationPlace.Ready(
                 "${state.folderName} › ${state.deviceFolderName}",

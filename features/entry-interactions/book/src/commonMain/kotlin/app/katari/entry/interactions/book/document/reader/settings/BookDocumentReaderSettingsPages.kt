@@ -79,7 +79,7 @@ internal fun BookDocumentReaderControlsPage(
         if (deviceControls.textSelectionToolbar) {
             row {
                 ViewerSettingToggleRow(
-                    stringResource(MR.strings.book_document_reader_show_text_selection_menu),
+                    stringResource(MR.strings.pref_book_document_reader_show_text_selection_menu),
                     bindings.showTextSelectionMenu,
                 )
             }
@@ -102,14 +102,14 @@ internal fun BookDocumentReaderScreenPage(
     RowGroup {
         row {
             ViewerSettingToggleRow(
-                stringResource(MR.strings.book_document_reader_keep_screen_alive),
+                stringResource(MR.strings.pref_book_document_reader_keep_screen_alive),
                 bindings.keepScreenAlive,
             )
         }
         if (deviceControls.systemBars) {
             row {
                 ViewerSettingToggleRow(
-                    stringResource(MR.strings.book_document_reader_show_status_bar),
+                    stringResource(MR.strings.pref_reader_show_status_bar),
                     bindings.showStatusBar,
                 )
             }
@@ -123,7 +123,7 @@ internal fun BookDocumentReaderScreenPage(
         if (deviceControls.systemBars) {
             row {
                 ViewerSettingToggleRow(
-                    stringResource(MR.strings.book_document_reader_show_navigation_bar),
+                    stringResource(MR.strings.pref_reader_show_navigation_bar),
                     bindings.showNavigationBar,
                 )
             }

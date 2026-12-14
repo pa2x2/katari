@@ -93,12 +93,12 @@ private fun FilterStateNode.savedValueLabel(): String = when (this) {
         stringResource(MR.strings.filter_saved_choice, it)
     } ?: stringResource(MR.strings.filter_legacy_choice, state + 1)
     is FilterStateNode.CheckBox -> stringResource(
-        if (state) MR.strings.filter_included else MR.strings.filter_neutral,
+        if (state) MR.strings.tristate_included else MR.strings.filter_neutral,
     )
     is FilterStateNode.TriState -> stringResource(
         when (state) {
-            EntryFilter.TriState.STATE_INCLUDE -> MR.strings.filter_included
-            EntryFilter.TriState.STATE_EXCLUDE -> MR.strings.filter_excluded
+            EntryFilter.TriState.STATE_INCLUDE -> MR.strings.tristate_included
+            EntryFilter.TriState.STATE_EXCLUDE -> MR.strings.tristate_excluded
             else -> MR.strings.filter_neutral
         },
     )

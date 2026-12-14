@@ -162,10 +162,10 @@ private fun blockerFix(
         },
     )
     is MangaReaderTextBlocker.PipelineChoiceRequired -> BlockerFix(
-        BlockerAction(stringResource(MR.strings.reader_text_choose_pipeline)) { onChoosePipeline(blocker.language) },
+        BlockerAction(stringResource(MR.strings.action_choose)) { onChoosePipeline(blocker.language) },
     )
     is MangaReaderTextBlocker.LanguageRequired ->
-        BlockerFix(BlockerAction(stringResource(MR.strings.reader_text_choose_language), onChooseLanguage))
+        BlockerFix(BlockerAction(stringResource(MR.strings.action_choose_language), onChooseLanguage))
     is MangaReaderTextBlocker.UnsupportedLanguage, is MangaReaderTextBlocker.Unavailable, null -> null
 }
 
@@ -237,7 +237,7 @@ private fun progressText(
     observeModels: (List<ModelArtifactDescriptor>) -> Flow<List<ModelArtifactState>>,
 ): String? = when (progress) {
     MangaReaderTextProgress.Waiting -> stringResource(MR.strings.reader_text_waiting)
-    MangaReaderTextProgress.Recognizing -> stringResource(MR.strings.reader_text_recognizing)
+    MangaReaderTextProgress.Recognizing -> stringResource(MR.strings.recognizing_text)
     MangaReaderTextProgress.Translating -> stringResource(MR.strings.reader_text_translating)
     is MangaReaderTextProgress.TranslationUnavailable, MangaReaderTextProgress.Ready -> null
     MangaReaderTextProgress.NoText -> stringResource(MR.strings.reader_text_no_text)

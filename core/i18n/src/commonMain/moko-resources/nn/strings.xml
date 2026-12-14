@@ -47,8 +47,7 @@
     <string name="action_display">Vis</string>
     <string name="action_display_grid">Kompakt rutenett</string>
     <string name="action_display_comfortable_grid">Komfortabelt rutenett</string>
-    <string name="action_display_local_badge">Lokal manga</string>
-    <string name="action_display_language_badge">Språk</string>
+    <string name="language">Språk</string>
     <string name="action_display_show_tabs">Vis kategorifaner</string>
     <string name="action_display_show_number_of_items">Vis talet på gjenstandar</string>
     <string name="action_cancel">Avbryt</string>
@@ -64,11 +63,10 @@
     <string name="action_save">Lagra</string>
     <string name="action_undo">Angra</string>
     <string name="action_close">Lukka</string>
-    <string name="action_webview_back">Tilbake</string>
+    <string name="action_back">Tilbake</string>
     <string name="loading">Lastar…</string>
     <string name="pref_category_general">Generelt</string>
     <string name="pref_category_appearance">Utsjånad</string>
-    <string name="pref_category_library">Bibliotek</string>
     <string name="pref_category_reader">Lesar</string>
     <string name="pref_category_advanced">Avansert</string>
     <string name="pref_category_about">Om</string>
@@ -80,7 +78,6 @@
     <string name="information_no_recent">Ingen nylege oppdateringar</string>
     <string name="label_library">Bibliotek</string>
     <string name="label_sources">Kjelder</string>
-    <string name="action_settings">Innstillingar</string>
     <string name="action_menu">Meny</string>
     <string name="action_move_category">Sett kategoriar</string>
     <string name="action_previous_chapter">Førre kapittel</string>
@@ -92,9 +89,9 @@
     <string name="pref_date_format">Datoformat</string>
     <string name="pref_manage_notifications">Handter varslingar</string>
     <string name="pref_category_security">Sikkerheit</string>
-    <string name="lock_always">Alltid</string>
+    <string name="always">Alltid</string>
     <string name="lock_never">Aldri</string>
-    <string name="relative_time_today">I dag</string>
+    <string name="today">I dag</string>
     <string name="pref_category_display">Skjerm</string>
     <string name="pref_library_update_interval">Automatisk oppdateringar</string>
     <string name="update_24hour">Dagleg</string>
@@ -108,16 +105,15 @@
     <string name="none">Ingen</string>
     <string name="include">Inkluder: %s</string>
     <string name="exclude">Utelat: %s</string>
-    <string name="ext_update">Oppdater</string>
+    <string name="action_update">Oppdater</string>
     <string name="ext_update_all">Oppdater alle</string>
-    <string name="ext_install">Installer</string>
     <string name="ext_downloading">Lastar ned</string>
     <string name="ext_installing">Installerer</string>
     <string name="ext_installed">Installert</string>
     <string name="ext_trust">Tiltru</string>
     <string name="update_72hour">Kvar tredje dag</string>
     <string name="ext_untrusted">Ikkje-tiltrudd</string>
-    <string name="ext_uninstall">Avinstaller</string>
+    <string name="action_uninstall">Avinstaller</string>
     <string name="untrusted_extension">Ikkje-tiltrudd utvidelse</string>
     <string name="extension_api_error">Kunne ikkje henta utvidingslista</string>
     <string name="ext_install_service_notif">Installerer utviding…</string>
@@ -137,7 +133,7 @@
     <string name="tapping_inverted_vertical">Loddrett</string>
     <string name="tapping_inverted_both">Begge</string>
     <string name="pref_reader_actions">Handlingar</string>
-    <string name="pref_reader_theme">Bakgrunnsfarge</string>
+    <string name="background_color">Bakgrunnsfarge</string>
     <string name="white_background">Kvit</string>
     <string name="gray_background">Grå</string>
     <string name="black_background">Svart</string>
@@ -201,7 +197,6 @@
     <string name="add_to_library">Legg til i bibliotek</string>
     <string name="ongoing">Pågåande</string>
     <string name="download_notifier_unknown_error">Kunne ikkje lasta ned kapittel grunna uventa feil</string>
-    <string name="update_never">Av</string>
     <string name="update_6hour">Kvar sjette time</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Installer og start Shizuku for å bruka Shizuku som utvidingsinstallatør.</string>
     <string name="update_12hour">Kvar tolvte time</string>
@@ -215,7 +210,7 @@
     <string name="publishing_finished">Ferdig publisert</string>
     <string name="copied_to_clipboard">Kopiert til utklippstavla: \n%1$s</string>
     <string name="display_mode_chapter">Kapittel %1$s</string>
-    <string name="set_chapter_settings_as_default">Sett som standard</string>
+    <string name="action_set_as_default">Sett som standard</string>
     <string name="whats_new">Kva er nytt</string>
     <string name="remove_from_library">Fjern frå bibliotek</string>
     <string name="manga_info_expand">Meir</string>
@@ -224,8 +219,8 @@
     <string name="clipboard_copy_error">Kunne ikkje kopiera til utklippstavla</string>
     <string name="source_not_installed">Kjelde ikkje installert: %1$s</string>
     <string name="in_library">I biblioteket</string>
-    <string name="chapter_error">Feil</string>
+    <string name="error">Feil</string>
     <string name="sort_by_source">Etter kjelde</string>
     <string name="manga_cover">Omslag</string>
-    <string name="manga_download">Last ned</string>
+    <string name="action_download">Last ned</string>
 </resources>

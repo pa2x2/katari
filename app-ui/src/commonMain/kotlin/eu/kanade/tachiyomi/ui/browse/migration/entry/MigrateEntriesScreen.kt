@@ -137,7 +137,7 @@ data class MigrateEntriesScreen(
             },
             floatingActionButton = {
                 FloatingActionButton(
-                    label = stringResource(MR.strings.migrationConfigScreen_continueButtonText),
+                    label = stringResource(MR.strings.action_continue),
                     icon = MaterialSymbols.AutoMirroredRounded.ArrowForward,
                     onClick = {
                         val groups = viewModel.migrationGroups()

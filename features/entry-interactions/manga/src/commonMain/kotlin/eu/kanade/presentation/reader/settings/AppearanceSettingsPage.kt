@@ -41,7 +41,7 @@ internal fun ColumnScope.AppearanceSettingsPage(screenModel: ReaderSettingsScree
     val settings = screenModel.settings
     val scope = rememberCoroutineScope()
     ViewerSettingTiles(
-        title = stringResource(MR.strings.pref_reader_theme),
+        title = stringResource(MR.strings.background_color),
         binding = settings.readerTheme,
         values = themes.keys.toList(),
         label = { stringResource(themes.getValue(it)) },

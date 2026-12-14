@@ -31,7 +31,7 @@ internal fun whatSyncsSummary(choices: ChoiceSet, profiles: List<String>): Strin
         profiles.forEach { add(stringResource(MR.strings.sync_choices_profile, it)) }
     }
     return if (off.isEmpty()) {
-        stringResource(MR.strings.sync_choices_everything)
+        stringResource(MR.strings.everything)
     } else {
         stringResource(MR.strings.sync_choices_all_but, off.joinToString())
     }

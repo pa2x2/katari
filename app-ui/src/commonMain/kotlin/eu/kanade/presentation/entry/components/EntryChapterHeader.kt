@@ -75,7 +75,7 @@ fun EntryChapterHeader(
                         formatDuration(catchUpMillis),
                     )
                 } else {
-                    stringResource(MR.strings.entry_unconsumed_count, unconsumedLabel, unreadCount)
+                    stringResource(MR.strings.name_value, unconsumedLabel, unreadCount)
                 },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

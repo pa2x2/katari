@@ -17,7 +17,7 @@ import eu.kanade.tachiyomi.ui.main.destination.openHomeDestination
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
-import tachiyomi.i18n.chapter_error
+import tachiyomi.i18n.error
 import tachiyomi.i18n.localized.stringResource
 
 /**
@@ -98,7 +98,7 @@ class HomeDestinations(
         navigator.openHomeDestination(destination)
         if (destination !is HomeDestination.Chapter) return
         val context = openWindow.context ?: return
-        if (!chapterOpener.open(context, destination)) messages.show(stringResource(MR.strings.chapter_error))
+        if (!chapterOpener.open(context, destination)) messages.show(stringResource(MR.strings.error))
     }
 
     /** The profile [destination] opens in, or null when it can't open. */

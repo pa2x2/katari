@@ -416,7 +416,7 @@ private fun entryDownloadOptions(
             ),
             EntryDownloadOptionGroup(
                 key = OPTION_SERVER,
-                label = context.stringResource(MR.strings.anime_playback_server),
+                label = context.stringResource(MR.strings.server),
                 options = serverOptions,
                 selectedKey = preferences.serverKey,
                 defaultLabel = context.stringResource(MR.strings.anime_download_automatic),
@@ -432,7 +432,7 @@ private fun entryDownloadOptions(
             ),
             EntryDownloadOptionGroup(
                 key = OPTION_SUBTITLE,
-                label = context.stringResource(MR.strings.anime_playback_subtitles),
+                label = context.stringResource(MR.strings.pref_anime_subtitles),
                 options = listOf(EntryDownloadOption(OFF_SUBTITLE_KEY, context.stringResource(MR.strings.none))) +
                     subtitleOptions,
                 selectedKey = subtitleKey,

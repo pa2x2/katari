@@ -268,19 +268,19 @@ private fun itemGroups() = listOf(
         MR.strings.settings_group_library_sources,
         listOf(
             Item(
-                titleRes = MR.strings.pref_category_library,
+                titleRes = MR.strings.label_library,
                 subtitleRes = MR.strings.pref_library_summary_unified,
                 icon = MaterialSymbols.Rounded.CollectionsBookmark,
                 screen = SettingsLibraryScreen(),
             ),
             Item(
-                titleRes = MR.strings.pref_category_library_updates,
+                titleRes = MR.strings.library_updates,
                 subtitleRes = MR.strings.pref_library_updates_summary,
                 icon = MaterialSymbols.Rounded.Update,
                 screen = SettingsLibraryUpdatesScreen(),
             ),
             Item(
-                titleRes = MR.strings.pref_category_downloads,
+                titleRes = MR.strings.downloads,
                 subtitleRes = MR.strings.pref_downloads_summary,
                 icon = MaterialSymbols.Rounded.Download,
                 screen = SettingsDownloadScreen(),
@@ -312,7 +312,7 @@ private fun itemGroups() = listOf(
             ),
             Item(
                 titleRes = MR.strings.profiles_title,
-                subtitleRes = MR.strings.profiles_summary,
+                subtitleRes = MR.strings.profiles_manage,
                 icon = MaterialSymbols.Rounded.AccountCircle,
                 screen = SettingsProfilesScreen(),
             ),

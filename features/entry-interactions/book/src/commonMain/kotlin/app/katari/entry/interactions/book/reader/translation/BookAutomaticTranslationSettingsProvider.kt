@@ -21,11 +21,11 @@ import tachiyomi.i18n.book_reader_configure_translation
 import tachiyomi.i18n.book_reader_translation_engine_missing
 import tachiyomi.i18n.book_reader_translation_engine_not_configured
 import tachiyomi.i18n.book_reader_translation_engine_unavailable
-import tachiyomi.i18n.book_reader_translation_engine_unavailable_reason
 import tachiyomi.i18n.book_reader_translation_provider_failure
-import tachiyomi.i18n.book_reader_translation_service_missing
 import tachiyomi.i18n.book_reader_translation_unsupported_os
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.translation_engine_unavailable
+import tachiyomi.i18n.translation_service_missing
 
 internal class BookAutomaticTranslationSettingsProvider(
     processorRegistry: BookReaderProcessorRegistry,
@@ -81,7 +81,7 @@ internal class BookAutomaticTranslationSettingsProvider(
                     disabled(MR.strings.book_reader_translation_engine_unavailable, engine.value)
                 } else {
                     disabled(
-                        MR.strings.book_reader_translation_engine_unavailable_reason,
+                        MR.strings.translation_engine_unavailable,
                         engine.value,
                         checkNotNull(reason),
                     )
@@ -89,7 +89,7 @@ internal class BookAutomaticTranslationSettingsProvider(
             is TranslationDeviceAvailability.UnsupportedOs ->
                 disabled(MR.strings.book_reader_translation_unsupported_os, minimumApi)
             TranslationDeviceAvailability.TranslationServiceMissing ->
-                disabled(MR.strings.book_reader_translation_service_missing)
+                disabled(MR.strings.translation_service_missing)
             is TranslationDeviceAvailability.ProviderFailure ->
                 disabled(MR.strings.book_reader_translation_provider_failure, reason)
         }

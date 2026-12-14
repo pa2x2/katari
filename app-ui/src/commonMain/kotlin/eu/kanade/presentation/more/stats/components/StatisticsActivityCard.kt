@@ -233,7 +233,7 @@ private fun SettledActivityCard(
                 {
                     if (!isLatest) {
                         Button(
-                            label = stringResource(MR.strings.statistics_today),
+                            label = stringResource(MR.strings.today),
                             onClick = onShowToday,
                             style = ButtonStyle.Text,
                         )

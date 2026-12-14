@@ -72,7 +72,7 @@ internal fun CatalogToolbar(
                     onSettingsClick?.let {
                         add(
                             AppBar.OverflowAction(
-                                title = stringResource(MR.strings.action_settings),
+                                title = stringResource(MR.strings.label_settings),
                                 onClick = it,
                                 icon = MaterialSymbols.Rounded.Settings,
                             ),

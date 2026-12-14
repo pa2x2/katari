@@ -57,7 +57,7 @@ fun SharedEntryPreviewSection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(MR.strings.manga_preview_section_title),
+                text = stringResource(MR.strings.entry_preview),
                 role = TextRole.SectionTitle,
             )
             Icon(

@@ -147,7 +147,7 @@ private fun FilterSortDirection(ascending: Boolean?, enabled: Boolean, onChange:
         enabled = enabled,
         icon = { if (it == true) MaterialSymbols.Rounded.ArrowUpward else MaterialSymbols.Rounded.ArrowDownward },
         description = {
-            stringResource(if (it == true) MR.strings.filter_sort_ascending else MR.strings.filter_sort_descending)
+            stringResource(if (it == true) MR.strings.action_asc else MR.strings.action_desc)
         },
     )
 }

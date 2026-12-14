@@ -86,21 +86,19 @@ private fun mangaPageTranslationIssueMessage(issue: MangaPageTranslationIssue): 
 private fun mangaPageTranslationIssueAction(issue: MangaPageTranslationIssue): String? = when (issue) {
     is MangaPageTranslationIssue.SameLanguage,
     MangaPageTranslationIssue.TargetRequired,
-    -> stringResource(MR.strings.reader_text_choose_language)
-    is MangaPageTranslationIssue.UnsupportedPair -> stringResource(MR.strings.reader_text_translation_change)
+    -> stringResource(MR.strings.action_choose_language)
+    is MangaPageTranslationIssue.UnsupportedPair -> stringResource(MR.strings.action_change)
     is MangaPageTranslationIssue.LanguageDataRequired -> stringResource(MR.strings.action_download)
     is MangaPageTranslationIssue.SetupRequired -> when (issue.reason) {
-        TranslationSystemSetupReason.ServiceDisabled -> stringResource(MR.strings.action_settings)
+        TranslationSystemSetupReason.ServiceDisabled -> stringResource(MR.strings.label_settings)
         TranslationSystemSetupReason.LanguageModelsRequired -> stringResource(MR.strings.action_download)
-        is TranslationSystemSetupReason.ProviderActionRequired -> stringResource(
-            MR.strings.reader_text_translation_set_up,
-        )
+        is TranslationSystemSetupReason.ProviderActionRequired -> stringResource(MR.strings.action_set_up)
     }
-    is MangaPageTranslationIssue.DisclosureRequired -> stringResource(MR.strings.reader_text_translation_set_up)
+    is MangaPageTranslationIssue.DisclosureRequired -> stringResource(MR.strings.action_set_up)
     MangaPageTranslationIssue.SetupInProgress -> null
     MangaPageTranslationIssue.EngineChoiceRequired,
     MangaPageTranslationIssue.EngineUnsupported,
-    -> stringResource(MR.strings.reader_text_translation_choose)
+    -> stringResource(MR.strings.action_choose)
     is MangaPageTranslationIssue.EngineFailed -> stringResource(MR.strings.action_retry)
-    is MangaPageTranslationIssue.Unavailable -> stringResource(MR.strings.action_settings)
+    is MangaPageTranslationIssue.Unavailable -> stringResource(MR.strings.label_settings)
 }

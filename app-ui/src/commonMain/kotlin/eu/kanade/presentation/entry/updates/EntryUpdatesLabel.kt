@@ -38,7 +38,7 @@ fun entryUpdatesLabel(
             )
         mode == EntryUpdateMode.ALWAYS ->
             EntryUpdatesLabel(
-                stringResource(MR.strings.entry_updates_label_always),
+                stringResource(MR.strings.always),
                 EntryUpdatesLabel.Emphasis.Highlighted,
             )
         status?.outcome == EntryUpdateOutcome.SKIPPED ->

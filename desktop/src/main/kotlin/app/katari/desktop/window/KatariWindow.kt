@@ -40,7 +40,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.shareIn
 import tachiyomi.i18n.MR
-import tachiyomi.i18n.window_title_with_screen
 import tachiyomi.presentation.core.i18n.stringResource
 import javax.swing.JFrame
 
@@ -78,7 +77,7 @@ fun ApplicationScope.KatariWindow(
     // A locked profile's screen stays out of the title, which the taskbar and window switcher show
     val profileLocked by graph.activeProfileLock.isHeld.collectAsState()
     val screenTitle = screenTitles.current.takeUnless { profileLocked }
-    val title = screenTitle?.let { stringResource(MR.strings.window_title_with_screen, appName, it) } ?: appName
+    val title = screenTitle?.let { "$appName — $it" } ?: appName
     val icon = remember { AppIcon.painter() }
     val requestQuit = { graph.workCloseGuard.requestQuit(::exitApplication) }
     val hidden by graph.mainWindowVisibility.isHidden.collectAsState()

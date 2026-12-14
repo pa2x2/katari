@@ -2,7 +2,7 @@ package app.katari.desktop.filechooser.toolkit
 
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.action_cancel
-import tachiyomi.i18n.file_chooser_replace
+import tachiyomi.i18n.action_replace
 import tachiyomi.i18n.file_chooser_replace_message
 import tachiyomi.i18n.file_chooser_replace_title
 import tachiyomi.i18n.localized.stringResource
@@ -23,7 +23,7 @@ internal class ReplaceConfirmingFileChooser : JFileChooser() {
     }
 
     private fun confirmReplacing(name: String, folder: String?): Boolean {
-        val options = arrayOf(stringResource(MR.strings.file_chooser_replace), stringResource(MR.strings.action_cancel))
+        val options = arrayOf(stringResource(MR.strings.action_replace), stringResource(MR.strings.action_cancel))
         // The index of the option chosen, or CLOSED_OPTION; Cancel is the default, as replacing loses the file
         val answer = JOptionPane.showOptionDialog(
             this,

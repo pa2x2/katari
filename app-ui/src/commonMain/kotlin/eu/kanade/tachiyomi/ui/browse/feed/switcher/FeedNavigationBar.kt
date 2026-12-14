@@ -63,7 +63,7 @@ internal fun FeedNavigationBar(
         )
         IconButton(
             icon = MaterialSymbols.Rounded.Fullscreen,
-            contentDescription = stringResource(MR.strings.browse_feed_enter_immersive),
+            contentDescription = stringResource(MR.strings.browse_enter_immersive),
             onClick = { onFeedViewModeChange(FeedViewMode.Immersive) },
             enabled = immersiveAvailable,
         )

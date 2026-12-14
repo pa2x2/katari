@@ -19,5 +19,5 @@ internal fun libraryUpdateIntervals(): Map<Int, String> = mapOf(
 @Composable
 @ReadOnlyComposable
 internal fun libraryUpdateIntervalLabel(hours: Int): String {
-    return libraryUpdateIntervals()[hours] ?: stringResource(MR.strings.update_never)
+    return libraryUpdateIntervals()[hours] ?: stringResource(MR.strings.off)
 }

@@ -73,7 +73,7 @@ fun EntryUpdatesPopover(
                             text = pausedSourceText(source),
                             tone = NoticeTone.Info,
                             icon = MaterialSymbols.Rounded.PauseCircle,
-                            actionLabel = stringResource(MR.strings.library_update_report_resume),
+                            actionLabel = stringResource(MR.strings.action_resume),
                             onAction = { onResumeSource(source.id) },
                         )
                     }
@@ -158,7 +158,7 @@ private fun decisionText(status: EntryUpdateStatus?, categories: Map<Long, Categ
             pluralStringResource(
                 MR.plurals.library_update_report_failed_in_a_row,
                 status.consecutiveFailures,
-                status.error ?: stringResource(MR.strings.library_update_report_unknown_error),
+                status.error ?: stringResource(MR.strings.unknown_error),
                 status.consecutiveFailures,
             ),
         )

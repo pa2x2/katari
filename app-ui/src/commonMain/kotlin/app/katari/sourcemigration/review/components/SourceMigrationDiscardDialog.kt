@@ -15,7 +15,7 @@ internal fun SourceMigrationDiscardDialog(
     ConfirmDialog(
         title = stringResource(MR.strings.sourceMigrationReview_discardTitle),
         text = stringResource(MR.strings.sourceMigrationReview_discardMessage),
-        confirmLabel = stringResource(MR.strings.sourceMigrationReview_discardConfirm),
+        confirmLabel = stringResource(MR.strings.action_discard),
         onConfirm = onConfirm,
         onDismissRequest = onDismissRequest,
         destructive = true,

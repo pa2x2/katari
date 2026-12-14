@@ -62,7 +62,7 @@ internal class SavedImageNotifier(private val context: Context) {
     fun onError(error: String?) {
         // Create notification
         with(notificationBuilder) {
-            setContentTitle(context.stringResource(MR.strings.download_notifier_title_error))
+            setContentTitle(context.stringResource(MR.strings.error))
             setContentText(error ?: context.stringResource(MR.strings.unknown_error))
             setSmallIcon(android.R.drawable.ic_menu_report_image)
         }

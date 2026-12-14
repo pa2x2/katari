@@ -92,7 +92,7 @@ internal fun PreparationContent(
         is TranslationPreparation.SystemSetupRequired -> {
             SessionMessage(preparation.reason.message(), compact)
             SessionActionButton(
-                label = stringResource(MR.strings.action_settings),
+                label = stringResource(MR.strings.label_settings),
                 onClick = {
                     onExternalAction(TranslationSessionExternalAction.OpenSetup(preparation.engine))
                 },

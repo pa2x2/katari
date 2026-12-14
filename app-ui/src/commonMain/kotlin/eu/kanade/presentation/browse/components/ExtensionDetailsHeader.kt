@@ -90,15 +90,15 @@ internal fun ExtensionDetailsHeader(
         }
 
         InfoTileRow {
-            InfoTile(value = extension.versionName, label = stringResource(MR.strings.ext_info_version))
+            InfoTile(value = extension.versionName, label = stringResource(MR.strings.version))
             InfoTile(
                 value = LocaleHelper.getSourceDisplayName(extension.lang, context),
-                label = stringResource(MR.strings.ext_info_language),
+                label = stringResource(MR.strings.language),
             )
             if (contentWarning != null) {
                 InfoTile(
                     value = stringResource(contentWarning.title),
-                    label = stringResource(MR.strings.ext_info_warning),
+                    label = stringResource(MR.strings.label_warning),
                     valueTone = contentWarning.tone,
                     onClick = onClickContentWarning,
                 )
@@ -110,7 +110,7 @@ internal fun ExtensionDetailsHeader(
             horizontalArrangement = Arrangement.spacedBy(spacing.s),
         ) {
             Button(
-                label = stringResource(MR.strings.ext_uninstall),
+                label = stringResource(MR.strings.action_uninstall),
                 onClick = onClickUninstall,
                 modifier = Modifier.weight(1f),
                 style = ButtonStyle.Tonal,

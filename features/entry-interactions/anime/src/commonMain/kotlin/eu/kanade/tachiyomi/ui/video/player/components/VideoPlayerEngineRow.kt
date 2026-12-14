@@ -28,7 +28,7 @@ internal fun VideoPlayerEngineRow(
 ) {
     val reason = choice.autoReason?.takeIf { choice.override == null }
     ChipsRow(
-        title = stringResource(MR.strings.anime_player_engine),
+        title = stringResource(MR.strings.player),
         supportingText = when {
             reason != null -> stringResource(reason.line)
             !choice.mpvUsable -> stringResource(MR.strings.anime_player_engine_mpv_missing)

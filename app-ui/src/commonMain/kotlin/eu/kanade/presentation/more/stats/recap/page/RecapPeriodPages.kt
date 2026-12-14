@@ -160,7 +160,7 @@ internal fun RecapTotalCountUp(durationMillis: Long, order: Int, compact: Boolea
     val value = total.value
     val formats = rememberRecapFormats()
     // Under a minute there is nothing to count up to, so the bound shows from the start.
-    val lessThanMinute = stringResource(MR.strings.statistics_recap_less_than, formats.number(value))
+    val lessThanMinute = "<${formats.number(value)}"
     val format: (Long) -> String = if (total.underMinute) { _ -> lessThanMinute } else formats::number
     val unit = pluralStringResource(
         if (total.inHours) MR.plurals.statistics_recap_hours_unit else MR.plurals.statistics_recap_minutes_unit,

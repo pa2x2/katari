@@ -65,7 +65,7 @@ class NotificationReceiver : BroadcastReceiver() {
             )
             if (!opened) {
                 withContext(Dispatchers.Main) {
-                    context.toast(context.stringResource(MR.strings.chapter_error))
+                    context.toast(context.stringResource(MR.strings.error))
                 }
             }
         }

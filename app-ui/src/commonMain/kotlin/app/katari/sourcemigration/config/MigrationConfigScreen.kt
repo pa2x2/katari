@@ -137,7 +137,7 @@ class MigrationConfigScreen private constructor(
                         AppBarActions(
                             listOf(
                                 AppBar.Action(
-                                    title = stringResource(MR.strings.migrationConfigScreen_selectAllLabel),
+                                    title = stringResource(MR.strings.action_select_all),
                                     icon = MaterialSymbols.Rounded.SelectAll,
                                     onClick = { viewModel.toggleSelection(SelectionConfig.All) },
                                 ),
@@ -163,7 +163,7 @@ class MigrationConfigScreen private constructor(
             },
             floatingActionButton = {
                 FloatingActionButton(
-                    label = stringResource(MR.strings.migrationConfigScreen_continueButtonText),
+                    label = stringResource(MR.strings.action_continue),
                     icon = MaterialSymbols.AutoMirroredRounded.ArrowForward,
                     onClick = {
                         if (state.selectedSourceIds.isNotEmpty()) {

@@ -64,7 +64,7 @@ internal fun ImmersiveViewActionButtons(actions: ImmersiveViewActions) {
                 if (fullScreen.isFullScreen) {
                     MR.strings.action_exit_full_screen
                 } else {
-                    MR.strings.action_enter_full_screen
+                    MR.strings.full_screen
                 },
             ),
             icon = if (fullScreen.isFullScreen) {

@@ -19,7 +19,7 @@ internal fun PictureFraming.label(): String = when (this) {
     PictureFraming.Fill -> stringResource(MR.strings.anime_playback_picture_fill)
     is PictureFraming.Zoom -> {
         val format = remember { NumberFormat.getNumberInstance().apply { maximumFractionDigits = 2 } }
-        stringResource(MR.strings.anime_playback_picture_zoom, format.format(scale))
+        "${format.format(scale)}×"
     }
 }
 

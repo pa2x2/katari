@@ -18,11 +18,11 @@ import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.action_pause
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.sourceMigration_discoveryProgress
+import tachiyomi.i18n.sourceMigration_findingReplacements
 import tachiyomi.i18n.sourceMigration_notification_completeText
 import tachiyomi.i18n.sourceMigration_notification_completeTitle
-import tachiyomi.i18n.sourceMigration_notification_discoveryProgress
 import tachiyomi.i18n.sourceMigration_notification_discoveryStarting
-import tachiyomi.i18n.sourceMigration_notification_discoveryTitle
 import tachiyomi.i18n.sourceMigration_notification_executionProgress
 import tachiyomi.i18n.sourceMigration_notification_executionStarting
 import tachiyomi.i18n.sourceMigration_notification_executionTitle
@@ -45,9 +45,9 @@ class SourceMigrationNotifier(
 ) {
     fun discoveryProgress(sessionId: SourceMigrationSessionId, completed: Int, total: Int) = progress(
         sessionId,
-        MR.strings.sourceMigration_notification_discoveryTitle,
+        MR.strings.sourceMigration_findingReplacements,
         if (total > 0) {
-            context.stringResource(MR.strings.sourceMigration_notification_discoveryProgress, completed, total)
+            context.stringResource(MR.strings.sourceMigration_discoveryProgress, completed, total)
         } else {
             context.stringResource(MR.strings.sourceMigration_notification_discoveryStarting)
         },

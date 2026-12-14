@@ -25,7 +25,7 @@ internal fun RowScope.BookDocumentReadingModeShortcut(
     val description = stringResource(mode.effectiveValue.stringRes)
     ReaderChromeBottomBarAction(
         icon = mode.effectiveValue.icon,
-        contentDescription = stringResource(MR.strings.viewer),
+        contentDescription = stringResource(MR.strings.pref_category_reading_mode),
         onClick = onClick,
         modifier = Modifier.semantics { stateDescription = description },
     )

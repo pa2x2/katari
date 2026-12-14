@@ -63,15 +63,9 @@ internal class AnimeChildListProcessor(
 
                 val position = formatPlaybackTimestamp(playbackState.positionMs)
                 val label = if (playbackState.durationMs > 0L) {
-                    EntryChildProgressLabel(
-                        resource = MR.strings.episode_progress_timestamp,
-                        args = listOf(position, formatPlaybackTimestamp(playbackState.durationMs)),
-                    )
+                    EntryChildProgressLabel.Text("$position / ${formatPlaybackTimestamp(playbackState.durationMs)}")
                 } else {
-                    EntryChildProgressLabel(
-                        resource = MR.strings.episode_progress_position,
-                        args = listOf(position),
-                    )
+                    EntryChildProgressLabel.Text(position)
                 }
 
                 episode.id to label

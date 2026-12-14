@@ -117,7 +117,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                         0 to stringResource(MR.strings.white_background),
                         3 to stringResource(MR.strings.automatic_background),
                     ),
-                    title = stringResource(MR.strings.pref_reader_theme),
+                    title = stringResource(MR.strings.background_color),
                 ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = settings.profilePreference(settingBinder, settings.display.showStatusBar),
@@ -389,7 +389,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
             settings.profilePreference(settingBinder, settings.navigation.verticalNavigatorHeight)
 
         return Preference.PreferenceGroup(
-            title = stringResource(MR.strings.pref_reader_navigation),
+            title = stringResource(MR.strings.navigation),
             preferenceItems = listOf(
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readWithVolumeKeysPref,

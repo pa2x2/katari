@@ -26,7 +26,7 @@ internal fun MpvAddonUpdateCheckRow(controller: MpvAddonController, preferences:
 
     CheckForUpdatesRow(
         subtitle = when {
-            checking -> stringResource(MR.strings.app_update_checking)
+            checking -> stringResource(MR.strings.checking)
             update != null -> stringResource(MR.strings.app_update_version_available, update.release.version)
             check == MpvAddonUpdateCheck.UpToDate ->
                 stringResource(MR.strings.app_update_up_to_date, checkedTime(lastCheckedAt))

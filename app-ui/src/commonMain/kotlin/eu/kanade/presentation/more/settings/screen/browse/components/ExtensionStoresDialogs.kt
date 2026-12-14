@@ -45,7 +45,7 @@ fun ExtensionStoreCreateDialog(
 
     Dialog(
         onDismissRequest = onDismissRequest,
-        title = stringResource(MR.strings.extensionStoresScreen_addStore_title),
+        title = stringResource(MR.strings.action_addExtensionStore),
         confirm = DialogAction(
             label = stringResource(addLabel(processing)),
             onClick = { onCreate(state.text.toString()) },
@@ -120,7 +120,7 @@ fun ExtensionStoreConfirmDialog(
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
-        title = stringResource(MR.strings.extensionStoresScreen_addStore_title),
+        title = stringResource(MR.strings.action_addExtensionStore),
         confirm = DialogAction(
             label = stringResource(addLabel(processing)),
             onClick = onCreate,

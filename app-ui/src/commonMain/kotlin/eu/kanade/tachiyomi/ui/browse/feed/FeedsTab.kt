@@ -106,7 +106,7 @@ fun Screen.feedsTab(contentMode: SourceFeedContentMode = SourceFeedContentMode.B
     var timelineRefresh by remember { mutableStateOf<FeedTimelineRefresh?>(null) }
 
     return TabContent(
-        titleRes = MR.strings.browse_feeds,
+        titleRes = MR.strings.feeds,
         chromeVisible = { feedViewMode == FeedViewMode.Regular },
         tabLabel = if (
             singleEnabledFeed != null && singleEnabledFeedSource != null && singleEnabledFeedPreset != null

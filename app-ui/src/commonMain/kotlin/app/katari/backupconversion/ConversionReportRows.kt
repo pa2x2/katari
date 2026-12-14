@@ -246,19 +246,19 @@ private fun ConversionReport.Name.place(): String? = when (this) {
     // An unnamed source by its number, so two of them can be told apart (D114)
     is ConversionReport.Name.Source -> listOf(identity.externalId.toString()).takeIf { text == null }
     is ConversionReport.Name.Text, is ConversionReport.Name.Part, is ConversionReport.Name.NewerPart -> null
-}?.reduceOrNull { outer, inner -> stringResource(MR.strings.backup_conversion_place, outer, inner) }
+}?.takeIf { it.isNotEmpty() }?.joinToString(" › ")
 
 private val Kind.title: StringResource
     get() = when (this) {
-        Kind.LIBRARY -> MR.strings.backup_conversion_kind_library
-        Kind.CATEGORIES -> MR.strings.backup_conversion_kind_categories
+        Kind.LIBRARY -> MR.strings.label_library
+        Kind.CATEGORIES -> MR.strings.categories
         Kind.PROGRESS_AND_HISTORY -> MR.strings.backup_conversion_kind_progress
-        Kind.MERGED_ENTRIES -> MR.strings.backup_conversion_kind_merged
+        Kind.MERGED_ENTRIES -> MR.strings.merged_entries
         Kind.CUSTOM_INFO -> MR.strings.backup_conversion_kind_custom_info
-        Kind.APP_SETTINGS -> MR.strings.backup_conversion_kind_app_settings
-        Kind.EXTENSION_SETTINGS -> MR.strings.backup_conversion_kind_extension_settings
-        Kind.EXTENSION_STORES -> MR.strings.backup_conversion_kind_extension_stores
-        Kind.INSTALLED_EXTENSIONS -> MR.strings.backup_conversion_kind_installed_extensions
+        Kind.APP_SETTINGS -> MR.strings.app_settings
+        Kind.EXTENSION_SETTINGS -> MR.strings.extension_settings
+        Kind.EXTENSION_STORES -> MR.strings.extensionStores
+        Kind.INSTALLED_EXTENSIONS -> MR.strings.installed_extensions
         Kind.TRACKERS -> MR.strings.backup_conversion_kind_trackers
         Kind.APP_SPECIFIC -> MR.strings.backup_conversion_kind_other
         Kind.NEWER_PARTS -> MR.strings.backup_conversion_kind_newer_parts

@@ -39,7 +39,7 @@ internal fun videoPlayerEpisodeLine(
     return when {
         memberTitle == null -> episode.orEmpty()
         episode.isNullOrEmpty() -> memberTitle
-        else -> stringResource(MR.strings.anime_playback_member_episode, memberTitle, episode)
+        else -> "$memberTitle · $episode"
     }
 }
 
@@ -52,7 +52,7 @@ internal fun videoPlayerWindowTitle(
     episodeNumber: Double,
 ): String {
     val episode = videoPlayerEpisodeLine(series, memberTitle, episodeName, episodeNumber)
-    return if (episode.isEmpty()) series else stringResource(MR.strings.anime_playback_window_title, series, episode)
+    return if (episode.isEmpty()) series else "$series · $episode"
 }
 
 /** Back and the title and episode being watched: the start of the top bar, and all of it while an episode loads. */

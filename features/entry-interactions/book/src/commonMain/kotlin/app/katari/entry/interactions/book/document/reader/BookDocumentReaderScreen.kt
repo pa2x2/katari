@@ -461,7 +461,7 @@ internal fun BookDocumentReaderScreen(
                                     )
                                     ReaderChromeBottomBarAction(
                                         icon = MaterialSymbols.Rounded.Settings,
-                                        contentDescription = stringResource(MR.strings.action_settings),
+                                        contentDescription = stringResource(MR.strings.label_settings),
                                         onClick = { openSettings(null) },
                                     )
                                 }
@@ -477,9 +477,9 @@ internal fun BookDocumentReaderScreen(
                         ProgressOfferNote(
                             deviceName = progressOffer.deviceName,
                             place = stringResource(
-                                MR.strings.sync_handoff_position_percent,
+                                MR.strings.list_pair,
                                 progressOffer.chapter.name,
-                                progressOffer.percent,
+                                stringResource(MR.strings.percent, progressOffer.percent),
                             ),
                             onGoThere = onGoToProgressOffer,
                             onDismiss = onDismissProgressOffer,

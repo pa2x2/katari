@@ -72,7 +72,7 @@ internal fun WebViewTopBar(
                                 )
                             },
                             AppBar.Action(
-                                title = stringResource(MR.strings.action_webview_back),
+                                title = stringResource(MR.strings.action_back),
                                 icon = MaterialSymbols.AutoMirroredRounded.ArrowBack,
                                 onClick = { if (page.canGoBack) page.goBack() },
                                 enabled = page.canGoBack,
@@ -85,7 +85,7 @@ internal fun WebViewTopBar(
                                 shortcut = forwardShortcut(),
                             ),
                             AppBar.OverflowAction(
-                                title = stringResource(MR.strings.action_webview_refresh),
+                                title = stringResource(MR.strings.action_refresh),
                                 onClick = page::reload,
                                 icon = MaterialSymbols.Rounded.Refresh,
                                 shortcut = reloadShortcut(),
@@ -165,7 +165,7 @@ private fun forwardShortcut() = KeyboardShortcut(
 @Composable
 private fun reloadShortcut() = ScreenShortcuts.Refresh.let { refresh ->
     refresh.copy(
-        label = stringResource(MR.strings.action_webview_refresh),
+        label = stringResource(MR.strings.action_refresh),
         keys = refresh.keys + ShortcutKeys.Chord(Key.R, "R", ctrl = true),
     )
 }

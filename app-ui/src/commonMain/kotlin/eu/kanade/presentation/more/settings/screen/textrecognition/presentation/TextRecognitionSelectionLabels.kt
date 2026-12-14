@@ -26,7 +26,7 @@ internal fun TextRecognitionHostActions.resolutionLabel(resolution: TextRecognit
             val name = resolution.preset?.displayName ?: componentNames(resolution.pipeline)
             val provider = resolution.preset?.provider?.let { id -> providers.firstOrNull { it.id == id } }
             if (resolution.origin == TextRecognitionPipelineOrigin.OtherEngine && provider != null) {
-                stringResource(MR.strings.text_recognition_settings_via_other_engine, name, provider.name)
+                stringResource(MR.strings.provided_by, name, provider.name)
             } else {
                 name
             }

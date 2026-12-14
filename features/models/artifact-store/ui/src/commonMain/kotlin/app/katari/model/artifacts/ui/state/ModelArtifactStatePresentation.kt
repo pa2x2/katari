@@ -15,7 +15,7 @@ fun modelArtifactStateLabel(descriptor: ModelArtifactDescriptor, state: ModelArt
         formatModelArtifactSize(descriptor.sizeBytes),
     )
     is ModelArtifactState.Downloading -> stringResource(
-        MR.strings.model_artifacts_state_downloading,
+        MR.strings.downloading_amount_of_total,
         formatModelArtifactSize(state.downloadedBytes),
         formatModelArtifactSize(state.totalBytes),
     )

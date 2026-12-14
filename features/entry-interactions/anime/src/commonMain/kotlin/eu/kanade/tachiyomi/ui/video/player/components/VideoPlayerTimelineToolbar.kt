@@ -73,7 +73,7 @@ internal fun VideoPlayerTimelineToolbar(
             Box(modifier = Modifier.mediaToolbarSlot(trailing = settingsTrailing)) {
                 IconButton(
                     icon = MaterialSymbols.Rounded.Subtitles,
-                    contentDescription = stringResource(MR.strings.anime_playback_subtitles),
+                    contentDescription = stringResource(MR.strings.pref_anime_subtitles),
                     onClick = onOpenSubtitles,
                     modifier = Modifier.mediaControl(),
                     size = IconButtonSize.Large,
@@ -121,7 +121,7 @@ internal fun VideoPlayerTimelineToolbar(
                         if (fullScreen) {
                             MR.strings.action_exit_full_screen
                         } else {
-                            MR.strings.action_enter_full_screen
+                            MR.strings.full_screen
                         },
                     ),
                     onClick = onToggleFullScreen,

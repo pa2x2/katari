@@ -59,7 +59,7 @@ private fun mangaReader(manga: MangaReaderSettings, profileStore: ProfileStore):
             profileStore.booleanPreference(colorFilter.colorFilter.profilePreference),
         ),
         valueSetting(
-            MR.strings.sync_setting_color_filter_color,
+            MR.strings.color_filter_color,
             profileStore.intPreference(colorFilter.colorFilterValue.profilePreference),
         ) { argb -> "#" + argb.toUInt().toString(HEX).padStart(ARGB_DIGITS, '0').uppercase() },
         valueSetting(

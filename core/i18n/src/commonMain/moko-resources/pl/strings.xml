@@ -6,7 +6,6 @@
     <string name="history">Historia</string>
     <string name="label_settings">Ustawienia</string>
     <string name="label_download_queue">Kolejka pobierania</string>
-    <string name="action_settings">Ustawienia</string>
     <string name="action_filter">Filtry</string>
     <string name="action_filter_unread">Nieprzeczytane</string>
     <string name="action_search">Szukaj</string>
@@ -53,14 +52,12 @@
     <string name="app_not_available">Aplikacja niedostępna</string>
     <string name="pref_category_general">Ogólne</string>
     <string name="pref_category_reader">Czytnik</string>
-    <string name="pref_category_downloads">Pobieranie</string>
+    <string name="downloads">Pobieranie</string>
     <string name="pref_category_advanced">Zaawansowane</string>
     <string name="pref_category_about">O aplikacji</string>
     <string name="remove_from_library">Usuń z biblioteki</string>
     <string name="display_mode_chapter">Rozdział %1$s</string>
-    <string name="chapter_error">Błąd</string>
-    <string name="chapter_paused">Wstrzymane</string>
-    <string name="manga_download">Pobierz</string>
+    <string name="error">Błąd</string>
     <string name="download_unread">Pobierz nieprzeczytane</string>
     <string name="confirm_delete_chapters">Czy na pewno chcesz usunąć wybrane rozdziały?</string>
     <string name="completed">Ukończone</string>
@@ -72,7 +69,6 @@
     <string name="chapter_progress">Strona: %1$d</string>
     <string name="no_next_chapter">Nie znaleziono następnego rozdziału</string>
     <string name="information_empty_library">Twoja biblioteka jest pusta</string>
-    <string name="download_notifier_title_error">Błąd</string>
     <string name="download_notifier_unknown_error">Podczas pobierania rozdziału wystąpił nieoczekiwany błąd</string>
     <string name="download_notifier_download_paused">Wstrzymano pobieranie</string>
     <string name="action_sort_alpha">Alfabetycznie</string>
@@ -85,7 +81,6 @@
     <string name="show_title">Tytuł</string>
     <string name="show_chapter_number">Numer rozdziału</string>
     <string name="pref_library_update_interval">Automatyczne aktualizacje</string>
-    <string name="update_never">Wyłączone</string>
     <string name="update_6hour">Co 6 godzin</string>
     <string name="update_12hour">Co 12 godzin</string>
     <string name="update_24hour">Co 1 dzień</string>
@@ -103,7 +98,7 @@
     <string name="pref_custom_color_filter">Niestandardowy filtr kolorów</string>
     <string name="pref_read_with_volume_keys">Przyciski głośności</string>
     <string name="pref_read_with_volume_keys_inverted">Odwróć przyciski głośności</string>
-    <string name="pref_reader_theme">Kolor tła</string>
+    <string name="background_color">Kolor tła</string>
     <string name="white_background">Biały</string>
     <string name="black_background">Czarny</string>
     <string name="left_to_right_viewer">Od lewej do prawej</string>
@@ -140,7 +135,7 @@
     <string name="fifth_to_last">5 rozdziałów do tyłu</string>
     <string name="pref_download_new">Pobieraj nowe rozdziały</string>
     <string name="manga">Biblioteka</string>
-    <string name="pref_reader_navigation">Nawigacja</string>
+    <string name="navigation">Nawigacja</string>
     <string name="pref_create_backup">Utwórz kopię zapasową</string>
     <string name="pref_restore_backup">Przywróć kopię zapasową</string>
     <string name="restoring_backup">Przywracanie kopii zapasowej</string>
@@ -160,7 +155,6 @@
     <string name="licensed">Licencjonowane</string>
     <string name="delete_downloads_for_manga">Usunąć pobrane rozdziały?</string>
     <string name="sort_by_source">Według źródła</string>
-    <string name="sort_by_number">Według numeru rozdziału</string>
     <string name="dialog_with_checkbox_remove_description">To usunie datę przeczytania tego rozdziału. Na pewno?</string>
     <string name="dialog_with_checkbox_reset">Resetuj wszystkie rozdziały dla tego wpisu</string>
     <string name="snack_add_to_library">Dodać do biblioteki?</string>
@@ -179,26 +173,24 @@
     <string name="latest">Najnowsze</string>
     <string name="action_display_download_badge">Pobrane rozdziały</string>
     <string name="label_extensions">Rozszerzenia</string>
-    <string name="ext_install">Zainstaluj</string>
     <string name="ext_pending">Oczekujące</string>
     <string name="ext_downloading">Pobieranie</string>
     <string name="ext_installing">Instalowanie</string>
     <string name="ext_installed">Zainstalowano</string>
-    <string name="ext_uninstall">Odinstaluj</string>
+    <string name="action_uninstall">Odinstaluj</string>
     <string name="double_tap_anim_speed_0">Bez animacji</string>
     <string name="double_tap_anim_speed_normal">Normalna</string>
     <string name="double_tap_anim_speed_fast">Szybka</string>
     <string name="label_migration">Migracja</string>
     <string name="copied_to_clipboard">Skopiowano do schowka: \n %1$s</string>
-    <string name="copy">Kopiuj</string>
+    <string name="action_copy">Kopiuj</string>
     <string name="label_extension_info">Szczegóły rozszerzenia</string>
-    <string name="ext_update">Aktualizuj</string>
+    <string name="action_update">Aktualizuj</string>
     <string name="ext_trust">Ufaj</string>
     <string name="ext_untrusted">Niezaufane</string>
     <string name="untrusted_extension">Niezaufane rozszerzenie</string>
     <string name="untrusted_extension_message">To rozszerzenie było podpisane niezaufanym certyfikatem i nie zostało aktywowane. \n \nZłośliwe rozszerzenie może odczytać dane logowania albo uruchomić złośliwy kod. \n \nUfając temu rozszerzeniu akceptujesz to zagrożenie.</string>
     <string name="migration_dialog_what_to_include">Zaznacz dane do zawarcia</string>
-    <string name="migrate">Migruj</string>
     <string name="pager_viewer">Widok stron</string>
     <string name="source_not_installed">Nie zainstalowano źródła: %1$s</string>
     <string name="transition_finished">Przeczytany:</string>
@@ -217,13 +209,12 @@
     <string name="filter_mode_lighten">Rozjaśnienie</string>
     <string name="filter_mode_darken">Ściemnienie</string>
     <string name="label_help">Pomoc</string>
-    <string name="action_webview_back">Wstecz</string>
+    <string name="action_back">Wstecz</string>
     <string name="filter_mode_screen">Ekran</string>
     <string name="no_results_found">Nie znaleziono wyników</string>
     <string name="migration_selection_prompt">Wybierz źródło, z którego chcesz migrować</string>
     <string name="action_webview_forward">Dalej</string>
-    <string name="action_webview_refresh">Odśwież</string>
-    <string name="pref_category_library">Biblioteka</string>
+    <string name="action_refresh">Odśwież</string>
     <string name="ext_obsolete">Przestarzałe</string>
     <string name="obsolete_extension_message">To rozszerzenie nie jest już dostępne i może nie funkcjonować prawidłowo, powodując problemy z aplikacją. Zalecamy odinstalowanie go.</string>
     <string name="pref_date_format">Format daty</string>
@@ -238,7 +229,7 @@
     <string name="label_more">Więcej</string>
     <string name="secure_screen_summary">Ukrywa zawartość ekranu przy przełączaniu między aplikacjami i blokuj zrzuty ekranu</string>
     <string name="lock_never">Nigdy</string>
-    <string name="lock_always">Zawsze</string>
+    <string name="always">Zawsze</string>
     <string name="lock_with_biometrics">Wymagaj odblokowania</string>
     <string name="pref_category_security">Bezpieczeństwo i prywatność</string>
     <string name="pref_manage_notifications">Zarządzaj powiadomieniami</string>
@@ -254,7 +245,6 @@
     <string name="action_sort_latest_chapter">Ostatni rozdział</string>
     <string name="action_menu">Menu</string>
     <string name="label_sources">Źródła</string>
-    <string name="notification_chapters_single">Rozdział %1$s</string>
     <string name="updating_library">Aktualizowanie biblioteki</string>
     <string name="manga_info_collapse">Mniej</string>
     <string name="add_to_library">Dodaj do biblioteki</string>
@@ -282,7 +272,6 @@
     <string name="information_webview_required">WebView jest wymagany do poprawnego działania aplikacji</string>
     <string name="notification_chapters_multiple">Rozdziały %1$s</string>
     <string name="notification_chapters_single_and_more">Rozdział %1$s i %2$d więcej</string>
-    <string name="viewer">Tryb czytania</string>
     <string name="local_source_help_guide">Źródła lokalne - poradnik</string>
     <string name="pref_cutout_short">Pokazuj zawartość w strefie odcięcia</string>
     <string name="action_view_chapters">Przeglądaj rozdziały</string>
@@ -290,7 +279,6 @@
     <string name="restoring_backup_error">Przywracanie kopii zapasowej zakończone niepowodzeniem</string>
     <string name="creating_backup_error">Tworzenie kopii zapasowej zakończone niepowodzeniem</string>
     <string name="pref_category_reading">Czytane</string>
-    <string name="sort_by_upload_date">Po dacie dodania</string>
     <string name="label_data">Dane</string>
     <string name="pref_library_update_refresh_metadata_summary">Sprawdź, czy są nowe okładki i opisy podczas aktualizowania biblioteki</string>
     <string name="pref_library_update_refresh_metadata">Automatycznie odświeżaj metadane</string>
@@ -319,8 +307,8 @@
     <string name="pref_category_theme">Motyw</string>
     <string name="action_sort_date_added">Po dacie dodania</string>
     <string name="action_search_settings">Ustawienia szukania</string>
-    <string name="spen_next_page">Następna strona</string>
-    <string name="spen_previous_page">Poprzednia strona</string>
+    <string name="action_next_page">Następna strona</string>
+    <string name="action_previous_page">Poprzednia strona</string>
     <string name="channel_errors">Błędy</string>
     <string name="channel_complete">Ukończone</string>
     <string name="channel_progress">Postęp</string>
@@ -328,7 +316,7 @@
     <string name="migration_help_guide">Instrukcja przenoszenia źródeł</string>
     <string name="share_page_info">%1$s: %2$s, strona %3$d</string>
     <string name="no_chapters_error">Nie znaleziono rozdziałów</string>
-    <string name="set_chapter_settings_as_default">Ustaw jako domyślne</string>
+    <string name="action_set_as_default">Ustaw jako domyślne</string>
     <string name="also_set_chapter_settings_for_library">Dodatkowo zastosuj do wszystkich wpisów w mojej bibliotece</string>
     <string name="confirm_set_chapter_settings">Jesteś pewien, że chcesz zapisać te ustawienia jako domyślne?</string>
     <string name="chapter_settings">Ustawienia rozdziałów</string>
@@ -394,7 +382,6 @@
     <string name="off">Wyłączone</string>
     <string name="on">Włączone</string>
     <string name="categorized_display_settings">Ustawienia sortowania dla każdej kategorii</string>
-    <string name="action_display_local_badge">Lokalne źródło</string>
     <string name="information_empty_category_dialog">Nie masz jeszcze żadnych kategorii.</string>
     <string name="restrictions">Ograniczenia: %s</string>
     <string name="action_start_downloading_now">Zacznij pobierać teraz</string>
@@ -421,7 +408,7 @@
     <string name="pref_highest">Najwyższy</string>
     <string name="pref_inverted_colors">Odwrócone</string>
     <string name="ext_app_info">Informacje o aplikacji</string>
-    <string name="relative_time_today">Dzisiaj</string>
+    <string name="today">Dzisiaj</string>
     <string name="theme_tealturquoise">Błękitny &amp; Turkusowy</string>
     <string name="theme_midnightdusk">Zmierzch północy</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Zainstaluj i uruchom Shizuku, aby używać go jako instalatora rozszerzeń.</string>
@@ -431,7 +418,7 @@
     <string name="ext_installer_shizuku_stopped">Shizuku nie jest aktywne</string>
     <string name="pref_verbose_logging_summary">Zapisuje szczegółowe logi w logu systemu (obniża wydajność aplikacji)</string>
     <string name="action_sort_count">Ilość wejść</string>
-    <string name="action_display_language_badge">Język</string>
+    <string name="language">Język</string>
     <string name="label_warning">Ostrzeżenie</string>
     <string name="update_72hour">Co 3 dni</string>
     <string name="ext_update_all">Zaktualizuj wszystko</string>
@@ -452,7 +439,6 @@
     <string name="action_sort_unread_count">Ilość nieprzeczytanych</string>
     <string name="update_check_open">Otwórz na GitHubie</string>
     <string name="pref_reset_viewer_flags_success">Reset wszystkich ustawień czytnika</string>
-    <string name="ext_info_version">Wersja</string>
     <string name="not_installed">Niezainstalowane</string>
     <string name="theme_lavender">Lawenda</string>
     <string name="pref_app_language">Język aplikacji</string>
@@ -466,7 +452,6 @@
     <string name="description_placeholder">Brak opisu</string>
     <string name="source_empty_screen">Nie znaleziono źródła</string>
     <string name="empty_screen">Cóż, to troszkę niezręczne</string>
-    <string name="ext_info_language">Język</string>
     <string name="custom_cover">Niestandardowa okładka</string>
     <string name="network_not_metered">Tylko na nielimitowanych połączeniach</string>
     <string name="pref_reset_viewer_flags">Resetowanie ustawień czytników serii</string>
@@ -546,7 +531,7 @@
     <string name="action_menu_overflow_description">Więcej opcji</string>
     <string name="scanlator">Scanlator</string>
     <string name="onboarding_action_skip">Pomiń</string>
-    <string name="onboarding_action_next">Następny</string>
+    <string name="action_next">Następny</string>
     <string name="onboarding_permission_ignore_battery_opts">Zużycie baterii w tle</string>
     <string name="notification_updating_progress">Aktualizowanie biblioteki... (%s)</string>
     <string name="source_settings">Ustawienia źródła</string>
@@ -605,7 +590,6 @@
     <string name="onboarding_permission_analytics">Zezwól na analizę danych</string>
     <string name="pref_security">Bezpieczeństwo i prywatność</string>
     <string name="pref_telemetry">Dane użytkownika i dzienniki awarii</string>
-    <string name="ext_remove">Usuń</string>
     <string name="ext_confirm_remove">Usunąć Rozszerzenie?</string>
     <string name="remove_private_extension_message">Czy na pewno chcesz usunąć rozszerzenie \"%s\"?</string>
     <string name="telemetry_summary">Przesyłanie dzienników awarii i danych użytkowania pozwoli nam na zidentyfikowanie i naprawę błędów, poprawę wydajności oraz dopasowanie przyszłych wersji aplikacji do twoich potrzeb</string>
@@ -627,10 +611,7 @@
     <string name="pref_mark_duplicate_read_chapter_read">Oznaczanie duplikowanych rozdziałów jako przeczytane</string>
     <string name="pref_mark_duplicate_read_chapter_read_existing">Po przeczytaniu rozdziału</string>
     <string name="migrationListScreen.matchWithoutChapterToast">Nie znaleziono rozdziałów, wpis nie może zostać użyty do migracji</string>
-    <string name="migrationListScreen.progressDialog.cancelLabel">Anuluj</string>
-    <string name="migrationListScreen.migrateDialog.cancelLabel">Anuluj</string>
-    <string name="migrationListScreen.exitDialog.cancelLabel">Anuluj</string>
-    <string name="migrationListScreen.exitDialog.stopLabel">Stop</string>
+    <string name="action_stop">Stop</string>
     <string name="migrationListScreen.exitDialogTitle">Zatrzymać migrację?</string>
     <string name="migrationListScreen.noMatchFoundText">Nie znaleziono alternatywy</string>
     <string name="artist">Artysta</string>

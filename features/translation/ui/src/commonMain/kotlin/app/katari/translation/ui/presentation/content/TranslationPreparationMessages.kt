@@ -15,8 +15,7 @@ internal fun TranslationSystemSetupReason.message(): String {
             stringResource(MR.strings.translation_service_disabled)
         TranslationSystemSetupReason.LanguageModelsRequired ->
             stringResource(MR.strings.translation_system_setup_required)
-        is TranslationSystemSetupReason.ProviderActionRequired ->
-            stringResource(MR.strings.translation_provider_action_required, description)
+        is TranslationSystemSetupReason.ProviderActionRequired -> description
     }
 }
 

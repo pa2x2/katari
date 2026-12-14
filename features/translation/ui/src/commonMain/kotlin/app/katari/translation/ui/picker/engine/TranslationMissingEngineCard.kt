@@ -24,7 +24,7 @@ internal fun TranslationMissingEngineCard(selected: TranslationEngineId, modifie
             verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
         ) {
             Text(stringResource(MR.strings.translation_engine_missing_title), role = TextRole.SectionTitle)
-            Text(stringResource(MR.strings.translation_engine_missing_id, selected.value), role = TextRole.Body)
+            Text(stringResource(MR.strings.engine_missing_id, selected.value), role = TextRole.Body)
             Text(stringResource(MR.strings.translation_engine_missing_explanation), role = TextRole.Body)
         }
     }

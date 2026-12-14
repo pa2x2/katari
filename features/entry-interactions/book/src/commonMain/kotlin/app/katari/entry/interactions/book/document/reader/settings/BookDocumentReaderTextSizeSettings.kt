@@ -25,16 +25,16 @@ internal fun BookDocumentReaderTextSizeSettings(
     }
 
     StepperRow(
-        title = stringResource(MR.strings.book_document_reader_text_size),
+        title = stringResource(MR.strings.pref_book_document_reader_text_size),
         value = value,
         valueRange = BookDocumentReaderSettings.TEXT_SIZE_RANGE,
         step = BookDocumentReaderSettings.TEXT_SIZE_STEP_PERCENT,
         kind = StepperKind.TextSize,
         valueFormatter = { "$it%" },
         inputSuffix = "%",
-        decreaseContentDescription = stringResource(MR.strings.book_document_reader_decrease_text_size),
-        increaseContentDescription = stringResource(MR.strings.book_document_reader_increase_text_size),
-        editContentDescription = stringResource(MR.strings.book_document_reader_edit_text_size),
+        decreaseContentDescription = stringResource(MR.strings.action_decrease_text_size),
+        increaseContentDescription = stringResource(MR.strings.action_increase_text_size),
+        editContentDescription = stringResource(MR.strings.action_edit_text_size),
         onValueChange = ::updateValue,
         setting = binding.definition.profilePreference,
     )

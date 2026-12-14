@@ -5,7 +5,6 @@
     <string name="manga">서재 항목</string>
     <string name="chapters">회차</string>
     <string name="label_backup">백업 및 복원</string>
-    <string name="action_settings">설정</string>
     <string name="action_filter">필터</string>
     <string name="action_filter_bookmarked">북마크함</string>
     <string name="action_filter_unread">읽지 않음</string>
@@ -55,7 +54,7 @@
     <string name="app_not_available">앱 이용 불가</string>
     <string name="pref_category_general">일반</string>
     <string name="pref_category_reader">뷰어</string>
-    <string name="pref_category_downloads">다운로드</string>
+    <string name="downloads">다운로드</string>
     <string name="pref_category_advanced">고급</string>
     <string name="pref_category_about">정보</string>
     <string name="label_migration">데이터 이전</string>
@@ -63,7 +62,6 @@
     <string name="label_extension_info">확장 앱 정보</string>
     <string name="action_pause">일시중지</string>
     <string name="pref_library_update_interval">자동 업데이트</string>
-    <string name="update_never">끄기</string>
     <string name="update_6hour">6시간</string>
     <string name="update_12hour">12시간</string>
     <string name="update_24hour">1일</string>
@@ -73,8 +71,7 @@
     <string name="pref_library_update_restriction">자동 업데이트 조건</string>
     <string name="charging">충전 중일 때만</string>
     <string name="default_category">기본 카테고리</string>
-    <string name="ext_update">업데이트</string>
-    <string name="ext_install">설치</string>
+    <string name="action_update">업데이트</string>
     <string name="ext_pending">대기 중</string>
     <string name="ext_downloading">다운로드 중</string>
     <string name="ext_installing">설치 중</string>
@@ -92,14 +89,13 @@
     <string name="ext_unsigned_message">이 확장 앱은 서명되지 않았으므로 확인할 서명이 없습니다.</string>
     <string name="ext_malformed_message">이 확장 앱을 불러오는 데 필요한 정보가 없습니다.</string>
     <string name="ext_load_failed_message">이 확장 앱을 불러오는 중 오류가 발생하여 소스를 사용할 수 없습니다.</string>
-    <string name="ext_info_warning">경고</string>
     <string name="ext_content_warning_safe">안전</string>
     <string name="ext_content_warning_mixed">혼합</string>
     <string name="ext_content_warning_nsfw">18+</string>
     <string name="ext_content_warning_mixed_description">이 확장 앱에서 제공하는 소스는 안전한 컨텐츠와 18세 이상 컨텐츠를 모두 포함할 수 있습니다.</string>
     <string name="ext_content_warning_nsfw_description">이 확장 앱의 소스는 주로 18세 이상 컨텐츠로 구성되어 있습니다.</string>
     <string name="information_webview_crashed">WebView가 정지되어 페이지가 닫혔습니다</string>
-    <string name="ext_uninstall">삭제</string>
+    <string name="action_uninstall">삭제</string>
     <string name="untrusted_extension">신뢰할 수 없는 확장 앱</string>
     <string name="untrusted_extension_message">일부 악의적인 확장 앱은 Katari에 저장된 로그인 정보를 읽거나 임의의 코드를 실행할 수도 있습니다. \n \n이 확장 앱을 신뢰하면 이러한 위험에 노출될 수 있습니다.</string>
     <string name="pref_show_page_number">페이지 번호 표시</string>
@@ -160,12 +156,9 @@
     <string name="delete_downloads_for_manga">다운로드된 회차를 삭제하시겠습니까?</string>
     <string name="source_not_installed">소스 미설치: %1$s</string>
     <string name="display_mode_chapter">%1$s화</string>
-    <string name="chapter_error">오류</string>
-    <string name="chapter_paused">일시정지</string>
+    <string name="error">오류</string>
     <string name="show_chapter_number">회차 번호</string>
     <string name="sort_by_source">소스 기준</string>
-    <string name="sort_by_number">회차 번호 기준</string>
-    <string name="manga_download">다운로드</string>
     <string name="download_unread">읽지 않은 회차</string>
     <string name="confirm_delete_chapters">선택된 회차를 삭제하시겠습니까?</string>
     <string name="title">제목</string>
@@ -192,13 +185,12 @@
     <string name="information_no_downloads">다운로드 없음</string>
     <string name="information_no_recent">최근 업데이트 없음</string>
     <string name="download_notifier_downloader_title">다운로더</string>
-    <string name="download_notifier_title_error">오류</string>
     <string name="download_notifier_unknown_error">다운로드 중에 예기치 않은 오류가 발생하였습니다</string>
     <string name="download_notifier_download_paused">다운로드 일시중지됨</string>
     <string name="action_display_download_badge">다운로드한 챕터</string>
     <string name="default_category_summary">항상 물어보기</string>
-    <string name="pref_reader_navigation">네비게이션</string>
-    <string name="pref_reader_theme">배경 색상</string>
+    <string name="navigation">네비게이션</string>
+    <string name="background_color">배경 색상</string>
     <string name="white_background">흰색</string>
     <string name="black_background">검은색</string>
     <string name="pager_viewer">페이지 설정</string>
@@ -222,8 +214,7 @@
     <string name="completed">완결</string>
     <string name="error_category_exists">같은 이름을 가진 카테고리가 이미 존재합니다!</string>
     <string name="migration_dialog_what_to_include">포함할 데이터를 선택하세요</string>
-    <string name="migrate">데이터 이전</string>
-    <string name="copy">복사</string>
+    <string name="action_copy">복사</string>
     <string name="notification_first_add_to_library">이 행동을 하기 전 서재에 항목을 추가해주세요</string>
     <string name="information_empty_library">서재가 비어있습니다</string>
     <string name="channel_common">일반</string>
@@ -247,7 +238,6 @@
     <string name="error_saving_cover">표지 저장 오류</string>
     <string name="cover_saved">표지 저장</string>
     <string name="manga_cover">표지</string>
-    <string name="sort_by_upload_date">업로드 날짜 기준</string>
     <string name="notification_incognito_text">시크릿 모드 끄기</string>
     <string name="label_downloaded_only">다운로드가 완료된 항목만 표시</string>
     <string name="pref_incognito_mode">시크릿 모드</string>
@@ -287,7 +277,7 @@
     <string name="theme_light">라이트</string>
     <string name="theme_system">시스템</string>
     <string name="action_disable_all">모두 비활성화</string>
-    <string name="spen_next_page">다음 페이지</string>
+    <string name="action_next_page">다음 페이지</string>
     <string name="confirm_lock_change">변경 확인을 위해 인증이 필요합니다</string>
     <string name="label_default">기본값</string>
     <string name="action_select_inverse">선택 반전</string>
@@ -309,7 +299,6 @@
     <string name="label_warning">경고</string>
     <string name="rotation_type">회전 설정</string>
     <string name="pref_library_update_refresh_metadata">메타데이터 자동 갱신</string>
-    <string name="viewer">읽기 모드</string>
     <string name="downloaded_only_summary">서재의 모든 항목에 적용됩니다</string>
     <string name="pref_webtoon_side_padding">모서리 여백</string>
     <string name="ext_app_info">앱 정보</string>
@@ -321,7 +310,6 @@
     <string name="pref_date_format">날짜 형식</string>
     <string name="off">비활성화</string>
     <string name="pref_inverted_colors">색 반전</string>
-    <string name="pref_category_library">서재</string>
     <string name="add_to_library">서재에 추가</string>
     <string name="save_chapter_as_cbz">CBZ 파일로 저장</string>
     <string name="secure_screen_summary">화면 보안을 켜면 앱을 전환할 때 내용이 숨겨지며 스크린샷을 찍을 수 없습니다</string>
@@ -331,9 +319,9 @@
     <string name="secure_screen">화면 보안</string>
     <string name="lock_with_biometrics">잠금 해제 필요</string>
     <string name="pref_category_appearance">모양</string>
-    <string name="relative_time_today">오늘</string>
+    <string name="today">오늘</string>
     <string name="pref_category_security">보안 및 개인정보 보호</string>
-    <string name="lock_always">항상</string>
+    <string name="always">항상</string>
     <string name="lock_never">끄기</string>
     <string name="lock_when_idle">자동 잠금</string>
     <string name="hide_notification_content">알림 내용 숨기기</string>
@@ -349,14 +337,14 @@
     <string name="pref_hide_threshold">스크롤 시 메뉴 숨기기 민감도</string>
     <string name="pref_low">낮음</string>
     <string name="pref_reader_actions">조작</string>
-    <string name="action_display_language_badge">언어</string>
+    <string name="language">언어</string>
     <string name="pref_show_reading_mode_summary">뷰어가 켜질 때 현재 읽기 모드를 표시합니다</string>
     <string name="pref_show_navigation_mode_summary">뷰어가 열렸을 때 간략히 표시</string>
     <string name="pref_category_display">디스플레이</string>
     <string name="pref_skip_filtered_chapters">필터링된 회차 건너뛰기</string>
     <string name="pref_highest">매우 높음</string>
     <string name="channel_ext_updates">확장 앱 업데이트</string>
-    <string name="set_chapter_settings_as_default">기본값으로 설정</string>
+    <string name="action_set_as_default">기본값으로 설정</string>
     <string name="pref_manage_notifications">알림 설정</string>
     <string name="also_set_chapter_settings_for_library">서재의 모든 항목에 적용</string>
     <string name="channel_progress">진행 상황</string>
@@ -389,7 +377,6 @@
     <string name="page_list_empty_error">페이지를 찾을 수 없습니다</string>
     <string name="pref_clear_history">내역 삭제</string>
     <string name="clear_history_completed">기록이 삭제되었습니다</string>
-    <string name="notification_chapters_single">%1$s화</string>
     <string name="information_cloudflare_bypass_failure">Cloudflare를 통과하지 못했습니다</string>
     <string name="information_webview_required">Katari 앱의 기능을 사용하려면 WebView가 필요합니다</string>
     <string name="information_webview_outdated">호환성을 위해 WebView 어플리케이션을 업데이트 해 주세요</string>
@@ -411,7 +398,7 @@
     <string name="cancelled">중단</string>
     <string name="no_chapters_error">검색된 회차가 없습니다</string>
     <string name="source_unsupported">지원되지 않는 소스입니다</string>
-    <string name="spen_previous_page">이전 페이지</string>
+    <string name="action_previous_page">이전 페이지</string>
     <string name="action_show_manga">항목 표시</string>
     <string name="action_desc">내림차순</string>
     <string name="theme_monet">다이내믹</string>
@@ -425,7 +412,7 @@
     <string name="action_display_show_tabs">카테고리 탭 보이기</string>
     <string name="action_sort_chapter_fetch_date">챕터를 가져온 날짜순</string>
     <string name="action_sort_count">전체 항목 개수순</string>
-    <string name="action_webview_back">뒤로</string>
+    <string name="action_back">뒤로</string>
     <string name="action_order_by_chapter_number">회차 번호 순</string>
     <string name="action_move_to_top">맨 위로 이동</string>
     <string name="action_order_by_upload_date">업로드 날짜 순</string>
@@ -446,7 +433,6 @@
     <string name="pref_create_folder_per_manga_summary">항목 제목에 따라 폴더 생성</string>
     <string name="migration_help_guide">소스 이전 설명서</string>
     <string name="migration_selection_prompt">원본 소스를 선택하세요</string>
-    <string name="action_display_local_badge">로컬 소스</string>
     <string name="action_display_show_number_of_items">항목 수 보이기</string>
     <string name="action_disable">끄기</string>
     <string name="action_pin">고정</string>
@@ -456,7 +442,7 @@
     <string name="action_webview_forward">앞으로</string>
     <string name="pref_create_folder_per_manga">각각의 폴더에 페이지 저장</string>
     <string name="action_move_to_top_all_for_series">이 시리즈를 맨 위로 이동</string>
-    <string name="action_webview_refresh">새로고침</string>
+    <string name="action_refresh">새로고침</string>
     <string name="theme_greenapple">청사과</string>
     <string name="theme_tako">문어</string>
     <string name="theme_yinyang">음양</string>
@@ -477,8 +463,6 @@
     <string name="action_close">닫기</string>
     <string name="pref_clear_webview_data">WebView 데이터 지우기</string>
     <string name="webview_data_deleted">WebView 데이터 삭제됨</string>
-    <string name="ext_info_version">버전</string>
-    <string name="ext_info_language">언어</string>
     <string name="pref_reset_viewer_flags_summary">모든 시리즈의 읽기 모드와 화면 방향 초기화</string>
     <string name="pref_app_language">앱 언어</string>
     <string name="not_installed">설치되지 않음</string>
@@ -567,7 +551,7 @@
     <string name="no_scanlators_found">스캔레이터가 발견되지 않았습니다</string>
     <string name="onboarding_permission_notifications">알림 권한</string>
     <string name="exclude_scanlators">스캔레이터 제외</string>
-    <string name="onboarding_action_next">다음</string>
+    <string name="action_next">다음</string>
     <string name="onboarding_storage_action_select">폴더를 선택하기</string>
     <string name="onboarding_action_skip">건너뛰기</string>
     <string name="onboarding_permission_ignore_battery_opts_description">시간이 많이 걸리는 서재 업데이트, 다운로드 및 백업 복원이 중단되지 않도록 합니다.</string>
@@ -615,7 +599,6 @@
     <string name="pref_security">보안</string>
     <string name="pref_telemetry">분석 및 크래시 로그</string>
     <string name="telemetry_summary">크래시 로그와 분석 데이터를 전송하면, 문제를 식별 및 해결하며, 성능을 개선하고, 향후 업데이트를 사용자 요구사항에 더 적합하게 만들 수 있습니다</string>
-    <string name="pref_category_extensions">확장 앱</string>
     <string name="pref_allowed_content_warnings">허용 컨텐츠 등급</string>
     <string name="pref_apply_content_warnings_to_installed">설치된 확장 앱에도 적용</string>
     <string name="pref_apply_content_warnings_to_installed_summary">비활성화하면 이미 설치한 확장 앱은 등급과 무관하게 컨텐츠를 불러오고 업데이트합니다</string>
@@ -625,7 +608,6 @@
     <string name="pref_mark_duplicate_read_chapter_read_existing">챕터를 읽은 후</string>
     <string name="pref_mark_duplicate_read_chapter_read_new">새 챕터를 가져온 후</string>
     <string name="pref_hide_missing_chapter_indicators">누락된 챕터 표시 숨기기</string>
-    <string name="ext_remove">제거</string>
     <string name="ext_confirm_remove">확장 앱을 제거하시겠습니까?</string>
     <string name="remove_private_extension_message">정말로 \"%s\" 확장 앱을 제거하시겠습니까?</string>
     <string name="pref_flash_duration">플래시 지속시간</string>
@@ -662,7 +644,6 @@
     <string name="pref_flash_style_white">백색</string>
     <string name="pref_flash_style_white_black">백색 및 흑색</string>
     <string name="migrationConfigScreen.selectedHeader">선택됨</string>
-    <string name="migrationConfigScreen.selectAllLabel">모두 선택</string>
     <string name="migrationConfigScreen.selectNoneLabel">선택 해제</string>
     <string name="pref_disallow_non_ascii_filenames">ASCII가 아닌 파일명 비허용</string>
     <string name="pref_disallow_non_ascii_filenames_details">유니코드를 지원하지 않는 특정 저장 매체와의 호환성을 보장합니다. 이 기능을 활성화하면 원본 폴더와 만화 폴더의 이름을 수동으로 변경해야 합니다. ASCII가 아닌 문자를 해당하는 소문자 UTF-8 16진수 표현으로 대체하여 이름을 변경하십시오. 챕터 파일은 이름을 변경할 필요가 없습니다.</string>
@@ -674,7 +655,7 @@
     <string name="migrationConfigScreen.availableHeader">사용 가능</string>
     <string name="migrationConfigScreen.selectEnabledLabel">활성화된 소스 선택</string>
     <string name="migrationConfigScreen.selectPinnedLabel">고정된 소스 선택</string>
-    <string name="migrationConfigScreen.continueButtonText">계속</string>
+    <string name="action_continue">계속</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">마이그레이션할 데이터</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">마이그레이션 후 현재 항목 다운로드 삭제</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">추가 키워드 (선택사항)</string>
@@ -689,8 +670,6 @@
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">활성화된 경우 가장 진도가 나간 매칭을 선택합니다. 그렇지 않으면 소스 우선순위에 따라 첫 번째 매칭을 선택합니다.</string>
     <string name="migrationListScreenTitle">마이그레이션</string>
     <string name="migrationListScreenTitleWithProgress">마이그레이션 (%1$d/%2$d)</string>
-    <string name="migrationListScreen.copyActionLabel">복사</string>
-    <string name="migrationListScreen.migrateActionLabel">마이그레이션</string>
     <string name="migrationListScreen.noMatchFoundText">대안을 찾을 수 없습니다</string>
     <string name="migrationListScreen.latestChapterLabel">최신: %1$s</string>
     <string name="migrationListScreen.unknownLatestChapter">알 수 없음</string>
@@ -699,18 +678,12 @@
     <string name="migrationListScreen.migrateNowActionLabel">지금 마이그레이션</string>
     <string name="migrationListScreen.copyNowActionLabel">지금 복사</string>
     <string name="migrationListScreen.exitDialogTitle">마이그레이션을 중지하시겠습니까?</string>
-    <string name="migrationListScreen.exitDialog.stopLabel">중지</string>
-    <string name="migrationListScreen.exitDialog.cancelLabel">취소</string>
-    <string name="migrationListScreen.migrateDialog.copyLabel">복사</string>
-    <string name="migrationListScreen.migrateDialog.migrateLabel">마이그레이션</string>
-    <string name="migrationListScreen.migrateDialog.cancelLabel">취소</string>
-    <string name="migrationListScreen.progressDialog.cancelLabel">취소</string>
+    <string name="action_stop">중지</string>
     <string name="migrationListScreen.matchWithoutChapterToast">챕터를 찾을 수 없어 이 항목은 마이그레이션에 사용할 수 없습니다</string>
     <string name="download_bookmarked">북마크됨</string>
     <string name="extensionStores">확장 앱 스토어</string>
     <string name="action.addExtensionStore">확장 앱 스토어 추가</string>
     <string name="extensionStoresScreen.emptyLabel">확장 앱 스토어를 아직 추가하지 않았습니다</string>
-    <string name="extensionStoresScreen.addStore.title">확장 앱 스토어 추가</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">이 확장 앱 스토어는 이미 존재합니다</string>
     <string name="extensionStoresScreen.addStore.processing">진행 중…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">스토어 인덱스 URL</string>

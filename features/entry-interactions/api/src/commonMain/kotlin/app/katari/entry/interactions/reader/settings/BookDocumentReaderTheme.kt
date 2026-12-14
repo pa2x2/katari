@@ -64,7 +64,7 @@ sealed interface BookDocumentReaderTheme {
 /** The name of a preset; null for custom colours, which have none. */
 val BookDocumentReaderTheme.presetNameRes: StringResource?
     get() = when (this) {
-        BookDocumentReaderTheme.App -> MR.strings.book_document_reader_theme_app
+        BookDocumentReaderTheme.App -> MR.strings.pref_app_theme
         BookDocumentReaderTheme.Paper -> MR.strings.book_document_reader_theme_paper
         BookDocumentReaderTheme.Dusk -> MR.strings.book_document_reader_theme_dusk
         BookDocumentReaderTheme.Black -> MR.strings.book_document_reader_theme_black

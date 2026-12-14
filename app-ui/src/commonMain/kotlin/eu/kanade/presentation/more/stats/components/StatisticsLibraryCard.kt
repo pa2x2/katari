@@ -88,7 +88,7 @@ internal fun StatisticsLibraryCard(
 @OptIn(ExperimentalLayoutApi::class)
 private fun ProgressLegend(progress: StatsProgress, color: Color) {
     val labels = listOf(
-        stringResource(MR.strings.statistics_not_started),
+        stringResource(MR.strings.label_not_started),
         stringResource(MR.strings.statistics_in_progress),
         stringResource(MR.strings.statistics_caught_up),
         stringResource(MR.strings.completed),

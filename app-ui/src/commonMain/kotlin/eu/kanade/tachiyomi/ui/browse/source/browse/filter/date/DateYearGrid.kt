@@ -58,11 +58,7 @@ internal fun DateYearGrid(
     Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(
-                    MR.strings.filter_year_page,
-                    state.yearPageStart,
-                    (state.yearPageStart + 11).coerceAtMost(9999),
-                ),
+                "${state.yearPageStart}–${(state.yearPageStart + 11).coerceAtMost(9999)}",
                 modifier = Modifier.weight(1f),
                 role = TextRole.Label,
             )
@@ -102,7 +98,7 @@ internal fun DateYearGrid(
                     keyboardActions = KeyboardActions(onGo = { if (jumpYear != null) jump() }),
                 )
                 Button(
-                    label = stringResource(MR.strings.filter_jump_go),
+                    label = stringResource(MR.strings.action_go),
                     onClick = jump,
                     style = ButtonStyle.Text,
                     enabled = jumpYear != null,

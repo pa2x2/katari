@@ -42,7 +42,7 @@ fun WindowShortcuts(
     KeyboardShortcutHandler(
         KeyboardShortcut(
             id = "window.fullScreen",
-            label = stringResource(MR.strings.keyboard_shortcut_full_screen),
+            label = stringResource(MR.strings.full_screen),
             keys = listOf(ShortcutKeys.Chord(Key.F11, "F11")),
             group = ShortcutGroup.Window,
             reach = ShortcutReach.Window,
@@ -64,7 +64,7 @@ fun WindowShortcuts(
     KeyboardShortcutHandler(
         KeyboardShortcut(
             id = "window.quit",
-            label = stringResource(MR.strings.keyboard_shortcut_quit),
+            label = stringResource(MR.strings.action_quit),
             keys = listOf(ShortcutKeys.Chord(Key.Q, "Q", ctrl = true)),
             group = ShortcutGroup.Window,
             reach = ShortcutReach.Window,

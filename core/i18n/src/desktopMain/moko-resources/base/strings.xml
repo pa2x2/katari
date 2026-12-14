@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="reader_guide_click">Click to turn pages or show the menu</string>
-    <string name="reader_guide_double_click">Double-click to zoom</string>
     <string name="reader_guide_right_click">Right-click for page actions</string>
     <string name="reader_guide_scroll">Scroll to move through pages</string>
     <string name="reader_guide_scroll_zoomed">A zoomed page scrolls first</string>
-    <string name="reader_guide_scroll_zoom">Ctrl and scroll, or pinch, to zoom</string>
+    <string name="guide_scroll_zoom">Ctrl and scroll, or pinch, to zoom</string>
     <string name="reader_guide_keys_turn">← and → turn pages</string>
     <string name="reader_guide_keys_chapter">N and P change chapter</string>
-    <string name="reader_guide_keys_list">? lists every key</string>
+    <string name="guide_keys_list">? lists every key</string>
     <string name="book_reader_guide_drag">Drag to select text</string>
     <string name="book_reader_guide_right_click">Right-click a selection to copy or translate</string>
     <string name="book_reader_guide_scroll_text_size">Ctrl and scroll change the text size</string>
@@ -17,10 +16,8 @@
     <string name="anime_guide_right_click">Right-click for settings</string>
     <string name="anime_guide_scroll_volume">Scroll for volume</string>
     <string name="anime_guide_scroll_dim">Shift and scroll for extra dim</string>
-    <string name="anime_guide_scroll_zoom">Ctrl and scroll, or pinch, to zoom</string>
     <string name="anime_guide_keys_play">Space to play or pause, or hold to play twice as fast</string>
     <string name="anime_guide_keys_seek">← and →: back and forward %d s</string>
-    <string name="anime_guide_keys_list">? lists every key</string>
     <string name="information_cloudflare_help">Click here for help with Cloudflare</string>
     <string name="action_show_errors">Click to see details</string>
     <string name="notification_large_update_warning">Large updates harm sources and may lead to slower updates and also increased battery usage. Click to choose what updates check.</string>
@@ -81,7 +78,6 @@
     <string name="home_navigation_editor_instructions">Drag a destination and drop it exactly where you want it.</string>
     <string name="home_navigation_destination_move_hint">%1$s. Drag to move</string>
     <string name="pref_category_touchpad">Touchpad</string>
-    <string name="pref_touchpad_summary">Natural scrolling</string>
     <string name="pref_natural_scrolling">Natural scrolling</string>
     <string name="natural_scrolling_as_system_on">As the system sets it: on</string>
     <string name="natural_scrolling_as_system_off">As the system sets it: off</string>

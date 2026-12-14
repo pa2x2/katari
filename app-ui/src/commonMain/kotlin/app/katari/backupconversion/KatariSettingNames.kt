@@ -54,7 +54,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "tablet_ui_mode" to MR.strings.pref_tablet_ui_mode,
     )
 
-    val library = MR.strings.pref_category_library
+    val library = MR.strings.label_library
     put(
         listOf(library),
         "pref_display_mode_library" to MR.strings.action_display_mode,
@@ -69,8 +69,8 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
     put(
         listOf(library, MR.strings.overlay_header),
         "display_download_badge" to MR.strings.action_display_download_badge,
-        "display_language_badge" to MR.strings.action_display_language_badge,
-        "display_local_badge" to MR.strings.action_display_local_badge,
+        "display_language_badge" to MR.strings.language,
+        "display_local_badge" to MR.strings.local_source,
         "display_unread_badge" to MR.strings.action_display_unseen_badge,
     )
     put(
@@ -142,7 +142,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "pref_filter_upcoming_included_categories" to MR.strings.categories,
     )
 
-    val libraryUpdates = MR.strings.pref_category_library_updates
+    val libraryUpdates = MR.strings.library_updates
     put(
         listOf(libraryUpdates, MR.strings.library_updates_schedule),
         "pref_library_update_interval_key" to MR.strings.pref_library_update_interval,
@@ -164,7 +164,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "library_update_manga_restriction" to MR.strings.library_updates_skip_when,
     )
 
-    val downloads = MR.strings.pref_category_downloads
+    val downloads = MR.strings.downloads
     put(
         listOf(downloads),
         "pref_download_only_over_wifi_key" to platformPresentation.downloadOnlyOnUnmeteredLabel,
@@ -200,13 +200,13 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         listOf(browse, MR.strings.label_sources),
         "browse_hide_in_library_items" to MR.strings.pref_hide_in_library_items,
         "pref_display_mode_catalogue" to MR.strings.action_display_mode,
-        "source_languages" to MR.strings.backup_conversion_setting_source_languages,
-        SourcePreferences.HIDDEN_SOURCES_KEY to MR.strings.backup_conversion_setting_hidden_sources,
-        SourcePreferences.PINNED_SOURCES_KEY to MR.strings.backup_conversion_setting_pinned_sources,
+        "source_languages" to MR.strings.source_languages,
+        SourcePreferences.HIDDEN_SOURCES_KEY to MR.strings.hidden_sources,
+        SourcePreferences.PINNED_SOURCES_KEY to MR.strings.sources_pinned,
     )
     // Restoring turns Mihon's switch for adult sources into the content warnings allowed
     put(
-        listOf(browse, MR.strings.pref_category_extensions),
+        listOf(browse, MR.strings.label_extensions),
         "enabled_content_warnings" to MR.strings.pref_allowed_content_warnings,
         "show_nsfw_source" to MR.strings.pref_allowed_content_warnings,
         "apply_content_warnings_to_installed" to MR.strings.pref_apply_content_warnings_to_installed,
@@ -248,8 +248,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         AnimePlayerPreferences.DEFAULT_SUBTITLE_POSITION_KEY to MR.strings.anime_playback_subtitle_position,
         AnimePlayerPreferences.DEFAULT_SUBTITLE_TEXT_SIZE_KEY to MR.strings.anime_playback_subtitle_size,
         AnimePlayerPreferences.DEFAULT_SUBTITLE_TEXT_COLOR_KEY to MR.strings.anime_playback_subtitle_text_color,
-        AnimePlayerPreferences.DEFAULT_SUBTITLE_BACKGROUND_COLOR_KEY to
-            MR.strings.anime_playback_subtitle_background_color,
+        AnimePlayerPreferences.DEFAULT_SUBTITLE_BACKGROUND_COLOR_KEY to MR.strings.background_color,
         AnimePlayerPreferences.DEFAULT_SUBTITLE_BACKGROUND_OPACITY_KEY to
             MR.strings.anime_playback_subtitle_background_opacity,
         AnimePlayerPreferences.DEFAULT_SUBTITLE_TEXT_EDGE_KEY to MR.strings.anime_playback_subtitle_text_edge,
@@ -268,7 +267,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         AnimePlayerPreferences.SHOWS_REMAINING_TIME_KEY to MR.strings.anime_playback_show_remaining_time,
     )
 
-    val bookReader = listOf(MR.strings.pref_category_readers, MR.strings.pref_book_document_reader)
+    val bookReader = listOf(MR.strings.pref_category_readers, MR.strings.book_reader)
     put(
         bookReader + MR.strings.pref_category_reading_mode,
         "book_document_reader_reading_mode" to MR.strings.pref_viewer_type,
@@ -276,11 +275,11 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
     )
     put(
         bookReader + MR.strings.pref_category_appearance,
-        "book_document_reader_theme_mode" to MR.strings.pref_book_document_reader_theme,
+        "book_document_reader_theme_mode" to MR.strings.pref_category_theme,
         // Offered in the theme's list after the presets
         "book_document_reader_saved_colors" to MR.strings.sync_setting_saved_colors,
         "book_document_reader_text_size_percent" to MR.strings.pref_book_document_reader_text_size,
-        "book_document_reader_font" to MR.strings.pref_book_document_reader_font,
+        "book_document_reader_font" to MR.strings.font,
         "book_document_reader_text_weight" to MR.strings.pref_book_document_reader_text_weight,
         "book_document_reader_line_spacing" to MR.strings.pref_book_document_reader_line_spacing,
         "book_document_reader_margins" to MR.strings.pref_book_document_reader_margins,
@@ -320,7 +319,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
     put(
         listOf(reader, MR.strings.pref_category_display),
         "pref_default_orientation_type_key" to MR.strings.pref_rotation_type,
-        "pref_reader_theme_key" to MR.strings.pref_reader_theme,
+        "pref_reader_theme_key" to MR.strings.background_color,
         MangaReaderSettings.SHOW_STATUS_BAR_PREFERENCE_KEY to MR.strings.pref_reader_show_status_bar,
         MangaReaderSettings.SHOW_NAVIGATION_BAR_PREFERENCE_KEY to MR.strings.pref_reader_show_navigation_bar,
         "cutout_short" to MR.strings.pref_cutout_short,
@@ -363,7 +362,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "webtoon_disable_zoom_out" to MR.strings.pref_webtoon_disable_zoom_out,
     )
     put(
-        listOf(reader, MR.strings.pref_reader_navigation),
+        listOf(reader, MR.strings.navigation),
         "reader_volume_keys" to MR.strings.pref_read_with_volume_keys,
         "reader_volume_keys_inverted" to MR.strings.pref_read_with_volume_keys_inverted,
         "pref_vertical_navigator" to MR.strings.pref_vertical_navigator,
@@ -383,7 +382,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "pref_custom_brightness_key" to MR.strings.pref_custom_brightness,
         "custom_brightness_value" to MR.strings.backup_conversion_setting_brightness_level,
         "pref_color_filter_key" to MR.strings.pref_custom_color_filter,
-        "color_filter_value" to MR.strings.backup_conversion_setting_color_filter_color,
+        "color_filter_value" to MR.strings.color_filter_color,
         "color_filter_mode" to MR.strings.pref_color_filter_mode,
         "pref_grayscale" to MR.strings.pref_grayscale,
         "pref_inverted_colors" to MR.strings.pref_inverted_colors,

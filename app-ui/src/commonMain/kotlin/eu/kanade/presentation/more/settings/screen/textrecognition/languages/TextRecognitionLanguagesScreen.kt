@@ -56,7 +56,7 @@ internal class TextRecognitionLanguagesScreen : Screen() {
         Scaffold(
             topBar = {
                 AppBar(
-                    title = stringResource(MR.strings.text_recognition_settings_languages),
+                    title = stringResource(MR.strings.languages),
                     navigateUp = navigator::pop,
                 )
             },

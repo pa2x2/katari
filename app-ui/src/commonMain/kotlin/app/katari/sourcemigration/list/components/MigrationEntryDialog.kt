@@ -35,15 +35,15 @@ fun MigrationEntryDialog(
         confirm = DialogAction(
             label = stringResource(
                 resource = if (copy) {
-                    MR.strings.migrationListScreen_migrateDialog_copyLabel
+                    MR.strings.action_copy
                 } else {
-                    MR.strings.migrationListScreen_migrateDialog_migrateLabel
+                    MR.strings.action_migrate
                 },
             ),
             onClick = onMigrate,
         ),
         dismiss = DialogAction(
-            label = stringResource(MR.strings.migrationListScreen_migrateDialog_cancelLabel),
+            label = stringResource(MR.strings.action_cancel),
             onClick = onDismissRequest,
         ),
     ) {

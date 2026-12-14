@@ -39,7 +39,7 @@ internal fun BookDocumentReaderFontSettings(
     val setting by binding.state.collectAsState()
     var picking by remember { mutableStateOf(false) }
     SettingsRow(
-        title = stringResource(MR.strings.pref_book_document_reader_font),
+        title = stringResource(MR.strings.font),
         subtitle = setting.effectiveValue.name(),
         setting = binding.definition.profilePreference,
         onClick = { picking = true },
@@ -79,7 +79,7 @@ private fun BookDocumentReaderFontDialog(
     val choices = BookDocumentReaderFont.system + imported
     val names = choices.associateWith { it.name() }
     ChoiceDialog(
-        title = stringResource(MR.strings.pref_book_document_reader_font),
+        title = stringResource(MR.strings.font),
         options = choices,
         optionLabel = { names.getValue(it) },
         onDismissRequest = onDismiss,

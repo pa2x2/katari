@@ -34,7 +34,7 @@ internal fun DesktopVideoPlayerGuide(seekStepSeconds: Int, onDismiss: () -> Unit
                 title = stringResource(PlatformStrings.anime_guide_scroll_volume),
                 details = listOf(
                     stringResource(PlatformStrings.anime_guide_scroll_dim),
-                    stringResource(PlatformStrings.anime_guide_scroll_zoom),
+                    stringResource(PlatformStrings.guide_scroll_zoom),
                 ),
             ),
             InputGuideHint(
@@ -42,7 +42,7 @@ internal fun DesktopVideoPlayerGuide(seekStepSeconds: Int, onDismiss: () -> Unit
                 title = stringResource(PlatformStrings.anime_guide_keys_play),
                 details = listOf(
                     stringResource(PlatformStrings.anime_guide_keys_seek, seekStepSeconds),
-                    stringResource(PlatformStrings.anime_guide_keys_list),
+                    stringResource(PlatformStrings.guide_keys_list),
                 ),
             ),
         ),

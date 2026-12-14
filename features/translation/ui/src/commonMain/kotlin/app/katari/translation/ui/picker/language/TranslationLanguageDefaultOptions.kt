@@ -15,7 +15,7 @@ fun translationDefaultTargetOption(
 ): TranslationLanguageDefaultOption = TranslationLanguageDefaultOption(
     label = stringResource(
         if (target.followsAppLanguage) {
-            MR.strings.translation_settings_target_app_language
+            MR.strings.pref_app_language
         } else {
             MR.strings.translator_profile_default
         },

@@ -110,7 +110,7 @@ fun ExtensionFilterSheet(
             end = {
                 item(key = "languages-heading") {
                     FilterSectionHeading(
-                        title = stringResource(MR.strings.extension_filter_languages),
+                        title = stringResource(MR.strings.languages),
                         summary = stringResource(MR.strings.extension_filter_languages_summary),
                         trailing = { MenuSyncMark(MenuSettings.SOURCES) },
                     )

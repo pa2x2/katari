@@ -181,7 +181,7 @@ private fun DailyGoalSetting(goalMinutes: Int, onGoalMinutesChange: (Int) -> Uni
                     if (minutes ==
                         0
                     ) {
-                        stringResource(MR.strings.statistics_goal_off)
+                        stringResource(MR.strings.off)
                     } else {
                         formatDuration(minutes * 60_000L)
                     }

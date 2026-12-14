@@ -76,7 +76,7 @@ actual val platformPresentation = PlatformPresentation(
     unmeteredNetworkIcon = MaterialSymbols.Rounded.Public,
     touchpadSettings = SettingsEntryPresentation(
         title = PlatformStrings.pref_category_touchpad,
-        summary = PlatformStrings.pref_touchpad_summary,
+        summary = PlatformStrings.pref_natural_scrolling,
         icon = PlatformSymbols.Rounded.TrackpadInput2,
     ),
     otherAppExtensionsNote = null,

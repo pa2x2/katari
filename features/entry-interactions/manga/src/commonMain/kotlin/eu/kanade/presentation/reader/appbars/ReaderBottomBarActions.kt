@@ -47,7 +47,7 @@ fun RowScope.ReaderBottomBarActions(
     val readingModeDescription = stringResource(readingMode.stringRes)
     ReaderChromeBottomBarAction(
         icon = readingMode.icon,
-        contentDescription = stringResource(MR.strings.viewer),
+        contentDescription = stringResource(MR.strings.pref_category_reading_mode),
         onClick = onClickReadingMode,
         modifier = Modifier.semantics { stateDescription = readingModeDescription },
     )
@@ -96,7 +96,7 @@ fun RowScope.ReaderBottomBarActions(
 
     ReaderChromeBottomBarAction(
         icon = MaterialSymbols.Rounded.Settings,
-        contentDescription = stringResource(MR.strings.action_settings),
+        contentDescription = stringResource(MR.strings.label_settings),
         onClick = onClickSettings,
     )
 }

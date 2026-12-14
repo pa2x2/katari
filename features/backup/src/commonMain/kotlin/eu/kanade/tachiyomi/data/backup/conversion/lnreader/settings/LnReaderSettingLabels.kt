@@ -14,9 +14,9 @@ import tachiyomi.i18n.*
 internal object LnReaderSettingLabels {
     private val general = MR.strings.pref_category_general
     private val appearance = MR.strings.pref_category_appearance
-    private val library = MR.strings.pref_category_library
+    private val library = MR.strings.label_library
     private val reader = MR.strings.pref_category_reader
-    private val navigation = MR.strings.pref_reader_navigation
+    private val navigation = MR.strings.navigation
     private val browseSettings = listOf(MR.strings.browse, MR.strings.backup_conversion_lnreader_place_browse_settings)
     private val customCode = MR.strings.backup_conversion_lnreader_place_custom_code
     private val tts = MR.strings.backup_conversion_lnreader_place_tts
@@ -56,7 +56,7 @@ internal object LnReaderSettingLabels {
     val LIBRARY_RESUME_BUTTON = lnReader(MR.strings.backup_conversion_lnreader_library_resume_button, library, library)
     val UPDATE_LIBRARY_ON_LAUNCH =
         lnReader(MR.strings.backup_conversion_lnreader_update_library_on_launch, library, library)
-    val DEFAULT_CATEGORY = lnReader(MR.strings.backup_conversion_lnreader_default_category, library, library)
+    val DEFAULT_CATEGORY = lnReader(MR.strings.default_category, library, library)
     val AUTOMATIC_BACKUP_LOCATION = lnReader(
         MR.strings.backup_conversion_lnreader_automatic_backup_location,
         MR.strings.backup_conversion_lnreader_place_backup,
@@ -78,7 +78,7 @@ internal object LnReaderSettingLabels {
         *browseSettings.toTypedArray(),
         MR.strings.backup_conversion_lnreader_place_global_search,
     )
-    val LANGUAGES = lnReader(MR.strings.backup_conversion_lnreader_languages, *browseSettings.toTypedArray())
+    val LANGUAGES = lnReader(MR.strings.languages, *browseSettings.toTypedArray())
     val USER_AGENT = lnReader(
         MR.strings.backup_conversion_lnreader_user_agent,
         MR.strings.pref_category_advanced,
@@ -88,7 +88,7 @@ internal object LnReaderSettingLabels {
     val SWIPE_BETWEEN_CHAPTERS =
         lnReader(MR.strings.backup_conversion_lnreader_swipe_between_chapters, reader, navigation)
     val VOLUME_BUTTON_OFFSET = lnReader(MR.strings.backup_conversion_lnreader_volume_button_offset, reader, navigation)
-    val AUTO_SCROLL = lnReader(MR.strings.backup_conversion_lnreader_auto_scroll, reader, navigation)
+    val AUTO_SCROLL = lnReader(MR.strings.pref_auto_scroll, reader, navigation)
     val AUTO_SCROLL_INTERVAL = lnReader(MR.strings.backup_conversion_lnreader_auto_scroll_interval, reader, navigation)
     val AUTO_SCROLL_OFFSET = lnReader(MR.strings.backup_conversion_lnreader_auto_scroll_offset, reader, navigation)
     val VERTICAL_SEEKBAR = lnReader(MR.strings.backup_conversion_lnreader_vertical_seekbar, reader, navigation)
@@ -105,8 +105,8 @@ internal object LnReaderSettingLabels {
     val ENABLE_TTS = lnReader(MR.strings.backup_conversion_lnreader_enable_tts, reader, tts)
     val TTS_ENGINE = lnReader(MR.strings.backup_conversion_lnreader_tts_engine, reader, tts)
     val TTS_VOICE = lnReader(MR.strings.backup_conversion_lnreader_tts_voice, reader, tts)
-    val TTS_SPEED = lnReader(MR.strings.backup_conversion_lnreader_tts_speed, reader, tts)
-    val TTS_PITCH = lnReader(MR.strings.backup_conversion_lnreader_tts_pitch, reader, tts)
+    val TTS_SPEED = lnReader(MR.strings.speed, reader, tts)
+    val TTS_PITCH = lnReader(MR.strings.tts_settings_pitch, reader, tts)
     val TTS_AUTO_PAGE_ADVANCE = lnReader(MR.strings.backup_conversion_lnreader_tts_auto_page_advance, reader, tts)
     val TTS_SCROLL_TO_TOP = lnReader(MR.strings.backup_conversion_lnreader_tts_scroll_to_top, reader, tts)
 
@@ -129,7 +129,7 @@ internal object LnReaderSettingLabels {
             MR.strings.pref_app_theme,
         ),
         "APP_LOCALE" to lnReader(
-            MR.strings.backup_conversion_lnreader_app_language,
+            MR.strings.pref_app_language,
             appearance,
             MR.strings.pref_category_display,
         ),

@@ -195,7 +195,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
                 serverNotice.playingServer,
             ),
             modifier = Modifier.align(Alignment.TopCenter),
-            actionLabel = stringResource(MR.strings.anime_playback_change),
+            actionLabel = stringResource(MR.strings.action_change),
             onAction = {
                 viewModel.dismissServerNotice()
                 actions.openSettings(VideoPlayerSettingsSection.Server)
@@ -309,7 +309,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
                 viewModel.dismissSwitchFailure()
                 viewModel.retrySwitch()
             },
-            secondActionLabel = section?.let { stringResource(MR.strings.anime_playback_change) },
+            secondActionLabel = section?.let { stringResource(MR.strings.action_change) },
             onSecondAction = {
                 viewModel.dismissSwitchFailure()
                 section?.let(actions.openSettings)

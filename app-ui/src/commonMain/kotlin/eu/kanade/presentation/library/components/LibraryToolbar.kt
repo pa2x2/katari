@@ -90,7 +90,7 @@ private fun LibraryRegularToolbar(
         title = title.page ?: stringResource(MR.strings.label_library),
         searchQuery = searchQuery,
         onChangeSearchQuery = onSearchQueryChange,
-        placeholderText = title.numberOfEntries?.let { stringResource(MR.strings.search_hint_count, placeholder, it) }
+        placeholderText = title.numberOfEntries?.let { "$placeholder · $it" }
             ?: placeholder,
         actions = {
             val filterTone = if (hasFilters) ContentTone.Active else ContentTone.Inherit

@@ -63,7 +63,7 @@ private fun filterLabel(
         state.needsReviewCount,
     )
     SourceMigrationReviewFilter.NO_MATCH -> stringResource(
-        MR.strings.sourceMigrationReview_filterNoMatch,
+        MR.strings.sourceMigrationReview_noMatch,
         state.noMatchCount,
     )
 }

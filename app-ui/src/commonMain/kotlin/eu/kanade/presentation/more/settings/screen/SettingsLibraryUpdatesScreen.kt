@@ -55,7 +55,7 @@ class SettingsLibraryUpdatesScreen : SearchableSettings() {
 
     @Composable
     @ReadOnlyComposable
-    override fun getTitleRes() = MR.strings.pref_category_library_updates
+    override fun getTitleRes() = MR.strings.library_updates
 
     @Composable
     override fun getPreferences(): List<Preference> {
@@ -119,7 +119,7 @@ class SettingsLibraryUpdatesScreen : SearchableSettings() {
             preferenceItems = listOfNotNull(
                 Preference.PreferenceItem.ListPreference(
                     preference = libraryPreferences.autoUpdateInterval,
-                    entries = mapOf(0 to stringResource(MR.strings.update_never)) + libraryUpdateIntervals(),
+                    entries = mapOf(0 to stringResource(MR.strings.off)) + libraryUpdateIntervals(),
                     title = stringResource(MR.strings.pref_library_update_interval),
                     onValueChanged = {
                         viewModel.setInterval(it)

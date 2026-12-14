@@ -28,8 +28,8 @@ internal class ServerUse(val syncs: Boolean, val backups: BackupDestinationState
 /** The Sync page's switches for syncing and for backups, each of which can be turned off while the other stays. */
 @Composable
 internal fun serverUseGroup(use: ServerUse, actions: SyncPageActions): Preference.PreferenceGroup {
-    val syncTitle = stringResource(MR.strings.sync_use_sync_switch)
-    val backupsTitle = stringResource(MR.strings.sync_use_backups_switch)
+    val syncTitle = stringResource(MR.strings.sync_title)
+    val backupsTitle = stringResource(MR.strings.backups)
     return Preference.PreferenceGroup(
         title = stringResource(MR.strings.sync_use_title),
         preferenceItems = listOfNotNull(
@@ -82,7 +82,7 @@ internal fun notSyncingPreferences(
                     else -> if (headline is SyncHeadline.NotSyncing && headline.backsUp) {
                         account
                     } else {
-                        stringResource(MR.strings.sync_account_on_server, account, link.server.host)
+                        "$account · ${link.server.host}"
                     }
                 },
                 icon = headline?.icon(),

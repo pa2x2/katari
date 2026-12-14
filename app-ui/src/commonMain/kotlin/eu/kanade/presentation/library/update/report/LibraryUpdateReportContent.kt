@@ -108,7 +108,7 @@ fun LibraryUpdateReportContent(
                             pluralStringResource(
                                 MR.plurals.library_update_report_failed_in_a_row,
                                 item.status.consecutiveFailures,
-                                item.status.error ?: stringResource(MR.strings.library_update_report_unknown_error),
+                                item.status.error ?: stringResource(MR.strings.unknown_error),
                                 item.status.consecutiveFailures,
                             ),
                         ),
@@ -126,13 +126,13 @@ fun LibraryUpdateReportContent(
                                 val onWebView = actions.onWebView
                                 if (webView != null && onWebView != null) {
                                     AssistChip(
-                                        label = stringResource(MR.strings.library_update_report_webview),
+                                        label = stringResource(MR.strings.action_web_view),
                                         onClick = { onWebView(item.entry, webView) },
                                     )
                                 }
                                 PauseChip(
                                     paused = item.entry.id in state.pausedEntryIds,
-                                    label = stringResource(MR.strings.library_update_report_pause),
+                                    label = stringResource(MR.strings.action_pause),
                                     onPausedChange = { actions.onSetPaused(item.entry, it) },
                                 )
                             }
@@ -185,14 +185,14 @@ fun LibraryUpdateReportContent(
                         title = item.entry.title,
                         sourceName = sourceNameOf(item.entry),
                         subtitle = item.withRecheck(
-                            item.status.error ?: stringResource(MR.strings.library_update_report_unknown_error),
+                            item.status.error ?: stringResource(MR.strings.unknown_error),
                         ),
                         isError = true,
                         onClick = { actions.onClickEntry(item.entry) },
                         trailing = {
                             IconButton(
                                 icon = MaterialSymbols.Rounded.Refresh,
-                                contentDescription = stringResource(MR.strings.library_update_report_retry),
+                                contentDescription = stringResource(MR.strings.action_retry),
                                 onClick = { actions.onRetry(listOf(item.entry)) },
                             )
                         },
@@ -287,9 +287,9 @@ fun LibraryUpdateReportContent(
                     val paused = item.entry.id in state.pausedEntryIds
                     Button(
                         label = if (paused) {
-                            stringResource(MR.strings.library_update_report_resume)
+                            stringResource(MR.strings.action_resume)
                         } else {
-                            stringResource(MR.strings.library_update_report_pause)
+                            stringResource(MR.strings.action_pause)
                         },
                         onClick = { actions.onSetPaused(item.entry, !paused) },
                         style = ButtonStyle.Text,

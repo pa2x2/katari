@@ -63,10 +63,10 @@ private fun shortcut(
         BookDocumentKeyCommand.PageRight -> stringResource(MR.strings.reader_shortcut_page_right)
         BookDocumentKeyCommand.PageLeft -> stringResource(MR.strings.reader_shortcut_page_left)
         BookDocumentKeyCommand.NextPage -> stringResource(
-            if (scrolling) MR.strings.book_reader_shortcut_screen_down else MR.strings.reader_shortcut_next_page,
+            if (scrolling) MR.strings.book_reader_shortcut_screen_down else MR.strings.action_next_page,
         )
         BookDocumentKeyCommand.PreviousPage -> stringResource(
-            if (scrolling) MR.strings.book_reader_shortcut_screen_up else MR.strings.reader_shortcut_previous_page,
+            if (scrolling) MR.strings.book_reader_shortcut_screen_up else MR.strings.action_previous_page,
         )
         BookDocumentKeyCommand.ScrollDown -> stringResource(MR.strings.book_reader_shortcut_scroll_down)
         BookDocumentKeyCommand.ScrollUp -> stringResource(MR.strings.book_reader_shortcut_scroll_up)

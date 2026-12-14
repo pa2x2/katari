@@ -123,7 +123,7 @@ private fun PlaygroundOutcome(
     when (playground) {
         TextRecognitionPlaygroundState.Idle -> Unit
         is TextRecognitionPlaygroundState.Running -> {
-            Text(stringResource(MR.strings.text_recognition_settings_recognizing))
+            Text(stringResource(MR.strings.recognizing_text))
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             TextRecognitionPlaygroundResult(image = playground.image, result = null)
         }

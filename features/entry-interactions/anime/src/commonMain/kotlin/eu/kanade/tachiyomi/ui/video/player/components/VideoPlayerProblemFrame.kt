@@ -119,7 +119,7 @@ private fun ProblemDetails(details: String) {
     val spacing = KatariTheme.spacing
     val clipboard = LocalVideoPlayerClipboard.current
     var expanded by rememberSaveable { mutableStateOf(false) }
-    val title = stringResource(MR.strings.anime_playback_details)
+    val title = stringResource(MR.strings.action_details)
     Column(modifier = Modifier.fillMaxWidth().padding(top = spacing.l)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ContentButton(onClick = { expanded = !expanded }, modifier = Modifier.weight(1f)) {

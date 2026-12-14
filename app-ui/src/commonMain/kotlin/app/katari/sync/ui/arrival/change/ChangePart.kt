@@ -56,7 +56,7 @@ internal fun <T> setChanges(
 @Composable
 internal fun valueChange(name: String, before: String, after: String): ChangePart? {
     if (before == after) return null
-    val text = stringResource(MR.strings.sync_arrived_value_change, before, after)
+    val text = stringResource(MR.strings.from_to, before, after)
     return ChangePart(name, text, text, readsAlone = false)
 }
 

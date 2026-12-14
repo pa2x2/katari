@@ -72,7 +72,7 @@ internal fun ExtensionItemActions(
             installStep == InstallStep.RequiresUserAction -> {
                 IconButton(
                     icon = MaterialSymbols.Rounded.Download,
-                    contentDescription = stringResource(MR.strings.ext_update),
+                    contentDescription = stringResource(MR.strings.action_update),
                     onClick = { onClickItemAction(extension) },
                 )
             }
@@ -81,14 +81,14 @@ internal fun ExtensionItemActions(
                     is Extension.Loaded -> {
                         IconButton(
                             icon = MaterialSymbols.Rounded.Settings,
-                            contentDescription = stringResource(MR.strings.action_settings),
+                            contentDescription = stringResource(MR.strings.label_settings),
                             onClick = { onClickItemSecondaryAction(extension) },
                         )
 
                         if (extension.hasUpdate) {
                             IconButton(
                                 icon = MaterialSymbols.Rounded.Download,
-                                contentDescription = stringResource(MR.strings.ext_update),
+                                contentDescription = stringResource(MR.strings.action_update),
                                 onClick = { onClickItemAction(extension) },
                             )
                         }
@@ -112,7 +112,7 @@ internal fun ExtensionItemActions(
                         if (extension.hasUpdate) {
                             IconButton(
                                 icon = MaterialSymbols.Rounded.Download,
-                                contentDescription = stringResource(MR.strings.ext_update),
+                                contentDescription = stringResource(MR.strings.action_update),
                                 onClick = { onClickItemAction(extension) },
                             )
                         }
@@ -134,7 +134,7 @@ internal fun ExtensionItemActions(
 
                         IconButton(
                             icon = MaterialSymbols.Rounded.Download,
-                            contentDescription = stringResource(MR.strings.ext_install),
+                            contentDescription = stringResource(MR.strings.action_install),
                             onClick = { onClickItemAction(extension) },
                         )
                     }

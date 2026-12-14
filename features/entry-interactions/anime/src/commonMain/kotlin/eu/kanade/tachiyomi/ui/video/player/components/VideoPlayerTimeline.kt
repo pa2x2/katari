@@ -67,7 +67,7 @@ internal fun VideoPlayerTimeline(
         onScrub = { onScrubPositionChange(playbackPositionAt(it, effectiveDurationMs)) },
         onScrubEnd = onScrubFinished,
         positionDescription = stringResource(
-            MR.strings.anime_playback_position_of_duration,
+            MR.strings.amount_of_total,
             formatPlaybackTimestamp(clampedPositionMs),
             videoPlayerDurationLabel(effectiveDurationMs),
         ),
@@ -142,7 +142,7 @@ internal fun VideoPlayerCompactTimeline(
                 isScrubbing = false
             },
             positionDescription = stringResource(
-                MR.strings.anime_playback_position_of_duration,
+                MR.strings.amount_of_total,
                 formatPlaybackTimestamp(displayedPositionMs),
                 durationLabel,
             ),

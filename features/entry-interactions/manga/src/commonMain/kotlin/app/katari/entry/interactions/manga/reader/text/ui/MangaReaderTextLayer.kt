@@ -131,7 +131,7 @@ internal fun MangaReaderTextLayer(
                         stringResource(
                             MR.strings.reader_text_saved_languages,
                             stringResource(
-                                MR.strings.translation_language_pair,
+                                MR.strings.from_to,
                                 stored.route.sourceLanguage.displayName(),
                                 stored.route.targetLanguage.displayName(),
                             ),
@@ -139,7 +139,7 @@ internal fun MangaReaderTextLayer(
                     } ?: state.language?.let { language ->
                         target?.let {
                             stringResource(
-                                MR.strings.translation_language_pair,
+                                MR.strings.from_to,
                                 language.displayName(),
                                 it.language.displayName(),
                             )

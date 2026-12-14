@@ -33,7 +33,7 @@ internal fun GroupFilterTools(filter: EntryFilter.Group<*>, state: FilterGroupUi
         SearchField(
             query = state.query,
             onQueryChange = { state.query = it },
-            placeholder = stringResource(MR.strings.filter_search_group, filter.name),
+            placeholder = stringResource(MR.strings.search_hint_named, filter.name),
             modifier = Modifier.weight(1f),
         )
         FilterChip(
