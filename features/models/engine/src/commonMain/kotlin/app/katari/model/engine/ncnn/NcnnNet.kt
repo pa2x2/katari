@@ -11,7 +11,8 @@ class NcnnNet private constructor(private val handle: Long, private val gpu: Gpu
     }
 
     override fun close() {
-        NcnnNative.destroyNet(handle)
+        val destroy = { NcnnNative.destroyNet(handle) }
+        if (gpu == null) destroy() else gpu.around(destroy)
     }
 
     companion object {
