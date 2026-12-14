@@ -1,0 +1,19 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/extension/ExtensionsViewModel.kt
+  s_ee75c26b22b72b::t_8f36ee2908e602 124-125
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "999028a8bde6cc132d4b8cdc6193fb4913047af1",
+  "prompts": {},
+  "sessions": {
+    "s_ee75c26b22b72b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d7df4c51-c9d3-4052-8b7a-6e89d3932c36",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
