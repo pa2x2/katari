@@ -1,0 +1,101 @@
+app-ui/build.gradle.kts
+  s_dd02b832a922f7::t_0ec9c8895a4695 68
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/named/NamedSetting.kt
+  s_dd02b832a922f7::t_3f4cdfb71867ca 128-132
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/named/NamedSettings.kt
+  s_dd02b832a922f7::t_753aabec177058 4,21,29
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/named/ReaderNamedSettings.kt
+  s_dd02b832a922f7::t_ad4bdfb9a73642 8,18-19,24,28,48-52,85-95
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_dd02b832a922f7::t_e1fe599e249f2e 1448
+core/image/src/androidMain/kotlin/app/katari/core/image/PlatformBitmap.android.kt
+  s_dd02b832a922f7::t_3b989ed694a739 4,34-47
+core/image/src/commonMain/kotlin/app/katari/core/image/PlatformBitmap.kt
+  s_dd02b832a922f7::t_6f9ccdaeb24acb 35-40
+core/image/src/desktopMain/kotlin/app/katari/core/image/PlatformBitmap.desktop.kt
+  s_dd02b832a922f7::t_9156be33153d1b 43-60
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/reader/settings/MangaReaderDisplayDefinitions.kt
+  s_dd02b832a922f7::t_dfa42d37a61c45 20,34
+features/entry-interactions/manga/build.gradle.kts
+  s_dd02b832a922f7::t_f970ccbeb4b1b3 46
+features/entry-interactions/manga/src/androidMain/kotlin/app/katari/entry/interactions/manga/reader/image/model/ModelBitmapConversion.android.kt
+  s_dd02b832a922f7::t_bc75d1581cb4e4 1
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/media/immersive/MangaImmersivePage.kt
+  s_dd02b832a922f7::t_7e200165e1238f 133-135
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/media/immersive/MangaImmersivePageRequest.kt
+  s_dd02b832a922f7::t_de016b399a3d4b 12
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/media/immersive/MangaImmersiveStrip.kt
+  s_dd02b832a922f7::t_9503dd1cd24966 107
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/enhancement/EnhancedPageSource.kt
+  s_dd02b832a922f7::t_b4e6e5b65ae215 1-67
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/enhancement/PageEnhancer.kt
+  s_dd02b832a922f7::t_d1cb1d13f9bd0a 1-47
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/enhancement/PageFileImage.kt
+  s_dd02b832a922f7::t_48e861a71d9a88 1-34
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/model/ModelBitmapConversion.kt
+  s_dd02b832a922f7::t_d90bcadd0c22d8 1
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/source/PageImage.kt
+  s_dd02b832a922f7::t_dfbe908886b55a 8,14-16,31-34,37-49,64-68,72-90,110-125,127-128,130,137,150,153,157
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/strips/PageStrips.kt
+  s_dd02b832a922f7::t_8ae389849ffb2e 52-54,56-60,63-64,69,80,82,86,95,108,117-118
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/strips/StripPageImage.kt
+  s_dd02b832a922f7::t_30f9d1ed32e258 7,16,18,25-27,38,43-44,46-47,65-69
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/tiles/DecodedTileDrawing.kt
+  s_dd02b832a922f7::t_6e1d2f0b7e151b 14
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/tiles/PageTilePlan.kt
+  s_dd02b832a922f7::t_133fdccba86c04 6-13,27-29,31,33,45
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/tiles/PageTileStore.kt
+  s_dd02b832a922f7::t_5399f4885c6cf5 54-56,58-59,61-63,66,69-74
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/tiles/TiledPageImage.kt
+  s_dd02b832a922f7::t_ec6e057f81f08e 18,23-24,29-30,37,45-53
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/settings/MangaReaderDisplayDefinitions.kt
+  s_dd02b832a922f7::t_b663ab4a0626aa 5,7,35-40
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/settings/MangaReaderPreferences.kt
+  s_dd02b832a922f7::t_7100a54686846b 74-76
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/settings/MangaReaderSettingsBindings.kt
+  s_dd02b832a922f7::t_08bfeb450b210a 53-54
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/image/MangaDisplayedPageImage.kt
+  s_dd02b832a922f7::t_2b2329d20e26dd 4
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/MangaReaderBindings.kt
+  s_dd02b832a922f7::t_8adb83ab77ea72 28,113,151
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/ReaderViewModel.kt
+  s_dd02b832a922f7::t_36633ff034cf5e 17-18,56-57,91,195,228-232
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/page/ReaderPageLoading.kt
+  s_dd02b832a922f7::t_63735b80aa97ab 6,28-29,36,50-51,95-103
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/PagedViewer.kt
+  s_dd02b832a922f7::t_ae525818bebeab 378,426
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/PagerPage.kt
+  s_dd02b832a922f7::t_4cd1d138607da3 131
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/strip/StripPage.kt
+  s_dd02b832a922f7::t_32971948123a15 97
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/strip/StripPagePreparation.kt
+  s_dd02b832a922f7::t_a2d8465a8c8937 179-181
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/strip/StripViewer.kt
+  s_dd02b832a922f7::t_d817d719ea0793 297,315
+features/entry-interactions/manga/src/desktopMain/kotlin/app/katari/entry/interactions/manga/reader/image/model/ModelBitmapConversion.desktop.kt
+  s_dd02b832a922f7::t_ce241d0dd6fbf3 1
+features/image-enhancement/api/src/commonMain/kotlin/app/katari/image/enhancement/api/ImageEnhancementFeature.kt
+  s_dd02b832a922f7::t_22a4c492e555c4 5,16-18
+features/image-enhancement/runtime/src/commonMain/kotlin/app/katari/image/enhancement/runtime/feature/DefaultImageEnhancementFeature.kt
+  s_dd02b832a922f7::t_21c4457c09deaf 36,55-56,125-126
+features/image-enhancement/runtime/src/commonMain/kotlin/app/katari/image/enhancement/runtime/registry/ImageEnhancementRegistry.kt
+  s_dd02b832a922f7::t_0e6be41d1a3917 16-17,24
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/MangaReaderScopes.kt
+  s_dd02b832a922f7::t_a1d2da8a86b49d 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5f50313f43c64a4d8088b588236474035c4c3fc0",
+  "prompts": {},
+  "sessions": {
+    "s_dd02b832a922f7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "299bfb7f-898e-4d66-8de0-7cbb2c6e9277",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
