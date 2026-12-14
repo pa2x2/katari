@@ -1,0 +1,49 @@
+.github/actionlint.yaml
+  s_e388bbd9b81f72::t_4266cb6b8a83f1 1-4
+.github/actions/build-website/action.yml
+  s_e388bbd9b81f72::t_4805811dc19509 13
+.github/actions/install-renovate/action.yml
+  s_e388bbd9b81f72::t_86c1a70e5e521c 1-18
+.github/actions/restore-showcase-downloads/action.yml
+  s_e388bbd9b81f72::t_7c738018a95a6e 15,18
+.github/hog/package-lock.json
+  s_e388bbd9b81f72::t_131c565c2700fc 1-151
+.github/hog/package.json
+  s_e388bbd9b81f72::t_bf4aa0446398f2 1-7
+.github/renovate.json5
+  s_e388bbd9b81f72::t_64ba0e3d56b993 186
+.github/workflows/app-checks.yml
+  s_e388bbd9b81f72::t_e8c84c82a23992 1-4,20,25-26,54,59-60,81,86-87,114,119-120,142,150-151,209
+.github/workflows/baseline-profiles.yml
+  s_e388bbd9b81f72::t_159119eb182678 132,136
+.github/workflows/checks.yml
+  s_e388bbd9b81f72::t_8d7e007f714ae0 1,3-4,6-8,13,22,24,26-29,36,38-39,45,49-66,70-92,94-103,106,109,111-116,122-123,125,144-145,148,150,155-156,163,165,169-244,247-248,250,254,256-257
+.github/workflows/release.yml
+  s_e388bbd9b81f72::t_139fc80726f5f1 119-120,139-140,142,144,146-148,161-162,166-168,187-189,212-213,242-243,249-251,257-259,340-341
+.github/workflows/renovate.yml
+  s_e388bbd9b81f72::t_eccb0d74967b0e 54,56-58,65-72
+.github/workflows/showcase.yml
+  s_e388bbd9b81f72::t_d11ec87bd6dc65 7-8,110,116,170,216,267,331,357-358,512,553,597,601,631
+.github/workflows/sync-server-image.yml
+  s_e388bbd9b81f72::t_0d9067a9124755 63
+.github/workflows/website.yml
+  s_e388bbd9b81f72::t_6659ccf292a4ec 44
+.github/zizmor.yml
+  s_e388bbd9b81f72::t_97d95513314e0d 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "95f540df5825f7201b052cde651e1c04d9f6c166",
+  "prompts": {},
+  "sessions": {
+    "s_e388bbd9b81f72": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5bbc316a-c8c4-4017-ae61-6e9dbee20f85",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
