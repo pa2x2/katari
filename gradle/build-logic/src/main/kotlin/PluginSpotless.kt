@@ -14,6 +14,7 @@ import app.katari.gradle.tasks.EntryInteractionBoundaryCheckTask
 import app.katari.gradle.tasks.MetroContributionVisibilityCheckTask
 import app.katari.gradle.tasks.TranslationKeysCheckTask
 import app.katari.gradle.tasks.UiKitBoundaryCheckTask
+import app.katari.gradle.tasks.UnusedStringsCheckTask
 import app.katari.gradle.tasks.VendoredScriptsCheckTask
 import com.diffplug.gradle.spotless.SpotlessExtension
 import org.gradle.api.Plugin
@@ -176,6 +177,18 @@ class PluginSpotless : Plugin<Project> {
                 repositoryRoot.set(layout.projectDirectory)
                 this.stringFiles.from(stringFiles)
             }
+            val checkUnusedStrings = tasks.register<UnusedStringsCheckTask>("checkUnusedStrings") {
+                description = "Checks that every English string is referenced from Kotlin or Android XML."
+                group = "verification"
+                repositoryRoot.set(layout.projectDirectory)
+                this.stringFiles.from(stringFiles)
+                sources.from(
+                    fileTree(layout.projectDirectory) {
+                        include("**/*.kt", "**/*.xml")
+                        exclude("**/build/**", "**/.*/**", "**/node_modules/**", "**/moko-resources/**")
+                    },
+                )
+            }
             tasks.named("spotlessApply") {
                 dependsOn(updateReadmeExtensionTable)
             }
@@ -190,6 +203,7 @@ class PluginSpotless : Plugin<Project> {
                     checkReadmeExtensionTable,
                     checkVendoredScripts,
                     checkTranslationKeys,
+                    checkUnusedStrings,
                 )
             }
         }
