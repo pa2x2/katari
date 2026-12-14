@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.reader.settings
 
+import app.katari.core.image.draw.ImageScaling
 import app.katari.entry.viewer.settings.ViewerSettingDefinition
 
 /**
@@ -17,6 +18,8 @@ class MangaReaderDisplayDefinitions(
     val showNavigationOverlayNewUser: ViewerSettingDefinition<Boolean>,
     val doubleTapAnimSpeed: ViewerSettingDefinition<Int>,
     val eInkScreen: ViewerSettingDefinition<Boolean>,
+    val imageScaling: ViewerSettingDefinition<ImageScaling>,
+    val imageSharpening: ViewerSettingDefinition<Int>,
 ) {
     val all: List<ViewerSettingDefinition<*>> = listOf(
         readerTheme,
@@ -30,5 +33,7 @@ class MangaReaderDisplayDefinitions(
         showNavigationOverlayNewUser,
         doubleTapAnimSpeed,
         eInkScreen,
+        imageScaling,
+        imageSharpening,
     )
 }

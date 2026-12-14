@@ -1444,6 +1444,12 @@
     <string name="pref_progressive_image_loading_summary">Display downloaded portions of supported images before the download finishes. Disable this if images fail to render correctly</string>
     <string name="pref_display_profile">Custom display profile</string>
     <string name="pref_crop_borders">Crop borders</string>
+    <string name="pref_image_scaling_filter">Scaling filter</string>
+    <string name="pref_image_sharpening">Sharpening</string>
+    <!-- The scaling filter choice that draws pages as they always were, without a filter -->
+    <string name="image_scaling_standard">Standard</string>
+    <!-- AMD FidelityFX Super Resolution 1, a scaling filter's product name -->
+    <string name="image_scaling_fsr_1" translatable="false">FSR 1</string>
     <string name="pref_custom_brightness">Custom brightness</string>
     <string name="pref_grayscale">Grayscale</string>
     <string name="pref_inverted_colors">Inverted</string>

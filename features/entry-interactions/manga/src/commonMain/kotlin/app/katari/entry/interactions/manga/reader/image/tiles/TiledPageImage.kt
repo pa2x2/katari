@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
+import app.katari.entry.interactions.manga.reader.image.filter.LocalPageDrawFilter
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
 import app.katari.entry.interactions.manga.reader.image.layout.rememberPageImagePaint
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
@@ -40,11 +41,16 @@ internal fun TiledPageImage(
         snapshotFlow { currentView() to boxSize }.collectLatest { (view, size) -> store.load(this, view, size) }
     }
     val tilePaint = rememberPageImagePaint()
+    val drawFilter = LocalPageDrawFilter.current
     Canvas(modifier.onSizeChanged { boxSize = it }) {
         val displayed = store.displayedSize
         if (displayed.width <= 0 || displayed.height <= 0) return@Canvas
-        scale(size.width / displayed.width, size.height / displayed.height, Offset.Zero) {
-            drawTiles(store.pieces, store.decoded, tilePaint)
+        val boxScale = size.width / displayed.width
+        val filter = drawFilter()
+        // Zoom only matters to the filter, so a page drawn without one isn't drawn again as it zooms
+        val screenScale = if (filter != null) boxScale * currentView().zoom else boxScale
+        scale(boxScale, size.height / displayed.height, Offset.Zero) {
+            drawTiles(store.pieces, store.decoded, tilePaint, filter, screenScale)
         }
     }
 }

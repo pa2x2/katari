@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.manga.reader.settings
 
+import app.katari.core.image.draw.ImageScaling
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.PageTurn
@@ -70,6 +71,11 @@ internal class MangaReaderPreferences(
     val drawUnderCutout: Preference<Boolean> = preferenceStore.getBoolean("cutout_short", true)
 
     val keepScreenOn: Preference<Boolean> = preferenceStore.getBoolean("pref_keep_screen_on_key", false)
+
+    val imageScaling: Preference<ImageScaling> = preferenceStore.getEnum("image_scaling", ImageScaling.STANDARD)
+
+    /** How strongly pages are sharpened on screen, from 0 (not at all) to 100. */
+    val imageSharpening: Preference<Int> = preferenceStore.getInt("image_sharpening", 0)
 
     val defaultReadingMode: Preference<Int> = preferenceStore.getInt(
         "pref_default_reading_mode_key",

@@ -28,6 +28,12 @@ internal interface ReaderViewer {
 
     fun stopAutoScroll() {}
 
+    /**
+     * Where the pages sit on screen, read from snapshot state: it changes while they scroll, turn, pan or zoom, and
+     * stays equal while they hold still.
+     */
+    fun pagesPlacement(): Any
+
     /** Turns, scrolls or zooms as a key's [command] about pages says. */
     fun onPageKey(command: ReaderKeyCommand)
 
