@@ -1,0 +1,27 @@
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/paddle/PaddleOcrRecognizer.kt
+  s_e388bbd9b81f72::t_ab45e78cfd237d 48,79,85
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/paddle/PaddleOcrScript.kt
+  s_e388bbd9b81f72::t_2f0f6f0ce114a1 15-16,29,100
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/paddle/RightToLeftLineOrder.kt
+  s_e388bbd9b81f72::t_3c3ff416570ff8 1-20
+features/text-recognition/providers/open-models/src/commonMain/kotlin/app/katari/text/recognition/provider/openmodels/paddle/lines/LineReadingOrder.kt
+  s_e388bbd9b81f72::t_de309d22d531c6 5-6,10-15,27-29
+features/text-recognition/providers/open-models/src/commonTest/kotlin/app/katari/text/recognition/provider/openmodels/paddle/RightToLeftLineOrderTest.kt
+  s_e388bbd9b81f72::t_fccdf6ca5a7667 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "840e6773f5ca573eb1d0d34527daa34b27c86322",
+  "prompts": {},
+  "sessions": {
+    "s_e388bbd9b81f72": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5bbc316a-c8c4-4017-ae61-6e9dbee20f85",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
