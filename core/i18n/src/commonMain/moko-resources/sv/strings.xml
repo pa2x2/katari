@@ -298,7 +298,6 @@
     <string name="sort_by_upload_date">Efter uppladdningsdatum</string>
     <string name="label_data">Data</string>
     <string name="backup_restore_missing_sources">Saknade källor:</string>
-    <string name="invalid_backup_file">Ogiltig säkerhetskopiafil:</string>
     <string name="pref_library_update_refresh_metadata_summary">Sök efter nytt omslag och detaljer när du uppdaterar biblioteket</string>
     <string name="pref_library_update_refresh_metadata">Uppdatera metadata automatiskt</string>
     <string name="action_migrate">Migrera</string>
@@ -595,7 +594,6 @@
     <string name="onboarding_permission_action_grant">Bevilja</string>
     <string name="private_settings">Inkludera känsliga inställningar (t.ex. inloggningstokens)</string>
     <string name="manga_interval_expected_update">Nya kapitel förväntas att släppas varje \"%1$s\", kontrollerar varje \"%2$s\".</string>
-    <string name="invalid_backup_file_error">Fullständigt fel:</string>
     <string name="onboarding_storage_help_info">Osäker på vad du ska välja då du uppdaterar från en äldre version? Se lagerhanteringsguiden för mer information.</string>
     <string name="onboarding_storage_help_action">Lagerhanteringsguide</string>
     <string name="theme_nord">Nord</string>

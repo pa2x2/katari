@@ -415,8 +415,6 @@
     <string name="pref_restore_backup">காப்புப்பிரதியை மீட்டமைக்கவும்</string>
     <string name="action_create">உருவாக்கு</string>
     <string name="backup_created">காப்புப்பிரதி உருவாக்கப்பட்டது</string>
-    <string name="invalid_backup_file">தவறான காப்புப்பிரதி கோப்பு:</string>
-    <string name="invalid_backup_file_error">முழு பிழை:</string>
     <string name="invalid_backup_file_json">சாதொபொகு காப்புப்பிரதி ஆதரிக்கப்படவில்லை</string>
     <string name="invalid_backup_file_unknown">காப்பு கோப்பு சிதைந்துள்ளது</string>
     <string name="backup_restore_missing_sources">ஆதாரங்களைக் காணவில்லை:</string>

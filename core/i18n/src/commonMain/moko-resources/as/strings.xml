@@ -379,8 +379,6 @@
     <string name="pref_create_backup">বেকআপ সৃষ্টি কৰক</string>
     <string name="pref_restore_backup">বেকআপ পুনৰুদ্ধাৰ কৰক</string>
     <string name="backup_created">বেকআপ সৃষ্টি কৰা হৈছে</string>
-    <string name="invalid_backup_file">অবৈধ বেকআপ ফাইল:</string>
-    <string name="invalid_backup_file_error">সম্পূৰ্ণ ত্ৰুটি:</string>
     <string name="invalid_backup_file_json">JSON বেকআপ সমৰ্থিত নহয়</string>
     <string name="invalid_backup_file_unknown">বেকআপ ফাইল দুৰ্নীতিগ্ৰস্ত</string>
     <string name="backup_restore_missing_sources">নোহোৱা উৎস:</string>

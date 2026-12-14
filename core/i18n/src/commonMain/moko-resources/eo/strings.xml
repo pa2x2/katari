@@ -101,7 +101,6 @@
     <string name="default_category">Defaŭlta kategorio</string>
     <string name="update_weekly">Ĉiusemajne</string>
     <string name="update_24hour">Ĉiutage</string>
-    <string name="invalid_backup_file">Nevalida savkopia dosiero:</string>
     <string name="backup_created">Savkopio kreita</string>
     <string name="pref_create_backup">Krei savkopion</string>
     <string name="pref_download_new">Elŝuti novajn ĉapitrojn</string>
@@ -406,7 +405,6 @@
     <string name="onboarding_action_next">Sekve</string>
     <string name="unlock_app_title">Malŝlosi %s</string>
     <string name="disabled_nav">Malŝaltita</string>
-    <string name="invalid_backup_file_error">Tuta eraro:</string>
     <string name="source_settings">Agordoj de la fonto</string>
     <string name="app_settings">Apaj agordoj</string>
     <string name="theme_nord">Nordo</string>

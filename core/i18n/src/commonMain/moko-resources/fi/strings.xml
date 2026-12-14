@@ -298,7 +298,6 @@
     <string name="sort_by_upload_date">Latauspäivämäärän mukaan</string>
     <string name="label_data">Tiedot</string>
     <string name="backup_restore_missing_sources">Puuttuvat lähteet:</string>
-    <string name="invalid_backup_file">Virheellinen varmuuskopio:</string>
     <string name="pref_library_update_refresh_metadata_summary">Tarkista uusi kansi ja tiedot päivitettäessä kirjastoa</string>
     <string name="pref_library_update_refresh_metadata">Päivitä metatiedot automaattisesti</string>
     <string name="action_migrate">Siirrä</string>
@@ -456,7 +455,6 @@
     <string name="pref_high">Korkea</string>
     <string name="download_ahead">Etukäteen lataus</string>
     <string name="auto_download_while_reading">Automaattinen lataus luetessa</string>
-    <string name="split_tall_images_summary">Parantaa lukijan suorituskykyä</string>
     <string name="delete_category_confirmation">Haluatko poistaa kategorian \"%s\"?</string>
     <string name="download_ahead_info">Toimii vain kirjastossa oleville sarjoille joissa nykyinen ja seuraava luku on jo ladattu</string>
     <string name="restore_miui_warning">Varmuuskopiointi/palautus ei välttämättä toimi oikein, jos MIUI-optimointi on poistettu käytöstä.</string>
@@ -525,7 +523,6 @@
     <string name="pref_relative_format_summary">Käytä muotoa \"%1$s\", kuin muotoa \"%2$s\"</string>
     <string name="pref_page_rotate_invert">Peilaa käännetyt leveät sivut</string>
     <string name="pref_skip_dupe_chapters">Ohita kaksoisluvut</string>
-    <string name="split_tall_images">Jaa korkeat kuvat</string>
     <string name="action_create">Luo</string>
     <string name="pref_page_rotate">Sovita leveät sivut kääntämällä</string>
     <string name="pref_hide_threshold">Valikon piilottamisen herkkyys vierittäessä</string>

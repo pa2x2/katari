@@ -278,7 +278,6 @@
     <string name="action_disable_all">Tắt tất cả</string>
     <string name="action_enable_all">Bật tất cả</string>
     <string name="action_sort_date_added">Ngày thêm</string>
-    <string name="invalid_backup_file">Tệp sao lưu không hợp lệ:</string>
     <string name="add_to_library">Thêm vào thư viện</string>
     <string name="pref_library_update_refresh_metadata">Tự động làm mới chi tiết truyện</string>
     <string name="label_downloaded_only">Chỉ hiện truyện đã tải</string>
@@ -593,7 +592,6 @@
     <string name="exception_unknown_host">Không thể truy cập %s</string>
     <string name="exclude_scanlators">Loại trừ nhóm dịch</string>
     <string name="manga_interval_expected_update">Các chương mới được dự đoán sẽ phát hành trong khoảng %1$s, kiểm tra mỗi %2$s.</string>
-    <string name="invalid_backup_file_error">Mã lỗi đầy đủ:</string>
     <string name="private_settings">Bao gồm những cài đặt nhạy cảm (ví dụ như token đăng nhập)</string>
     <string name="action_add_anyway">Vẫn thêm</string>
     <string name="theme_nord">Phương bắc</string>

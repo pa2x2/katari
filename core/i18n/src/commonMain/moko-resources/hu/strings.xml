@@ -224,7 +224,6 @@
     <string name="username">Felhasználónév</string>
     <string name="cookies_cleared">Sütik törölve</string>
     <string name="requires_app_restart">A változtatások érvénybe lépéséhez újra kell indítania az applikációt</string>
-    <string name="invalid_backup_file">Érvénytelen biztonsági mentési fájl:</string>
     <string name="edge_nav">Él</string>
     <string name="updating_library">Könyvtár frissítése</string>
     <string name="no_chapters_error">Nem található fejezet</string>
@@ -588,7 +587,6 @@
     <string name="ext_revoke_trust">Megbízható ismeretlen kiterjesztések visszavonása</string>
     <string name="no_location_set">Nincs tárolási hely beállítva</string>
     <string name="action_create">Létrehoz</string>
-    <string name="invalid_backup_file_error">Teljes hiba:</string>
     <string name="overlay_header">Felület</string>
     <string name="not_applicable">N/A</string>
     <string name="minute_short">%d perc</string>

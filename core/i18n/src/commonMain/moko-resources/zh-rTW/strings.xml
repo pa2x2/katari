@@ -297,7 +297,6 @@
     <string name="action_cancel_all">全部取消</string>
     <string name="sort_by_upload_date">上傳日期</string>
     <string name="action_sort_latest_chapter">最新章節</string>
-    <string name="invalid_backup_file">無效的備份檔：</string>
     <string name="backup_in_progress">備份已在進行</string>
     <string name="restore_in_progress">還原已在進行</string>
     <string name="label_data">資料</string>
@@ -595,7 +594,6 @@
     <string name="onboarding_permission_action_grant">授予</string>
     <string name="private_settings">包含敏感設定 (如：登入權杖)</string>
     <string name="manga_interval_expected_update">預計 %1$s後更新，每 %2$s檢查一次</string>
-    <string name="invalid_backup_file_error">完整錯誤訊息：</string>
     <string name="manga_interval_custom_amount">自訂更新頻率：</string>
     <string name="onboarding_storage_help_action">儲存空間指南</string>
     <string name="onboarding_storage_help_info">從舊版升級而不確定該如何選擇嗎？請參閱儲存空間指南以取得更多資訊</string>

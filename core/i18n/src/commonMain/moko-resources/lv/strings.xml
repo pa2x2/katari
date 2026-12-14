@@ -313,9 +313,7 @@
     <string name="pref_download_new_categories_details">Izslēgto kategorijas ieraksti netiks lejupielādēti pat tad, ja tie ir iekļautajās kategorijās.</string>
     <string name="pref_read_with_volume_keys">Skaļuma regulēšanas taustiņi</string>
     <string name="privacy_policy">Konfidencialitātes politika</string>
-    <string name="split_tall_images_summary">Uzlabo lasītāja veiktspēju, sadalot garus lejupielādētus attēlus</string>
     <string name="pref_create_backup">Izveidot dublējumu</string>
-    <string name="invalid_backup_file">Nederīgs dublējuma fails</string>
     <string name="pref_verbose_logging_summary">Drukāt verbose žurnālus sistēmas žurnālā (samazina programmas veiktspēju)</string>
     <string name="pref_dump_crash_logs_summary">Saglabā kļūdu žurnālus failā priekš koplietošanas ar izstrādātājiem</string>
     <string name="pref_refresh_library_covers">Atsvaidzināt bibliotēkas vākus</string>
@@ -446,7 +444,6 @@
     <string name="file_picker_error">Nav atrasta failu atlases programma</string>
     <string name="notification_first_add_to_library">Lūdzu, pievienojiet ierakstu savai bibliotēkai, pirms to darāt</string>
     <string name="notification_chapters_single">Nodaļa %1$s</string>
-    <string name="download_notifier_split_page_not_found">Sadalīšanas laikā netika atrasta lapa %d</string>
     <string name="chapter_settings_updated">Atjaunināti noklusējuma nodaļu iestatījumi</string>
     <string name="pref_landscape_zoom">Automātiski tuvināt ainavas attēlus</string>
     <string name="spen_next_page">Nākošā lapa</string>
@@ -529,7 +526,6 @@
     <string name="update_already_running">Atjauninājums jau darbojas</string>
     <string name="pref_page_rotate">Pagrieziet platas lapas, lai tās ietilptu</string>
     <string name="pref_page_rotate_invert">Apvērst orientācija pagrieztām platām lapām</string>
-    <string name="split_tall_images">Sadalīt augstus attēlus</string>
     <string name="pref_hide_in_library_items">Slēpt ierakstus, kas jau ir bibliotēkā</string>
     <string name="information_no_manga_category">Kategorija ir tukša</string>
     <string name="appwidget_updates_description">Skatiet savus nesen atjauninātos bibliotēkas ierakstus</string>

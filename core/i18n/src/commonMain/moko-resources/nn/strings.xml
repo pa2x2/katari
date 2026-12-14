@@ -172,7 +172,6 @@
     <string name="pref_create_backup">Lag reservekopi</string>
     <string name="pref_restore_backup">Gjenopprett reservekopi</string>
     <string name="backup_created">Reservekopi oppretta</string>
-    <string name="invalid_backup_file">Ugyldig reservekopifil</string>
     <string name="restore_completed">Gjenoppretting fullført</string>
     <string name="restore_duration">%1$02d min, %2$02d sek</string>
     <string name="creating_backup">Lagar reservekopi</string>

@@ -340,7 +340,6 @@
     <string name="pref_incognito_mode_summary">Зауставља праћење историје читања</string>
     <string name="tabs_header">Картице</string>
     <string name="local_filter_order_by">Поређај по</string>
-    <string name="invalid_backup_file">Неисправна датотека резервне копије</string>
     <string name="backup_restore_missing_sources">Недостају извори:</string>
     <string name="label_network">Мрежа</string>
     <string name="backup_restore_content_full">Подаци из датотеке резервне копије ће бити враћени. \n \nМораћете после тога да инсталирате све додатке које недостају да бисте их користили.</string>
@@ -588,7 +587,6 @@
     <string name="theme_nord">Норд</string>
     <string name="onboarding_storage_help_info">Ажурураш са старије верзије и не знаш шта да изабереш? Потражи информације у водичу складиштења.</string>
     <string name="onboarding_storage_help_action">Водич складиштења</string>
-    <string name="invalid_backup_file_error">Грешка:</string>
     <string name="manga_interval_custom_amount">Прилагођена учесталост ажурирања:</string>
     <string name="not_selected">Није одабрано</string>
     <string name="selected">Одабрано</string>

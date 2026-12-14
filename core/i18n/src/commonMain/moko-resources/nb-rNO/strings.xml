@@ -306,7 +306,6 @@
     <string name="action_sort_latest_chapter">Siste kapittel</string>
     <string name="restoring_backup_error">Gjenoppretting av sikkerhetskopi mislyktes</string>
     <string name="backup_in_progress">Sikkerhetskopiering allerede underveis</string>
-    <string name="invalid_backup_file">Ugyldig sikkerhetskopieringsfil:</string>
     <string name="pref_cutout_short">Vis innhold i utklippsområde</string>
     <string name="pref_library_update_refresh_metadata_summary">Se etter nye omslag og detaljer ved oppdatering av bibliotek</string>
     <string name="pref_library_update_refresh_metadata">Gjenoppfrisk metadata automatisk</string>
@@ -590,7 +589,6 @@
     <string name="onboarding_permission_notifications">Tillat varslinger</string>
     <string name="onboarding_permission_install_apps">Tillat å installere apper</string>
     <string name="manga_interval_custom_amount">Egendefinert oppdateringsfrekvens:</string>
-    <string name="invalid_backup_file_error">Fullstendig feil:</string>
     <string name="onboarding_permission_ignore_battery_opts_description">Unngå avbrudd i langvarige oppdateringer av biblioteket, nedlastinger og gjenoppretting av sikkerhetskopier.</string>
     <string name="onboarding_permission_ignore_battery_opts">Batteribruk i bakgrunnen</string>
     <string name="onboarding_permission_install_apps_description">For å installere kildeutvidelser.</string>

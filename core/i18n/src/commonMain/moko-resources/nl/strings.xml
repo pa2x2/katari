@@ -302,7 +302,6 @@
     <string name="tabs_header">Tabbladen</string>
     <string name="label_data">Data</string>
     <string name="backup_restore_missing_sources">Missende bronnen:</string>
-    <string name="invalid_backup_file">Ongeldig back-upbestand:</string>
     <string name="pref_show_reading_mode_summary">Laat huidige modus kort zien als lezer geopend wordt</string>
     <string name="pref_show_reading_mode">Toon leesmodus</string>
     <string name="pref_library_update_refresh_metadata">Metadata automatisch bijwerken</string>
@@ -614,7 +613,6 @@
     <string name="label_upcoming">Toekomstige Updates</string>
     <string name="pref_storage_location_info">Gebruikt voor automatische back-ups, hoofdstukdownloads en als lokale bron.</string>
     <string name="pref_storage_location">Opslaglocatie</string>
-    <string name="invalid_backup_file_error">Volledige fout:</string>
     <string name="manga_interval_expected_update_soon">Binnenkort</string>
     <string name="manga_interval_custom_amount">Aangepaste updatefrequentie:</string>
     <string name="exclude_scanlators">Scanlators uitsluiten</string>

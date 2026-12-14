@@ -204,7 +204,6 @@
     <string name="secure_screen_summary">Tinatago ng seguridad sa screen ang laman ng app habang nagpapalit ng app at hinaharangan din nito ang mga screenshot</string>
     <string name="secure_screen">Bantayan ang screen</string>
     <string name="backup_restore_missing_sources">Nawawalang mga source:</string>
-    <string name="invalid_backup_file">Di-wastong backup file:</string>
     <string name="backup_created">Nai-backup na</string>
     <string name="pref_restore_backup">I-restore ang backup</string>
     <string name="pref_create_backup">Gumawa ng backup</string>
@@ -612,7 +611,6 @@
     <string name="onboarding_permission_notifications_description">Maabisuhan para sa mga update sa aklatan at higit pa.</string>
     <string name="onboarding_permission_action_grant">Payagan</string>
     <string name="manga_interval_expected_update">Mga bagong kabanata na nahulaang ilalabas sa loob ng %1$s, na tumitingin bawat %2$s.</string>
-    <string name="invalid_backup_file_error">Buong error:</string>
     <string name="private_settings">Kasali ang mga sensitibong setting (hal., mga login token)</string>
     <string name="onboarding_storage_help_info">Nag-a-update mula sa isang mas lumang bersyon at hindi sigurado kung ano ang pipiliin? Sumangguni sa gabay sa storage para sa higit pang impormasyon.</string>
     <string name="onboarding_storage_help_action">Gabay sa storage</string>
