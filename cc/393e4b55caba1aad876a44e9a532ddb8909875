@@ -1,0 +1,19 @@
+gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/BuildLinuxNcnnLibraryTask.kt
+  s_ea8b9419147a16::t_89de1d5440f7b2 48-49,51-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cc393e4b55caba1aad876a44e9a532ddb8909875",
+  "prompts": {},
+  "sessions": {
+    "s_ea8b9419147a16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "28d4d0a4-a051-466c-9ff5-29b99cf3e2e7",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
