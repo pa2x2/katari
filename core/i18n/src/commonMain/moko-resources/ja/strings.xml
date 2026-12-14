@@ -10,7 +10,6 @@
     <string name="label_library">ライブラリ</string>
     <string name="label_recent_updates">新着</string>
     <string name="label_backup">バックアップと復元</string>
-    <string name="action_settings">設定</string>
     <string name="action_filter">フィルター</string>
     <string name="action_filter_bookmarked">ブックマーク済み</string>
     <string name="action_filter_unread">未読</string>
@@ -53,7 +52,7 @@
     <string name="loading">読み込み中…</string>
     <string name="app_not_available">アプリが利用できません</string>
     <string name="pref_category_general">一般</string>
-    <string name="pref_category_downloads">ダウンロード</string>
+    <string name="downloads">ダウンロード</string>
     <string name="pref_category_advanced">その他</string>
     <string name="pref_category_about">アプリについて</string>
     <string name="pref_library_update_interval">自動更新</string>
@@ -80,10 +79,10 @@
     <string name="pref_crop_borders">クロップボーダー</string>
     <string name="pref_custom_brightness">カスタムの明るさ</string>
     <string name="pref_custom_color_filter">カスタムカラーフィルター</string>
-    <string name="pref_reader_navigation">ナビゲーション</string>
+    <string name="navigation">ナビゲーション</string>
     <string name="pref_read_with_volume_keys">音量キー</string>
     <string name="pref_read_with_volume_keys_inverted">音量キーを反転</string>
-    <string name="pref_reader_theme">背景色</string>
+    <string name="background_color">背景色</string>
     <string name="white_background">白</string>
     <string name="black_background">ブラック</string>
     <string name="pref_viewer_type">既定のビューアモード</string>
@@ -214,7 +213,6 @@
     <string name="action_back">前へ</string>
     <string name="action_webview_forward">次へ</string>
     <string name="action_refresh">更新</string>
-    <string name="pref_category_library">ライブラリ</string>
     <string name="ext_obsolete">孤立した</string>
     <string name="obsolete_extension_message">この拡張機能はどのストアにも関連付けられていません。アップデートは提供されず、正常に動作しない可能性があり、アプリに問題を引き起こす可能性があります。アンインストールすることをお勧めします。</string>
     <string name="pref_date_format">日付形式</string>
@@ -282,7 +280,6 @@
     <string name="information_webview_outdated">互換性向上のため、WebView アプリをアップデートしてください</string>
     <string name="information_webview_required">アプリの動作には WebView が必要です</string>
     <string name="updating_library">ライブラリを更新中</string>
-    <string name="viewer">ビューアモード</string>
     <string name="manga_info_collapse">詳細を非表示</string>
     <string name="channel_ext_updates">拡張機能の更新</string>
     <string name="information_cloudflare_bypass_failure">Cloudflare のバイパスに失敗しました</string>
@@ -688,7 +685,6 @@
     <string name="pref_filter_upcoming_categories_details">除外対象カテゴリーに含まれるタイトルは、たとえそれらが対象カテゴリーにも含まれている場合でも表示されません。</string>
     <string name="app_migrating_title">アップデートを完了</string>
     <string name="app_migrating_summary">アップデート後の準備を行っています。数分かかる場合がありますので、アプリを開いたままにしておいてください。</string>
-    <string name="pref_category_extensions">拡張機能</string>
     <string name="pref_allowed_content_warnings">許可されているコンテンツ警告</string>
     <string name="pref_apply_content_warnings_to_installed">インストール済みの拡張機能にも適用</string>
     <string name="pref_apply_content_warnings_to_installed_summary">オフにすると、すでにインストール済みの拡張機能は、警告が表示されていても読み込みや更新が継続されます</string>

@@ -9,7 +9,6 @@
     <string name="label_download_queue">Downloadwarteschlange</string>
     <string name="label_library">Bibliothek</string>
     <string name="label_backup">Sichern und Wiederherstellen</string>
-    <string name="action_settings">Einstellungen</string>
     <string name="action_filter">Filter</string>
     <string name="action_filter_bookmarked">Lesezeichen</string>
     <string name="action_filter_unread">Ungelesen</string>
@@ -55,7 +54,7 @@
     <string name="app_not_available">App nicht verfügbar</string>
     <string name="pref_category_general">Allgemein</string>
     <string name="pref_category_reader">Leser</string>
-    <string name="pref_category_downloads">Downloads</string>
+    <string name="downloads">Downloads</string>
     <string name="pref_category_advanced">Erweitert</string>
     <string name="pref_category_about">Über</string>
     <string name="pref_library_update_interval">Automatische Aktualisierungen</string>
@@ -75,10 +74,10 @@
     <string name="pref_custom_brightness">Benutzerdefinierte Helligkeit</string>
     <string name="pref_custom_color_filter">Benutzerdefinierten Farbfilter</string>
     <string name="pref_keep_screen_on">Bildschirm anlassen</string>
-    <string name="pref_reader_navigation">Navigation</string>
+    <string name="navigation">Navigation</string>
     <string name="pref_read_with_volume_keys">Lautstärketasten</string>
     <string name="pref_read_with_volume_keys_inverted">Lautstärketasten umkehren</string>
-    <string name="pref_reader_theme">Hintergrundfarbe</string>
+    <string name="background_color">Hintergrundfarbe</string>
     <string name="white_background">Weiß</string>
     <string name="black_background">Schwarz</string>
     <string name="pref_viewer_type">Standard-Lesemodus</string>
@@ -239,7 +238,6 @@
     <string name="action_back">Zurück</string>
     <string name="action_webview_forward">Vorwärts</string>
     <string name="action_refresh">Aktualisieren</string>
-    <string name="pref_category_library">Bibliothek</string>
     <string name="ext_obsolete">Verwaist</string>
     <string name="obsolete_extension_message">Diese Erweiterung ist mit keinem Store verknüpft. Sie erhält keine Updates, funktioniert möglicherweise nicht mehr ordnungsgemäß und kann Probleme mit der App verursachen. Es wird empfohlen, sie zu deinstallieren.</string>
     <string name="pref_date_format">Datumsformat</string>
@@ -304,7 +302,6 @@
     <string name="restore_duration">%1$02d min, %2$02d s</string>
     <string name="downloaded_only_summary">Filtert alle Einträge in deiner Bibliothek</string>
     <string name="gray_background">Grau</string>
-    <string name="viewer">Lesemodus</string>
     <string name="pref_refresh_library_covers">Bibliothekscover aktualisieren</string>
     <string name="label_data">Daten</string>
     <string name="pref_library_update_refresh_metadata_summary">Auf neue Cover und Details überprüfen, wenn die Bibliothek aktualisiert wird</string>
@@ -626,7 +623,6 @@
     <string name="onboarding_permission_crash_reports_description">Anonymisierte Absturzprotokolle an das Entwicklerteam senden.</string>
     <string name="pref_security">Sicherheit</string>
     <string name="telemetry_summary">Das Übermitteln von Absturzprotokollen und erhobenen Daten ermöglicht es uns, Probleme zu erkennen und zu beheben, die Leistung zu verbessern und künftige Updates besser auf deine Bedürfnisse abzustimmen</string>
-    <string name="pref_category_extensions">Erweiterungen</string>
     <string name="pref_allowed_content_warnings">Erlaubte Inhaltswarnungen</string>
     <string name="pref_apply_content_warnings_to_installed">Auch auf installierte Erweiterungen anwenden</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Wenn deaktiviert, werden bereits installierte Erweiterungen unabhängig von ihren Warnungen weiterhin geladen und aktualisiert</string>

@@ -62,7 +62,7 @@ class DuplicateDetectionSettingsScreen : SearchableSettings() {
 
         return listOf(
             Preference.PreferenceGroup(
-                title = stringResource(MR.strings.pref_duplicate_detection_behavior),
+                title = stringResource(MR.strings.pref_behavior),
                 preferenceItems = persistentListOf(
                     Preference.PreferenceItem.SwitchPreference(
                         preference = duplicatePreferences.extendedDuplicateDetectionEnabled,

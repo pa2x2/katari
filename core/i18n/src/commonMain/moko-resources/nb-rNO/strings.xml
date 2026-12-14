@@ -13,7 +13,6 @@
     <string name="label_migration">Flytte</string>
     <string name="label_extensions">Utvidelser</string>
     <string name="label_extension_info">Utvidelsesinfo</string>
-    <string name="action_settings">Innstillinger</string>
     <string name="action_filter">Filter</string>
     <string name="action_filter_bookmarked">Bokmerket</string>
     <string name="action_filter_unread">Ulest</string>
@@ -59,7 +58,7 @@
     <string name="app_not_available">Program ikke tilgjengelig</string>
     <string name="pref_category_general">Generelt</string>
     <string name="pref_category_reader">Leser</string>
-    <string name="pref_category_downloads">Nedlastinger</string>
+    <string name="downloads">Nedlastinger</string>
     <string name="pref_category_advanced">Avansert</string>
     <string name="pref_category_about">Om</string>
     <string name="update_never">Av</string>
@@ -83,7 +82,7 @@
     <string name="untrusted_extension">Ubetrodd utvidelse</string>
     <string name="pref_show_page_number">Vis sidenummer</string>
     <string name="pref_keep_screen_on">Behold skjerm på</string>
-    <string name="pref_reader_navigation">Navigasjon</string>
+    <string name="navigation">Navigasjon</string>
     <string name="action_open_in_web_view">Åpne i WebView</string>
     <string name="pref_library_update_interval">Automatiske oppdateringer</string>
     <string name="pref_library_update_restriction">Enhetsbegrensninger for automatiske oppdateringer</string>
@@ -93,7 +92,7 @@
     <string name="pref_skip_read_chapters">Hopp over kapitler markert som lest</string>
     <string name="pref_read_with_volume_keys">Lydstyrkejusteringstaster</string>
     <string name="pref_read_with_volume_keys_inverted">Inverter lydstyrketaster</string>
-    <string name="pref_reader_theme">Bakgrunnsfarge</string>
+    <string name="background_color">Bakgrunnsfarge</string>
     <string name="white_background">Hvit</string>
     <string name="black_background">Svart</string>
     <string name="pref_viewer_type">Standard lesemodus</string>
@@ -219,7 +218,6 @@
     <string name="action_back">Tilbake</string>
     <string name="action_webview_forward">Fram</string>
     <string name="action_refresh">Gjenoppfrisk</string>
-    <string name="pref_category_library">Bibliotek</string>
     <string name="ext_obsolete">Foreldet</string>
     <string name="obsolete_extension_message">Denne utvidelsen er ikke lengre tilgjengelig. Den fungerer kankje ikke som den skal og kan forårsake problemer med appen. Avinstallering anbefales.</string>
     <string name="pref_date_format">Datoformat</string>
@@ -262,7 +260,6 @@
     <string name="hide_notification_content">Skjul merknadsinnhold</string>
     <string name="secure_screen_summary">Sikker skjerm skjuler programinnhold ved bytting av programmer og blokker skjermavbildninger</string>
     <string name="label_downloaded_only">Kun nedlastet</string>
-    <string name="viewer">Lesemodus</string>
     <string name="information_cloudflare_bypass_failure">Klarte ikke bypassere Cloudflare</string>
     <string name="updating_library">Oppdaterer bibliotek</string>
     <string name="page_list_empty_error">Fant ingen sider</string>

@@ -6,7 +6,6 @@
     <string name="label_library">Библиотека</string>
     <string name="label_recent_updates">Нови глави</string>
     <string name="label_backup">Запази и възстанови</string>
-    <string name="action_settings">Настройки</string>
     <string name="action_filter">Филтрирай</string>
     <string name="action_filter_bookmarked">Отбелязани</string>
     <string name="action_filter_unread">Непрочетени</string>
@@ -49,7 +48,7 @@
     <string name="loading">Зареждане…</string>
     <string name="pref_category_general">Основни настройки</string>
     <string name="pref_category_reader">Четец</string>
-    <string name="pref_category_downloads">Изтегляния</string>
+    <string name="downloads">Изтегляния</string>
     <string name="pref_category_advanced">Разширени настройки</string>
     <string name="pref_category_about">За приложението</string>
     <string name="pref_library_update_interval">Автоматини ъпдейти</string>
@@ -65,9 +64,9 @@
     <string name="pref_custom_brightness">Персонализирана яркост</string>
     <string name="pref_custom_color_filter">Персонализиран цветен филтър</string>
     <string name="pref_keep_screen_on">Не изключвай екрана</string>
-    <string name="pref_reader_navigation">Навигация</string>
+    <string name="navigation">Навигация</string>
     <string name="pref_read_with_volume_keys">Бутони за звука</string>
-    <string name="pref_reader_theme">Цвят на фона</string>
+    <string name="background_color">Цвят на фона</string>
     <string name="white_background">Бял</string>
     <string name="black_background">Черен</string>
     <string name="pref_viewer_type">Режим на четене по подразбиране</string>
@@ -219,7 +218,6 @@
     <string name="action_back">Назад</string>
     <string name="action_webview_forward">Напред</string>
     <string name="action_refresh">Обнови</string>
-    <string name="pref_category_library">Библиотека</string>
     <string name="ext_obsolete">Остарял</string>
     <string name="obsolete_extension_message">Това разширение вече не е достъпно.</string>
     <string name="pref_date_format">Формат на датата</string>
@@ -283,7 +281,6 @@
     <string name="action_menu">Меню</string>
     <string name="label_sources">Източници</string>
     <string name="label_more">Още</string>
-    <string name="viewer">Режим на четене</string>
     <string name="pref_refresh_library_covers">Обнови кориците</string>
     <string name="gray_background">Сиво</string>
     <string name="action_migrate">Мигрирай</string>
@@ -605,7 +602,6 @@
     <string name="pref_security">Сигурност</string>
     <string name="pref_telemetry">Анализи и записи от сривове</string>
     <string name="telemetry_summary">Изпращането на записи от сривове и данни за анализ ще ни позволи да откриваме и отстраняваме проблеми, да подобряваме производителността и да правим бъдещите актуализации по-съобразени с вашите нужди.</string>
-    <string name="pref_category_extensions">Разширения</string>
     <string name="file_null_uri_error">Не е избран файл</string>
     <string name="pref_hardware_bitmap_threshold_default">По подразбиране (%d)</string>
 </resources>

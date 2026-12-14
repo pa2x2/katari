@@ -77,7 +77,6 @@
     <string name="download_notifier_downloader_title">Shkarkues</string>
     <string name="information_webview_outdated">Përditësoni aplikacionin WebView për përputhshmëri më të mirë</string>
     <string name="label_default">E paracaktuar</string>
-    <string name="action_settings">Cilësimet</string>
     <string name="action_filter_unread">E palexuar</string>
     <string name="action_sort_alpha">Sipas alfabetit</string>
     <string name="action_sort_total">Totali i kapitujve</string>
@@ -119,9 +118,8 @@
     <string name="theme_tealturquoise">Blu në Jeshile</string>
     <string name="pref_category_general">të përgjithshme</string>
     <string name="pref_category_appearance">Paraqitja</string>
-    <string name="pref_category_library">Biblioteka</string>
     <string name="pref_category_reader">Lexues</string>
-    <string name="pref_category_downloads">Shkarkimet</string>
+    <string name="downloads">Shkarkimet</string>
     <string name="pref_browse_summary">Burimet, zgjerimet, kërkimi global</string>
     <string name="pref_backup_summary">Rezervime manuale &amp; automatike</string>
     <string name="pref_category_advanced">E avancuar</string>
@@ -225,7 +223,7 @@
     <string name="pref_keep_screen_on">Mbaje ekranin të ndezur</string>
     <string name="filter_mode_darken">Djeg / Errëson</string>
     <string name="pref_skip_filtered_chapters">Kapërceni kapitujt e filtruar</string>
-    <string name="pref_reader_navigation">Navigimi</string>
+    <string name="navigation">Navigimi</string>
     <string name="pref_read_with_volume_keys_inverted">Inverto tastet e volumit</string>
     <string name="tapping_inverted_none">Asnje</string>
     <string name="tapping_inverted_vertical">Vertikale</string>
@@ -251,7 +249,7 @@
     <string name="ext_installer_shizuku_unavailable_dialog">Instaloni dhe filloni Shizuku për të përdorur Shizuku si instalues shtesë.</string>
     <string name="pref_show_reading_mode_summary">Trego shkurtimisht modalitetin aktual kur hapet lexuesi</string>
     <string name="pref_create_folder_per_manga">Ruani faqet në dosje të veçanta</string>
-    <string name="pref_reader_theme">Ngjyra e sfondit</string>
+    <string name="background_color">Ngjyra e sfondit</string>
     <string name="white_background">E bardhë</string>
     <string name="gray_background">Gri</string>
     <string name="automatic_background">Automatik</string>
@@ -345,7 +343,6 @@
     <string name="error_no_match">Nuk u gjet asnjë përputhje</string>
     <string name="dialog_with_checkbox_reset">Rivendos të gjithë kapitujt për këtë hyrje</string>
     <string name="set_as_cover">Vendos si kopertinë</string>
-    <string name="viewer">Mënyra e leximit</string>
     <string name="transition_next">Tjetra:</string>
     <string name="pref_clear_history">Pastro historinë</string>
     <string name="update_check_open">Hapni në GitHub</string>

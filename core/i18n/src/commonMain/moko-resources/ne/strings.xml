@@ -5,9 +5,8 @@
     <string name="pref_category_theme">थीम</string>
     <string name="pref_category_about">बारेमा</string>
     <string name="pref_category_advanced">उन्नत सेटिंग्स</string>
-    <string name="pref_category_downloads">डाउनलोड्स</string>
+    <string name="downloads">डाउनलोड्स</string>
     <string name="pref_category_reader">रिडर</string>
-    <string name="pref_category_library">पुस्तकालय</string>
     <string name="pref_category_general">सामान्य</string>
     <string name="app_not_available">एप उपलब्ध छैन</string>
     <string name="loading">लोड हुँदैछ …</string>
@@ -76,7 +75,6 @@
     <string name="action_filter_bookmarked">पुस्तकचिनो लगाइएको</string>
     <string name="action_filter">फिल्टर</string>
     <string name="action_menu">मेनू</string>
-    <string name="action_settings">सेटिंग्स</string>
     <string name="history">इतिहास</string>
     <string name="chapters">अध्याय</string>
     <string name="manga">पुस्तकालयका इन्ट्रीहरू</string>
@@ -175,12 +173,12 @@
     <string name="on">अन</string>
     <string name="pref_custom_brightness">कस्टम चमक</string>
     <string name="pref_skip_read_chapters">पढिएको चिन्ह लगाइएका अध्यायहरू छोड्नुहोस्</string>
-    <string name="pref_reader_navigation">नेभिगेसन</string>
+    <string name="navigation">नेभिगेसन</string>
     <string name="pref_read_with_volume_keys">भोल्युम कीहरू</string>
     <string name="tapping_inverted_vertical">ठाडो</string>
     <string name="tapping_inverted_both">दुबै</string>
     <string name="pref_reader_actions">कार्यहरू</string>
-    <string name="pref_reader_theme">ब्याकग्राउण्ड रङ</string>
+    <string name="background_color">ब्याकग्राउण्ड रङ</string>
     <string name="gray_background">खैरो</string>
     <string name="black_background">कालो</string>
     <string name="automatic_background">स्वत</string>
@@ -403,7 +401,6 @@
     <string name="pref_clear_history">इतिहास हटाउनुहोस्</string>
     <string name="snack_add_to_library">पुस्तकालयमा राख्ने?</string>
     <string name="transition_next">अर्को:</string>
-    <string name="viewer">पढ्ने मोड</string>
     <string name="transition_finished">सकिएको:</string>
     <string name="updating_library">पुस्तकालय अपडेट गर्दै</string>
     <string name="confirm_set_chapter_settings">के तपाइँ निश्चित रूपमा यी सेटिंग्सलाई पूर्वनिर्धारित रूपमा सेभ गर्न चाहनुहुन्छ?</string>

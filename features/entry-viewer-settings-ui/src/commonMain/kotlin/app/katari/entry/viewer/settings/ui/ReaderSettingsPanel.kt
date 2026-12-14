@@ -128,10 +128,10 @@ fun ReaderSettingsPanel(
 
 private val ReaderSettingsSection.title
     get() = when (this) {
-        ReaderSettingsSection.Reading -> MR.strings.viewer_settings_reading
-        ReaderSettingsSection.Appearance -> MR.strings.viewer_settings_appearance
-        ReaderSettingsSection.Text -> MR.strings.viewer_settings_text
-        ReaderSettingsSection.Translation -> MR.strings.viewer_settings_translation
-        ReaderSettingsSection.Controls -> MR.strings.viewer_settings_controls
+        ReaderSettingsSection.Reading -> MR.strings.pref_category_reading
+        ReaderSettingsSection.Appearance -> MR.strings.pref_category_appearance
+        ReaderSettingsSection.Text -> MR.strings.pref_category_text
+        ReaderSettingsSection.Translation -> MR.strings.translation_title
+        ReaderSettingsSection.Controls -> MR.strings.controls
         ReaderSettingsSection.Screen -> MR.strings.viewer_settings_screen
     }

@@ -6,7 +6,6 @@
     <string name="label_library">Thư viện</string>
     <string name="label_recent_updates">Cập nhật</string>
     <string name="label_backup">Sao lưu và khôi phục</string>
-    <string name="action_settings">Cài đặt</string>
     <string name="action_filter">Bộ lọc</string>
     <string name="action_filter_bookmarked">Đã đánh dấu</string>
     <string name="action_filter_unread">Chưa đọc</string>
@@ -49,7 +48,7 @@
     <string name="loading">Đang tải…</string>
     <string name="pref_category_general">Chung</string>
     <string name="pref_category_reader">Trình đọc</string>
-    <string name="pref_category_downloads">Tải xuống</string>
+    <string name="downloads">Tải xuống</string>
     <string name="pref_category_advanced">Nâng cao</string>
     <string name="pref_category_about">Giới thiệu</string>
     <string name="pref_library_update_interval">Cập nhật tự động</string>
@@ -65,9 +64,9 @@
     <string name="pref_custom_brightness">Tùy chỉnh độ sáng</string>
     <string name="pref_custom_color_filter">Bộ lọc màu tùy chỉnh</string>
     <string name="pref_keep_screen_on">Giữ màn hình bật</string>
-    <string name="pref_reader_navigation">Điều hướng</string>
+    <string name="navigation">Điều hướng</string>
     <string name="pref_read_with_volume_keys">Phím âm lượng</string>
-    <string name="pref_reader_theme">Màu nền</string>
+    <string name="background_color">Màu nền</string>
     <string name="white_background">Trắng</string>
     <string name="black_background">Đen</string>
     <string name="pref_viewer_type">Kiểu đọc mặc định</string>
@@ -239,7 +238,6 @@
     <string name="theme_system">Hệ thống</string>
     <string name="theme_dark">Tối</string>
     <string name="theme_light">Sáng</string>
-    <string name="pref_category_library">Thư viện</string>
     <string name="action_refresh">Làm mới</string>
     <string name="action_webview_forward">Tiến lên</string>
     <string name="action_back">Quay lại</string>
@@ -304,7 +302,6 @@
     <string name="recent_manga_time">Ch.%1$s-%2$s</string>
     <string name="loader_not_implemented_error">Nguồn không tìm thấy</string>
     <string name="page_list_empty_error">Trang không tìm thấy</string>
-    <string name="viewer">Chế độ đọc</string>
     <string name="share_page_info">%1$s:%2$s,trang %3$d</string>
     <string name="no_chapters_error">Không tìm thấy chương</string>
     <string name="action_set_as_default">Đặt làm mặc định</string>

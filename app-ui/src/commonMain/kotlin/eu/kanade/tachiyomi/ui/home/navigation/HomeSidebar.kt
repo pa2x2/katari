@@ -117,7 +117,7 @@ private enum class MorePage(
     val tab: HomeScreenTabs? = null,
 ) {
     Downloads(
-        MR.strings.home_sidebar_downloads,
+        MR.strings.downloads,
         MaterialSymbols.Rounded.Download,
         ::DownloadQueueScreen,
         { it is DownloadQueueScreen },

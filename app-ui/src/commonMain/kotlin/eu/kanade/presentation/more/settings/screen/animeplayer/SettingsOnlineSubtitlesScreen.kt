@@ -96,7 +96,7 @@ class SettingsOnlineSubtitlesScreen : SearchableSettings() {
                 visible = findsOnline,
                 preferenceItems = listOf(
                     Preference.PreferenceItem.TextPreference(
-                        title = stringResource(MR.strings.subtitle_search_languages),
+                        title = stringResource(MR.strings.languages),
                         subtitle = languages.joinToString { it.displayName() },
                         onClick = { choosingLanguages = true },
                     ),

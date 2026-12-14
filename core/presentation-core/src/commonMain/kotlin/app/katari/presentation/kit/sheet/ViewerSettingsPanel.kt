@@ -176,7 +176,7 @@ internal fun <T : Enum<T>> ColumnScope.ViewerSettingsPages(
     }
     if (header && !buttonsFollowTabs) {
         SheetHeader(
-            title = stringResource(MR.strings.action_settings),
+            title = stringResource(MR.strings.label_settings),
             subtitle = scope?.let { stringResource(MR.strings.viewer_settings_scope, it) },
             menu = menu,
         )

@@ -6,7 +6,6 @@
     <string name="label_library">Biblioteca</string>
     <string name="label_recent_updates">Atualizações</string>
     <string name="label_backup">Cópia de segurança e restauro</string>
-    <string name="action_settings">Definições</string>
     <string name="action_filter">Filtro</string>
     <string name="action_filter_unread">Não Lido</string>
     <string name="action_search">Pesquisar</string>
@@ -36,7 +35,7 @@
     <string name="loading">A carregar…</string>
     <string name="pref_category_general">Geral</string>
     <string name="pref_category_reader">Leitor</string>
-    <string name="pref_category_downloads">Transferências</string>
+    <string name="downloads">Transferências</string>
     <string name="pref_category_advanced">Avançado</string>
     <string name="pref_category_about">Sobre</string>
     <string name="pref_library_update_interval">Atualizações automáticas</string>
@@ -51,9 +50,9 @@
     <string name="pref_show_page_number">Mostrar número de página</string>
     <string name="pref_custom_brightness">Brilho personalizado</string>
     <string name="pref_keep_screen_on">Manter o ecrã ligado</string>
-    <string name="pref_reader_navigation">Navegação</string>
+    <string name="navigation">Navegação</string>
     <string name="pref_read_with_volume_keys">Teclas de volume</string>
-    <string name="pref_reader_theme">Cor de fundo</string>
+    <string name="background_color">Cor de fundo</string>
     <string name="white_background">Branco</string>
     <string name="black_background">Preto</string>
     <string name="pref_viewer_type">Modo de leitura padrão</string>
@@ -219,7 +218,6 @@
     <string name="action_back">Voltar</string>
     <string name="action_webview_forward">Avançar</string>
     <string name="action_refresh">Recarregar</string>
-    <string name="pref_category_library">Biblioteca</string>
     <string name="ext_obsolete">Obsoleto</string>
     <string name="obsolete_extension_message">Esta extensão não está mais disponível. Ela pode não funcionar corretamente e pode causar problemas na app. É recomendado desinstalá-la.</string>
     <string name="pref_date_format">Formato da data</string>
@@ -284,7 +282,6 @@
     <string name="downloaded_only_summary">Filtra todos os itens nasua biblioteca</string>
     <string name="restore_duration">%1$02d min., %2$02d seg.</string>
     <string name="gray_background">Cinza</string>
-    <string name="viewer">Modo de leitura</string>
     <string name="pref_refresh_library_covers">Atualizar capas da biblioteca</string>
     <string name="pref_show_reading_mode_summary">Mostra brevemente o modo atual quando o leitor é aberto</string>
     <string name="page_list_empty_error">Nenhuma página encontrada</string>

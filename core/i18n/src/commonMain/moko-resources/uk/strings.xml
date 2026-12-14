@@ -13,7 +13,6 @@
     <string name="label_migration">Міграція</string>
     <string name="label_extensions">Розширення</string>
     <string name="label_extension_info">Інформація про розширення</string>
-    <string name="action_settings">Налаштування</string>
     <string name="action_filter">Фільтр</string>
     <string name="action_filter_bookmarked">В закладках</string>
     <string name="action_filter_unread">Непрочитане</string>
@@ -60,7 +59,7 @@
     <string name="app_not_available">Застосунок не відповідає</string>
     <string name="pref_category_general">Головні</string>
     <string name="pref_category_reader">Читалка</string>
-    <string name="pref_category_downloads">Завантаження</string>
+    <string name="downloads">Завантаження</string>
     <string name="pref_category_advanced">Додатково</string>
     <string name="pref_category_about">Інформація</string>
     <string name="pref_library_update_interval">Автоматичне оновлення</string>
@@ -90,10 +89,10 @@
     <string name="pref_custom_brightness">Користувацька яскравість</string>
     <string name="pref_custom_color_filter">Користувацький кольоровий фільтр</string>
     <string name="pref_keep_screen_on">Тримати екран ввімкненим</string>
-    <string name="pref_reader_navigation">Навігація</string>
+    <string name="navigation">Навігація</string>
     <string name="pref_read_with_volume_keys">Клавіші гучності</string>
     <string name="pref_read_with_volume_keys_inverted">Інвертувати клавіші гучності</string>
-    <string name="pref_reader_theme">Колір фону</string>
+    <string name="background_color">Колір фону</string>
     <string name="white_background">Білий</string>
     <string name="black_background">Чорний</string>
     <string name="pref_viewer_type">Типовий напрямок читання</string>
@@ -219,7 +218,6 @@
     <string name="action_back">Назад</string>
     <string name="action_webview_forward">Вперед</string>
     <string name="action_refresh">Оновити</string>
-    <string name="pref_category_library">Бібліотека</string>
     <string name="ext_obsolete">Застарілий</string>
     <string name="obsolete_extension_message">Це розширення більше не доступне. Воно може працювати невірно, а також викликати проблеми із застосунком. Рекомендується його видалити.</string>
     <string name="pref_date_format">Формат дати</string>
@@ -292,7 +290,6 @@
     <string name="action_display_show_tabs">Показувати вкладки категорій</string>
     <string name="action_display_comfortable_grid">Зручна сітка</string>
     <string name="recent_manga_time">Розд. %1$s - %2$s</string>
-    <string name="viewer">Режим читання</string>
     <string name="page_list_empty_error">Сторінки не знайдено</string>
     <string name="action_disable_all">Вимкнути все</string>
     <string name="action_enable_all">Увімкнути все</string>

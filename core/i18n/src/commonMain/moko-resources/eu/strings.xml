@@ -124,7 +124,6 @@
     <string name="chapter_progress">%1$d orrialdea</string>
     <string name="no_next_chapter">Ez da hurrengo kapitulua aurkitu</string>
     <string name="decode_image_error">Irudia ezin izan da kargatu</string>
-    <string name="viewer">Irakurketa modua</string>
     <string name="transition_current">Oraingoa:</string>
     <string name="transition_previous">Aurrekoa:</string>
     <string name="page_list_empty_error">Ez dira orrialderik aurkitu</string>
@@ -132,7 +131,7 @@
     <string name="download_notifier_title_error">Errorea</string>
     <string name="ext_installer_legacy">Ondare</string>
     <string name="off">Itzali</string>
-    <string name="pref_reader_navigation">Nabigazioa</string>
+    <string name="navigation">Nabigazioa</string>
     <string name="color_filter_b_value">U</string>
     <string name="confirm_delete_chapters">Ziur hautatutako kapituluak ezabatu nahi dituzula?</string>
     <string name="dialog_with_checkbox_remove_description">Honek kapitulu honen irakurketa-data kenduko du. Ziur zaude?</string>
@@ -171,7 +170,7 @@
     <string name="all">Denak</string>
     <string name="untrusted_extension_message">Luzapen maltzurrek gordetako edozein saio kredentzialak irakur ditzake edota kode arbitrarioa exekutatu.\n\nLuzapen honetaz fidatzen bazara, arrisku horiek onartzen dituzu.</string>
     <string name="ext_untrusted">Fidatu gabekoa</string>
-    <string name="pref_reader_theme">Atzeko planoaren kolorea</string>
+    <string name="background_color">Atzeko planoaren kolorea</string>
     <string name="action_update">Eguneratu</string>
     <string name="pref_custom_brightness">Distira pertsonalizatua</string>
     <string name="filter_mode_multiply">Biderkatu</string>
@@ -356,7 +355,6 @@
     <string name="action_sort_alpha">Alfabetikoki</string>
     <string name="label_warning">Oharra</string>
     <string name="confirm_lock_change">Autentifikatu aldaketa berresteko</string>
-    <string name="action_settings">Ezarpenak</string>
     <string name="action_menu">Menua</string>
     <string name="action_filter">Iragazi</string>
     <string name="action_filter_bookmarked">Orri-markatzailea jarria</string>
@@ -381,9 +379,8 @@
     <string name="app_not_available">Aplikazioa ez dago erabilgarri</string>
     <string name="pref_category_general">Orokorra</string>
     <string name="pref_category_appearance">Itxura</string>
-    <string name="pref_category_library">Liburutegia</string>
     <string name="pref_category_reader">Irakurgailua</string>
-    <string name="pref_category_downloads">Deskargak</string>
+    <string name="downloads">Deskargak</string>
     <string name="pref_category_advanced">Aurreratua</string>
     <string name="action_display_language_badge">Hizkuntza</string>
     <string name="theme_strawberrydaiquiri">Marrubi Daiquiri-a</string>

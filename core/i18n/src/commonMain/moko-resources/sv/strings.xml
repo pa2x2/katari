@@ -13,7 +13,6 @@
     <string name="label_migration">Migrera</string>
     <string name="label_extensions">Tillägg</string>
     <string name="label_extension_info">Tilläggsinformation</string>
-    <string name="action_settings">Inställningar</string>
     <string name="action_filter">Filter</string>
     <string name="action_filter_bookmarked">Bokmärkt</string>
     <string name="action_filter_unread">Oläst</string>
@@ -60,7 +59,7 @@
     <string name="app_not_available">Applikationen är inte tillgänglig</string>
     <string name="pref_category_general">Allmänt</string>
     <string name="pref_category_reader">Läsare</string>
-    <string name="pref_category_downloads">Nedladdningar</string>
+    <string name="downloads">Nedladdningar</string>
     <string name="pref_category_advanced">Avancerat</string>
     <string name="pref_category_about">Om appen</string>
     <string name="pref_library_update_interval">Automatiska uppdateringar</string>
@@ -90,10 +89,10 @@
     <string name="pref_custom_brightness">Anpassad ljusstyrka</string>
     <string name="pref_custom_color_filter">Anpassad färgfilter</string>
     <string name="pref_keep_screen_on">Håll skärmen på</string>
-    <string name="pref_reader_navigation">Navigering</string>
+    <string name="navigation">Navigering</string>
     <string name="pref_read_with_volume_keys">Volymknapparna</string>
     <string name="pref_read_with_volume_keys_inverted">Invertera volymknapparna</string>
-    <string name="pref_reader_theme">Bakgrundsfärg</string>
+    <string name="background_color">Bakgrundsfärg</string>
     <string name="white_background">Vit</string>
     <string name="black_background">Svart</string>
     <string name="pref_viewer_type">Standardläsläge</string>
@@ -219,7 +218,6 @@
     <string name="action_back">Bakåt</string>
     <string name="action_webview_forward">Framåt</string>
     <string name="action_refresh">Uppdatera</string>
-    <string name="pref_category_library">Bibliotek</string>
     <string name="ext_obsolete">Obsolet</string>
     <string name="obsolete_extension_message">Detta tillägg är inte förknippat med någon depå. Det kommer inte uppdateras, kanske inte fungerar korrekt och kan orsaka problem med appen. Vi rekommenderar att du avinstallerar det.</string>
     <string name="pref_date_format">Datumformat</string>
@@ -283,7 +281,6 @@
     <string name="restore_duration">%1$02d minuter, %2$02d sekunder</string>
     <string name="label_downloaded_only">Endast nedladdat</string>
     <string name="downloaded_only_summary">Filtrerar alla artiklar i ditt bibliotek</string>
-    <string name="viewer">Läsläge</string>
     <string name="gray_background">Grå</string>
     <string name="pref_refresh_library_covers">Uppdatera bibliotekets omslag</string>
     <string name="label_data">Data</string>

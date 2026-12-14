@@ -6,7 +6,6 @@
     <string name="history">Historia</string>
     <string name="label_settings">Ustawienia</string>
     <string name="label_download_queue">Kolejka pobierania</string>
-    <string name="action_settings">Ustawienia</string>
     <string name="action_filter">Filtry</string>
     <string name="action_filter_unread">Nieprzeczytane</string>
     <string name="action_search">Szukaj</string>
@@ -53,7 +52,7 @@
     <string name="app_not_available">Aplikacja niedostępna</string>
     <string name="pref_category_general">Ogólne</string>
     <string name="pref_category_reader">Czytnik</string>
-    <string name="pref_category_downloads">Pobieranie</string>
+    <string name="downloads">Pobieranie</string>
     <string name="pref_category_advanced">Zaawansowane</string>
     <string name="pref_category_about">O aplikacji</string>
     <string name="remove_from_library">Usuń z biblioteki</string>
@@ -102,7 +101,7 @@
     <string name="pref_custom_color_filter">Niestandardowy filtr kolorów</string>
     <string name="pref_read_with_volume_keys">Przyciski głośności</string>
     <string name="pref_read_with_volume_keys_inverted">Odwróć przyciski głośności</string>
-    <string name="pref_reader_theme">Kolor tła</string>
+    <string name="background_color">Kolor tła</string>
     <string name="white_background">Biały</string>
     <string name="black_background">Czarny</string>
     <string name="left_to_right_viewer">Od lewej do prawej</string>
@@ -139,7 +138,7 @@
     <string name="fifth_to_last">5 rozdziałów do tyłu</string>
     <string name="pref_download_new">Pobieraj nowe rozdziały</string>
     <string name="manga">Biblioteka</string>
-    <string name="pref_reader_navigation">Nawigacja</string>
+    <string name="navigation">Nawigacja</string>
     <string name="pref_create_backup">Utwórz kopię zapasową</string>
     <string name="pref_restore_backup">Przywróć kopię zapasową</string>
     <string name="restoring_backup">Przywracanie kopii zapasowej</string>
@@ -219,7 +218,6 @@
     <string name="migration_selection_prompt">Wybierz źródło, z którego chcesz migrować</string>
     <string name="action_webview_forward">Dalej</string>
     <string name="action_refresh">Odśwież</string>
-    <string name="pref_category_library">Biblioteka</string>
     <string name="ext_obsolete">Przestarzałe</string>
     <string name="obsolete_extension_message">To rozszerzenie nie jest już dostępne i może nie funkcjonować prawidłowo, powodując problemy z aplikacją. Zalecamy odinstalowanie go.</string>
     <string name="pref_date_format">Format daty</string>
@@ -278,7 +276,6 @@
     <string name="information_webview_required">WebView jest wymagany do poprawnego działania aplikacji</string>
     <string name="notification_chapters_multiple">Rozdziały %1$s</string>
     <string name="notification_chapters_single_and_more">Rozdział %1$s i %2$d więcej</string>
-    <string name="viewer">Tryb czytania</string>
     <string name="local_source_help_guide">Źródła lokalne - poradnik</string>
     <string name="pref_cutout_short">Pokazuj zawartość w strefie odcięcia</string>
     <string name="action_view_chapters">Przeglądaj rozdziały</string>

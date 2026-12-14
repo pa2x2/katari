@@ -10,7 +10,6 @@
     <string name="label_library">المكتبة</string>
     <string name="label_recent_updates">التحديثات</string>
     <string name="label_backup">النسخ الاحتياطي والاستعادة</string>
-    <string name="action_settings">اﻹعدادات</string>
     <string name="action_filter">فرز بحسب</string>
     <string name="action_filter_bookmarked">المحفوظة</string>
     <string name="action_filter_unread">غير مقروءة</string>
@@ -56,7 +55,7 @@
     <string name="app_not_available">التطبيق غير متوفر</string>
     <string name="pref_category_general">عام</string>
     <string name="pref_category_reader">القارئ</string>
-    <string name="pref_category_downloads">التنزيلات</string>
+    <string name="downloads">التنزيلات</string>
     <string name="pref_category_advanced">اﻹعدادات المتقدمة</string>
     <string name="pref_category_about">حول التطبيق</string>
     <string name="pref_library_update_interval">التحديثات التلقائية</string>
@@ -76,10 +75,10 @@
     <string name="pref_custom_brightness">سطوع مُخصّص</string>
     <string name="pref_custom_color_filter">مُرشح الألوان المخصص</string>
     <string name="pref_keep_screen_on">ابقاء الشاشة مفتوحة</string>
-    <string name="pref_reader_navigation">التنقل</string>
+    <string name="navigation">التنقل</string>
     <string name="pref_read_with_volume_keys">أزرار الصوت</string>
     <string name="pref_read_with_volume_keys_inverted">أزرار الصوت المعكوسة</string>
-    <string name="pref_reader_theme">لون الخلفية</string>
+    <string name="background_color">لون الخلفية</string>
     <string name="white_background">أبيض</string>
     <string name="black_background">أسود</string>
     <string name="pref_viewer_type">وضع القراءة الافتراضي</string>
@@ -219,7 +218,6 @@
     <string name="action_back">عودة</string>
     <string name="action_webview_forward">تقدم</string>
     <string name="action_refresh">تحديث</string>
-    <string name="pref_category_library">المكتبة</string>
     <string name="label_more">المزيد</string>
     <string name="action_move_to_top">نقل إلى الأعلى</string>
     <string name="action_oldest">الأقدم</string>
@@ -272,7 +270,6 @@
     <string name="notification_chapters_single">الفصل %1$s</string>
     <string name="recent_manga_time">الفصل %1$s - %2$s</string>
     <string name="updating_library">تَحديثُ المكتبة</string>
-    <string name="viewer">وضع القراءة</string>
     <string name="paused">متوقِّفة</string>
     <string name="manga_info_collapse">أقل</string>
     <string name="manga_info_expand">المزيد</string>
@@ -672,7 +669,6 @@
     <string name="download_bookmarked">المحفوظة</string>
     <string name="time_24_hours">24‐ساعة</string>
     <string name="time_12_hours">12‐ساعة</string>
-    <string name="pref_category_extensions">إضافات</string>
     <string name="pref_allowed_content_warnings">تحذيرات المحتوى المسموح بها</string>
     <string name="pref_apply_content_warnings_to_installed">يُطبَّق أيضاً على الإضافات المُثبَّتة</string>
     <string name="pref_apply_content_warnings_to_installed_summary">عند إيقاف التشغيل، تستمر الإضافات التي قمت بتثبيتها مسبقاً في التحميل والتحديث، بغض النظر عن التحذير المتعلق بها.</string>

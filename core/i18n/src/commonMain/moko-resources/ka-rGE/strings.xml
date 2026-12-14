@@ -10,7 +10,6 @@
     <string name="label_library">ბიბლიოთეკა</string>
     <string name="label_recent_updates">განახლებები</string>
     <string name="label_help">დახმარება</string>
-    <string name="action_settings">პარამეტრები</string>
     <string name="action_menu">მენიუ</string>
     <string name="action_filter">ფილტრი</string>
     <string name="action_filter_bookmarked">ჩანიშნული</string>
@@ -69,9 +68,8 @@
     <string name="loading">იტვირთება…</string>
     <string name="app_not_available">აპლიკაცია არ არის ხელმისაწვდომი</string>
     <string name="pref_category_general">ზოგადი</string>
-    <string name="pref_category_library">ბიბლიოთეკა</string>
     <string name="pref_category_reader">წამკითხველი</string>
-    <string name="pref_category_downloads">გადმოწერები</string>
+    <string name="downloads">გადმოწერები</string>
     <string name="pref_category_advanced">დამატებით</string>
     <string name="pref_category_about">ინფორმაცია</string>
     <string name="theme_system">სისტემური</string>
@@ -119,10 +117,10 @@
     <string name="pref_keep_screen_on">დატოვე ეკრანი ანთებული</string>
     <string name="pref_skip_read_chapters">გამოტოვე წაკითხული თავები</string>
     <string name="pref_skip_filtered_chapters">გამოტოვე გაფილტრული თავები</string>
-    <string name="pref_reader_navigation">ნავიგაცია</string>
+    <string name="navigation">ნავიგაცია</string>
     <string name="pref_read_with_volume_keys">ხმის კლავიშები</string>
     <string name="pref_read_with_volume_keys_inverted">ხმის კლავიშების ფუნქციების გაცვლა</string>
-    <string name="pref_reader_theme">ფონის ფერი</string>
+    <string name="background_color">ფონის ფერი</string>
     <string name="white_background">თეთრი</string>
     <string name="gray_background">ნაცრისფერი</string>
     <string name="black_background">შავი</string>
@@ -233,7 +231,6 @@
     <string name="chapter_progress">გვერდი: %1$d</string>
     <string name="no_next_chapter">შემდეგი თავი ვერ მოიძებნა</string>
     <string name="decode_image_error">გამოსახულებსი ჩატვირთვის შეცდომა</string>
-    <string name="viewer">კითხვის რეჟიმი</string>
     <string name="transition_finished">დამთავრებულია:</string>
     <string name="transition_current">მიმდინარე:</string>
     <string name="transition_next">შემდეგი:</string>

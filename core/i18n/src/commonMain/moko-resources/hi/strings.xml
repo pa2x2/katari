@@ -10,7 +10,6 @@
     <string name="label_library">पुस्तकालय</string>
     <string name="label_recent_updates">नए अपडेट</string>
     <string name="label_backup">बैकअप और पुनर्स्थापना</string>
-    <string name="action_settings">सेटिंग</string>
     <string name="action_filter">फिल्टर</string>
     <string name="action_filter_bookmarked">पृष्ठ स्मृति करा हुआ</string>
     <string name="action_filter_unread">अपठित</string>
@@ -57,7 +56,7 @@
     <string name="app_not_available">ऐप उपलब्ध नहीं</string>
     <string name="pref_category_general">सामान्य</string>
     <string name="pref_category_reader">पाठमाला</string>
-    <string name="pref_category_downloads">डाउनलोड</string>
+    <string name="downloads">डाउनलोड</string>
     <string name="pref_category_advanced">विकसित</string>
     <string name="pref_category_about">संबंध में</string>
     <string name="pref_library_update_interval">स्वचालित अद्यतन</string>
@@ -77,10 +76,10 @@
     <string name="pref_custom_brightness">अपनी पसंदीदा ब्राइटनेस</string>
     <string name="pref_custom_color_filter">पसंदीदा कलर फिल्टर</string>
     <string name="pref_keep_screen_on">स्क्रीन को चालू रखें</string>
-    <string name="pref_reader_navigation">पथ प्रदर्शन</string>
+    <string name="navigation">पथ प्रदर्शन</string>
     <string name="pref_read_with_volume_keys">ध्वनि कुंजी</string>
     <string name="pref_read_with_volume_keys_inverted">ध्वनि कुंजी पलटे</string>
-    <string name="pref_reader_theme">पीछे का रंग</string>
+    <string name="background_color">पीछे का रंग</string>
     <string name="white_background">सफेद</string>
     <string name="black_background">काला</string>
     <string name="pref_viewer_type">डिफ़ॉल्ट रीडिंग मोड</string>
@@ -219,7 +218,6 @@
     <string name="action_back">पिछली तरफ</string>
     <string name="action_webview_forward">आगे की ओर</string>
     <string name="action_refresh">रीफ़्रेश करें</string>
-    <string name="pref_category_library">पुस्तकालय</string>
     <string name="ext_obsolete">अनाथ</string>
     <string name="obsolete_extension_message">यह एक्सटेंशन किसी भी स्टोर से संबद्ध नहीं है। इसे अपडेट नहीं मिलेंगे, यह ठीक से काम नहीं कर सकता और ऐप में समस्याएँ पैदा कर सकता है। इसे अनइंस्टॉल करने की सलाह दी जाती है।</string>
     <string name="pref_date_format">दिनांक स्वरूप</string>
@@ -283,7 +281,6 @@
     <string name="local_source_help_guide">स्थानीय स्रोत गाइड</string>
     <string name="restore_duration">%1$02d मिनट, %2$02d सेकंड</string>
     <string name="downloaded_only_summary">आपकी पुस्तकालय में सभी आइटम को फ़िल्टर करता है</string>
-    <string name="viewer">पढ़न मोड</string>
     <string name="gray_background">ग्रे</string>
     <string name="pref_refresh_library_covers">रिफ्रेश पुस्तकालय मंगा कवर</string>
     <string name="label_data">डेटा</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="action_filter">Filtras</string>
     <string name="action_menu">Meniu</string>
-    <string name="action_settings">Nustatymai</string>
     <string name="history">Istorija</string>
     <string name="chapters">Skyriai</string>
     <string name="manga">Bibliotekos įrašai</string>
@@ -64,9 +63,8 @@
     <string name="pref_category_theme">Tema</string>
     <string name="pref_category_about">Apie</string>
     <string name="pref_category_advanced">Papildomi</string>
-    <string name="pref_category_downloads">Atsiuntimai</string>
+    <string name="downloads">Atsiuntimai</string>
     <string name="pref_category_reader">Skaityklė</string>
-    <string name="pref_category_library">Biblioteka</string>
     <string name="pref_category_appearance">Išvaizda</string>
     <string name="pref_category_general">Bendriniai</string>
     <string name="app_not_available">Programa negalima</string>
@@ -191,7 +189,7 @@
     <string name="pref_reader_actions">Veiksmai</string>
     <string name="pref_create_folder_per_manga">Išsaugoti puslapius atskiruose aplankuose</string>
     <string name="pref_create_folder_per_manga_summary">Sukuria aplankus pagal įrašo pavadinimą</string>
-    <string name="pref_reader_theme">Fono spalva</string>
+    <string name="background_color">Fono spalva</string>
     <string name="nav_zone_prev">Ankstesnis</string>
     <string name="gray_background">Pilka</string>
     <string name="pref_image_scale_type">Mastelio tipas</string>
@@ -212,7 +210,7 @@
     <string name="scale_type_fit_screen">Pritaikyti pagal ekraną</string>
     <string name="ext_installer_shizuku_stopped">Shizuku neveikia</string>
     <string name="filter_mode_overlay">Perdanga</string>
-    <string name="pref_reader_navigation">Navigacija</string>
+    <string name="navigation">Navigacija</string>
     <string name="pref_read_with_volume_keys_inverted">Apkeisti garso mygtukus</string>
     <string name="black_background">Juoda</string>
     <string name="automatic_background">Automatinis</string>
@@ -282,7 +280,6 @@
     <string name="pref_download_new_categories_details">Įrašai neįtrauktose kategorijose nebus atsisiųsti, net jei jie taip pat yra įtraukti į kategorijas.</string>
     <string name="transition_pages_loading">Įkeliami puslapiai…</string>
     <string name="transition_no_next">Kito skyriaus nėra</string>
-    <string name="viewer">Skaitymo rėžimas</string>
     <string name="recent_manga_time">Sk. %1$s - %2$s</string>
     <string name="updating_library">Atnaujinama biblioteka</string>
     <string name="information_webview_outdated">Atnaujinkite „WebView“ programą dėl geresnio suderinamumo</string>

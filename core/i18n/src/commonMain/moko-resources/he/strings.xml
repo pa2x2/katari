@@ -97,8 +97,7 @@
     <string name="theme_light">כבוי</string>
     <string name="pref_category_about">אודות</string>
     <string name="pref_category_advanced">מתקדם</string>
-    <string name="pref_category_downloads">הורדות</string>
-    <string name="pref_category_library">ספרייה</string>
+    <string name="downloads">הורדות</string>
     <string name="pref_category_general">כללי</string>
     <string name="app_not_available">האפליקציה אינה זמינה</string>
     <string name="loading">טוען…</string>
@@ -188,10 +187,10 @@
     <string name="pref_viewer_type">ברירת המחדל של מצב הקריאה</string>
     <string name="black_background">שחור</string>
     <string name="white_background">לבן</string>
-    <string name="pref_reader_theme">צבע רקע</string>
+    <string name="background_color">צבע רקע</string>
     <string name="pref_read_with_volume_keys_inverted">מקשי עוצמת שמע הפוכים</string>
     <string name="pref_read_with_volume_keys">מקשי עוצמת שמע</string>
-    <string name="pref_reader_navigation">ניווט</string>
+    <string name="navigation">ניווט</string>
     <string name="pref_skip_filtered_chapters">דלג על פרקים מסוננים</string>
     <string name="pref_skip_read_chapters">דלג על פרקים המסומנים כנקראו</string>
     <string name="pref_keep_screen_on">השאר מסך דלוק</string>
@@ -223,7 +222,6 @@
     <string name="action_filter_unread">לא נקראו</string>
     <string name="action_filter">סינון</string>
     <string name="action_menu">תפריט</string>
-    <string name="action_settings">הגדרות</string>
     <string name="label_help">עזרה</string>
     <string name="label_extension_info">פרטי התוסף</string>
     <string name="label_extensions">תוספים</string>
@@ -350,7 +348,6 @@
     <string name="error_saving_cover">שגיאה בשמירת הכריכה</string>
     <string name="error_sharing_cover">שגיאה בשיתוף הכריכה</string>
     <string name="action_set_as_default">קבע כברירת המחדל</string>
-    <string name="viewer">מצב קריאה</string>
     <string name="manga_from_library">מהספרייה</string>
     <string name="downloaded_chapters">פרקים שירדו</string>
     <string name="manga_cover">כריכה</string>

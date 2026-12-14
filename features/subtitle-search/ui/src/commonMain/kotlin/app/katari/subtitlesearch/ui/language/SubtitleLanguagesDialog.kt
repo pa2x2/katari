@@ -27,7 +27,7 @@ fun SubtitleLanguagesDialog(
     var picked by remember(languages) { mutableStateOf(languages.toSet()) }
     val names = remember(offered) { languageNames(offered) }
     ChoiceDialog(
-        title = stringResource(MR.strings.subtitle_search_languages),
+        title = stringResource(MR.strings.languages),
         options = names,
         optionLabel = { it.name },
         optionKey = { it.tag.value },

@@ -90,7 +90,7 @@ private fun mangaPageTranslationIssueAction(issue: MangaPageTranslationIssue): S
     is MangaPageTranslationIssue.UnsupportedPair -> stringResource(MR.strings.action_change)
     is MangaPageTranslationIssue.LanguageDataRequired -> stringResource(MR.strings.action_download)
     is MangaPageTranslationIssue.SetupRequired -> when (issue.reason) {
-        TranslationSystemSetupReason.ServiceDisabled -> stringResource(MR.strings.action_settings)
+        TranslationSystemSetupReason.ServiceDisabled -> stringResource(MR.strings.label_settings)
         TranslationSystemSetupReason.LanguageModelsRequired -> stringResource(MR.strings.action_download)
         is TranslationSystemSetupReason.ProviderActionRequired -> stringResource(MR.strings.action_set_up)
     }
@@ -100,5 +100,5 @@ private fun mangaPageTranslationIssueAction(issue: MangaPageTranslationIssue): S
     MangaPageTranslationIssue.EngineUnsupported,
     -> stringResource(MR.strings.action_choose)
     is MangaPageTranslationIssue.EngineFailed -> stringResource(MR.strings.action_retry)
-    is MangaPageTranslationIssue.Unavailable -> stringResource(MR.strings.action_settings)
+    is MangaPageTranslationIssue.Unavailable -> stringResource(MR.strings.label_settings)
 }

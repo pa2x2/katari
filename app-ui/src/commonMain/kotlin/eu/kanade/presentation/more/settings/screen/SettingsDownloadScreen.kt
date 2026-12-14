@@ -28,7 +28,7 @@ class SettingsDownloadScreen : SearchableSettings() {
 
     @ReadOnlyComposable
     @Composable
-    override fun getTitleRes() = MR.strings.pref_category_downloads
+    override fun getTitleRes() = MR.strings.downloads
 
     @Composable
     override fun getPreferences(): List<Preference> {

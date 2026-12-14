@@ -42,7 +42,6 @@
     <string name="action_filter_bookmarked">Legosignitaj</string>
     <string name="action_filter">Filtrilo</string>
     <string name="action_menu">Menuo</string>
-    <string name="action_settings">Agordoj</string>
     <string name="history">Historio</string>
     <string name="chapters">Ĉapitroj</string>
     <string name="manga">Bibliotekaj elementoj</string>
@@ -59,9 +58,8 @@
     <string name="theme_system">Sistema</string>
     <string name="pref_category_theme">Etoso</string>
     <string name="pref_category_about">Pri</string>
-    <string name="pref_category_downloads">Elŝutoj</string>
+    <string name="downloads">Elŝutoj</string>
     <string name="pref_category_reader">Legilo</string>
-    <string name="pref_category_library">Biblioteko</string>
     <string name="action_undo">Malfari</string>
     <string name="action_save">Konservi</string>
     <string name="action_share">Konigi</string>
@@ -111,7 +109,7 @@
     <string name="black_background">Nigra</string>
     <string name="gray_background">Griza</string>
     <string name="white_background">Blanka</string>
-    <string name="pref_reader_theme">Fona koloro</string>
+    <string name="background_color">Fona koloro</string>
     <string name="pref_read_with_volume_keys">Laŭtecaj klavoj</string>
     <string name="nav_zone_next">Sekva</string>
     <string name="nav_zone_prev">Antaŭa</string>
@@ -143,7 +141,7 @@
     <string name="tapping_inverted_vertical">Vertikale</string>
     <string name="tapping_inverted_horizontal">Horizontale</string>
     <string name="tapping_inverted_none">Ne</string>
-    <string name="pref_reader_navigation">Navigado</string>
+    <string name="navigation">Navigado</string>
     <string name="pref_skip_read_chapters">Preterpasi ĉapitrojn markitajn kiel legitaj</string>
     <string name="pref_keep_screen_on">Ne malŝalti ekranon</string>
     <string name="filter_mode_screen">Ekranado</string>
@@ -203,7 +201,6 @@
     <string name="transition_next">Sekva:</string>
     <string name="transition_current">Nuna:</string>
     <string name="transition_finished">Finita:</string>
-    <string name="viewer">Legada reĝimo</string>
     <string name="no_next_chapter">Sekva ĉapitro ne trovita</string>
     <string name="chapter_progress">Paĝo: %1$d</string>
     <string name="share_page_info">%1$s: %2$s, paĝo %3$d</string>
@@ -454,7 +451,6 @@
     <string name="pref_reader_summary">Legada reĝimo, montrado, navigado</string>
     <string name="pref_telemetry">Analitikoj kaj protokoloj</string>
     <string name="telemetry_summary">Sendado de prikolapsaj protokoloj kaj analitikoj eblos al ni identigi kaj ripari problemojn, plibonigi rendimenton kaj igi estontajn ĝisdatigojn pli rilataj al viaj bezonoj</string>
-    <string name="pref_category_extensions">Etendaĵoj</string>
     <string name="pref_apply_content_warnings_to_installed">Ankaŭ apliki al instalitaj etendaĵoj</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Kiam malŝaltita, etendaĵoj kiuj vi jam instalis daŭras ŝargi kaj ĝisdatigi malgraŭ iliaj avertoj</string>
     <string name="content_warnings_info">Instalitaj etendaĵoj kiuj ne estas ŝargitaj restas listitaj sen iliaj fontoj; tiuj kiujn vi ne instalis estas kaŝitaj. Ĉi tio ne preventas neoficialajn aŭ eventuale malprave markitajn etendaĵojn montri 18+-enhavon ene de la apo.</string>

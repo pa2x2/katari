@@ -73,7 +73,6 @@
     <string name="label_warning">সতৰ্কবাণী</string>
     <string name="confirm_lock_change">পৰিবৰ্তন নিশ্চিত কৰিবলৈ প্ৰমাণীকৰণ কৰক</string>
     <string name="label_default">ডিফল্ট</string>
-    <string name="action_settings">ছেটিংছ</string>
     <string name="action_menu">মেনু</string>
     <string name="action_filter">ফিল্টাৰ</string>
     <string name="action_filter_bookmarked">বুকমাৰ্ক কৰা</string>
@@ -188,8 +187,7 @@
     <string name="onboarding_permission_ignore_battery_opts_description">দীঘলীয়া পুথিভঁৰাল আপডেট, ডাউনলোড আৰু বেকআপ পুনৰুদ্ধাৰত বিৰতি এৰাই চলিবলৈ।</string>
     <string name="onboarding_permission_action_grant">অনুমতি দিয়ক</string>
     <string name="pref_category_reader">পাঠক</string>
-    <string name="pref_category_downloads">ডাউনলোড</string>
-    <string name="pref_category_library">পুথিভঁৰাল</string>
+    <string name="downloads">ডাউনলোড</string>
     <string name="pref_reader_summary">পঢ়াৰ মোড, প্ৰদৰ্শন, নেভিগেশ্বন</string>
     <string name="pref_downloads_summary">স্বয়ংক্ৰিয় ডাউনলোড, আগতীয়া ডাউনলোড</string>
     <string name="pref_browse_summary">উৎস, এক্সটেনশ্বন, বিশ্বব্যাপী সন্ধান</string>
@@ -291,7 +289,7 @@
     <string name="pref_skip_read_chapters">পঢ়া বুলি চিহ্নিত অধ্যায় স্কিপ কৰক</string>
     <string name="pref_skip_filtered_chapters">ফিল্টাৰ কৰা অধ্যায় স্কিপ কৰক</string>
     <string name="pref_skip_dupe_chapters">ডুপ্লিকেট অধ্যায় স্কিপ কৰক</string>
-    <string name="pref_reader_navigation">নেভিগেশ্বন</string>
+    <string name="navigation">নেভিগেশ্বন</string>
     <string name="tapping_inverted_none">কোনো নহয়</string>
     <string name="tapping_inverted_horizontal">অনুভূমিক</string>
     <string name="pref_read_with_volume_keys">ভলিউম কি</string>
@@ -300,7 +298,7 @@
     <string name="pref_reader_actions">কাৰ্য্য</string>
     <string name="pref_create_folder_per_manga_summary">প্ৰৱিষ্টিৰ শিৰোনাম অনুসৰি ফোল্ডাৰ সৃষ্টি কৰে</string>
     <string name="pref_create_folder_per_manga">পৃষ্ঠাবোৰ পৃথক ফোল্ডাৰত সাঁচক</string>
-    <string name="pref_reader_theme">পটভূমিৰ ৰং</string>
+    <string name="background_color">পটভূমিৰ ৰং</string>
     <string name="gray_background">গ্ৰে</string>
     <string name="black_background">ক\'লা</string>
     <string name="l_nav">L আকৃতিৰ</string>
@@ -522,7 +520,6 @@
     <string name="no_next_chapter">পৰৱৰ্তী অধ্যায় পোৱা নগ\'ল</string>
     <string name="decode_image_error">ছবিখন ল\'ড কৰিব পৰা নগ\'ল</string>
     <string name="confirm_set_image_as_cover">এই ছবিখন কভাৰ আর্ট হিচাপে ব্যৱহাৰ কৰিব নেকি?</string>
-    <string name="viewer">পঢ়াৰ মোড</string>
     <string name="transition_finished">সমাপ্ত:</string>
     <string name="transition_current">বৰ্তমান:</string>
     <string name="transition_next">পৰৱৰ্তী:</string>

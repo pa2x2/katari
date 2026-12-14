@@ -68,7 +68,6 @@
     <string name="loading">Lastar…</string>
     <string name="pref_category_general">Generelt</string>
     <string name="pref_category_appearance">Utsjånad</string>
-    <string name="pref_category_library">Bibliotek</string>
     <string name="pref_category_reader">Lesar</string>
     <string name="pref_category_advanced">Avansert</string>
     <string name="pref_category_about">Om</string>
@@ -80,7 +79,6 @@
     <string name="information_no_recent">Ingen nylege oppdateringar</string>
     <string name="label_library">Bibliotek</string>
     <string name="label_sources">Kjelder</string>
-    <string name="action_settings">Innstillingar</string>
     <string name="action_menu">Meny</string>
     <string name="action_move_category">Sett kategoriar</string>
     <string name="action_previous_chapter">Førre kapittel</string>
@@ -136,7 +134,7 @@
     <string name="tapping_inverted_vertical">Loddrett</string>
     <string name="tapping_inverted_both">Begge</string>
     <string name="pref_reader_actions">Handlingar</string>
-    <string name="pref_reader_theme">Bakgrunnsfarge</string>
+    <string name="background_color">Bakgrunnsfarge</string>
     <string name="white_background">Kvit</string>
     <string name="gray_background">Grå</string>
     <string name="black_background">Svart</string>

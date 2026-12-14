@@ -94,7 +94,7 @@ class SettingsBrowseScreen : SearchableSettings() {
         val context = currentPlatformContext()
         val authentication = LocalAppUiGraph.current.settingChangeAuthentication
         return Preference.PreferenceGroup(
-            title = stringResource(MR.strings.pref_category_extensions),
+            title = stringResource(MR.strings.label_extensions),
             preferenceItems = listOf(
                 Preference.PreferenceItem.MultiSelectListPreference(
                     preference = sourcePreferences.enabledContentWarnings,
@@ -182,7 +182,7 @@ class SettingsBrowseScreen : SearchableSettings() {
                 add(
                     Preference.PreferenceItem.SwitchPreference(
                         preference = previewSettings.enabled,
-                        title = "$typeName ${stringResource(MR.strings.pref_browse_long_press_action_preview)}",
+                        title = "$typeName ${stringResource(MR.strings.entry_preview)}",
                     ),
                 )
                 if (previewSettings.sourceRequirement == EntryPreviewSourceRequirement.PREVIEW_CAPABILITY) {
@@ -214,7 +214,7 @@ class SettingsBrowseScreen : SearchableSettings() {
         }
 
         return Preference.PreferenceGroup(
-            title = stringResource(MR.strings.pref_browse_long_press_action_preview),
+            title = stringResource(MR.strings.entry_preview),
             visible = items.isNotEmpty(),
             preferenceItems = items,
         )
@@ -223,8 +223,8 @@ class SettingsBrowseScreen : SearchableSettings() {
 
 internal val EntryPreviewSize.previewSizeTitleRes
     get() = when (this) {
-        EntryPreviewSize.SMALL -> MR.strings.pref_manga_preview_size_small
-        EntryPreviewSize.MEDIUM -> MR.strings.pref_manga_preview_size_medium
-        EntryPreviewSize.LARGE -> MR.strings.pref_manga_preview_size_large
-        EntryPreviewSize.EXTRA_LARGE -> MR.strings.pref_manga_preview_size_extra_large
+        EntryPreviewSize.SMALL -> MR.strings.size_small
+        EntryPreviewSize.MEDIUM -> MR.strings.size_medium
+        EntryPreviewSize.LARGE -> MR.strings.size_large
+        EntryPreviewSize.EXTRA_LARGE -> MR.strings.size_extra_large
     }

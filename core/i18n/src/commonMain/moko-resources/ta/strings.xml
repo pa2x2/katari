@@ -14,7 +14,6 @@
     <string name="label_downloaded">பதிவிறக்கம்</string>
     <string name="unlock_app_title">%s திறக்கவும்</string>
     <string name="confirm_lock_change">மாற்றத்தை உறுதிப்படுத்த ஏற்பு</string>
-    <string name="action_settings">அமைப்புகள்</string>
     <string name="action_menu">பட்டியல்</string>
     <string name="action_filter">வடிப்பி</string>
     <string name="action_filter_bookmarked">புக்மார்க்கு செய்யப்பட்டது</string>
@@ -208,9 +207,8 @@
     <string name="theme_dark">இருண்ட</string>
     <string name="pref_category_general">பொது</string>
     <string name="pref_category_appearance">தோற்றம்</string>
-    <string name="pref_category_library">நூலகம்</string>
     <string name="pref_category_reader">வாசகர்</string>
-    <string name="pref_category_downloads">பதிவிறக்கங்கள்</string>
+    <string name="downloads">பதிவிறக்கங்கள்</string>
     <string name="pref_category_about">பற்றி</string>
     <string name="theme_tako">என</string>
     <string name="theme_tealturquoise">டீல் &amp; டர்க்கைச்</string>
@@ -323,7 +321,7 @@
     <string name="pref_skip_read_chapters">வாசிப்பு குறிக்கப்பட்ட அத்தியாயங்களைத் தவிர்க்கவும்</string>
     <string name="pref_skip_filtered_chapters">வடிகட்டப்பட்ட அத்தியாயங்களைத் தவிர்க்கவும்</string>
     <string name="pref_skip_dupe_chapters">நகல் அத்தியாயங்களைத் தவிர்க்கவும்</string>
-    <string name="pref_reader_navigation">வானோடல்</string>
+    <string name="navigation">வானோடல்</string>
     <string name="pref_read_with_volume_keys">தொகுதி விசைகள்</string>
     <string name="pref_read_with_volume_keys_inverted">தொகுதி விசைகள் தலைகீழ்</string>
     <string name="tapping_inverted_none">எதுவுமில்லை</string>
@@ -332,7 +330,7 @@
     <string name="tapping_inverted_both">இரண்டும்</string>
     <string name="pref_reader_actions">செயல்கள்</string>
     <string name="pref_create_folder_per_manga">பக்கங்களை தனி கோப்புறைகளில் சேமிக்கவும்</string>
-    <string name="pref_reader_theme">பின்னணி நிறம்</string>
+    <string name="background_color">பின்னணி நிறம்</string>
     <string name="white_background">வெள்ளை</string>
     <string name="gray_background">சாம்பல்</string>
     <string name="black_background">கருப்பு</string>
@@ -545,7 +543,6 @@
     <string name="no_next_chapter">அடுத்த அத்தியாயம் காணப்படவில்லை</string>
     <string name="decode_image_error">படத்தை ஏற்ற முடியவில்லை</string>
     <string name="confirm_set_image_as_cover">இந்த படத்தை கவர் கலையாகப் பயன்படுத்தவா?</string>
-    <string name="viewer">படித்தல் பயன்முறை</string>
     <string name="transition_finished">முடிந்தது:</string>
     <string name="transition_current">நடப்பு:</string>
     <string name="transition_next">அடுத்து:</string>

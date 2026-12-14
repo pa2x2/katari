@@ -24,7 +24,6 @@
     <string name="manga">مانگا</string>
     <string name="chapters">چاپتەرەکان</string>
     <string name="categories">کاتیگۆرییەکان</string>
-    <string name="action_settings">سازکارییەکان</string>
     <string name="action_menu">لیست</string>
     <string name="action_filter_bookmarked">نیشانکراو</string>
     <string name="action_sort_alpha">بە شێوازی ئەلف و بێ</string>
@@ -103,9 +102,8 @@
     <string name="app_not_available">بەرنامەکە بەردەست نییە</string>
     <string name="pref_category_general">گشتی</string>
     <string name="pref_category_appearance">شێوە</string>
-    <string name="pref_category_library">کۆکراوەکان</string>
     <string name="pref_category_reader">خوێنەرەوە</string>
-    <string name="pref_category_downloads">داونلۆدەکان</string>
+    <string name="downloads">داونلۆدەکان</string>
     <string name="pref_category_advanced">سازکارییە ئاڵۆزەکان</string>
     <string name="pager_viewer">شێوازی لاپەڕەکان</string>
     <string name="scale_type_stretch">ڕاکێشراو</string>
@@ -183,7 +181,7 @@
     <string name="scale_type_fit_screen">گونجاو بە شاشە</string>
     <string name="rotation_free">ئازاد</string>
     <string name="pref_create_folder_per_manga_summary">درووستکردنی فۆڵدەر بە پێی تایتڵی مانگا</string>
-    <string name="pref_reader_theme">ڕەنگی باکگراوند</string>
+    <string name="background_color">ڕەنگی باکگراوند</string>
     <string name="edge_nav">سووچ</string>
     <string name="right_and_left_nav">ڕاست و چەپ</string>
     <string name="nav_zone_next">دواتر</string>

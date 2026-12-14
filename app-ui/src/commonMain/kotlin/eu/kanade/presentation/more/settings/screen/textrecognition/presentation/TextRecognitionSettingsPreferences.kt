@@ -30,7 +30,7 @@ internal fun textRecognitionSettingsPreferences(
                 onClick = onChooseEngine,
             ),
             Preference.PreferenceItem.TextPreference(
-                title = stringResource(MR.strings.text_recognition_settings_languages),
+                title = stringResource(MR.strings.languages),
                 subtitle = languages,
                 isProfileSpecific = true,
                 opensPage = true,
@@ -39,7 +39,7 @@ internal fun textRecognitionSettingsPreferences(
         ),
     ),
     Preference.PreferenceGroup(
-        title = stringResource(MR.strings.text_recognition_settings_group_storage),
+        title = stringResource(MR.strings.pref_storage),
         preferenceItems = listOf(
             Preference.PreferenceItem.TextPreference(
                 title = stringResource(MR.strings.model_artifacts_title),

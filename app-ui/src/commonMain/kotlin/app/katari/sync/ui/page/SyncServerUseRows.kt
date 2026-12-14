@@ -29,7 +29,7 @@ internal class ServerUse(val syncs: Boolean, val backups: BackupDestinationState
 @Composable
 internal fun serverUseGroup(use: ServerUse, actions: SyncPageActions): Preference.PreferenceGroup {
     val syncTitle = stringResource(MR.strings.sync_use_sync_switch)
-    val backupsTitle = stringResource(MR.strings.sync_use_backups_switch)
+    val backupsTitle = stringResource(MR.strings.backups)
     return Preference.PreferenceGroup(
         title = stringResource(MR.strings.sync_use_title),
         preferenceItems = listOfNotNull(

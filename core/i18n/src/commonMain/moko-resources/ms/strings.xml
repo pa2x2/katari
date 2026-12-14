@@ -10,7 +10,6 @@
     <string name="label_library">Pustaka</string>
     <string name="label_recent_updates">Kemas kini</string>
     <string name="label_backup">Sandaran dan pemulihan</string>
-    <string name="action_settings">Tetapan</string>
     <string name="action_filter">Tapis</string>
     <string name="action_filter_bookmarked">Ditanda</string>
     <string name="action_filter_unread">Belum dibaca</string>
@@ -56,7 +55,7 @@
     <string name="app_not_available">Aplikasi tidak tersedia</string>
     <string name="pref_category_general">Umum</string>
     <string name="pref_category_reader">Pembaca</string>
-    <string name="pref_category_downloads">Muat turun</string>
+    <string name="downloads">Muat turun</string>
     <string name="pref_category_advanced">Lanjutan</string>
     <string name="pref_category_about">Tentang</string>
     <string name="pref_library_update_interval">Kemas kini automatik</string>
@@ -76,10 +75,10 @@
     <string name="pref_custom_brightness">Kecerahan tersuai</string>
     <string name="pref_custom_color_filter">Turas warna tersuai</string>
     <string name="pref_keep_screen_on">Tetap nyalakan skrin</string>
-    <string name="pref_reader_navigation">Navigasi</string>
+    <string name="navigation">Navigasi</string>
     <string name="pref_read_with_volume_keys">Butang volum</string>
     <string name="pref_read_with_volume_keys_inverted">Songsangkan butang kelantangan</string>
-    <string name="pref_reader_theme">Warna latar</string>
+    <string name="background_color">Warna latar</string>
     <string name="white_background">Putih</string>
     <string name="black_background">Hitam</string>
     <string name="pref_viewer_type">Mod membaca lalai</string>
@@ -219,7 +218,6 @@
     <string name="action_back">Ke belakang</string>
     <string name="action_webview_forward">Ke depan</string>
     <string name="action_refresh">Segar semula</string>
-    <string name="pref_category_library">Pustaka</string>
     <string name="ext_obsolete">Yatim</string>
     <string name="obsolete_extension_message">Sambungan ini tidak dikaitkan dengan sebarang gudang. Ia tidak akan menerima kemas kini, berfungsi dengan betul, dan boleh menyebabkan masalah dengan aplikasi. Mengenyahpasang adalah disarankan.</string>
     <string name="pref_date_format">Format tarikh</string>
@@ -284,7 +282,6 @@
     <string name="restore_duration">%1$02d minit, %2$02d saat</string>
     <string name="downloaded_only_summary">Tapis semua entri di dalam pustaka anda</string>
     <string name="gray_background">Kelabu</string>
-    <string name="viewer">Mod membaca</string>
     <string name="pref_refresh_library_covers">Segar semula muka hadapan pustaka</string>
     <string name="label_data">Data</string>
     <string name="pref_library_update_refresh_metadata_summary">Semak muka hadapan dan butiran baharu semasa mengemaskini pustaka</string>

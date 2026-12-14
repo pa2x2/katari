@@ -44,9 +44,8 @@
     <string name="pref_category_theme">ገጽታ</string>
     <string name="pref_category_about">ስለ</string>
     <string name="pref_category_advanced">የላቀ</string>
-    <string name="pref_category_downloads">ውርዶች</string>
+    <string name="downloads">ውርዶች</string>
     <string name="pref_category_reader">አንባቢ</string>
-    <string name="pref_category_library">ቤተ መጻሕፍት</string>
     <string name="pref_category_general">ጄኔራል</string>
     <string name="app_not_available">መተግበሪያ አይገኝም</string>
     <string name="loading">በመጫን ላይ…</string>
@@ -115,7 +114,6 @@
     <string name="action_filter_bookmarked">ዕልባት ተደርጓል</string>
     <string name="action_filter">ማጣሪያ</string>
     <string name="action_menu">ምናሌ</string>
-    <string name="action_settings">ማስተካከያዎች</string>
     <string name="label_extensions">ኢክስቴንሽኖች</string>
     <string name="history">ታሪክ</string>
     <string name="chapters">ምዕራፎች</string>
@@ -171,10 +169,10 @@
     <string name="black_background">ጥቁር</string>
     <string name="gray_background">ግራጫ</string>
     <string name="white_background">ነጭ</string>
-    <string name="pref_reader_theme">የጀርባ ቀለም</string>
+    <string name="background_color">የጀርባ ቀለም</string>
     <string name="pref_read_with_volume_keys_inverted">የድምጽ ቁልፎችን ገልብጥ</string>
     <string name="pref_read_with_volume_keys">የድምፅ ቁልፎች</string>
-    <string name="pref_reader_navigation">አሰሳ</string>
+    <string name="navigation">አሰሳ</string>
     <string name="pref_skip_filtered_chapters">የተጣራ ምዕራፎችን ይዝለሉ</string>
     <string name="pref_skip_read_chapters">የተነበቡ ምልክት የተደረገባቸውን ምዕራፎች ይዝለሉ</string>
     <string name="pref_keep_screen_on">ማያ ገጹን ያብሩ</string>

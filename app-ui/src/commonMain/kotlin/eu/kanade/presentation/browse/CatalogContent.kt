@@ -125,7 +125,7 @@ fun CatalogContent(
             onSettingsClick?.let {
                 add(
                     EmptyScreenAction(
-                        stringRes = MR.strings.action_settings,
+                        stringRes = MR.strings.label_settings,
                         icon = MaterialSymbols.Rounded.Settings,
                         onClick = it,
                     ),

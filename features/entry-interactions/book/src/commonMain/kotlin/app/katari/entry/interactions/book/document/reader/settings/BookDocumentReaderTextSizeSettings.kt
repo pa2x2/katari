@@ -25,7 +25,7 @@ internal fun BookDocumentReaderTextSizeSettings(
     }
 
     StepperRow(
-        title = stringResource(MR.strings.book_document_reader_text_size),
+        title = stringResource(MR.strings.pref_book_document_reader_text_size),
         value = value,
         valueRange = BookDocumentReaderSettings.TEXT_SIZE_RANGE,
         step = BookDocumentReaderSettings.TEXT_SIZE_STEP_PERCENT,

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="reader_guide_click">Click to turn pages or show the menu</string>
-    <string name="reader_guide_double_click">Double-click to zoom</string>
     <string name="reader_guide_right_click">Right-click for page actions</string>
     <string name="reader_guide_scroll">Scroll to move through pages</string>
     <string name="reader_guide_scroll_zoomed">A zoomed page scrolls first</string>
@@ -81,7 +80,6 @@
     <string name="home_navigation_editor_instructions">Drag a destination and drop it exactly where you want it.</string>
     <string name="home_navigation_destination_move_hint">%1$s. Drag to move</string>
     <string name="pref_category_touchpad">Touchpad</string>
-    <string name="pref_touchpad_summary">Natural scrolling</string>
     <string name="pref_natural_scrolling">Natural scrolling</string>
     <string name="natural_scrolling_as_system_on">As the system sets it: on</string>
     <string name="natural_scrolling_as_system_off">As the system sets it: off</string>

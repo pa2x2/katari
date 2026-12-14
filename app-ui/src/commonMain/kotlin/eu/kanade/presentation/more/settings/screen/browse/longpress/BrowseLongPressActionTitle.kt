@@ -7,6 +7,6 @@ import tachiyomi.i18n.*
 val BrowseLongPressAction.titleRes: StringResource
     get() = when (this) {
         BrowseLongPressAction.LIBRARY_ACTION -> MR.strings.pref_browse_long_press_action_library_action
-        BrowseLongPressAction.PREVIEW -> MR.strings.pref_browse_long_press_action_preview
+        BrowseLongPressAction.PREVIEW -> MR.strings.entry_preview
         BrowseLongPressAction.IMMERSIVE -> MR.strings.pref_browse_long_press_action_immersive
     }

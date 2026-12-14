@@ -48,10 +48,10 @@
     <string name="black_background">Negro</string>
     <string name="gray_background">Gris</string>
     <string name="white_background">Branco</string>
-    <string name="pref_reader_theme">Cor de fondo</string>
+    <string name="background_color">Cor de fondo</string>
     <string name="pref_read_with_volume_keys_inverted">Invertir teclas de volume</string>
     <string name="pref_read_with_volume_keys">Teclas de volume</string>
-    <string name="pref_reader_navigation">Navegación</string>
+    <string name="navigation">Navegación</string>
     <string name="pref_skip_filtered_chapters">Saltar capítulos filtrados</string>
     <string name="pref_skip_read_chapters">Saltar capítulos marcados como lidos</string>
     <string name="pref_keep_screen_on">Manter a pantalla acesa</string>
@@ -114,9 +114,8 @@
     <string name="pref_category_theme">Tema</string>
     <string name="pref_category_about">Acerca de</string>
     <string name="pref_category_advanced">Avanzado</string>
-    <string name="pref_category_downloads">Descargas</string>
+    <string name="downloads">Descargas</string>
     <string name="pref_category_reader">Lector</string>
-    <string name="pref_category_library">Biblioteca</string>
     <string name="pref_category_general">Xeral</string>
     <string name="app_not_available">Aplicación non dispoñible</string>
     <string name="loading">Cargando…</string>
@@ -186,7 +185,6 @@
     <string name="action_filter_bookmarked">Favoritos</string>
     <string name="action_filter">Filtro</string>
     <string name="action_menu">Menú</string>
-    <string name="action_settings">Axustes</string>
     <string name="history">Historial</string>
     <string name="chapters">Capítulos</string>
     <string name="categories">Categorías</string>
@@ -504,7 +502,6 @@
     <string name="confirm_set_image_as_cover">Queres usar esta imaxe como portada?</string>
     <string name="error_category_exists">Xa hai unha categoría con este nome!</string>
     <string name="dialog_with_checkbox_reset">Reiniciar tódolos capítulos deste elemento</string>
-    <string name="viewer">Modo de lectura</string>
     <string name="updating_library">Actualizando a biblioteca</string>
     <string name="updates_last_update_info">Última actualización da biblioteca: %s</string>
     <string name="recent_manga_time">Cap. %1$s - %2$s</string>

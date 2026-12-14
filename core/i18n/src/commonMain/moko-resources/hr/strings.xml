@@ -41,9 +41,8 @@
     <string name="theme_light">Svijetla</string>
     <string name="pref_category_about">Informacije</string>
     <string name="pref_category_advanced">Napredno</string>
-    <string name="pref_category_downloads">Preuzimanja</string>
+    <string name="downloads">Preuzimanja</string>
     <string name="pref_category_reader">Čitač</string>
-    <string name="pref_category_library">Biblioteka</string>
     <string name="pref_category_general">Opće</string>
     <string name="app_not_available">Aplikacija nije dostupna</string>
     <string name="loading">Učitavanje …</string>
@@ -121,7 +120,6 @@
     <string name="action_filter_bookmarked">Zabilježeno</string>
     <string name="action_filter">Filtar</string>
     <string name="action_menu">Izbornik</string>
-    <string name="action_settings">Postavke</string>
     <string name="history">Povijest</string>
     <string name="manga">Unosi u biblioteci</string>
     <string name="restore_duration">%1$02d min, %2$02d s</string>
@@ -184,10 +182,10 @@
     <string name="pref_crop_borders">Odreži rubove</string>
     <string name="pref_show_page_number">Prikaži broj stranice</string>
     <string name="pref_cutout_short">Prikaži sadržaj u izrezanom području</string>
-    <string name="pref_reader_theme">Boja pozadine</string>
+    <string name="background_color">Boja pozadine</string>
     <string name="pref_read_with_volume_keys_inverted">Preokreni tipke za glasnoću</string>
     <string name="pref_read_with_volume_keys">Tipke za glasnoću</string>
-    <string name="pref_reader_navigation">Navigacija</string>
+    <string name="navigation">Navigacija</string>
     <string name="pref_skip_filtered_chapters">Preskoči filtrirana poglavlja</string>
     <string name="pref_skip_read_chapters">Preskoči pročitana poglavlja</string>
     <string name="notification_first_add_to_library">Prije toga, dodajte stavku u biblioteku</string>
@@ -208,7 +206,6 @@
     <string name="transition_next">Sljedeće:</string>
     <string name="transition_current">Trenutačno:</string>
     <string name="transition_finished">Završeno:</string>
-    <string name="viewer">Modus čitanja</string>
     <string name="confirm_set_image_as_cover">Ovu sliku koristiti kao naslovnicu?</string>
     <string name="decode_image_error">Nije bilo moguće učitati sliku</string>
     <string name="no_next_chapter">Sljedeće poglavlje nije pronađeno</string>

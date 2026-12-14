@@ -33,7 +33,6 @@
     <string name="action_save">Сохранить</string>
     <string name="action_search">Искать</string>
     <string name="action_select_all">Выбрать всё</string>
-    <string name="action_settings">Настройки</string>
     <string name="action_share">Поделиться</string>
     <string name="action_sort">Сортировка</string>
     <string name="action_sort_alpha">Алфавит</string>
@@ -90,7 +89,7 @@
     <string name="picture_saved">Картинка сохранена</string>
     <string name="pref_category_about">Информация</string>
     <string name="pref_category_advanced">Дополнительно</string>
-    <string name="pref_category_downloads">Загрузки</string>
+    <string name="downloads">Загрузки</string>
     <string name="pref_category_general">Основные</string>
     <string name="pref_category_reader">Читалка</string>
     <string name="pref_clear_cookies">Очистить cookies</string>
@@ -104,8 +103,8 @@
     <string name="pref_library_update_interval">Автоматические обновления</string>
     <string name="pref_library_update_restriction">Ограничения обновлений для устройства</string>
     <string name="pref_read_with_volume_keys">Клавиши громкости</string>
-    <string name="pref_reader_navigation">Навигация</string>
-    <string name="pref_reader_theme">Цвет фона</string>
+    <string name="navigation">Навигация</string>
+    <string name="background_color">Цвет фона</string>
     <string name="pref_remove_after_marked_as_read">Удалять помеченное вручную как «Прочитано»</string>
     <string name="pref_remove_after_read">Удалять после прочтения</string>
     <string name="pref_rotation_type">Ориентация по умолчанию</string>
@@ -227,7 +226,6 @@
     <string name="action_back">Назад</string>
     <string name="action_webview_forward">Вперед</string>
     <string name="action_refresh">Обновить</string>
-    <string name="pref_category_library">Библиотека</string>
     <string name="ext_obsolete">Неиспользумое</string>
     <string name="obsolete_extension_message">Это расширение больше не находится ни в одном из хранилищ и не будет получать обновления. Оно может работать неправильно, а также вызывать проблемы с приложением. Рекомендуется его удалить.</string>
     <string name="pref_date_format">Формат даты</string>
@@ -291,7 +289,6 @@
     <string name="creating_backup_error">Не удалось создать резервную копию</string>
     <string name="backup_in_progress">Резервная копия уже выполняется</string>
     <string name="restore_duration">%1$02d мин, %2$02d сек</string>
-    <string name="viewer">Режим чтения</string>
     <string name="gray_background">Серый</string>
     <string name="pref_refresh_library_covers">Обновить обложки серий</string>
     <string name="label_data">Данные</string>
@@ -615,7 +612,6 @@
     <string name="onboarding_permission_crash_reports">Отправить журнал сбоев</string>
     <string name="onboarding_permission_crash_reports_description">Отправить анонимно журнал сбоев разработчикам.</string>
     <string name="telemetry_summary">Отправляя журнал сбоев и аналитику, вы позволите нам обнаружить и исправить ошибки, улучшить производительность и сделать будущие обновления более актуальными для ваших потребностей</string>
-    <string name="pref_category_extensions">Расширения</string>
     <string name="pref_allowed_content_warnings">Разрешенное предупреждение об контенте</string>
     <string name="app_migrating_summary">Подготовка после обновления. Это может занять несколько минут, поэтому не закрывайте приложение.</string>
     <string name="ext_not_loaded_details">Почему это не загрузилось</string>

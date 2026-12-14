@@ -45,7 +45,7 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
 
     @ReadOnlyComposable
     @Composable
-    override fun getTitleRes() = MR.strings.pref_book_document_reader
+    override fun getTitleRes() = MR.strings.book_reader
 
     @Composable
     override fun getSurfacePreferences(): List<Preference> {
@@ -195,7 +195,7 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                                 put(colors, stringResource(MR.strings.book_document_reader_theme_custom, index + 1))
                             }
                         },
-                        title = stringResource(MR.strings.pref_book_document_reader_theme),
+                        title = stringResource(MR.strings.pref_category_theme),
                     ),
                 ),
             ),
@@ -222,7 +222,7 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                                 else -> stringResource(requireNotNull(it.systemNameRes))
                             }
                         },
-                        title = stringResource(MR.strings.pref_book_document_reader_font),
+                        title = stringResource(MR.strings.font),
                     ),
                     Preference.PreferenceItem.ListPreference(
                         preference = textWeight,

@@ -6,7 +6,6 @@
     <string name="label_library">Biblioteca</string>
     <string name="label_recent_updates">Actualizaciones</string>
     <string name="label_backup">Copia de seguridad y restauración</string>
-    <string name="action_settings">Ajustes</string>
     <string name="action_filter">Filtrar</string>
     <string name="action_filter_unread">Con capítulos sin leer</string>
     <string name="action_search">Buscar</string>
@@ -36,7 +35,7 @@
     <string name="loading">Cargando…</string>
     <string name="pref_category_general">General</string>
     <string name="pref_category_reader">Visor</string>
-    <string name="pref_category_downloads">Descargas</string>
+    <string name="downloads">Descargas</string>
     <string name="pref_category_advanced">Avanzado</string>
     <string name="pref_category_about">Acerca de</string>
     <string name="pref_library_update_interval">Actualizaciones automáticas</string>
@@ -50,9 +49,9 @@
     <string name="pref_show_page_number">Mostrar el número de página</string>
     <string name="pref_custom_brightness">Utilizar brillo personalizado</string>
     <string name="pref_keep_screen_on">Mantener la pantalla encendida</string>
-    <string name="pref_reader_navigation">Navegación</string>
+    <string name="navigation">Navegación</string>
     <string name="pref_read_with_volume_keys">Con las teclas de volumen</string>
-    <string name="pref_reader_theme">Color de fondo</string>
+    <string name="background_color">Color de fondo</string>
     <string name="white_background">Blanco</string>
     <string name="black_background">Negro</string>
     <string name="pref_viewer_type">Sentido de lectura normal</string>
@@ -219,7 +218,6 @@
     <string name="action_back">Atrás</string>
     <string name="action_webview_forward">Adelante</string>
     <string name="action_refresh">Actualizar</string>
-    <string name="pref_category_library">Biblioteca</string>
     <string name="ext_obsolete">Obsoleto</string>
     <string name="obsolete_extension_message">Esta extensión ya no está disponible para descargar y ya no se actualizará. Puede que no funcione bien y te cause problemas con el resto de la aplicación, te recomendamos desinstalarla.</string>
     <string name="pref_date_format">Formato de fecha</string>
@@ -283,7 +281,6 @@
     <string name="check_for_updates">Buscar actualizaciones</string>
     <string name="local_source_help_guide">Guía de fuente local</string>
     <string name="downloaded_only_summary">Filtra todos los elementos de tu biblioteca para ver solo los que estén disponibles sin conexión</string>
-    <string name="viewer">Modo de lectura</string>
     <string name="gray_background">Gris</string>
     <string name="pref_refresh_library_covers">Actualizar las portadas de la biblioteca</string>
     <string name="label_data">Datos</string>

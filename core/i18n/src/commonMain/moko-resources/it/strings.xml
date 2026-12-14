@@ -6,7 +6,6 @@
     <string name="label_library">Libreria</string>
     <string name="label_recent_updates">Novità</string>
     <string name="label_backup">Backup e ripristino</string>
-    <string name="action_settings">Impostazioni</string>
     <string name="action_filter">Filtro</string>
     <string name="action_filter_bookmarked">Segnalibri</string>
     <string name="action_filter_unread">Non letti</string>
@@ -46,7 +45,7 @@
     <string name="loading">Caricamento…</string>
     <string name="pref_category_general">Generale</string>
     <string name="pref_category_reader">Lettore</string>
-    <string name="pref_category_downloads">Download</string>
+    <string name="downloads">Download</string>
     <string name="pref_category_advanced">Avanzate</string>
     <string name="pref_category_about">Info</string>
     <string name="pref_library_update_interval">Aggiornamenti automatici</string>
@@ -62,9 +61,9 @@
     <string name="pref_custom_brightness">Luminosità personalizzata</string>
     <string name="pref_custom_color_filter">Filtro colore personalizzato</string>
     <string name="pref_keep_screen_on">Mantieni lo schermo acceso</string>
-    <string name="pref_reader_navigation">Navigazione</string>
+    <string name="navigation">Navigazione</string>
     <string name="pref_read_with_volume_keys">Tasti volume</string>
-    <string name="pref_reader_theme">Colore sfondo</string>
+    <string name="background_color">Colore sfondo</string>
     <string name="white_background">Bianco</string>
     <string name="black_background">Nero</string>
     <string name="pref_viewer_type">Modalità di lettura predefinita</string>
@@ -219,7 +218,6 @@
     <string name="action_back">Indietro</string>
     <string name="action_webview_forward">Avanti</string>
     <string name="action_refresh">Aggiorna</string>
-    <string name="pref_category_library">Libreria</string>
     <string name="ext_obsolete">Orfana</string>
     <string name="obsolete_extension_message">Questa estensione non è più disponibile. Potrebbe non funzionare correttamente e causare problemi con l\'app. Si consiglia di disinstallarla.</string>
     <string name="pref_date_format">Formato data</string>
@@ -278,7 +276,6 @@
     <string name="backup_in_progress">Il backup è già in corso</string>
     <string name="label_downloaded_only">Solo scaricati</string>
     <string name="information_webview_required">WebView è necessaria per il funzionamento dell\'app</string>
-    <string name="viewer">Modalità di lettura</string>
     <string name="local_source_help_guide">Guida alle fonti locali</string>
     <string name="last_used_source">Ultimo usato</string>
     <string name="downloaded_only_summary">Filtra tutte le voci nella tua libreria</string>
@@ -608,7 +605,6 @@
     <string name="pref_telemetry">Analitica e registri di crash</string>
     <string name="pref_download_new_unread_chapters_only">Salta il download dei capitoli letti duplicati</string>
     <string name="telemetry_summary">L\'invio dei registri dei crash e delle analitiche ci consentirà di identificare e risolvere i problemi, migliorare le prestazioni e rendere gli aggiornamenti futuri più pertinenti alle tue esigenze</string>
-    <string name="pref_category_extensions">Estensioni</string>
     <string name="pref_allowed_content_warnings">Avvisi sui contenuti consentiti</string>
     <string name="content_warnings_info">Le estensioni installate ma non caricate restano nell\'elenco senza le loro sorgenti; quelle non installate vengono nascoste. Questo non impedisce che estensioni non ufficiali o segnalate in modo errato mostrino contenuti 18+ nell\'app.</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Quando è disattivata, le estensioni già installate continuano a caricarsi e ad aggiornarsi a prescindere dal loro avviso</string>

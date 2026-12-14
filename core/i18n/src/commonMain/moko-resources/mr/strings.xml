@@ -6,7 +6,6 @@
     <string name="label_settings">सेटिंग्ज</string>
     <string name="label_backup">बॅकअप आणि रीस्टोर</string>
     <string name="label_help">मदत</string>
-    <string name="action_settings">सेटिंग्ज</string>
     <string name="action_filter">फिल्टर</string>
     <string name="action_filter_unread">न वाचलेले</string>
     <string name="action_sort_total">एकूण अध्याय</string>
@@ -90,9 +89,8 @@
     <string name="theme_light">लाइट</string>
     <string name="pref_category_about">ॲप बद्दल</string>
     <string name="pref_category_advanced">प्रगत</string>
-    <string name="pref_category_downloads">डाउनलोडस</string>
+    <string name="downloads">डाउनलोडस</string>
     <string name="pref_category_reader">वाचक</string>
-    <string name="pref_category_library">संग्रहालय</string>
     <string name="pref_category_general">जनरल</string>
     <string name="app_not_available">ऐप उपलब्ध नाही</string>
     <string name="loading">लोड होत आहे …</string>
@@ -142,10 +140,10 @@
     <string name="pref_viewer_type">डीफॉल्ट वाचन मोड</string>
     <string name="gray_background">फिक्का काडा</string>
     <string name="white_background">पांढरा</string>
-    <string name="pref_reader_theme">बॅकग्राऊंड रंग</string>
+    <string name="background_color">बॅकग्राऊंड रंग</string>
     <string name="pref_read_with_volume_keys_inverted">व्हॉल्यूम की उलटा करा</string>
     <string name="pref_read_with_volume_keys">व्हॉल्यूम की</string>
-    <string name="pref_reader_navigation">नॅव्हिगेशन</string>
+    <string name="navigation">नॅव्हिगेशन</string>
     <string name="pref_skip_filtered_chapters">फिल्टर केलेले अध्याय वगळा</string>
     <string name="pref_skip_read_chapters">अध्याय वाचले म्हणून चिन्हांकित करा</string>
     <string name="pref_keep_screen_on">स्क्रीन सुरू ठेवा</string>

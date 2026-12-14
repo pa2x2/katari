@@ -13,7 +13,6 @@
     <string name="label_migration">Taşı</string>
     <string name="label_extensions">Uzantılar</string>
     <string name="label_extension_info">Uzantı bilgisi</string>
-    <string name="action_settings">Ayarlar</string>
     <string name="action_filter">Filtrele</string>
     <string name="action_filter_bookmarked">Yer imli</string>
     <string name="action_filter_unread">Okunmamış</string>
@@ -60,7 +59,7 @@
     <string name="app_not_available">Uygulama kullanılamıyor</string>
     <string name="pref_category_general">Genel</string>
     <string name="pref_category_reader">Okuyucu</string>
-    <string name="pref_category_downloads">İndirmeler</string>
+    <string name="downloads">İndirmeler</string>
     <string name="pref_category_advanced">Gelişmiş</string>
     <string name="pref_category_about">Hakkında</string>
     <string name="pref_library_update_interval">Otomatik güncellemeler</string>
@@ -90,10 +89,10 @@
     <string name="pref_custom_brightness">Özel parlaklık</string>
     <string name="pref_custom_color_filter">Özel renk filtresi</string>
     <string name="pref_keep_screen_on">Ekranı açık tut</string>
-    <string name="pref_reader_navigation">Gezinme</string>
+    <string name="navigation">Gezinme</string>
     <string name="pref_read_with_volume_keys">Ses tuşları</string>
     <string name="pref_read_with_volume_keys_inverted">Ses tuşlarını ters çevir</string>
-    <string name="pref_reader_theme">Arka plan rengi</string>
+    <string name="background_color">Arka plan rengi</string>
     <string name="white_background">Beyaz</string>
     <string name="black_background">Siyah</string>
     <string name="pref_viewer_type">Varsayılan okuma modu</string>
@@ -219,7 +218,6 @@
     <string name="action_back">Geri</string>
     <string name="action_webview_forward">İleri</string>
     <string name="action_refresh">Yenile</string>
-    <string name="pref_category_library">Kitaplık</string>
     <string name="ext_obsolete">Kullanılamıyor</string>
     <string name="obsolete_extension_message">Bu uzantı herhangi bir mağazaya bağlı değil. Yeni güncellemeler almayacak, beklendiği gibi çalışmayabilir ve uygulama içerisinde sorunlara sebep olabilir. Kaldırmanız önerilir.</string>
     <string name="pref_date_format">Tarih biçimi</string>
@@ -284,7 +282,6 @@
     <string name="restore_duration">%1$02d dk, %2$02d sn</string>
     <string name="downloaded_only_summary">Kitaplığınızdaki tüm girdileri filtreler</string>
     <string name="gray_background">Gri</string>
-    <string name="viewer">Okuma modu</string>
     <string name="pref_refresh_library_covers">Kitaplıktakilerin kapaklarını yenile</string>
     <string name="label_data">Veri</string>
     <string name="pref_library_update_refresh_metadata_summary">Kitaplığı güncellerken yeni kapak ve ayrıntılar için kontrol et</string>
@@ -688,7 +685,6 @@
     <string name="pref_filter_upcoming_categories_details">Hariç tutulan kategorilerdeki girdiler gizlendi. Bu girdiler dahil edilen kategorilerde olsalar bile gösterilmez.</string>
     <string name="app_migrating_title">Güncelleme tamamlanıyor</string>
     <string name="app_migrating_summary">Güncelleme sonrası her şey hazır hâle getiriliyor. Bu birkaç dakika sürebilir. Lütfen uygulamayı açık tutun.</string>
-    <string name="pref_category_extensions">Uzantılar</string>
     <string name="pref_allowed_content_warnings">İzin verilen içerik uyarıları</string>
     <string name="pref_apply_content_warnings_to_installed">Yüklenmiş uzantılar için de uygula</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Devre dışı olduğunda yüklediğiniz uzantılar, uyarılara bakılmaksızın çalışmaya ve güncellenmeye devam eder</string>

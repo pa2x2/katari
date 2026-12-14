@@ -36,7 +36,7 @@ internal fun downloadQueueDownloadsTab(viewModel: DownloadQueueViewModel): TabCo
     val downloadList by viewModel.state.collectAsStateWithLifecycle()
     var sortExpanded by remember { mutableStateOf(false) }
     return TabContent(
-        titleRes = MR.strings.label_downloads_tab,
+        titleRes = MR.strings.downloads,
         badgeNumber = downloadList.sumOf { it.items.size }.takeIf { it > 0 },
         actions = if (downloadList.isEmpty()) {
             emptyList()

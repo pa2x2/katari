@@ -22,7 +22,7 @@ internal fun translationNamedSettings(
         valueSetting(MR.strings.translation_settings_target, { it.getTargetLanguageSelection(targetKey) }) { target ->
             when (target) {
                 TranslationTargetLanguageSelection.Default ->
-                    stringResource(MR.strings.translation_settings_target_app_language)
+                    stringResource(MR.strings.pref_app_language)
                 is TranslationTargetLanguageSelection.Explicit -> target.language.displayName()
             }
         },

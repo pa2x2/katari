@@ -13,7 +13,6 @@
     <string name="label_migration">Migració</string>
     <string name="label_extensions">Extensions</string>
     <string name="label_extension_info">Informació de l’extensió</string>
-    <string name="action_settings">Configuració</string>
     <string name="action_filter">Filtra</string>
     <string name="action_filter_bookmarked">Marcats</string>
     <string name="action_filter_unread">No llegits</string>
@@ -60,7 +59,7 @@
     <string name="app_not_available">Aplicació no disponible</string>
     <string name="pref_category_general">General</string>
     <string name="pref_category_reader">Lector</string>
-    <string name="pref_category_downloads">Baixades</string>
+    <string name="downloads">Baixades</string>
     <string name="pref_category_advanced">Avançat</string>
     <string name="pref_category_about">Quant a</string>
     <string name="pref_library_update_interval">Actualitzacions automàtiques</string>
@@ -98,10 +97,10 @@
     <string name="pref_custom_brightness">Brillantor personalitzada</string>
     <string name="pref_custom_color_filter">Filtre de color personalitzat</string>
     <string name="pref_keep_screen_on">Mantingues la pantalla encesa</string>
-    <string name="pref_reader_navigation">Navegació</string>
+    <string name="navigation">Navegació</string>
     <string name="pref_read_with_volume_keys">Tecles de volum</string>
     <string name="pref_read_with_volume_keys_inverted">Inverteix les tecles de volum</string>
-    <string name="pref_reader_theme">Color de fons</string>
+    <string name="background_color">Color de fons</string>
     <string name="white_background">Blanc</string>
     <string name="black_background">Negre</string>
     <string name="pref_viewer_type">Mode de lectura per defecte</string>
@@ -227,7 +226,6 @@
     <string name="action_back">Endarrere</string>
     <string name="action_webview_forward">Endavant</string>
     <string name="action_refresh">Actualitza</string>
-    <string name="pref_category_library">Biblioteca</string>
     <string name="ext_obsolete">Òrfena</string>
     <string name="obsolete_extension_message">Aquesta extensió no està associada a cap magatzem. No rebrà actualitzacions, és possible que no funcioni correctament i pot causar problemes a l’aplicació. És recomanable que la desinstal·leu.</string>
     <string name="pref_date_format">Format de data</string>
@@ -292,7 +290,6 @@
     <string name="restore_duration">%1$02d min i %2$02d s</string>
     <string name="downloaded_only_summary">Filtra tots els elements de la vostra biblioteca</string>
     <string name="gray_background">Gris</string>
-    <string name="viewer">Mode de lectura</string>
     <string name="pref_refresh_library_covers">Refresca les portades de la biblioteca</string>
     <string name="label_data">Dades</string>
     <string name="pref_library_update_refresh_metadata_summary">Comprova si hi ha noves portades o detalls en actualitzar la biblioteca</string>
@@ -619,7 +616,6 @@
     <string name="pref_telemetry">Registres d’errors i analítiques</string>
     <string name="pref_security">Seguretat</string>
     <string name="telemetry_summary">Si envieu registres d’errors i analítiques, ens permetreu identificar i solucionar problemes, millorar el rendiment i fer que les futures actualitzacions siguin més adequades a les vostres necessitats</string>
-    <string name="pref_category_extensions">Extensions</string>
     <string name="pref_allowed_content_warnings">Advertències de contingut permeses</string>
     <string name="pref_apply_content_warnings_to_installed">Aplica-ho també a les extensions instal·lades</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Quan està desactivat, les extensions que ja havíeu instal·lat es continuaran carregant i actualitzant independentment de les advertències</string>

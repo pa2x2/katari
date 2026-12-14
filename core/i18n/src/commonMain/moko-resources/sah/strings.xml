@@ -24,7 +24,6 @@
     <string name="action_filter_bookmarked">Кыбытыы</string>
     <string name="action_filter">Биилтирэ</string>
     <string name="action_menu">Талба</string>
-    <string name="action_settings">Түстэл</string>
     <string name="history">История</string>
     <string name="chapters">Түһүмэхтэр</string>
     <string name="manga">Маанга</string>
@@ -74,9 +73,8 @@
     <string name="pref_category_theme">Тиэмэ</string>
     <string name="pref_category_about">Эбии туһунан</string>
     <string name="pref_category_advanced">Эбии</string>
-    <string name="pref_category_downloads">Хачайдаммыттар</string>
+    <string name="downloads">Хачайдаммыттар</string>
     <string name="pref_category_reader">Ааҕааччы</string>
-    <string name="pref_category_library">Бэбэлэтиэкэ</string>
     <string name="pref_category_general">Сүрүн</string>
     <string name="app_not_available">Эбилик кыаллыбат</string>
     <string name="loading">Холбонуу…</string>
@@ -156,10 +154,10 @@
     <string name="black_background">Хара</string>
     <string name="gray_background">Бороҥ</string>
     <string name="white_background">Маҥан</string>
-    <string name="pref_reader_theme">Кэнники өҥ</string>
+    <string name="background_color">Кэнники өҥ</string>
     <string name="pref_read_with_volume_keys_inverted">Тыас талкыйдарын миэстэлэрин уларыт</string>
     <string name="pref_read_with_volume_keys">Тыас талкыйдара</string>
-    <string name="pref_reader_navigation">Хамсыы</string>
+    <string name="navigation">Хамсыы</string>
     <string name="pref_skip_filtered_chapters">Биилтирэммит түһүмэхтэри көтүт</string>
     <string name="pref_skip_read_chapters">Ааҕыллыбыт түһүмэхтэри көтүт</string>
     <string name="pref_keep_screen_on">Экран холбонон турдун</string>
@@ -294,7 +292,6 @@
     <string name="transition_next">Аныгыскы:</string>
     <string name="transition_current">Билиҥҥи:</string>
     <string name="transition_finished">Бүппүт:</string>
-    <string name="viewer">Ааҕы эрэһиимэ</string>
     <string name="share_page_info">%1$s: %2$s, сирэй %3$d</string>
     <string name="no_chapters_error">Түһүмэхтэр суохтар</string>
     <string name="action_set_as_default">Куолутунан</string>

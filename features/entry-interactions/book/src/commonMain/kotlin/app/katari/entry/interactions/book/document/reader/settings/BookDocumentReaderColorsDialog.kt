@@ -77,7 +77,7 @@ internal fun BookDocumentReaderColorsDialog(
                     onClick = { editingText = false },
                 )
                 Tab(
-                    title = stringResource(MR.strings.book_document_reader_colors_text),
+                    title = stringResource(MR.strings.pref_category_text),
                     selected = editingText,
                     onClick = { editingText = true },
                 )

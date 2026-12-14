@@ -7,7 +7,6 @@
     <string name="history">Előzmények</string>
     <string name="label_settings">Beállítások</string>
     <string name="label_backup">Biztonsági mentés és visszaállítás</string>
-    <string name="action_settings">Beállítások</string>
     <string name="action_search">Keresés</string>
     <string name="action_remove">Eltávolítás</string>
     <string name="action_open_in_browser">Megnyitás böngészőben</string>
@@ -21,7 +20,7 @@
     <string name="loading">Betöltés…</string>
     <string name="pref_category_general">Általános</string>
     <string name="pref_category_reader">Olvasó</string>
-    <string name="pref_category_downloads">Letöltések</string>
+    <string name="downloads">Letöltések</string>
     <string name="pref_category_advanced">Speciális</string>
     <string name="pref_category_about">Névjegy</string>
     <string name="pref_library_update_interval">Frissítések gyakorisága</string>
@@ -38,10 +37,10 @@
     <string name="default_category_summary">Mindig kérdezzen rá</string>
     <string name="pref_show_page_number">Oldalszám megjelenítése</string>
     <string name="pref_keep_screen_on">Képernyő bekapcsolva tartása</string>
-    <string name="pref_reader_navigation">Lapozás</string>
+    <string name="navigation">Lapozás</string>
     <string name="pref_read_with_volume_keys">Hangerőszabályzó gombokkal</string>
     <string name="pref_read_with_volume_keys_inverted">Gombok felcserélése</string>
-    <string name="pref_reader_theme">Háttérszín</string>
+    <string name="background_color">Háttérszín</string>
     <string name="version">Verzió</string>
     <string name="completed">Befejezett</string>
     <string name="title">Cím</string>
@@ -111,7 +110,6 @@
     <string name="pref_date_format">Dátum formátum</string>
     <string name="theme_dark">Sötét</string>
     <string name="theme_light">Világos</string>
-    <string name="pref_category_library">Könyvtár</string>
     <string name="action_refresh">Frissítés</string>
     <string name="action_webview_forward">Előre</string>
     <string name="action_back">Vissza</string>
@@ -429,7 +427,6 @@
     <string name="migration_help_guide">Forrás imortálási útmutató</string>
     <string name="picture_saved">Kép elmentve</string>
     <string name="decode_image_error">A képet nem lehetett betölteni</string>
-    <string name="viewer">Olvasó mód</string>
     <string name="transition_finished">Befejezve:</string>
     <string name="transition_current">Jelenlegi:</string>
     <string name="empty_screen">Hát, ez kínos</string>

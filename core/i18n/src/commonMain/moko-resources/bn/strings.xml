@@ -10,7 +10,6 @@
     <string name="label_library">লাইব্রেরি</string>
     <string name="label_recent_updates">আপডেট</string>
     <string name="label_backup">ব্যাকআপ এবং পুনরুদ্ধার</string>
-    <string name="action_settings">সেটিংস</string>
     <string name="action_filter">বিশোধন</string>
     <string name="action_filter_bookmarked">বুকমার্ককৃত</string>
     <string name="action_filter_unread">অপঠিত</string>
@@ -57,7 +56,7 @@
     <string name="app_not_available">অ্যাপটি অনুপলব্ধ</string>
     <string name="pref_category_general">সাধারণ</string>
     <string name="pref_category_reader">রিডার</string>
-    <string name="pref_category_downloads">ডাউনলোডস</string>
+    <string name="downloads">ডাউনলোডস</string>
     <string name="pref_category_advanced">অ্যাডভান্সড</string>
     <string name="pref_category_about">সম্বন্ধে</string>
     <string name="pref_library_update_interval">নিজেথেকে আপডেট</string>
@@ -77,10 +76,10 @@
     <string name="pref_custom_brightness">স্বনির্ধারিত উজ্জ্বলতা</string>
     <string name="pref_custom_color_filter">স্বনির্ধারিত রঙ ফিল্টার</string>
     <string name="pref_keep_screen_on">পর্দা চালু রাখুন</string>
-    <string name="pref_reader_navigation">ন্যাভিগেশন</string>
+    <string name="navigation">ন্যাভিগেশন</string>
     <string name="pref_read_with_volume_keys">ভলিউম বোতামগুলো</string>
     <string name="pref_read_with_volume_keys_inverted">ভলিউম বোতামগুলো ওল্টান</string>
-    <string name="pref_reader_theme">ব্যাকগ্রাউন্ড রঙ</string>
+    <string name="background_color">ব্যাকগ্রাউন্ড রঙ</string>
     <string name="white_background">সাদা</string>
     <string name="black_background">কালো</string>
     <string name="pref_viewer_type">প্রকৃত পঠন ধরন</string>
@@ -219,7 +218,6 @@
     <string name="action_back">পেছনে</string>
     <string name="action_webview_forward">অগ্রবর্তী</string>
     <string name="action_refresh">রিফ্রেশ</string>
-    <string name="pref_category_library">লাইব্রেরি</string>
     <string name="ext_obsolete">অচল</string>
     <string name="obsolete_extension_message">এই এক্সটেনশন আর উপলব্ধ নয়।</string>
     <string name="in_library">লাইব্রেরিতে আছে</string>
@@ -308,7 +306,6 @@
     <string name="updating_library">সংগ্রহশালার হালনাগাদ হচ্ছে</string>
     <string name="loader_not_implemented_error">উৎস খুঁজে পাওয়া যায়নি</string>
     <string name="page_list_empty_error">কোনও পৃষ্ঠা পাওয়া যায় নি</string>
-    <string name="viewer">পঠন ধরন</string>
     <string name="share_page_info">%1$s: %2$s, পৃষ্ঠা %3$d</string>
     <string name="paused">বিরতি</string>
     <string name="no_chapters_error">কোনও অধ্যায় পাওয়া যায় নি</string>

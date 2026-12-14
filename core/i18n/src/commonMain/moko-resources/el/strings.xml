@@ -13,7 +13,6 @@
     <string name="label_migration">Μεταφορά</string>
     <string name="label_extensions">Επεκτάσεις</string>
     <string name="label_extension_info">Πληροφορίες επέκτασης</string>
-    <string name="action_settings">Ρυθμίσεις</string>
     <string name="action_filter">Φίλτρο</string>
     <string name="action_filter_bookmarked">Στους Σελιδοδείκτες</string>
     <string name="action_filter_unread">Αδιάβαστα</string>
@@ -60,7 +59,7 @@
     <string name="app_not_available">Μη διαθέσιμη εφαρμογή</string>
     <string name="pref_category_general">Γενικά</string>
     <string name="pref_category_reader">Αναγνώστης</string>
-    <string name="pref_category_downloads">Λήψεις</string>
+    <string name="downloads">Λήψεις</string>
     <string name="pref_category_advanced">Για προχωρημένους</string>
     <string name="pref_category_about">Περί</string>
     <string name="pref_library_update_interval">Αυτόματες ενημερώσεις</string>
@@ -90,10 +89,10 @@
     <string name="pref_custom_brightness">Προσαρμοσμένη φωτεινότητα</string>
     <string name="pref_custom_color_filter">Προσαρμοσμένο φίλτρο χρώματος</string>
     <string name="pref_keep_screen_on">Να κρατηθεί η οθόνη ανοιχτή</string>
-    <string name="pref_reader_navigation">Πλοήγηση</string>
+    <string name="navigation">Πλοήγηση</string>
     <string name="pref_read_with_volume_keys">Πλήκτρα ήχου</string>
     <string name="pref_read_with_volume_keys_inverted">Αντιστροφή των πλήκτρων έντασης</string>
-    <string name="pref_reader_theme">Χρώμα φόντου</string>
+    <string name="background_color">Χρώμα φόντου</string>
     <string name="white_background">Άσπρο</string>
     <string name="black_background">Μαύρο</string>
     <string name="pref_viewer_type">Προεπιλεγμένη λειτουργία ανάγνωσης</string>
@@ -219,7 +218,6 @@
     <string name="action_back">Πίσω</string>
     <string name="action_webview_forward">Μπροστά</string>
     <string name="action_refresh">Ανανέωση</string>
-    <string name="pref_category_library">Βιβλιοθήκη</string>
     <string name="ext_obsolete">Ορφανό</string>
     <string name="obsolete_extension_message">Αυτή η επέκταση δεν σχετίζεται με κανένα κατάστημα. Δεν θα λαμβάνει ενημερώσεις, ενδέχεται να μην λειτουργεί σωστά και μπορεί να προκαλέσει προβλήματα με την εφαρμογή. Συνιστάται η απεγκατάστασή της.</string>
     <string name="label_more">Περισσότερα</string>
@@ -284,7 +282,6 @@
     <string name="action_newest">Νεότερο</string>
     <string name="downloaded_only_summary">Φιλτράρει όλες τις καταχωρήσεις στη βιβλιοθήκη σας</string>
     <string name="gray_background">Γκρι</string>
-    <string name="viewer">Λειτουργία ανάγνωσης</string>
     <string name="pref_refresh_library_covers">Ανανέωση εξώφυλλων βιβλιοθήκης</string>
     <string name="label_data">Δεδομένα</string>
     <string name="pref_library_update_refresh_metadata_summary">Έλεγχος για νέο εξώφυλλο και λεπτομέρειες κατά την ενημέρωση της βιβλιοθήκης</string>

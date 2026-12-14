@@ -34,7 +34,7 @@
     <string name="theme_dark">Murup</string>
     <string name="theme_light">Mati</string>
     <string name="pref_category_theme">Tema</string>
-    <string name="pref_category_downloads">Donlot</string>
+    <string name="downloads">Donlot</string>
     <string name="action_back">Bali</string>
     <string name="action_save">Simpen</string>
     <string name="action_move_to_bottom">Pindhah paling ngisor</string>
@@ -67,7 +67,6 @@
     <string name="action_sort_alpha">Miturut abjad</string>
     <string name="action_filter_unread">Durung kewoco</string>
     <string name="action_filter">Saringan</string>
-    <string name="action_settings">Pengaturan</string>
     <string name="history">Sejarah</string>
     <string name="categories">Kategori</string>
     <string name="information_no_recent">Ora ono updetan anyar</string>
@@ -106,7 +105,6 @@
     <string name="pref_category_about">Babagan</string>
     <string name="pref_category_advanced">Majeng</string>
     <string name="pref_category_reader">Pamaca</string>
-    <string name="pref_category_library">Koleksi</string>
     <string name="pref_category_appearance">Tampilan</string>
     <string name="pref_category_general">Umum</string>
     <string name="app_not_available">Aplikasi ora ono</string>
@@ -198,7 +196,7 @@
     <string name="ext_installer_shizuku_unavailable_dialog">Pasang lan wiwit Shizuku kanggo migunakake Shizuku dadi pemasang ekstensi.</string>
     <string name="tapping_inverted_none">Ora</string>
     <string name="tapping_inverted_both">Kaping duane</string>
-    <string name="pref_reader_theme">Werna latar</string>
+    <string name="background_color">Werna latar</string>
     <string name="kindlish_nav">Kaya Kindle</string>
     <string name="edge_nav">Tepi</string>
     <string name="pref_read_with_volume_keys_inverted">Walik tombol volume</string>
@@ -239,7 +237,7 @@
     <string name="pref_create_folder_per_manga_summary">Nggawe folder miturut judhul manga</string>
     <string name="filter_mode_overlay">Numpuki</string>
     <string name="filter_mode_screen">Layar</string>
-    <string name="pref_reader_navigation">Pandhu arah</string>
+    <string name="navigation">Pandhu arah</string>
     <string name="vertical_viewer">Vertikal</string>
     <string name="filter_mode_darken">Ngobong / peteng</string>
     <string name="filter_mode_lighten">Nangkis / Padang</string>

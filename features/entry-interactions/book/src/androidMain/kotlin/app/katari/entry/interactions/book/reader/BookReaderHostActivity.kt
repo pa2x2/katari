@@ -28,7 +28,7 @@ internal class BookReaderHostActivity : EntryInteractionActivity(), NamedScreen 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = stringResource(MR.strings.book_reader_host_title)
+        title = stringResource(MR.strings.book_reader)
         controller = BookReaderHostController(
             request = BookReaderRequest(
                 entryId = intent.getLongExtra(EXTRA_ENTRY_ID, -1L),

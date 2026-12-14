@@ -8,7 +8,6 @@
     <string name="label_settings">Instellingen</string>
     <string name="label_library">Bibliotheek</string>
     <string name="label_backup">Back-up en herstel</string>
-    <string name="action_settings">Instellingen</string>
     <string name="action_filter">Filter</string>
     <string name="action_filter_unread">Ongelezen</string>
     <string name="action_sort_alpha">Alfabetisch</string>
@@ -52,7 +51,7 @@
     <string name="loading">Laden…</string>
     <string name="pref_category_general">Algemeen</string>
     <string name="pref_category_reader">Lezer</string>
-    <string name="pref_category_downloads">Downloads</string>
+    <string name="downloads">Downloads</string>
     <string name="pref_category_advanced">Geavanceerd</string>
     <string name="pref_library_update_interval">Automatisch bijwerken</string>
     <string name="update_never">Uit</string>
@@ -69,7 +68,7 @@
     <string name="pref_custom_brightness">Aangepaste helderheid</string>
     <string name="pref_custom_color_filter">Aangepast kleurfilter</string>
     <string name="pref_read_with_volume_keys">Volumeknoppen</string>
-    <string name="pref_reader_theme">Achtergrondkleur</string>
+    <string name="background_color">Achtergrondkleur</string>
     <string name="white_background">Wit</string>
     <string name="black_background">Zwart</string>
     <string name="pref_viewer_type">Standaard leesmodus</string>
@@ -143,7 +142,7 @@
     <string name="app_not_available">App niet beschikbaar</string>
     <string name="pref_category_about">Over</string>
     <string name="charging">Aan het opladen</string>
-    <string name="pref_reader_navigation">Navigatie</string>
+    <string name="navigation">Navigatie</string>
     <string name="pref_read_with_volume_keys_inverted">Draai volumeknoppen om</string>
     <string name="pref_image_scale_type">Schaalmodus</string>
     <string name="scale_type_fit_screen">Aanpassen aan scherm</string>
@@ -219,7 +218,6 @@
     <string name="action_back">Terugkeren</string>
     <string name="action_webview_forward">Vooruit</string>
     <string name="action_refresh">Vernieuwen</string>
-    <string name="pref_category_library">Bibliotheek</string>
     <string name="ext_obsolete">Verweesd</string>
     <string name="obsolete_extension_message">Deze extensie is niet gekoppeld aan een winkel. Er zullen geen updates meer voor komen, zal mogelijk niet meer naar behoren functioneren, en kan problemen binnen de app veroorzaken. Het wordt aangeraden de extensie te verwijderen.</string>
     <string name="pref_date_format">Datumformaat</string>
@@ -282,7 +280,6 @@
     <string name="hide_notification_content">Meldingsinhoud verbergen</string>
     <string name="action_move_to_top">Verplaats naar top</string>
     <string name="action_unpin">Lospinnen</string>
-    <string name="viewer">Leesmodus</string>
     <string name="pref_webtoon_side_padding">Opvulling zijkant</string>
     <string name="gray_background">Grijs</string>
     <string name="pref_refresh_library_covers">Omslagen van manga in bibliotheek bijwerken</string>

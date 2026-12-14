@@ -81,7 +81,7 @@ internal fun ExtensionItemActions(
                     is Extension.Loaded -> {
                         IconButton(
                             icon = MaterialSymbols.Rounded.Settings,
-                            contentDescription = stringResource(MR.strings.action_settings),
+                            contentDescription = stringResource(MR.strings.label_settings),
                             onClick = { onClickItemSecondaryAction(extension) },
                         )
 

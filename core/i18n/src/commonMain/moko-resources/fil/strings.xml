@@ -64,7 +64,6 @@
     <string name="action_filter_bookmarked">Na-bookmark</string>
     <string name="action_filter">Salain</string>
     <string name="action_menu">Menu</string>
-    <string name="action_settings">Mga setting</string>
     <string name="history">Kasaysayan</string>
     <string name="chapters">Mga Kabanata</string>
     <string name="manga">Mga nilalaman ng aklatan</string>
@@ -96,9 +95,8 @@
     <string name="theme_system">Sistema</string>
     <string name="pref_category_about">Patungkol</string>
     <string name="pref_category_advanced">Karagdagan</string>
-    <string name="pref_category_downloads">Pag-download</string>
+    <string name="downloads">Pag-download</string>
     <string name="pref_category_reader">Pagbasa</string>
-    <string name="pref_category_library">Aklatan</string>
     <string name="pref_category_general">Pangkalahatan</string>
     <string name="loading">Naglo-load…</string>
     <string name="app_not_available">Hindi magagamit ang app</string>
@@ -141,10 +139,10 @@
     <string name="black_background">Itim</string>
     <string name="gray_background">Abo</string>
     <string name="white_background">Puti</string>
-    <string name="pref_reader_theme">Kulay ng background</string>
+    <string name="background_color">Kulay ng background</string>
     <string name="pref_read_with_volume_keys_inverted">Baligtarin ang pindutan ng volume</string>
     <string name="pref_read_with_volume_keys">Pindutan ng volume</string>
-    <string name="pref_reader_navigation">Nabigasyon</string>
+    <string name="navigation">Nabigasyon</string>
     <string name="pref_skip_filtered_chapters">Laktawan ang mga naisala na kabanata</string>
     <string name="pref_skip_read_chapters">Laktawan ang mga kabanatang nabasa na</string>
     <string name="pref_keep_screen_on">Panatilihing nakabukas ang screen</string>
@@ -243,7 +241,6 @@
     <string name="transition_next">Susunod:</string>
     <string name="transition_current">Kasalukuyan:</string>
     <string name="transition_finished">Natapos:</string>
-    <string name="viewer">Mode ng pagbasa</string>
     <string name="confirm_set_image_as_cover">Gamiting cover art ang larawang ito?</string>
     <string name="decode_image_error">Di mai-load ang larawan</string>
     <string name="no_next_chapter">Di makita ang susunod na kabanata</string>
@@ -620,7 +617,6 @@
     <string name="pref_security">Seguridad</string>
     <string name="pref_telemetry">Mga Analitiko at Mga Crash log</string>
     <string name="telemetry_summary">Ang pagpapadala ng mga crash log at analitiko ay magbibigay-daan sa amin na tukuyin at ayusin ang mga isyu, pahusayin ang performance, at gawing mas nauugnay ang mga update sa hinaharap sa iyong mga pangangailangan</string>
-    <string name="pref_category_extensions">Mga extension</string>
     <string name="pref_allowed_content_warnings">Pinayagan ang mga babala sa nilalaman</string>
     <string name="pref_apply_content_warnings_to_installed">Ilapat rin ito sa mga na-install na extension</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Kapag naka-off, ang mga extension na naka-install ay magpatuloy mag-load at mag-update kahit ano pa ang kanilang babala</string>

@@ -5,7 +5,6 @@
     <string name="manga">서재 항목</string>
     <string name="chapters">회차</string>
     <string name="label_backup">백업 및 복원</string>
-    <string name="action_settings">설정</string>
     <string name="action_filter">필터</string>
     <string name="action_filter_bookmarked">북마크함</string>
     <string name="action_filter_unread">읽지 않음</string>
@@ -55,7 +54,7 @@
     <string name="app_not_available">앱 이용 불가</string>
     <string name="pref_category_general">일반</string>
     <string name="pref_category_reader">뷰어</string>
-    <string name="pref_category_downloads">다운로드</string>
+    <string name="downloads">다운로드</string>
     <string name="pref_category_advanced">고급</string>
     <string name="pref_category_about">정보</string>
     <string name="label_migration">데이터 이전</string>
@@ -194,8 +193,8 @@
     <string name="download_notifier_download_paused">다운로드 일시중지됨</string>
     <string name="action_display_download_badge">다운로드한 챕터</string>
     <string name="default_category_summary">항상 물어보기</string>
-    <string name="pref_reader_navigation">네비게이션</string>
-    <string name="pref_reader_theme">배경 색상</string>
+    <string name="navigation">네비게이션</string>
+    <string name="background_color">배경 색상</string>
     <string name="white_background">흰색</string>
     <string name="black_background">검은색</string>
     <string name="pager_viewer">페이지 설정</string>
@@ -304,7 +303,6 @@
     <string name="label_warning">경고</string>
     <string name="rotation_type">회전 설정</string>
     <string name="pref_library_update_refresh_metadata">메타데이터 자동 갱신</string>
-    <string name="viewer">읽기 모드</string>
     <string name="downloaded_only_summary">서재의 모든 항목에 적용됩니다</string>
     <string name="pref_webtoon_side_padding">모서리 여백</string>
     <string name="ext_app_info">앱 정보</string>
@@ -316,7 +314,6 @@
     <string name="pref_date_format">날짜 형식</string>
     <string name="off">비활성화</string>
     <string name="pref_inverted_colors">색 반전</string>
-    <string name="pref_category_library">서재</string>
     <string name="add_to_library">서재에 추가</string>
     <string name="save_chapter_as_cbz">CBZ 파일로 저장</string>
     <string name="secure_screen_summary">화면 보안을 켜면 앱을 전환할 때 내용이 숨겨지며 스크린샷을 찍을 수 없습니다</string>
@@ -610,7 +607,6 @@
     <string name="pref_security">보안</string>
     <string name="pref_telemetry">분석 및 크래시 로그</string>
     <string name="telemetry_summary">크래시 로그와 분석 데이터를 전송하면, 문제를 식별 및 해결하며, 성능을 개선하고, 향후 업데이트를 사용자 요구사항에 더 적합하게 만들 수 있습니다</string>
-    <string name="pref_category_extensions">확장 앱</string>
     <string name="pref_allowed_content_warnings">허용 컨텐츠 등급</string>
     <string name="pref_apply_content_warnings_to_installed">설치된 확장 앱에도 적용</string>
     <string name="pref_apply_content_warnings_to_installed_summary">비활성화하면 이미 설치한 확장 앱은 등급과 무관하게 컨텐츠를 불러오고 업데이트합니다</string>

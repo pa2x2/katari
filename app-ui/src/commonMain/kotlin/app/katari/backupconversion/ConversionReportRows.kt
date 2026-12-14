@@ -250,15 +250,15 @@ private fun ConversionReport.Name.place(): String? = when (this) {
 
 private val Kind.title: StringResource
     get() = when (this) {
-        Kind.LIBRARY -> MR.strings.backup_conversion_kind_library
-        Kind.CATEGORIES -> MR.strings.backup_conversion_kind_categories
+        Kind.LIBRARY -> MR.strings.label_library
+        Kind.CATEGORIES -> MR.strings.categories
         Kind.PROGRESS_AND_HISTORY -> MR.strings.backup_conversion_kind_progress
         Kind.MERGED_ENTRIES -> MR.strings.backup_conversion_kind_merged
         Kind.CUSTOM_INFO -> MR.strings.backup_conversion_kind_custom_info
-        Kind.APP_SETTINGS -> MR.strings.backup_conversion_kind_app_settings
-        Kind.EXTENSION_SETTINGS -> MR.strings.backup_conversion_kind_extension_settings
-        Kind.EXTENSION_STORES -> MR.strings.backup_conversion_kind_extension_stores
-        Kind.INSTALLED_EXTENSIONS -> MR.strings.backup_conversion_kind_installed_extensions
+        Kind.APP_SETTINGS -> MR.strings.app_settings
+        Kind.EXTENSION_SETTINGS -> MR.strings.extension_settings
+        Kind.EXTENSION_STORES -> MR.strings.extensionStores
+        Kind.INSTALLED_EXTENSIONS -> MR.strings.installed_extensions
         Kind.TRACKERS -> MR.strings.backup_conversion_kind_trackers
         Kind.APP_SPECIFIC -> MR.strings.backup_conversion_kind_other
         Kind.NEWER_PARTS -> MR.strings.backup_conversion_kind_newer_parts

@@ -52,7 +52,6 @@
     <string name="confirm_lock_change">Authenticate to confirm change</string>
 
     <!-- Actions -->
-    <string name="action_settings">Settings</string>
     <string name="action_menu">Menu</string>
     <string name="action_filter">Filter</string>
     <string name="action_filter_count">Filter · %1$d</string>
@@ -412,7 +411,6 @@
     <string name="translation_settings_playground">Playground</string>
     <string name="translation_settings_playground_summary">Try a real translation and check setup before using it in a reader</string>
     <string name="translation_settings_swap_languages">Swap languages</string>
-    <string name="translation_settings_target_app_language">App language</string>
     <string name="action_manage">Manage</string>
     <string name="engine_status_checking">Checking</string>
     <string name="engine_status_ready">Ready</string>
@@ -555,12 +553,11 @@
     <string name="text_recognition_settings_summary">Recognition engine, languages, and downloaded models</string>
     <string name="text_recognition_settings_playground">Recognition playground</string>
     <string name="text_recognition_settings_group_recognition">Recognition</string>
-    <string name="text_recognition_settings_group_storage">Storage</string>
     <string name="text_recognition_settings_try_it">Try it</string>
     <string name="text_recognition_settings_try_it_summary">Recognizes an image with the settings above, including changes you haven\'t saved.</string>
     <string name="text_recognition_settings_read_with">Read with %s</string>
     <string name="text_recognition_settings_engine">Recognition engine</string>
-    <string name="text_recognition_settings_languages">Languages</string>
+    <string name="languages">Languages</string>
     <string name="text_recognition_settings_languages_default">The engine\'s recommendation for every language</string>
     <string name="text_recognition_languages_your_choices">Your choices</string>
     <string name="text_recognition_languages_suggested">Suggested</string>
@@ -634,7 +631,6 @@
     <string name="chapter_translation_paused">Paused</string>
     <string name="action_fix">Fix</string>
     <string name="action_start_now">Start now</string>
-    <string name="label_downloads_tab">Downloads</string>
     <string name="label_translations_tab">Translations</string>
     <string name="information_no_translations">No chapters are queued for translation</string>
     <string name="chapter_translation_setup_title">Before translating</string>
@@ -707,7 +703,6 @@
 
     <!-- Keyboard shortcuts -->
     <string name="keyboard_shortcuts">Keyboard shortcuts</string>
-    <string name="keyboard_shortcuts_navigation">Navigation</string>
     <string name="keyboard_shortcuts_current_screen">Current screen</string>
     <string name="keyboard_shortcuts_window">Window</string>
     <string name="keyboard_shortcut_search">Search on this screen</string>
@@ -764,9 +759,7 @@
     <string name="onboarding_sync_no_server">No server yet? How to run one</string>
     <string name="onboarding_sync_linked_heading">This device is linked</string>
     <string name="onboarding_sync_linked_account">%1$s on %2$s</string>
-    <string name="onboarding_appearance_heading">Appearance</string>
     <string name="onboarding_appearance_subtitle">Light or dark, and the colours %1$s uses.</string>
-    <string name="onboarding_storage_heading">Storage</string>
     <string name="onboarding_storage_subtitle">Where downloads and backups are kept.</string>
     <string name="onboarding_permissions_heading">Permissions</string>
     <string name="onboarding_permissions_subtitle">What %1$s may do while you\'re not looking at it.</string>
@@ -807,20 +800,13 @@
     <!-- A group of the book reader's default settings: how its text is set -->
     <string name="pref_category_text">Text</string>
     <string name="pref_appearance_layout_summary">Theme, layout, home screen tabs</string>
-    <string name="pref_category_library">Library</string>
     <string name="pref_category_reader">Reader</string>
     <string name="pref_category_readers">Readers</string>
     <!-- Under a viewer's settings title, naming the series or book they are for -->
     <string name="viewer_settings_scope">For %s</string>
     <!-- The tabs of a viewer's settings. Each viewer shows the ones it has settings for, in this order -->
-    <string name="viewer_settings_reading">Reading</string>
-    <string name="viewer_settings_playback">Playback</string>
-    <string name="viewer_settings_appearance">Appearance</string>
-    <string name="viewer_settings_text">Text</string>
-    <string name="viewer_settings_picture">Picture</string>
-    <string name="viewer_settings_translation">Translation</string>
     <string name="viewer_settings_subtitles_audio">Subtitles &amp; audio</string>
-    <string name="viewer_settings_controls">Controls</string>
+    <string name="controls">Controls</string>
     <string name="viewer_settings_screen">Screen</string>
     <string name="viewer_settings_source">Source</string>
     <!-- Read out for the dot after a viewer setting's title when the open series has a value of its own for it -->
@@ -835,10 +821,9 @@
     <string name="pref_prepare_next_chapter">Prepare next chapter</string>
     <string name="pref_prepare_next_chapter_summary">At 75% progress, prepares the next chapter so it opens without waiting</string>
     <string name="pref_manga_reader">Manga reader</string>
-    <string name="pref_book_document_reader">Book reader</string>
-    <string name="pref_book_document_reader_theme">Theme</string>
+    <string name="book_reader">Book reader</string>
     <string name="pref_book_document_reader_text_size">Text size</string>
-    <string name="pref_book_document_reader_font">Font</string>
+    <string name="font">Font</string>
     <string name="pref_book_document_reader_text_weight">Text weight</string>
     <string name="book_document_reader_text_weight_regular">Regular</string>
     <string name="book_document_reader_text_weight_semibold">Semibold</string>
@@ -857,7 +842,7 @@
     <string name="pref_book_document_reader_text_alignment">Text alignment</string>
     <string name="book_document_reader_typography_book">Book</string>
     <string name="book_document_reader_line_spacing_tight">Tight</string>
-    <string name="book_document_reader_line_spacing_normal">Normal</string>
+    <string name="book_document_reader_spacing_normal">Normal</string>
     <string name="book_document_reader_line_spacing_loose">Loose</string>
     <string name="book_document_reader_margins_narrow">Narrow</string>
     <string name="book_document_reader_margins_normal">Normal</string>
@@ -873,13 +858,9 @@
     <string name="book_document_reader_first_line_indent_small">Small</string>
     <string name="book_document_reader_first_line_indent_large">Large</string>
     <string name="pref_book_document_reader_letter_spacing">Letter spacing</string>
-    <string name="book_document_reader_letter_spacing_normal">Normal</string>
-    <string name="book_document_reader_letter_spacing_wide">Wide</string>
-    <string name="book_document_reader_letter_spacing_wider">Wider</string>
+    <string name="book_document_reader_spacing_wide">Wide</string>
+    <string name="book_document_reader_spacing_wider">Wider</string>
     <string name="pref_book_document_reader_word_spacing">Word spacing</string>
-    <string name="book_document_reader_word_spacing_normal">Normal</string>
-    <string name="book_document_reader_word_spacing_wide">Wide</string>
-    <string name="book_document_reader_word_spacing_wider">Wider</string>
     <string name="pref_book_document_reader_hyphenation">Hyphenation</string>
     <string name="pref_book_document_reader_hyphenation_summary">Break long words at the end of a line</string>
     <string name="pref_book_document_reader_writing">Writing</string>
@@ -922,7 +903,6 @@
     <string name="book_reader_text_rule_applies_to">Applies to</string>
     <string name="book_reader_text_rule_this_series">This series</string>
     <string name="book_reader_text_rule_this_source">This source</string>
-    <string name="book_reader_host_title">Book reader</string>
     <string name="book_reader_loading">Checking book reader compatibility…</string>
     <string name="book_opening_requesting">Asking the source for the book…</string>
     <string name="book_opening_downloading">Downloading the book…</string>
@@ -935,12 +915,6 @@
     <string name="book_reader_choose_title">Choose a book reader</string>
     <string name="book_reader_remember_choice">Remember for this kind of book content</string>
     <string name="book_reader_invalid_request">The selected book item is invalid.</string>
-    <string name="book_document_reader_theme">Theme</string>
-    <string name="book_document_reader_text_size">Text size</string>
-    <string name="book_document_reader_keep_screen_alive">Keep screen alive</string>
-    <string name="book_document_reader_show_status_bar">Show status bar</string>
-    <string name="book_document_reader_show_navigation_bar">Show navigation bar</string>
-    <string name="book_document_reader_show_text_selection_menu">Show text selection menu</string>
     <string name="book_document_reader_publisher_styles">Publisher styles</string>
     <string name="book_document_reader_publisher_styles_summary">The book’s own colours, boxes and borders, kept readable on the theme</string>
     <string name="book_reader_automatic_translation_target">Selections are translated to %1$s once they settle</string>
@@ -996,7 +970,6 @@
     <string name="pref_book_document_reader_show_text_selection_menu">Show text selection menu</string>
     <string name="pref_book_document_reader_show_reading_progress">Show reading progress</string>
     <string name="pref_book_document_reader_reading_progress_style">Reading progress style</string>
-    <string name="book_document_reader_theme_app">App theme</string>
     <string name="book_document_reader_theme_paper">Paper</string>
     <string name="book_document_reader_theme_dusk">Dusk</string>
     <string name="book_document_reader_theme_black">Black</string>
@@ -1006,7 +979,6 @@
     <string name="book_document_reader_new_colors">New colours…</string>
     <string name="book_document_reader_edit_colors">Edit colours</string>
     <string name="book_document_reader_colors_background">Background</string>
-    <string name="book_document_reader_colors_text">Text</string>
     <string name="book_document_reader_colors_hex">Hex colour</string>
     <string name="book_document_reader_colors_sample">The rain had stopped by the time she reached the bridge, and the river below ran fast and brown with everything it had carried down from the hills.</string>
     <string name="action_decrease_text_size">Decrease text size</string>
@@ -1017,7 +989,7 @@
     <string name="book_document_reader_progress_bottom_hairline">Bottom hairline</string>
     <string name="book_document_reader_progress_percentage">Percentage</string>
     <string name="reader_table_of_contents">Table of contents</string>
-    <string name="pref_category_downloads">Downloads</string>
+    <string name="downloads">Downloads</string>
     <string name="pref_category_download_behavior">Download behavior</string>
     <string name="pref_category_advanced">Advanced</string>
     <string name="pref_category_about">About</string>
@@ -1091,7 +1063,6 @@
     <string name="sign_in_check_fingerprint_too_many_tries">Too many tries with your fingerprint. Enter your password instead.</string>
     <string name="profile_lock_unavailable">Profile lock isn\'t available</string>
 
-    <string name="pref_category_extensions">Extensions</string>
     <string name="pref_allowed_content_warnings">Allowed content warnings</string>
     <string name="pref_apply_content_warnings_to_installed">Also apply to installed extensions</string>
     <string name="pref_apply_content_warnings_to_installed_summary">When off, extensions you already installed keep loading and updating regardless of their warning</string>
@@ -1103,15 +1074,15 @@
     <string name="pref_category_display">Display</string>
     <string name="pref_library_cover_size">Cover size</string>
     <string name="pref_library_cover_size_extra_small">Extra small</string>
-    <string name="pref_library_cover_size_small">Small</string>
-    <string name="pref_library_cover_size_medium">Medium</string>
-    <string name="pref_library_cover_size_large">Large</string>
-    <string name="pref_library_cover_size_extra_large">Extra large</string>
+    <string name="size_small">Small</string>
+    <string name="size_medium">Medium</string>
+    <string name="size_large">Large</string>
+    <string name="size_extra_large">Extra large</string>
     <string name="cover_layout_own_title">Only for %1$s</string>
     <string name="cover_layout_own_on">This source keeps its own layout</string>
     <string name="cover_layout_own_off">Same as every catalog and feed</string>
 
-    <string name="pref_category_library_updates">Library updates</string>
+    <string name="library_updates">Library updates</string>
     <string name="pref_library_updates_summary">Schedule, categories, sources, skip rules</string>
     <string name="library_updates_last_update">Last update</string>
     <string name="library_updates_last_update_none">No update has run yet</string>
@@ -1411,7 +1382,6 @@
     <string name="browse_filter_content_types_summary">Any chosen type matches. “Not specified” covers sources that don’t say what they offer.</string>
     <string name="browse_filter_not_specified">Not specified</string>
     <string name="extension_filter_stores_summary">Show extensions from selected stores.</string>
-    <string name="extension_filter_languages">Languages</string>
     <string name="extension_filter_find_language">Find a language</string>
     <string name="extension_filter_your_languages">Your languages</string>
     <string name="extension_filter_other_languages">Other languages</string>
@@ -1488,7 +1458,7 @@
     <string name="pref_skip_read_chapters">Skip chapters marked read</string>
     <string name="pref_skip_filtered_chapters">Skip filtered chapters</string>
     <string name="pref_skip_dupe_chapters">Skip duplicate chapters</string>
-    <string name="pref_reader_navigation">Navigation</string>
+    <string name="navigation">Navigation</string>
     <string name="pref_read_with_volume_keys">Volume keys</string>
     <string name="pref_read_with_volume_keys_inverted">Invert volume keys</string>
     <string name="tapping_inverted_none">None</string>
@@ -1498,7 +1468,7 @@
     <string name="pref_reader_actions">Actions</string>
     <string name="pref_create_folder_per_manga">Save pages into separate folders</string>
     <string name="pref_create_folder_per_manga_summary">Creates folders according to entries\' title</string>
-    <string name="pref_reader_theme">Background color</string>
+    <string name="background_color">Background color</string>
     <string name="white_background">White</string>
     <string name="gray_background">Gray</string>
     <string name="black_background">Black</string>
@@ -1674,7 +1644,7 @@
     <string name="backup_save_to_info">Every destination gets the same backup. One that can\'t take it now doesn\'t hold up the others.</string>
     <string name="backup_whats_included">What\'s included</string>
     <string name="backup_contents_profiles">%1$d of %2$d profiles</string>
-    <string name="backup_contents_everything">Everything</string>
+    <string name="everything">Everything</string>
     <string name="backup_contents_parts">%1$d of %2$d parts</string>
     <string name="backup_contents_nothing">Nothing</string>
     <string name="backup_contents_empty">With nothing picked, no automatic backups are made.</string>
@@ -1694,7 +1664,7 @@
     <string name="backup_destination_failed">Backup to %1$s failed</string>
     <string name="backup_destination_waiting">Backups to %1$s are waiting</string>
     <string name="backup_place_server">Server</string>
-    <string name="backup_backups">Backups</string>
+    <string name="backups">Backups</string>
     <string name="backup_open_folder">Open folder</string>
     <string name="backup_open_on_web">Open on the web</string>
     <string name="backup_kind_automatic">Automatic</string>
@@ -1756,15 +1726,9 @@
     <string name="backup_conversion_amount_none">None</string>
     <string name="backup_conversion_amount_none_because">None · %1$s</string>
     <!-- Where a setting is, from the outer place in: "Manga reader › Paged" -->
-    <string name="backup_conversion_kind_library">Library</string>
-    <string name="backup_conversion_kind_categories">Categories</string>
     <string name="backup_conversion_kind_progress">Progress and history</string>
     <string name="backup_conversion_kind_merged">Merged entries</string>
     <string name="backup_conversion_kind_custom_info">Custom info</string>
-    <string name="backup_conversion_kind_app_settings">App settings</string>
-    <string name="backup_conversion_kind_extension_settings">Extension settings</string>
-    <string name="backup_conversion_kind_extension_stores">Extension stores</string>
-    <string name="backup_conversion_kind_installed_extensions">Installed extensions</string>
     <string name="backup_conversion_kind_trackers">Trackers</string>
     <string name="backup_conversion_kind_other">Other data</string>
     <!-- The report's row for what a newer version of the app wrote that Katari doesn't know: "Parts from a newer Mihon" -->
@@ -1836,11 +1800,7 @@
     <string name="backup_conversion_setting_library_sort">Library sort order</string>
     <string name="backup_conversion_setting_chapter_sort">Default chapter sort</string>
     <string name="backup_conversion_setting_chapter_titles">Default chapter titles</string>
-    <string name="backup_conversion_setting_source_languages">Source languages</string>
-    <string name="backup_conversion_setting_hidden_sources">Hidden sources</string>
-    <string name="backup_conversion_setting_pinned_sources">Pinned sources</string>
     <string name="backup_conversion_setting_migration_order">Migration source order</string>
-    <string name="backup_conversion_setting_color_filter_color">Color filter color</string>
     <string name="backup_conversion_setting_brightness_level">Custom brightness level</string>
     <string name="backup_conversion_setting_page_actions">Show page actions when a page is held</string>
     <!-- Mihon's names for its settings Katari has nothing for, and the places it keeps them, as the report lists them -->
@@ -1881,8 +1841,6 @@
     <string name="backup_conversion_anikku_discord_show_buttons">Show buttons</string>
     <string name="backup_conversion_anikku_discord_download_button">Show download button</string>
     <string name="backup_conversion_anikku_discord_discord_button">Show Discord button</string>
-    <string name="backup_conversion_mihon_analytics">Allow analytics</string>
-    <string name="backup_conversion_mihon_crash_logs">Send crash logs</string>
     <string name="backup_conversion_mihon_tracking">Tracking</string>
     <string name="backup_conversion_mihon_anilist_score">AniList score format</string>
     <string name="backup_conversion_mihon_kitsu_score">Kitsu score format</string>
@@ -1896,7 +1854,6 @@
     <string name="backup_conversion_aniyomi_place_pref_player_internal">Internal player</string>
     <string name="backup_conversion_aniyomi_pref_progress_mark_as_seen">At what point to mark the episode as seen</string>
     <string name="backup_conversion_aniyomi_pref_controls_allow_gestures_in_panels">Allow gesture in panels</string>
-    <string name="backup_conversion_aniyomi_place_pref_category_controls">Controls</string>
     <string name="backup_conversion_aniyomi_pref_controls_show_loading">Show loading circle</string>
     <string name="backup_conversion_aniyomi_pref_controls_show_chapter_indicator">Show current chapter indicator</string>
     <string name="backup_conversion_aniyomi_pref_remember_volume">Remember and switch to the last used volume</string>
@@ -1941,7 +1898,6 @@
     <string name="backup_conversion_aniyomi_pref_player_subtitle_blacklist">Blacklist</string>
     <string name="backup_conversion_aniyomi_screenshot_show_subs">Include Subtitles</string>
     <string name="backup_conversion_aniyomi_place_screenshot">Screenshot</string>
-    <string name="backup_conversion_aniyomi_player_sheets_sub_typography_font">Font</string>
     <string name="backup_conversion_aniyomi_place_player_sheets_subtitles_settings_title">Subtitles settings</string>
     <string name="backup_conversion_aniyomi_place_player_sheets_sub_typography_title">Typography</string>
     <string name="backup_conversion_aniyomi_player_sheets_sub_scale">Scale</string>
@@ -1956,7 +1912,6 @@
     <string name="backup_conversion_aniyomi_player_sheets_sub_override_ass">Override ASS/SSA subtitles</string>
     <string name="backup_conversion_aniyomi_player_sheets_sub_delay_delay">Delay</string>
     <string name="backup_conversion_aniyomi_place_player_sheets_sub_delay_title">Subtitle delay</string>
-    <string name="backup_conversion_aniyomi_player_sheets_sub_delay_speed">Speed</string>
     <string name="backup_conversion_aniyomi_pref_player_audio_pitch_correction">Enable audio pitch correction</string>
     <string name="backup_conversion_aniyomi_pref_player_audio_channels">Audio channels</string>
     <string name="backup_conversion_aniyomi_pref_player_audio_boost_cap">Volume boost cap</string>
@@ -1986,7 +1941,6 @@
     <string name="backup_conversion_aniyomi_default_season_display_mode">Source title or season number</string>
     <string name="backup_conversion_aniyomi_place_action_display_grid_mode">Grid display mode</string>
     <string name="backup_conversion_aniyomi_pref_update_seasons_refresh">Update seasons with episodes on refresh</string>
-    <string name="backup_conversion_aniyomi_place_pref_library_season">Season</string>
     <string name="backup_conversion_aniyomi_pref_update_seasons_update">Update seasons with episodes on library update</string>
     <string name="backup_conversion_aniyomi_pref_use_external_downloader">Always use external downloader for anime</string>
     <string name="backup_conversion_aniyomi_place_pref_category_external_downloader">External downloader</string>
@@ -2043,16 +1997,13 @@
     <string name="backup_conversion_lnreader_hide_backdrop">Hide backdrop</string>
     <string name="backup_conversion_lnreader_library_resume_button">Show library resume button</string>
     <string name="backup_conversion_lnreader_update_library_on_launch">Update library on launch</string>
-    <string name="backup_conversion_lnreader_default_category">Default category</string>
     <string name="backup_conversion_lnreader_automatic_backup_location">Automatic backup location</string>
     <string name="backup_conversion_lnreader_show_anilist">Show AniList</string>
     <string name="backup_conversion_lnreader_show_my_anime_list">Show MyAnimeList</string>
     <string name="backup_conversion_lnreader_concurrent_searches">Concurrent Source Searches</string>
-    <string name="backup_conversion_lnreader_languages">Languages</string>
     <string name="backup_conversion_lnreader_user_agent">User Agent</string>
     <string name="backup_conversion_lnreader_swipe_between_chapters">Swipe between chapters</string>
     <string name="backup_conversion_lnreader_volume_button_offset">Volume button scroll offset (screen heights)</string>
-    <string name="backup_conversion_lnreader_auto_scroll">Auto-scroll</string>
     <string name="backup_conversion_lnreader_auto_scroll_interval">Scroll interval (seconds)</string>
     <string name="backup_conversion_lnreader_auto_scroll_offset">Scroll offset (screen heights)</string>
     <string name="backup_conversion_lnreader_vertical_seekbar">Vertical seekbar</string>
@@ -2063,8 +2014,7 @@
     <string name="backup_conversion_lnreader_enable_tts">Enable TTS</string>
     <string name="backup_conversion_lnreader_tts_engine">Engine</string>
     <string name="backup_conversion_lnreader_tts_voice">Voice</string>
-    <string name="backup_conversion_lnreader_tts_speed">Speed</string>
-    <string name="backup_conversion_lnreader_tts_pitch">Pitch</string>
+    <string name="speed">Speed</string>
     <string name="backup_conversion_lnreader_tts_auto_page_advance">Auto Page Advance</string>
     <string name="backup_conversion_lnreader_tts_scroll_to_top">Scroll to Top</string>
     <string name="backup_conversion_lnreader_css_snippets">CSS Snippets</string>
@@ -2076,7 +2026,6 @@
     <string name="backup_conversion_lnreader_epub_include_js">Include Custom JS</string>
     <string name="backup_conversion_lnreader_epub_include_chapter_number">Include chapter number in chapter titles</string>
     <string name="backup_conversion_lnreader_accent_color">Accent Color</string>
-    <string name="backup_conversion_lnreader_app_language">App language</string>
     <string name="backup_conversion_lnreader_show_last_update_time">Show last update time</string>
     <string name="backup_conversion_lnreader_genre_taxonomy">Genre taxonomy</string>
     <string name="backup_conversion_lnreader_syntax_highlighting">Syntax highlighting</string>
@@ -2089,7 +2038,6 @@
     <string name="backup_conversion_custom_description">Custom description</string>
     <string name="backup_conversion_custom_genres">Custom genres</string>
     <string name="backup_conversion_custom_status">Custom status</string>
-    <string name="backup_conversion_custom_cover">Custom cover</string>
     <string name="backup_conversion_search_metadata">Search metadata the other app kept for its source</string>
     <string name="backup_conversion_merge_builtin_source">A title from a built-in source of the other app, kept outside the merge</string>
     <string name="backup_conversion_merge_sort_mode">Merged chapter sort order</string>
@@ -2225,7 +2173,7 @@
     <!-- Profiles -->
     <string name="profiles_title">Profiles</string>
     <string name="profiles_summary">Manage profiles</string>
-    <string name="profiles_startup">Startup</string>
+    <string name="startup">Startup</string>
     <string name="profiles_manage_title">Manage profiles</string>
     <!-- What the profile button at the foot of the wide-window sidebar does, read out by screen readers -->
     <string name="sidebar_open_profile_menu">Open profile menu</string>
@@ -2242,7 +2190,6 @@
     <string name="profiles_rename_profile">Rename profile</string>
     <string name="profiles_archive_profile">Archive profile</string>
     <string name="profiles_delete_profile">Delete profile</string>
-    <string name="profiles_visible">Profiles</string>
     <string name="profiles_archived">Archived</string>
     <string name="profiles_active">Active</string>
     <string name="profiles_default">Default</string>
@@ -2270,10 +2217,8 @@
     <string name="pref_category_home_screen">Home screen</string>
     <string name="pref_home_screen_tabs">Home screen tabs</string>
     <string name="pref_startup_screen">Application startup screen</string>
-    <string name="home_navigation_editor_title">Navigation</string>
     <string name="home_navigation_overflow">Overflow</string>
     <string name="home_navigation_drop_here">Drop items here</string>
-    <string name="home_navigation_startup">Startup</string>
     <string name="home_navigation_startup_tab">Startup tab</string>
     <string name="home_navigation_discard_title">Discard navigation changes?</string>
     <string name="home_navigation_discard_message">Your saved navigation will stay unchanged.</string>
@@ -2292,7 +2237,7 @@
     <string name="auto_scroll_speed_faster">Faster</string>
     <string name="auto_scroll_speed_fastest">Fastest</string>
     <string name="pref_browse_long_press_action_library_action">Add/remove from library</string>
-    <string name="pref_browse_long_press_action_preview">Preview</string>
+    <string name="entry_preview">Preview</string>
     <string name="pref_browse_long_press_action_immersive">Start immersive view</string>
     <string name="pref_browse_long_press_action_priority_summary">Actions are tried from top to bottom. If an action is unavailable, the next action is used.</string>
     <string name="pref_browse_long_press_action_immersive_support_info">Starting immersive view needs a source with manga or anime. Otherwise, the next action in the priority list is used.</string>
@@ -2315,11 +2260,6 @@
     <string name="pref_anime_preview_page_count">Preview image count</string>
     <string name="pref_anime_preview_size">Preview image size</string>
     <string name="pref_anime_preview_source_support_info">Preview features only work if the source supports them</string>
-    <string name="pref_manga_preview_size_small">Small</string>
-    <string name="pref_manga_preview_size_medium">Medium</string>
-    <string name="pref_manga_preview_size_large">Large</string>
-    <string name="pref_manga_preview_size_extra_large">Extra large</string>
-    <string name="manga_preview_section_title">Preview</string>
     <string name="manga_preview_empty">No preview pages available</string>
     <string name="reader_auto_scroll_enabled">Auto-scroll enabled</string>
     <string name="reader_auto_scroll_disabled">Auto-scroll disabled</string>
@@ -2357,7 +2297,6 @@
     <string name="anime_playback_speed_custom">Custom</string>
     <string name="anime_playback_speed_type">Enter the speed</string>
     <string name="anime_playback_speed_invalid">Enter a speed from %1$s to %2$s</string>
-    <string name="anime_playback_subtitles">Subtitles</string>
     <string name="anime_playback_audio">Audio</string>
     <string name="anime_playback_audio_track">Track %d</string>
     <string name="download_apply_to_selected">Apply to all %1$d selected items</string>
@@ -2371,7 +2310,6 @@
     <string name="anime_playback_subtitle_position">Position</string>
     <string name="anime_playback_subtitle_size">Size</string>
     <string name="anime_playback_subtitle_text_color">Text color</string>
-    <string name="anime_playback_subtitle_background_color">Background color</string>
     <string name="anime_playback_subtitle_background_opacity">Background opacity</string>
     <string name="anime_playback_subtitle_text_edge">Text edge</string>
     <string name="anime_playback_subtitle_text_edge_none">None</string>
@@ -2554,7 +2492,7 @@
     <string name="anime_intro_times_series_none_summary">Don\'t look up times for this title</string>
     <string name="anime_intro_times_kind_series">Series</string>
     <string name="anime_intro_times_kind_film">Film</string>
-    <string name="anime_intro_times_season">Season</string>
+    <string name="season">Season</string>
     <string name="anime_intro_times_episode">Episode</string>
     <string name="anime_intro_times_which_episode">Which episode is playing?</string>
     <string name="anime_intro_times_go_to_episode">Go to episode</string>
@@ -2619,7 +2557,6 @@
     <string name="anime_problem_install_addon">Install add-on</string>
     <string name="anime_problem_getting_addon">Getting the mpv add-on</string>
     <string name="anime_problem_addon_progress">%1$s of %2$s</string>
-    <string name="anime_player_engine">Player</string>
     <string name="anime_player_engine_auto">Auto</string>
     <string name="anime_player_engine_built_in">Built-in</string>
     <string name="anime_player_engine_built_in_name">Built-in player</string>
@@ -2646,7 +2583,7 @@
     <string name="anime_player_engine_tried_built_in">Playing this episode in the built-in player</string>
     <string name="anime_player_engine_use_auto">Use Auto</string>
     <string name="anime_player_engine_playing_mpv_from">Playing in mpv from %1$s</string>
-    <string name="pref_category_player">Player</string>
+    <string name="player">Player</string>
     <string name="pref_category_players">Players</string>
     <string name="pref_anime_player">Anime player</string>
     <string name="pref_anime_playback">Playback</string>
@@ -2692,7 +2629,6 @@
     <!-- Takes a time of day, such as 1:00 AM -->
     <string name="subtitle_search_none_left_until">No downloads left today. More after %1$s.</string>
     <string name="subtitle_search_none_left_sign_in">Signing in gives you more a day.</string>
-    <string name="subtitle_search_languages">Languages</string>
     <string name="subtitle_search_add_language">Add language</string>
     <string name="subtitle_search_hearing_impaired">Hearing impaired</string>
     <string name="subtitle_search_ai_translated">AI-translated</string>
@@ -2898,7 +2834,6 @@
     <string name="pref_duplicate_detection">Duplicate detection</string>
     <string name="duplicate_detection_checking">Looking for this title in your library…</string>
     <string name="pref_duplicate_detection_summary">Configure the extended duplicate matching used by the Duplicate action and add warnings.</string>
-    <string name="pref_duplicate_detection_behavior">Behavior</string>
     <string name="pref_duplicate_detection_confidence_budget">Confidence budget</string>
     <string name="pref_enable_extended_duplicate_detection">Enable extended duplicate detection</string>
     <string name="pref_enable_extended_duplicate_detection_summary">Uses richer multi-signal matching. When disabled, duplicate detection falls back to legacy title-based logic.</string>
@@ -3050,7 +2985,6 @@
     <string name="viewer_unavailable_items">Opening items isn\'t available on this device yet</string>
     <string name="decode_image_error">The image couldn\'t be loaded</string>
     <string name="confirm_set_image_as_cover">Use this image as cover art?</string>
-    <string name="viewer">Reading mode</string>
     <string name="transition_finished">Finished:</string>
     <string name="transition_current">Current:</string>
     <string name="transition_next">Next:</string>
@@ -3321,7 +3255,6 @@
     <string name="channel_progress">Progress</string>
     <string name="channel_complete">Complete</string>
     <string name="channel_errors">Errors</string>
-    <string name="channel_library_updates">Library updates</string>
     <string name="channel_library_updates_profile">Library updates · %s</string>
     <string name="channel_ext_updates">Extension updates</string>
     <string name="channel_video_playback">Video playback</string>
@@ -3461,7 +3394,6 @@
     <string name="sourceMigration.notification.completeTitle">Migration complete</string>
     <string name="sourceMigration.notification.completeText">%1$d migrated, %2$d need attention</string>
 
-    <string name="home_sidebar_downloads">Downloads</string>
     <string name="home_sidebar_downloads_paused">Paused · %1$d</string>
     <string name="book_reader_continuous_scroll">Continuous scrolling</string>
     <string name="statistics_customize">Customize</string>
@@ -3709,7 +3641,6 @@
     <string name="sync_use_sync_switch">Sync</string>
     <string name="sync_use_sync_on">Your library, progress and settings stay the same on all your devices</string>
     <string name="sync_use_sync_off">Turning it on starts with a first sync</string>
-    <string name="sync_use_backups_switch">Backups</string>
     <string name="sync_stop_title">Stop syncing?</string>
     <string name="sync_stop_text">This device keeps its library and settings as they are and stops getting changes from your other devices. Turning sync on again starts with a first sync. To stop only for a while, pause syncing instead: it carries on where it left off.</string>
     <string name="sync_action_stop_syncing">Stop syncing</string>
@@ -3917,35 +3848,29 @@
     <string name="sync_pause_summary">Changes made here and on your other devices wait until you resume</string>
     <string name="sync_choices_title">What syncs</string>
     <string name="sync_choices_note">These choices are this device's. Your other devices keep their own.</string>
-    <string name="sync_choices_everything">Everything</string>
     <!-- %1$s lists what this device doesn't sync, such as "Statistics and Readers settings" -->
     <string name="sync_choices_all_but">All but %1$s</string>
     <!-- %1$s is a Settings area, such as "Readers" -->
     <string name="sync_choices_area_settings">%1$s settings</string>
     <!-- %1$s is a profile's name, such as "Work" -->
     <string name="sync_choices_profile">%1$s profile</string>
-    <string name="sync_choices_data">Data</string>
-    <string name="sync_choices_settings">Settings</string>
     <string name="sync_choices_apart">Chosen one by one</string>
-    <string name="sync_choices_profiles">Profiles</string>
     <string name="sync_choices_never">Never synced</string>
     <string name="sync_choice_library">Library and reading progress</string>
     <string name="sync_choice_library_summary">Titles, chapters, read state, migrations and merges. Always synced</string>
     <string name="sync_choice_history">Reading history</string>
     <string name="sync_choice_history_summary">When you last read or watched each chapter</string>
-    <string name="sync_choice_statistics">Statistics</string>
     <string name="sync_choice_statistics_summary">Reading time, sessions, completions and goals, with their settings</string>
     <string name="sync_choice_title_choices">Title choices</string>
     <string name="sync_choice_title_choices_summary">Reader, player, download and translation choices made for one title, and the subtitles added to its episodes. A title\'s reader or player value syncs only while its setting does.</string>
     <string name="sync_choice_repositories">Extension repositories</string>
-    <string name="sync_choice_installed_extensions">Installed extensions</string>
+    <string name="installed_extensions">Installed extensions</string>
     <string name="sync_choice_installed_extensions_summary">Offers to install or uninstall what you did on your other devices</string>
     <string name="sync_choice_fonts">Imported fonts</string>
     <string name="sync_choice_fonts_summary">Fonts added for the book reader</string>
     <string name="sync_choice_covers">Custom covers</string>
-    <string name="sync_choice_categories">Categories</string>
     <string name="sync_choice_categories_summary">Library tabs and what's in them, with the settings that name them</string>
-    <string name="sync_choice_extension_settings">Extension settings</string>
+    <string name="extension_settings">Extension settings</string>
     <string name="sync_choice_synced">Synced</string>
     <string name="sync_choice_off">Off · kept on this device</string>
     <string name="sync_choice_device_default_off">Off · each device keeps its own</string>
@@ -3967,7 +3892,6 @@
     <string name="sync_menu_place_feeds">Set in Browse\'s Feeds tab</string>
     <string name="sync_menu_place_subtitle_look">Set on its page in the players\' settings</string>
     <string name="sync_choice_area_off_note">These settings stay on this device while their area isn't synced.</string>
-    <string name="sync_choice_never_downloads">Downloads</string>
     <string name="sync_choice_never_downloads_summary">Chapters and episodes stay where they were downloaded</string>
     <string name="sync_choice_never_logins">Tracker logins, cookies and app lock</string>
     <string name="sync_choice_never_logins_summary">They belong to this device and its sign-in. Logins an extension keeps in its settings sync with Extension settings</string>
@@ -4047,9 +3971,9 @@
     <string name="sync_arrived_filtered_to">Filtered to %1$s</string>
     <string name="sync_arrived_filtered_out">Filtered out %1$s</string>
     <string name="sync_arrived_stopped_filtering">Stopped filtering by %1$s</string>
-    <string name="sync_arrived_source_languages">Source languages</string>
-    <string name="sync_arrived_hidden_sources">Hidden sources</string>
-    <string name="sync_arrived_pinned_sources">Pinned sources</string>
+    <string name="source_languages">Source languages</string>
+    <string name="hidden_sources">Hidden sources</string>
+    <string name="sources_pinned">Pinned sources</string>
     <string name="name_with_note">%1$s (%2$s)</string>
     <string name="sync_arrived_feeds">Feeds</string>
     <string name="sync_arrived_feed_presets">Feed presets</string>
@@ -4078,7 +4002,7 @@
     <string name="sync_setting_recent_languages">Recent translation languages</string>
     <string name="sync_setting_translator_source">Translator source language</string>
     <string name="sync_setting_translator_target">Translator target language</string>
-    <string name="sync_setting_color_filter_color">Color filter color</string>
+    <string name="color_filter_color">Color filter color</string>
     <string name="sync_setting_saved_colors">Saved colours</string>
     <string name="sync_device_syncs_too">%1$s syncs it too</string>
     <string name="sync_device_syncs">%1$s syncs it</string>

@@ -154,7 +154,7 @@ internal fun videoPlayerOnlineSubtitlesPage(
         }
         added(state, actions)
         item(key = LANGUAGES_ITEM) {
-            ChipsRow(title = stringResource(MR.strings.subtitle_search_languages)) {
+            ChipsRow(title = stringResource(MR.strings.languages)) {
                 state.languages.forEach { language ->
                     FilterChip(
                         label = labels.languageNames.getValue(language),

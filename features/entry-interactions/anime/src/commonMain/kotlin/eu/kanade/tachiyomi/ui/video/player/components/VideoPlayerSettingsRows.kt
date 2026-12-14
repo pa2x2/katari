@@ -109,7 +109,7 @@ internal fun SubtitlePlaybackOptionRow(
 ) {
     Column {
         ChipsRow(
-            title = stringResource(MR.strings.anime_playback_subtitles),
+            title = stringResource(MR.strings.pref_anime_subtitles),
             supportingText = mpvOnlyTracksLine(trackPick, options.any { it.needsMpv }),
         ) {
             options.forEach { option ->

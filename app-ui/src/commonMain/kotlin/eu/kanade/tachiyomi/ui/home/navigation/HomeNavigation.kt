@@ -212,7 +212,7 @@ private fun DockScope.HomeNavigationBarItem(
             Box {
                 HomeNavigationIcon(tab, selected = selected)
                 if (isStartup) {
-                    val startupDescription = stringResource(MR.strings.home_navigation_startup)
+                    val startupDescription = stringResource(MR.strings.startup)
                     Badge(
                         icon = MaterialSymbols.RoundedFilled.Home,
                         modifier = Modifier

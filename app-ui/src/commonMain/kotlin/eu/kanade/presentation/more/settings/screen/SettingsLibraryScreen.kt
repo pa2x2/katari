@@ -46,7 +46,7 @@ class SettingsLibraryScreen : SearchableSettings() {
 
     @Composable
     @ReadOnlyComposable
-    override fun getTitleRes() = MR.strings.pref_category_library
+    override fun getTitleRes() = MR.strings.label_library
 
     @Composable
     override fun getPreferences(): List<Preference> {

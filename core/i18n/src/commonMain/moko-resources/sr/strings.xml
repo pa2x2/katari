@@ -14,7 +14,6 @@
     <string name="label_extensions">Додаци</string>
     <string name="label_extension_info">Информације о додатку</string>
     <string name="label_data_storage">Складиштење и подаци</string>
-    <string name="action_settings">Подешавања</string>
     <string name="action_filter">Филтер</string>
     <string name="action_filter_bookmarked">Забележено</string>
     <string name="action_filter_unread">Непрочитано</string>
@@ -61,7 +60,7 @@
     <string name="app_not_available">Апликација није доступна</string>
     <string name="pref_category_general">Опште</string>
     <string name="pref_category_reader">Читач</string>
-    <string name="pref_category_downloads">Преузимања</string>
+    <string name="downloads">Преузимања</string>
     <string name="pref_category_advanced">Напредно</string>
     <string name="pref_category_about">O апликацији</string>
     <string name="pref_library_update_interval">Аутоматска ажурирања</string>
@@ -91,10 +90,10 @@
     <string name="pref_custom_brightness">Подесиво осветљење</string>
     <string name="pref_custom_color_filter">Подесиви филтер боја</string>
     <string name="pref_keep_screen_on">Остави укључен екран</string>
-    <string name="pref_reader_navigation">Навигација</string>
+    <string name="navigation">Навигација</string>
     <string name="pref_read_with_volume_keys">Дугмићима за звук</string>
     <string name="pref_read_with_volume_keys_inverted">Обрни дугмиће за звук</string>
-    <string name="pref_reader_theme">Боја позадине</string>
+    <string name="background_color">Боја позадине</string>
     <string name="white_background">Бела</string>
     <string name="black_background">Црна</string>
     <string name="pref_viewer_type">Подразумевани начин читања</string>
@@ -181,7 +180,6 @@
     <string name="action_back">Назад</string>
     <string name="action_webview_forward">Напред</string>
     <string name="action_refresh">Освежи</string>
-    <string name="pref_category_library">Колекција</string>
     <string name="obsolete_extension_message">Овај додатак није више доступан. Можда неће исправно функционисати и може изазвати проблеме са апликацијом. Препоручује се деинсталирање.</string>
     <string name="pref_date_format">Формат датума</string>
     <string name="label_more">Више</string>
@@ -424,7 +422,6 @@
     <string name="pref_incognito_mode">Инкогнито мод</string>
     <string name="cover_updated">Омот је ажуриран</string>
     <string name="share_page_info">%1$s: %2$s, страница %3$d</string>
-    <string name="viewer">Режим читања</string>
     <string name="page_list_empty_error">Нема страница</string>
     <string name="loader_not_implemented_error">Извор није пронађен</string>
     <string name="pref_clear_history">Избриши историју</string>

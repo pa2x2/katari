@@ -56,7 +56,7 @@ class SettingsProfilesScreen : SearchableSettings() {
 
         return listOf(
             Preference.PreferenceGroup(
-                title = stringResource(MR.strings.profiles_startup),
+                title = stringResource(MR.strings.startup),
                 preferenceItems = listOf(
                     Preference.PreferenceItem.SwitchPreference(
                         preference = profilesPreferences.pickerEnabled,

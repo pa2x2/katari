@@ -45,7 +45,6 @@
     <string name="label_downloaded">ഡൗൺലോഡ് ചെയ്തു</string>
     <string name="unlock_app_title">%s അൺലോക്ക് ചെയ്യുക</string>
     <string name="confirm_lock_change">മാറ്റം സ്ഥിരീകരിക്കാൻ പ്രാമാണീകരിക്കുക</string>
-    <string name="action_settings">ക്രമീകരണങ്ങൾ</string>
     <string name="action_menu">പട്ടിക</string>
     <string name="action_filter">ഫിൽട്ടർ ചെയ്യുക</string>
     <string name="action_filter_bookmarked">ബുക്ക്‌മാർക്ക് ചെയ്തു</string>
@@ -153,7 +152,6 @@
     <string name="onboarding_permission_analytics_description">അപ്ലിക്കേഷന്റെ ഫീച്ചറുകൾ മെച്ചപ്പെടുത്താൻ അനാമീകരിച്ച ഉപയോക്തൃ ഡാറ്റ അയയ്‌ക്കുക.</string>
     <string name="onboarding_permission_analytics">വിശകലനത്തിനുവഴി അനുവദിക്കുക</string>
     <string name="onboarding_permission_crash_reports">ക്രാഷ് ലോഗുകൾ അയയ്ക്കുക</string>
-    <string name="pref_category_library">ലൈബ്രറി</string>
     <string name="onboarding_permission_action_grant">അനുവദിക്കുക</string>
     <string name="action_copy_link">ലിങ്ക് പകര്‍ത്തുക</string>
     <string name="ext_install_service_notif">വിപുലീകരണം ഇൻസ്റ്റാൾ ചെയ്യുന്നു…</string>
@@ -199,7 +197,7 @@
     <string name="app_not_available">അപ്ലിക്കേഷൻ ലഭ്യമല്ല</string>
     <string name="pref_onboarding_guide">പ്രവേശകമാതൃക</string>
     <string name="pref_category_reader">വായനവസ്തു</string>
-    <string name="pref_category_downloads">ഇറക്കിവെച്ചത്</string>
+    <string name="downloads">ഇറക്കിവെച്ചത്</string>
     <string name="pref_category_advanced">പുരോഗമിച്ച</string>
     <string name="pref_browse_summary">ഉത്ഭവങ്ങൾ, വിപുലീകരണങ്ങൾ, മുഴുവൻ തിരയുക</string>
     <string name="pref_behavior">സ്വഭാവം</string>

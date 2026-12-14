@@ -37,7 +37,7 @@ internal fun MangaReaderInputGuide(preferences: MangaReaderPreferences) {
                 icon = platformPresentation.pointerIcon,
                 title = stringResource(PlatformStrings.reader_guide_click),
                 details = listOf(
-                    stringResource(PlatformStrings.reader_guide_double_click),
+                    stringResource(PlatformStrings.pref_double_tap_zoom),
                     stringResource(PlatformStrings.reader_guide_right_click),
                 ),
             ),

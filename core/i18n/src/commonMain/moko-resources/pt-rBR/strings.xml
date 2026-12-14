@@ -10,7 +10,6 @@
     <string name="label_library">Biblioteca</string>
     <string name="label_recent_updates">Atualizações</string>
     <string name="label_backup">Backup e restauração</string>
-    <string name="action_settings">Configurações</string>
     <string name="action_filter">Filtrar</string>
     <string name="action_filter_bookmarked">Favorito</string>
     <string name="action_filter_unread">Não lido</string>
@@ -56,7 +55,7 @@
     <string name="app_not_available">Aplicativo indisponível</string>
     <string name="pref_category_general">Geral</string>
     <string name="pref_category_reader">Leitor</string>
-    <string name="pref_category_downloads">Downloads</string>
+    <string name="downloads">Downloads</string>
     <string name="pref_category_advanced">Avançado</string>
     <string name="pref_category_about">Sobre</string>
     <string name="pref_library_update_interval">Atualizações automáticas</string>
@@ -76,10 +75,10 @@
     <string name="pref_custom_brightness">Brilho personalizado</string>
     <string name="pref_custom_color_filter">Filtro de cor personalizado</string>
     <string name="pref_keep_screen_on">Manter a tela ligada</string>
-    <string name="pref_reader_navigation">Navegação</string>
+    <string name="navigation">Navegação</string>
     <string name="pref_read_with_volume_keys">Botões de volume</string>
     <string name="pref_read_with_volume_keys_inverted">Inverter os botões de volume</string>
-    <string name="pref_reader_theme">Cor de fundo</string>
+    <string name="background_color">Cor de fundo</string>
     <string name="white_background">Branco</string>
     <string name="black_background">Preto</string>
     <string name="pref_viewer_type">Modo de leitura padrão</string>
@@ -225,7 +224,6 @@
     <string name="action_back">Voltar</string>
     <string name="action_webview_forward">Avançar</string>
     <string name="action_refresh">Recarregar</string>
-    <string name="pref_category_library">Biblioteca</string>
     <string name="ext_obsolete">Órfão</string>
     <string name="obsolete_extension_message">Esta extensão não está associada com nenhuma loja. Ela não receberá atualizações, podendo não funcionar corretamente e pode causar problemas no aplicativo. É recomendado desinstalá-la.</string>
     <string name="no_results_found">Nenhum resultado encontrado</string>
@@ -292,7 +290,6 @@
     <string name="restore_duration">%1$02d min e %2$02d seg</string>
     <string name="downloaded_only_summary">Filtra todos os itens em sua biblioteca</string>
     <string name="gray_background">Cinza</string>
-    <string name="viewer">Modo de leitura</string>
     <string name="pref_refresh_library_covers">Atualizar as capas da biblioteca</string>
     <string name="label_data">Dados</string>
     <string name="pref_library_update_refresh_metadata_summary">Verifica por novas capas e detalhes durante a atualização da biblioteca</string>
@@ -629,7 +626,6 @@
     <string name="pref_mark_duplicate_read_chapter_read_existing">Depois de ler um capítulo</string>
     <string name="ext_confirm_remove">Remover extensão?</string>
     <string name="telemetry_summary">O envio de logs de falhas e análises nos permitirá identificar e corrigir problemas, melhorar o desempenho e tornar as atualizações futuras mais relevantes para suas necessidades</string>
-    <string name="pref_category_extensions">Extensões</string>
     <string name="pref_allowed_content_warnings">Avisos de conteúdo habilitados</string>
     <string name="pref_apply_content_warnings_to_installed">Aplicar também às extensões instaladas</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Quando desligado, extensões que você já instalou continuarão a carregar e atualizar apesar do aviso</string>

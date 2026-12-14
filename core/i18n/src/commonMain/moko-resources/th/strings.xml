@@ -11,7 +11,6 @@
     <string name="label_backup">สำรองข้อมูลและการเรียกคืน</string>
     <string name="label_extensions">ส่วนขยาย</string>
     <string name="label_extension_info">ข้อมูลส่วนขยาย</string>
-    <string name="action_settings">ตั้งค่า</string>
     <string name="action_filter">ตัวกรอง</string>
     <string name="label_recent_updates">อัปเดต</string>
     <string name="action_filter_unread">ยังไม่ได้อ่าน</string>
@@ -58,8 +57,8 @@
     <string name="ext_downloading">กำลังดาวน์โหลด</string>
     <string name="ext_installing">กำลังติดตั้ง</string>
     <string name="ext_installed">ติดตั้งแล้ว</string>
-    <string name="pref_reader_navigation">การนำทาง</string>
-    <string name="pref_reader_theme">สีพื้นหลัง</string>
+    <string name="navigation">การนำทาง</string>
+    <string name="background_color">สีพื้นหลัง</string>
     <string name="white_background">ขาว</string>
     <string name="black_background">ดำ</string>
     <string name="action_mark_previous_as_read">ตั้งก่อนหน้านี้เป็นอ่านแล้ว</string>
@@ -80,7 +79,7 @@
     <string name="action_undo">เลิกทำ</string>
     <string name="action_restore">เรียกคืน</string>
     <string name="app_not_available">แอพไม่พร้อมใช้งาน</string>
-    <string name="pref_category_downloads">การดาวน์โหลด</string>
+    <string name="downloads">การดาวน์โหลด</string>
     <string name="pref_library_update_interval">การอัปเดตอัตโนมัติ</string>
     <string name="update_never">ปิด</string>
     <string name="pref_library_update_restriction">อัปเดตข้อจำกัดของอุปกรณ์โดยอัตโนมัติ</string>
@@ -266,7 +265,6 @@
     <string name="theme_light">สว่าง</string>
     <string name="theme_system">ระบบ</string>
     <string name="pref_category_theme">ธีม</string>
-    <string name="pref_category_library">คลัง</string>
     <string name="action_refresh">โหลดซ้ำ</string>
     <string name="action_webview_forward">ไปข้างหน้า</string>
     <string name="action_back">กลับ</string>
@@ -315,7 +313,6 @@
     <string name="updating_library">กำลังอัปเดตคลัง</string>
     <string name="loader_not_implemented_error">ไม่พบแหล่งที่มา</string>
     <string name="page_list_empty_error">ไม่พบหน้า</string>
-    <string name="viewer">โหมดการอ่าน</string>
     <string name="share_page_info">%1$s: %2$s, หน้า %3$d</string>
     <string name="paused">หยุดชั่วคราว</string>
     <string name="no_chapters_error">ไม่พบตอน</string>

@@ -202,7 +202,7 @@ internal object MihonSettings {
             MR.strings.action_filter,
         ),
         "pref_library_columns_landscape_key" to
-            mihon(MR.strings.backup_conversion_mihon_landscape_columns, MR.strings.pref_category_library),
+            mihon(MR.strings.backup_conversion_mihon_landscape_columns, MR.strings.label_library),
         // Mihon's older keys, from before its vertical navigator served every reading mode
         "pref_webtoon_vertical_navigator" to
             mihon(MR.strings.backup_conversion_mihon_long_strip_navigator, MR.strings.pref_category_reader),
@@ -212,8 +212,8 @@ internal object MihonSettings {
 
     /** Consent given to Mihon, which isn't consent to Katari (D040). */
     val CONSENT: Map<String, OtherAppSettingLabel> = mapOf(
-        "analytics" to mihon(MR.strings.backup_conversion_mihon_analytics, MR.strings.privacy),
-        "crashlytics" to mihon(MR.strings.backup_conversion_mihon_crash_logs, MR.strings.privacy),
+        "analytics" to mihon(MR.strings.onboarding_permission_analytics, MR.strings.privacy),
+        "crashlytics" to mihon(MR.strings.onboarding_permission_crash_reports, MR.strings.privacy),
     )
 
     /** Trackers' settings, which Katari has no trackers for, by [key] and the [name] it has without its private mark. */

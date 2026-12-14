@@ -23,7 +23,7 @@
     <string name="scale_type_fit_width">Сарлакăшӗпе</string>
     <string name="black_background">Хура</string>
     <string name="white_background">Шурӑ</string>
-    <string name="pref_reader_theme">Ӳкерчĕк хыҫӑн тӗсӗ</string>
+    <string name="background_color">Ӳкерчĕк хыҫӑн тӗсӗ</string>
     <string name="filter_mode_screen">Ыкран</string>
     <string name="filter_mode_multiply">Хутлани</string>
     <string name="action_uninstall">Катерт</string>
@@ -49,8 +49,7 @@
     <string name="theme_dark">Тӗттӗм</string>
     <string name="theme_light">Ҫутӑ</string>
     <string name="pref_category_advanced">Тата</string>
-    <string name="pref_category_downloads">Тийевсем</string>
-    <string name="pref_category_library">Вулавӑш</string>
+    <string name="downloads">Тийевсем</string>
     <string name="pref_category_general">Тӗп</string>
     <string name="app_not_available">Апа кӗме май ҫук</string>
     <string name="action_refresh">Ҫӗнет</string>
@@ -106,7 +105,6 @@
     <string name="action_filter_bookmarked">Картнӑ</string>
     <string name="action_filter">Ала</string>
     <string name="action_menu">Менӳ</string>
-    <string name="action_settings">Ӗнерӳ</string>
     <string name="history">Кун-ҫул</string>
     <string name="chapters">Сыпӑксем</string>
     <string name="categories">Пухмӑшсем</string>
@@ -191,7 +189,7 @@
     <string name="gray_background">Сӑрӑ</string>
     <string name="pref_read_with_volume_keys_inverted">Йанравлӑх пускӑчӗсене вырӑнсемпе улӑштар</string>
     <string name="pref_read_with_volume_keys">Йанравлӑх пускӑчӗсем</string>
-    <string name="pref_reader_navigation">Куҫӑм</string>
+    <string name="navigation">Куҫӑм</string>
     <string name="pref_skip_filtered_chapters">Аланӑ сыпӑксене сиктермелле</string>
     <string name="pref_skip_read_chapters">Вуланӑ сыпӑксене сиктермелле</string>
     <string name="pref_keep_screen_on">Ыкрана ҫутӑ тыт</string>
@@ -237,7 +235,6 @@
     <string name="transition_next">Малалли:</string>
     <string name="transition_current">Хальхи:</string>
     <string name="transition_finished">Вӗҫленчӗ:</string>
-    <string name="viewer">Вулав тытӑмӗ</string>
     <string name="confirm_set_image_as_cover">Ҫак сӑна хуплашка пек усӑ курмалла-и?</string>
     <string name="decode_image_error">Сӑн тийенмерӗ</string>
     <string name="no_next_chapter">Малалли сыпӑк тупӑнман</string>

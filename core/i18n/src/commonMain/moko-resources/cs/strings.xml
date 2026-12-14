@@ -10,7 +10,6 @@
     <string name="label_migration">Přesunout</string>
     <string name="label_extensions">Rozšíření</string>
     <string name="label_extension_info">Informace o rozšíření</string>
-    <string name="action_settings">Nastavení</string>
     <string name="action_filter">Filtr</string>
     <string name="action_filter_unread">Nepřečteno</string>
     <string name="action_sort_alpha">Abecedně</string>
@@ -40,7 +39,7 @@
     <string name="action_restore">Obnovit</string>
     <string name="loading">Načítání…</string>
     <string name="app_not_available">Aplikace není k dispozici</string>
-    <string name="pref_category_downloads">Stahování</string>
+    <string name="downloads">Stahování</string>
     <string name="update_6hour">Každých 6 hodiny</string>
     <string name="update_12hour">Každých 12 hodiny</string>
     <string name="update_24hour">Denně</string>
@@ -59,7 +58,7 @@
     <string name="pref_show_page_number">Zobrazit číslo stránky</string>
     <string name="pref_read_with_volume_keys">Tlačítka hlasitosti</string>
     <string name="pref_read_with_volume_keys_inverted">Prohodit tlačítka hlasitosti</string>
-    <string name="pref_reader_theme">Barva pozadí</string>
+    <string name="background_color">Barva pozadí</string>
     <string name="white_background">Bílá</string>
     <string name="black_background">Černá</string>
     <string name="left_to_right_viewer">Stránkované (zleva doprava)</string>
@@ -184,7 +183,7 @@
     <string name="action_edit_cover">Upravit přebal</string>
     <string name="pref_library_update_restriction">Omezení zařízení pro automatické aktualizace</string>
     <string name="pref_keep_screen_on">Udržovat obrazovku zapnutou</string>
-    <string name="pref_reader_navigation">Navigování</string>
+    <string name="navigation">Navigování</string>
     <string name="pager_viewer">Stránkovač</string>
     <string name="disabled">Zakázáno</string>
     <string name="last_read_chapter">Poslední přečtená kapitola</string>
@@ -219,7 +218,6 @@
     <string name="action_back">Zpět</string>
     <string name="action_webview_forward">Vpřed</string>
     <string name="action_refresh">Obnovit</string>
-    <string name="pref_category_library">Knihovna</string>
     <string name="ext_obsolete">Opuštěný</string>
     <string name="obsolete_extension_message">Toto rozšíření není spojeno s žádným obchodem. Nebude dostávat aktualizace, nemusí fungovat správně a může způsobit problémy s aplikací. Doporučujeme jej odinstalovat.</string>
     <string name="pref_date_format">Formát data</string>
@@ -333,7 +331,6 @@
     <string name="action_enable_all">Povolit vše</string>
     <string name="action_search_settings">Nastavení vyhledávání</string>
     <string name="action_sort_date_added">Datum přidání</string>
-    <string name="viewer">Režim čtení</string>
     <string name="pref_show_reading_mode">Ukazovat režim čtení</string>
     <string name="share_page_info">%1$s: %2$s, strana %3$d</string>
     <string name="also_set_chapter_settings_for_library">Také nastavit pro všechny položky v mé knihovně</string>
@@ -688,7 +685,6 @@
     <string name="pref_filter_upcoming_categories_details">Položky ve vyloučených kategoriích se nezobrazují, i když patří také do některé ze zahrnutých kategorií.</string>
     <string name="app_migrating_title">Dokončuji aktualizaci</string>
     <string name="app_migrating_summary">Připravuji vše po aktualizaci. Může to trvat několik minut, proto nechte aplikaci otevřenou.</string>
-    <string name="pref_category_extensions">Rozšíření</string>
     <string name="pref_allowed_content_warnings">Povolená varování o obsahu</string>
     <string name="pref_apply_content_warnings_to_installed">Použít také na nainstalovaná rozšíření</string>
     <string name="pref_apply_content_warnings_to_installed_summary">I když je funkce vypnutá, již nainstalovaná rozšíření se nadále načítají a aktualizují bez ohledu na jejich varování</string>

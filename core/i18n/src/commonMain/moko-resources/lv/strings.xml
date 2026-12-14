@@ -9,7 +9,6 @@
     <string name="label_library">Bibliotēka</string>
     <string name="label_recent_updates">Atjauninājumi</string>
     <string name="label_backup">Dublēšana un atjaunošana</string>
-    <string name="action_settings">Iestatījumi</string>
     <string name="action_filter">Filtrs</string>
     <string name="action_filter_bookmarked">Ar grāmatzīmēm</string>
     <string name="action_filter_unread">Neizlasītie</string>
@@ -55,7 +54,7 @@
     <string name="app_not_available">Programma nav pieejama</string>
     <string name="pref_category_general">Vispārīgas</string>
     <string name="pref_category_reader">Lasītājs</string>
-    <string name="pref_category_downloads">Lejupieladējumi</string>
+    <string name="downloads">Lejupieladējumi</string>
     <string name="pref_category_advanced">Papildu iestatījumi</string>
     <string name="pref_category_about">Par programmu</string>
     <string name="channel_common">Biežs</string>
@@ -119,7 +118,6 @@
     <string name="theme_light">Izslēgts</string>
     <string name="theme_system">Sekot sistēmu</string>
     <string name="pref_category_theme">Motīvs</string>
-    <string name="pref_category_library">Bibliotēka</string>
     <string name="action_refresh">Atjaunot</string>
     <string name="action_webview_forward">Uz priekšu</string>
     <string name="action_back">Atpakaļ</string>
@@ -294,10 +292,10 @@
     <string name="filter_mode_multiply">Reizināt</string>
     <string name="filter_mode_screen">Ekrāns</string>
     <string name="pref_skip_filtered_chapters">Izlaist filtrētās nodaļas</string>
-    <string name="pref_reader_navigation">Navigācija</string>
+    <string name="navigation">Navigācija</string>
     <string name="pref_read_with_volume_keys_inverted">Invertēt skaļuma regulēšanas taustiņus</string>
     <string name="pref_create_folder_per_manga_summary">Izveido mapes atbilstoši ieraksta nosaukumam</string>
-    <string name="pref_reader_theme">Fona krāsa</string>
+    <string name="background_color">Fona krāsa</string>
     <string name="pref_image_scale_type">Mēroga tips</string>
     <string name="scale_type_fit_screen">Ietilpt ekrānā</string>
     <string name="scale_type_smart_fit">Viedā ietilpšana</string>
@@ -399,7 +397,6 @@
     <string name="channel_complete">Pabeigts</string>
     <string name="channel_errors">Kļūdas</string>
     <string name="dialog_with_checkbox_remove_description">Tiks noņemts šīs nodaļas lasīšanas datums. Vai esi pārliecināts?</string>
-    <string name="viewer">Lasīšanas režīms</string>
     <string name="no_next_chapter">Nākošā nodaļa nav atrasta</string>
     <string name="empty_screen">Nu, šis ir neveikli</string>
     <string name="update_check_open">Atvērt vietnē GitHub</string>

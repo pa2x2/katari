@@ -13,7 +13,6 @@
     <string name="label_extensions">擴充套件</string>
     <string name="label_extension_info">擴充套件資訊</string>
     <string name="label_help">說明</string>
-    <string name="action_settings">設定</string>
     <string name="action_filter">篩選</string>
     <string name="action_filter_bookmarked">已新增書籤</string>
     <string name="action_filter_unread">未讀</string>
@@ -61,7 +60,7 @@
     <string name="app_not_available">應用程式無法使用</string>
     <string name="pref_category_general">一般</string>
     <string name="pref_category_reader">閱讀</string>
-    <string name="pref_category_downloads">下載</string>
+    <string name="downloads">下載</string>
     <string name="pref_category_advanced">進階</string>
     <string name="pref_category_about">關於</string>
     <string name="pref_library_update_interval">自動更新</string>
@@ -127,10 +126,10 @@
     <string name="filter_mode_screen">濾色</string>
     <string name="filter_mode_lighten">減淡/變亮</string>
     <string name="filter_mode_darken">加深/變暗</string>
-    <string name="pref_reader_navigation">導覽</string>
+    <string name="navigation">導覽</string>
     <string name="pref_read_with_volume_keys">音量按鈕</string>
     <string name="pref_read_with_volume_keys_inverted">反轉音量按鈕</string>
-    <string name="pref_reader_theme">背景顏色</string>
+    <string name="background_color">背景顏色</string>
     <string name="white_background">白色</string>
     <string name="black_background">黑色</string>
     <string name="pref_viewer_type">預設閱讀模式</string>
@@ -219,7 +218,6 @@
     <string name="action_back">上一頁</string>
     <string name="action_webview_forward">下一頁</string>
     <string name="action_refresh">重新整理</string>
-    <string name="pref_category_library">書櫃</string>
     <string name="ext_obsolete">無來源</string>
     <string name="obsolete_extension_message">此擴充套件未與任何商店關聯，將無法取得更新。其可能無法正常運作，甚至導致應用程式發生問題，建議解除安裝。</string>
     <string name="theme_light">淺色</string>
@@ -277,7 +275,6 @@
     <string name="label_sources">來源</string>
     <string name="pref_webtoon_side_padding">頁緣留白</string>
     <string name="in_library">在書櫃中</string>
-    <string name="viewer">閱讀模式</string>
     <string name="action_disable">停用</string>
     <string name="action_migrate">遷移</string>
     <string name="paused">擱置中</string>
@@ -688,7 +685,6 @@
     <string name="pref_filter_upcoming_categories_details">類別同時屬於「排除」及「包含」的作品將不會顯示。</string>
     <string name="app_migrating_title">完成更新</string>
     <string name="app_migrating_summary">正在準備更新後的相關設定。這可能需要幾分鐘的時間，請保持應用程式開啟。</string>
-    <string name="pref_category_extensions">擴充套件</string>
     <string name="pref_allowed_content_warnings">允許的內容警告</string>
     <string name="pref_apply_content_warnings_to_installed">同時套用於已安裝的擴充套件</string>
     <string name="pref_apply_content_warnings_to_installed_summary">關閉時，已安裝的擴充套件將繼續載入及更新，不受其內容警告影響</string>

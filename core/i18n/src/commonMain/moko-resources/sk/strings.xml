@@ -14,7 +14,6 @@
     <string name="label_extensions">Rozšírenia</string>
     <string name="label_extension_info">Info o rozšíreniach</string>
     <string name="label_help">Pomoc</string>
-    <string name="action_settings">Nastavenia</string>
     <string name="action_filter">Filter</string>
     <string name="action_filter_bookmarked">Uložené</string>
     <string name="action_filter_unread">Neprečítané</string>
@@ -62,7 +61,7 @@
     <string name="app_not_available">Aplikácia nedostupná</string>
     <string name="pref_category_general">Všeobecné</string>
     <string name="pref_category_reader">Prehliadač</string>
-    <string name="pref_category_downloads">Sťahovanie</string>
+    <string name="downloads">Sťahovanie</string>
     <string name="pref_category_advanced">Rozšírené</string>
     <string name="pref_category_about">O Aplikácii</string>
     <string name="pref_library_update_interval">Automatické aktualizácie</string>
@@ -99,10 +98,10 @@
     <string name="filter_mode_darken">Spáliť / Stmaviť</string>
     <string name="pref_keep_screen_on">Nechať obrazovku zapnutú</string>
     <string name="pref_skip_read_chapters">Preskočiť kapitoly označené ako prečítané</string>
-    <string name="pref_reader_navigation">Navigácia</string>
+    <string name="navigation">Navigácia</string>
     <string name="pref_read_with_volume_keys">Tlačidlá hlasitosti</string>
     <string name="pref_read_with_volume_keys_inverted">Invertovať tlačidlá hlasitosti</string>
-    <string name="pref_reader_theme">Farba pozadia</string>
+    <string name="background_color">Farba pozadia</string>
     <string name="white_background">Biela</string>
     <string name="black_background">Čierna</string>
     <string name="pref_viewer_type">Predvolený režim čítania</string>
@@ -157,7 +156,6 @@
     <string name="action_back">Späť</string>
     <string name="action_webview_forward">Vpred</string>
     <string name="action_refresh">Obnoviť</string>
-    <string name="pref_category_library">Knižnica</string>
     <string name="ext_obsolete">Zastaraný</string>
     <string name="obsolete_extension_message">Toto rozšírenie už nie je k dispozícii.</string>
     <string name="clear_database_completed">Záznamy boli odstránené</string>
@@ -454,7 +452,6 @@
     <string name="migration_help_guide">Príručka k migrácií zdrojov</string>
     <string name="pref_reset_viewer_flags_success">Všetky nastavenia čítačky sa obnovia</string>
     <string name="label_background_activity">Aktivita na pozadí</string>
-    <string name="viewer">Režim čítania</string>
     <string name="error_saving_picture">Chyba pri ukladaní obrázka</string>
     <string name="appwidget_unavailable_locked">Widget nie je k dispozícii, keď je povolený zámok aplikácie</string>
     <string name="local_filter_order_by">Zoradiť podľa</string>

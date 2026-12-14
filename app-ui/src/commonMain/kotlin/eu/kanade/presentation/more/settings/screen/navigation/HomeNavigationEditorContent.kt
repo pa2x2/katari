@@ -182,7 +182,7 @@ internal fun HomeNavigationEditorContent(
         Scaffold(
             topBar = {
                 AppBar(
-                    title = stringResource(MR.strings.home_navigation_editor_title),
+                    title = stringResource(MR.strings.navigation),
                     navigateUp = onNavigateUp,
                     actions = {
                         Button(

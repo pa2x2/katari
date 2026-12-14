@@ -30,7 +30,6 @@
     <string name="action_filter_bookmarked">Xatchopda</string>
     <string name="action_filter">Filtr</string>
     <string name="action_menu">Menyu</string>
-    <string name="action_settings">Sozlamalar</string>
     <string name="history">Tarix</string>
     <string name="chapters">Boblar</string>
     <string name="manga">Kutubxona yozuvlari</string>
@@ -126,14 +125,13 @@
     <string name="action_move_to_top">Boshiga</string>
     <string name="action_move_to_top_all_for_series">Qismni boshiga ko\'chirish</string>
     <string name="pref_category_appearance">Ko\'rsatish</string>
-    <string name="pref_category_downloads">Yuklamalar</string>
+    <string name="downloads">Yuklamalar</string>
     <string name="pref_category_about">Ma\'lumot</string>
     <string name="pref_app_theme">Ilova mavzusi</string>
     <string name="theme_midnightdusk">Yarim tungi oqshom</string>
     <string name="theme_strawberrydaiquiri">Qulupnayli Daikiri</string>
     <string name="theme_yinyang">In va Yang</string>
     <string name="theme_yotsuba">Yotsuba</string>
-    <string name="pref_category_library">Kutubxona</string>
     <string name="action_close">Yopish</string>
     <string name="action_show_manga">Qismni ko\'rsatish</string>
     <string name="action_not_now">Hozir emas</string>
@@ -183,7 +181,7 @@
     <string name="action_update">Yangilash</string>
     <string name="pref_show_page_number">Sahifa raqamini ko\'rsatish</string>
     <string name="update_6hour">Har 6 soatda</string>
-    <string name="pref_reader_navigation">Navigatsiya</string>
+    <string name="navigation">Navigatsiya</string>
     <string name="update_48hour">Har 2 kunda</string>
     <string name="action_uninstall">O\'chirish</string>
     <string name="restrictions">Cheklovlar: %s</string>
@@ -241,7 +239,7 @@
     <string name="right_to_left_viewer">O\'ngdan chapga</string>
     <string name="vertical_viewer">Vertikal</string>
     <string name="l_nav">L-simon</string>
-    <string name="pref_reader_theme">Orqa fon rangi</string>
+    <string name="background_color">Orqa fon rangi</string>
     <string name="pref_read_with_volume_keys_inverted">Teskari ovoz tugmalari</string>
     <string name="black_background">Qora</string>
     <string name="automatic_background">Avtomatik</string>

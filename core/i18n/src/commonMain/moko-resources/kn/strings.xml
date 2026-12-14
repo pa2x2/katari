@@ -16,9 +16,8 @@
     <string name="theme_light">ಆಫ</string>
     <string name="pref_category_about">ಅಪ್ಲಿಕೇಶನ್ ಬಗ್ಗೆ</string>
     <string name="pref_category_advanced">ಸುಧಾರಿತ</string>
-    <string name="pref_category_downloads">ಡೌನ್ಲೋಡ್ ಸಂಯೋಜನೆಗಳು</string>
+    <string name="downloads">ಡೌನ್ಲೋಡ್ ಸಂಯೋಜನೆಗಳು</string>
     <string name="pref_category_reader">ಓದುವ ಸಂಯೋಜನೆಗಳು</string>
-    <string name="pref_category_library">ಗ್ರಂಥಾಲಯ</string>
     <string name="pref_category_general">ಸಾಮಾನ್ಯ</string>
     <string name="app_not_available">ಅಪ್ಲಿಕೇಶನ್ ಲಭ್ಯವಿಲ್ಲ</string>
     <string name="loading">ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…</string>
@@ -79,7 +78,6 @@
     <string name="action_filter_bookmarked">ಬುಕ್ಮಾರ್ಕ್ ಮಾಡಿದ</string>
     <string name="action_filter">ಸೋಸು</string>
     <string name="action_menu">ಸಲಹಾಕಾರ</string>
-    <string name="action_settings">ಸಂಯೋಜನೆಗಳು</string>
     <string name="history">ಇತಿಹಾಸ</string>
     <string name="chapters">ಅಧ್ಯಾಯಗಳು</string>
     <string name="manga">ಮಾಂಗಾ</string>
@@ -147,10 +145,10 @@
     <string name="black_background">ಕಪ್ಪು</string>
     <string name="gray_background">ಬೂದು</string>
     <string name="white_background">ಬಿಳಿ</string>
-    <string name="pref_reader_theme">ಹಿನ್ನೆಲೆ ಬಣ್ಣ</string>
+    <string name="background_color">ಹಿನ್ನೆಲೆ ಬಣ್ಣ</string>
     <string name="pref_read_with_volume_keys_inverted">ಧ್ವನಿ ಕೀಲಿಗಳನ್ನು ಬದಲಿಮಾಡಿ</string>
     <string name="pref_read_with_volume_keys">ಧ್ವನಿ ಕೀಲಿಗಳು</string>
-    <string name="pref_reader_navigation">ನ್ಯಾವಿಗೇಷನ್</string>
+    <string name="navigation">ನ್ಯಾವಿಗೇಷನ್</string>
     <string name="pref_skip_filtered_chapters">ಫಿಲ್ಟರ್ ಮಾಡಿದ ಅಧ್ಯಾಯಗಳನ್ನು ಬಿಟ್ಟುಬಿಡಿ</string>
     <string name="pref_skip_read_chapters">ಓದಿದ ಗುರುತು ಮಾಡಿದ ಅಧ್ಯಾಯಗಳನ್ನು ಬಿಟ್ಟುಬಿಡಿ</string>
     <string name="pref_keep_screen_on">ಪರದೆಯನ್ನು ಆನ್ ಮಾಡಿ ಇರಿಸಿ</string>
@@ -217,7 +215,6 @@
     <string name="transition_previous">ಹಿಂದಿನದು:</string>
     <string name="transition_current">ಪ್ರಸ್ತುತ:</string>
     <string name="transition_finished">ಮುಗಿದಿದೆ:</string>
-    <string name="viewer">ಓದುವಿಕೆ ರೀತಿ</string>
     <string name="confirm_set_image_as_cover">ಈ ಚಿತ್ರವನ್ನು ಕವರ್ ಆರ್ಟ್ ಆಗಿ ಬಳಸುವುದೇ?</string>
     <string name="decode_image_error">ಈ ಚಿತ್ರವನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ</string>
     <string name="no_next_chapter">ಮುಂದಿನ ಅಧ್ಯಾಯ ಕಂಡುಬಂದಿಲ್ಲ</string>

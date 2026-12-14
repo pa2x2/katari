@@ -39,7 +39,6 @@
     <string name="label_extensions">Udvidelser</string>
     <string name="information_no_downloads">Ingen downloads</string>
     <string name="action_sort_chapter_fetch_date">Dato hentet</string>
-    <string name="action_settings">Indstillinger</string>
     <string name="action_filter_unread">Ulæst</string>
     <string name="action_sort_count">Manga ialt</string>
     <string name="action_menu">Menu</string>
@@ -106,11 +105,10 @@
     <string name="app_not_available">App ikke tilgængelig</string>
     <string name="pref_category_general">Generelt</string>
     <string name="pref_category_appearance">Udseende</string>
-    <string name="pref_category_downloads">Downloads</string>
+    <string name="downloads">Downloads</string>
     <string name="action_close">Luk</string>
     <string name="pref_category_reader">Læser</string>
     <string name="action_webview_forward">Frem</string>
-    <string name="pref_category_library">Bibliotek</string>
     <string name="pref_category_advanced">Avanceret</string>
     <string name="pref_category_about">Om</string>
     <string name="pref_category_theme">Tema</string>
@@ -185,7 +183,7 @@
     <string name="delete_downloaded">Slet nedhentede</string>
     <string name="action_apply">Anvend</string>
     <string name="scale_type_fit_width">Tilpas bredde</string>
-    <string name="pref_reader_theme">Baggrundsfarve</string>
+    <string name="background_color">Baggrundsfarve</string>
     <string name="ext_info_language">Sprog</string>
     <string name="pref_viewer_type">Standardlæsetilstand</string>
     <string name="on">Til</string>

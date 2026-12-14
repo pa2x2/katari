@@ -73,7 +73,7 @@ internal fun VideoPlayerTimelineToolbar(
             Box(modifier = Modifier.mediaToolbarSlot(trailing = settingsTrailing)) {
                 IconButton(
                     icon = MaterialSymbols.Rounded.Subtitles,
-                    contentDescription = stringResource(MR.strings.anime_playback_subtitles),
+                    contentDescription = stringResource(MR.strings.pref_anime_subtitles),
                     onClick = onOpenSubtitles,
                     modifier = Modifier.mediaControl(),
                     size = IconButtonSize.Large,

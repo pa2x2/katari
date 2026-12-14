@@ -19,7 +19,6 @@
     <string name="transition_next">بعدی:</string>
     <string name="transition_current">فعلی:</string>
     <string name="transition_finished">تمام شده:</string>
-    <string name="viewer">حالت خواندن</string>
     <string name="confirm_set_image_as_cover">این عکس، به عنوان عکس روی جلد تنظیم شود؟</string>
     <string name="no_next_chapter">قسمت بعدی یافت نشد</string>
     <string name="chapter_progress">صفحه: %1$d</string>
@@ -141,10 +140,10 @@
     <string name="black_background">سیاه</string>
     <string name="gray_background">خاکستری</string>
     <string name="white_background">سفید</string>
-    <string name="pref_reader_theme">رنگ پس زمینه</string>
+    <string name="background_color">رنگ پس زمینه</string>
     <string name="pref_read_with_volume_keys">دکمه‌های صدا</string>
     <string name="pref_read_with_volume_keys_inverted">معکوس کردن دکمه‌های صدا</string>
-    <string name="pref_reader_navigation">نوار ناوبری Navigation</string>
+    <string name="navigation">نوار ناوبری Navigation</string>
     <string name="pref_skip_filtered_chapters">پرش ازز قسمت‌های فیلتر شده</string>
     <string name="pref_skip_read_chapters">پرش از قسمت‌هایی که خوانده شده اند</string>
     <string name="pref_keep_screen_on">روشن نگه داشتن صفحه نمایش</string>
@@ -198,9 +197,8 @@
     <string name="theme_system">تم پیش‌فرض سیستم</string>
     <string name="pref_category_about">درباره</string>
     <string name="pref_category_advanced">پیشرفته</string>
-    <string name="pref_category_downloads">بارگیری ها</string>
+    <string name="downloads">بارگیری ها</string>
     <string name="pref_category_reader">کتابخوان</string>
-    <string name="pref_category_library">کتابخانه</string>
     <string name="pref_category_general">عمومی</string>
     <string name="app_not_available">برنامه موجود نیست</string>
     <string name="loading">درحال بارگیری…</string>
@@ -294,7 +292,6 @@
     <string name="action_filter_bookmarked">بوک مارک شده</string>
     <string name="action_filter">فیلتر</string>
     <string name="action_menu">منو</string>
-    <string name="action_settings">تنضیمات</string>
     <string name="history">تاریخچه</string>
     <string name="chapters">قسمت ها</string>
     <string name="manga">کتابخانه ورودی‌ها</string>

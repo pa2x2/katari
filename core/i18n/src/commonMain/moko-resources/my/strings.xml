@@ -33,7 +33,6 @@
     <string name="label_backup">အရံသိမ်းဆည်းခြင်းနှင့် ပြန်လည်ရယူခြင်း</string>
     <string name="unlock_app_title">%s ကို လော့ခ်ဖွင့်ပါ။</string>
     <string name="confirm_lock_change">ဖြည့်ထားသည်ကို အတည်ပြုပါ။</string>
-    <string name="action_settings">ဆက်တင်များ</string>
     <string name="action_menu">မီနူး</string>
     <string name="action_filter">စစ်ထုတ်မှု</string>
     <string name="action_filter_bookmarked">မှတ်သားထားသည်။</string>
@@ -49,9 +48,8 @@
     <string name="onboarding_permission_action_grant">ခွင့်ပြုခြင်း</string>
     <string name="pref_category_general">ယေဘူယျ</string>
     <string name="pref_category_appearance">ပုံစံ</string>
-    <string name="pref_category_library">စာကြည့်တိုက်</string>
     <string name="pref_category_reader">စာဖတ်သူ</string>
-    <string name="pref_category_downloads">ဒေါင်းလုဒ်များ</string>
+    <string name="downloads">ဒေါင်းလုဒ်များ</string>
     <string name="pref_category_advanced">မြင့်မားသော</string>
     <string name="pref_category_about">အကြောင်း</string>
     <string name="theme_dark">အမှောင်</string>

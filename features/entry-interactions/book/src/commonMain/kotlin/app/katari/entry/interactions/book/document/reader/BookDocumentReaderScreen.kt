@@ -461,7 +461,7 @@ internal fun BookDocumentReaderScreen(
                                     )
                                     ReaderChromeBottomBarAction(
                                         icon = MaterialSymbols.Rounded.Settings,
-                                        contentDescription = stringResource(MR.strings.action_settings),
+                                        contentDescription = stringResource(MR.strings.label_settings),
                                         onClick = { openSettings(null) },
                                     )
                                 }

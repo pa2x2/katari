@@ -12,7 +12,6 @@
     <string name="label_backup">备份与还原</string>
     <string name="label_extensions">插件</string>
     <string name="label_extension_info">插件信息</string>
-    <string name="action_settings">设置</string>
     <string name="action_filter">筛选</string>
     <string name="action_filter_bookmarked">已添加书签</string>
     <string name="action_filter_unread">未读</string>
@@ -60,7 +59,7 @@
     <string name="app_not_available">应用无法使用</string>
     <string name="pref_category_general">常规</string>
     <string name="pref_category_reader">阅读</string>
-    <string name="pref_category_downloads">下载</string>
+    <string name="downloads">下载</string>
     <string name="pref_category_advanced">高级</string>
     <string name="pref_category_about">关于</string>
     <string name="pref_library_update_interval">自动更新</string>
@@ -98,10 +97,10 @@
     <string name="pref_custom_brightness">自定义亮度</string>
     <string name="pref_custom_color_filter">色彩滤镜</string>
     <string name="pref_keep_screen_on">保持屏幕常亮</string>
-    <string name="pref_reader_navigation">翻页</string>
+    <string name="navigation">翻页</string>
     <string name="pref_read_with_volume_keys">音量键翻页</string>
     <string name="pref_read_with_volume_keys_inverted">反转音量键</string>
-    <string name="pref_reader_theme">背景颜色</string>
+    <string name="background_color">背景颜色</string>
     <string name="white_background">白色</string>
     <string name="black_background">黑色</string>
     <string name="pref_viewer_type">默认阅读模式</string>
@@ -227,7 +226,6 @@
     <string name="action_back">后退</string>
     <string name="action_webview_forward">前进</string>
     <string name="action_refresh">刷新</string>
-    <string name="pref_category_library">书架</string>
     <string name="ext_obsolete">无归属</string>
     <string name="obsolete_extension_message">此插件不属于任何商店，将不会收到更新，可能无法正常运行或导致应用发生故障，建议卸载。</string>
     <string name="pref_date_format">日期格式</string>
@@ -292,7 +290,6 @@
     <string name="check_for_updates">检查更新</string>
     <string name="restore_duration">%1$02d 分， %2$02d 秒</string>
     <string name="gray_background">灰色</string>
-    <string name="viewer">阅读模式</string>
     <string name="pref_refresh_library_covers">刷新书架封面</string>
     <string name="label_data">数据</string>
     <string name="pref_library_update_refresh_metadata_summary">更新书架时一并检查封面和简介的变动</string>
@@ -617,7 +614,6 @@
     <string name="onboarding_permission_analytics_description">发送匿名的应用数据以提升用户体验。</string>
     <string name="pref_telemetry">数据分析与崩溃日志</string>
     <string name="telemetry_summary">允许发送崩溃日志和数据分析帮助开发者辨别并修复问题，提高应用体验，以期更新符合你需要的功能</string>
-    <string name="pref_category_extensions">插件</string>
     <string name="pref_allowed_content_warnings">已允许内容警告</string>
     <string name="pref_apply_content_warnings_to_installed">还适用于已安装的插件</string>
     <string name="pref_apply_content_warnings_to_installed_summary">关闭后，已安装的插件仍会继续加载和更新，无论其是否显示警告</string>

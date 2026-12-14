@@ -30,7 +30,6 @@
     <string name="name">Атауы</string>
     <string name="label_more">Тағы</string>
     <string name="history">Тарих</string>
-    <string name="action_settings">Баптау</string>
     <string name="nav_zone_left">Сол</string>
     <string name="nav_zone_right">Оң</string>
     <string name="left_to_right_viewer">Бет (солдан оңға қарай)</string>
@@ -47,9 +46,8 @@
     <string name="pref_category_about">Ақпарат</string>
     <string name="action_close">Жабу</string>
     <string name="pref_category_appearance">Кейіп</string>
-    <string name="pref_category_library">Кітапхана</string>
     <string name="pref_category_reader">Оқыма</string>
-    <string name="pref_category_downloads">Жүктеулер</string>
+    <string name="downloads">Жүктеулер</string>
     <string name="pref_category_advanced">Толығырақ</string>
     <string name="pref_category_theme">Кейіп</string>
     <string name="theme_system">Жүйе бойынша</string>
@@ -229,7 +227,7 @@
     <string name="filter_mode_multiply">Көбейту</string>
     <string name="filter_mode_screen">Экран</string>
     <string name="pref_keep_screen_on">Экранды қосулы ұстау</string>
-    <string name="pref_reader_navigation">Шарлау</string>
+    <string name="navigation">Шарлау</string>
     <string name="zoom_start_left">Сол</string>
     <string name="right_and_left_nav">Оң мен сол</string>
     <string name="zoom_start_right">Оң</string>
@@ -280,7 +278,7 @@
     <string name="fourth_to_last">Соңғы оқылғаннан төртінші тарау</string>
     <string name="pref_create_backup">Сақтық көшірме жасау</string>
     <string name="pref_create_folder_per_manga">Беттерді бөлек бумаларға сақтау</string>
-    <string name="pref_reader_theme">Түсқағаз</string>
+    <string name="background_color">Түсқағаз</string>
     <string name="nav_zone_prev">Алдыңғ</string>
     <string name="scale_type_fit_height">Биіктігі бойынша</string>
     <string name="scale_type_smart_fit">Ақылды</string>
@@ -438,7 +436,6 @@
     <string name="error_category_exists">Бұндай санат атауы әлдеқашан бар!</string>
     <string name="picture_saved">Сурет сақталды</string>
     <string name="set_as_cover">Мұқабаға қою</string>
-    <string name="viewer">Оқу түрі</string>
     <string name="transition_current">Қазіргі:</string>
     <string name="share_page_info">%1$s: %2$s, бет %3$d</string>
     <string name="chapter_progress">Бет: %1$d</string>

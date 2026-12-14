@@ -72,7 +72,7 @@ class SettingsNotificationsScreen : SearchableSettings() {
             val title = if (profiles.size > 1) {
                 stringResource(MR.strings.channel_library_updates_profile, profile.name)
             } else {
-                stringResource(MR.strings.channel_library_updates)
+                stringResource(MR.strings.library_updates)
             }
             preferences.switch(LibraryUpdatesNotificationKind(profile.id), title)
         }

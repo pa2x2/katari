@@ -13,7 +13,6 @@
     <string name="label_migration">Migrează</string>
     <string name="label_extensions">Extensii</string>
     <string name="label_extension_info">Informații extensie</string>
-    <string name="action_settings">Setări</string>
     <string name="action_filter">Filtru</string>
     <string name="action_filter_bookmarked">Marcate</string>
     <string name="action_filter_unread">Necitite</string>
@@ -59,7 +58,7 @@
     <string name="app_not_available">Aplicația nu este accesibilă</string>
     <string name="pref_category_general">Generale</string>
     <string name="pref_category_reader">Cititor</string>
-    <string name="pref_category_downloads">Descărcări</string>
+    <string name="downloads">Descărcări</string>
     <string name="pref_category_advanced">Avansat</string>
     <string name="pref_category_about">Despre</string>
     <string name="pref_library_update_interval">Actualizări automate</string>
@@ -90,10 +89,10 @@
     <string name="pref_custom_brightness">Luminozitate personalizată</string>
     <string name="pref_custom_color_filter">Filtru color personalizat</string>
     <string name="pref_keep_screen_on">Păstrează ecranul pornit</string>
-    <string name="pref_reader_navigation">Navigare</string>
+    <string name="navigation">Navigare</string>
     <string name="pref_read_with_volume_keys">Butoane de volum</string>
     <string name="pref_read_with_volume_keys_inverted">Inversează butoanele de volum</string>
-    <string name="pref_reader_theme">Culoare de fundal</string>
+    <string name="background_color">Culoare de fundal</string>
     <string name="white_background">Alb</string>
     <string name="black_background">Negru</string>
     <string name="pref_viewer_type">Mod de citire implicit</string>
@@ -219,7 +218,6 @@
     <string name="action_back">Înapoi</string>
     <string name="action_webview_forward">Înainte</string>
     <string name="action_refresh">Actualizați</string>
-    <string name="pref_category_library">Biblioteca</string>
     <string name="ext_obsolete">Învechit</string>
     <string name="obsolete_extension_message">Această extensie nu mai este disponibilă. Este posibil să nu funcționeze corect și poate cauza probleme cu aplicația. Se recomandă dezinstalarea acesteia.</string>
     <string name="pref_date_format">Formatul datei</string>
@@ -283,7 +281,6 @@
     <string name="check_for_updates">Verifică pentru actualizări</string>
     <string name="restore_duration">%1$02d minute, %2$02d secunde</string>
     <string name="downloaded_only_summary">Filtrează toate intrările din bibliotecă</string>
-    <string name="viewer">Mod de citire</string>
     <string name="gray_background">Gri</string>
     <string name="pref_refresh_library_covers">Reîmprospătarea coperților bibliotecii</string>
     <string name="pref_library_update_refresh_metadata_summary">Verifica dacă exista copertă și detalii noi când biblioteca este actualizată</string>

@@ -48,7 +48,6 @@
     <string name="action_resume">अनुवर्तताम्</string>
     <string name="action_open_in_web_view">वेब्-व्यू-अनुप्रयोगे उद्घाटयतु</string>
     <string name="action_migrate">स्थानान्तरगमनं कुरु</string>
-    <string name="action_settings">समायोजनानि</string>
     <string name="action_filter_unread">अपठितानि</string>
     <string name="action_sort_total">समस्ताः अध्यायाः</string>
     <string name="action_sort_last_read">अन्तिमपठितम्</string>
@@ -101,8 +100,7 @@
     <string name="loading">आरोपयति…</string>
     <string name="app_not_available">अनुप्रयोगः न उपलभ्यः</string>
     <string name="pref_category_appearance">रूपम्</string>
-    <string name="pref_category_library">ग्रन्थालयः</string>
-    <string name="pref_category_downloads">अवारोपितानि</string>
+    <string name="downloads">अवारोपितानि</string>
     <string name="pref_category_about">स्वसमाचारः</string>
     <string name="pref_category_theme">दृश्यशैली</string>
     <string name="theme_system">संविधाम् अनुसरतु</string>
@@ -197,7 +195,7 @@
     <string name="filter_mode_darken">धूम्री करोतु</string>
     <string name="pref_keep_screen_on">पटलम् उत्तेजितं स्थापयतु</string>
     <string name="pref_skip_filtered_chapters">सम्मृष्टान् अध्यायान् लङ्घयतु</string>
-    <string name="pref_reader_navigation">मार्गणम्</string>
+    <string name="navigation">मार्गणम्</string>
     <string name="pref_read_with_volume_keys">ध्वनिस्तरकीले</string>
     <string name="pref_read_with_volume_keys_inverted">ध्वनिस्तरकीले विलोमं कुरु</string>
     <string name="tapping_inverted_none">किमपि न</string>
@@ -205,7 +203,7 @@
     <string name="tapping_inverted_vertical">ऊर्ध्वम्</string>
     <string name="pref_reader_actions">कार्याणि</string>
     <string name="pref_create_folder_per_manga">पुटानि भिन्नसञ्चयेषु रक्षतु</string>
-    <string name="pref_reader_theme">पृष्ठभूमिवर्णः</string>
+    <string name="background_color">पृष्ठभूमिवर्णः</string>
     <string name="white_background">श्वेतः</string>
     <string name="gray_background">धूसरः</string>
     <string name="black_background">कृष्णः</string>
@@ -372,7 +370,6 @@
     <string name="custom_filter">स्वकृतशोधकम्</string>
     <string name="cover_updated">मुखचित्रं नवीकृतम्</string>
     <string name="chapter_progress">पुटः - %1$d</string>
-    <string name="viewer">पठनदशा</string>
     <string name="clear_history_completed">चरित्रं नाशितम्</string>
     <string name="notification_chapters_single">अध्यायः %1$s</string>
     <string name="notification_chapters_multiple">अध्यायाः %1$s</string>

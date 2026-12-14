@@ -9,7 +9,6 @@
     <string name="label_library">Pustaka</string>
     <string name="label_recent_updates">Pembaruan</string>
     <string name="label_backup">Pencadangan dan pemulihan</string>
-    <string name="action_settings">Pengaturan</string>
     <string name="action_filter">Filter</string>
     <string name="action_filter_bookmarked">Ditandai</string>
     <string name="action_filter_unread">Belum dibaca</string>
@@ -56,7 +55,7 @@
     <string name="app_not_available">Aplikasi tidak tersedia</string>
     <string name="pref_category_general">Umum</string>
     <string name="pref_category_reader">Pembaca</string>
-    <string name="pref_category_downloads">Unduhan</string>
+    <string name="downloads">Unduhan</string>
     <string name="pref_category_advanced">Lanjutan</string>
     <string name="pref_category_about">Tentang</string>
     <string name="pref_library_update_interval">Pembaruan otomatis</string>
@@ -74,10 +73,10 @@
     <string name="pref_show_page_number">Tampilkan nomor halaman</string>
     <string name="pref_crop_borders">Potong pinggiran</string>
     <string name="pref_keep_screen_on">Biarkan layar tetap menyala</string>
-    <string name="pref_reader_navigation">Navigasi</string>
+    <string name="navigation">Navigasi</string>
     <string name="pref_read_with_volume_keys">Tombol volume</string>
     <string name="pref_read_with_volume_keys_inverted">Balikkan tombol volume</string>
-    <string name="pref_reader_theme">Warna latar</string>
+    <string name="background_color">Warna latar</string>
     <string name="white_background">Putih</string>
     <string name="black_background">Hitam</string>
     <string name="pref_viewer_type">Mode baca bawaan</string>
@@ -217,7 +216,6 @@
     <string name="action_back">Kembali</string>
     <string name="action_webview_forward">Teruskan</string>
     <string name="action_refresh">Muat ulang</string>
-    <string name="pref_category_library">Pustaka</string>
     <string name="ext_obsolete">Terputus</string>
     <string name="obsolete_extension_message">Ekstensi ini tidak terikat dengan toko apa pun. Ekstensi ini tidak akan menerima pembaruan, mungkin tidak berfungsi sebagaimana mestinya, dan dapat menyebabkan masalah pada aplikasi. Menghapus pemasangannya sangat disarankan.</string>
     <string name="pref_date_format">Format tanggal</string>
@@ -281,7 +279,6 @@
     <string name="restore_in_progress">Pemulihan masih dalam proses</string>
     <string name="backup_in_progress">Pencadangan masih dalam proses</string>
     <string name="restore_duration">%1$02d menit, %2$02d detik</string>
-    <string name="viewer">Mode membaca</string>
     <string name="gray_background">Abu-abu</string>
     <string name="pref_refresh_library_covers">Muat ulang sampul pustaka</string>
     <string name="pref_library_update_refresh_metadata_summary">Periksa sampul dan detail baru saat memperbarui pustaka</string>
@@ -683,7 +680,6 @@
     <string name="app_migrating_title">Menyelesaikan pembaruan</string>
     <string name="app_migrating_summary">Mempersiapkan segala sesuatu setelah pembaruan. Proses ini dapat memakan waktu beberapa menit, jadi biarkan aplikasi tetap terbuka.</string>
     <string name="theme_tokyonight">Tokyo Night</string>
-    <string name="pref_category_extensions">Ekstensi</string>
     <string name="pref_allowed_content_warnings">Peringatan konten yang diizinkan</string>
     <string name="pref_apply_content_warnings_to_installed">Berlaku juga untuk ekstensi yang terpasang</string>
     <string name="pref_apply_content_warnings_to_installed_summary">Saat dimatikan, ekstensi yang sudah Anda instal akan terus memuat dan memperbarui terlepas dari peringatan yang diberikan</string>

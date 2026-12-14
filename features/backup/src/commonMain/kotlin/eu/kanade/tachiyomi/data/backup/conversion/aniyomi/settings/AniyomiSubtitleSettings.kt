@@ -83,7 +83,7 @@ private val BORDER_STYLE = OtherAppSettingLabel(
     MR.strings.backup_conversion_aniyomi_player_sheets_sub_typography_border_style,
     listOf(
         MR.strings.backup_conversion_aniyomi_place_video_player,
-        MR.strings.anime_playback_subtitles,
+        MR.strings.pref_anime_subtitles,
         MR.strings.backup_conversion_aniyomi_place_player_sheets_subtitles_settings_title,
         MR.strings.backup_conversion_aniyomi_place_player_sheets_sub_typography_title,
     ),

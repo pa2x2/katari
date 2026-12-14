@@ -67,7 +67,6 @@
     <string name="information_empty_library">បណ្ណាល័យរបស់អ្នកទទេស្អាត</string>
     <string name="manga">បណ្តុំក្នុងបណ្ណាល័យ</string>
     <string name="confirm_lock_change">ផ្ទៀងផ្ទាត់ភាពត្រឹមត្រូវដើម្បីបញ្ជាក់ការផ្លាស់ប្តូរ</string>
-    <string name="action_settings">ការកំណត់</string>
     <string name="action_menu">មនុយ</string>
     <string name="action_mark_previous_as_read">បញ្ចាក់ភាគមុនថាបានអាន</string>
     <string name="action_delete">លុប</string>
@@ -102,9 +101,8 @@
     <string name="loading">កំពុងដំណើរការ…</string>
     <string name="app_not_available">កម្មវិធីមិនដំណើរការ</string>
     <string name="pref_category_appearance">រូបរាង</string>
-    <string name="pref_category_library">បណ្ណាល័យ</string>
     <string name="pref_category_reader">កន្លែងអាន</string>
-    <string name="pref_category_downloads">ការទាញយក</string>
+    <string name="downloads">ការទាញយក</string>
     <string name="pref_category_advanced">ការកំណត់ពិសេស</string>
     <string name="pref_category_about">អំពីរ</string>
     <string name="pref_category_theme">ពណ៌</string>

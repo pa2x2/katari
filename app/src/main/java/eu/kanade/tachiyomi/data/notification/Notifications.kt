@@ -161,7 +161,7 @@ object Notifications {
                     if (visibleProfiles.size > 1) {
                         context.stringResource(MR.strings.channel_library_updates_profile, profile.name)
                     } else {
-                        context.stringResource(MR.strings.channel_library_updates)
+                        context.stringResource(MR.strings.library_updates)
                     },
                 )
                 setGroup(kind.group.id)

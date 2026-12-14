@@ -165,7 +165,7 @@ internal class AnimeImmersiveRenderer(
             preferences = preferences,
             active = active,
         )
-        val subtitlesLabel = stringResource(MR.strings.anime_playback_subtitles)
+        val subtitlesLabel = stringResource(MR.strings.pref_anime_subtitles)
         DisposableEffect(switches, subtitles.available, subtitles.shown, subtitlesLabel) {
             switches.offer(
                 if (subtitles.available) {

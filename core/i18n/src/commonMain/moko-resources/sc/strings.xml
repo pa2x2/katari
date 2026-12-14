@@ -13,7 +13,6 @@
     <string name="label_migration">Tràmuda</string>
     <string name="label_extensions">Estensiones</string>
     <string name="label_extension_info">Informatziones de s\'estensione</string>
-    <string name="action_settings">Impostatziones</string>
     <string name="action_filter">Filtru</string>
     <string name="action_filter_bookmarked">Sinnados</string>
     <string name="action_filter_unread">Non lèghidos</string>
@@ -60,7 +59,7 @@
     <string name="app_not_available">Aplicatzione non disponìbile</string>
     <string name="pref_category_general">Generales</string>
     <string name="pref_category_reader">Leghidore</string>
-    <string name="pref_category_downloads">Iscarrigamentos</string>
+    <string name="downloads">Iscarrigamentos</string>
     <string name="pref_category_advanced">Avantzadas</string>
     <string name="pref_category_about">Informatziones</string>
     <string name="pref_library_update_interval">Agiornamentos automàticos</string>
@@ -90,10 +89,10 @@
     <string name="pref_custom_brightness">Luminosidade personalizada</string>
     <string name="pref_custom_color_filter">Filtru de colore personalizadu</string>
     <string name="pref_keep_screen_on">Mantene s\'ischermu allutu</string>
-    <string name="pref_reader_navigation">Navigatzione</string>
+    <string name="navigation">Navigatzione</string>
     <string name="pref_read_with_volume_keys">Teclas de su volume</string>
     <string name="pref_read_with_volume_keys_inverted">Fùrria sas teclas de su volume</string>
-    <string name="pref_reader_theme">Colore de isfundu</string>
+    <string name="background_color">Colore de isfundu</string>
     <string name="white_background">Arbu/biancu</string>
     <string name="black_background">Nieddu</string>
     <string name="pref_viewer_type">Modalidade de leghidura predefinida</string>
@@ -219,7 +218,6 @@
     <string name="action_back">In segus</string>
     <string name="action_webview_forward">In antis</string>
     <string name="action_refresh">Annoa</string>
-    <string name="pref_category_library">Biblioteca</string>
     <string name="ext_obsolete">Obsoleta</string>
     <string name="obsolete_extension_message">Custa estensione no est prus a disponimentu. Diat pòdere non funtzionare prus comente si tocat e causare problemas cun s\'aplicatzione. Ti cussigiamus de la disinstallare.</string>
     <string name="pref_date_format">Formadu de sa data</string>
@@ -284,7 +282,6 @@
     <string name="local_source_help_guide">Ghia a sas fontes locales</string>
     <string name="downloaded_only_summary">Filtrat totu sos elementos in sa biblioteca tua</string>
     <string name="gray_background">Murru</string>
-    <string name="viewer">Modalidade de leghidura</string>
     <string name="pref_refresh_library_covers">Annoa sas coberteddas de sa biblioteca</string>
     <string name="label_data">Datos</string>
     <string name="pref_library_update_refresh_metadata_summary">Verìfica si b\'est una cobertedda noa o bi sunt detàllios noos cando agiornas sa biblioteca</string>

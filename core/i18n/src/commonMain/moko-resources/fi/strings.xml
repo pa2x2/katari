@@ -7,7 +7,6 @@
     <string name="label_settings">Asetukset</string>
     <string name="label_download_queue">Latausjono</string>
     <string name="label_library">Kirjasto</string>
-    <string name="action_settings">Asetukset</string>
     <string name="action_sort_last_read">Viimeksi luettu</string>
     <string name="action_mark_as_read">Merkitse luetuksi</string>
     <string name="action_download">Lataa</string>
@@ -88,7 +87,7 @@
     <string name="app_not_available">Sovellus ei ole saatavilla</string>
     <string name="pref_category_general">Yleiset</string>
     <string name="pref_category_reader">Lukija</string>
-    <string name="pref_category_downloads">Lataukset</string>
+    <string name="downloads">Lataukset</string>
     <string name="pref_category_advanced">Kehittyneet</string>
     <string name="pref_category_about">Tietoja</string>
     <string name="pref_library_update_interval">Automaattinen päivitys</string>
@@ -119,10 +118,10 @@
     <string name="pref_custom_color_filter">Mukautettu värisuodatin</string>
     <string name="pref_keep_screen_on">Pidä näyttö päällä</string>
     <string name="pref_skip_read_chapters">Ohita luetuksi merkityt luvut</string>
-    <string name="pref_reader_navigation">Navigointi</string>
+    <string name="navigation">Navigointi</string>
     <string name="pref_read_with_volume_keys">Äänenvoimakkuus näppäimet</string>
     <string name="pref_read_with_volume_keys_inverted">Käännä äänenvoimakkuus näppäimet</string>
-    <string name="pref_reader_theme">Taustan väri</string>
+    <string name="background_color">Taustan väri</string>
     <string name="white_background">Valkoinen</string>
     <string name="black_background">Musta</string>
     <string name="pref_viewer_type">Oletuslukutila</string>
@@ -219,7 +218,6 @@
     <string name="action_back">Takaisin</string>
     <string name="action_webview_forward">Eteenpäin</string>
     <string name="action_refresh">Päivitä</string>
-    <string name="pref_category_library">Kirjasto</string>
     <string name="ext_obsolete">Vanhentunut</string>
     <string name="obsolete_extension_message">Tämä laajennos ei ole enää saatavilla. Se ei välttämättä toimi oikein ja voi aiheuttaa ongelmia Katarin kanssa. Laajennoksen poistoa suositellaan.</string>
     <string name="pref_date_format">Päivämäärän muoto</string>
@@ -284,7 +282,6 @@
     <string name="restore_duration">%1$02d min, %2$02d sek</string>
     <string name="downloaded_only_summary">Suodattaa kaikki sarjat kirjastossasi</string>
     <string name="gray_background">Harmaa</string>
-    <string name="viewer">Lukutila</string>
     <string name="pref_refresh_library_covers">Päivitä kirjaston manga-kannet</string>
     <string name="label_data">Tiedot</string>
     <string name="pref_library_update_refresh_metadata_summary">Tarkista uusi kansi ja tiedot päivitettäessä kirjastoa</string>
