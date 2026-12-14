@@ -1,0 +1,19 @@
+features/models/engine/src/commonMain/kotlin/app/katari/model/engine/gpu/GpuRuns.kt
+  s_dd02b832a922f7::t_2ab0028602c07e 4-5,10-12,15-16,18,21,35-40,44-48,52-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "892ccdd7171c182a2c9638a731e9c68327f0fff3",
+  "prompts": {},
+  "sessions": {
+    "s_dd02b832a922f7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "299bfb7f-898e-4d66-8de0-7cbb2c6e9277",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
