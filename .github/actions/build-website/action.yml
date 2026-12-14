@@ -10,6 +10,7 @@ runs:
       with:
         ref: assets
         path: published
+        persist-credentials: false
 
     # No npm cache: a restore unpacks anywhere the runner's user can write, and the deployed site is built here.
     - name: Set up Node
