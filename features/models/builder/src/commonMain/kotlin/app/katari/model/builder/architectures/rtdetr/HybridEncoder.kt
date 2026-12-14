@@ -1,7 +1,9 @@
 package app.katari.model.builder.architectures.rtdetr
 
 import app.katari.model.builder.graph.activation
+import app.katari.model.builder.graph.concat
 import app.katari.model.builder.graph.convolution
+import app.katari.model.builder.graph.nearestUpscale
 import app.katari.model.builder.graph.params
 import app.katari.model.builder.tensor.Tensor
 import app.katari.model.builder.tensor.plus
@@ -57,16 +59,11 @@ internal fun RtDetrV2Builder.encoder(features: List<String>): EncodedLevels {
         val lateral =
             encoderConvolution(topDown.last(), "model.encoder.lateral_convs.$index", activation = config.activation)
         topDown[topDown.lastIndex] = lateral
-        val upsampled = graph.layer(
-            "Interp",
-            listOf(lateral),
-            params {
-                this[0] = 1
-                this[1] = 2f
-                this[2] = 2f
-            },
+        val upsampled = graph.nearestUpscale(lateral, 2)
+        topDown += cspRepBlock(
+            graph.concat(listOf(upsampled, maps[maps.lastIndex - 1 - index])),
+            "model.encoder.fpn_blocks.$index",
         )
-        topDown += cspRepBlock(concat(upsampled, maps[maps.lastIndex - 1 - index]), "model.encoder.fpn_blocks.$index")
     }
     topDown.reverse()
     val bottomUp = mutableListOf(topDown.first())
@@ -77,7 +74,8 @@ internal fun RtDetrV2Builder.encoder(features: List<String>): EncodedLevels {
             stride = 2,
             activation = config.activation,
         )
-        bottomUp += cspRepBlock(concat(downsampled, topDown[index + 1]), "model.encoder.pan_blocks.$index")
+        bottomUp +=
+            cspRepBlock(graph.concat(listOf(downsampled, topDown[index + 1])), "model.encoder.pan_blocks.$index")
     }
     return EncodedLevels(bottomUp, sides)
 }
@@ -93,14 +91,11 @@ private fun RtDetrV2Builder.encoderConvolution(x: String, name: String, stride: 
         epsilon = config.batchNormEpsilon,
     )
 
-private fun RtDetrV2Builder.concat(a: String, b: String): String =
-    graph.layer("Concat", listOf(a, b), params { this[0] = 0 })
-
 /** Each RepVGG bottleneck's 1×1 branch is added to the centre of its 3×3 kernel: one convolution instead of two. */
 private fun RtDetrV2Builder.cspRepBlock(x: String, name: String): String {
     var y = encoderConvolution(x, "$name.conv1", activation = config.activation)
     var index = 0
-    while (hasWeight("$name.bottlenecks.$index.conv1.conv.weight")) {
+    while ("$name.bottlenecks.$index.conv1.conv.weight" in weights) {
         val bottleneck = "$name.bottlenecks.$index"
         val square = folded("$bottleneck.conv1.conv.weight", "$bottleneck.conv1.norm", config.batchNormEpsilon)
         val point = folded("$bottleneck.conv2.conv.weight", "$bottleneck.conv2.norm", config.batchNormEpsilon)

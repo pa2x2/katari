@@ -1,11 +1,10 @@
 package app.katari.model.builder.architectures.visionencoderdecoder
 
 import app.katari.model.builder.UnsupportedModelException
+import app.katari.model.builder.architectures.CheckpointWeights
 import app.katari.model.builder.formats.pytorch.readPytorchCheckpoint
 import app.katari.model.builder.graph.NcnnGraph
-import app.katari.model.builder.graph.Projection
 import app.katari.model.builder.graph.layerNorm
-import app.katari.model.builder.tensor.Tensor
 import kotlinx.serialization.json.Json
 import java.io.File
 
@@ -21,18 +20,11 @@ internal fun buildVisionEncoderDecoder(checkpoint: File, config: File): VisionEn
     listOf(parsed.encoder, parsed.decoder).forEach {
         if (it.activation != "gelu") throw UnsupportedModelException("${it.activation} activation")
     }
-    val weights = Weights(readPytorchCheckpoint(checkpoint))
+    val weights = CheckpointWeights(readPytorchCheckpoint(checkpoint))
     return VisionEncoderDecoderGraphs(weights.vitEncoder(parsed.encoder), weights.bertDecoderStep(parsed.decoder))
 }
 
 private val json = Json { ignoreUnknownKeys = true }
 
-internal class Weights(private val tensors: Map<String, Tensor>) {
-    operator fun get(name: String): Tensor =
-        tensors[name] ?: throw UnsupportedModelException("checkpoint without $name")
-
-    fun projection(name: String): Projection = Projection(get("$name.weight"), get("$name.bias"))
-}
-
-internal fun NcnnGraph.layerNorm(x: String, weights: Weights, name: String, epsilon: Float): String =
+internal fun NcnnGraph.layerNorm(x: String, weights: CheckpointWeights, name: String, epsilon: Float): String =
     layerNorm(x, weights["$name.weight"], weights["$name.bias"], epsilon)

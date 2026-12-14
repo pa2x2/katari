@@ -4,6 +4,7 @@ import app.katari.model.builder.graph.BinaryOperation
 import app.katari.model.builder.graph.NcnnWeight
 import app.katari.model.builder.graph.activation
 import app.katari.model.builder.graph.binary
+import app.katari.model.builder.graph.concat
 import app.katari.model.builder.graph.gemmParams
 import app.katari.model.builder.graph.params
 import app.katari.model.builder.graph.scalar
@@ -23,7 +24,7 @@ internal fun RtDetrV2Builder.decoder(encoded: EncodedLevels) {
         )
         toRows(projected, size, side * side)
     }
-    val source = graph.layer("Concat", rows, params { this[0] = 0 })
+    val source = graph.concat(rows)
     val anchors = anchors(encoded.sides)
     val masked = graph.binary(source, graph.memory(anchors.valid), BinaryOperation.Multiply)
     val memory = layerNorm(linear(masked, "model.enc_output.0"), "model.enc_output.1")
@@ -63,7 +64,7 @@ internal fun RtDetrV2Builder.decoder(encoded: EncodedLevels) {
         val offsets = linear(query, "$name.encoder_attn.sampling_offsets")
         val centre = spread(reference, centres)
         val extent = spread(reference, extents)
-        val scale = offsetScale(weight("$name.encoder_attn.n_points_scale").values(), heads)
+        val scale = offsetScale(weights["$name.encoder_attn.n_points_scale"].values(), heads)
         val scaledOffsets = graph.binary(offsets, graph.memory(scale), BinaryOperation.Multiply)
         val locations = add(centre, graph.binary(scaledOffsets, extent, BinaryOperation.Multiply))
         val attentionWeights = softmaxPerHead(linear(query, "$name.encoder_attn.attention_weights"), heads, samples)
@@ -87,12 +88,12 @@ internal fun RtDetrV2Builder.decoder(encoded: EncodedLevels) {
         }
     }
     val last = "model.decoder.class_embed.${config.decoderLayers - 1}"
-    val classWeight = weight("$last.weight")
+    val classWeight = weights["$last.weight"]
     graph.add(
         "Gemm",
         listOf(x),
         gemmParams(classWeight.shape[0], size, bias = true),
-        listOf(NcnnWeight(classWeight, true), NcnnWeight(weight("$last.bias"), true)),
+        listOf(NcnnWeight(classWeight, true), NcnnWeight(weights["$last.bias"], true)),
         listOf(RtDetrV2Blobs.CLASS_LOGITS),
     )
 }
