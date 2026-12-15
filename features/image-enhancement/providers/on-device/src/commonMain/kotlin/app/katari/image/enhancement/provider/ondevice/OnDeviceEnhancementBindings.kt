@@ -2,6 +2,7 @@ package app.katari.image.enhancement.provider.ondevice
 
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.storage.AppPrivateDirectories
+import app.katari.image.enhancement.api.user.UserUpscalerFiles
 import app.katari.image.enhancement.api.user.UserUpscalers
 import app.katari.image.enhancement.provider.ondevice.catalog.OnDeviceEnhancementArtifacts
 import app.katari.image.enhancement.provider.ondevice.catalog.OnDeviceEnhancementCatalog
@@ -70,6 +71,9 @@ object OnDeviceEnhancementBindings {
 
     @Provides
     internal fun userUpscalers(library: UserUpscalerLibrary): UserUpscalers = library
+
+    @Provides
+    internal fun userUpscalerFiles(library: UserUpscalerLibrary): UserUpscalerFiles = library
 
     private fun builtIn(nets: NcnnNets): ImageEnhancementProviderContribution = ImageEnhancementProviderContribution(
         provider = OnDeviceEnhancementCatalog.provider,

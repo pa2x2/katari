@@ -8,7 +8,7 @@ import tachiyomi.core.common.preference.ProfilePreferenceKeyPattern
 
 /**
  * One profile's descriptions of the models it added, under each model's key. They sync with the profile's settings and
- * stay when a model is removed, as another device may still have it and series still pick it.
+ * stay when a model is removed, as series still pick it and a device that doesn't sync models may still have it.
  */
 internal class UserUpscalerDescriptions(private val preferenceStore: PreferenceStore) {
     private val descriptions = mutableMapOf<String, Preference<UserUpscalerDescription?>>()
