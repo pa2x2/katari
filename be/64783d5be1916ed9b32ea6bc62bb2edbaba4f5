@@ -1,0 +1,53 @@
+core/image/src/androidMain/kotlin/app/katari/core/image/encode/PixelEncoding.android.kt
+  s_008ad8c73df04c::t_70791c1fc84bc1 14-28
+core/image/src/commonMain/kotlin/app/katari/core/image/encode/PixelEncoding.kt
+  s_008ad8c73df04c::t_1c269f96761313 10-12
+core/image/src/desktopMain/kotlin/app/katari/core/image/encode/PixelEncoding.desktop.kt
+  s_008ad8c73df04c::t_4f4086f3a0ca12 12-18,20-27,32-33
+features/image-enhancement/api/src/commonMain/kotlin/app/katari/image/enhancement/api/ImageEnhancementFeature.kt
+  s_008ad8c73df04c::t_7e07bab3f6002c 36-38
+features/image-enhancement/providers/sd-webui/build.gradle.kts
+  s_008ad8c73df04c::t_09ef2db644e58d 25-26,31-32,39
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/SdWebUiBindings.kt
+  s_008ad8c73df04c::t_e97b0cf039be3b 3,15-18,30,33-38,40
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/protocol/SdWebUiClient.kt
+  s_008ad8c73df04c::t_d65900cde1da37 3-4,10,30-40
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/protocol/SdWebUiModels.kt
+  s_008ad8c73df04c::t_3711bf9c4f426d 12-25
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/setup/SdWebUiSetupViewModel.kt
+  s_008ad8c73df04c::t_5ceb12af6d6cd6 27-31
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/upscaler/SdWebUiUpscalerList.kt
+  s_008ad8c73df04c::t_2a826c4d278941 1-38
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/upscaler/SdWebUiUpscalerStep.kt
+  s_008ad8c73df04c::t_bb55c146a41b43 1-76
+features/image-enhancement/runtime/src/commonMain/kotlin/app/katari/image/enhancement/runtime/feature/DefaultImageEnhancementFeature.kt
+  s_008ad8c73df04c::t_ddb9c6fcb51ec8 45,55,101-104
+features/image-enhancement/spi/src/commonMain/kotlin/app/katari/image/enhancement/spi/server/ImageEnhancementServerSetup.kt
+  s_008ad8c73df04c::t_a8e407e98288cf 13-15
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/MangaReaderScopes.kt
+  s_008ad8c73df04c::t_4a526e7074d97f 4,83-84
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/catalog/SdWebUiCatalog.kt
+  s_008ad8c73df04c::t_84fba04f4740e3 3-4,8-16,18,28-77
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/connection/SdWebUiConnection.kt
+  s_008ad8c73df04c::t_432cdbb46dd1e4 3,5,14,20-21,29,32
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/setup/SdWebUiServerSetup.kt
+  s_008ad8c73df04c::t_d49b321d963cf7 4,6,15,18-19,37-46
+features/image-enhancement/ui/src/commonMain/kotlin/app/katari/image/enhancement/ui/preset/ImageEnhancementPresetDialog.kt
+  s_008ad8c73df04c::t_4562d019671a7b 4,39,50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "be64783d5be1916ed9b32ea6bc62bb2edbaba4f5",
+  "prompts": {},
+  "sessions": {
+    "s_008ad8c73df04c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "801c491c-2b3e-4358-83d6-24e3bea3e677",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
