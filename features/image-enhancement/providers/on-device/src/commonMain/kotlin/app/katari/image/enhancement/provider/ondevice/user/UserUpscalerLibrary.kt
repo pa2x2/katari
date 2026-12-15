@@ -3,6 +3,7 @@ package app.katari.image.enhancement.provider.ondevice.user
 import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.image.enhancement.api.user.UserUpscaler
 import app.katari.image.enhancement.api.user.UserUpscalerAdding
+import app.katari.image.enhancement.api.user.UserUpscalerDescription
 import app.katari.image.enhancement.api.user.UserUpscalerFailure
 import app.katari.image.enhancement.api.user.UserUpscalerFile
 import app.katari.image.enhancement.api.user.UserUpscalers
@@ -17,12 +18,19 @@ import app.katari.model.engine.nets.NcnnNets
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.IOException
@@ -31,13 +39,16 @@ import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Keeps the models the user adds in `<root>/<key>/`: the net as [UpscalerFiles], and what the user knows it by in
- * [ABOUT]. The key is the start of the SHA-256 of the files the model was added from. A model is built in a work
- * folder and moved into place whole, so a folder that holds all of its files is a complete model.
+ * Keeps the models the user adds in `<root>/<key>/`: the net as [UpscalerFiles], and the description it was added with
+ * in [ABOUT]. The key is the start of the SHA-256 of the files the model was added from. A model is built in a work
+ * folder and moved into place whole, so a folder that holds all of its files is a complete model. A model goes by the
+ * name the profile's [descriptions] give it, once it was added or renamed in the profile on any device.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 internal class UserUpscalerLibrary(
     private val root: File,
     private val nets: NcnnNets,
+    private val descriptions: UserUpscalerDescriptions,
     private val scope: CoroutineScope,
     private val ioDispatcher: CoroutineDispatcher,
 ) : UserUpscalers {
@@ -45,11 +56,29 @@ internal class UserUpscalerLibrary(
     private val ids = AtomicLong()
     private val publishing = Any()
 
-    override val models: StateFlow<List<UserUpscaler>>
-        field = MutableStateFlow(stored.value.map { it.model })
+    private val named: StateFlow<List<StoredUserUpscaler>> = stored
+        .flatMapLatest { all ->
+            if (all.isEmpty()) {
+                flowOf(emptyList<StoredUserUpscaler>())
+            } else {
+                combine(
+                    all.map { model ->
+                        descriptions.of(model.key).changes().map(model::named)
+                    },
+                ) { it.toList().byName() }
+            }
+        }
+        .stateIn(scope, SharingStarted.Eagerly, stored.value.map { it.named(descriptions.of(it.key).get()) }.byName())
 
-    val contribution: StateFlow<ImageEnhancementProviderContribution>
-        field = MutableStateFlow(UserUpscalerCatalog.contribution(stored.value, nets))
+    override val provider = UserUpscalerCatalog.provider.id
+
+    override val models: StateFlow<List<UserUpscaler>> = named
+        .map { all -> all.map(StoredUserUpscaler::model) }
+        .stateIn(scope, SharingStarted.Eagerly, named.value.map(StoredUserUpscaler::model))
+
+    val contribution: StateFlow<ImageEnhancementProviderContribution> = named
+        .map { UserUpscalerCatalog.contribution(it, nets) }
+        .stateIn(scope, SharingStarted.Eagerly, UserUpscalerCatalog.contribution(named.value, nets))
 
     override val adding: StateFlow<List<UserUpscalerAdding>>
         field = MutableStateFlow<List<UserUpscalerAdding>>(emptyList())
@@ -72,14 +101,13 @@ internal class UserUpscalerLibrary(
         this.adding.update { list -> list.filterNot { it.id == adding.id } }
     }
 
-    override suspend fun rename(preset: ImageEnhancementPresetId, name: String) {
+    override fun description(preset: ImageEnhancementPresetId): Flow<UserUpscalerDescription?> =
+        UserUpscalerCatalog.key(preset)?.let { descriptions.of(it).changes() } ?: flowOf(null)
+
+    override fun rename(preset: ImageEnhancementPresetId, name: String) {
         val trimmed = name.trim().takeIf(String::isNotEmpty) ?: return
-        withContext(ioDispatcher) {
-            val model = stored.value.firstOrNull { it.model.preset == preset } ?: return@withContext
-            val about = readAbout(model.directory) ?: return@withContext
-            writeAbout(model.directory, about.copy(name = trimmed))
-            publish()
-        }
+        val model = named.value.firstOrNull { it.model.preset == preset } ?: return
+        descriptions.of(model.key).set(model.model.description.copy(name = trimmed))
     }
 
     override suspend fun remove(preset: ImageEnhancementPresetId) {
@@ -153,7 +181,10 @@ internal class UserUpscalerLibrary(
             }
             val key = digest.digest().joinToString("") { "%02x".format(it) }.take(KEY_LENGTH)
             val target = File(root, key)
-            if (complete(target)) return
+            if (complete(target)) {
+                describe(target)
+                return
+            }
             val model = File(work, "model").apply { mkdirs() }
             val built = build(inputs) { File(model, it) }
             val format = built.format
@@ -163,21 +194,34 @@ internal class UserUpscalerLibrary(
             if (format.inputChannels != COLOUR || format.outputChannels != COLOUR) {
                 throw UnusableModel(UserUpscalerFailure.NotColour)
             }
-            writeAbout(model, About(entry.fileName.substringBeforeLast('.'), entry.fileName, built.architecture))
+            val about = UserUpscalerDescription(
+                name = entry.fileName.substringBeforeLast('.'),
+                fileName = entry.fileName,
+                architecture = built.architecture,
+                scale = format.scale,
+            )
+            File(model, ABOUT).writeText(json.encodeToString(UserUpscalerDescription.serializer(), about))
             target.deleteRecursively()
             if (!model.renameTo(target)) throw IOException("Cannot move ${model.path} into place")
             publish()
+            describe(target)
         } finally {
             work.deleteRecursively()
         }
     }
 
-    // Adding, renaming and removing each publish from their own thread; one at a time, the last reads the latest disk
+    /**
+     * Has the profile describe the model in [directory] as it was added here, unless the profile already knows it from
+     * another device, whose name it then keeps.
+     */
+    private fun describe(directory: File) {
+        val synced = descriptions.of(directory.name)
+        if (synced.get() == null) readAbout(directory)?.let(synced::set)
+    }
+
+    // Adding and removing each publish from their own thread; one at a time, the last reads the latest disk
     private fun publish() = synchronized(publishing) {
-        val now = load()
-        stored.value = now
-        models.value = now.map { it.model }
-        contribution.value = UserUpscalerCatalog.contribution(now, nets)
+        stored.value = load()
     }
 
     private fun load(): List<StoredUserUpscaler> {
@@ -192,32 +236,23 @@ internal class UserUpscalerLibrary(
                 StoredUserUpscaler(
                     model = UserUpscaler(
                         preset = UserUpscalerCatalog.preset(directory.name),
-                        name = about.name,
-                        fileName = about.fileName,
-                        architecture = about.architecture,
-                        scale = format.scale,
+                        description = about,
                         sizeBytes = directory.walkBottomUp().filter(File::isFile).sumOf(File::length),
                     ),
                     directory = directory,
                     border = format.border,
                 )
             }
-            .sortedBy { it.model.name.lowercase() }
     }
+
+    private fun List<StoredUserUpscaler>.byName() = sortedBy { it.model.description.name.lowercase() }
 
     private fun complete(directory: File): Boolean =
         directory.isDirectory && (UpscalerFiles.all + ABOUT).all { File(directory, it).isFile }
 
-    private fun readAbout(directory: File): About? =
-        runCatching { json.decodeFromString(About.serializer(), File(directory, ABOUT).readText()) }.getOrNull()
-
-    private fun writeAbout(directory: File, about: About) {
-        File(directory, ABOUT).writeText(json.encodeToString(About.serializer(), about))
-    }
-
-    /** What the user knows a model by; [architecture] is null for a ready ncnn model. */
-    @Serializable
-    private data class About(val name: String, val fileName: String, val architecture: String?)
+    private fun readAbout(directory: File): UserUpscalerDescription? = runCatching {
+        json.decodeFromString(UserUpscalerDescription.serializer(), File(directory, ABOUT).readText())
+    }.getOrNull()
 
     private companion object {
         const val ABOUT = "about.json"

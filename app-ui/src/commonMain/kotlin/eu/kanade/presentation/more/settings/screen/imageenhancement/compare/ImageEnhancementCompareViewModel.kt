@@ -68,7 +68,7 @@ class ImageEnhancementCompareViewModel(
     private val picture = MutableStateFlow<PickedImage?>(null)
 
     val status: StateFlow<ImageEnhancementPresetStatus> = preset.changes()
-        .flatMapLatest { feature.observePresetStatus(store, it) }
+        .flatMapLatest { feature.observePresetStatus(store, userUpscalers, it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, ImageEnhancementPresetStatus.Off)
 
     private val runnablePreset = status

@@ -51,7 +51,9 @@ fun ImageEnhancementStatusRow(
     }
     val message = when {
         status is ImageEnhancementPresetStatus.Unavailable ->
-            stringResource(MR.strings.image_enhancement_model_missing)
+            status.model
+                ?.let { stringResource(MR.strings.image_enhancement_model_missing_file, it.name, it.fileName) }
+                ?: stringResource(MR.strings.image_enhancement_model_missing)
         models == null -> return
         !models.ready -> models.failure?.let { modelArtifactFailureLabel(it) }
             ?: models.models.firstNotNullOfOrNull { model ->

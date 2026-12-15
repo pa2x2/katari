@@ -49,7 +49,7 @@ class UserModelsViewModel(
 
     fun rename(model: UserUpscaler, name: String) {
         opened.value = null
-        viewModelScope.launch { upscalers.rename(model.preset, name) }
+        upscalers.rename(model.preset, name)
     }
 
     fun remove(model: UserUpscaler) {

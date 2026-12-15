@@ -1,9 +1,9 @@
 package app.katari.sync.client.setting.scope
 
 /**
- * `MangaReaderPreferences` and `EntryEnhancePreferences`. How pages read syncs. What depends on the screen or the
- * device's keys stays unless the person syncs it; its network and power, its storage, e-ink refreshes and one-off
- * hints stay.
+ * `MangaReaderPreferences`, `EntryEnhancePreferences` and `UserUpscalerDescriptions`. How pages read syncs. What
+ * depends on the screen or the device's keys stays unless the person syncs it; its network and power, its storage,
+ * e-ink refreshes and one-off hints stay.
  */
 internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
     person(
@@ -42,6 +42,8 @@ internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
         "reader_tapping_inverted_webtoon",
         "reader_navigation_overlay_on_start",
     )
+    // The name, file and scale of each upscaling model the person added, which series on other devices may pick
+    personPrefix("image_enhancement_user_model_")
 
     // The screen and the device's keys: orientation, system bars, cutout, two-page spreads, padding and sizes in
     // pixels, volume keys

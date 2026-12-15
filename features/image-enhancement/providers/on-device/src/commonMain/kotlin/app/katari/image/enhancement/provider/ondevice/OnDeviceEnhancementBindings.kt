@@ -6,6 +6,7 @@ import app.katari.image.enhancement.api.user.UserUpscalers
 import app.katari.image.enhancement.provider.ondevice.catalog.OnDeviceEnhancementArtifacts
 import app.katari.image.enhancement.provider.ondevice.catalog.OnDeviceEnhancementCatalog
 import app.katari.image.enhancement.provider.ondevice.upscaler.NcnnUpscalerStep
+import app.katari.image.enhancement.provider.ondevice.user.UserUpscalerDescriptions
 import app.katari.image.enhancement.provider.ondevice.user.UserUpscalerLibrary
 import app.katari.image.enhancement.spi.contribution.ImageEnhancementProviderContribution
 import app.katari.image.enhancement.spi.contribution.ImageEnhancementProviderSource
@@ -19,6 +20,9 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import tachiyomi.core.common.preference.InstalledProfilePreferenceOwner
+import tachiyomi.core.common.preference.ProfilePreferenceOwnerId
+import tachiyomi.core.common.preference.ProfilePreferenceOwnerInstaller
 import java.io.File
 
 @ContributesTo(AppScope::class)
@@ -35,13 +39,31 @@ object OnDeviceEnhancementBindings {
 
     @Provides
     @SingleIn(AppScope::class)
+    internal fun userDescriptionsOwner(
+        owners: ProfilePreferenceOwnerInstaller,
+    ): InstalledProfilePreferenceOwner<UserUpscalerDescriptions> = owners.register(
+        id = ProfilePreferenceOwnerId("user-upscalers"),
+        keyPatterns = setOf(UserUpscalerDescriptions.KEYS),
+        factory = ::UserUpscalerDescriptions,
+    )
+
+    @Provides
+    @IntoSet
+    internal fun userDescriptionsOwnerRegistration(
+        owner: InstalledProfilePreferenceOwner<UserUpscalerDescriptions>,
+    ): InstalledProfilePreferenceOwner<*> = owner
+
+    @Provides
+    @SingleIn(AppScope::class)
     internal fun userLibrary(
         directories: AppPrivateDirectories,
         nets: NcnnNets,
+        descriptions: InstalledProfilePreferenceOwner<UserUpscalerDescriptions>,
         @AppCoroutineScope scope: CoroutineScope,
     ): UserUpscalerLibrary = UserUpscalerLibrary(
         root = File(directories.noBackupFiles, USER_MODELS_DIRECTORY),
         nets = nets,
+        descriptions = descriptions.create(),
         scope = scope,
         ioDispatcher = Dispatchers.IO,
     )

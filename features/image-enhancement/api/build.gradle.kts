@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.spotless)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
@@ -17,5 +18,6 @@ kotlin {
         api(projects.features.models.artifactStore.api)
         api(projects.features.models.image)
         api(libs.kotlinx.coroutines.core)
+        api(libs.kotlinx.serialization.json)
     }
 }

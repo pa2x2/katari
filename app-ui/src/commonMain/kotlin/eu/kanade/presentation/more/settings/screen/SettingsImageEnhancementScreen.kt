@@ -67,13 +67,14 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
             binder.bind(display.imageSharpening).asProfilePreference()
         }
         val preset by presetPreference.collectPreferenceAsState()
-        val status by remember(feature, store, preset) { feature.observePresetStatus(store, preset) }
-            .collectAsState(ImageEnhancementPresetStatus.Off)
+        val userModels = metroViewModel<UserModelsViewModel>()
+        val status by remember(feature, store, userModels, preset) {
+            feature.observePresetStatus(store, userModels.upscalers, preset)
+        }.collectAsState(ImageEnhancementPresetStatus.Off)
         val stored by remember(store, graph) { store.observeStoredModels(graph.modelArtifactUsers) }
             .collectAsState(null)
         val compute = metroViewModel<ModelComputeViewModel>()
         val computeStatus by compute.status.collectAsState()
-        val userModels = metroViewModel<UserModelsViewModel>()
         val models by userModels.upscalers.models.collectAsState()
         val adding by userModels.upscalers.adding.collectAsState()
         val modelPicker = rememberUserUpscalerPicker(userModels.upscalers, userModels.files)
@@ -89,6 +90,7 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
             }.collectAsState(emptyMap())
             ImageEnhancementPresetDialog(
                 feature = feature,
+                upscalers = userModels.upscalers,
                 modelStates = modelStates,
                 selected = preset,
                 onSelect = { picked, approvals ->

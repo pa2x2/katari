@@ -13,6 +13,7 @@ import app.katari.entry.interactions.manga.reader.image.enhancement.ReaderPageEn
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
 import app.katari.image.enhancement.api.provider.runs
+import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
 import app.katari.image.enhancement.ui.status.ImageEnhancementStatusRow
 import app.katari.image.enhancement.ui.user.UserUpscalerPickerDialogs
 import app.katari.image.enhancement.ui.user.rememberUserUpscalerPicker
@@ -20,8 +21,8 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The series' upscaling, with what it waits for. With [bringIntoView], as the reader bar's upscaling button opens it,
- * the panel scrolls to it.
+ * The series' upscaling, with what it waits for. An added model this device lacks keeps its chip, chosen but greyed
+ * out. With [bringIntoView], as the reader bar's upscaling button opens it, the panel scrolls to it.
  */
 @Composable
 internal fun ImageEnhancementSettings(
@@ -37,6 +38,7 @@ internal fun ImageEnhancementSettings(
 
     val all by feature.presets.collectAsState()
     val presets = remember(all) { all.filter { feature.runs(it) } }
+    val missing = (status as? ImageEnhancementPresetStatus.Unavailable)?.takeIf { it.model != null }
     val off = stringResource(MR.strings.off)
     val picker = rememberUserUpscalerPicker(enhancement.userUpscalers, enhancement.files)
     UserUpscalerPickerDialogs(picker)
@@ -44,8 +46,13 @@ internal fun ImageEnhancementSettings(
         ViewerSettingChipsRow(
             title = stringResource(MR.strings.pref_image_upscaling),
             binding = settings.imageEnhancementPreset,
-            values = listOf("") + presets.map { it.id.value },
-            label = { id -> presets.firstOrNull { it.id.value == id }?.displayName ?: off },
+            values = listOf("") + presets.map { it.id.value } + listOfNotNull(missing?.preset),
+            label = { id ->
+                presets.firstOrNull { it.id.value == id }?.displayName
+                    ?: missing?.model?.name?.takeIf { id == missing.preset }
+                    ?: off
+            },
+            enabled = { id -> id != missing?.preset },
         )
         ImageEnhancementStatusRow(
             status = status,

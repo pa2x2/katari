@@ -1500,6 +1500,12 @@
     <string name="image_enhancement_reader_pages_info">Every series starts with these. A series can change them in the reader\'s Appearance tab.</string>
     <!-- A series' upscaling names a model this device doesn't have, such as one imported on another device -->
     <string name="image_enhancement_model_missing">Uses a model that isn\'t on this device</string>
+    <!-- %1$s is the name the person gave a model they added on another device -->
+    <string name="image_enhancement_named_model_missing">%1$s isn\'t on this device</string>
+    <!-- %1$s is the model's name, %2$s the file it was added from -->
+    <string name="image_enhancement_model_missing_file">%1$s isn\'t on this device. Add %2$s to use it.</string>
+    <!-- Beside an added model in the upscaling choices that only another device has -->
+    <string name="image_enhancement_model_not_here">Not on this device</string>
     <!-- Takes the download's size -->
     <string name="image_enhancement_needs_download">Upscaling needs a %1$s download</string>
     <string name="image_enhancement_enhancing_page">Enhancing this page…</string>

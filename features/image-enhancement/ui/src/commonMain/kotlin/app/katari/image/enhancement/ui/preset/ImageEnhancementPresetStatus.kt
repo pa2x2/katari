@@ -2,7 +2,10 @@ package app.katari.image.enhancement.ui.preset
 
 import app.katari.image.enhancement.api.ImageEnhancementFeature
 import app.katari.image.enhancement.api.preset.ImageEnhancementPreset
+import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.image.enhancement.api.provider.runs
+import app.katari.image.enhancement.api.user.UserUpscalerDescription
+import app.katari.image.enhancement.api.user.UserUpscalers
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.observe
@@ -20,10 +23,10 @@ sealed interface ImageEnhancementPresetStatus {
     data object Off : ImageEnhancementPresetStatus
 
     /**
-     * The setting names a preset this device can't run, such as an imported one picked on another device, or one whose
-     * provider this build or device leaves out.
+     * The setting names a [preset] this device can't run, such as an added model picked on another device, which
+     * [model] describes, or one whose provider this build or device leaves out.
      */
-    data object Unavailable : ImageEnhancementPresetStatus
+    data class Unavailable(val preset: String, val model: UserUpscalerDescription?) : ImageEnhancementPresetStatus
 
     data class Models(
         val preset: ImageEnhancementPreset,
@@ -54,6 +57,7 @@ sealed interface ImageEnhancementPresetStatus {
 @OptIn(ExperimentalCoroutinesApi::class)
 fun ImageEnhancementFeature.observePresetStatus(
     store: ModelArtifactStore,
+    upscalers: UserUpscalers,
     preset: String,
 ): Flow<ImageEnhancementPresetStatus> {
     if (preset.isEmpty()) return flowOf(ImageEnhancementPresetStatus.Off)
@@ -61,7 +65,12 @@ fun ImageEnhancementFeature.observePresetStatus(
         .map { all -> all.firstOrNull { it.id.value == preset && runs(it) } }
         .distinctUntilChanged()
         .flatMapLatest { known ->
-            if (known == null) return@flatMapLatest flowOf(ImageEnhancementPresetStatus.Unavailable)
+            if (known == null) {
+                val added = runCatching { ImageEnhancementPresetId(preset) }.getOrNull()
+                    ?.let(upscalers::description)
+                    ?: flowOf(null)
+                return@flatMapLatest added.map { ImageEnhancementPresetStatus.Unavailable(preset, it) }
+            }
             val models = models(known.id)
             store.observe(models).map { ImageEnhancementPresetStatus.Models(known, models, it) }
         }

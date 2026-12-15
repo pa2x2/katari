@@ -1,7 +1,10 @@
 package app.katari.image.enhancement.api.user
 
 import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
+import app.katari.image.enhancement.api.provider.ImageEnhancementProviderId
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.serialization.Serializable
 import java.io.InputStream
 
 /**
@@ -10,6 +13,9 @@ import java.io.InputStream
  * its files' content, so the same files added on another device match the choices synced from this one.
  */
 interface UserUpscalers {
+    /** The provider the models' presets belong to. */
+    val provider: ImageEnhancementProviderId
+
     val models: StateFlow<List<UserUpscaler>>
 
     /** Files being added now, and those that couldn't be, until [dismiss]. */
@@ -23,23 +29,34 @@ interface UserUpscalers {
 
     fun dismiss(adding: UserUpscalerAdding)
 
-    suspend fun rename(preset: ImageEnhancementPresetId, name: String)
+    /**
+     * How the profile knows the model [preset] picks, kept with its synced settings, so a device without the model can
+     * still name it; null when [preset] isn't an added model or this profile never added it.
+     */
+    fun description(preset: ImageEnhancementPresetId): Flow<UserUpscalerDescription?>
+
+    fun rename(preset: ImageEnhancementPresetId, name: String)
 
     suspend fun remove(preset: ImageEnhancementPresetId)
 }
 
+/** @property sizeBytes what the model takes on the device. */
+data class UserUpscaler(
+    val preset: ImageEnhancementPresetId,
+    val description: UserUpscalerDescription,
+    val sizeBytes: Long,
+)
+
 /**
  * @property fileName the name of the file it was added from, the `.param` for an ncnn model.
  * @property architecture the architecture's name as its authors give it, such as ESRGAN; null for an ncnn model.
- * @property sizeBytes what the model takes on the device.
  */
-data class UserUpscaler(
-    val preset: ImageEnhancementPresetId,
+@Serializable
+data class UserUpscalerDescription(
     val name: String,
     val fileName: String,
     val architecture: String?,
     val scale: Int,
-    val sizeBytes: Long,
 ) {
     // Scale and architecture read alike in every language, as the built-in models' names do
     val summary: String get() = "×$scale · ${architecture ?: "ncnn"}"

@@ -10,7 +10,10 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 fun imageEnhancementPresetSummary(status: ImageEnhancementPresetStatus): String = when (status) {
     ImageEnhancementPresetStatus.Off -> stringResource(MR.strings.off)
-    ImageEnhancementPresetStatus.Unavailable -> stringResource(MR.strings.image_enhancement_model_missing)
+    is ImageEnhancementPresetStatus.Unavailable ->
+        status.model
+            ?.let { stringResource(MR.strings.image_enhancement_named_model_missing, it.name) }
+            ?: stringResource(MR.strings.image_enhancement_model_missing)
     is ImageEnhancementPresetStatus.Models -> {
         val waiting = status.failure?.let { modelArtifactFailureLabel(it) }
             ?: modelArtifactsSummary(status.models, status.states)?.takeIf { it.pending }?.text

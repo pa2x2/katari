@@ -23,7 +23,7 @@ internal fun userModelsGroup(
     title = stringResource(MR.strings.image_enhancement_your_models),
     preferenceItems = models.map { model ->
         Preference.PreferenceItem.TextPreference(
-            title = model.name,
+            title = model.description.name,
             subtitle = userModelFacts(model),
             onClick = { onOpen(model) },
         )
@@ -42,4 +42,4 @@ internal fun userModelsGroup(
 
 @Composable
 internal fun userModelFacts(model: UserUpscaler): String =
-    listOf(model.summary, formatModelArtifactSize(model.sizeBytes)).joinToString(" · ")
+    listOf(model.description.summary, formatModelArtifactSize(model.sizeBytes)).joinToString(" · ")

@@ -38,7 +38,7 @@ internal fun UserModelsDialogs(model: UserModelsViewModel) {
     val removing by model.removing.collectAsState()
     removing?.let { removal ->
         ConfirmDialog(
-            title = stringResource(MR.strings.remove_named_title, removal.model.name),
+            title = stringResource(MR.strings.remove_named_title, removal.model.description.name),
             text = if (removal.startsEverySeries) {
                 stringResource(MR.strings.image_enhancement_remove_model_default)
             } else {
@@ -59,14 +59,14 @@ private fun UserModelDialog(
     onRemove: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
-    var name by rememberSaveable(model.preset.value) { mutableStateOf(model.name) }
+    var name by rememberSaveable(model.preset.value) { mutableStateOf(model.description.name) }
     Dialog(
         onDismissRequest = onDismissRequest,
-        title = model.name,
+        title = model.description.name,
         confirm = DialogAction(
             stringResource(MR.strings.action_save),
             onClick = { onRename(name) },
-            enabled = name.isNotBlank() && name.trim() != model.name,
+            enabled = name.isNotBlank() && name.trim() != model.description.name,
         ),
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onClick = onDismissRequest),
         neutral = DialogAction(stringResource(MR.strings.action_remove), onClick = onRemove, destructive = true),
@@ -80,7 +80,7 @@ private fun UserModelDialog(
             )
             Text(userModelFacts(model))
             Text(
-                stringResource(MR.strings.image_enhancement_model_added_from, model.fileName),
+                stringResource(MR.strings.image_enhancement_model_added_from, model.description.fileName),
                 role = TextRole.Supporting,
             )
         }

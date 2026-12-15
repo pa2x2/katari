@@ -66,7 +66,7 @@ internal class ReaderPageEnhancement(
     private val seriesStatus = settings.filterNotNull().flatMapLatest { bindings ->
         val preset = bindings.imageEnhancementPreset
         preset.state.map { it.effectiveValue }.distinctUntilChanged()
-            .flatMapLatest { feature.observePresetStatus(store, it) }
+            .flatMapLatest { feature.observePresetStatus(store, userUpscalers, it) }
             .map { SeriesStatus(preset.entryId, it) }
     }.shareIn(scope, SharingStarted.Eagerly, replay = 1)
 
