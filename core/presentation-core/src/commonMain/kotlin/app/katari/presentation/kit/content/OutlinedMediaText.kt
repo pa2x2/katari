@@ -1,8 +1,7 @@
 package app.katari.presentation.kit.content
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -30,9 +29,10 @@ import app.katari.presentation.kit.theme.style
  * Text drawn straight over pages or video with no backing, outlined in the media background so it reads on any image,
  * such as a reader's page number.
  *
- * [icon] leads the text at the size of its letters, outlined the same way, and [twinkle] glints its separate shapes in
- * turn while the work it stands for runs, such as the upscaling sparkle beside a page's number while that page
- * upscales. An empty [text] leaves the icon alone.
+ * [icon] hangs before the text at the size of its letters, outlined the same way, and [twinkle] glints its separate
+ * shapes in turn while the work it stands for runs, such as the upscaling sparkle beside a page's number while that
+ * page upscales. It lies outside the text's bounds, so the text stays where it stands as the icon comes and goes. An
+ * empty [text] leaves the icon alone.
  */
 @Composable
 fun OutlinedMediaText(
@@ -47,13 +47,17 @@ fun OutlinedMediaText(
         OutlinedText(text, role, modifier)
         return
     }
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        OutlinedIcon(icon, iconDescription, role, twinkle)
-        if (text.isNotEmpty()) OutlinedText(text, role, Modifier)
+    val side = with(LocalDensity.current) { role.style(MaterialTheme.typography).fontSize.toDp() }
+    Box(modifier, contentAlignment = Alignment.CenterStart) {
+        OutlinedText(text, role, Modifier)
+        OutlinedIcon(
+            icon = icon,
+            description = iconDescription,
+            twinkle = twinkle,
+            modifier = Modifier
+                .offset(x = -(side + KatariTheme.spacing.xs))
+                .size(side),
+        )
     }
 }
 
@@ -84,15 +88,13 @@ private fun OutlinedText(text: String, role: TextRole, modifier: Modifier) {
 }
 
 @Composable
-private fun OutlinedIcon(icon: ImageVector, description: String?, role: TextRole, twinkle: Boolean) {
+private fun OutlinedIcon(icon: ImageVector, description: String?, twinkle: Boolean, modifier: Modifier) {
     val fill = KatariTheme.colors.onMedia
     val outline = KatariTheme.colors.media
     val shapes = remember(icon) { icon.shapes() }
     val glint = if (twinkle) rememberTwinkle() else null
-    val side = with(LocalDensity.current) { role.style(MaterialTheme.typography).fontSize.toDp() }
     Box(
-        Modifier
-            .size(side)
+        modifier
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
             .drawBehind { drawShapes(shapes, fill, glint, outline, OUTLINE_WIDTH_PX) },
     )
