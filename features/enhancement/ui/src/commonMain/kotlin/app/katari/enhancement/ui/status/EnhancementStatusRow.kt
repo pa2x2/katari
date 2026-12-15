@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.enhancement.api.provider.EnhancementProviderId
 import app.katari.enhancement.ui.preset.EnhancementPresetStatus
+import app.katari.enhancement.ui.preset.cantRunHereReason
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.state.ModelArtifactState
 import app.katari.model.artifacts.ui.approval.ModelArtifactDownloadApprovalDialog
@@ -63,6 +64,7 @@ fun EnhancementStatusRow(
             missing.description.fileName,
         )
         status is EnhancementPresetStatus.Unavailable -> stringResource(MR.strings.image_enhancement_model_missing)
+        status is EnhancementPresetStatus.CantRunHere -> cantRunHereReason()
         models == null -> return
         hold is ImageEnhancementHold.Disclosure ->
             stringResource(MR.strings.image_enhancement_server_not_allowed, hold.provider.name)
@@ -82,7 +84,7 @@ fun EnhancementStatusRow(
         missing is EnhancementPresetStatus.Unavailable.Missing.ServerUpscaler ->
             stringResource(MR.strings.action_set_up) to { onSetUp(missing.upscaler.provider.id) }
         status is EnhancementPresetStatus.Unavailable ->
-            stringResource(MR.strings.image_enhancement_add_model) to onAddModel
+            stringResource(MR.strings.enhancement_add_model) to onAddModel
         models == null -> null
         hold is ImageEnhancementHold.Disclosure -> stringResource(MR.strings.action_allow) to onResolve
         hold is ImageEnhancementHold.Unreachable -> stringResource(MR.strings.action_retry) to onResolve

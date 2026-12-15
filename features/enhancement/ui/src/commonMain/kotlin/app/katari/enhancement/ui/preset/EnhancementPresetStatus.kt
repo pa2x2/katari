@@ -3,7 +3,8 @@ package app.katari.enhancement.ui.preset
 import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.preset.EnhancementPreset
 import app.katari.enhancement.api.preset.EnhancementPresetId
-import app.katari.enhancement.api.provider.runs
+import app.katari.enhancement.api.preset.runsHere
+import app.katari.enhancement.api.provider.unavailableReason
 import app.katari.enhancement.api.server.ImageEnhancementServerUpscaler
 import app.katari.enhancement.api.user.UserUpscalerDescription
 import app.katari.enhancement.api.user.UserUpscalers
@@ -43,6 +44,9 @@ sealed interface EnhancementPresetStatus {
         }
     }
 
+    /** The setting names a [preset] this device has but whose work no viewer here runs, as [cantRunHereReason] says. */
+    data class CantRunHere(val preset: EnhancementPreset) : EnhancementPresetStatus
+
     data class Models(
         val preset: EnhancementPreset,
         val models: List<ModelArtifactDescriptor>,
@@ -77,7 +81,7 @@ fun EnhancementCatalog.observePresetStatus(
 ): Flow<EnhancementPresetStatus> {
     if (preset.isEmpty()) return flowOf(EnhancementPresetStatus.Off)
     return presets
-        .map { all -> all.firstOrNull { it.id.value == preset && runs(it) } }
+        .map { all -> all.firstOrNull { it.id.value == preset && unavailableReason(it.provider) == null } }
         .distinctUntilChanged()
         .flatMapLatest { known ->
             if (known == null) {
@@ -95,6 +99,7 @@ fun EnhancementCatalog.observePresetStatus(
                     )
                 }
             }
+            if (!known.work.runsHere) return@flatMapLatest flowOf(EnhancementPresetStatus.CantRunHere(known))
             val models = models(known.id)
             store.observe(models).map { EnhancementPresetStatus.Models(known, models, it) }
         }

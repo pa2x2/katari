@@ -20,6 +20,7 @@ fun enhancementPresetSummary(status: EnhancementPresetStatus): String = when (st
             listOf(missing.name, stringResource(MR.strings.engine_status_setup_required)).joinToString(" · ")
         null -> stringResource(MR.strings.image_enhancement_model_missing)
     }
+    is EnhancementPresetStatus.CantRunHere -> status.preset.listedName()
     is EnhancementPresetStatus.Models -> {
         val waiting = status.failure?.let { modelArtifactFailureLabel(it) }
             ?: modelArtifactsSummary(status.models, status.states)?.takeIf { it.pending }?.text

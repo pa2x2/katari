@@ -22,8 +22,9 @@ import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.i18n.*
 
 /**
- * Adds the model files the user picks: a checkpoint as soon as it is picked, an ncnn model's `.param` once the `.bin`
- * that [UserUpscalerPickerDialogs] asks for next is picked too. Host those dialogs wherever the picker is.
+ * Adds the upscaler files the user picks: a checkpoint or a `.glsl` shader as soon as it is picked, an ncnn model's
+ * `.param` once the `.bin` that [UserUpscalerPickerDialogs] asks for next is picked too. Host those dialogs wherever
+ * the picker is.
  */
 @Stable
 class UserUpscalerPicker internal constructor(
@@ -78,11 +79,13 @@ fun rememberUserUpscalerPicker(upscalers: UserUpscalers, files: StorageFileResol
         if (pick == null) return@rememberDocumentPicker
         scope.launch(Dispatchers.IO) {
             val file = files.modelFile(pick.uri.value) ?: return@launch
-            if (file.name.endsWith(GRAPH_EXTENSION, ignoreCase = true)) {
-                graph.value = PickedGraph(pick.uri.value, file.name)
-                askingWeights.value = true
-            } else {
-                upscalers.addCheckpoint(file)
+            when {
+                file.name.endsWith(GRAPH_EXTENSION, ignoreCase = true) -> {
+                    graph.value = PickedGraph(pick.uri.value, file.name)
+                    askingWeights.value = true
+                }
+                file.name.endsWith(SHADER_EXTENSION, ignoreCase = true) -> upscalers.addShader(file)
+                else -> upscalers.addCheckpoint(file)
             }
         }
     }
@@ -101,3 +104,4 @@ private fun StorageFileResolver.modelFile(uri: String): UserUpscalerFile? {
 private val ANY_FILE = DocumentPickerRequest.OpenDocument(listOf("*/*"))
 
 private const val GRAPH_EXTENSION = ".param"
+private const val SHADER_EXTENSION = ".glsl"

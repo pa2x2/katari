@@ -11,8 +11,6 @@ import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.enhancement.api.preset.EnhancementWork
 import app.katari.enhancement.api.provider.EnhancementProviderId
 import app.katari.enhancement.api.provider.KnownEnhancementProvider
-import app.katari.enhancement.api.provider.runs
-import app.katari.enhancement.api.provider.unavailableReason
 import app.katari.enhancement.api.user.UserUpscalerDescription
 import app.katari.enhancement.api.user.UserUpscalers
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
@@ -57,7 +55,7 @@ fun EnhancementPresetDialog(
     }
     val presets by catalog.presets.collectAsState()
     val missing by remember(upscalers, selected, presets) {
-        presets.takeIf { all -> all.none { it.id.value == selected && catalog.runs(it) } }
+        presets.takeIf { all -> all.none { it.id.value == selected } }
             ?.let { runCatching { EnhancementPresetId(selected) }.getOrNull() }
             ?.let(upscalers::description)
             ?: flowOf(null)
@@ -105,7 +103,7 @@ fun EnhancementPresetDialog(
                     title = option.title(),
                     subtitle = option.subtitle(),
                     status = status,
-                    unavailableReason = catalog.unavailableReason(option.preset.provider),
+                    unavailableReason = catalog.unavailableReason(option.preset),
                     selected = selected == option.preset.id.value,
                     onClick = { pick.pick(status) },
                 )

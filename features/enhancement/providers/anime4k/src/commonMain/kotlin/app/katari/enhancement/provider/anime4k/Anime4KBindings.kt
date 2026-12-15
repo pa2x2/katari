@@ -24,5 +24,5 @@ object Anime4KBindings {
     )
 }
 
-// After the image providers, which keep their places in the image settings
-private const val ORDER = 10
+// With the built-in on-device models, before the upscalers the user adds
+private const val ORDER = 1

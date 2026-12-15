@@ -34,9 +34,9 @@ import kotlin.reflect.KClass
  * A series' picture enhancement among a viewer's settings, where each pick is the series' own: its upscaling from the
  * presets of the [work] kind that run here, a group listed once with a row of chips for each of its options, then
  * [statusRows], then the scaling filter and sharpening where [filtersRun]. A preset the [status] names that this device
- * lacks keeps its chip, chosen but greyed out. [unavailable] is why the viewer can't enhance its pictures now, which
- * shows under the upscaling and greys out every choice but Off, Standard scaling and the sharpening. [modifier] is the
- * upscaling's, for a panel that scrolls to it.
+ * lacks or can't run keeps its chip, chosen but greyed out. [unavailable] is why the viewer can't enhance its pictures
+ * now, which shows under the upscaling and greys out every choice but Off, Standard scaling and the sharpening.
+ * [modifier] is the upscaling's, for a panel that scrolls to it.
  */
 @Composable
 fun PictureEnhancementPanelRows(
@@ -54,19 +54,22 @@ fun PictureEnhancementPanelRows(
     val selected = settings.preset.state.collectAsState().value.effectiveValue
     val chosen = presets.firstOrNull { it.id.value == selected }
     val missing = (status as? EnhancementPresetStatus.Unavailable)?.takeIf { it.missing != null }
+    val elsewhere = (status as? EnhancementPresetStatus.CantRunHere)?.preset
+    val greyed = setOfNotNull(missing?.preset, elsewhere?.id?.value)
     val off = stringResource(MR.strings.off)
     Column(modifier) {
         ViewerSettingChipsRow(
             title = stringResource(MR.strings.pref_image_upscaling),
             binding = settings.preset,
-            values = listOf("") + presets.listed(selected).map { it.id.value } + listOfNotNull(missing?.preset),
+            values = listOf("") + presets.listed(selected).map { it.id.value } + greyed,
             label = { id ->
                 presets.firstOrNull { it.id.value == id }?.listedName()
+                    ?: elsewhere?.takeIf { id == it.id.value }?.listedName()
                     ?: missing?.missing?.name?.takeIf { id == missing.preset }
                     ?: off
             },
             supportingText = unavailable,
-            enabled = { id -> id.isEmpty() || (unavailable == null && id != missing?.preset) },
+            enabled = { id -> id.isEmpty() || (unavailable == null && id !in greyed) },
         )
         chosen?.choice?.group?.rows?.forEach { row ->
             PresetOptionChips(settings, chosen, row, presets, enabled = unavailable == null)

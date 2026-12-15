@@ -8,9 +8,10 @@ import kotlinx.serialization.Serializable
 import java.io.InputStream
 
 /**
- * Upscalers the user adds from files: PyTorch or safetensors checkpoints, built for the device as they are added, and
- * ready ncnn models. Each becomes a preset of its own, which series pick like any other. A model's preset comes from
- * its files' content, so the same files added on another device match the choices synced from this one.
+ * Upscalers the user adds from files: PyTorch or safetensors checkpoints, built for the device as they are added, ready
+ * ncnn models for pages, and shaders for the video player. Each becomes a preset of its own, which series pick like any
+ * other. A model's preset comes from its files' content, so the same files added on another device match the choices
+ * synced from this one.
  */
 interface UserUpscalers {
     val provider: EnhancementProviderId
@@ -25,6 +26,9 @@ interface UserUpscalers {
 
     /** Adds the ncnn model of [graph], its `.param`, and [weights], its `.bin`, as [addCheckpoint] does. */
     fun addNcnn(graph: UserUpscalerFile, weights: UserUpscalerFile)
+
+    /** Adds the player shader in [shader], a `.glsl` file of hooks, as [addCheckpoint] does. */
+    fun addShader(shader: UserUpscalerFile)
 
     fun dismiss(adding: UserUpscalerAdding)
 
@@ -48,7 +52,10 @@ data class UserUpscaler(
 
 /**
  * @property fileName the name of the file it was added from, the `.param` for an ncnn model.
- * @property architecture the architecture's name as its authors give it, such as ESRGAN; null for an ncnn model.
+ * @property architecture the architecture's name as its authors give it, such as ESRGAN, or GLSL for a shader; null
+ *   for an ncnn model.
+ * @property scale how many times larger the picture comes out; for a shader, its largest fixed scale, 1 when its hooks
+ *   name none.
  */
 @Serializable
 data class UserUpscalerDescription(
@@ -89,6 +96,12 @@ sealed interface UserUpscalerFailure {
 
     /** It reads or writes other than red, green and blue, as models for one grey channel do. */
     data object NotColour : UserUpscalerFailure
+
+    /** A shader that hooks into no stage of the picture: it has no `//!HOOK`. */
+    data object ShaderWithoutHook : UserUpscalerFailure
+
+    /** A shader with settings of its own (`//!PARAM`), which the player can't read. */
+    data object ShaderSettings : UserUpscalerFailure
 
     /** The file couldn't be read or the model couldn't be written, as when storage is full. */
     data object Storage : UserUpscalerFailure

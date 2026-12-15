@@ -33,28 +33,44 @@ data class ImageSteps(
 }
 
 /**
- * User shaders a video player runs over the picture, in order. A file may come more than once. [madeForScale] is the
- * scale, the shown picture's height over the video's, from which they look as meant; below it they still run, and the
- * player says so.
+ * Shaders a video player runs over the picture, in order. A file may come more than once. [madeForScale] is the scale,
+ * the shown picture's height over the video's, from which they look as meant; below it they still run, and the player
+ * says so. [compute] shaders run only where the player has compute shaders.
  */
 data class PlayerShaders(
     val files: List<PlayerShaderFile>,
     val madeForScale: Float = 1f,
+    val compute: Boolean = false,
 ) : EnhancementWork {
     init {
         require(files.isNotEmpty())
         require(madeForScale >= 1f)
     }
 
-    val models: List<ModelArtifactDescriptor> get() = files.map { it.model }.distinct()
+    val models: List<ModelArtifactDescriptor>
+        get() = files.filterIsInstance<PlayerShaderFile.Downloaded>().map { it.model }.distinct()
 }
 
-/** The file [name] of the downloaded [model]. */
-data class PlayerShaderFile(
-    val model: ModelArtifactDescriptor,
-    val name: String,
-) {
-    init {
-        require(model.files.any { it.name == name }) { "Model ${model.id.value} has no file '$name'" }
+sealed interface PlayerShaderFile {
+    /** The file [name] of the downloaded [model]. */
+    data class Downloaded(
+        val model: ModelArtifactDescriptor,
+        val name: String,
+    ) : PlayerShaderFile {
+        init {
+            require(model.files.any { it.name == name }) { "Model ${model.id.value} has no file '$name'" }
+        }
     }
+
+    /** A shader's whole [text], such as one the user added. */
+    data class Text(val text: String) : PlayerShaderFile
 }
+
+/** Whether this device's viewers can run the work, whoever provides it. */
+val EnhancementWork.runsHere: Boolean
+    get() = when (this) {
+        is ImageSteps -> true
+        is PlayerShaders -> !compute || playerRunsComputeShaders
+    }
+
+internal expect val playerRunsComputeShaders: Boolean

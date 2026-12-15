@@ -24,11 +24,11 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.enhancement.pictureEnhancementGroup
+import eu.kanade.presentation.more.settings.screen.enhancement.user.UserModelsDialogs
+import eu.kanade.presentation.more.settings.screen.enhancement.user.UserModelsViewModel
+import eu.kanade.presentation.more.settings.screen.enhancement.user.userModelsGroup
 import eu.kanade.presentation.more.settings.screen.imageenhancement.compare.ImageEnhancementCompareScreen
 import eu.kanade.presentation.more.settings.screen.imageenhancement.server.serversGroup
-import eu.kanade.presentation.more.settings.screen.imageenhancement.user.UserModelsDialogs
-import eu.kanade.presentation.more.settings.screen.imageenhancement.user.UserModelsViewModel
-import eu.kanade.presentation.more.settings.screen.imageenhancement.user.userModelsGroup
 import eu.kanade.presentation.more.settings.screen.models.ModelArtifactStorageScreen
 import eu.kanade.presentation.more.settings.screen.models.onDeviceModelsGroup
 import eu.kanade.presentation.more.settings.screen.models.storedModelsSummary
@@ -79,6 +79,8 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
                 filtersRun = runtimeShadersSupported,
             ),
             userModelsGroup(
+                catalog = catalog,
+                work = ImageSteps::class,
                 models = models,
                 adding = adding,
                 onOpen = userModels::open,

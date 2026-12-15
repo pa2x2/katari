@@ -47,7 +47,7 @@ internal object Anime4KCatalog {
                 naming = EnhancementPresetChoice(group, listOf(modes.getValue(mode), strengths.getValue(strength))),
                 work = PlayerShaders(
                     anime4KChain(mode, strength).map {
-                        PlayerShaderFile(Anime4KArtifacts.shaders, it)
+                        PlayerShaderFile.Downloaded(Anime4KArtifacts.shaders, it)
                     },
                     madeForScale = mode.madeForScale,
                 ),

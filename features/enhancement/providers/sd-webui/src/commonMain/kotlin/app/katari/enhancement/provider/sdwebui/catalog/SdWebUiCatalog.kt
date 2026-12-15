@@ -90,5 +90,5 @@ internal object SdWebUiCatalog {
     private const val LARGEST_SCALE = 4
 
     // After the on-device models and the user's own
-    private const val ORDER = 2
+    private const val ORDER = 3
 }

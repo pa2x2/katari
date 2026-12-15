@@ -5,7 +5,6 @@ import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.enhancement.api.preset.EnhancementWork
 import app.katari.entry.interactions.media.EntryViewerSettingsFeature
-import app.katari.entry.interactions.settings.PictureEnhancementSettings
 import app.katari.entry.viewer.settings.ViewerSettingsProvider
 import app.katari.model.artifacts.api.descriptor.ModelArtifactId
 import app.katari.model.artifacts.ui.usage.ModelArtifactUse
@@ -19,14 +18,14 @@ import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.reflect.KClass
 
 /**
- * The models of every preset of the [work] kind, in use for the upscaling a viewer's series start with: the one whose
- * settings [settingsOf] finds. A series' own pick isn't counted; its viewer asks to download the model again.
+ * The models of every preset of the [work] kind, in use for the upscaling the [viewer]'s series start with. A series'
+ * own pick isn't counted; its viewer asks to download the model again.
  */
 class EnhancementModelUser(
     private val catalog: EnhancementCatalog,
     private val viewerSettings: () -> EntryViewerSettingsFeature,
     private val work: KClass<out EnhancementWork>,
-    private val settingsOf: (ViewerSettingsProvider) -> PictureEnhancementSettings?,
+    private val viewer: KClass<out ViewerSettingsProvider>,
     /** Says what asks for a deleted model again, with its download size as the argument. */
     deleteMessage: StringResource,
 ) : ModelArtifactUser {
@@ -39,7 +38,8 @@ class EnhancementModelUser(
     private val use = UpscalingUse(deleteMessage)
 
     override fun observeUses(): Flow<Map<ModelArtifactId, ModelArtifactUse>> {
-        val settings = viewerSettings().destinations.firstNotNullOfOrNull { settingsOf(it.settings) }
+        val settings = viewerSettings().destinations.map { it.settings }.firstOrNull(viewer::isInstance)
+            ?.pictureEnhancement
             ?: return flowOf(emptyMap())
         return settings.preset.profilePreference.changes().map { preset ->
             if (preset.isEmpty()) return@map emptyMap()

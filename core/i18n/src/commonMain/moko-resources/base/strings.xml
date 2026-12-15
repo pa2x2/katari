@@ -1527,6 +1527,13 @@
     <string name="image_enhancement_models_used">Used for upscaling</string>
     <string name="image_enhancement_models_delete_message">Upscaling will ask to download it again (%s) before it enhances pages.</string>
     <string name="video_enhancement_models_delete_message">Upscaling will ask to download it again (%s) before it enhances videos.</string>
+    <!-- Why a shader the user added on a computer can't be picked on this device -->
+    <string name="video_enhancement_compute_not_here">Uses compute shaders, which the player on this device can\'t run.</string>
+    <string name="video_enhancement_shader_unusable_title">Can\'t use this shader</string>
+    <!-- Each reason below takes the name of the file the user picked -->
+    <string name="video_enhancement_shader_without_hook">%1$s has no //!HOOK line, so the player has nothing to run.</string>
+    <string name="video_enhancement_shader_settings">%1$s has settings of its own (//!PARAM), which the player can\'t read.</string>
+    <string name="video_enhancement_remove_shader_default">Every series starts with it. Their videos play without upscaling until you pick other upscaling.</string>
     <string name="video_enhancement_built_in_cant_enhance">The built-in player can\'t upscale or sharpen. Pick mpv under Source › Player.</string>
     <string name="video_enhancement_mpv_cant_play">mpv can\'t play this video here, so it plays without upscaling or sharpening.</string>
     <string name="video_enhancement_no_gpu">The player draws without the graphics chip here, so it can\'t upscale or sharpen.</string>
@@ -1535,9 +1542,9 @@
     <!-- Takes the scale the upscaling is made for and the scale the video is shown at, such as ×2 and ×1.5 -->
     <string name="video_enhancement_below_made_for_scale">Made for %1$s or more. This video is shown at %2$s.</string>
     <!-- Heads the upscaling models the user added from files -->
-    <string name="image_enhancement_your_models">Your models</string>
-    <string name="image_enhancement_add_model">Add a model</string>
-    <string name="image_enhancement_add_model_summary">A PyTorch or safetensors file, or an ncnn model\'s .param and .bin files</string>
+    <string name="enhancement_your_upscalers">Your upscalers</string>
+    <string name="enhancement_add_model">Add a model</string>
+    <string name="enhancement_add_model_summary">A PyTorch or safetensors file, an ncnn model\'s .param and .bin files, or an mpv .glsl shader</string>
     <!-- Heads the servers of the user's own that upscale pages, such as a computer running Stable Diffusion WebUI -->
     <string name="image_enhancement_servers">Servers</string>
     <!-- Each takes the name of the program on the user's server that upscales pages, such as Stable Diffusion WebUI -->
@@ -1545,7 +1552,7 @@
     <string name="image_enhancement_server_not_set_up">%1$s isn\'t set up on this device.</string>
     <string name="image_enhancement_server_unreachable">Can\'t reach %1$s, so images show as they are.</string>
     <!-- Takes the name of the file a model was added from -->
-    <string name="image_enhancement_model_added_from">Added from %1$s</string>
+    <string name="enhancement_added_from">Added from %1$s</string>
     <string name="image_enhancement_choose_weights_title">Choose its .bin file</string>
     <!-- Takes the name of the .param file the user picked -->
     <string name="image_enhancement_choose_weights_text">An ncnn model comes in two files. Choose the .bin file that goes with %1$s.</string>

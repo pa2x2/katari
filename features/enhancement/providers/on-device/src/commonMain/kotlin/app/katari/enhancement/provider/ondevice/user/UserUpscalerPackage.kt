@@ -13,58 +13,84 @@ import java.io.File
 import java.io.IOException
 
 /**
- * An added model as one file, so it is kept, synced and replaced whole: [MAGIC], the layout's [VERSION], the header's
- * length and the header ([Header], JSON), then the ncnn graph and the weights, which ncnn reads where they are.
- * Devices on other app versions read these files, so a change to the layout takes a new [VERSION], which older apps
- * skip, and the header only gains fields.
+ * An added upscaler as one file, so it is kept, synced and replaced whole: [MAGIC], the layout, the header's length and
+ * the header (JSON), then the content. A net's layout ([NET]) holds the ncnn graph and the weights, which ncnn reads
+ * where they are; a shader's ([SHADER]) holds its text. Devices on other app versions read these files, so a change to
+ * a layout takes a new number, which older apps skip, and a header only gains fields.
  */
-internal class UserUpscalerPackage(val about: UserUpscalerDescription, val net: UpscalerNet) {
+internal class UserUpscalerPackage(val about: UserUpscalerDescription, val content: Content) {
+    sealed interface Content {
+        class Net(val net: UpscalerNet) : Content
+
+        class Shader(val text: String) : Content
+    }
+
     @Serializable
-    private class Header(val about: UserUpscalerDescription, val format: UpscalerFormat, val graphBytes: Long)
+    private class NetHeader(val about: UserUpscalerDescription, val format: UpscalerFormat, val graphBytes: Long)
+
+    @Serializable
+    private class ShaderHeader(val about: UserUpscalerDescription)
 
     companion object {
         /** The package in [file], or null when it is unreadable or of a layout this app doesn't know. */
         fun read(file: File): UserUpscalerPackage? = try {
             DataInputStream(file.inputStream().buffered()).use { input ->
                 val magic = ByteArray(MAGIC.size).also(input::readFully)
-                if (!magic.contentEquals(MAGIC) || input.readInt() != VERSION) return null
+                if (!magic.contentEquals(MAGIC)) return null
+                val layout = input.readInt()
                 val headerBytes = input.readInt()
                 if (headerBytes !in 0..MAX_HEADER_BYTES) return null
-                val header = json.decodeFromString(
-                    Header.serializer(),
-                    ByteArray(headerBytes).also(input::readFully).decodeToString(),
-                )
-                val graph = MAGIC.size + 2L * Int.SIZE_BYTES + headerBytes
-                val weights = graph + header.graphBytes
-                if (header.graphBytes <= 0 || weights >= file.length()) return null
-                val model =
-                    NcnnModel(NcnnFileSection(file, graph), NcnnFileSection(file, weights), halfPrecision = true)
-                UserUpscalerPackage(header.about, UpscalerNet(header.format, model))
+                val header = ByteArray(headerBytes).also(input::readFully).decodeToString()
+                val content = MAGIC.size + 2L * Int.SIZE_BYTES + headerBytes
+                when (layout) {
+                    NET -> readNet(file, json.decodeFromString(NetHeader.serializer(), header), content)
+                    SHADER -> json.decodeFromString(ShaderHeader.serializer(), header).let {
+                        UserUpscalerPackage(it.about, Content.Shader(input.readBytes().decodeToString()))
+                    }
+                    else -> null
+                }
             }
         } catch (_: IOException) {
             null
         } catch (_: IllegalArgumentException) {
-            // A header that isn't the JSON this layout names
+            // A header that isn't the JSON its layout names
             null
         }
 
-        fun write(target: File, about: UserUpscalerDescription, format: UpscalerFormat, graph: File, weights: File) {
-            val header = json.encodeToString(
-                Header.serializer(),
-                Header(about, format, graph.length()),
-            ).encodeToByteArray()
+        private fun readNet(file: File, header: NetHeader, graph: Long): UserUpscalerPackage? {
+            val weights = graph + header.graphBytes
+            if (header.graphBytes <= 0 || weights >= file.length()) return null
+            val model = NcnnModel(NcnnFileSection(file, graph), NcnnFileSection(file, weights), halfPrecision = true)
+            return UserUpscalerPackage(header.about, Content.Net(UpscalerNet(header.format, model)))
+        }
+
+        fun writeNet(target: File, about: UserUpscalerDescription, format: UpscalerFormat, graph: File, weights: File) {
+            write(target, NET, json.encodeToString(NetHeader.serializer(), NetHeader(about, format, graph.length()))) {
+                graph.inputStream().use { input -> input.copyTo(it) }
+                weights.inputStream().use { input -> input.copyTo(it) }
+            }
+        }
+
+        fun writeShader(target: File, about: UserUpscalerDescription, text: String) {
+            write(target, SHADER, json.encodeToString(ShaderHeader.serializer(), ShaderHeader(about))) {
+                it.write(text.encodeToByteArray())
+            }
+        }
+
+        private fun write(target: File, layout: Int, header: String, content: (DataOutputStream) -> Unit) {
+            val headerBytes = header.encodeToByteArray()
             DataOutputStream(target.outputStream().buffered()).use { output ->
                 output.write(MAGIC)
-                output.writeInt(VERSION)
-                output.writeInt(header.size)
-                output.write(header)
-                graph.inputStream().use { it.copyTo(output) }
-                weights.inputStream().use { it.copyTo(output) }
+                output.writeInt(layout)
+                output.writeInt(headerBytes.size)
+                output.write(headerBytes)
+                content(output)
             }
         }
 
         private val MAGIC = "KTUPSCL\n".encodeToByteArray()
-        private const val VERSION = 1
+        private const val NET = 1
+        private const val SHADER = 2
         private const val MAX_HEADER_BYTES = 64 * 1024
         private val json = Json { ignoreUnknownKeys = true }
     }

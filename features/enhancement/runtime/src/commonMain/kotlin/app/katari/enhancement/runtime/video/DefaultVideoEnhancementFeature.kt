@@ -2,6 +2,7 @@ package app.katari.enhancement.runtime.video
 
 import app.katari.enhancement.api.VideoEnhancementFeature
 import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.api.preset.PlayerShaderFile
 import app.katari.enhancement.api.preset.PlayerShaders
 import app.katari.enhancement.api.provider.runs
 import app.katari.enhancement.runtime.catalog.DefaultEnhancementCatalog
@@ -22,15 +23,7 @@ internal class DefaultVideoEnhancementFeature(
     private val ioDispatcher: CoroutineDispatcher,
 ) : VideoEnhancementFeature {
     override suspend fun shaderFiles(preset: String, after: List<String>): List<String> = withContext(ioDispatcher) {
-        val seen = mutableMapOf<File, Int>()
-        val upscaling = presetFiles(preset).map { file ->
-            // A player given the same file twice runs it once, so a repeat goes under a name of its own
-            when (val copy = seen.merge(file, 1, Int::plus) ?: 1) {
-                1 -> file
-                else -> written(file.readText(), copy)
-            }
-        }
-        (upscaling + after.map { written(it, copy = 1) }).map { it.path }
+        (presetFiles(preset) + after.map { written(it, copy = 1) }).map { it.path }
     }
 
     private suspend fun presetFiles(preset: String): List<File> {
@@ -39,7 +32,16 @@ internal class DefaultVideoEnhancementFeature(
         val known = catalog.registry.preset(id)?.takeIf(catalog::runs) ?: return emptyList()
         val work = known.work as? PlayerShaders ?: return emptyList()
         val installed = work.models.associateWith { modelStore.installed(it) ?: return emptyList() }
-        return work.files.map { installed.getValue(it.model).file(it.name) }
+        val seen = mutableMapOf<PlayerShaderFile, Int>()
+        return work.files.map { file ->
+            // A player given the same file twice runs it once, so a repeat goes under a name of its own
+            val copy = seen.merge(file, 1, Int::plus) ?: 1
+            when (file) {
+                is PlayerShaderFile.Downloaded -> installed.getValue(file.model).file(file.name)
+                    .let { if (copy == 1) it else written(it.readText(), copy) }
+                is PlayerShaderFile.Text -> written(file.text, copy)
+            }
+        }
     }
 
     private fun written(text: String, copy: Int): File {

@@ -12,7 +12,7 @@ import app.katari.presentation.kit.dialog.DialogAction
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** What [picker] asks while it adds a model: an ncnn model's `.bin`, and why a file couldn't be added. */
+/** What [picker] asks while it adds an upscaler: an ncnn model's `.bin`, and why a file couldn't be added. */
 @Composable
 fun UserUpscalerPickerDialogs(picker: UserUpscalerPicker) {
     val graph = picker.graph
@@ -33,7 +33,8 @@ fun UserUpscalerPickerDialogs(picker: UserUpscalerPicker) {
 @Composable
 private fun FailureDialog(adding: UserUpscalerAdding, onDismissRequest: () -> Unit) {
     val name = adding.fileName
-    val reason = when (val failure = adding.failure ?: return) {
+    val failure = adding.failure ?: return
+    val reason = when (failure) {
         UserUpscalerFailure.Unreadable -> stringResource(MR.strings.image_enhancement_model_unreadable, name)
         UserUpscalerFailure.UnknownArchitecture -> stringResource(MR.strings.image_enhancement_model_unknown_kind, name)
         UserUpscalerFailure.Unbuildable -> stringResource(MR.strings.image_enhancement_model_unbuildable, name)
@@ -44,11 +45,18 @@ private fun FailureDialog(adding: UserUpscalerAdding, onDismissRequest: () -> Un
             "×${failure.largest}",
         )
         UserUpscalerFailure.NotColour -> stringResource(MR.strings.image_enhancement_model_not_colour, name)
+        UserUpscalerFailure.ShaderWithoutHook -> stringResource(MR.strings.video_enhancement_shader_without_hook, name)
+        UserUpscalerFailure.ShaderSettings -> stringResource(MR.strings.video_enhancement_shader_settings, name)
         UserUpscalerFailure.Storage -> stringResource(MR.strings.image_enhancement_model_not_saved, name)
+    }
+    val title = if (failure is UserUpscalerFailure.ShaderWithoutHook || failure is UserUpscalerFailure.ShaderSettings) {
+        MR.strings.video_enhancement_shader_unusable_title
+    } else {
+        MR.strings.image_enhancement_model_unusable_title
     }
     Dialog(
         onDismissRequest = onDismissRequest,
-        title = stringResource(MR.strings.image_enhancement_model_unusable_title),
+        title = stringResource(title),
         confirm = DialogAction(stringResource(MR.strings.action_ok), onClick = onDismissRequest),
     ) {
         Text(reason)

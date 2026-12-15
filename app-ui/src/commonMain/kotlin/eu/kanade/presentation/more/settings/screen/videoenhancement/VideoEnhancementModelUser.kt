@@ -20,6 +20,6 @@ class VideoEnhancementModelUser(
     catalog,
     viewerSettings,
     work = PlayerShaders::class,
-    settingsOf = { (it as? AnimePlayerPreferences)?.pictureEnhancement },
+    viewer = AnimePlayerPreferences::class,
     deleteMessage = MR.strings.video_enhancement_models_delete_message,
 )

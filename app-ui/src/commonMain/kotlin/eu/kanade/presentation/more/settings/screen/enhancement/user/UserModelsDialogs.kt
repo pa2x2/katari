@@ -1,4 +1,4 @@
-package eu.kanade.presentation.more.settings.screen.imageenhancement.user
+package eu.kanade.presentation.more.settings.screen.enhancement.user
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,6 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import app.katari.enhancement.api.preset.ImageSteps
+import app.katari.enhancement.api.preset.PlayerShaders
 import app.katari.enhancement.api.user.UserUpscaler
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.ConfirmDialog
@@ -22,7 +24,7 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** The open model's dialog, and the question removing a model in use asks. */
+/** The open upscaler's dialog, and the question removing one in use asks. */
 @Composable
 internal fun UserModelsDialogs(model: UserModelsViewModel) {
     val models by model.upscalers.models.collectAsState()
@@ -39,11 +41,7 @@ internal fun UserModelsDialogs(model: UserModelsViewModel) {
     removing?.let { removal ->
         ConfirmDialog(
             title = stringResource(MR.strings.remove_named_title, removal.model.description.name),
-            text = if (removal.startsEverySeries) {
-                stringResource(MR.strings.image_enhancement_remove_model_default)
-            } else {
-                pluralStringResource(MR.plurals.image_enhancement_remove_model_series, removal.series, removal.series)
-            },
+            text = removalText(removal),
             confirmLabel = stringResource(MR.strings.action_remove),
             onConfirm = model::confirmRemoval,
             onDismissRequest = model::cancelRemoval,
@@ -80,9 +78,24 @@ private fun UserModelDialog(
             )
             Text(userModelFacts(model))
             Text(
-                stringResource(MR.strings.image_enhancement_model_added_from, model.description.fileName),
+                stringResource(MR.strings.enhancement_added_from, model.description.fileName),
                 role = TextRole.Supporting,
             )
         }
+    }
+}
+
+/** What a series that picks the removed upscaler shows from then on, in its viewer's words. */
+@Composable
+private fun removalText(removal: ModelRemoval): String = when (removal.work) {
+    is ImageSteps -> if (removal.startsEverySeries) {
+        stringResource(MR.strings.image_enhancement_remove_model_default)
+    } else {
+        pluralStringResource(MR.plurals.image_enhancement_remove_model_series, removal.series, removal.series)
+    }
+    is PlayerShaders -> if (removal.startsEverySeries) {
+        stringResource(MR.strings.video_enhancement_remove_shader_default)
+    } else {
+        pluralStringResource(MR.plurals.video_enhancement_remove_shader_series, removal.series, removal.series)
     }
 }

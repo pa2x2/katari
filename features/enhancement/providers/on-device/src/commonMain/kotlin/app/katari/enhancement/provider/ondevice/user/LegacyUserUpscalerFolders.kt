@@ -22,7 +22,7 @@ internal fun repackFolders(root: File, scratch: () -> File, place: (model: Strin
             val work = scratch()
             try {
                 val built = File(work, folder.name)
-                UserUpscalerPackage.write(built, about, format, graph, weights)
+                UserUpscalerPackage.writeNet(built, about, format, graph, weights)
                 place(folder.name, built)
             } finally {
                 work.deleteRecursively()

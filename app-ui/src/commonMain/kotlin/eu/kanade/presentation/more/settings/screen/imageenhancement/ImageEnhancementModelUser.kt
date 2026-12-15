@@ -20,6 +20,6 @@ class ImageEnhancementModelUser(
     catalog,
     viewerSettings,
     work = ImageSteps::class,
-    settingsOf = { (it as? MangaReaderSettings)?.display?.pictureEnhancement },
+    viewer = MangaReaderSettings::class,
     deleteMessage = MR.strings.image_enhancement_models_delete_message,
 )
