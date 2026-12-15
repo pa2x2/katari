@@ -19,6 +19,8 @@ interface ServerConnectionSettings {
 
     /** Whether the saved endpoint passed a connection test when it was saved. */
     val isInitiallyVerified: Boolean
+
+    /** Whether the user accepted the provider's disclosure for the saved endpoint; saving another one clears it. */
     var disclosureAccepted: Boolean
 }
 
@@ -79,6 +81,8 @@ class ServerConnectionConfiguration internal constructor(
         require(ServerEndpointPolicy.validate(endpoint.toString()) == endpoint) {
             "Server endpoint must satisfy the provider security policy"
         }
+        // Consent was given for the server the disclosure named, so another one asks again
+        if (endpoint != this.endpoint) state.disclosureAccepted = false
         secrets.write(apiKey.orEmpty())
         state.saveEndpoint(
             endpoint = endpoint.toString(),
