@@ -123,6 +123,7 @@ internal class MangaEntryEnhanceProcessor(
                     when (val result = feature().keep(preparation.enhancement, kept)) {
                         is ImageEnhancementExecution.Success -> null
                         is ImageEnhancementExecution.PreparationChanged -> EntryChapterWorkFailure.SetupRequired
+                        is ImageEnhancementExecution.Unreachable -> EntryChapterWorkFailure.Error(message = null)
                         is ImageEnhancementExecution.Failed -> EntryChapterWorkFailure.Error(result.message)
                     }
                 }

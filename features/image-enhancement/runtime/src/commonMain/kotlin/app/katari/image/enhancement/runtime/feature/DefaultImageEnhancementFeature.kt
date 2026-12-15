@@ -8,6 +8,7 @@ import app.katari.image.enhancement.api.preparation.ReadyImageEnhancement
 import app.katari.image.enhancement.api.preset.ImageColouring
 import app.katari.image.enhancement.api.preset.ImageEnhancementPreset
 import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
+import app.katari.image.enhancement.api.provider.ImageEnhancementDisclosure
 import app.katari.image.enhancement.api.provider.ImageEnhancementProviderId
 import app.katari.image.enhancement.api.provider.KnownImageEnhancementProvider
 import app.katari.image.enhancement.api.request.ImageEnhancementRequest
@@ -26,6 +27,7 @@ import app.katari.image.enhancement.runtime.tiling.bands
 import app.katari.image.enhancement.runtime.tiling.paste
 import app.katari.image.enhancement.runtime.tiling.tiles
 import app.katari.image.enhancement.runtime.tiling.toGrey
+import app.katari.image.enhancement.spi.server.ImageEnhancementServerUnreachable
 import app.katari.image.enhancement.spi.step.ImageEnhancementStep
 import app.katari.image.enhancement.spi.step.ImageEnhancementStepAvailability
 import app.katari.model.artifacts.api.ModelArtifactStore
@@ -96,6 +98,10 @@ internal class DefaultImageEnhancementFeature(
 
     override suspend fun openServerSetup(provider: ImageEnhancementProviderId) {
         registry.servers.firstOrNull { (known, _) -> known.id == provider }?.second?.open()
+    }
+
+    override suspend fun acknowledge(disclosure: ImageEnhancementDisclosure) {
+        registry.servers.firstOrNull { (known, _) -> known.id == disclosure.provider }?.second?.acknowledge()
     }
 
     override suspend fun refreshServers() = coroutineScope {
@@ -188,6 +194,8 @@ internal class DefaultImageEnhancementFeature(
             }
         } catch (error: CancellationException) {
             throw error
+        } catch (_: ImageEnhancementServerUnreachable) {
+            ImageEnhancementExecution.Unreachable(prepared.preset.provider)
         } catch (error: Exception) {
             ImageEnhancementExecution.Failed(error.message)
         }

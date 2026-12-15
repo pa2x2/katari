@@ -35,6 +35,10 @@ internal class SdWebUiServerSetup(
         }
     }
 
+    override suspend fun acknowledge() {
+        configuration.disclosureAccepted = true
+    }
+
     // A server that is off keeps the upscalers it listed last
     override suspend fun refresh() {
         val endpoint = configuration.endpoint?.takeIf { configuration.isInitiallyVerified } ?: return

@@ -19,6 +19,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.zIndex
+import app.katari.entry.interactions.manga.reader.image.enhancement.HeldPagesMessage
 import app.katari.entry.interactions.manga.reader.image.enhancement.MissingModelsMessage
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.reader.eink.EInkRefreshHost
@@ -89,6 +90,7 @@ internal fun MangaReaderScreen(controller: MangaReaderController, host: MangaRea
     }
     val settings = viewModel.settingsBindings.collectAsState().value ?: return
     MissingModelsMessage(viewModel.pageEnhancement, messages)
+    HeldPagesMessage(viewModel.pageEnhancement, messages)
     val effectiveReadingMode by viewModel.effectiveReadingMode.collectAsState()
     val settingsScreenModel = remember(settings) {
         ReaderSettingsScreenModel(

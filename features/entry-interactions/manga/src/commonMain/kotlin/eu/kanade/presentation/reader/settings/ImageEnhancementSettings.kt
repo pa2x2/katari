@@ -21,8 +21,9 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The series' upscaling, with what it waits for. An added model this device lacks keeps its chip, chosen but greyed
- * out. With [bringIntoView], as the reader bar's upscaling button opens it, the panel scrolls to it.
+ * The series' upscaling, with what it waits for, the user's answers included. An added model this device lacks keeps
+ * its chip, chosen but greyed out. With [bringIntoView], as the reader bar's upscaling button opens it, the panel
+ * scrolls to it.
  */
 @Composable
 internal fun ImageEnhancementSettings(
@@ -33,6 +34,7 @@ internal fun ImageEnhancementSettings(
     val feature = enhancement.feature
     val status by enhancement.status.collectAsState()
     val enhancingPage by enhancement.enhancingPage.collectAsState()
+    val hold by enhancement.holds.hold.collectAsState()
     val requester = remember { BringIntoViewRequester() }
     if (bringIntoView) LaunchedEffect(Unit) { requester.bringIntoView() }
 
@@ -59,6 +61,8 @@ internal fun ImageEnhancementSettings(
             enhancing = if (enhancingPage) stringResource(MR.strings.image_enhancement_enhancing_page) else null,
             onDownload = enhancement::download,
             onAddModel = picker::launch,
+            hold = hold,
+            onResolve = enhancement.holds::resolve,
         )
     }
 }

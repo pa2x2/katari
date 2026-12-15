@@ -8,6 +8,7 @@ import app.katari.image.enhancement.api.result.KeptEnhancedImages
 import app.katari.image.enhancement.api.user.UserUpscalers
 import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
 import app.katari.image.enhancement.ui.preset.observePresetStatus
+import app.katari.image.enhancement.ui.status.ImageEnhancementHolds
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.filterNotNull
@@ -29,6 +31,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.launch
 import tachiyomi.core.common.storage.StorageFileResolver
 import java.util.concurrent.ConcurrentHashMap
 
@@ -50,6 +53,7 @@ internal class ReaderPageEnhancement(
 ) {
     private val enhancing = MutableStateFlow(emptyList<ReaderPage>())
     private val shown = MutableStateFlow(emptyList<ReaderPage>())
+    val holds = ImageEnhancementHolds(feature)
 
     /**
      * The pages being enhanced now, from when they wait for their turn until their enhanced version is handed to the
@@ -100,10 +104,16 @@ internal class ReaderPageEnhancement(
                 enhancing = enhancing,
                 onScreen = { page in shown.value },
                 kept = { kept(page.chapter) },
+                holds = holds,
             )
         }
 
     fun download(approvals: List<ModelArtifactDownloadApproval>) = approvals.forEach(store::download)
+
+    init {
+        // A hold is the upscaling's the series had, so another choice starts without it
+        scope.launch { status.drop(1).collect { holds.clear() } }
+    }
 
     private data class SeriesStatus(val series: Long?, val status: ImageEnhancementPresetStatus)
 

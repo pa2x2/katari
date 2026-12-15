@@ -16,6 +16,7 @@ import app.katari.image.enhancement.api.user.UserUpscalers
 import app.katari.image.enhancement.ui.image.decodeWhole
 import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
 import app.katari.image.enhancement.ui.preset.observePresetStatus
+import app.katari.image.enhancement.ui.status.ImageEnhancementHolds
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.ui.di.AppUiScope
@@ -67,6 +68,8 @@ class ImageEnhancementCompareViewModel(
 
     private val picture = MutableStateFlow<PickedImage?>(null)
 
+    val holds = ImageEnhancementHolds(feature)
+
     val status: StateFlow<ImageEnhancementPresetStatus> = preset.changes()
         .flatMapLatest { feature.observePresetStatus(store, userUpscalers, it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, ImageEnhancementPresetStatus.Off)
@@ -76,8 +79,15 @@ class ImageEnhancementCompareViewModel(
         .distinctUntilChanged()
 
     /** Null until a picture is picked. */
-    val comparison: StateFlow<ImageComparison?> = combine(picture, runnablePreset, ::Pair)
+    val comparison: StateFlow<ImageComparison?> = combine(picture, runnablePreset, holds.attempts) {
+            picture,
+            preset,
+            _,
+        ->
+        picture to preset
+    }
         .flatMapLatest { (picture, preset) ->
+            holds.clear()
             when {
                 picture == null -> flowOf(null)
                 preset == null -> flowOf(ImageComparison(picture.preview, ImageComparison.Outcome.Original))
@@ -98,8 +108,9 @@ class ImageEnhancementCompareViewModel(
     fun download(approvals: List<ModelArtifactDownloadApproval>) = approvals.forEach(store::download)
 
     private suspend fun enhance(picture: PickedImage, preset: ImageEnhancementPresetId): ImageComparison.Outcome {
-        val ready = feature.prepare(ImageEnhancementRequest(picture.pixels, preset))
-            as? ImageEnhancementPreparation.Ready
+        val preparation = feature.prepare(ImageEnhancementRequest(picture.pixels, preset))
+        holds.heldBy(preparation)?.let(holds::report)
+        val ready = preparation as? ImageEnhancementPreparation.Ready
             // What it waits for shows in the status row, and its end runs this again
             ?: return ImageComparison.Outcome.Original
         return when (val result = feature.enhance(ready.enhancement, kept = null, onScreen = { true })) {
@@ -107,6 +118,10 @@ class ImageEnhancementCompareViewModel(
                 ?.let { ImageComparison.Outcome.Enhanced(it, result.took) }
                 ?: ImageComparison.Outcome.Failed(message = null)
             is ImageEnhancementExecution.PreparationChanged -> ImageComparison.Outcome.Original
+            is ImageEnhancementExecution.Unreachable -> {
+                holds.heldBy(result)?.let(holds::report)
+                ImageComparison.Outcome.Original
+            }
             is ImageEnhancementExecution.Failed -> ImageComparison.Outcome.Failed(result.message)
         }
     }

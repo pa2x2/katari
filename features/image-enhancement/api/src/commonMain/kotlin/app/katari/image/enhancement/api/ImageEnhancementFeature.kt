@@ -4,6 +4,7 @@ import app.katari.image.enhancement.api.preparation.ImageEnhancementPreparation
 import app.katari.image.enhancement.api.preparation.ReadyImageEnhancement
 import app.katari.image.enhancement.api.preset.ImageEnhancementPreset
 import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
+import app.katari.image.enhancement.api.provider.ImageEnhancementDisclosure
 import app.katari.image.enhancement.api.provider.ImageEnhancementProviderId
 import app.katari.image.enhancement.api.provider.KnownImageEnhancementProvider
 import app.katari.image.enhancement.api.request.ImageEnhancementRequest
@@ -32,6 +33,9 @@ interface ImageEnhancementFeature {
 
     /** Opens the setup of [provider]'s server, when it has one. */
     suspend fun openServerSetup(provider: ImageEnhancementProviderId)
+
+    /** Records that the user accepted [disclosure], so its provider's server receives images from now on. */
+    suspend fun acknowledge(disclosure: ImageEnhancementDisclosure)
 
     /** Asks each server that is set up for what it offers now, which may change [presets]. */
     suspend fun refreshServers()

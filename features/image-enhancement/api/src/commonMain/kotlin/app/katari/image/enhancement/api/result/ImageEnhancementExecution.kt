@@ -1,6 +1,7 @@
 package app.katari.image.enhancement.api.result
 
 import app.katari.image.enhancement.api.preparation.ImageEnhancementPreparation
+import app.katari.image.enhancement.api.provider.ImageEnhancementProviderId
 import app.katari.model.image.ImageContentKey
 import app.katari.model.image.ImageSize
 import java.io.InputStream
@@ -16,6 +17,11 @@ sealed interface ImageEnhancementExecution {
     /** A prerequisite changed after preparation, for example a model was deleted. */
     data class PreparationChanged(
         val preparation: ImageEnhancementPreparation,
+    ) : ImageEnhancementExecution
+
+    /** [provider]'s server didn't answer; the image may enhance once it does. */
+    data class Unreachable(
+        val provider: ImageEnhancementProviderId,
     ) : ImageEnhancementExecution
 
     /** The provider could not enhance the image, including a remote service's refusals and limits. */

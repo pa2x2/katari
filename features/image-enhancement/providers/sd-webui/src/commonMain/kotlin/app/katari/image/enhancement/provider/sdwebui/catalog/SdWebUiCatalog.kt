@@ -3,6 +3,7 @@ package app.katari.image.enhancement.provider.sdwebui.catalog
 import app.katari.image.enhancement.api.preset.ImageEnhancementPreset
 import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.image.enhancement.api.provider.ImageEnhancementBuildAvailability
+import app.katari.image.enhancement.api.provider.ImageEnhancementDisclosure
 import app.katari.image.enhancement.api.provider.ImageEnhancementProviderId
 import app.katari.image.enhancement.api.provider.KnownImageEnhancementProvider
 import app.katari.image.enhancement.api.step.ImageEnhancementStepId
@@ -24,6 +25,14 @@ internal object SdWebUiCatalog {
         processingLocation = "On your server; pages are sent to it.",
         buildAvailability = ImageEnhancementBuildAvailability.Included,
         usesNetwork = true,
+    )
+
+    /** What the user accepts before pages go to the server at [host]. */
+    fun disclosure(host: String) = ImageEnhancementDisclosure(
+        provider = provider.id,
+        title = "Send pages to Stable Diffusion WebUI?",
+        message = "Katari sends each page it upscales to $host. Whoever runs that server can see them.",
+        confirmationLabel = "Allow",
     )
 
     fun contribution(

@@ -8,7 +8,9 @@ import app.katari.core.image.pixelHeight
 import app.katari.core.image.pixelWidth
 import app.katari.core.image.release
 import app.katari.image.enhancement.api.step.KnownImageEnhancementStep
+import app.katari.image.enhancement.provider.sdwebui.catalog.SdWebUiCatalog
 import app.katari.image.enhancement.provider.sdwebui.connection.SdWebUiConnection
+import app.katari.image.enhancement.spi.server.ImageEnhancementServerUnreachable
 import app.katari.image.enhancement.spi.step.ImageEnhancementStep
 import app.katari.image.enhancement.spi.step.ImageEnhancementStepAvailability
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
@@ -33,11 +35,14 @@ internal class SdWebUiUpscalerStep(
 
     override suspend fun inspectDevice(): ImageEnhancementStepAvailability {
         val configuration = connection.configuration
-        return if (configuration.endpoint != null && configuration.isInitiallyVerified) {
-            ImageEnhancementStepAvailability.Available
-        } else {
-            ImageEnhancementStepAvailability.ConfigurationRequired("Stable Diffusion WebUI isn't set up on this device")
+        val endpoint = configuration.endpoint?.takeIf { configuration.isInitiallyVerified }
+            ?: return ImageEnhancementStepAvailability.ConfigurationRequired(
+                "Stable Diffusion WebUI isn't set up on this device",
+            )
+        if (!configuration.disclosureAccepted) {
+            return ImageEnhancementStepAvailability.DisclosureRequired(SdWebUiCatalog.disclosure(endpoint.host))
         }
+        return ImageEnhancementStepAvailability.Available
     }
 
     override suspend fun enhance(tile: ArgbPixels, models: InstalledModelArtifacts): ArgbPixels {
@@ -45,7 +50,13 @@ internal class SdWebUiUpscalerStep(
         val endpoint = checkNotNull(configuration.endpoint) { "Stable Diffusion WebUI isn't set up on this device" }
         val scale = catalogEntry.scale
         val png = ByteArrayOutputStream().also { writeLossless(tile.width, tile.height, tile.values, it) }.toByteArray()
-        val upscaled = decode(connection.client(endpoint, configuration.apiKey).upscale(png, upscaler, scale))
+        val answer = try {
+            connection.client(endpoint, configuration.apiKey).upscale(png, upscaler, scale)
+        } catch (error: ServerCallException) {
+            if (error.failure == ServerCallFailure.Connection) throw ImageEnhancementServerUnreachable(error)
+            throw error
+        }
+        val upscaled = decode(answer)
         if (upscaled.width != tile.width * scale || upscaled.height != tile.height * scale) {
             throw ServerCallException(ServerCallFailure.InvalidAnswer)
         }

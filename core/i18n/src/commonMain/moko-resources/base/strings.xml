@@ -967,7 +967,7 @@
     <string name="book_remote_resources_title">Load remote book resources?</string>
     <string name="book_remote_resource_images">images</string>
     <string name="book_remote_resource_fonts">fonts</string>
-    <string name="book_remote_resources_allow">Allow</string>
+    <string name="action_allow">Allow</string>
     <string name="book_remote_resources_block">Keep blocked</string>
     <string name="book_document_unsupported">Unsupported %1$s</string>
     <string name="book_navigation_chapter_position">Chapter position</string>
@@ -1530,6 +1530,9 @@
     <string name="image_enhancement_add_model_summary">A PyTorch or safetensors file, or an ncnn model\'s .param and .bin files</string>
     <!-- Heads the servers of the user's own that upscale pages, such as a computer running Stable Diffusion WebUI -->
     <string name="image_enhancement_servers">Servers</string>
+    <!-- Each takes the name of the program on the user's server that upscales pages, such as Stable Diffusion WebUI -->
+    <string name="image_enhancement_server_not_allowed">Nothing is sent to %1$s until you allow it.</string>
+    <string name="image_enhancement_server_unreachable">Can\'t reach %1$s, so images show as they are.</string>
     <!-- Takes the name of the file a model was added from -->
     <string name="image_enhancement_model_added_from">Added from %1$s</string>
     <string name="image_enhancement_choose_weights_title">Choose its .bin file</string>

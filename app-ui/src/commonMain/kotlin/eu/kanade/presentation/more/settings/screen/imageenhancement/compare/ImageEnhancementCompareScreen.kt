@@ -16,6 +16,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Image
 import app.katari.image.enhancement.api.provider.runs
 import app.katari.image.enhancement.ui.compare.ImageCompare
+import app.katari.image.enhancement.ui.status.ImageEnhancementDisclosureDialog
 import app.katari.image.enhancement.ui.status.ImageEnhancementStatusRow
 import app.katari.image.enhancement.ui.user.UserUpscalerPickerDialogs
 import app.katari.image.enhancement.ui.user.rememberUserUpscalerPicker
@@ -59,6 +60,7 @@ class ImageEnhancementCompareScreen : Screen() {
         val chooseImage = { if (!picker.launch()) messages.show(MR.strings.file_picker_error) }
         val modelPicker = rememberUserUpscalerPicker(model.userUpscalers, model.files)
         UserUpscalerPickerDialogs(modelPicker)
+        ImageEnhancementDisclosureDialog(model.holds)
 
         Scaffold(
             topBar = {
@@ -129,6 +131,7 @@ private fun LazyListScope.comparisonChoices(
     item(key = "upscaling") { UpscalingChoice(model, comparison) }
     item(key = "status") {
         val status by model.status.collectAsState()
+        val hold by model.holds.hold.collectAsState()
         ImageEnhancementStatusRow(
             status = status,
             enhancing = if (comparison.outcome == ImageComparison.Outcome.Enhancing) {
@@ -138,6 +141,8 @@ private fun LazyListScope.comparisonChoices(
             },
             onDownload = model::download,
             onAddModel = onAddModel,
+            hold = hold,
+            onResolve = model.holds::resolve,
         )
     }
     if (runtimeShadersSupported) {
@@ -153,9 +158,14 @@ private fun UpscalingChoice(model: ImageEnhancementCompareViewModel, comparison:
     val presets = remember(all) { all.filter { feature.runs(it) } }
     val selected by model.preset.collectAsState()
     val compute by metroViewModel<ModelComputeViewModel>().status.collectAsState()
+    val onServer = remember(all, selected) {
+        all.firstOrNull { it.id.value == selected }
+            ?.let { preset -> feature.providers.firstOrNull { it.id == preset.provider } }
+            ?.usesNetwork == true
+    }
     ChipsRow(
         title = stringResource(MR.strings.pref_image_upscaling),
-        supportingText = outcomeSummary(comparison.outcome, compute),
+        supportingText = outcomeSummary(comparison.outcome, compute.takeUnless { onServer }),
         setting = model.preset,
     ) {
         FilterChip(
@@ -173,7 +183,7 @@ private fun UpscalingChoice(model: ImageEnhancementCompareViewModel, comparison:
     }
 }
 
-/** How long enhancing took and where the model ran, or why it failed. */
+/** How long enhancing took and where on this device [compute] ran the model, or why it failed. */
 @Composable
 private fun outcomeSummary(outcome: ImageComparison.Outcome, compute: ModelComputeStatus?): String? = when (outcome) {
     is ImageComparison.Outcome.Enhanced -> outcome.took?.let { took ->
