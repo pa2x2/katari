@@ -32,12 +32,18 @@ data class ImageSteps(
     }
 }
 
-/** User shaders a video player runs over the picture, in order. A file may come more than once. */
+/**
+ * User shaders a video player runs over the picture, in order. A file may come more than once. [madeForScale] is the
+ * scale, the shown picture's height over the video's, from which they look as meant; below it they still run, and the
+ * player says so.
+ */
 data class PlayerShaders(
     val files: List<PlayerShaderFile>,
+    val madeForScale: Float = 1f,
 ) : EnhancementWork {
     init {
         require(files.isNotEmpty())
+        require(madeForScale >= 1f)
     }
 
     val models: List<ModelArtifactDescriptor> get() = files.map { it.model }.distinct()

@@ -70,7 +70,7 @@ internal class ReaderPageEnhancement(
     }.stateIn(scope, SharingStarted.Eagerly, false)
 
     private val seriesStatus = settings.filterNotNull().flatMapLatest { bindings ->
-        val preset = bindings.imageEnhancementPreset
+        val preset = bindings.pictureEnhancement.preset
         preset.state.map { it.effectiveValue }.distinctUntilChanged()
             .flatMapLatest { catalog.observePresetStatus(store, userUpscalers, it) }
             .map { SeriesStatus(preset.entryId, it) }
@@ -97,7 +97,7 @@ internal class ReaderPageEnhancement(
 
     /** What enhances [page] as it opens under the current settings, or null while upscaling is off. */
     fun enhancer(page: ReaderPage): PageEnhancer? =
-        settings.value?.imageEnhancementPreset?.current?.takeIf(String::isNotEmpty)?.let {
+        settings.value?.pictureEnhancement?.preset?.current?.takeIf(String::isNotEmpty)?.let {
             PageEnhancer(
                 feature = feature,
                 preset = EnhancementPresetId(it),

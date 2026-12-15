@@ -3,13 +3,19 @@ package app.katari.enhancement.provider.anime4k.catalog
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
 
-internal enum class Anime4KMode(val id: String, val label: StringResource, val description: StringResource) {
+/** Anime4K's modes; the doubled ones restore twice, which suits a picture shown at [madeForScale] or more. */
+internal enum class Anime4KMode(
+    val id: String,
+    val label: StringResource,
+    val description: StringResource,
+    val madeForScale: Float = 1f,
+) {
     A("a", MR.strings.anime4k_mode_a, MR.strings.anime4k_mode_a_description),
     B("b", MR.strings.anime4k_mode_b, MR.strings.anime4k_mode_b_description),
     C("c", MR.strings.anime4k_mode_c, MR.strings.anime4k_mode_c_description),
-    AA("aa", MR.strings.anime4k_mode_aa, MR.strings.anime4k_mode_aa_description),
-    BB("bb", MR.strings.anime4k_mode_bb, MR.strings.anime4k_mode_bb_description),
-    CA("ca", MR.strings.anime4k_mode_ca, MR.strings.anime4k_mode_ca_description),
+    AA("aa", MR.strings.anime4k_mode_aa, MR.strings.anime4k_mode_aa_description, madeForScale = 2f),
+    BB("bb", MR.strings.anime4k_mode_bb, MR.strings.anime4k_mode_bb_description, madeForScale = 2f),
+    CA("ca", MR.strings.anime4k_mode_ca, MR.strings.anime4k_mode_ca_description, madeForScale = 2f),
 }
 
 /** The sizes of Anime4K's networks, in its own letters, from the lightest. */

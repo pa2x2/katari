@@ -25,3 +25,14 @@ fun EnhancementPreset.description(): String = when (val naming = naming) {
     is EnhancementPresetName -> naming.description
     is EnhancementPresetChoice -> stringResource(naming.group.description)
 }
+
+/**
+ * The presets a list of upscalers offers: each on its own, and each group once, as its member named [selected] when
+ * that is chosen, otherwise as the group's first pick.
+ */
+fun List<EnhancementPreset>.listed(selected: String): List<EnhancementPreset> = mapNotNull { preset ->
+    val group = preset.choice?.group ?: return@mapNotNull preset
+    if (preset.id != group.firstPick) return@mapNotNull null
+    firstOrNull { it.id.value == selected && it.provider == preset.provider && it.choice?.group?.id == group.id }
+        ?: preset
+}

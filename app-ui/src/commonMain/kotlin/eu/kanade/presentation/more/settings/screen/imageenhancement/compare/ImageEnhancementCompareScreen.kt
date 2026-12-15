@@ -15,8 +15,8 @@ import app.katari.enhancement.api.preset.ImageSteps
 import app.katari.enhancement.api.provider.runs
 import app.katari.enhancement.ui.compare.ImageCompare
 import app.katari.enhancement.ui.preset.displayName
+import app.katari.enhancement.ui.status.EnhancementStatusRow
 import app.katari.enhancement.ui.status.ImageEnhancementDisclosureDialog
-import app.katari.enhancement.ui.status.ImageEnhancementStatusRow
 import app.katari.enhancement.ui.user.UserUpscalerPickerDialogs
 import app.katari.enhancement.ui.user.rememberUserUpscalerPicker
 import app.katari.entry.interactions.reader.settings.titleRes
@@ -137,7 +137,7 @@ private fun LazyListScope.comparisonChoices(
         val status by model.status.collectAsState()
         val hold by model.holds.hold.collectAsState()
         val scope = rememberCoroutineScope()
-        ImageEnhancementStatusRow(
+        EnhancementStatusRow(
             status = status,
             enhancing = if (comparison.outcome == ImageComparison.Outcome.Enhancing) {
                 stringResource(MR.strings.image_enhancement_enhancing_picture)

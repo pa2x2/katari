@@ -18,6 +18,8 @@ internal class AndroidMpvPlatform(
 ) : MpvPlatform {
     override val localMedia: LocalMediaFiles = AndroidLocalMediaFiles(context)
 
+    override val pictureShaders: Boolean = true
+
     override fun openSession(host: MpvSessionHost): MpvSession = MpvInstance.open(context, addon, host)
 
     override fun holdPlayback(listener: WatchedPlaybackHolds.Listener): WatchedPlaybackHolds =

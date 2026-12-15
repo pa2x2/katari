@@ -4,9 +4,15 @@ import app.katari.core.image.draw.sharpeningVideoShader
 import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.VideoEnhancementFeature
 import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.api.user.UserUpscalers
+import app.katari.enhancement.ui.preset.EnhancementPresetStatus
+import app.katari.enhancement.ui.preset.observePresetStatus
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
+import app.katari.entry.interactions.settings.PictureEnhancementBindings
+import app.katari.entry.interactions.settings.bind
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.model.artifacts.api.ModelArtifactStore
+import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.observe
 import app.katari.model.artifacts.api.state.ModelArtifactState
 import app.katari.video.engine.spi.player.VideoPlayer
@@ -18,28 +24,42 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import tachiyomi.core.common.storage.StorageFileResolver
 
 /**
- * Runs a series' video enhancement in the player as it plays: the upscaling preset's shaders, then the scaling filter
- * and sharpening. A preset whose models are still downloading plays without upscaling until they arrive (D024).
+ * A series' video enhancement in the player: its settings, where its upscaling stands, and what runs it as the episode
+ * plays: the upscaling preset's shaders, then the scaling filter and sharpening. A preset whose models are still
+ * downloading plays without upscaling until they arrive (D024). A series whose model isn't on this device adds it from
+ * [files] through [userUpscalers].
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @Inject
 internal class VideoPictureEnhancement(
     private val binder: ViewerSettingBinder,
     private val preferences: AnimePlayerPreferences,
-    private val catalog: EnhancementCatalog,
+    val catalog: EnhancementCatalog,
+    val userUpscalers: UserUpscalers,
+    val files: StorageFileResolver,
     private val store: ModelArtifactStore,
     private val feature: VideoEnhancementFeature,
 ) {
-    /** Keeps [player]'s shaders following the series [entryId]'s settings until cancelled. */
-    suspend fun run(entryId: Long, player: VideoPlayer) {
+    /** The series [entryId]'s settings, loaded with its own values. */
+    suspend fun settings(entryId: Long): PictureEnhancementBindings =
+        binder.initializeEntry(entryId).bind(preferences.pictureEnhancement)
+
+    fun status(settings: PictureEnhancementBindings): Flow<EnhancementPresetStatus> =
+        settings.preset.state.map { it.effectiveValue }.distinctUntilChanged()
+            .flatMapLatest { catalog.observePresetStatus(store, userUpscalers, it) }
+
+    fun download(approvals: List<ModelArtifactDownloadApproval>) = approvals.forEach(store::download)
+
+    /** Keeps [player]'s shaders following [settings] until cancelled. */
+    suspend fun run(settings: PictureEnhancementBindings, player: VideoPlayer) {
         if (!player.capabilities.pictureShaders) return
-        val settings = preferences.pictureEnhancement
-        val entry = binder.initializeEntry(entryId)
         combine(
-            entry.bind(settings.preset).state.map { it.effectiveValue }.distinctUntilChanged().withModelsHere(),
-            entry.bind(settings.scaling).state.map { it.effectiveValue },
-            entry.bind(settings.sharpening).state.map { it.effectiveValue },
+            settings.preset.state.map { it.effectiveValue }.distinctUntilChanged().withModelsHere(),
+            settings.scaling.state.map { it.effectiveValue },
+            settings.sharpening.state.map { it.effectiveValue },
         ) { upscaling, scaling, sharpening ->
             Shaders(upscaling, listOfNotNull(scaling.videoShader, sharpeningVideoShader(sharpening / PERCENT)))
         }
@@ -48,7 +68,6 @@ internal class VideoPictureEnhancement(
     }
 
     // A download finishing while the episode plays brings its upscaling in then
-    @OptIn(ExperimentalCoroutinesApi::class)
     private fun Flow<String>.withModelsHere(): Flow<Upscaling> = flatMapLatest { preset ->
         val models = runCatching { EnhancementPresetId(preset) }.getOrNull()?.let(catalog::models).orEmpty()
         store.observe(models).map { states ->

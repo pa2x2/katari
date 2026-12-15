@@ -31,6 +31,7 @@ import app.katari.entry.interactions.media.session.EntryMediaSessionEvent
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReport
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
+import app.katari.entry.interactions.settings.PictureEnhancementBindings
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySourceSettingsFeature
 import app.katari.entry.interactions.source.EntrySourceSettingsResolution
@@ -51,6 +52,7 @@ import eu.kanade.tachiyomi.ui.video.player.handoff.VideoPlayerProgressOffers
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimes
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesMatch
 import eu.kanade.tachiyomi.ui.video.player.onlinesubtitles.VideoPlayerOnlineSubtitles
+import eu.kanade.tachiyomi.ui.video.player.picture.VideoPictureEnhancement
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoProblemAction
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoSwitchFailure
 import eu.kanade.tachiyomi.ui.video.player.recovery.isUnofferedPick
@@ -144,6 +146,7 @@ internal class VideoPlayerViewModel(
     private val downloadRuntime: EntryDownloadRuntimeFeature,
     private val libraryPreferences: LibraryPreferences,
     private val playerPreferences: AnimePlayerPreferences,
+    private val pictureEnhancement: VideoPictureEnhancement,
     mediaMatchEpisodes: MediaMatchEpisodeReader,
     aniSkipLookup: AniSkipLookup,
     private val mediaMatches: MediaMatchLookup,
@@ -1483,6 +1486,10 @@ internal class VideoPlayerViewModel(
             }
             else -> null
         }
+        // Loaded before the player starts, which plays a series that upscales in mpv
+        val picture = (mutableState.value as? State.Ready)?.picture
+            ?.takeIf { it.preset.entryId == result.ownerEntry.id }
+            ?: pictureEnhancement.settings(result.ownerEntry.id)
         return State.Ready(
             visibleEntryId = result.visibleEntry.id,
             ownerEntryId = result.ownerEntry.id,
@@ -1505,6 +1512,7 @@ internal class VideoPlayerViewModel(
             streamUrl = playback.currentStream.resolvedRequest.url,
             stream = playback.currentStream,
             playback = playback,
+            picture = picture,
             resumePositionMs = resumePositionMs,
             isSourceSwitching = isSourceSwitching,
             playbackRevision = playbackRevision,
@@ -1719,6 +1727,8 @@ internal class VideoPlayerViewModel(
             val streamUrl: String,
             val stream: VideoStream,
             val playback: VideoPlaybackUiState,
+            /** The series' upscaling, scaling filter and sharpening. */
+            val picture: PictureEnhancementBindings,
             val resumePositionMs: Long,
             val isSourceSwitching: Boolean = false,
             val playbackRevision: Long = 0L,

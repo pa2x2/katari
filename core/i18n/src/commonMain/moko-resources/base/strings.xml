@@ -1527,6 +1527,13 @@
     <string name="image_enhancement_models_used">Used for upscaling</string>
     <string name="image_enhancement_models_delete_message">Upscaling will ask to download it again (%s) before it enhances pages.</string>
     <string name="video_enhancement_models_delete_message">Upscaling will ask to download it again (%s) before it enhances videos.</string>
+    <string name="video_enhancement_built_in_cant_enhance">The built-in player can\'t upscale or sharpen. Pick mpv under Source › Player.</string>
+    <string name="video_enhancement_mpv_cant_play">mpv can\'t play this video here, so it plays without upscaling or sharpening.</string>
+    <string name="video_enhancement_no_gpu">The player draws without the graphics chip here, so it can\'t upscale or sharpen.</string>
+    <!-- The video's height and the height it's shown at, such as 720p and 1080p -->
+    <string name="video_enhancement_shown_at">%1$s shown at %2$s</string>
+    <!-- Takes the scale the upscaling is made for and the scale the video is shown at, such as ×2 and ×1.5 -->
+    <string name="video_enhancement_below_made_for_scale">Made for %1$s or more. This video is shown at %2$s.</string>
     <!-- Heads the upscaling models the user added from files -->
     <string name="image_enhancement_your_models">Your models</string>
     <string name="image_enhancement_add_model">Add a model</string>
@@ -2481,6 +2488,7 @@
     <string name="anime_player_engine_reason_subtitles">Auto is using mpv: the built-in player can\'t show this video\'s subtitles.</string>
     <string name="anime_player_engine_reason_styled">Auto is using mpv to show styled subtitles as they were made.</string>
     <string name="anime_player_engine_reason_source">Auto is using mpv: this source asks for it.</string>
+    <string name="anime_player_engine_reason_enhancement">Auto is using mpv: the built-in player can\'t upscale or sharpen.</string>
     <string name="anime_player_engine_hint_video">The mpv add-on can show this video\'s picture</string>
     <string name="anime_player_engine_hint_audio">The mpv add-on can play this video\'s audio</string>
     <string name="anime_player_engine_hint_subtitles">The mpv add-on can show this video\'s subtitles</string>

@@ -17,6 +17,8 @@ kotlin {
             dependencies {
                 api(projects.features.enhancement.api)
 
+                implementation(projects.features.entryInteractions.api)
+                implementation(projects.features.entryViewerSettingsUi)
                 implementation(projects.features.models.artifactStore.ui)
                 implementation(projects.core.common)
                 implementation(projects.core.domain)

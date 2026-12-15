@@ -12,6 +12,9 @@ import app.katari.video.engine.mpv.proxy.LocalMediaFiles
 internal interface MpvPlatform {
     val localMedia: LocalMediaFiles
 
+    /** Whether mpv's renderer here runs user shaders over the picture. */
+    val pictureShaders: Boolean
+
     fun openSession(host: MpvSessionHost): MpvSession
 
     fun holdPlayback(listener: WatchedPlaybackHolds.Listener): WatchedPlaybackHolds

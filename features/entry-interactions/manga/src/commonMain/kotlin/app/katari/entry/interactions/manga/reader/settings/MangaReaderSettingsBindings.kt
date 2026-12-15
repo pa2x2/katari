@@ -1,11 +1,11 @@
 package app.katari.entry.interactions.manga.reader.settings
 
-import app.katari.core.image.draw.ImageScaling
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.ReadingMode
+import app.katari.entry.interactions.settings.PictureEnhancementBindings
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingBinding
 import app.katari.entry.viewer.settings.ViewerSettingDefinition
@@ -51,11 +51,10 @@ internal class MangaReaderSettingsBindings private constructor(
     val showNavigationBar: ViewerSettingBinding<Boolean> get() = binding(definitions.display.showNavigationBar)
     val drawUnderCutout: ViewerSettingBinding<Boolean> get() = binding(definitions.display.drawUnderCutout)
     val keepScreenOn: ViewerSettingBinding<Boolean> get() = binding(definitions.display.keepScreenOn)
-    val imageScaling: ViewerSettingBinding<ImageScaling> get() = binding(definitions.display.pictureEnhancement.scaling)
-    val imageSharpening: ViewerSettingBinding<Int> get() = binding(definitions.display.pictureEnhancement.sharpening)
-    val imageEnhancementPreset: ViewerSettingBinding<String> get() = binding(
-        definitions.display.pictureEnhancement.preset,
-    )
+    val pictureEnhancement: PictureEnhancementBindings by lazy {
+        val settings = definitions.display.pictureEnhancement
+        PictureEnhancementBindings(binding(settings.preset), binding(settings.scaling), binding(settings.sharpening))
+    }
     val showReadingMode: ViewerSettingBinding<Boolean> get() = binding(definitions.display.showReadingMode)
     val showNavigationOverlayOnStart: ViewerSettingBinding<Boolean>
         get() = binding(definitions.display.showNavigationOverlayOnStart)

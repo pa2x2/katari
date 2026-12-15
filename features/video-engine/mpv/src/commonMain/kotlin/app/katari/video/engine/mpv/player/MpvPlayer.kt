@@ -184,7 +184,7 @@ internal class MpvPlayer(
         drawsSubtitles = true,
         placesPicture = true,
         stepsFrames = true,
-        pictureShaders = true,
+        pictureShaders = platform.pictureShaders,
     )
 
     init {

@@ -184,16 +184,9 @@ private fun presetOptions(
     selected: String,
     missing: PresetOption.Missing?,
 ): List<PresetOption> = listOf(PresetOption.Off) + catalog.providers.flatMap { provider ->
-    val own = all.filter { it.provider == provider.id }
-    val presets = own.mapNotNull { preset ->
-        val group = preset.choice?.group ?: return@mapNotNull PresetOption.Preset(
-            preset,
-            models = catalog.models(preset.id),
-        )
-        if (preset.id != group.firstPick) return@mapNotNull null
-        val pick = own.firstOrNull { it.id.value == selected && it.choice?.group?.id == group.id } ?: preset
-        PresetOption.Preset(pick, catalog.models(pick.id))
-    } + listOfNotNull(missing?.takeIf { it.provider == provider.id })
+    val presets = all.filter { it.provider == provider.id }.listed(selected)
+        .map { PresetOption.Preset(it, catalog.models(it.id)) } +
+        listOfNotNull(missing?.takeIf { it.provider == provider.id })
     // A provider that offers one group needs no heading over it: the group carries the provider's name
     val onlyGroup = (presets.singleOrNull() as? PresetOption.Preset)?.preset?.choice != null
     if (presets.isEmpty() || onlyGroup) presets else listOf(PresetOption.Provider(provider)) + presets

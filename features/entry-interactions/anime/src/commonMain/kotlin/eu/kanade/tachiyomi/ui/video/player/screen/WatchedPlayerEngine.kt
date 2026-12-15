@@ -86,6 +86,9 @@ internal class WatchedPlayerEngine(private val viewModel: VideoPlayerViewModel) 
     /** The viewer picked a track that only mpv plays, for the [reason] given. */
     fun onTrackPicked(reason: EngineSwitchReason, positionMs: Long) = signalMpv(reason, positionMs)
 
+    /** The series upscales or sharpens its picture, which only mpv does. */
+    fun onEnhancement(positionMs: Long) = signalMpv(EngineSwitchReason.Enhancement, positionMs)
+
     private fun signalMpv(reason: EngineSwitchReason, positionMs: Long) {
         if (run.engine != VideoPlayerEngine.BuiltIn || problem != null) return
         when (val outcome = onMpvSignal(run, override, reason, mpv, hintShown)) {
@@ -172,7 +175,7 @@ internal fun rememberWatchedPlayerEngine(
     val override = current.playback.engineOverride.takeIf { mpv != MpvAvailability.Absent }
     val sourceAsksMpv = current.stream.mpvOptions.isNotEmpty()
     val startRun = remember(current.chapterId, current.streamUrl, current.playbackRevision) {
-        startEngineRun(override, mpv, sourceAsksMpv)
+        startEngineRun(override, mpv, sourceAsksMpv, enhances = current.picture.enhances)
     }
     val engine = remember(current.chapterId) { WatchedPlayerEngine(viewModel) }
     // Like rememberUpdatedState: the player's listener reads these after composition.

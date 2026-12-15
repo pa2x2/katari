@@ -31,7 +31,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * on the user, which [onResolve] answers. Shows nothing while upscaling is off or runs with nothing to say.
  */
 @Composable
-fun ImageEnhancementStatusRow(
+fun EnhancementStatusRow(
     status: EnhancementPresetStatus,
     enhancing: String?,
     onDownload: (List<ModelArtifactDownloadApproval>) -> Unit,

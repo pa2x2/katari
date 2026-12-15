@@ -49,6 +49,7 @@ internal object Anime4KCatalog {
                     anime4KChain(mode, strength).map {
                         PlayerShaderFile(Anime4KArtifacts.shaders, it)
                     },
+                    madeForScale = mode.madeForScale,
                 ),
             )
         }

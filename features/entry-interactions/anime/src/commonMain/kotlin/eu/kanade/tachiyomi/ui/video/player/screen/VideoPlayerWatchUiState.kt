@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.IntSize
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerBarReach
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekDirection
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekFeedbackState
@@ -33,6 +34,9 @@ internal class VideoPlayerWatchUiState(
     /** A frame reached the screen. The startup overlay also goes when the player fails before one does. */
     var frameShown by mutableStateOf(false)
     var settingsVisible by mutableStateOf(false)
+
+    /** The size in pixels of the area the picture is shown in, for the scale the settings say it's upscaled by. */
+    var pictureAreaSize by mutableStateOf(IntSize.Zero)
     var episodesDrawerVisible by mutableStateOf(false)
     var subtitleEditorVisible by mutableStateOf(false)
 

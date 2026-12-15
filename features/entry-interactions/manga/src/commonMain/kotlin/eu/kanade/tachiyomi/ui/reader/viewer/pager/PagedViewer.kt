@@ -425,7 +425,7 @@ internal class PagedViewer(
             bindings.dualPageInvertPaged.state.collectAsState().value.effectiveValue,
             bindings.dualPageRotateToFit.state.collectAsState().value.effectiveValue,
             bindings.dualPageRotateToFitInvert.state.collectAsState().value.effectiveValue,
-            bindings.imageEnhancementPreset.state.collectAsState().value.effectiveValue,
+            bindings.pictureEnhancement.preset.state.collectAsState().value.effectiveValue,
         )
     }
 
