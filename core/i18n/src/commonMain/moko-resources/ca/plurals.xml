@@ -20,7 +20,7 @@
         <item quantity="many">Hi ha actualitzacions de %d d’extensions</item>
         <item quantity="other">Hi ha actualitzacions de %d extensions</item>
     </plurals>
-    <plurals name="download_queue_summary">
+    <plurals name="queues_remaining">
         <item quantity="one">En resta %1$s</item>
         <item quantity="many">En resten %1$s</item>
         <item quantity="other">En resten %1$s</item>

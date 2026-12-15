@@ -35,10 +35,10 @@ data object MoreTab : Tab {
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val viewModel = metroViewModel<MoreViewModel>()
-        val downloadQueueState by viewModel.downloadQueueState.collectAsState()
+        val queuesState by viewModel.queuesState.collectAsState()
         val hasNewRecap by viewModel.hasNewRecap.collectAsState()
         MoreScreen(
-            downloadQueueStateProvider = { downloadQueueState },
+            queuesStateProvider = { queuesState },
             downloadedOnly = viewModel.downloadedOnly,
             onDownloadedOnlyChange = { viewModel.downloadedOnly = it },
             incognitoMode = viewModel.incognitoMode,

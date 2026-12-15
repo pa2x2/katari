@@ -9,13 +9,13 @@ import androidx.compose.ui.semantics.semantics
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.Help
 import app.katari.icons.materialsymbols.automirroredrounded.Label
-import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.DownloadDone
 import app.katari.icons.materialsymbols.rounded.Eyeglasses2
 import app.katari.icons.materialsymbols.rounded.Info
 import app.katari.icons.materialsymbols.rounded.Keyboard
 import app.katari.icons.materialsymbols.rounded.QueryStats
 import app.katari.icons.materialsymbols.rounded.Settings
+import app.katari.icons.materialsymbols.rounded.Stacks
 import app.katari.icons.materialsymbols.rounded.Storage
 import app.katari.presentation.kit.content.NotificationBadge
 import app.katari.presentation.kit.layout.RowList
@@ -30,7 +30,7 @@ import app.katari.profiles.ui.switcher.ActiveProfileCard
 import app.katari.sync.ui.status.SyncRow
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
-import eu.kanade.tachiyomi.ui.more.DownloadQueueState
+import eu.kanade.tachiyomi.ui.queues.QueuesState
 import tachiyomi.core.common.Constants
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -38,7 +38,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 fun MoreScreen(
-    downloadQueueStateProvider: () -> DownloadQueueState,
+    queuesStateProvider: () -> QueuesState,
     downloadedOnly: Boolean,
     onDownloadedOnlyChange: (Boolean) -> Unit,
     incognitoMode: Boolean,
@@ -96,31 +96,26 @@ fun MoreScreen(
 
             item {
                 RowGroupItem(RowGroupPosition.First) {
-                    val downloadQueueState = downloadQueueStateProvider()
+                    val queuesState = queuesStateProvider()
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.label_queues),
-                        subtitle = when (downloadQueueState) {
-                            DownloadQueueState.Stopped -> null
-                            is DownloadQueueState.Paused -> {
-                                val pending = downloadQueueState.pending
-                                if (pending == 0) {
-                                    stringResource(MR.strings.paused)
-                                } else {
-                                    "${stringResource(MR.strings.paused)} • ${
-                                        pluralStringResource(
-                                            MR.plurals.download_queue_summary,
-                                            count = pending,
-                                            pending,
-                                        )
-                                    }"
-                                }
-                            }
-                            is DownloadQueueState.Downloading -> {
-                                val pending = downloadQueueState.pending
-                                pluralStringResource(MR.plurals.download_queue_summary, count = pending, pending)
-                            }
+                        subtitle = when (queuesState) {
+                            QueuesState.Empty -> null
+                            is QueuesState.Paused -> "${stringResource(MR.strings.paused)} • ${
+                                pluralStringResource(
+                                    MR.plurals.queues_remaining,
+                                    count = queuesState.pending,
+                                    queuesState.pending,
+                                )
+                            }"
+                            is QueuesState.Running ->
+                                pluralStringResource(
+                                    MR.plurals.queues_remaining,
+                                    count = queuesState.pending,
+                                    queuesState.pending,
+                                )
                         },
-                        icon = MaterialSymbols.Rounded.Download,
+                        icon = MaterialSymbols.Rounded.Stacks,
                         opensPage = true,
                         onPreferenceClick = onClickQueues,
                     )

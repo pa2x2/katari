@@ -16,9 +16,9 @@ import androidx.compose.ui.util.fastForEach
 import app.katari.core.common.HomeScreenTabs
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.Label
-import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.QueryStats
 import app.katari.icons.materialsymbols.rounded.Settings
+import app.katari.icons.materialsymbols.rounded.Stacks
 import app.katari.icons.materialsymbols.rounded.Storage
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.NotificationBadge
@@ -46,9 +46,9 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.Navigator
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
-import eu.kanade.tachiyomi.ui.more.DownloadQueueState
-import eu.kanade.tachiyomi.ui.more.queueState
 import eu.kanade.tachiyomi.ui.queues.QueuesScreen
+import eu.kanade.tachiyomi.ui.queues.QueuesState
+import eu.kanade.tachiyomi.ui.queues.queuesState
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.stats.StatsScreen
 import kotlinx.coroutines.flow.collectLatest
@@ -96,7 +96,7 @@ internal fun HomeSidebar(state: HomeNavigationState, navigator: Navigator) {
                     label = stringResource(page.title),
                     icon = { Icon(imageVector = page.icon, contentDescription = null) },
                     trailing = when (page) {
-                        MorePage.Queues -> rememberDownloadQueueMark()
+                        MorePage.Queues -> rememberQueuesMark()
                         MorePage.Statistics -> rememberHomeTabBadge(HomeScreenTabs.Statistics)
                             ?.let { { HomeTabBadgeContent(it) } }
                         else -> null
@@ -118,7 +118,7 @@ private enum class MorePage(
 ) {
     Queues(
         MR.strings.label_queues,
-        MaterialSymbols.Rounded.Download,
+        MaterialSymbols.Rounded.Stacks,
         ::QueuesScreen,
         { it is QueuesScreen },
     ),
@@ -151,21 +151,21 @@ private enum class MorePage(
 }
 
 /**
- * The download queue's mark at the end of the Downloads row: how many wait while it downloads, and that it's paused
- * with how many while it's paused.
+ * The queues' mark at the end of the Queues row: how many wait while they run, and that they're paused with how many
+ * while they're paused.
  */
 @Composable
-private fun rememberDownloadQueueMark(): (@Composable () -> Unit)? {
+private fun rememberQueuesMark(): (@Composable () -> Unit)? {
     val graph = LocalAppUiGraph.current
-    val queue by produceState<DownloadQueueState>(DownloadQueueState.Stopped, graph) {
-        graph.entryDownloadRuntimeFeature.queueState().collectLatest { value = it }
+    val queue by produceState<QueuesState>(QueuesState.Empty, graph) {
+        queuesState(graph.entryDownloadRuntimeFeature, graph.chapterWorkPresentations).collectLatest { value = it }
     }
     return when (val current = queue) {
-        DownloadQueueState.Stopped -> null
-        is DownloadQueueState.Downloading -> {
+        QueuesState.Empty -> null
+        is QueuesState.Running -> {
             {
                 val description = pluralStringResource(
-                    MR.plurals.download_queue_summary,
+                    MR.plurals.queues_remaining,
                     count = current.pending,
                     current.pending,
                 )
@@ -175,10 +175,10 @@ private fun rememberDownloadQueueMark(): (@Composable () -> Unit)? {
                 )
             }
         }
-        is DownloadQueueState.Paused -> {
+        is QueuesState.Paused -> {
             {
                 Text(
-                    text = stringResource(MR.strings.home_sidebar_downloads_paused, current.pending),
+                    text = stringResource(MR.strings.home_sidebar_queues_paused, current.pending),
                     role = TextRole.Caption,
                     tone = ContentTone.Secondary,
                     maxLines = 1,

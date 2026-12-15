@@ -20,7 +20,7 @@
         <item quantity="few">%d actualizări de extensii sunt disponibile</item>
         <item quantity="other">%d actualizări de extensii sunt disponibile</item>
     </plurals>
-    <plurals name="download_queue_summary">
+    <plurals name="queues_remaining">
         <item quantity="one">%1$s rămasă</item>
         <item quantity="few">%1$s rămase</item>
         <item quantity="other">%1$s rămase</item>
