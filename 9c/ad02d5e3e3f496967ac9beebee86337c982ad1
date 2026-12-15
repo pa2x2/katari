@@ -1,0 +1,83 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsImageEnhancementScreen.kt
+  s_bbf0f2e5b0ee09::t_4d456707d405f3 27-29,82-83
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsVideoEnhancementScreen.kt
+  s_bbf0f2e5b0ee09::t_2a583626d60a26 5-6,8-9,11,15-17,21-23,32,35-39,49-56
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/enhancement/EnhancementModelUser.kt
+  s_bbf0f2e5b0ee09::t_9574c44b5b3cfe 21-22,28,41-42
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/enhancement/ViewerPictureEnhancement.kt
+  s_bbf0f2e5b0ee09::t_392933d5678a61 1-14
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/enhancement/user/UserModelsDialogs.kt
+  s_bbf0f2e5b0ee09::t_1621db5190ea2b 1,13-14,27,44,81,87-101
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/enhancement/user/UserModelsGroup.kt
+  s_bbf0f2e5b0ee09::t_edbdea7ce77485 1,4-7,10,16,19-21,25-26,31-55
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/enhancement/user/UserModelsViewModel.kt
+  s_bbf0f2e5b0ee09::t_b4a2fd9e218067 1,5,7,16,23-24,32,36-38,61,63-65,69,86,92
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/ImageEnhancementModelUser.kt
+  s_bbf0f2e5b0ee09::t_3fe3c702236c78 23
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/videoenhancement/VideoEnhancementModelUser.kt
+  s_bbf0f2e5b0ee09::t_928d72ae14b8a8 23
+core/i18n/src/commonMain/moko-resources/base/plurals.xml
+  s_bbf0f2e5b0ee09::t_d2e07126828088 15-18
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_bbf0f2e5b0ee09::t_fb0a7314ee53df 1530-1536,1545-1547,1555
+features/enhancement/api/src/androidMain/kotlin/app/katari/enhancement/api/preset/PlayerComputeShaders.android.kt
+  s_bbf0f2e5b0ee09::t_b06e86204e8e0f 1-4
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/preset/EnhancementWork.kt
+  s_bbf0f2e5b0ee09::t_7b89eec0f4225e 36-38,43,50-51,54-62,64-66,68-76
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/provider/EnhancementProviderAvailability.kt
+  s_bbf0f2e5b0ee09::t_0edabc65c9f0cf 5,12-13
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/user/UserUpscalers.kt
+  s_bbf0f2e5b0ee09::t_ec68b9e71e21fc 11-14,30-32,55-58,100-105
+features/enhancement/api/src/desktopMain/kotlin/app/katari/enhancement/api/preset/PlayerComputeShaders.desktop.kt
+  s_bbf0f2e5b0ee09::t_0af5e091acad64 1-3
+features/enhancement/providers/anime4k/src/commonMain/kotlin/app/katari/enhancement/provider/anime4k/Anime4KBindings.kt
+  s_bbf0f2e5b0ee09::t_bd9eefbf3e82f5 27-28
+features/enhancement/providers/anime4k/src/commonMain/kotlin/app/katari/enhancement/provider/anime4k/catalog/Anime4KCatalog.kt
+  s_bbf0f2e5b0ee09::t_49c45db087a6cc 50
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/user/LegacyUserUpscalerFolders.kt
+  s_bbf0f2e5b0ee09::t_03e07936110b5e 25
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/user/UserUpscalerCatalog.kt
+  s_bbf0f2e5b0ee09::t_b81e4f02dd9966 7-8,20-26,31-34,38-40,44,47,52-54,61-62,65-66,71-72,76,80-89,92
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/user/UserUpscalerLibrary.kt
+  s_bbf0f2e5b0ee09::t_6789ed7cecc46b 41-43,88,96,99-108,127-138,143-144,206,211,214-223,231-239,266,275
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/user/UserUpscalerPackage.kt
+  s_bbf0f2e5b0ee09::t_75ba27c5c7ec01 16-19,21-27,29-32,39-40,43-51,56,60-81,84-87,92-93
+features/enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/enhancement/provider/sdwebui/catalog/SdWebUiCatalog.kt
+  s_bbf0f2e5b0ee09::t_bdb80dbc4e6482 93
+features/enhancement/runtime/src/commonMain/kotlin/app/katari/enhancement/runtime/video/DefaultVideoEnhancementFeature.kt
+  s_bbf0f2e5b0ee09::t_81d00dffc1f709 5,26,35-44
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/panel/PictureEnhancementPanelRows.kt
+  s_bbf0f2e5b0ee09::t_9fda817f42be20 37-39,57-58,64,67,72
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementPresetAvailability.kt
+  s_bbf0f2e5b0ee09::t_f76258359cd1e6 1-20
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementPresetDialog.kt
+  s_bbf0f2e5b0ee09::t_d2d822e39c533f 58,106
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementPresetStatus.kt
+  s_bbf0f2e5b0ee09::t_da31637e90b2a7 6-7,47-49,84,102
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementPresetSummary.kt
+  s_bbf0f2e5b0ee09::t_32f5ccd80fdcc2 23
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/status/EnhancementStatusRow.kt
+  s_bbf0f2e5b0ee09::t_de6a6ba66274e3 13,67,87
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/user/UserUpscalerPicker.kt
+  s_bbf0f2e5b0ee09::t_c27b5afd2d29e9 25-27,82-88,107
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/user/UserUpscalerPickerDialogs.kt
+  s_bbf0f2e5b0ee09::t_850c9f6fdffd1b 15,36-37,48-49,52-56,59
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/user/UserShaderDirectives.kt
+  s_bbf0f2e5b0ee09::t_56dddb76578a58 1-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9cad02d5e3e3f496967ac9beebee86337c982ad1",
+  "prompts": {},
+  "sessions": {
+    "s_bbf0f2e5b0ee09": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0532b1e4-d90b-463a-9ac5-70ba04a64725",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
