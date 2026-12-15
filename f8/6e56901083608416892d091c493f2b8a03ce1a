@@ -1,0 +1,41 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/enhancement/EnhanceChapterWorkPresentation.kt
+  s_008ad8c73df04c::t_d9e94cfce0de4b 10,70-73,112-116
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/translation/TranslateChapterWorkPresentation.kt
+  s_008ad8c73df04c::t_276cb63044f534 76,119
+core/i18n/src/androidMain/moko-resources/base/strings.xml
+  s_008ad8c73df04c::t_c52bb16da70064 27,48
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_008ad8c73df04c::t_8178611bd14f7a 1696
+core/i18n/src/desktopMain/moko-resources/base/strings.xml
+  s_008ad8c73df04c::t_88121662d0b239 46
+core/platform-presentation/src/androidMain/kotlin/app/katari/platform/presentation/PlatformPresentation.android.kt
+  s_008ad8c73df04c::t_c25fb939b7b765 34-35
+core/platform-presentation/src/commonMain/kotlin/app/katari/platform/presentation/PlatformPresentation.kt
+  s_008ad8c73df04c::t_5b3bf6dd38bb8f 50-51
+core/platform-presentation/src/desktopMain/kotlin/app/katari/platform/presentation/PlatformPresentation.desktop.kt
+  s_008ad8c73df04c::t_43b3b20a27feab 36-37
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/enhance/EntryEnhancePreferences.kt
+  s_008ad8c73df04c::t_ba45c8cf103e80 17
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/enhance/EntryEnhanceBindings.kt
+  s_008ad8c73df04c::t_02495164abdb6f 6,22-23
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/enhance/EntryEnhanceWorkHandler.kt
+  s_008ad8c73df04c::t_f08ea60d5e000c 9,24,43-47
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/MangaReaderScopes.kt
+  s_008ad8c73df04c::t_3b561650f4928a 117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f86e56901083608416892d091c493f2b8a03ce1a",
+  "prompts": {},
+  "sessions": {
+    "s_008ad8c73df04c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "801c491c-2b3e-4358-83d6-24e3bea3e677",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
