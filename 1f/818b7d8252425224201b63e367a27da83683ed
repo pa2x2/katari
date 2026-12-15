@@ -1,0 +1,91 @@
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/named/NamedSettings.kt
+  s_bbf0f2e5b0ee09::t_730bce773e467d 28
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/named/PlayerNamedSettings.kt
+  s_bbf0f2e5b0ee09::t_e808c278704bd1 3,11,13,19
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/named/ReaderNamedSettings.kt
+  s_bbf0f2e5b0ee09::t_3ad68ca954cf61 85-88
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/named/UpscalingNamedSetting.kt
+  s_bbf0f2e5b0ee09::t_b9ca876ae79ed6 1-24
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsImageEnhancementScreen.kt
+  s_bbf0f2e5b0ee09::t_fa24fcc3fcba99 26,73,75-79
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsMainScreen.kt
+  s_bbf0f2e5b0ee09::t_22af0be974c5bb 29,273-278
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsScreens.kt
+  s_bbf0f2e5b0ee09::t_cf42e34700cc69 27
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsVideoEnhancementScreen.kt
+  s_bbf0f2e5b0ee09::t_7cf1ee95de65e7 1-36
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/enhancement/EnhancementModelUser.kt
+  s_bbf0f2e5b0ee09::t_651453bd24ab5f 1-57
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/ImageEnhancementModelUser.kt
+  s_bbf0f2e5b0ee09::t_633a014399a656 11,17-25
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/compare/ImageEnhancementCompareScreen.kt
+  s_bbf0f2e5b0ee09::t_e3ac92da4f7fcd 23,230-231
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/compare/ImageEnhancementCompareViewModel.kt
+  s_bbf0f2e5b0ee09::t_8c5152bf1a6195 67-69
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/user/UserModelsViewModel.kt
+  s_bbf0f2e5b0ee09::t_832b495d2bd90f 34
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/videoenhancement/VideoEnhancementModelUser.kt
+  s_bbf0f2e5b0ee09::t_f1e0b8a86ae0c4 1-25
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_bbf0f2e5b0ee09::t_3801d2049c16e8 1504-1507,1529
+core/icons/material-symbols/src/commonMain/valkyrieResources/rounded/hd.svg
+  s_bbf0f2e5b0ee09::t_286e6b7d5a66c1 1-6
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementOptionDialog.kt
+  s_bbf0f2e5b0ee09::t_ddc45c52768918 1-58
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementPresetApproval.kt
+  s_bbf0f2e5b0ee09::t_395ebb0c18bbfa 1-46
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementPresetNames.kt
+  s_bbf0f2e5b0ee09::t_878a0a9d596d7b 18-21
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementPresetSummary.kt
+  s_bbf0f2e5b0ee09::t_fafc17b5dc19b0 9-12,26
+features/entry-interactions/anime/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_e95049ec160f25 47
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/AnimePlayerGraph.kt
+  s_bbf0f2e5b0ee09::t_fee02c4bb0aed8 15,37
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerActivity.kt
+  s_bbf0f2e5b0ee09::t_9727f155a93870 186
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/picture/VideoPictureEnhancement.kt
+  s_bbf0f2e5b0ee09::t_9fc43455d0bf3f 1-66
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerScreenHost.kt
+  s_bbf0f2e5b0ee09::t_1153b4d9b75034 14,43
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerWatchScreen.kt
+  s_bbf0f2e5b0ee09::t_4ad72be0011daf 343-346
+features/entry-interactions/anime/src/desktopMain/kotlin/eu/kanade/tachiyomi/ui/video/player/DesktopVideoPlayer.kt
+  s_bbf0f2e5b0ee09::t_fa42d97c296f82 39,77,182
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/reader/settings/MangaReaderDisplayDefinitions.kt
+  s_bbf0f2e5b0ee09::t_dacc27e96bc8f0 3,21,35
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/settings/AnimePlayerPreferences.kt
+  s_bbf0f2e5b0ee09::t_8f2faededea9b5 3,286-293,308
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/settings/PictureEnhancementSettings.kt
+  s_bbf0f2e5b0ee09::t_05ddab80ec3c6b 1-68
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/settings/MangaReaderDisplayDefinitions.kt
+  s_bbf0f2e5b0ee09::t_ceeeaecaab91ad 33
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/settings/MangaReaderPreferences.kt
+  s_bbf0f2e5b0ee09::t_5827c5da85d432 10,76-81
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/settings/MangaReaderSettingsBindings.kt
+  s_bbf0f2e5b0ee09::t_592f2d31ec365e 54-58
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/runtime/MangaEnhanceBindings.kt
+  s_bbf0f2e5b0ee09::t_2545816a3a6a63 56-58
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/settings/PageSharpnessSettings.kt
+  s_bbf0f2e5b0ee09::t_90df727eb436b0 10,35-36
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/PlayerScopes.kt
+  s_bbf0f2e5b0ee09::t_a7425905006a39 5-8,23-25
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/enhancement/PictureEnhancementGroup.kt
+  s_bbf0f2e5b0ee09::t_b1f8e158cb3182 1-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1f818b7d8252425224201b63e367a27da83683ed",
+  "prompts": {},
+  "sessions": {
+    "s_bbf0f2e5b0ee09": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0532b1e4-d90b-463a-9ac5-70ba04a64725",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
