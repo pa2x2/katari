@@ -3,6 +3,7 @@ package app.katari.enhancement.runtime.feature
 import app.katari.enhancement.api.preparation.ImageEnhancementPreparation
 import app.katari.enhancement.api.preset.EnhancementPreset
 import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.api.preset.ImageSteps
 import app.katari.enhancement.api.provider.EnhancementBuildAvailability
 import app.katari.enhancement.api.provider.EnhancementProviderId
 import app.katari.enhancement.api.provider.KnownEnhancementProvider
@@ -49,7 +50,6 @@ class TiledEnhancementTest {
         val source = randomPixels(width = 601, height = 1999)
         val feature = DefaultImageEnhancementFeature(
             MutableStateFlow(EnhancementRegistry(listOf(contribution))),
-            backgroundScope,
             NoModels,
             EnhancedImageCache({ directory }, maximumBytes = 1L shl 30),
             Dispatchers.Default,
@@ -152,8 +152,10 @@ class TiledEnhancementTest {
                     PROVIDER,
                     "Chain",
                     "Upscale, then filter",
-                    greySteps = listOf(UPSCALE.catalogEntry.id, FILTER.catalogEntry.id),
-                    colourSteps = listOf(UPSCALE.catalogEntry.id, FILTER.catalogEntry.id),
+                    ImageSteps(
+                        grey = listOf(UPSCALE.catalogEntry.id, FILTER.catalogEntry.id),
+                        colour = listOf(UPSCALE.catalogEntry.id, FILTER.catalogEntry.id),
+                    ),
                 ),
             ),
         )

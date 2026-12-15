@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import app.katari.enhancement.api.preset.ImageSteps
 import app.katari.enhancement.api.provider.runs
 import app.katari.enhancement.ui.preset.EnhancementPresetStatus
 import app.katari.enhancement.ui.status.ImageEnhancementStatusRow
@@ -33,15 +34,15 @@ internal fun ImageEnhancementSettings(
     enhancement: ReaderPageEnhancement,
     bringIntoView: Boolean,
 ) {
-    val feature = enhancement.feature
+    val catalog = enhancement.catalog
     val status by enhancement.status.collectAsState()
     val enhancingPage by enhancement.enhancingPage.collectAsState()
     val hold by enhancement.holds.hold.collectAsState()
     val requester = remember { BringIntoViewRequester() }
     if (bringIntoView) LaunchedEffect(Unit) { requester.bringIntoView() }
 
-    val all by feature.presets.collectAsState()
-    val presets = remember(all) { all.filter { feature.runs(it) } }
+    val all by catalog.presets.collectAsState()
+    val presets = remember(all) { all.filter { it.work is ImageSteps && catalog.runs(it) } }
     val missing = (status as? EnhancementPresetStatus.Unavailable)?.takeIf { it.missing != null }
     val scope = rememberCoroutineScope()
     val off = stringResource(MR.strings.off)
@@ -64,7 +65,7 @@ internal fun ImageEnhancementSettings(
             enhancing = if (enhancingPage) stringResource(MR.strings.image_enhancement_enhancing_page) else null,
             onDownload = enhancement::download,
             onAddModel = picker::launch,
-            onSetUp = { scope.launch { feature.openServerSetup(it) } },
+            onSetUp = { scope.launch { catalog.openServerSetup(it) } },
             hold = hold,
             onResolve = enhancement.holds::resolve,
         )

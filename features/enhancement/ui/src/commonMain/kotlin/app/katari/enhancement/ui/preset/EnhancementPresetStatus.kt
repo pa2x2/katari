@@ -1,6 +1,6 @@
 package app.katari.enhancement.ui.preset
 
-import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.preset.EnhancementPreset
 import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.enhancement.api.provider.runs
@@ -70,7 +70,7 @@ sealed interface EnhancementPresetStatus {
  * user adds and removes models; empty is off.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-fun ImageEnhancementFeature.observePresetStatus(
+fun EnhancementCatalog.observePresetStatus(
     store: ModelArtifactStore,
     upscalers: UserUpscalers,
     preset: String,
@@ -102,7 +102,7 @@ fun ImageEnhancementFeature.observePresetStatus(
 
 /** The states of every preset's models, for a list of the presets to choose from. */
 @OptIn(ExperimentalCoroutinesApi::class)
-fun ImageEnhancementFeature.observePresetModels(
+fun EnhancementCatalog.observePresetModels(
     store: ModelArtifactStore,
 ): Flow<Map<ModelArtifactDescriptor, ModelArtifactState>> =
     presets

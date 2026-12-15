@@ -1,6 +1,6 @@
 package app.katari.enhancement.ui.status
 
-import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.preparation.ImageEnhancementPreparation
 import app.katari.enhancement.api.provider.EnhancementDisclosure
 import app.katari.enhancement.api.provider.EnhancementProviderId
@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.update
  * holds up, as [heldBy] tells, reports it to [report] and runs again each time [attempts] counts up, which [retry]
  * and [allow] do.
  */
-class ImageEnhancementHolds(private val feature: ImageEnhancementFeature) {
+class ImageEnhancementHolds(private val catalog: EnhancementCatalog) {
     private val holds = MutableStateFlow<ImageEnhancementHold?>(null)
     private val declined = MutableStateFlow<EnhancementDisclosure?>(null)
     private val counter = MutableStateFlow(0)
@@ -54,7 +54,7 @@ class ImageEnhancementHolds(private val feature: ImageEnhancementFeature) {
     }
 
     suspend fun allow(disclosure: EnhancementDisclosure) {
-        feature.acknowledge(disclosure)
+        catalog.acknowledge(disclosure)
         retry()
     }
 
@@ -71,5 +71,5 @@ class ImageEnhancementHolds(private val feature: ImageEnhancementFeature) {
         }
     }
 
-    private fun provider(id: EnhancementProviderId) = feature.providers.firstOrNull { it.id == id }
+    private fun provider(id: EnhancementProviderId) = catalog.providers.firstOrNull { it.id == id }
 }

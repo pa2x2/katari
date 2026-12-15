@@ -7,9 +7,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.preset.EnhancementPreset
+import app.katari.enhancement.api.preset.EnhancementPresetGroup
 import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.api.preset.EnhancementWork
 import app.katari.enhancement.api.provider.EnhancementProviderId
 import app.katari.enhancement.api.provider.KnownEnhancementProvider
 import app.katari.enhancement.api.provider.runs
@@ -31,23 +33,27 @@ import app.katari.presentation.kit.theme.TextRole
 import kotlinx.coroutines.flow.flowOf
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
+import kotlin.reflect.KClass
 
 /**
- * The upscaling setting's choices: Off, then each provider's presets under its name, with what each costs. A preset
- * whose models aren't downloaded asks to download them first, and [onSelect] gets the approvals with it; turning the
- * download down keeps [selected], as dismissing does. An added model [selected] picks that this device lacks stays
- * listed with the others, chosen but greyed out. Servers are asked for what they offer as it opens.
+ * The upscaling setting's choices for presets of the [work] kind: Off, then each provider's presets under its name, with
+ * what each costs. Presets a provider groups into one choice are listed once; choosing the group keeps a [selected]
+ * member and otherwise picks the group's first pick. A preset whose models aren't downloaded asks to download them
+ * first, and [onSelect] gets the approvals with it; turning the download down keeps [selected], as dismissing does. An
+ * added model [selected] picks that this device lacks stays listed with the others, chosen but greyed out. Servers are
+ * asked for what they offer as it opens.
  */
 @Composable
 fun EnhancementPresetDialog(
-    feature: ImageEnhancementFeature,
+    catalog: EnhancementCatalog,
+    work: KClass<out EnhancementWork>,
     upscalers: UserUpscalers,
     modelStates: Map<ModelArtifactDescriptor, ModelArtifactState>,
     selected: String,
     onSelect: (preset: String, approvals: List<ModelArtifactDownloadApproval>) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
-    LaunchedEffect(feature) { feature.refreshServers() }
+    LaunchedEffect(catalog) { catalog.refreshServers() }
     var approving by remember { mutableStateOf<EnhancementPresetStatus.Models?>(null) }
     approving?.let { status ->
         ModelArtifactDownloadApprovalDialog(
@@ -57,15 +63,22 @@ fun EnhancementPresetDialog(
         )
         return
     }
-    val presets by feature.presets.collectAsState()
+    val presets by catalog.presets.collectAsState()
     val missing by remember(upscalers, selected, presets) {
-        presets.takeIf { all -> all.none { it.id.value == selected && feature.runs(it) } }
+        presets.takeIf { all -> all.none { it.id.value == selected && catalog.runs(it) } }
             ?.let { runCatching { EnhancementPresetId(selected) }.getOrNull() }
             ?.let(upscalers::description)
             ?: flowOf(null)
     }.collectAsState(null)
-    val options = remember(presets, missing) {
-        presetOptions(feature, presets, missing?.let { PresetOption.Missing(upscalers.provider, it) })
+    val options = remember(presets, work, selected, missing) {
+        presetOptions(
+            catalog,
+            presets.filter { work.isInstance(it.work) },
+            selected,
+            missing?.let {
+                PresetOption.Missing(upscalers.provider, it)
+            },
+        )
     }
     val offLabel = stringResource(MR.strings.off)
     ChoiceDialog(
@@ -75,7 +88,7 @@ fun EnhancementPresetDialog(
             when (option) {
                 PresetOption.Off -> offLabel
                 is PresetOption.Provider -> option.provider.name
-                is PresetOption.Preset -> option.preset.displayName
+                is PresetOption.Preset -> option.title
                 is PresetOption.Missing -> option.model.name
             }
         },
@@ -96,8 +109,10 @@ fun EnhancementPresetDialog(
                     states = modelStates,
                 )
                 PresetRow(
+                    title = option.title,
+                    subtitle = option.subtitle,
                     status = status,
-                    unavailableReason = feature.unavailableReason(option.preset.provider),
+                    unavailableReason = catalog.unavailableReason(option.preset.provider),
                     selected = selected == option.preset.id.value,
                     onClick = {
                         if (status.toDownload.isEmpty()) {
@@ -124,6 +139,8 @@ fun EnhancementPresetDialog(
 
 @Composable
 private fun PresetRow(
+    title: String,
+    subtitle: String,
     status: EnhancementPresetStatus.Models,
     unavailableReason: String?,
     selected: Boolean,
@@ -133,8 +150,8 @@ private fun PresetRow(
     val licences = status.models.map { it.license.name }.distinct()
     val facts = unavailableReason?.let(::listOf) ?: (licences + listOfNotNull(summary?.text))
     ChoiceRow(
-        title = status.preset.displayName,
-        subtitle = status.preset.description,
+        title = title,
+        subtitle = subtitle,
         selected = selected,
         enabled = unavailableReason == null,
         onClick = onClick,
@@ -159,20 +176,35 @@ private sealed interface PresetOption {
 
     data class Provider(val provider: KnownEnhancementProvider) : PresetOption
 
+    /** A preset, or the [group] it belongs to, listed once with the member a choice of it picks. */
     data class Preset(
         val preset: EnhancementPreset,
+        val group: EnhancementPresetGroup?,
         val models: List<ModelArtifactDescriptor>,
-    ) : PresetOption
+    ) : PresetOption {
+        val title: String get() = group?.displayName ?: preset.displayName
+        val subtitle: String get() = group?.description ?: preset.description
+    }
 
     data class Missing(val provider: EnhancementProviderId, val model: UserUpscalerDescription) : PresetOption
 }
 
 private fun presetOptions(
-    feature: ImageEnhancementFeature,
+    catalog: EnhancementCatalog,
     all: List<EnhancementPreset>,
+    selected: String,
     missing: PresetOption.Missing?,
-): List<PresetOption> = listOf(PresetOption.Off) + feature.providers.flatMap { provider ->
-    val presets = all.filter { it.provider == provider.id }.map { PresetOption.Preset(it, feature.models(it.id)) } +
-        listOfNotNull(missing?.takeIf { it.provider == provider.id })
+): List<PresetOption> = listOf(PresetOption.Off) + catalog.providers.flatMap { provider ->
+    val own = all.filter { it.provider == provider.id }
+    val presets = own.mapNotNull { preset ->
+        val group = preset.choice?.group ?: return@mapNotNull PresetOption.Preset(
+            preset,
+            group = null,
+            models = catalog.models(preset.id),
+        )
+        if (preset.id != group.firstPick) return@mapNotNull null
+        val pick = own.firstOrNull { it.id.value == selected && it.choice?.group?.id == group.id } ?: preset
+        PresetOption.Preset(pick, group, catalog.models(pick.id))
+    } + listOfNotNull(missing?.takeIf { it.provider == provider.id })
     if (presets.isEmpty()) emptyList() else listOf(PresetOption.Provider(provider)) + presets
 }

@@ -11,6 +11,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import app.katari.core.image.draw.ImageScaling
 import app.katari.core.image.draw.runtimeShadersSupported
+import app.katari.enhancement.api.preset.ImageSteps
 import app.katari.enhancement.api.provider.runs
 import app.katari.enhancement.ui.compare.ImageCompare
 import app.katari.enhancement.ui.status.ImageEnhancementDisclosureDialog
@@ -144,7 +145,7 @@ private fun LazyListScope.comparisonChoices(
             },
             onDownload = model::download,
             onAddModel = onAddModel,
-            onSetUp = { scope.launch { model.feature.openServerSetup(it) } },
+            onSetUp = { scope.launch { model.catalog.openServerSetup(it) } },
             hold = hold,
             onResolve = model.holds::resolve,
         )
@@ -157,14 +158,14 @@ private fun LazyListScope.comparisonChoices(
 
 @Composable
 private fun UpscalingChoice(model: ImageEnhancementCompareViewModel, comparison: ImageComparison) {
-    val feature = model.feature
-    val all by feature.presets.collectAsState()
-    val presets = remember(all) { all.filter { feature.runs(it) } }
+    val catalog = model.catalog
+    val all by catalog.presets.collectAsState()
+    val presets = remember(all) { all.filter { it.work is ImageSteps && catalog.runs(it) } }
     val selected by model.preset.collectAsState()
     val compute by metroViewModel<ModelComputeViewModel>().status.collectAsState()
     val onServer = remember(all, selected) {
         all.firstOrNull { it.id.value == selected }
-            ?.let { preset -> feature.providers.firstOrNull { it.id == preset.provider } }
+            ?.let { preset -> catalog.providers.firstOrNull { it.id == preset.provider } }
             ?.usesNetwork == true
     }
     ChipsRow(

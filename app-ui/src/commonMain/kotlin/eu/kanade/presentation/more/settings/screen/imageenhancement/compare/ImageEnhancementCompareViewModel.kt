@@ -3,6 +3,7 @@ package eu.kanade.presentation.more.settings.screen.imageenhancement.compare
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.enhancement.api.preparation.ImageEnhancementPreparation
 import app.katari.enhancement.api.preset.EnhancementPresetId
@@ -52,7 +53,8 @@ import kotlin.time.Duration
 @ViewModelKey
 @ContributesIntoMap(AppUiScope::class)
 class ImageEnhancementCompareViewModel(
-    val feature: ImageEnhancementFeature,
+    val catalog: EnhancementCatalog,
+    private val feature: ImageEnhancementFeature,
     val userUpscalers: UserUpscalers,
     val files: StorageFileResolver,
     private val store: ModelArtifactStore,
@@ -68,10 +70,10 @@ class ImageEnhancementCompareViewModel(
 
     private val picture = MutableStateFlow<PickedImage?>(null)
 
-    val holds = ImageEnhancementHolds(feature)
+    val holds = ImageEnhancementHolds(catalog)
 
     val status: StateFlow<EnhancementPresetStatus> = preset.changes()
-        .flatMapLatest { feature.observePresetStatus(store, userUpscalers, it) }
+        .flatMapLatest { catalog.observePresetStatus(store, userUpscalers, it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, EnhancementPresetStatus.Off)
 
     private val runnablePreset = status

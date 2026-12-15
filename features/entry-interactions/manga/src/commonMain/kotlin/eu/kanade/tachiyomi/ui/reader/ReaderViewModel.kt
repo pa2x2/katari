@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.power.PowerSource
+import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.enhancement.api.user.UserUpscalers
 import app.katari.entry.interactions.child.EntryChildListFeature
@@ -196,6 +197,7 @@ internal class ReaderViewModel(
     newChaptersFeature: EntryNewChaptersFeature,
     ttsFeature: TtsFeature,
     textRecognitionFeature: TextRecognitionFeature,
+    enhancementCatalog: EnhancementCatalog,
     imageEnhancementFeature: ImageEnhancementFeature,
     userUpscalers: UserUpscalers,
     storageFiles: StorageFileResolver,
@@ -242,6 +244,7 @@ internal class ReaderViewModel(
     )
 
     val pageEnhancement = ReaderPageEnhancement(
+        catalog = enhancementCatalog,
         feature = imageEnhancementFeature,
         userUpscalers = userUpscalers,
         files = storageFiles,

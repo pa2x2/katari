@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.enhance
 
-import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkHandler
@@ -21,7 +21,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 internal class EntryEnhanceWorkHandler(
     private val enhance: EntryEnhanceInteraction,
     override val preferences: EntryEnhancePreferences,
-    private val enhancement: () -> ImageEnhancementFeature,
+    private val catalog: () -> EnhancementCatalog,
 ) : EntryChapterWorkHandler {
     override val kind: EntryChapterWorkKind = EntryEnhanceFeature.KIND
 
@@ -41,9 +41,9 @@ internal class EntryEnhanceWorkHandler(
     override fun turnedOff(entry: Entry): Flow<Boolean> = enhance.upscalingOn(entry).map { !it }
 
     override fun usesNetwork(setup: String): Boolean {
-        val feature = enhancement()
-        val provider = feature.presets.value.firstOrNull { it.id.value == setup }?.provider ?: return false
-        return feature.providers.any { it.id == provider && it.usesNetwork }
+        val catalog = catalog()
+        val provider = catalog.presets.value.firstOrNull { it.id.value == setup }?.provider ?: return false
+        return catalog.providers.any { it.id == provider && it.usesNetwork }
     }
 
     override suspend fun doneChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long> =

@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.enhance
 
-import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFeatures
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkHandler
 import app.katari.entry.interactions.runtime.EntryInteractions
@@ -19,8 +19,8 @@ object EntryEnhanceBindings {
     internal fun handler(
         interactions: EntryInteractions,
         preferences: EntryEnhancePreferences,
-        enhancement: () -> ImageEnhancementFeature,
-    ): EntryEnhanceWorkHandler = EntryEnhanceWorkHandler(interactions.enhance, preferences, enhancement)
+        catalog: () -> EnhancementCatalog,
+    ): EntryEnhanceWorkHandler = EntryEnhanceWorkHandler(interactions.enhance, preferences, catalog)
 
     @Provides
     @IntoSet

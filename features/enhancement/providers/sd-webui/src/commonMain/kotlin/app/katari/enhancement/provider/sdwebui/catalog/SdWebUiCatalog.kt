@@ -2,6 +2,7 @@ package app.katari.enhancement.provider.sdwebui.catalog
 
 import app.katari.enhancement.api.preset.EnhancementPreset
 import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.api.preset.ImageSteps
 import app.katari.enhancement.api.provider.EnhancementBuildAvailability
 import app.katari.enhancement.api.provider.EnhancementDisclosure
 import app.katari.enhancement.api.provider.EnhancementProviderId
@@ -66,8 +67,7 @@ internal object SdWebUiCatalog {
                     provider = provider.id,
                     displayName = step.displayName,
                     description = step.description,
-                    greySteps = listOf(step.id),
-                    colourSteps = listOf(step.id),
+                    work = ImageSteps(grey = listOf(step.id), colour = listOf(step.id)),
                 )
             },
             server = server,

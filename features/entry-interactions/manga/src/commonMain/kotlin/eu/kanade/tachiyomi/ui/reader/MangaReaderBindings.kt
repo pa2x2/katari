@@ -8,6 +8,7 @@ import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.power.PowerSource
+import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.enhancement.api.user.UserUpscalers
 import app.katari.entry.interactions.child.EntryChildListFeature
@@ -116,6 +117,7 @@ object MangaReaderBindings {
         newChaptersFeature: EntryNewChaptersFeature,
         ttsFeature: TtsFeature,
         textRecognitionFeature: TextRecognitionFeature,
+        enhancementCatalog: EnhancementCatalog,
         imageEnhancementFeature: ImageEnhancementFeature,
         userUpscalers: UserUpscalers,
         storageFiles: StorageFileResolver,
@@ -158,6 +160,7 @@ object MangaReaderBindings {
             newChaptersFeature = newChaptersFeature,
             ttsFeature = ttsFeature,
             textRecognitionFeature = textRecognitionFeature,
+            enhancementCatalog = enhancementCatalog,
             imageEnhancementFeature = imageEnhancementFeature,
             userUpscalers = userUpscalers,
             storageFiles = storageFiles,

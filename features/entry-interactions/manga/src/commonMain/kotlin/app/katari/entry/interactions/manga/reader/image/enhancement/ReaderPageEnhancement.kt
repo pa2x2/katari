@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.manga.reader.image.enhancement
 
+import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.enhancement.api.result.KeptEnhancedImages
@@ -43,6 +44,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class ReaderPageEnhancement(
+    val catalog: EnhancementCatalog,
     val feature: ImageEnhancementFeature,
     val userUpscalers: UserUpscalers,
     val files: StorageFileResolver,
@@ -53,7 +55,7 @@ internal class ReaderPageEnhancement(
 ) {
     private val enhancing = MutableStateFlow(emptyList<ReaderPage>())
     private val shown = MutableStateFlow(emptyList<ReaderPage>())
-    val holds = ImageEnhancementHolds(feature)
+    val holds = ImageEnhancementHolds(catalog)
 
     /**
      * The pages being enhanced now, from when they wait for their turn until their enhanced version is handed to the
@@ -70,7 +72,7 @@ internal class ReaderPageEnhancement(
     private val seriesStatus = settings.filterNotNull().flatMapLatest { bindings ->
         val preset = bindings.imageEnhancementPreset
         preset.state.map { it.effectiveValue }.distinctUntilChanged()
-            .flatMapLatest { feature.observePresetStatus(store, userUpscalers, it) }
+            .flatMapLatest { catalog.observePresetStatus(store, userUpscalers, it) }
             .map { SeriesStatus(preset.entryId, it) }
     }.shareIn(scope, SharingStarted.Eagerly, replay = 1)
 

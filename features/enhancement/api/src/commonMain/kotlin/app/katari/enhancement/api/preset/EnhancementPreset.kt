@@ -1,7 +1,6 @@
 package app.katari.enhancement.api.preset
 
 import app.katari.enhancement.api.provider.EnhancementProviderId
-import app.katari.enhancement.api.step.ImageEnhancementStepId
 
 @JvmInline
 value class EnhancementPresetId(
@@ -16,32 +15,20 @@ value class EnhancementPresetId(
     }
 }
 
-/** Whether an image is drawn in shades of grey, as most manga pages are, or in colour. */
-enum class ImageColouring {
-    Grey,
-    Colour,
-}
-
 /**
- * Steps [provider] recommends, run in order. Models do best on what they were trained on, so grey and colour images
- * each name their own steps.
+ * What [provider] offers to choose: [work] says what runs it, and [choice] places it among the provider's other
+ * presets when they are offered together as one choice.
  */
 data class EnhancementPreset(
     val id: EnhancementPresetId,
     val provider: EnhancementProviderId,
     val displayName: String,
     val description: String,
-    val greySteps: List<ImageEnhancementStepId>,
-    val colourSteps: List<ImageEnhancementStepId>,
+    val work: EnhancementWork,
+    val choice: EnhancementPresetChoice? = null,
 ) {
     init {
         require(displayName.isNotBlank())
         require(description.isNotBlank())
-        require(greySteps.isNotEmpty() && colourSteps.isNotEmpty())
-    }
-
-    fun steps(colouring: ImageColouring): List<ImageEnhancementStepId> = when (colouring) {
-        ImageColouring.Grey -> greySteps
-        ImageColouring.Colour -> colourSteps
     }
 }

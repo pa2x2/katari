@@ -3,8 +3,10 @@ package app.katari.enhancement.runtime.di
 import app.katari.core.image.encode.writeLossy
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.storage.AppPrivateDirectories
+import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.enhancement.runtime.cache.EnhancedImageCache
+import app.katari.enhancement.runtime.catalog.DefaultEnhancementCatalog
 import app.katari.enhancement.runtime.feature.DefaultImageEnhancementFeature
 import app.katari.enhancement.runtime.registry.EnhancementRegistry
 import app.katari.enhancement.spi.contribution.EnhancementProviderContribution
@@ -35,17 +37,33 @@ interface EnhancementProviderMultibindings {
 
 @ContributesTo(AppScope::class)
 @BindingContainer
-object ImageEnhancementBindings {
+object EnhancementBindings {
+    @Provides
+    @SingleIn(AppScope::class)
+    internal fun defaultCatalog(
+        providers: Set<EnhancementProviderSource>,
+        @AppCoroutineScope scope: CoroutineScope,
+    ): DefaultEnhancementCatalog = DefaultEnhancementCatalog(
+        registries(
+            providers.map {
+                it.contribution
+            },
+            scope,
+        ),
+        scope,
+    )
+
+    @Provides
+    internal fun catalog(catalog: DefaultEnhancementCatalog): EnhancementCatalog = catalog
+
     @Provides
     @SingleIn(AppScope::class)
     internal fun feature(
         directories: AppPrivateDirectories,
-        providers: Set<EnhancementProviderSource>,
+        catalog: DefaultEnhancementCatalog,
         modelStore: ModelArtifactStore,
-        @AppCoroutineScope scope: CoroutineScope,
     ): ImageEnhancementFeature = DefaultImageEnhancementFeature(
-        catalog = catalog(providers.map { it.contribution }, scope),
-        scope = scope,
+        catalog = catalog.registries,
         modelStore = modelStore,
         cache = EnhancedImageCache(
             directory = { File(directories.cache, CACHE_DIRECTORY) },
@@ -60,7 +78,7 @@ object ImageEnhancementBindings {
 }
 
 /** The providers' contributions as they are now, read again whenever one changes. */
-private fun catalog(
+private fun registries(
     contributions: List<StateFlow<EnhancementProviderContribution>>,
     scope: CoroutineScope,
 ): StateFlow<EnhancementRegistry> {

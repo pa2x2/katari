@@ -6,17 +6,12 @@ import app.katari.enhancement.api.preparation.ImageEnhancementPreparation
 import app.katari.enhancement.api.preparation.ImageEnhancementRequirement
 import app.katari.enhancement.api.preparation.ReadyImageEnhancement
 import app.katari.enhancement.api.preset.EnhancementPreset
-import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.enhancement.api.preset.ImageColouring
-import app.katari.enhancement.api.provider.EnhancementDisclosure
-import app.katari.enhancement.api.provider.EnhancementProviderId
-import app.katari.enhancement.api.provider.KnownEnhancementProvider
+import app.katari.enhancement.api.preset.ImageSteps
 import app.katari.enhancement.api.request.ImageEnhancementRequest
 import app.katari.enhancement.api.result.EnhancedImage
 import app.katari.enhancement.api.result.ImageEnhancementExecution
 import app.katari.enhancement.api.result.KeptEnhancedImages
-import app.katari.enhancement.api.server.ImageEnhancementServer
-import app.katari.enhancement.api.server.ImageEnhancementServerUpscaler
 import app.katari.enhancement.api.step.ImageEnhancementStepId
 import app.katari.enhancement.runtime.cache.EnhancedImageCache
 import app.katari.enhancement.runtime.cache.EnhancementCacheKey
@@ -32,7 +27,6 @@ import app.katari.enhancement.spi.server.ImageEnhancementServerUnreachable
 import app.katari.enhancement.spi.step.ImageEnhancementStep
 import app.katari.enhancement.spi.step.ImageEnhancementStepAvailability
 import app.katari.model.artifacts.api.ModelArtifactStore
-import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.state.InstalledModelArtifact
 import app.katari.model.artifacts.api.state.InstalledModelArtifacts
 import app.katari.model.image.ArgbPixels
@@ -43,19 +37,8 @@ import app.katari.model.image.readPixels
 import app.katari.model.image.release
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.OutputStream
 import kotlin.time.Duration
@@ -68,7 +51,6 @@ import kotlin.time.TimeSource
  */
 internal class DefaultImageEnhancementFeature(
     private val catalog: StateFlow<EnhancementRegistry>,
-    scope: CoroutineScope,
     private val modelStore: ModelArtifactStore,
     private val cache: EnhancedImageCache,
     private val ioDispatcher: CoroutineDispatcher,
@@ -79,62 +61,22 @@ internal class DefaultImageEnhancementFeature(
 
     private val registry: EnhancementRegistry get() = catalog.value
 
-    override val providers: List<KnownEnhancementProvider> get() = registry.providers
-
-    override val presets: StateFlow<List<EnhancementPreset>> =
-        catalog.map { it.presets }.stateIn(scope, SharingStarted.Eagerly, registry.presets)
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    override val servers: Flow<List<ImageEnhancementServer>> = catalog.flatMapLatest { registry ->
-        if (registry.servers.isEmpty()) {
-            flowOf(emptyList())
-        } else {
-            combine(
-                registry.servers.map { (provider, setup) ->
-                    setup.connection.map { ImageEnhancementServer(provider, it) }
-                },
-            ) { it.toList() }
-        }
-    }
-
-    override suspend fun openServerSetup(provider: EnhancementProviderId) {
-        registry.servers.firstOrNull { (known, _) -> known.id == provider }?.second?.open()
-    }
-
-    override suspend fun acknowledge(disclosure: EnhancementDisclosure) {
-        registry.servers.firstOrNull { (known, _) -> known.id == disclosure.provider }?.second?.acknowledge()
-    }
-
-    override fun serverUpscaler(preset: EnhancementPresetId): ImageEnhancementServerUpscaler? =
-        registry.servers.firstNotNullOfOrNull { (provider, setup) ->
-            setup.upscalerName(preset)?.let { ImageEnhancementServerUpscaler(provider, it) }
-        }
-
-    override suspend fun refreshServers() = coroutineScope {
-        registry.servers.forEach { (_, setup) -> launch { setup.refresh() } }
-    }
-
-    override fun models(preset: EnhancementPresetId): List<ModelArtifactDescriptor> {
-        val known = registry.preset(preset) ?: return emptyList()
-        return (known.greySteps + known.colourSteps).distinct()
-            .flatMap { registry.step(it)?.models.orEmpty() }
-            .distinct()
-    }
-
     override suspend fun prepare(request: ImageEnhancementRequest): ImageEnhancementPreparation {
         val preset = registry.preset(request.preset)
+            ?: return ImageEnhancementPreparation.PresetUnavailable(request.preset)
+        val work = preset.work as? ImageSteps
             ?: return ImageEnhancementPreparation.PresetUnavailable(request.preset)
         val shown = request.shownSize
         if (shown != null && request.image.size.width >= shown.width && request.image.size.height >= shown.height) {
             return ImageEnhancementPreparation.NotNeeded
         }
-        val steps = (preset.greySteps + preset.colourSteps).distinct().associateWith { id ->
+        val steps = work.all.associateWith { id ->
             registry.step(id) ?: return ImageEnhancementPreparation.PresetUnavailable(preset.id)
         }
         steps.values.forEach { step -> requirement(step)?.let { return it } }
         val missing = steps.values.flatMap { it.models }.distinct().filter { modelStore.installed(it) == null }
         if (missing.isNotEmpty()) return ImageEnhancementPreparation.ModelsRequired(preset, missing)
-        return ImageEnhancementPreparation.Ready(PreparedEnhancement(request, preset, steps), preset)
+        return ImageEnhancementPreparation.Ready(PreparedEnhancement(request, preset, work, steps), preset)
     }
 
     private suspend fun requirement(step: ImageEnhancementStep): ImageEnhancementRequirement? =
@@ -193,7 +135,7 @@ internal class DefaultImageEnhancementFeature(
         val image = prepared.request.image
         return try {
             val colouring = withContext(inferenceDispatcher) { image.colouring() }
-            val chain = prepared.preset.steps(colouring).map(prepared.steps::getValue)
+            val chain = prepared.work.steps(colouring).map(prepared.steps::getValue)
             val key = cacheKey(image, prepared.preset, colouring, chain, installed)
             block(key, image) { turn ->
                 run(turn, image, colouring, StepChain(chain), InstalledModelArtifacts(installed))
@@ -299,6 +241,7 @@ internal class DefaultImageEnhancementFeature(
     private class PreparedEnhancement(
         val request: ImageEnhancementRequest,
         val preset: EnhancementPreset,
+        val work: ImageSteps,
         val steps: Map<ImageEnhancementStepId, ImageEnhancementStep>,
     ) : ReadyImageEnhancement
 

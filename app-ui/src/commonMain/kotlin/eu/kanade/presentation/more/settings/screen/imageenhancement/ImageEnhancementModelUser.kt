@@ -1,7 +1,7 @@
 package eu.kanade.presentation.more.settings.screen.imageenhancement
 
 import androidx.compose.runtime.Composable
-import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.entry.interactions.media.EntryViewerSettingsFeature
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
@@ -24,11 +24,11 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Inject
 @ContributesIntoSet(AppScope::class)
 class ImageEnhancementModelUser(
-    private val feature: ImageEnhancementFeature,
+    private val catalog: EnhancementCatalog,
     private val viewerSettings: () -> EntryViewerSettingsFeature,
 ) : ModelArtifactUser {
     override val knownModels: Set<ModelArtifactId> by lazy {
-        feature.presets.value.flatMap { feature.models(it.id) }.mapTo(mutableSetOf()) { it.id }
+        catalog.presets.value.flatMap { catalog.models(it.id) }.mapTo(mutableSetOf()) { it.id }
     }
 
     override fun observeUses(): Flow<Map<ModelArtifactId, ModelArtifactUse>> {
@@ -36,7 +36,7 @@ class ImageEnhancementModelUser(
             .firstOrNull() ?: return flowOf(emptyMap())
         return manga.display.imageEnhancementPreset.profilePreference.changes().map { preset ->
             if (preset.isEmpty()) return@map emptyMap()
-            feature.models(EnhancementPresetId(preset)).associate { it.id to UpscalingUse }
+            catalog.models(EnhancementPresetId(preset)).associate { it.id to UpscalingUse }
         }
     }
 

@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.manga.runtime
 
 import app.katari.core.archive.ArchiveOpener
+import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.entry.interactions.enhance.EntryEnhanceProcessor
 import app.katari.entry.interactions.manga.download.DownloadProvider
@@ -38,6 +39,7 @@ object MangaEnhanceBindings {
         sourceManager: SourceManager,
         store: () -> MangaChapterEnhancementStore,
         downloadProvider: () -> DownloadProvider,
+        catalog: () -> EnhancementCatalog,
         feature: () -> ImageEnhancementFeature,
         models: () -> ModelArtifactStore,
         settings: () -> MangaReaderSettings,
@@ -46,6 +48,7 @@ object MangaEnhanceBindings {
         sourceManager = sourceManager,
         store = store,
         pages = { MangaDownloadedChapterPages(archives, downloadProvider()) },
+        catalog = catalog,
         feature = feature,
         models = models,
         // The entry's overrides load before its binding starts, so the first value is already the series' own

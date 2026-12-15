@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.manga.enhancement.background
 
 import app.katari.core.image.decode.ImageRegionDecoder
+import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.enhancement.api.preparation.ImageEnhancementPreparation
 import app.katari.enhancement.api.preparation.ImageEnhancementRequirement
@@ -43,6 +44,7 @@ internal class MangaEntryEnhanceProcessor(
     private val sourceManager: SourceManager,
     private val store: () -> MangaChapterEnhancementStore,
     private val pages: () -> MangaDownloadedChapterPages,
+    private val catalog: () -> EnhancementCatalog,
     private val feature: () -> ImageEnhancementFeature,
     private val models: () -> ModelArtifactStore,
     private val seriesPreset: (Entry) -> Flow<String>,
@@ -53,8 +55,8 @@ internal class MangaEntryEnhanceProcessor(
     override suspend fun prepare(entry: Entry): EntryEnhancePreparation {
         val preset = seriesPreset(entry).first().takeIf(String::isNotEmpty)?.let(::EnhancementPresetId)
             ?: return EntryEnhancePreparation.Off
-        val known = feature().presets.value.any { it.id == preset }
-        val missing = feature().models(preset).any { models().installed(it) == null }
+        val known = catalog().presets.value.any { it.id == preset }
+        val missing = catalog().models(preset).any { models().installed(it) == null }
         return if (known && !missing) EntryEnhancePreparation.Ready(preset) else EntryEnhancePreparation.NeedsSetup
     }
 

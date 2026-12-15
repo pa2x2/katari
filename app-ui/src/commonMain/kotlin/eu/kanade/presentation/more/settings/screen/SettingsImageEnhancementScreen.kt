@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.core.image.draw.ImageScaling
 import app.katari.core.image.draw.runtimeShadersSupported
+import app.katari.enhancement.api.preset.ImageSteps
 import app.katari.enhancement.ui.preset.EnhancementPresetDialog
 import app.katari.enhancement.ui.preset.EnhancementPresetStatus
 import app.katari.enhancement.ui.preset.enhancementPresetSummary
@@ -58,7 +59,7 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
     override fun getPreferences(): List<Preference> {
         val navigator = LocalNavigator.currentOrThrow
         val graph = LocalAppUiGraph.current
-        val feature = graph.imageEnhancementFeature
+        val catalog = graph.enhancementCatalog
         val store = graph.modelArtifactStore
         val binder = graph.viewerSettingBinder
         val display = (viewerSurfaceSettings(MangaReaderSettings.PROVIDER_ID) as MangaReaderSettings).display
@@ -71,8 +72,8 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
         }
         val preset by presetPreference.collectPreferenceAsState()
         val userModels = metroViewModel<UserModelsViewModel>()
-        val status by remember(feature, store, userModels, preset) {
-            feature.observePresetStatus(store, userModels.upscalers, preset)
+        val status by remember(catalog, store, userModels, preset) {
+            catalog.observePresetStatus(store, userModels.upscalers, preset)
         }.collectAsState(EnhancementPresetStatus.Off)
         val stored by remember(store, graph) { store.observeStoredModels(graph.modelArtifactUsers) }
             .collectAsState(null)
@@ -80,7 +81,7 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
         val computeStatus by compute.status.collectAsState()
         val models by userModels.upscalers.models.collectAsState()
         val adding by userModels.upscalers.adding.collectAsState()
-        val servers by feature.servers.collectAsState(emptyList())
+        val servers by catalog.servers.collectAsState(emptyList())
         val scope = rememberCoroutineScope()
         val modelPicker = rememberUserUpscalerPicker(userModels.upscalers, userModels.files)
         UserUpscalerPickerDialogs(modelPicker)
@@ -90,11 +91,12 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
         var retrying by rememberSaveable { mutableStateOf(false) }
         var choosingCompute by rememberSaveable { mutableStateOf(false) }
         if (choosingPreset) {
-            val modelStates by remember(feature, store) {
-                feature.observePresetModels(store)
+            val modelStates by remember(catalog, store) {
+                catalog.observePresetModels(store)
             }.collectAsState(emptyMap())
             EnhancementPresetDialog(
-                feature = feature,
+                catalog = catalog,
+                work = ImageSteps::class,
                 upscalers = userModels.upscalers,
                 modelStates = modelStates,
                 selected = preset,
@@ -158,7 +160,7 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
             ),
             serversGroup(
                 servers = servers,
-                onOpen = { server -> scope.launch { feature.openServerSetup(server.provider.id) } },
+                onOpen = { server -> scope.launch { catalog.openServerSetup(server.provider.id) } },
             ),
             onDeviceModelsGroup(
                 compute = computeStatus?.let { modelComputeSummary(it) },

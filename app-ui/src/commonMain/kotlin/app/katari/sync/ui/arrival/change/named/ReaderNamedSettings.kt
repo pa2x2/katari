@@ -1,6 +1,6 @@
 package app.katari.sync.ui.arrival.change.named
 
-import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.entry.interactions.media.EntryViewerSettingsFeature
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
@@ -22,11 +22,11 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun readerNamedSettings(
     viewerSettings: EntryViewerSettingsFeature,
     profileStore: ProfileStore,
-    imageEnhancement: ImageEnhancementFeature,
+    enhancement: EnhancementCatalog,
 ): List<NamedSetting> {
     val surfaces = viewerSettings.destinations.map { it.settings }
     return surfaces.filterIsInstance<MangaReaderSettings>().firstOrNull()?.let {
-        mangaReader(it, profileStore, imageEnhancement)
+        mangaReader(it, profileStore, enhancement)
     }.orEmpty() +
         surfaces.filterIsInstance<BookDocumentReaderSettings>().firstOrNull()?.let {
             bookReader(it, profileStore)
@@ -49,7 +49,7 @@ internal fun readerSettingsNotOffered(
 private fun mangaReader(
     manga: MangaReaderSettings,
     profileStore: ProfileStore,
-    imageEnhancement: ImageEnhancementFeature,
+    enhancement: EnhancementCatalog,
 ): List<NamedSetting> {
     val colorFilter = manga.colorFilter
     return listOfNotNull(
@@ -91,9 +91,9 @@ private fun mangaReader(
             if (id.isEmpty()) {
                 stringResource(MR.strings.off)
             } else {
-                imageEnhancement.presets.value.firstOrNull { it.id.value == id }?.displayName
+                enhancement.presets.value.firstOrNull { it.id.value == id }?.displayName
                     ?: runCatching { EnhancementPresetId(id) }.getOrNull()
-                        ?.let(imageEnhancement::serverUpscaler)?.name
+                        ?.let(enhancement::serverUpscaler)?.name
                     ?: id
             }
         },

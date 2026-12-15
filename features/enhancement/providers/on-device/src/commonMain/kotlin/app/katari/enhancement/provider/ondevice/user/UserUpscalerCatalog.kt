@@ -2,6 +2,7 @@ package app.katari.enhancement.provider.ondevice.user
 
 import app.katari.enhancement.api.preset.EnhancementPreset
 import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.api.preset.ImageSteps
 import app.katari.enhancement.api.provider.EnhancementBuildAvailability
 import app.katari.enhancement.api.provider.EnhancementProviderId
 import app.katari.enhancement.api.provider.KnownEnhancementProvider
@@ -67,8 +68,7 @@ internal object UserUpscalerCatalog {
                     provider = provider.id,
                     displayName = stored.model.description.name,
                     description = step.description,
-                    greySteps = listOf(step.id),
-                    colourSteps = listOf(step.id),
+                    work = ImageSteps(grey = listOf(step.id), colour = listOf(step.id)),
                 )
             },
             order = 1,
