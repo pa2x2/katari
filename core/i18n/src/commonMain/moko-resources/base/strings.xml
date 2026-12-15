@@ -1493,9 +1493,9 @@
     <string name="image_scaling_fsr_1" translatable="false">FSR 1</string>
     <string name="pref_image_upscaling">Upscaling</string>
     <string name="image_enhancement_title">Image enhancement</string>
-    <string name="image_enhancement_settings_summary">Upscaling and downloaded models</string>
+    <string name="image_enhancement_settings_summary">Upscaling, scaling filter, sharpening, and downloaded models</string>
     <string name="image_enhancement_reader_pages">Pages in the reader</string>
-    <string name="image_enhancement_reader_pages_info">Every series starts with this. A series can change it in the reader\'s Appearance tab.</string>
+    <string name="image_enhancement_reader_pages_info">Every series starts with these. A series can change them in the reader\'s Appearance tab.</string>
     <!-- A series' upscaling names a model this device doesn't have, such as one imported on another device -->
     <string name="image_enhancement_model_missing">Uses a model that isn\'t on this device</string>
     <!-- Takes the download's size -->

@@ -8,7 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import app.katari.core.image.draw.ImageScaling
+import app.katari.core.image.draw.runtimeShadersSupported
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
+import app.katari.entry.interactions.reader.settings.titleRes
 import app.katari.entry.viewer.settings.asProfilePreference
 import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetDialog
 import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
@@ -50,6 +53,10 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
         val display = (viewerSurfaceSettings(MangaReaderSettings.PROVIDER_ID) as MangaReaderSettings).display
         val presetPreference = remember(binder, display) {
             binder.bind(display.imageEnhancementPreset).asProfilePreference()
+        }
+        val scalingPreference = remember(binder, display) { binder.bind(display.imageScaling).asProfilePreference() }
+        val sharpeningPreference = remember(binder, display) {
+            binder.bind(display.imageSharpening).asProfilePreference()
         }
         val preset by presetPreference.collectPreferenceAsState()
         val status by remember(feature, store, preset) { feature.observePresetStatus(store, preset) }
@@ -101,6 +108,21 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
                         storedPreference = presetPreference,
                         // A failed download is retried from its row, as the download screens retry theirs
                         onClick = { if (failed != null) retrying = true else choosingPreset = true },
+                    ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = scalingPreference,
+                        entries = ImageScaling.entries.associateWith { stringResource(it.titleRes) },
+                        title = stringResource(MR.strings.pref_image_scaling_filter),
+                        visible = runtimeShadersSupported,
+                    ),
+                    Preference.PreferenceItem.SliderPreference(
+                        preference = sharpeningPreference,
+                        valueRange = MangaReaderSettings.IMAGE_SHARPENING_STEPS,
+                        title = stringResource(MR.strings.pref_image_sharpening),
+                        valueText = {
+                            if (it == 0) stringResource(MR.strings.off) else stringResource(MR.strings.percent, it)
+                        },
+                        visible = runtimeShadersSupported,
                     ),
                     Preference.PreferenceItem.InfoPreference(
                         title = stringResource(MR.strings.image_enhancement_reader_pages_info),
