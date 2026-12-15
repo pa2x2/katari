@@ -14,8 +14,7 @@ class EntryEnhancePreferences(
     override val onlyWhileCharging: Preference<Boolean> =
         preferenceStore.getBoolean("enhance_only_while_charging", false)
 
-    // Every upscaler runs on the device, so enhancing never waits for Wi-Fi
-    override val onlyOverWifi: Preference<Boolean>? = null
+    override val onlyOverWifi: Preference<Boolean> = preferenceStore.getBoolean("enhance_only_over_wifi", true)
 
     override val queuePaused: Preference<Boolean> = preferenceStore.getBoolean("enhance_queue_paused", false)
 }

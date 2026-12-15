@@ -43,7 +43,7 @@
     <string name="connected_to_wifi">Only on Wi-Fi</string>
     <string name="pref_load_ahead_only_unmetered">Load ahead only on unmetered networks</string>
     <string name="pref_load_ahead_only_unmetered_summary">Saves metered data by loading only the pages near the one you\'re reading</string>
-    <string name="translate_waiting_for_unmetered">Waiting for an unmetered network</string>
+    <string name="chapter_work_waiting_for_unmetered">Waiting for an unmetered network</string>
     <string name="sync_status_first_download_unmetered">First download waits for an unmetered network</string>
     <string name="sync_status_changes_unmetered">Changes wait for an unmetered network</string>
     <string name="sync_unsent_waiting_for_unmetered">waiting for an unmetered network</string>

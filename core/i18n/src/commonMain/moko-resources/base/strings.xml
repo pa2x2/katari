@@ -1693,6 +1693,7 @@
     <string name="pref_translate_ahead_summary">%s, in series that translate</string>
     <string name="pref_chapter_work_only_while_charging">Only while charging</string>
     <string name="pref_translate_only_over_wifi_summary">For engines that send text over the network</string>
+    <string name="pref_enhance_only_over_wifi_summary">For upscalers that send pages over the network</string>
     <string name="pref_translate_info">Items are translated with their series\' languages and the default translation engine. Only downloaded items or items being downloaded are translated.</string>
     <string name="pref_category_auto_enhance">Auto-enhance</string>
     <string name="pref_enhance_new">Enhance new items</string>

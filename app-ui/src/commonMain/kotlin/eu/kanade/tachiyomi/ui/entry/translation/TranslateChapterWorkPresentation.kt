@@ -73,7 +73,7 @@ class TranslateChapterWorkPresentation(
 
     override fun waitingLabel(waiting: EntryChapterWorkWaiting): StringResource = when (waiting) {
         EntryChapterWorkWaiting.Charger -> MR.strings.chapter_work_waiting_for_charger
-        EntryChapterWorkWaiting.Wifi -> platformPresentation.translateWaitsForUnmeteredLabel
+        EntryChapterWorkWaiting.Wifi -> platformPresentation.chapterWorkWaitsForUnmeteredLabel
     }
 
     override fun queueing(host: ChapterWorkHost): ChapterWorkQueueing =
@@ -116,7 +116,7 @@ class TranslateChapterWorkPresentation(
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = preferences.onlyOverWifi,
-                title = stringResource(platformPresentation.translateOnlyOnUnmeteredLabel),
+                title = stringResource(platformPresentation.chapterWorkOnlyOnUnmeteredLabel),
                 subtitle = stringResource(MR.strings.pref_translate_only_over_wifi_summary),
             ),
             Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.pref_translate_info)),

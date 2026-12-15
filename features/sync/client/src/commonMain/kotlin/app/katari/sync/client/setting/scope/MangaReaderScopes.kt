@@ -114,6 +114,6 @@ internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
 
     // EntryEnhancePreferences, in the store all profiles share: what to enhance syncs, as Translate's does
     person("enhance_new_chapters", "enhance_ahead_while_reading")
-    device(DeviceBound.NETWORK, "enhance_only_while_charging")
+    device(DeviceBound.NETWORK, "enhance_only_while_charging", "enhance_only_over_wifi")
     device(DeviceBound.APP, "enhance_queue_paused")
 }

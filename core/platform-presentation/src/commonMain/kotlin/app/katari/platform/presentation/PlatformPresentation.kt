@@ -47,8 +47,8 @@ data class PlatformPresentation(
      */
     val downloadOnlyOnUnmeteredLabel: StringResource,
     val downloadOnlyOnUnmeteredSummary: StringResource?,
-    val translateOnlyOnUnmeteredLabel: StringResource,
-    val translateWaitsForUnmeteredLabel: StringResource,
+    val chapterWorkOnlyOnUnmeteredLabel: StringResource,
+    val chapterWorkWaitsForUnmeteredLabel: StringResource,
     val loadAheadOnlyOnUnmeteredLabel: StringResource,
     val loadAheadOnlyOnUnmeteredSummary: StringResource,
     val syncFilesOnMeteredLabel: StringResource,

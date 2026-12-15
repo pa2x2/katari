@@ -7,6 +7,7 @@ import app.katari.entry.interactions.enhance.EntryEnhanceFeature
 import app.katari.entry.interactions.enhance.EntryEnhancePreferences
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.AutoAwesome
+import app.katari.platform.presentation.platformPresentation
 import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoSet
@@ -66,10 +67,10 @@ class EnhanceChapterWorkPresentation(
         ChapterWorkAction.DELETE_RESULTS -> MR.strings.action_delete_enhancement
     }
 
-    // Enhancing never waits for Wi-Fi, so the charger is all it waits for
-    override fun waitingLabel(
-        waiting: EntryChapterWorkWaiting,
-    ): StringResource = MR.strings.chapter_work_waiting_for_charger
+    override fun waitingLabel(waiting: EntryChapterWorkWaiting): StringResource = when (waiting) {
+        EntryChapterWorkWaiting.Charger -> MR.strings.chapter_work_waiting_for_charger
+        EntryChapterWorkWaiting.Wifi -> platformPresentation.chapterWorkWaitsForUnmeteredLabel
+    }
 
     override fun queueing(host: ChapterWorkHost): ChapterWorkQueueing = ChapterEnhancementQueueing(host, feature)
 
@@ -107,6 +108,11 @@ class EnhanceChapterWorkPresentation(
             Preference.PreferenceItem.SwitchPreference(
                 preference = preferences.onlyWhileCharging,
                 title = stringResource(MR.strings.pref_chapter_work_only_while_charging),
+            ),
+            Preference.PreferenceItem.SwitchPreference(
+                preference = preferences.onlyOverWifi,
+                title = stringResource(platformPresentation.chapterWorkOnlyOnUnmeteredLabel),
+                subtitle = stringResource(MR.strings.pref_enhance_only_over_wifi_summary),
             ),
             Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.pref_enhance_info)),
         ),
