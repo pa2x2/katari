@@ -73,7 +73,8 @@ internal sealed interface PageImage : AutoCloseable {
         ): PlatformBitmap? = decodeWhile(region, sampleSize, version) { !closed }
 
         /** The page file opened whole and as it is, for models to read; null when it can't be decoded. */
-        fun openFile(): ImageRegionDecoder? = ImageRegionDecoder.open(bytes.inputStream())
+        suspend fun openFile(): ImageRegionDecoder? =
+            withContext(Dispatchers.Default) { ImageRegionDecoder.open(bytes.inputStream()) }
 
         /** The page file's SHA-256, waited for while it is still being computed. */
         suspend fun fileContent(): ImageContentKey = fileContent.await()
