@@ -40,8 +40,9 @@ internal class ZoomedTiles(private val image: PageImage.Still, private val layou
     private var shown by mutableStateOf(Rendering.None)
 
     /**
-     * Renders the tiles [view] shows of the page laid out at [boxSize] through [filters] while it is magnified, and
-     * drops them once it is not. Runs until cancelled.
+     * Renders the tiles [view] shows of the page laid out at [boxSize] through [filters] while it is magnified, from the
+     * image's enhanced version when one is shown, and drops them once it is not. Runs until cancelled, and is started
+     * again when the image's density changes.
      */
     suspend fun follow(view: () -> PageImageView, boxSize: IntSize, filters: PageFilters) = coroutineScope {
         if (boxSize.width <= 0 || boxSize.height <= 0 || displayedSize.width <= 0) return@coroutineScope
@@ -55,18 +56,21 @@ internal class ZoomedTiles(private val image: PageImage.Still, private val layou
             repeat(SETTLING_FRAMES) { withFrameNanos { } }
             val scaleX = boxSize.width.toFloat() / displayedSize.width * magnification
             val scaleY = boxSize.height.toFloat() / displayedSize.height * magnification
-            val sampleSize = sampleSizeFor(scaleX)
+            val density = decodedDensity(image.density.value, scaleX)
+            val sampleSize = sampleSizeFor(scaleX / density)
             val renderer = PageRenderer(image.size, layout, scaleX, scaleY, filters) { source ->
                 val covered = PageTile(source, sampleSize).withApron(image.size)
-                image.decode(covered, sampleSize)?.let { DecodedTile(it, covered.toRect()) }
+                image.decode(covered, sampleSize, density)?.let { DecodedTile(it, covered.toRect()) }
             }
             // Each pass finishes before taking the latest view, so a page panned without pause still gets its tiles
             snapshotFlow { view().visible }.conflate().collect { visible ->
-                val current = shown.takeIf { it.magnification == magnification && it.filters == filters }
+                val current = shown.takeIf {
+                    it.magnification == magnification && it.filters == filters && it.density == density
+                }
                 val kept = current?.tiles.orEmpty()
                 val wanted = tilesShowing(visible, magnification, renderer.size)
                 val rendered = renderer.renderAll(wanted.filter { it !in kept }).associateBy { it.shown }
-                replace(Rendering(magnification, filters, kept.filterKeys { it in wanted } + rendered))
+                replace(Rendering(magnification, filters, density, kept.filterKeys { it in wanted } + rendered))
             }
         }
     }
@@ -101,10 +105,11 @@ internal class ZoomedTiles(private val image: PageImage.Still, private val layou
     private class Rendering(
         val magnification: Float,
         val filters: PageFilters?,
+        val density: Int,
         val tiles: Map<IntRect, RenderedRegion>,
     ) {
         companion object {
-            val None = Rendering(magnification = 1f, filters = null, tiles = emptyMap())
+            val None = Rendering(magnification = 1f, filters = null, density = 1, tiles = emptyMap())
         }
     }
 }

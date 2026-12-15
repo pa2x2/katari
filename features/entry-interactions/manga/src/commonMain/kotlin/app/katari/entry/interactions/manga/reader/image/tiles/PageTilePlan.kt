@@ -16,4 +16,11 @@ internal fun sampleSizeFor(screenPixelsPerImagePixel: Float): Int {
     return sampleSize
 }
 
+/**
+ * The density to decode an image shown at [screenPixelsPerImagePixel] from, out of the [shownDensity] it has: an
+ * enhanced version's only while the image shows larger than its own pixels, as below that they already cover the screen.
+ */
+internal fun decodedDensity(shownDensity: Int, screenPixelsPerImagePixel: Float): Int =
+    if (screenPixelsPerImagePixel > 1f) shownDensity else 1
+
 private const val MAX_SAMPLE_SIZE = 32
