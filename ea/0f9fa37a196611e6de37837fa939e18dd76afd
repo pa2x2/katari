@@ -1,0 +1,65 @@
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/SyncKinds.kt
+  s_b7528003ee1f6d::t_71685054f17a97 43,79
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/activity/ActivityKinds.kt
+  s_b7528003ee1f6d::t_78574d6f46af8a 72
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/file/local/PlainFileName.kt
+  s_b7528003ee1f6d::t_177c979c7d3eaa 1-9
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/upscaler/UpscalerModelKind.kt
+  s_b7528003ee1f6d::t_290db9ff10f6ad 1-67
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/file/capture/FileCapture.kt
+  s_b7528003ee1f6d::t_c26ed7a6a95e26 13,115,173,184
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/file/local/FileOwner.kt
+  s_b7528003ee1f6d::t_aeab537c528513 9,31-32,34,42
+app-ui/src/commonMain/kotlin/app/katari/sync/host/AppLocalFileStore.kt
+  s_b7528003ee1f6d::t_1b3718cb8b1489 31,41,50,56,62
+features/image-enhancement/api/src/commonMain/kotlin/app/katari/image/enhancement/api/user/UserUpscalerFiles.kt
+  s_b7528003ee1f6d::t_09f769d6dda318 6-8,11-12,14-15,17,19-20,23
+features/image-enhancement/providers/on-device/src/commonMain/kotlin/app/katari/image/enhancement/provider/ondevice/user/UserUpscalerPackages.kt
+  s_b7528003ee1f6d::t_731123975faebc 1-71
+features/image-enhancement/providers/on-device/src/commonMain/kotlin/app/katari/image/enhancement/provider/ondevice/upscaler/NcnnUpscalerStep.kt
+  s_b7528003ee1f6d::t_de22a58649fbd4 18-19,25,29,31-43,51,56
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/file/transfer/FilePlacement.kt
+  s_b7528003ee1f6d::t_c3fe3b2b4b9a7d 143
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/file/local/OwnedFiles.kt
+  s_b7528003ee1f6d::t_eb747e942f9df0 41
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/file/local/LocalFileStore.kt
+  s_b7528003ee1f6d::t_e2b033bafe877e 7-8,26-27
+features/sync/server/src/main/kotlin/app/katari/sync/server/web/page/StorageCard.kt
+  s_b7528003ee1f6d::t_645fb1de6aa17b 45
+features/image-enhancement/providers/on-device/src/commonMain/kotlin/app/katari/image/enhancement/provider/ondevice/user/UserUpscalerPackage.kt
+  s_b7528003ee1f6d::t_684c746f2abc5f 1-71
+features/image-enhancement/providers/on-device/src/commonMain/kotlin/app/katari/image/enhancement/provider/ondevice/user/LegacyUserUpscalerFolders.kt
+  s_b7528003ee1f6d::t_2eb95198f3960b 1-39
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/font/ImportedFontKind.kt
+  s_b7528003ee1f6d::t_a9ac6fa190bf7f 8,80-81
+features/image-enhancement/providers/on-device/src/commonMain/kotlin/app/katari/image/enhancement/provider/ondevice/user/UserUpscalerCatalog.kt
+  s_b7528003ee1f6d::t_8830ae21cc2ddf 13,17-18,34,59-60
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/upscaler/UpscalerModelPayload.kt
+  s_b7528003ee1f6d::t_345fc6bdd13f53 1-16
+features/image-enhancement/providers/on-device/src/commonMain/kotlin/app/katari/image/enhancement/provider/ondevice/OnDeviceEnhancementBindings.kt
+  s_b7528003ee1f6d::t_bb34845c793376 12,58-62,66,71,82
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/TestFileStore.kt
+  s_b7528003ee1f6d::t_9ad085e1f6a9ab 16-18,54,64,73,80,103-105
+features/image-enhancement/providers/on-device/src/commonMain/kotlin/app/katari/image/enhancement/provider/ondevice/user/UserUpscalerLibrary.kt
+  s_b7528003ee1f6d::t_1b5e5d0937f266 41-43,47,52,55-57,113-114,122-123,167,178-180,198-207,214,217-219,222-225,229-241
+features/image-enhancement/providers/on-device/src/commonMain/kotlin/app/katari/image/enhancement/provider/ondevice/upscaler/UpscalerNet.kt
+  s_b7528003ee1f6d::t_f0c343d2a46a94 1-7
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/firstsync/ExistingFiles.kt
+  s_b7528003ee1f6d::t_24615a88c61509 10,53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ea0f9fa37a196611e6de37837fa939e18dd76afd",
+  "prompts": {},
+  "sessions": {
+    "s_b7528003ee1f6d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cafd9ab3-d536-475a-8cf7-9b9be7848a99",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
