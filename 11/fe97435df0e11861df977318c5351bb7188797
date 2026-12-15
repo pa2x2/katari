@@ -1,0 +1,29 @@
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_008ad8c73df04c::t_3f26d7355c26a3 439,441,444
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/server/ServerAddress.kt
+  s_008ad8c73df04c::t_2cdf56caf86d07 3-4,34-36
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/ServerEndpointPolicy.kt
+  s_008ad8c73df04c::t_9b5892582975bb 3,8,16
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/setup/ServerSetupScreen.kt
+  s_008ad8c73df04c::t_56f4143cdc7801 276
+features/translation/providers/server-connection/src/commonTest/kotlin/app/katari/translation/provider/server/ServerEndpointPolicyTest.kt
+  s_008ad8c73df04c::t_bc167fcd3ab6a4 9,16-19
+core/common/src/commonMain/kotlin/app/katari/core/common/network/ServerTransport.kt
+  s_008ad8c73df04c::t_b43eb952e68495 1-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "11fe97435df0e11861df977318c5351bb7188797",
+  "prompts": {},
+  "sessions": {
+    "s_008ad8c73df04c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "801c491c-2b3e-4358-83d6-24e3bea3e677",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
