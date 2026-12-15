@@ -1,0 +1,231 @@
+app-ui/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_85a4b4933868ec 68-69
+app-ui/src/commonMain/kotlin/app/katari/sync/host/AppLocalFileStore.kt
+  s_bbf0f2e5b0ee09::t_0aeb07ff3f256d 3
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/named/NamedSettings.kt
+  s_bbf0f2e5b0ee09::t_47355f9ff17fe5 3
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/named/ReaderNamedSettings.kt
+  s_bbf0f2e5b0ee09::t_9f6d1a1bc82640 3-4,95
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsImageEnhancementScreen.kt
+  s_bbf0f2e5b0ee09::t_a98f2beb09cf48 14-20,76,96,109,128
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/ImageEnhancementModelUser.kt
+  s_bbf0f2e5b0ee09::t_dba37ea2331d08 4-5,39
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/ImageEnhancementSettingsGraph.kt
+  s_bbf0f2e5b0ee09::t_91f9e3a40f7ddf 3
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/compare/ImageEnhancementCompareScreen.kt
+  s_bbf0f2e5b0ee09::t_8f4651a84fd609 14-19
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/compare/ImageEnhancementCompareViewModel.kt
+  s_bbf0f2e5b0ee09::t_3411d9e271145e 6-15,73,75,78,110
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/server/ServersGroup.kt
+  s_bbf0f2e5b0ee09::t_6dfac846692c23 4-5
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/user/UserModelsDialogs.kt
+  s_bbf0f2e5b0ee09::t_916a8075410798 13
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/user/UserModelsGroup.kt
+  s_bbf0f2e5b0ee09::t_817628590b348e 4-5
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/user/UserModelsViewModel.kt
+  s_bbf0f2e5b0ee09::t_4ae58364e52b3a 5-7,36-37
+app/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_339759f2ce3115 301-303
+desktop/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_1a2a1882351ecb 106-108
+features/enhancement/api/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_99cadb0825f21a 12
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/ImageEnhancementFeature.kt
+  s_bbf0f2e5b0ee09::t_94e7161b2758ad 1,3-14,27,30,36,39,45,48
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/preparation/ImageEnhancementPreparation.kt
+  s_bbf0f2e5b0ee09::t_c3a373f90a44c6 1,3-7,10,16,24,29,39,49
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/preset/EnhancementPreset.kt
+  s_bbf0f2e5b0ee09::t_88cb85b45c9884 1,3-4,7,11,29-31
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/provider/EnhancementProvider.kt
+  s_bbf0f2e5b0ee09::t_76b6d904ac36fc 1,4,8,22-23,27,39-40,44,52-53
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/provider/EnhancementProviderAvailability.kt
+  s_bbf0f2e5b0ee09::t_30f6014853244c 1,3-4,7-8,11
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/request/ImageEnhancementRequest.kt
+  s_bbf0f2e5b0ee09::t_b8fd74ffb27f13 1,3,13
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/result/ImageEnhancementExecution.kt
+  s_bbf0f2e5b0ee09::t_4416340387c9ee 1,3-4,24
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/result/KeptEnhancedImages.kt
+  s_bbf0f2e5b0ee09::t_9ad154e1da64f3 1
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/server/ImageEnhancementServer.kt
+  s_bbf0f2e5b0ee09::t_1fe0cd855bad1f 1,3,10,25
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/step/ImageEnhancementStep.kt
+  s_bbf0f2e5b0ee09::t_9cc563301f743c 1,3,26
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/user/UserUpscalerFiles.kt
+  s_bbf0f2e5b0ee09::t_d0f0037bc453ee 1
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/user/UserUpscalers.kt
+  s_bbf0f2e5b0ee09::t_d23897cc793b5e 1,3-4,16,35,37,39,44
+features/enhancement/providers/on-device/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_73423be3cf9673 12,22-23
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/OnDeviceEnhancementBindings.kt
+  s_bbf0f2e5b0ee09::t_b37a9249487e33 1,5-14,35,39-40,84
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/catalog/OnDeviceEnhancementArtifacts.kt
+  s_bbf0f2e5b0ee09::t_d609a5f9582e73 1
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/catalog/OnDeviceEnhancementCatalog.kt
+  s_bbf0f2e5b0ee09::t_fffb94caf0490f 1,3-9,13-14,19,41-42,49-50
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/upscaler/NcnnUpscalerStep.kt
+  s_bbf0f2e5b0ee09::t_a3bf86b7dead5d 1,3-5
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/upscaler/UpscalerNet.kt
+  s_bbf0f2e5b0ee09::t_4d0a3801f40968 1
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/upscaler/UpscalerPixels.kt
+  s_bbf0f2e5b0ee09::t_6ae1491f1c5d25 1
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/user/LegacyUserUpscalerFolders.kt
+  s_bbf0f2e5b0ee09::t_f4273bc86e5773 1,3
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/user/NcnnUpscalerProbe.kt
+  s_bbf0f2e5b0ee09::t_8b8952e8f03648 1
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/user/UserUpscalerCatalog.kt
+  s_bbf0f2e5b0ee09::t_066839000b9f97 1,3-14,26-27,31,35,38,41,51,65
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/user/UserUpscalerDescriptions.kt
+  s_bbf0f2e5b0ee09::t_519642941913ee 1,3
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/user/UserUpscalerLibrary.kt
+  s_bbf0f2e5b0ee09::t_18cce5d4911142 1-10,79,103,106,112
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/user/UserUpscalerPackage.kt
+  s_bbf0f2e5b0ee09::t_4ca58e43da7f1c 1,3-4
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/user/UserUpscalerPackages.kt
+  s_bbf0f2e5b0ee09::t_31a76df9ac3316 1,3
+features/enhancement/providers/sd-webui/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_ceeda5a269889f 14,29-30
+features/enhancement/providers/sd-webui/src/androidMain/kotlin/app/katari/enhancement/provider/sdwebui/setup/SdWebUiSetupActivity.kt
+  s_bbf0f2e5b0ee09::t_16cd22731a3937 1
+features/enhancement/providers/sd-webui/src/androidMain/kotlin/app/katari/enhancement/provider/sdwebui/setup/SdWebUiSetupShellBindings.kt
+  s_bbf0f2e5b0ee09::t_9e0b299a6df1f9 1
+features/enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/enhancement/provider/sdwebui/SdWebUiBindings.kt
+  s_bbf0f2e5b0ee09::t_835a7d9a4f787e 1,4-7,31,40
+features/enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/enhancement/provider/sdwebui/catalog/SdWebUiCatalog.kt
+  s_bbf0f2e5b0ee09::t_4f7c27b5ec7684 1,3-15,22-23,27,32,43,59,64-65,85
+features/enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/enhancement/provider/sdwebui/connection/SdWebUiConnection.kt
+  s_bbf0f2e5b0ee09::t_31beb24aaa667d 1,4-5
+features/enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/enhancement/provider/sdwebui/protocol/SdWebUiClient.kt
+  s_bbf0f2e5b0ee09::t_bfafecaea1ed9d 1
+features/enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/enhancement/provider/sdwebui/protocol/SdWebUiModels.kt
+  s_bbf0f2e5b0ee09::t_134d93e1d14e1b 1
+features/enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/enhancement/provider/sdwebui/setup/SdWebUiServerSetup.kt
+  s_bbf0f2e5b0ee09::t_e9bb37999d516e 1,3-7,44
+features/enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/enhancement/provider/sdwebui/setup/SdWebUiSetupScreen.kt
+  s_bbf0f2e5b0ee09::t_0b1a81e0bdca83 1
+features/enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/enhancement/provider/sdwebui/setup/SdWebUiSetupViewModel.kt
+  s_bbf0f2e5b0ee09::t_eea218366b251d 1,4
+features/enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/enhancement/provider/sdwebui/upscaler/SdWebUiUpscalerList.kt
+  s_bbf0f2e5b0ee09::t_0fe91b832d1f21 1,3
+features/enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/enhancement/provider/sdwebui/upscaler/SdWebUiUpscalerStep.kt
+  s_bbf0f2e5b0ee09::t_67d84c38b8691b 1,10-15
+features/enhancement/runtime/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_e6a603247cef32 12,21,27
+features/enhancement/runtime/src/commonMain/kotlin/app/katari/enhancement/runtime/cache/EnhancedImageCache.kt
+  s_bbf0f2e5b0ee09::t_01d2b23d0a0bb9 1,3-4
+features/enhancement/runtime/src/commonMain/kotlin/app/katari/enhancement/runtime/colouring/ImageColouringDetection.kt
+  s_bbf0f2e5b0ee09::t_bcdc00d69a3943 1,3
+features/enhancement/runtime/src/commonMain/kotlin/app/katari/enhancement/runtime/di/ImageEnhancementBindings.kt
+  s_bbf0f2e5b0ee09::t_191c8164e857ba 1,6-11,30,33,43,64,66-67,69
+features/enhancement/runtime/src/commonMain/kotlin/app/katari/enhancement/runtime/feature/DefaultImageEnhancementFeature.kt
+  s_bbf0f2e5b0ee09::t_001d33ce284096 1,4-33,70,80,82,84,100,104,108,117,272,301
+features/enhancement/runtime/src/commonMain/kotlin/app/katari/enhancement/runtime/registry/EnhancementRegistry.kt
+  s_bbf0f2e5b0ee09::t_47f439b71c517c 1,3-9,12-13,16,18-20,22-23,32,39
+features/enhancement/runtime/src/commonMain/kotlin/app/katari/enhancement/runtime/stored/StoredEnhancedImageFormat.kt
+  s_bbf0f2e5b0ee09::t_30e536b1573c82 1,3-4
+features/enhancement/runtime/src/commonMain/kotlin/app/katari/enhancement/runtime/stored/StoredEnhancement.kt
+  s_bbf0f2e5b0ee09::t_69c7b098b18b59 1
+features/enhancement/runtime/src/commonMain/kotlin/app/katari/enhancement/runtime/tiling/ImageTiling.kt
+  s_bbf0f2e5b0ee09::t_e2992b80af1d52 1
+features/enhancement/runtime/src/commonMain/kotlin/app/katari/enhancement/runtime/tiling/StepChain.kt
+  s_bbf0f2e5b0ee09::t_672903a059b9e4 1,3
+features/enhancement/runtime/src/commonMain/kotlin/app/katari/enhancement/runtime/tiling/TilePixels.kt
+  s_bbf0f2e5b0ee09::t_53b556e4681a91 1
+features/enhancement/runtime/src/desktopTest/kotlin/app/katari/enhancement/runtime/feature/TiledEnhancementTest.kt
+  s_bbf0f2e5b0ee09::t_2578ccfc2c22cc 1-17,51,135-136,139-140,145,150
+features/enhancement/spi/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_11c8909d25bdb9 11,17
+features/enhancement/spi/src/commonMain/kotlin/app/katari/enhancement/spi/contribution/EnhancementProviderContribution.kt
+  s_bbf0f2e5b0ee09::t_96e5185c3d4a99 1,3-8,17-18,21,27,30,34,36,38
+features/enhancement/spi/src/commonMain/kotlin/app/katari/enhancement/spi/contribution/EnhancementProviderSource.kt
+  s_bbf0f2e5b0ee09::t_6ab6df8a44f0f8 1,7,10-11,13
+features/enhancement/spi/src/commonMain/kotlin/app/katari/enhancement/spi/server/ImageEnhancementServerSetup.kt
+  s_bbf0f2e5b0ee09::t_174512e0cb8582 1,3-4,22
+features/enhancement/spi/src/commonMain/kotlin/app/katari/enhancement/spi/server/ImageEnhancementServerUnreachable.kt
+  s_bbf0f2e5b0ee09::t_bc7be3391757b7 1
+features/enhancement/spi/src/commonMain/kotlin/app/katari/enhancement/spi/step/ImageEnhancementStep.kt
+  s_bbf0f2e5b0ee09::t_f79cda5cc61d19 1,3-4,58
+features/enhancement/ui/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_2683e3ae0281c4 11,18
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/compare/ImageCompare.kt
+  s_bbf0f2e5b0ee09::t_a2355300f49414 1
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/image/EnhancedImageBitmap.kt
+  s_bbf0f2e5b0ee09::t_083a846de1d9d8 1,6
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/image/EnhancedImageSource.kt
+  s_bbf0f2e5b0ee09::t_0fb5a79aa15ac1 1,8
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementPresetDialog.kt
+  s_bbf0f2e5b0ee09::t_11aedcd0070f71 1,10-18,42,51,63,93,127,160,163,167,172
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementPresetStatus.kt
+  s_bbf0f2e5b0ee09::t_13384c263c6078 1,3-9,23-24,30,47,50,77-78,84,87-88,92,94,99
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementPresetSummary.kt
+  s_bbf0f2e5b0ee09::t_f77abcc79cfb93 1,11-14,16,20
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/status/ImageEnhancementDisclosureDialog.kt
+  s_bbf0f2e5b0ee09::t_ec0620ddbba15a 1
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/status/ImageEnhancementHold.kt
+  s_bbf0f2e5b0ee09::t_9c464705192fae 1,3-4,8,12-13,17
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/status/ImageEnhancementHolds.kt
+  s_bbf0f2e5b0ee09::t_57250136569528 1,3-7,21,28,56,61,74
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/status/ImageEnhancementStatusRow.kt
+  s_bbf0f2e5b0ee09::t_d5b2fddb1ec444 1,11-12,35,39,45,56,58,60,65,82,84
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/user/UserUpscalerPicker.kt
+  s_bbf0f2e5b0ee09::t_e46f463387731a 1,12-13
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/user/UserUpscalerPickerDialogs.kt
+  s_bbf0f2e5b0ee09::t_d3094eebfd32bb 1,6-7
+features/entry-interactions/api/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_7592d32a4b1aac 33
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/enhance/EntryEnhancePreparation.kt
+  s_bbf0f2e5b0ee09::t_985b3b8235dde4 3,6
+features/entry-interactions/manga/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_6f672799589c9b 46-47
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/enhancement/artifact/MangaChapterEnhancementStore.kt
+  s_bbf0f2e5b0ee09::t_59eb77cb4d739a 3-4,39,80,121
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/enhancement/artifact/StorageFolderKeptImages.kt
+  s_bbf0f2e5b0ee09::t_494515f657d108 3
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/enhancement/background/MangaEntryEnhanceProcessor.kt
+  s_bbf0f2e5b0ee09::t_9636476346a5f5 4-10,54,65,74,112
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/enhancement/EnhancedPageSource.kt
+  s_bbf0f2e5b0ee09::t_9100dc09886f08 5-6
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/enhancement/HeldPagesMessage.kt
+  s_bbf0f2e5b0ee09::t_5f62da38cef772 7-8
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/enhancement/MissingModelsMessage.kt
+  s_bbf0f2e5b0ee09::t_62690bcd183009 10,22
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/enhancement/PageEnhancer.kt
+  s_bbf0f2e5b0ee09::t_146a884b62a163 3-11,30
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/enhancement/ReaderPageEnhancement.kt
+  s_bbf0f2e5b0ee09::t_37bd405bf5c931 3-9,77-78,81,85,101,118
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/settings/MangaReaderDisplayDefinitions.kt
+  s_bbf0f2e5b0ee09::t_7e5518081da1ba 4,47
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/runtime/MangaEnhanceBindings.kt
+  s_bbf0f2e5b0ee09::t_15134f1f13650c 4
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/settings/ImageEnhancementSettings.kt
+  s_bbf0f2e5b0ee09::t_61c87b0e597894 13-17,45
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/MangaReaderBindings.kt
+  s_bbf0f2e5b0ee09::t_75364ef21f8b83 11-12
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/ReaderViewModel.kt
+  s_bbf0f2e5b0ee09::t_3f4bd845f92b80 12-13
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/enhance/EntryEnhanceInteraction.kt
+  s_bbf0f2e5b0ee09::t_416672469a9846 3,31,56
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/enhance/EntryEnhanceProcessor.kt
+  s_bbf0f2e5b0ee09::t_245ce274a50fb2 3,31
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/enhance/EntryEnhanceBindings.kt
+  s_bbf0f2e5b0ee09::t_dc8749e1a89b42 3
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/enhance/EntryEnhanceWorkHandler.kt
+  s_bbf0f2e5b0ee09::t_a5bb44c56dc505 3-4,59
+settings.gradle.kts
+  s_bbf0f2e5b0ee09::t_36c26fcc17f45f 199-204
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8a50d4f51f7e547f1db8c8c03157bb96a86fe235",
+  "prompts": {},
+  "sessions": {
+    "s_bbf0f2e5b0ee09": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0532b1e4-d90b-463a-9ac5-70ba04a64725",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
