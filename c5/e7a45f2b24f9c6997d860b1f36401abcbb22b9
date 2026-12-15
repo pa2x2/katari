@@ -1,0 +1,53 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/updates/EntryRuleModeRow.kt
+  s_008ad8c73df04c::t_4ceb179b980b9b 25,35
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/EntryScreen.kt
+  s_008ad8c73df04c::t_0ce1c2d0917169 267
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/chapterwork/ChapterWorkPresentation.kt
+  s_008ad8c73df04c::t_06bf6cb8c63676 59-64
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/enhancement/EnhanceChapterWorkPresentation.kt
+  s_008ad8c73df04c::t_965812e8928f82 47-48
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/translation/TranslateChapterWorkPresentation.kt
+  s_008ad8c73df04c::t_a48b317a5ab031 52-53
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_008ad8c73df04c::t_aa6bb84a96989c 1171
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/newchapters/EntryNewChaptersFeature.kt
+  s_008ad8c73df04c::t_874a50e879a31a 55-56,63
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/enhance/EntryEnhanceProcessor.kt
+  s_008ad8c73df04c::t_10f0c5541b8666 18-20
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/chapterwork/EntryChapterWorkHandler.kt
+  s_008ad8c73df04c::t_e5fdc4c5d06c24 23-28
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/newchapters/DefaultEntryNewChaptersFeature.kt
+  s_008ad8c73df04c::t_83884b3048867e 39-43,48-49,54,59,61
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/updates/EntryNewChaptersGroup.kt
+  s_008ad8c73df04c::t_8f144537cae846 16,24,34,50-51,54,57,59
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/updates/EntryUpdatesPopover.kt
+  s_008ad8c73df04c::t_423decb2d98f20 32,60,111
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/updates/EntryUpdatesViewModel.kt
+  s_008ad8c73df04c::t_95c9213193864e 129-130
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/enhancement/background/MangaEntryEnhanceProcessor.kt
+  s_008ad8c73df04c::t_6ecc78e43591b3 24,26,28,48,54,61-63
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/runtime/MangaEnhanceBindings.kt
+  s_008ad8c73df04c::t_a132074447d354 21-23,51,53-54
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/enhance/EntryEnhanceInteraction.kt
+  s_008ad8c73df04c::t_c6ac6d2460b63f 10,23-25,48-49
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/enhance/EntryEnhanceWorkHandler.kt
+  s_008ad8c73df04c::t_aa3c8b53410a14 12,39-40
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/translate/EntryTranslateWorkHandler.kt
+  s_008ad8c73df04c::t_e01e990430b095 15,46-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c5e7a45f2b24f9c6997d860b1f36401abcbb22b9",
+  "prompts": {},
+  "sessions": {
+    "s_008ad8c73df04c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "801c491c-2b3e-4358-83d6-24e3bea3e677",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
