@@ -6,6 +6,7 @@ import app.katari.core.image.decode.ImageRegionDecoder
 import app.katari.core.image.release
 import app.katari.core.image.stackedBitmap
 import app.katari.image.enhancement.api.result.EnhancedImage
+import java.io.IOException
 
 /**
  * [image] decoded part by part, each band only once a part reaches it. [displayProfile] is the screen's ICC profile,
@@ -18,7 +19,9 @@ class EnhancedImageSource(
     private val decoders = arrayOfNulls<ImageRegionDecoder>(image.bands.size)
     private var closed = false
 
-    /** [region] of the enhanced image divided by [sampleSize]; null once closed or when a band can't be decoded. */
+    /**
+     * [region] of the enhanced image divided by [sampleSize]; null once closed or when a band can't be read or decoded.
+     */
     @Synchronized
     fun decode(region: IntRect, sampleSize: Int): PlatformBitmap? {
         if (closed) return null
@@ -54,8 +57,12 @@ class EnhancedImageSource(
         }
     }
 
-    private fun decoder(index: Int): ImageRegionDecoder? = decoders[index]
-        ?: ImageRegionDecoder.open(image.bands[index].open(), displayProfile = displayProfile)?.also {
+    // A band opens its stored file only when first drawn, and the cache may have removed it by then
+    private fun decoder(index: Int): ImageRegionDecoder? = decoders[index] ?: try {
+        ImageRegionDecoder.open(image.bands[index].open(), displayProfile = displayProfile)?.also {
             decoders[index] = it
         }
+    } catch (_: IOException) {
+        null
+    }
 }

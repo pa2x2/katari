@@ -90,6 +90,19 @@ internal sealed interface PageImage : AutoCloseable {
             if (shown) shownVersion.value = Version(source.scale, enhanced = true) else source.close()
         }
 
+        // An enhanced version that can't be read any more, as when the cache removed its file, gives way to the page
+        // file's own pixels rather than leaving the page blank
+        private fun drop(source: EnhancedPageSource) {
+            val dropped = synchronized(lock) {
+                if (enhanced !== source) return@synchronized false
+                enhanced = null
+                true
+            }
+            if (!dropped) return
+            source.close()
+            shownVersion.value = Version.File
+        }
+
         /**
          * Lets text features read the image as the viewer shows it, through a decoder that stays open until the share
          * is closed even when the viewer closes the image first; null once the viewer has closed it.
@@ -122,7 +135,8 @@ internal sealed interface PageImage : AutoCloseable {
             try {
                 when {
                     !version.enhanced -> synchronized(decoding) { decoder.decode(region, sampleSize) }
-                    source?.scale == version.density -> source.decode(region, sampleSize)
+                    source?.scale == version.density ->
+                        source.decode(region, sampleSize).also { if (it == null) drop(source) }
                     else -> null
                 }
             } finally {
