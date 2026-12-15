@@ -38,7 +38,7 @@ class OwnedFiles(private val store: LocalFileStore) {
 
         fun fonts(profileId: Long): List<String> = store.fonts(profileId)
 
-        fun upscalerFiles(): List<FileOwner.UpscalerFile> = store.upscalerFiles()
+        fun upscalers(): List<String> = store.upscalers()
     }
 
     fun watch(onChange: (FileOwner) -> Unit): AutoCloseable = store.watch(onChange)

@@ -10,7 +10,7 @@ import app.katari.sync.client.file.local.stored
 import app.katari.sync.client.kind.addedsubtitle.AddedSubtitleKind
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.font.ImportedFontKind
-import app.katari.sync.client.kind.upscaler.UpscalerFileKind
+import app.katari.sync.client.kind.upscaler.UpscalerModelKind
 import app.katari.sync.client.payload.SyncedFile
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.LocalRef
@@ -112,7 +112,7 @@ class FileCapture(
                 .flatMap { profile -> files.locked { fonts(profile._id) }.map { FileOwner.Font(profile._id, it) } }
             FileCategory.SUBTITLE -> handler.await { episode_added_subtitlesQueries.ids().awaitAsList() }
                 .map { FileOwner.AddedSubtitle(it) }
-            FileCategory.UPSCALER -> files.locked { upscalerFiles() }
+            FileCategory.UPSCALER -> files.locked { upscalers() }.map { FileOwner.Upscaler(it) }
         }
         val queued = synchronized(this) {
             val heard = running?.heard ?: return@synchronized false
@@ -170,7 +170,7 @@ class FileCapture(
             is FileOwner.CustomCover -> EntryKind.name to EntryKind.CUSTOM_COVER_FIELDS
             is FileOwner.Font -> ImportedFontKind.name to EVERY_FIELD
             is FileOwner.AddedSubtitle -> AddedSubtitleKind.name to AddedSubtitleKind.FILE_FIELDS
-            is FileOwner.UpscalerFile -> UpscalerFileKind.name to EVERY_FIELD
+            is FileOwner.Upscaler -> UpscalerModelKind.name to EVERY_FIELD
         }
         sync_outboxQueries.recordFieldEdit(kind = kind, localRef = ref, fields = fields, changedAt = change.heardAt)
     }
@@ -181,7 +181,7 @@ class FileCapture(
         is FileOwner.Font -> sync_local_rowsQueries.profileUuid(owner.profileId).awaitAsOneOrNull() != null
         is FileOwner.AddedSubtitle -> sync_local_rowsQueries.addedSubtitleRow(owner.subtitleId).awaitAsOneOrNull() !=
             null
-        is FileOwner.UpscalerFile -> true
+        is FileOwner.Upscaler -> true
     }
 
     private sealed interface Heard

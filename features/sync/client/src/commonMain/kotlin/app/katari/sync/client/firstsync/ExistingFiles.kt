@@ -7,7 +7,7 @@ import app.katari.sync.client.file.local.stored
 import app.katari.sync.client.kind.addedsubtitle.AddedSubtitleKind
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.font.ImportedFontKind
-import app.katari.sync.client.kind.upscaler.UpscalerFileKind
+import app.katari.sync.client.kind.upscaler.UpscalerModelKind
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.payload.SyncedFile
 import app.katari.sync.client.preference.SyncPreferences
@@ -50,7 +50,7 @@ class ExistingFiles(
             }
         }
         if (choices.syncs(DataGroup.UPSCALERS)) {
-            files.locked { upscalerFiles() }.forEach { owner -> record(owner, UpscalerFileKind.name) }
+            files.locked { upscalers() }.forEach { record(FileOwner.Upscaler(it), UpscalerModelKind.name) }
         }
     }
 

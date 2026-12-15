@@ -3,22 +3,22 @@ package app.katari.image.enhancement.api.user
 import java.io.File
 
 /**
- * The files of the models the user added, each kept under its model's key by file name; a model shows once all of its
- * files are in place, so they may arrive one at a time. Every change to them, whoever makes it, is reported to
- * [watch]'s listeners, which is how sync hears of them. Names other than a model's own files are refused.
+ * The models the user added as files, one per model under its key, which hold all a model needs, so each arrives and
+ * goes whole. Every change to them, whoever makes it, is reported to [watch]'s listeners, which is how sync hears of
+ * them. A key must be a plain file name.
  */
 interface UserUpscalerFiles {
-    /** The file, or null while the model has none of that name. */
-    fun file(model: String, name: String): File?
+    /** The model's file, or null while there is none. */
+    fun file(model: String): File?
 
-    /** Replaces the file with a copy of [source] in one step, so nothing ever reads half a file. */
-    fun put(model: String, name: String, source: File)
+    /** Replaces the model's file with a copy of [source] in one step, so nothing ever reads half a model. */
+    fun put(model: String, source: File)
 
-    fun remove(model: String, name: String)
+    fun remove(model: String)
 
-    /** Every file of every model kept here, as model key to file names, those of models still arriving included. */
-    fun all(): Map<String, List<String>>
+    /** The keys of the models kept here. */
+    fun all(): List<String>
 
     /** Calls [onChange] after each change to a model's file, on the thread that made it, until closed. */
-    fun watch(onChange: (model: String, name: String) -> Unit): AutoCloseable
+    fun watch(onChange: (model: String) -> Unit): AutoCloseable
 }

@@ -9,6 +9,7 @@ import app.katari.image.enhancement.provider.ondevice.catalog.OnDeviceEnhancemen
 import app.katari.image.enhancement.provider.ondevice.upscaler.NcnnUpscalerStep
 import app.katari.image.enhancement.provider.ondevice.user.UserUpscalerDescriptions
 import app.katari.image.enhancement.provider.ondevice.user.UserUpscalerLibrary
+import app.katari.image.enhancement.provider.ondevice.user.UserUpscalerPackages
 import app.katari.image.enhancement.spi.contribution.ImageEnhancementProviderContribution
 import app.katari.image.enhancement.spi.contribution.ImageEnhancementProviderSource
 import app.katari.model.builder.preparation.Waifu2xCunetPreparer
@@ -56,13 +57,18 @@ object OnDeviceEnhancementBindings {
 
     @Provides
     @SingleIn(AppScope::class)
+    internal fun userPackages(directories: AppPrivateDirectories): UserUpscalerPackages =
+        UserUpscalerPackages(File(directories.noBackupFiles, USER_MODELS_DIRECTORY))
+
+    @Provides
+    @SingleIn(AppScope::class)
     internal fun userLibrary(
-        directories: AppPrivateDirectories,
+        packages: UserUpscalerPackages,
         nets: NcnnNets,
         descriptions: InstalledProfilePreferenceOwner<UserUpscalerDescriptions>,
         @AppCoroutineScope scope: CoroutineScope,
     ): UserUpscalerLibrary = UserUpscalerLibrary(
-        root = File(directories.noBackupFiles, USER_MODELS_DIRECTORY),
+        packages = packages,
         nets = nets,
         descriptions = descriptions.create(),
         scope = scope,
@@ -73,7 +79,7 @@ object OnDeviceEnhancementBindings {
     internal fun userUpscalers(library: UserUpscalerLibrary): UserUpscalers = library
 
     @Provides
-    internal fun userUpscalerFiles(library: UserUpscalerLibrary): UserUpscalerFiles = library
+    internal fun userUpscalerFiles(packages: UserUpscalerPackages): UserUpscalerFiles = packages
 
     private fun builtIn(nets: NcnnNets): ImageEnhancementProviderContribution = ImageEnhancementProviderContribution(
         provider = OnDeviceEnhancementCatalog.provider,

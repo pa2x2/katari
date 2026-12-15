@@ -140,7 +140,7 @@ class FilePlacement(
             is FileOwner.Font -> sync_local_rowsQueries.profileUuid(owner.profileId).awaitAsOneOrNull() != null
             is FileOwner.AddedSubtitle ->
                 sync_local_rowsQueries.addedSubtitleRow(owner.subtitleId).awaitAsOneOrNull() != null
-            is FileOwner.UpscalerFile -> true
+            is FileOwner.Upscaler -> true
         }
         if (!exists) {
             sync_filesQueries.delete(owner.category.stored, owner.ref.json)

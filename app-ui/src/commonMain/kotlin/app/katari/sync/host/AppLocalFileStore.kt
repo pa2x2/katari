@@ -28,7 +28,7 @@ class AppLocalFileStore(
         is FileOwner.CustomCover -> coverCache.getCustomCoverFile(owner.entryId).takeIf { it.isFile }
         is FileOwner.Font -> fonts.file(owner.profileId, owner.font)
         is FileOwner.AddedSubtitle -> subtitles.file(owner.subtitleId)
-        is FileOwner.UpscalerFile -> upscalers.file(owner.model, owner.fileName)
+        is FileOwner.Upscaler -> upscalers.file(owner.key)
     }
 
     override fun put(owner: FileOwner, source: File) {
@@ -38,7 +38,7 @@ class AppLocalFileStore(
             }
             is FileOwner.Font -> fonts.place(owner.profileId, owner.font, source)
             is FileOwner.AddedSubtitle -> subtitles.put(owner.subtitleId, source)
-            is FileOwner.UpscalerFile -> upscalers.put(owner.model, owner.fileName, source)
+            is FileOwner.Upscaler -> upscalers.put(owner.key, source)
         }
     }
 
@@ -47,20 +47,19 @@ class AppLocalFileStore(
             is FileOwner.CustomCover -> coverCache.deleteCustomCover(owner.entryId)
             is FileOwner.Font -> fonts.delete(owner.profileId, owner.font)
             is FileOwner.AddedSubtitle -> subtitles.remove(owner.subtitleId)
-            is FileOwner.UpscalerFile -> upscalers.remove(owner.model, owner.fileName)
+            is FileOwner.Upscaler -> upscalers.remove(owner.key)
         }
     }
 
     override fun fonts(profileId: Long): List<String> = fonts.importedFonts(profileId).map { it.fileName }
 
-    override fun upscalerFiles(): List<FileOwner.UpscalerFile> = upscalers.all()
-        .flatMap { (model, names) -> names.map { FileOwner.UpscalerFile(model, it) } }
+    override fun upscalers(): List<String> = upscalers.all()
 
     override fun watch(onChange: (FileOwner) -> Unit): AutoCloseable {
         val covers = coverCache.watchCustomCovers { onChange(FileOwner.CustomCover(it)) }
         val imported = fonts.watch { profileId, font -> onChange(FileOwner.Font(profileId, font.fileName)) }
         val added = subtitles.watch { onChange(FileOwner.AddedSubtitle(it)) }
-        val models = upscalers.watch { model, name -> onChange(FileOwner.UpscalerFile(model, name)) }
+        val models = upscalers.watch { onChange(FileOwner.Upscaler(it)) }
         return AutoCloseable {
             covers.close()
             imported.close()

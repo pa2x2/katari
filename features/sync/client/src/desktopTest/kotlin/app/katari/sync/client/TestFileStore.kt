@@ -13,8 +13,9 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * A device's files as the app keeps them: custom covers in the app's own cover cache, imported fonts one folder per
- * profile like the book reader's font store, added subtitles by ID like the player's, upscaling models' files one
- * folder per model like image enhancement's, each reporting every change as the app's do. [setCover] and the other writes stand for the person changing them on a screen.
+ * profile like the book reader's font store, added subtitles by ID like the player's, upscaling models one file
+ * per plain key like image enhancement's, each reporting every change as the app's do. [setCover] and the other writes
+ * stand for the person changing them on a screen.
  */
 internal class TestFileStore(directory: File, scope: CoroutineScope) : LocalFileStore {
     private val fontsDirectory = directory.resolve("fonts")
@@ -50,7 +51,7 @@ internal class TestFileStore(directory: File, scope: CoroutineScope) : LocalFile
         is FileOwner.CustomCover -> coverCache.getCustomCoverFile(owner.entryId).takeIf { it.isFile }
         is FileOwner.Font -> fontFile(owner).takeIf { it.isFile }
         is FileOwner.AddedSubtitle -> subtitleFile(owner).takeIf { it.isFile }
-        is FileOwner.UpscalerFile -> upscalerFile(owner).takeIf { it.isFile }
+        is FileOwner.Upscaler -> upscalerFile(owner).takeIf { it.isFile }
     }
 
     override fun put(owner: FileOwner, source: File) {
@@ -60,7 +61,7 @@ internal class TestFileStore(directory: File, scope: CoroutineScope) : LocalFile
             }
             is FileOwner.Font -> place(owner, fontFile(owner), source)
             is FileOwner.AddedSubtitle -> place(owner, subtitleFile(owner), source)
-            is FileOwner.UpscalerFile -> place(owner, upscalerFile(owner), source)
+            is FileOwner.Upscaler -> place(owner, upscalerFile(owner), source)
         }
     }
 
@@ -69,15 +70,14 @@ internal class TestFileStore(directory: File, scope: CoroutineScope) : LocalFile
             is FileOwner.CustomCover -> coverCache.deleteCustomCover(owner.entryId)
             is FileOwner.Font -> if (fontFile(owner).delete()) fileWatchers.forEach { it(owner) }
             is FileOwner.AddedSubtitle -> if (subtitleFile(owner).delete()) fileWatchers.forEach { it(owner) }
-            is FileOwner.UpscalerFile -> if (upscalerFile(owner).delete()) fileWatchers.forEach { it(owner) }
+            is FileOwner.Upscaler -> if (upscalerFile(owner).delete()) fileWatchers.forEach { it(owner) }
         }
     }
 
     override fun fonts(profileId: Long): List<String> =
         fontsDirectory.resolve("$profileId").listFiles { file -> file.extension == "ttf" }.orEmpty().map { it.name }
 
-    override fun upscalerFiles(): List<FileOwner.UpscalerFile> = upscalersDirectory.listFiles().orEmpty()
-        .flatMap { model -> model.listFiles().orEmpty().map { FileOwner.UpscalerFile(model.name, it.name) } }
+    override fun upscalers(): List<String> = upscalersDirectory.listFiles().orEmpty().map { it.name }
 
     override fun watch(onChange: (FileOwner) -> Unit): AutoCloseable {
         val covers = coverCache.watchCustomCovers { onChange(FileOwner.CustomCover(it)) }
@@ -100,7 +100,7 @@ internal class TestFileStore(directory: File, scope: CoroutineScope) : LocalFile
 
     private fun subtitleFile(owner: FileOwner.AddedSubtitle) = subtitlesDirectory.resolve("${owner.subtitleId}")
 
-    private fun upscalerFile(owner: FileOwner.UpscalerFile) = upscalersDirectory.resolve(
-        "${owner.model}/${owner.fileName}",
-    )
+    private fun upscalerFile(owner: FileOwner.Upscaler) = File(upscalersDirectory, owner.key).also {
+        require(it.parentFile == upscalersDirectory) { "${owner.key} is not a plain file name" }
+    }
 }

@@ -6,7 +6,6 @@ import app.katari.image.enhancement.api.user.UserUpscalerAdding
 import app.katari.image.enhancement.api.user.UserUpscalerDescription
 import app.katari.image.enhancement.api.user.UserUpscalerFailure
 import app.katari.image.enhancement.api.user.UserUpscalerFile
-import app.katari.image.enhancement.api.user.UserUpscalerFiles
 import app.katari.image.enhancement.api.user.UserUpscalers
 import app.katari.image.enhancement.spi.contribution.ImageEnhancementProviderContribution
 import app.katari.model.builder.architectures.upscaler.UpscalerBuildException
@@ -32,40 +31,30 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.security.DigestOutputStream
 import java.security.MessageDigest
-import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Keeps the models the user adds in `<root>/<key>/`: the net as [UpscalerFiles], and the description it was added with
- * in [ABOUT]. The key is the start of the SHA-256 of the files the model was added from. A model is built in a work
- * folder and moved into place whole, while sync brings another device's model one file at a time, so only a folder
- * that holds all of its files is a complete model. A model goes by the name the profile's [descriptions] give it, once
- * it was added or renamed in the profile on any device.
+ * The models the user adds, each kept as its package in [packages] under a key: the start of the SHA-256 of the files
+ * it was added from. A model goes by the name the profile's [descriptions] give it, once it was added or renamed in
+ * the profile on any device. Sync changes [packages] too, and every change, whoever makes it, lists the models anew.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class UserUpscalerLibrary(
-    private val root: File,
+    private val packages: UserUpscalerPackages,
     private val nets: NcnnNets,
     private val descriptions: UserUpscalerDescriptions,
     private val scope: CoroutineScope,
     private val ioDispatcher: CoroutineDispatcher,
-) : UserUpscalers, UserUpscalerFiles {
-    init {
-        // Left by adds the app closed during; none of this run's adds has started yet
-        root.listFiles { file -> file.name.startsWith(WORK_PREFIX) }?.forEach(File::deleteRecursively)
-    }
-
+) : UserUpscalers {
     private val stored = MutableStateFlow(load())
     private val ids = AtomicLong()
-    private val folders = Any()
-    private val watchers = CopyOnWriteArrayList<(model: String, name: String) -> Unit>()
+
+    // For as long as the app runs, as the library does
+    private val listening = packages.watch { publish() }
 
     private val named: StateFlow<List<StoredUserUpscaler>> = stored
         .flatMapLatest { all ->
@@ -104,7 +93,6 @@ internal class UserUpscalerLibrary(
             takeNcnnUpscaler(inputs[0], inputs[1], out)
             val model = NcnnModel(out(UpscalerFiles.GRAPH), out(UpscalerFiles.WEIGHTS), halfPrecision = true)
             val format = probeNcnnUpscaler(model) ?: throw UnusableModel(UserUpscalerFailure.Unreadable)
-            out(UpscalerFiles.FORMAT).writeText(json.encodeToString(UpscalerFormat.serializer(), format))
             Built(format, architecture = null)
         }
 
@@ -122,69 +110,8 @@ internal class UserUpscalerLibrary(
     }
 
     override suspend fun remove(preset: ImageEnhancementPresetId) {
-        withContext(ioDispatcher) {
-            val directory = stored.value.firstOrNull { it.model.preset == preset }?.directory ?: return@withContext
-            synchronized(folders) {
-                directory.deleteRecursively()
-                publish()
-            }
-            changed(directory.name)
-        }
-    }
-
-    override fun file(model: String, name: String): File? = path(model, name)?.takeIf(File::isFile)
-
-    override fun put(model: String, name: String, source: File) {
-        val target = path(model, name) ?: return
-        synchronized(folders) {
-            val directory = checkNotNull(target.parentFile).apply { mkdirs() }
-            val temporary = File(directory, "$name$TEMPORARY_SUFFIX")
-            try {
-                source.copyTo(temporary, overwrite = true)
-                Files.move(
-                    temporary.toPath(),
-                    target.toPath(),
-                    StandardCopyOption.ATOMIC_MOVE,
-                    StandardCopyOption.REPLACE_EXISTING,
-                )
-            } finally {
-                temporary.delete()
-            }
-            publish()
-        }
-        watchers.forEach { it(model, name) }
-    }
-
-    override fun remove(model: String, name: String) {
-        val target = path(model, name) ?: return
-        val removed = synchronized(folders) {
-            target.delete().also { removed ->
-                if (!removed) return@also
-                // Only once empty, as the folder's last file goes
-                target.parentFile?.delete()
-                publish()
-            }
-        }
-        if (removed) watchers.forEach { it(model, name) }
-    }
-
-    override fun all(): Map<String, List<String>> = root.listFiles().orEmpty()
-        .filter { it.isDirectory && KEY.matches(it.name) }
-        .associate { directory -> directory.name to FILES.filter { File(directory, it).isFile } }
-        .filterValues(List<String>::isNotEmpty)
-
-    override fun watch(onChange: (model: String, name: String) -> Unit): AutoCloseable {
-        watchers += onChange
-        return AutoCloseable { watchers -= onChange }
-    }
-
-    /** Where [model]'s file [name] is kept, or null for a key or name no model has. */
-    private fun path(model: String, name: String): File? =
-        if (KEY.matches(model) && name in FILES) File(File(root, model), name) else null
-
-    /** Tells the watchers that every file of [model] may have changed, as when its folder is replaced or removed. */
-    private fun changed(model: String) {
-        FILES.forEach { name -> watchers.forEach { it(model, name) } }
+        val key = stored.value.firstOrNull { it.model.preset == preset }?.key ?: return
+        withContext(ioDispatcher) { packages.remove(key) }
     }
 
     private class Built(val format: UpscalerFormat, val architecture: String?)
@@ -192,8 +119,8 @@ internal class UserUpscalerLibrary(
     private class UnusableModel(val failure: UserUpscalerFailure) : Exception()
 
     /**
-     * Copies [files] into a work folder, keyed by their digest, then has [build] write the net from the copies through
-     * its output, and moves it into place unless the same files were added before.
+     * Copies [files] into a scratch folder, keyed by their digest, then has [build] write the net from the copies
+     * through its output, and packs it into place unless the same files were added before.
      */
     private fun add(
         fileName: String,
@@ -237,22 +164,20 @@ internal class UserUpscalerLibrary(
         files: List<UserUpscalerFile>,
         build: (inputs: List<File>, output: (name: String) -> File) -> Built,
     ) {
-        val work = File(root, "$WORK_PREFIX${entry.id}")
-        work.deleteRecursively()
+        val work = packages.scratchFolder()
         try {
             val digest = MessageDigest.getInstance("SHA-256")
             val inputs = files.mapIndexed { index, file ->
                 File(work, "input-$index").also { copy ->
-                    copy.parentFile?.mkdirs()
                     file.open().use { input ->
                         DigestOutputStream(copy.outputStream(), digest).use { input.copyTo(it) }
                     }
                 }
             }
             val key = digest.digest().joinToString("") { "%02x".format(it) }.take(KEY_LENGTH)
-            val target = File(root, key)
-            if (complete(target)) {
-                describe(target)
+            // A package this app can't read, from a newer one, gives way to the model built here
+            packages.file(key)?.let(UserUpscalerPackage::read)?.let { existing ->
+                describe(key, existing.about)
                 return
             }
             val model = File(work, "model").apply { mkdirs() }
@@ -270,71 +195,56 @@ internal class UserUpscalerLibrary(
                 architecture = built.architecture,
                 scale = format.scale,
             )
-            File(model, ABOUT).writeText(json.encodeToString(UserUpscalerDescription.serializer(), about))
-            synchronized(folders) {
-                // Files sync brought of the same model, before all of them arrived, give way to the whole one
-                target.deleteRecursively()
-                if (!model.renameTo(target)) throw IOException("Cannot move ${model.path} into place")
-                publish()
-            }
-            changed(key)
-            describe(target)
+            val packed = File(work, key)
+            UserUpscalerPackage.write(
+                packed,
+                about,
+                format,
+                File(model, UpscalerFiles.GRAPH),
+                File(model, UpscalerFiles.WEIGHTS),
+            )
+            packages.place(key, packed)
+            describe(key, about)
         } finally {
             work.deleteRecursively()
         }
     }
 
     /**
-     * Has the profile describe the model in [directory] as it was added here, unless the profile already knows it from
+     * Has the profile describe model [key] as [about] says it was added, unless the profile already knows it from
      * another device, whose name it then keeps.
      */
-    private fun describe(directory: File) {
-        val synced = descriptions.of(directory.name)
-        if (synced.get() == null) readAbout(directory)?.let(synced::set)
+    private fun describe(key: String, about: UserUpscalerDescription) {
+        val synced = descriptions.of(key)
+        if (synced.get() == null) synced.set(about)
     }
 
-    // Adds, removals and sync's writes change folders and publish from their own threads; one at a time, so the last
-    // publish reads the latest disk
-    private fun publish() = synchronized(folders) {
+    // Adds, removals and sync's writes change packages from their own threads; one at a time, so the last publish
+    // reads the latest disk
+    @Synchronized
+    private fun publish() {
         stored.value = load()
     }
 
-    private fun load(): List<StoredUserUpscaler> = root.listFiles().orEmpty()
-        .filter(::complete)
-        .mapNotNull { directory ->
-            val about = readAbout(directory) ?: return@mapNotNull null
-            val format = runCatching {
-                json.decodeFromString(UpscalerFormat.serializer(), File(directory, UpscalerFiles.FORMAT).readText())
-            }.getOrNull() ?: return@mapNotNull null
-            StoredUserUpscaler(
-                model = UserUpscaler(
-                    preset = UserUpscalerCatalog.preset(directory.name),
-                    description = about,
-                    sizeBytes = directory.walkBottomUp().filter(File::isFile).sumOf(File::length),
-                ),
-                directory = directory,
-                border = format.border,
-            )
-        }
+    private fun load(): List<StoredUserUpscaler> = packages.all().mapNotNull { key ->
+        val file = packages.file(key) ?: return@mapNotNull null
+        val contents = UserUpscalerPackage.read(file) ?: return@mapNotNull null
+        StoredUserUpscaler(
+            model = UserUpscaler(
+                preset = UserUpscalerCatalog.preset(key),
+                description = contents.about,
+                sizeBytes = file.length(),
+            ),
+            key = key,
+            net = contents.net,
+        )
+    }
 
     private fun List<StoredUserUpscaler>.byName() = sortedBy { it.model.description.name.lowercase() }
 
-    private fun complete(directory: File): Boolean =
-        directory.isDirectory && FILES.all { File(directory, it).isFile }
-
-    private fun readAbout(directory: File): UserUpscalerDescription? = runCatching {
-        json.decodeFromString(UserUpscalerDescription.serializer(), File(directory, ABOUT).readText())
-    }.getOrNull()
-
     private companion object {
-        const val ABOUT = "about.json"
-        const val WORK_PREFIX = ".adding-"
-        const val TEMPORARY_SUFFIX = ".part"
         const val KEY_LENGTH = 16
-        val KEY = Regex("[0-9a-f]{$KEY_LENGTH}")
-        val FILES = UpscalerFiles.all + ABOUT
         const val COLOUR = 3
         val SCALES = 1..4
-        val json = Json { ignoreUnknownKeys = true }
     }
 }
