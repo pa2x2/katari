@@ -1,0 +1,25 @@
+features/image-enhancement/providers/on-device/src/commonMain/kotlin/app/katari/image/enhancement/provider/ondevice/OnDeviceEnhancementBindings.kt
+  s_b7528003ee1f6d::t_fba37bf1fb0862 5,75-77
+features/image-enhancement/providers/on-device/src/commonMain/kotlin/app/katari/image/enhancement/provider/ondevice/user/UserUpscalerDescriptions.kt
+  s_b7528003ee1f6d::t_2b591433d68cbd 11
+features/image-enhancement/providers/on-device/src/commonMain/kotlin/app/katari/image/enhancement/provider/ondevice/user/UserUpscalerLibrary.kt
+  s_b7528003ee1f6d::t_39bf135c1ee27c 9,38-39,42,48-50,59,67-68,126-152,155-187,274-280,296-298,323,332,334-335
+features/image-enhancement/api/src/commonMain/kotlin/app/katari/image/enhancement/api/user/UserUpscalerFiles.kt
+  s_b7528003ee1f6d::t_179342a219da18 1-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8c9a84a6de23a6008e0374fb4b24fa630be8753a",
+  "prompts": {},
+  "sessions": {
+    "s_b7528003ee1f6d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cafd9ab3-d536-475a-8cf7-9b9be7848a99",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
