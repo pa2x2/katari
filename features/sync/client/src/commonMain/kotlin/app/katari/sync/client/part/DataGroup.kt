@@ -20,6 +20,9 @@ enum class DataGroup {
     FONTS,
     COVERS,
 
+    /** The upscaling models the person added, files included. */
+    UPSCALERS,
+
     /** Categories, what is in them, and the settings that name them. */
     CATEGORIES,
 }

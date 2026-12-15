@@ -27,10 +27,10 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
 /**
- * Brings each custom cover and font in place to what its record names, after the records are applied: a file another
- * owner here already holds is copied, any other is downloaded, checked against its hash and then put in place, and a
- * file no longer named is removed. Records never wait for this; until its file is here an entry shows the source's
- * cover and a font isn't in the list.
+ * Brings each synced file in place to what its record names, after the records are applied: a file another owner here
+ * already holds is copied, any other is downloaded, checked against its hash and then put in place, and a file no
+ * longer named is removed. Records never wait for this; until its file is here an entry shows the source's cover, and
+ * a font or an upscaling model isn't in the list.
  *
  * A file is replaced or removed only while it is still what sync last saw in place ([OwnedFiles]), so a change the
  * person made meanwhile wins and is captured as theirs. Downloads follow the Wi-Fi rule ([FileTransferRule]). A file
@@ -140,6 +140,7 @@ class FilePlacement(
             is FileOwner.Font -> sync_local_rowsQueries.profileUuid(owner.profileId).awaitAsOneOrNull() != null
             is FileOwner.AddedSubtitle ->
                 sync_local_rowsQueries.addedSubtitleRow(owner.subtitleId).awaitAsOneOrNull() != null
+            is FileOwner.UpscalerFile -> true
         }
         if (!exists) {
             sync_filesQueries.delete(owner.category.stored, owner.ref.json)

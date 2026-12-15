@@ -518,16 +518,16 @@
     </plurals>
 
     <plurals name="sync_files_too_large">
-        <item quantity="one">%d cover, font or subtitle is too large for the server</item>
-        <item quantity="other">%d covers, fonts and subtitles are too large for the server</item>
+        <item quantity="one">%d cover, font, subtitle or model is too large for the server</item>
+        <item quantity="other">%d covers, fonts, subtitles and models are too large for the server</item>
     </plurals>
     <plurals name="sync_files_to_move">
-        <item quantity="one">%d cover, font or subtitle still to move</item>
-        <item quantity="other">%d covers, fonts and subtitles still to move</item>
+        <item quantity="one">%d cover, font, subtitle or model still to move</item>
+        <item quantity="other">%d covers, fonts, subtitles and models still to move</item>
     </plurals>
     <plurals name="sync_files_missing">
-        <item quantity="one">%d cover, font or subtitle isn\'t on the server</item>
-        <item quantity="other">%d covers, fonts and subtitles aren\'t on the server</item>
+        <item quantity="one">%d cover, font, subtitle or model isn\'t on the server</item>
+        <item quantity="other">%d covers, fonts, subtitles and models aren\'t on the server</item>
     </plurals>
     <plurals name="sync_choice_synced_except">
         <item quantity="one">Synced · %d setting stays on this device</item>

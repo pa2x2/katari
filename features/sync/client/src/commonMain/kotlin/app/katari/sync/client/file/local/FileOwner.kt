@@ -5,8 +5,8 @@ import app.katari.sync.client.record.LocalRef
 import app.katari.sync.protocol.file.FileCategory
 
 /**
- * What a synced file belongs to on this device, by local IDs: an entry's custom cover, a font a profile imported, or a
- * subtitle added to an episode.
+ * What a synced file belongs to on this device, by local IDs: an entry's custom cover, a font a profile imported, a
+ * subtitle added to an episode, or one file of an upscaling model the person added.
  * [ref] is the local ref of the record that names the file, so the owner and its record are found from each other.
  */
 sealed interface FileOwner {
@@ -28,11 +28,18 @@ sealed interface FileOwner {
         override val ref: LocalRef get() = LocalRef.of(subtitleId)
     }
 
+    /** The file [fileName] of the added upscaling model whose key is [model]. */
+    data class UpscalerFile(val model: String, val fileName: String) : FileOwner {
+        override val category: FileCategory get() = FileCategory.UPSCALER
+        override val ref: LocalRef get() = LocalRef.of(model, fileName)
+    }
+
     companion object {
         fun of(category: FileCategory, ref: LocalRef): FileOwner = when (category) {
             FileCategory.COVER -> CustomCover(ref.long(0))
             FileCategory.FONT -> Font(ref.long(0), ref.text(1))
             FileCategory.SUBTITLE -> AddedSubtitle(ref.long(0))
+            FileCategory.UPSCALER -> UpscalerFile(ref.text(0), ref.text(1))
         }
     }
 }
@@ -43,6 +50,7 @@ internal val FileCategory.stored: String
         FileCategory.COVER -> "cover"
         FileCategory.FONT -> "font"
         FileCategory.SUBTITLE -> "subtitle"
+        FileCategory.UPSCALER -> "upscaler"
     }
 
 internal fun fileCategoryOf(stored: String): FileCategory =
@@ -54,4 +62,5 @@ internal val FileCategory.dataGroup: DataGroup
         FileCategory.COVER -> DataGroup.COVERS
         FileCategory.FONT -> DataGroup.FONTS
         FileCategory.SUBTITLE -> DataGroup.TITLE_CHOICES
+        FileCategory.UPSCALER -> DataGroup.UPSCALERS
     }
