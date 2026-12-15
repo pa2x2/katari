@@ -1,0 +1,43 @@
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/named/ReaderNamedSettings.kt
+  s_bbf0f2e5b0ee09::t_2307f87a86502c 5,95
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/compare/ImageEnhancementCompareScreen.kt
+  s_bbf0f2e5b0ee09::t_9cca32ed867bfd 17,184
+features/enhancement/api/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_64fb0a298bc71a 18
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/preset/EnhancementPreset.kt
+  s_bbf0f2e5b0ee09::t_9e2cecacde4971 19-20,25,28-37
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/preset/EnhancementPresetChoice.kt
+  s_bbf0f2e5b0ee09::t_541b159012868e 3-4,7-8,12-13,25,36-38,44,62
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/catalog/OnDeviceEnhancementCatalog.kt
+  s_bbf0f2e5b0ee09::t_7aae3f0a04de51 5,46,52
+features/enhancement/providers/on-device/src/commonMain/kotlin/app/katari/enhancement/provider/ondevice/user/UserUpscalerCatalog.kt
+  s_bbf0f2e5b0ee09::t_1c48c6f3af9299 5,70
+features/enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/enhancement/provider/sdwebui/catalog/SdWebUiCatalog.kt
+  s_bbf0f2e5b0ee09::t_866c43b0789fb7 5,69
+features/enhancement/runtime/src/desktopTest/kotlin/app/katari/enhancement/runtime/feature/TiledEnhancementTest.kt
+  s_bbf0f2e5b0ee09::t_015dad5fe3e170 6,154
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementPresetDialog.kt
+  s_bbf0f2e5b0ee09::t_59468912f74305 84-91,95,113-114,186-190
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementPresetNames.kt
+  s_bbf0f2e5b0ee09::t_20a60c41da8628 1-23
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementPresetSummary.kt
+  s_bbf0f2e5b0ee09::t_de41c5de5e9d38 23
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/settings/ImageEnhancementSettings.kt
+  s_bbf0f2e5b0ee09::t_a7570602554fdb 16,58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "530f16d0eee74f08972483856e5b97d19b6873ff",
+  "prompts": {},
+  "sessions": {
+    "s_bbf0f2e5b0ee09": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0532b1e4-d90b-463a-9ac5-70ba04a64725",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
