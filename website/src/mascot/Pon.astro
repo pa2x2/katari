@@ -159,6 +159,14 @@ const Dark = props.cut === "head" ? undefined : drawing(`${props.cut}/${props.po
       animation: pon-spin 2.4s linear infinite reverse;
     }
 
+    .pon :global(.pon-scan) {
+      animation: pon-scan 1.8s ease-in-out infinite;
+    }
+
+    .pon :global(.pon-look) {
+      animation: pon-look 1.8s ease-in-out infinite;
+    }
+
     .pon :global(:is(.pon-blink-l, .pon-blink-r)) {
       animation: pon-blink 5.2s ease-in-out infinite;
     }
@@ -338,6 +346,28 @@ const Dark = props.cut === "head" ? undefined : drawing(`${props.cut}/${props.po
   @keyframes pon-spin {
     to {
       transform: rotate(360deg);
+    }
+  }
+
+  /* Looking hard: the head turns from side to side without a pause, so work that runs never looks stuck. */
+  @keyframes pon-scan {
+    0%,
+    100% {
+      transform: rotate(-7deg);
+    }
+    50% {
+      transform: rotate(7deg);
+    }
+  }
+
+  /* The pupils look the way the head turns. */
+  @keyframes pon-look {
+    0%,
+    100% {
+      transform: translate(-2.2px, 0);
+    }
+    50% {
+      transform: translate(2.2px, 0);
     }
   }
 

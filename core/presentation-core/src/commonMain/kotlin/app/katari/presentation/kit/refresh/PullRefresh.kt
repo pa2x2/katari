@@ -3,6 +3,7 @@ package app.katari.presentation.kit.refresh
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -23,9 +24,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonFace
+import app.katari.presentation.kit.progress.CircularProgressIndicator
 
 /**
- * The pull brings down Pon's head on a disc: surprised while pulled, looking hard while the refresh runs.
+ * The pull brings down Pon's head on a disc: surprised while pulled, looking hard in a spinning ring while the refresh
+ * runs.
  *
  * The pull is a touch gesture only. Every screen that offers it also shows a [RefreshButton] or [refreshAppBarAction]
  * running the same refresh, which is how a mouse or keyboard reaches it and what owns F5.
@@ -81,11 +84,12 @@ fun PullRefresh(
             Crossfade(targetState = refreshing) { refreshing ->
                 Pon(if (refreshing) PonFace.LookingHard else PonFace.Surprised)
             }
+            if (refreshing) CircularProgressIndicator(Modifier.fillMaxSize())
         }
     }
 }
 
-// Round enough for Pon's 48 dp head, which is wider than Material's 40 dp disc
+// Round enough for Pon's 48 dp head, which is wider than Material's 40 dp disc, inside the refresh's ring
 private val INDICATOR_SIZE = 56.dp
 
 /**

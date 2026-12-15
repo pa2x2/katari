@@ -63,6 +63,10 @@ internal val PonMotions: Map<String, PonMotion> = mapOf(
     // The spirals are mirrored, so they turn opposite ways
     "pon-spin-l" to PonMotion(2400, frame(0f, easing = LinearEasing), frame(1f, rotation = 360f)),
     "pon-spin-r" to PonMotion(2400, frame(0f, easing = LinearEasing), frame(1f, rotation = -360f)),
+    // Looking hard: the head turns from side to side without a pause, so work that runs never looks stuck
+    "pon-scan" to PonMotion(1800, frame(0f, rotation = -7f), frame(0.5f, rotation = 7f), frame(1f, rotation = -7f)),
+    // The pupils look the way the head turns
+    "pon-look" to PonMotion(1800, frame(0f, x = -2.2f), frame(0.5f, x = 2.2f), frame(1f, x = -2.2f)),
     "pon-blink-l" to blink(),
     "pon-blink-r" to blink(),
     // The drops well up, hang, then fall and fade

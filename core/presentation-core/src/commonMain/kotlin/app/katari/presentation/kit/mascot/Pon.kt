@@ -81,7 +81,10 @@ enum class PonFace(internal val tones: PonFaceTones) {
     /** Beaming: something to celebrate, such as a reading goal met or a year's recap waiting to be opened. */
     Delighted(PonHead.Delighted),
 
-    /** Squinting at something: work is checking, such as a running library update or a search still waiting on sources. */
+    /**
+     * Squinting at something and scanning from side to side: work is checking, such as a running library update or a
+     * search still waiting on sources.
+     */
     LookingHard(PonHead.LookingHard),
 
     /** Brows knit: some of the work failed, such as entries a library update couldn't check. */
@@ -116,8 +119,8 @@ fun Pon(pose: PonPose, cut: PonCut, modifier: Modifier = Modifier) {
 }
 
 /**
- * Pon's head making [face], 48 dp wide: a small spot such as a sheet's title. Open eyes blink now and then, and a face
- * with something that moves (a sleeper's bubble, tears) moves it, unless the system asks for less motion.
+ * Pon's head making [face], 48 dp wide: a small spot such as a sheet's title. Open eyes blink now and then, a face
+ * with something that moves (a sleeper's bubble, tears) moves it, and a looking-hard head scans, unless the system asks for less motion.
  */
 @Composable
 fun Pon(face: PonFace, modifier: Modifier = Modifier) {
