@@ -132,5 +132,6 @@ object SyncHttp {
             FileCategory.COVER -> "covers"
             FileCategory.FONT -> "fonts"
             FileCategory.SUBTITLE -> "subtitles"
+            FileCategory.UPSCALER -> "upscalers"
         }
 }
