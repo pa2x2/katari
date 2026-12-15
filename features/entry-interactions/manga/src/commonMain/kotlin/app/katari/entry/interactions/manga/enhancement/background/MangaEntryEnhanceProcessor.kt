@@ -62,8 +62,10 @@ internal class MangaEntryEnhanceProcessor(
         seriesPreset(entry).map(String::isNotEmpty).distinctUntilChanged()
 
     override suspend fun enhancedChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long> {
+        val preset = seriesPreset(entry).first().takeIf(String::isNotEmpty)?.let(::ImageEnhancementPresetId)
+            ?: return emptySet()
         val source = sourceManager.get(entry.source) ?: return emptySet()
-        return store().enhancedChapters(chapters, entry, source)
+        return store().enhancedChapters(chapters, entry, source, preset)
     }
 
     override suspend fun enhance(
@@ -92,7 +94,7 @@ internal class MangaEntryEnhanceProcessor(
         } ?: return EntryChapterWorkResult.Failed(EntryChapterWorkFailure.DownloadMissing)
         if (result != EntryChapterWorkResult.Done) return result
         return try {
-            store().finish(chapter, entry, source)
+            store().finish(chapter, entry, source, preset)
             EntryChapterWorkResult.Done
         } catch (error: IOException) {
             EntryChapterWorkResult.Failed(EntryChapterWorkFailure.Error(error.message))

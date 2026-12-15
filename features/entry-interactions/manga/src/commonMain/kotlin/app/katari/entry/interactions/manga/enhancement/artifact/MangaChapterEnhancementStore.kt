@@ -1,8 +1,10 @@
 package app.katari.entry.interactions.manga.enhancement.artifact
 
 import app.katari.entry.interactions.manga.download.DownloadProvider
+import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.image.enhancement.api.result.KeptEnhancedImages
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
+import eu.kanade.tachiyomi.util.lang.Hash.md5
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -15,7 +17,8 @@ import java.io.IOException
 /**
  * Enhanced pages of downloaded chapters, kept in a folder beside the chapter download they were made from. Pages are
  * enhanced into an unfinished folder, which takes the finished name once every page is, so a chapter reads as enhanced
- * only when it is whole.
+ * only when it is whole. A finished folder holds an empty file named after the preset that filled it, as a series'
+ * upscaling can change after its chapters were enhanced.
  */
 internal class MangaChapterEnhancementStore(
     private val provider: DownloadProvider,
@@ -25,19 +28,27 @@ internal class MangaChapterEnhancementStore(
     /** Emits after a chapter's enhancement was finished or deleted through this store. */
     val changes: Flow<Unit> = mutableChanges.asSharedFlow()
 
-    /** Those of [chapters] whose pages are all enhanced, found with one listing of the entry's download folder. */
-    suspend fun enhancedChapters(chapters: List<EntryChapter>, entry: Entry, source: UnifiedSource): Set<Long> =
-        withIOContext {
-            val entryDir = provider.findEntryDir(entry.downloadFolderTitle, source) ?: return@withIOContext emptySet()
-            val names = entryDir.listFiles().orEmpty().mapNotNullTo(HashSet()) { it.name }
-            chapters
-                .filter { chapter ->
-                    provider.getValidChapterDirNames(chapter.name, chapter.scanlator, chapter.url)
-                        .firstOrNull { it in names }
-                        ?.let { provider.getChapterEnhancementDirName(it) in names } == true
-                }
-                .mapTo(HashSet()) { it.id }
-        }
+    /**
+     * Those of [chapters] whose pages are all enhanced with [preset], found with one listing of the entry's download
+     * folder and one of each finished folder.
+     */
+    suspend fun enhancedChapters(
+        chapters: List<EntryChapter>,
+        entry: Entry,
+        source: UnifiedSource,
+        preset: ImageEnhancementPresetId,
+    ): Set<Long> = withIOContext {
+        val entryDir = provider.findEntryDir(entry.downloadFolderTitle, source) ?: return@withIOContext emptySet()
+        val files = entryDir.listFiles().orEmpty().mapNotNull { file -> file.name?.let { it to file } }.toMap()
+        chapters
+            .filter { chapter ->
+                provider.getValidChapterDirNames(chapter.name, chapter.scanlator, chapter.url)
+                    .firstOrNull { it in files }
+                    ?.let { files[provider.getChapterEnhancementDirName(it)] }
+                    ?.findFile(presetMark(preset)) != null
+            }
+            .mapTo(HashSet()) { it.id }
+    }
 
     /** The chapter's finished enhanced pages, or `null` when it has none. */
     suspend fun read(chapter: EntryChapter, entry: Entry, source: UnifiedSource): KeptEnhancedImages? =
@@ -62,17 +73,21 @@ internal class MangaChapterEnhancementStore(
         }
 
     /**
-     * Makes the chapter's unfinished enhanced pages its finished ones, replacing any it had.
+     * Makes the chapter's unfinished pages, enhanced with [preset], its finished ones, replacing any it had.
      *
      * @throws IOException when there are none or the folder cannot be renamed.
      */
-    suspend fun finish(chapter: EntryChapter, entry: Entry, source: UnifiedSource) {
+    suspend fun finish(chapter: EntryChapter, entry: Entry, source: UnifiedSource, preset: ImageEnhancementPresetId) {
         withIOContext {
             val (entryDir, artifact) = locate(chapter, entry, source)
                 ?: throw IOException("Chapter ${chapter.id} is not downloaded")
             val name = provider.getChapterEnhancementDirName(artifact.name())
             val unfinished = entryDir.findFile(provider.getChapterEnhancementPartialDirName(artifact.name()))
                 ?: throw IOException("Chapter ${chapter.id} has no enhanced pages")
+            val mark = presetMark(preset)
+            if (unfinished.findFile(mark) == null) {
+                unfinished.createFile(mark) ?: throw IOException("Could not mark the enhanced pages with $preset")
+            }
             entryDir.findFile(name)?.delete()
             unfinished.renameTo(name) ?: throw IOException("Could not rename the enhanced pages to $name")
         }
@@ -101,6 +116,9 @@ internal class MangaChapterEnhancementStore(
         val artifact = artifacts.firstOrNull() ?: return null
         return entryDir?.let { it to artifact }
     }
+
+    // Kept images are named by their hex digests, which never start with a dot
+    private fun presetMark(preset: ImageEnhancementPresetId): String = ".preset-" + md5(preset.value)
 
     private fun StorageFile.name(): String = checkNotNull(name) { "Chapter download has no name" }
 }
