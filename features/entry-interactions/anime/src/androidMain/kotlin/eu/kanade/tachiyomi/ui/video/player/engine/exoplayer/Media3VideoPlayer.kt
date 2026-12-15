@@ -216,6 +216,9 @@ internal class Media3VideoPlayer(
     // ExoPlayer has no frame stepping, which its capabilities say.
     override fun stepFrame(forward: Boolean) = Unit
 
+    // Nor user shaders: Media3's video effects can't take mpv's shader files.
+    override fun setPictureShaders(files: List<String>) = Unit
+
     private inline fun command(block: Player.() -> Unit) {
         player.block()
         refresh()

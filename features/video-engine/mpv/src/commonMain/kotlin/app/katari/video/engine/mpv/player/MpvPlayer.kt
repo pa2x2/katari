@@ -165,6 +165,9 @@ internal class MpvPlayer(
     /** Confined to the mpv thread. */
     private var proxy: StreamProxy? = null
 
+    /** Confined to the mpv thread. */
+    private var pictureShadersOn = false
+
     private val holds = if (role is VideoPlayerRole.Watched) platform.holdPlayback(HoldsListener()) else NoPlaybackHolds
 
     // Last, because the mpv thread starts using the fields above as soon as the session opens.
@@ -181,6 +184,7 @@ internal class MpvPlayer(
         drawsSubtitles = true,
         placesPicture = true,
         stepsFrames = true,
+        pictureShaders = true,
     )
 
     init {
@@ -369,6 +373,17 @@ internal class MpvPlayer(
             client.setDouble("video-zoom", log2(scale))
             client.setDouble("video-pan-x", offsetX)
             client.setDouble("video-pan-y", offsetY)
+        }
+    }
+
+    override fun setPictureShaders(files: List<String>) {
+        session.post { client ->
+            val on = files.isNotEmpty()
+            if (hardwareDecoding && on != pictureShadersOn) {
+                platform.hardwareDecoders(on)?.let { client.setString("hwdec", it) }
+            }
+            pictureShadersOn = on
+            client.setString("glsl-shaders", files.joinToString(PATH_LIST_SEPARATOR))
         }
     }
 
@@ -836,6 +851,9 @@ internal class MpvPlayer(
 
     private companion object {
         const val MPV_DEFAULT_CHOICE = "auto"
+
+        // mpv's separator in a list of paths on Linux and Android
+        const val PATH_LIST_SEPARATOR = ":"
         const val ADAPT_INTERVAL_MS = 2_000L
 
         // As often as the timeline needs while the position moves; while it stands, only the buffered part grows.

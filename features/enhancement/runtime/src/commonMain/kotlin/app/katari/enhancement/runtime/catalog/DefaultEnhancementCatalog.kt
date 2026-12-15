@@ -4,9 +4,11 @@ import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.preset.EnhancementPreset
 import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.enhancement.api.preset.ImageSteps
+import app.katari.enhancement.api.preset.PlayerShaders
 import app.katari.enhancement.api.provider.EnhancementDisclosure
 import app.katari.enhancement.api.provider.EnhancementProviderId
 import app.katari.enhancement.api.provider.KnownEnhancementProvider
+import app.katari.enhancement.api.provider.runs
 import app.katari.enhancement.api.server.ImageEnhancementServer
 import app.katari.enhancement.api.server.ImageEnhancementServerUpscaler
 import app.katari.enhancement.runtime.registry.EnhancementRegistry
@@ -69,6 +71,7 @@ internal class DefaultEnhancementCatalog(
         val known = registry.preset(preset) ?: return emptyList()
         return when (val work = known.work) {
             is ImageSteps -> work.all.flatMap { registry.step(it)?.models.orEmpty() }.distinct()
+            is PlayerShaders -> if (runs(known)) work.models else emptyList()
         }
     }
 }

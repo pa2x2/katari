@@ -5,10 +5,12 @@ import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.VideoEnhancementFeature
 import app.katari.enhancement.runtime.cache.EnhancedImageCache
 import app.katari.enhancement.runtime.catalog.DefaultEnhancementCatalog
 import app.katari.enhancement.runtime.feature.DefaultImageEnhancementFeature
 import app.katari.enhancement.runtime.registry.EnhancementRegistry
+import app.katari.enhancement.runtime.video.DefaultVideoEnhancementFeature
 import app.katari.enhancement.spi.contribution.EnhancementProviderContribution
 import app.katari.enhancement.spi.contribution.EnhancementProviderSource
 import app.katari.model.artifacts.api.ModelArtifactStore
@@ -58,6 +60,19 @@ object EnhancementBindings {
 
     @Provides
     @SingleIn(AppScope::class)
+    internal fun videoFeature(
+        directories: AppPrivateDirectories,
+        catalog: DefaultEnhancementCatalog,
+        modelStore: ModelArtifactStore,
+    ): VideoEnhancementFeature = DefaultVideoEnhancementFeature(
+        catalog = catalog,
+        modelStore = modelStore,
+        directory = { File(directories.cache, VIDEO_SHADERS_DIRECTORY) },
+        ioDispatcher = Dispatchers.IO,
+    )
+
+    @Provides
+    @SingleIn(AppScope::class)
     internal fun feature(
         directories: AppPrivateDirectories,
         catalog: DefaultEnhancementCatalog,
@@ -88,6 +103,8 @@ private fun registries(
 }
 
 private const val CACHE_DIRECTORY = "image-enhancement"
+
+private const val VIDEO_SHADERS_DIRECTORY = "video-shaders"
 
 /** A manga page enhanced ×2 takes 100–200 KB, so this keeps the chapters around the one being read and more. */
 private const val CACHE_MAXIMUM_BYTES = 512L * 1024 * 1024

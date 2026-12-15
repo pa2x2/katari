@@ -16,4 +16,6 @@ data class VideoPlayerCapabilities(
     val placesPicture: Boolean = false,
     /** [VideoPlayer.stepFrame] moves the paused picture one frame either way. */
     val stepsFrames: Boolean = false,
+    /** [VideoPlayer.setPictureShaders] runs user shaders over the picture. */
+    val pictureShaders: Boolean = false,
 )

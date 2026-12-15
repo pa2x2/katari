@@ -15,4 +15,10 @@ internal interface MpvPlatform {
     fun openSession(host: MpvSessionHost): MpvSession
 
     fun holdPlayback(listener: WatchedPlaybackHolds.Listener): WatchedPlaybackHolds
+
+    /**
+     * The hardware decoders mpv uses while user shaders run over the picture or not, where a decoder that draws to the
+     * screen itself would skip them; null where every decoder of the platform's runs them.
+     */
+    fun hardwareDecoders(pictureShaders: Boolean): String?
 }

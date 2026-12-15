@@ -3,6 +3,7 @@ package eu.kanade.presentation.more.settings.screen.imageenhancement
 import androidx.compose.runtime.Composable
 import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.api.preset.ImageSteps
 import app.katari.entry.interactions.media.EntryViewerSettingsFeature
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.model.artifacts.api.descriptor.ModelArtifactId
@@ -28,7 +29,9 @@ class ImageEnhancementModelUser(
     private val viewerSettings: () -> EntryViewerSettingsFeature,
 ) : ModelArtifactUser {
     override val knownModels: Set<ModelArtifactId> by lazy {
-        catalog.presets.value.flatMap { catalog.models(it.id) }.mapTo(mutableSetOf()) { it.id }
+        catalog.presets.value.filter {
+            it.work is ImageSteps
+        }.flatMap { catalog.models(it.id) }.mapTo(mutableSetOf()) { it.id }
     }
 
     override fun observeUses(): Flow<Map<ModelArtifactId, ModelArtifactUse>> {

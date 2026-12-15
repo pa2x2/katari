@@ -1547,6 +1547,34 @@
     <string name="image_enhancement_model_not_colour">%1$s works on grey images only. Only models for colour images can be added.</string>
     <string name="image_enhancement_model_not_saved">%1$s couldn\'t be saved. Check that there is free storage space.</string>
     <string name="image_enhancement_remove_model_default">Every series starts with it. Their pages show as they are until you pick other upscaling.</string>
+    <!-- Anime4K, an open-source set of shaders that upscale anime as it plays -->
+    <string name="anime4k_name" translatable="false">Anime4K</string>
+    <string name="anime4k_description">Restores lines and upscales anime. Made for drawn anime; repaints 3D CG.</string>
+    <!-- Heads Anime4K's modes, each named by Anime4K's own letters and made for a kind of source -->
+    <string name="anime4k_mode">Mode</string>
+    <string name="anime4k_mode_a" translatable="false">A</string>
+    <string name="anime4k_mode_b" translatable="false">B</string>
+    <string name="anime4k_mode_c" translatable="false">C</string>
+    <string name="anime4k_mode_aa" translatable="false">A+A</string>
+    <string name="anime4k_mode_bb" translatable="false">B+B</string>
+    <string name="anime4k_mode_ca" translatable="false">C+A</string>
+    <string name="anime4k_mode_a_description">Most 1080p anime, and older 720p and SD anime: heavy blur, smeared compression</string>
+    <string name="anime4k_mode_b_description">Most 720p anime, and 1080p shrunk to 720p: little blur, some ringing</string>
+    <string name="anime4k_mode_c_description">Clean pictures with no damage, such as a film shrunk to 480p</string>
+    <!-- The doubled modes take the description of their first letter's mode as a reference -->
+    <string name="anime4k_mode_aa_description">Like A with sharper lines. Made for ×2 or more</string>
+    <string name="anime4k_mode_bb_description">Like B, sharper. Made for ×2 or more</string>
+    <string name="anime4k_mode_ca_description">Like C, a little sharper. Made for ×2 or more</string>
+    <!-- Heads the sizes of Anime4K's networks: a larger one is sharper and asks more of the graphics chip -->
+    <string name="anime4k_strength">Strength</string>
+    <string name="anime4k_strength_small">Small</string>
+    <string name="anime4k_strength_medium">Medium</string>
+    <string name="anime4k_strength_large">Large</string>
+    <string name="anime4k_strength_very_large">Very large</string>
+    <string name="anime4k_strength_ultra_large">Ultra large</string>
+    <string name="anime4k_strength_small_description">Lightest work for the graphics chip</string>
+    <string name="anime4k_strength_medium_description">About twice Small\'s work</string>
+    <string name="anime4k_strength_ultra_large_description">Sharpest, the most work</string>
     <string name="pref_custom_brightness">Custom brightness</string>
     <string name="pref_grayscale">Grayscale</string>
     <string name="pref_inverted_colors">Inverted</string>

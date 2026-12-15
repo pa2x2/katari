@@ -197,6 +197,7 @@ include(
     ":features:entry-viewer-settings-api",
     ":features:entry-viewer-settings-ui",
     ":features:enhancement:api",
+    ":features:enhancement:providers:anime4k",
     ":features:enhancement:providers:on-device",
     ":features:enhancement:providers:sd-webui",
     ":features:enhancement:runtime",

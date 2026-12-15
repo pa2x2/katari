@@ -104,6 +104,7 @@ dependencies {
     implementation(projects.features.models.engine)
     implementation(projects.features.models.artifactStore.runtime)
     implementation(projects.features.enhancement.runtime)
+    implementation(projects.features.enhancement.providers.anime4k)
     implementation(projects.features.enhancement.providers.onDevice)
     implementation(projects.features.enhancement.providers.sdWebui)
     implementation(projects.features.textRecognition.runtime)

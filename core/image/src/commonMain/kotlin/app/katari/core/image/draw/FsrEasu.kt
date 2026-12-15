@@ -127,7 +127,7 @@ internal val FSR_EASU_SOURCE = fsrShader(
  * FSR 1's upscaling as a video player's user shader: it scales the video's picture up to the size it is shown at, and
  * does nothing when the picture is already as large.
  */
-val FSR_EASU_VIDEO_SHADER = fsrShader(
+internal val FSR_EASU_VIDEO_SHADER = fsrShader(
     "EASU",
     """
     //!HOOK MAIN

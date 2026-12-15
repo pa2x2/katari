@@ -299,6 +299,7 @@ dependencies {
     implementation(dependencies.project(mapOf("path" to projects.features.models.artifactStore.runtime.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.models.artifactStore.ui.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.enhancement.runtime.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.enhancement.providers.anime4k.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.enhancement.providers.onDevice.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.enhancement.providers.sdWebui.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.textRecognition.runtime.path)))
