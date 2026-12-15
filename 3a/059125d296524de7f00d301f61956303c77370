@@ -1,0 +1,51 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsImageEnhancementScreen.kt
+  s_008ad8c73df04c::t_8c417375f71722 70-73,93
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/compare/ImageEnhancementCompareViewModel.kt
+  s_008ad8c73df04c::t_15173279573367 71
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/user/UserModelsDialogs.kt
+  s_008ad8c73df04c::t_40da39e2f106fd 41,62,65,69,83
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/user/UserModelsGroup.kt
+  s_008ad8c73df04c::t_f2f38ce31231b2 26,45
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/user/UserModelsViewModel.kt
+  s_008ad8c73df04c::t_dfc018b814f180 52
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_008ad8c73df04c::t_3a2e90b8274195 1503-1508
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/enhancement/ReaderPageEnhancement.kt
+  s_008ad8c73df04c::t_6340ecd76e5c87 69
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/settings/ImageEnhancementSettings.kt
+  s_008ad8c73df04c::t_8d4455ba7ba53b 16,24-25,41,49-55
+features/image-enhancement/api/build.gradle.kts
+  s_008ad8c73df04c::t_658559a389dd55 7,21
+features/image-enhancement/api/src/commonMain/kotlin/app/katari/image/enhancement/api/user/UserUpscalers.kt
+  s_008ad8c73df04c::t_9232b563f3bfd6 4-5,7,16-18,32-38,43-49,54-55
+features/image-enhancement/providers/on-device/build.gradle.kts
+  s_008ad8c73df04c::t_45fd808ec26420 19
+features/image-enhancement/providers/on-device/src/commonMain/kotlin/app/katari/image/enhancement/provider/ondevice/OnDeviceEnhancementBindings.kt
+  s_008ad8c73df04c::t_ccbbfbf8463848 9,23-25,40-55,61,66
+features/image-enhancement/providers/on-device/src/commonMain/kotlin/app/katari/image/enhancement/provider/ondevice/user/UserUpscalerCatalog.kt
+  s_008ad8c73df04c::t_1c75a36382045c 11,18,22-28,43-46,52-54,74
+features/image-enhancement/ui/src/commonMain/kotlin/app/katari/image/enhancement/ui/preset/ImageEnhancementPresetStatus.kt
+  s_008ad8c73df04c::t_cb48062c589b81 5,7-8,26-27,29,60,68-73
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/MangaReaderScopes.kt
+  s_008ad8c73df04c::t_d15f007782d39a 4-6,45-46
+features/image-enhancement/providers/on-device/src/commonMain/kotlin/app/katari/image/enhancement/provider/ondevice/user/UserUpscalerDescriptions.kt
+  s_008ad8c73df04c::t_b8e7b1ee66a216 1-35
+features/image-enhancement/providers/on-device/src/commonMain/kotlin/app/katari/image/enhancement/provider/ondevice/user/UserUpscalerLibrary.kt
+  s_008ad8c73df04c::t_7fca4583bb4af0 6,21-22,24,26-30,42-45,47,51,59-73,75-81,104-107,109-110,184-187,197-203,207,213-222,224,239,248-249,253-255
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3a059125d296524de7f00d301f61956303c77370",
+  "prompts": {},
+  "sessions": {
+    "s_008ad8c73df04c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "801c491c-2b3e-4358-83d6-24e3bea3e677",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
