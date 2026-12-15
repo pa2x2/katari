@@ -1,0 +1,31 @@
+.agents/skills/ui-kit/components.md
+  s_f10b8d1a0482b1::t_ce3c182741f2ca 135
+assets/mascot/head/looking-hard-grey.svg
+  s_f10b8d1a0482b1::t_09638dcc25de14 1
+assets/mascot/head/looking-hard.svg
+  s_f10b8d1a0482b1::t_c9563adad8c507 1
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/mascot/Pon.kt
+  s_f10b8d1a0482b1::t_20102b12cd12c1 84-87,122-123
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/mascot/PonMotions.kt
+  s_f10b8d1a0482b1::t_ba1e84b1150fcc 66-69
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/refresh/PullRefresh.kt
+  s_f10b8d1a0482b1::t_deb1bc5a5acaa2 6,27,30-31,87,92
+website/src/mascot/Pon.astro
+  s_f10b8d1a0482b1::t_97e8e52800908a 162-169,352-373
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2a622419f50ff14a90b8213c765be2381ff83b83",
+  "prompts": {},
+  "sessions": {
+    "s_f10b8d1a0482b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "eb270182-06eb-4872-a05a-cf2c8eaa8a16",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
