@@ -1,6 +1,5 @@
 package app.katari.image.enhancement.runtime.feature
 
-import app.katari.core.image.encode.writePng
 import app.katari.image.enhancement.api.ImageEnhancementFeature
 import app.katari.image.enhancement.api.preparation.ImageEnhancementPreparation
 import app.katari.image.enhancement.api.preparation.ImageEnhancementRequirement
@@ -42,14 +41,14 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 import java.io.OutputStream
 import kotlin.time.Duration
 import kotlin.time.TimeSource
 
 /**
  * Serves enhanced images from where they were kept or from the cache, and otherwise enhances one image at a time: model
- * inference saturates the processor and holds large buffers, so concurrent runs would only compete.
+ * inference saturates the processor and holds large buffers, so concurrent runs would only compete. [encodeBand] encodes
+ * the opaque pixels of a band of rows into what is kept.
  */
 internal class DefaultImageEnhancementFeature(
     private val registry: ImageEnhancementRegistry,
@@ -57,6 +56,7 @@ internal class DefaultImageEnhancementFeature(
     private val cache: EnhancedImageCache,
     private val ioDispatcher: CoroutineDispatcher,
     private val inferenceDispatcher: CoroutineDispatcher,
+    private val encodeBand: (width: Int, height: Int, argb: IntArray) -> ByteArray,
 ) : ImageEnhancementFeature {
     private val turn = Mutex()
 
@@ -200,8 +200,7 @@ internal class DefaultImageEnhancementFeature(
                     pixels.paste(width, enhanced, (tile.left - band.left) * scale, (tile.top - band.top) * scale)
                 }
                 if (colouring == ImageColouring.Grey) pixels.toGrey()
-                val png = ByteArrayOutputStream().also { writePng(width, band.height * scale, pixels, it) }
-                band.top * scale until band.bottom * scale to png.toByteArray()
+                band.top * scale until band.bottom * scale to encodeBand(width, band.height * scale, pixels)
             }
         }
         return EnhancedBands(image.size.width * scale, image.size.height * scale, scale, bands) to started.elapsedNow()
@@ -226,7 +225,7 @@ internal class DefaultImageEnhancementFeature(
         },
     )
 
-    /** A run's result before it is kept: [bands] of encoded PNG rows of the [width] by [height] image. */
+    /** A run's result before it is kept: [bands] of encoded rows of the [width] by [height] image. */
     private class EnhancedBands(
         val width: Int,
         val height: Int,

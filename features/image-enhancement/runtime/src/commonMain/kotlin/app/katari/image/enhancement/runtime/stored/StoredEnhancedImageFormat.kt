@@ -15,21 +15,21 @@ import java.io.OutputStream
 
 /**
  * The one file an enhanced image is kept in, in the shared cache and beside a download alike: the manifest's length,
- * the manifest, then the bands' PNGs one after another, which bands read in place.
+ * the manifest, then the bands' encoded images one after another, which bands read in place.
  */
 internal object StoredEnhancedImageFormat {
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** Writes [bands], each an encoded PNG of the rows it names. */
+    /** Writes [bands], each an encoded image of the rows it names. */
     fun write(output: OutputStream, width: Int, height: Int, scale: Int, bands: List<Pair<IntRange, ByteArray>>) {
         var offset = 0L
         val manifest = StoredEnhancement(
             width = width,
             height = height,
             scale = scale,
-            bands = bands.map { (rows, png) ->
-                StoredBand(rows.first, rows.last - rows.first + 1, offset, png.size.toLong()).also {
-                    offset += png.size
+            bands = bands.map { (rows, encoded) ->
+                StoredBand(rows.first, rows.last - rows.first + 1, offset, encoded.size.toLong()).also {
+                    offset += encoded.size
                 }
             },
         )
@@ -37,7 +37,7 @@ internal object StoredEnhancedImageFormat {
         val data = DataOutputStream(output)
         data.writeInt(encoded.size)
         data.write(encoded)
-        bands.forEach { (_, png) -> data.write(png) }
+        bands.forEach { (_, encoded) -> data.write(encoded) }
         data.flush()
     }
 

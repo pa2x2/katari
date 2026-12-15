@@ -10,7 +10,7 @@ internal class StoredEnhancement(
     val bands: List<StoredBand>,
 )
 
-/** Rows [top] until [top] + [height], whose PNG is [length] bytes at [offset] after the manifest. */
+/** Rows [top] until [top] + [height], whose encoded image is [length] bytes at [offset] after the manifest. */
 @Serializable
 internal class StoredBand(
     val top: Int,

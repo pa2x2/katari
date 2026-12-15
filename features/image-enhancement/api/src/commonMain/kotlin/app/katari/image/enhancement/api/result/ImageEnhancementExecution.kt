@@ -41,7 +41,7 @@ class EnhancedImage(
     }
 }
 
-/** Rows [top] until [top] + [height] of an [EnhancedImage], encoded as a PNG that [open] reads. */
+/** Rows [top] until [top] + [height] of an [EnhancedImage], encoded as an image that [open] reads. */
 class EnhancedImageBand(
     val top: Int,
     val height: Int,

@@ -1,5 +1,6 @@
 package app.katari.image.enhancement.runtime.di
 
+import app.katari.core.image.encode.writeLossy
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.image.enhancement.api.ImageEnhancementFeature
 import app.katari.image.enhancement.runtime.cache.EnhancedImageCache
@@ -14,6 +15,7 @@ import dev.zacsweers.metro.Multibinds
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.Dispatchers
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 @ContributesTo(AppScope::class)
@@ -41,10 +43,16 @@ object ImageEnhancementBindings {
         ),
         ioDispatcher = Dispatchers.IO,
         inferenceDispatcher = Dispatchers.Default,
+        encodeBand = { width, height, argb ->
+            ByteArrayOutputStream().also { writeLossy(width, height, argb, KEPT_QUALITY, it) }.toByteArray()
+        },
     )
 }
 
 private const val CACHE_DIRECTORY = "image-enhancement"
 
-/** A manga page enhanced ×2 takes a few megabytes as PNG, so this keeps the chapters around the one being read. */
+/** A manga page enhanced ×2 takes 100–200 KB, so this keeps the chapters around the one being read and more. */
 private const val CACHE_MAXIMUM_BYTES = 512L * 1024 * 1024
+
+// Measured on ×2 pages: a tenth of the PNG's size, at about 40 dB against it
+private const val KEPT_QUALITY = 90

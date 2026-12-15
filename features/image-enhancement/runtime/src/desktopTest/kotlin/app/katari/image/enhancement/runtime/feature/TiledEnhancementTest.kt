@@ -32,6 +32,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.awt.image.BufferedImage
+import java.io.ByteArrayOutputStream
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.random.Random
@@ -50,6 +52,7 @@ class TiledEnhancementTest {
             EnhancedImageCache({ directory }, maximumBytes = 1L shl 30),
             Dispatchers.Default,
             Dispatchers.Default,
+            ::losslessBand,
         )
 
         val ready = feature.prepare(ImageEnhancementRequest(PixelsImage(source), PRESET))
@@ -152,6 +155,13 @@ class TiledEnhancementTest {
                 ),
             ),
         )
+
+        // Kept bands are lossy, which would hide a tile placed a pixel off
+        fun losslessBand(width: Int, height: Int, argb: IntArray): ByteArray {
+            val image = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
+            image.setRGB(0, 0, width, height, argb, 0, width)
+            return ByteArrayOutputStream().also { ImageIO.write(image, "png", it) }.toByteArray()
+        }
 
         fun step(id: String, scale: Int) =
             KnownImageEnhancementStep(ImageEnhancementStepId(id), PROVIDER, id, id, scale)
