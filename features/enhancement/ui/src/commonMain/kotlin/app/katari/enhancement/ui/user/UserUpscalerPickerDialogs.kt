@@ -3,6 +3,7 @@ package app.katari.enhancement.ui.user
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import app.katari.enhancement.api.preset.PlayerShaders
 import app.katari.enhancement.api.user.UserUpscalerAdding
 import app.katari.enhancement.api.user.UserUpscalerFailure
 import app.katari.presentation.kit.content.Text
@@ -47,9 +48,18 @@ private fun FailureDialog(adding: UserUpscalerAdding, onDismissRequest: () -> Un
         UserUpscalerFailure.NotColour -> stringResource(MR.strings.image_enhancement_model_not_colour, name)
         UserUpscalerFailure.ShaderWithoutHook -> stringResource(MR.strings.video_enhancement_shader_without_hook, name)
         UserUpscalerFailure.ShaderSettings -> stringResource(MR.strings.video_enhancement_shader_settings, name)
+        is UserUpscalerFailure.ShaderTextures -> stringResource(
+            MR.strings.video_enhancement_shader_textures,
+            name,
+            failure.textures,
+            PlayerShaders.MOST_PASS_TEXTURES,
+        )
         UserUpscalerFailure.Storage -> stringResource(MR.strings.image_enhancement_model_not_saved, name)
     }
-    val title = if (failure is UserUpscalerFailure.ShaderWithoutHook || failure is UserUpscalerFailure.ShaderSettings) {
+    val shader = failure is UserUpscalerFailure.ShaderWithoutHook ||
+        failure is UserUpscalerFailure.ShaderSettings ||
+        failure is UserUpscalerFailure.ShaderTextures
+    val title = if (shader) {
         MR.strings.video_enhancement_shader_unusable_title
     } else {
         MR.strings.image_enhancement_model_unusable_title

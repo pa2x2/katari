@@ -3,7 +3,8 @@ package app.katari.enhancement.ui.preset
 import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.preset.EnhancementPreset
 import app.katari.enhancement.api.preset.EnhancementPresetId
-import app.katari.enhancement.api.preset.runsHere
+import app.katari.enhancement.api.preset.PlayerShaderLimit
+import app.katari.enhancement.api.preset.limit
 import app.katari.enhancement.api.provider.unavailableReason
 import app.katari.enhancement.api.server.ImageEnhancementServerUpscaler
 import app.katari.enhancement.api.user.UserUpscalerDescription
@@ -44,8 +45,8 @@ sealed interface EnhancementPresetStatus {
         }
     }
 
-    /** The setting names a [preset] this device has but whose work no viewer here runs, as [cantRunHereReason] says. */
-    data class CantRunHere(val preset: EnhancementPreset) : EnhancementPresetStatus
+    /** The setting names a [preset] this device has but whose work no viewer here runs, for the work's [limit]. */
+    data class CantRunHere(val preset: EnhancementPreset, val limit: PlayerShaderLimit) : EnhancementPresetStatus
 
     data class Models(
         val preset: EnhancementPreset,
@@ -99,7 +100,7 @@ fun EnhancementCatalog.observePresetStatus(
                     )
                 }
             }
-            if (!known.work.runsHere) return@flatMapLatest flowOf(EnhancementPresetStatus.CantRunHere(known))
+            known.work.limit?.let { return@flatMapLatest flowOf(EnhancementPresetStatus.CantRunHere(known, it)) }
             val models = models(known.id)
             store.observe(models).map { EnhancementPresetStatus.Models(known, models, it) }
         }

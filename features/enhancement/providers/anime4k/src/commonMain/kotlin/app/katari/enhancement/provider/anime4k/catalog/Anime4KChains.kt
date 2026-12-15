@@ -9,13 +9,15 @@ internal enum class Anime4KMode(
     val label: StringResource,
     val description: StringResource,
     val madeForScale: Float = 1f,
+    /** For a doubled mode, the mode it runs before restoring a second time. */
+    val single: Anime4KMode? = null,
 ) {
     A("a", MR.strings.anime4k_mode_a, MR.strings.anime4k_mode_a_description),
     B("b", MR.strings.anime4k_mode_b, MR.strings.anime4k_mode_b_description),
     C("c", MR.strings.anime4k_mode_c, MR.strings.anime4k_mode_c_description),
-    AA("aa", MR.strings.anime4k_mode_aa, MR.strings.anime4k_mode_aa_description, madeForScale = 2f),
-    BB("bb", MR.strings.anime4k_mode_bb, MR.strings.anime4k_mode_bb_description, madeForScale = 2f),
-    CA("ca", MR.strings.anime4k_mode_ca, MR.strings.anime4k_mode_ca_description, madeForScale = 2f),
+    AA("aa", MR.strings.anime4k_mode_aa, MR.strings.anime4k_mode_aa_description, madeForScale = 2f, single = A),
+    BB("bb", MR.strings.anime4k_mode_bb, MR.strings.anime4k_mode_bb_description, madeForScale = 2f, single = B),
+    CA("ca", MR.strings.anime4k_mode_ca, MR.strings.anime4k_mode_ca_description, madeForScale = 2f, single = C),
 }
 
 /** The sizes of Anime4K's networks, in its own letters, from the lightest. */
@@ -29,6 +31,8 @@ internal enum class Anime4KStrength(val letter: String, val label: StringResourc
 
     /** The strength Anime4K's own templates run after the first doubling: two sizes smaller, and Small at least. */
     val second: Anime4KStrength get() = entries[maxOf(ordinal - 2, 0)]
+
+    val smaller: Anime4KStrength? get() = entries.getOrNull(ordinal - 1)
 }
 
 /**

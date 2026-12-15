@@ -35,20 +35,32 @@ data class ImageSteps(
 /**
  * Shaders a video player runs over the picture, in order. A file may come more than once. [madeForScale] is the scale,
  * the shown picture's height over the video's, from which they look as meant; below it they still run, and the player
- * says so. [compute] shaders run only where the player has compute shaders.
+ * says so. [passTextures] is the most textures one of their passes reads, and [compute] shaders run only where the
+ * player has compute shaders. [lighter] is the preset of the same provider that costs the graphics chip less, which
+ * the player offers when these drop frames; null when none does.
  */
 data class PlayerShaders(
     val files: List<PlayerShaderFile>,
+    val passTextures: Int,
     val madeForScale: Float = 1f,
     val compute: Boolean = false,
+    val lighter: EnhancementPresetId? = null,
 ) : EnhancementWork {
     init {
         require(files.isNotEmpty())
+        require(passTextures >= 0)
         require(madeForScale >= 1f)
     }
 
     val models: List<ModelArtifactDescriptor>
         get() = files.filterIsInstance<PlayerShaderFile.Downloaded>().map { it.model }.distinct()
+
+    companion object {
+        // mpv's vo_gpu, which the players draw with, reads each texture of a pass through a vertex attribute of its own
+        // beside the position's, and OpenGL and OpenGL ES promise 16 of them. A pass reading more fails to link, and
+        // mpv shows no picture.
+        const val MOST_PASS_TEXTURES = 15
+    }
 }
 
 sealed interface PlayerShaderFile {
@@ -66,11 +78,24 @@ sealed interface PlayerShaderFile {
     data class Text(val text: String) : PlayerShaderFile
 }
 
-/** Whether this device's viewers can run the work, whoever provides it. */
-val EnhancementWork.runsHere: Boolean
+/** What keeps this device's viewers from running the work, whoever provides it, or null when they run it. */
+val EnhancementWork.limit: PlayerShaderLimit?
     get() = when (this) {
-        is ImageSteps -> true
-        is PlayerShaders -> !compute || playerRunsComputeShaders
+        is ImageSteps -> null
+        is PlayerShaders -> when {
+            compute && !playerRunsComputeShaders -> PlayerShaderLimit.ComputeShaders
+            passTextures > PlayerShaders.MOST_PASS_TEXTURES -> PlayerShaderLimit.PassTextures
+            else -> null
+        }
     }
+
+val EnhancementWork.runsHere: Boolean get() = limit == null
+
+enum class PlayerShaderLimit {
+    ComputeShaders,
+
+    /** A pass reads more than [PlayerShaders.MOST_PASS_TEXTURES] textures. */
+    PassTextures,
+}
 
 internal expect val playerRunsComputeShaders: Boolean

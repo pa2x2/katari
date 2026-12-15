@@ -345,6 +345,9 @@ internal fun VideoPlayerWatchScreen(
     LaunchedEffect(currentPlayer, current.picture) {
         host.pictureEnhancement.run(current.picture, currentPlayer)
     }
+    LaunchedEffect(currentPlayer, current.picture) {
+        host.pictureEnhancement.offerLighter(current.picture, currentPlayer) { ui.lighterUpscaling = it }
+    }
     // Enhancement picked while the built-in player plays moves Auto to mpv, as Auto chosen for a series with it does
     LaunchedEffect(currentPlayer, current.picture, current.playback.engineOverride) {
         current.picture.observeEnhances().filter {

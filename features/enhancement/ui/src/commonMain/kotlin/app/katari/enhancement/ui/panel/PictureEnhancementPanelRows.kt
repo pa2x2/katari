@@ -12,11 +12,13 @@ import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.preset.EnhancementOptionRow
 import app.katari.enhancement.api.preset.EnhancementPreset
 import app.katari.enhancement.api.preset.EnhancementWork
+import app.katari.enhancement.api.preset.runsHere
 import app.katari.enhancement.api.preset.withOption
-import app.katari.enhancement.api.provider.runs
+import app.katari.enhancement.api.provider.unavailableReason
 import app.katari.enhancement.ui.preset.EnhancementPresetStatus
 import app.katari.enhancement.ui.preset.listed
 import app.katari.enhancement.ui.preset.listedName
+import app.katari.enhancement.ui.preset.listedUnavailableReason
 import app.katari.entry.interactions.reader.settings.titleRes
 import app.katari.entry.interactions.settings.PictureEnhancementBindings
 import app.katari.entry.interactions.settings.PictureEnhancementSettings
@@ -32,11 +34,11 @@ import kotlin.reflect.KClass
 
 /**
  * A series' picture enhancement among a viewer's settings, where each pick is the series' own: its upscaling from the
- * presets of the [work] kind that run here, a group listed once with a row of chips for each of its options, then
- * [statusRows], then the scaling filter and sharpening where [filtersRun]. A preset the [status] names that this device
- * lacks or can't run keeps its chip, chosen but greyed out. [unavailable] is why the viewer can't enhance its pictures
- * now, which shows under the upscaling and greys out every choice but Off, Standard scaling and the sharpening.
- * [modifier] is the upscaling's, for a panel that scrolls to it.
+ * presets of the [work] kind this build offers, a group listed once with a row of chips for each of its options, then
+ * [statusRows], then the scaling filter and sharpening where [filtersRun]. A preset or option this device can't run is
+ * greyed out, as is a preset the [status] names that this device lacks, which keeps its chip while chosen.
+ * [unavailable] is why the viewer can't enhance its pictures now, which shows under the upscaling and greys out every
+ * choice but Off, Standard scaling and the sharpening. [modifier] is the upscaling's, for a panel that scrolls to it.
  */
 @Composable
 fun PictureEnhancementPanelRows(
@@ -50,21 +52,22 @@ fun PictureEnhancementPanelRows(
     unavailable: String? = null,
 ) {
     val all by catalog.presets.collectAsState()
-    val presets = remember(all, work) { all.filter { work.isInstance(it.work) && catalog.runs(it) } }
+    val presets = remember(all, work) {
+        all.filter { work.isInstance(it.work) && catalog.unavailableReason(it.provider) == null }
+    }
     val selected = settings.preset.state.collectAsState().value.effectiveValue
     val chosen = presets.firstOrNull { it.id.value == selected }
     val missing = (status as? EnhancementPresetStatus.Unavailable)?.takeIf { it.missing != null }
-    val elsewhere = (status as? EnhancementPresetStatus.CantRunHere)?.preset
-    val greyed = setOfNotNull(missing?.preset, elsewhere?.id?.value)
+    val greyed = presets.filter { catalog.listedUnavailableReason(it) != null }.map { it.id.value }.toSet() +
+        setOfNotNull(missing?.preset)
     val off = stringResource(MR.strings.off)
     Column(modifier) {
         ViewerSettingChipsRow(
             title = stringResource(MR.strings.pref_image_upscaling),
             binding = settings.preset,
-            values = listOf("") + presets.listed(selected).map { it.id.value } + greyed,
+            values = listOf("") + presets.listed(selected).map { it.id.value } + listOfNotNull(missing?.preset),
             label = { id ->
                 presets.firstOrNull { it.id.value == id }?.listedName()
-                    ?: elsewhere?.takeIf { id == it.id.value }?.listedName()
                     ?: missing?.missing?.name?.takeIf { id == missing.preset }
                     ?: off
             },
@@ -89,7 +92,10 @@ fun PictureEnhancementPanelRows(
     }
 }
 
-/** The options of [chosen]'s group in [row], each picking the preset that takes it and keeps the other rows' options. */
+/**
+ * The options of [chosen]'s group in [row], each picking the preset that takes it and keeps the other rows' options;
+ * one whose preset can't run here is greyed out.
+ */
 @Composable
 private fun PresetOptionChips(
     settings: PictureEnhancementBindings,
@@ -99,16 +105,16 @@ private fun PresetOptionChips(
     enabled: Boolean,
 ) {
     val byId = row.options.mapNotNull { option ->
-        chosen.withOption(row, option, presets)?.let { it.id.value to option }
+        chosen.withOption(row, option, presets)?.let { it.id.value to (it to option) }
     }
         .toMap()
     ViewerSettingChipsRow(
         title = stringResource(row.label),
         binding = settings.preset,
         values = byId.keys.toList(),
-        label = { stringResource(byId.getValue(it).label) },
+        label = { stringResource(byId.getValue(it).second.label) },
         supportingText = chosen.choice?.option(row)?.description?.let { stringResource(it) },
-        enabled = { enabled },
+        enabled = { enabled && byId.getValue(it).first.work.runsHere },
     )
 }
 

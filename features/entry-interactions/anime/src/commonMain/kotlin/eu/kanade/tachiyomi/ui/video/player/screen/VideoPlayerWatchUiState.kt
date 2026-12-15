@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekFeedbackState
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSideGestureFeedbackState
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSideGestureType
 import eu.kanade.tachiyomi.ui.video.player.gesture.nextVideoPlayerSeekFeedbackState
+import eu.kanade.tachiyomi.ui.video.player.picture.VideoPictureEnhancement
 import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackSnapshot
 import eu.kanade.tachiyomi.ui.video.player.subtitle.VideoSubtitleAppearance
 import eu.kanade.tachiyomi.ui.video.player.timing.TimingKeyStep
@@ -48,6 +49,9 @@ internal class VideoPlayerWatchUiState(
 
     /** Puts back the settings ⋮ › Reset just reset, offered over the video a moment; null when there is none. */
     var settingsResetUndo by mutableStateOf<(suspend () -> Unit)?>(null)
+
+    /** The series' upscaling that keeps dropping frames, offered over the video a moment with its lighter one. */
+    var lighterUpscaling by mutableStateOf<VideoPictureEnhancement.LighterUpscaling?>(null)
 
     /** How many times a key has stepped the speed, each showing the speed a moment. */
     var speedKeySteps by mutableIntStateOf(0)

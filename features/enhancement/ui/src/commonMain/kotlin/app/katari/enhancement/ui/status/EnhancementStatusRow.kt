@@ -10,7 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.enhancement.api.provider.EnhancementProviderId
 import app.katari.enhancement.ui.preset.EnhancementPresetStatus
-import app.katari.enhancement.ui.preset.cantRunHereReason
+import app.katari.enhancement.ui.preset.reason
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.state.ModelArtifactState
 import app.katari.model.artifacts.ui.approval.ModelArtifactDownloadApprovalDialog
@@ -64,7 +64,7 @@ fun EnhancementStatusRow(
             missing.description.fileName,
         )
         status is EnhancementPresetStatus.Unavailable -> stringResource(MR.strings.image_enhancement_model_missing)
-        status is EnhancementPresetStatus.CantRunHere -> cantRunHereReason()
+        status is EnhancementPresetStatus.CantRunHere -> status.limit.reason()
         models == null -> return
         hold is ImageEnhancementHold.Disclosure ->
             stringResource(MR.strings.image_enhancement_server_not_allowed, hold.provider.name)

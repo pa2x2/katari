@@ -103,6 +103,9 @@ sealed interface UserUpscalerFailure {
     /** A shader with settings of its own (`//!PARAM`), which the player can't read. */
     data object ShaderSettings : UserUpscalerFailure
 
+    /** A shader with a pass that reads [textures] textures, more than the player's `PlayerShaders.MOST_PASS_TEXTURES`. */
+    data class ShaderTextures(val textures: Int) : UserUpscalerFailure
+
     /** The file couldn't be read or the model couldn't be written, as when storage is full. */
     data object Storage : UserUpscalerFailure
 }

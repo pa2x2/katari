@@ -1533,6 +1533,10 @@
     <!-- Each reason below takes the name of the file the user picked -->
     <string name="video_enhancement_shader_without_hook">%1$s has no //!HOOK line, so the player has nothing to run.</string>
     <string name="video_enhancement_shader_settings">%1$s has settings of its own (//!PARAM), which the player can\'t read.</string>
+    <string name="video_enhancement_textures_not_here">Reads more textures at once than the player on this device can.</string>
+    <string name="video_enhancement_shader_textures">%1$s reads %2$d textures in one pass, and the player can read at most %3$d.</string>
+    <string name="video_enhancement_drops_frames">%1$s drops frames here.</string>
+    <string name="video_enhancement_use_lighter">Use %1$s</string>
     <string name="video_enhancement_remove_shader_default">Every series starts with it. Their videos play without upscaling until you pick other upscaling.</string>
     <string name="video_enhancement_built_in_cant_enhance">The built-in player can\'t upscale or sharpen. Pick mpv under Source › Player.</string>
     <string name="video_enhancement_mpv_cant_play">mpv can\'t play this video here, so it plays without upscaling or sharpening.</string>

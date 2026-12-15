@@ -103,7 +103,7 @@ fun EnhancementPresetDialog(
                     title = option.title(),
                     subtitle = option.subtitle(),
                     status = status,
-                    unavailableReason = catalog.unavailableReason(option.preset),
+                    unavailableReason = catalog.listedUnavailableReason(option.preset),
                     selected = selected == option.preset.id.value,
                     onClick = { pick.pick(status) },
                 )

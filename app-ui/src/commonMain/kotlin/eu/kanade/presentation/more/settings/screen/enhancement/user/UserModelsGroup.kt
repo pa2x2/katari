@@ -4,10 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.preset.EnhancementWork
-import app.katari.enhancement.api.preset.runsHere
+import app.katari.enhancement.api.preset.limit
 import app.katari.enhancement.api.user.UserUpscaler
 import app.katari.enhancement.api.user.UserUpscalerAdding
-import app.katari.enhancement.ui.preset.cantRunHereReason
+import app.katari.enhancement.ui.preset.reason
 import app.katari.model.artifacts.ui.state.formatModelArtifactSize
 import app.katari.presentation.kit.progress.LoadingIndicator
 import eu.kanade.presentation.more.settings.Preference
@@ -30,14 +30,13 @@ internal fun userModelsGroup(
     onAdd: (() -> Unit)? = null,
 ): Preference.PreferenceGroup {
     val presets = catalog.presets.collectAsState().value.associateBy { it.id }
-    val elsewhere = cantRunHereReason()
     return Preference.PreferenceGroup(
         title = stringResource(MR.strings.enhancement_your_upscalers),
         preferenceItems = models.mapNotNull { model ->
             val preset = presets[model.preset]?.takeIf { work.isInstance(it.work) } ?: return@mapNotNull null
             Preference.PreferenceItem.TextPreference(
                 title = model.description.name,
-                subtitle = if (preset.work.runsHere) userModelFacts(model) else elsewhere,
+                subtitle = preset.work.limit?.reason() ?: userModelFacts(model),
                 onClick = { onOpen(model) },
             )
         } + adding.filter { it.failure == null }.map { file ->

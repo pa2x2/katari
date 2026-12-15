@@ -57,7 +57,11 @@ fun pictureEnhancementGroup(
     var choosingPreset by rememberSaveable { mutableStateOf(false) }
     var choosingRow by rememberSaveable { mutableStateOf<String?>(null) }
     var retrying by rememberSaveable { mutableStateOf(false) }
-    val chosen = (status as? EnhancementPresetStatus.Models)?.preset
+    val chosen = when (val current = status) {
+        is EnhancementPresetStatus.Models -> current.preset
+        is EnhancementPresetStatus.CantRunHere -> current.preset
+        else -> null
+    }
     val rows = chosen?.choice?.group?.rows.orEmpty()
     val onSelect = { picked: String, approvals: List<ModelArtifactDownloadApproval> ->
         choosingPreset = false

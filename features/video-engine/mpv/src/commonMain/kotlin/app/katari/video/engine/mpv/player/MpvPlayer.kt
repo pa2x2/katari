@@ -103,6 +103,7 @@ internal class MpvPlayer(
     private var durationMs: Long? = null
     private var videoWidth = 0
     private var videoHeight = 0
+    private var droppedFrames = 0L
     private var tracks = VideoTracks.Empty
     private var sentTrackChoices = emptyMap<MpvTrackKind, String>()
     private var adaptingQuality: Job? = null
@@ -415,6 +416,7 @@ internal class MpvPlayer(
             cues = cues,
             drawsSelectedSubtitle = mpvDrawsSubtitle,
             fileChapters = fileChapters,
+            droppedFrames = droppedFrames,
             error = error,
         )
         if (pendingEvents.isEmpty()) return
@@ -751,6 +753,7 @@ internal class MpvPlayer(
                 is MpvValue.Int64 -> when (property) {
                     "dwidth" -> onMain { videoWidth = value.value.toInt() }
                     "dheight" -> onMain { videoHeight = value.value.toInt() }
+                    "frame-drop-count" -> onMain { droppedFrames = value.value }
                 }
                 is MpvValue.Flag -> when (property) {
                     "paused-for-cache" -> onMain { pausedForCache = value.value }

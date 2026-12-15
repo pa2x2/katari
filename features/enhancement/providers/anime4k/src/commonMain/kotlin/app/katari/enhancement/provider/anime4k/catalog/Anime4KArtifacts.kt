@@ -162,6 +162,33 @@ internal object Anime4KArtifacts {
         hosting = ModelArtifactHosting.Upstream("$REPOSITORY/tree/$COMMIT/glsl"),
     )
 
+    /** The most textures one pass of each file reads: its most `//!BIND` lines under one `//!DESC`. */
+    val passTextures = mapOf(
+        "Anime4K_AutoDownscalePre_x2.glsl" to 2,
+        "Anime4K_AutoDownscalePre_x4.glsl" to 2,
+        "Anime4K_Clamp_Highlights.glsl" to 2,
+        "Anime4K_Restore_CNN_L.glsl" to 3,
+        "Anime4K_Restore_CNN_M.glsl" to 8,
+        "Anime4K_Restore_CNN_S.glsl" to 2,
+        "Anime4K_Restore_CNN_Soft_L.glsl" to 3,
+        "Anime4K_Restore_CNN_Soft_M.glsl" to 8,
+        "Anime4K_Restore_CNN_Soft_S.glsl" to 2,
+        "Anime4K_Restore_CNN_Soft_UL.glsl" to 16,
+        "Anime4K_Restore_CNN_Soft_VL.glsl" to 15,
+        "Anime4K_Restore_CNN_UL.glsl" to 16,
+        "Anime4K_Restore_CNN_VL.glsl" to 15,
+        "Anime4K_Upscale_CNN_x2_L.glsl" to 4,
+        "Anime4K_Upscale_CNN_x2_M.glsl" to 7,
+        "Anime4K_Upscale_CNN_x2_S.glsl" to 2,
+        "Anime4K_Upscale_CNN_x2_UL.glsl" to 15,
+        "Anime4K_Upscale_CNN_x2_VL.glsl" to 14,
+        "Anime4K_Upscale_Denoise_CNN_x2_L.glsl" to 4,
+        "Anime4K_Upscale_Denoise_CNN_x2_M.glsl" to 7,
+        "Anime4K_Upscale_Denoise_CNN_x2_S.glsl" to 2,
+        "Anime4K_Upscale_Denoise_CNN_x2_UL.glsl" to 15,
+        "Anime4K_Upscale_Denoise_CNN_x2_VL.glsl" to 14,
+    )
+
     private fun shaderFile(folder: String, name: String, sizeBytes: Long, sha256: String) = ModelArtifactFile(
         name = name,
         url = "https://raw.githubusercontent.com/bloc97/Anime4K/$COMMIT/glsl/$folder/$name",

@@ -81,11 +81,14 @@ internal object UserUpscalerCatalog {
                     work = when (val content = stored.content) {
                         is UserUpscalerPackage.Content.Net -> steps.getValue(stored.model.preset).first.id
                             .let { ImageSteps(grey = listOf(it), colour = listOf(it)) }
-                        is UserUpscalerPackage.Content.Shader -> PlayerShaders(
-                            files = listOf(PlayerShaderFile.Text(content.text)),
-                            madeForScale = stored.model.description.scale.toFloat(),
-                            compute = UserShaderDirectives(content.text).compute,
-                        )
+                        is UserUpscalerPackage.Content.Shader -> UserShaderDirectives(content.text).let {
+                            PlayerShaders(
+                                files = listOf(PlayerShaderFile.Text(content.text)),
+                                passTextures = it.passTextures,
+                                madeForScale = stored.model.description.scale.toFloat(),
+                                compute = it.compute,
+                            )
+                        }
                     },
                 )
             },

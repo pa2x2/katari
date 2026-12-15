@@ -15,6 +15,21 @@ fun EnhancementPreset.displayName(): String = when (val naming = naming) {
             .joinToString(" · ")
 }
 
+/**
+ * What the preset changes from [from]: in the same group, only the options that differ, as "Small" from
+ * "Anime4K · A · Medium"; otherwise its [displayName].
+ */
+@Composable
+fun EnhancementPreset.nameFrom(from: EnhancementPreset): String {
+    val choice = choice
+    val fromChoice = from.choice
+    if (choice == null || fromChoice?.group?.id != choice.group.id) return displayName()
+    return choice.options.zip(fromChoice.options)
+        .filter { (option, before) -> option != before }
+        .map { (option, _) -> stringResource(option.label) }
+        .joinToString(" · ")
+}
+
 /** The name a list of upscalers gives the preset: its group's, whose rows tell its members apart, or its own. */
 @Composable
 fun EnhancementPreset.listedName(): String = choice?.let { stringResource(it.group.name) } ?: displayName()

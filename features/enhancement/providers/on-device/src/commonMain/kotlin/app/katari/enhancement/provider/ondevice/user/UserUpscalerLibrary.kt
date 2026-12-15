@@ -1,6 +1,7 @@
 package app.katari.enhancement.provider.ondevice.user
 
 import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.api.preset.PlayerShaders
 import app.katari.enhancement.api.user.UserUpscaler
 import app.katari.enhancement.api.user.UserUpscalerAdding
 import app.katari.enhancement.api.user.UserUpscalerDescription
@@ -102,6 +103,8 @@ internal class UserUpscalerLibrary(
         when {
             directives.hooks == 0 -> throw UnusableModel(UserUpscalerFailure.ShaderWithoutHook)
             directives.params -> throw UnusableModel(UserUpscalerFailure.ShaderSettings)
+            directives.passTextures > PlayerShaders.MOST_PASS_TEXTURES ->
+                throw UnusableModel(UserUpscalerFailure.ShaderTextures(directives.passTextures))
         }
         Built.Shader(text, directives.scale)
     }
