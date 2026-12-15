@@ -10,4 +10,7 @@ interface ImageEnhancementServerSetup {
 
     /** Opens the provider's setup screen, over whatever asked for it. */
     suspend fun open()
+
+    /** Asks the server again for what it offers, which changes the provider's presets. */
+    suspend fun refresh()
 }

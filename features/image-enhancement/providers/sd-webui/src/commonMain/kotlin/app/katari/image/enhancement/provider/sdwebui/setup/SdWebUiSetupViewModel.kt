@@ -24,7 +24,11 @@ class SdWebUiSetupViewModel internal constructor(
     val keyStorage = secrets.description
 
     val coordinator = ServerSetupCoordinator(
-        verify = { endpoint, signIn -> connection.client(endpoint, signIn).upscalers().isNotEmpty() },
+        verify = { endpoint, signIn ->
+            val upscalers = connection.client(endpoint, signIn).upscalers()
+            connection.upscalers.replace(upscalers)
+            upscalers.isNotEmpty()
+        },
         saveConfiguration = configuration::save,
     )
 }

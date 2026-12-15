@@ -7,3 +7,6 @@ import java.io.OutputStream
  * PNG where the platform has no lossy WebP encoder.
  */
 expect fun writeLossy(width: Int, height: Int, argb: IntArray, quality: Int, output: OutputStream)
+
+/** Writes [width]×[height] [argb] pixels, row by row, to [output] as PNG. */
+expect fun writeLossless(width: Int, height: Int, argb: IntArray, output: OutputStream)

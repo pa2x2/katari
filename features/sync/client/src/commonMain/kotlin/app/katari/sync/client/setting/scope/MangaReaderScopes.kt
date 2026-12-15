@@ -1,7 +1,7 @@
 package app.katari.sync.client.setting.scope
 
 /**
- * `MangaReaderPreferences`, `EntryEnhancePreferences` and `UserUpscalerDescriptions`. How pages read syncs. What
+ * `MangaReaderPreferences`, `EntryEnhancePreferences`, `UserUpscalerDescriptions` and `SdWebUiUpscalerList`. How pages read syncs. What
  * depends on the screen or the device's keys stays unless the person syncs it; its network and power, its storage,
  * e-ink refreshes and one-off hints stay.
  */
@@ -80,6 +80,8 @@ internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
         "reader_page_text_process_ahead_charging_only",
     )
     device(DeviceBound.STORAGE, "create_folder_per_manga")
+    // The upscalers a Stable Diffusion WebUI server set up on this device listed, in its connection's own file
+    device(DeviceBound.INSTALLED, "sd-webui-upscalers")
     device(DeviceBound.APP, "reader_input_guide_shown", "reader_navigation_overlay_new_user")
 
     // Keys of earlier versions, read only by the migrations that converted them

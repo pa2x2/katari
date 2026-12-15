@@ -1,6 +1,7 @@
 package app.katari.image.enhancement.ui.preset
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,7 +36,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * The upscaling setting's choices: Off, then each provider's presets under its name, with what each costs. A preset
  * whose models aren't downloaded asks to download them first, and [onSelect] gets the approvals with it; turning the
  * download down keeps [selected], as dismissing does. An added model [selected] picks that this device lacks stays
- * listed with the others, chosen but greyed out.
+ * listed with the others, chosen but greyed out. Servers are asked for what they offer as it opens.
  */
 @Composable
 fun ImageEnhancementPresetDialog(
@@ -46,6 +47,7 @@ fun ImageEnhancementPresetDialog(
     onSelect: (preset: String, approvals: List<ModelArtifactDownloadApproval>) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
+    LaunchedEffect(feature) { feature.refreshServers() }
     var approving by remember { mutableStateOf<ImageEnhancementPresetStatus.Models?>(null) }
     approving?.let { status ->
         ModelArtifactDownloadApprovalDialog(

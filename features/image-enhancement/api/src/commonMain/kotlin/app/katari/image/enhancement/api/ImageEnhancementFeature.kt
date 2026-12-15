@@ -33,6 +33,9 @@ interface ImageEnhancementFeature {
     /** Opens the setup of [provider]'s server, when it has one. */
     suspend fun openServerSetup(provider: ImageEnhancementProviderId)
 
+    /** Asks each server that is set up for what it offers now, which may change [presets]. */
+    suspend fun refreshServers()
+
     /** The models [preset]'s steps need, for grey and colour images alike; empty when its provider isn't included. */
     fun models(preset: ImageEnhancementPresetId): List<ModelArtifactDescriptor>
 

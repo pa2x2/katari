@@ -9,15 +9,27 @@ import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
+actual fun writeLossy(width: Int, height: Int, argb: IntArray, quality: Int, output: OutputStream) =
+    encode(width, height, argb, EncodedImageFormat.WEBP, quality, output)
+
+// PNG ignores the quality
+actual fun writeLossless(width: Int, height: Int, argb: IntArray, output: OutputStream) =
+    encode(width, height, argb, EncodedImageFormat.PNG, quality = 100, output)
+
 /** ARGB ints written in little-endian order are unpremultiplied BGRA bytes. */
-actual fun writeLossy(width: Int, height: Int, argb: IntArray, quality: Int, output: OutputStream) {
+private fun encode(
+    width: Int,
+    height: Int,
+    argb: IntArray,
+    format: EncodedImageFormat,
+    quality: Int,
+    output: OutputStream,
+) {
     val info = ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.UNPREMUL)
     val bytes = ByteBuffer.allocate(argb.size * Int.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN)
     bytes.asIntBuffer().put(argb)
     Image.makeRaster(info, bytes.array(), info.minRowBytes).use { image ->
-        val webp = checkNotNull(image.encodeToData(EncodedImageFormat.WEBP, quality)) {
-            "WebP of $width×$height not written"
-        }
-        output.write(webp.bytes)
+        val encoded = checkNotNull(image.encodeToData(format, quality)) { "$format of $width×$height not written" }
+        output.write(encoded.bytes)
     }
 }

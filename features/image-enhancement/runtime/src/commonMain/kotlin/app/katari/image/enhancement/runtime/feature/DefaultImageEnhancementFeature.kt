@@ -42,6 +42,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -51,6 +52,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.OutputStream
 import kotlin.time.Duration
@@ -94,6 +96,10 @@ internal class DefaultImageEnhancementFeature(
 
     override suspend fun openServerSetup(provider: ImageEnhancementProviderId) {
         registry.servers.firstOrNull { (known, _) -> known.id == provider }?.second?.open()
+    }
+
+    override suspend fun refreshServers() = coroutineScope {
+        registry.servers.forEach { (_, setup) -> launch { setup.refresh() } }
     }
 
     override fun models(preset: ImageEnhancementPresetId): List<ModelArtifactDescriptor> {
