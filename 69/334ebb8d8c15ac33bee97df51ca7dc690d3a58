@@ -1,0 +1,73 @@
+app/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_e6171e87a9d4cc 302
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_bbf0f2e5b0ee09::t_caa5d7535462af 1550-1577
+core/image/src/commonMain/kotlin/app/katari/core/image/draw/FsrEasu.kt
+  s_bbf0f2e5b0ee09::t_3418b31e7790fc 130
+core/image/src/commonMain/kotlin/app/katari/core/image/draw/ImageScaling.kt
+  s_bbf0f2e5b0ee09::t_0c7b46ddc79943 3-7,9,12
+desktop/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_fff3639cbd1dba 107
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/VideoEnhancementFeature.kt
+  s_bbf0f2e5b0ee09::t_615f751e5026da 1-10
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/preset/EnhancementWork.kt
+  s_bbf0f2e5b0ee09::t_b1ef89d0ebdbee 4,34-54
+features/enhancement/providers/anime4k/build.gradle.kts
+  s_bbf0f2e5b0ee09::t_c42da7a7c19a37 1-25
+features/enhancement/providers/anime4k/src/androidMain/kotlin/app/katari/enhancement/provider/anime4k/catalog/Anime4KFirstStrength.android.kt
+  s_bbf0f2e5b0ee09::t_c0ac0591f2cf4b 1-4
+features/enhancement/providers/anime4k/src/commonMain/kotlin/app/katari/enhancement/provider/anime4k/Anime4KBindings.kt
+  s_bbf0f2e5b0ee09::t_4b495559385d6a 1-28
+features/enhancement/providers/anime4k/src/commonMain/kotlin/app/katari/enhancement/provider/anime4k/catalog/Anime4KArtifacts.kt
+  s_bbf0f2e5b0ee09::t_600f9f8ae4a9cf 1-171
+features/enhancement/providers/anime4k/src/commonMain/kotlin/app/katari/enhancement/provider/anime4k/catalog/Anime4KCatalog.kt
+  s_bbf0f2e5b0ee09::t_2aa2c7c1a99bd9 1-59
+features/enhancement/providers/anime4k/src/commonMain/kotlin/app/katari/enhancement/provider/anime4k/catalog/Anime4KChains.kt
+  s_bbf0f2e5b0ee09::t_2569ad7460c489 1-51
+features/enhancement/providers/anime4k/src/commonMain/kotlin/app/katari/enhancement/provider/anime4k/catalog/Anime4KFirstStrength.kt
+  s_bbf0f2e5b0ee09::t_834cff5115efc4 1-4
+features/enhancement/providers/anime4k/src/desktopMain/kotlin/app/katari/enhancement/provider/anime4k/catalog/Anime4KFirstStrength.desktop.kt
+  s_bbf0f2e5b0ee09::t_a597d471c3e3d6 1-4
+features/enhancement/runtime/src/commonMain/kotlin/app/katari/enhancement/runtime/catalog/DefaultEnhancementCatalog.kt
+  s_bbf0f2e5b0ee09::t_62c8e220a98cb6 7,11,74
+features/enhancement/runtime/src/commonMain/kotlin/app/katari/enhancement/runtime/di/EnhancementBindings.kt
+  s_bbf0f2e5b0ee09::t_23eed68efe4e46 8,13,61-73,107-108
+features/enhancement/runtime/src/commonMain/kotlin/app/katari/enhancement/runtime/video/DefaultVideoEnhancementFeature.kt
+  s_bbf0f2e5b0ee09::t_094f8ce2f0e1ef 1-59
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/engine/exoplayer/Media3VideoPlayer.kt
+  s_bbf0f2e5b0ee09::t_1a4caf2d8ee770 219-221
+features/video-engine/mpv/src/androidMain/kotlin/app/katari/video/engine/mpv/player/AndroidMpvPlatform.kt
+  s_bbf0f2e5b0ee09::t_d30dc849ac8e1f 10-11,25-28
+features/video-engine/mpv/src/androidMain/kotlin/app/katari/video/engine/mpv/session/MpvAndroidOptions.kt
+  s_bbf0f2e5b0ee09::t_9129eb3005af44 16-18,25
+features/video-engine/mpv/src/commonMain/kotlin/app/katari/video/engine/mpv/player/MpvPlatform.kt
+  s_bbf0f2e5b0ee09::t_c2b20d6bb9dd35 18-23
+features/video-engine/mpv/src/commonMain/kotlin/app/katari/video/engine/mpv/player/MpvPlayer.kt
+  s_bbf0f2e5b0ee09::t_36a9a633348c6d 168-170,187,379-389,854-856
+features/video-engine/mpv/src/desktopMain/kotlin/app/katari/video/engine/mpv/player/DesktopMpvPlatform.kt
+  s_bbf0f2e5b0ee09::t_156b1d19e8c3d6 20-22
+features/video-engine/spi/src/commonMain/kotlin/app/katari/video/engine/spi/player/VideoPlayer.kt
+  s_bbf0f2e5b0ee09::t_9b3a9f4a117a14 113-118
+features/video-engine/spi/src/commonMain/kotlin/app/katari/video/engine/spi/player/VideoPlayerCapabilities.kt
+  s_bbf0f2e5b0ee09::t_4f87ed23b02fc5 19-20
+settings.gradle.kts
+  s_bbf0f2e5b0ee09::t_a5f7ce25e8cf46 200
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/ImageEnhancementModelUser.kt
+  s_bbf0f2e5b0ee09::t_332d5c058e45c9 6,32-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "69334ebb8d8c15ac33bee97df51ca7dc690d3a58",
+  "prompts": {},
+  "sessions": {
+    "s_bbf0f2e5b0ee09": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0532b1e4-d90b-463a-9ac5-70ba04a64725",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
