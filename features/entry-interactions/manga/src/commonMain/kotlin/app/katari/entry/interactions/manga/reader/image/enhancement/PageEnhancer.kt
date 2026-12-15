@@ -18,8 +18,9 @@ import kotlin.math.ceil
 
 /**
  * Enhances [page] with [preset] and draws it from the result. [displayProfile] is the screen's ICC profile, as pages
- * open with it. [enhancing] lists the pages being enhanced now. [kept] is the chapter's pages enhanced ahead, null when
- * it has none.
+ * open with it. [enhancing] lists the pages being enhanced now. [onScreen] tells whether the viewer shows [page] now,
+ * which puts it ahead of the pages laid out around it. [kept] is the chapter's pages enhanced ahead, null when it has
+ * none.
  */
 internal class PageEnhancer(
     private val feature: ImageEnhancementFeature,
@@ -27,6 +28,7 @@ internal class PageEnhancer(
     private val displayProfile: ByteArray?,
     private val page: ReaderPage,
     private val enhancing: MutableStateFlow<List<ReaderPage>>,
+    private val onScreen: () -> Boolean,
     private val kept: suspend () -> KeptEnhancedImages?,
 ) {
     /**
@@ -59,7 +61,7 @@ internal class PageEnhancer(
     ): ImageEnhancementExecution {
         enhancing.update { it + page }
         try {
-            return feature.enhance(ready.enhancement, kept)
+            return feature.enhance(ready.enhancement, kept, onScreen)
         } finally {
             enhancing.update { it - page }
         }

@@ -87,9 +87,15 @@ internal class ReaderPageEnhancement(
     /** What enhances [page] as it opens under the current settings, or null while upscaling is off. */
     fun enhancer(page: ReaderPage): PageEnhancer? =
         settings.value?.imageEnhancementPreset?.current?.takeIf(String::isNotEmpty)?.let {
-            PageEnhancer(feature, ImageEnhancementPresetId(it), DisplayProfile.bytes, page, enhancing) {
-                kept(page.chapter)
-            }
+            PageEnhancer(
+                feature = feature,
+                preset = ImageEnhancementPresetId(it),
+                displayProfile = DisplayProfile.bytes,
+                page = page,
+                enhancing = enhancing,
+                onScreen = { page in shown.value },
+                kept = { kept(page.chapter) },
+            )
         }
 
     fun download(approvals: List<ModelArtifactDownloadApproval>) = approvals.forEach(store::download)

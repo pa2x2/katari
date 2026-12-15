@@ -1,5 +1,6 @@
 package app.katari.image.enhancement.runtime.feature
 
+import app.katari.core.common.concurrency.WorkTurns
 import app.katari.image.enhancement.api.ImageEnhancementFeature
 import app.katari.image.enhancement.api.preparation.ImageEnhancementPreparation
 import app.katari.image.enhancement.api.preparation.ImageEnhancementRequirement
@@ -38,17 +39,15 @@ import app.katari.model.image.release
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.OutputStream
 import kotlin.time.Duration
 import kotlin.time.TimeSource
 
 /**
- * Serves enhanced images from where they were kept or from the cache, and otherwise enhances one image at a time: model
- * inference saturates the processor and holds large buffers, so concurrent runs would only compete. [encodeBand] encodes
- * the opaque pixels of a band of rows into what is kept.
+ * Serves enhanced images from where they were kept or from the cache, and otherwise enhances one image at a time, by
+ * [WorkTurns]: an image on screen goes before the others waiting. [encodeBand] encodes the opaque pixels of a band of
+ * rows into what is kept.
  */
 internal class DefaultImageEnhancementFeature(
     private val registry: ImageEnhancementRegistry,
@@ -58,7 +57,7 @@ internal class DefaultImageEnhancementFeature(
     private val inferenceDispatcher: CoroutineDispatcher,
     private val encodeBand: (width: Int, height: Int, argb: IntArray) -> ByteArray,
 ) : ImageEnhancementFeature {
-    private val turn = Mutex()
+    private val turns = WorkTurns()
 
     override val providers: List<KnownImageEnhancementProvider> get() = registry.providers
 
@@ -98,10 +97,14 @@ internal class DefaultImageEnhancementFeature(
                 ImageEnhancementPreparation.DisclosureRequired(availability.disclosure)
         }
 
-    override suspend fun enhance(ready: ReadyImageEnhancement, kept: KeptEnhancedImages?): ImageEnhancementExecution =
+    override suspend fun enhance(
+        ready: ReadyImageEnhancement,
+        kept: KeptEnhancedImages?,
+        onScreen: () -> Boolean,
+    ): ImageEnhancementExecution =
         withRun(ready) { key, image, run ->
-            stored(key, image, kept) ?: turn.withLock {
-                stored(key, image, kept) ?: run().let { (bands, took) ->
+            stored(key, image, kept) ?: turns.withTurn(onScreen) {
+                stored(key, image, kept) ?: run(this).let { (bands, took) ->
                     val written = withContext(ioDispatcher) { cache.write(key, bands::writeTo) }
                     succeeded(took) { if (written) cache.read(key, image.key) else null }
                 }
@@ -110,8 +113,8 @@ internal class DefaultImageEnhancementFeature(
 
     override suspend fun keep(ready: ReadyImageEnhancement, kept: KeptEnhancedImages): ImageEnhancementExecution =
         withRun(ready) { key, image, run ->
-            keptImage(key, image, kept) ?: turn.withLock {
-                keptImage(key, image, kept) ?: fromCache(key, image, kept) ?: run().let { (bands, took) ->
+            keptImage(key, image, kept) ?: turns.withTurn(onScreen = { false }) {
+                keptImage(key, image, kept) ?: fromCache(key, image, kept) ?: run(this).let { (bands, took) ->
                     succeeded(took) {
                         kept.write(key.digest, bands::writeTo)
                         keptImage(key, image, kept)?.image
@@ -121,12 +124,12 @@ internal class DefaultImageEnhancementFeature(
         }
 
     /**
-     * Resolves the run [ready] stands for and hands its key, its image and a way to enhance it to [block], which
-     * decides where the result is read from and kept.
+     * Resolves the run [ready] stands for and hands its key, its image and a way to enhance it in a turn to [block],
+     * which decides where the result is read from and kept.
      */
     private suspend fun withRun(
         ready: ReadyImageEnhancement,
-        block: suspend (EnhancementCacheKey, ModelImage, suspend () -> Pair<EnhancedBands, Duration>) ->
+        block: suspend (EnhancementCacheKey, ModelImage, suspend (WorkTurns.Turn) -> Pair<EnhancedBands, Duration>) ->
         ImageEnhancementExecution,
     ): ImageEnhancementExecution {
         val prepared = ready as? PreparedEnhancement
@@ -141,7 +144,9 @@ internal class DefaultImageEnhancementFeature(
             val colouring = withContext(inferenceDispatcher) { image.colouring() }
             val chain = prepared.preset.steps(colouring).map(prepared.steps::getValue)
             val key = cacheKey(image, prepared.preset, colouring, chain, installed)
-            block(key, image) { run(image, colouring, StepChain(chain), InstalledModelArtifacts(installed)) }
+            block(key, image) { turn ->
+                run(turn, image, colouring, StepChain(chain), InstalledModelArtifacts(installed))
+            }
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -182,6 +187,7 @@ internal class DefaultImageEnhancementFeature(
             ?: ImageEnhancementExecution.Failed("The enhanced image could not be stored")
 
     private suspend fun run(
+        turn: WorkTurns.Turn,
         image: ModelImage,
         colouring: ImageColouring,
         chain: StepChain,
@@ -194,8 +200,10 @@ internal class DefaultImageEnhancementFeature(
                 val width = band.width * scale
                 val pixels = IntArray(width * band.height * scale)
                 band.tiles().forEach { tile ->
-                    // A tile's inference can't be interrupted, so a page that is no longer wanted stops between tiles
+                    // A tile's inference can't be interrupted, so a page that is no longer wanted stops between tiles,
+                    // and one off screen lets one on screen go first
                     ensureActive()
+                    turn.yieldToScreen()
                     val enhanced = chain.enhance(image.decodeWithMargin(tile, chain.margin), models)
                     pixels.paste(width, enhanced, (tile.left - band.left) * scale, (tile.top - band.top) * scale)
                 }

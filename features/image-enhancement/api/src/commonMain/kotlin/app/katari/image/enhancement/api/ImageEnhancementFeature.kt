@@ -28,8 +28,16 @@ interface ImageEnhancementFeature {
 
     suspend fun prepare(request: ImageEnhancementRequest): ImageEnhancementPreparation
 
-    /** Enhances the prepared image, or reads it from [kept] or the shared cache when it was enhanced before. */
-    suspend fun enhance(ready: ReadyImageEnhancement, kept: KeptEnhancedImages? = null): ImageEnhancementExecution
+    /**
+     * Enhances the prepared image, or reads it from [kept] or the shared cache when it was enhanced before. One image is
+     * enhanced at a time; while this one waits, [onScreen] tells whether it is shown now, which puts it ahead of images
+     * that aren't.
+     */
+    suspend fun enhance(
+        ready: ReadyImageEnhancement,
+        kept: KeptEnhancedImages?,
+        onScreen: () -> Boolean,
+    ): ImageEnhancementExecution
 
     /**
      * Makes sure [kept] holds the prepared image enhanced: it is copied from the shared cache when it is there, and

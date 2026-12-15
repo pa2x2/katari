@@ -57,7 +57,7 @@ class TiledEnhancementTest {
 
         val ready = feature.prepare(ImageEnhancementRequest(PixelsImage(source), PRESET))
             .shouldBeInstanceOf<ImageEnhancementPreparation.Ready>()
-        val enhanced = feature.enhance(ready.enhancement)
+        val enhanced = feature.enhance(ready.enhancement, kept = null, onScreen = { true })
             .shouldBeInstanceOf<ImageEnhancementExecution.Success>().image
 
         // The chain needs 3 + ceil(5 / 2) = 6 source pixels around each tile and leaves (6 - 3) * 2 - 5 = 1 to crop.

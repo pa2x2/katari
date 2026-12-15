@@ -98,7 +98,7 @@ class ImageEnhancementCompareViewModel(
             as? ImageEnhancementPreparation.Ready
             // What it waits for shows in the status row, and its end runs this again
             ?: return ImageComparison.Outcome.Original
-        return when (val result = feature.enhance(ready.enhancement)) {
+        return when (val result = feature.enhance(ready.enhancement, kept = null, onScreen = { true })) {
             is ImageEnhancementExecution.Success -> withIOContext { result.image.decodeWhole(MAX_SHOWN_PIXELS) }
                 ?.let { ImageComparison.Outcome.Enhanced(it, result.took) }
                 ?: ImageComparison.Outcome.Failed(message = null)
