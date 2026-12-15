@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.core.image.draw.ImageScaling
@@ -31,19 +32,21 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.imageenhancement.compare.ImageEnhancementCompareScreen
+import eu.kanade.presentation.more.settings.screen.imageenhancement.server.serversGroup
 import eu.kanade.presentation.more.settings.screen.imageenhancement.user.UserModelsDialogs
 import eu.kanade.presentation.more.settings.screen.imageenhancement.user.UserModelsViewModel
 import eu.kanade.presentation.more.settings.screen.imageenhancement.user.userModelsGroup
 import eu.kanade.presentation.more.settings.screen.models.ModelArtifactStorageScreen
 import eu.kanade.presentation.more.settings.screen.models.onDeviceModelsGroup
 import eu.kanade.presentation.more.settings.screen.models.storedModelsSummary
+import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState as collectPreferenceAsState
 
 /**
- * The upscaling, scaling filter and sharpening every series starts with, the models the user added, and the models
- * upscaling downloads.
+ * The upscaling, scaling filter and sharpening every series starts with, the models the user added, the servers that
+ * upscale, and the models upscaling downloads.
  */
 class SettingsImageEnhancementScreen : SearchableSettings() {
 
@@ -77,6 +80,8 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
         val computeStatus by compute.status.collectAsState()
         val models by userModels.upscalers.models.collectAsState()
         val adding by userModels.upscalers.adding.collectAsState()
+        val servers by feature.servers.collectAsState(emptyList())
+        val scope = rememberCoroutineScope()
         val modelPicker = rememberUserUpscalerPicker(userModels.upscalers, userModels.files)
         UserUpscalerPickerDialogs(modelPicker)
         UserModelsDialogs(userModels)
@@ -150,6 +155,10 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
                 adding = adding,
                 onOpen = userModels::open,
                 onAdd = modelPicker::launch,
+            ),
+            serversGroup(
+                servers = servers,
+                onOpen = { server -> scope.launch { feature.openServerSetup(server.provider.id) } },
             ),
             onDeviceModelsGroup(
                 compute = computeStatus?.let { modelComputeSummary(it) },

@@ -436,9 +436,9 @@
 
     <!-- Translation server setup -->
     <string name="server_connection_security_title">Connection security</string>
-    <string name="server_connection_security_description">HTTPS is required outside your local network. Your API key is encrypted with Android Keystore.</string>
+    <string name="server_connection_security_description">HTTPS is required outside your local network. Keys and passwords are encrypted with Android Keystore.</string>
     <!-- On desktop: the keyring is the desktop's store for passwords and keys, such as GNOME Keyring or KWallet -->
-    <string name="server_connection_security_description_keyring">HTTPS is required outside your local network. Your API key is kept in the desktop\'s keyring.</string>
+    <string name="server_connection_security_description_keyring">HTTPS is required outside your local network. Keys and passwords are kept in the desktop\'s keyring.</string>
     <string name="server_connection_endpoint">Server URL</string>
     <string name="server_connection_save_and_test">Save and test connection</string>
     <string name="server_connection_invalid_endpoint">Enter an HTTPS URL, or an HTTP URL on your local network, without credentials, query, or fragment.</string>
@@ -459,6 +459,11 @@
     <string name="libretranslate_server_setup_description">Translation through a LibreTranslate-compatible server you choose.</string>
     <string name="libretranslate_server_api_key">API key (optional)</string>
     <string name="libretranslate_server_connection_failed">Katari could not validate this server. Check that it is reachable and exposes a LibreTranslate-compatible language catalog.</string>
+    <!-- Stable Diffusion WebUI and Forge are names of programs; the options that start with two hyphens are theirs and stay as they are -->
+    <string name="sd_webui_setup_title">Stable Diffusion WebUI setup</string>
+    <string name="sd_webui_setup_description">Upscales pages with the upscalers of a computer running Stable Diffusion WebUI or Forge, started with --api and --listen.</string>
+    <string name="sd_webui_sign_in">Sign-in as user:password (only with --api-auth)</string>
+    <string name="sd_webui_connection_failed">Katari couldn\'t get the server\'s upscalers. Check the URL and sign-in, and that it was started with --api.</string>
 
     <!-- Text to speech -->
     <string name="tts_title">Text to speech</string>
@@ -1523,6 +1528,8 @@
     <string name="image_enhancement_your_models">Your models</string>
     <string name="image_enhancement_add_model">Add a model</string>
     <string name="image_enhancement_add_model_summary">A PyTorch or safetensors file, or an ncnn model\'s .param and .bin files</string>
+    <!-- Heads the servers of the user's own that upscale pages, such as a computer running Stable Diffusion WebUI -->
+    <string name="image_enhancement_servers">Servers</string>
     <!-- Takes the name of the file a model was added from -->
     <string name="image_enhancement_model_added_from">Added from %1$s</string>
     <string name="image_enhancement_choose_weights_title">Choose its .bin file</string>

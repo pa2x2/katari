@@ -4,11 +4,14 @@ import app.katari.image.enhancement.api.preparation.ImageEnhancementPreparation
 import app.katari.image.enhancement.api.preparation.ReadyImageEnhancement
 import app.katari.image.enhancement.api.preset.ImageEnhancementPreset
 import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
+import app.katari.image.enhancement.api.provider.ImageEnhancementProviderId
 import app.katari.image.enhancement.api.provider.KnownImageEnhancementProvider
 import app.katari.image.enhancement.api.request.ImageEnhancementRequest
 import app.katari.image.enhancement.api.result.ImageEnhancementExecution
 import app.katari.image.enhancement.api.result.KeptEnhancedImages
+import app.katari.image.enhancement.api.server.ImageEnhancementServer
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -23,6 +26,12 @@ interface ImageEnhancementFeature {
 
     /** The presets of the providers in the catalog, in the providers' order; they change as the user adds models. */
     val presets: StateFlow<List<ImageEnhancementPreset>>
+
+    /** The servers of the user's own that providers enhance on, in the providers' order. */
+    val servers: Flow<List<ImageEnhancementServer>>
+
+    /** Opens the setup of [provider]'s server, when it has one. */
+    suspend fun openServerSetup(provider: ImageEnhancementProviderId)
 
     /** The models [preset]'s steps need, for grey and colour images alike; empty when its provider isn't included. */
     fun models(preset: ImageEnhancementPresetId): List<ModelArtifactDescriptor>

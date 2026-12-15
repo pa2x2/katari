@@ -1,0 +1,13 @@
+package app.katari.image.enhancement.spi.server
+
+import app.katari.image.enhancement.api.server.ImageEnhancementServerConnection
+import kotlinx.coroutines.flow.Flow
+
+/** How a provider that enhances on a server of the user's own is connected to it on this device. */
+interface ImageEnhancementServerSetup {
+    /** The connection now and after each time it is saved; null while the server isn't set up on this device. */
+    val connection: Flow<ImageEnhancementServerConnection?>
+
+    /** Opens the provider's setup screen, over whatever asked for it. */
+    suspend fun open()
+}

@@ -1,5 +1,8 @@
 package app.katari.translation.provider.server
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import logcat.LogPriority
 import okhttp3.HttpUrl
 import tachiyomi.core.common.preference.Preference
@@ -65,6 +68,9 @@ class ServerConnectionConfiguration internal constructor(
             state.disclosureAccepted = value
         }
 
+    /** Emits when collected and again each time a setup saves the connection, on any screen. */
+    fun changes(): Flow<Unit> = state.changes()
+
     fun save(
         endpoint: HttpUrl,
         apiKey: String?,
@@ -93,6 +99,8 @@ internal interface ServerConnectionStateStore {
     val verifiedEndpoint: String?
     var disclosureAccepted: Boolean
 
+    fun changes(): Flow<Unit>
+
     fun saveEndpoint(
         endpoint: String,
         verifiedEndpoint: String?,
@@ -115,6 +123,8 @@ private class PreferenceConnectionState(store: PreferenceStore) : ServerConnecti
         set(value) {
             savedDisclosureAccepted.set(value)
         }
+
+    override fun changes(): Flow<Unit> = merge(savedEndpoint.changes(), savedVerifiedEndpoint.changes()).map { }
 
     override fun saveEndpoint(
         endpoint: String,

@@ -5,6 +5,7 @@ import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.image.enhancement.api.provider.KnownImageEnhancementProvider
 import app.katari.image.enhancement.api.step.ImageEnhancementStepId
 import app.katari.image.enhancement.spi.contribution.ImageEnhancementProviderContribution
+import app.katari.image.enhancement.spi.server.ImageEnhancementServerSetup
 import app.katari.image.enhancement.spi.step.ImageEnhancementStep
 
 /** Providers in the catalog, their steps and their presets. */
@@ -16,6 +17,8 @@ internal class ImageEnhancementRegistry(
     )
     val providers: List<KnownImageEnhancementProvider> = ordered.map(ImageEnhancementProviderContribution::provider)
     val presets: List<ImageEnhancementPreset> = ordered.flatMap(ImageEnhancementProviderContribution::presets)
+    val servers: List<Pair<KnownImageEnhancementProvider, ImageEnhancementServerSetup>> =
+        ordered.mapNotNull { contribution -> contribution.server?.let { contribution.provider to it } }
     private val presetsById = presets.associateBy(ImageEnhancementPreset::id)
     private val stepsById = ordered.flatMap(ImageEnhancementProviderContribution::implementations)
         .associateBy { it.catalogEntry.id }

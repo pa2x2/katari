@@ -198,6 +198,7 @@ include(
     ":features:entry-viewer-settings-ui",
     ":features:image-enhancement:api",
     ":features:image-enhancement:providers:on-device",
+    ":features:image-enhancement:providers:sd-webui",
     ":features:image-enhancement:runtime",
     ":features:image-enhancement:spi",
     ":features:image-enhancement:ui",

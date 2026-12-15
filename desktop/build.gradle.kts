@@ -105,6 +105,7 @@ dependencies {
     implementation(projects.features.models.artifactStore.runtime)
     implementation(projects.features.imageEnhancement.runtime)
     implementation(projects.features.imageEnhancement.providers.onDevice)
+    implementation(projects.features.imageEnhancement.providers.sdWebui)
     implementation(projects.features.textRecognition.runtime)
     implementation(projects.features.textRecognition.providers.openModels)
     implementation(projects.features.textRecognition.ui)

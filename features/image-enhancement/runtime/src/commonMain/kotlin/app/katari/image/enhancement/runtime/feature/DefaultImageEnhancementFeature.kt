@@ -8,11 +8,13 @@ import app.katari.image.enhancement.api.preparation.ReadyImageEnhancement
 import app.katari.image.enhancement.api.preset.ImageColouring
 import app.katari.image.enhancement.api.preset.ImageEnhancementPreset
 import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
+import app.katari.image.enhancement.api.provider.ImageEnhancementProviderId
 import app.katari.image.enhancement.api.provider.KnownImageEnhancementProvider
 import app.katari.image.enhancement.api.request.ImageEnhancementRequest
 import app.katari.image.enhancement.api.result.EnhancedImage
 import app.katari.image.enhancement.api.result.ImageEnhancementExecution
 import app.katari.image.enhancement.api.result.KeptEnhancedImages
+import app.katari.image.enhancement.api.server.ImageEnhancementServer
 import app.katari.image.enhancement.api.step.ImageEnhancementStepId
 import app.katari.image.enhancement.runtime.cache.EnhancedImageCache
 import app.katari.image.enhancement.runtime.cache.EnhancementCacheKey
@@ -39,9 +41,14 @@ import app.katari.model.image.release
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
@@ -71,6 +78,23 @@ internal class DefaultImageEnhancementFeature(
 
     override val presets: StateFlow<List<ImageEnhancementPreset>> =
         catalog.map { it.presets }.stateIn(scope, SharingStarted.Eagerly, registry.presets)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val servers: Flow<List<ImageEnhancementServer>> = catalog.flatMapLatest { registry ->
+        if (registry.servers.isEmpty()) {
+            flowOf(emptyList())
+        } else {
+            combine(
+                registry.servers.map { (provider, setup) ->
+                    setup.connection.map { ImageEnhancementServer(provider, it) }
+                },
+            ) { it.toList() }
+        }
+    }
+
+    override suspend fun openServerSetup(provider: ImageEnhancementProviderId) {
+        registry.servers.firstOrNull { (known, _) -> known.id == provider }?.second?.open()
+    }
 
     override fun models(preset: ImageEnhancementPresetId): List<ModelArtifactDescriptor> {
         val known = registry.preset(preset) ?: return emptyList()

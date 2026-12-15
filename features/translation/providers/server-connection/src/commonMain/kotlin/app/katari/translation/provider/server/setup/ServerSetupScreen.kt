@@ -273,7 +273,7 @@ private fun ServerSetupPreview(
                 apiKeyLabel = "API key (optional)",
                 connectionFailed = "Katari could not validate this server.",
             ),
-            securityDescription = "HTTPS is required outside your local network. Your API key is kept safe.",
+            securityDescription = "HTTPS is required outside your local network. Keys and passwords are kept safe.",
             artwork = rememberVectorPainter(MaterialSymbols.Rounded.Translate),
             endpointSuggestions = listOf(ServerEndpointSuggestion("Example", "https://translate.example/")),
             endpoint = "https://translate.example/",
