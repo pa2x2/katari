@@ -237,6 +237,8 @@ internal class ReaderViewModel(
         sourceManager = sourceManager,
         series = { series.value },
         read = chapterEnhancementStore::read,
+        changes = chapterEnhancementStore.changes,
+        scope = viewModelScope,
     )
 
     val pageEnhancement = ReaderPageEnhancement(
@@ -292,6 +294,8 @@ internal class ReaderViewModel(
         sourceManager = sourceManager,
         series = { series.value },
         read = chapterTranslationStore::read,
+        changes = chapterTranslationStore.changes,
+        scope = viewModelScope,
     )
 
     /** Recognizes page text while the reader's translate mode is on. */

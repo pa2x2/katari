@@ -5,6 +5,9 @@ import eu.kanade.tachiyomi.data.database.models.toDomainChapter
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.toEntryChapter
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import tachiyomi.domain.entry.model.Entry
@@ -13,16 +16,23 @@ import tachiyomi.domain.source.service.SourceManager
 
 /**
  * Results kept beside the downloads of the chapters a reader opens, such as stored translations, read once per
- * chapter with [read].
+ * chapter with [read] and again after the store's [changes], as work in the background finishes them while the reader
+ * is open. Follows [changes] for as long as [scope] runs.
  */
 internal class MangaReaderStoredResults<T : Any>(
     private val downloadManager: DownloadManager,
     private val sourceManager: SourceManager,
     private val series: () -> Entry?,
     private val read: suspend (EntryChapter, Entry, UnifiedSource) -> T?,
+    changes: Flow<Unit>,
+    scope: CoroutineScope,
 ) {
     private val mutex = Mutex()
     private val results = mutableMapOf<Long, T?>()
+
+    init {
+        scope.launch { changes.collect { mutex.withLock { results.clear() } } }
+    }
 
     /** The result kept for [chapter], or `null` when it is not downloaded or has none. */
     suspend fun of(chapter: ReaderChapter): T? {
