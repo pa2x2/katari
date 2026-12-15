@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import app.katari.core.image.draw.ImageScaling
 import app.katari.core.image.draw.runtimeShadersSupported
@@ -41,6 +42,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.util.Screen
+import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -132,6 +134,7 @@ private fun LazyListScope.comparisonChoices(
     item(key = "status") {
         val status by model.status.collectAsState()
         val hold by model.holds.hold.collectAsState()
+        val scope = rememberCoroutineScope()
         ImageEnhancementStatusRow(
             status = status,
             enhancing = if (comparison.outcome == ImageComparison.Outcome.Enhancing) {
@@ -141,6 +144,7 @@ private fun LazyListScope.comparisonChoices(
             },
             onDownload = model::download,
             onAddModel = onAddModel,
+            onSetUp = { scope.launch { model.feature.openServerSetup(it) } },
             hold = hold,
             onResolve = model.holds::resolve,
         )

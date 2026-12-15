@@ -1,5 +1,6 @@
 package app.katari.image.enhancement.spi.server
 
+import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.image.enhancement.api.server.ImageEnhancementServerConnection
 import kotlinx.coroutines.flow.Flow
 
@@ -16,4 +17,7 @@ interface ImageEnhancementServerSetup {
 
     /** Asks the server again for what it offers, which changes the provider's presets. */
     suspend fun refresh()
+
+    /** The name of the server's upscaler that [preset] picks, read from the id alone; null when it isn't one. */
+    fun upscalerName(preset: ImageEnhancementPresetId): String?
 }

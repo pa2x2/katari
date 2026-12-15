@@ -11,6 +11,7 @@ import app.katari.image.enhancement.api.request.ImageEnhancementRequest
 import app.katari.image.enhancement.api.result.ImageEnhancementExecution
 import app.katari.image.enhancement.api.result.KeptEnhancedImages
 import app.katari.image.enhancement.api.server.ImageEnhancementServer
+import app.katari.image.enhancement.api.server.ImageEnhancementServerUpscaler
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,6 +40,9 @@ interface ImageEnhancementFeature {
 
     /** Asks each server that is set up for what it offers now, which may change [presets]. */
     suspend fun refreshServers()
+
+    /** The server upscaler [preset] picks, which a device can name without the server; null for any other preset. */
+    fun serverUpscaler(preset: ImageEnhancementPresetId): ImageEnhancementServerUpscaler?
 
     /** The models [preset]'s steps need, for grey and colour images alike; empty when its provider isn't included. */
     fun models(preset: ImageEnhancementPresetId): List<ModelArtifactDescriptor>

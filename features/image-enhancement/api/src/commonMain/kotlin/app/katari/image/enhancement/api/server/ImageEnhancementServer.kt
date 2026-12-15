@@ -19,3 +19,9 @@ data class ImageEnhancementServerConnection(
     val address: String,
     val tested: Boolean,
 )
+
+/** The upscaler [name] on [provider]'s server, which a setting can pick on a device where that server isn't set up. */
+data class ImageEnhancementServerUpscaler(
+    val provider: KnownImageEnhancementProvider,
+    val name: String,
+)

@@ -6,6 +6,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.image.enhancement.api.ImageEnhancementFeature
+import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.platform.presentation.platformPresentation
 import app.katari.profiles.core.ProfileStore
 import app.katari.sync.ui.arrival.change.listChange
@@ -90,7 +91,10 @@ private fun mangaReader(
             if (id.isEmpty()) {
                 stringResource(MR.strings.off)
             } else {
-                imageEnhancement.presets.value.firstOrNull { it.id.value == id }?.displayName ?: id
+                imageEnhancement.presets.value.firstOrNull { it.id.value == id }?.displayName
+                    ?: runCatching { ImageEnhancementPresetId(id) }.getOrNull()
+                        ?.let(imageEnhancement::serverUpscaler)?.name
+                    ?: id
             }
         },
         // A platform that can't long press offers no such setting, so it has no name for it either

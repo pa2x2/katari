@@ -13,6 +13,7 @@ import app.katari.image.enhancement.provider.sdwebui.protocol.SdWebUiUpscaler
 import app.katari.image.enhancement.provider.sdwebui.upscaler.SdWebUiUpscalerStep
 import app.katari.image.enhancement.spi.contribution.ImageEnhancementProviderContribution
 import app.katari.image.enhancement.spi.server.ImageEnhancementServerSetup
+import okio.ByteString.Companion.decodeHex
 import okio.ByteString.Companion.encodeUtf8
 import kotlin.math.roundToInt
 
@@ -78,7 +79,13 @@ internal object SdWebUiCatalog {
      * The id of the upscaler named [name], its preset's and its step's alike. The name, which the server knows it by,
      * is in it as hex, which ids may hold.
      */
-    private fun id(name: String): String = "${provider.id.value}.${name.encodeUtf8().hex()}"
+    private fun id(name: String): String = "$idPrefix${name.encodeUtf8().hex()}"
+
+    /** The name of the upscaler whose id [preset] is, or null when it isn't one. */
+    fun upscalerName(preset: ImageEnhancementPresetId): String? = preset.value.takeIf { it.startsWith(idPrefix) }
+        ?.let { runCatching { it.removePrefix(idPrefix).decodeHex().utf8() }.getOrNull() }
+
+    private val idPrefix = "${provider.id.value}."
 
     private const val LARGEST_SCALE = 4
 

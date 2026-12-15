@@ -16,6 +16,7 @@ import app.katari.image.enhancement.api.result.EnhancedImage
 import app.katari.image.enhancement.api.result.ImageEnhancementExecution
 import app.katari.image.enhancement.api.result.KeptEnhancedImages
 import app.katari.image.enhancement.api.server.ImageEnhancementServer
+import app.katari.image.enhancement.api.server.ImageEnhancementServerUpscaler
 import app.katari.image.enhancement.api.step.ImageEnhancementStepId
 import app.katari.image.enhancement.runtime.cache.EnhancedImageCache
 import app.katari.image.enhancement.runtime.cache.EnhancementCacheKey
@@ -103,6 +104,11 @@ internal class DefaultImageEnhancementFeature(
     override suspend fun acknowledge(disclosure: ImageEnhancementDisclosure) {
         registry.servers.firstOrNull { (known, _) -> known.id == disclosure.provider }?.second?.acknowledge()
     }
+
+    override fun serverUpscaler(preset: ImageEnhancementPresetId): ImageEnhancementServerUpscaler? =
+        registry.servers.firstNotNullOfOrNull { (provider, setup) ->
+            setup.upscalerName(preset)?.let { ImageEnhancementServerUpscaler(provider, it) }
+        }
 
     override suspend fun refreshServers() = coroutineScope {
         registry.servers.forEach { (_, setup) -> launch { setup.refresh() } }

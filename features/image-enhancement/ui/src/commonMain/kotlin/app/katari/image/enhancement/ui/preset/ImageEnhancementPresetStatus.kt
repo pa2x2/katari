@@ -4,6 +4,7 @@ import app.katari.image.enhancement.api.ImageEnhancementFeature
 import app.katari.image.enhancement.api.preset.ImageEnhancementPreset
 import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.image.enhancement.api.provider.runs
+import app.katari.image.enhancement.api.server.ImageEnhancementServerUpscaler
 import app.katari.image.enhancement.api.user.UserUpscalerDescription
 import app.katari.image.enhancement.api.user.UserUpscalers
 import app.katari.model.artifacts.api.ModelArtifactStore
@@ -23,10 +24,24 @@ sealed interface ImageEnhancementPresetStatus {
     data object Off : ImageEnhancementPresetStatus
 
     /**
-     * The setting names a [preset] this device can't run, such as an added model picked on another device, which
-     * [model] describes, or one whose provider this build or device leaves out.
+     * The setting names a [preset] this device can't run: what [missing] names, or, when it is null, one whose provider
+     * this build or device leaves out.
      */
-    data class Unavailable(val preset: String, val model: UserUpscalerDescription?) : ImageEnhancementPresetStatus
+    data class Unavailable(val preset: String, val missing: Missing?) : ImageEnhancementPresetStatus {
+        sealed interface Missing {
+            val name: String
+
+            /** A model added on another device, as the profile describes it. */
+            data class Model(val description: UserUpscalerDescription) : Missing {
+                override val name: String get() = description.name
+            }
+
+            /** An upscaler of a server this device isn't set up with. */
+            data class ServerUpscaler(val upscaler: ImageEnhancementServerUpscaler) : Missing {
+                override val name: String get() = upscaler.name
+            }
+        }
+    }
 
     data class Models(
         val preset: ImageEnhancementPreset,
@@ -66,10 +81,19 @@ fun ImageEnhancementFeature.observePresetStatus(
         .distinctUntilChanged()
         .flatMapLatest { known ->
             if (known == null) {
-                val added = runCatching { ImageEnhancementPresetId(preset) }.getOrNull()
-                    ?.let(upscalers::description)
-                    ?: flowOf(null)
-                return@flatMapLatest added.map { ImageEnhancementPresetStatus.Unavailable(preset, it) }
+                val id = runCatching { ImageEnhancementPresetId(preset) }.getOrNull()
+                val server = id?.let(::serverUpscaler)
+                if (server != null) {
+                    val missing = ImageEnhancementPresetStatus.Unavailable.Missing.ServerUpscaler(server)
+                    return@flatMapLatest flowOf(ImageEnhancementPresetStatus.Unavailable(preset, missing))
+                }
+                val added = id?.let(upscalers::description) ?: flowOf(null)
+                return@flatMapLatest added.map { description ->
+                    ImageEnhancementPresetStatus.Unavailable(
+                        preset,
+                        description?.let { ImageEnhancementPresetStatus.Unavailable.Missing.Model(it) },
+                    )
+                }
             }
             val models = models(known.id)
             store.observe(models).map { ImageEnhancementPresetStatus.Models(known, models, it) }

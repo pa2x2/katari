@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import app.katari.image.enhancement.api.provider.ImageEnhancementProviderId
 import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.state.ModelArtifactState
@@ -25,8 +26,8 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * What keeps the upscaling a setting picks from running, with the download, the added model or the answer that
- * resolves it, or [enhancing], which says what is being enhanced while it is. [hold] is what keeps enhancing waiting
+ * What keeps the upscaling a setting picks from running, with the download, the added model, the server setup or the
+ * answer that resolves it, or [enhancing], which says what is being enhanced while it is. [hold] is what keeps enhancing waiting
  * on the user, which [onResolve] answers. Shows nothing while upscaling is off or runs with nothing to say.
  */
 @Composable
@@ -35,6 +36,7 @@ fun ImageEnhancementStatusRow(
     enhancing: String?,
     onDownload: (List<ModelArtifactDownloadApproval>) -> Unit,
     onAddModel: () -> Unit,
+    onSetUp: (ImageEnhancementProviderId) -> Unit,
     modifier: Modifier = Modifier,
     hold: ImageEnhancementHold? = null,
     onResolve: () -> Unit = {},
@@ -51,11 +53,16 @@ fun ImageEnhancementStatusRow(
             onDismiss = { approving = false },
         )
     }
+    val missing = (status as? ImageEnhancementPresetStatus.Unavailable)?.missing
     val message = when {
-        status is ImageEnhancementPresetStatus.Unavailable ->
-            status.model
-                ?.let { stringResource(MR.strings.image_enhancement_model_missing_file, it.name, it.fileName) }
-                ?: stringResource(MR.strings.image_enhancement_model_missing)
+        missing is ImageEnhancementPresetStatus.Unavailable.Missing.ServerUpscaler ->
+            stringResource(MR.strings.image_enhancement_server_not_set_up, missing.upscaler.provider.name)
+        missing is ImageEnhancementPresetStatus.Unavailable.Missing.Model -> stringResource(
+            MR.strings.image_enhancement_model_missing_file,
+            missing.name,
+            missing.description.fileName,
+        )
+        status is ImageEnhancementPresetStatus.Unavailable -> stringResource(MR.strings.image_enhancement_model_missing)
         models == null -> return
         hold is ImageEnhancementHold.Disclosure ->
             stringResource(MR.strings.image_enhancement_server_not_allowed, hold.provider.name)
@@ -72,6 +79,8 @@ fun ImageEnhancementStatusRow(
     }
     val approve = { approving = true }
     val action = when {
+        missing is ImageEnhancementPresetStatus.Unavailable.Missing.ServerUpscaler ->
+            stringResource(MR.strings.action_set_up) to { onSetUp(missing.upscaler.provider.id) }
         status is ImageEnhancementPresetStatus.Unavailable ->
             stringResource(MR.strings.image_enhancement_add_model) to onAddModel
         models == null -> null

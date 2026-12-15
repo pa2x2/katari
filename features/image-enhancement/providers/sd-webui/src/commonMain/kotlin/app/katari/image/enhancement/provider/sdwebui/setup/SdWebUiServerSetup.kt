@@ -1,6 +1,8 @@
 package app.katari.image.enhancement.provider.sdwebui.setup
 
+import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.image.enhancement.api.server.ImageEnhancementServerConnection
+import app.katari.image.enhancement.provider.sdwebui.catalog.SdWebUiCatalog
 import app.katari.image.enhancement.provider.sdwebui.connection.SdWebUiConnection
 import app.katari.image.enhancement.spi.server.ImageEnhancementServerSetup
 import app.katari.translation.provider.server.call.ServerCallException
@@ -38,6 +40,8 @@ internal class SdWebUiServerSetup(
     override suspend fun acknowledge() {
         configuration.disclosureAccepted = true
     }
+
+    override fun upscalerName(preset: ImageEnhancementPresetId): String? = SdWebUiCatalog.upscalerName(preset)
 
     // A server that is off keeps the upscalers it listed last
     override suspend fun refresh() {
