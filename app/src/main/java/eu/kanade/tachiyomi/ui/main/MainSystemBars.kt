@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.main
 
 import android.graphics.Color
-import android.view.Window
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -17,11 +16,4 @@ internal fun ComponentActivity.applyMainSystemBarStyle(lightStatusBar: Boolean, 
         statusBarStyle = if (lightStatusBar) lightStyle else darkStyle,
         navigationBarStyle = if (darkTheme) darkStyle else lightStyle,
     )
-}
-
-/** Clears the bar colours for the pre-Android 12 splash exit animation, which restores them when it finishes. */
-@Suppress("Deprecation")
-internal fun Window.clearSystemBarColors() {
-    statusBarColor = Color.TRANSPARENT
-    navigationBarColor = Color.TRANSPARENT
 }

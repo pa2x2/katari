@@ -1,12 +1,9 @@
 package eu.kanade.tachiyomi.ui.main
 
-import android.animation.ValueAnimator
 import android.app.assist.AssistContent
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
-import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Spacer
@@ -26,12 +23,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.animation.doOnEnd
 import androidx.core.net.toUri
-import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
-import androidx.interpolator.view.animation.LinearOutSlowInInterpolator
 import androidx.lifecycle.lifecycleScope
 import app.katari.android.di.appGraph
 import app.katari.appupdate.ui.AppUpdatePrompt
@@ -56,7 +49,6 @@ import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import eu.kanade.tachiyomi.ui.main.destination.openHomeDestination
 import eu.kanade.tachiyomi.ui.security.BiometricAuthentication.authenticate
-import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.isBenchmarkBuildType
 import eu.kanade.tachiyomi.util.system.isNavigationBarNeedsScrim
 import eu.kanade.tachiyomi.util.view.setComposeContent
@@ -154,7 +146,6 @@ class MainActivity : BaseActivity() {
             val elapsed = SystemClock.uptimeMillis() - splashStartTime
             !ready && elapsed <= SPLASH_MAX_DURATION
         }
-        setSplashScreenExitAnimation(splashScreen)
     }
 
     /**
@@ -379,48 +370,6 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    /**
-     * Sets custom splash screen exit animation on devices prior to Android 12.
-     *
-     * When custom animation is used, status and navigation bar color will be set to transparent and will be restored
-     * after the animation is finished.
-     */
-    private fun setSplashScreenExitAnimation(splashScreen: SplashScreen?) {
-        val root = findViewById<View>(android.R.id.content)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && splashScreen != null) {
-            window.clearSystemBarColors()
-
-            splashScreen.setOnExitAnimationListener { splashProvider ->
-                // For some reason the SplashScreen applies (incorrect) Y translation to the iconView
-                splashProvider.iconView.translationY = 0F
-
-                val activityAnim = ValueAnimator.ofFloat(1F, 0F).apply {
-                    interpolator = LinearOutSlowInInterpolator()
-                    duration = SPLASH_EXIT_ANIM_DURATION
-                    addUpdateListener { va ->
-                        val value = va.animatedValue as Float
-                        root.translationY = value * 16.dpToPx
-                    }
-                }
-
-                val splashAnim = ValueAnimator.ofFloat(1F, 0F).apply {
-                    interpolator = FastOutSlowInInterpolator()
-                    duration = SPLASH_EXIT_ANIM_DURATION
-                    addUpdateListener { va ->
-                        val value = va.animatedValue as Float
-                        splashProvider.view.alpha = value
-                    }
-                    doOnEnd {
-                        splashProvider.remove()
-                    }
-                }
-
-                activityAnim.start()
-                splashAnim.start()
-            }
-        }
-    }
-
     private suspend fun handleIntentAction(intent: Intent, navigator: Navigator, isLaunch: Boolean): Boolean {
         if (intent.action == AndroidNotificationPoster.ACTION_ANSWER) {
             appGraph.notificationPoster.answer(intent)
@@ -517,4 +466,3 @@ private enum class IntentProfileRouting {
 
 // Splash screen
 private const val SPLASH_MAX_DURATION = 5000 // ms
-private const val SPLASH_EXIT_ANIM_DURATION = 400L // ms

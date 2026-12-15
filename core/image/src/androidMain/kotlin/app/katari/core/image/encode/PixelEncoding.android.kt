@@ -1,12 +1,10 @@
 package app.katari.core.image.encode
 
 import android.graphics.Bitmap
-import android.os.Build
 import java.io.OutputStream
 
 actual fun writeLossy(width: Int, height: Int, argb: IntArray, quality: Int, output: OutputStream) {
-    // Android 10 writes lossy WebP only through the format deprecated in Android 11
-    val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && fitsWebp(width, height)) {
+    val format = if (fitsWebp(width, height)) {
         Bitmap.CompressFormat.WEBP_LOSSY
     } else {
         Bitmap.CompressFormat.PNG

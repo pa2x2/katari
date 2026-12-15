@@ -4,8 +4,6 @@ import android.app.ActivityManager
 import android.app.Application
 import android.app.ApplicationExitInfo
 import android.content.Context
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.core.content.edit
 import androidx.core.content.getSystemService
 import com.posthog.PostHog
@@ -15,18 +13,15 @@ import java.time.Instant
 
 /**
  * Reports each time Android ended the app because it stopped responding, which PostHog's error tracking doesn't see.
- * Android keeps a record of each, with the stacks of the app's threads, and they are read on the next start. The records
- * came with Android 11, so earlier versions report none. A report's stack is the main thread's; beside it go every
- * thread's state, Java frames and locks, which tell a main thread that was busy from one that waited on another, and
- * why Android decided the app stopped responding where the record says.
+ * Android keeps a record of each, with the stacks of the app's threads, and they are read on the next start. A report's
+ * stack is the main thread's; beside it go every thread's state, Java frames and locks, which tell a main thread that
+ * was busy from one that waited on another, and why Android decided the app stopped responding where the record says.
  */
 internal class ApplicationNotRespondingReports(private val application: Application) {
     fun reportNew(scope: CoroutineScope) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         scope.launch { report() }
     }
 
-    @RequiresApi(Build.VERSION_CODES.R)
     private fun report() {
         val activityManager = application.getSystemService<ActivityManager>() ?: return
         val reported = application.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
@@ -38,7 +33,6 @@ internal class ApplicationNotRespondingReports(private val application: Applicat
         records.lastOrNull()?.let { newest -> reported.edit { putLong(REPORTED_UNTIL_KEY, newest.timestamp) } }
     }
 
-    @RequiresApi(Build.VERSION_CODES.R)
     private fun capture(record: ApplicationExitInfo) {
         val trace = record.traceInputStream?.use { ApplicationNotRespondingTrace(it.bufferedReader().readText()) }
         val freeze = ApplicationNotResponding(record.description, trace?.mainThreadStack.orEmpty())

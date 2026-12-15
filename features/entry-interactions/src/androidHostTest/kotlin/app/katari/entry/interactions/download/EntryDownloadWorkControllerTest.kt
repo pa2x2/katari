@@ -18,7 +18,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(manifest = Config.NONE, sdk = [29])
+@Config(manifest = Config.NONE, sdk = [31])
 class EntryDownloadWorkControllerTest {
     private val workers = mutableListOf<ControlledDownloadWorker>()
     private lateinit var context: Context

@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageInstaller
-import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentSanitizer
 import androidx.lifecycle.Lifecycle
@@ -111,9 +110,7 @@ internal class PackageInstallerInstaller(
             var sessionId: Int? = null
             try {
                 val installParams = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    installParams.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
-                }
+                installParams.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
                 val fileSize = service.getUriSize(entry.uri) ?: throw IllegalStateException()
                 installParams.setSize(fileSize)
                 sessionId = packageInstaller.createSession(installParams)
@@ -134,7 +131,7 @@ internal class PackageInstallerInstaller(
                         service,
                         sessionId,
                         Intent(INSTALL_ACTION).setPackage(service.packageName),
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0,
+                        PendingIntent.FLAG_MUTABLE,
                     ).intentSender
                     @SuppressLint("RequestInstallPackagesPolicy")
                     session.commit(intentSender)

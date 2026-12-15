@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.graphics.Rect
-import android.os.Build
 import android.util.Size
 import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
@@ -54,9 +53,7 @@ object ImageUtil {
             // https://coil-kt.github.io/coil/getting_started/#supported-image-formats
             when (type.format) {
                 Format.Gif -> true
-                Format.Webp -> type.isAnimated
-                // Animated Heif on Android 11+
-                Format.Heif -> type.isAnimated && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                Format.Webp, Format.Heif -> type.isAnimated
                 else -> false
             }
         } catch (e: Exception) {

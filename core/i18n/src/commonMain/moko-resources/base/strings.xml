@@ -369,7 +369,6 @@
     <string name="translation_system_setup_required">Complete translation/language setup in Android settings.</string>
     <string name="translation_service_disabled">Enable the Android translation service to continue.</string>
     <string name="translation_setup_in_progress">Translation setup is in progress…</string>
-    <string name="translation_unsupported_os">Translation requires Android API %d or newer.</string>
     <string name="translation_service_missing">This device does not provide the Android translation service.</string>
     <string name="translation_settings_unavailable">Android translation settings are unavailable.</string>
     <string name="translation_unsupported_language">The language %s is not supported.</string>
@@ -921,7 +920,6 @@
     <string name="book_reader_translation_engine_not_configured">Choose a translation engine before enabling automatic translation.</string>
     <string name="book_reader_translation_engine_missing">The selected translation engine (%1$s) is not installed.</string>
     <string name="book_reader_translation_engine_unavailable">The selected translation engine (%1$s) is unavailable.</string>
-    <string name="book_reader_translation_unsupported_os">Automatic translation requires Android API %1$d or newer.</string>
     <string name="book_reader_translation_provider_failure">Translation availability could not be checked: %1$s</string>
     <string name="book_reader_hide_text">Hide text…</string>
     <string name="book_reader_text_rule_title">Hide text</string>

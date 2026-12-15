@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="appwidget_background">@color/default_surface</color>
+    <color name="appwidget_background">@color/m3_sys_color_dynamic_light_surface</color>
     <color name="appwidget_coverscreen_background">#00000000</color>
-    <color name="appwidget_secondary_container">@color/default_secondaryContainer</color>
-    <color name="appwidget_on_secondary_container">@color/default_onSecondaryContainer</color>
+    <color name="appwidget_secondary_container">@color/m3_sys_color_dynamic_light_secondary_container</color>
+    <color name="appwidget_on_secondary_container">@color/m3_sys_color_dynamic_light_on_secondary_container</color>
 </resources>

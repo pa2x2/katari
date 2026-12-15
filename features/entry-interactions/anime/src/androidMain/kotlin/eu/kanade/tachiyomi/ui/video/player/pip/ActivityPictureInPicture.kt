@@ -9,7 +9,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
-import android.os.Build
 import android.util.Rational
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
@@ -28,7 +27,7 @@ import app.katari.icons.materialsymbols.R as MaterialSymbolsR
 
 /**
  * Android's system picture-in-picture for the player activity: the params the system gets (the video's shape, previous episode,
- * play/pause and next episode actions and, from Android 12, auto-enter while playing), the receiver for those actions,
+ * play/pause and next episode actions, and auto-enter while playing), the receiver for those actions,
  * and entering the mode from the controls or when the user leaves. [latestSnapshot] is the playback state the params
  * and the actions were last built from.
  */
@@ -93,13 +92,6 @@ internal class ActivityPictureInPicture(
             return
         }
         pendingOnPause = canAutoEnter()
-        if (
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.S &&
-            pendingOnPause &&
-            !enterIfAvailable()
-        ) {
-            pendingOnPause = false
-        }
     }
 
     fun onModeChanged(isInPictureInPictureMode: Boolean) {
@@ -226,16 +218,15 @@ internal class ActivityPictureInPicture(
     }
 
     private fun sendParams(key: ParamsKey): PictureInPictureParams {
-        val paramsBuilder = PictureInPictureParams.Builder()
+        return PictureInPictureParams.Builder()
             .setAspectRatio(key.aspectRatio)
             .setActions(buildActions(key))
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            paramsBuilder.setAutoEnterEnabled(key.autoEnter)
-        }
-        return paramsBuilder.build().also {
-            activity.setPictureInPictureParams(it)
-            sentParams = key
-        }
+            .setAutoEnterEnabled(key.autoEnter)
+            .build()
+            .also {
+                activity.setPictureInPictureParams(it)
+                sentParams = key
+            }
     }
 
     private fun buildActions(key: ParamsKey): List<RemoteAction> {
