@@ -43,7 +43,7 @@ fun MoreScreen(
     onDownloadedOnlyChange: (Boolean) -> Unit,
     incognitoMode: Boolean,
     onIncognitoModeChange: (Boolean) -> Unit,
-    onClickDownloadQueue: () -> Unit,
+    onClickQueues: () -> Unit,
     onClickSync: () -> Unit,
     onClickCategories: () -> Unit,
     onClickStats: () -> Unit,
@@ -98,7 +98,7 @@ fun MoreScreen(
                 RowGroupItem(RowGroupPosition.First) {
                     val downloadQueueState = downloadQueueStateProvider()
                     TextPreferenceWidget(
-                        title = stringResource(MR.strings.label_download_queue),
+                        title = stringResource(MR.strings.label_queues),
                         subtitle = when (downloadQueueState) {
                             DownloadQueueState.Stopped -> null
                             is DownloadQueueState.Paused -> {
@@ -122,7 +122,7 @@ fun MoreScreen(
                         },
                         icon = MaterialSymbols.Rounded.Download,
                         opensPage = true,
-                        onPreferenceClick = onClickDownloadQueue,
+                        onPreferenceClick = onClickQueues,
                     )
                 }
             }

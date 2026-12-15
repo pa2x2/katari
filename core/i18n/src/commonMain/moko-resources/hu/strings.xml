@@ -45,7 +45,6 @@
     <string name="title">Cím</string>
     <string name="chapter_progress">%1$d. oldal</string>
     <string name="no_next_chapter">Nem található a következő fejezet</string>
-    <string name="label_download_queue">Letöltési sor</string>
     <string name="label_library">Könyvtár</string>
     <string name="label_recent_updates">Frissítések</string>
     <string name="action_filter">Szűrők</string>

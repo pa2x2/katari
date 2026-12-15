@@ -106,7 +106,7 @@ class PostedEntryDownloadNotifications(
                     NotificationProgress(content.current.coerceIn(0, content.maximum), content.maximum)
                 },
                 urgency = NotificationUrgency.Low,
-                onClick = NotificationResponse.Open(HomeDestination.DownloadQueue),
+                onClick = NotificationResponse.Open(HomeDestination.Queues),
                 actions = listOf(
                     NotificationAction(
                         context.stringResource(MR.strings.action_pause),
@@ -128,7 +128,7 @@ class PostedEntryDownloadNotifications(
                 kind = AppNotificationKind.DOWNLOAD_PROGRESS,
                 title = context.stringResource(MR.strings.paused),
                 body = context.stringResource(MR.strings.download_notifier_download_paused),
-                onClick = NotificationResponse.Open(HomeDestination.DownloadQueue),
+                onClick = NotificationResponse.Open(HomeDestination.Queues),
                 actions = listOf(
                     NotificationAction(
                         context.stringResource(MR.strings.action_resume),
@@ -155,7 +155,7 @@ class PostedEntryDownloadNotifications(
                 title = content.title.takeUnless { hideContent } ?: downloader(),
                 body = content.message.takeUnless { hideContent }
                     ?: context.stringResource(MR.strings.download_notifier_unknown_error),
-                onClick = NotificationResponse.Open(HomeDestination.DownloadQueue),
+                onClick = NotificationResponse.Open(HomeDestination.Queues),
                 actions = listOfNotNull(content.destination?.let(::showEntry)),
             ),
         )
@@ -169,7 +169,7 @@ class PostedEntryDownloadNotifications(
                 title = downloader(),
                 body = reason,
                 onClick = helpUrl?.let(NotificationResponse::OpenLink)
-                    ?: NotificationResponse.Open(HomeDestination.DownloadQueue),
+                    ?: NotificationResponse.Open(HomeDestination.Queues),
                 timeout = timeoutMillis?.milliseconds,
             ),
         )
@@ -181,7 +181,7 @@ class PostedEntryDownloadNotifications(
         title = downloader(),
         progress = NotificationProgress(0, 0),
         urgency = NotificationUrgency.Low,
-        onClick = NotificationResponse.Open(HomeDestination.DownloadQueue),
+        onClick = NotificationResponse.Open(HomeDestination.Queues),
     )
 
     private fun endProgress() {

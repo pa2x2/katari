@@ -35,7 +35,7 @@ internal fun homeDestinationOf(intent: Intent, profileId: Long): HomeDestination
     Constants.SHORTCUT_HISTORY -> HomeDestination.History(profileId)
     Constants.SHORTCUT_SOURCES -> HomeDestination.Sources
     Constants.SHORTCUT_EXTENSIONS -> HomeDestination.Extensions
-    Constants.SHORTCUT_DOWNLOADS -> HomeDestination.DownloadQueue
+    Constants.SHORTCUT_DOWNLOADS -> HomeDestination.Queues
     Intent.ACTION_APPLICATION_PREFERENCES -> HomeDestination.Settings
     LibraryUpdateReportNavigation.ACTION_OPEN_REPORT -> HomeDestination.LibraryUpdateReport(profileId)
     StatisticsRecapNavigation.ACTION_OPEN_RECAP ->
@@ -96,7 +96,7 @@ internal fun homeDestinationIntent(context: Context, destination: HomeDestinatio
             ownerEntryId = destination.ownerEntryId,
             childId = destination.chapterId,
         )
-        HomeDestination.DownloadQueue -> intent.setAction(Constants.SHORTCUT_DOWNLOADS)
+        HomeDestination.Queues -> intent.setAction(Constants.SHORTCUT_DOWNLOADS)
         is HomeDestination.StatisticsRecap -> intent.setAction(StatisticsRecapNavigation.ACTION_OPEN_RECAP)
             .putExtra(StatisticsRecapNavigation.EXTRA_PERIOD, destination.period)
             .inProfile(destination.profileId)

@@ -100,7 +100,6 @@
     <string name="action_copy">Kopírovat</string>
     <string name="information_no_recent">Žádné nedávné aktualizace</string>
     <string name="download_notifier_download_paused">Stahování pozastaveno</string>
-    <string name="label_download_queue">Stahovací fronta</string>
     <string name="name">Název</string>
     <string name="label_recent_updates">Aktualizace</string>
     <string name="action_filter_bookmarked">Založeno</string>

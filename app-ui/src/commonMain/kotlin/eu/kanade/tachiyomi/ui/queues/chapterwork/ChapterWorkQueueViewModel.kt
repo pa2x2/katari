@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.ui.download.chapterwork
+package eu.kanade.tachiyomi.ui.queues.chapterwork
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

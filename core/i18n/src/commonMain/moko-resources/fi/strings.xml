@@ -5,7 +5,6 @@
     <string name="manga">Manga</string>
     <string name="history">Historia</string>
     <string name="label_settings">Asetukset</string>
-    <string name="label_download_queue">Latausjono</string>
     <string name="label_library">Kirjasto</string>
     <string name="action_sort_last_read">Viimeksi luettu</string>
     <string name="action_mark_as_read">Merkitse luetuksi</string>

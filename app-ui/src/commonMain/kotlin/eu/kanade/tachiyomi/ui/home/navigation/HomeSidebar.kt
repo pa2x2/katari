@@ -46,9 +46,9 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.Navigator
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
-import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
 import eu.kanade.tachiyomi.ui.more.queueState
+import eu.kanade.tachiyomi.ui.queues.QueuesScreen
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.stats.StatsScreen
 import kotlinx.coroutines.flow.collectLatest
@@ -96,7 +96,7 @@ internal fun HomeSidebar(state: HomeNavigationState, navigator: Navigator) {
                     label = stringResource(page.title),
                     icon = { Icon(imageVector = page.icon, contentDescription = null) },
                     trailing = when (page) {
-                        MorePage.Downloads -> rememberDownloadQueueMark()
+                        MorePage.Queues -> rememberDownloadQueueMark()
                         MorePage.Statistics -> rememberHomeTabBadge(HomeScreenTabs.Statistics)
                             ?.let { { HomeTabBadgeContent(it) } }
                         else -> null
@@ -116,11 +116,11 @@ private enum class MorePage(
     /** The home tab that lists this page instead while it's enabled. */
     val tab: HomeScreenTabs? = null,
 ) {
-    Downloads(
-        MR.strings.downloads,
+    Queues(
+        MR.strings.label_queues,
         MaterialSymbols.Rounded.Download,
-        ::DownloadQueueScreen,
-        { it is DownloadQueueScreen },
+        ::QueuesScreen,
+        { it is QueuesScreen },
     ),
     Categories(
         MR.strings.categories,

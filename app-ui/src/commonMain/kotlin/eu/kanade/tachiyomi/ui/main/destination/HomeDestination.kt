@@ -41,9 +41,9 @@ sealed interface HomeDestination {
         val chapterId: Long,
     ) : HomeDestination
 
-    /** The download queue, in whichever profile the home shows: it lists every profile's downloads. */
+    /** The queues, in whichever profile the home shows: they list every profile's work. */
     @Serializable
-    data object DownloadQueue : HomeDestination
+    data object Queues : HomeDestination
 
     @Serializable
     data class StatisticsRecap(val profileId: Long, val period: StatisticsRecapPeriod) : HomeDestination

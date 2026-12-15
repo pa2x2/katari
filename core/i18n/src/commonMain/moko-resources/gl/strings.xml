@@ -6,7 +6,6 @@
     <string name="label_sources">Fontes</string>
     <string name="label_recent_updates">Actualizacións</string>
     <string name="label_library">Biblioteca</string>
-    <string name="label_download_queue">Cola de descargas</string>
     <string name="disabled">Deshabilitado</string>
     <string name="pref_webtoon_side_padding">Recheo lateral</string>
     <string name="pref_category_reading">Lendo</string>

@@ -8,11 +8,11 @@ import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesScreen
 import eu.kanade.tachiyomi.ui.deeplink.DeepLinkScreen
-import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.library.update.report.LibraryUpdateReportScreen
 import eu.kanade.tachiyomi.ui.main.link.openAppLink
+import eu.kanade.tachiyomi.ui.queues.QueuesScreen
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.stats.recap.StatisticsRecapScreen
 import eu.kanade.tachiyomi.ui.translator.TranslatorScreen
@@ -34,7 +34,7 @@ suspend fun Navigator.openHomeDestination(destination: HomeDestination) {
         is HomeDestination.Entry -> fromRoot { push(EntryScreen(destination.entryId)) }
         // The page the viewer leaves for, which the platform opens over it
         is HomeDestination.Chapter -> fromRoot { push(EntryScreen(destination.entryId)) }
-        HomeDestination.DownloadQueue -> fromRoot { push(DownloadQueueScreen()) }
+        HomeDestination.Queues -> fromRoot { push(QueuesScreen()) }
         is HomeDestination.SourceMigrationReview -> fromRoot {
             push(SourceMigrationReviewScreen(destination.sessionId))
         }

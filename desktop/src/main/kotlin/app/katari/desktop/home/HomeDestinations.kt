@@ -123,7 +123,7 @@ class HomeDestinations(
         is HomeDestination.Translator,
         is HomeDestination.Search,
         is HomeDestination.GlobalSearch,
-        HomeDestination.DownloadQueue,
+        HomeDestination.Queues,
         is HomeDestination.BackupDestination,
         HomeDestination.SyncPage,
         HomeDestination.SyncQuestions,
