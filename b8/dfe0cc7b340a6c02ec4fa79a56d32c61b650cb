@@ -1,0 +1,25 @@
+assets/mascot/head/looking-hard-grey.svg
+  s_f10b8d1a0482b1::t_1d4f4dd888a999 1
+assets/mascot/head/looking-hard.svg
+  s_f10b8d1a0482b1::t_02563cdc68917a 1
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/mascot/Pon.kt
+  s_f10b8d1a0482b1::t_0beb4bf67c6744 127-132,138
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/refresh/PullRefresh.kt
+  s_f10b8d1a0482b1::t_ccdf544c3d0317 85,92,94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b8dfe0cc7b340a6c02ec4fa79a56d32c61b650cb",
+  "prompts": {},
+  "sessions": {
+    "s_f10b8d1a0482b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "eb270182-06eb-4872-a05a-cf2c8eaa8a16",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
