@@ -44,6 +44,8 @@ fun ReaderChromeBottomBarScope.ReaderBottomBarActions(
     /** Null where the platform has no text features, which leaves out their button. */
     onClickTextTranslation: (() -> Unit)?,
     upscalingActive: Boolean,
+    /** Whether a page shown now is upscaling, which twinkles the upscaling button's sparkle. */
+    upscalingPage: Boolean,
     onClickUpscaling: () -> Unit,
     onClickSettings: () -> Unit,
 ) {
@@ -106,6 +108,7 @@ fun ReaderChromeBottomBarScope.ReaderBottomBarActions(
         tone = if (upscalingActive) ContentTone.Primary else ContentTone.Inherit,
         // The Appearance tab has it too, so a crowded row leaves it out
         optional = true,
+        twinkle = upscalingPage,
     )
 
     ReaderChromeBottomBarAction(

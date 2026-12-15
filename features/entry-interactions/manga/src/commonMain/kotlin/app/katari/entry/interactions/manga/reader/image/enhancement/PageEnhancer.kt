@@ -9,6 +9,7 @@ import app.katari.image.enhancement.api.request.ImageEnhancementRequest
 import app.katari.image.enhancement.api.result.ImageEnhancementExecution
 import app.katari.image.enhancement.api.result.KeptEnhancedImages
 import app.katari.model.image.ImageSize
+import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import logcat.LogPriority
@@ -16,15 +17,16 @@ import tachiyomi.core.common.util.system.logcat
 import kotlin.math.ceil
 
 /**
- * Enhances one chapter's shown pages with [preset] and draws them from the result. [displayProfile] is the screen's ICC
- * profile, as pages open with it. [enhancing] counts the pages being enhanced now. [kept] is the chapter's pages
- * enhanced ahead, null when it has none.
+ * Enhances [page] with [preset] and draws it from the result. [displayProfile] is the screen's ICC profile, as pages
+ * open with it. [enhancing] lists the pages being enhanced now. [kept] is the chapter's pages enhanced ahead, null when
+ * it has none.
  */
 internal class PageEnhancer(
     private val feature: ImageEnhancementFeature,
     private val preset: ImageEnhancementPresetId,
     private val displayProfile: ByteArray?,
-    private val enhancing: MutableStateFlow<Int>,
+    private val page: ReaderPage,
+    private val enhancing: MutableStateFlow<List<ReaderPage>>,
     private val kept: suspend () -> KeptEnhancedImages?,
 ) {
     /**
@@ -55,11 +57,11 @@ internal class PageEnhancer(
         ready: ImageEnhancementPreparation.Ready,
         kept: KeptEnhancedImages?,
     ): ImageEnhancementExecution {
-        enhancing.update { it + 1 }
+        enhancing.update { it + page }
         try {
             return feature.enhance(ready.enhancement, kept)
         } finally {
-            enhancing.update { it - 1 }
+            enhancing.update { it - page }
         }
     }
 }

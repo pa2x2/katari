@@ -76,6 +76,7 @@ internal fun ReaderAppBars(
     textTranslationActive: Boolean,
     onClickTextTranslation: (() -> Unit)?,
     upscalingActive: Boolean,
+    upscalingPage: Boolean,
     onClickUpscaling: () -> Unit,
     onClickSettings: () -> Unit,
     menuBounds: ReaderMenuBounds,
@@ -185,6 +186,7 @@ internal fun ReaderAppBars(
                     textTranslationActive = textTranslationActive,
                     onClickTextTranslation = onClickTextTranslation,
                     upscalingActive = upscalingActive,
+                    upscalingPage = upscalingPage,
                     onClickUpscaling = onClickUpscaling,
                     onClickSettings = onClickSettings,
                 )

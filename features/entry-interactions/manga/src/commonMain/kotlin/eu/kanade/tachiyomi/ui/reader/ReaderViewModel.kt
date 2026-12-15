@@ -769,6 +769,7 @@ internal class ReaderViewModel(
      * [page]'s chapter is different from the currently active.
      */
     fun onPageSelected(page: ReaderPage, facing: ReaderPage? = null) {
+        pageEnhancement.onShown(page, facing)
         // InsertPage doesn't change page progress
         if (page is InsertPage) {
             return

@@ -10,6 +10,7 @@ import app.katari.image.enhancement.ui.preset.observePresetStatus
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
+import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.viewer.current
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
@@ -41,11 +43,20 @@ internal class ReaderPageEnhancement(
     private val kept: suspend (ReaderChapter) -> KeptEnhancedImages?,
     scope: CoroutineScope,
 ) {
-    private val pagesEnhancing = MutableStateFlow(0)
+    private val enhancing = MutableStateFlow(emptyList<ReaderPage>())
+    private val shown = MutableStateFlow(emptyList<ReaderPage>())
+
+    /**
+     * The pages being enhanced now, from when they wait for their turn until their enhanced version is handed to the
+     * viewer: the shown ones and those around them that the viewer lays out ahead. A page is listed once for each
+     * enhancement of it under way, as a viewer relaying a page out starts the next before the last has stopped.
+     */
+    val enhancingPages: StateFlow<List<ReaderPage>> = enhancing
 
     /** Whether a page the viewer shows is being enhanced now. */
-    val enhancingPage: StateFlow<Boolean> = pagesEnhancing.map { it > 0 }
-        .stateIn(scope, SharingStarted.Eagerly, false)
+    val enhancingPage: StateFlow<Boolean> = combine(shown, enhancing) { shown, enhancing ->
+        shown.any { it in enhancing }
+    }.stateIn(scope, SharingStarted.Eagerly, false)
 
     private val seriesStatus = settings.filterNotNull().flatMapLatest { bindings ->
         val preset = bindings.imageEnhancementPreset
@@ -68,10 +79,17 @@ internal class ReaderPageEnhancement(
         .map { it.status }
         .filterIsInstance()
 
-    /** What enhances [chapter]'s pages as they open under the current settings, or null while upscaling is off. */
-    fun enhancer(chapter: ReaderChapter): PageEnhancer? =
+    /** Tells which pages the viewer shows: [page], and [facing] beside it in a spread. */
+    fun onShown(page: ReaderPage, facing: ReaderPage?) {
+        shown.value = listOfNotNull(page, facing)
+    }
+
+    /** What enhances [page] as it opens under the current settings, or null while upscaling is off. */
+    fun enhancer(page: ReaderPage): PageEnhancer? =
         settings.value?.imageEnhancementPreset?.current?.takeIf(String::isNotEmpty)?.let {
-            PageEnhancer(feature, ImageEnhancementPresetId(it), DisplayProfile.bytes, pagesEnhancing) { kept(chapter) }
+            PageEnhancer(feature, ImageEnhancementPresetId(it), DisplayProfile.bytes, page, enhancing) {
+                kept(page.chapter)
+            }
         }
 
     fun download(approvals: List<ModelArtifactDownloadApproval>) = approvals.forEach(store::download)

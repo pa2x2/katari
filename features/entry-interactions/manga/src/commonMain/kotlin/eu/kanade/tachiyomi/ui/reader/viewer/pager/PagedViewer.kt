@@ -364,6 +364,8 @@ internal class PagedViewer(
 
     internal val downloadManager get() = viewModel.downloadManager
 
+    internal val enhancingPages get() = viewModel.pageEnhancement.enhancingPages
+
     /** Whether the text features take a tap at ([x], [y]) in the window, as translate mode does. */
     internal fun onTextTap(x: Float, y: Float): Boolean = controller.textInteraction.onTap(x, y)
 

@@ -71,7 +71,8 @@ fun ReaderChromeBottomBar(
 /**
  * A tool of a [ReaderChromeBottomBar], touchable across its share of the row, as far as a button's width. [shortcut] is
  * the key that does the same, which the button's tooltip names. An [optional] tool is one the panel's other ways reach
- * too, such as a settings shortcut, which the row leaves out where it is crowded.
+ * too, such as a settings shortcut, which the row leaves out where it is crowded. [twinkle] glints its icon's stars while
+ * the work it stands for runs.
  */
 @Composable
 fun ReaderChromeBottomBarScope.ReaderChromeBottomBarAction(
@@ -82,6 +83,7 @@ fun ReaderChromeBottomBarScope.ReaderChromeBottomBarAction(
     tone: ContentTone = ContentTone.Inherit,
     shortcut: KeyboardShortcut? = null,
     optional: Boolean = false,
+    twinkle: Boolean = false,
 ) {
     // The share goes on a box around the button: in a window worked with a mouse the button sits inside its tooltip's
     // box, which a share given to the button would not reach
@@ -100,6 +102,7 @@ fun ReaderChromeBottomBarScope.ReaderChromeBottomBarAction(
                 .heightIn(min = KatariTheme.sizes.touchTarget + KatariTheme.spacing.s),
             tone = tone,
             shortcut = shortcut,
+            twinkle = twinkle,
         )
     }
 }

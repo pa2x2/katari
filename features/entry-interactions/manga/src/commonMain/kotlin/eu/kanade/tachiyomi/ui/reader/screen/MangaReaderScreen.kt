@@ -182,7 +182,10 @@ private fun ReaderMessages(menuVisible: Boolean, menuBounds: ReaderMenuBounds) {
     )
 }
 
-/** The current page's number over the pages, for a viewer whose pages carry none of their own and never face. */
+/**
+ * The current page's number over the pages, for a viewer whose pages carry none of their own and never face, with the
+ * upscaling sparkle while the page upscales, which shows even with page numbers turned off.
+ */
 @Composable
 private fun PageNumber(
     controller: MangaReaderController,
@@ -190,8 +193,9 @@ private fun PageNumber(
     state: ReaderViewModel.State,
 ) {
     val showPageNumber by settings.showPageNumber.state.collectAsState()
+    val upscales by controller.viewModel.pageEnhancement.enhancingPage.collectAsState()
     val viewer by controller.viewer.collectAsState()
-    if (state.menuVisible || !showPageNumber.effectiveValue || viewer?.pagesCarryNumbers == true) return
+    if (state.menuVisible || viewer?.pagesCarryNumbers == true) return
     Box(modifier = Modifier.fillMaxSize()) {
         ReaderUnderPages(
             modifier = Modifier
@@ -199,7 +203,13 @@ private fun PageNumber(
                 .fillMaxWidth()
                 .navigationBarsPadding(),
         ) {
-            ReaderPageIndicator(state.currentPage, state.totalPages, Modifier.align(Alignment.Center))
+            ReaderPageIndicator(
+                state.currentPage,
+                state.totalPages,
+                Modifier.align(Alignment.Center),
+                upscales = upscales,
+                showsNumber = showPageNumber.effectiveValue,
+            )
         }
     }
 }
@@ -241,6 +251,7 @@ private fun AppBars(
 
     val textState by viewModel.textSession.state.collectAsState()
     val upscalingPreset by settings.imageEnhancementPreset.state.collectAsState()
+    val upscalingPage by viewModel.pageEnhancement.enhancingPage.collectAsState()
     val verticalNavigatorModes by settings.verticalNavigator.state.collectAsState()
     val verticalNavigator = verticalNavigatorModes.effectiveValue.contains(effectiveReadingMode)
     val verticalNavigatorOnLeft by settings.verticalNavigatorOnLeft.state.collectAsState()
@@ -301,6 +312,7 @@ private fun AppBars(
         onClickTextTranslation = { controller.textInteraction.setActive(!textState.active) }
             .takeIf { host.textLayer != null },
         upscalingActive = upscalingPreset.effectiveValue.isNotEmpty(),
+        upscalingPage = upscalingPage,
         onClickUpscaling = viewModel::openImageEnhancementSettings,
         onClickSettings = { viewModel.openSettingsDialog() },
         menuBounds = menuBounds,
