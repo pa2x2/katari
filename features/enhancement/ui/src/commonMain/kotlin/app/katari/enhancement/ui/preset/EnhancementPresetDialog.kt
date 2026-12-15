@@ -4,12 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.preset.EnhancementPreset
-import app.katari.enhancement.api.preset.EnhancementPresetGroup
 import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.enhancement.api.preset.EnhancementWork
 import app.katari.enhancement.api.provider.EnhancementProviderId
@@ -21,7 +18,6 @@ import app.katari.enhancement.api.user.UserUpscalers
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.state.ModelArtifactState
-import app.katari.model.artifacts.ui.approval.ModelArtifactDownloadApprovalDialog
 import app.katari.model.artifacts.ui.state.modelArtifactsSummary
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.ChoiceDialog
@@ -54,13 +50,9 @@ fun EnhancementPresetDialog(
     onDismissRequest: () -> Unit,
 ) {
     LaunchedEffect(catalog) { catalog.refreshServers() }
-    var approving by remember { mutableStateOf<EnhancementPresetStatus.Models?>(null) }
-    approving?.let { status ->
-        ModelArtifactDownloadApprovalDialog(
-            artifacts = status.toDownload,
-            onApprove = { onSelect(status.preset.id.value, it) },
-            onDismiss = onDismissRequest,
-        )
+    val pick = rememberPresetPick(onSelect)
+    if (pick.approving != null) {
+        PresetDownloadApproval(pick, onDismissRequest)
         return
     }
     val presets by catalog.presets.collectAsState()
@@ -115,13 +107,7 @@ fun EnhancementPresetDialog(
                     status = status,
                     unavailableReason = catalog.unavailableReason(option.preset.provider),
                     selected = selected == option.preset.id.value,
-                    onClick = {
-                        if (status.toDownload.isEmpty()) {
-                            onSelect(option.preset.id.value, emptyList())
-                        } else {
-                            approving = status
-                        }
-                    },
+                    onClick = { pick.pick(status) },
                 )
             }
             is PresetOption.Missing -> ChoiceRow(
@@ -177,17 +163,16 @@ private sealed interface PresetOption {
 
     data class Provider(val provider: KnownEnhancementProvider) : PresetOption
 
-    /** A preset, or the [group] it belongs to, listed once with the member a choice of it picks. */
+    /** A preset, or the group it belongs to, listed once with the member a choice of it picks. */
     data class Preset(
         val preset: EnhancementPreset,
-        val group: EnhancementPresetGroup?,
         val models: List<ModelArtifactDescriptor>,
     ) : PresetOption {
         @Composable
-        fun title(): String = group?.let { stringResource(it.name) } ?: preset.displayName()
+        fun title(): String = preset.listedName()
 
         @Composable
-        fun subtitle(): String = group?.let { stringResource(it.description) } ?: preset.description()
+        fun subtitle(): String = preset.description()
     }
 
     data class Missing(val provider: EnhancementProviderId, val model: UserUpscalerDescription) : PresetOption
@@ -203,12 +188,13 @@ private fun presetOptions(
     val presets = own.mapNotNull { preset ->
         val group = preset.choice?.group ?: return@mapNotNull PresetOption.Preset(
             preset,
-            group = null,
             models = catalog.models(preset.id),
         )
         if (preset.id != group.firstPick) return@mapNotNull null
         val pick = own.firstOrNull { it.id.value == selected && it.choice?.group?.id == group.id } ?: preset
-        PresetOption.Preset(pick, group, catalog.models(pick.id))
+        PresetOption.Preset(pick, catalog.models(pick.id))
     } + listOfNotNull(missing?.takeIf { it.provider == provider.id })
-    if (presets.isEmpty()) emptyList() else listOf(PresetOption.Provider(provider)) + presets
+    // A provider that offers one group needs no heading over it: the group carries the provider's name
+    val onlyGroup = (presets.singleOrNull() as? PresetOption.Preset)?.preset?.choice != null
+    if (presets.isEmpty() || onlyGroup) presets else listOf(PresetOption.Provider(provider)) + presets
 }

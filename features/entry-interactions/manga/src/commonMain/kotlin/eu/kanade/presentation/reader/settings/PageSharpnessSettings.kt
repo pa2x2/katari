@@ -6,8 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.core.image.draw.ImageScaling
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
-import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.titleRes
+import app.katari.entry.interactions.settings.PictureEnhancementSettings
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.presentation.kit.list.RowGroup
@@ -32,8 +32,8 @@ internal fun PageSharpnessSettings(settings: MangaReaderSettingsBindings) {
             SliderRow(
                 title = stringResource(MR.strings.pref_image_sharpening),
                 value = sharpening.effectiveValue,
-                valueRange = MangaReaderSettings.IMAGE_SHARPENING_STEPS,
-                steps = MangaReaderSettings.IMAGE_SHARPENING_STEPS.count() - 2,
+                valueRange = PictureEnhancementSettings.SHARPENING_STEPS,
+                steps = PictureEnhancementSettings.SHARPENING_STEPS.count() - 2,
                 valueText = if (sharpening.effectiveValue == 0) {
                     stringResource(MR.strings.off)
                 } else {

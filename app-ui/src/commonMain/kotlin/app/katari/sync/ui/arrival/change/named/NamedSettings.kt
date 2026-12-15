@@ -25,7 +25,7 @@ class NamedSettings(
             browseNamedSettings +
             libraryNamedSettings +
             statisticsNamedSettings +
-            playerNamedSettings +
+            playerNamedSettings(enhancement) +
             readerNamedSettings(viewerSettings(), profileStore, enhancement) +
             speechNamedSettings(tts, profileStore) +
             translationNamedSettings(translation, profileStore)

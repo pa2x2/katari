@@ -12,6 +12,7 @@ import app.katari.video.engine.spi.VideoEngine
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.ui.video.player.picture.VideoPictureEnhancement
 
 /**
  * Graph entry point of the video player activity, which Android constructs. The player's dependencies are internal to
@@ -33,4 +34,5 @@ class AnimePlayerDependencies internal constructor(
     internal val viewerSettingBinder: ViewerSettingBinder,
     internal val textClipboard: TextClipboard,
     internal val networkConnectivity: NetworkConnectivity,
+    internal val pictureEnhancement: VideoPictureEnhancement,
 )

@@ -19,8 +19,8 @@ import app.katari.enhancement.ui.status.ImageEnhancementDisclosureDialog
 import app.katari.enhancement.ui.status.ImageEnhancementStatusRow
 import app.katari.enhancement.ui.user.UserUpscalerPickerDialogs
 import app.katari.enhancement.ui.user.rememberUserUpscalerPicker
-import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.titleRes
+import app.katari.entry.interactions.settings.PictureEnhancementSettings
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Image
 import app.katari.model.compute.ui.ModelComputeViewModel
@@ -227,8 +227,8 @@ private fun SharpeningChoice(model: ImageEnhancementCompareViewModel) {
             SliderRow(
                 title = stringResource(MR.strings.pref_image_sharpening),
                 value = sharpening,
-                valueRange = MangaReaderSettings.IMAGE_SHARPENING_STEPS,
-                steps = MangaReaderSettings.IMAGE_SHARPENING_STEPS.count() - 2,
+                valueRange = PictureEnhancementSettings.SHARPENING_STEPS,
+                steps = PictureEnhancementSettings.SHARPENING_STEPS.count() - 2,
                 valueText = if (sharpening == 0) {
                     stringResource(MR.strings.off)
                 } else {

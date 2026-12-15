@@ -53,7 +53,9 @@ object MangaEnhanceBindings {
         models = models,
         // The entry's overrides load before its binding starts, so the first value is already the series' own
         seriesPreset = { entry ->
-            flow { emitAll(binder().initializeEntry(entry.id).bind(settings().display.imageEnhancementPreset).state) }
+            flow {
+                emitAll(binder().initializeEntry(entry.id).bind(settings().display.pictureEnhancement.preset).state)
+            }
                 .map { it.effectiveValue }
         },
     )

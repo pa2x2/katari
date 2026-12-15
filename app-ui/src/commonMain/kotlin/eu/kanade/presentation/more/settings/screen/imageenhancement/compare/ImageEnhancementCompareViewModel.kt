@@ -64,9 +64,9 @@ class ImageEnhancementCompareViewModel(
 ) : ViewModel() {
     private val display = viewerSettings().destinations.map { it.settings }
         .filterIsInstance<MangaReaderSettings>().first().display
-    val preset = binder.bind(display.imageEnhancementPreset).asProfilePreference()
-    val scaling = binder.bind(display.imageScaling).asProfilePreference()
-    val sharpening = binder.bind(display.imageSharpening).asProfilePreference()
+    val preset = binder.bind(display.pictureEnhancement.preset).asProfilePreference()
+    val scaling = binder.bind(display.pictureEnhancement.scaling).asProfilePreference()
+    val sharpening = binder.bind(display.pictureEnhancement.sharpening).asProfilePreference()
 
     private val picture = MutableStateFlow<PickedImage?>(null)
 

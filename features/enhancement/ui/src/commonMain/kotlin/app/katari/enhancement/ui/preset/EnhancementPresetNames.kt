@@ -15,6 +15,10 @@ fun EnhancementPreset.displayName(): String = when (val naming = naming) {
             .joinToString(" · ")
 }
 
+/** The name a list of upscalers gives the preset: its group's, whose rows tell its members apart, or its own. */
+@Composable
+fun EnhancementPreset.listedName(): String = choice?.let { stringResource(it.group.name) } ?: displayName()
+
 /** What the preset does: its own description, or its group's. */
 @Composable
 fun EnhancementPreset.description(): String = when (val naming = naming) {

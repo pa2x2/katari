@@ -340,6 +340,10 @@ internal fun VideoPlayerWatchScreen(
         }
     }
 
+    LaunchedEffect(currentPlayer, current.ownerEntryId) {
+        host.pictureEnhancement.run(current.ownerEntryId, currentPlayer)
+    }
+
     viewModel.introTimes.Effect(current.chapterId, introTimesServices) { ui.playbackSnapshot.durationMs }
 
     LaunchedEffect(current.playback.currentAdaptiveQuality, currentPlayer) {

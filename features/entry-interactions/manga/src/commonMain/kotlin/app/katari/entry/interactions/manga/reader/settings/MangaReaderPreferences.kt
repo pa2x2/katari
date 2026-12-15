@@ -7,6 +7,7 @@ import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.ReadingMode
+import app.katari.entry.interactions.settings.PictureEnhancementSettings
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.coerceIn
@@ -72,13 +73,12 @@ internal class MangaReaderPreferences(
 
     val keepScreenOn: Preference<Boolean> = preferenceStore.getBoolean("pref_keep_screen_on_key", false)
 
-    val imageScaling: Preference<ImageScaling> = preferenceStore.getEnum("image_scaling", ImageScaling.STANDARD)
-
-    /** How strongly pages are sharpened on screen, from 0 (not at all) to 100. */
-    val imageSharpening: Preference<Int> = preferenceStore.getInt("image_sharpening", 0)
-
-    /** The image enhancement preset's id pages are shown with, or empty to show them as they are. */
-    val imageEnhancementPreset: Preference<String> = preferenceStore.getString("image_enhancement_preset", "")
+    val pictureEnhancement = PictureEnhancementSettings(
+        MangaReaderSettings.PROVIDER_ID,
+        presetPreference = preferenceStore.getString("image_enhancement_preset", ""),
+        scalingPreference = preferenceStore.getEnum("image_scaling", ImageScaling.STANDARD),
+        sharpeningPreference = preferenceStore.getInt("image_sharpening", 0),
+    )
 
     val defaultReadingMode: Preference<Int> = preferenceStore.getInt(
         "pref_default_reading_mode_key",

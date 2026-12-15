@@ -44,6 +44,7 @@ kotlin {
 
                 implementation(projects.core.common)
                 implementation(projects.core.metro)
+                implementation(projects.features.models.artifactStore.api)
                 implementation(projects.core.platform)
                 implementation(projects.features.entryViewerChromeUi)
                 implementation(projects.features.entryViewerSettingsUi)

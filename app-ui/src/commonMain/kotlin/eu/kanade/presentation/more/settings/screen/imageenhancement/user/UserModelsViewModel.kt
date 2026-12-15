@@ -31,7 +31,7 @@ class UserModelsViewModel(
     viewerSettings: () -> EntryViewerSettingsFeature,
 ) : ViewModel() {
     private val setting = viewerSettings().destinations.map { it.settings }
-        .filterIsInstance<MangaReaderSettings>().first().display.imageEnhancementPreset
+        .filterIsInstance<MangaReaderSettings>().first().display.pictureEnhancement.preset
 
     val opened: StateFlow<EnhancementPresetId?>
         field = MutableStateFlow<EnhancementPresetId?>(null)

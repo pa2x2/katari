@@ -1501,6 +1501,10 @@
     <string name="image_enhancement_settings_summary">Upscaling, scaling filter, sharpening, and downloaded models</string>
     <string name="image_enhancement_reader_pages">Pages in the reader</string>
     <string name="image_enhancement_reader_pages_info">Every series starts with these. A series can change them in the reader\'s Appearance tab.</string>
+    <string name="video_enhancement_title">Video enhancement</string>
+    <string name="video_enhancement_settings_summary">Upscaling, scaling filter, sharpening, and your shaders</string>
+    <string name="video_enhancement_player_videos">Videos in the player</string>
+    <string name="video_enhancement_player_videos_info">Every series starts with these. A series can change them in the player\'s Picture tab.</string>
     <!-- A series' upscaling names a model this device doesn't have, such as one imported on another device -->
     <string name="image_enhancement_model_missing">Uses a model that isn\'t on this device</string>
     <!-- %1$s is the name the person gave a model they added on another device -->
@@ -1522,6 +1526,7 @@
     <string name="image_compare_after">After</string>
     <string name="image_enhancement_models_used">Used for upscaling</string>
     <string name="image_enhancement_models_delete_message">Upscaling will ask to download it again (%s) before it enhances pages.</string>
+    <string name="video_enhancement_models_delete_message">Upscaling will ask to download it again (%s) before it enhances videos.</string>
     <!-- Heads the upscaling models the user added from files -->
     <string name="image_enhancement_your_models">Your models</string>
     <string name="image_enhancement_add_model">Add a model</string>

@@ -86,9 +86,6 @@ interface MangaReaderSettings : ViewerSettingsProvider {
 
         val AUTO_SCROLL_SPEED_RANGE = AUTO_SCROLL_LEVEL_MIN..AUTO_SCROLL_LEVEL_MAX
 
-        // Steps fine enough to tune the strength, coarse enough to land on a value by dragging
-        val IMAGE_SHARPENING_STEPS = 0..100 step 10
-
         val AutoScrollLevelLabels = listOf(
             MR.strings.auto_scroll_speed_slowest,
             MR.strings.auto_scroll_speed_slower,

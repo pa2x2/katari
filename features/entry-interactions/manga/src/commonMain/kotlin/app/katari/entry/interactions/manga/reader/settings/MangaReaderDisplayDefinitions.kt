@@ -1,11 +1,7 @@
 package app.katari.entry.interactions.manga.reader.settings
 
-import app.katari.core.image.draw.ImageScaling
-import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
 import app.katari.entry.interactions.reader.settings.MangaReaderDisplayDefinitions
-import app.katari.entry.interactions.reader.settings.MangaReaderSettings
-import app.katari.entry.viewer.settings.ViewerSettingCodecs
 import app.katari.entry.viewer.settings.shared.StandardReaderSharedSettingIds
 
 internal fun mangaReaderDisplayDefinitions(
@@ -34,17 +30,6 @@ internal fun mangaReaderDisplayDefinitions(
             validate = { it >= 0 },
         ),
         eInkScreen = profileBoolean(StandardReaderSharedSettingIds.EInkScreen.value, eInkPreferences.screen),
-        imageScaling = entryValue("image_scaling", preferences.imageScaling, enumCodec(ImageScaling.entries)),
-        imageSharpening = entryInt(
-            "image_sharpening",
-            preferences.imageSharpening,
-            validate = { it in MangaReaderSettings.IMAGE_SHARPENING_STEPS },
-        ),
-        imageEnhancementPreset = entryValue(
-            "image_enhancement_preset",
-            preferences.imageEnhancementPreset,
-            ViewerSettingCodecs.String,
-            validate = { it.isEmpty() || runCatching { EnhancementPresetId(it) }.isSuccess },
-        ),
+        pictureEnhancement = preferences.pictureEnhancement,
     )
 }

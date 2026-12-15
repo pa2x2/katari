@@ -1,8 +1,6 @@
 package app.katari.sync.ui.arrival.change.named
 
 import app.katari.enhancement.api.EnhancementCatalog
-import app.katari.enhancement.api.preset.EnhancementPresetId
-import app.katari.enhancement.ui.preset.displayName
 import app.katari.entry.interactions.media.EntryViewerSettingsFeature
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
@@ -84,20 +82,10 @@ private fun mangaReader(
             MR.strings.pref_inverted_colors,
             profileStore.booleanPreference(colorFilter.invertedColors.profilePreference),
         ),
-        valueSetting(
-            MR.strings.pref_image_upscaling,
-            profileStore.stringPreference(manga.display.imageEnhancementPreset.profilePreference),
-        ) { id ->
-            // A preset of a provider this build lacks is named by its id, as nothing here knows its name
-            if (id.isEmpty()) {
-                stringResource(MR.strings.off)
-            } else {
-                enhancement.presets.value.firstOrNull { it.id.value == id }?.displayName()
-                    ?: runCatching { EnhancementPresetId(id) }.getOrNull()
-                        ?.let(enhancement::serverUpscaler)?.name
-                    ?: id
-            }
-        },
+        upscalingSetting(
+            profileStore.stringPreference(manga.display.pictureEnhancement.preset.profilePreference),
+            enhancement,
+        ),
         // A platform that can't long press offers no such setting, so it has no name for it either
         platformPresentation.pageActionsOnLongPressLabel?.let { label ->
             switchSetting(label, profileStore.booleanPreference(manga.reading.readWithLongTap.profilePreference))

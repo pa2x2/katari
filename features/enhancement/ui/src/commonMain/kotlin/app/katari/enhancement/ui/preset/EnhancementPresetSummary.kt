@@ -6,7 +6,10 @@ import app.katari.model.artifacts.ui.state.modelArtifactsSummary
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** The upscaling setting's value as a row's subtitle says it: the preset, and what it waits for until it can run. */
+/**
+ * The upscaling setting's value as a row's subtitle says it: the preset as lists name it, whose group's rows follow the
+ * row, and what it waits for until it can run.
+ */
 @Composable
 fun enhancementPresetSummary(status: EnhancementPresetStatus): String = when (status) {
     EnhancementPresetStatus.Off -> stringResource(MR.strings.off)
@@ -20,6 +23,6 @@ fun enhancementPresetSummary(status: EnhancementPresetStatus): String = when (st
     is EnhancementPresetStatus.Models -> {
         val waiting = status.failure?.let { modelArtifactFailureLabel(it) }
             ?: modelArtifactsSummary(status.models, status.states)?.takeIf { it.pending }?.text
-        listOfNotNull(status.preset.displayName(), waiting).joinToString(" · ")
+        listOfNotNull(status.preset.listedName(), waiting).joinToString(" · ")
     }
 }
