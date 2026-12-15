@@ -20,8 +20,10 @@ class NcnnNet private constructor(private val handle: Long, private val gpu: Gpu
         fun load(model: NcnnModel, threads: Int, gpu: GpuRuns?): NcnnNet {
             val create = {
                 NcnnNative.createNet(
-                    graph = model.graph.absolutePath,
-                    weights = model.weights.absolutePath,
+                    graph = model.graph.file.absolutePath,
+                    graphOffset = model.graph.offset,
+                    weights = model.weights.file.absolutePath,
+                    weightsOffset = model.weights.offset,
                     threads = threads,
                     halfPrecision = model.halfPrecision,
                     gpu = gpu != null,

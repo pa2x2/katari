@@ -6,7 +6,15 @@ internal object NcnnNative {
     }
 
     @JvmStatic
-    external fun createNet(graph: String, weights: String, threads: Int, halfPrecision: Boolean, gpu: Boolean): Long
+    external fun createNet(
+        graph: String,
+        graphOffset: Long,
+        weights: String,
+        weightsOffset: Long,
+        threads: Int,
+        halfPrecision: Boolean,
+        gpu: Boolean,
+    ): Long
 
     @JvmStatic
     external fun destroyNet(net: Long)
