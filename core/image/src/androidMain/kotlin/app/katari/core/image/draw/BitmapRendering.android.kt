@@ -7,7 +7,6 @@ import android.graphics.PixelFormat
 import android.graphics.RenderNode
 import android.hardware.HardwareBuffer
 import android.media.ImageReader
-import android.os.Build
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.RenderEffect
@@ -33,10 +32,7 @@ actual fun renderBitmap(width: Int, height: Int, effect: RenderEffect?, draw: Dr
     val renderer = HardwareRenderer()
     try {
         node.setPosition(0, 0, width, height)
-        // Render effects come only from Android 12 on
-        if (effect != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            node.setRenderEffect(effect.asAndroidRenderEffect())
-        }
+        if (effect != null) node.setRenderEffect(effect.asAndroidRenderEffect())
         val canvas = node.beginRecording(width, height)
         try {
             val size = Size(width.toFloat(), height.toFloat())

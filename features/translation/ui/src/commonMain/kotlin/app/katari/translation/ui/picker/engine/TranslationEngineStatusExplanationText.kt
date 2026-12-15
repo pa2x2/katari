@@ -38,8 +38,6 @@ private fun TranslationSystemSetupReason.text(): String {
 @Composable
 private fun TranslationUnavailableReason.text(): String {
     return when (this) {
-        is TranslationUnavailableReason.UnsupportedOs ->
-            stringResource(MR.strings.translation_unsupported_os, minimumApi)
         TranslationUnavailableReason.ServiceMissing ->
             stringResource(MR.strings.translation_service_missing)
         TranslationUnavailableReason.SystemSettingsUnavailable ->

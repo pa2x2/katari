@@ -65,8 +65,6 @@ private fun mangaPageTranslationIssueMessage(issue: MangaPageTranslationIssue): 
     MangaPageTranslationIssue.EngineUnsupported -> stringResource(MR.strings.reader_text_translation_surface)
     is MangaPageTranslationIssue.EngineFailed -> issue.message ?: stringResource(MR.strings.translation_failed)
     is MangaPageTranslationIssue.Unavailable -> when (val reason = issue.reason) {
-        is TranslationUnavailableReason.UnsupportedOs ->
-            stringResource(MR.strings.translation_unsupported_os, reason.minimumApi)
         TranslationUnavailableReason.ServiceMissing -> stringResource(MR.strings.translation_service_missing)
         TranslationUnavailableReason.SystemSettingsUnavailable ->
             stringResource(MR.strings.translation_settings_unavailable)

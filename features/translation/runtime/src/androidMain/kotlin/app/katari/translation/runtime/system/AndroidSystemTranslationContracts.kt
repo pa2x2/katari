@@ -16,8 +16,6 @@ internal enum class AndroidSystemCapabilityState {
 }
 
 internal sealed interface AndroidSystemTranslationInspection {
-    data object UnsupportedOs : AndroidSystemTranslationInspection
-
     data object ServiceMissing : AndroidSystemTranslationInspection
 
     data class Capability(
@@ -33,8 +31,6 @@ internal sealed interface AndroidSystemTranslationInspection {
 
 internal sealed interface AndroidSystemDeviceInspection {
     data object Available : AndroidSystemDeviceInspection
-
-    data object UnsupportedOs : AndroidSystemDeviceInspection
 
     data object ServiceMissing : AndroidSystemDeviceInspection
 

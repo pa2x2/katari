@@ -84,22 +84,13 @@ class ShellInterface : IShellInterface.Stub() {
             }
         }
 
-        val sessionId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            packageInstaller::class.java.getMethod(
-                "createSession",
-                PackageInstaller.SessionParams::class.java,
-                String::class.java,
-                String::class.java,
-                Int::class.java,
-            ).invoke(packageInstaller, params, packageName, packageName, userId) as Int
-        } else {
-            packageInstaller::class.java.getMethod(
-                "createSession",
-                PackageInstaller.SessionParams::class.java,
-                String::class.java,
-                Int::class.java,
-            ).invoke(packageInstaller, params, packageName, userId) as Int
-        }
+        val sessionId = packageInstaller::class.java.getMethod(
+            "createSession",
+            PackageInstaller.SessionParams::class.java,
+            String::class.java,
+            String::class.java,
+            Int::class.java,
+        ).invoke(packageInstaller, params, packageName, packageName, userId) as Int
 
         val session = packageInstaller::class.java
             .getMethod("openSession", Int::class.java)

@@ -58,8 +58,6 @@ internal class AndroidSystemTranslationEngine(
     override suspend fun inspectDevice(): TranslationEngineDeviceAvailability {
         return when (val inspection = platform.inspectDevice()) {
             AndroidSystemDeviceInspection.Available -> TranslationEngineDeviceAvailability.Available
-            AndroidSystemDeviceInspection.UnsupportedOs ->
-                TranslationEngineDeviceAvailability.UnsupportedOs(minimumApi = 31)
             AndroidSystemDeviceInspection.ServiceMissing -> TranslationEngineDeviceAvailability.ServiceMissing
             is AndroidSystemDeviceInspection.Failed ->
                 TranslationEngineDeviceAvailability.Failed(inspection.reason)
@@ -152,8 +150,6 @@ internal class AndroidSystemTranslationEngine(
         ready: AndroidSystemReadyRequest,
     ): TranslationEnginePreparation {
         return when (this) {
-            AndroidSystemTranslationInspection.UnsupportedOs ->
-                TranslationEnginePreparation.Unavailable(TranslationUnavailableReason.UnsupportedOs(31))
             AndroidSystemTranslationInspection.ServiceMissing ->
                 TranslationEnginePreparation.Unavailable(TranslationUnavailableReason.ServiceMissing)
             AndroidSystemTranslationInspection.UnsupportedPair ->

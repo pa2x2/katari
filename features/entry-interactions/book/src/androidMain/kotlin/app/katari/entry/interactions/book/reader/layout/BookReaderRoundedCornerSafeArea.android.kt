@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.book.reader.layout
 
-import android.os.Build
 import android.view.RoundedCorner
 import android.view.View
 import androidx.compose.foundation.layout.Box
@@ -38,7 +37,6 @@ internal actual fun BookReaderRoundedCornerSafeArea(
 }
 
 private fun View.roundedCornerPadding(coordinates: LayoutCoordinates): BookReaderProgressInsets {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return BookReaderProgressInsets.Zero
     val insets = rootWindowInsets ?: return BookReaderProgressInsets.Zero
     val root = rootView
     if (root.width <= 0 || root.height <= 0) return BookReaderProgressInsets.Zero

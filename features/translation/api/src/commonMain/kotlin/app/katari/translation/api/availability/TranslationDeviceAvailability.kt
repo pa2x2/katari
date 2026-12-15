@@ -22,14 +22,6 @@ sealed interface TranslationDeviceAvailability {
         val reason: String? = null,
     ) : TranslationDeviceAvailability
 
-    data class UnsupportedOs(
-        val minimumApi: Int,
-    ) : TranslationDeviceAvailability {
-        init {
-            require(minimumApi > 0)
-        }
-    }
-
     data object TranslationServiceMissing : TranslationDeviceAvailability
 
     data class ProviderFailure(

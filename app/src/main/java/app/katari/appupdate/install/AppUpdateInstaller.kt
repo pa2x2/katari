@@ -8,7 +8,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
-import android.os.Build
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentSanitizer
@@ -27,8 +26,8 @@ import java.io.File
  * leaves the app for a browser or file manager. Each package has its own installer, which only touches its own
  * sessions.
  *
- * On Android 12+ the session needs no confirmation once Katari is the installer of record, which it is after its first
- * install or self-update. Otherwise Android sends a confirmation screen, which is shown at once while Katari is in
+ * The session needs no confirmation once Katari is the installer of record, which it is after its first install or
+ * self-update. Otherwise Android sends a confirmation screen, which is shown at once while Katari is in
  * front and held until it is back otherwise, since a background app can't start activities.
  *
  * A successful self-update kills the process, so [install] only returns for a cancelled install of this app.
@@ -108,9 +107,7 @@ internal class AppUpdateInstaller(
             setAppPackageName(packageName)
             setSize(file.length())
             setInstallReason(PackageManager.INSTALL_REASON_USER)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
-            }
+            setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         }
         var sessionId: Int? = null
         try {
@@ -193,9 +190,12 @@ internal class AppUpdateInstaller(
     private fun statusIntent(sessionId: Int): PendingIntent {
         val intent = Intent(statusAction).setPackage(context.packageName)
         // Mutable so PackageInstaller can add the status extras.
-        val flags = PendingIntent.FLAG_UPDATE_CURRENT or
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
-        return PendingIntent.getBroadcast(context, sessionId, intent, flags)
+        return PendingIntent.getBroadcast(
+            context,
+            sessionId,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+        )
     }
 
     private data class PendingInstall(
