@@ -436,12 +436,12 @@
 
     <!-- Translation server setup -->
     <string name="server_connection_security_title">Connection security</string>
-    <string name="server_connection_security_description">HTTPS is required for remote servers. HTTP is allowed only on localhost or a loopback address. Your API key is encrypted with Android Keystore.</string>
+    <string name="server_connection_security_description">HTTPS is required outside your local network. Your API key is encrypted with Android Keystore.</string>
     <!-- On desktop: the keyring is the desktop's store for passwords and keys, such as GNOME Keyring or KWallet -->
-    <string name="server_connection_security_description_keyring">HTTPS is required for remote servers. HTTP is allowed only on localhost or a loopback address. Your API key is kept in the desktop\'s keyring.</string>
+    <string name="server_connection_security_description_keyring">HTTPS is required outside your local network. Your API key is kept in the desktop\'s keyring.</string>
     <string name="server_connection_endpoint">Server URL</string>
     <string name="server_connection_save_and_test">Save and test connection</string>
-    <string name="server_connection_invalid_endpoint">Enter an HTTPS URL, or an HTTP loopback URL, without credentials, query, or fragment.</string>
+    <string name="server_connection_invalid_endpoint">Enter an HTTPS URL, or an HTTP URL on your local network, without credentials, query, or fragment.</string>
     <string name="server_connection_ready">Ready to use</string>
     <string name="server_connection_save_failed">Katari could not securely save this server configuration.</string>
     <string name="translation_provider_status_testing">Testing connection</string>
