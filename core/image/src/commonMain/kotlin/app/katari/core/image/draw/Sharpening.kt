@@ -10,43 +10,53 @@ import androidx.compose.ui.graphics.RenderEffect
 fun sharpeningEffect(strength: Float): RenderEffect? {
     if (strength <= 0f) return null
     val program = runtimeShaderProgram(RCAS_SOURCE) ?: return null
-    program.setFloat("strength", strength.coerceAtMost(1f) * STRONGEST_OVER_RCAS)
+    program.setFloat("strength", rcasStrength(strength))
     return program.effect("content")
 }
+
+/**
+ * The same sharpening as [sharpeningEffect] as a video player's user shader, run on the picture at the size it is
+ * shown, or null where [strength] does nothing. The player's shaders take no parameters, so [strength] is written into
+ * the shader's text.
+ */
+fun sharpeningVideoShader(strength: Float): String? {
+    if (strength <= 0f) return null
+    return fsrShader(
+        "RCAS",
+        """
+        //!HOOK OUTPUT
+        //!BIND HOOKED
+        //!DESC FSR 1 RCAS
+
+        const float strength = ${rcasStrength(strength)};
+        """.trimIndent(),
+        glsl(RCAS_BODY),
+        """
+        vec4 hook() {
+            return rcas(
+                HOOKED_texOff(vec2(0, -1)),
+                HOOKED_texOff(vec2(-1, 0)),
+                HOOKED_tex(HOOKED_pos),
+                HOOKED_texOff(vec2(1, 0)),
+                HOOKED_texOff(vec2(0, 1))
+            );
+        }
+        """.trimIndent(),
+    )
+}
+
+private fun rcasStrength(strength: Float) = strength.coerceAtMost(1f) * STRONGEST_OVER_RCAS
 
 // RCAS at AMD's limit only shows on a page enlarged several times; past it, edges ring a little but the change shows at
 // reading size
 private const val STRONGEST_OVER_RCAS = 2f
 
-private val RCAS_SOURCE = """
-    // FidelityFX Super Resolution 1.0 RCAS, ported from AMD's ffx_fsr1.h
-    //
-    // Copyright (c) 2021 Advanced Micro Devices, Inc. All rights reserved.
-    // Permission is hereby granted, free of charge, to any person obtaining a copy
-    // of this software and associated documentation files(the "Software"), to deal
-    // in the Software without restriction, including without limitation the rights
-    // to use, copy, modify, merge, publish, distribute, sublicense, and / or sell
-    // copies of the Software, and to permit persons to whom the Software is
-    // furnished to do so, subject to the following conditions :
-    // The above copyright notice and this permission notice shall be included in
-    // all copies or substantial portions of the Software.
-    // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
-    // AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-    // THE SOFTWARE.
-
-    uniform shader content;
-    uniform float strength;
-
-    half4 main(float2 p) {
-        float4 b = content.eval(p + float2(0, -1));
-        float4 d = content.eval(p + float2(-1, 0));
-        float4 e = content.eval(p);
-        float4 f = content.eval(p + float2(1, 0));
-        float4 h = content.eval(p + float2(0, 1));
+/**
+ * RCAS from ffx_fsr1.h: `rcas(b, d, e, f, h)` sharpens the pixel `e` against the four around it (b above, d left, f
+ * right, h below) by `strength`, which each wrapper defines.
+ */
+private val RCAS_BODY = """
+    float4 rcas(float4 b, float4 d, float4 e, float4 f, float4 h) {
         float3 mn4 = min(min(b.rgb, d.rgb), min(f.rgb, h.rgb));
         float3 mx4 = max(max(b.rgb, d.rgb), max(f.rgb, h.rgb));
         float3 hitMin = min(mn4, e.rgb) / (4.0 * mx4 + 0.00001);
@@ -55,6 +65,26 @@ private val RCAS_SOURCE = """
         float lobe = max(-0.1875, min(max(max(lobeRGB.r, lobeRGB.g), lobeRGB.b), 0.0));
         float3 c = (lobe * (b.rgb + d.rgb + f.rgb + h.rgb) + e.rgb) / (4.0 * lobe + 1.0);
         // Katari: strength scales the change linearly and may exceed 1, so the result is clamped to the pixel's alpha
-        return half4(clamp(mix(e.rgb, c, strength), 0.0, e.a), e.a);
+        return float4(clamp(mix(e.rgb, c, strength), 0.0, e.a), e.a);
     }
 """.trimIndent()
+
+private val RCAS_SOURCE = fsrShader(
+    "RCAS",
+    """
+    uniform shader content;
+    uniform float strength;
+    """.trimIndent(),
+    RCAS_BODY,
+    """
+    half4 main(float2 p) {
+        return half4(rcas(
+            content.eval(p + float2(0, -1)),
+            content.eval(p + float2(-1, 0)),
+            content.eval(p),
+            content.eval(p + float2(1, 0)),
+            content.eval(p + float2(0, 1))
+        ));
+    }
+    """.trimIndent(),
+)
