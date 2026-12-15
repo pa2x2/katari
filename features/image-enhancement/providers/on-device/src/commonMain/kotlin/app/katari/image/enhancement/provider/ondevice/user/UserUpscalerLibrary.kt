@@ -52,6 +52,11 @@ internal class UserUpscalerLibrary(
     private val scope: CoroutineScope,
     private val ioDispatcher: CoroutineDispatcher,
 ) : UserUpscalers {
+    init {
+        // Left by adds the app closed during; none of this run's adds has started yet
+        root.listFiles { file -> file.name.startsWith(WORK_PREFIX) }?.forEach(File::deleteRecursively)
+    }
+
     private val stored = MutableStateFlow(load())
     private val ids = AtomicLong()
     private val publishing = Any()
@@ -224,26 +229,23 @@ internal class UserUpscalerLibrary(
         stored.value = load()
     }
 
-    private fun load(): List<StoredUserUpscaler> {
-        root.listFiles { file -> file.name.startsWith(WORK_PREFIX) }?.forEach(File::deleteRecursively)
-        return root.listFiles().orEmpty()
-            .filter(::complete)
-            .mapNotNull { directory ->
-                val about = readAbout(directory) ?: return@mapNotNull null
-                val format = runCatching {
-                    json.decodeFromString(UpscalerFormat.serializer(), File(directory, UpscalerFiles.FORMAT).readText())
-                }.getOrNull() ?: return@mapNotNull null
-                StoredUserUpscaler(
-                    model = UserUpscaler(
-                        preset = UserUpscalerCatalog.preset(directory.name),
-                        description = about,
-                        sizeBytes = directory.walkBottomUp().filter(File::isFile).sumOf(File::length),
-                    ),
-                    directory = directory,
-                    border = format.border,
-                )
-            }
-    }
+    private fun load(): List<StoredUserUpscaler> = root.listFiles().orEmpty()
+        .filter(::complete)
+        .mapNotNull { directory ->
+            val about = readAbout(directory) ?: return@mapNotNull null
+            val format = runCatching {
+                json.decodeFromString(UpscalerFormat.serializer(), File(directory, UpscalerFiles.FORMAT).readText())
+            }.getOrNull() ?: return@mapNotNull null
+            StoredUserUpscaler(
+                model = UserUpscaler(
+                    preset = UserUpscalerCatalog.preset(directory.name),
+                    description = about,
+                    sizeBytes = directory.walkBottomUp().filter(File::isFile).sumOf(File::length),
+                ),
+                directory = directory,
+                border = format.border,
+            )
+        }
 
     private fun List<StoredUserUpscaler>.byName() = sortedBy { it.model.description.name.lowercase() }
 
