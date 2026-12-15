@@ -1,0 +1,67 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsImageEnhancementScreen.kt
+  s_008ad8c73df04c::t_3694972e40cd90 9,35,42,48-49,83-84,159-162
+app/build.gradle.kts
+  s_008ad8c73df04c::t_0666de92619552 303
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_008ad8c73df04c::t_baf3b2e2de6fe0 439,441,462-466,1531-1532
+desktop/build.gradle.kts
+  s_008ad8c73df04c::t_646bdf1521badb 108
+features/image-enhancement/api/src/commonMain/kotlin/app/katari/image/enhancement/api/ImageEnhancementFeature.kt
+  s_008ad8c73df04c::t_775798c17f7601 7,12,14,30-35
+features/image-enhancement/providers/sd-webui/src/androidMain/AndroidManifest.xml
+  s_008ad8c73df04c::t_078aeb7da1bd01 1-12
+features/image-enhancement/providers/sd-webui/src/androidMain/kotlin/app/katari/image/enhancement/provider/sdwebui/setup/SdWebUiSetupActivity.kt
+  s_008ad8c73df04c::t_47c342f271f6e0 1-5
+features/image-enhancement/providers/sd-webui/src/androidMain/kotlin/app/katari/image/enhancement/provider/sdwebui/setup/SdWebUiSetupShellBindings.kt
+  s_008ad8c73df04c::t_a5cd1849ce7191 1-19
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/SdWebUiBindings.kt
+  s_008ad8c73df04c::t_7dc4a4ee684e38 1-42
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/catalog/SdWebUiCatalog.kt
+  s_008ad8c73df04c::t_1219d7f67782e0 1-16
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/connection/SdWebUiConnection.kt
+  s_008ad8c73df04c::t_5283911e212dec 1-46
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/protocol/SdWebUiClient.kt
+  s_008ad8c73df04c::t_c6d1ab866014df 1-34
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/protocol/SdWebUiUpscaler.kt
+  s_008ad8c73df04c::t_7958d7358d4a51 1-11
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/setup/SdWebUiServerSetup.kt
+  s_008ad8c73df04c::t_985c80ab3fb46f 1-34
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/setup/SdWebUiSetupScreen.kt
+  s_008ad8c73df04c::t_a06eca99326389 1-39
+features/image-enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/image/enhancement/provider/sdwebui/setup/SdWebUiSetupViewModel.kt
+  s_008ad8c73df04c::t_66eb87c9d3f5b0 1-30
+features/image-enhancement/runtime/src/commonMain/kotlin/app/katari/image/enhancement/runtime/feature/DefaultImageEnhancementFeature.kt
+  s_008ad8c73df04c::t_ec35128a2a967d 11,17,44,46,49-51,82-98
+features/image-enhancement/runtime/src/commonMain/kotlin/app/katari/image/enhancement/runtime/registry/ImageEnhancementRegistry.kt
+  s_008ad8c73df04c::t_2835ca311df22e 8,20-21
+features/image-enhancement/spi/src/commonMain/kotlin/app/katari/image/enhancement/spi/server/ImageEnhancementServerSetup.kt
+  s_008ad8c73df04c::t_ba8b0f738d4d4b 1-13
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/ServerConnectionConfiguration.kt
+  s_008ad8c73df04c::t_810dd90188d735 3-5,71-73,102-103,127-128
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/setup/ServerSetupScreen.kt
+  s_008ad8c73df04c::t_28d21984c42c35 276
+settings.gradle.kts
+  s_008ad8c73df04c::t_3c2c4e5f5ed8eb 201
+features/image-enhancement/api/src/commonMain/kotlin/app/katari/image/enhancement/api/server/ImageEnhancementServer.kt
+  s_008ad8c73df04c::t_d9ff54e1638026 1-21
+features/image-enhancement/providers/sd-webui/build.gradle.kts
+  s_008ad8c73df04c::t_d1cd1dcac0a096 1-38
+features/image-enhancement/spi/src/commonMain/kotlin/app/katari/image/enhancement/spi/contribution/ImageEnhancementProviderContribution.kt
+  s_008ad8c73df04c::t_5075ad95b40597 7,11-12,22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "02461a65d85f1758dd4f4f8780fb4bba9ce0e79b",
+  "prompts": {},
+  "sessions": {
+    "s_008ad8c73df04c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "801c491c-2b3e-4358-83d6-24e3bea3e677",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
