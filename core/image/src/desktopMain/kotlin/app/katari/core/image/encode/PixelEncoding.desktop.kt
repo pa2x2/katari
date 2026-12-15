@@ -9,8 +9,14 @@ import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-actual fun writeLossy(width: Int, height: Int, argb: IntArray, quality: Int, output: OutputStream) =
-    encode(width, height, argb, EncodedImageFormat.WEBP, quality, output)
+actual fun writeLossy(width: Int, height: Int, argb: IntArray, quality: Int, output: OutputStream) = encode(
+    width,
+    height,
+    argb,
+    if (fitsWebp(width, height)) EncodedImageFormat.WEBP else EncodedImageFormat.PNG,
+    quality,
+    output,
+)
 
 // PNG ignores the quality
 actual fun writeLossless(width: Int, height: Int, argb: IntArray, output: OutputStream) =

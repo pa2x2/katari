@@ -6,7 +6,7 @@ import java.io.OutputStream
 
 actual fun writeLossy(width: Int, height: Int, argb: IntArray, quality: Int, output: OutputStream) {
     // Android 10 writes lossy WebP only through the format deprecated in Android 11
-    val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+    val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && fitsWebp(width, height)) {
         Bitmap.CompressFormat.WEBP_LOSSY
     } else {
         Bitmap.CompressFormat.PNG
