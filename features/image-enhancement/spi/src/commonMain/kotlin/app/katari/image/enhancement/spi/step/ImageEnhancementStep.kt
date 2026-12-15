@@ -26,7 +26,6 @@ interface ImageEnhancementStep {
     /** Pixels the step reads on each side of a tile to enhance it without seams, and returns no output for. */
     val margin: Int
 
-    /** Whether this device can run the step now. */
     suspend fun inspectDevice(): ImageEnhancementStepAvailability
 
     /**

@@ -13,7 +13,6 @@ import java.io.InputStream
  * its files' content, so the same files added on another device match the choices synced from this one.
  */
 interface UserUpscalers {
-    /** The provider the models' presets belong to. */
     val provider: ImageEnhancementProviderId
 
     val models: StateFlow<List<UserUpscaler>>
