@@ -126,8 +126,8 @@ class EntryUpdatesViewModel(
         }
     }
 
-    fun newChaptersTitle(kind: EntryChapterWorkKind): StringResource? =
-        chapterWorkPresentations.firstOrNull { it.feature.kind == kind }?.newChaptersTitle
+    fun chapterWork(kind: EntryChapterWorkKind): ChapterWorkPresentation? =
+        chapterWorkPresentations.firstOrNull { it.feature.kind == kind }
 
     fun resumeSource(sourceId: Long) {
         sourcePauses.resume(listOf(sourceId))

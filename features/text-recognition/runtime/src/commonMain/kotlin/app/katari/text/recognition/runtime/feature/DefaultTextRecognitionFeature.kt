@@ -3,9 +3,10 @@ package app.katari.text.recognition.runtime.feature
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.state.InstalledModelArtifact
+import app.katari.model.artifacts.api.state.InstalledModelArtifacts
+import app.katari.model.image.ImageRect
 import app.katari.text.recognition.api.TextRecognitionFeature
 import app.katari.text.recognition.api.configuration.TextRecognitionPipelineResolution
-import app.katari.text.recognition.api.image.ImageRect
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipeline
 import app.katari.text.recognition.api.preparation.ReadyTextRecognition
 import app.katari.text.recognition.api.preparation.TextRecognitionPipelineChoiceReason
@@ -33,7 +34,6 @@ import app.katari.text.recognition.spi.component.TextDetector
 import app.katari.text.recognition.spi.component.TextRecognitionComponent
 import app.katari.text.recognition.spi.component.TextRecognitionComponentAvailability
 import app.katari.text.recognition.spi.component.TextRecognizer
-import app.katari.text.recognition.spi.model.TextRecognitionModels
 import kotlinx.coroutines.CancellationException
 
 internal class DefaultTextRecognitionFeature(
@@ -161,7 +161,7 @@ internal class DefaultTextRecognitionFeature(
                     area = area,
                     outlinedByUser = prepared.request.scope is TextRecognitionScope.Region,
                     language = prepared.language,
-                    models = TextRecognitionModels(installed),
+                    models = InstalledModelArtifacts(installed),
                 )
             }
             val ordered = inReadingOrder(

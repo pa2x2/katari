@@ -59,6 +59,7 @@ kotlin {
         commonTest {
             dependencies {
                 implementation(libs.bundles.test)
+                implementation(libs.kotlinx.coroutines.test)
                 implementation(libs.okhttp.mockwebserver3)
                 runtimeOnly(libs.junit.platform.launcher)
             }

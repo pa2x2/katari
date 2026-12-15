@@ -9,19 +9,19 @@ import androidx.compose.runtime.setValue
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.state.ModelArtifactState
-import app.katari.model.artifacts.ui.state.formatModelArtifactSize
+import app.katari.model.artifacts.ui.usage.StoredModels
 import app.katari.model.compute.ui.ModelComputeDialog
 import app.katari.model.compute.ui.ModelComputeViewModel
 import app.katari.model.compute.ui.modelComputeSummary
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.text.recognition.api.host.TextRecognitionHostActions
-import app.katari.text.recognition.ui.models.TextRecognitionStoredModels
 import app.katari.text.recognition.ui.settings.TextRecognitionPlaygroundState
 import app.katari.text.recognition.ui.settings.TextRecognitionSettingsState
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.GuideButton
 import eu.kanade.presentation.more.settings.PreferenceScreen
+import eu.kanade.presentation.more.settings.screen.models.storedModelsSummary
 import eu.kanade.presentation.more.settings.widget.draft.SettingsDraftSaveBar
 import eu.kanade.presentation.more.settings.widget.draft.rememberSettingsDraftLeaveGuard
 import kotlinx.coroutines.flow.Flow
@@ -33,7 +33,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun TextRecognitionSettingsContent(
     state: TextRecognitionSettingsState,
     hostActions: TextRecognitionHostActions,
-    storedModels: TextRecognitionStoredModels?,
+    storedModels: StoredModels?,
     onBack: (() -> Unit)?,
     onChooseEngine: () -> Unit,
     onChooseLanguages: () -> Unit,
@@ -89,9 +89,7 @@ internal fun TextRecognitionSettingsContent(
                     )
                 },
                 compute = computeStatus?.let { modelComputeSummary(it) },
-                storage = storedModels?.let {
-                    storageSummary(it)
-                } ?: stringResource(MR.strings.model_artifacts_summary),
+                storage = storedModelsSummary(storedModels),
                 onChooseEngine = onChooseEngine,
                 onChooseLanguages = onChooseLanguages,
                 onChooseCompute = { choosingCompute = true },
@@ -110,20 +108,5 @@ internal fun TextRecognitionSettingsContent(
             ),
             contentPadding = contentPadding,
         )
-    }
-}
-
-/** Total model storage, and how much of it no engine in this build needs. */
-@Composable
-private fun storageSummary(models: TextRecognitionStoredModels): String {
-    val total = formatModelArtifactSize(models.totalBytes)
-    return if (models.obsoleteBytes > 0) {
-        stringResource(
-            MR.strings.text_recognition_models_storage_summary,
-            total,
-            formatModelArtifactSize(models.obsoleteBytes),
-        )
-    } else {
-        total
     }
 }

@@ -43,7 +43,7 @@ internal fun textRecognitionSettingsPreferences(
     ),
     onDeviceModelsGroup(compute, storage, onChooseCompute, onOpenModels),
     Preference.PreferenceGroup(
-        title = stringResource(MR.strings.text_recognition_settings_try_it),
+        title = stringResource(MR.strings.settings_try_it),
         preferenceItems = listOf(
             Preference.PreferenceItem.CustomPreference(
                 title = stringResource(MR.strings.text_recognition_settings_playground),

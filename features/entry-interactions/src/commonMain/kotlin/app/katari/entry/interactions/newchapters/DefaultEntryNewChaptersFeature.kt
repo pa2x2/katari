@@ -6,6 +6,7 @@ import app.katari.entry.interactions.download.EntryAutomaticDownloadPolicy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -36,22 +37,29 @@ internal class DefaultEntryNewChaptersFeature(
         )
             .map {}
             .onStart { emit(Unit) }
+        val turnedOff = if (kinds.isEmpty()) {
+            flowOf(emptyList())
+        } else {
+            combine(kinds.map { it.handler.turnedOff(entry) }) { it.toList() }
+        }
         return combine(
             modes.subscribeByEntryId(entry.id),
             getCategories.subscribe(entry.id),
             settings,
-        ) { own, categories, _ ->
+            turnedOff,
+        ) { own, categories, _, off ->
             val downloadMode = own.modeOf(EntryNewChapterAction.Download)
             val rule = policy.rule(entry, downloadMode, categories)
             EntryNewChapters(
                 download = EntryNewChapterDownload(downloadMode, rule),
-                work = kinds.map { kind ->
+                work = kinds.mapIndexed { index, kind ->
                     val mode = own.modeOf(EntryNewChapterAction.Work(kind.kind))
                     EntryNewChapterWork(
                         kind = kind.kind,
                         mode = mode,
-                        worksOn = rule.downloads && kind.worksOn(mode),
+                        worksOn = !off[index] && rule.downloads && kind.worksOn(mode),
                         onByDefault = kind.handler.preferences.newChapters.get(),
+                        turnedOff = off[index],
                     )
                 },
             )
@@ -66,7 +74,9 @@ internal class DefaultEntryNewChaptersFeature(
         return actions.mapNotNull { action ->
             val applicable = entries.filter { isApplicable(action, it) }.ifEmpty { return@mapNotNull null }
             val shared = applicable.map { own.getValue(it.id).modeOf(action) }.distinct().singleOrNull()
-            EntryNewChapterSharedChoice(action, shared)
+            val turnedOff = action is EntryNewChapterAction.Work &&
+                work.find(action.kind)?.let { kind -> applicable.all { kind.handler.turnedOff(it).first() } } == true
+            EntryNewChapterSharedChoice(action, shared, turnedOff)
         }
     }
 

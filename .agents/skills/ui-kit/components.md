@@ -124,7 +124,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Job | Component | Notes |
 |---|---|---|
 | The app's button, including destructive confirms | `Button` | Style by its `style` enum and `destructive`; `labelFromContent` for a label the person typed or picked (a search query), kept to one line |
-| An icon button, with a tooltip and shortcut keys on hover | `IconButton`, `IconToggleButton` | `spin` turns the icon, the way its arrows point, while the work it stands for runs; with `arrows` drawn over a still icon, only they turn; `badge` pins a `ButtonBadge`: a count of what waits behind the button, such as filters on, or a dot for something new to look at, such as settings another device changed; `repeatWhileHeld` acts on press and repeats, faster and faster, while held, for a button that steps a value; `showsProgress` for a description that follows work under way: the tooltip shows each change, accessibility services read it as it was moments ago |
+| An icon button, with a tooltip and shortcut keys on hover | `IconButton`, `IconToggleButton` | `spin` turns the icon, the way its arrows point, while the work it stands for runs; with `arrows` drawn over a still icon, only they turn; `twinkle` glints an icon of separate stars in turn instead, such as the reader's upscaling sparkle while a page upscales; `badge` pins a `ButtonBadge`: a count of what waits behind the button, such as filters on, or a dot for something new to look at, such as settings another device changed; `repeatWhileHeld` acts on press and repeats, faster and faster, while held, for a button that steps a value; `showsProgress` for a description that follows work under way: the tooltip shows each change, accessibility services read it as it was moments ago |
 | A button inside a line of text, drawn at the text's size, such as the sync mark after a setting's title | `InlineIconButton` | The line keeps its height; the touch target reaches around the icon |
 | Lines between groups of icon buttons in one row, such as a formatting bar | `ButtonGroupDivider` | |
 | An item's actions, wrapping onto more lines where they don't fit, such as an entry's library and web view actions | `ActionButtonRow`, `ActionButton` | |
@@ -267,7 +267,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A tab tucked into a screen edge bringing hidden controls back | `EdgeTab` | |
 | The background where media is loading or failed | `MediaBackdrop` | |
 | A shade behind controls along an edge of media | `MediaScrim` | |
-| Text straight over pages or video | `OutlinedMediaText` | |
+| Text straight over pages or video | `OutlinedMediaText` | `icon` hangs before it at the size of its letters, so the text never shifts as it comes and goes, its stars glinting in turn with `twinkle` while the work it stands for runs, such as the upscaling sparkle beside a page number; an empty text leaves the icon alone |
 | Marks for something the person moves over media: its frame, the guides it lines up with and how to move it | `MediaPlacementMarks` | Such as subtitles in the subtitle editor; it takes no input |
 | A row of tool buttons over media whose labels drop out when it runs short of room | `MediaToolbar`, `MediaToolbarButton` | `Modifier.mediaToolbarSlot` puts a button at the end, orders its label's dropping or gives it only the leftover room |
 | A playback position bar over video | `MediaTimeline` | `markedSpans` tint the parts that can be skipped, such as an intro |

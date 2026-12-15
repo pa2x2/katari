@@ -16,6 +16,7 @@ import app.katari.presentation.kit.sheet.SheetHeader
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.selectionEntryTypePresentation
 import eu.kanade.presentation.entry.updates.EntryRuleModeRow
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.i18n.*
@@ -24,8 +25,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Sets what library updates and new chapters do for every selected entry: a choice they differ on picks none, and
- * picking one applies it to all of them. [downloadSetNote] says picking a kind of chapter work also set new chapters to
- * download.
+ * picking one applies it to all of them. A kind of chapter work every one of them has turned off says why and can't be
+ * picked. [downloadSetNote] says picking a kind of chapter work also set new chapters to download.
  */
 @Composable
 fun LibraryUpdatesSheet(
@@ -33,7 +34,7 @@ fun LibraryUpdatesSheet(
     updateMode: EntryRuleMode?,
     newChapters: List<EntryNewChapterSharedChoice>,
     downloadSetNote: StringResource?,
-    workTitle: (EntryChapterWorkKind) -> StringResource?,
+    chapterWork: (EntryChapterWorkKind) -> ChapterWorkPresentation?,
     onUpdateModeSelected: (EntryRuleMode) -> Unit,
     onNewChapterModeSelected: (EntryNewChapterAction, EntryRuleMode) -> Unit,
     onDismissRequest: () -> Unit,
@@ -52,18 +53,20 @@ fun LibraryUpdatesSheet(
                         )
                     }
                     newChapters.forEach { choice ->
-                        val title = when (val action = choice.action) {
-                            EntryNewChapterAction.Download -> presentation.downloadNewChildrenLabel
-                            is EntryNewChapterAction.Work -> workTitle(action.kind) ?: return@forEach
+                        val work = (choice.action as? EntryNewChapterAction.Work)?.let {
+                            chapterWork(it.kind) ?: return@forEach
                         }
+                        val title = work?.newChaptersTitle ?: presentation.downloadNewChildrenLabel
+                        val turnedOffNote = work?.turnedOffForEntries?.takeIf { choice.turnedOff }
+                        val note = turnedOffNote
+                            ?: downloadSetNote?.takeIf { choice.action == EntryNewChapterAction.Download }
                         row(key = choice.action.id) {
                             EntryRuleModeRow(
                                 title = stringResource(title),
                                 mode = choice.mode,
                                 onSelect = { onNewChapterModeSelected(choice.action, it) },
-                                supportingText = downloadSetNote
-                                    ?.takeIf { choice.action == EntryNewChapterAction.Download }
-                                    ?.let { stringResource(it) },
+                                supportingText = note?.let { stringResource(it) },
+                                enabled = turnedOffNote == null,
                             )
                         }
                     }

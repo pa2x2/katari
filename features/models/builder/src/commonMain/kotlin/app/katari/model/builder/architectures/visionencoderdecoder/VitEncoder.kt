@@ -1,10 +1,12 @@
 package app.katari.model.builder.architectures.visionencoderdecoder
 
+import app.katari.model.builder.architectures.CheckpointWeights
 import app.katari.model.builder.graph.BinaryOperation
 import app.katari.model.builder.graph.NcnnGraph
 import app.katari.model.builder.graph.NcnnWeight
 import app.katari.model.builder.graph.attention
 import app.katari.model.builder.graph.binary
+import app.katari.model.builder.graph.concat
 import app.katari.model.builder.graph.convolution
 import app.katari.model.builder.graph.gelu
 import app.katari.model.builder.graph.linear
@@ -12,7 +14,7 @@ import app.katari.model.builder.graph.params
 import app.katari.model.builder.tensor.row
 
 /** The ViT encoder, reading [VisionEncoderDecoderBlobs.IMAGE] and writing [VisionEncoderDecoderBlobs.ENCODED]. */
-internal fun Weights.vitEncoder(config: TransformerConfig): NcnnGraph {
+internal fun CheckpointWeights.vitEncoder(config: TransformerConfig): NcnnGraph {
     val graph = NcnnGraph()
     val epsilon = config.layerNormEpsilon
     graph.input(VisionEncoderDecoderBlobs.IMAGE)
@@ -34,14 +36,7 @@ internal fun Weights.vitEncoder(config: TransformerConfig): NcnnGraph {
         },
     )
     x = graph.layer("Permute", listOf(x), params { this[0] = 1 })
-    x =
-        graph.layer(
-            "Concat",
-            listOf(graph.memory(this["encoder.embeddings.cls_token"].row(0)), x),
-            params {
-                this[0] = 0
-            },
-        )
+    x = graph.concat(listOf(graph.memory(this["encoder.embeddings.cls_token"].row(0)), x))
     x = graph.binary(x, graph.memory(this["encoder.embeddings.position_embeddings"].row(0)), BinaryOperation.Add)
     repeat(config.layers) { index ->
         val name = "encoder.encoder.layer.$index"

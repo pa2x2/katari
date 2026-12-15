@@ -16,11 +16,11 @@ import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.state.ModelArtifactState
+import app.katari.model.image.ImageRect
+import app.katari.model.image.ModelImage
 import app.katari.text.recognition.api.TextRecognitionFeature
 import app.katari.text.recognition.api.component.TextRecognitionComponentId
 import app.katari.text.recognition.api.host.TextRecognitionPlatformModelsResult
-import app.katari.text.recognition.api.image.ImageRect
-import app.katari.text.recognition.api.image.TextRecognitionImage
 import app.katari.text.recognition.api.preparation.TextRecognitionPreparation
 import app.katari.text.recognition.api.preparation.TextRecognitionUnavailableReason
 import app.katari.text.recognition.api.request.TextRecognitionRequest
@@ -70,7 +70,7 @@ internal class MangaReaderTextSession(
     pageLanguage: Flow<LanguageTag?>,
     private val storedTranslation: suspend (ReaderPage) -> MangaChapterTranslation? = { null },
     private val work: () -> TranslationWorkContext? = { null },
-    private val sampleBackground: suspend (TextRecognitionImage, ImageRect) -> Int = ::sampleTextBackground,
+    private val sampleBackground: suspend (ModelImage, ImageRect) -> Int = ::sampleTextBackground,
 ) {
     private val mutableState = MutableStateFlow(MangaReaderTextState())
     val state: StateFlow<MangaReaderTextState> = mutableState.asStateFlow()
@@ -240,7 +240,7 @@ internal class MangaReaderTextSession(
     }
 
     /** Recognizes only the text inside [area] of [surface], for an area the user outlined. */
-    suspend fun recognizeArea(image: TextRecognitionImage, area: ImageRect): TextRecognitionResult? {
+    suspend fun recognizeArea(image: ModelImage, area: ImageRect): TextRecognitionResult? {
         val request = TextRecognitionRequest(image, language(), TextRecognitionScope.Region(area))
         return when (val preparation = recognition.prepare(request)) {
             is TextRecognitionPreparation.Ready ->
@@ -314,7 +314,7 @@ internal class MangaReaderTextSession(
         if (mutableState.value.overlay) translateRecognized()
     }
 
-    private suspend fun showStored(page: ReaderPage, image: TextRecognitionImage, stored: MangaStoredPage) {
+    private suspend fun showStored(page: ReaderPage, image: ModelImage, stored: MangaStoredPage) {
         val overlays = stored.result.regions.mapNotNull { region ->
             stored.translations[region.bounds]?.let { text ->
                 MangaPageTextOverlay(

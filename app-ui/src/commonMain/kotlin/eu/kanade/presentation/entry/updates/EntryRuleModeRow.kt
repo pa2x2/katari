@@ -22,6 +22,7 @@ internal fun EntryRuleModeRow(
     onSelect: (EntryRuleMode) -> Unit,
     supportingText: String? = null,
     supportingTone: ContentTone = ContentTone.Secondary,
+    enabled: Boolean = true,
 ) {
     ControlRow(title = title, supportingText = supportingText, supportingTone = supportingTone) {
         SegmentedButtons<EntryRuleMode?>(
@@ -31,6 +32,7 @@ internal fun EntryRuleModeRow(
             label = { option -> option?.let { stringResource(it.choiceLabel) }.orEmpty() },
             description = { option -> option?.let { stringResource(it.choiceDescription) }.orEmpty() },
             modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
         )
     }
 }

@@ -13,6 +13,7 @@ import app.katari.presentation.kit.theme.ContentTone
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.library.model.EntryRuleMode
@@ -20,7 +21,7 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * What happens to [entry]'s new chapters: whether they download, then each kind of chapter work titled by [workTitle],
+ * What happens to [entry]'s new chapters: whether they download, then each kind of [chapterWork] that has a row there,
  * each chosen by the entry or left to the library's rules, with what the choice leads to now. [downloadSetNote] says
  * the download choice was just set to always for a kind of work, in place of its status.
  */
@@ -30,7 +31,7 @@ internal fun EntryNewChaptersGroup(
     newChapters: EntryNewChapters,
     categories: Map<Long, Category>,
     downloadSetNote: StringResource?,
-    workTitle: (EntryChapterWorkKind) -> StringResource?,
+    chapterWork: (EntryChapterWorkKind) -> ChapterWorkPresentation?,
     onModeSelected: (EntryNewChapterAction, EntryRuleMode) -> Unit,
 ) {
     val presentation = entry.type.entryTypePresentation()
@@ -46,14 +47,16 @@ internal fun EntryNewChaptersGroup(
             )
         }
         newChapters.work.forEach { work ->
-            val title = workTitle(work.kind) ?: return@forEach
+            val presentation = chapterWork(work.kind) ?: return@forEach
+            val turnedOffNote = presentation.turnedOffForEntry?.takeIf { work.turnedOff }
             row(key = work.kind.id) {
                 EntryRuleModeRow(
-                    title = stringResource(title),
+                    title = stringResource(presentation.newChaptersTitle),
                     mode = work.mode,
                     onSelect = { onModeSelected(EntryNewChapterAction.Work(work.kind), it) },
-                    supportingText = stringResource(work.statusLabel),
+                    supportingText = stringResource(turnedOffNote ?: work.statusLabel),
                     supportingTone = if (work.statusWarns) ContentTone.Warning else ContentTone.Secondary,
+                    enabled = turnedOffNote == null,
                 )
             }
         }

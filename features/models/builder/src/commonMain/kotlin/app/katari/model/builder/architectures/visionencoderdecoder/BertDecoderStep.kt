@@ -1,5 +1,6 @@
 package app.katari.model.builder.architectures.visionencoderdecoder
 
+import app.katari.model.builder.architectures.CheckpointWeights
 import app.katari.model.builder.graph.BinaryOperation
 import app.katari.model.builder.graph.NcnnGraph
 import app.katari.model.builder.graph.NcnnWeight
@@ -12,7 +13,7 @@ import app.katari.model.builder.graph.params
 import app.katari.model.builder.tensor.row
 
 /** One decoder step for one token, with ncnn's attention caches; reads and writes [VisionEncoderDecoderBlobs]. */
-internal fun Weights.bertDecoderStep(config: TransformerConfig): NcnnGraph {
+internal fun CheckpointWeights.bertDecoderStep(config: TransformerConfig): NcnnGraph {
     val graph = NcnnGraph()
     val epsilon = config.layerNormEpsilon
     val prefix = "decoder.bert"

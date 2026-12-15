@@ -43,6 +43,7 @@ import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.components.TabContent
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.chapterwork.statusText
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 

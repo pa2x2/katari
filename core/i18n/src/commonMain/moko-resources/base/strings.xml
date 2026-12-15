@@ -436,12 +436,12 @@
 
     <!-- Translation server setup -->
     <string name="server_connection_security_title">Connection security</string>
-    <string name="server_connection_security_description">HTTPS is required for remote servers. HTTP is allowed only on localhost or a loopback address. Your API key is encrypted with Android Keystore.</string>
+    <string name="server_connection_security_description">HTTPS is required outside your local network. Keys and passwords are encrypted with Android Keystore.</string>
     <!-- On desktop: the keyring is the desktop's store for passwords and keys, such as GNOME Keyring or KWallet -->
-    <string name="server_connection_security_description_keyring">HTTPS is required for remote servers. HTTP is allowed only on localhost or a loopback address. Your API key is kept in the desktop\'s keyring.</string>
+    <string name="server_connection_security_description_keyring">HTTPS is required outside your local network. Keys and passwords are kept in the desktop\'s keyring.</string>
     <string name="server_connection_endpoint">Server URL</string>
     <string name="server_connection_save_and_test">Save and test connection</string>
-    <string name="server_connection_invalid_endpoint">Enter an HTTPS URL, or an HTTP loopback URL, without credentials, query, or fragment.</string>
+    <string name="server_connection_invalid_endpoint">Enter an HTTPS URL, or an HTTP URL on your local network, without credentials, query, or fragment.</string>
     <string name="server_connection_ready">Ready to use</string>
     <string name="server_connection_save_failed">Katari could not securely save this server configuration.</string>
     <string name="translation_provider_status_testing">Testing connection</string>
@@ -459,6 +459,11 @@
     <string name="libretranslate_server_setup_description">Translation through a LibreTranslate-compatible server you choose.</string>
     <string name="libretranslate_server_api_key">API key (optional)</string>
     <string name="libretranslate_server_connection_failed">Katari could not validate this server. Check that it is reachable and exposes a LibreTranslate-compatible language catalog.</string>
+    <!-- Stable Diffusion WebUI and Forge are names of programs; the options that start with two hyphens are theirs and stay as they are -->
+    <string name="sd_webui_setup_title">Stable Diffusion WebUI setup</string>
+    <string name="sd_webui_setup_description">Upscales pages with the upscalers of a computer running Stable Diffusion WebUI or Forge, started with --api and --listen.</string>
+    <string name="sd_webui_sign_in">Sign-in as user:password (only with --api-auth)</string>
+    <string name="sd_webui_connection_failed">Katari couldn\'t get the server\'s upscalers. Check the URL and sign-in, and that it was started with --api.</string>
 
     <!-- Text to speech -->
     <string name="tts_title">Text to speech</string>
@@ -546,6 +551,16 @@
     <string name="model_artifacts_failure_storage">Could not save the model: %s</string>
     <string name="model_artifacts_failure_preparation">Could not prepare the model: %s</string>
     <string name="model_artifacts_failure_unknown">unknown error</string>
+    <string name="model_artifacts_downloaded">Downloaded</string>
+    <string name="model_artifacts_needed">Needs %s download</string>
+    <string name="model_artifacts_downloading">Downloading models…</string>
+    <string name="model_artifacts_preparing">Preparing models…</string>
+    <string name="model_artifacts_in_use">In use</string>
+    <string name="model_artifacts_unused">Not used by this profile</string>
+    <string name="model_artifacts_obsolete">No longer used</string>
+    <string name="model_artifacts_obsolete_reason">Not needed by anything in this build</string>
+    <string name="model_artifacts_delete_title">Delete %s?</string>
+    <string name="model_artifacts_storage_summary">%1$s · %2$s no longer used</string>
     <string name="on_device_models">On-device models</string>
     <string name="model_compute_title">Run models on</string>
     <string name="model_compute_automatic">Automatic</string>
@@ -565,7 +580,7 @@
     <string name="text_recognition_settings_summary">Recognition engine, languages, and downloaded models</string>
     <string name="text_recognition_settings_playground">Recognition playground</string>
     <string name="text_recognition_settings_group_recognition">Recognition</string>
-    <string name="text_recognition_settings_try_it">Try it</string>
+    <string name="settings_try_it">Try it</string>
     <string name="text_recognition_settings_try_it_summary">Recognizes an image with the settings above, including changes you haven\'t saved.</string>
     <string name="text_recognition_settings_read_with">Read with %s</string>
     <string name="text_recognition_settings_engine">Recognition engine</string>
@@ -578,21 +593,11 @@
     <string name="text_recognition_languages_choice_required">Needs a choice</string>
     <string name="text_recognition_languages_choose_pipeline">Choose how to read this language</string>
     <string name="text_recognition_languages_unavailable">Not available in this build</string>
-    <string name="text_recognition_languages_models_downloaded">Downloaded</string>
-    <string name="text_recognition_languages_models_needed">Needs %s download</string>
-    <string name="text_recognition_languages_models_downloading">Downloading models…</string>
-    <string name="text_recognition_languages_models_preparing">Preparing models…</string>
     <string name="text_recognition_languages_removed">Removed your choice for %s</string>
-    <string name="text_recognition_models_in_use">In use</string>
-    <string name="text_recognition_models_unused">Not used by this profile</string>
-    <string name="text_recognition_models_obsolete">No longer used</string>
-    <string name="text_recognition_models_obsolete_reason">Not needed by any engine in this build</string>
     <string name="text_recognition_models_used_for">Used for %s</string>
     <string name="text_recognition_models_used_for_every_language">Used for every language</string>
-    <string name="text_recognition_models_delete_title">Delete %s?</string>
     <string name="text_recognition_models_delete_message">%1$s pages will ask to download it again (%2$s) before their text can be recognized.</string>
     <string name="text_recognition_models_delete_message_every_language">Every language will ask to download it again (%s) before its text can be recognized.</string>
-    <string name="text_recognition_models_storage_summary">%1$s · %2$s no longer used</string>
     <string name="text_recognition_settings_choose_engine">Choose recognition engine</string>
     <string name="text_recognition_settings_pipeline_for">%s recognition</string>
     <string name="text_recognition_settings_use_pipeline_for">Use for %s</string>
@@ -605,13 +610,13 @@
     <string name="text_recognition_settings_models_ready">All models downloaded</string>
     <string name="text_recognition_settings_download_models">Download %s</string>
     <string name="text_recognition_settings_text_language">Text language</string>
-    <string name="text_recognition_settings_choose_image">Choose an image</string>
+    <string name="action_choose_image">Choose an image</string>
     <string name="recognizing_text">Recognizing text…</string>
     <string name="text_recognition_settings_no_text">No text found in this image</string>
     <string name="text_recognition_settings_unsupported">%s text cannot be recognized with these settings</string>
     <string name="text_recognition_settings_failed">Recognition failed: %s</string>
     <string name="text_recognition_settings_failed_unknown">Recognition failed. Try again.</string>
-    <string name="text_recognition_settings_duration">%.1f s</string>
+    <string name="duration_seconds_tenths">%.1f s</string>
     <string name="provided_by">%1$s from %2$s</string>
     <string name="text_recognition_engine_best_for">Best for: %s</string>
     <string name="text_recognition_engine_more_scripts">+%d more</string>
@@ -632,18 +637,34 @@
     <string name="action_set_up">Set up</string>
     <string name="action_choose">Choose</string>
     <string name="chapter_translation_translated">Translated</string>
-    <string name="chapter_translation_waiting">Waiting for download</string>
+    <string name="chapter_work_waiting_for_download">Waiting for download</string>
     <string name="chapter_translation_queued">Queued for translation</string>
     <string name="chapter_translation_translating">Translating %1$d/%2$d</string>
     <string name="chapter_translation_failed">Translation failed</string>
-    <string name="chapter_translation_failed_reason">Failed · %1$s</string>
-    <string name="chapter_translation_failure_download_failed">Download failed</string>
-    <string name="chapter_translation_failure_download_missing">Download is missing</string>
-    <string name="chapter_translation_failure_setup_required">Needs setting up</string>
-    <string name="chapter_translation_paused">Paused</string>
+    <string name="chapter_work_failed_reason">Failed · %1$s</string>
+    <string name="chapter_work_failure_download_failed">Download failed</string>
+    <string name="chapter_work_failure_download_missing">Download is missing</string>
+    <string name="chapter_work_failure_setup_required">Needs setting up</string>
+    <string name="chapter_work_paused">Paused</string>
     <string name="action_fix">Fix</string>
     <string name="action_start_now">Start now</string>
     <string name="label_translations_tab">Translations</string>
+    <!-- Chapter enhancement -->
+    <string name="action_enhance">Enhance</string>
+    <string name="action_enhance_again">Enhance again</string>
+    <string name="action_download_and_enhance">Download and enhance</string>
+    <string name="action_start_enhancing_now">Start enhancing now</string>
+    <string name="action_cancel_enhancement">Cancel enhancement</string>
+    <string name="action_retry_enhancement">Retry enhancement</string>
+    <string name="action_delete_enhancement">Delete enhanced pages</string>
+    <string name="chapter_enhancement_enhanced">Enhanced</string>
+    <string name="chapter_enhancement_queued">Queued for enhancement</string>
+    <string name="chapter_enhancement_enhancing">Enhancing %1$d/%2$d</string>
+    <string name="chapter_enhancement_failed">Enhancement failed</string>
+    <string name="chapter_enhancement_upscaling_off">Choose upscaling for the series in the reader\'s Appearance tab first.</string>
+    <string name="chapter_enhancement_setup_required">The series\' upscaling needs models this device doesn\'t have. Check it in the reader\'s Appearance tab.</string>
+    <string name="label_enhancements_tab">Enhancements</string>
+    <string name="information_no_enhancements">No chapters are queued for enhancement</string>
     <string name="information_no_translations">No chapters are queued for translation</string>
     <string name="chapter_translation_setup_title">Before translating</string>
     <string name="chapter_translation_setup_uses">Translates %1$s with %2$s</string>
@@ -946,7 +967,7 @@
     <string name="book_remote_resources_title">Load remote book resources?</string>
     <string name="book_remote_resource_images">images</string>
     <string name="book_remote_resource_fonts">fonts</string>
-    <string name="book_remote_resources_allow">Allow</string>
+    <string name="action_allow">Allow</string>
     <string name="book_remote_resources_block">Keep blocked</string>
     <string name="book_document_unsupported">Unsupported %1$s</string>
     <string name="book_navigation_chapter_position">Chapter position</string>
@@ -1005,7 +1026,7 @@
     <string name="pref_library_summary_unified">Categories, display, cover badges, chapters</string>
     <string name="pref_reader_summary">Reading mode, display, navigation</string>
     <string name="pref_player_summary">Picture-in-Picture, seek preview, skipping intros</string>
-    <string name="pref_downloads_summary">Automatic download, download ahead, auto-translate</string>
+    <string name="pref_downloads_summary">Automatic download, download ahead, auto-translate, auto-enhance</string>
     <string name="pref_browse_summary">Sources, extensions, global search</string>
     <string name="pref_backup_summary">Manual &amp; automatic backups, storage space</string>
     <string name="pref_advanced_logs_network_summary">Crash logs, network, extensions</string>
@@ -1141,6 +1162,7 @@
     <string name="download_new_chapters">Download new chapters</string>
     <string name="download_new_episodes">Download new episodes</string>
     <string name="translate_new_chapters">Translate new chapters</string>
+    <string name="enhance_new_chapters">Enhance new chapters</string>
     <string name="entry_download_new_always">Downloaded whatever its categories</string>
     <string name="entry_download_new_never">Never downloaded automatically</string>
     <string name="entry_download_new_switched_off">Not downloaded: Download new items is off in Settings</string>
@@ -1150,6 +1172,9 @@
     <string name="entry_download_new_not_included">Not downloaded: none of its categories is one auto-download includes</string>
     <string name="entry_download_new_not_in_library">Downloaded only once it\'s in your library</string>
     <string name="entry_download_set_for_translate">Download new chapters is set to Always so they can be translated</string>
+    <string name="entry_download_set_for_enhance">Download new chapters is set to Always so they can be enhanced</string>
+    <string name="entry_enhance_upscaling_off">Upscaling is off for this series. Turn it on in the reader\'s Appearance tab.</string>
+    <string name="entry_enhance_upscaling_off_selected">Upscaling is off for every selected series. Turn it on in the reader\'s Appearance tab for each.</string>
     <string name="chapter_work_new_always">New chapters and chapters you download</string>
     <string name="chapter_work_new_by_default">New chapters, as Settings choose</string>
     <string name="chapter_work_new_off_by_default">None, as Settings choose</string>
@@ -1473,6 +1498,57 @@
     <string name="image_scaling_standard">Standard</string>
     <!-- AMD FidelityFX Super Resolution 1, a scaling filter's product name -->
     <string name="image_scaling_fsr_1" translatable="false">FSR 1</string>
+    <string name="pref_image_upscaling">Upscaling</string>
+    <string name="image_enhancement_title">Image enhancement</string>
+    <string name="image_enhancement_settings_summary">Upscaling, scaling filter, sharpening, and downloaded models</string>
+    <string name="image_enhancement_reader_pages">Pages in the reader</string>
+    <string name="image_enhancement_reader_pages_info">Every series starts with these. A series can change them in the reader\'s Appearance tab.</string>
+    <!-- A series' upscaling names a model this device doesn't have, such as one imported on another device -->
+    <string name="image_enhancement_model_missing">Uses a model that isn\'t on this device</string>
+    <!-- %1$s is the name the person gave a model they added on another device -->
+    <string name="image_enhancement_named_model_missing">%1$s isn\'t on this device</string>
+    <!-- %1$s is the model's name, %2$s the file it was added from -->
+    <string name="image_enhancement_model_missing_file">%1$s isn\'t on this device. Add %2$s to use it.</string>
+    <!-- Beside an added model in the upscaling choices that only another device has -->
+    <string name="image_enhancement_model_not_here">Not on this device</string>
+    <!-- Takes the download's size -->
+    <string name="image_enhancement_needs_download">Upscaling needs a %1$s download</string>
+    <string name="image_enhancement_enhancing_page">Enhancing this page…</string>
+    <string name="image_enhancement_enhancing_picture">Enhancing the picture…</string>
+    <string name="image_enhancement_failed">Couldn\'t enhance the picture</string>
+    <string name="image_enhancement_compare">Compare on a picture</string>
+    <string name="image_enhancement_compare_summary">Shows a picture before and after, with the time it took</string>
+    <!-- Labels the unchanged half of a picture compared before and after enhancement -->
+    <string name="image_compare_before">Before</string>
+    <!-- Labels the enhanced half of a picture compared before and after enhancement -->
+    <string name="image_compare_after">After</string>
+    <string name="image_enhancement_models_used">Used for upscaling</string>
+    <string name="image_enhancement_models_delete_message">Upscaling will ask to download it again (%s) before it enhances pages.</string>
+    <!-- Heads the upscaling models the user added from files -->
+    <string name="image_enhancement_your_models">Your models</string>
+    <string name="image_enhancement_add_model">Add a model</string>
+    <string name="image_enhancement_add_model_summary">A PyTorch or safetensors file, or an ncnn model\'s .param and .bin files</string>
+    <!-- Heads the servers of the user's own that upscale pages, such as a computer running Stable Diffusion WebUI -->
+    <string name="image_enhancement_servers">Servers</string>
+    <!-- Each takes the name of the program on the user's server that upscales pages, such as Stable Diffusion WebUI -->
+    <string name="image_enhancement_server_not_allowed">Nothing is sent to %1$s until you allow it.</string>
+    <string name="image_enhancement_server_not_set_up">%1$s isn\'t set up on this device.</string>
+    <string name="image_enhancement_server_unreachable">Can\'t reach %1$s, so images show as they are.</string>
+    <!-- Takes the name of the file a model was added from -->
+    <string name="image_enhancement_model_added_from">Added from %1$s</string>
+    <string name="image_enhancement_choose_weights_title">Choose its .bin file</string>
+    <!-- Takes the name of the .param file the user picked -->
+    <string name="image_enhancement_choose_weights_text">An ncnn model comes in two files. Choose the .bin file that goes with %1$s.</string>
+    <string name="image_enhancement_model_unusable_title">Can\'t use this model</string>
+    <!-- Each reason below takes the name of the file the user picked -->
+    <string name="image_enhancement_model_unreadable">%1$s isn\'t a PyTorch, safetensors or ncnn model. For an ncnn model, choose its .param file first.</string>
+    <string name="image_enhancement_model_unknown_kind">%1$s isn\'t an ESRGAN, Compact or SPAN model, the kinds that run here.</string>
+    <string name="image_enhancement_model_unbuildable">%1$s is a variant of its kind that can\'t run here yet.</string>
+    <!-- Takes the file name, the model's scale and the largest scale allowed, such as ×8 and ×4 -->
+    <string name="image_enhancement_model_scale_unsupported">%1$s scales pages %2$s. Only models up to %3$s can be added.</string>
+    <string name="image_enhancement_model_not_colour">%1$s works on grey images only. Only models for colour images can be added.</string>
+    <string name="image_enhancement_model_not_saved">%1$s couldn\'t be saved. Check that there is free storage space.</string>
+    <string name="image_enhancement_remove_model_default">Every series starts with it. Their pages show as they are until you pick other upscaling.</string>
     <string name="pref_custom_brightness">Custom brightness</string>
     <string name="pref_grayscale">Grayscale</string>
     <string name="pref_inverted_colors">Inverted</string>
@@ -1616,9 +1692,16 @@
     <string name="pref_translate_ahead">Translate ahead while viewing</string>
     <!-- %s is how far ahead, such as "Next 3 unseen items" -->
     <string name="pref_translate_ahead_summary">%s, in series that translate</string>
-    <string name="pref_translate_only_while_charging">Only while charging</string>
+    <string name="pref_chapter_work_only_while_charging">Only while charging</string>
     <string name="pref_translate_only_over_wifi_summary">For engines that send text over the network</string>
+    <string name="pref_enhance_only_over_wifi_summary">For upscalers that send pages over the network</string>
     <string name="pref_translate_info">Items are translated with their series\' languages and the default translation engine. Only downloaded items or items being downloaded are translated.</string>
+    <string name="pref_category_auto_enhance">Auto-enhance</string>
+    <string name="pref_enhance_new">Enhance new items</string>
+    <string name="pref_enhance_ahead">Enhance ahead while viewing</string>
+    <!-- %s is how far ahead, such as "Next 3 unseen items" -->
+    <string name="pref_enhance_ahead_summary">%s, in series that enhance</string>
+    <string name="pref_enhance_info">Items are enhanced with their series\' upscaling, and series with upscaling off are skipped. Only downloaded items or items being downloaded are enhanced.</string>
     <string name="save_chapter_as_cbz">Save items as CBZ archive</string>
     <string name="pref_download_concurrent_sources">Concurrent source downloads</string>
     <string name="pref_download_concurrent_pages">Concurrent page downloads</string>
@@ -2996,8 +3079,10 @@
     <!-- Download Notification -->
     <string name="download_notifier_downloader_title">Downloader</string>
     <string name="translate_notifier_title">Translating chapters</string>
-    <string name="translate_waiting_for_charger">Waiting for charger</string>
+    <string name="chapter_work_waiting_for_charger">Waiting for charger</string>
     <string name="translate_notifier_paused">Translations paused</string>
+    <string name="enhance_notifier_title">Enhancing chapters</string>
+    <string name="enhance_notifier_paused">Enhancements paused</string>
     <string name="download_notifier_unknown_error">Could not download item due to unexpected error</string>
     <string name="download_notifier_unknown_error_cause">Could not download item due to unexpected error: %1$s</string>
     <string name="download_notifier_download_paused">Downloads paused</string>
@@ -3027,6 +3112,7 @@
     <string name="channel_progress">Progress</string>
     <string name="channel_complete">Complete</string>
     <string name="channel_errors">Errors</string>
+    <string name="channel_download_processing">Processing downloads</string>
     <string name="channel_library_updates_profile">Library updates · %s</string>
     <string name="channel_ext_updates">Extension updates</string>
     <string name="channel_video_playback">Video playback</string>
@@ -3578,7 +3664,7 @@
     <string name="sync_device_not_synced">not synced yet</string>
     <string name="sync_devices_unavailable">Can\'t list the account\'s devices right now.</string>
     <!-- %1$s is the device's name -->
-    <string name="sync_remove_device_title">Remove %1$s?</string>
+    <string name="remove_named_title">Remove %1$s?</string>
     <!-- %1$s is the device's name -->
     <string name="sync_remove_device_text">%1$s stops syncing and has to be linked again to rejoin. Its own data stays on it.</string>
     <string name="sync_remove_device_failed">Couldn\'t remove the device. Try again when the server can be reached.</string>

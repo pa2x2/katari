@@ -264,7 +264,7 @@ class EntryScreen(
                 ),
                 newChapters = updatesState.newChapters,
                 downloadSetNote = updatesState.downloadSetNote,
-                newChaptersWorkTitle = updatesViewModel::newChaptersTitle,
+                chapterWork = updatesViewModel::chapterWork,
                 onModeSelected = updatesViewModel::setMode,
                 onNewChapterModeSelected = updatesViewModel::setNewChapterMode,
                 onResumeSource = updatesViewModel::resumeSource,

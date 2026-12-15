@@ -77,6 +77,9 @@ internal class MangaReaderPreferences(
     /** How strongly pages are sharpened on screen, from 0 (not at all) to 100. */
     val imageSharpening: Preference<Int> = preferenceStore.getInt("image_sharpening", 0)
 
+    /** The image enhancement preset's id pages are shown with, or empty to show them as they are. */
+    val imageEnhancementPreset: Preference<String> = preferenceStore.getString("image_enhancement_preset", "")
+
     val defaultReadingMode: Preference<Int> = preferenceStore.getInt(
         "pref_default_reading_mode_key",
         ReadingMode.RIGHT_TO_LEFT.flagValue,

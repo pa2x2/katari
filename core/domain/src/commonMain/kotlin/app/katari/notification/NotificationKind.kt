@@ -24,7 +24,13 @@ enum class AppNotificationKind(
     LIBRARY_ERRORS("library_errors_channel", NotificationGroup.LIBRARY, MR.strings.channel_errors),
     DOWNLOAD_PROGRESS("downloader_progress_channel", NotificationGroup.DOWNLOADER, MR.strings.channel_progress),
     DOWNLOAD_ERRORS("downloader_error_channel", NotificationGroup.DOWNLOADER, MR.strings.channel_errors),
-    TRANSLATION_PROGRESS("translation_progress_channel", NotificationGroup.TRANSLATOR, MR.strings.channel_progress),
+
+    /** The background work on downloaded chapters, such as translating or enhancing them. */
+    DOWNLOAD_PROCESSING(
+        "download_processing_channel",
+        NotificationGroup.DOWNLOADER,
+        MR.strings.channel_download_processing,
+    ),
     BACKUP_RESTORE_PROGRESS(
         "backup_restore_progress_channel",
         NotificationGroup.BACKUP_RESTORE,
@@ -78,7 +84,6 @@ data class LibraryUpdatesNotificationKind(val profileId: Long) : NotificationKin
 enum class NotificationGroup(val id: String, val title: StringResource) {
     LIBRARY("group_library", MR.strings.label_library),
     DOWNLOADER("group_downloader", MR.strings.download_notifier_downloader_title),
-    TRANSLATOR("group_translator", MR.strings.translation_title),
     BACKUP_RESTORE("group_backup_restore", MR.strings.label_backup),
     SOURCE_MIGRATION("group_source_migration", MR.strings.label_migration),
     RECAPS("group_recaps", MR.strings.statistics_recaps),

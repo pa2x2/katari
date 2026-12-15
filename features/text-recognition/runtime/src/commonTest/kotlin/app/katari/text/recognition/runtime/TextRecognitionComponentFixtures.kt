@@ -6,14 +6,15 @@ import app.katari.model.artifacts.api.descriptor.ModelArtifactFile
 import app.katari.model.artifacts.api.descriptor.ModelArtifactHosting
 import app.katari.model.artifacts.api.descriptor.ModelArtifactId
 import app.katari.model.artifacts.api.descriptor.ModelArtifactLicense
+import app.katari.model.artifacts.api.state.InstalledModelArtifacts
+import app.katari.model.image.ImageContentKey
+import app.katari.model.image.ImageRect
+import app.katari.model.image.ImageSize
+import app.katari.model.image.ModelBitmap
+import app.katari.model.image.ModelImage
 import app.katari.text.recognition.api.component.KnownTextRecognitionComponent
 import app.katari.text.recognition.api.component.TextRecognitionComponentId
 import app.katari.text.recognition.api.component.TextRecognitionComponentRole
-import app.katari.text.recognition.api.image.ImageContentKey
-import app.katari.text.recognition.api.image.ImageRect
-import app.katari.text.recognition.api.image.ImageSize
-import app.katari.text.recognition.api.image.TextRecognitionBitmap
-import app.katari.text.recognition.api.image.TextRecognitionImage
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipeline
 import app.katari.text.recognition.api.pipeline.TextRecognitionPreset
 import app.katari.text.recognition.api.pipeline.TextRecognitionPresetId
@@ -28,7 +29,6 @@ import app.katari.text.recognition.spi.component.TextRecognitionComponent
 import app.katari.text.recognition.spi.component.TextRecognitionComponentAvailability
 import app.katari.text.recognition.spi.component.TextRecognizer
 import app.katari.text.recognition.spi.contribution.TextRecognitionProviderContribution
-import app.katari.text.recognition.spi.model.TextRecognitionModels
 import io.mockk.mockk
 
 internal val JAPANESE = LanguageTag.require("ja")
@@ -106,20 +106,20 @@ internal fun model(id: String) = ModelArtifactDescriptor(
 internal class FakePageImage(
     override val size: ImageSize,
     override val key: ImageContentKey = ImageContentKey("page"),
-) : TextRecognitionImage {
+) : ModelImage {
     val decoded = mutableListOf<DecodedRegion>()
 
-    override suspend fun decodeRegion(region: ImageRect, sampleSize: Int): TextRecognitionBitmap {
-        val bitmap = mockk<TextRecognitionBitmap>(relaxed = true)
+    override suspend fun decodeRegion(region: ImageRect, sampleSize: Int): ModelBitmap {
+        val bitmap = mockk<ModelBitmap>(relaxed = true)
         decoded += DecodedRegion(bitmap, region, sampleSize)
         return bitmap
     }
 
-    fun regionOf(bitmap: TextRecognitionBitmap): DecodedRegion = decoded.single { it.bitmap === bitmap }
+    fun regionOf(bitmap: ModelBitmap): DecodedRegion = decoded.single { it.bitmap === bitmap }
 }
 
 internal data class DecodedRegion(
-    val bitmap: TextRecognitionBitmap,
+    val bitmap: ModelBitmap,
     val region: ImageRect,
     val sampleSize: Int,
 )
@@ -140,7 +140,7 @@ internal class FakeDetector(
 
     override suspend fun inspectDevice(language: LanguageTag) = TextRecognitionComponentAvailability.Available
 
-    override suspend fun detect(tile: TextRecognitionBitmap, models: TextRecognitionModels): List<DetectedTextRegion> {
+    override suspend fun detect(tile: ModelBitmap, models: InstalledModelArtifacts): List<DetectedTextRegion> {
         runs++
         val decoded = page.regionOf(tile)
         return objects.mapNotNull { (bounds, kind) ->
@@ -176,9 +176,9 @@ internal class FakeRecognizer(
     override suspend fun inspectDevice(language: LanguageTag) = TextRecognitionComponentAvailability.Available
 
     override suspend fun recognize(
-        crop: TextRecognitionBitmap,
+        crop: ModelBitmap,
         language: LanguageTag,
-        models: TextRecognitionModels,
+        models: InstalledModelArtifacts,
     ): RecognizedCropText? {
         runs++
         val region = page.regionOf(crop).region

@@ -50,6 +50,16 @@ class ViewerSettingOverrideRepositoryImpl(
             .groupBy(ViewerSettingOverride::entryId)
     }
 
+    override suspend fun countWithValue(settingId: ViewerSettingId, encodedValue: String): Long {
+        return handler.awaitOne {
+            viewer_setting_overridesQueries.countWithValue(
+                providerId = settingId.providerId,
+                settingKey = settingId.key,
+                encodedValue = encodedValue,
+            )
+        }
+    }
+
     override suspend fun upsert(override: ViewerSettingOverride) {
         require(override.encodedValue.length <= MAX_VALUE_LENGTH) { "Viewer setting override is too large" }
         handler.await {

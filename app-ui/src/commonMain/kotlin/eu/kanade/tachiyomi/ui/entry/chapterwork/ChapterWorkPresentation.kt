@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.entry.chapterwork
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFeature
-import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
@@ -34,12 +33,19 @@ interface ChapterWorkPresentation {
 
     val pausedTitle: StringResource
 
+    val doneStatus: StringResource
+
+    val queuedStatus: StringResource
+
+    /** A chapter's status while it is worked on, formatted with the pages done and the pages in all. */
+    val workingStatus: StringResource
+
+    /** Why a chapter failed when the failure names no reason of its own. */
+    val failedReason: StringResource
+
     fun actionLabel(action: ChapterWorkAction): StringResource
 
     fun waitingLabel(waiting: EntryChapterWorkWaiting): StringResource
-
-    @Composable
-    fun statusText(status: EntryChapterWorkStatus): String
 
     /** Queueing for one screen, which settles with the user what blocks the work first. */
     fun queueing(host: ChapterWorkHost): ChapterWorkQueueing
@@ -49,6 +55,15 @@ interface ChapterWorkPresentation {
 
     /** Says the entry's new chapters were set to download so this kind can work on them. */
     val downloadSetForNewChapters: StringResource
+
+    /**
+     * Says what turns this kind back on while a setting of the entry's own turns it off; null for a kind no entry
+     * setting turns off.
+     */
+    val turnedOffForEntry: StringResource?
+
+    /** [turnedOffForEntry] for several entries, every one of which has this kind turned off. */
+    val turnedOffForEntries: StringResource?
 
     /** [ownChoices] counts the series that chose for themselves whether this kind works on their new chapters. */
     @Composable

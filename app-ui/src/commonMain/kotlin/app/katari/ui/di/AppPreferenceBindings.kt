@@ -5,6 +5,7 @@ import app.katari.core.common.GlobalCustomPreferences
 import app.katari.core.image.progressive.ProgressiveImagePreferences
 import app.katari.core.metro.BasePreferenceStore
 import app.katari.core.platform.network.WebEngine
+import app.katari.entry.interactions.enhance.EntryEnhancePreferences
 import app.katari.entry.interactions.translate.EntryTranslatePreferences
 import app.katari.notification.NotificationPreferences
 import app.katari.profiles.core.ProfileStore
@@ -321,6 +322,12 @@ object AppPreferenceBindings {
     fun entryTranslatePreferences(
         @BasePreferenceStore store: PreferenceStore,
     ): EntryTranslatePreferences = EntryTranslatePreferences(store)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun entryEnhancePreferences(
+        @BasePreferenceStore store: PreferenceStore,
+    ): EntryEnhancePreferences = EntryEnhancePreferences(store)
 
     @Provides
     @SingleIn(AppScope::class)

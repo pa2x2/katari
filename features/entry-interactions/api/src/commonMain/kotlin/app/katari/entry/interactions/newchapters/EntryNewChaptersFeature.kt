@@ -37,8 +37,15 @@ sealed interface EntryNewChapterAction {
     }
 }
 
-/** [mode] is null where the entries the action applies to differ. */
-data class EntryNewChapterSharedChoice(val action: EntryNewChapterAction, val mode: EntryRuleMode?)
+/**
+ * [mode] is null where the entries the action applies to differ; [turnedOff] whether a setting of their own turns the
+ * kind of chapter work off for every one of them, which keeps [mode] from being changed until one turns it on.
+ */
+data class EntryNewChapterSharedChoice(
+    val action: EntryNewChapterAction,
+    val mode: EntryRuleMode?,
+    val turnedOff: Boolean,
+)
 
 /** An entry's choices about its new chapters: download first, then each kind of chapter work that applies to it. */
 data class EntryNewChapters(
@@ -52,13 +59,15 @@ data class EntryNewChapterDownload(val mode: EntryRuleMode, val rule: EntryAutom
 
 /**
  * [worksOn] whether the kind takes the new chapters automatic download fetches; [onByDefault] whether Settings turn it
- * on for entries that follow the library's rules.
+ * on for entries that follow the library's rules; [turnedOff] whether a setting of the entry's own turns the kind off,
+ * which keeps [mode] from being changed until it turns it on.
  */
 data class EntryNewChapterWork(
     val kind: EntryChapterWorkKind,
     val mode: EntryRuleMode,
     val worksOn: Boolean,
     val onByDefault: Boolean,
+    val turnedOff: Boolean,
 )
 
 /** Which rule decides whether automatic download takes an entry's new chapters. */

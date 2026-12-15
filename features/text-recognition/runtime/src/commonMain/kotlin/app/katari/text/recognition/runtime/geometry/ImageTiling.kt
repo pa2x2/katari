@@ -1,6 +1,6 @@
 package app.katari.text.recognition.runtime.geometry
 
-import app.katari.text.recognition.api.image.ImageRect
+import app.katari.model.image.ImageRect
 
 /**
  * Splits [area] along its longer side into overlapping tiles whose aspect ratio does not exceed [maximumAspect].

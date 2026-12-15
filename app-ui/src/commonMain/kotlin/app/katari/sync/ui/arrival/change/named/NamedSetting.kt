@@ -125,6 +125,11 @@ internal fun ProfileStore.floatPreference(bound: Preference<Float>): (Preference
     return { store -> store.getFloat(key, bound.defaultValue()) }
 }
 
+internal fun ProfileStore.stringPreference(bound: Preference<String>): (PreferenceStore) -> Preference<String> {
+    val key = preferenceKey(bound)
+    return { store -> store.getString(key, bound.defaultValue()) }
+}
+
 internal fun ProfileStore.intPreference(bound: Preference<Int>): (PreferenceStore) -> Preference<Int> {
     val key = preferenceKey(bound)
     return { store -> store.getInt(key, bound.defaultValue()) }

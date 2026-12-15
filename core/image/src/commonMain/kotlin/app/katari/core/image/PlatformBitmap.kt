@@ -30,3 +30,6 @@ expect fun PlatformBitmap.asImageBitmap(): ImageBitmap
 
 /** The pixels within [region] as a bitmap of their own that this one can be released without. */
 expect fun PlatformBitmap.copyRegion(region: IntRect): PlatformBitmap
+
+/** One bitmap holding [parts] top to bottom, which must share their width; the parts stay the caller's. */
+expect fun stackedBitmap(parts: List<PlatformBitmap>): PlatformBitmap

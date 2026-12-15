@@ -19,6 +19,7 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.NotificationBadge
 import app.katari.presentation.kit.content.Spin
 import app.katari.presentation.kit.content.SpinningIcon
+import app.katari.presentation.kit.content.TwinklingIcon
 import app.katari.presentation.kit.content.progressReading
 import app.katari.presentation.kit.feedback.HoverTooltip
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
@@ -36,7 +37,8 @@ enum class IconButtonSize { Standard, Large }
 
 /**
  * [spin] turns the icon for as long as the work it stands for runs, the way the icon's arrows point. With [arrows],
- * drawn over [icon], only they turn, such as sync's arrows inside its still cloud.
+ * drawn over [icon], only they turn, such as sync's arrows inside its still cloud. An icon of separate stars shows its
+ * work with [twinkle] instead, which glints them in turn, such as the reader's upscaling sparkle while a page upscales.
  *
  * Disabled, the icon dims whatever its [tone], such as Previous and Next over a video while another episode opens.
  *
@@ -68,12 +70,14 @@ fun IconButton(
     shortcut: KeyboardShortcut? = null,
     spin: Spin? = null,
     arrows: ImageVector? = null,
+    twinkle: Boolean = false,
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
     repeatWhileHeld: Boolean = false,
     showsProgress: Boolean = false,
 ) {
     require(!repeatWhileHeld || onLongClick == null) { "A button that repeats while held has no long press" }
+    require(!twinkle || spin == null) { "An icon either turns or twinkles" }
     val pressSource = remember { MutableInteractionSource() }
     val sizedModifier = when (size) {
         IconButtonSize.Standard -> modifier
@@ -86,18 +90,21 @@ fun IconButton(
     val content: @Composable () -> Unit = {
         // A tone replaces the content colour the button dims when disabled, so a disabled toned icon dims its tone.
         val iconTone = if (toneDimmed) ContentTone.Inherit else tone
+        val glyph: @Composable () -> Unit = {
+            if (twinkle) TwinklingIcon(icon, spoken, iconTone) else SpinningIcon(icon, spoken, spin, arrows, iconTone)
+        }
         val toned: @Composable () -> Unit = {
             when {
                 badge is ButtonBadge.Count && badge.count > 0 ->
                     BadgedBox(badge = { NotificationBadge(count = badge.count) }) {
-                        SpinningIcon(icon, spoken, spin, arrows, iconTone)
+                        glyph()
                     }
                 badge is ButtonBadge.New -> BadgedBox(
                     badge = { NotificationBadge(Modifier.semantics { this.contentDescription = badge.description }) },
                 ) {
-                    SpinningIcon(icon, spoken, spin, arrows, iconTone)
+                    glyph()
                 }
-                else -> SpinningIcon(icon, spoken, spin, arrows, iconTone)
+                else -> glyph()
             }
         }
         if (toneDimmed) {

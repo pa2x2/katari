@@ -7,6 +7,7 @@ import app.katari.entry.interactions.manga.reader.image.filter.PageFilters
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
 import app.katari.entry.interactions.manga.reader.image.layout.displayedSize
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
+import app.katari.entry.interactions.manga.reader.image.tiles.decodedVersion
 import app.katari.entry.interactions.manga.reader.image.tiles.sampleSizeFor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,9 +55,10 @@ internal suspend fun PageImage.Still.decodeAtWidth(
 }
 
 /**
- * Decodes this page shown in [layout] at [shownSize] screen pixels, at the coarsest resolution that keeps a decoded
- * pixel per screen pixel, coarser still when the page would otherwise take more than [MAX_PAGE_BYTES], and renders it
- * through [filters] at that size. Returns null when the image can't be decoded or was closed.
+ * Decodes this page shown in [layout] at [shownSize] screen pixels, from its enhanced version when one is shown and the
+ * page shows larger than its own pixels or the version has the page's own density, at the coarsest resolution that keeps a decoded pixel per screen pixel, coarser
+ * still when the page would otherwise take more than [MAX_PAGE_BYTES], and renders it through [filters] at that size.
+ * Returns null when the image can't be decoded or was closed.
  */
 internal suspend fun PageImage.Still.decodeRendered(
     layout: PageImageLayout,
@@ -65,14 +67,16 @@ internal suspend fun PageImage.Still.decodeRendered(
 ): RenderedPage? {
     val displayedSize = layout.displayedSize(size)
     if (shownSize.width <= 0 || shownSize.height <= 0 || displayedSize.width <= 0) return null
-    var sampleSize = sampleSizeFor(shownSize.width.toFloat() / displayedSize.width)
-    while (decodedBytes(size, sampleSize) > MAX_PAGE_BYTES) sampleSize *= 2
+    val screenPixelsPerImagePixel = shownSize.width.toFloat() / displayedSize.width
+    val version = decodedVersion(version.value, screenPixelsPerImagePixel)
+    var sampleSize = sampleSizeFor(screenPixelsPerImagePixel / version.density)
+    while (decodedBytes(size, version.density, sampleSize) > MAX_PAGE_BYTES) sampleSize *= 2
 
     return wholeDecodes.withPermit {
         // A native decode runs to its end whether its caller still waits or not, so the page rendered for a caller that
         // has left is freed here rather than dropped
         val page = withContext(NonCancellable) {
-            decodeWhole(layout, renderedSize(shownSize), sampleSize, filters)
+            decodeWhole(layout, renderedSize(shownSize), version, sampleSize, filters)
         }
         if (!currentCoroutineContext().isActive) page?.release()
         currentCoroutineContext().ensureActive()
@@ -83,10 +87,11 @@ internal suspend fun PageImage.Still.decodeRendered(
 private suspend fun PageImage.Still.decodeWhole(
     layout: PageImageLayout,
     renderedSize: IntSize,
+    version: PageImage.Still.Version,
     sampleSize: Int,
     filters: PageFilters,
 ): RenderedPage? {
-    val page = decode(IntRect(0, 0, size.width, size.height), sampleSize) ?: return null
+    val page = decode(IntRect(0, 0, size.width, size.height), sampleSize, version) ?: return null
     // The whole page is freed here too rather than on the caller's thread, the main one for a page being composed
     return withContext(Dispatchers.Default) {
         try {
@@ -109,8 +114,8 @@ private fun renderedSize(shownSize: IntSize): IntSize {
     )
 }
 
-private fun decodedBytes(size: IntSize, sampleSize: Int): Long =
-    (size.width / sampleSize).toLong() * (size.height / sampleSize) * BYTES_PER_PIXEL
+private fun decodedBytes(size: IntSize, density: Int, sampleSize: Int): Long =
+    (size.width * density / sampleSize).toLong() * (size.height * density / sampleSize) * BYTES_PER_PIXEL
 
 internal const val BYTES_PER_PIXEL = 4
 

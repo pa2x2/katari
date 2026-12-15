@@ -5,13 +5,14 @@ import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
+import app.katari.model.artifacts.api.observe
 import app.katari.model.artifacts.api.state.ModelArtifactState
+import app.katari.model.image.ModelImage
 import app.katari.text.recognition.api.TextRecognitionFeature
 import app.katari.text.recognition.api.configuration.TextRecognitionConfiguration
 import app.katari.text.recognition.api.configuration.TextRecognitionPipelineResolution
 import app.katari.text.recognition.api.host.TextRecognitionHostActions
 import app.katari.text.recognition.api.host.TextRecognitionPlatformModelsResult
-import app.katari.text.recognition.api.image.TextRecognitionImage
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipeline
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipelineSelection
 import app.katari.text.recognition.api.preparation.TextRecognitionPreparation
@@ -28,11 +29,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -67,7 +66,7 @@ class TextRecognitionSettingsController(
     /** Set once the stored configuration arrived; until then [saved] and the draft are placeholders. */
     private val configurationLoaded = MutableStateFlow(false)
     private var playgroundJob: Job? = null
-    private var playgroundImage: Pair<ImageBitmap, TextRecognitionImage>? = null
+    private var playgroundImage: Pair<ImageBitmap, ModelImage>? = null
 
     init {
         hostActions.observeConfiguration()
@@ -116,11 +115,7 @@ class TextRecognitionSettingsController(
     }
 
     fun observeModels(models: List<ModelArtifactDescriptor>): Flow<Map<ModelArtifactDescriptor, ModelArtifactState>> =
-        if (models.isEmpty()) {
-            flowOf(emptyMap())
-        } else {
-            combine(models.map { model -> modelStore.observe(model).map { model to it } }) { it.toMap() }
-        }
+        modelStore.observe(models)
 
     fun download(approvals: List<ModelArtifactDownloadApproval>) = approvals.forEach(modelStore::download)
 
@@ -132,7 +127,7 @@ class TextRecognitionSettingsController(
     }
 
     /** Recognizes [image] with the draft configuration; [bitmap] is what the result is drawn on. */
-    fun runPlayground(bitmap: ImageBitmap, image: TextRecognitionImage) {
+    fun runPlayground(bitmap: ImageBitmap, image: ModelImage) {
         playgroundImage = bitmap to image
         playgroundJob?.cancel()
         val language = mutableState.value.playgroundLanguage ?: return

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -295,8 +296,9 @@ private fun PagedViewer.FacingPages(
 
 /**
  * The numbers of [page] and the [facing] page beside it at the bottom of their slot, which carries them, so they slide
- * with it and turn with its picture while they lie on it; none while the setting hides them or the menu shows. Facing
- * pages narrower than their halves give [pageMiddles], so each number sits under its own page.
+ * with it and turn with its picture while they lie on it; none while the menu shows. Each leads with the upscaling
+ * sparkle while its page upscales, which shows even while the setting hides the numbers. Facing pages narrower than
+ * their halves give [pageMiddles], so each number sits under its own page.
  */
 @Composable
 private fun PagedViewer.PageNumbers(
@@ -306,22 +308,30 @@ private fun PagedViewer.PageNumbers(
     modifier: Modifier = Modifier,
 ) {
     val showPageNumber by settings.bindings.showPageNumber.state.collectAsState()
+    val enhancing by enhancingPages.collectAsState()
     val menuVisible by menuVisibleState()
-    if (!showPageNumber.effectiveValue || menuVisible) return
+    if (menuVisible) return
     // Collected, as the chapter's pages are not snapshot state and load apart from the slots showing them
     val chapter by page.chapter.stateFlow.collectAsState()
     val totalPages = (chapter as? ReaderChapter.State.Loaded)?.pages?.size ?: return
+    val number: @Composable BoxScope.(ReaderPage) -> Unit = {
+        ReaderPageIndicator(
+            it.index + 1,
+            totalPages,
+            Modifier.align(Alignment.Center).joinsPageLeaf(),
+            upscales = it in enhancing,
+            showsNumber = showPageNumber.effectiveValue,
+        )
+    }
     ReaderUnderPages(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding(),
-        facing = facing?.let {
-            { ReaderPageIndicator(it.index + 1, totalPages, Modifier.align(Alignment.Center).joinsPageLeaf()) }
-        },
+        facing = facing?.let { { number(it) } },
         rightToLeft = direction == PagerDirection.RightToLeft,
         pageMiddles = pageMiddles,
     ) {
-        ReaderPageIndicator(page.index + 1, totalPages, Modifier.align(Alignment.Center).joinsPageLeaf())
+        number(page)
     }
 }
 

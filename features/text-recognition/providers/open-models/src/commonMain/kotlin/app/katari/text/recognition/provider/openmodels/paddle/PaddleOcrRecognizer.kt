@@ -2,14 +2,15 @@ package app.katari.text.recognition.provider.openmodels.paddle
 
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
+import app.katari.model.artifacts.api.state.InstalledModelArtifacts
 import app.katari.model.builder.converters.paddle.PaddleBlobs
 import app.katari.model.builder.preparation.PaddleTextDetectorPreparer
 import app.katari.model.builder.preparation.PaddleTextRecognizerPreparer
 import app.katari.model.engine.ncnn.NcnnModel
 import app.katari.model.engine.nets.NcnnNets
-import app.katari.text.recognition.api.image.ArgbPixels
-import app.katari.text.recognition.api.image.TextRecognitionBitmap
-import app.katari.text.recognition.api.image.readPixels
+import app.katari.model.image.ArgbPixels
+import app.katari.model.image.ModelBitmap
+import app.katari.model.image.readPixels
 import app.katari.text.recognition.api.result.TextOrientation
 import app.katari.text.recognition.provider.openmodels.catalog.OpenModelsArtifacts
 import app.katari.text.recognition.provider.openmodels.catalog.OpenModelsTextRecognitionCatalog
@@ -25,7 +26,6 @@ import app.katari.text.recognition.provider.openmodels.tensor.red
 import app.katari.text.recognition.spi.component.RecognizedCropText
 import app.katari.text.recognition.spi.component.TextRecognitionComponentAvailability
 import app.katari.text.recognition.spi.component.TextRecognizer
-import app.katari.text.recognition.spi.model.TextRecognitionModels
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import java.io.File
@@ -57,9 +57,9 @@ internal class PaddleOcrRecognizer(
     override suspend fun inspectDevice(language: LanguageTag) = TextRecognitionComponentAvailability.Available
 
     override suspend fun recognize(
-        crop: TextRecognitionBitmap,
+        crop: ModelBitmap,
         language: LanguageTag,
-        models: TextRecognitionModels,
+        models: InstalledModelArtifacts,
     ): RecognizedCropText? {
         val script = PaddleOcrScript.forLanguage(language) ?: return null
         val recognizer = models[OpenModelsArtifacts.paddleOcrRecognizer(script)]
@@ -94,7 +94,7 @@ internal class PaddleOcrRecognizer(
     /** Line shapes in [crop] pixels. */
     private fun detectLines(
         crop: ArgbPixels,
-        models: TextRecognitionModels,
+        models: InstalledModelArtifacts,
         script: PaddleOcrScript,
     ): List<RotatedRectangle.Quadrilateral> {
         val detector = models[OpenModelsArtifacts.paddleOcrLineDetector]

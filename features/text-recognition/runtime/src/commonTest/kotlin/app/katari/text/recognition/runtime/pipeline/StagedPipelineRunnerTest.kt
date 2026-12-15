@@ -1,7 +1,8 @@
 package app.katari.text.recognition.runtime.pipeline
 
-import app.katari.text.recognition.api.image.ImageRect
-import app.katari.text.recognition.api.image.ImageSize
+import app.katari.model.artifacts.api.state.InstalledModelArtifacts
+import app.katari.model.image.ImageRect
+import app.katari.model.image.ImageSize
 import app.katari.text.recognition.api.result.TextRegionKind
 import app.katari.text.recognition.runtime.FakeDetector
 import app.katari.text.recognition.runtime.FakePageImage
@@ -9,7 +10,6 @@ import app.katari.text.recognition.runtime.FakeRecognizer
 import app.katari.text.recognition.runtime.JAPANESE
 import app.katari.text.recognition.runtime.cache.TextDetectionCache
 import app.katari.text.recognition.spi.component.DetectedTextRegionKind
-import app.katari.text.recognition.spi.model.TextRecognitionModels
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
@@ -37,7 +37,7 @@ class StagedPipelineRunnerTest {
         area = outline ?: page.size.bounds,
         outlinedByUser = outline != null,
         language = JAPANESE,
-        models = TextRecognitionModels(emptyList()),
+        models = InstalledModelArtifacts(emptyList()),
     )
 
     @Test

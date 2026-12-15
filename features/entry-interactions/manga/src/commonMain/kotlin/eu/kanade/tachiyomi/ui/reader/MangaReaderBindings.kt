@@ -12,6 +12,7 @@ import app.katari.entry.interactions.child.EntryChildListFeature
 import app.katari.entry.interactions.manga.download.DownloadCache
 import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.manga.download.DownloadProvider
+import app.katari.entry.interactions.manga.enhancement.artifact.MangaChapterEnhancementStore
 import app.katari.entry.interactions.manga.media.session.MangaMediaSessionProcessor
 import app.katari.entry.interactions.manga.page.MangaPageStore
 import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquisitionCoordinator
@@ -26,6 +27,8 @@ import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.entry.viewer.settings.ViewerSettingBinder
+import app.katari.image.enhancement.api.ImageEnhancementFeature
+import app.katari.image.enhancement.api.user.UserUpscalers
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.text.recognition.api.TextRecognitionFeature
 import app.katari.text.recognition.api.host.TextRecognitionHostActions
@@ -42,6 +45,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.reader.loader.ReaderPageSessionLoader
 import kotlinx.coroutines.CoroutineScope
+import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
@@ -103,6 +107,7 @@ object MangaReaderBindings {
         downloadCache: DownloadCache,
         pageSessionLoader: ReaderPageSessionLoader,
         chapterTranslationStore: MangaChapterTranslationStore,
+        chapterEnhancementStore: MangaChapterEnhancementStore,
         translationHostActions: TranslationHostActions,
         textRecognitionHostActions: TextRecognitionHostActions,
         translationFeature: TranslationFeature,
@@ -111,6 +116,9 @@ object MangaReaderBindings {
         newChaptersFeature: EntryNewChaptersFeature,
         ttsFeature: TtsFeature,
         textRecognitionFeature: TextRecognitionFeature,
+        imageEnhancementFeature: ImageEnhancementFeature,
+        userUpscalers: UserUpscalers,
+        storageFiles: StorageFileResolver,
         modelArtifactStore: ModelArtifactStore,
         networkConnectivity: NetworkConnectivity,
         powerSource: PowerSource,
@@ -141,6 +149,7 @@ object MangaReaderBindings {
             downloadCache = downloadCache,
             pageSessionLoader = pageSessionLoader,
             chapterTranslationStore = chapterTranslationStore,
+            chapterEnhancementStore = chapterEnhancementStore,
             translationHostActions = translationHostActions,
             textRecognitionHostActions = textRecognitionHostActions,
             translationFeature = translationFeature,
@@ -149,6 +158,9 @@ object MangaReaderBindings {
             newChaptersFeature = newChaptersFeature,
             ttsFeature = ttsFeature,
             textRecognitionFeature = textRecognitionFeature,
+            imageEnhancementFeature = imageEnhancementFeature,
+            userUpscalers = userUpscalers,
+            storageFiles = storageFiles,
             modelArtifactStore = modelArtifactStore,
             networkConnectivity = networkConnectivity,
             powerSource = powerSource,
