@@ -16,17 +16,25 @@ value class EnhancementPresetId(
 }
 
 /**
- * What [provider] offers to choose: [work] says what runs it, and [choice] places it among the provider's other
- * presets when they are offered together as one choice.
+ * What [provider] offers to choose: [naming] either names it or places it among the provider's presets offered
+ * together as one choice, and [work] says what runs it.
  */
 data class EnhancementPreset(
     val id: EnhancementPresetId,
     val provider: EnhancementProviderId,
+    val naming: EnhancementPresetNaming,
+    val work: EnhancementWork,
+) {
+    val choice: EnhancementPresetChoice? get() = naming as? EnhancementPresetChoice
+}
+
+sealed interface EnhancementPresetNaming
+
+/** A preset offered on its own, under a name of its provider's, which may name what the user added. */
+data class EnhancementPresetName(
     val displayName: String,
     val description: String,
-    val work: EnhancementWork,
-    val choice: EnhancementPresetChoice? = null,
-) {
+) : EnhancementPresetNaming {
     init {
         require(displayName.isNotBlank())
         require(description.isNotBlank())

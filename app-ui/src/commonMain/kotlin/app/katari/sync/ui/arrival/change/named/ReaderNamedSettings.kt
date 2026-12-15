@@ -2,6 +2,7 @@ package app.katari.sync.ui.arrival.change.named
 
 import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.ui.preset.displayName
 import app.katari.entry.interactions.media.EntryViewerSettingsFeature
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
@@ -91,7 +92,7 @@ private fun mangaReader(
             if (id.isEmpty()) {
                 stringResource(MR.strings.off)
             } else {
-                enhancement.presets.value.firstOrNull { it.id.value == id }?.displayName
+                enhancement.presets.value.firstOrNull { it.id.value == id }?.displayName()
                     ?: runCatching { EnhancementPresetId(id) }.getOrNull()
                         ?.let(enhancement::serverUpscaler)?.name
                     ?: id

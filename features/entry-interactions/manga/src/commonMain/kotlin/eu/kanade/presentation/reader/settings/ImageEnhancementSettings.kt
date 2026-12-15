@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import app.katari.enhancement.api.preset.ImageSteps
 import app.katari.enhancement.api.provider.runs
 import app.katari.enhancement.ui.preset.EnhancementPresetStatus
+import app.katari.enhancement.ui.preset.displayName
 import app.katari.enhancement.ui.status.ImageEnhancementStatusRow
 import app.katari.enhancement.ui.user.UserUpscalerPickerDialogs
 import app.katari.enhancement.ui.user.rememberUserUpscalerPicker
@@ -54,7 +55,7 @@ internal fun ImageEnhancementSettings(
             binding = settings.imageEnhancementPreset,
             values = listOf("") + presets.map { it.id.value } + listOfNotNull(missing?.preset),
             label = { id ->
-                presets.firstOrNull { it.id.value == id }?.displayName
+                presets.firstOrNull { it.id.value == id }?.displayName()
                     ?: missing?.missing?.name?.takeIf { id == missing.preset }
                     ?: off
             },

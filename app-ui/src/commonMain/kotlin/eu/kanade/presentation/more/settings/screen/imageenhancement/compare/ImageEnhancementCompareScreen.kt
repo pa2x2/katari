@@ -14,6 +14,7 @@ import app.katari.core.image.draw.runtimeShadersSupported
 import app.katari.enhancement.api.preset.ImageSteps
 import app.katari.enhancement.api.provider.runs
 import app.katari.enhancement.ui.compare.ImageCompare
+import app.katari.enhancement.ui.preset.displayName
 import app.katari.enhancement.ui.status.ImageEnhancementDisclosureDialog
 import app.katari.enhancement.ui.status.ImageEnhancementStatusRow
 import app.katari.enhancement.ui.user.UserUpscalerPickerDialogs
@@ -180,7 +181,7 @@ private fun UpscalingChoice(model: ImageEnhancementCompareViewModel, comparison:
         )
         presets.forEach { preset ->
             FilterChip(
-                label = preset.displayName,
+                label = preset.displayName(),
                 selected = selected == preset.id.value,
                 onClick = { model.preset.set(preset.id.value) },
             )

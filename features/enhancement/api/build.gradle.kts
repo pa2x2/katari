@@ -15,6 +15,7 @@ kotlin {
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     dependencies {
+        api(projects.core.i18n)
         api(projects.features.models.artifactStore.api)
         api(projects.features.models.image)
         api(libs.kotlinx.coroutines.core)

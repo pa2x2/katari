@@ -81,17 +81,18 @@ fun EnhancementPresetDialog(
         )
     }
     val offLabel = stringResource(MR.strings.off)
+    val labels = options.associateWith { option ->
+        when (option) {
+            PresetOption.Off -> offLabel
+            is PresetOption.Provider -> option.provider.name
+            is PresetOption.Preset -> option.title()
+            is PresetOption.Missing -> option.model.name
+        }
+    }
     ChoiceDialog(
         title = stringResource(MR.strings.pref_image_upscaling),
         options = options,
-        optionLabel = { option ->
-            when (option) {
-                PresetOption.Off -> offLabel
-                is PresetOption.Provider -> option.provider.name
-                is PresetOption.Preset -> option.title
-                is PresetOption.Missing -> option.model.name
-            }
-        },
+        optionLabel = labels::getValue,
         onDismissRequest = onDismissRequest,
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onClick = onDismissRequest),
     ) { option ->
@@ -109,8 +110,8 @@ fun EnhancementPresetDialog(
                     states = modelStates,
                 )
                 PresetRow(
-                    title = option.title,
-                    subtitle = option.subtitle,
+                    title = option.title(),
+                    subtitle = option.subtitle(),
                     status = status,
                     unavailableReason = catalog.unavailableReason(option.preset.provider),
                     selected = selected == option.preset.id.value,
@@ -182,8 +183,11 @@ private sealed interface PresetOption {
         val group: EnhancementPresetGroup?,
         val models: List<ModelArtifactDescriptor>,
     ) : PresetOption {
-        val title: String get() = group?.displayName ?: preset.displayName
-        val subtitle: String get() = group?.description ?: preset.description
+        @Composable
+        fun title(): String = group?.let { stringResource(it.name) } ?: preset.displayName()
+
+        @Composable
+        fun subtitle(): String = group?.let { stringResource(it.description) } ?: preset.description()
     }
 
     data class Missing(val provider: EnhancementProviderId, val model: UserUpscalerDescription) : PresetOption

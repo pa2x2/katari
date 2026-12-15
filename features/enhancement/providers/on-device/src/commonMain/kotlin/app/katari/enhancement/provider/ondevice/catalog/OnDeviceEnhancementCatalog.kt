@@ -2,6 +2,7 @@ package app.katari.enhancement.provider.ondevice.catalog
 
 import app.katari.enhancement.api.preset.EnhancementPreset
 import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.api.preset.EnhancementPresetName
 import app.katari.enhancement.api.preset.ImageSteps
 import app.katari.enhancement.api.provider.EnhancementBuildAvailability
 import app.katari.enhancement.api.provider.EnhancementProviderId
@@ -42,15 +43,13 @@ internal object OnDeviceEnhancementCatalog {
         EnhancementPreset(
             id = EnhancementPresetId("on-device.waifu2x"),
             provider = provider.id,
-            displayName = "waifu2x",
-            description = waifu2x.description,
+            naming = EnhancementPresetName("waifu2x", waifu2x.description),
             work = ImageSteps(grey = listOf(waifu2x.id), colour = listOf(waifu2x.id)),
         ),
         EnhancementPreset(
             id = EnhancementPresetId("on-device.fast"),
             provider = provider.id,
-            displayName = "Fast",
-            description = nomosUni.description,
+            naming = EnhancementPresetName("Fast", nomosUni.description),
             work = ImageSteps(grey = listOf(nomosUni.id), colour = listOf(nomosUni.id)),
         ),
     )

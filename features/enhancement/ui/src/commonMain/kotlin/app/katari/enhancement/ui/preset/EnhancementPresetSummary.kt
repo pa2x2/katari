@@ -20,6 +20,6 @@ fun enhancementPresetSummary(status: EnhancementPresetStatus): String = when (st
     is EnhancementPresetStatus.Models -> {
         val waiting = status.failure?.let { modelArtifactFailureLabel(it) }
             ?: modelArtifactsSummary(status.models, status.states)?.takeIf { it.pending }?.text
-        listOfNotNull(status.preset.displayName, waiting).joinToString(" · ")
+        listOfNotNull(status.preset.displayName(), waiting).joinToString(" · ")
     }
 }
