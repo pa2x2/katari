@@ -1,0 +1,35 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/imageenhancement/compare/ImageEnhancementCompareViewModel.kt
+  s_008ad8c73df04c::t_fc32618f65cf9b 101
+core/common/build.gradle.kts
+  s_008ad8c73df04c::t_443fee8b641906 62
+core/common/src/commonMain/kotlin/app/katari/core/common/concurrency/WorkTurns.kt
+  s_008ad8c73df04c::t_06e94ec258826a 1,7-10,12,15,17-23,25,27,31-44,46,48-74,80-86,89-92
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/enhancement/PageEnhancer.kt
+  s_008ad8c73df04c::t_22ed9606bc5eb5 21-23,31,64
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/enhancement/ReaderPageEnhancement.kt
+  s_008ad8c73df04c::t_299e53ee0b927d 90-98
+features/image-enhancement/api/src/commonMain/kotlin/app/katari/image/enhancement/api/ImageEnhancementFeature.kt
+  s_008ad8c73df04c::t_1fa7eb15c53cb7 31-40
+features/image-enhancement/runtime/src/desktopTest/kotlin/app/katari/image/enhancement/runtime/feature/TiledEnhancementTest.kt
+  s_008ad8c73df04c::t_4ef248ae66d5ed 60
+features/text-recognition/runtime/src/commonMain/kotlin/app/katari/text/recognition/runtime/execution/CachedRecognitionExecutor.kt
+  s_008ad8c73df04c::t_50aa44412c3429 3,12-14,21,29
+core/common/src/commonTest/kotlin/app/katari/core/common/concurrency/WorkTurnsTest.kt
+  s_008ad8c73df04c::t_d04a19f119405f 1,13,18,23,31,33-34,42-120
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "85cc9fe89a634192d397633ee1eb876b90881b91",
+  "prompts": {},
+  "sessions": {
+    "s_008ad8c73df04c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "801c491c-2b3e-4358-83d6-24e3bea3e677",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
