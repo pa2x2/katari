@@ -41,13 +41,13 @@ import eu.kanade.presentation.updates.updatesFeedFilterSummary
 import eu.kanade.presentation.updates.updatesFeedFooterItem
 import eu.kanade.presentation.updates.updatesLibraryUpdateItem
 import eu.kanade.presentation.util.Tab
-import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.entrySelectionActionLabels
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
 import eu.kanade.tachiyomi.ui.library.update.report.LibraryUpdateReportScreen
+import eu.kanade.tachiyomi.ui.queues.QueuesScreen
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
@@ -278,7 +278,7 @@ data object UpdatesTab : Tab {
             }
         }
         LaunchedEffect(Unit) {
-            reselectEvent.receiveAsFlow().collect { navigator.push(DownloadQueueScreen()) }
+            reselectEvent.receiveAsFlow().collect { navigator.push(QueuesScreen()) }
         }
     }
 

@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.ui.download.chapterwork
+package eu.kanade.tachiyomi.ui.queues.chapterwork
 
 import androidx.compose.runtime.Immutable
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus

@@ -62,7 +62,7 @@ class PostedChapterWorkNotifications(
             AppNotification(
                 kind = AppNotificationKind.TRANSLATION_PROGRESS,
                 title = context.stringResource(presentation.pausedTitle),
-                onClick = NotificationResponse.Open(HomeDestination.DownloadQueue),
+                onClick = NotificationResponse.Open(HomeDestination.Queues),
                 actions = listOf(
                     NotificationAction(
                         context.stringResource(MR.strings.action_resume),
@@ -103,7 +103,7 @@ class PostedChapterWorkNotifications(
             else -> NotificationProgress(chapter.progress.done, chapter.progress.total)
         },
         urgency = NotificationUrgency.Low,
-        onClick = NotificationResponse.Open(HomeDestination.DownloadQueue),
+        onClick = NotificationResponse.Open(HomeDestination.Queues),
         actions = listOf(
             NotificationAction(
                 context.stringResource(MR.strings.action_pause),

@@ -65,7 +65,6 @@
     <string name="information_no_downloads">Нет загрузок</string>
     <string name="information_no_recent">Нет новых обновлений</string>
     <string name="label_backup">Резервная копия</string>
-    <string name="label_download_queue">Очередь загрузки</string>
     <string name="label_library">Библиотека</string>
     <string name="label_recent_updates">Обновления</string>
     <string name="label_settings">Настройки</string>

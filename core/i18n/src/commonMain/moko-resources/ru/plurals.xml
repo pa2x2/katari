@@ -24,7 +24,7 @@
         <item quantity="many">Доступны обновления для %d расширений</item>
         <item quantity="other">Доступны обновления для %d расширений</item>
     </plurals>
-    <plurals name="download_queue_summary">
+    <plurals name="queues_remaining">
         <item quantity="one">Осталась %1$s глава</item>
         <item quantity="few">Осталось %1$s главы</item>
         <item quantity="many">Осталось %1$s глав</item>

@@ -2,7 +2,6 @@
 <resources>
     <string name="name">Nome</string>
     <string name="label_settings">Definições</string>
-    <string name="label_download_queue">Fila de Transferências</string>
     <string name="label_library">Biblioteca</string>
     <string name="label_recent_updates">Atualizações</string>
     <string name="label_backup">Cópia de segurança e restauro</string>

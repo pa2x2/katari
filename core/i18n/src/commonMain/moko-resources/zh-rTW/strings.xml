@@ -5,7 +5,6 @@
     <string name="chapters">章節</string>
     <string name="history">記錄</string>
     <string name="label_settings">設定</string>
-    <string name="label_download_queue">下載佇列</string>
     <string name="label_library">書櫃</string>
     <string name="label_recent_updates">更新</string>
     <string name="label_backup">備份與還原</string>
