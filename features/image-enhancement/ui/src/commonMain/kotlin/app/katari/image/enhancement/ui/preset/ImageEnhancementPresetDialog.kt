@@ -1,6 +1,7 @@
 package app.katari.image.enhancement.ui.preset
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,7 +47,8 @@ fun ImageEnhancementPresetDialog(
         )
         return
     }
-    val options = remember(feature) { presetOptions(feature) }
+    val presets by feature.presets.collectAsState()
+    val options = remember(presets) { presetOptions(feature, presets) }
     val offLabel = stringResource(MR.strings.off)
     ChoiceDialog(
         title = stringResource(MR.strings.pref_image_upscaling),
@@ -134,9 +136,9 @@ private sealed interface PresetOption {
     ) : PresetOption
 }
 
-private fun presetOptions(feature: ImageEnhancementFeature): List<PresetOption> =
+private fun presetOptions(feature: ImageEnhancementFeature, all: List<ImageEnhancementPreset>): List<PresetOption> =
     listOf(PresetOption.Off) + feature.providers.flatMap { provider ->
-        val presets = feature.presets.filter { it.provider == provider.id }
+        val presets = all.filter { it.provider == provider.id }
         if (presets.isEmpty()) {
             emptyList()
         } else {

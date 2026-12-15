@@ -13,35 +13,43 @@ import app.katari.model.engine.nets.NcnnNets
 import app.katari.model.image.ArgbPixels
 import app.katari.model.image.cropped
 import kotlinx.serialization.json.Json
+import java.io.File
 
 /**
- * Runs an upscaler whose preparer wrote [UpscalerFiles], reading [border] pixels on each side of its input that it
- * writes no output for.
+ * Runs an upscaler kept as [UpscalerFiles], reading [border] pixels on each side of its input that it writes no output
+ * for. [file] finds those files among the installed [models], or wherever else they are kept; [slot] keeps its net
+ * loaded between runs.
  */
 internal class NcnnUpscalerStep(
     override val catalogEntry: KnownImageEnhancementStep,
-    private val model: ModelArtifactDescriptor,
+    override val models: List<ModelArtifactDescriptor>,
+    private val slot: String,
+    private val file: (installed: InstalledModelArtifacts, name: String) -> File,
     private val border: Int,
     private val nets: NcnnNets,
 ) : ImageEnhancementStep {
-    override val models: List<ModelArtifactDescriptor> = listOf(model)
+    /** Runs the upscaler [model]'s preparer wrote. */
+    constructor(catalogEntry: KnownImageEnhancementStep, model: ModelArtifactDescriptor, border: Int, nets: NcnnNets) :
+        this(catalogEntry, listOf(model), model.id.value, { installed, name ->
+            installed[model].file(name)
+        }, border, nets)
+
     override val margin: Int = border + CONTEXT
 
     override suspend fun inspectDevice() = ImageEnhancementStepAvailability.Available
 
     override suspend fun enhance(tile: ArgbPixels, models: InstalledModelArtifacts): ArgbPixels {
-        val installed = models[model]
-        val format = Json.decodeFromString(UpscalerFormat.serializer(), installed.file(UpscalerFiles.FORMAT).readText())
+        val format = Json.decodeFromString(UpscalerFormat.serializer(), file(models, UpscalerFiles.FORMAT).readText())
         check(format.scale == catalogEntry.scale && format.border == border) {
-            "${model.id.value} is not the ×${catalogEntry.scale} net with a $border px border its step expects"
+            "$slot is not the ×${catalogEntry.scale} net with a $border px border its step expects"
         }
         val input = tile.paddedToMultiple(format.sideMultiple)
         val net = NcnnModel(
-            graph = installed.file(UpscalerFiles.GRAPH),
-            weights = installed.file(UpscalerFiles.WEIGHTS),
+            graph = file(models, UpscalerFiles.GRAPH),
+            weights = file(models, UpscalerFiles.WEIGHTS),
             halfPrecision = true,
         )
-        val output = nets.lease(model.id.value, net).use { lease ->
+        val output = nets.lease(slot, net).use { lease ->
             lease.net.extract { extractor ->
                 extractor.input(UpscalerBlobs.IMAGE, input.planes(), intArrayOf(3, input.height, input.width))
                 extractor.extract(UpscalerBlobs.UPSCALED).use { it.floats() }

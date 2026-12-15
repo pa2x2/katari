@@ -21,6 +21,8 @@ import kotlin.math.sqrt
  * convolution. Real-ESRGAN's ×2 and ×1 nets first fold each 2×2 or 4×4 patch of pixels into channels.
  */
 internal object EsrganArchitecture : UpscalerArchitecture {
+    override val name = "ESRGAN"
+
     override fun matches(weights: CheckpointWeights): Boolean = EsrganNaming.of(weights.names) != null
 
     override fun build(graph: NcnnGraph, weights: CheckpointWeights, image: String): UpscalerOutput {

@@ -18,6 +18,8 @@ import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
 import app.katari.image.enhancement.ui.preset.imageEnhancementPresetSummary
 import app.katari.image.enhancement.ui.preset.observePresetModels
 import app.katari.image.enhancement.ui.preset.observePresetStatus
+import app.katari.image.enhancement.ui.user.UserUpscalerPickerDialogs
+import app.katari.image.enhancement.ui.user.rememberUserUpscalerPicker
 import app.katari.model.artifacts.ui.approval.ModelArtifactDownloadApprovalDialog
 import app.katari.model.artifacts.ui.usage.observeStoredModels
 import app.katari.model.compute.ui.ModelComputeDialog
@@ -29,6 +31,9 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.imageenhancement.compare.ImageEnhancementCompareScreen
+import eu.kanade.presentation.more.settings.screen.imageenhancement.user.UserModelsDialogs
+import eu.kanade.presentation.more.settings.screen.imageenhancement.user.UserModelsViewModel
+import eu.kanade.presentation.more.settings.screen.imageenhancement.user.userModelsGroup
 import eu.kanade.presentation.more.settings.screen.models.ModelArtifactStorageScreen
 import eu.kanade.presentation.more.settings.screen.models.onDeviceModelsGroup
 import eu.kanade.presentation.more.settings.screen.models.storedModelsSummary
@@ -36,7 +41,10 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState as collectPreferenceAsState
 
-/** The upscaling, scaling filter and sharpening every series starts with, and the models upscaling downloads. */
+/**
+ * The upscaling, scaling filter and sharpening every series starts with, the models the user added, and the models
+ * upscaling downloads.
+ */
 class SettingsImageEnhancementScreen : SearchableSettings() {
 
     @ReadOnlyComposable
@@ -65,6 +73,12 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
             .collectAsState(null)
         val compute = metroViewModel<ModelComputeViewModel>()
         val computeStatus by compute.status.collectAsState()
+        val userModels = metroViewModel<UserModelsViewModel>()
+        val models by userModels.upscalers.models.collectAsState()
+        val adding by userModels.upscalers.adding.collectAsState()
+        val modelPicker = rememberUserUpscalerPicker(userModels.upscalers, userModels.files)
+        UserUpscalerPickerDialogs(modelPicker)
+        UserModelsDialogs(userModels)
 
         var choosingPreset by rememberSaveable { mutableStateOf(false) }
         var retrying by rememberSaveable { mutableStateOf(false) }
@@ -128,6 +142,12 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
                         title = stringResource(MR.strings.image_enhancement_reader_pages_info),
                     ),
                 ),
+            ),
+            userModelsGroup(
+                models = models,
+                adding = adding,
+                onOpen = userModels::open,
+                onAdd = modelPicker::launch,
             ),
             onDeviceModelsGroup(
                 compute = computeStatus?.let { modelComputeSummary(it) },

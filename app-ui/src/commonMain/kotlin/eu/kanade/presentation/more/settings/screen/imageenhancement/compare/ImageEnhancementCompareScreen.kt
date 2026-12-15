@@ -17,6 +17,8 @@ import app.katari.icons.materialsymbols.rounded.Image
 import app.katari.image.enhancement.api.provider.runs
 import app.katari.image.enhancement.ui.compare.ImageCompare
 import app.katari.image.enhancement.ui.status.ImageEnhancementStatusRow
+import app.katari.image.enhancement.ui.user.UserUpscalerPickerDialogs
+import app.katari.image.enhancement.ui.user.rememberUserUpscalerPicker
 import app.katari.model.compute.ui.ModelComputeViewModel
 import app.katari.model.compute.ui.modelComputeSummary
 import app.katari.model.engine.compute.ModelComputeStatus
@@ -55,6 +57,8 @@ class ImageEnhancementCompareScreen : Screen() {
         val picker =
             rememberDocumentPicker(DocumentPickerRequest.PickImage) { pick -> pick?.let { model.pick(it.uri) } }
         val chooseImage = { if (!picker.launch()) messages.show(MR.strings.file_picker_error) }
+        val modelPicker = rememberUserUpscalerPicker(model.userUpscalers, model.files)
+        UserUpscalerPickerDialogs(modelPicker)
 
         Scaffold(
             topBar = {
@@ -92,7 +96,7 @@ class ImageEnhancementCompareScreen : Screen() {
                             modifier = Modifier.fillMaxWidth().padding(horizontal = KatariTheme.spacing.m),
                         )
                     }
-                    comparisonChoices(model, shown)
+                    comparisonChoices(model, shown, onAddModel = modelPicker::launch)
                 }
             }
         }
@@ -117,7 +121,11 @@ private fun ComparedPicture(
     )
 }
 
-private fun LazyListScope.comparisonChoices(model: ImageEnhancementCompareViewModel, comparison: ImageComparison) {
+private fun LazyListScope.comparisonChoices(
+    model: ImageEnhancementCompareViewModel,
+    comparison: ImageComparison,
+    onAddModel: () -> Unit,
+) {
     item(key = "upscaling") { UpscalingChoice(model, comparison) }
     item(key = "status") {
         val status by model.status.collectAsState()
@@ -129,6 +137,7 @@ private fun LazyListScope.comparisonChoices(model: ImageEnhancementCompareViewMo
                 null
             },
             onDownload = model::download,
+            onAddModel = onAddModel,
         )
     }
     if (runtimeShadersSupported) {
@@ -140,7 +149,8 @@ private fun LazyListScope.comparisonChoices(model: ImageEnhancementCompareViewMo
 @Composable
 private fun UpscalingChoice(model: ImageEnhancementCompareViewModel, comparison: ImageComparison) {
     val feature = model.feature
-    val presets = remember(feature) { feature.presets.filter { feature.runs(it) } }
+    val all by feature.presets.collectAsState()
+    val presets = remember(all) { all.filter { feature.runs(it) } }
     val selected by model.preset.collectAsState()
     val compute by metroViewModel<ModelComputeViewModel>().status.collectAsState()
     ChipsRow(

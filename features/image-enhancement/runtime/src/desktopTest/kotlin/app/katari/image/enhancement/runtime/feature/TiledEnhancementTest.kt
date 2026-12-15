@@ -29,6 +29,7 @@ import app.katari.model.image.ModelImage
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -47,7 +48,8 @@ class TiledEnhancementTest {
     fun `chained steps over tiles and bands give what they give on the whole image`() = runTest {
         val source = randomPixels(width = 601, height = 1999)
         val feature = DefaultImageEnhancementFeature(
-            ImageEnhancementRegistry(listOf(contribution)),
+            MutableStateFlow(ImageEnhancementRegistry(listOf(contribution))),
+            backgroundScope,
             NoModels,
             EnhancedImageCache({ directory }, maximumBytes = 1L shl 30),
             Dispatchers.Default,

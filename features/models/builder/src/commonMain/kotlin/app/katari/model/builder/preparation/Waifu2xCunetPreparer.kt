@@ -2,10 +2,10 @@ package app.katari.model.builder.preparation
 
 import app.katari.model.artifacts.api.descriptor.ModelArtifactPreparation
 import app.katari.model.artifacts.api.preparation.ModelArtifactPreparer
-import app.katari.model.builder.UnsupportedModelException
 import app.katari.model.builder.architectures.upscaler.UpscalerBlobs
 import app.katari.model.builder.architectures.upscaler.UpscalerFiles
 import app.katari.model.builder.architectures.upscaler.UpscalerFormat
+import app.katari.model.builder.architectures.upscaler.withUpscalerBlobs
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoSet
 import dev.zacsweers.metro.Inject
@@ -40,24 +40,3 @@ class Waifu2xCunetPreparer : ModelArtifactPreparer {
         val preparation = ModelArtifactPreparation(ID, UpscalerFiles.all)
     }
 }
-
-private fun withUpscalerBlobs(param: String): String {
-    val lines = param.lines().filter(String::isNotBlank)
-    val layers = lines.drop(2).map { it.trim().split(Regex("\\s+")) }
-    val bottoms = layers.flatMap { it.blobs().take(it[2].toInt()) }.toSet()
-    val tops = layers.flatMap { it.blobs().drop(it[2].toInt()) }
-    val input = layers.filter { it[0] == "Input" }.flatMap { it.blobs() }.singleOrNull()
-        ?: throw UnsupportedModelException("waifu2x graph without a single input")
-    val output = tops.filterNot { it in bottoms }.singleOrNull()
-        ?: throw UnsupportedModelException("waifu2x graph without a single output")
-    val renamed = mapOf(input to UpscalerBlobs.IMAGE, output to UpscalerBlobs.UPSCALED)
-    val rewritten = layers.map { tokens ->
-        val blobEnd = 4 + tokens.blobs().size
-        tokens.mapIndexed { index, token -> if (index in 4 until blobEnd) renamed[token] ?: token else token }
-            .joinToString(" ")
-    }
-    return (lines.take(2) + rewritten).joinToString("\n", postfix = "\n")
-}
-
-/** An ncnn layer line reads: type, name, bottom count, top count, the bottoms, the tops, then parameters. */
-private fun List<String>.blobs(): List<String> = subList(4, 4 + this[2].toInt() + this[3].toInt())

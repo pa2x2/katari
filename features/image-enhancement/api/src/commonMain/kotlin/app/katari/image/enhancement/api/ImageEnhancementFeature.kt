@@ -9,6 +9,7 @@ import app.katari.image.enhancement.api.request.ImageEnhancementRequest
 import app.katari.image.enhancement.api.result.ImageEnhancementExecution
 import app.katari.image.enhancement.api.result.KeptEnhancedImages
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Domain-agnostic enhancement of still images by a preset's steps.
@@ -20,8 +21,8 @@ interface ImageEnhancementFeature {
     /** Every provider in the catalog, including those this build or device can't run, with the reason. */
     val providers: List<KnownImageEnhancementProvider>
 
-    /** The presets of the providers in the catalog, in the providers' order. */
-    val presets: List<ImageEnhancementPreset>
+    /** The presets of the providers in the catalog, in the providers' order; they change as the user adds models. */
+    val presets: StateFlow<List<ImageEnhancementPreset>>
 
     /** The models [preset]'s steps need, for grey and colour images alike; empty when its provider isn't included. */
     fun models(preset: ImageEnhancementPresetId): List<ModelArtifactDescriptor>

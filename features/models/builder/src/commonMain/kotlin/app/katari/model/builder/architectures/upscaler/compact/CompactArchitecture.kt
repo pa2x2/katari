@@ -18,6 +18,8 @@ import app.katari.model.builder.graph.prelu
  * pixel-shuffled up, and the input, upscaled by nearest neighbour, is added to the result.
  */
 internal object CompactArchitecture : UpscalerArchitecture {
+    override val name = "Compact"
+
     override fun matches(weights: CheckpointWeights): Boolean = "body.0.weight" in weights && "body.1.weight" in weights
 
     override fun build(graph: NcnnGraph, weights: CheckpointWeights, image: String): UpscalerOutput {

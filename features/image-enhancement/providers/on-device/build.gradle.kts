@@ -16,6 +16,8 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                implementation(projects.core.metro)
+                implementation(projects.core.platform)
                 implementation(projects.features.imageEnhancement.api)
                 implementation(projects.features.imageEnhancement.spi)
                 implementation(projects.features.models.builder)

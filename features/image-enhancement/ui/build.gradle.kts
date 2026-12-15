@@ -18,6 +18,8 @@ kotlin {
                 api(projects.features.imageEnhancement.api)
 
                 implementation(projects.features.models.artifactStore.ui)
+                implementation(projects.core.common)
+                implementation(projects.core.domain)
                 implementation(projects.core.image)
                 implementation(projects.core.presentationCore)
                 implementation(libs.compose.multiplatform.runtime)

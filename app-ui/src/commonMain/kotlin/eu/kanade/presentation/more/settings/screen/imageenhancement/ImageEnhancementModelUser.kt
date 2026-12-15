@@ -28,7 +28,7 @@ class ImageEnhancementModelUser(
     private val viewerSettings: () -> EntryViewerSettingsFeature,
 ) : ModelArtifactUser {
     override val knownModels: Set<ModelArtifactId> by lazy {
-        feature.presets.flatMap { feature.models(it.id) }.mapTo(mutableSetOf()) { it.id }
+        feature.presets.value.flatMap { feature.models(it.id) }.mapTo(mutableSetOf()) { it.id }
     }
 
     override fun observeUses(): Flow<Map<ModelArtifactId, ModelArtifactUse>> {

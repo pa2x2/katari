@@ -1513,6 +1513,25 @@
     <string name="image_compare_after">After</string>
     <string name="image_enhancement_models_used">Used for upscaling</string>
     <string name="image_enhancement_models_delete_message">Upscaling will ask to download it again (%s) before it enhances pages.</string>
+    <!-- Heads the upscaling models the user added from files -->
+    <string name="image_enhancement_your_models">Your models</string>
+    <string name="image_enhancement_add_model">Add a model</string>
+    <string name="image_enhancement_add_model_summary">A PyTorch or safetensors file, or an ncnn model\'s .param and .bin files</string>
+    <!-- Takes the name of the file a model was added from -->
+    <string name="image_enhancement_model_added_from">Added from %1$s</string>
+    <string name="image_enhancement_choose_weights_title">Choose its .bin file</string>
+    <!-- Takes the name of the .param file the user picked -->
+    <string name="image_enhancement_choose_weights_text">An ncnn model comes in two files. Choose the .bin file that goes with %1$s.</string>
+    <string name="image_enhancement_model_unusable_title">Can\'t use this model</string>
+    <!-- Each reason below takes the name of the file the user picked -->
+    <string name="image_enhancement_model_unreadable">%1$s isn\'t a PyTorch, safetensors or ncnn model. For an ncnn model, choose its .param file first.</string>
+    <string name="image_enhancement_model_unknown_kind">%1$s isn\'t an ESRGAN, Compact or SPAN model, the kinds that run here.</string>
+    <string name="image_enhancement_model_unbuildable">%1$s is a variant of its kind that can\'t run here yet.</string>
+    <!-- Takes the file name, the model's scale and the largest scale allowed, such as ×8 and ×4 -->
+    <string name="image_enhancement_model_scale_unsupported">%1$s scales pages %2$s. Only models up to %3$s can be added.</string>
+    <string name="image_enhancement_model_not_colour">%1$s works on grey images only. Only models for colour images can be added.</string>
+    <string name="image_enhancement_model_not_saved">%1$s couldn\'t be saved. Check that there is free storage space.</string>
+    <string name="image_enhancement_remove_model_default">Every series starts with it. Their pages show as they are until you pick other upscaling.</string>
     <string name="pref_custom_brightness">Custom brightness</string>
     <string name="pref_grayscale">Grayscale</string>
     <string name="pref_inverted_colors">Inverted</string>
@@ -3627,7 +3646,7 @@
     <string name="sync_device_not_synced">not synced yet</string>
     <string name="sync_devices_unavailable">Can\'t list the account\'s devices right now.</string>
     <!-- %1$s is the device's name -->
-    <string name="sync_remove_device_title">Remove %1$s?</string>
+    <string name="remove_named_title">Remove %1$s?</string>
     <!-- %1$s is the device's name -->
     <string name="sync_remove_device_text">%1$s stops syncing and has to be linked again to rejoin. Its own data stays on it.</string>
     <string name="sync_remove_device_failed">Couldn\'t remove the device. Try again when the server can be reached.</string>

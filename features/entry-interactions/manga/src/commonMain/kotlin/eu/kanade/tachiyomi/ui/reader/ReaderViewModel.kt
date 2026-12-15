@@ -55,6 +55,7 @@ import app.katari.entry.viewer.settings.ViewerSettingSource
 import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.image.enhancement.api.ImageEnhancementFeature
+import app.katari.image.enhancement.api.user.UserUpscalers
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.text.recognition.api.TextRecognitionFeature
@@ -126,6 +127,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import tachiyomi.core.common.storage.StorageFileNames
+import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.resubscribeOnFailure
@@ -195,6 +197,8 @@ internal class ReaderViewModel(
     ttsFeature: TtsFeature,
     textRecognitionFeature: TextRecognitionFeature,
     imageEnhancementFeature: ImageEnhancementFeature,
+    userUpscalers: UserUpscalers,
+    storageFiles: StorageFileResolver,
     modelArtifactStore: ModelArtifactStore,
     networkConnectivity: NetworkConnectivity,
     powerSource: PowerSource,
@@ -237,6 +241,8 @@ internal class ReaderViewModel(
 
     val pageEnhancement = ReaderPageEnhancement(
         feature = imageEnhancementFeature,
+        userUpscalers = userUpscalers,
+        files = storageFiles,
         store = modelArtifactStore,
         settings = settingsBindings,
         kept = keptEnhancements::of,

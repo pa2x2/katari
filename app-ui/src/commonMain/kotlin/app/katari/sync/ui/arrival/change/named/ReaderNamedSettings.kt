@@ -90,7 +90,7 @@ private fun mangaReader(
             if (id.isEmpty()) {
                 stringResource(MR.strings.off)
             } else {
-                imageEnhancement.presets.firstOrNull { it.id.value == id }?.displayName ?: id
+                imageEnhancement.presets.value.firstOrNull { it.id.value == id }?.displayName ?: id
             }
         },
         // A platform that can't long press offers no such setting, so it has no name for it either

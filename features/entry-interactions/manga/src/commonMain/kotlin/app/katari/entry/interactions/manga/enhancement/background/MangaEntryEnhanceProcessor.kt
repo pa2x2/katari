@@ -53,7 +53,7 @@ internal class MangaEntryEnhanceProcessor(
     override suspend fun prepare(entry: Entry): EntryEnhancePreparation {
         val preset = seriesPreset(entry).first().takeIf(String::isNotEmpty)?.let(::ImageEnhancementPresetId)
             ?: return EntryEnhancePreparation.Off
-        val known = feature().presets.any { it.id == preset }
+        val known = feature().presets.value.any { it.id == preset }
         val missing = feature().models(preset).any { models().installed(it) == null }
         return if (known && !missing) EntryEnhancePreparation.Ready(preset) else EntryEnhancePreparation.NeedsSetup
     }

@@ -28,6 +28,7 @@ import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.image.enhancement.api.ImageEnhancementFeature
+import app.katari.image.enhancement.api.user.UserUpscalers
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.text.recognition.api.TextRecognitionFeature
 import app.katari.text.recognition.api.host.TextRecognitionHostActions
@@ -44,6 +45,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.reader.loader.ReaderPageSessionLoader
 import kotlinx.coroutines.CoroutineScope
+import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
@@ -115,6 +117,8 @@ object MangaReaderBindings {
         ttsFeature: TtsFeature,
         textRecognitionFeature: TextRecognitionFeature,
         imageEnhancementFeature: ImageEnhancementFeature,
+        userUpscalers: UserUpscalers,
+        storageFiles: StorageFileResolver,
         modelArtifactStore: ModelArtifactStore,
         networkConnectivity: NetworkConnectivity,
         powerSource: PowerSource,
@@ -155,6 +159,8 @@ object MangaReaderBindings {
             ttsFeature = ttsFeature,
             textRecognitionFeature = textRecognitionFeature,
             imageEnhancementFeature = imageEnhancementFeature,
+            userUpscalers = userUpscalers,
+            storageFiles = storageFiles,
             modelArtifactStore = modelArtifactStore,
             networkConnectivity = networkConnectivity,
             powerSource = powerSource,

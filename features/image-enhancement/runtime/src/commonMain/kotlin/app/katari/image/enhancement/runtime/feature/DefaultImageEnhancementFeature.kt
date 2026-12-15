@@ -38,7 +38,12 @@ import app.katari.model.image.readPixels
 import app.katari.model.image.release
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import java.io.OutputStream
 import kotlin.time.Duration
@@ -50,7 +55,8 @@ import kotlin.time.TimeSource
  * rows into what is kept.
  */
 internal class DefaultImageEnhancementFeature(
-    private val registry: ImageEnhancementRegistry,
+    private val catalog: StateFlow<ImageEnhancementRegistry>,
+    scope: CoroutineScope,
     private val modelStore: ModelArtifactStore,
     private val cache: EnhancedImageCache,
     private val ioDispatcher: CoroutineDispatcher,
@@ -59,9 +65,12 @@ internal class DefaultImageEnhancementFeature(
 ) : ImageEnhancementFeature {
     private val turns = WorkTurns()
 
+    private val registry: ImageEnhancementRegistry get() = catalog.value
+
     override val providers: List<KnownImageEnhancementProvider> get() = registry.providers
 
-    override val presets: List<ImageEnhancementPreset> get() = registry.presets
+    override val presets: StateFlow<List<ImageEnhancementPreset>> =
+        catalog.map { it.presets }.stateIn(scope, SharingStarted.Eagerly, registry.presets)
 
     override fun models(preset: ImageEnhancementPresetId): List<ModelArtifactDescriptor> {
         val known = registry.preset(preset) ?: return emptyList()
@@ -199,7 +208,7 @@ internal class DefaultImageEnhancementFeature(
             bands(image.size, scale).map { band ->
                 val width = band.width * scale
                 val pixels = IntArray(width * band.height * scale)
-                band.tiles().forEach { tile ->
+                band.tiles(scale).forEach { tile ->
                     // A tile's inference can't be interrupted, so a page that is no longer wanted stops between tiles,
                     // and one off screen lets one on screen go first
                     ensureActive()

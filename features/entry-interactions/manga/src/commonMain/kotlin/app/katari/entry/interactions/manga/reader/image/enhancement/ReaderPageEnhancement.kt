@@ -5,6 +5,7 @@ import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBi
 import app.katari.image.enhancement.api.ImageEnhancementFeature
 import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.image.enhancement.api.result.KeptEnhancedImages
+import app.katari.image.enhancement.api.user.UserUpscalers
 import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
 import app.katari.image.enhancement.ui.preset.observePresetStatus
 import app.katari.model.artifacts.api.ModelArtifactStore
@@ -28,16 +29,20 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
+import tachiyomi.core.common.storage.StorageFileResolver
 import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The reader's upscaling: what enhances pages under the open series' settings, where its models stand, and the
  * series whose models are missing, which the reader tells about once per series while the app runs. [kept] is a
- * chapter's pages enhanced ahead beside its download, which pages are read from before they are enhanced live.
+ * chapter's pages enhanced ahead beside its download, which pages are read from before they are enhanced live. A
+ * series whose model isn't on this device adds it from [files] through [userUpscalers].
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class ReaderPageEnhancement(
     val feature: ImageEnhancementFeature,
+    val userUpscalers: UserUpscalers,
+    val files: StorageFileResolver,
     private val store: ModelArtifactStore,
     private val settings: StateFlow<MangaReaderSettingsBindings?>,
     private val kept: suspend (ReaderChapter) -> KeptEnhancedImages?,

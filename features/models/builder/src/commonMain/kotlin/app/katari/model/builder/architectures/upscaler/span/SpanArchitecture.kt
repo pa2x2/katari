@@ -22,6 +22,8 @@ import app.katari.model.builder.tensor.Tensor
  * the output stays in 0–1.
  */
 internal object SpanArchitecture : UpscalerArchitecture {
+    override val name = "SPAN"
+
     override fun matches(weights: CheckpointWeights): Boolean =
         listOf(
             "conv_1.sk.weight",

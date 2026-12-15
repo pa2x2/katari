@@ -14,6 +14,8 @@ import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBi
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
 import app.katari.image.enhancement.api.provider.runs
 import app.katari.image.enhancement.ui.status.ImageEnhancementStatusRow
+import app.katari.image.enhancement.ui.user.UserUpscalerPickerDialogs
+import app.katari.image.enhancement.ui.user.rememberUserUpscalerPicker
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -33,8 +35,11 @@ internal fun ImageEnhancementSettings(
     val requester = remember { BringIntoViewRequester() }
     if (bringIntoView) LaunchedEffect(Unit) { requester.bringIntoView() }
 
-    val presets = remember(feature) { feature.presets.filter { feature.runs(it) } }
+    val all by feature.presets.collectAsState()
+    val presets = remember(all) { all.filter { feature.runs(it) } }
     val off = stringResource(MR.strings.off)
+    val picker = rememberUserUpscalerPicker(enhancement.userUpscalers, enhancement.files)
+    UserUpscalerPickerDialogs(picker)
     Column(Modifier.bringIntoViewRequester(requester)) {
         ViewerSettingChipsRow(
             title = stringResource(MR.strings.pref_image_upscaling),
@@ -46,6 +51,7 @@ internal fun ImageEnhancementSettings(
             status = status,
             enhancing = if (enhancingPage) stringResource(MR.strings.image_enhancement_enhancing_page) else null,
             onDownload = enhancement::download,
+            onAddModel = picker::launch,
         )
     }
 }

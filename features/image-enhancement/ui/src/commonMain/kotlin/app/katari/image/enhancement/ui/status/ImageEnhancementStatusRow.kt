@@ -25,14 +25,16 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * What keeps the upscaling a setting picks from running, with the download that resolves it, or [enhancing], which
- * says what is being enhanced while it is. Shows nothing while upscaling is off or runs with nothing to say.
+ * What keeps the upscaling a setting picks from running, with the download or the added model that resolves it, or
+ * [enhancing], which says what is being enhanced while it is. Shows nothing while upscaling is off or runs with nothing
+ * to say.
  */
 @Composable
 fun ImageEnhancementStatusRow(
     status: ImageEnhancementPresetStatus,
     enhancing: String?,
     onDownload: (List<ModelArtifactDownloadApproval>) -> Unit,
+    onAddModel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var approving by rememberSaveable { mutableStateOf(false) }
@@ -60,10 +62,13 @@ fun ImageEnhancementStatusRow(
         enhancing != null -> enhancing
         else -> return
     }
+    val approve = { approving = true }
     val action = when {
+        status is ImageEnhancementPresetStatus.Unavailable ->
+            stringResource(MR.strings.image_enhancement_add_model) to onAddModel
         models == null || models.ready || models.toDownload.isEmpty() -> null
-        models.failure != null -> stringResource(MR.strings.action_retry)
-        else -> stringResource(MR.strings.action_download)
+        models.failure != null -> stringResource(MR.strings.action_retry) to approve
+        else -> stringResource(MR.strings.action_download) to approve
     }
     MessageRow(
         message = { Text(message) },
@@ -73,8 +78,8 @@ fun ImageEnhancementStatusRow(
                 LoadingIndicator(modifier = Modifier.size(KatariTheme.sizes.iconSmall))
             }
         },
-        controls = action?.let { label ->
-            { Button(label = label, onClick = { approving = true }, style = ButtonStyle.Text) }
+        controls = action?.let { (label, onClick) ->
+            { Button(label = label, onClick = onClick, style = ButtonStyle.Text) }
         },
     )
 }

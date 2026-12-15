@@ -12,6 +12,7 @@ import app.katari.image.enhancement.api.preparation.ImageEnhancementPreparation
 import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.image.enhancement.api.request.ImageEnhancementRequest
 import app.katari.image.enhancement.api.result.ImageEnhancementExecution
+import app.katari.image.enhancement.api.user.UserUpscalers
 import app.katari.image.enhancement.ui.image.decodeWhole
 import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
 import app.katari.image.enhancement.ui.preset.observePresetStatus
@@ -35,6 +36,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.storage.DocumentUri
 import kotlin.time.Duration
@@ -50,6 +52,8 @@ import kotlin.time.Duration
 @ContributesIntoMap(AppUiScope::class)
 class ImageEnhancementCompareViewModel(
     val feature: ImageEnhancementFeature,
+    val userUpscalers: UserUpscalers,
+    val files: StorageFileResolver,
     private val store: ModelArtifactStore,
     private val pickedImages: PickedImageDecoder,
     binder: ViewerSettingBinder,

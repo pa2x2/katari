@@ -8,7 +8,10 @@ import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.observe
 import app.katari.model.artifacts.api.state.ModelArtifactFailure
 import app.katari.model.artifacts.api.state.ModelArtifactState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
@@ -44,20 +47,32 @@ sealed interface ImageEnhancementPresetStatus {
     }
 }
 
-/** Where the upscaling setting's [preset] stands, following its models' downloads; empty is off. */
+/**
+ * Where the upscaling setting's [preset] stands, following its models' downloads and the presets, which change as the
+ * user adds and removes models; empty is off.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
 fun ImageEnhancementFeature.observePresetStatus(
     store: ModelArtifactStore,
     preset: String,
 ): Flow<ImageEnhancementPresetStatus> {
     if (preset.isEmpty()) return flowOf(ImageEnhancementPresetStatus.Off)
-    val known = presets.firstOrNull { it.id.value == preset && runs(it) }
-        ?: return flowOf(ImageEnhancementPresetStatus.Unavailable)
-    val models = models(known.id)
-    return store.observe(models).map { ImageEnhancementPresetStatus.Models(known, models, it) }
+    return presets
+        .map { all -> all.firstOrNull { it.id.value == preset && runs(it) } }
+        .distinctUntilChanged()
+        .flatMapLatest { known ->
+            if (known == null) return@flatMapLatest flowOf(ImageEnhancementPresetStatus.Unavailable)
+            val models = models(known.id)
+            store.observe(models).map { ImageEnhancementPresetStatus.Models(known, models, it) }
+        }
 }
 
 /** The states of every preset's models, for a list of the presets to choose from. */
+@OptIn(ExperimentalCoroutinesApi::class)
 fun ImageEnhancementFeature.observePresetModels(
     store: ModelArtifactStore,
 ): Flow<Map<ModelArtifactDescriptor, ModelArtifactState>> =
-    store.observe(presets.flatMap { models(it.id) }.distinct())
+    presets
+        .map { all -> all.flatMap { models(it.id) }.distinct() }
+        .distinctUntilChanged()
+        .flatMapLatest { store.observe(it) }
