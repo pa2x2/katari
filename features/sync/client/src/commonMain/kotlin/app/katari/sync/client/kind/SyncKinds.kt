@@ -40,6 +40,7 @@ import app.katari.sync.client.kind.setting.SourceSettingKind
 import app.katari.sync.client.kind.statistics.StatisticsEpochKind
 import app.katari.sync.client.kind.statistics.YearRecapOpenedKind
 import app.katari.sync.client.kind.subtitletiming.SubtitleTimingKind
+import app.katari.sync.client.kind.upscaler.UpscalerModelKind
 import app.katari.sync.client.record.SyncedKind
 
 /** Every kind of record this app version syncs, each after the kinds its records refer to. */
@@ -75,6 +76,7 @@ object SyncKinds {
         ExtensionRepositoryKind,
         InstalledExtensionKind,
         ImportedFontKind,
+        UpscalerModelKind,
         ProfileSettingKind,
         SharedSettingKind,
         ChosenProfileSettingKind,

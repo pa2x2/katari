@@ -75,5 +75,6 @@ class FileContentStore(dataDirectory: Path) {
             FileCategory.COVER -> "covers"
             FileCategory.FONT -> "fonts"
             FileCategory.SUBTITLE -> "subtitles"
+            FileCategory.UPSCALER -> "upscalers"
         }
 }

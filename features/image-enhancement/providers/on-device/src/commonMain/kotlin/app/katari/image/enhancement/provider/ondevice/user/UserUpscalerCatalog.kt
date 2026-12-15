@@ -10,18 +10,12 @@ import app.katari.image.enhancement.api.step.KnownImageEnhancementStep
 import app.katari.image.enhancement.api.user.UserUpscaler
 import app.katari.image.enhancement.api.user.UserUpscalerDescription
 import app.katari.image.enhancement.provider.ondevice.upscaler.NcnnUpscalerStep
+import app.katari.image.enhancement.provider.ondevice.upscaler.UpscalerNet
 import app.katari.image.enhancement.spi.contribution.ImageEnhancementProviderContribution
 import app.katari.model.engine.nets.NcnnNets
-import java.io.File
 
-/** An added model as it is kept: [directory] holds its net, and [border] is the pixels its net reads past its output. */
-internal data class StoredUserUpscaler(
-    val model: UserUpscaler,
-    val directory: File,
-    val border: Int,
-) {
-    val key: String get() = directory.name
-
+/** An added model as it is kept, under [key]. */
+internal data class StoredUserUpscaler(val model: UserUpscaler, val key: String, val net: UpscalerNet) {
     /** The model under the name [synced] gives it; the rest of its description is what this device has. */
     fun named(synced: UserUpscalerDescription?): StoredUserUpscaler =
         if (synced == null) this else copy(model = model.copy(description = model.description.copy(name = synced.name)))
@@ -37,7 +31,7 @@ internal object UserUpscalerCatalog {
         buildAvailability = ImageEnhancementBuildAvailability.Included,
     )
 
-    /** The preset of a model whose files' digest begins with [key], which also names its step and its folder. */
+    /** The preset of a model whose files' digest begins with [key], which also names its step and its package. */
     fun preset(key: String) = ImageEnhancementPresetId("${provider.id.value}.$key")
 
     /** The key of an added model's [preset], or null for any other preset. */
@@ -62,8 +56,8 @@ internal object UserUpscalerCatalog {
                     catalogEntry = step,
                     models = emptyList(),
                     slot = step.id.value,
-                    file = { _, name -> File(stored.directory, name) },
-                    border = stored.border,
+                    net = { stored.net },
+                    border = stored.net.format.border,
                     nets = nets,
                 )
             },

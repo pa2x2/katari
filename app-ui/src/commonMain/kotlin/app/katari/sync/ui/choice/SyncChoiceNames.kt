@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ChromeReaderMode
 import app.katari.icons.materialsymbols.automirroredrounded.Label
+import app.katari.icons.materialsymbols.rounded.AutoAwesome
 import app.katari.icons.materialsymbols.rounded.CollectionsBookmark
 import app.katari.icons.materialsymbols.rounded.Devices
 import app.katari.icons.materialsymbols.rounded.Explore
@@ -39,6 +40,7 @@ internal fun DataGroup.title(): String = stringResource(
         DataGroup.INSTALLED_EXTENSIONS -> MR.strings.installed_extensions
         DataGroup.FONTS -> MR.strings.sync_choice_fonts
         DataGroup.COVERS -> MR.strings.sync_choice_covers
+        DataGroup.UPSCALERS -> MR.strings.sync_choice_upscalers
         DataGroup.CATEGORIES -> MR.strings.categories
     },
 )
@@ -50,6 +52,7 @@ internal fun DataGroup.summary(): String? = when (this) {
     DataGroup.TITLE_CHOICES -> MR.strings.sync_choice_title_choices_summary
     DataGroup.INSTALLED_EXTENSIONS -> MR.strings.sync_choice_installed_extensions_summary
     DataGroup.FONTS -> MR.strings.sync_choice_fonts_summary
+    DataGroup.UPSCALERS -> MR.strings.sync_choice_upscalers_summary
     DataGroup.CATEGORIES -> MR.strings.sync_choice_categories_summary
     DataGroup.EXTENSION_REPOSITORIES, DataGroup.COVERS -> null
 }?.let { stringResource(it) }
@@ -63,6 +66,7 @@ internal val DataGroup.icon: ImageVector
         DataGroup.INSTALLED_EXTENSIONS -> MaterialSymbols.Rounded.Devices
         DataGroup.FONTS -> MaterialSymbols.Rounded.TextFields
         DataGroup.COVERS -> MaterialSymbols.Rounded.Image
+        DataGroup.UPSCALERS -> MaterialSymbols.Rounded.AutoAwesome
         DataGroup.CATEGORIES -> MaterialSymbols.AutoMirroredRounded.Label
     }
 

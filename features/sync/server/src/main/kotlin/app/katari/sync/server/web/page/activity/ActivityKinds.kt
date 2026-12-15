@@ -69,6 +69,7 @@ private val KINDS: Map<String, Pair<ActivityArea, String>> = mapOf(
     "setting.shared.chosen" to (ActivityArea.Settings to "app settings each device chooses"),
     "setting.source" to (ActivityArea.Settings to "source settings"),
     "font.imported" to (ActivityArea.Settings to "fonts"),
+    "upscaler.model" to (ActivityArea.Settings to "upscaling models"),
     "extension.repository" to (ActivityArea.Extensions to "extension repositories"),
     "extension.installed" to (ActivityArea.Extensions to "installed extensions"),
     "device.sync-choices" to (ActivityArea.Sync to "what each device syncs"),

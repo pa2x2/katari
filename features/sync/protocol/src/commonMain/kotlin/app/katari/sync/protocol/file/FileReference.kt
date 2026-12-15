@@ -31,4 +31,8 @@ enum class FileCategory(val since: Int) {
     /** A subtitle added to an episode. */
     @ProtoNumber(3)
     SUBTITLE(since = 4),
+
+    /** One file of an upscaling model the person added. */
+    @ProtoNumber(4)
+    UPSCALER(since = 5),
 }

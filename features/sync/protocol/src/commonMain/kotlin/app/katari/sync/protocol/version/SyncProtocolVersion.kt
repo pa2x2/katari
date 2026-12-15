@@ -11,11 +11,12 @@ package app.katari.sync.protocol.version
  * peer sends only the entries the other side's version has). It also goes up when apps rely on something only newer
  * servers do, as version 2's device messages ([app.katari.sync.protocol.message.DeviceMessage]) and version 3's
  * backups ([app.katari.sync.protocol.backup.AccountBackups]). Version 4 brought added subtitles' files
- * ([app.katari.sync.protocol.file.FileCategory.SUBTITLE]).
+ * ([app.katari.sync.protocol.file.FileCategory.SUBTITLE]), and version 5 added upscaling models' files
+ * ([app.katari.sync.protocol.file.FileCategory.UPSCALER]).
  *
  * Record payloads are not covered: each kind versions its own format
  * ([app.katari.sync.protocol.record.RecordEnvelope.kindVersion]), and the server never needs to understand it.
  */
 object SyncProtocolVersion {
-    const val CURRENT: Int = 4
+    const val CURRENT: Int = 5
 }
