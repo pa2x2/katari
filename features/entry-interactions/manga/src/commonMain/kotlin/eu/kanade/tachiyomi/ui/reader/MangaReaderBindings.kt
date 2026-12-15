@@ -8,6 +8,8 @@ import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.power.PowerSource
+import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.user.UserUpscalers
 import app.katari.entry.interactions.child.EntryChildListFeature
 import app.katari.entry.interactions.manga.download.DownloadCache
 import app.katari.entry.interactions.manga.download.DownloadManager
@@ -27,8 +29,6 @@ import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.entry.viewer.settings.ViewerSettingBinder
-import app.katari.image.enhancement.api.ImageEnhancementFeature
-import app.katari.image.enhancement.api.user.UserUpscalers
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.text.recognition.api.TextRecognitionFeature
 import app.katari.text.recognition.api.host.TextRecognitionHostActions

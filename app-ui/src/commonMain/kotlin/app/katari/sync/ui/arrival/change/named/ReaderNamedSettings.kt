@@ -1,12 +1,12 @@
 package app.katari.sync.ui.arrival.change.named
 
+import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.entry.interactions.media.EntryViewerSettingsFeature
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
-import app.katari.image.enhancement.api.ImageEnhancementFeature
-import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.platform.presentation.platformPresentation
 import app.katari.profiles.core.ProfileStore
 import app.katari.sync.ui.arrival.change.listChange
@@ -92,7 +92,7 @@ private fun mangaReader(
                 stringResource(MR.strings.off)
             } else {
                 imageEnhancement.presets.value.firstOrNull { it.id.value == id }?.displayName
-                    ?: runCatching { ImageEnhancementPresetId(id) }.getOrNull()
+                    ?: runCatching { EnhancementPresetId(id) }.getOrNull()
                         ?.let(imageEnhancement::serverUpscaler)?.name
                     ?: id
             }

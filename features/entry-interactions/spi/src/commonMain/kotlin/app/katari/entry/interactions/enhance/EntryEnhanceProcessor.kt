@@ -1,8 +1,8 @@
 package app.katari.entry.interactions.enhance
 
+import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkProgress
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkResult
-import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
@@ -28,7 +28,7 @@ interface EntryEnhanceProcessor {
     suspend fun enhance(
         entry: Entry,
         chapter: EntryChapter,
-        preset: ImageEnhancementPresetId,
+        preset: EnhancementPresetId,
         onProgress: (EntryChapterWorkProgress) -> Unit,
     ): EntryChapterWorkResult
 

@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.manga.runtime
 
 import app.katari.core.archive.ArchiveOpener
+import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.entry.interactions.enhance.EntryEnhanceProcessor
 import app.katari.entry.interactions.manga.download.DownloadProvider
 import app.katari.entry.interactions.manga.enhancement.artifact.MangaChapterEnhancementStore
@@ -9,7 +10,6 @@ import app.katari.entry.interactions.manga.translation.pages.MangaDownloadedChap
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.runtime.EntryTypeKey
 import app.katari.entry.viewer.settings.ViewerSettingBinder
-import app.katari.image.enhancement.api.ImageEnhancementFeature
 import app.katari.model.artifacts.api.ModelArtifactStore
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer

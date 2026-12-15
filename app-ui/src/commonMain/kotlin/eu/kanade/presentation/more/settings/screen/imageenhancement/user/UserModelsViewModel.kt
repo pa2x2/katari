@@ -2,12 +2,12 @@ package eu.kanade.presentation.more.settings.screen.imageenhancement.user
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.api.user.UserUpscaler
+import app.katari.enhancement.api.user.UserUpscalers
 import app.katari.entry.interactions.media.EntryViewerSettingsFeature
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.viewer.settings.ViewerSettingOverrideRepository
-import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
-import app.katari.image.enhancement.api.user.UserUpscaler
-import app.katari.image.enhancement.api.user.UserUpscalers
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -33,8 +33,8 @@ class UserModelsViewModel(
     private val setting = viewerSettings().destinations.map { it.settings }
         .filterIsInstance<MangaReaderSettings>().first().display.imageEnhancementPreset
 
-    val opened: StateFlow<ImageEnhancementPresetId?>
-        field = MutableStateFlow<ImageEnhancementPresetId?>(null)
+    val opened: StateFlow<EnhancementPresetId?>
+        field = MutableStateFlow<EnhancementPresetId?>(null)
 
     val removing: StateFlow<ModelRemoval?>
         field = MutableStateFlow<ModelRemoval?>(null)

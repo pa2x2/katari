@@ -10,7 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import app.katari.image.enhancement.api.user.UserUpscaler
+import app.katari.enhancement.api.user.UserUpscaler
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.dialog.Dialog

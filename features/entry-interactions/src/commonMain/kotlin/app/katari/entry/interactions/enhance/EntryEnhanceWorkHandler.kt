@@ -1,13 +1,13 @@
 package app.katari.entry.interactions.enhance
 
+import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkHandler
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkProgress
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkResult
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkSetup
-import app.katari.image.enhancement.api.ImageEnhancementFeature
-import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -56,7 +56,7 @@ internal class EntryEnhanceWorkHandler(
         onProgress: (EntryChapterWorkProgress) -> Unit,
     ): EntryChapterWorkResult {
         if (setup.isEmpty()) return EntryChapterWorkResult.Failed(EntryChapterWorkFailure.SetupRequired)
-        return enhance.enhance(entry, chapter, ImageEnhancementPresetId(setup), onProgress)
+        return enhance.enhance(entry, chapter, EnhancementPresetId(setup), onProgress)
     }
 
     override suspend fun deleteResults(entry: Entry, chapters: List<EntryChapter>) {

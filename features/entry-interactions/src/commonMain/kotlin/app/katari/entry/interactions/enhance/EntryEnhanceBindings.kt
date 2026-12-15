@@ -1,9 +1,9 @@
 package app.katari.entry.interactions.enhance
 
+import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFeatures
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkHandler
 import app.katari.entry.interactions.runtime.EntryInteractions
-import app.katari.image.enhancement.api.ImageEnhancementFeature
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo

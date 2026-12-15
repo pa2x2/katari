@@ -1,7 +1,7 @@
 package app.katari.sync.ui.arrival.change.named
 
+import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.entry.interactions.media.EntryViewerSettingsFeature
-import app.katari.image.enhancement.api.ImageEnhancementFeature
 import app.katari.profiles.core.ProfileStore
 import app.katari.translation.api.host.TranslationHostActions
 import app.katari.tts.api.host.TtsHostActions

@@ -9,6 +9,8 @@ import androidx.lifecycle.viewModelScope
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.power.PowerSource
+import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.user.UserUpscalers
 import app.katari.entry.interactions.child.EntryChildListFeature
 import app.katari.entry.interactions.manga.download.DownloadCache
 import app.katari.entry.interactions.manga.download.DownloadManager
@@ -54,8 +56,6 @@ import app.katari.entry.viewer.settings.ViewerSettingBinding
 import app.katari.entry.viewer.settings.ViewerSettingSource
 import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
 import app.katari.entry.viewer.settings.updateEntry
-import app.katari.image.enhancement.api.ImageEnhancementFeature
-import app.katari.image.enhancement.api.user.UserUpscalers
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.text.recognition.api.TextRecognitionFeature

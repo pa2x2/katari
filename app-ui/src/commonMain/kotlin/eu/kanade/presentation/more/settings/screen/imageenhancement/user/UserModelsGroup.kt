@@ -1,8 +1,8 @@
 package eu.kanade.presentation.more.settings.screen.imageenhancement.user
 
 import androidx.compose.runtime.Composable
-import app.katari.image.enhancement.api.user.UserUpscaler
-import app.katari.image.enhancement.api.user.UserUpscalerAdding
+import app.katari.enhancement.api.user.UserUpscaler
+import app.katari.enhancement.api.user.UserUpscalerAdding
 import app.katari.model.artifacts.ui.state.formatModelArtifactSize
 import app.katari.presentation.kit.progress.LoadingIndicator
 import eu.kanade.presentation.more.settings.Preference

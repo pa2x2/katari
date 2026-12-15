@@ -1,15 +1,15 @@
 package app.katari.entry.interactions.manga.reader.image.enhancement
 
+import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.preparation.ImageEnhancementPreparation
+import app.katari.enhancement.api.preparation.ImageEnhancementRequirement
+import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.api.request.ImageEnhancementRequest
+import app.katari.enhancement.api.result.ImageEnhancementExecution
+import app.katari.enhancement.api.result.KeptEnhancedImages
+import app.katari.enhancement.ui.status.ImageEnhancementHold
+import app.katari.enhancement.ui.status.ImageEnhancementHolds
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
-import app.katari.image.enhancement.api.ImageEnhancementFeature
-import app.katari.image.enhancement.api.preparation.ImageEnhancementPreparation
-import app.katari.image.enhancement.api.preparation.ImageEnhancementRequirement
-import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
-import app.katari.image.enhancement.api.request.ImageEnhancementRequest
-import app.katari.image.enhancement.api.result.ImageEnhancementExecution
-import app.katari.image.enhancement.api.result.KeptEnhancedImages
-import app.katari.image.enhancement.ui.status.ImageEnhancementHold
-import app.katari.image.enhancement.ui.status.ImageEnhancementHolds
 import app.katari.model.image.ImageSize
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,7 +27,7 @@ import kotlin.math.ceil
  */
 internal class PageEnhancer(
     private val feature: ImageEnhancementFeature,
-    private val preset: ImageEnhancementPresetId,
+    private val preset: EnhancementPresetId,
     private val displayProfile: ByteArray?,
     private val page: ReaderPage,
     private val enhancing: MutableStateFlow<List<ReaderPage>>,

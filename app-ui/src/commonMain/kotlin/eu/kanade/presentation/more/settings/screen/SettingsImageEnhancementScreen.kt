@@ -11,16 +11,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.core.image.draw.ImageScaling
 import app.katari.core.image.draw.runtimeShadersSupported
+import app.katari.enhancement.ui.preset.EnhancementPresetDialog
+import app.katari.enhancement.ui.preset.EnhancementPresetStatus
+import app.katari.enhancement.ui.preset.enhancementPresetSummary
+import app.katari.enhancement.ui.preset.observePresetModels
+import app.katari.enhancement.ui.preset.observePresetStatus
+import app.katari.enhancement.ui.user.UserUpscalerPickerDialogs
+import app.katari.enhancement.ui.user.rememberUserUpscalerPicker
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.titleRes
 import app.katari.entry.viewer.settings.asProfilePreference
-import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetDialog
-import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
-import app.katari.image.enhancement.ui.preset.imageEnhancementPresetSummary
-import app.katari.image.enhancement.ui.preset.observePresetModels
-import app.katari.image.enhancement.ui.preset.observePresetStatus
-import app.katari.image.enhancement.ui.user.UserUpscalerPickerDialogs
-import app.katari.image.enhancement.ui.user.rememberUserUpscalerPicker
 import app.katari.model.artifacts.ui.approval.ModelArtifactDownloadApprovalDialog
 import app.katari.model.artifacts.ui.usage.observeStoredModels
 import app.katari.model.compute.ui.ModelComputeDialog
@@ -73,7 +73,7 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
         val userModels = metroViewModel<UserModelsViewModel>()
         val status by remember(feature, store, userModels, preset) {
             feature.observePresetStatus(store, userModels.upscalers, preset)
-        }.collectAsState(ImageEnhancementPresetStatus.Off)
+        }.collectAsState(EnhancementPresetStatus.Off)
         val stored by remember(store, graph) { store.observeStoredModels(graph.modelArtifactUsers) }
             .collectAsState(null)
         val compute = metroViewModel<ModelComputeViewModel>()
@@ -93,7 +93,7 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
             val modelStates by remember(feature, store) {
                 feature.observePresetModels(store)
             }.collectAsState(emptyMap())
-            ImageEnhancementPresetDialog(
+            EnhancementPresetDialog(
                 feature = feature,
                 upscalers = userModels.upscalers,
                 modelStates = modelStates,
@@ -106,7 +106,7 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
                 onDismissRequest = { choosingPreset = false },
             )
         }
-        val failed = (status as? ImageEnhancementPresetStatus.Models)?.takeIf { it.failure != null }
+        val failed = (status as? EnhancementPresetStatus.Models)?.takeIf { it.failure != null }
         if (retrying && failed != null) {
             ModelArtifactDownloadApprovalDialog(
                 artifacts = failed.toDownload,
@@ -125,7 +125,7 @@ class SettingsImageEnhancementScreen : SearchableSettings() {
                 preferenceItems = listOf(
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.pref_image_upscaling),
-                        subtitle = imageEnhancementPresetSummary(status),
+                        subtitle = enhancementPresetSummary(status),
                         storedPreference = presetPreference,
                         // A failed download is retried from its row, as the download screens retry theirs
                         onClick = { if (failed != null) retrying = true else choosingPreset = true },

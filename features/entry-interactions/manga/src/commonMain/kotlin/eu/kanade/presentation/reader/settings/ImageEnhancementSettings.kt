@@ -10,14 +10,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import app.katari.enhancement.api.provider.runs
+import app.katari.enhancement.ui.preset.EnhancementPresetStatus
+import app.katari.enhancement.ui.status.ImageEnhancementStatusRow
+import app.katari.enhancement.ui.user.UserUpscalerPickerDialogs
+import app.katari.enhancement.ui.user.rememberUserUpscalerPicker
 import app.katari.entry.interactions.manga.reader.image.enhancement.ReaderPageEnhancement
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
-import app.katari.image.enhancement.api.provider.runs
-import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
-import app.katari.image.enhancement.ui.status.ImageEnhancementStatusRow
-import app.katari.image.enhancement.ui.user.UserUpscalerPickerDialogs
-import app.katari.image.enhancement.ui.user.rememberUserUpscalerPicker
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -42,7 +42,7 @@ internal fun ImageEnhancementSettings(
 
     val all by feature.presets.collectAsState()
     val presets = remember(all) { all.filter { feature.runs(it) } }
-    val missing = (status as? ImageEnhancementPresetStatus.Unavailable)?.takeIf { it.missing != null }
+    val missing = (status as? EnhancementPresetStatus.Unavailable)?.takeIf { it.missing != null }
     val scope = rememberCoroutineScope()
     val off = stringResource(MR.strings.off)
     val picker = rememberUserUpscalerPicker(enhancement.userUpscalers, enhancement.files)

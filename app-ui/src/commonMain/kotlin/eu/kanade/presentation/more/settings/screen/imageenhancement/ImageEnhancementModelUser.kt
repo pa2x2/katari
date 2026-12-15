@@ -1,10 +1,10 @@
 package eu.kanade.presentation.more.settings.screen.imageenhancement
 
 import androidx.compose.runtime.Composable
+import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.entry.interactions.media.EntryViewerSettingsFeature
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
-import app.katari.image.enhancement.api.ImageEnhancementFeature
-import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.model.artifacts.api.descriptor.ModelArtifactId
 import app.katari.model.artifacts.ui.usage.ModelArtifactUse
 import app.katari.model.artifacts.ui.usage.ModelArtifactUser
@@ -36,7 +36,7 @@ class ImageEnhancementModelUser(
             .firstOrNull() ?: return flowOf(emptyMap())
         return manga.display.imageEnhancementPreset.profilePreference.changes().map { preset ->
             if (preset.isEmpty()) return@map emptyMap()
-            feature.models(ImageEnhancementPresetId(preset)).associate { it.id to UpscalingUse }
+            feature.models(EnhancementPresetId(preset)).associate { it.id to UpscalingUse }
         }
     }
 

@@ -3,20 +3,20 @@ package eu.kanade.presentation.more.settings.screen.imageenhancement.compare
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.preparation.ImageEnhancementPreparation
+import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.api.request.ImageEnhancementRequest
+import app.katari.enhancement.api.result.ImageEnhancementExecution
+import app.katari.enhancement.api.user.UserUpscalers
+import app.katari.enhancement.ui.image.decodeWhole
+import app.katari.enhancement.ui.preset.EnhancementPresetStatus
+import app.katari.enhancement.ui.preset.observePresetStatus
+import app.katari.enhancement.ui.status.ImageEnhancementHolds
 import app.katari.entry.interactions.media.EntryViewerSettingsFeature
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.asProfilePreference
-import app.katari.image.enhancement.api.ImageEnhancementFeature
-import app.katari.image.enhancement.api.preparation.ImageEnhancementPreparation
-import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
-import app.katari.image.enhancement.api.request.ImageEnhancementRequest
-import app.katari.image.enhancement.api.result.ImageEnhancementExecution
-import app.katari.image.enhancement.api.user.UserUpscalers
-import app.katari.image.enhancement.ui.image.decodeWhole
-import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
-import app.katari.image.enhancement.ui.preset.observePresetStatus
-import app.katari.image.enhancement.ui.status.ImageEnhancementHolds
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.ui.di.AppUiScope
@@ -70,12 +70,12 @@ class ImageEnhancementCompareViewModel(
 
     val holds = ImageEnhancementHolds(feature)
 
-    val status: StateFlow<ImageEnhancementPresetStatus> = preset.changes()
+    val status: StateFlow<EnhancementPresetStatus> = preset.changes()
         .flatMapLatest { feature.observePresetStatus(store, userUpscalers, it) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, ImageEnhancementPresetStatus.Off)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, EnhancementPresetStatus.Off)
 
     private val runnablePreset = status
-        .map { status -> (status as? ImageEnhancementPresetStatus.Models)?.takeIf { it.ready }?.preset?.id }
+        .map { status -> (status as? EnhancementPresetStatus.Models)?.takeIf { it.ready }?.preset?.id }
         .distinctUntilChanged()
 
     /** Null until a picture is picked. */
@@ -107,7 +107,7 @@ class ImageEnhancementCompareViewModel(
 
     fun download(approvals: List<ModelArtifactDownloadApproval>) = approvals.forEach(store::download)
 
-    private suspend fun enhance(picture: PickedImage, preset: ImageEnhancementPresetId): ImageComparison.Outcome {
+    private suspend fun enhance(picture: PickedImage, preset: EnhancementPresetId): ImageComparison.Outcome {
         val preparation = feature.prepare(ImageEnhancementRequest(picture.pixels, preset))
         holds.heldBy(preparation)?.let(holds::report)
         val ready = preparation as? ImageEnhancementPreparation.Ready

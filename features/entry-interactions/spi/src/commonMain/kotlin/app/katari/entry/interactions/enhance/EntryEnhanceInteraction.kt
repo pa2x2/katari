@@ -1,10 +1,10 @@
 package app.katari.entry.interactions.enhance
 
+import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkProgress
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkResult
 import app.katari.entry.interactions.runtime.combinedLatestUnit
 import app.katari.entry.interactions.runtime.requireProcessor
-import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -28,7 +28,7 @@ interface EntryEnhanceInteraction {
     suspend fun enhance(
         entry: Entry,
         chapter: EntryChapter,
-        preset: ImageEnhancementPresetId,
+        preset: EnhancementPresetId,
         onProgress: (EntryChapterWorkProgress) -> Unit,
     ): EntryChapterWorkResult
 
@@ -53,7 +53,7 @@ internal class EntryEnhanceInteractionDispatch(
     override suspend fun enhance(
         entry: Entry,
         chapter: EntryChapter,
-        preset: ImageEnhancementPresetId,
+        preset: EnhancementPresetId,
         onProgress: (EntryChapterWorkProgress) -> Unit,
     ): EntryChapterWorkResult =
         processors.requireProcessor("enhance", entry.type).enhance(entry, chapter, preset, onProgress)

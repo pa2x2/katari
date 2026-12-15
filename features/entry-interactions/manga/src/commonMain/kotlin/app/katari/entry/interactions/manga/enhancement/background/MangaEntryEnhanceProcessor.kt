@@ -1,6 +1,13 @@
 package app.katari.entry.interactions.manga.enhancement.background
 
 import app.katari.core.image.decode.ImageRegionDecoder
+import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.preparation.ImageEnhancementPreparation
+import app.katari.enhancement.api.preparation.ImageEnhancementRequirement
+import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.api.request.ImageEnhancementRequest
+import app.katari.enhancement.api.result.ImageEnhancementExecution
+import app.katari.enhancement.api.result.KeptEnhancedImages
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkProgress
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkResult
@@ -11,13 +18,6 @@ import app.katari.entry.interactions.manga.reader.image.enhancement.PageFileImag
 import app.katari.entry.interactions.manga.reader.image.source.isAnimatedPage
 import app.katari.entry.interactions.manga.translation.pages.MangaDownloadedChapterPages
 import app.katari.entry.interactions.manga.translation.pages.MangaDownloadedPage
-import app.katari.image.enhancement.api.ImageEnhancementFeature
-import app.katari.image.enhancement.api.preparation.ImageEnhancementPreparation
-import app.katari.image.enhancement.api.preparation.ImageEnhancementRequirement
-import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
-import app.katari.image.enhancement.api.request.ImageEnhancementRequest
-import app.katari.image.enhancement.api.result.ImageEnhancementExecution
-import app.katari.image.enhancement.api.result.KeptEnhancedImages
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.image.ImageContentKey
 import kotlinx.coroutines.flow.Flow
@@ -51,7 +51,7 @@ internal class MangaEntryEnhanceProcessor(
     override val changes: Flow<Unit> = flow { emitAll(store().changes) }
 
     override suspend fun prepare(entry: Entry): EntryEnhancePreparation {
-        val preset = seriesPreset(entry).first().takeIf(String::isNotEmpty)?.let(::ImageEnhancementPresetId)
+        val preset = seriesPreset(entry).first().takeIf(String::isNotEmpty)?.let(::EnhancementPresetId)
             ?: return EntryEnhancePreparation.Off
         val known = feature().presets.value.any { it.id == preset }
         val missing = feature().models(preset).any { models().installed(it) == null }
@@ -62,7 +62,7 @@ internal class MangaEntryEnhanceProcessor(
         seriesPreset(entry).map(String::isNotEmpty).distinctUntilChanged()
 
     override suspend fun enhancedChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long> {
-        val preset = seriesPreset(entry).first().takeIf(String::isNotEmpty)?.let(::ImageEnhancementPresetId)
+        val preset = seriesPreset(entry).first().takeIf(String::isNotEmpty)?.let(::EnhancementPresetId)
             ?: return emptySet()
         val source = sourceManager.get(entry.source) ?: return emptySet()
         return store().enhancedChapters(chapters, entry, source, preset)
@@ -71,7 +71,7 @@ internal class MangaEntryEnhanceProcessor(
     override suspend fun enhance(
         entry: Entry,
         chapter: EntryChapter,
-        preset: ImageEnhancementPresetId,
+        preset: EnhancementPresetId,
         onProgress: (EntryChapterWorkProgress) -> Unit,
     ): EntryChapterWorkResult {
         // The queue resumes in the background, possibly as the process starts and before the sources have loaded
@@ -109,7 +109,7 @@ internal class MangaEntryEnhanceProcessor(
     /** Keeps [page] enhanced with [preset] in [kept]; returns why it couldn't be, or null once it is. */
     private suspend fun enhance(
         page: MangaDownloadedPage,
-        preset: ImageEnhancementPresetId,
+        preset: EnhancementPresetId,
         kept: KeptEnhancedImages,
     ): EntryChapterWorkFailure? {
         val bytes = withIOContext { page.read() }

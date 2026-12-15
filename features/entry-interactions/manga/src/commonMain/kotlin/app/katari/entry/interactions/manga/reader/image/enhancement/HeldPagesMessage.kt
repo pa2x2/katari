@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import app.katari.image.enhancement.ui.status.ImageEnhancementDisclosureDialog
-import app.katari.image.enhancement.ui.status.ImageEnhancementHold
+import app.katari.enhancement.ui.status.ImageEnhancementDisclosureDialog
+import app.katari.enhancement.ui.status.ImageEnhancementHold
 import app.katari.presentation.kit.feedback.MessageAction
 import app.katari.presentation.kit.feedback.ScreenMessages
 import tachiyomi.i18n.*

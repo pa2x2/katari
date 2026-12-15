@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.manga.enhancement.artifact
 
-import app.katari.image.enhancement.api.result.KeptEnhancedImages
+import app.katari.enhancement.api.result.KeptEnhancedImages
 import tachiyomi.core.common.storage.StorageFile
 import java.io.IOException
 import java.io.InputStream

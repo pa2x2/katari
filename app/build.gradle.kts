@@ -298,9 +298,9 @@ dependencies {
     implementation(dependencies.project(mapOf("path" to projects.features.models.engine.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.models.artifactStore.runtime.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.models.artifactStore.ui.path)))
-    implementation(dependencies.project(mapOf("path" to projects.features.imageEnhancement.runtime.path)))
-    implementation(dependencies.project(mapOf("path" to projects.features.imageEnhancement.providers.onDevice.path)))
-    implementation(dependencies.project(mapOf("path" to projects.features.imageEnhancement.providers.sdWebui.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.enhancement.runtime.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.enhancement.providers.onDevice.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.enhancement.providers.sdWebui.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.textRecognition.runtime.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.textRecognition.providers.openModels.path)))
     // ML Kit needs Google Play services, so FOSS builds only list it.
