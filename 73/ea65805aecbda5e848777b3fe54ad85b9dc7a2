@@ -1,0 +1,141 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/MoreScreen.kt
+  s_008ad8c73df04c::t_70d62a531419ae 18,33,41,99,102-116,118
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/more/MoreTab.kt
+  s_cdaa7a49b38b3e::t_65ef9652ea9c30 38,41
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/more/MoreViewModel.kt
+  s_cdaa7a49b38b3e::t_14c9f31a5da356 14-16,29,38,42
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/queues/QueuesState.kt
+  s_cdaa7a49b38b3e::t_56405eb93c2f89 1,3-4,6,8-9,12-19,22-32,34-53
+core/i18n/src/commonMain/moko-resources/ar/plurals.xml
+  s_cdaa7a49b38b3e::t_830a9df59695f9 27
+core/i18n/src/commonMain/moko-resources/as/plurals.xml
+  s_cdaa7a49b38b3e::t_3f3739ac90ad5d 31
+core/i18n/src/commonMain/moko-resources/base/plurals.xml
+  s_cdaa7a49b38b3e::t_75f97c869b9a0e 200
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_cdaa7a49b38b3e::t_dad33ab3c96bbc 3165
+core/i18n/src/commonMain/moko-resources/be/plurals.xml
+  s_cdaa7a49b38b3e::t_bdb38f2a4cbeea 33
+core/i18n/src/commonMain/moko-resources/bg/plurals.xml
+  s_cdaa7a49b38b3e::t_ca75c38f274933 15
+core/i18n/src/commonMain/moko-resources/bn/plurals.xml
+  s_cdaa7a49b38b3e::t_9b29878bb65f6f 35
+core/i18n/src/commonMain/moko-resources/ca/plurals.xml
+  s_cdaa7a49b38b3e::t_c6275afafb7bb1 23
+core/i18n/src/commonMain/moko-resources/cs/plurals.xml
+  s_cdaa7a49b38b3e::t_5772db5871987d 15
+core/i18n/src/commonMain/moko-resources/cv/plurals.xml
+  s_cdaa7a49b38b3e::t_6dcfb3ef8dcc66 31
+core/i18n/src/commonMain/moko-resources/de/plurals.xml
+  s_cdaa7a49b38b3e::t_58887f5f565047 19
+core/i18n/src/commonMain/moko-resources/el/plurals.xml
+  s_cdaa7a49b38b3e::t_ff5b2f14b61147 19
+core/i18n/src/commonMain/moko-resources/eo/plurals.xml
+  s_cdaa7a49b38b3e::t_12f4b86bfb2047 27
+core/i18n/src/commonMain/moko-resources/es/plurals.xml
+  s_cdaa7a49b38b3e::t_594cbae6f5102e 23
+core/i18n/src/commonMain/moko-resources/eu/plurals.xml
+  s_cdaa7a49b38b3e::t_1ab94404622b01 19
+core/i18n/src/commonMain/moko-resources/fa/plurals.xml
+  s_cdaa7a49b38b3e::t_7c6938535f87b4 23
+core/i18n/src/commonMain/moko-resources/fi/plurals.xml
+  s_cdaa7a49b38b3e::t_51c4d9c523832a 19
+core/i18n/src/commonMain/moko-resources/fil/plurals.xml
+  s_cdaa7a49b38b3e::t_baa7680bf5296e 27
+core/i18n/src/commonMain/moko-resources/fr/plurals.xml
+  s_cdaa7a49b38b3e::t_1399f0ae9fc28f 23
+core/i18n/src/commonMain/moko-resources/gl/plurals.xml
+  s_cdaa7a49b38b3e::t_0325793b46cd6f 11
+core/i18n/src/commonMain/moko-resources/he/plurals.xml
+  s_cdaa7a49b38b3e::t_3f95e6dedd0b97 38
+core/i18n/src/commonMain/moko-resources/hi/plurals.xml
+  s_cdaa7a49b38b3e::t_ac1dd187d28904 19
+core/i18n/src/commonMain/moko-resources/hr/plurals.xml
+  s_cdaa7a49b38b3e::t_ab592ff9810ebe 18
+core/i18n/src/commonMain/moko-resources/hu/plurals.xml
+  s_cdaa7a49b38b3e::t_17b24c6515e97d 31
+core/i18n/src/commonMain/moko-resources/in/plurals.xml
+  s_cdaa7a49b38b3e::t_2cc05bf087ccf8 15
+core/i18n/src/commonMain/moko-resources/it/plurals.xml
+  s_cdaa7a49b38b3e::t_93c568d5a9d0cc 23
+core/i18n/src/commonMain/moko-resources/ja/plurals.xml
+  s_cdaa7a49b38b3e::t_fb97dcdb8e92b4 9
+core/i18n/src/commonMain/moko-resources/kk/plurals.xml
+  s_cdaa7a49b38b3e::t_29ede9efe51303 19
+core/i18n/src/commonMain/moko-resources/ko/plurals.xml
+  s_cdaa7a49b38b3e::t_12ff8c197cf7a3 3
+core/i18n/src/commonMain/moko-resources/lt/plurals.xml
+  s_cdaa7a49b38b3e::t_2acf431f1f427e 51
+core/i18n/src/commonMain/moko-resources/lv/plurals.xml
+  s_cdaa7a49b38b3e::t_4f092acc610aa6 23
+core/i18n/src/commonMain/moko-resources/ms/plurals.xml
+  s_cdaa7a49b38b3e::t_75a2b9e65b7fab 15
+core/i18n/src/commonMain/moko-resources/nb-rNO/plurals.xml
+  s_cdaa7a49b38b3e::t_c54249d9f2d8dd 19
+core/i18n/src/commonMain/moko-resources/ne/plurals.xml
+  s_cdaa7a49b38b3e::t_1335777684760b 31
+core/i18n/src/commonMain/moko-resources/nl/plurals.xml
+  s_cdaa7a49b38b3e::t_ffa97244f6ae4c 19
+core/i18n/src/commonMain/moko-resources/pl/plurals.xml
+  s_cdaa7a49b38b3e::t_d76863e68d28fe 33
+core/i18n/src/commonMain/moko-resources/pt-rBR/plurals.xml
+  s_cdaa7a49b38b3e::t_5fca80c0819504 23
+core/i18n/src/commonMain/moko-resources/pt/plurals.xml
+  s_cdaa7a49b38b3e::t_84c9c3e10f84d3 23
+core/i18n/src/commonMain/moko-resources/ro/plurals.xml
+  s_cdaa7a49b38b3e::t_4a6671022dc5ce 23
+core/i18n/src/commonMain/moko-resources/ru/plurals.xml
+  s_cdaa7a49b38b3e::t_5a19f636ebdd34 27
+core/i18n/src/commonMain/moko-resources/sa/plurals.xml
+  s_cdaa7a49b38b3e::t_7cef9ecfdc2f57 23
+core/i18n/src/commonMain/moko-resources/sc/plurals.xml
+  s_cdaa7a49b38b3e::t_7fac1563eaa7d9 19
+core/i18n/src/commonMain/moko-resources/sk/plurals.xml
+  s_cdaa7a49b38b3e::t_ae2b67b5f81414 27
+core/i18n/src/commonMain/moko-resources/sq/plurals.xml
+  s_cdaa7a49b38b3e::t_908df46db37d3a 15
+core/i18n/src/commonMain/moko-resources/sr/plurals.xml
+  s_cdaa7a49b38b3e::t_6743df53a21f02 48
+core/i18n/src/commonMain/moko-resources/sv/plurals.xml
+  s_cdaa7a49b38b3e::t_1e43e1ee3b8162 19
+core/i18n/src/commonMain/moko-resources/th/plurals.xml
+  s_cdaa7a49b38b3e::t_eb2a4905c0012b 15
+core/i18n/src/commonMain/moko-resources/tr/plurals.xml
+  s_cdaa7a49b38b3e::t_f5450c000b4f20 19
+core/i18n/src/commonMain/moko-resources/uk/plurals.xml
+  s_cdaa7a49b38b3e::t_d3bb25a92001aa 33
+core/i18n/src/commonMain/moko-resources/vi/plurals.xml
+  s_cdaa7a49b38b3e::t_45a5daa115f56b 24
+core/i18n/src/commonMain/moko-resources/zh-rCN/plurals.xml
+  s_cdaa7a49b38b3e::t_ad125aa5581689 15
+core/i18n/src/commonMain/moko-resources/zh-rTW/plurals.xml
+  s_cdaa7a49b38b3e::t_69db973d05aed2 9
+core/icons/material-symbols/src/commonMain/valkyrieResources/rounded/stacks.svg
+  s_cdaa7a49b38b3e::t_d6e7f1f74d821e 1-6
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/home/navigation/HomeSidebar.kt
+  s_cdaa7a49b38b3e::t_62c0ba867f97e4 21,50-51,99,121,154-155,158,160-161,164-165,168,178,181
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "73ea65805aecbda5e848777b3fe54ad85b9dc7a2",
+  "prompts": {},
+  "sessions": {
+    "s_008ad8c73df04c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "801c491c-2b3e-4358-83d6-24e3bea3e677",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_cdaa7a49b38b3e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6bc4e468-5697-4b38-9b22-f0afb52d4109",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
