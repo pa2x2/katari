@@ -29,6 +29,7 @@ import eu.kanade.presentation.library.update.labelRes
 import eu.kanade.presentation.library.update.sourcePauseEndText
 import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import eu.kanade.tachiyomi.ui.entry.updates.EntryUpdatesViewModel
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.model.Entry
@@ -56,7 +57,7 @@ fun EntryUpdatesPopover(
     releaseEstimate: String,
     newChapters: EntryNewChapters?,
     downloadSetNote: StringResource?,
-    newChaptersWorkTitle: (EntryChapterWorkKind) -> StringResource?,
+    chapterWork: (EntryChapterWorkKind) -> ChapterWorkPresentation?,
     onModeSelected: (EntryRuleMode) -> Unit,
     onNewChapterModeSelected: (EntryNewChapterAction, EntryRuleMode) -> Unit,
     onResumeSource: (Long) -> Unit,
@@ -107,7 +108,7 @@ fun EntryUpdatesPopover(
                         newChapters = newChapters,
                         categories = categories,
                         downloadSetNote = downloadSetNote,
-                        workTitle = newChaptersWorkTitle,
+                        chapterWork = chapterWork,
                         onModeSelected = onNewChapterModeSelected,
                     )
                 }

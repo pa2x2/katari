@@ -18,6 +18,9 @@ import dev.zacsweers.metro.IntoMap
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.source.entry.EntryType
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import tachiyomi.domain.source.service.SourceManager
 
 /** Enhancing the pages of downloaded manga chapters, which every platform does the same way. */
@@ -45,8 +48,10 @@ object MangaEnhanceBindings {
         pages = { MangaDownloadedChapterPages(archives, downloadProvider()) },
         feature = feature,
         models = models,
+        // The entry's overrides load before its binding starts, so the first value is already the series' own
         seriesPreset = { entry ->
-            binder().resolve(settings().display.imageEnhancementPreset, entry.id).effectiveValue
+            flow { emitAll(binder().initializeEntry(entry.id).bind(settings().display.imageEnhancementPreset).state) }
+                .map { it.effectiveValue }
         },
     )
 

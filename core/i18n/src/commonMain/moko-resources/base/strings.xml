@@ -1168,6 +1168,7 @@
     <string name="entry_download_new_not_in_library">Downloaded only once it\'s in your library</string>
     <string name="entry_download_set_for_translate">Download new chapters is set to Always so they can be translated</string>
     <string name="entry_download_set_for_enhance">Download new chapters is set to Always so they can be enhanced</string>
+    <string name="entry_enhance_upscaling_off">Upscaling is off for this series. Turn it on in the reader\'s Appearance tab.</string>
     <string name="chapter_work_new_always">New chapters and chapters you download</string>
     <string name="chapter_work_new_by_default">New chapters, as Settings choose</string>
     <string name="chapter_work_new_off_by_default">None, as Settings choose</string>

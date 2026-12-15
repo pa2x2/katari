@@ -52,13 +52,15 @@ data class EntryNewChapterDownload(val mode: EntryRuleMode, val rule: EntryAutom
 
 /**
  * [worksOn] whether the kind takes the new chapters automatic download fetches; [onByDefault] whether Settings turn it
- * on for entries that follow the library's rules.
+ * on for entries that follow the library's rules; [turnedOff] whether a setting of the entry's own turns the kind off,
+ * which keeps [mode] from being changed until it turns it on.
  */
 data class EntryNewChapterWork(
     val kind: EntryChapterWorkKind,
     val mode: EntryRuleMode,
     val worksOn: Boolean,
     val onByDefault: Boolean,
+    val turnedOff: Boolean,
 )
 
 /** Which rule decides whether automatic download takes an entry's new chapters. */

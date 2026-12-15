@@ -21,8 +21,11 @@ import app.katari.image.enhancement.api.result.KeptEnhancedImages
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.image.ImageContentKey
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import logcat.LogPriority
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
@@ -42,18 +45,21 @@ internal class MangaEntryEnhanceProcessor(
     private val pages: () -> MangaDownloadedChapterPages,
     private val feature: () -> ImageEnhancementFeature,
     private val models: () -> ModelArtifactStore,
-    private val seriesPreset: suspend (Entry) -> String,
+    private val seriesPreset: (Entry) -> Flow<String>,
 ) : EntryEnhanceProcessor {
 
     override val changes: Flow<Unit> = flow { emitAll(store().changes) }
 
     override suspend fun prepare(entry: Entry): EntryEnhancePreparation {
-        val preset = seriesPreset(entry).takeIf(String::isNotEmpty)?.let(::ImageEnhancementPresetId)
+        val preset = seriesPreset(entry).first().takeIf(String::isNotEmpty)?.let(::ImageEnhancementPresetId)
             ?: return EntryEnhancePreparation.Off
         val known = feature().presets.any { it.id == preset }
         val missing = feature().models(preset).any { models().installed(it) == null }
         return if (known && !missing) EntryEnhancePreparation.Ready(preset) else EntryEnhancePreparation.NeedsSetup
     }
+
+    override fun upscalingOn(entry: Entry): Flow<Boolean> =
+        seriesPreset(entry).map(String::isNotEmpty).distinctUntilChanged()
 
     override suspend fun enhancedChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long> {
         val source = sourceManager.get(entry.source) ?: return emptySet()

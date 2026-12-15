@@ -9,6 +9,7 @@ import app.katari.entry.interactions.chapterwork.EntryChapterWorkSetup
 import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -34,6 +35,8 @@ internal class EntryEnhanceWorkHandler(
             EntryEnhancePreparation.NeedsSetup -> EntryChapterWorkSetup.NeedsUser
             EntryEnhancePreparation.Off -> EntryChapterWorkSetup.Off
         }
+
+    override fun turnedOff(entry: Entry): Flow<Boolean> = enhance.upscalingOn(entry).map { !it }
 
     override fun usesNetwork(setup: String): Boolean = false
 

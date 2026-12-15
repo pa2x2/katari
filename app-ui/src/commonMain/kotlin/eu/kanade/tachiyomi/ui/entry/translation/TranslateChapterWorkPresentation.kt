@@ -49,6 +49,8 @@ class TranslateChapterWorkPresentation(
 
     override val downloadSetForNewChapters = MR.strings.entry_download_set_for_translate
 
+    override val turnedOffForEntry: StringResource? = null
+
     override val doneStatus = MR.strings.chapter_translation_translated
 
     override val queuedStatus = MR.strings.chapter_translation_queued

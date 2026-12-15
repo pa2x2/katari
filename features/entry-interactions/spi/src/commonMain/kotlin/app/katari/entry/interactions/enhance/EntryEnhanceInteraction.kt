@@ -7,6 +7,7 @@ import app.katari.entry.interactions.runtime.requireProcessor
 import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -18,6 +19,9 @@ interface EntryEnhanceInteraction {
     val changes: Flow<Unit>
 
     suspend fun prepare(entry: Entry): EntryEnhancePreparation
+
+    /** Whether [entry]'s upscaling is on, which enhancing its chapters needs; false for a type with no enhancement. */
+    fun upscalingOn(entry: Entry): Flow<Boolean>
 
     suspend fun enhancedChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long>
 
@@ -40,6 +44,8 @@ internal class EntryEnhanceInteractionDispatch(
 
     override suspend fun prepare(entry: Entry): EntryEnhancePreparation =
         processors.requireProcessor("prepare enhancement", entry.type).prepare(entry)
+
+    override fun upscalingOn(entry: Entry): Flow<Boolean> = processors[entry.type]?.upscalingOn(entry) ?: flowOf(false)
 
     override suspend fun enhancedChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long> =
         processors[entry.type]?.enhancedChapters(entry, chapters).orEmpty()

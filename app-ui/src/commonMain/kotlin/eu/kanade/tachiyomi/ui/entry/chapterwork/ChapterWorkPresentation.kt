@@ -56,6 +56,12 @@ interface ChapterWorkPresentation {
     /** Says the entry's new chapters were set to download so this kind can work on them. */
     val downloadSetForNewChapters: StringResource
 
+    /**
+     * Says what turns this kind back on while a setting of the entry's own turns it off; null for a kind no entry
+     * setting turns off.
+     */
+    val turnedOffForEntry: StringResource?
+
     /** [ownChoices] counts the series that chose for themselves whether this kind works on their new chapters. */
     @Composable
     fun downloadSettings(ownChoices: Preference.PreferenceItem.TextPreference): Preference.PreferenceGroup

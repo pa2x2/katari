@@ -36,22 +36,29 @@ internal class DefaultEntryNewChaptersFeature(
         )
             .map {}
             .onStart { emit(Unit) }
+        val turnedOff = if (kinds.isEmpty()) {
+            flowOf(emptyList())
+        } else {
+            combine(kinds.map { it.handler.turnedOff(entry) }) { it.toList() }
+        }
         return combine(
             modes.subscribeByEntryId(entry.id),
             getCategories.subscribe(entry.id),
             settings,
-        ) { own, categories, _ ->
+            turnedOff,
+        ) { own, categories, _, off ->
             val downloadMode = own.modeOf(EntryNewChapterAction.Download)
             val rule = policy.rule(entry, downloadMode, categories)
             EntryNewChapters(
                 download = EntryNewChapterDownload(downloadMode, rule),
-                work = kinds.map { kind ->
+                work = kinds.mapIndexed { index, kind ->
                     val mode = own.modeOf(EntryNewChapterAction.Work(kind.kind))
                     EntryNewChapterWork(
                         kind = kind.kind,
                         mode = mode,
-                        worksOn = rule.downloads && kind.worksOn(mode),
+                        worksOn = !off[index] && rule.downloads && kind.worksOn(mode),
                         onByDefault = kind.handler.preferences.newChapters.get(),
+                        turnedOff = off[index],
                     )
                 },
             )

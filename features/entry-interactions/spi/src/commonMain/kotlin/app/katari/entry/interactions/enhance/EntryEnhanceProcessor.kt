@@ -15,6 +15,9 @@ interface EntryEnhanceProcessor {
     /** What [entry]'s chapters would be enhanced with now, from the series' upscaling. */
     suspend fun prepare(entry: Entry): EntryEnhancePreparation
 
+    /** Whether [entry]'s upscaling is on, as it changes. */
+    fun upscalingOn(entry: Entry): Flow<Boolean>
+
     /** Those of [chapters] whose pages are all enhanced. */
     suspend fun enhancedChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long>
 

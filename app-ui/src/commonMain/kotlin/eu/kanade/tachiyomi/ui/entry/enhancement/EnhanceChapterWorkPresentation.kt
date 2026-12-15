@@ -44,6 +44,8 @@ class EnhanceChapterWorkPresentation(
 
     override val downloadSetForNewChapters = MR.strings.entry_download_set_for_enhance
 
+    override val turnedOffForEntry = MR.strings.entry_enhance_upscaling_off
+
     override val doneStatus = MR.strings.chapter_enhancement_enhanced
 
     override val queuedStatus = MR.strings.chapter_enhancement_queued

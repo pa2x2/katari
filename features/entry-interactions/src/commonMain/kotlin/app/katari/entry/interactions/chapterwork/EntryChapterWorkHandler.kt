@@ -20,6 +20,12 @@ internal interface EntryChapterWorkHandler {
     /** Emits when results were written or deleted. */
     val changes: Flow<Unit>
 
+    /**
+     * Whether [entry] has this kind turned off by a setting of its own, such as enhancement while its upscaling is off;
+     * its choice about new chapters can't be changed until that setting turns it on.
+     */
+    fun turnedOff(entry: Entry): Flow<Boolean>
+
     /** What [entry]'s chapters would be worked on with now. */
     suspend fun currentSetup(entry: Entry): EntryChapterWorkSetup
 
