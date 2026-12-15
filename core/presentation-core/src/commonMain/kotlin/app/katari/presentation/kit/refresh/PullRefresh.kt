@@ -82,15 +82,16 @@ fun PullRefresh(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
         ) {
             Crossfade(targetState = refreshing) { refreshing ->
-                Pon(if (refreshing) PonFace.LookingHard else PonFace.Surprised)
+                Pon(if (refreshing) PonFace.LookingHard else PonFace.Surprised, PON_WIDTH)
             }
             if (refreshing) CircularProgressIndicator(Modifier.fillMaxSize())
         }
     }
 }
 
-// Round enough for Pon's 48 dp head, which is wider than Material's 40 dp disc, inside the refresh's ring
+// Larger than Material's 40 dp disc, so Pon's head fits inside the refresh's ring with room to turn
 private val INDICATOR_SIZE = 56.dp
+private val PON_WIDTH = 36.dp
 
 /**
  * Material's pull settles only in `onPreFling`, and Compose never flings after a mouse wheel or touchpad scroll, so a

@@ -124,12 +124,18 @@ fun Pon(pose: PonPose, cut: PonCut, modifier: Modifier = Modifier) {
  */
 @Composable
 fun Pon(face: PonFace, modifier: Modifier = Modifier) {
+    Pon(face, HEAD_SIZE, modifier)
+}
+
+/** Pon's head making [face], [width] wide: for kit components that fit the head into a frame of their own. */
+@Composable
+internal fun Pon(face: PonFace, width: Dp, modifier: Modifier = Modifier) {
     val drawing = face.tones.drawing(monochrome = KatariTheme.colors.isMonochrome)
     val aspect = drawing.vector.defaultWidth / drawing.vector.defaultHeight
     Image(
         painter = rememberPonPainter(drawing, moving = !KatariTheme.reducedMotion),
         contentDescription = null,
-        modifier = modifier.size(HEAD_SIZE, HEAD_SIZE / aspect),
+        modifier = modifier.size(width, width / aspect),
     )
 }
 
