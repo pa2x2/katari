@@ -854,8 +854,8 @@ class LibraryViewModel(
         }
     }
 
-    fun newChaptersTitle(kind: EntryChapterWorkKind): StringResource? =
-        chapterWorkPresentations.firstOrNull { it.feature.kind == kind }?.newChaptersTitle
+    fun chapterWork(kind: EntryChapterWorkKind): ChapterWorkPresentation? =
+        chapterWorkPresentations.firstOrNull { it.feature.kind == kind }
 
     /** Closes the dialog, and the selection with it once the dialog changed the selected entries. */
     fun closeUpdatesDialog() {

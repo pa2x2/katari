@@ -51,6 +51,8 @@ class TranslateChapterWorkPresentation(
 
     override val turnedOffForEntry: StringResource? = null
 
+    override val turnedOffForEntries: StringResource? = null
+
     override val doneStatus = MR.strings.chapter_translation_translated
 
     override val queuedStatus = MR.strings.chapter_translation_queued

@@ -62,6 +62,9 @@ interface ChapterWorkPresentation {
      */
     val turnedOffForEntry: StringResource?
 
+    /** [turnedOffForEntry] for several entries, every one of which has this kind turned off. */
+    val turnedOffForEntries: StringResource?
+
     /** [ownChoices] counts the series that chose for themselves whether this kind works on their new chapters. */
     @Composable
     fun downloadSettings(ownChoices: Preference.PreferenceItem.TextPreference): Preference.PreferenceGroup

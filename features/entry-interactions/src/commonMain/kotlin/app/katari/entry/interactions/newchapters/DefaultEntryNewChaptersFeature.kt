@@ -6,6 +6,7 @@ import app.katari.entry.interactions.download.EntryAutomaticDownloadPolicy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -73,7 +74,9 @@ internal class DefaultEntryNewChaptersFeature(
         return actions.mapNotNull { action ->
             val applicable = entries.filter { isApplicable(action, it) }.ifEmpty { return@mapNotNull null }
             val shared = applicable.map { own.getValue(it.id).modeOf(action) }.distinct().singleOrNull()
-            EntryNewChapterSharedChoice(action, shared)
+            val turnedOff = action is EntryNewChapterAction.Work &&
+                work.find(action.kind)?.let { kind -> applicable.all { kind.handler.turnedOff(it).first() } } == true
+            EntryNewChapterSharedChoice(action, shared, turnedOff)
         }
     }
 

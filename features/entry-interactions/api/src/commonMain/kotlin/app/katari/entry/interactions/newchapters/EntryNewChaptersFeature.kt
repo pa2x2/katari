@@ -37,8 +37,15 @@ sealed interface EntryNewChapterAction {
     }
 }
 
-/** [mode] is null where the entries the action applies to differ. */
-data class EntryNewChapterSharedChoice(val action: EntryNewChapterAction, val mode: EntryRuleMode?)
+/**
+ * [mode] is null where the entries the action applies to differ; [turnedOff] whether a setting of their own turns the
+ * kind of chapter work off for every one of them, which keeps [mode] from being changed until one turns it on.
+ */
+data class EntryNewChapterSharedChoice(
+    val action: EntryNewChapterAction,
+    val mode: EntryRuleMode?,
+    val turnedOff: Boolean,
+)
 
 /** An entry's choices about its new chapters: download first, then each kind of chapter work that applies to it. */
 data class EntryNewChapters(

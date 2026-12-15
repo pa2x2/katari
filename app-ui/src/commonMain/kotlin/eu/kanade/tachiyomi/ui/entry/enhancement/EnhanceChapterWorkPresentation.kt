@@ -46,6 +46,8 @@ class EnhanceChapterWorkPresentation(
 
     override val turnedOffForEntry = MR.strings.entry_enhance_upscaling_off
 
+    override val turnedOffForEntries = MR.strings.entry_enhance_upscaling_off_selected
+
     override val doneStatus = MR.strings.chapter_enhancement_enhanced
 
     override val queuedStatus = MR.strings.chapter_enhancement_queued
