@@ -1,0 +1,21 @@
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/source/PageImage.kt
+  s_008ad8c73df04c::t_8ebfa01e8c1297 93-105,138-139
+features/image-enhancement/ui/src/commonMain/kotlin/app/katari/image/enhancement/ui/image/EnhancedImageSource.kt
+  s_008ad8c73df04c::t_67281e6dbf8e2e 9,22-24,60-62,65-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "df8cf2a0f0958d3d9034eeb580a5e70da6540ad9",
+  "prompts": {},
+  "sessions": {
+    "s_008ad8c73df04c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "801c491c-2b3e-4358-83d6-24e3bea3e677",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
